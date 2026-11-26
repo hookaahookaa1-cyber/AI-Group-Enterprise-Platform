@@ -345,6 +345,7 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
 
 
     def test_authentication_success_and_failure_are_audited_without_credentials(self):
+        from group_foundation.trusted_identity import AuthenticationError
         context = self.app.authenticate("super-secret-test-credential")
         events = self.repo.list_audit_events(resource_type="identity_session")
         self.assertTrue(any(e.action == "identity.authentication.success" and
@@ -355,7 +356,7 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             self.repo, credential_verifier=StubVerifier(error=ValueError("bad signature")),
             expected_issuer="https://issuer.example", expected_audience="tia-api",
         )
-        with self.assertRaises(Exception):
+        with self.assertRaises(AuthenticationError):
             failing_app.authenticate("never-log-this-credential")
         failures = self.repo.list_audit_events(resource_type="authentication_attempt")
         self.assertTrue(any(e.action == "identity.authentication.failure" for e in failures))

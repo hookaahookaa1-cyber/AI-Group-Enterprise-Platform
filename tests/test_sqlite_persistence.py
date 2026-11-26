@@ -46,9 +46,15 @@ class SQLitePersistenceTests(unittest.TestCase):
             grant_id="GR-001", subject_id="EMP-002",
             permission="business:read", business_id="BUS-TIA", approved_by="OWNER",
         )
-        app.access.record_owner_approval(ApprovalRecord(
-            "APR-001", "finance.commit", "business:BUS-TIA", "OWNER", True, "EMP-002", "EMP-002"
-        ))
+        app.create_approval_request(
+            request_id="APR-001", action="finance.commit", business_id="BUS-TIA",
+            requester_id="EMP-002", preparer_id="EMP-002",
+        )
+        app.submit_approval_request("APR-001", actor_id="EMP-002")
+        app.decide_approval_request(
+            "APR-001", approver_id="OWNER", approved=True,
+            reason="Owner approved through governed workflow",
+        )
         app.revoke_business_access(grant_id="GR-001", actor_id="OWNER")
         repository.close()
 

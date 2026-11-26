@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from .correlation import current_correlation_id
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant)
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition)
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +63,7 @@ class RegistryRepository(Protocol):
     reporting_relationships: dict[str, ReportingRelationship]
     grants: dict[str, PermissionGrant]
     role_permissions: dict[str, RolePermissionGrant]
+    permission_catalog: dict[str, PermissionDefinition]
     approvals: dict[str, ApprovalRecord]
     audit_events: list[AuditEvent]
     decisions: dict
@@ -83,6 +84,8 @@ class RegistryRepository(Protocol):
     def get_business(self, business_id: str) -> Business | None: ...
     def add_grant(self, grant: PermissionGrant) -> None: ...
     def add_role_permission(self, mapping: RolePermissionGrant) -> None: ...
+    def add_permission_definition(self, definition: PermissionDefinition) -> None: ...
+    def update_permission_definition(self, definition: PermissionDefinition) -> None: ...
     def revoke_role_permission(self, mapping_id: str) -> None: ...
     def revoke_grant(self, grant_id: str) -> None: ...
     def add_approval(self, approval: ApprovalRecord) -> None: ...
@@ -110,6 +113,7 @@ class InMemoryRegistryRepository:
         self.reporting_relationships: dict[str, ReportingRelationship] = {}
         self.grants: dict[str, PermissionGrant] = {}
         self.role_permissions: dict[str, RolePermissionGrant] = {}
+        self.permission_catalog: dict[str, PermissionDefinition] = {}
         self.approvals: dict[str, ApprovalRecord] = {}
         self.audit_events: list[AuditEvent] = []
         self.decisions: dict = {}
@@ -168,6 +172,15 @@ class InMemoryRegistryRepository:
 
     def add_grant(self, grant: PermissionGrant) -> None:
         self._add(self.grants, grant.grant_id, grant)
+
+    def add_permission_definition(self, definition: PermissionDefinition) -> None:
+        self._add(self.permission_catalog, definition.permission_id, definition)
+
+    def update_permission_definition(self, definition: PermissionDefinition) -> None:
+        if definition.permission_id not in self.permission_catalog:
+            from .errors import RecordNotFoundError
+            raise RecordNotFoundError(f"Permission not found: {definition.permission_id}")
+        self.permission_catalog[definition.permission_id] = definition
 
     def add_role_permission(self, mapping: RolePermissionGrant) -> None:
         self._add(self.role_permissions, mapping.mapping_id, mapping)

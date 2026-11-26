@@ -164,3 +164,29 @@ class ApprovalRequestStatus(StrEnum):
     APPROVED = "approved"
     REJECTED = "rejected"
     WITHDRAWN = "withdrawn"
+
+
+class EvidenceStatus(StrEnum):
+    STORED_UNVERIFIED = "stored_unverified"
+    INTEGRITY_VERIFIED = "integrity_verified"
+    INTEGRITY_FAILED = "integrity_failed"
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceRecord:
+    """Immutable evidence metadata; content remains in an injected storage adapter."""
+
+    evidence_id: str
+    evidence_ref: str
+    resource_type: str
+    resource_id: str
+    filename: str
+    declared_media_type: str
+    size_bytes: int
+    sha256: str
+    storage_key: str
+    uploaded_by: str
+    status: EvidenceStatus
+    created_at: str
+    verified_at: str | None = None
+    verification_note: str = ""

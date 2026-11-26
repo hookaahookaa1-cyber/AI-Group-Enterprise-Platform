@@ -6,6 +6,14 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 
+class IdentityStatus(StrEnum):
+    PLANNED = "planned"
+    PROVISIONED = "provisioned"
+    ACTIVE = "active"
+    SUSPENDED = "suspended"
+    REVOKED = "revoked"
+
+
 class AssignmentStatus(StrEnum):
     DRAFT = "draft"
     ASSIGNED = "assigned"
@@ -82,7 +90,7 @@ class PrincipalIdentity:
     identity_id: str
     employee_id: str
     principal_type: str = "virtual_agent"
-    status: str = "planned"
+    status: IdentityStatus = IdentityStatus.PLANNED
 
 
 @dataclass(frozen=True, slots=True)

@@ -79,3 +79,14 @@
 - Latest GitHub Actions pull request run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880719096 — passed, Python 3.12, 26 tests.
 - The 26-test suite includes organization persistence, registry audit and the integrated Phase 1 acceptance scenario.
 - No deployment or production operation is claimed, and full Phase 1 acceptance remains pending.
+
+
+## Queryable Audit History — Operation Trace Verification
+
+- Added provider-neutral audit-history filtering by correlation ID, resource type and resource ID.
+- SQLite executes parameterized filters against persisted audit records and returns a stable chronological sequence; the in-memory adapter provides the same query contract.
+- Exposed the query through the Foundation application facade for operation-level investigation.
+- Added tests for reconstructing a single operation across Group/Company/Business records, composing operation/resource filters, empty-result behavior and audit-history survival after database close/reopen.
+- GitHub Actions push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45895106712 — passed.
+- Runtime: Python 3.12; 40 tests passed, 0 failures, 0 errors.
+- This is a development/reference audit query capability. It does not imply a production log platform, external observability service or deployed runtime.

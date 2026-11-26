@@ -216,5 +216,5 @@ class DecisionPolicyService:
         self.repository.append_audit(AuditEvent(
             event_id=f"audit:{uuid4().hex}", actor_id=actor_id, action=action,
             resource_type=resource_type, resource_id=resource_id, scope_key=scope_key,
-            outcome=outcome, reason=reason, correlation_id=uuid4().hex,
+            outcome=outcome, reason=reason,
         ))

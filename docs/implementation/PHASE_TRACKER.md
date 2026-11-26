@@ -5,7 +5,7 @@ This tracker records actual implementation status. A phase is not complete until
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
-| 1 | Holding Foundation | In Progress — Decision/Policy Registry and audit metadata implemented; 32 GitHub Actions tests passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
+| 1 | Holding Foundation | In Progress — Decision/Policy Registry, operation-level correlation propagation and audit metadata implemented; 36 GitHub Actions tests passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
@@ -17,4 +17,4 @@ This tracker records actual implementation status. A phase is not complete until
 ## Build Evidence
 For each phase, record: build version, commit SHA, environment, test run IDs, results, defects, accepted risks, evidence links, approver, and date.
 
-Current verified state: Phase 0 Owner gate accepted. Phase 1 now includes registry and organization/workforce persistence plus a Decision Registry, Policy Registry and audit timestamp/correlation support. GitHub Actions push run 45884838643 and pull request run 45884844895 passed on Python 3.12 with 33 tests, including additive migration of a legacy audit schema. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed.
+Current verified state: Phase 0 Owner gate accepted. Phase 1 now includes registry and organization/workforce persistence plus a Decision Registry, Policy Registry, additive audit timestamp migration and operation-scoped correlation propagation across registry, access and governance events. GitHub Actions push run 45892725420 passed on Python 3.12 with 36 tests. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed.

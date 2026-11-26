@@ -99,7 +99,7 @@ class PermissionCatalogueTests(unittest.TestCase):
                 "APP-WRONG-SCOPE", "finance.commit", "business:B-2", "OWNER", True,
             ))
         self.app.access.record_owner_approval(ApprovalRecord(
-            "APP-VALID", "finance.commit", "business:B-1", "OWNER", True,
+            "APP-VALID", "finance.commit", "business:B-1", "OWNER", True, "E-PREPARER", "E-REVIEWER",
         ))
 
     def test_only_owner_can_manage_authority_rules_and_delegation_is_not_enabled(self):
@@ -146,7 +146,7 @@ class PermissionCatalogueTests(unittest.TestCase):
             "AR-FIN-B1", target="active", actor_id="OWNER",
         )
         self.app.access.record_owner_approval(ApprovalRecord(
-            "APP-FIN", "finance.commit", "business:B-1", "OWNER", True,
+            "APP-FIN", "finance.commit", "business:B-1", "OWNER", True, "E-PREPARER", "E-REVIEWER",
         ))
         self.app.check_business_access(
             actor_id="E-1", permission="finance.commit", business_id="B-1",

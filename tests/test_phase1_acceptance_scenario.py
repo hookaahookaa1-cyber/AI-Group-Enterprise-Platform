@@ -84,9 +84,15 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
                 app.check_business_access(
                     actor_id="EMP-003", permission="finance.commit", business_id="BUS-A"
                 )
-            app.access.record_owner_approval(ApprovalRecord(
-                "APR-FIN", "finance.commit", "business:BUS-A", "OWNER", True
-            ))
+            app.create_approval_request(
+                request_id="APR-FIN", action="finance.commit", business_id="BUS-A",
+                requester_id="EMP-003", preparer_id="EMP-003",
+            )
+            app.submit_approval_request("APR-FIN", actor_id="EMP-003")
+            app.decide_approval_request(
+                "APR-FIN", approver_id="OWNER", approved=True,
+                reason="Owner approved through governed workflow",
+            )
             app.check_business_access(
                 actor_id="EMP-003", permission="finance.commit", business_id="BUS-A"
             )

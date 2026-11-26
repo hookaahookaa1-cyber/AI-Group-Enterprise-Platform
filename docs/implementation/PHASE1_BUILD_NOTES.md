@@ -186,5 +186,5 @@
 - Final approval/rejection is Owner-only. Rules requiring independent review cannot receive a final decision before Reviewed. Final approval creates the linked approval record; final rejection requires a reason.
 - Direct approval-record writes are denied so the governed request lifecycle cannot be bypassed.
 - Audit events cover creation, submission, review, final decision and withdrawal. SQLite reopen tests verify request status, evidence references and linked approval record persistence.
-- GitHub Actions: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45901840271 — Python 3.12, **64 tests passed**, 0 failures, 0 errors.
+- GitHub Actions: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45901922749 — Python 3.12, **64 tests passed**, 0 failures, 0 errors.
 - Evidence references are stored as references only; referenced files are not ingested or verified in this increment. Production authentication/trusted actor derivation remains outstanding.

@@ -2,6 +2,7 @@ import unittest
 
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError, InvalidRecordError
+from group_foundation.models import AssignmentStatus, Scope
 from group_foundation.repository import ApprovalRecord
 
 
@@ -12,6 +13,9 @@ class RegistryApplicationTests(unittest.TestCase):
         self.app.create_company("CMP-001", "GRP-001", "TIA Operating Company")
         self.app.create_business("BUS-TIA", "GRP-001", "CMP-001", "Trade Intelligence Agent")
         self.app.create_business("BUS-INV", "GRP-001", "CMP-001", "Investment Research Activity")
+        self.app.create_employee("EMP-002", "Assigned Employee")
+        self.app.create_role("ROLE-EMP-002", "Assigned Role")
+        self.app.create_assignment("ASN-EMP-002", "EMP-002", "ROLE-EMP-002", Scope("GRP-001"), AssignmentStatus.ASSIGNED)
 
     def test_realistic_registry_scenario_lists_two_separate_businesses(self):
         businesses = self.app.list_businesses(company_id="CMP-001")

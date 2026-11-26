@@ -95,6 +95,28 @@ class DecisionPolicyGovernanceTests(unittest.TestCase):
         self.assertGreaterEqual(len(governance_events), 3)
         self.assertTrue(all(e.occurred_at and e.correlation_id for e in governance_events))
 
+    def test_existing_audit_schema_is_migrated_without_losing_events(self):
+        legacy = Path(self.temp.name) / "legacy.sqlite3"
+        connection = sqlite3.connect(legacy)
+        connection.execute("""CREATE TABLE audit_events (
+            event_id TEXT PRIMARY KEY, actor_id TEXT NOT NULL, action TEXT NOT NULL,
+            resource_type TEXT NOT NULL, resource_id TEXT NOT NULL, scope_key TEXT NOT NULL,
+            outcome TEXT NOT NULL, reason TEXT NOT NULL
+        )""")
+        connection.execute(
+            "INSERT INTO audit_events VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            ("legacy-1", "OWNER", "legacy.action", "test", "resource-1", "group:G-1", "ok", ""),
+        )
+        connection.commit()
+        connection.close()
+        migrated = SQLiteRegistryRepository(legacy)
+        try:
+            event = next(e for e in migrated.audit_events if e.event_id == "legacy-1")
+            self.assertTrue(event.occurred_at)
+            self.assertIsNone(event.correlation_id)
+        finally:
+            migrated.close()
+
     def test_failed_transaction_rolls_back_governance_and_audit(self):
         with self.assertRaises(sqlite3.IntegrityError):
             with self.repository.transaction():

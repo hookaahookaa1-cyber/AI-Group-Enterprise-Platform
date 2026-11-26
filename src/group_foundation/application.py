@@ -137,6 +137,22 @@ class FoundationApplication:
         self.registry.register_reporting_relationship(record)
         return record
 
+    def create_permission_definition(
+        self, *, permission_id: str, description: str,
+        owner_reserved: bool, actor_id: str,
+    ):
+        return self.access.create_permission_definition(
+            permission_id=permission_id, description=description,
+            owner_reserved=owner_reserved, actor_id=actor_id,
+        )
+
+    def transition_permission_definition(
+        self, permission_id: str, *, target: str, actor_id: str, reason: str = "",
+    ):
+        return self.access.transition_permission_definition(
+            permission_id, target=target, actor_id=actor_id, reason=reason,
+        )
+
     def grant_role_permission(
         self, *, mapping_id: str, role_id: str, permission: str,
         scope: Scope, approved_by: str,

@@ -11,7 +11,8 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from .errors import DuplicateRecordError
+from .errors import DuplicateRecordError, RecordNotFoundError
+from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, Scope)
 from .repository import (
     ApprovalRecord, AuditEvent, InMemoryRegistryRepository, PermissionGrant,
@@ -93,6 +94,22 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 outcome TEXT NOT NULL,
                 reason TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS decisions (
+                decision_id TEXT PRIMARY KEY, version INTEGER NOT NULL,
+                decision_type TEXT NOT NULL, status TEXT NOT NULL, scope_key TEXT NOT NULL,
+                requester_id TEXT NOT NULL, preparer_id TEXT NOT NULL,
+                reviewer_id TEXT, approver_id TEXT, content TEXT NOT NULL, rationale TEXT NOT NULL,
+                evidence_refs TEXT NOT NULL, linked_requirement_ids TEXT NOT NULL,
+                effective_at TEXT, expires_at TEXT, review_at TEXT,
+                supersedes_decision_id TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS policies (
+                policy_id TEXT PRIMARY KEY, version INTEGER NOT NULL, title TEXT NOT NULL,
+                status TEXT NOT NULL, scope_key TEXT NOT NULL, owner_id TEXT NOT NULL,
+                statement TEXT NOT NULL, rationale TEXT NOT NULL,
+                effective_at TEXT, expires_at TEXT, review_at TEXT,
+                supersedes_policy_id TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS departments (
                 department_id TEXT PRIMARY KEY,
                 name TEXT NOT NULL
@@ -166,6 +183,12 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             END;
             """
         )
+        # Additive migration: existing Phase 1 databases gain audit metadata in place.
+        audit_columns = {row["name"] for row in self._connection.execute("PRAGMA table_info(audit_events)")}
+        if "occurred_at" not in audit_columns:
+            self._connection.execute("ALTER TABLE audit_events ADD COLUMN occurred_at TEXT NOT NULL DEFAULT ''")
+        if "correlation_id" not in audit_columns:
+            self._connection.execute("ALTER TABLE audit_events ADD COLUMN correlation_id TEXT")
 
     @contextmanager
     def transaction(self) -> Iterator[None]:
@@ -193,6 +216,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 self.grants.clear()
                 self.approvals.clear()
                 self.audit_events.clear()
+                self.decisions.clear()
+                self.policies.clear()
                 self._load_records()
             raise
 
@@ -245,10 +270,26 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         for row in self._connection.execute("SELECT * FROM approvals"):
             item = ApprovalRecord(row["approval_id"], row["action"], row["scope_key"], row["approver_id"], bool(row["approved"]))
             self.approvals[item.approval_id] = item
+        for row in self._connection.execute("SELECT * FROM decisions"):
+            item = DecisionRecord(
+                row["decision_id"], row["version"], row["decision_type"], DecisionStatus(row["status"]),
+                row["scope_key"], row["requester_id"], row["preparer_id"], row["content"], row["rationale"],
+                row["reviewer_id"], row["approver_id"], tuple(filter(None, row["evidence_refs"].split("\\n"))),
+                tuple(filter(None, row["linked_requirement_ids"].split("\\n"))), row["effective_at"],
+                row["expires_at"], row["review_at"], row["supersedes_decision_id"], row["created_at"], row["updated_at"])
+            self.decisions[item.decision_id] = item
+        for row in self._connection.execute("SELECT * FROM policies"):
+            item = PolicyRecord(
+                row["policy_id"], row["version"], row["title"], PolicyStatus(row["status"]),
+                row["scope_key"], row["owner_id"], row["statement"], row["rationale"],
+                row["effective_at"], row["expires_at"], row["review_at"],
+                row["supersedes_policy_id"], row["created_at"], row["updated_at"])
+            self.policies[item.policy_id] = item
         for row in self._connection.execute("SELECT * FROM audit_events ORDER BY rowid"):
             self.audit_events.append(AuditEvent(
                 row["event_id"], row["actor_id"], row["action"], row["resource_type"],
                 row["resource_id"], row["scope_key"], row["outcome"], row["reason"],
+                row["occurred_at"] or "", row["correlation_id"],
             ))
 
     def add_group(self, record: Group) -> None:
@@ -378,9 +419,12 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
     def append_audit(self, event: AuditEvent) -> None:
         try:
             self._connection.execute(
-                "INSERT INTO audit_events VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                """INSERT INTO audit_events
+                   (event_id, actor_id, action, resource_type, resource_id, scope_key, outcome, reason, occurred_at, correlation_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (event.event_id, event.actor_id, event.action, event.resource_type,
-                 event.resource_id, event.scope_key, event.outcome, event.reason),
+                 event.resource_id, event.scope_key, event.outcome, event.reason,
+                 event.occurred_at, event.correlation_id),
             )
         except sqlite3.IntegrityError as error:
             self._raise_integrity(error, event.event_id)
@@ -394,3 +438,47 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
 
     def __exit__(self, exc_type, exc, traceback) -> None:
         self.close()
+
+
+    def add_decision(self, record: DecisionRecord) -> None:
+        try:
+            self._connection.execute(
+                """INSERT INTO decisions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (record.decision_id, record.version, record.decision_type, record.status.value,
+                 record.scope_key, record.requester_id, record.preparer_id, record.reviewer_id,
+                 record.approver_id, record.content, record.rationale, "\n".join(record.evidence_refs),
+                 "\n".join(record.linked_requirement_ids), record.effective_at, record.expires_at,
+                 record.review_at, record.supersedes_decision_id, record.created_at, record.updated_at))
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, record.decision_id)
+        super().add_decision(record)
+
+    def update_decision(self, record: DecisionRecord) -> None:
+        cursor = self._connection.execute(
+            """UPDATE decisions SET status=?, reviewer_id=?, approver_id=?, rationale=?, updated_at=?
+               WHERE decision_id=?""",
+            (record.status.value, record.reviewer_id, record.approver_id, record.rationale,
+             record.updated_at, record.decision_id))
+        if cursor.rowcount == 0:
+            raise RecordNotFoundError(f"Decision not found: {record.decision_id}")
+        super().update_decision(record)
+
+    def add_policy(self, record: PolicyRecord) -> None:
+        try:
+            self._connection.execute(
+                """INSERT INTO policies VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (record.policy_id, record.version, record.title, record.status.value, record.scope_key,
+                 record.owner_id, record.statement, record.rationale, record.effective_at,
+                 record.expires_at, record.review_at, record.supersedes_policy_id,
+                 record.created_at, record.updated_at))
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, record.policy_id)
+        super().add_policy(record)
+
+    def update_policy(self, record: PolicyRecord) -> None:
+        cursor = self._connection.execute(
+            "UPDATE policies SET status=?, rationale=?, updated_at=? WHERE policy_id=?",
+            (record.status.value, record.rationale, record.updated_at, record.policy_id))
+        if cursor.rowcount == 0:
+            raise RecordNotFoundError(f"Policy not found: {record.policy_id}")
+        super().update_policy(record)

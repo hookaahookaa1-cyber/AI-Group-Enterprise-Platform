@@ -73,6 +73,7 @@ The acceptance demonstration must:
 5. Demonstrate owner-reserved actions are blocked without explicit Owner approval.
 6. Demonstrate audit history for registry, permission and approval changes.
 7. Demonstrate that a business activity can exist without a fabricated legal-entity record.
+8. Demonstrate one operation-level correlation trace across registry, access and governance events, and verify chronological history and persisted event identity after database reopen.
 
 ## 7. Not Yet Decided
 

@@ -114,7 +114,7 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
                 self.assertEqual({}, reopened.legal_entities)
                 self.assertFalse(reopened.grants["GR-B"].active)
                 self.assertIn("approval:APR-FIN", reopened.approvals)
-            self.assertIn("APR-FIN", reopened.approval_requests)
+                self.assertIn("APR-FIN", reopened.approval_requests)
                 self.assertTrue(any(
                     event.action == "registry.create.business" and event.resource_id == "BUS-A"
                     for event in reopened.audit_events

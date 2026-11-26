@@ -10,6 +10,7 @@ from .models import (Assignment, Business, Company, Department, Employee, Group,
 from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRepository
 from .services import AccessController, RegistryService
 from .governance import DecisionPolicyService
+from .correlation import correlation_context
 
 
 class FoundationApplication:
@@ -18,6 +19,9 @@ class FoundationApplication:
         self.registry = RegistryService(self.repository)
         self.access = AccessController(self.repository)
         self.governance = DecisionPolicyService(self.repository)
+
+    def correlation(self, correlation_id: str | None = None):
+        return correlation_context(correlation_id)
 
     def create_group(self, group_id: str, name: str) -> Group:
         record = Group(group_id=group_id, name=name)

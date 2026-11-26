@@ -153,3 +153,14 @@
 - SQLite close/reopen tests verify mapping durability and revoked-state persistence.
 - GitHub Actions run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45898902585 — Python 3.12, **54 tests passed**, 0 failures, 0 errors.
 - This is still a development/reference authorization implementation. Trusted production identity derivation and production authentication remain unimplemented.
+
+## Permission Catalogue & Authority Controls
+
+- Added `PermissionDefinition` and `PermissionStatus` domain records, repository contract and SQLite persistence.
+- Exposed Owner-only registration and lifecycle operations through `FoundationApplication`.
+- New permissions begin in Draft. Owner activation is required before a role mapping or employee grant may reference them. Owner-only retirement requires a reason and cannot be reversed in this increment.
+- Authorization checks the active catalogue on every request. Retired or missing permissions are denied immediately, including previously mapped/granted permissions.
+- Owner-reserved status is an explicit property of the catalogue entry. Such actions require a separate Owner approval for the exact business scope; permission names alone do not determine the classification.
+- Added tests for non-Owner denial, Draft denial, activation, retirement, Owner-reserved approval, and catalogue persistence across SQLite reopen.
+- GitHub Actions run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45899588419 — Python 3.12, **57 tests passed**, 0 failures, 0 errors.
+- Test-only permission fixtures are not production seed data. No default operational permission matrix has been approved or installed.

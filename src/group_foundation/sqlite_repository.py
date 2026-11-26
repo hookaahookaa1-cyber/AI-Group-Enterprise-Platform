@@ -13,7 +13,7 @@ from typing import Iterator
 
 from .errors import DuplicateRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, Scope)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, Scope)
 from .repository import (
     ApprovalRecord, AuditEvent, InMemoryRegistryRepository, PermissionGrant,
 )
@@ -257,7 +257,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             )
             self.assignments[item.assignment_id] = item
         for row in self._connection.execute("SELECT * FROM principal_identities"):
-            item = PrincipalIdentity(row["identity_id"], row["employee_id"], row["principal_type"], row["status"])
+            item = PrincipalIdentity(row["identity_id"], row["employee_id"], row["principal_type"], IdentityStatus(row["status"]))
             self.identities[item.identity_id] = item
         for row in self._connection.execute("SELECT * FROM reporting_relationships"):
             item = ReportingRelationship(
@@ -373,6 +373,15 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         except sqlite3.IntegrityError as error:
             self._raise_integrity(error, record.identity_id)
         super().add_identity(record)
+
+    def update_identity(self, record: PrincipalIdentity) -> None:
+        cursor = self._connection.execute(
+            "UPDATE principal_identities SET status = ? WHERE identity_id = ?",
+            (record.status.value, record.identity_id),
+        )
+        if cursor.rowcount == 0:
+            raise RecordNotFoundError(f"Identity not found: {record.identity_id}")
+        super().update_identity(record)
 
     def add_reporting_relationship(self, record: ReportingRelationship) -> None:
         try:

@@ -1,3 +1,4 @@
+from permission_fixtures import seed_permission_catalogue
 import tempfile
 import unittest
 from pathlib import Path

@@ -22,7 +22,13 @@
 ## Deliberate boundaries
 
 - In-memory storage remains a test-only adapter. SQLite is a local development/reference adapter; it is not a production System of Record and does not select the production database provider.
-- Persistence verification tests have been added for reopen durability, scoped grant state, approval/audit retention, cross-group relational rejection and transaction rollback. Their execution result is pending; no test pass is claimed for this increment.
+- Persistence verification tests cover reopen durability, scoped grant state, approval/audit retention, cross-group relational rejection and transaction rollback.
+
+**SQLite persistence GitHub Actions verification**
+- Push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45879445964
+- Pull request run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45879449949
+- Runtime: Python 3.12 on GitHub Actions.
+- Result: complete foundation unit-test job passed in both runs, including the new SQLite persistence tests.
 - No database, hosting, authentication provider, API framework or deployment topology has been selected.
 - Owner identity is represented by a development-time identifier; production identity authentication and authorization integration remain unimplemented.
 - No live user accounts, agents, credentials, secrets or production data are created.

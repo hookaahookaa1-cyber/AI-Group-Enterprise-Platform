@@ -314,3 +314,31 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             self.app.check_business_access_as(
                 employee_context, permission="read", business_id="B-1"
             )
+
+
+    def test_owner_can_list_and_bulk_revoke_employee_sessions(self):
+        from group_foundation.errors import AccessDeniedError
+        owner_app, owner_context = self._owner_app_context()
+        first = self.app.authenticate("credential")
+        second = self.app.authenticate("credential")
+        sessions = owner_app.list_employee_sessions_as_owner(
+            owner_context, employee_id="EMP-1"
+        )
+        self.assertEqual(2, len(sessions))
+        revoked = owner_app.revoke_employee_sessions_as_owner(
+            owner_context, employee_id="EMP-1", reason="account containment"
+        )
+        self.assertEqual({first.session_id, second.session_id}, set(revoked))
+        for context in (first, second):
+            with self.assertRaises(AccessDeniedError):
+                self.app.check_business_access_as(context, permission="read", business_id="B-1")
+
+    def test_non_owner_cannot_list_or_bulk_revoke_sessions(self):
+        from group_foundation.errors import AccessDeniedError
+        context = self.app.authenticate("credential")
+        with self.assertRaises(AccessDeniedError):
+            self.app.list_employee_sessions_as_owner(context, employee_id="EMP-1")
+        with self.assertRaises(AccessDeniedError):
+            self.app.revoke_employee_sessions_as_owner(
+                context, employee_id="EMP-1", reason="not authorized"
+            )

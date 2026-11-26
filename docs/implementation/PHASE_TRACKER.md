@@ -70,3 +70,6 @@ Session adapter sharing refinement: multiple FoundationApplication facades over 
 
 
 Trusted session lifecycle integration: session stores now support employee-scoped session retrieval. Owner-driven workforce identity suspension/revocation automatically revokes every active session for the linked employee and writes per-session audit events; reactivation does not revive old sessions. Added a regression test for automatic session revocation on suspension. Test intentionally not run under the agreed batch-testing approach.
+
+
+Session administration follow-up: added Owner-only employee-scoped session inventory and reasoned bulk revocation of all active sessions for a registered employee, with per-session audit events and no credential material returned. Added tests for inventory, bulk revocation and non-Owner denial; tests remain intentionally unrun.

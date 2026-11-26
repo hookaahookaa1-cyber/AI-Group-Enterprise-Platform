@@ -148,3 +148,11 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Each session revocation is audited with the lifecycle reason. Session revocation is persisted by the SQLite adapter and shared across in-memory application facades that use the same repository instance.
 - Reactivation does not restore old sessions; the employee must authenticate again to establish a new session.
 - A regression test for automatic session revocation on workforce suspension was added but intentionally not run.
+
+
+## Owner Session Inventory and Bulk Revocation
+
+- Added Owner-only employee-scoped session inventory, returning session metadata but never credentials or bearer secrets.
+- Added Owner-only bulk revocation of all active sessions for a specified registered employee. A non-empty reason is mandatory and each revoked session creates its own audit event.
+- Non-Owner session inventory and bulk-revocation attempts are denied. These controls are application-facade capabilities only; no administrative UI or API route has been selected.
+- Tests for Owner-only inventory, bulk revocation and non-Owner denial were added but intentionally not run.

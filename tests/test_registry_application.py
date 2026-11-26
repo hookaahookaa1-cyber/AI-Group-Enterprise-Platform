@@ -2,7 +2,7 @@ import unittest
 
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError, InvalidRecordError
-from group_foundation.models import AssignmentStatus, Scope
+from group_foundation.models import AssignmentStatus, RolePermissionGrant, Scope
 from group_foundation.repository import ApprovalRecord
 
 
@@ -16,6 +16,13 @@ class RegistryApplicationTests(unittest.TestCase):
         self.app.create_employee("EMP-002", "Assigned Employee")
         self.app.create_role("ROLE-EMP-002", "Assigned Role")
         self.app.create_assignment("ASN-EMP-002", "EMP-002", "ROLE-EMP-002", Scope("GRP-001"), AssignmentStatus.ASSIGNED)
+        for permission in ("business:read", "finance.commit", "legal.execute",
+                           "contract.bind", "subscription.activate",
+                           "strategy.restructure", "production.launch"):
+            self.app.grant_role_permission(
+                mapping_id=f"RPM-{permission}", role_id="ROLE-EMP-002",
+                permission=permission, scope=Scope("GRP-001"), approved_by="OWNER",
+            )
 
     def test_realistic_registry_scenario_lists_two_separate_businesses(self):
         businesses = self.app.list_businesses(company_id="CMP-001")

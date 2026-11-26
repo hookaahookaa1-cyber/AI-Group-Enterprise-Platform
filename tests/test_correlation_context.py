@@ -1,3 +1,4 @@
+from permission_fixtures import seed_permission_catalogue
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +12,7 @@ class CorrelationContextTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.repository = SQLiteRegistryRepository(Path(self.temp.name) / "correlation.sqlite3")
-        self.app = FoundationApplication(self.repository)
+        self.app = FoundationApplication(repository)
 
     def tearDown(self):
         self.repository.close()

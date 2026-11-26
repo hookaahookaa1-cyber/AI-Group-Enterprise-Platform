@@ -14,11 +14,11 @@ class RolePermissionRegistryTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.repository = SQLiteRegistryRepository(Path(self.temp.name) / "rbac.sqlite3")
         self.app = FoundationApplication(self.repository)
-        seed_permission_catalogue(self.app)
         self.app.create_group("G-1", "Group")
         self.app.create_company("C-1", "G-1", "Company")
         self.app.create_business("B-A", "G-1", "C-1", "Business A")
         self.app.create_business("B-B", "G-1", "C-1", "Business B")
+        seed_permission_catalogue(self.app)
         self.app.create_employee("EMP-1", "Employee")
         self.app.create_role("ROLE-1", "Scoped Role")
         self.app.create_assignment(

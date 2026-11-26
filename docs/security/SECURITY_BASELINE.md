@@ -68,3 +68,13 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - No permission is inferred from a role title, department, seniority or reporting relationship. The permission identifiers and mappings must be explicitly registered by the Owner.
 - SQLite reference persistence survives close/reopen for role-permission mappings and revocation state. This remains a development control, not a production authentication boundary.
 - Regression tests cover absent mappings, non-Owner mapping creation, mapping scope broader than assignment, cross-business boundaries, immediate denial after mapping revocation, audit evidence and SQLite reopen persistence.
+
+## Permission Catalogue & Authority Controls
+
+- Added a governed PermissionDefinition catalogue with a stable permission identifier, human-readable description, explicit Owner-reserved classification and lifecycle status: Draft, Active or Retired.
+- Catalogue entries are not grants. Registering a permission creates it in Draft; only the Owner may activate or retire it. Retirement requires a reason and is terminal in this increment.
+- Role-permission mappings and individual employee grants can only reference Active catalogue entries. A retired permission is denied at authorization time even if older role mappings or employee grants remain persisted.
+- Owner-reserved classification is explicit catalogue metadata, not inferred from names or departments. For an Active Owner-reserved permission, an additional explicit Owner approval must exist for the exact business scope before the action is authorized.
+- The catalogue is persisted by the SQLite reference adapter and tested across close/reopen. Create and lifecycle transitions produce audit events.
+- No operational permission catalogue or role matrix is pre-populated for production. The entries used in unit tests are isolated test fixtures, not production defaults.
+- This remains a development/reference control. Production identity authentication and trusted actor derivation remain outstanding.

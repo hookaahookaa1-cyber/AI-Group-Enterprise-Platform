@@ -5,7 +5,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus)
 from .repository import ApprovalRecord, AuditEvent, PermissionGrant, RegistryRepository
 
 OWNER_RESERVED_ACTIONS = frozenset({
@@ -266,6 +266,65 @@ class AccessController:
             return False
         return True
 
+    def create_authority_rule(
+        self, *, rule_id: str, action: str, scope_key: str,
+        approver_type: str, independent_review_required: bool, actor_id: str,
+    ) -> ApprovalAuthorityRule:
+        if actor_id != self.owner_id:
+            raise AccessDeniedError("Only the Owner may register approval authority rules")
+        if not rule_id.strip() or not action.strip() or not scope_key.strip():
+            raise InvalidRecordError("Rule ID, action and scope are required")
+        if approver_type != "OWNER_ONLY":
+            raise InvalidRecordError("Only OWNER_ONLY authority is supported until delegated authority is explicitly approved")
+        definition = self.repository.permission_catalog.get(action)
+        if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE or not definition.owner_reserved:
+            raise InvalidRecordError("Authority rules require an active Owner-reserved catalogue permission")
+        if not scope_key.startswith("business:") or scope_key.removeprefix("business:") not in self.repository.businesses:
+            raise RecordNotFoundError("Authority rule must reference an existing business scope")
+        rule = ApprovalAuthorityRule(
+            rule_id, action, scope_key, approver_type, bool(independent_review_required),
+            AuthorityRuleStatus.DRAFT, actor_id,
+        )
+        with self.repository.transaction():
+            self.repository.add_authority_rule(rule)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:authority-rule:create:{rule_id}", actor_id=actor_id,
+                action="authority_rule.create", resource_type="approval_authority_rule",
+                resource_id=rule_id, scope_key=scope_key, outcome="draft",
+            ))
+        return rule
+
+    def transition_authority_rule(
+        self, rule_id: str, *, target: AuthorityRuleStatus | str,
+        actor_id: str, reason: str = "",
+    ) -> ApprovalAuthorityRule:
+        if actor_id != self.owner_id:
+            raise AccessDeniedError("Only the Owner may activate or retire approval authority rules")
+        current = self.repository.authority_rules.get(rule_id)
+        if current is None:
+            raise RecordNotFoundError(f"Authority rule not found: {rule_id}")
+        target = AuthorityRuleStatus(target)
+        allowed = {
+            AuthorityRuleStatus.DRAFT: {AuthorityRuleStatus.ACTIVE, AuthorityRuleStatus.RETIRED},
+            AuthorityRuleStatus.ACTIVE: {AuthorityRuleStatus.RETIRED},
+            AuthorityRuleStatus.RETIRED: set(),
+        }
+        if target not in allowed[AuthorityRuleStatus(current.status)]:
+            raise InvalidRecordError("Invalid approval authority rule lifecycle transition")
+        if target == AuthorityRuleStatus.RETIRED and not reason.strip():
+            raise InvalidRecordError("Retiring an authority rule requires a reason")
+        from dataclasses import replace
+        updated = replace(current, status=target, approved_by=actor_id)
+        with self.repository.transaction():
+            self.repository.update_authority_rule(updated)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:authority-rule:{rule_id}:{target.value}:{uuid4().hex}",
+                actor_id=actor_id, action="authority_rule.transition",
+                resource_type="approval_authority_rule", resource_id=rule_id,
+                scope_key=current.scope_key, outcome=target.value, reason=reason,
+            ))
+        return updated
+
     def create_permission_definition(
         self, *, permission_id: str, description: str,
         owner_reserved: bool, actor_id: str,
@@ -460,6 +519,15 @@ class AccessController:
             raise InvalidRecordError("Approval action is not an active catalogue permission")
         if not definition.owner_reserved:
             raise InvalidRecordError("Approval action is not classified as Owner-reserved")
+        authority_rule = next((
+            rule for rule in self.repository.authority_rules.values()
+            if rule.action == approval.action and rule.scope_key == approval.scope_key
+            and AuthorityRuleStatus(rule.status) == AuthorityRuleStatus.ACTIVE
+        ), None)
+        if authority_rule is None:
+            raise AccessDeniedError("No active Owner-approved authority rule covers this action and business scope")
+        if authority_rule.approver_type != "OWNER_ONLY":
+            raise AccessDeniedError("Configured approver type is not supported by this authorization adapter")
         with self.repository.transaction():
             self.repository.add_approval(approval)
             self.repository.append_audit(AuditEvent(

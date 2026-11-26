@@ -190,3 +190,13 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Corrected-head GitHub Actions PR run 45912028350 passed on Python 3.12 with 89 tests, 0 failures and 0 errors at commit `96d0ab192e9c8c02ced58fe187a79dbce894af19`.
 - The passing suite includes trusted identity/session lifecycle, Owner session inventory and bulk revocation, redacted session summaries, and the framework-neutral request authentication boundary.
 - This is automated development/reference test evidence only. It does not establish a production identity provider, HTTP middleware, secure cookie/CSRF configuration, Owner enrollment/MFA, Telegram pairing, deployment or production readiness.
+
+
+## Evidence Registry — Metadata and Integrity Controls (Development Reference)
+
+- Evidence metadata records bind an immutable evidence reference to a resource, registered uploader, original filename, declared media type, byte length, SHA-256 digest, opaque storage key and integrity status.
+- Registration rejects path-bearing/control-character filenames, empty/non-byte content, unregistered uploaders and content above the configured byte limit.
+- Integrity verification retrieves bytes from the injected content-store adapter and compares byte length plus SHA-256. Mismatch is recorded as `INTEGRITY_FAILED`; match is recorded as `INTEGRITY_VERIFIED`.
+- These checks establish byte integrity only. They do not establish source authenticity, legal validity, truth, malware absence or evidence approval. Declared media type is not content-sniffed.
+- The content-store adapter is provider-neutral. The included in-memory adapter is ephemeral and development/test-only; SQLite persists metadata, not file bytes. No production storage provider, scanner, encryption/key-management, retention policy or download endpoint is selected or implemented.
+- Existing approval evidence references remain opaque and backward-compatible; legacy references are not silently promoted to verified file evidence.

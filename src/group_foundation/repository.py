@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from .correlation import current_correlation_id
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus)
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, EvidenceRecord)
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,6 +86,7 @@ class RegistryRepository(Protocol):
     authority_rules: dict[str, ApprovalAuthorityRule]
     approvals: dict[str, ApprovalRecord]
     approval_requests: dict[str, ApprovalRequest]
+    evidence_records: dict[str, EvidenceRecord]
     audit_events: list[AuditEvent]
     decisions: dict
     policies: dict
@@ -114,6 +115,8 @@ class RegistryRepository(Protocol):
     def add_approval(self, approval: ApprovalRecord) -> None: ...
     def add_approval_request(self, request: ApprovalRequest) -> None: ...
     def update_approval_request(self, request: ApprovalRequest) -> None: ...
+    def add_evidence_record(self, record: EvidenceRecord) -> None: ...
+    def update_evidence_record(self, record: EvidenceRecord) -> None: ...
     def append_audit(self, event: AuditEvent) -> None: ...
     def list_audit_events(self, *, correlation_id: str | None = None, resource_type: str | None = None, resource_id: str | None = None) -> tuple[AuditEvent, ...]: ...
     def add_decision(self, record) -> None: ...
@@ -142,6 +145,7 @@ class InMemoryRegistryRepository:
         self.authority_rules: dict[str, ApprovalAuthorityRule] = {}
         self.approvals: dict[str, ApprovalRecord] = {}
         self.approval_requests: dict[str, ApprovalRequest] = {}
+        self.evidence_records: dict[str, EvidenceRecord] = {}
         self.audit_events: list[AuditEvent] = []
         self.decisions: dict = {}
         self.policies: dict = {}
@@ -248,6 +252,15 @@ class InMemoryRegistryRepository:
 
     def add_approval(self, approval: ApprovalRecord) -> None:
         self._add(self.approvals, approval.approval_id, approval)
+
+    def add_evidence_record(self, record: EvidenceRecord) -> None:
+        self._add(self.evidence_records, record.evidence_id, record)
+
+    def update_evidence_record(self, record: EvidenceRecord) -> None:
+        from .errors import RecordNotFoundError
+        if record.evidence_id not in self.evidence_records:
+            raise RecordNotFoundError(f"Evidence record not found: {record.evidence_id}")
+        self.evidence_records[record.evidence_id] = record
 
     def append_audit(self, event: AuditEvent) -> None:
         if any(existing.event_id == event.event_id for existing in self.audit_events):

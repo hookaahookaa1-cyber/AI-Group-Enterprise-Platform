@@ -16,6 +16,7 @@ from .governance import DecisionPolicyService
 from .correlation import correlation_context
 from .errors import AccessDeniedError, RecordNotFoundError
 from .models import IdentityStatus
+from .evidence import EvidenceRegistryService, EvidenceContentStore
 from .trusted_identity import (
     AuthenticationBoundary, AuthenticationError, CredentialVerifier, ExternalIdentityBinding,
     IdentitySession, IdentitySessionSummary, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
@@ -28,12 +29,15 @@ class FoundationApplication:
         self, repository: RegistryRepository | None = None, *,
         credential_verifier: CredentialVerifier | None = None,
         expected_issuer: str | None = None, expected_audience: str | None = None,
+        evidence_content_store: EvidenceContentStore | None = None,
     ) -> None:
         self.repository = repository if repository is not None else InMemoryRegistryRepository()
         self.registry = RegistryService(self.repository)
         self.access = AccessController(self.repository)
         self.identity_lifecycle = IdentityLifecycleService(self.repository)
         self.governance = DecisionPolicyService(self.repository)
+        self.evidence = (EvidenceRegistryService(self.repository, evidence_content_store)
+                         if evidence_content_store is not None else None)
         if hasattr(self.repository, "connection"):
             self.identity_bindings = SQLiteIdentityBindingStore(self.repository.connection)
             self.sessions = SQLiteIdentitySessionStore(self.repository.connection)
@@ -272,6 +276,39 @@ class FoundationApplication:
                 scope_key=f"employee:{binding.employee_id}",
                 outcome="active" if active else "inactive",
             ))
+
+    def register_evidence_as(
+        self, context: TrustedRequestContext, *, evidence_id: str,
+        resource_type: str, resource_id: str, filename: str,
+        declared_media_type: str, content: bytes,
+    ):
+        employee_id = self._trusted_employee_id(context)
+        if self.evidence is None:
+            raise AccessDeniedError("Evidence content storage adapter is not configured")
+        return self.evidence.register(
+            evidence_id=evidence_id, resource_type=resource_type,
+            resource_id=resource_id, filename=filename,
+            declared_media_type=declared_media_type, content=content,
+            uploaded_by=employee_id,
+        )
+
+    def get_evidence_as(self, context: TrustedRequestContext, evidence_id: str):
+        employee_id = self._trusted_employee_id(context)
+        if self.evidence is None:
+            raise AccessDeniedError("Evidence content storage adapter is not configured")
+        record = self.evidence.get(evidence_id)
+        if context.principal.principal_id != self.access.owner_id and record.uploaded_by != employee_id:
+            raise AccessDeniedError("Only the evidence uploader or Owner may inspect this evidence record")
+        return record
+
+    def verify_evidence_integrity_as(self, context: TrustedRequestContext, evidence_id: str):
+        employee_id = self._trusted_employee_id(context)
+        if self.evidence is None:
+            raise AccessDeniedError("Evidence content storage adapter is not configured")
+        record = self.evidence.get(evidence_id)
+        if context.principal.principal_id != self.access.owner_id and record.uploaded_by != employee_id:
+            raise AccessDeniedError("Only the evidence uploader or Owner may verify this evidence record")
+        return self.evidence.verify_integrity(evidence_id, actor_id=employee_id)
 
     def check_business_access_as(
         self, context: TrustedRequestContext, *, permission: str, business_id: str,

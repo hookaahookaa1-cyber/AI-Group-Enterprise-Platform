@@ -6,11 +6,12 @@
 
 ## Implemented
 
-- Immutable domain records for Group, Company, Business, Legal Entity, Department, Employee, Job/Role, Assignment and explicit Scope.
+- Immutable domain records for Group, Company, Business, Legal Entity, Department, Employee, Job/Role, Assignment, workforce Principal Identity, Reporting Relationship and explicit Scope.
 - Assignment lifecycle values aligned with the Phase 1 design baseline.
 - In-memory repository adapter for unit tests and early validation.
 - Provider-neutral RegistryRepository contract used by application services, with in-memory and SQLite adapters.
-- SQLite development/reference persistence adapter for Group, Company, Business, Legal Entity, permission grants, approvals and audit events; foreign keys enforce parent and business-scope integrity.
+- SQLite development/reference persistence adapter for Group, Company, Business, Legal Entity, departments, employees, roles, assignments, planned workforce identities, reporting relationships, permission grants, approvals and audit events.
+- Relational constraints and scope triggers enforce organization references, parent relationships and assignment company/group/business consistency.
 - Explicit transaction boundary for compound grant/revoke/approval plus audit writes; failed transactions roll back persisted data and refresh the adapter read model.
 - Registry application facade for creating Group, Company, Business and Legal Entity records and listing companies/businesses using explicit scope filters.
 - Parent/group consistency checks and duplicate-ID rejection.
@@ -18,7 +19,9 @@
 - Explicit Owner approval for business access grants and Owner-only revocation.
 - Owner-reserved action approval constrained to registered actions and a valid business scope.
 - Audit events for grants, revocations, allowed access and denied access.
-- Approved organization reference constants: nine departments and eight central virtual employees.
+- Deterministic seeding of the approved nine departments and eight central virtual employees, preserving the distinct temporary multi-assignments for EMP-003 and EMP-006.
+- Separate reporting-relationship records for the approved CEO-to-director reporting baseline.
+- Planned workforce principal identity records are separate from role, assignment and permission records; they contain no credentials or authentication sessions.
 
 ## Deliberate boundaries
 
@@ -32,7 +35,7 @@
 - Result: complete foundation unit-test job passed in both runs, including the new SQLite persistence tests.
 - No database, hosting, authentication provider, API framework or deployment topology has been selected.
 - Owner identity is represented by a development-time identifier; production identity authentication and authorization integration remain unimplemented.
-- No live user accounts, agents, credentials, secrets or production data are created.
+- Identity registry rows are marked planned and do not instantiate live user accounts or agents. No credentials, authentication sessions, secrets or production data are created.
 - No legal entity is inferred from a Company or Business record. A Legal Entity record requires a registration evidence reference.
 - This increment does not claim the full Phase 1 acceptance demonstration is complete.
 
@@ -49,4 +52,8 @@
 - Result: 18 tests passed; 0 failures; 0 errors.
 - Coverage includes registry listing and integrity, cross-group rejection, default business isolation, explicit grant, denial across business boundaries, Owner-only revocation, approval-scope validation, audit evidence, and approved organization counts.
 
-The expanded test result has not yet been confirmed by a refreshed GitHub Actions run. The SQLite persistence tests are newly added and have not yet been executed in GitHub Actions. No deployment or production operation is claimed, and full Phase 1 acceptance remains pending.
+**Organization persistence verification**
+- Added tests for reopen durability of departments, employees, roles, assignments, planned workforce identities and reporting relationships.
+- Added tests for atomic rollback of a failed baseline seed, self-reporting rejection and database-level assignment scope integrity.
+- Latest workflow execution for this increment is tracked separately in GitHub Actions; test results are not inferred from earlier commits.
+- No deployment or production operation is claimed, and full Phase 1 acceptance remains pending.

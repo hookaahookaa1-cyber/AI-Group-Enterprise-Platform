@@ -56,3 +56,15 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Regression tests cover unknown employees, assignment scope boundaries, explicit Owner grants, revocation and the integrated SQLite acceptance path.
 - **Remaining RBAC work:** the current domain does not yet define or persist a permission-by-role matrix. Role presence is validated through the assignment, but no permission is inferred from a role title or department. Permission-specific role mappings must be explicitly governed and implemented before claiming complete RBAC enforcement.
 - This is a development-domain control only. Actor identity is still caller-supplied; no production authentication boundary is claimed.
+
+## Owner-Controlled Role-Permission Registry
+
+- Added a separate Role-Permission Grant record; it is distinct from an employee's individual business Permission Grant.
+- A role-permission mapping identifies one registered JobRole, one explicit permission identifier, one Group/Company/Business scope and the Owner approver.
+- Only the Owner may create or revoke a role-permission mapping. Creation and revocation are audited.
+- A mapping cannot be broader than at least one active assignment for that role. Draft, Blocked, Completed and Cancelled assignments cannot establish mapping scope.
+- Effective business access now requires all three independent controls: (1) a registered employee with an active assignment covering the business, (2) an active Owner-approved role-permission mapping for the assigned role and requested permission covering that business, and (3) an active individual employee Permission Grant approved by the Owner.
+- A role mapping or individual grant being revoked immediately denies the corresponding authorization; neither substitutes for the other.
+- No permission is inferred from a role title, department, seniority or reporting relationship. The permission identifiers and mappings must be explicitly registered by the Owner.
+- SQLite reference persistence survives close/reopen for role-permission mappings and revocation state. This remains a development control, not a production authentication boundary.
+- Regression tests cover absent mappings, non-Owner mapping creation, mapping scope broader than assignment, cross-business boundaries, immediate denial after mapping revocation, audit evidence and SQLite reopen persistence.

@@ -25,6 +25,19 @@ class FoundationTests(unittest.TestCase):
         self.registry.register_assignment(Assignment('ASN-002', 'EMP-002', 'ROLE-002', Scope('GRP-001'), AssignmentStatus.ASSIGNED))
         self.registry.register_assignment(Assignment('ASN-003', 'EMP-003', 'ROLE-003', Scope('GRP-001'), AssignmentStatus.ASSIGNED))
         self.access = AccessController(self.repo)
+        for permission, reserved in (
+            ("business:read", False), ("finance.commit", True),
+            ("legal.execute", True), ("contract.bind", True),
+            ("subscription.activate", True), ("strategy.restructure", True),
+            ("production.launch", True),
+        ):
+            self.access.create_permission_definition(
+                permission_id=permission, description=f"Test permission {permission}",
+                owner_reserved=reserved, actor_id="OWNER",
+            )
+            self.access.transition_permission_definition(
+                permission, target="active", actor_id="OWNER",
+            )
         for role_id in ("ROLE-002", "ROLE-003"):
             for permission in ("business:read", "finance.commit", "legal.execute",
                                "contract.bind", "subscription.activate",

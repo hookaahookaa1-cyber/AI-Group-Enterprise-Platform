@@ -92,6 +92,7 @@ class RolePermissionRegistryTests(unittest.TestCase):
         self.repository = SQLiteRegistryRepository(self.repository.database_path)
         self.app = FoundationApplication(self.repository)
         self.assertIn("RPM-A-READ", self.repository.role_permissions)
+        self.assertEqual("active", self.repository.permission_catalog["business:read"].status.value)
         self.app.revoke_role_permission(mapping_id="RPM-A-READ", actor_id="OWNER")
         self.repository.close()
         self.repository = SQLiteRegistryRepository(self.repository.database_path)

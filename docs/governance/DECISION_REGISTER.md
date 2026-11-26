@@ -23,6 +23,12 @@
 | DEC-BASE-006 | No paid services, subscriptions, or billing commitments without Owner approval. | Approved | Owner authority |
 | DEC-BASE-007 | Hosting, database, AI, search and browser providers are not finally selected. | Open | Revalidate at implementation time |
 | DEC-BASE-008 | Legal registration status and jurisdiction-specific retention/privacy rules remain deferred/open. | Deferred / Open | Do not infer legal entities or obligations |
+| DEC-BASE-009 | No central TIA Business Lead / ninth central employee is created; TIA work is assigned within the approved organization and systems. | Approved | Later explicit Owner decision; overrides Organizational Manual §18.1 wording |
+| DEC-BASE-010 | No standalone Contract & Entity Intelligence Agent is created; its required capabilities are embedded in existing systems/workflows. | Approved | Later explicit Owner decision; overrides Appendix A §13.3 proposal |
+| DEC-BASE-011 | The 30 meq/kg REQ-0001 quality condition is permanently cancelled and must not reappear. | Approved | Explicit Owner decision and Architecture Master Register §11 |
+| DEC-BASE-012 | The approved architecture catalogue remains AD-001 through AD-073; AD-012-A is not an additional architecture. | Approved | Architecture Master Register |
+| DEC-BASE-013 | Eight central virtual employees and nine central departments remain the approved baseline; no ninth employee is implied by temporary combined assignments. | Approved | Later explicit Owner decision and approved workforce plan |
+| DEC-BASE-014 | The digital group is not assumed to be a legally registered holding company; operating businesses and legal entities are distinct. | Approved | Organizational Manual §§3, 17; project decisions |
 
 ## Change Record
 

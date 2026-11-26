@@ -1,6 +1,6 @@
 # Phase 1 — Holding Foundation Design
 
-**Status:** Design baseline prepared; implementation not started.  
+**Status:** Design baseline under incremental implementation; full Phase 1 acceptance remains pending.  
 **Depends on:** Phase 0 gate acceptance.
 
 ## 1. Required Foundation Capabilities

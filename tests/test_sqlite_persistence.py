@@ -47,7 +47,7 @@ class SQLitePersistenceTests(unittest.TestCase):
             permission="business:read", business_id="BUS-TIA", approved_by="OWNER",
         )
         app.access.record_owner_approval(ApprovalRecord(
-            "APR-001", "finance.commit", "business:BUS-TIA", "OWNER", True
+            "APR-001", "finance.commit", "business:BUS-TIA", "OWNER", True, "EMP-002", "EMP-002"
         ))
         app.revoke_business_access(grant_id="GR-001", actor_id="OWNER")
         repository.close()
@@ -60,6 +60,8 @@ class SQLitePersistenceTests(unittest.TestCase):
             self.assertIn("LE-001", reopened.legal_entities)
             self.assertFalse(reopened.grants["GR-001"].active)
             self.assertIn("APR-001", reopened.approvals)
+            self.assertEqual("EMP-002", reopened.approvals["APR-001"].preparer_id)
+            self.assertEqual("EMP-002", reopened.approvals["APR-001"].reviewer_id)
             self.assertTrue(any(event.action == "access.grant" for event in reopened.audit_events))
             self.assertTrue(any(event.action == "access.revoke" for event in reopened.audit_events))
             with self.assertRaises(AccessDeniedError):

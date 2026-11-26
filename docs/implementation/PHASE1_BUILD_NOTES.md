@@ -9,6 +9,7 @@
 - Immutable domain records for Group, Company, Business, Legal Entity, Department, Employee, Job/Role, Assignment and explicit Scope.
 - Assignment lifecycle values aligned with the Phase 1 design baseline.
 - In-memory repository adapter for unit tests and early validation.
+- Provider-neutral RegistryRepository contract used by application services, with in-memory and SQLite adapters.
 - SQLite development/reference persistence adapter for Group, Company, Business, Legal Entity, permission grants, approvals and audit events; foreign keys enforce parent and business-scope integrity.
 - Explicit transaction boundary for compound grant/revoke/approval plus audit writes; failed transactions roll back persisted data and refresh the adapter read model.
 - Registry application facade for creating Group, Company, Business and Legal Entity records and listing companies/businesses using explicit scope filters.

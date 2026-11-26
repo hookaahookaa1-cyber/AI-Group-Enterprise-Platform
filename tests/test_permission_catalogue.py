@@ -81,38 +81,54 @@ class PermissionCatalogueTests(unittest.TestCase):
             "finance.commit", target="active", actor_id="OWNER",
         )
         with self.assertRaises(AccessDeniedError):
-            self.app.access.record_owner_approval(ApprovalRecord(
-                "APP-NO-RULE", "finance.commit", "business:B-1", "OWNER", True,
-            ))
+            self.app.create_approval_request(
+                request_id="APR-NO-RULE", action="finance.commit", business_id="B-1",
+                requester_id="E-1", preparer_id="E-PREPARER",
+            )
         self.app.create_authority_rule(
             rule_id="AR-FIN-B1", action="finance.commit",
             scope_key="business:B-1", approver_type="OWNER_ONLY",
             independent_review_required=True, actor_id="OWNER",
         )
         with self.assertRaises(AccessDeniedError):
-            self.app.access.record_owner_approval(ApprovalRecord(
-                "APP-DRAFT-RULE", "finance.commit", "business:B-1", "OWNER", True,
-            ))
+            self.app.create_approval_request(
+                request_id="APR-DRAFT-RULE", action="finance.commit", business_id="B-1",
+                requester_id="E-1", preparer_id="E-PREPARER",
+            )
         self.app.transition_authority_rule(
             "AR-FIN-B1", target="active", actor_id="OWNER",
         )
+        self.app.create_approval_request(
+            request_id="APR-VALID", action="finance.commit", business_id="B-1",
+            requester_id="E-1", preparer_id="E-PREPARER",
+        )
+        self.app.submit_approval_request("APR-VALID", actor_id="E-1")
+        with self.assertRaises(AccessDeniedError):
+            self.app.decide_approval_request(
+                "APR-VALID", approver_id="OWNER", approved=True,
+            )
+        with self.assertRaises(AccessDeniedError):
+            self.app.review_approval_request(
+                "APR-VALID", reviewer_id="E-PREPARER", approved=True,
+            )
+        with self.assertRaises(AccessDeniedError):
+            self.app.create_approval_request(
+                request_id="APR-WRONG-SCOPE", action="finance.commit", business_id="B-2",
+                requester_id="E-1", preparer_id="E-PREPARER",
+            )
+        self.app.review_approval_request(
+            "APR-VALID", reviewer_id="E-REVIEWER", approved=True,
+        )
+        approved = self.app.decide_approval_request(
+            "APR-VALID", approver_id="OWNER", approved=True,
+            reason="Owner approved after independent review",
+        )
+        self.assertEqual("approved", approved.status.value)
         with self.assertRaises(AccessDeniedError):
             self.app.access.record_owner_approval(ApprovalRecord(
-                "APP-MISSING-REVIEW", "finance.commit", "business:B-1", "OWNER", True,
-            ))
-        with self.assertRaises(AccessDeniedError):
-            self.app.access.record_owner_approval(ApprovalRecord(
-                "APP-NO-SOD", "finance.commit", "business:B-1", "OWNER", True,
-                "E-PREPARER", "E-PREPARER",
-            ))
-        with self.assertRaises(AccessDeniedError):
-            self.app.access.record_owner_approval(ApprovalRecord(
-                "APP-WRONG-SCOPE", "finance.commit", "business:B-2", "OWNER", True,
+                "DIRECT-BYPASS", "finance.commit", "business:B-1", "OWNER", True,
                 "E-PREPARER", "E-REVIEWER",
             ))
-        self.app.access.record_owner_approval(ApprovalRecord(
-            "APP-VALID", "finance.commit", "business:B-1", "OWNER", True, "E-PREPARER", "E-REVIEWER",
-        ))
 
     def test_only_owner_can_manage_authority_rules_and_delegation_is_not_enabled(self):
         self._define("finance.commit", owner_reserved=True)
@@ -137,18 +153,6 @@ class PermissionCatalogueTests(unittest.TestCase):
         self.app.transition_permission_definition(
             "finance.commit", target="active", actor_id="OWNER",
         )
-        self.app.grant_role_permission(
-            mapping_id="RPM-FIN", role_id="R-1", permission="finance.commit",
-            scope=Scope("G-1", "C-1", "B-1"), approved_by="OWNER",
-        )
-        self.app.grant_business_access(
-            grant_id="GR-FIN", subject_id="E-1", permission="finance.commit",
-            business_id="B-1", approved_by="OWNER",
-        )
-        with self.assertRaises(AccessDeniedError):
-            self.app.check_business_access(
-                actor_id="E-1", permission="finance.commit", business_id="B-1",
-            )
         self.app.create_authority_rule(
             rule_id="AR-FIN-B1", action="finance.commit",
             scope_key="business:B-1", approver_type="OWNER_ONLY",
@@ -157,9 +161,18 @@ class PermissionCatalogueTests(unittest.TestCase):
         self.app.transition_authority_rule(
             "AR-FIN-B1", target="active", actor_id="OWNER",
         )
-        self.app.access.record_owner_approval(ApprovalRecord(
-            "APP-FIN", "finance.commit", "business:B-1", "OWNER", True, "E-PREPARER", "E-REVIEWER",
-        ))
+        self.app.create_approval_request(
+            request_id="APR-FIN", action="finance.commit", business_id="B-1",
+            requester_id="E-1", preparer_id="E-PREPARER",
+        )
+        self.app.submit_approval_request("APR-FIN", actor_id="E-1")
+        self.app.review_approval_request(
+            "APR-FIN", reviewer_id="E-REVIEWER", approved=True,
+        )
+        self.app.decide_approval_request(
+            "APR-FIN", approver_id="OWNER", approved=True,
+            reason="Owner approval recorded",
+        )
         self.app.check_business_access(
             actor_id="E-1", permission="finance.commit", business_id="B-1",
         )

@@ -1,3 +1,4 @@
+from permission_fixtures import seed_permission_catalogue
 import tempfile
 import unittest
 from pathlib import Path
@@ -85,7 +86,7 @@ class PhaseOneEndToEndTraceTests(unittest.TestCase):
             repository.close()
             reopened = SQLiteRegistryRepository(database)
             try:
-                reopened_app = FoundationApplication(reopened)
+                reopened_app = FoundationApplication(repository)
                 persisted = reopened_app.audit_history(
                     correlation_id="phase1-operation-001"
                 )

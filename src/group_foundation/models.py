@@ -137,3 +137,21 @@ class PermissionDefinition:
     owner_reserved: bool
     status: PermissionStatus
     approved_by: str
+
+
+class AuthorityRuleStatus(StrEnum):
+    DRAFT = "draft"
+    ACTIVE = "active"
+    RETIRED = "retired"
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalAuthorityRule:
+    """Scoped approval rule; this increment supports explicit Owner-only authority."""
+    rule_id: str
+    action: str
+    scope_key: str
+    approver_type: str
+    independent_review_required: bool
+    status: AuthorityRuleStatus
+    approved_by: str

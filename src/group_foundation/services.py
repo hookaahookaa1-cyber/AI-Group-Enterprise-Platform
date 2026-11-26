@@ -528,6 +528,11 @@ class AccessController:
             raise AccessDeniedError("No active Owner-approved authority rule covers this action and business scope")
         if authority_rule.approver_type != "OWNER_ONLY":
             raise AccessDeniedError("Configured approver type is not supported by this authorization adapter")
+        if authority_rule.independent_review_required:
+            if not approval.preparer_id or not approval.reviewer_id:
+                raise AccessDeniedError("Authority rule requires recorded preparer and independent reviewer")
+            if len({approval.preparer_id, approval.reviewer_id, approval.approver_id}) != 3:
+                raise AccessDeniedError("Preparer, reviewer and final approver must be three distinct principals")
         with self.repository.transaction():
             self.repository.add_approval(approval)
             self.repository.append_audit(AuditEvent(

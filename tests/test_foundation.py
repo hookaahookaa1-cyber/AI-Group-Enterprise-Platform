@@ -1,7 +1,7 @@
 import unittest
 
 from group_foundation.errors import AccessDeniedError, InvalidRecordError
-from group_foundation.models import Assignment, AssignmentStatus, Business, Company, Employee, Group, JobRole, LegalEntity, Scope
+from group_foundation.models import Assignment, AssignmentStatus, Business, Company, Employee, Group, JobRole, LegalEntity, RolePermissionGrant, Scope
 from group_foundation.repository import (
     ApprovalRecord,
     InMemoryRegistryRepository,
@@ -25,6 +25,14 @@ class FoundationTests(unittest.TestCase):
         self.registry.register_assignment(Assignment('ASN-002', 'EMP-002', 'ROLE-002', Scope('GRP-001'), AssignmentStatus.ASSIGNED))
         self.registry.register_assignment(Assignment('ASN-003', 'EMP-003', 'ROLE-003', Scope('GRP-001'), AssignmentStatus.ASSIGNED))
         self.access = AccessController(self.repo)
+        for role_id in ("ROLE-002", "ROLE-003"):
+            for permission in ("business:read", "finance.commit", "legal.execute",
+                               "contract.bind", "subscription.activate",
+                               "strategy.restructure", "production.launch"):
+                self.access.grant_role_permission(RolePermissionGrant(
+                    f"RPM-{role_id}-{permission}", role_id, permission,
+                    Scope("GRP-001"), "OWNER"
+                ))
 
     def test_business_records_can_exist_without_legal_entity(self):
         self.assertIn("BUS-A", self.repo.businesses)

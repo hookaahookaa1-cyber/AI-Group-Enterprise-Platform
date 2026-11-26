@@ -32,6 +32,8 @@ class ApprovalRecord:
     scope_key: str
     approver_id: str
     approved: bool
+    preparer_id: str | None = None
+    reviewer_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

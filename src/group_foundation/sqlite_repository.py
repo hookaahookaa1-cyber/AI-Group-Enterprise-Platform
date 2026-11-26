@@ -13,7 +13,7 @@ from typing import Iterator
 
 from .errors import DuplicateRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus)
 from .repository import (
     ApprovalRecord, AuditEvent, InMemoryRegistryRepository, PermissionGrant, RolePermissionGrant,
 )
@@ -65,6 +65,15 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 jurisdiction TEXT NOT NULL,
                 registration_evidence_ref TEXT NOT NULL,
                 FOREIGN KEY(company_id) REFERENCES companies(company_id)
+            );
+            CREATE TABLE IF NOT EXISTS approval_authority_rules (
+                rule_id TEXT PRIMARY KEY,
+                action TEXT NOT NULL,
+                scope_key TEXT NOT NULL,
+                approver_type TEXT NOT NULL,
+                independent_review_required INTEGER NOT NULL,
+                status TEXT NOT NULL,
+                approved_by TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS permission_catalog (
                 permission_id TEXT PRIMARY KEY,
@@ -287,6 +296,13 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 row["group_id"], row["relationship_type"], bool(row["active"]),
             )
             self.reporting_relationships[item.relationship_id] = item
+        for row in self._connection.execute("SELECT * FROM approval_authority_rules"):
+            item = ApprovalAuthorityRule(
+                row["rule_id"], row["action"], row["scope_key"], row["approver_type"],
+                bool(row["independent_review_required"]), AuthorityRuleStatus(row["status"]),
+                row["approved_by"],
+            )
+            self.authority_rules[item.rule_id] = item
         for row in self._connection.execute("SELECT * FROM permission_catalog"):
             item = PermissionDefinition(
                 row["permission_id"], row["description"], bool(row["owner_reserved"]),
@@ -428,6 +444,31 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         except sqlite3.IntegrityError as error:
             self._raise_integrity(error, record.relationship_id)
         super().add_reporting_relationship(record)
+
+    def add_authority_rule(self, rule: ApprovalAuthorityRule) -> None:
+        try:
+            self._connection.execute(
+                "INSERT INTO approval_authority_rules VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (rule.rule_id, rule.action, rule.scope_key, rule.approver_type,
+                 int(rule.independent_review_required), rule.status.value, rule.approved_by),
+            )
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, rule.rule_id)
+        super().add_authority_rule(rule)
+
+    def update_authority_rule(self, rule: ApprovalAuthorityRule) -> None:
+        cursor = self._connection.execute(
+            """UPDATE approval_authority_rules
+               SET action = ?, scope_key = ?, approver_type = ?,
+                   independent_review_required = ?, status = ?, approved_by = ?
+               WHERE rule_id = ?""",
+            (rule.action, rule.scope_key, rule.approver_type,
+             int(rule.independent_review_required), rule.status.value,
+             rule.approved_by, rule.rule_id),
+        )
+        if cursor.rowcount == 0:
+            raise RecordNotFoundError(f"Authority rule not found: {rule.rule_id}")
+        super().update_authority_rule(rule)
 
     def add_permission_definition(self, definition: PermissionDefinition) -> None:
         try:

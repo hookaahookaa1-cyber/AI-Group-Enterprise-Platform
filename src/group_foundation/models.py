@@ -155,3 +155,12 @@ class ApprovalAuthorityRule:
     independent_review_required: bool
     status: AuthorityRuleStatus
     approved_by: str
+
+
+class ApprovalRequestStatus(StrEnum):
+    DRAFT = "draft"
+    SUBMITTED = "submitted"
+    REVIEWED = "reviewed"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    WITHDRAWN = "withdrawn"

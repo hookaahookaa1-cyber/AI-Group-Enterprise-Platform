@@ -619,7 +619,7 @@ class AccessController:
         if not approved and not reason.strip():
             raise InvalidRecordError("A final rejection requires a reason")
         if approved:
-            self.record_owner_approval(ApprovalRecord(
+            self._record_owner_approval(ApprovalRecord(
                 f"approval:{request_id}", request.action, request.scope_key,
                 approver_id, True, request.preparer_id, request.reviewer_id,
             ))
@@ -661,6 +661,9 @@ class AccessController:
         return updated
 
     def record_owner_approval(self, approval: ApprovalRecord) -> None:
+        raise AccessDeniedError("Owner approvals must be completed through the approval request workflow")
+
+    def _record_owner_approval(self, approval: ApprovalRecord) -> None:
         if approval.approver_id != self.owner_id or not approval.approved:
             raise AccessDeniedError("A valid explicit Owner approval is required")
         prefix = "business:"

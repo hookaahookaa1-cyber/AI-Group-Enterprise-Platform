@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from .correlation import current_correlation_id
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule)
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus)
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,6 +34,23 @@ class ApprovalRecord:
     approved: bool
     preparer_id: str | None = None
     reviewer_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalRequest:
+    request_id: str
+    action: str
+    scope_key: str
+    requester_id: str
+    preparer_id: str
+    status: ApprovalRequestStatus
+    reviewer_id: str | None = None
+    reviewer_outcome: str | None = None
+    approver_id: str | None = None
+    decision_reason: str = ""
+    evidence_refs: tuple[str, ...] = ()
+    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,6 +85,7 @@ class RegistryRepository(Protocol):
     permission_catalog: dict[str, PermissionDefinition]
     authority_rules: dict[str, ApprovalAuthorityRule]
     approvals: dict[str, ApprovalRecord]
+    approval_requests: dict[str, ApprovalRequest]
     audit_events: list[AuditEvent]
     decisions: dict
     policies: dict
@@ -94,6 +112,8 @@ class RegistryRepository(Protocol):
     def revoke_role_permission(self, mapping_id: str) -> None: ...
     def revoke_grant(self, grant_id: str) -> None: ...
     def add_approval(self, approval: ApprovalRecord) -> None: ...
+    def add_approval_request(self, request: ApprovalRequest) -> None: ...
+    def update_approval_request(self, request: ApprovalRequest) -> None: ...
     def append_audit(self, event: AuditEvent) -> None: ...
     def list_audit_events(self, *, correlation_id: str | None = None, resource_type: str | None = None, resource_id: str | None = None) -> tuple[AuditEvent, ...]: ...
     def add_decision(self, record) -> None: ...
@@ -121,6 +141,7 @@ class InMemoryRegistryRepository:
         self.permission_catalog: dict[str, PermissionDefinition] = {}
         self.authority_rules: dict[str, ApprovalAuthorityRule] = {}
         self.approvals: dict[str, ApprovalRecord] = {}
+        self.approval_requests: dict[str, ApprovalRequest] = {}
         self.audit_events: list[AuditEvent] = []
         self.decisions: dict = {}
         self.policies: dict = {}
@@ -215,6 +236,15 @@ class InMemoryRegistryRepository:
         if grant is None:
             raise RecordNotFoundError(f"Grant not found: {grant_id}")
         self.grants[grant_id] = replace(grant, active=False)
+
+    def add_approval_request(self, request: ApprovalRequest) -> None:
+        self._add(self.approval_requests, request.request_id, request)
+
+    def update_approval_request(self, request: ApprovalRequest) -> None:
+        from .errors import RecordNotFoundError
+        if request.request_id not in self.approval_requests:
+            raise RecordNotFoundError(f"Approval request not found: {request.request_id}")
+        self.approval_requests[request.request_id] = request
 
     def add_approval(self, approval: ApprovalRecord) -> None:
         self._add(self.approvals, approval.approval_id, approval)

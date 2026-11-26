@@ -5,7 +5,7 @@ This tracker records actual implementation status. A phase is not complete until
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
-| 1 | Holding Foundation | In Progress — Integrated Phase 1 Acceptance Scenario Passed; 26 GitHub Actions Tests Passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
+| 1 | Holding Foundation | In Progress — Decision/Policy Registry and audit metadata implemented; 32 GitHub Actions tests passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
@@ -17,4 +17,4 @@ This tracker records actual implementation status. A phase is not complete until
 ## Build Evidence
 For each phase, record: build version, commit SHA, environment, test run IDs, results, defects, accepted risks, evidence links, approver, and date.
 
-Current verified state: Phase 0 Owner gate accepted. Phase 1 registry, SQLite reference persistence, and organization/workforce persistence source files plus tests are committed on a dedicated work branch. The initial 9-test baseline passed in GitHub Actions run 45876946208 on Python 3.12. The expanded 18-test suite passed in an isolated Python 3.13 development runner. The SQLite persistence tests passed in GitHub Actions runs 45879445964 (push) and 45879449949 (pull request), Python 3.12. The approved nine departments and eight workforce identities are represented as planned records; no live agents or login accounts are created. The 26-test foundation suite, including the integrated minimum Phase 1 acceptance scenario, passed on GitHub Actions Python 3.12 in push run 45880712601 and pull request run 45880719096. Full phase gate and Owner acceptance remain pending. SQLite is not the production database decision; deployment and production operation are not claimed.
+Current verified state: Phase 0 Owner gate accepted. Phase 1 now includes registry and organization/workforce persistence plus a Decision Registry, Policy Registry and audit timestamp/correlation support. GitHub Actions push run 45884564486 and pull request run 45884573148 passed on Python 3.12 with 32 tests, including additive migration of a legacy audit schema. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed.

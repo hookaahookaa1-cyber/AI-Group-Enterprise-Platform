@@ -34,13 +34,19 @@ class FoundationApplication:
         self.access = AccessController(self.repository)
         self.identity_lifecycle = IdentityLifecycleService(self.repository)
         self.governance = DecisionPolicyService(self.repository)
-        self.identity_bindings = (
-            SQLiteIdentityBindingStore(self.repository.connection)
-            if hasattr(self.repository, "connection")
-            else InMemoryIdentityBindingStore()
-        )
-        self.sessions = (SQLiteIdentitySessionStore(self.repository.connection)
-                         if hasattr(self.repository, 'connection') else InMemoryIdentitySessionStore())
+        if hasattr(self.repository, "connection"):
+            self.identity_bindings = SQLiteIdentityBindingStore(self.repository.connection)
+            self.sessions = SQLiteIdentitySessionStore(self.repository.connection)
+        else:
+            # Reuse process-local adapters when multiple facades share one repository.
+            self.identity_bindings = getattr(self.repository, "_identity_binding_store", None)
+            if self.identity_bindings is None:
+                self.identity_bindings = InMemoryIdentityBindingStore()
+                setattr(self.repository, "_identity_binding_store", self.identity_bindings)
+            self.sessions = getattr(self.repository, "_identity_session_store", None)
+            if self.sessions is None:
+                self.sessions = InMemoryIdentitySessionStore()
+                setattr(self.repository, "_identity_session_store", self.sessions)
         self.authentication = None
         if credential_verifier is not None or expected_issuer is not None or expected_audience is not None:
             if credential_verifier is None or not expected_issuer or not expected_audience:

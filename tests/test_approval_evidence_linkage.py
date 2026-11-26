@@ -115,6 +115,22 @@ class ApprovalEvidenceLinkageTests(unittest.TestCase):
         with self.assertRaises(AccessDeniedError):
             self.app.submit_approval_request("APR-1", actor_id="EMP-REQUESTER")
 
+    def test_requester_cannot_submit_evidence_uploaded_by_another_employee(self):
+        self.app.create_approval_request(
+            request_id="APR-4", action="finance.commit", business_id="B-1",
+            requester_id="EMP-REQUESTER", preparer_id="EMP-PREPARER",
+        )
+        verified = self._register(
+            evidence_id="EV-6", resource_id="APR-4", uploader="EMP-OTHER",
+        )
+        from dataclasses import replace
+        request = self.repository.approval_requests["APR-4"]
+        self.repository.update_approval_request(replace(
+            request, evidence_refs=(verified.evidence_ref,),
+        ))
+        with self.assertRaises(AccessDeniedError):
+            self.app.submit_approval_request("APR-4", actor_id="EMP-REQUESTER")
+
     def test_unregistered_evidence_scheme_reference_cannot_be_submitted(self):
         self.app.withdraw_approval_request(
             "APR-1", actor_id="EMP-REQUESTER", reason="reset test request",

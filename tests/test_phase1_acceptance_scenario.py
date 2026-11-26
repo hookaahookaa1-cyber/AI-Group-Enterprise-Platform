@@ -17,6 +17,7 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
             database = Path(directory) / "phase1-acceptance.sqlite3"
             repository = SQLiteRegistryRepository(database)
             app = FoundationApplication(repository)
+            seed_permission_catalogue(app)
 
             # One organizational company, two distinct operating businesses.
             app.create_group("GRP-ACCEPT", "Acceptance Group")

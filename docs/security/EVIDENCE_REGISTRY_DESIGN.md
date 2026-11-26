@@ -17,3 +17,13 @@ Provide a provider-neutral metadata registry for evidence attached to approval r
 - No HTTP multipart upload, virus scanner, production object storage, retention/immutability policy, encryption/key-management integration, external URL fetcher or evidence download API is implemented.
 - Existing approval-request evidence references remain backward-compatible opaque references; this increment does not silently treat legacy references as verified files.
 - SQLite stores metadata only, not file bytes. Production use requires an approved durable content-store adapter and operational controls.
+
+
+## Approval Workflow Linkage — Follow-up Increment
+
+- A requester may attach a registered evidence reference only while the approval request is Draft.
+- The evidence record must exist, be marked `INTEGRITY_VERIFIED`, be uploaded by the requester, and be registered against that exact approval-request ID.
+- Submission, independent review and final Owner decision revalidate every `evidence://` reference against the current registry status and target request.
+- Unknown `evidence://` references and registered evidence with failed/unverified integrity are denied from workflow progression.
+- Legacy non-`evidence://` references remain backward-compatible opaque references. They are not interpreted as registered or integrity-verified file evidence.
+- Attachment is audited and the reference persists with the approval request in SQLite.

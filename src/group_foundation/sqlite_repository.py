@@ -112,6 +112,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 business_id TEXT NOT NULL,
                 approver_id TEXT NOT NULL,
                 approved INTEGER NOT NULL,
+                preparer_id TEXT,
+                reviewer_id TEXT,
                 FOREIGN KEY(business_id) REFERENCES businesses(business_id)
             );
             CREATE TABLE IF NOT EXISTS audit_events (
@@ -213,6 +215,11 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             END;
             """
         )
+        approval_columns = {row["name"] for row in self._connection.execute("PRAGMA table_info(approvals)")}
+        if "preparer_id" not in approval_columns:
+            self._connection.execute("ALTER TABLE approvals ADD COLUMN preparer_id TEXT")
+        if "reviewer_id" not in approval_columns:
+            self._connection.execute("ALTER TABLE approvals ADD COLUMN reviewer_id TEXT")
         # Additive migration: existing Phase 1 databases gain audit metadata in place.
         audit_columns = {row["name"] for row in self._connection.execute("PRAGMA table_info(audit_events)")}
         if "occurred_at" not in audit_columns:
@@ -246,6 +253,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 self.reporting_relationships.clear()
                 self.grants.clear()
                 self.role_permissions.clear()
+                self.permission_catalog.clear()
+                self.authority_rules.clear()
                 self.approvals.clear()
                 self.audit_events.clear()
                 self.decisions.clear()
@@ -320,7 +329,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             item = PermissionGrant(row["grant_id"], row["subject_id"], row["permission"], row["business_id"], row["approved_by"], bool(row["active"]))
             self.grants[item.grant_id] = item
         for row in self._connection.execute("SELECT * FROM approvals"):
-            item = ApprovalRecord(row["approval_id"], row["action"], row["scope_key"], row["approver_id"], bool(row["approved"]))
+            item = ApprovalRecord(row["approval_id"], row["action"], row["scope_key"], row["approver_id"], bool(row["approved"]), row["preparer_id"], row["reviewer_id"])
             self.approvals[item.approval_id] = item
         for row in self._connection.execute("SELECT * FROM decisions"):
             item = DecisionRecord(
@@ -536,9 +545,12 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         business_id = approval.scope_key.removeprefix("business:")
         try:
             self._connection.execute(
-                "INSERT INTO approvals VALUES (?, ?, ?, ?, ?, ?)",
+                """INSERT INTO approvals
+                   (approval_id, action, scope_key, business_id, approver_id, approved, preparer_id, reviewer_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 (approval.approval_id, approval.action, approval.scope_key,
-                 business_id, approval.approver_id, int(approval.approved)),
+                 business_id, approval.approver_id, int(approval.approved),
+                 approval.preparer_id, approval.reviewer_id),
             )
         except sqlite3.IntegrityError as error:
             self._raise_integrity(error, approval.approval_id)

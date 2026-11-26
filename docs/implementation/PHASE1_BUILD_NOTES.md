@@ -164,3 +164,14 @@
 - Added tests for non-Owner denial, Draft denial, activation, retirement, Owner-reserved approval, and catalogue persistence across SQLite reopen.
 - GitHub Actions run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45899588419 — Python 3.12, **57 tests passed**, 0 failures, 0 errors.
 - Test-only permission fixtures are not production seed data. No default operational permission matrix has been approved or installed.
+
+## Approval Authority Registry
+
+- Added immutable `ApprovalAuthorityRule` records and `AuthorityRuleStatus` lifecycle, repository operations, SQLite schema/persistence and application facade operations.
+- Rules bind an Active Owner-reserved permission to an exact registered business scope. Rules begin Draft and only the Owner may activate or retire them; retirement requires a reason.
+- Only `OWNER_ONLY` approver type is supported. Attempts to register delegated/role-based approver types are rejected pending explicit Owner-approved delegation policy.
+- `record_owner_approval` now requires a matching Active authority rule for the exact action and business. If independent review is required, preparer and reviewer must be registered employees and must be distinct from each other and the final Owner approver.
+- Approval evidence stores preparer and reviewer IDs; SQLite adds these columns through an additive migration and persists authority rules across reopen.
+- Tests cover missing/draft/wrong-scope rules, non-Owner administration, rejection of unsupported delegation, independent-review evidence and separation of duties, plus SQLite persistence.
+- GitHub Actions: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45900568658 — Python 3.12, **60 tests passed**, 0 failures, 0 errors.
+- Test-only authority fixtures are explicitly non-production defaults. No role-based authority matrix has been created.

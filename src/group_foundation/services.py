@@ -5,7 +5,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant)
 from .repository import ApprovalRecord, AuditEvent, PermissionGrant, RegistryRepository
 
 OWNER_RESERVED_ACTIONS = frozenset({
@@ -241,6 +241,76 @@ class AccessController:
                 return True
         return False
 
+    def _role_mapping_covers_business(self, mapping: RolePermissionGrant, business: Business) -> bool:
+        scope = mapping.scope
+        return (
+            scope.group_id == business.group_id
+            and (scope.company_id is None or scope.company_id == business.company_id)
+            and (scope.business_id is None or scope.business_id == business.business_id)
+        )
+
+    def grant_role_permission(self, mapping: RolePermissionGrant) -> None:
+        if mapping.approved_by != self.owner_id:
+            raise AccessDeniedError("Role-permission mappings require explicit Owner approval")
+        if not mapping.permission.strip():
+            raise InvalidRecordError("A permission identifier is required")
+        if mapping.role_id not in self.repository.roles:
+            raise RecordNotFoundError(f"Role not found: {mapping.role_id}")
+        if mapping.scope.group_id not in self.repository.groups:
+            raise RecordNotFoundError(f"Group not found: {mapping.scope.group_id}")
+        if mapping.scope.company_id is not None:
+            company = self.repository.companies.get(mapping.scope.company_id)
+            if company is None:
+                raise RecordNotFoundError(f"Company not found: {mapping.scope.company_id}")
+            if company.group_id != mapping.scope.group_id:
+                raise InvalidRecordError("Role permission company must belong to its group")
+        if mapping.scope.business_id is not None:
+            business = self.repository.businesses.get(mapping.scope.business_id)
+            if business is None:
+                raise RecordNotFoundError(f"Business not found: {mapping.scope.business_id}")
+            if business.group_id != mapping.scope.group_id:
+                raise InvalidRecordError("Role permission business must belong to its group")
+            if mapping.scope.company_id and business.company_id != mapping.scope.company_id:
+                raise InvalidRecordError("Role permission business must belong to its company")
+        with self.repository.transaction():
+            self.repository.add_role_permission(mapping)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:role-permission:{mapping.mapping_id}",
+                actor_id=mapping.approved_by, action="role_permission.grant",
+                resource_type="role_permission", resource_id=mapping.mapping_id,
+                scope_key=(f"business:{mapping.scope.business_id}" if mapping.scope.business_id
+                           else f"company:{mapping.scope.company_id}" if mapping.scope.company_id
+                           else f"group:{mapping.scope.group_id}"),
+                outcome="approved",
+            ))
+
+    def revoke_role_permission(self, mapping_id: str, actor_id: str) -> None:
+        if actor_id != self.owner_id:
+            raise AccessDeniedError("Only the Owner may revoke a role-permission mapping")
+        with self.repository.transaction():
+            self.repository.revoke_role_permission(mapping_id)
+            mapping = self.repository.role_permissions[mapping_id]
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:role-permission-revoke:{mapping_id}",
+                actor_id=actor_id, action="role_permission.revoke",
+                resource_type="role_permission", resource_id=mapping_id,
+                scope_key=f"group:{mapping.scope.group_id}", outcome="revoked",
+            ))
+
+    def _has_role_permission(self, employee_id: str, permission: str, business: Business) -> bool:
+        assigned_roles = {
+            assignment.role_id for assignment in self.repository.assignments.values()
+            if assignment.employee_id == employee_id
+            and self._assignment_covers_business(assignment, business)
+            and assignment.role_id in self.repository.roles
+        }
+        return any(
+            mapping.active and mapping.role_id in assigned_roles
+            and mapping.permission == permission
+            and self._role_mapping_covers_business(mapping, business)
+            for mapping in self.repository.role_permissions.values()
+        )
+
     def grant_business_access(self, grant: PermissionGrant) -> None:
         if not grant.subject_id or not grant.business_id or not grant.approved_by:
             raise InvalidRecordError("Grant subject, business scope and approver are required")
@@ -260,6 +330,10 @@ class AccessController:
         if not self._has_active_assignment(grant.subject_id, business):
             raise AccessDeniedError(
                 "Access grant exceeds the employee's active assignment scope"
+            )
+        if not self._has_role_permission(grant.subject_id, grant.permission, business):
+            raise AccessDeniedError(
+                "No Owner-approved role-permission mapping covers this permission and business"
             )
         if grant.approved_by != self.owner_id:
             raise AccessDeniedError("Business access grants require explicit Owner approval")
@@ -324,6 +398,15 @@ class AccessController:
                 outcome="denied", reason="No active role assignment covers this business scope",
             ))
             raise AccessDeniedError("Access denied: no active assignment for this business scope")
+
+        if not self._has_role_permission(actor_id, permission, self.repository.businesses[business_id]):
+            self.repository.append_audit(AuditEvent(
+                event_id=f"authz-denied:role-permission:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                actor_id=actor_id, action=permission, resource_type="business",
+                resource_id=business_id, scope_key=self.scope_key(business_id),
+                outcome="denied", reason="No active Owner-approved role-permission mapping covers this action",
+            ))
+            raise AccessDeniedError("Access denied: assigned role is not authorized for this permission")
 
         actor_identity = next(
             (item for item in self.repository.identities.values()

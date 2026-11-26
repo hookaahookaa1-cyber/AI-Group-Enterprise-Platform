@@ -173,6 +173,14 @@ class PermissionCatalogueTests(unittest.TestCase):
             "APR-FIN", approver_id="OWNER", approved=True,
             reason="Owner approval recorded",
         )
+        self.app.grant_role_permission(
+            mapping_id="RPM-FIN", role_id="R-1", permission="finance.commit",
+            scope=Scope("G-1", "C-1", "B-1"), approved_by="OWNER",
+        )
+        self.app.grant_business_access(
+            grant_id="GR-FIN", subject_id="E-1", permission="finance.commit",
+            business_id="B-1", approved_by="OWNER",
+        )
         self.app.check_business_access(
             actor_id="E-1", permission="finance.commit", business_id="B-1",
         )

@@ -142,6 +142,7 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
     def test_inactive_workforce_identity_is_denied_after_authentication(self):
         from dataclasses import replace
         from group_foundation.errors import AccessDeniedError
+        from group_foundation.models import IdentityStatus
         self.repo.update_identity(replace(
             self.repo.identities["PRINCIPAL-1"], status=IdentityStatus.SUSPENDED
         ))
@@ -325,6 +326,8 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             owner_context, employee_id="EMP-1"
         )
         self.assertEqual(2, len(sessions))
+        self.assertTrue(all(not hasattr(item, "subject") for item in sessions))
+        self.assertTrue(all(not hasattr(item, "issuer") for item in sessions))
         revoked = owner_app.revoke_employee_sessions_as_owner(
             owner_context, employee_id="EMP-1", reason="account containment"
         )

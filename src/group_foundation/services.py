@@ -5,7 +5,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus)
 from .repository import ApprovalRecord, AuditEvent, PermissionGrant, RegistryRepository
 
 OWNER_RESERVED_ACTIONS = frozenset({
@@ -266,11 +266,70 @@ class AccessController:
             return False
         return True
 
+    def create_permission_definition(
+        self, *, permission_id: str, description: str,
+        owner_reserved: bool, actor_id: str,
+    ) -> PermissionDefinition:
+        if actor_id != self.owner_id:
+            raise AccessDeniedError("Only the Owner may register permission catalogue entries")
+        if not permission_id.strip() or not description.strip():
+            raise InvalidRecordError("Permission identifier and description are required")
+        definition = PermissionDefinition(
+            permission_id, description, bool(owner_reserved),
+            PermissionStatus.DRAFT, actor_id,
+        )
+        with self.repository.transaction():
+            self.repository.add_permission_definition(definition)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:permission-catalog:create:{permission_id}",
+                actor_id=actor_id, action="permission_catalog.create",
+                resource_type="permission_definition", resource_id=permission_id,
+                scope_key="governance:permission_catalog", outcome="draft",
+            ))
+        return definition
+
+    def transition_permission_definition(
+        self, permission_id: str, *, target: PermissionStatus | str,
+        actor_id: str, reason: str = "",
+    ) -> PermissionDefinition:
+        if actor_id != self.owner_id:
+            raise AccessDeniedError("Only the Owner may activate or retire permissions")
+        current = self.repository.permission_catalog.get(permission_id)
+        if current is None:
+            raise RecordNotFoundError(f"Permission not found: {permission_id}")
+        target = PermissionStatus(target)
+        allowed = {
+            PermissionStatus.DRAFT: {PermissionStatus.ACTIVE, PermissionStatus.RETIRED},
+            PermissionStatus.ACTIVE: {PermissionStatus.RETIRED},
+            PermissionStatus.RETIRED: set(),
+        }
+        if target not in allowed[PermissionStatus(current.status)]:
+            raise InvalidRecordError(
+                f"Invalid permission transition: {PermissionStatus(current.status).value} -> {target.value}"
+            )
+        if target == PermissionStatus.RETIRED and not reason.strip():
+            raise InvalidRecordError("A retirement reason is required")
+        from dataclasses import replace
+        updated = replace(current, status=target, approved_by=actor_id)
+        with self.repository.transaction():
+            self.repository.update_permission_definition(updated)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:permission-catalog:{permission_id}:{target.value}:{uuid4().hex}",
+                actor_id=actor_id, action="permission_catalog.transition",
+                resource_type="permission_definition", resource_id=permission_id,
+                scope_key="governance:permission_catalog", outcome=target.value,
+                reason=reason,
+            ))
+        return updated
+
     def grant_role_permission(self, mapping: RolePermissionGrant) -> None:
         if mapping.approved_by != self.owner_id:
             raise AccessDeniedError("Role-permission mappings require explicit Owner approval")
         if not mapping.permission.strip():
             raise InvalidRecordError("A permission identifier is required")
+        definition = self.repository.permission_catalog.get(mapping.permission)
+        if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
+            raise AccessDeniedError("Role mappings require an active permission catalogue entry")
         if mapping.role_id not in self.repository.roles:
             raise RecordNotFoundError(f"Role not found: {mapping.role_id}")
         if not any(
@@ -339,6 +398,9 @@ class AccessController:
     def grant_business_access(self, grant: PermissionGrant) -> None:
         if not grant.subject_id or not grant.business_id or not grant.approved_by:
             raise InvalidRecordError("Grant subject, business scope and approver are required")
+        definition = self.repository.permission_catalog.get(grant.permission)
+        if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
+            raise AccessDeniedError("Individual grants require an active permission catalogue entry")
         business = self.repository.businesses.get(grant.business_id)
         if business is None:
             raise RecordNotFoundError(f"Business not found: {grant.business_id}")
@@ -393,8 +455,11 @@ class AccessController:
         business_id = approval.scope_key[len(prefix):]
         if not business_id or business_id not in self.repository.businesses:
             raise RecordNotFoundError("Approval business scope does not exist")
-        if approval.action not in OWNER_RESERVED_ACTIONS:
-            raise InvalidRecordError("Approval action is not a registered Owner-reserved action")
+        definition = self.repository.permission_catalog.get(approval.action)
+        if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
+            raise InvalidRecordError("Approval action is not an active catalogue permission")
+        if not definition.owner_reserved:
+            raise InvalidRecordError("Approval action is not classified as Owner-reserved")
         with self.repository.transaction():
             self.repository.add_approval(approval)
             self.repository.append_audit(AuditEvent(
@@ -407,6 +472,9 @@ class AccessController:
     def require(self, actor_id: str, permission: str, business_id: str) -> None:
         if business_id not in self.repository.businesses:
             raise RecordNotFoundError(f"Business not found: {business_id}")
+        definition = self.repository.permission_catalog.get(permission)
+        if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
+            raise AccessDeniedError("Permission is missing from the active permission catalogue")
         if actor_id not in self.repository.employees:
             self.repository.append_audit(AuditEvent(
                 event_id=f"authz-denied:unknown-employee:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
@@ -462,7 +530,7 @@ class AccessController:
             ))
             raise AccessDeniedError("Access denied: no active grant for this business scope")
 
-        if permission in OWNER_RESERVED_ACTIONS:
+        if definition.owner_reserved:
             approved = any(
                 item.action == permission and item.scope_key == self.scope_key(business_id)
                 and item.approver_id == self.owner_id and item.approved

@@ -1,6 +1,6 @@
 # Phase 1 — Holding Foundation Design
 
-**Status:** Design baseline prepared; implementation not started.  
+**Status:** Design baseline under incremental implementation. Decision/Policy Registry and audit timestamp/correlation support are implemented in the Phase 1 work branch; full Phase 1 acceptance remains pending.  
 **Depends on:** Phase 0 gate acceptance.
 
 ## 1. Required Foundation Capabilities
@@ -61,6 +61,8 @@ Each decision record should include:
 
 Audit events should be append-oriented and include actor, action, resource, scope, timestamp, outcome, correlation reference and reason where available. Secret values must never be written to logs.
 
+Decision lifecycle is separate from ApprovalRecord workflow: Draft → Submitted → Under Review → Approved / Rejected / Deferred, with controlled withdrawal and supersession. Final approval/rejection requires Owner authority. A new decision may supersede only an approved decision in the same scope, and its version increments from the superseded record. Policy lifecycle is Draft → Active / Retired, Active → Inactive / Retired, and Inactive → Active / Retired; lifecycle changes require Owner authority. A replacement policy may supersede only a retired policy in the same scope, with an incremented version. Lifecycle changes are captured in append-oriented audit events. New audit events include UTC occurrence time and correlation ID. SQLite migration adds audit metadata to existing databases and backfills timestamps for legacy audit rows. Audit history is queryable by correlation ID, resource type and resource ID, returning a stable chronological operation trace from persisted records.
+
 ## 6. Minimum Phase 1 Demonstration
 
 The acceptance demonstration must:
@@ -71,6 +73,7 @@ The acceptance demonstration must:
 5. Demonstrate owner-reserved actions are blocked without explicit Owner approval.
 6. Demonstrate audit history for registry, permission and approval changes.
 7. Demonstrate that a business activity can exist without a fabricated legal-entity record.
+8. Demonstrate one operation-level correlation trace across registry, access and governance events, and verify chronological history and persisted event identity after database reopen.
 
 ## 7. Not Yet Decided
 

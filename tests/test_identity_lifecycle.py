@@ -1,0 +1,135 @@
+from permission_fixtures import seed_permission_catalogue
+import tempfile
+import unittest
+from pathlib import Path
+
+from group_foundation.application import FoundationApplication
+from group_foundation.errors import AccessDeniedError, InvalidRecordError
+from group_foundation.models import AssignmentStatus, IdentityStatus, Scope
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+
+class IdentityLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.repository = SQLiteRegistryRepository(Path(self.temp.name) / "identity.sqlite3")
+        self.app = FoundationApplication(self.repository)
+        seed_permission_catalogue(self.app)
+        self.app.create_group("G-1", "Group")
+        self.app.create_company("C-1", "G-1", "Company")
+        self.app.create_business("B-1", "G-1", "C-1", "Business")
+        self.app.create_employee("EMP-X", "Test Principal")
+        self.app.create_role("ROLE-X", "Test Role")
+        self.app.create_assignment("ASN-X", "EMP-X", "ROLE-X", Scope("G-1"), AssignmentStatus.ASSIGNED)
+        self.app.create_identity("ID-EMP-X", "EMP-X")
+        self.app.grant_role_permission(
+            mapping_id="RPM-EMP-X-READ", role_id="ROLE-X",
+            permission="business:read", scope=Scope("G-1"), approved_by="OWNER",
+        )
+
+    def tearDown(self):
+        self.repository.close()
+        self.temp.cleanup()
+
+    def transition(self, target, reason=""):
+        return self.app.transition_identity(
+            "ID-EMP-X", target=target, actor_id="OWNER", reason=reason
+        )
+
+    def test_identity_lifecycle_and_terminal_revocation_persist(self):
+        self.assertEqual(IdentityStatus.PLANNED, self.repository.identities["ID-EMP-X"].status)
+        self.transition("provisioned")
+        self.transition("active")
+        self.app.grant_business_access(
+            grant_id="GR-X", subject_id="EMP-X", permission="business:read",
+            business_id="B-1", approved_by="OWNER",
+        )
+        self.app.check_business_access(
+            actor_id="EMP-X", permission="business:read", business_id="B-1"
+        )
+        self.transition("suspended", reason="Security review")
+        self.assertFalse(self.repository.grants["GR-X"].active)
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access(
+                actor_id="EMP-X", permission="business:read", business_id="B-1"
+            )
+        self.transition("active")
+        self.assertFalse(self.repository.grants["GR-X"].active)
+        self.transition("suspended", reason="Final offboarding")
+        self.transition("revoked", reason="Principal retired")
+        self.repository.close()
+
+        self.repository = SQLiteRegistryRepository(self.repository.database_path)
+        try:
+            self.assertEqual(IdentityStatus.REVOKED, self.repository.identities["ID-EMP-X"].status)
+            self.assertFalse(self.repository.grants["GR-X"].active)
+            self.assertTrue(any(
+                event.action == "identity.lifecycle.transition"
+                and event.outcome == "revoked"
+                for event in self.repository.audit_events
+            ))
+        finally:
+            self.repository.close()
+
+    def test_only_owner_can_change_identity_lifecycle(self):
+        with self.assertRaises(AccessDeniedError):
+            self.app.transition_identity(
+                "ID-EMP-X", target="provisioned", actor_id="EMP-001"
+            )
+        self.assertEqual(IdentityStatus.PLANNED, self.repository.identities["ID-EMP-X"].status)
+
+    def test_invalid_transitions_and_missing_reasons_are_rejected(self):
+        with self.assertRaises(InvalidRecordError):
+            self.transition("active")
+        with self.assertRaises(InvalidRecordError):
+            self.transition("suspended")
+        self.transition("provisioned")
+        self.transition("active")
+        self.transition("revoked", reason="Offboarded")
+        with self.assertRaises(InvalidRecordError):
+            self.transition("active")
+
+    def test_suspended_or_revoked_identity_cannot_receive_new_grants(self):
+        self.transition("provisioned")
+        self.transition("active")
+        self.app.grant_business_access(
+            grant_id="GR-BEFORE", subject_id="EMP-X", permission="business:read",
+            business_id="B-1", approved_by="OWNER",
+        )
+        self.transition("suspended", reason="Security review")
+        with self.assertRaises(AccessDeniedError):
+            self.app.grant_business_access(
+                grant_id="GR-DURING", subject_id="EMP-X", permission="business:read",
+                business_id="B-1", approved_by="OWNER",
+            )
+        self.transition("active")
+        self.app.grant_business_access(
+            grant_id="GR-AFTER", subject_id="EMP-X", permission="business:read",
+            business_id="B-1", approved_by="OWNER",
+        )
+        self.transition("revoked", reason="Permanent offboarding")
+        with self.assertRaises(AccessDeniedError):
+            self.app.grant_business_access(
+                grant_id="GR-AFTER-REVOKED", subject_id="EMP-X",
+                permission="business:read", business_id="B-1", approved_by="OWNER",
+            )
+
+    def test_suspension_revokes_all_active_grants_for_employee(self):
+        self.transition("provisioned")
+        self.transition("active")
+        for grant_id, business_id in (("GR-A", "B-1"),):
+            self.app.grant_business_access(
+                grant_id=grant_id, subject_id="EMP-X", permission="business:read",
+                business_id=business_id, approved_by="OWNER",
+            )
+        self.transition("suspended", reason="Temporary suspension")
+        self.assertFalse(self.repository.grants["GR-A"].active)
+        self.assertTrue(any(
+            event.action == "access.revoke.identity_lifecycle"
+            and event.resource_id == "GR-A"
+            for event in self.repository.audit_events
+        ))
+
+
+if __name__ == "__main__":
+    unittest.main()

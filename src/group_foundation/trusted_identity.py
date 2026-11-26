@@ -1,0 +1,331 @@
+"""Trusted-principal boundary and external identity binding primitives.
+
+This module deliberately does not implement JWT/OIDC cryptography. A provider
+adapter must verify the credential and return verified claims before this
+boundary resolves an internal principal. Never pass caller-supplied actor IDs.
+"""
+from __future__ import annotations
+
+import sqlite3
+from uuid import uuid4
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import Protocol
+
+
+class AuthenticationError(Exception):
+    """Credential or trusted-principal resolution failed."""
+
+
+@dataclass(frozen=True, slots=True)
+class VerifiedIdentityClaims:
+    issuer: str
+    subject: str
+    audience: str
+    issued_at: int
+    expires_at: int
+    not_before: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ExternalIdentityBinding:
+    issuer: str
+    subject: str
+    principal_id: str
+    employee_id: str
+    active: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class TrustedPrincipal:
+    principal_id: str
+    employee_id: str
+    issuer: str
+    subject: str
+
+
+@dataclass(frozen=True, slots=True)
+class TrustedRequestContext:
+    """A principal context produced only after credential verification/resolution."""
+    principal: TrustedPrincipal
+    authenticated_at: str
+    authentication_method: str
+    expires_at: int | None = None
+    session_id: str | None = None
+
+
+class CredentialVerifier(Protocol):
+    def verify(self, credential: str) -> VerifiedIdentityClaims:
+        """Verify signature/provider state and return claims only after success."""
+        ...
+
+
+class IdentityBindingStore(Protocol):
+    def add(self, binding: ExternalIdentityBinding) -> None:
+        ...
+
+    def set_active(self, issuer: str, subject: str, active: bool) -> None:
+        ...
+
+    def get(self, issuer: str, subject: str) -> ExternalIdentityBinding | None:
+        ...
+
+
+class InMemoryIdentityBindingStore:
+    """Process-local reference store for unit tests and development only."""
+
+    def __init__(self) -> None:
+        self._items: dict[tuple[str, str], ExternalIdentityBinding] = {}
+
+    def add(self, binding: ExternalIdentityBinding) -> None:
+        key = (binding.issuer, binding.subject)
+        if key in self._items or any(
+            item.principal_id == binding.principal_id or item.employee_id == binding.employee_id
+            for item in self._items.values()
+        ):
+            raise ValueError("External subject, principal or employee is already bound")
+        self._items[key] = binding
+
+    def set_active(self, issuer: str, subject: str, active: bool) -> None:
+        key = (issuer, subject)
+        if key not in self._items:
+            raise KeyError("External identity binding not found")
+        from dataclasses import replace
+        self._items[key] = replace(self._items[key], active=bool(active))
+
+    def get(self, issuer: str, subject: str) -> ExternalIdentityBinding | None:
+        return self._items.get((issuer, subject))
+
+
+class SQLiteIdentityBindingStore:
+    """SQLite reference store; pass the Foundation SQLite connection."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        self.connection = connection
+        self.connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS external_identity_bindings (
+                issuer TEXT NOT NULL,
+                subject TEXT NOT NULL,
+                principal_id TEXT NOT NULL UNIQUE,
+                employee_id TEXT NOT NULL UNIQUE,
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY (issuer, subject)
+            )
+            """
+        )
+
+    def add(self, binding: ExternalIdentityBinding) -> None:
+        if not all((binding.issuer.strip(), binding.subject.strip(),
+                    binding.principal_id.strip(), binding.employee_id.strip())):
+            raise ValueError("Issuer, subject, principal and employee are required")
+        try:
+            self.connection.execute(
+                """INSERT INTO external_identity_bindings
+                   (issuer, subject, principal_id, employee_id, active, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (binding.issuer, binding.subject, binding.principal_id,
+                 binding.employee_id, int(binding.active),
+                 datetime.now(timezone.utc).isoformat()),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise ValueError("External subject, principal or employee is already bound") from exc
+
+    def set_active(self, issuer: str, subject: str, active: bool) -> None:
+        cursor = self.connection.execute(
+            "UPDATE external_identity_bindings SET active = ? WHERE issuer = ? AND subject = ?",
+            (int(active), issuer, subject),
+        )
+        if cursor.rowcount != 1:
+            raise KeyError("External identity binding not found")
+
+    def get(self, issuer: str, subject: str) -> ExternalIdentityBinding | None:
+        row = self.connection.execute(
+            """SELECT issuer, subject, principal_id, employee_id, active
+               FROM external_identity_bindings WHERE issuer = ? AND subject = ?""",
+            (issuer, subject),
+        ).fetchone()
+        if row is None:
+            return None
+        return ExternalIdentityBinding(row[0], row[1], row[2], row[3], bool(row[4]))
+
+
+
+@dataclass(frozen=True, slots=True)
+class IdentitySession:
+    session_id: str
+    principal_id: str
+    employee_id: str
+    issuer: str
+    subject: str
+    authenticated_at: str
+    expires_at: int
+    revoked_at: str | None = None
+    revocation_reason: str = ""
+
+    @property
+    def active(self) -> bool:
+        return self.revoked_at is None
+
+
+@dataclass(frozen=True, slots=True)
+class IdentitySessionSummary:
+    """Owner-visible session inventory with external subject/issuer withheld."""
+
+    session_id: str
+    principal_id: str
+    employee_id: str
+    authenticated_at: str
+    expires_at: int
+    revoked_at: str | None
+    revocation_reason: str
+
+    @property
+    def active(self) -> bool:
+        return self.revoked_at is None
+
+
+class IdentitySessionStore(Protocol):
+    def create(self, session: IdentitySession) -> None: ...
+    def get(self, session_id: str) -> IdentitySession | None: ...
+    def revoke(self, session_id: str, *, reason: str = "") -> IdentitySession: ...
+    def list_for_employee(self, employee_id: str) -> tuple[IdentitySession, ...]: ...
+
+
+class InMemoryIdentitySessionStore:
+    """Process-local session adapter for unit tests and development."""
+    def __init__(self) -> None:
+        self._items: dict[str, IdentitySession] = {}
+
+    def create(self, session: IdentitySession) -> None:
+        if session.session_id in self._items:
+            raise ValueError("Session identifier already exists")
+        self._items[session.session_id] = session
+
+    def get(self, session_id: str) -> IdentitySession | None:
+        return self._items.get(session_id)
+
+    def list_for_employee(self, employee_id: str) -> tuple[IdentitySession, ...]:
+        return tuple(sorted((s for s in self._items.values() if s.employee_id == employee_id), key=lambda s: s.authenticated_at))
+
+    def revoke(self, session_id: str, *, reason: str = "") -> IdentitySession:
+        from dataclasses import replace
+        session = self.get(session_id)
+        if session is None:
+            raise KeyError("Session not found")
+        if session.revoked_at is None:
+            session = replace(session, revoked_at=datetime.now(timezone.utc).isoformat(),
+                              revocation_reason=reason)
+            self._items[session_id] = session
+        return session
+
+
+class SQLiteIdentitySessionStore:
+    """Durable SQLite reference session store; not a production session service."""
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        self.connection = connection
+        self.connection.execute(
+            """CREATE TABLE IF NOT EXISTS identity_sessions (
+                session_id TEXT PRIMARY KEY, principal_id TEXT NOT NULL,
+                employee_id TEXT NOT NULL, issuer TEXT NOT NULL, subject TEXT NOT NULL,
+                authenticated_at TEXT NOT NULL, expires_at INTEGER NOT NULL,
+                revoked_at TEXT, revocation_reason TEXT NOT NULL DEFAULT ''
+            )"""
+        )
+        self.connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_identity_sessions_principal "
+            "ON identity_sessions(principal_id, expires_at)"
+        )
+
+    def create(self, session: IdentitySession) -> None:
+        self.connection.execute(
+            """INSERT INTO identity_sessions
+               (session_id, principal_id, employee_id, issuer, subject,
+                authenticated_at, expires_at, revoked_at, revocation_reason)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (session.session_id, session.principal_id, session.employee_id,
+             session.issuer, session.subject, session.authenticated_at,
+             session.expires_at, session.revoked_at, session.revocation_reason),
+        )
+
+    def get(self, session_id: str) -> IdentitySession | None:
+        row = self.connection.execute(
+            """SELECT session_id, principal_id, employee_id, issuer, subject,
+                      authenticated_at, expires_at, revoked_at, revocation_reason
+               FROM identity_sessions WHERE session_id = ?""",
+            (session_id,),
+        ).fetchone()
+        return IdentitySession(*tuple(row)) if row is not None else None
+
+    def list_for_employee(self, employee_id: str) -> tuple[IdentitySession, ...]:
+        rows = self.connection.execute(
+            "SELECT session_id, principal_id, employee_id, issuer, subject, authenticated_at, expires_at, revoked_at, revocation_reason FROM identity_sessions WHERE employee_id = ? ORDER BY authenticated_at, session_id",
+            (employee_id,),
+        ).fetchall()
+        return tuple(IdentitySession(*tuple(row)) for row in rows)
+
+    def revoke(self, session_id: str, *, reason: str = "") -> IdentitySession:
+        now = datetime.now(timezone.utc).isoformat()
+        cursor = self.connection.execute(
+            """UPDATE identity_sessions
+               SET revoked_at = COALESCE(revoked_at, ?),
+                   revocation_reason = CASE WHEN revoked_at IS NULL THEN ? ELSE revocation_reason END
+               WHERE session_id = ?""",
+            (now, reason, session_id),
+        )
+        if cursor.rowcount != 1:
+            raise KeyError("Session not found")
+        result = self.get(session_id)
+        assert result is not None
+        return result
+
+
+class AuthenticationBoundary:
+    """Validates verified claims and resolves them to a single active binding."""
+
+    def __init__(
+        self, verifier: CredentialVerifier, bindings: IdentityBindingStore,
+        *, expected_issuer: str, expected_audience: str, clock=None,
+    ) -> None:
+        if not expected_issuer.strip() or not expected_audience.strip():
+            raise ValueError("Expected issuer and audience are mandatory")
+        self.verifier = verifier
+        self.bindings = bindings
+        self.expected_issuer = expected_issuer
+        self.expected_audience = expected_audience
+        self.clock = clock or (lambda: int(datetime.now(timezone.utc).timestamp()))
+
+    def authenticate(self, credential: str) -> TrustedRequestContext:
+        if not credential or not credential.strip():
+            raise AuthenticationError("Credential is required")
+        try:
+            claims = self.verifier.verify(credential)
+        except Exception as exc:
+            raise AuthenticationError("Credential verification failed") from exc
+
+        now = int(self.clock())
+        if claims.issuer != self.expected_issuer:
+            raise AuthenticationError("Untrusted credential issuer")
+        if claims.audience != self.expected_audience:
+            raise AuthenticationError("Credential audience mismatch")
+        if not claims.subject.strip():
+            raise AuthenticationError("Credential subject is missing")
+        if claims.issued_at > now or claims.expires_at <= now:
+            raise AuthenticationError("Credential is expired or not yet valid")
+        if claims.not_before is not None and claims.not_before > now:
+            raise AuthenticationError("Credential is not yet valid")
+
+        binding = self.bindings.get(claims.issuer, claims.subject)
+        if binding is None or not binding.active:
+            raise AuthenticationError("External identity is unmapped or inactive")
+        principal = TrustedPrincipal(
+            binding.principal_id, binding.employee_id, claims.issuer, claims.subject,
+        )
+        return TrustedRequestContext(
+            principal=principal,
+            authenticated_at=datetime.fromtimestamp(now, timezone.utc).isoformat(),
+            authentication_method="verified_external_credential",
+            expires_at=claims.expires_at,
+            session_id=uuid4().hex,
+        )

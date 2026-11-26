@@ -1,0 +1,117 @@
+from permission_fixtures import seed_permission_catalogue
+import tempfile
+import unittest
+from pathlib import Path
+
+from group_foundation.application import FoundationApplication
+from group_foundation.errors import AccessDeniedError
+from group_foundation.models import AssignmentStatus, Scope
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+
+class RolePermissionRegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.repository = SQLiteRegistryRepository(Path(self.temp.name) / "rbac.sqlite3")
+        self.app = FoundationApplication(self.repository)
+        self.app.create_group("G-1", "Group")
+        self.app.create_company("C-1", "G-1", "Company")
+        self.app.create_business("B-A", "G-1", "C-1", "Business A")
+        self.app.create_business("B-B", "G-1", "C-1", "Business B")
+        seed_permission_catalogue(self.app)
+        self.app.create_employee("EMP-1", "Employee")
+        self.app.create_role("ROLE-1", "Scoped Role")
+        self.app.create_assignment(
+            "ASN-1", "EMP-1", "ROLE-1", Scope("G-1", "C-1", "B-A"),
+            AssignmentStatus.ASSIGNED,
+        )
+
+    def tearDown(self):
+        self.repository.close()
+        self.temp.cleanup()
+
+
+    def test_authority_rules_persist_across_sqlite_reopen(self):
+        rule_id = "AR-finance.commit-B-A"
+        self.assertEqual("active", self.repository.authority_rules[rule_id].status.value)
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(
+            Path(self.temp.name) / "rbac.sqlite3"
+        )
+        persisted = self.repository.authority_rules[rule_id]
+        self.assertEqual("finance.commit", persisted.action)
+        self.assertEqual("business:B-A", persisted.scope_key)
+        self.assertFalse(persisted.independent_review_required)
+        self.assertEqual("active", persisted.status.value)
+
+    def test_permission_requires_owner_mapping_and_active_assignment_scope(self):
+        with self.assertRaises(AccessDeniedError):
+            self.app.grant_business_access(
+                grant_id="GR-1", subject_id="EMP-1", permission="business:read",
+                business_id="B-A", approved_by="OWNER",
+            )
+        with self.assertRaises(AccessDeniedError):
+            self.app.grant_role_permission(
+                mapping_id="RPM-WIDE", role_id="ROLE-1",
+                permission="business:read", scope=Scope("G-1"), approved_by="OWNER",
+            )
+        with self.assertRaises(AccessDeniedError):
+            self.app.grant_role_permission(
+                mapping_id="RPM-OTHER", role_id="ROLE-1",
+                permission="business:read", scope=Scope("G-1", "C-1", "B-B"),
+                approved_by="OWNER",
+            )
+        with self.assertRaises(AccessDeniedError):
+            self.app.grant_role_permission(
+                mapping_id="RPM-NONOWNER", role_id="ROLE-1",
+                permission="business:read", scope=Scope("G-1", "C-1", "B-A"),
+                approved_by="EMP-1",
+            )
+
+        self.app.grant_role_permission(
+            mapping_id="RPM-A-READ", role_id="ROLE-1",
+            permission="business:read", scope=Scope("G-1", "C-1", "B-A"),
+            approved_by="OWNER",
+        )
+        self.app.grant_business_access(
+            grant_id="GR-1", subject_id="EMP-1", permission="business:read",
+            business_id="B-A", approved_by="OWNER",
+        )
+        self.app.check_business_access(
+            actor_id="EMP-1", permission="business:read", business_id="B-A"
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access(
+                actor_id="EMP-1", permission="business:read", business_id="B-B"
+            )
+
+        self.app.revoke_role_permission(mapping_id="RPM-A-READ", actor_id="OWNER")
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access(
+                actor_id="EMP-1", permission="business:read", business_id="B-A"
+            )
+        self.assertTrue(any(
+            event.action == "role_permission.revoke"
+            and event.resource_id == "RPM-A-READ"
+            for event in self.repository.audit_events
+        ))
+
+    def test_role_permission_mapping_survives_sqlite_reopen(self):
+        self.app.grant_role_permission(
+            mapping_id="RPM-A-READ", role_id="ROLE-1",
+            permission="business:read", scope=Scope("G-1", "C-1", "B-A"),
+            approved_by="OWNER",
+        )
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(self.repository.database_path)
+        self.app = FoundationApplication(self.repository)
+        self.assertIn("RPM-A-READ", self.repository.role_permissions)
+        self.assertEqual("active", self.repository.permission_catalog["business:read"].status.value)
+        self.app.revoke_role_permission(mapping_id="RPM-A-READ", actor_id="OWNER")
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(self.repository.database_path)
+        self.assertFalse(self.repository.role_permissions["RPM-A-READ"].active)
+
+
+if __name__ == "__main__":
+    unittest.main()

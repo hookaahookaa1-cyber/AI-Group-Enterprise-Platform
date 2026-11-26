@@ -1,0 +1,381 @@
+import sqlite3
+import unittest
+
+from group_foundation.trusted_identity import (
+    AuthenticationBoundary, AuthenticationError, ExternalIdentityBinding,
+    SQLiteIdentityBindingStore, VerifiedIdentityClaims,
+)
+
+
+class StubVerifier:
+    def __init__(self, claims=None, error=None):
+        self.claims, self.error = claims, error
+
+    def verify(self, credential):
+        if self.error:
+            raise self.error
+        return self.claims
+
+
+class TrustedIdentityTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.store = SQLiteIdentityBindingStore(self.db)
+        self.store.add(ExternalIdentityBinding(
+            "https://issuer.example", "subject-123", "PRINCIPAL-1", "EMP-1"
+        ))
+        self.claims = VerifiedIdentityClaims(
+            "https://issuer.example", "subject-123", "tia-api", 900, 1100, 950
+        )
+
+    def tearDown(self):
+        self.db.close()
+
+    def boundary(self, claims=None, error=None):
+        return AuthenticationBoundary(
+            StubVerifier(claims or self.claims, error), self.store,
+            expected_issuer="https://issuer.example",
+            expected_audience="tia-api", clock=lambda: 1000,
+        )
+
+    def test_verified_claims_resolve_to_internal_principal(self):
+        context = self.boundary().authenticate("opaque-credential")
+        self.assertEqual("PRINCIPAL-1", context.principal.principal_id)
+        self.assertEqual("EMP-1", context.principal.employee_id)
+        self.assertEqual("verified_external_credential", context.authentication_method)
+
+    def test_invalid_signature_or_provider_failure_is_denied(self):
+        with self.assertRaises(AuthenticationError):
+            self.boundary(error=ValueError("bad signature")).authenticate("bad")
+
+    def test_wrong_issuer_and_audience_are_denied(self):
+        cases = (
+            VerifiedIdentityClaims("https://evil.example", "subject-123", "tia-api", 900, 1100),
+            VerifiedIdentityClaims("https://issuer.example", "subject-123", "other-api", 900, 1100),
+        )
+        for claims in cases:
+            with self.assertRaises(AuthenticationError):
+                self.boundary(claims).authenticate("credential")
+
+    def test_expired_future_and_not_before_credentials_are_denied(self):
+        cases = (
+            VerifiedIdentityClaims("https://issuer.example", "subject-123", "tia-api", 900, 1000),
+            VerifiedIdentityClaims("https://issuer.example", "subject-123", "tia-api", 1001, 1100),
+            VerifiedIdentityClaims("https://issuer.example", "subject-123", "tia-api", 900, 1100, 1001),
+        )
+        for claims in cases:
+            with self.assertRaises(AuthenticationError):
+                self.boundary(claims).authenticate("credential")
+
+    def test_unmapped_and_inactive_external_subjects_are_denied(self):
+        unknown = VerifiedIdentityClaims(
+            "https://issuer.example", "unknown-subject", "tia-api", 900, 1100
+        )
+        with self.assertRaises(AuthenticationError):
+            self.boundary(unknown).authenticate("credential")
+        self.store.set_active("https://issuer.example", "subject-123", False)
+        with self.assertRaises(AuthenticationError):
+            self.boundary().authenticate("credential")
+
+    def test_external_subject_and_internal_identity_uniqueness(self):
+        with self.assertRaises(ValueError):
+            self.store.add(ExternalIdentityBinding(
+                "https://issuer.example", "subject-123", "PRINCIPAL-2", "EMP-2"
+            ))
+        with self.assertRaises(ValueError):
+            self.store.add(ExternalIdentityBinding(
+                "https://other.example", "subject-456", "PRINCIPAL-1", "EMP-2"
+            ))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+class TrustedApplicationIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import (
+            Assignment, AssignmentStatus, Business, Company, Employee, Group,
+            IdentityStatus, JobRole, PrincipalIdentity, Scope,
+        )
+        from group_foundation.repository import InMemoryRegistryRepository
+        self.repo = InMemoryRegistryRepository()
+        self.repo.add_group(Group("G-1", "Group"))
+        self.repo.add_company(Company("C-1", "G-1", "Company"))
+        self.repo.add_business(Business("B-1", "G-1", "C-1", "Business"))
+        self.repo.add_employee(Employee("EMP-1", "Employee"))
+        self.repo.add_role(JobRole("ROLE-1", "Operator", None))
+        self.repo.add_identity(PrincipalIdentity("PRINCIPAL-1", "EMP-1", status=IdentityStatus.ACTIVE))
+        self.repo.add_assignment(Assignment(
+            "ASG-1", "EMP-1", "ROLE-1", Scope("G-1", "C-1", "B-1"),
+            AssignmentStatus.ASSIGNED,
+        ))
+        import time
+        now = int(time.time())
+        self.verifier = StubVerifier(VerifiedIdentityClaims(
+            "https://issuer.example", "subject-123", "tia-api", now - 100, now + 3600, now - 50
+        ))
+        self.app = FoundationApplication(
+            self.repo, credential_verifier=self.verifier,
+            expected_issuer="https://issuer.example", expected_audience="tia-api",
+        )
+        self.app.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "subject-123", "PRINCIPAL-1", "EMP-1"
+        ))
+
+    def test_authenticated_context_is_required_and_actor_is_derived(self):
+        from group_foundation.errors import AccessDeniedError
+        from group_foundation.trusted_identity import TrustedRequestContext, TrustedPrincipal
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(
+                TrustedRequestContext(TrustedPrincipal("PRINCIPAL-1", "EMP-1",
+                    "https://issuer.example", "subject-123"), "now", "forged"),
+                permission="read", business_id="B-1",
+            )
+        context = self.app.authenticate("credential")
+        with self.assertRaises(TypeError):
+            self.app.check_business_access_as(
+                context, permission="read", business_id="B-1", actor_id="OWNER"
+            )
+
+    def test_inactive_workforce_identity_is_denied_after_authentication(self):
+        from dataclasses import replace
+        from group_foundation.errors import AccessDeniedError
+        from group_foundation.models import IdentityStatus
+        self.repo.update_identity(replace(
+            self.repo.identities["PRINCIPAL-1"], status=IdentityStatus.SUSPENDED
+        ))
+        with self.assertRaises(AccessDeniedError):
+            self.app.authenticate("credential")
+
+    def test_binding_deactivation_invalidates_an_issued_context(self):
+        from group_foundation.errors import AccessDeniedError
+        context = self.app.authenticate("credential")
+        self.app.identity_bindings.set_active(
+            "https://issuer.example", "subject-123", False
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(
+                context, permission="read", business_id="B-1"
+            )
+
+
+    def test_sqlite_external_binding_survives_repository_reopen(self):
+        import tempfile
+        from pathlib import Path
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "identity.sqlite3"
+            repository = SQLiteRegistryRepository(path)
+            repository.add_employee(Employee("EMP-PERSIST", "Persistent Employee"))
+            repository.add_identity(PrincipalIdentity(
+                "PRINCIPAL-PERSIST", "EMP-PERSIST", status=IdentityStatus.ACTIVE
+            ))
+            from group_foundation.application import FoundationApplication
+            app = FoundationApplication(
+                repository, credential_verifier=self.verifier,
+                expected_issuer="https://issuer.example", expected_audience="tia-api",
+            )
+            app.identity_bindings.add(ExternalIdentityBinding(
+                "https://issuer.example", "subject-123", "PRINCIPAL-PERSIST", "EMP-PERSIST"
+            ))
+            repository.close()
+
+            reopened = SQLiteRegistryRepository(path)
+            try:
+                reopened_app = FoundationApplication(
+                    reopened, credential_verifier=self.verifier,
+                    expected_issuer="https://issuer.example", expected_audience="tia-api",
+                )
+                context = reopened_app.authenticate("credential")
+                self.assertEqual("EMP-PERSIST", context.principal.employee_id)
+            finally:
+                reopened.close()
+
+
+    def test_owner_cannot_prepare_review_or_approve_the_same_request(self):
+        import time
+        from group_foundation.application import FoundationApplication
+        from group_foundation.errors import AccessDeniedError
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity, ApprovalRequestStatus
+        from group_foundation.repository import ApprovalRequest
+        from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
+
+        self.repo.add_employee(Employee("EMP-OWNER", "Owner"))
+        self.repo.add_identity(PrincipalIdentity("OWNER", "EMP-OWNER", status=IdentityStatus.ACTIVE))
+        owner_now = int(time.time())
+        owner_verifier = StubVerifier(VerifiedIdentityClaims(
+            "https://issuer.example", "owner-subject", "tia-api",
+            owner_now - 30, owner_now + 3600, owner_now - 10,
+        ))
+        owner_app = FoundationApplication(
+            self.repo, credential_verifier=owner_verifier,
+            expected_issuer="https://issuer.example", expected_audience="tia-api",
+        )
+        owner_app.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "owner-subject", "OWNER", "EMP-OWNER"
+        ))
+        owner_context = owner_app.authenticate("owner-credential")
+        with self.assertRaises(AccessDeniedError):
+            owner_app.create_approval_request_as(
+                owner_context, request_id="APR-OWNER", action="finance.commit",
+                business_id="B-1",
+            )
+        self.repo.approval_requests["APR-SELF"] = ApprovalRequest(
+            "APR-SELF", "finance.commit", "business:B-1",
+            "EMP-OWNER", "EMP-OWNER", ApprovalRequestStatus.DRAFT,
+        )
+        with self.assertRaises(AccessDeniedError):
+            owner_app.decide_approval_request_as_owner(
+                owner_context, "APR-SELF", approved=True,
+            )
+        with self.assertRaises(AccessDeniedError):
+            owner_app.review_approval_request_as(
+                owner_context, "APR-SELF", approved=True,
+            )
+
+
+    def test_session_revocation_invalidates_current_context(self):
+        from group_foundation.errors import AccessDeniedError
+        context = self.app.authenticate("credential")
+        self.app.revoke_current_session_as(context)
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(context, permission="read", business_id="B-1")
+
+    def test_session_revocation_persists_after_sqlite_reopen(self):
+        import tempfile
+        from pathlib import Path
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.sqlite_repository import SQLiteRegistryRepository
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sessions.sqlite3"
+            first = SQLiteRegistryRepository(path)
+            first.add_employee(Employee("EMP-SESSION", "Session Employee"))
+            first.add_identity(PrincipalIdentity("PRINCIPAL-SESSION", "EMP-SESSION", status=IdentityStatus.ACTIVE))
+            first_app = FoundationApplication(first, credential_verifier=self.verifier,
+                expected_issuer="https://issuer.example", expected_audience="tia-api")
+            first_app.identity_bindings.add(ExternalIdentityBinding(
+                "https://issuer.example", "subject-123", "PRINCIPAL-SESSION", "EMP-SESSION"))
+            context = first_app.authenticate("credential")
+            first_app.revoke_current_session_as(context)
+            session_id = context.session_id
+            first.close()
+            reopened = SQLiteRegistryRepository(path)
+            try:
+                second_app = FoundationApplication(reopened, credential_verifier=self.verifier,
+                    expected_issuer="https://issuer.example", expected_audience="tia-api")
+                self.assertIsNotNone(second_app.sessions.get(session_id))
+                self.assertFalse(second_app.sessions.get(session_id).active)
+            finally:
+                reopened.close()
+
+    def test_owner_can_revoke_another_session_but_non_owner_cannot(self):
+        from group_foundation.errors import AccessDeniedError
+        owner_app, owner_context = self._owner_app_context()
+        target_context = self.app.authenticate("credential")
+        with self.assertRaises(AccessDeniedError):
+            self.app.revoke_session_as_owner(self.app.authenticate("credential"),
+                session_id=target_context.session_id, reason="security review")
+        owner_app.revoke_session_as_owner(owner_context,
+            session_id=target_context.session_id, reason="security review")
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(target_context, permission="read", business_id="B-1")
+
+    def _owner_app_context(self):
+        import time
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
+        self.repo.add_employee(Employee("EMP-OWNER-SESSION", "Owner"))
+        self.repo.add_identity(PrincipalIdentity("OWNER", "EMP-OWNER-SESSION", status=IdentityStatus.ACTIVE))
+        now = int(time.time())
+        verifier = StubVerifier(VerifiedIdentityClaims("https://issuer.example",
+            "owner-session-subject", "tia-api", now - 20, now + 3600, now - 10))
+        owner_app = FoundationApplication(self.repo, credential_verifier=verifier,
+            expected_issuer="https://issuer.example", expected_audience="tia-api")
+        owner_app.identity_bindings.add(ExternalIdentityBinding("https://issuer.example",
+            "owner-session-subject", "OWNER", "EMP-OWNER-SESSION"))
+        return owner_app, owner_app.authenticate("owner-session-credential")
+
+
+    def test_suspending_workforce_identity_revokes_all_active_sessions(self):
+        from group_foundation.errors import AccessDeniedError
+        owner_app, owner_context = self._owner_app_context()
+        employee_context = self.app.authenticate("credential")
+        session_id = employee_context.session_id
+        owner_app.transition_identity_as_owner(
+            owner_context, "PRINCIPAL-1", target="suspended", reason="security investigation"
+        )
+        self.assertFalse(owner_app.sessions.get(session_id).active)
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(
+                employee_context, permission="read", business_id="B-1"
+            )
+
+
+    def test_owner_can_list_and_bulk_revoke_employee_sessions(self):
+        from group_foundation.errors import AccessDeniedError
+        owner_app, owner_context = self._owner_app_context()
+        first = self.app.authenticate("credential")
+        second = self.app.authenticate("credential")
+        sessions = owner_app.list_employee_sessions_as_owner(
+            owner_context, employee_id="EMP-1"
+        )
+        self.assertEqual(2, len(sessions))
+        self.assertTrue(all(not hasattr(item, "subject") for item in sessions))
+        self.assertTrue(all(not hasattr(item, "issuer") for item in sessions))
+        revoked = owner_app.revoke_employee_sessions_as_owner(
+            owner_context, employee_id="EMP-1", reason="account containment"
+        )
+        self.assertEqual({first.session_id, second.session_id}, set(revoked))
+        for context in (first, second):
+            with self.assertRaises(AccessDeniedError):
+                self.app.check_business_access_as(context, permission="read", business_id="B-1")
+
+    def test_non_owner_cannot_list_or_bulk_revoke_sessions(self):
+        from group_foundation.errors import AccessDeniedError
+        context = self.app.authenticate("credential")
+        with self.assertRaises(AccessDeniedError):
+            self.app.list_employee_sessions_as_owner(context, employee_id="EMP-1")
+        with self.assertRaises(AccessDeniedError):
+            self.app.revoke_employee_sessions_as_owner(
+                context, employee_id="EMP-1", reason="not authorized"
+            )
+
+
+    def test_authentication_success_and_failure_are_audited_without_credentials(self):
+        from group_foundation.trusted_identity import AuthenticationError
+        context = self.app.authenticate("super-secret-test-credential")
+        events = self.repo.list_audit_events(resource_type="identity_session")
+        self.assertTrue(any(e.action == "identity.authentication.success" and
+                            e.resource_id == context.session_id for e in events))
+        failing_app = __import__(
+            "group_foundation.application", fromlist=["FoundationApplication"]
+        ).FoundationApplication(
+            self.repo, credential_verifier=StubVerifier(error=ValueError("bad signature")),
+            expected_issuer="https://issuer.example", expected_audience="tia-api",
+        )
+        with self.assertRaises(AuthenticationError):
+            failing_app.authenticate("never-log-this-credential")
+        failures = self.repo.list_audit_events(resource_type="authentication_attempt")
+        self.assertTrue(any(e.action == "identity.authentication.failure" for e in failures))
+        self.assertNotIn("never-log-this-credential", repr(failures))
+        self.assertNotIn("super-secret-test-credential", repr(events))
+
+
+    def test_trusted_context_rejects_session_record_binding_mismatch(self):
+        from dataclasses import replace
+        from group_foundation.errors import AccessDeniedError
+        context = self.app.authenticate("credential")
+        stored = self.app.sessions.get(context.session_id)
+        self.app.sessions._items[context.session_id] = replace(
+            stored, subject="different-external-subject"
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(
+                context, permission="read", business_id="B-1"
+            )

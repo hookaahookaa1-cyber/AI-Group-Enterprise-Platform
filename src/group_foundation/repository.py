@@ -1,0 +1,288 @@
+"""Repository contracts and in-memory reference implementation.
+
+The in-memory implementation is for unit tests and early domain validation only.
+It is not durable storage and must not be used as a production system of record.
+"""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Protocol
+
+from .correlation import current_correlation_id
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus)
+
+
+@dataclass(frozen=True, slots=True)
+class PermissionGrant:
+    grant_id: str
+    subject_id: str
+    permission: str
+    business_id: str
+    approved_by: str
+    active: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalRecord:
+    approval_id: str
+    action: str
+    scope_key: str
+    approver_id: str
+    approved: bool
+    preparer_id: str | None = None
+    reviewer_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalRequest:
+    request_id: str
+    action: str
+    scope_key: str
+    requester_id: str
+    preparer_id: str
+    status: ApprovalRequestStatus
+    reviewer_id: str | None = None
+    reviewer_outcome: str | None = None
+    approver_id: str | None = None
+    decision_reason: str = ""
+    evidence_refs: tuple[str, ...] = ()
+    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+@dataclass(frozen=True, slots=True)
+class AuditEvent:
+    event_id: str
+    actor_id: str
+    action: str
+    resource_type: str
+    resource_id: str
+    scope_key: str
+    outcome: str
+    reason: str = ""
+    occurred_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    correlation_id: str = field(default_factory=current_correlation_id)
+
+
+class RegistryRepository(Protocol):
+    """Provider-neutral contract consumed by application services."""
+
+    groups: dict[str, Group]
+    companies: dict[str, Company]
+    businesses: dict[str, Business]
+    legal_entities: dict[str, LegalEntity]
+    departments: dict[str, Department]
+    employees: dict[str, Employee]
+    roles: dict[str, JobRole]
+    assignments: dict[str, Assignment]
+    identities: dict[str, PrincipalIdentity]
+    reporting_relationships: dict[str, ReportingRelationship]
+    grants: dict[str, PermissionGrant]
+    role_permissions: dict[str, RolePermissionGrant]
+    permission_catalog: dict[str, PermissionDefinition]
+    authority_rules: dict[str, ApprovalAuthorityRule]
+    approvals: dict[str, ApprovalRecord]
+    approval_requests: dict[str, ApprovalRequest]
+    audit_events: list[AuditEvent]
+    decisions: dict
+    policies: dict
+
+    def transaction(self): ...
+    def add_group(self, record: Group) -> None: ...
+    def add_company(self, record: Company) -> None: ...
+    def add_business(self, record: Business) -> None: ...
+    def add_legal_entity(self, record: LegalEntity) -> None: ...
+    def add_department(self, record: Department) -> None: ...
+    def add_employee(self, record: Employee) -> None: ...
+    def add_role(self, record: JobRole) -> None: ...
+    def add_assignment(self, record: Assignment) -> None: ...
+    def add_identity(self, record: PrincipalIdentity) -> None: ...
+    def update_identity(self, record: PrincipalIdentity) -> None: ...
+    def add_reporting_relationship(self, record: ReportingRelationship) -> None: ...
+    def get_business(self, business_id: str) -> Business | None: ...
+    def add_grant(self, grant: PermissionGrant) -> None: ...
+    def add_role_permission(self, mapping: RolePermissionGrant) -> None: ...
+    def add_permission_definition(self, definition: PermissionDefinition) -> None: ...
+    def update_permission_definition(self, definition: PermissionDefinition) -> None: ...
+    def add_authority_rule(self, rule: ApprovalAuthorityRule) -> None: ...
+    def update_authority_rule(self, rule: ApprovalAuthorityRule) -> None: ...
+    def revoke_role_permission(self, mapping_id: str) -> None: ...
+    def revoke_grant(self, grant_id: str) -> None: ...
+    def add_approval(self, approval: ApprovalRecord) -> None: ...
+    def add_approval_request(self, request: ApprovalRequest) -> None: ...
+    def update_approval_request(self, request: ApprovalRequest) -> None: ...
+    def append_audit(self, event: AuditEvent) -> None: ...
+    def list_audit_events(self, *, correlation_id: str | None = None, resource_type: str | None = None, resource_id: str | None = None) -> tuple[AuditEvent, ...]: ...
+    def add_decision(self, record) -> None: ...
+    def update_decision(self, record) -> None: ...
+    def add_policy(self, record) -> None: ...
+    def update_policy(self, record) -> None: ...
+
+
+class InMemoryRegistryRepository:
+    """Simple deterministic adapter; replace through the protocol in later phases."""
+
+    def __init__(self) -> None:
+        self.groups: dict[str, Group] = {}
+        self.companies: dict[str, Company] = {}
+        self.businesses: dict[str, Business] = {}
+        self.legal_entities: dict[str, LegalEntity] = {}
+        self.departments: dict[str, Department] = {}
+        self.employees: dict[str, Employee] = {}
+        self.roles: dict[str, JobRole] = {}
+        self.assignments: dict[str, Assignment] = {}
+        self.identities: dict[str, PrincipalIdentity] = {}
+        self.reporting_relationships: dict[str, ReportingRelationship] = {}
+        self.grants: dict[str, PermissionGrant] = {}
+        self.role_permissions: dict[str, RolePermissionGrant] = {}
+        self.permission_catalog: dict[str, PermissionDefinition] = {}
+        self.authority_rules: dict[str, ApprovalAuthorityRule] = {}
+        self.approvals: dict[str, ApprovalRecord] = {}
+        self.approval_requests: dict[str, ApprovalRequest] = {}
+        self.audit_events: list[AuditEvent] = []
+        self.decisions: dict = {}
+        self.policies: dict = {}
+
+    @contextmanager
+    def transaction(self):
+        """In-memory adapter transaction boundary; operations are immediate."""
+        yield
+
+    @staticmethod
+    def _add(records: dict, key: str, record: object) -> None:
+        if key in records:
+            from .errors import DuplicateRecordError
+            raise DuplicateRecordError(f"Record already exists: {key}")
+        records[key] = record
+
+    def add_group(self, record: Group) -> None:
+        self._add(self.groups, record.group_id, record)
+
+    def add_company(self, record: Company) -> None:
+        self._add(self.companies, record.company_id, record)
+
+    def add_business(self, record: Business) -> None:
+        self._add(self.businesses, record.business_id, record)
+
+    def add_legal_entity(self, record: LegalEntity) -> None:
+        self._add(self.legal_entities, record.legal_entity_id, record)
+
+    def add_department(self, record: Department) -> None:
+        self._add(self.departments, record.department_id, record)
+
+    def add_employee(self, record: Employee) -> None:
+        self._add(self.employees, record.employee_id, record)
+
+    def add_role(self, record: JobRole) -> None:
+        self._add(self.roles, record.role_id, record)
+
+    def add_assignment(self, record: Assignment) -> None:
+        self._add(self.assignments, record.assignment_id, record)
+
+    def add_identity(self, record: PrincipalIdentity) -> None:
+        self._add(self.identities, record.identity_id, record)
+
+    def update_identity(self, record: PrincipalIdentity) -> None:
+        from .errors import RecordNotFoundError
+        if record.identity_id not in self.identities:
+            raise RecordNotFoundError(f"Identity not found: {record.identity_id}")
+        self.identities[record.identity_id] = record
+
+    def add_reporting_relationship(self, record: ReportingRelationship) -> None:
+        self._add(self.reporting_relationships, record.relationship_id, record)
+
+    def get_business(self, business_id: str) -> Business | None:
+        return self.businesses.get(business_id)
+
+    def add_grant(self, grant: PermissionGrant) -> None:
+        self._add(self.grants, grant.grant_id, grant)
+
+    def add_permission_definition(self, definition: PermissionDefinition) -> None:
+        self._add(self.permission_catalog, definition.permission_id, definition)
+
+    def update_permission_definition(self, definition: PermissionDefinition) -> None:
+        if definition.permission_id not in self.permission_catalog:
+            from .errors import RecordNotFoundError
+            raise RecordNotFoundError(f"Permission not found: {definition.permission_id}")
+        self.permission_catalog[definition.permission_id] = definition
+
+    def add_authority_rule(self, rule: ApprovalAuthorityRule) -> None:
+        self._add(self.authority_rules, rule.rule_id, rule)
+
+    def update_authority_rule(self, rule: ApprovalAuthorityRule) -> None:
+        if rule.rule_id not in self.authority_rules:
+            from .errors import RecordNotFoundError
+            raise RecordNotFoundError(f"Authority rule not found: {rule.rule_id}")
+        self.authority_rules[rule.rule_id] = rule
+
+    def add_role_permission(self, mapping: RolePermissionGrant) -> None:
+        self._add(self.role_permissions, mapping.mapping_id, mapping)
+
+    def revoke_role_permission(self, mapping_id: str) -> None:
+        from dataclasses import replace
+        from .errors import RecordNotFoundError
+        mapping = self.role_permissions.get(mapping_id)
+        if mapping is None:
+            raise RecordNotFoundError(f"Role permission mapping not found: {mapping_id}")
+        self.role_permissions[mapping_id] = replace(mapping, active=False)
+
+    def revoke_grant(self, grant_id: str) -> None:
+        from dataclasses import replace
+        from .errors import RecordNotFoundError
+        grant = self.grants.get(grant_id)
+        if grant is None:
+            raise RecordNotFoundError(f"Grant not found: {grant_id}")
+        self.grants[grant_id] = replace(grant, active=False)
+
+    def add_approval_request(self, request: ApprovalRequest) -> None:
+        self._add(self.approval_requests, request.request_id, request)
+
+    def update_approval_request(self, request: ApprovalRequest) -> None:
+        from .errors import RecordNotFoundError
+        if request.request_id not in self.approval_requests:
+            raise RecordNotFoundError(f"Approval request not found: {request.request_id}")
+        self.approval_requests[request.request_id] = request
+
+    def add_approval(self, approval: ApprovalRecord) -> None:
+        self._add(self.approvals, approval.approval_id, approval)
+
+    def append_audit(self, event: AuditEvent) -> None:
+        if any(existing.event_id == event.event_id for existing in self.audit_events):
+            from .errors import DuplicateRecordError
+            raise DuplicateRecordError(f"Audit event already exists: {event.event_id}")
+        self.audit_events.append(event)
+
+    def list_audit_events(
+        self, *, correlation_id: str | None = None,
+        resource_type: str | None = None, resource_id: str | None = None,
+    ) -> tuple[AuditEvent, ...]:
+        """Return matching audit events in stable chronological order."""
+        events = self.audit_events
+        if correlation_id is not None:
+            events = [event for event in events if event.correlation_id == correlation_id]
+        if resource_type is not None:
+            events = [event for event in events if event.resource_type == resource_type]
+        if resource_id is not None:
+            events = [event for event in events if event.resource_id == resource_id]
+        return tuple(sorted(events, key=lambda event: event.occurred_at))
+
+    def add_decision(self, record) -> None:
+        self._add(self.decisions, record.decision_id, record)
+
+    def update_decision(self, record) -> None:
+        from .errors import RecordNotFoundError
+        if record.decision_id not in self.decisions:
+            raise RecordNotFoundError(f"Decision not found: {record.decision_id}")
+        self.decisions[record.decision_id] = record
+
+    def add_policy(self, record) -> None:
+        self._add(self.policies, record.policy_id, record)
+
+    def update_policy(self, record) -> None:
+        from .errors import RecordNotFoundError
+        if record.policy_id not in self.policies:
+            raise RecordNotFoundError(f"Policy not found: {record.policy_id}")
+        self.policies[record.policy_id] = record

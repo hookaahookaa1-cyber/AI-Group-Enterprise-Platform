@@ -4,8 +4,8 @@ This tracker records actual implementation status. A phase is not complete until
 
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
-| 0 | Specification & Governance Lock | Ready for Owner Review | Source-derived traceability and conflict log prepared; explicit Owner gate acceptance pending |
-| 1 | Holding Foundation | Design Prepared — Awaiting Phase 0 Gate | Test company/business created; isolation and authority controls demonstrated |
+| 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
+| 1 | Holding Foundation | In Progress — registry, governance, assignment-aware authorization, audit, trusted identity and reference session lifecycle implemented; trusted identity/session batch tests pending | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
@@ -15,7 +15,82 @@ This tracker records actual implementation status. A phase is not complete until
 | 8 | Expansion & Continuous Improvement | Not Started | Controlled expansion after launch |
 
 ## Build Evidence
-
 For each phase, record: build version, commit SHA, environment, test run IDs, results, defects, accepted risks, evidence links, approver, and date.
 
-**Current verified state:** Repository access confirmed; README baseline committed. No application runtime, database, service, or deployment has been built or tested.
+Current verified state: Phase 0 Owner gate accepted. The last explicitly recorded successful CI run before the trusted identity/session batch was GitHub Actions run 45901922749 on Python 3.12 with 64 tests; subsequent trusted identity, session lifecycle, audit and session-revocation tests were added but intentionally not run as part of the agreed batch-testing approach. Do not interpret the earlier CI run as verification of the new batch. Phase 1 now includes registry and organization/workforce persistence plus a Decision Registry, Policy Registry, additive audit timestamp migration and operation-scoped correlation propagation across registry, access and governance events. GitHub Actions push run 45892725420 passed on Python 3.12 with 36 tests. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed.
+
+
+Latest Phase 1 verification increment: queryable audit history now supports correlation ID, resource type and resource ID filters, with persisted chronological retrieval after SQLite reopen. GitHub Actions push run 45895106712 passed on Python 3.12 with 40 tests. Full Phase 1 gate and Owner acceptance remain pending.
+
+
+Latest Phase 1 increment: end-to-end operation trace acceptance now verifies registry creation, scoped access grant and successful authorization, decision lifecycle/Owner approval, policy activation, common correlation ID, timestamps, database reopen durability and operation isolation. GitHub Actions push run 45895553077 passed on Python 3.12 with 42 tests. Full Phase 1 gate and Owner acceptance remain pending.
+
+
+Latest Phase 1 security increment: decision workflow now enforces separation between preparer, reviewer and final approver, rejects reviewer identity spoofing, and preserves Owner-only final approval. GitHub Actions push run 45895854198 passed on Python 3.12 with 45 tests. Production authentication/identity integration and full Phase 1 Owner acceptance remain pending.
+
+
+Latest Phase 1 increment: provider-neutral workforce identity lifecycle (Planned/Provisioned/Active/Suspended/Revoked), Owner-controlled transitions, reasoned suspension/revocation, automatic revocation of active business grants, denial of access/new grants for suspended or revoked identities, and durable SQLite status updates. Latest CI run 45896703766 passed on Python 3.12 with 50 tests. Production authentication/trusted principal derivation and full Owner acceptance remain pending.
+
+
+Latest Phase 1 authorization increment: grant creation now requires a registered employee and a qualifying active assignment whose group/company/business scope covers the target business; authorization rechecks the assignment and role record on every access. Owner approval remains independent and cannot bypass assignment scope. GitHub Actions run 45897492545 passed on Python 3.12 with 52 tests. Permission-by-role mapping remains an explicit open RBAC item because no governed permission matrix has yet been defined; production authentication and full Phase 1 Owner acceptance remain pending.
+
+
+Latest Phase 1 security increment: Owner-controlled Role-Permission Registry is implemented with separate persisted role mappings, explicit permission identifiers and Group/Company/Business scopes. Mapping creation/revocation is Owner-only and audited; a mapping cannot exceed an active assignment for that role. Effective access requires a registered employee with an active scope-covering assignment, an active role-permission mapping and a separate active Owner-approved individual PermissionGrant. No permission is inferred from titles or departments. GitHub Actions run 45898902585 passed on Python 3.12 with 54 tests. Production authentication and full Phase 1 Owner acceptance remain pending.
+
+Latest Phase 1 increment: Permission Catalogue & Authority Controls implemented. Permission definitions are Owner-registered, begin Draft, require Owner activation, and can be retired by the Owner with a reason. Role mappings and individual grants require Active catalogue entries; retired permissions are denied at runtime even if old grants/mappings remain. Owner-reserved classification is explicit metadata and requires a separate exact-business Owner approval. SQLite persistence and lifecycle tests pass. GitHub Actions run 45899588419 passed on Python 3.12 with 57 tests. No production permission defaults have been seeded; production authentication/trusted principal derivation and full Phase 1 acceptance remain pending.
+
+Latest Phase 1 increment: Approval Authority Registry implemented. Owner-only scoped rules bind Active Owner-reserved permissions to exact business scopes; rules have Draft/Active/Retired lifecycle and require Owner activation. Delegated/role-based approver types are deliberately rejected until separately approved. Owner approvals require an active matching rule; optional independent-review controls require registered preparer and reviewer identities distinct from each other and the final Owner. SQLite persistence and additive approval-evidence migration verified. GitHub Actions run 45900568658 passed on Python 3.12 with 60 tests. Production authentication/trusted principal derivation and full Phase 1 acceptance remain pending.
+
+Latest Phase 1 increment: Approval Workflow & Evidence Lifecycle implemented. Requests move through Draft/Submitted/Reviewed/Approved/Rejected/Withdrawn; only the requester submits or withdraws, independent review is enforced when required, and final decision remains Owner-only. Direct approval-record writes are blocked to prevent bypass. Evidence references and workflow states persist in SQLite and lifecycle actions are audited. GitHub Actions run 45901922749 passed on Python 3.12 with 64 tests. Evidence file ingestion/verification and production authentication/trusted-principal derivation remain pending.
+
+Latest Phase 1 design increment: provider-neutral Identity & Authentication Integration Design added at `docs/security/IDENTITY_AUTHENTICATION_INTEGRATION_DESIGN.md`. It defines trusted-principal resolution, provider-neutral adapter boundaries, Owner enrollment safeguards, session/token handling, Telegram account binding constraints, fail-closed behavior, migration steps and acceptance criteria. This is design documentation only: no identity provider selected/configured, no authentication middleware or production credentials implemented, and no new test run is claimed for this documentation-only commit. Provider selection and the listed security policy values remain Owner decisions.
+
+Latest Phase 1 implementation increment: added `trusted_identity.py` with a provider-verifier contract, issuer/audience/time/subject claim checks, immutable trusted principal/request context types, and a SQLite external-identity binding store enforcing unique issuer+subject, principal and employee mappings plus active/inactive status. Added `tests/test_trusted_identity.py` covering successful resolution, verifier failure, issuer/audience mismatch, expiry/not-before, unknown/inactive subjects and uniqueness conflicts. These tests were added but intentionally not run under the Owner's batch-testing approach. The binding store is a reference component and is not yet wired into FoundationApplication, API middleware, or existing authorization/governance entry points. No real provider cryptographic verification, production authentication, or trusted Owner identity is claimed.
+
+
+Latest Phase 1 implementation increment — Trusted Identity application wiring: SQLiteRegistryRepository now exposes its connection through a repository property; an in-memory external-binding adapter supports development tests; FoundationApplication can configure the verifier/issuer/audience boundary, resolve only existing Active PrincipalIdentity + Employee records, and issue in-process contexts that are revalidated against current binding and workforce lifecycle state. Added context-derived business authorization and approval-request workflow entry points; caller-supplied actor identifiers are not accepted by these secure facade methods. External binding administration and Owner-sensitive operations require an already enrolled Owner principal and do not create/bootstrap one. Added integration tests for forged contexts, actor-argument spoofing, suspended identities and binding deactivation; tests were added but intentionally not run. This remains an in-process development integration, not production middleware or a distributed session implementation.
+
+
+Trusted identity wiring follow-up: external identity audit event IDs no longer embed the external subject; added a SQLite repository-reopen integration test for persisted bindings and successful resolution to an existing Active workforce identity. Test remains intentionally unrun under the agreed batch-testing policy. The context registry is process-local and must not be treated as a production session implementation.
+
+
+Trusted context hardening follow-up: authenticated contexts now carry the verified credential expiry and protected facade calls reject expired contexts as well as contexts not issued by the current application instance. Application integration test credentials use a current-time test fixture so they exercise the app boundary rather than an already-expired epoch timestamp. Tests remain intentionally unrun.
+
+
+Trusted governance integration increment: added context-derived decision/policy lifecycle, permission catalogue, authority-rule, role-permission, business grant/revocation entry points. Owner-sensitive operations derive authority only from an authenticated internal principal ID equal to the reserved Owner ID. Added additional SoD guards so an Owner cannot create/prepare or review an approval request they may finally decide, and final approval checks the Owner-linked employee against preparer/reviewer IDs. New tests were added but intentionally not run. Legacy actor-string APIs remain development/compatibility only.
+
+
+Trusted administrative coverage follow-up: added Owner-context-only role-permission revocation and filtered audit-history access. No caller-supplied actor identity is accepted; delegated audit-reader authority remains unconfigured. Tests are included in the pending batch and were not run.
+
+
+Latest Phase 1 increment — Identity Session Lifecycle: added In-Memory and SQLite session stores; successful authentication creates a bounded session tied to the resolved principal/employee, issuer/subject, authentication timestamp and verified credential expiry. Trusted facade calls now recheck durable session existence, revocation, expiry and principal binding. Added self-logout and Owner-only reasoned administrative session revocation with audit events. Added tests for denial after revocation, SQLite persistence/reopen and Owner/non-Owner administrative boundaries. Tests intentionally not run. This is a reference lifecycle implementation, not production HTTP middleware, refresh-token handling or distributed session deployment.
+
+
+Session adapter sharing refinement: multiple FoundationApplication facades over the same in-memory repository now reuse the repository-scoped in-memory binding/session stores, so session revocation is visible across those facades within the same process. SQLite-backed facades already share the repository-owned database connection. This remains process-local for the in-memory adapter and does not provide cross-process production session infrastructure. Tests remain intentionally unrun.
+
+
+Trusted session lifecycle integration: session stores now support employee-scoped session retrieval. Owner-driven workforce identity suspension/revocation automatically revokes every active session for the linked employee and writes per-session audit events; reactivation does not revive old sessions. Added a regression test for automatic session revocation on suspension. Test intentionally not run under the agreed batch-testing approach.
+
+
+Session administration follow-up: added Owner-only employee-scoped session inventory and reasoned bulk revocation of all active sessions for a registered employee, with per-session audit events and no credential material returned. Added tests for inventory, bulk revocation and non-Owner denial; tests remain intentionally unrun.
+
+
+Authentication audit follow-up: successful session creation, credential verification/trusted-resolution failures and workforce lifecycle denials now produce audit events. Failure events intentionally avoid logging credentials, bearer values or raw external subjects. No lockout/rate-limit policy has been invented. Regression tests were added and intentionally not run.
+
+
+Latest identity/session implementation checkpoint: current branch head includes persistent session creation/revocation, Owner session inventory and bulk revocation, automatic session revocation on workforce suspension/revocation, and generic authentication success/failure auditing. All corresponding regression tests are present but intentionally unrun pending the agreed integrated batch. No production identity provider, Owner enrollment, API middleware, Telegram pairing or deployment is claimed.
+
+
+Trusted session binding hardening: every protected facade call now compares the persisted session's issuer, external subject, authentication timestamp and expiry to the issued request context, in addition to principal/employee identifiers and active/revoked state. Added a regression test for session-record subject mismatch; test intentionally not run.
+
+
+Integrated batch test execution note: the implementation batch has reached its planned test checkpoint. An attempt to retrieve the branch into the available execution environment and run the full unittest suite could not proceed because the environment could not resolve github.com (network/DNS unavailable). No test result is claimed for the trusted identity/session batch. The batch remains pending an execution-capable CI/runner; do not mark the new tests or Phase 1 gate as passed.
+
+
+Latest Phase 1 implementation increment — Framework-neutral API request authentication boundary: added `RequestAuthenticationGuard` and immutable `AuthenticatedRequest`. Framework adapters can authenticate an extracted credential, receive a request envelope with actor identity derived only from the verified context, revalidate trusted session/context state before protected work, and bind a validated correlation ID across the operation. The adapter stores no credentials and does not select or implement an HTTP framework, provider, cookie/CSRF policy or production middleware. Added focused tests for actor derivation, credential non-retention, forged contexts, correlation validation/propagation and revalidation. Tests intentionally remain unrun until the agreed integrated batch checkpoint; no production API boundary is claimed.
+
+
+Integrated batch CI diagnostic and repair: GitHub Actions exposed three errors in the previously added trusted identity/session tests: one missing test import and two Owner session inventory/bulk-revocation methods that had been described in tracking notes but were absent from the actual application implementation. Added the missing methods, redacted session-summary type (with external issuer/subject withheld), required test import and assertions. The framework-neutral request-boundary tests passed in the same failed 89-test run; the overall run failed on the three identity/session errors. Corrected-head integrated CI is pending. Do not mark the batch or Phase 1 gate as passed until a full green run is observed.
+
+
+Corrected integrated Phase 1 batch verification: GitHub Actions PR run **45912028350** passed on Python 3.12 at commit `96d0ab192e9c8c02ced58fe187a79dbce894af19`: **89 tests passed, 0 failures, 0 errors**. This verifies the current integrated code batch, including trusted identity/session lifecycle, Owner session inventory and bulk revocation, and the framework-neutral request boundary. It does not close Phase 1: production identity provider/middleware, Owner enrollment/MFA, Telegram pairing, evidence ingestion, deployment/operational acceptance and explicit Owner phase-gate approval remain outstanding. PR #1 remains Draft and unmerged.

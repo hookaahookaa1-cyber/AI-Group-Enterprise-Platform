@@ -1,0 +1,731 @@
+"""Small application facade for the Holding Foundation registry.
+
+This composes domain use cases without binding them to an API, database or host.
+The in-memory adapter is intentionally explicit and development-only.
+"""
+
+from __future__ import annotations
+
+from uuid import uuid4
+from datetime import datetime, timezone
+
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, Scope)
+from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRepository
+from .services import AccessController, IdentityLifecycleService, RegistryService
+from .governance import DecisionPolicyService
+from .correlation import correlation_context
+from .errors import AccessDeniedError, RecordNotFoundError
+from .models import IdentityStatus
+from .trusted_identity import (
+    AuthenticationBoundary, AuthenticationError, CredentialVerifier, ExternalIdentityBinding,
+    IdentitySession, IdentitySessionSummary, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
+    InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, TrustedRequestContext,
+)
+
+
+class FoundationApplication:
+    def __init__(
+        self, repository: RegistryRepository | None = None, *,
+        credential_verifier: CredentialVerifier | None = None,
+        expected_issuer: str | None = None, expected_audience: str | None = None,
+    ) -> None:
+        self.repository = repository if repository is not None else InMemoryRegistryRepository()
+        self.registry = RegistryService(self.repository)
+        self.access = AccessController(self.repository)
+        self.identity_lifecycle = IdentityLifecycleService(self.repository)
+        self.governance = DecisionPolicyService(self.repository)
+        if hasattr(self.repository, "connection"):
+            self.identity_bindings = SQLiteIdentityBindingStore(self.repository.connection)
+            self.sessions = SQLiteIdentitySessionStore(self.repository.connection)
+        else:
+            # Reuse process-local adapters when multiple facades share one repository.
+            self.identity_bindings = getattr(self.repository, "_identity_binding_store", None)
+            if self.identity_bindings is None:
+                self.identity_bindings = InMemoryIdentityBindingStore()
+                setattr(self.repository, "_identity_binding_store", self.identity_bindings)
+            self.sessions = getattr(self.repository, "_identity_session_store", None)
+            if self.sessions is None:
+                self.sessions = InMemoryIdentitySessionStore()
+                setattr(self.repository, "_identity_session_store", self.sessions)
+        self.authentication = None
+        if credential_verifier is not None or expected_issuer is not None or expected_audience is not None:
+            if credential_verifier is None or not expected_issuer or not expected_audience:
+                raise ValueError("Verifier, expected issuer and expected audience must be configured together")
+            self.authentication = AuthenticationBoundary(
+                credential_verifier, self.identity_bindings,
+                expected_issuer=expected_issuer, expected_audience=expected_audience,
+            )
+        # Contexts are accepted only when issued by this application instance.
+        # This is an in-process development boundary, not a distributed session store.
+        self._issued_contexts: dict[int, TrustedRequestContext] = {}
+
+    def authenticate(self, credential: str) -> TrustedRequestContext:
+        """Resolve a verified credential to an active registered workforce identity."""
+        if self.authentication is None:
+            raise AccessDeniedError("Authentication is not configured for this application")
+        try:
+            context = self.authentication.authenticate(credential)
+        except AuthenticationError:
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:authentication:failure:{uuid4().hex}",
+                actor_id="SYSTEM", action="identity.authentication.failure",
+                resource_type="authentication_attempt", resource_id="credential_attempt",
+                scope_key="identity", outcome="denied",
+                reason="Credential verification or trusted identity resolution failed",
+            ))
+            raise
+        principal = context.principal
+        employee = self.repository.employees.get(principal.employee_id)
+        identity = next(
+            (item for item in self.repository.identities.values()
+             if item.identity_id == principal.principal_id
+             and item.employee_id == principal.employee_id), None
+        )
+        if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:authentication:workforce-denied:{uuid4().hex}",
+                actor_id="SYSTEM", action="identity.authentication.denied",
+                resource_type="principal_identity", resource_id=principal.principal_id,
+                scope_key=f"employee:{principal.employee_id}", outcome="denied",
+                reason="Workforce identity is missing or not Active",
+            ))
+            raise AccessDeniedError("Trusted principal is not linked to an Active registered workforce identity")
+        if context.session_id is None or context.expires_at is None:
+            raise AccessDeniedError('Authentication boundary did not issue a bounded session')
+        self.sessions.create(IdentitySession(
+            session_id=context.session_id, principal_id=principal.principal_id,
+            employee_id=principal.employee_id, issuer=principal.issuer,
+            subject=principal.subject, authenticated_at=context.authenticated_at,
+            expires_at=context.expires_at,
+        ))
+        from .repository import AuditEvent
+        self.repository.append_audit(AuditEvent(
+            event_id=f"audit:authentication:success:{uuid4().hex}",
+            actor_id=principal.employee_id, action="identity.authentication.success",
+            resource_type="identity_session", resource_id=context.session_id,
+            scope_key=f"employee:{principal.employee_id}", outcome="authenticated",
+        ))
+        self._issued_contexts[id(context)] = context
+        return context
+
+    def _trusted_employee_id(self, context: TrustedRequestContext) -> str:
+        if self._issued_contexts.get(id(context)) is not context:
+            raise AccessDeniedError("A request context issued by this application is required")
+        if context.expires_at is None or context.expires_at <= int(datetime.now(timezone.utc).timestamp()):
+            raise AccessDeniedError('Authenticated request context has expired')
+        if context.session_id is None:
+            raise AccessDeniedError('Authenticated request has no session identifier')
+        session = self.sessions.get(context.session_id)
+        now = int(datetime.now(timezone.utc).timestamp())
+        if (session is None or not session.active or session.expires_at <= now
+                or session.principal_id != context.principal.principal_id
+                or session.employee_id != context.principal.employee_id
+                or session.issuer != context.principal.issuer
+                or session.subject != context.principal.subject
+                or session.expires_at != context.expires_at
+                or session.authenticated_at != context.authenticated_at):
+            raise AccessDeniedError('Authenticated session is missing, expired, revoked or mismatched')
+        principal = context.principal
+        binding = self.identity_bindings.get(principal.issuer, principal.subject)
+        if (binding is None or not binding.active
+                or binding.principal_id != principal.principal_id
+                or binding.employee_id != principal.employee_id):
+            raise AccessDeniedError("External identity binding is inactive or no longer matches")
+        employee = self.repository.employees.get(principal.employee_id)
+        identity = next(
+            (item for item in self.repository.identities.values()
+             if item.identity_id == principal.principal_id
+             and item.employee_id == principal.employee_id), None
+        )
+        if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
+            raise AccessDeniedError("Workforce identity is not Active")
+        return principal.employee_id
+
+
+    def revoke_current_session_as(self, context: TrustedRequestContext, *, reason: str = "self_logout") -> None:
+        """Revoke the caller's own authenticated session."""
+        employee_id = self._trusted_employee_id(context)
+        assert context.session_id is not None
+        self.sessions.revoke(context.session_id, reason=reason)
+        from .repository import AuditEvent
+        self.repository.append_audit(AuditEvent(
+            event_id=f"audit:session:self:{uuid4().hex}", actor_id=employee_id,
+            action="identity_session.revoke_self", resource_type="identity_session",
+            resource_id=context.session_id, scope_key=f"employee:{employee_id}",
+            outcome="revoked", reason=reason,
+        ))
+
+    def revoke_session_as_owner(self, context: TrustedRequestContext, *, session_id: str, reason: str) -> None:
+        """Owner-only administrative revocation; no session credential is exposed."""
+        employee_id = self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Session administration requires the authenticated enrolled Owner")
+        if not reason.strip():
+            raise ValueError("A revocation reason is required")
+        session = self.sessions.get(session_id)
+        if session is None:
+            raise RecordNotFoundError("Identity session not found")
+        self.sessions.revoke(session_id, reason=reason)
+        from .repository import AuditEvent
+        self.repository.append_audit(AuditEvent(
+            event_id=f"audit:session:admin:{uuid4().hex}", actor_id=employee_id,
+            action="identity_session.revoke_admin", resource_type="identity_session",
+            resource_id=session_id, scope_key=f"employee:{session.employee_id}",
+            outcome="revoked", reason=reason,
+        ))
+
+    def list_employee_sessions_as_owner(
+        self, context: TrustedRequestContext, *, employee_id: str,
+    ) -> tuple[IdentitySessionSummary, ...]:
+        """Return redacted session metadata for one registered employee."""
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Session inventory requires the authenticated enrolled Owner")
+        if employee_id not in self.repository.employees:
+            raise RecordNotFoundError("Employee not found")
+        sessions = self.sessions.list_for_employee(employee_id)
+        from .repository import AuditEvent
+        self.repository.append_audit(AuditEvent(
+            event_id=f"audit:session:inventory:{uuid4().hex}",
+            actor_id=context.principal.employee_id,
+            action="identity_session.inventory", resource_type="employee",
+            resource_id=employee_id, scope_key=f"employee:{employee_id}",
+            outcome="read",
+        ))
+        return tuple(IdentitySessionSummary(
+            session_id=item.session_id, principal_id=item.principal_id,
+            employee_id=item.employee_id, authenticated_at=item.authenticated_at,
+            expires_at=item.expires_at, revoked_at=item.revoked_at,
+            revocation_reason=item.revocation_reason,
+        ) for item in sessions)
+
+    def revoke_employee_sessions_as_owner(
+        self, context: TrustedRequestContext, *, employee_id: str, reason: str,
+    ) -> tuple[str, ...]:
+        """Revoke all active sessions for one employee; each change is audited."""
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Bulk session revocation requires the authenticated enrolled Owner")
+        if not reason.strip():
+            raise ValueError("A revocation reason is required")
+        if employee_id not in self.repository.employees:
+            raise RecordNotFoundError("Employee not found")
+        revoked_ids: list[str] = []
+        for session in self.sessions.list_for_employee(employee_id):
+            if not session.active:
+                continue
+            self.sessions.revoke(session.session_id, reason=reason)
+            revoked_ids.append(session.session_id)
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:session:bulk:{uuid4().hex}",
+                actor_id=context.principal.employee_id,
+                action="identity_session.revoke_employee",
+                resource_type="identity_session", resource_id=session.session_id,
+                scope_key=f"employee:{employee_id}", outcome="revoked",
+                reason=reason,
+            ))
+        return tuple(revoked_ids)
+
+    def bind_external_identity(
+        self, context: TrustedRequestContext, binding: ExternalIdentityBinding,
+    ) -> None:
+        """Owner-only mapping; no bootstrap Owner or privilege is created here."""
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Only an already enrolled Owner may bind external identities")
+        identity = next(
+            (item for item in self.repository.identities.values()
+             if item.identity_id == binding.principal_id
+             and item.employee_id == binding.employee_id), None
+        )
+        if identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
+            raise AccessDeniedError("Target must be an existing Active workforce identity")
+        with self.repository.transaction():
+            self.identity_bindings.add(binding)
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:external-identity:bind:{uuid4().hex}",
+                actor_id=context.principal.employee_id, action="external_identity.bind",
+                resource_type="external_identity_binding", resource_id=binding.principal_id,
+                scope_key=f"employee:{binding.employee_id}", outcome="active",
+            ))
+
+    def set_external_identity_active(
+        self, context: TrustedRequestContext, *, issuer: str, subject: str, active: bool,
+    ) -> None:
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Only an already enrolled Owner may change external identity bindings")
+        binding = self.identity_bindings.get(issuer, subject)
+        if binding is None:
+            raise RecordNotFoundError("External identity binding not found")
+        with self.repository.transaction():
+            self.identity_bindings.set_active(issuer, subject, active)
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:external-identity:state:{uuid4().hex}",
+                actor_id=context.principal.employee_id, action="external_identity.state",
+                resource_type="external_identity_binding", resource_id=binding.principal_id,
+                scope_key=f"employee:{binding.employee_id}",
+                outcome="active" if active else "inactive",
+            ))
+
+    def check_business_access_as(
+        self, context: TrustedRequestContext, *, permission: str, business_id: str,
+    ) -> None:
+        employee_id = self._trusted_employee_id(context)
+        self.access.require(employee_id, permission, business_id)
+
+    def create_approval_request_as(
+        self, context: TrustedRequestContext, *, request_id: str, action: str,
+        business_id: str, evidence_refs: tuple[str, ...] = (),
+    ):
+        employee_id = self._trusted_employee_id(context)
+        if context.principal.principal_id == self.access.owner_id:
+            raise AccessDeniedError("The Owner cannot act as requester/preparer in a request requiring independent final approval")
+        return self.access.create_approval_request(
+            request_id=request_id, action=action, business_id=business_id,
+            requester_id=employee_id, preparer_id=employee_id,
+            evidence_refs=evidence_refs,
+        )
+
+    def submit_approval_request_as(self, context: TrustedRequestContext, request_id: str):
+        return self.access.submit_approval_request(
+            request_id, actor_id=self._trusted_employee_id(context),
+        )
+
+    def review_approval_request_as(
+        self, context: TrustedRequestContext, request_id: str, *,
+        approved: bool, reason: str = "",
+    ):
+        employee_id = self._trusted_employee_id(context)
+        if context.principal.principal_id == self.access.owner_id:
+            raise AccessDeniedError("The final Owner approver cannot also act as the independent reviewer")
+        return self.access.review_approval_request(
+            request_id, reviewer_id=employee_id,
+            approved=approved, reason=reason,
+        )
+
+    def withdraw_approval_request_as(
+        self, context: TrustedRequestContext, request_id: str, *, reason: str,
+    ):
+        return self.access.withdraw_approval_request(
+            request_id, actor_id=self._trusted_employee_id(context), reason=reason,
+        )
+
+    def decide_approval_request_as_owner(
+        self, context: TrustedRequestContext, request_id: str, *,
+        approved: bool, reason: str = "",
+    ):
+        employee_id = self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Final approval requires the authenticated enrolled Owner principal")
+        request = self.access._approval_request(request_id)
+        if employee_id in {request.preparer_id, request.reviewer_id}:
+            raise AccessDeniedError("The Owner cannot finally approve a request they prepared or reviewed")
+        return self.access.decide_approval_request(
+            request_id, approver_id=self.access.owner_id, approved=approved, reason=reason,
+        )
+
+    def create_decision_as(
+        self, context: TrustedRequestContext, *, decision_id: str, decision_type: str,
+        scope_key: str, content: str, rationale: str, evidence_refs=(),
+        linked_requirement_ids=(), effective_at=None, expires_at=None, review_at=None,
+        supersedes_decision_id=None,
+    ):
+        employee_id = self._trusted_employee_id(context)
+        if context.principal.principal_id == self.governance.owner_id:
+            raise AccessDeniedError("The Owner cannot prepare a decision they may later finally approve")
+        return self.governance.create_decision(
+            decision_id=decision_id, decision_type=decision_type, scope_key=scope_key,
+            requester_id=employee_id, preparer_id=employee_id, content=content,
+            rationale=rationale, evidence_refs=evidence_refs,
+            linked_requirement_ids=linked_requirement_ids, effective_at=effective_at,
+            expires_at=expires_at, review_at=review_at,
+            supersedes_decision_id=supersedes_decision_id,
+        )
+
+    def transition_decision_as(
+        self, context: TrustedRequestContext, decision_id: str, *,
+        target: str, rationale: str = "",
+    ):
+        employee_id = self._trusted_employee_id(context)
+        record = self.repository.decisions.get(decision_id)
+        if record is None:
+            raise RecordNotFoundError(f"Decision not found: {decision_id}")
+        if context.principal.principal_id == self.governance.owner_id:
+            if target not in {"approved", "rejected"}:
+                raise AccessDeniedError("The Owner trusted entry point is reserved for final decision outcomes")
+            if employee_id in {record.preparer_id, record.reviewer_id}:
+                raise AccessDeniedError("The Owner cannot finally decide a decision they prepared or reviewed")
+            actor_id = self.governance.owner_id
+        else:
+            actor_id = employee_id
+        return self.governance.transition_decision(
+            decision_id, target=target, actor_id=actor_id, rationale=rationale,
+        )
+
+    def create_policy_as_owner(
+        self, context: TrustedRequestContext, *, policy_id: str, title: str,
+        scope_key: str, statement: str, rationale: str, effective_at=None,
+        expires_at=None, review_at=None, supersedes_policy_id=None,
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.governance.owner_id:
+            raise AccessDeniedError("Policy creation requires the authenticated enrolled Owner")
+        return self.governance.create_policy(
+            policy_id=policy_id, title=title, scope_key=scope_key, owner_id=self.governance.owner_id,
+            statement=statement, rationale=rationale, effective_at=effective_at,
+            expires_at=expires_at, review_at=review_at,
+            supersedes_policy_id=supersedes_policy_id,
+        )
+
+    def transition_policy_as_owner(
+        self, context: TrustedRequestContext, policy_id: str, *,
+        target: str, rationale: str = "",
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.governance.owner_id:
+            raise AccessDeniedError("Policy lifecycle changes require the authenticated enrolled Owner")
+        return self.governance.transition_policy(
+            policy_id, target=target, actor_id=self.governance.owner_id, rationale=rationale,
+        )
+
+    def create_permission_definition_as_owner(
+        self, context: TrustedRequestContext, *, permission_id: str,
+        description: str, owner_reserved: bool,
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Permission catalogue changes require the authenticated enrolled Owner")
+        return self.access.create_permission_definition(
+            permission_id=permission_id, description=description,
+            owner_reserved=owner_reserved, actor_id=self.access.owner_id,
+        )
+
+    def transition_permission_definition_as_owner(
+        self, context: TrustedRequestContext, permission_id: str, *,
+        target: str, reason: str = "",
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Permission lifecycle changes require the authenticated enrolled Owner")
+        return self.access.transition_permission_definition(
+            permission_id, target=target, actor_id=self.access.owner_id, reason=reason,
+        )
+
+    def create_authority_rule_as_owner(
+        self, context: TrustedRequestContext, *, rule_id: str, action: str,
+        scope_key: str, approver_type: str = "OWNER_ONLY",
+        independent_review_required: bool = False,
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Approval authority changes require the authenticated enrolled Owner")
+        return self.access.create_authority_rule(
+            rule_id=rule_id, action=action, scope_key=scope_key,
+            approver_type=approver_type,
+            independent_review_required=independent_review_required,
+            actor_id=self.access.owner_id,
+        )
+
+    def transition_authority_rule_as_owner(
+        self, context: TrustedRequestContext, rule_id: str, *,
+        target: str, reason: str = "",
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Approval authority lifecycle changes require the authenticated enrolled Owner")
+        return self.access.transition_authority_rule(
+            rule_id, target=target, actor_id=self.access.owner_id, reason=reason,
+        )
+
+    def grant_role_permission_as_owner(
+        self, context: TrustedRequestContext, *, mapping_id: str, role_id: str,
+        permission: str, scope: Scope,
+    ) -> RolePermissionGrant:
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Role-permission mapping requires the authenticated enrolled Owner")
+        mapping = RolePermissionGrant(mapping_id, role_id, permission, scope, self.access.owner_id)
+        self.access.grant_role_permission(mapping)
+        return mapping
+
+    def grant_business_access_as_owner(
+        self, context: TrustedRequestContext, *, grant_id: str, subject_id: str,
+        permission: str, business_id: str,
+    ) -> PermissionGrant:
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Business access grants require the authenticated enrolled Owner")
+        grant = PermissionGrant(grant_id, subject_id, permission, business_id, self.access.owner_id)
+        self.access.grant_business_access(grant)
+        return grant
+
+    def revoke_role_permission_as_owner(
+        self, context: TrustedRequestContext, *, mapping_id: str,
+    ) -> None:
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Role-permission revocation requires the authenticated enrolled Owner")
+        self.access.revoke_role_permission(mapping_id, self.access.owner_id)
+
+    def audit_history_as_owner(
+        self, context: TrustedRequestContext, *, correlation_id: str | None = None,
+        resource_type: str | None = None, resource_id: str | None = None,
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Audit history access requires the authenticated enrolled Owner")
+        return self.audit_history(
+            correlation_id=correlation_id, resource_type=resource_type,
+            resource_id=resource_id,
+        )
+
+    def revoke_business_access_as_owner(
+        self, context: TrustedRequestContext, *, grant_id: str,
+    ) -> None:
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Business access revocation requires the authenticated enrolled Owner")
+        self.access.revoke_business_access(grant_id, self.access.owner_id)
+
+    def transition_identity_as_owner(
+        self, context: TrustedRequestContext, identity_id: str, *,
+        target: str, reason: str = "",
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Identity lifecycle changes require the authenticated enrolled Owner")
+        identity = self.repository.identities.get(identity_id)
+        if identity is None:
+            raise RecordNotFoundError(f"Identity not found: {identity_id}")
+        updated = self.identity_lifecycle.transition(
+            identity_id, target=target, actor_id=self.access.owner_id, reason=reason,
+        )
+        if updated.status in {IdentityStatus.SUSPENDED, IdentityStatus.REVOKED}:
+            for session in self.sessions.list_for_employee(identity.employee_id):
+                if session.active:
+                    self.sessions.revoke(session.session_id, reason=f"workforce_identity_{updated.status.value}: {reason}")
+                    from .repository import AuditEvent
+                    self.repository.append_audit(AuditEvent(
+                        event_id=f"audit:session:lifecycle:{uuid4().hex}",
+                        actor_id=context.principal.employee_id,
+                        action="identity_session.revoke_lifecycle",
+                        resource_type="identity_session", resource_id=session.session_id,
+                        scope_key=f"employee:{identity.employee_id}", outcome="revoked",
+                        reason=f"Workforce identity {updated.status.value}: {reason}",
+                    ))
+        return updated
+
+    def correlation(self, correlation_id: str | None = None):
+        return correlation_context(correlation_id)
+
+    def audit_history(
+        self, *, correlation_id: str | None = None,
+        resource_type: str | None = None, resource_id: str | None = None,
+    ):
+        """Read audit history with optional operation/resource filters."""
+        return self.repository.list_audit_events(
+            correlation_id=correlation_id, resource_type=resource_type,
+            resource_id=resource_id,
+        )
+
+    def create_group(self, group_id: str, name: str) -> Group:
+        record = Group(group_id=group_id, name=name)
+        self.registry.register_group(record)
+        return record
+
+    def create_company(
+        self, company_id: str, group_id: str, name: str, operating_status: str = "planned"
+    ) -> Company:
+        record = Company(company_id, group_id, name, operating_status)
+        self.registry.register_company(record)
+        return record
+
+    def create_business(
+        self, business_id: str, group_id: str, company_id: str,
+        name: str, operating_status: str = "planned"
+    ) -> Business:
+        record = Business(business_id, group_id, company_id, name, operating_status)
+        self.registry.register_business(record)
+        return record
+
+    def create_legal_entity(
+        self, legal_entity_id: str, company_id: str, registered_name: str,
+        jurisdiction: str, registration_evidence_ref: str
+    ) -> LegalEntity:
+        record = LegalEntity(
+            legal_entity_id, company_id, registered_name,
+            jurisdiction, registration_evidence_ref
+        )
+        self.registry.register_legal_entity(record)
+        return record
+
+    def list_companies(self, group_id: str) -> tuple[Company, ...]:
+        if group_id not in self.repository.groups:
+            from .errors import RecordNotFoundError
+            raise RecordNotFoundError(f"Group not found: {group_id}")
+        return tuple(
+            company for company in self.repository.companies.values()
+            if company.group_id == group_id
+        )
+
+    def list_businesses(
+        self, *, group_id: str | None = None, company_id: str | None = None
+    ) -> tuple[Business, ...]:
+        if group_id is None and company_id is None:
+            raise ValueError("At least one explicit group_id or company_id filter is required")
+        if company_id is not None and company_id not in self.repository.companies:
+            from .errors import RecordNotFoundError
+            raise RecordNotFoundError(f"Company not found: {company_id}")
+        if group_id is not None and group_id not in self.repository.groups:
+            from .errors import RecordNotFoundError
+            raise RecordNotFoundError(f"Group not found: {group_id}")
+        return tuple(
+            business for business in self.repository.businesses.values()
+            if (group_id is None or business.group_id == group_id)
+            and (company_id is None or business.company_id == company_id)
+        )
+
+    def create_department(self, department_id: str, name: str) -> Department:
+        record = Department(department_id, name)
+        self.registry.register_department(record)
+        return record
+
+    def create_employee(self, employee_id: str, name: str, workforce_type: str = "virtual") -> Employee:
+        record = Employee(employee_id, name, workforce_type)
+        self.registry.register_employee(record)
+        return record
+
+    def create_role(self, role_id: str, title: str, department_id: str | None = None) -> JobRole:
+        record = JobRole(role_id, title, department_id)
+        self.registry.register_role(record)
+        return record
+
+    def create_assignment(
+        self, assignment_id: str, employee_id: str, role_id: str, scope: Scope,
+        status=None,
+    ) -> Assignment:
+        from .models import AssignmentStatus
+        record = Assignment(assignment_id, employee_id, role_id, scope,
+                            AssignmentStatus.DRAFT if status is None else AssignmentStatus(status))
+        self.registry.register_assignment(record)
+        return record
+
+    def create_identity(
+        self, identity_id: str, employee_id: str, principal_type: str = "virtual_agent",
+        status: str = "planned",
+    ) -> PrincipalIdentity:
+        record = PrincipalIdentity(identity_id, employee_id, principal_type, status)
+        self.registry.register_identity(record)
+        return record
+
+    def transition_identity(self, identity_id: str, *, target: str, actor_id: str, reason: str = ""):
+        return self.identity_lifecycle.transition(identity_id, target=target, actor_id=actor_id, reason=reason)
+
+    def create_reporting_relationship(
+        self, relationship_id: str, manager_employee_id: str, report_employee_id: str,
+        group_id: str, relationship_type: str = "reports_to",
+    ) -> ReportingRelationship:
+        record = ReportingRelationship(
+            relationship_id, manager_employee_id, report_employee_id, group_id, relationship_type
+        )
+        self.registry.register_reporting_relationship(record)
+        return record
+
+    def create_approval_request(self, **fields):
+        return self.access.create_approval_request(**fields)
+
+    def submit_approval_request(self, request_id: str, **fields):
+        return self.access.submit_approval_request(request_id, **fields)
+
+    def review_approval_request(self, request_id: str, **fields):
+        return self.access.review_approval_request(request_id, **fields)
+
+    def decide_approval_request(self, request_id: str, **fields):
+        return self.access.decide_approval_request(request_id, **fields)
+
+    def withdraw_approval_request(self, request_id: str, **fields):
+        return self.access.withdraw_approval_request(request_id, **fields)
+
+    def create_authority_rule(
+        self, *, rule_id: str, action: str, scope_key: str,
+        approver_type: str = "OWNER_ONLY",
+        independent_review_required: bool = False, actor_id: str,
+    ):
+        return self.access.create_authority_rule(
+            rule_id=rule_id, action=action, scope_key=scope_key,
+            approver_type=approver_type,
+            independent_review_required=independent_review_required, actor_id=actor_id,
+        )
+
+    def transition_authority_rule(
+        self, rule_id: str, *, target: str, actor_id: str, reason: str = "",
+    ):
+        return self.access.transition_authority_rule(
+            rule_id, target=target, actor_id=actor_id, reason=reason,
+        )
+
+    def create_permission_definition(
+        self, *, permission_id: str, description: str,
+        owner_reserved: bool, actor_id: str,
+    ):
+        return self.access.create_permission_definition(
+            permission_id=permission_id, description=description,
+            owner_reserved=owner_reserved, actor_id=actor_id,
+        )
+
+    def transition_permission_definition(
+        self, permission_id: str, *, target: str, actor_id: str, reason: str = "",
+    ):
+        return self.access.transition_permission_definition(
+            permission_id, target=target, actor_id=actor_id, reason=reason,
+        )
+
+    def grant_role_permission(
+        self, *, mapping_id: str, role_id: str, permission: str,
+        scope: Scope, approved_by: str,
+    ) -> RolePermissionGrant:
+        mapping = RolePermissionGrant(
+            mapping_id, role_id, permission, scope, approved_by
+        )
+        self.access.grant_role_permission(mapping)
+        return mapping
+
+    def revoke_role_permission(self, *, mapping_id: str, actor_id: str) -> None:
+        self.access.revoke_role_permission(mapping_id, actor_id)
+
+    def grant_business_access(
+        self, *, grant_id: str, subject_id: str, permission: str,
+        business_id: str, approved_by: str
+    ) -> PermissionGrant:
+        grant = PermissionGrant(
+            grant_id, subject_id, permission, business_id, approved_by
+        )
+        self.access.grant_business_access(grant)
+        return grant
+
+    def check_business_access(
+        self, *, actor_id: str, permission: str, business_id: str
+    ) -> None:
+        self.access.require(actor_id, permission, business_id)
+
+    def revoke_business_access(self, *, grant_id: str, actor_id: str) -> None:
+        self.access.revoke_business_access(grant_id, actor_id)
+
+
+    def create_decision(self, **fields):
+        return self.governance.create_decision(**fields)
+
+    def transition_decision(self, decision_id: str, **fields):
+        return self.governance.transition_decision(decision_id, **fields)
+
+    def create_policy(self, **fields):
+        return self.governance.create_policy(**fields)
+
+    def transition_policy(self, policy_id: str, **fields):
+        return self.governance.transition_policy(policy_id, **fields)

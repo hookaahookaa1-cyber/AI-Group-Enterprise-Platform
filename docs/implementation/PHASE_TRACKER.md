@@ -5,7 +5,7 @@ This tracker records actual implementation status. A phase is not complete until
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
-| 1 | Holding Foundation | In Progress — Registry + SQLite Reference Persistence Implemented; GitHub Actions Tests Passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
+| 1 | Holding Foundation | In Progress — Repository Contract + SQLite Reference Persistence Implemented; GitHub Actions Tests Passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |

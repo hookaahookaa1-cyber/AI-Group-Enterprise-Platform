@@ -147,8 +147,18 @@ class DecisionPolicyService:
             raise InvalidRecordError(f"Invalid decision transition: {record.status.value} -> {target.value}")
         if target in {DecisionStatus.APPROVED, DecisionStatus.REJECTED} and actor_id != self.owner_id:
             raise AccessDeniedError("Final decision approval/rejection requires explicit Owner authority")
-        if target == DecisionStatus.UNDER_REVIEW and not (reviewer_id or actor_id):
-            raise InvalidRecordError("A reviewer must be identified before review")
+        if target == DecisionStatus.UNDER_REVIEW:
+            if not actor_id.strip():
+                raise InvalidRecordError("A reviewer must be identified before review")
+            if reviewer_id is not None and reviewer_id != actor_id:
+                raise AccessDeniedError("Reviewer identity must match the authenticated acting principal")
+            if actor_id == record.preparer_id:
+                raise AccessDeniedError("The decision preparer cannot review the same decision")
+        if target == DecisionStatus.APPROVED:
+            if actor_id in {record.preparer_id, record.reviewer_id}:
+                raise AccessDeniedError("The decision approver must be independent from preparer and reviewer")
+            if not record.reviewer_id:
+                raise InvalidRecordError("A decision must complete independent review before Owner approval")
         if target in {DecisionStatus.REJECTED, DecisionStatus.DEFERRED, DecisionStatus.WITHDRAWN} and not rationale.strip():
             raise InvalidRecordError("A reason is required for rejection, deferral or withdrawal")
         from dataclasses import replace

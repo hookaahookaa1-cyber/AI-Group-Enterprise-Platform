@@ -43,3 +43,16 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Suspended/revoked identities are denied authorization and cannot receive new business grants.
 - Tests verify lifecycle transitions, invalid transitions, Owner-only control, persistence across SQLite reopen, automatic grant revocation, and denial of new grants/access while suspended or revoked.
 - This remains a domain-level development control. Actor IDs are still supplied by the application caller; production authentication, trusted principal derivation, secure sessions and identity-provider integration are not implemented. Planned baseline identities retain compatibility with existing development authorization tests and are not evidence of provisioned production identities.
+
+
+## Business Access — Employee and Assignment Scope Enforcement
+
+- A business access grant must target an employee present in the workforce registry; unknown employee identifiers are rejected.
+- Grant creation and every access check require at least one assignment whose status is Assigned, Accepted, In Progress, Pending Review or Pending Approval, whose referenced role exists, and whose group/company/business scope covers the target business.
+- Group-scoped assignments cover businesses within that group; company-scoped assignments cannot cross into another company; business-scoped assignments cannot cross into another business.
+- Draft, Blocked, Completed and Cancelled assignments do not authorize access.
+- An Owner-approved permission grant remains necessary and does not override employee, assignment, role-record or scope validation.
+- Suspended/revoked identity denial remains an additional independent control.
+- Regression tests cover unknown employees, assignment scope boundaries, explicit Owner grants, revocation and the integrated SQLite acceptance path.
+- **Remaining RBAC work:** the current domain does not yet define or persist a permission-by-role matrix. Role presence is validated through the assignment, but no permission is inferred from a role title or department. Permission-specific role mappings must be explicitly governed and implemented before claiming complete RBAC enforcement.
+- This is a development-domain control only. Actor identity is still caller-supplied; no production authentication boundary is claimed.

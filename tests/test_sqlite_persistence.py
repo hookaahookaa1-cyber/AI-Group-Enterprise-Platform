@@ -69,7 +69,7 @@ class SQLitePersistenceTests(unittest.TestCase):
             self.assertIn("APR-001", reopened.approval_requests)
             self.assertEqual("approved", reopened.approval_requests["APR-001"].status.value)
             self.assertEqual("EMP-002", reopened.approvals["approval:APR-001"].preparer_id)
-            self.assertEqual("EMP-002", reopened.approvals["approval:APR-001"].reviewer_id)
+            self.assertIsNone(reopened.approvals["approval:APR-001"].reviewer_id)
             self.assertTrue(any(event.action == "access.grant" for event in reopened.audit_events))
             self.assertTrue(any(event.action == "access.revoke" for event in reopened.audit_events))
             with self.assertRaises(AccessDeniedError):

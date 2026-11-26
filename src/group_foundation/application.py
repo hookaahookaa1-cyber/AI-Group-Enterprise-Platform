@@ -18,7 +18,7 @@ from .errors import AccessDeniedError, RecordNotFoundError
 from .models import IdentityStatus
 from .trusted_identity import (
     AuthenticationBoundary, AuthenticationError, CredentialVerifier, ExternalIdentityBinding,
-    IdentitySession, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
+    IdentitySession, IdentitySessionSummary, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
     InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, TrustedRequestContext,
 )
 
@@ -175,6 +175,59 @@ class FoundationApplication:
             resource_id=session_id, scope_key=f"employee:{session.employee_id}",
             outcome="revoked", reason=reason,
         ))
+
+    def list_employee_sessions_as_owner(
+        self, context: TrustedRequestContext, *, employee_id: str,
+    ) -> tuple[IdentitySessionSummary, ...]:
+        """Return redacted session metadata for one registered employee."""
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Session inventory requires the authenticated enrolled Owner")
+        if employee_id not in self.repository.employees:
+            raise RecordNotFoundError("Employee not found")
+        sessions = self.sessions.list_for_employee(employee_id)
+        from .repository import AuditEvent
+        self.repository.append_audit(AuditEvent(
+            event_id=f"audit:session:inventory:{uuid4().hex}",
+            actor_id=context.principal.employee_id,
+            action="identity_session.inventory", resource_type="employee",
+            resource_id=employee_id, scope_key=f"employee:{employee_id}",
+            outcome="read",
+        ))
+        return tuple(IdentitySessionSummary(
+            session_id=item.session_id, principal_id=item.principal_id,
+            employee_id=item.employee_id, authenticated_at=item.authenticated_at,
+            expires_at=item.expires_at, revoked_at=item.revoked_at,
+            revocation_reason=item.revocation_reason,
+        ) for item in sessions)
+
+    def revoke_employee_sessions_as_owner(
+        self, context: TrustedRequestContext, *, employee_id: str, reason: str,
+    ) -> tuple[str, ...]:
+        """Revoke all active sessions for one employee; each change is audited."""
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Bulk session revocation requires the authenticated enrolled Owner")
+        if not reason.strip():
+            raise ValueError("A revocation reason is required")
+        if employee_id not in self.repository.employees:
+            raise RecordNotFoundError("Employee not found")
+        revoked_ids: list[str] = []
+        for session in self.sessions.list_for_employee(employee_id):
+            if not session.active:
+                continue
+            self.sessions.revoke(session.session_id, reason=reason)
+            revoked_ids.append(session.session_id)
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:session:bulk:{uuid4().hex}",
+                actor_id=context.principal.employee_id,
+                action="identity_session.revoke_employee",
+                resource_type="identity_session", resource_id=session.session_id,
+                scope_key=f"employee:{employee_id}", outcome="revoked",
+                reason=reason,
+            ))
+        return tuple(revoked_ids)
 
     def bind_external_identity(
         self, context: TrustedRequestContext, binding: ExternalIdentityBinding,

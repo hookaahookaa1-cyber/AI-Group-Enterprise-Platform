@@ -83,6 +83,7 @@ class RegistryRepository(Protocol):
     def revoke_grant(self, grant_id: str) -> None: ...
     def add_approval(self, approval: ApprovalRecord) -> None: ...
     def append_audit(self, event: AuditEvent) -> None: ...
+    def list_audit_events(self, *, correlation_id: str | None = None, resource_type: str | None = None, resource_id: str | None = None) -> tuple[AuditEvent, ...]: ...
     def add_decision(self, record) -> None: ...
     def update_decision(self, record) -> None: ...
     def add_policy(self, record) -> None: ...
@@ -173,6 +174,20 @@ class InMemoryRegistryRepository:
             from .errors import DuplicateRecordError
             raise DuplicateRecordError(f"Audit event already exists: {event.event_id}")
         self.audit_events.append(event)
+
+    def list_audit_events(
+        self, *, correlation_id: str | None = None,
+        resource_type: str | None = None, resource_id: str | None = None,
+    ) -> tuple[AuditEvent, ...]:
+        """Return matching audit events in stable chronological order."""
+        events = self.audit_events
+        if correlation_id is not None:
+            events = [event for event in events if event.correlation_id == correlation_id]
+        if resource_type is not None:
+            events = [event for event in events if event.resource_type == resource_type]
+        if resource_id is not None:
+            events = [event for event in events if event.resource_id == resource_id]
+        return tuple(sorted(events, key=lambda event: event.occurred_at))
 
     def add_decision(self, record) -> None:
         self._add(self.decisions, record.decision_id, record)

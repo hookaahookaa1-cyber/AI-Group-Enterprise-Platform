@@ -431,6 +431,30 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             self._raise_integrity(error, event.event_id)
         super().append_audit(event)
 
+    def list_audit_events(
+        self, *, correlation_id: str | None = None,
+        resource_type: str | None = None, resource_id: str | None = None,
+    ) -> tuple[AuditEvent, ...]:
+        """Query persisted audit history using parameterized, composable filters."""
+        clauses = []
+        values = []
+        for column, value in (("correlation_id", correlation_id),
+                              ("resource_type", resource_type),
+                              ("resource_id", resource_id)):
+            if value is not None:
+                clauses.append(f"{column} = ?")
+                values.append(value)
+        where = " WHERE " + " AND ".join(clauses) if clauses else ""
+        rows = self._connection.execute(
+            "SELECT * FROM audit_events" + where + " ORDER BY occurred_at, rowid",
+            values,
+        )
+        return tuple(AuditEvent(
+            row["event_id"], row["actor_id"], row["action"], row["resource_type"],
+            row["resource_id"], row["scope_key"], row["outcome"], row["reason"],
+            row["occurred_at"] or "", row["correlation_id"],
+        ) for row in rows)
+
     def close(self) -> None:
         self._connection.close()
 

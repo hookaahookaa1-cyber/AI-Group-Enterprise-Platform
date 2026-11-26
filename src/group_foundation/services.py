@@ -76,25 +76,27 @@ class AccessController:
             raise RecordNotFoundError(f"Business not found: {grant.business_id}")
         if grant.approved_by != self.owner_id:
             raise AccessDeniedError("Business access grants require explicit Owner approval")
-        self.repository.add_grant(grant)
-        self.repository.append_audit(AuditEvent(
-            event_id=f"audit:{grant.grant_id}", actor_id=grant.approved_by,
-            action="access.grant", resource_type="permission_grant",
-            resource_id=grant.grant_id, scope_key=self.scope_key(grant.business_id),
-            outcome="approved",
-        ))
+        with self.repository.transaction():
+            self.repository.add_grant(grant)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:{grant.grant_id}", actor_id=grant.approved_by,
+                action="access.grant", resource_type="permission_grant",
+                resource_id=grant.grant_id, scope_key=self.scope_key(grant.business_id),
+                outcome="approved",
+            ))
 
     def revoke_business_access(self, grant_id: str, actor_id: str) -> None:
         if actor_id != self.owner_id:
             raise AccessDeniedError("Only the Owner may revoke a business access grant")
-        self.repository.revoke_grant(grant_id)
-        grant = self.repository.grants[grant_id]
-        self.repository.append_audit(AuditEvent(
-            event_id=f"audit:revoke:{grant_id}", actor_id=actor_id,
-            action="access.revoke", resource_type="permission_grant",
-            resource_id=grant_id, scope_key=self.scope_key(grant.business_id),
-            outcome="completed",
-        ))
+        with self.repository.transaction():
+            self.repository.revoke_grant(grant_id)
+            grant = self.repository.grants[grant_id]
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:revoke:{grant_id}", actor_id=actor_id,
+                action="access.revoke", resource_type="permission_grant",
+                resource_id=grant_id, scope_key=self.scope_key(grant.business_id),
+                outcome="completed",
+            ))
 
     def record_owner_approval(self, approval: ApprovalRecord) -> None:
         if approval.approver_id != self.owner_id or not approval.approved:
@@ -107,13 +109,14 @@ class AccessController:
             raise RecordNotFoundError("Approval business scope does not exist")
         if approval.action not in OWNER_RESERVED_ACTIONS:
             raise InvalidRecordError("Approval action is not a registered Owner-reserved action")
-        self.repository.add_approval(approval)
-        self.repository.append_audit(AuditEvent(
-            event_id=f"audit:{approval.approval_id}", actor_id=approval.approver_id,
-            action="approval.record", resource_type="approval",
-            resource_id=approval.approval_id, scope_key=approval.scope_key,
-            outcome="approved",
-        ))
+        with self.repository.transaction():
+            self.repository.add_approval(approval)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:{approval.approval_id}", actor_id=approval.approver_id,
+                action="approval.record", resource_type="approval",
+                resource_id=approval.approval_id, scope_key=approval.scope_key,
+                outcome="approved",
+            ))
 
     def require(self, actor_id: str, permission: str, business_id: str) -> None:
         if business_id not in self.repository.businesses:

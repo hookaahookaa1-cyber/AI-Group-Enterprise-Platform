@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
-from .models import Assignment, Business, Company, Group, LegalEntity
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship)
 from .repository import ApprovalRecord, AuditEvent, PermissionGrant, RegistryRepository
 
 OWNER_RESERVED_ACTIONS = frozenset({
@@ -48,14 +48,63 @@ class RegistryService:
             )
         self.repository.add_legal_entity(record)
 
+    def register_department(self, record: Department) -> None:
+        if not record.department_id.strip() or not record.name.strip():
+            raise InvalidRecordError("Department ID and name are required")
+        self.repository.add_department(record)
+
+    def register_employee(self, record: Employee) -> None:
+        if not record.employee_id.strip() or not record.name.strip():
+            raise InvalidRecordError("Employee ID and name are required")
+        self.repository.add_employee(record)
+
+    def register_role(self, record: JobRole) -> None:
+        if not record.role_id.strip() or not record.title.strip():
+            raise InvalidRecordError("Role ID and title are required")
+        if record.department_id is not None and record.department_id not in self.repository.departments:
+            raise RecordNotFoundError(f"Department not found: {record.department_id}")
+        self.repository.add_role(record)
+
     def register_assignment(self, record: Assignment) -> None:
         if record.employee_id not in self.repository.employees:
             raise RecordNotFoundError(f"Employee not found: {record.employee_id}")
         if record.role_id not in self.repository.roles:
             raise RecordNotFoundError(f"Role not found: {record.role_id}")
-        if record.scope.business_id and record.scope.business_id not in self.repository.businesses:
-            raise RecordNotFoundError(f"Business not found: {record.scope.business_id}")
+        if record.scope.group_id not in self.repository.groups:
+            raise RecordNotFoundError(f"Group not found: {record.scope.group_id}")
+        if record.scope.company_id:
+            company = self.repository.companies.get(record.scope.company_id)
+            if company is None:
+                raise RecordNotFoundError(f"Company not found: {record.scope.company_id}")
+            if company.group_id != record.scope.group_id:
+                raise InvalidRecordError("Assignment company must belong to its group scope")
+        if record.scope.business_id:
+            business = self.repository.businesses.get(record.scope.business_id)
+            if business is None:
+                raise RecordNotFoundError(f"Business not found: {record.scope.business_id}")
+            if business.group_id != record.scope.group_id:
+                raise InvalidRecordError("Assignment business must belong to its group scope")
+            if record.scope.company_id and business.company_id != record.scope.company_id:
+                raise InvalidRecordError("Assignment business must belong to its company scope")
         self.repository.add_assignment(record)
+
+    def register_identity(self, record: PrincipalIdentity) -> None:
+        if record.employee_id not in self.repository.employees:
+            raise RecordNotFoundError(f"Employee not found: {record.employee_id}")
+        if not record.identity_id.strip() or not record.principal_type.strip() or not record.status.strip():
+            raise InvalidRecordError("Identity ID, principal type and status are required")
+        self.repository.add_identity(record)
+
+    def register_reporting_relationship(self, record: ReportingRelationship) -> None:
+        if record.manager_employee_id == record.report_employee_id:
+            raise InvalidRecordError("An employee cannot report to themselves")
+        if record.manager_employee_id not in self.repository.employees:
+            raise RecordNotFoundError(f"Manager employee not found: {record.manager_employee_id}")
+        if record.report_employee_id not in self.repository.employees:
+            raise RecordNotFoundError(f"Report employee not found: {record.report_employee_id}")
+        if record.group_id not in self.repository.groups:
+            raise RecordNotFoundError(f"Group not found: {record.group_id}")
+        self.repository.add_reporting_relationship(record)
 
 
 class AccessController:

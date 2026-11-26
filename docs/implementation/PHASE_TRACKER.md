@@ -21,3 +21,6 @@ Current verified state: Phase 0 Owner gate accepted. Phase 1 now includes regist
 
 
 Latest Phase 1 verification increment: queryable audit history now supports correlation ID, resource type and resource ID filters, with persisted chronological retrieval after SQLite reopen. GitHub Actions push run 45895106712 passed on Python 3.12 with 40 tests. Full Phase 1 gate and Owner acceptance remain pending.
+
+
+Latest Phase 1 increment: end-to-end operation trace acceptance now verifies registry creation, scoped access grant and successful authorization, decision lifecycle/Owner approval, policy activation, common correlation ID, timestamps, database reopen durability and operation isolation. GitHub Actions push run 45895553077 passed on Python 3.12 with 42 tests. Full Phase 1 gate and Owner acceptance remain pending.

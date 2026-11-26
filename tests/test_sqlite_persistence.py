@@ -21,11 +21,11 @@ class SQLitePersistenceTests(unittest.TestCase):
 
     def _seed(self, repository):
         app = FoundationApplication(repository)
-        seed_permission_catalogue(app)
         app.create_group("GRP-001", "AI Group")
         app.create_company("CMP-001", "GRP-001", "TIA Operating Company")
         app.create_business("BUS-TIA", "GRP-001", "CMP-001", "TIA")
         app.create_business("BUS-INV", "GRP-001", "CMP-001", "Investment Research")
+        seed_permission_catalogue(app)
         app.create_employee("EMP-002", "Employee Two")
         app.create_role("ROLE-002", "Test Role")
         app.create_assignment("ASN-002", "EMP-002", "ROLE-002", Scope("GRP-001"), AssignmentStatus.ASSIGNED)

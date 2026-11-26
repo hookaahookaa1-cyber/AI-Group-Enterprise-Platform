@@ -6,6 +6,7 @@ It is not durable storage and must not be used as a production system of record.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -70,6 +71,11 @@ class InMemoryRegistryRepository:
         self.grants: dict[str, PermissionGrant] = {}
         self.approvals: dict[str, ApprovalRecord] = {}
         self.audit_events: list[AuditEvent] = []
+
+    @contextmanager
+    def transaction(self):
+        """In-memory adapter transaction boundary; operations are immediate."""
+        yield
 
     @staticmethod
     def _add(records: dict, key: str, record: object) -> None:

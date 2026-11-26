@@ -9,7 +9,8 @@ from group_foundation.repository import ApprovalRecord
 
 class RegistryApplicationTests(unittest.TestCase):
     def setUp(self):
-        self.app = FoundationApplication(repository)
+        self.app = FoundationApplication()
+        seed_permission_catalogue(self.app)
         self.app.create_group("GRP-001", "AI Group")
         self.app.create_company("CMP-001", "GRP-001", "TIA Operating Company")
         self.app.create_business("BUS-TIA", "GRP-001", "CMP-001", "Trade Intelligence Agent")

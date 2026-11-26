@@ -30,7 +30,7 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
 
             self.assertEqual(9, len(repository.departments))
             self.assertEqual(8, len(repository.employees))
-            self.assertEqual(10, len(repository.assignments))
+            self.assertEqual(11, len(repository.assignments))
             self.assertEqual({}, repository.legal_entities)
             self.assertIn("ASN-EMP002-BUSA", repository.assignments)
             self.assertFalse(any(

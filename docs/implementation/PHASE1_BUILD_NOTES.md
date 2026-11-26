@@ -55,5 +55,7 @@
 **Organization persistence verification**
 - Added tests for reopen durability of departments, employees, roles, assignments, planned workforce identities and reporting relationships.
 - Added tests for atomic rollback of a failed baseline seed, self-reporting rejection and database-level assignment scope integrity.
-- Latest workflow execution for this increment is tracked separately in GitHub Actions; test results are not inferred from earlier commits.
+- GitHub Actions push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880229312 — passed, Python 3.12, 25 tests.
+- GitHub Actions pull request run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880238873 — passed, Python 3.12, 25 tests.
+- The 25-test suite includes the four new organization persistence tests and all prior registry/persistence tests.
 - No deployment or production operation is claimed, and full Phase 1 acceptance remains pending.

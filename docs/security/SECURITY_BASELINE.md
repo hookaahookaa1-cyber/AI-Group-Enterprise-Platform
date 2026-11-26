@@ -78,3 +78,13 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - The catalogue is persisted by the SQLite reference adapter and tested across close/reopen. Create and lifecycle transitions produce audit events.
 - No operational permission catalogue or role matrix is pre-populated for production. The entries used in unit tests are isolated test fixtures, not production defaults.
 - This remains a development/reference control. Production identity authentication and trusted actor derivation remain outstanding.
+
+## Approval Authority Registry
+
+- Added scoped approval-authority rules linking an Active Owner-reserved permission to an exact business scope.
+- Rules carry an explicit approver type, an independent-review requirement and Draft/Active/Retired lifecycle. Rule registration starts in Draft; only the Owner can activate or retire it, and retirement requires a reason.
+- This increment intentionally supports only `OWNER_ONLY` approver type. Role-based or delegated approver classes are rejected; no delegated authority or approval matrix has been inferred.
+- Recording an Owner approval now requires a matching Active authority rule for the exact permission and business scope.
+- Where the rule requires independent review, approval evidence must include registered preparer and reviewer identities, and preparer, reviewer and final Owner approver must be three distinct principals.
+- Approval records now persist preparer/reviewer evidence. SQLite applies additive nullable-column migration for existing approval rows; rule records persist across reopen. Audit events cover rule creation and lifecycle transitions.
+- This is a development/reference enforcement layer. The acting Owner ID and workforce identities are still supplied at application level; production authentication and trusted-principal derivation remain outstanding.

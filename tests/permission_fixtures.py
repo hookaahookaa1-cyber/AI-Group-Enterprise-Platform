@@ -1,0 +1,26 @@
+"""Explicit Owner-approved permission catalogue fixtures for unit tests."""
+
+PERMISSIONS = (
+    ("business:read", "Read business records", False),
+    ("finance.commit", "Commit a finance action", True),
+    ("legal.execute", "Execute a legal action", True),
+    ("contract.bind", "Bind the organization to a contract", True),
+    ("subscription.activate", "Activate a paid subscription", True),
+    ("strategy.restructure", "Approve a strategic restructure", True),
+    ("production.launch", "Authorize production launch", True),
+)
+
+
+def seed_permission_catalogue(app):
+    for permission_id, description, owner_reserved in PERMISSIONS:
+        if permission_id in app.repository.permission_catalog:
+            continue
+        app.create_permission_definition(
+            permission_id=permission_id,
+            description=description,
+            owner_reserved=owner_reserved,
+            actor_id="OWNER",
+        )
+        app.transition_permission_definition(
+            permission_id, target="active", actor_id="OWNER",
+        )

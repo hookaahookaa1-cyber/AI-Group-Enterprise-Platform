@@ -127,3 +127,16 @@
 - Regression tests cover lifecycle state transitions, invalid transitions, Owner-only authority, automatic grant revocation, no grant restoration, blocked new grants/access, audit evidence and persistence.
 - Latest GitHub Actions run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45896703766 — Python 3.12, **50 tests passed**, 0 failures, 0 errors.
 - Production authentication and trusted identity derivation remain pending; application-supplied actor IDs are not a production security boundary.
+
+
+## Employee and Assignment-Aware Business Authorization
+
+- Business access grants now reject subjects that are not registered employees.
+- Grant creation and each authorization check require a qualifying active assignment for the target business. Assignment status must be Assigned, Accepted, In Progress, Pending Review or Pending Approval.
+- Assignment scope is checked against the target business's group, company and business IDs; narrower company/business assignments cannot cross their boundaries.
+- The referenced JobRole must exist; invalid/missing role references cannot support access.
+- Owner approval remains an explicit independent requirement and cannot override assignment-scope checks.
+- Legacy tests were updated to create registered employees, roles and assignments rather than relying on unregistered fixture identifiers.
+- GitHub Actions run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45897492545 — Python 3.12, **52 tests passed**, 0 failures, 0 errors.
+- **Open RBAC item:** no permission-by-role matrix is currently defined in the source baseline or persisted in this implementation. The code validates that an assignment's role exists but deliberately does not infer permission rights from job titles or department names. A governed role-permission mapping remains a required next increment.
+- Production authentication/trusted-principal derivation remains unimplemented. This does not complete Phase 1 or authorize merge/deployment.

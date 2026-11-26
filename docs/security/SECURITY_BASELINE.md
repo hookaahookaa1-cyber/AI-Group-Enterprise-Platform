@@ -32,3 +32,14 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - A decision cannot reach final Owner approval until an independent reviewer has been recorded.
 - Automated tests cover preparer self-review, preparer self-approval, reviewer self-approval, Owner acting as both reviewer and approver, and reviewer identity spoofing.
 - These controls are enforced in the domain workflow, but the acting principal is still supplied as an application-level identifier. Production authentication, trusted principal derivation, session security and identity-provider integration remain unimplemented; therefore this is not yet a production identity boundary.
+
+
+## Workforce Identity Lifecycle — Development Control
+
+- Identity lifecycle states are modeled as Planned, Provisioned, Active, Suspended and Revoked.
+- Lifecycle transitions are Owner-controlled in the current development implementation; suspension/revocation require a reason.
+- Revoked is terminal. Suspended identities may be reactivated by an explicit Owner transition, but prior grants are not restored automatically.
+- Suspending or revoking an identity automatically revokes all active business permission grants for its employee principal and records each revocation plus the lifecycle transition in audit history.
+- Suspended/revoked identities are denied authorization and cannot receive new business grants.
+- Tests verify lifecycle transitions, invalid transitions, Owner-only control, persistence across SQLite reopen, automatic grant revocation, and denial of new grants/access while suspended or revoked.
+- This remains a domain-level development control. Actor IDs are still supplied by the application caller; production authentication, trusted principal derivation, secure sessions and identity-provider integration are not implemented. Planned baseline identities retain compatibility with existing development authorization tests and are not evidence of provisioned production identities.

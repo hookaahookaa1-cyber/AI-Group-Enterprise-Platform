@@ -169,6 +169,23 @@ class IdentitySession:
         return self.revoked_at is None
 
 
+@dataclass(frozen=True, slots=True)
+class IdentitySessionSummary:
+    """Owner-visible session inventory with external subject/issuer withheld."""
+
+    session_id: str
+    principal_id: str
+    employee_id: str
+    authenticated_at: str
+    expires_at: int
+    revoked_at: str | None
+    revocation_reason: str
+
+    @property
+    def active(self) -> bool:
+        return self.revoked_at is None
+
+
 class IdentitySessionStore(Protocol):
     def create(self, session: IdentitySession) -> None: ...
     def get(self, session_id: str) -> IdentitySession | None: ...

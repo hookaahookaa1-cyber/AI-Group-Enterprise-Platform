@@ -12,6 +12,7 @@ class PermissionCatalogueTests(unittest.TestCase):
         self.app.create_group("G-1", "Group")
         self.app.create_company("C-1", "G-1", "Company")
         self.app.create_business("B-1", "G-1", "C-1", "Business")
+        self.app.create_business("B-2", "G-1", "C-1", "Other Business")
         self.app.create_employee("E-1", "Employee")
         self.app.create_role("R-1", "Role")
         self.app.create_assignment(
@@ -95,7 +96,7 @@ class PermissionCatalogueTests(unittest.TestCase):
         )
         with self.assertRaises(AccessDeniedError):
             self.app.access.record_owner_approval(ApprovalRecord(
-                "APP-WRONG-SCOPE", "finance.commit", "business:OTHER", "OWNER", True,
+                "APP-WRONG-SCOPE", "finance.commit", "business:B-2", "OWNER", True,
             ))
         self.app.access.record_owner_approval(ApprovalRecord(
             "APP-VALID", "finance.commit", "business:B-1", "OWNER", True,

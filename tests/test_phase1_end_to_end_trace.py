@@ -15,6 +15,7 @@ class PhaseOneEndToEndTraceTests(unittest.TestCase):
             database = Path(directory) / "phase1-end-to-end.sqlite3"
             repository = SQLiteRegistryRepository(database)
             app = FoundationApplication(repository)
+            seed_permission_catalogue(app)
 
             with app.correlation("phase1-operation-001"):
                 app.create_group("G-E2E", "End-to-end Group")
@@ -86,7 +87,7 @@ class PhaseOneEndToEndTraceTests(unittest.TestCase):
             repository.close()
             reopened = SQLiteRegistryRepository(database)
             try:
-                reopened_app = FoundationApplication(repository)
+                reopened_app = FoundationApplication(reopened)
                 persisted = reopened_app.audit_history(
                     correlation_id="phase1-operation-001"
                 )

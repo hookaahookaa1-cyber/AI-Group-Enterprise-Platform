@@ -1,0 +1,113 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from group_foundation.application import FoundationApplication
+from group_foundation.errors import AccessDeniedError, InvalidRecordError
+from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
+from group_foundation.models import EvidenceStatus
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+
+class EvidenceRegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.db_path = Path(self.temp.name) / "evidence.sqlite3"
+        self.repository = SQLiteRegistryRepository(self.db_path)
+        self.app = FoundationApplication(self.repository)
+        self.app.create_group("G-1", "Group")
+        self.app.create_company("C-1", "G-1", "Company")
+        self.app.create_business("B-1", "G-1", "C-1", "Business")
+        self.app.create_employee("EMP-1", "Uploader")
+        self.store = InMemoryEvidenceContentStore()
+        self.service = EvidenceRegistryService(self.repository, self.store, max_bytes=32)
+
+    def tearDown(self):
+        self.repository.close()
+        self.temp.cleanup()
+
+    def test_register_records_digest_and_starts_unverified(self):
+        record = self.service.register(
+            evidence_id="EV-1", resource_type="approval_request",
+            resource_id="APR-1", filename="quote.pdf",
+            declared_media_type="application/pdf", content=b"verified quote",
+            uploaded_by="EMP-1",
+        )
+        self.assertEqual("evidence://EV-1", record.evidence_ref)
+        self.assertEqual(EvidenceStatus.STORED_UNVERIFIED, record.status)
+        self.assertEqual(14, record.size_bytes)
+        self.assertEqual(64, len(record.sha256))
+        self.assertIn("EV-1", self.repository.evidence_records)
+        self.assertTrue(any(e.action == "evidence.register" for e in self.repository.audit_events))
+
+    def test_integrity_verification_succeeds_for_unchanged_content(self):
+        self.service.register(
+            evidence_id="EV-2", resource_type="business", resource_id="B-1",
+            filename="invoice.pdf", declared_media_type="application/pdf",
+            content=b"invoice bytes", uploaded_by="EMP-1",
+        )
+        verified = self.service.verify_integrity("EV-2")
+        self.assertEqual(EvidenceStatus.INTEGRITY_VERIFIED, verified.status)
+        self.assertIsNotNone(verified.verified_at)
+        self.assertEqual("Byte length and SHA-256 match", verified.verification_note)
+
+    def test_integrity_mismatch_is_recorded_as_failed_not_verified(self):
+        record = self.service.register(
+            evidence_id="EV-3", resource_type="business", resource_id="B-1",
+            filename="invoice.pdf", declared_media_type="application/pdf",
+            content=b"original", uploaded_by="EMP-1",
+        )
+        self.store._objects[record.storage_key] = b"tampered"
+        failed = self.service.verify_integrity("EV-3")
+        self.assertEqual(EvidenceStatus.INTEGRITY_FAILED, failed.status)
+        self.assertTrue(any(e.outcome == "integrity_failed" for e in self.repository.audit_events))
+
+    def test_rejects_path_traversal_empty_content_and_oversize(self):
+        for filename in ("../secret.pdf", "folder/file.pdf", "..", "bad\\name.pdf"):
+            with self.subTest(filename=filename), self.assertRaises(InvalidRecordError):
+                self.service.register(
+                    evidence_id="EV-X", resource_type="business", resource_id="B-1",
+                    filename=filename, declared_media_type="application/pdf",
+                    content=b"ok", uploaded_by="EMP-1",
+                )
+        with self.assertRaises(InvalidRecordError):
+            self.service.register(
+                evidence_id="EV-EMPTY", resource_type="business", resource_id="B-1",
+                filename="empty.pdf", declared_media_type="application/pdf",
+                content=b"", uploaded_by="EMP-1",
+            )
+        with self.assertRaises(InvalidRecordError):
+            self.service.register(
+                evidence_id="EV-LARGE", resource_type="business", resource_id="B-1",
+                filename="large.pdf", declared_media_type="application/pdf",
+                content=b"x" * 33, uploaded_by="EMP-1",
+            )
+
+    def test_unregistered_uploader_is_denied(self):
+        with self.assertRaises(AccessDeniedError):
+            self.service.register(
+                evidence_id="EV-4", resource_type="business", resource_id="B-1",
+                filename="quote.pdf", declared_media_type="application/pdf",
+                content=b"quote", uploaded_by="UNKNOWN",
+            )
+
+    def test_evidence_metadata_survives_sqlite_reopen(self):
+        self.service.register(
+            evidence_id="EV-5", resource_type="approval_request", resource_id="APR-5",
+            filename="contract.pdf", declared_media_type="application/pdf",
+            content=b"contract evidence", uploaded_by="EMP-1",
+        )
+        self.repository.close()
+        reopened = SQLiteRegistryRepository(self.db_path)
+        try:
+            loaded = reopened.evidence_records["EV-5"]
+            self.assertEqual("evidence://EV-5", loaded.evidence_ref)
+            self.assertEqual(EvidenceStatus.STORED_UNVERIFIED, loaded.status)
+            self.assertEqual(64, len(loaded.sha256))
+            self.assertEqual("EMP-1", loaded.uploaded_by)
+        finally:
+            reopened.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,6 +1,6 @@
 # Phase 1 — Identity & Authentication Integration Design
 
-**Status:** Design baseline plus partial provider-neutral application wiring; production authentication remains unimplemented  
+**Status:** Design baseline plus partial provider-neutral identity/session application wiring; production authentication remains unimplemented  
 **Scope:** Holding Foundation identity boundary  
 **Decision status:** Provider-neutral design. No identity provider, credential store, production session service, or deployment target is selected or configured by this document.
 
@@ -165,9 +165,19 @@ Apply retention and access controls to authentication logs; avoid collecting unn
 - Provider outage and audit-store outage fail closed for privileged operations.
 - All tests and security review evidence are linked to a commit before implementation is marked accepted.
 
-## 13. Explicitly not implemented by this design or the current wiring
+## 13. Implemented reference controls and explicit remaining gaps
 
-This document and the partial wiring do not create an identity-provider account, register a production Owner, provision credentials, configure MFA, issue durable sessions, deploy API middleware, connect Telegram, or establish a production security boundary. The current FoundationApplication integration accepts a provider-supplied verifier contract and uses process-local context issuance only; no real provider verifier is configured.
+The following provider-neutral reference controls have been added to the Phase 1 FoundationApplication and supporting stores:
+
+- External identity binding persistence in the SQLite reference repository, plus an in-memory development adapter.
+- A CredentialVerifier protocol boundary; issuer, audience, subject, issued-at, not-before and expiry checks after the provider adapter returns verified claims.
+- Resolution to an existing registered Employee and Active PrincipalIdentity; no auto-provisioning or Owner bootstrap.
+- Context-derived authorization and governance entry points, with legacy actor-string APIs retained only for compatibility/development.
+- Bounded identity sessions with SQLite persistence, expiry checks, self-logout, Owner-only administrative revocation, employee-scoped session inventory and bulk revocation.
+- Automatic revocation of all active sessions when the linked workforce identity is suspended or revoked; reactivation does not revive old sessions.
+- Authentication success/failure and session lifecycle audit events without recording raw credentials or bearer values.
+
+These controls are reference implementation only. They do not create an identity-provider account, register a production Owner, provision credentials, configure MFA, implement a real provider cryptographic verifier, deploy HTTP/API middleware, implement browser cookie/CSRF protections, refresh-token rotation, provider back-channel logout, Telegram pairing, distributed session infrastructure, or establish a production security boundary. The trusted request context is still issued and validated in-process by the FoundationApplication instance.
 
 ## 14. Open Owner decisions
 

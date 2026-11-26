@@ -5,7 +5,7 @@ This tracker records actual implementation status. A phase is not complete until
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
-| 1 | Holding Foundation | In Progress — registry, governance, identity lifecycle, assignment-aware authorization and audit controls implemented; latest 52 GitHub Actions tests passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
+| 1 | Holding Foundation | In Progress — registry, governance, assignment-aware authorization, audit, trusted identity and reference session lifecycle implemented; trusted identity/session batch tests pending | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
@@ -17,7 +17,7 @@ This tracker records actual implementation status. A phase is not complete until
 ## Build Evidence
 For each phase, record: build version, commit SHA, environment, test run IDs, results, defects, accepted risks, evidence links, approver, and date.
 
-Current verified state: Phase 0 Owner gate accepted. Phase 1 now includes registry and organization/workforce persistence plus a Decision Registry, Policy Registry, additive audit timestamp migration and operation-scoped correlation propagation across registry, access and governance events. GitHub Actions push run 45892725420 passed on Python 3.12 with 36 tests. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed.
+Current verified state: Phase 0 Owner gate accepted. The last explicitly recorded successful CI run before the trusted identity/session batch was GitHub Actions run 45901922749 on Python 3.12 with 64 tests; subsequent trusted identity, session lifecycle, audit and session-revocation tests were added but intentionally not run as part of the agreed batch-testing approach. Do not interpret the earlier CI run as verification of the new batch. Phase 1 now includes registry and organization/workforce persistence plus a Decision Registry, Policy Registry, additive audit timestamp migration and operation-scoped correlation propagation across registry, access and governance events. GitHub Actions push run 45892725420 passed on Python 3.12 with 36 tests. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed.
 
 
 Latest Phase 1 verification increment: queryable audit history now supports correlation ID, resource type and resource ID filters, with persisted chronological retrieval after SQLite reopen. GitHub Actions push run 45895106712 passed on Python 3.12 with 40 tests. Full Phase 1 gate and Owner acceptance remain pending.
@@ -76,3 +76,6 @@ Session administration follow-up: added Owner-only employee-scoped session inven
 
 
 Authentication audit follow-up: successful session creation, credential verification/trusted-resolution failures and workforce lifecycle denials now produce audit events. Failure events intentionally avoid logging credentials, bearer values or raw external subjects. No lockout/rate-limit policy has been invented. Regression tests were added and intentionally not run.
+
+
+Latest identity/session implementation checkpoint: current branch head includes persistent session creation/revocation, Owner session inventory and bulk revocation, automatic session revocation on workforce suspension/revocation, and generic authentication success/failure auditing. All corresponding regression tests are present but intentionally unrun pending the agreed integrated batch. No production identity provider, Owner enrollment, API middleware, Telegram pairing or deployment is claimed.

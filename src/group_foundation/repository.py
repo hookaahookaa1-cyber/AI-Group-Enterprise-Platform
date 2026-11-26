@@ -10,7 +10,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Protocol
 
-from .models import Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship)
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,8 +51,12 @@ class RegistryRepository(Protocol):
     companies: dict[str, Company]
     businesses: dict[str, Business]
     legal_entities: dict[str, LegalEntity]
+    departments: dict[str, Department]
     employees: dict[str, Employee]
     roles: dict[str, JobRole]
+    assignments: dict[str, Assignment]
+    identities: dict[str, PrincipalIdentity]
+    reporting_relationships: dict[str, ReportingRelationship]
     grants: dict[str, PermissionGrant]
     approvals: dict[str, ApprovalRecord]
     audit_events: list[AuditEvent]
@@ -66,6 +70,8 @@ class RegistryRepository(Protocol):
     def add_employee(self, record: Employee) -> None: ...
     def add_role(self, record: JobRole) -> None: ...
     def add_assignment(self, record: Assignment) -> None: ...
+    def add_identity(self, record: PrincipalIdentity) -> None: ...
+    def add_reporting_relationship(self, record: ReportingRelationship) -> None: ...
     def get_business(self, business_id: str) -> Business | None: ...
     def add_grant(self, grant: PermissionGrant) -> None: ...
     def revoke_grant(self, grant_id: str) -> None: ...
@@ -85,6 +91,8 @@ class InMemoryRegistryRepository:
         self.employees: dict[str, Employee] = {}
         self.roles: dict[str, JobRole] = {}
         self.assignments: dict[str, Assignment] = {}
+        self.identities: dict[str, PrincipalIdentity] = {}
+        self.reporting_relationships: dict[str, ReportingRelationship] = {}
         self.grants: dict[str, PermissionGrant] = {}
         self.approvals: dict[str, ApprovalRecord] = {}
         self.audit_events: list[AuditEvent] = []
@@ -124,6 +132,12 @@ class InMemoryRegistryRepository:
 
     def add_assignment(self, record: Assignment) -> None:
         self._add(self.assignments, record.assignment_id, record)
+
+    def add_identity(self, record: PrincipalIdentity) -> None:
+        self._add(self.identities, record.identity_id, record)
+
+    def add_reporting_relationship(self, record: ReportingRelationship) -> None:
+        self._add(self.reporting_relationships, record.relationship_id, record)
 
     def get_business(self, business_id: str) -> Business | None:
         return self.businesses.get(business_id)

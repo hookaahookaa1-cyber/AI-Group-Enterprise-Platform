@@ -570,6 +570,8 @@ class AccessController:
                 raise AccessDeniedError("Registered evidence must pass integrity verification before workflow progression")
             if evidence.resource_type != "approval_request" or evidence.resource_id != request.request_id:
                 raise AccessDeniedError("Evidence is not bound to this approval request")
+            if evidence.uploaded_by != request.requester_id:
+                raise AccessDeniedError("Registered approval evidence must be uploaded by the requester")
 
     def attach_evidence_to_approval_request(
         self, request_id: str, *, evidence_ref: str, actor_id: str,

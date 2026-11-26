@@ -209,3 +209,9 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Submission, independent review and final Owner decision re-check registered evidence status and target binding. Missing, failed or unverified registered evidence blocks progression.
 - Legacy external references remain opaque and backward-compatible; they are not treated as verified files.
 - This control checks registry metadata and the most recently recorded integrity result. It does not make underlying storage immutable or re-hash content automatically at each workflow transition; production storage immutability/versioning remains a separate control.
+
+
+## Approval Evidence Requester Ownership
+
+- At submission, review and final decision, every registered evidence reference must be integrity-verified, bound to the exact approval request and uploaded by the registered requester.
+- The same ownership rule is enforced even if a caller attempts to insert an evidence reference through the legacy request-creation parameter rather than the explicit attach workflow.

@@ -27,3 +27,9 @@ Provide a provider-neutral metadata registry for evidence attached to approval r
 - Unknown `evidence://` references and registered evidence with failed/unverified integrity are denied from workflow progression.
 - Legacy non-`evidence://` references remain backward-compatible opaque references. They are not interpreted as registered or integrity-verified file evidence.
 - Attachment is audited and the reference persists with the approval request in SQLite.
+
+
+## Requester/Uploader Ownership Hardening
+
+- Workflow progression now requires each registered `evidence://` record to be uploaded by the same registered employee who is the approval requester, in addition to integrity-verified status and exact request binding.
+- This check applies even when a reference is supplied through the legacy request-creation argument rather than the explicit attach operation; the explicit attachment method remains the normal path.

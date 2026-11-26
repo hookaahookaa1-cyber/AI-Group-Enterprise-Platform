@@ -107,3 +107,14 @@ Corrected integrated Phase 1 batch verification: GitHub Actions PR run **4591202
 ## Next Phase 1 Increment — Evidence Registry Metadata and Integrity Boundary
 
 Implementation is in progress on `phase1/evidence-reference-registry`. This increment adds immutable evidence metadata, a provider-neutral content-store port, bounded registration, byte-count/SHA-256 integrity checks, SQLite metadata persistence and trusted uploader ownership. It does not select production storage, scan for malware, establish source/legal authenticity, or silently upgrade legacy approval references to verified files. Tests are added as part of the batch and are deferred to the integrated checkpoint under the agreed batch-testing workflow.
+
+
+## Current Verified Repository State — 2026-11-27 (Post Evidence Registry Merge)
+
+- PR #1 Holding Foundation was squash-merged at `ef90fec12039487db8fa44fab9aa9f406503bf8e`; main CI run [45912324779](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45912324779) passed.
+- PR #2 Evidence Registry was squash-merged at `d2356458ab9e55cff1d3438f4ff2b695e1d50d07`.
+- Evidence Registry PR CI run [45912890948](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45912890948) passed on Python 3.12 with **96 tests, 0 failures, 0 errors**.
+- Post-merge main CI run [45912964800](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45912964800) also completed successfully.
+- No open pull requests remain at this checkpoint.
+- Phase 1 remains **In Progress** and is not Owner-gate accepted. Evidence content bytes are not stored in SQLite; no production content-store adapter, malware scanning, media-type detection, or source/legal authenticity verification is implemented. Production identity provider/middleware, Owner enrollment/MFA, Telegram pairing, infrastructure and operational acceptance remain outstanding.
+- The Evidence Registry is a metadata/integrity reference increment. Existing approval-request evidence references remain backward-compatible opaque references and are not automatically considered verified evidence records.

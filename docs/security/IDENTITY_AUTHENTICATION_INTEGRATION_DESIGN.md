@@ -1,0 +1,183 @@
+# Phase 1 — Identity & Authentication Integration Design
+
+**Status:** Design baseline drafted; implementation not started  
+**Scope:** Holding Foundation identity boundary  
+**Decision status:** Provider-neutral design. No identity provider, credential store, production session service, or deployment target is selected or configured by this document.
+
+## 1. Purpose
+
+Replace application-supplied actor identifiers with authenticated, trusted principals before any production use of authorization, approval, audit, or Owner-reserved controls.
+
+The existing workforce registry and identity lifecycle remain domain records. They are not credentials and do not prove that a caller is the employee named in a request.
+
+## 2. Security boundary
+
+The production request path must be:
+
+1. An external identity provider authenticates the human or service account.
+2. The application validates the provider-issued credential using the provider's documented mechanism.
+3. The application resolves the immutable external subject to exactly one internal PrincipalIdentity.
+4. The application derives actor_id exclusively from that resolved identity.
+5. Authorization evaluates identity status, workforce registration, active assignment, role-permission mapping, individual grant, business scope, and any required Owner approval.
+6. The application records the derived actor, correlation ID, decision outcome, and relevant resource in the audit trail.
+
+Caller-provided actor_id, reviewer_id, approver_id, owner_id, employee_id, role, or scope must never be accepted as proof of identity or authority. Such fields may be resource selectors only after independent authorization.
+
+## 3. Identity mapping
+
+Introduce a provider-neutral external identity mapping with these logical attributes:
+
+- internal principal_id (stable, opaque identifier)
+- provider_id / issuer
+- external_subject (issuer-scoped immutable subject)
+- principal_type (human or service)
+- linked employee_id (nullable for non-workforce service principals)
+- lifecycle status
+- created_at / updated_at
+- last_authenticated_at (optional operational metadata)
+
+Uniqueness constraints:
+- (provider_id, external_subject) is unique.
+- A workforce employee may not be linked to multiple active human principals unless an explicit Owner-approved account-linking policy is later defined.
+- Email, display name, phone number, Telegram username, and mutable profile claims are not identity keys.
+- Provider subject changes require a controlled relinking workflow; never silently match by email.
+
+The existing PrincipalIdentity model must be reconciled before implementation. Do not create a second competing identity registry if the current model can be extended safely.
+
+## 4. Authentication adapter contract
+
+Define an interface independent of any provider:
+
+- authenticate(credential) -> AuthenticatedPrincipal
+- validate_issuer_and_audience(principal)
+- resolve_internal_principal(issuer, subject)
+- revoke_or_disable_session(session_reference)
+- health_check()
+
+AuthenticatedPrincipal contains only verified claims required by the application: issuer, subject, audience, issued-at, expiry, authentication time, and approved authentication-strength metadata where available.
+
+The adapter must reject:
+- invalid signature or failed provider verification
+- wrong issuer or audience
+- expired or not-yet-valid credentials
+- missing subject
+- unsupported algorithms or key material
+- revoked/disabled principals where revocation status is available
+- ambiguous or unmapped external subjects
+
+No custom password storage or home-grown token-signing system is to be introduced.
+
+## 5. Session and token handling
+
+- Prefer provider-supported authorization-code flow with PKCE for interactive clients, or the provider's recommended secure flow.
+- Use short-lived access credentials and provider-supported refresh/session controls.
+- Keep tokens in secure platform storage; never local logs, source code, Git history, query strings, or Telegram messages.
+- Use Secure, HttpOnly, SameSite cookie protections when browser cookies are used.
+- Apply CSRF protection to cookie-authenticated state-changing requests.
+- Rotate session identifiers after authentication and privilege changes.
+- Enforce idle and absolute session expiry according to an Owner-approved security policy.
+- Logout must invalidate the local session and invoke provider revocation where supported.
+- Service-to-service identities must use separate non-human principals and least-privilege credentials.
+
+Exact token lifetimes, MFA requirements, session duration, and provider-specific settings remain open decisions until the provider and threat model are approved.
+
+## 6. Owner authority
+
+The current development identifier "OWNER" is not a production credential and must not confer production authority.
+
+Production Owner authority requires:
+- a verified authenticated principal explicitly mapped to the Owner authority record;
+- a separate, auditable Owner enrollment/activation procedure;
+- strong authentication and MFA where supported;
+- explicit recovery and emergency lockout procedures;
+- no inference from email address, repository ownership, Telegram identity, employee title, or first-user status.
+
+Owner enrollment, transfer, suspension, recovery, and replacement are reserved decisions requiring the Owner's explicit approval and independent audit evidence. No bootstrap Owner is to be auto-created in production.
+
+## 7. Authorization integration
+
+All application entry points must receive a trusted request context created by authentication middleware. Domain services must not accept arbitrary actor strings from untrusted callers.
+
+Authorization continues to require the existing independent gates:
+1. active mapped principal and permitted identity lifecycle state;
+2. registered employee (for workforce actions);
+3. active assignment covering the target business;
+4. active role-permission mapping;
+5. active individual business grant;
+6. exact-scope Owner approval for Owner-reserved actions;
+7. any required separation-of-duties constraints.
+
+Authentication does not imply authorization. A valid login alone grants no business access.
+
+## 8. Telegram boundary
+
+Telegram remains an interface/notification channel, not an identity provider or system of record.
+
+Before Telegram commands can invoke privileged actions:
+- bind the Telegram account/chat identity to an already authenticated internal principal through a one-time, expiring, single-use pairing flow;
+- require explicit Owner approval for initial binding and sensitive account changes;
+- verify Telegram webhook authenticity using the configured secret-token mechanism and restrict accepted update types;
+- enforce an allowlist of bound accounts and chats;
+- require step-up authentication or an out-of-band confirmation for sensitive Owner-reserved actions;
+- prevent forwarded messages, usernames, display names, or chat IDs alone from proving Owner authority;
+- audit pairing, unpairing, rejected commands, and sensitive command confirmations.
+
+Telegram pairing must not bypass the main identity provider or turn a bot token into a human credential.
+
+## 9. Audit and privacy
+
+Record authentication success/failure, principal resolution, session creation/revocation, identity mapping changes, authorization allow/deny, Owner enrollment changes, and privileged actions.
+
+Audit records must include timestamp, correlation ID, internal principal ID where known, action, resource/scope, outcome, and reason code. Never log raw credentials, access/refresh tokens, session cookies, private keys, or full sensitive authentication payloads.
+
+Apply retention and access controls to authentication logs; avoid collecting unnecessary personal claims.
+
+## 10. Failure behavior
+
+- Authentication provider unavailable: fail closed for protected actions; do not fall back to caller-supplied actor IDs.
+- Unknown or ambiguous principal: deny and create a security audit event.
+- Revoked, suspended, or disabled identity: deny; preserve the existing rule that reactivation does not silently restore prior business grants.
+- Invalid provider metadata or key rotation failure: deny protected access and raise an operational alert.
+- Audit persistence unavailable: deny privileged state-changing actions rather than silently proceeding without required audit evidence.
+- Emergency access: no implicit backdoor. Any break-glass process requires a separately approved, time-bounded, strongly authenticated, fully audited design.
+
+## 11. Migration plan
+
+1. Inventory every public application/service method that accepts actor_id, reviewer_id, approver_id, owner_id, or similar identity assertions.
+2. Introduce a TrustedRequestContext type that can only be constructed by the authentication boundary.
+3. Add provider-neutral external identity mapping and repository constraints.
+4. Add authentication adapter contract and test doubles; keep test identities explicitly test-only.
+5. Refactor authorization/governance entry points to consume trusted context rather than caller-supplied actor identifiers.
+6. Add integration tests for invalid tokens, wrong issuer/audience, expiry, unmapped identities, spoofed actor IDs, cross-business access, suspended/revoked identities, Owner impersonation, SoD, replay, logout/revocation, and provider outage.
+7. Select and configure a real identity provider only after comparing security controls, mobile usability, data handling, free-tier limits, exportability, and cost. Any paid service or billing activation requires explicit Owner approval.
+8. Run security review and migration rehearsal before production credentials or real business data are introduced.
+
+## 12. Acceptance criteria
+
+- No protected route trusts actor identity supplied in request payloads or headers outside the verified authentication protocol.
+- Issuer, audience, signature, expiry, and subject are validated.
+- External subject maps unambiguously to one internal principal.
+- Authentication and authorization are tested as separate controls.
+- Suspended/revoked principals are denied across all entry points.
+- Owner authority cannot be claimed through a string, username, email, Telegram chat ID, or first-user bootstrap.
+- SoD and exact-business-scope controls remain effective after trusted identity integration.
+- Credentials never appear in repository content, logs, or audit payloads.
+- Provider outage and audit-store outage fail closed for privileged operations.
+- All tests and security review evidence are linked to a commit before implementation is marked accepted.
+
+## 13. Explicitly not implemented by this design
+
+This document does not create an identity-provider account, register a production Owner, provision credentials, configure MFA, issue sessions, deploy middleware, connect Telegram, or establish a production security boundary. It is a design baseline only.
+
+## 14. Open Owner decisions
+
+- Identity provider selection.
+- Whether interactive access is web-only initially or includes a native/mobile client.
+- MFA strength and step-up policy for privileged actions.
+- Session idle/absolute timeout values.
+- Owner enrollment and recovery procedure.
+- Telegram pairing and step-up policy details.
+- Audit/authentication event retention period.
+- Whether service principals are required in the first production increment.
+
+No provider or paid option is approved by this document.

@@ -27,6 +27,14 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
                 "ASN-EMP002-BUSA", "EMP-002", "ROLE-EMP-002-DEP-001",
                 Scope("GRP-ACCEPT", "CMP-ACCEPT", "BUS-A"),
             )
+            app.grant_role_permission(
+                mapping_id="RPM-EMP002-READ", role_id="ROLE-EMP-002-DEP-001",
+                permission="business:read", scope=Scope("GRP-ACCEPT"), approved_by="OWNER",
+            )
+            app.grant_role_permission(
+                mapping_id="RPM-EMP003-FIN", role_id="ROLE-EMP-003-DEP-002",
+                permission="finance.commit", scope=Scope("GRP-ACCEPT"), approved_by="OWNER",
+            )
 
             self.assertEqual(9, len(repository.departments))
             self.assertEqual(8, len(repository.employees))

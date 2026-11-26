@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from uuid import uuid4
+
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship)
 from .repository import ApprovalRecord, AuditEvent, PermissionGrant, RegistryRepository
@@ -188,7 +190,7 @@ class IdentityLifecycleService:
                             reason=f"Identity {target.value}: {reason}",
                         ))
             self.repository.append_audit(AuditEvent(
-                event_id=f"audit:identity:{identity_id}:{target.value}",
+                event_id=f"audit:identity:{identity_id}:{target.value}:{uuid4().hex}",
                 actor_id=actor_id, action="identity.lifecycle.transition",
                 resource_type="principal_identity", resource_id=identity_id,
                 scope_key=f"employee:{identity.employee_id}", outcome=target.value,

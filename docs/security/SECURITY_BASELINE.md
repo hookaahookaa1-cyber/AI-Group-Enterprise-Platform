@@ -164,3 +164,13 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Credential-verification/trusted-resolution failures and workforce-lifecycle denials write generic security audit events with no credential, bearer token or raw external subject recorded.
 - Failed attempts use a system actor and a generic resource reference; no automatic account lockout, rate-limit threshold or alert escalation is assumed by this increment.
 - Tests for success/failure audit evidence and credential non-disclosure were added but intentionally not run.
+
+
+## Framework-Neutral API Request Authentication Boundary — Development Adapter
+
+- Added `RequestAuthenticationGuard` and immutable `AuthenticatedRequest` as a framework-neutral adapter contract. An HTTP framework may extract a credential and pass it to the guard without passing request-supplied actor, employee, Owner, reviewer, approver, role or scope identifiers as identity evidence.
+- The guard delegates credential verification and principal resolution to the configured `FoundationApplication.authenticate()` boundary, then revalidates the resulting context through the application's trusted-context/session checks.
+- The request actor is derived exclusively from the verified context's linked employee. The envelope stores no credential, bearer token, cookie or raw authentication payload.
+- Correlation IDs are generated when absent and otherwise constrained to 1–128 safe ASCII characters. `bind()` propagates the ID through the existing operation-scoped correlation context while protected work executes.
+- This increment intentionally does not choose FastAPI, Flask, Django or another framework; it does not parse HTTP headers/cookies, implement CSRF/CORS/rate limiting, create production middleware, or configure an identity provider. Legacy actor-string methods remain development/compatibility-only and must not be routed from production endpoints.
+- Focused boundary tests cover actor derivation, credential non-retention, missing credentials, forged contexts, correlation validation/propagation and revalidation. Tests are included in the current batch and intentionally not run until the agreed integrated checkpoint.

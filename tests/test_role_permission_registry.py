@@ -30,6 +30,20 @@ class RolePermissionRegistryTests(unittest.TestCase):
         self.repository.close()
         self.temp.cleanup()
 
+
+    def test_authority_rules_persist_across_sqlite_reopen(self):
+        rule_id = "AR-finance.commit-B-A"
+        self.assertEqual("active", self.repository.authority_rules[rule_id].status.value)
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(
+            Path(self.temp.name) / "rbac.sqlite3"
+        )
+        persisted = self.repository.authority_rules[rule_id]
+        self.assertEqual("finance.commit", persisted.action)
+        self.assertEqual("business:B-A", persisted.scope_key)
+        self.assertTrue(persisted.independent_review_required)
+        self.assertEqual("active", persisted.status.value)
+
     def test_permission_requires_owner_mapping_and_active_assignment_scope(self):
         with self.assertRaises(AccessDeniedError):
             self.app.grant_business_access(

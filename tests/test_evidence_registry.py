@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from group_foundation.application import FoundationApplication
-from group_foundation.errors import AccessDeniedError, InvalidRecordError
+from group_foundation.errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
 from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
 from group_foundation.models import EvidenceStatus
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
@@ -85,7 +85,7 @@ class EvidenceRegistryTests(unittest.TestCase):
 
     def test_unknown_or_unsupported_target_resource_is_rejected(self):
         for resource_type, resource_id in (("business", "B-MISSING"), ("unknown", "B-1")):
-            with self.subTest(resource_type=resource_type), self.assertRaises(Exception):
+            with self.subTest(resource_type=resource_type), self.assertRaises(RecordNotFoundError):
                 self.service.register(
                     evidence_id="EV-TARGET", resource_type=resource_type,
                     resource_id=resource_id, filename="quote.pdf",

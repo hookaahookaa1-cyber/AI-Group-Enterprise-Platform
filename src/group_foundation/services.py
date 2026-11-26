@@ -249,6 +249,23 @@ class AccessController:
             and (scope.business_id is None or scope.business_id == business.business_id)
         )
 
+    @staticmethod
+    def _assignment_scope_covers_scope(assignment: Assignment, requested: Scope) -> bool:
+        if AssignmentStatus(assignment.status) not in {
+            AssignmentStatus.ASSIGNED, AssignmentStatus.ACCEPTED,
+            AssignmentStatus.IN_PROGRESS, AssignmentStatus.PENDING_REVIEW,
+            AssignmentStatus.PENDING_APPROVAL,
+        }:
+            return False
+        assigned = assignment.scope
+        if assigned.group_id != requested.group_id:
+            return False
+        if assigned.company_id is not None and assigned.company_id != requested.company_id:
+            return False
+        if assigned.business_id is not None and assigned.business_id != requested.business_id:
+            return False
+        return True
+
     def grant_role_permission(self, mapping: RolePermissionGrant) -> None:
         if mapping.approved_by != self.owner_id:
             raise AccessDeniedError("Role-permission mappings require explicit Owner approval")
@@ -256,6 +273,14 @@ class AccessController:
             raise InvalidRecordError("A permission identifier is required")
         if mapping.role_id not in self.repository.roles:
             raise RecordNotFoundError(f"Role not found: {mapping.role_id}")
+        if not any(
+            assignment.role_id == mapping.role_id
+            and self._assignment_scope_covers_scope(assignment, mapping.scope)
+            for assignment in self.repository.assignments.values()
+        ):
+            raise AccessDeniedError(
+                "Role permission scope must be covered by an active assignment for that role"
+            )
         if mapping.scope.group_id not in self.repository.groups:
             raise RecordNotFoundError(f"Group not found: {mapping.scope.group_id}")
         if mapping.scope.company_id is not None:

@@ -4,20 +4,11 @@ from __future__ import annotations
 
 from .errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
 from .models import Assignment, Business, Company, Group, LegalEntity
-from .repository import (
-    ApprovalRecord,
-    AuditEvent,
-    InMemoryRegistryRepository,
-    PermissionGrant,
-)
+from .repository import ApprovalRecord, AuditEvent, InMemoryRegistryRepository, PermissionGrant
 
 OWNER_RESERVED_ACTIONS = frozenset({
-    "finance.commit",
-    "legal.execute",
-    "contract.bind",
-    "subscription.activate",
-    "strategy.restructure",
-    "production.launch",
+    "finance.commit", "legal.execute", "contract.bind",
+    "subscription.activate", "strategy.restructure", "production.launch",
 })
 
 
@@ -31,11 +22,15 @@ class RegistryService:
         self.repository.add_group(record)
 
     def register_company(self, record: Company) -> None:
+        if not record.company_id.strip() or not record.name.strip():
+            raise InvalidRecordError("Company ID and name are required")
         if record.group_id not in self.repository.groups:
             raise RecordNotFoundError(f"Group not found: {record.group_id}")
         self.repository.add_company(record)
 
     def register_business(self, record: Business) -> None:
+        if not record.business_id.strip() or not record.name.strip():
+            raise InvalidRecordError("Business ID and name are required")
         company = self.repository.companies.get(record.company_id)
         if company is None:
             raise RecordNotFoundError(f"Company not found: {record.company_id}")
@@ -64,7 +59,7 @@ class RegistryService:
 
 
 class AccessController:
-    """Deny-by-default business authorization with explicit grant and approval checks."""
+    """Deny-by-default business authorization with explicit Owner controls."""
 
     def __init__(self, repository: InMemoryRegistryRepository, owner_id: str = "OWNER") -> None:
         self.repository = repository
@@ -80,42 +75,43 @@ class AccessController:
         if grant.business_id not in self.repository.businesses:
             raise RecordNotFoundError(f"Business not found: {grant.business_id}")
         if grant.approved_by != self.owner_id:
-            raise AccessDeniedError("Cross-business grants require explicit Owner approval")
+            raise AccessDeniedError("Business access grants require explicit Owner approval")
         self.repository.add_grant(grant)
         self.repository.append_audit(AuditEvent(
-            event_id=f"audit:{grant.grant_id}",
-            actor_id=grant.approved_by,
-            action="access.grant",
-            resource_type="permission_grant",
-            resource_id=grant.grant_id,
-            scope_key=self.scope_key(grant.business_id),
+            event_id=f"audit:{grant.grant_id}", actor_id=grant.approved_by,
+            action="access.grant", resource_type="permission_grant",
+            resource_id=grant.grant_id, scope_key=self.scope_key(grant.business_id),
             outcome="approved",
         ))
 
     def revoke_business_access(self, grant_id: str, actor_id: str) -> None:
+        if actor_id != self.owner_id:
+            raise AccessDeniedError("Only the Owner may revoke a business access grant")
         self.repository.revoke_grant(grant_id)
         grant = self.repository.grants[grant_id]
         self.repository.append_audit(AuditEvent(
-            event_id=f"audit:revoke:{grant_id}",
-            actor_id=actor_id,
-            action="access.revoke",
-            resource_type="permission_grant",
-            resource_id=grant_id,
-            scope_key=self.scope_key(grant.business_id),
+            event_id=f"audit:revoke:{grant_id}", actor_id=actor_id,
+            action="access.revoke", resource_type="permission_grant",
+            resource_id=grant_id, scope_key=self.scope_key(grant.business_id),
             outcome="completed",
         ))
 
     def record_owner_approval(self, approval: ApprovalRecord) -> None:
         if approval.approver_id != self.owner_id or not approval.approved:
             raise AccessDeniedError("A valid explicit Owner approval is required")
+        prefix = "business:"
+        if not approval.scope_key.startswith(prefix):
+            raise InvalidRecordError("Owner approval must identify a business scope")
+        business_id = approval.scope_key[len(prefix):]
+        if not business_id or business_id not in self.repository.businesses:
+            raise RecordNotFoundError("Approval business scope does not exist")
+        if approval.action not in OWNER_RESERVED_ACTIONS:
+            raise InvalidRecordError("Approval action is not a registered Owner-reserved action")
         self.repository.add_approval(approval)
         self.repository.append_audit(AuditEvent(
-            event_id=f"audit:{approval.approval_id}",
-            actor_id=approval.approver_id,
-            action="approval.record",
-            resource_type="approval",
-            resource_id=approval.approval_id,
-            scope_key=approval.scope_key,
+            event_id=f"audit:{approval.approval_id}", actor_id=approval.approver_id,
+            action="approval.record", resource_type="approval",
+            resource_id=approval.approval_id, scope_key=approval.scope_key,
             outcome="approved",
         ))
 
@@ -125,51 +121,35 @@ class AccessController:
 
         grant = next((
             item for item in self.repository.grants.values()
-            if item.subject_id == actor_id
-            and item.permission == permission
-            and item.business_id == business_id
-            and item.active
+            if item.subject_id == actor_id and item.permission == permission
+            and item.business_id == business_id and item.active
         ), None)
         if grant is None:
             self.repository.append_audit(AuditEvent(
                 event_id=f"authz-denied:{actor_id}:{permission}:{business_id}:{len(self.repository.audit_events)}",
-                actor_id=actor_id,
-                action=permission,
-                resource_type="business",
-                resource_id=business_id,
-                scope_key=self.scope_key(business_id),
-                outcome="denied",
-                reason="No active permission grant",
+                actor_id=actor_id, action=permission, resource_type="business",
+                resource_id=business_id, scope_key=self.scope_key(business_id),
+                outcome="denied", reason="No active permission grant",
             ))
             raise AccessDeniedError("Access denied: no active grant for this business scope")
 
         if permission in OWNER_RESERVED_ACTIONS:
             approved = any(
-                item.action == permission
-                and item.scope_key == self.scope_key(business_id)
-                and item.approver_id == self.owner_id
-                and item.approved
+                item.action == permission and item.scope_key == self.scope_key(business_id)
+                and item.approver_id == self.owner_id and item.approved
                 for item in self.repository.approvals.values()
             )
             if not approved:
                 self.repository.append_audit(AuditEvent(
                     event_id=f"owner-approval-denied:{actor_id}:{permission}:{business_id}:{len(self.repository.audit_events)}",
-                    actor_id=actor_id,
-                    action=permission,
-                    resource_type="business",
-                    resource_id=business_id,
-                    scope_key=self.scope_key(business_id),
-                    outcome="denied",
-                    reason="Explicit Owner approval is missing",
+                    actor_id=actor_id, action=permission, resource_type="business",
+                    resource_id=business_id, scope_key=self.scope_key(business_id),
+                    outcome="denied", reason="Explicit Owner approval is missing",
                 ))
                 raise AccessDeniedError("Owner-reserved action requires explicit Owner approval")
 
         self.repository.append_audit(AuditEvent(
             event_id=f"authz-allowed:{actor_id}:{permission}:{business_id}:{len(self.repository.audit_events)}",
-            actor_id=actor_id,
-            action=permission,
-            resource_type="business",
-            resource_id=business_id,
-            scope_key=self.scope_key(business_id),
-            outcome="allowed",
+            actor_id=actor_id, action=permission, resource_type="business",
+            resource_id=business_id, scope_key=self.scope_key(business_id), outcome="allowed",
         ))

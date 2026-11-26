@@ -13,7 +13,8 @@ class RolePermissionRegistryTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.repository = SQLiteRegistryRepository(Path(self.temp.name) / "rbac.sqlite3")
-        self.app = FoundationApplication(repository)
+        self.app = FoundationApplication(self.repository)
+        seed_permission_catalogue(self.app)
         self.app.create_group("G-1", "Group")
         self.app.create_company("C-1", "G-1", "Company")
         self.app.create_business("B-A", "G-1", "C-1", "Business A")

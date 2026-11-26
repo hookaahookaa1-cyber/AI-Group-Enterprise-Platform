@@ -274,8 +274,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             item = DecisionRecord(
                 row["decision_id"], row["version"], row["decision_type"], DecisionStatus(row["status"]),
                 row["scope_key"], row["requester_id"], row["preparer_id"], row["content"], row["rationale"],
-                row["reviewer_id"], row["approver_id"], tuple(filter(None, row["evidence_refs"].split("\\n"))),
-                tuple(filter(None, row["linked_requirement_ids"].split("\\n"))), row["effective_at"],
+                row["reviewer_id"], row["approver_id"], tuple(filter(None, row["evidence_refs"].split(chr(10)))),
+                tuple(filter(None, row["linked_requirement_ids"].split(chr(10)))), row["effective_at"],
                 row["expires_at"], row["review_at"], row["supersedes_decision_id"], row["created_at"], row["updated_at"])
             self.decisions[item.decision_id] = item
         for row in self._connection.execute("SELECT * FROM policies"):

@@ -4,8 +4,8 @@ This tracker records actual implementation status. A phase is not complete until
 
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
-| 0 | Specification & Governance Lock | In Progress | Requirements/decisions extracted; scope, data, authority and environments defined; no Critical conflict |
-| 1 | Holding Foundation | Not Started | Test company/business created; isolation and authority controls demonstrated |
+| 0 | Specification & Governance Lock | Ready for Owner Review | Source-derived traceability and conflict log prepared; explicit Owner gate acceptance pending |
+| 1 | Holding Foundation | Design Prepared — Awaiting Phase 0 Gate | Test company/business created; isolation and authority controls demonstrated |
 | 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |

@@ -138,3 +138,12 @@ Implementation is in progress on `phase1/approval-evidence-linkage`. The request
 ## Approval Evidence Ownership Hardening — In Progress
 
 A follow-up security review identified that a registered `evidence://` reference could be supplied through the legacy request-creation parameter and bypass the explicit attach method's uploader/requester equality check. The workflow validation now also checks that every registered evidence record's uploader equals the approval request's requester, regardless of how the reference entered the request. A regression test covers this bypass attempt. The batch is awaiting integrated CI verification; no pass is claimed yet.
+
+
+## Current Verified Repository State — 2026-11-27 (Post Evidence Ownership Hardening)
+
+- PR #4 Approval Evidence Ownership Hardening merged at `25d0e383bfcac45f45431852375eae4a1d564be1`.
+- PR CI [45913497389](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45913497389) passed with **103 tests, 0 failures, 0 errors** on Python 3.12.
+- Post-merge main CI [45913562446](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45913562446) also passed with **103 tests**.
+- Registered evidence used by an approval request must be uploaded by that request's registered requester, bound to that exact request, and have a current recorded `INTEGRITY_VERIFIED` status. This rule also covers references supplied through the compatibility request-creation path.
+- No open pull requests remain at this checkpoint. Phase 1 remains In Progress and not Owner-gate accepted.

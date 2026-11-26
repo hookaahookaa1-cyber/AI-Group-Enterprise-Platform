@@ -1,0 +1,72 @@
+import unittest
+
+from group_foundation.errors import AccessDeniedError, InvalidRecordError
+from group_foundation.models import Business, Company, Group, LegalEntity
+from group_foundation.repository import (
+    ApprovalRecord,
+    InMemoryRegistryRepository,
+    PermissionGrant,
+)
+from group_foundation.services import AccessController, RegistryService
+
+
+class FoundationTests(unittest.TestCase):
+    def setUp(self):
+        self.repo = InMemoryRegistryRepository()
+        self.registry = RegistryService(self.repo)
+        self.registry.register_group(Group("GRP-001", "AI Group"))
+        self.registry.register_company(Company("CMP-001", "GRP-001", "Planned Company"))
+        self.registry.register_business(Business("BUS-A", "GRP-001", "CMP-001", "Business A"))
+        self.registry.register_business(Business("BUS-B", "GRP-001", "CMP-001", "Business B"))
+        self.access = AccessController(self.repo)
+
+    def test_business_records_can_exist_without_legal_entity(self):
+        self.assertIn("BUS-A", self.repo.businesses)
+        self.assertEqual({}, self.repo.legal_entities)
+
+    def test_legal_entity_requires_evidence_reference(self):
+        with self.assertRaises(InvalidRecordError):
+            self.registry.register_legal_entity(
+                LegalEntity("LE-001", "CMP-001", "Registered Co", "EG", "")
+            )
+
+    def test_businesses_are_isolated_by_default(self):
+        with self.assertRaises(AccessDeniedError):
+            self.access.require("EMP-002", "business:read", "BUS-B")
+        self.assertEqual("denied", self.repo.audit_events[-1].outcome)
+
+    def test_explicit_owner_grant_allows_scoped_access_and_can_be_revoked(self):
+        grant = PermissionGrant("GR-001", "EMP-002", "business:read", "BUS-B", "OWNER")
+        self.access.grant_business_access(grant)
+        self.access.require("EMP-002", "business:read", "BUS-B")
+        self.access.revoke_business_access("GR-001", "OWNER")
+        with self.assertRaises(AccessDeniedError):
+            self.access.require("EMP-002", "business:read", "BUS-B")
+
+    def test_non_owner_cannot_issue_cross_business_grant(self):
+        grant = PermissionGrant("GR-002", "EMP-002", "business:read", "BUS-B", "EMP-001")
+        with self.assertRaises(AccessDeniedError):
+            self.access.grant_business_access(grant)
+
+    def test_owner_reserved_action_needs_separate_explicit_approval(self):
+        self.access.grant_business_access(
+            PermissionGrant("GR-003", "EMP-003", "finance.commit", "BUS-A", "OWNER")
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.access.require("EMP-003", "finance.commit", "BUS-A")
+        self.access.record_owner_approval(ApprovalRecord(
+            "APR-001", "finance.commit", "business:BUS-A", "OWNER", True
+        ))
+        self.access.require("EMP-003", "finance.commit", "BUS-A")
+
+    def test_group_mismatch_is_rejected(self):
+        self.registry.register_group(Group("GRP-002", "Other Group"))
+        self.registry.register_company(Company("CMP-002", "GRP-002", "Other Company"))
+        with self.assertRaises(InvalidRecordError):
+            self.registry.register_business(
+                Business("BUS-X", "GRP-001", "CMP-002", "Invalid Cross-Group Business")
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

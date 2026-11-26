@@ -531,8 +531,9 @@ class AccessController:
     ) -> ApprovalRequest:
         if requester_id not in self.repository.employees or preparer_id not in self.repository.employees:
             raise AccessDeniedError("Requester and preparer must be registered workforce principals")
-        if not request_id.strip() or not evidence_refs == tuple(evidence_refs):
-            raise InvalidRecordError("A request ID and immutable evidence reference tuple are required")
+        refs = tuple(str(reference).strip() for reference in evidence_refs)
+        if not request_id.strip() or any(not reference for reference in refs):
+            raise InvalidRecordError("A request ID and non-empty evidence references are required")
         scope_key = f"business:{business_id}"
         if business_id not in self.repository.businesses:
             raise RecordNotFoundError("Approval request business scope does not exist")
@@ -540,7 +541,7 @@ class AccessController:
         now = datetime.now(timezone.utc).isoformat()
         request = ApprovalRequest(
             request_id, action, scope_key, requester_id, preparer_id,
-            ApprovalRequestStatus.DRAFT, evidence_refs=tuple(evidence_refs),
+            ApprovalRequestStatus.DRAFT, evidence_refs=refs,
             created_at=now, updated_at=now,
         )
         with self.repository.transaction():

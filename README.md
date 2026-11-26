@@ -39,9 +39,9 @@ docs/
   implementation/   Build sequence, phase tracker and evidence
   security/         Security and secrets baseline
 src/
-  group_foundation/ Shared Holding Foundation (future implementation)
-  platform/         Shared technical services (future implementation)
-  tia/              TIA business systems (future implementation)
+  group_foundation/ Shared Holding Foundation domain layer
+  platform/         Shared technical services (not started)
+  tia/              TIA business systems (not started)
 tests/
   unit/
   integration/
@@ -52,10 +52,11 @@ Directories are introduced as implementation work starts. Documentation placehol
 
 ## Current Execution Baseline
 
-- Phase 0 — Specification & Governance Lock: in progress.
-- Phase 1 — Holding Foundation: not started.
+- Phase 0 — Specification & Governance Lock: **Owner accepted; gate closed**.
+- Phase 1 — Holding Foundation: **initial domain layer committed on a dedicated work branch; implementation and acceptance testing continue**.
 - Runtime, database, hosting, AI, search and browser providers: open decisions.
 - No production deployment is claimed.
+- Automated tests are authored; execution results are not yet recorded.
 
 ## Working Rules
 
@@ -64,4 +65,3 @@ Directories are introduced as implementation work starts. Documentation placehol
 3. Use pull requests or reviewed commits for material changes.
 4. Record tests and evidence; do not mark a phase complete without its gate being met.
 5. Mobile-first operational access is a product requirement.
-

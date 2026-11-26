@@ -123,3 +123,13 @@ Implementation is in progress on `phase1/evidence-reference-registry`. This incr
 ## Next Phase 1 Increment — Approval Evidence Linkage
 
 Implementation is in progress on `phase1/approval-evidence-linkage`. The requester can attach a registered, integrity-verified evidence item to a Draft approval request only when the evidence was uploaded by that requester and is bound to the exact request. Submission, review and final decision revalidate registered evidence references and deny unknown, unverified or failed-integrity records. Legacy opaque references remain backward-compatible and are not upgraded to verified files. Tests are added but deferred to the end of this batch. Production storage immutability and automatic re-hashing at each transition remain outside scope.
+
+
+## Current Verified Repository State — 2026-11-27 (Post Approval Evidence Linkage)
+
+- PR #1 Holding Foundation merged: `ef90fec12039487db8fa44fab9aa9f406503bf8e`; post-merge main CI [45912324779](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45912324779) passed.
+- PR #2 Evidence Registry merged: `d2356458ab9e55cff1d3438f4ff2b695e1d50d07`; PR CI [45912890948](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45912890948) passed with 96 tests; post-merge main CI [45912964800](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45912964800) passed.
+- PR #3 Approval Evidence Linkage merged: `7f41245673d359c58e3ef66ee42e5367f8d4ee95`; PR CI [45913286264](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45913286264) passed with **102 tests**; post-merge main CI [45913352488](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45913352488) passed with **102 tests**.
+- No open pull requests remain at this checkpoint.
+- Phase 1 remains **In Progress**, not Owner-gate accepted. Production content-store adapter, storage immutability/versioning, malware scanning, media-type detection, source/legal authenticity, production identity provider/middleware, Owner enrollment/MFA, Telegram pairing, infrastructure and operational acceptance remain outstanding.
+- Legacy non-`evidence://` references remain opaque and backward-compatible; they are not treated as verified file evidence.

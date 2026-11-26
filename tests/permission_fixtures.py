@@ -24,3 +24,15 @@ def seed_permission_catalogue(app):
         app.transition_permission_definition(
             permission_id, target="active", actor_id="OWNER",
         )
+        if owner_reserved:
+            for business_id in tuple(app.repository.businesses):
+                rule_id = f"AR-{permission_id}-{business_id}"
+                app.create_authority_rule(
+                    rule_id=rule_id, action=permission_id,
+                    scope_key=f"business:{business_id}",
+                    approver_type="OWNER_ONLY",
+                    independent_review_required=True, actor_id="OWNER",
+                )
+                app.transition_authority_rule(
+                    rule_id, target="active", actor_id="OWNER",
+                )

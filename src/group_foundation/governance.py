@@ -112,18 +112,26 @@ class DecisionPolicyService:
     def create_decision(self, *, decision_id: str, decision_type: str, scope_key: str,
                         requester_id: str, preparer_id: str, content: str, rationale: str,
                         evidence_refs=(), linked_requirement_ids=(), effective_at=None,
-                        expires_at=None, review_at=None) -> DecisionRecord:
+                        expires_at=None, review_at=None, supersedes_decision_id=None) -> DecisionRecord:
         self._validate_scope(scope_key)
         required = (decision_id, decision_type, requester_id, preparer_id, content, rationale)
         if any(not str(value).strip() for value in required):
             raise InvalidRecordError("Decision ID, type, requester, preparer, content and rationale are required")
         if decision_id in self.repository.decisions:
             raise DuplicateRecordError(f"Decision already exists: {decision_id}")
+        version = 1
+        if supersedes_decision_id:
+            previous = self.repository.decisions.get(supersedes_decision_id)
+            if previous is None:
+                raise RecordNotFoundError(f"Superseded decision not found: {supersedes_decision_id}")
+            if previous.status != DecisionStatus.APPROVED or previous.scope_key != scope_key:
+                raise InvalidRecordError("Only an approved decision in the same scope can be superseded")
+            version = previous.version + 1
         now = utc_now()
-        record = DecisionRecord(decision_id, 1, decision_type, DecisionStatus.DRAFT, scope_key,
+        record = DecisionRecord(decision_id, version, decision_type, DecisionStatus.DRAFT, scope_key,
             requester_id, preparer_id, content, rationale, evidence_refs=tuple(evidence_refs),
             linked_requirement_ids=tuple(linked_requirement_ids), effective_at=effective_at,
-            expires_at=expires_at, review_at=review_at, created_at=now, updated_at=now)
+            expires_at=expires_at, review_at=review_at, supersedes_decision_id=supersedes_decision_id, created_at=now, updated_at=now)
         with self.repository.transaction():
             self.repository.add_decision(record)
             self._audit("decision.create", "decision", decision_id, scope_key, requester_id, "created")
@@ -157,15 +165,23 @@ class DecisionPolicyService:
 
     def create_policy(self, *, policy_id: str, title: str, scope_key: str, owner_id: str,
                       statement: str, rationale: str, effective_at=None, expires_at=None,
-                      review_at=None) -> PolicyRecord:
+                      review_at=None, supersedes_policy_id=None) -> PolicyRecord:
         self._validate_scope(scope_key)
         if not all(str(v).strip() for v in (policy_id, title, owner_id, statement, rationale)):
             raise InvalidRecordError("Policy ID, title, owner, statement and rationale are required")
         if policy_id in self.repository.policies:
             raise DuplicateRecordError(f"Policy already exists: {policy_id}")
+        version = 1
+        if supersedes_policy_id:
+            previous = self.repository.policies.get(supersedes_policy_id)
+            if previous is None:
+                raise RecordNotFoundError(f"Superseded policy not found: {supersedes_policy_id}")
+            if previous.status != PolicyStatus.RETIRED or previous.scope_key != scope_key:
+                raise InvalidRecordError("Only a retired policy in the same scope can be superseded")
+            version = previous.version + 1
         now = utc_now()
-        record = PolicyRecord(policy_id, 1, title, PolicyStatus.DRAFT, scope_key, owner_id,
-            statement, rationale, effective_at, expires_at, review_at, created_at=now, updated_at=now)
+        record = PolicyRecord(policy_id, version, title, PolicyStatus.DRAFT, scope_key, owner_id,
+            statement, rationale, effective_at, expires_at, review_at, supersedes_policy_id, created_at=now, updated_at=now)
         with self.repository.transaction():
             self.repository.add_policy(record)
             self._audit("policy.create", "policy", policy_id, scope_key, owner_id, "created")

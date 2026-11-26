@@ -18,6 +18,7 @@ from .errors import AccessDeniedError, RecordNotFoundError
 from .models import IdentityStatus
 from .trusted_identity import (
     AuthenticationBoundary, CredentialVerifier, ExternalIdentityBinding,
+    IdentitySession, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
     InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, TrustedRequestContext,
 )
 
@@ -38,6 +39,8 @@ class FoundationApplication:
             if hasattr(self.repository, "connection")
             else InMemoryIdentityBindingStore()
         )
+        self.sessions = (SQLiteIdentitySessionStore(self.repository.connection)
+                         if hasattr(self.repository, 'connection') else InMemoryIdentitySessionStore())
         self.authentication = None
         if credential_verifier is not None or expected_issuer is not None or expected_audience is not None:
             if credential_verifier is None or not expected_issuer or not expected_audience:
@@ -64,6 +67,14 @@ class FoundationApplication:
         )
         if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             raise AccessDeniedError("Trusted principal is not linked to an Active registered workforce identity")
+        if context.session_id is None or context.expires_at is None:
+            raise AccessDeniedError('Authentication boundary did not issue a bounded session')
+        self.sessions.create(IdentitySession(
+            session_id=context.session_id, principal_id=principal.principal_id,
+            employee_id=principal.employee_id, issuer=principal.issuer,
+            subject=principal.subject, authenticated_at=context.authenticated_at,
+            expires_at=context.expires_at,
+        ))
         self._issued_contexts[id(context)] = context
         return context
 
@@ -71,7 +82,15 @@ class FoundationApplication:
         if self._issued_contexts.get(id(context)) is not context:
             raise AccessDeniedError("A request context issued by this application is required")
         if context.expires_at is None or context.expires_at <= int(datetime.now(timezone.utc).timestamp()):
-            raise AccessDeniedError("Authenticated request context has expired")
+            raise AccessDeniedError('Authenticated request context has expired')
+        if context.session_id is None:
+            raise AccessDeniedError('Authenticated request has no session identifier')
+        session = self.sessions.get(context.session_id)
+        now = int(datetime.now(timezone.utc).timestamp())
+        if (session is None or not session.active or session.expires_at <= now
+                or session.principal_id != context.principal.principal_id
+                or session.employee_id != context.principal.employee_id):
+            raise AccessDeniedError('Authenticated session is missing, expired, revoked or mismatched')
         principal = context.principal
         binding = self.identity_bindings.get(principal.issuer, principal.subject)
         if (binding is None or not binding.active
@@ -87,6 +106,39 @@ class FoundationApplication:
         if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             raise AccessDeniedError("Workforce identity is not Active")
         return principal.employee_id
+
+
+    def revoke_current_session_as(self, context: TrustedRequestContext, *, reason: str = "self_logout") -> None:
+        """Revoke the caller's own authenticated session."""
+        employee_id = self._trusted_employee_id(context)
+        assert context.session_id is not None
+        self.sessions.revoke(context.session_id, reason=reason)
+        from .repository import AuditEvent
+        self.repository.append_audit(AuditEvent(
+            event_id=f"audit:session:self:{uuid4().hex}", actor_id=employee_id,
+            action="identity_session.revoke_self", resource_type="identity_session",
+            resource_id=context.session_id, scope_key=f"employee:{employee_id}",
+            outcome="revoked", reason=reason,
+        ))
+
+    def revoke_session_as_owner(self, context: TrustedRequestContext, *, session_id: str, reason: str) -> None:
+        """Owner-only administrative revocation; no session credential is exposed."""
+        employee_id = self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Session administration requires the authenticated enrolled Owner")
+        if not reason.strip():
+            raise ValueError("A revocation reason is required")
+        session = self.sessions.get(session_id)
+        if session is None:
+            raise RecordNotFoundError("Identity session not found")
+        self.sessions.revoke(session_id, reason=reason)
+        from .repository import AuditEvent
+        self.repository.append_audit(AuditEvent(
+            event_id=f"audit:session:admin:{uuid4().hex}", actor_id=employee_id,
+            action="identity_session.revoke_admin", resource_type="identity_session",
+            resource_id=session_id, scope_key=f"employee:{session.employee_id}",
+            outcome="revoked", reason=reason,
+        ))
 
     def bind_external_identity(
         self, context: TrustedRequestContext, binding: ExternalIdentityBinding,

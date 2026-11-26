@@ -235,3 +235,67 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             owner_app.review_approval_request_as(
                 owner_context, "APR-SELF", approved=True,
             )
+
+
+    def test_session_revocation_invalidates_current_context(self):
+        from group_foundation.errors import AccessDeniedError
+        context = self.app.authenticate("credential")
+        self.app.revoke_current_session_as(context)
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(context, permission="read", business_id="B-1")
+
+    def test_session_revocation_persists_after_sqlite_reopen(self):
+        import tempfile
+        from pathlib import Path
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.sqlite_repository import SQLiteRegistryRepository
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "sessions.sqlite3"
+            first = SQLiteRegistryRepository(path)
+            first.add_employee(Employee("EMP-SESSION", "Session Employee"))
+            first.add_identity(PrincipalIdentity("PRINCIPAL-SESSION", "EMP-SESSION", status=IdentityStatus.ACTIVE))
+            first_app = FoundationApplication(first, credential_verifier=self.verifier,
+                expected_issuer="https://issuer.example", expected_audience="tia-api")
+            first_app.identity_bindings.add(ExternalIdentityBinding(
+                "https://issuer.example", "subject-123", "PRINCIPAL-SESSION", "EMP-SESSION"))
+            context = first_app.authenticate("credential")
+            first_app.revoke_current_session_as(context)
+            session_id = context.session_id
+            first.close()
+            reopened = SQLiteRegistryRepository(path)
+            try:
+                second_app = FoundationApplication(reopened, credential_verifier=self.verifier,
+                    expected_issuer="https://issuer.example", expected_audience="tia-api")
+                self.assertIsNotNone(second_app.sessions.get(session_id))
+                self.assertFalse(second_app.sessions.get(session_id).active)
+            finally:
+                reopened.close()
+
+    def test_owner_can_revoke_another_session_but_non_owner_cannot(self):
+        from group_foundation.errors import AccessDeniedError
+        owner_app, owner_context = self._owner_app_context()
+        target_context = self.app.authenticate("credential")
+        with self.assertRaises(AccessDeniedError):
+            self.app.revoke_session_as_owner(self.app.authenticate("credential"),
+                session_id=target_context.session_id, reason="security review")
+        owner_app.revoke_session_as_owner(owner_context,
+            session_id=target_context.session_id, reason="security review")
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(target_context, permission="read", business_id="B-1")
+
+    def _owner_app_context(self):
+        import time
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
+        self.repo.add_employee(Employee("EMP-OWNER-SESSION", "Owner"))
+        self.repo.add_identity(PrincipalIdentity("OWNER", "EMP-OWNER-SESSION", status=IdentityStatus.ACTIVE))
+        now = int(time.time())
+        verifier = StubVerifier(VerifiedIdentityClaims("https://issuer.example",
+            "owner-session-subject", "tia-api", now - 20, now + 3600, now - 10))
+        owner_app = FoundationApplication(self.repo, credential_verifier=verifier,
+            expected_issuer="https://issuer.example", expected_audience="tia-api")
+        owner_app.identity_bindings.add(ExternalIdentityBinding("https://issuer.example",
+            "owner-session-subject", "OWNER", "EMP-OWNER-SESSION"))
+        return owner_app, owner_app.authenticate("owner-session-credential")

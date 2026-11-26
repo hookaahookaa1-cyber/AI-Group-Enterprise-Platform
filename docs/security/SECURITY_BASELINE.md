@@ -130,3 +130,13 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - These administrative reads/writes derive Owner authority from the authenticated enrolled Owner principal and do not accept caller-supplied actor IDs.
 - Audit-history access is not exposed through the trusted facade to non-Owner principals in this increment; finer delegated audit permissions remain a governed future decision.
 - Tests for this final wrapper increment are included in the Phase 1 batch and intentionally not run.
+
+
+## Identity Session Lifecycle — Development/Reference Increment
+
+- Added immutable session records with session ID, principal/employee binding, issuer/subject provenance, authentication timestamp, verified credential expiry, revocation timestamp and reason.
+- Added In-Memory and SQLite session-store adapters. SQLite persists sessions and indexes them by principal/expiry; session state survives repository close/reopen.
+- FoundationApplication creates a bounded session after successful credential verification and Active workforce identity resolution. Every trusted facade call checks session existence, revocation, expiry and principal/employee binding in addition to context provenance, external binding status and workforce lifecycle.
+- Added self-logout revocation and Owner-only administrative revocation of another session. Administrative revocation requires a reason; both paths write audit events.
+- Revocation is effective on the next protected facade call. This remains a reference implementation: no HTTP session middleware, refresh-token flow, provider back-channel logout, session listing UI or concurrent-device policy is implemented.
+- Tests for self-revocation, SQLite persistence/reopen and Owner/non-Owner administrative boundaries were added but intentionally not run under the batch-testing policy.

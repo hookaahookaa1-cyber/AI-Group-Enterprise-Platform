@@ -61,3 +61,6 @@ Trusted governance integration increment: added context-derived decision/policy 
 
 
 Trusted administrative coverage follow-up: added Owner-context-only role-permission revocation and filtered audit-history access. No caller-supplied actor identity is accepted; delegated audit-reader authority remains unconfigured. Tests are included in the pending batch and were not run.
+
+
+Latest Phase 1 increment — Identity Session Lifecycle: added In-Memory and SQLite session stores; successful authentication creates a bounded session tied to the resolved principal/employee, issuer/subject, authentication timestamp and verified credential expiry. Trusted facade calls now recheck durable session existence, revocation, expiry and principal binding. Added self-logout and Owner-only reasoned administrative session revocation with audit events. Added tests for denial after revocation, SQLite persistence/reopen and Owner/non-Owner administrative boundaries. Tests intentionally not run. This is a reference lifecycle implementation, not production HTTP middleware, refresh-token handling or distributed session deployment.

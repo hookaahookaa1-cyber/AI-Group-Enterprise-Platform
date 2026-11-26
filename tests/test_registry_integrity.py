@@ -1,9 +1,7 @@
 import unittest
 
 from group_foundation.application import FoundationApplication
-from group_foundation.errors import InvalidRecordError
-from group_foundation.models import Business, Company, Group
-from group_foundation.repository import DuplicateRecordError
+from group_foundation.errors import DuplicateRecordError, InvalidRecordError
 
 
 class RegistryIntegrityTests(unittest.TestCase):

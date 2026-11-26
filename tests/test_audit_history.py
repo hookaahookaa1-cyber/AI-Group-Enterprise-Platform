@@ -36,7 +36,7 @@ class AuditHistoryQueryTests(unittest.TestCase):
         with self.app.correlation("op-filter"):
             self.app.create_group("G-F", "Group")
             self.app.create_company("C-F", "G-F", "Company")
-            self.app.create_business("B-F", "G-F", "Business")
+            self.app.create_business("B-F", "G-F", "C-F", "Business")
 
         events = self.app.audit_history(
             correlation_id="op-filter", resource_type="business", resource_id="B-F"

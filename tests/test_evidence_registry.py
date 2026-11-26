@@ -28,8 +28,8 @@ class EvidenceRegistryTests(unittest.TestCase):
 
     def test_register_records_digest_and_starts_unverified(self):
         record = self.service.register(
-            evidence_id="EV-1", resource_type="approval_request",
-            resource_id="APR-1", filename="quote.pdf",
+            evidence_id="EV-1", resource_type="business",
+            resource_id="B-1", filename="quote.pdf",
             declared_media_type="application/pdf", content=b"verified quote",
             uploaded_by="EMP-1",
         )
@@ -83,6 +83,16 @@ class EvidenceRegistryTests(unittest.TestCase):
                 content=b"x" * 33, uploaded_by="EMP-1",
             )
 
+    def test_unknown_or_unsupported_target_resource_is_rejected(self):
+        for resource_type, resource_id in (("business", "B-MISSING"), ("unknown", "B-1")):
+            with self.subTest(resource_type=resource_type), self.assertRaises(Exception):
+                self.service.register(
+                    evidence_id="EV-TARGET", resource_type=resource_type,
+                    resource_id=resource_id, filename="quote.pdf",
+                    declared_media_type="application/pdf", content=b"quote",
+                    uploaded_by="EMP-1",
+                )
+
     def test_unregistered_uploader_is_denied(self):
         with self.assertRaises(AccessDeniedError):
             self.service.register(
@@ -93,7 +103,7 @@ class EvidenceRegistryTests(unittest.TestCase):
 
     def test_evidence_metadata_survives_sqlite_reopen(self):
         self.service.register(
-            evidence_id="EV-5", resource_type="approval_request", resource_id="APR-5",
+            evidence_id="EV-5", resource_type="business", resource_id="B-1",
             filename="contract.pdf", declared_media_type="application/pdf",
             content=b"contract evidence", uploaded_by="EMP-1",
         )

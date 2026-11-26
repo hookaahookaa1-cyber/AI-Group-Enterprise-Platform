@@ -5,7 +5,7 @@ from __future__ import annotations
 from uuid import uuid4
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship)
 from .repository import ApprovalRecord, AuditEvent, PermissionGrant, RegistryRepository
 
 OWNER_RESERVED_ACTIONS = frozenset({
@@ -210,11 +210,45 @@ class AccessController:
     def scope_key(business_id: str) -> str:
         return f"business:{business_id}"
 
+    @staticmethod
+    def _assignment_covers_business(assignment: Assignment, business: Business) -> bool:
+        active_statuses = {
+            AssignmentStatus.ASSIGNED, AssignmentStatus.ACCEPTED,
+            AssignmentStatus.IN_PROGRESS, AssignmentStatus.PENDING_REVIEW,
+            AssignmentStatus.PENDING_APPROVAL,
+        }
+        if AssignmentStatus(assignment.status) not in active_statuses:
+            return False
+        scope = assignment.scope
+        if scope.group_id != business.group_id:
+            return False
+        if scope.company_id is not None and scope.company_id != business.company_id:
+            return False
+        if scope.business_id is not None and scope.business_id != business.business_id:
+            return False
+        return True
+
+    def _has_active_assignment(self, employee_id: str, business: Business) -> bool:
+        for assignment in self.repository.assignments.values():
+            if assignment.employee_id != employee_id:
+                continue
+            role = self.repository.roles.get(assignment.role_id)
+            if role is None:
+                continue
+            if role.department_id is not None and role.department_id not in self.repository.departments:
+                continue
+            if self._assignment_covers_business(assignment, business):
+                return True
+        return False
+
     def grant_business_access(self, grant: PermissionGrant) -> None:
         if not grant.subject_id or not grant.business_id or not grant.approved_by:
             raise InvalidRecordError("Grant subject, business scope and approver are required")
-        if grant.business_id not in self.repository.businesses:
+        business = self.repository.businesses.get(grant.business_id)
+        if business is None:
             raise RecordNotFoundError(f"Business not found: {grant.business_id}")
+        if grant.subject_id not in self.repository.employees:
+            raise RecordNotFoundError(f"Employee not found: {grant.subject_id}")
         subject_identity = next(
             (item for item in self.repository.identities.values()
              if item.employee_id == grant.subject_id), None
@@ -223,6 +257,10 @@ class AccessController:
             IdentityStatus.SUSPENDED, IdentityStatus.REVOKED
         }:
             raise AccessDeniedError("Suspended or revoked identities cannot receive access grants")
+        if not self._has_active_assignment(grant.subject_id, business):
+            raise AccessDeniedError(
+                "Access grant exceeds the employee's active assignment scope"
+            )
         if grant.approved_by != self.owner_id:
             raise AccessDeniedError("Business access grants require explicit Owner approval")
         with self.repository.transaction():
@@ -270,6 +308,23 @@ class AccessController:
     def require(self, actor_id: str, permission: str, business_id: str) -> None:
         if business_id not in self.repository.businesses:
             raise RecordNotFoundError(f"Business not found: {business_id}")
+        if actor_id not in self.repository.employees:
+            self.repository.append_audit(AuditEvent(
+                event_id=f"authz-denied:unknown-employee:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                actor_id=actor_id, action=permission, resource_type="business",
+                resource_id=business_id, scope_key=self.scope_key(business_id),
+                outcome="denied", reason="Actor is not a registered employee",
+            ))
+            raise AccessDeniedError("Access denied: actor is not a registered employee")
+        if not self._has_active_assignment(actor_id, self.repository.businesses[business_id]):
+            self.repository.append_audit(AuditEvent(
+                event_id=f"authz-denied:assignment:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                actor_id=actor_id, action=permission, resource_type="business",
+                resource_id=business_id, scope_key=self.scope_key(business_id),
+                outcome="denied", reason="No active role assignment covers this business scope",
+            ))
+            raise AccessDeniedError("Access denied: no active assignment for this business scope")
+
         actor_identity = next(
             (item for item in self.repository.identities.values()
              if item.employee_id == actor_id), None

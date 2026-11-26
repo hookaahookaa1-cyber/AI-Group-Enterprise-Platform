@@ -137,6 +137,24 @@ class FoundationApplication:
         self.registry.register_reporting_relationship(record)
         return record
 
+    def create_authority_rule(
+        self, *, rule_id: str, action: str, scope_key: str,
+        approver_type: str = "OWNER_ONLY",
+        independent_review_required: bool = False, actor_id: str,
+    ):
+        return self.access.create_authority_rule(
+            rule_id=rule_id, action=action, scope_key=scope_key,
+            approver_type=approver_type,
+            independent_review_required=independent_review_required, actor_id=actor_id,
+        )
+
+    def transition_authority_rule(
+        self, rule_id: str, *, target: str, actor_id: str, reason: str = "",
+    ):
+        return self.access.transition_authority_rule(
+            rule_id, target=target, actor_id=actor_id, reason=reason,
+        )
+
     def create_permission_definition(
         self, *, permission_id: str, description: str,
         owner_reserved: bool, actor_id: str,

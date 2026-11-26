@@ -118,3 +118,8 @@ Implementation is in progress on `phase1/evidence-reference-registry`. This incr
 - No open pull requests remain at this checkpoint.
 - Phase 1 remains **In Progress** and is not Owner-gate accepted. Evidence content bytes are not stored in SQLite; no production content-store adapter, malware scanning, media-type detection, or source/legal authenticity verification is implemented. Production identity provider/middleware, Owner enrollment/MFA, Telegram pairing, infrastructure and operational acceptance remain outstanding.
 - The Evidence Registry is a metadata/integrity reference increment. Existing approval-request evidence references remain backward-compatible opaque references and are not automatically considered verified evidence records.
+
+
+## Next Phase 1 Increment — Approval Evidence Linkage
+
+Implementation is in progress on `phase1/approval-evidence-linkage`. The requester can attach a registered, integrity-verified evidence item to a Draft approval request only when the evidence was uploaded by that requester and is bound to the exact request. Submission, review and final decision revalidate registered evidence references and deny unknown, unverified or failed-integrity records. Legacy opaque references remain backward-compatible and are not upgraded to verified files. Tests are added but deferred to the end of this batch. Production storage immutability and automatic re-hashing at each transition remain outside scope.

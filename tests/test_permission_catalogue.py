@@ -71,6 +71,54 @@ class PermissionCatalogueTests(unittest.TestCase):
                 "business:read", target="active", actor_id="E-1",
             )
 
+
+    def test_reserved_approval_requires_active_matching_authority_rule(self):
+        self._define("finance.commit", owner_reserved=True)
+        self.app.transition_permission_definition(
+            "finance.commit", target="active", actor_id="OWNER",
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.access.record_owner_approval(ApprovalRecord(
+                "APP-NO-RULE", "finance.commit", "business:B-1", "OWNER", True,
+            ))
+        self.app.create_authority_rule(
+            rule_id="AR-FIN-B1", action="finance.commit",
+            scope_key="business:B-1", approver_type="OWNER_ONLY",
+            independent_review_required=True, actor_id="OWNER",
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.access.record_owner_approval(ApprovalRecord(
+                "APP-DRAFT-RULE", "finance.commit", "business:B-1", "OWNER", True,
+            ))
+        self.app.transition_authority_rule(
+            "AR-FIN-B1", target="active", actor_id="OWNER",
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.access.record_owner_approval(ApprovalRecord(
+                "APP-WRONG-SCOPE", "finance.commit", "business:OTHER", "OWNER", True,
+            ))
+        self.app.access.record_owner_approval(ApprovalRecord(
+            "APP-VALID", "finance.commit", "business:B-1", "OWNER", True,
+        ))
+
+    def test_only_owner_can_manage_authority_rules_and_delegation_is_not_enabled(self):
+        self._define("finance.commit", owner_reserved=True)
+        self.app.transition_permission_definition(
+            "finance.commit", target="active", actor_id="OWNER",
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.create_authority_rule(
+                rule_id="AR-NONOWNER", action="finance.commit",
+                scope_key="business:B-1", approver_type="OWNER_ONLY",
+                independent_review_required=True, actor_id="E-1",
+            )
+        with self.assertRaises(InvalidRecordError):
+            self.app.create_authority_rule(
+                rule_id="AR-DELEGATED", action="finance.commit",
+                scope_key="business:B-1", approver_type="ROLE_BASED",
+                independent_review_required=True, actor_id="OWNER",
+            )
+
     def test_owner_reserved_permission_requires_separate_scoped_owner_approval(self):
         self._define("finance.commit", owner_reserved=True)
         self.app.transition_permission_definition(
@@ -88,6 +136,14 @@ class PermissionCatalogueTests(unittest.TestCase):
             self.app.check_business_access(
                 actor_id="E-1", permission="finance.commit", business_id="B-1",
             )
+        self.app.create_authority_rule(
+            rule_id="AR-FIN-B1", action="finance.commit",
+            scope_key="business:B-1", approver_type="OWNER_ONLY",
+            independent_review_required=True, actor_id="OWNER",
+        )
+        self.app.transition_authority_rule(
+            "AR-FIN-B1", target="active", actor_id="OWNER",
+        )
         self.app.access.record_owner_approval(ApprovalRecord(
             "APP-FIN", "finance.commit", "business:B-1", "OWNER", True,
         ))

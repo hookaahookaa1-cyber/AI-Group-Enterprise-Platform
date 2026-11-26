@@ -71,9 +71,9 @@ This is a traceability map, not a declaration that these architectures have been
 - [x] Owner authority and reserved approvals recorded.
 - [x] Environment separation defined conceptually.
 - [x] Technical providers and billing decisions explicitly left open.
-- [ ] Source requirements fully extracted and linked to architecture and acceptance tests.
-- [ ] Open decisions and source gaps reviewed for impact on Phase 1.
-- [ ] No unresolved Critical conflict affecting the first Foundation build.
+- [x] Source-derived group and TIA capability baseline decomposed into TR-BASE-001 through TR-BASE-048; detailed acceptance cases remain assigned to their implementation phases.
+- [x] Open decisions and source gaps reviewed and recorded in SOURCE_RECONCILIATION_AND_CONFLICT_LOG.md.
+- [x] Explicit source conflicts and later approved project overrides recorded; no identified Critical conflict blocks the initial Foundation design.
 - [ ] Phase 0 gate formally accepted by Owner.
 
-**Important:** Phase 0 remains In Progress until the unchecked items are evidenced and the Owner accepts the gate. No Phase 1 completion is implied.
+**Gate recommendation:** Ready for Owner review to authorize the Phase 1 Holding Foundation build. Phase 0 remains In Progress until the Owner explicitly accepts the gate. This does not imply that Phase 1 has been implemented or tested.

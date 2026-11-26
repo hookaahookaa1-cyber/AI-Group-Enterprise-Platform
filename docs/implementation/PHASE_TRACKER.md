@@ -4,8 +4,8 @@ This tracker records actual implementation status. A phase is not complete until
 
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
-| 0 | Specification & Governance Lock | Ready for Owner Review | Source-derived traceability and conflict log prepared; explicit Owner gate acceptance pending |
-| 1 | Holding Foundation | Design Prepared — Awaiting Phase 0 Gate | Test company/business created; isolation and authority controls demonstrated |
+| 0 | Specification & Governance Lock | **Accepted by Owner — Gate Closed** | Source-derived traceability and conflict log prepared; Owner acceptance received |
+| 1 | Holding Foundation | **In Progress — Initial Domain Layer Committed** | Test company/business created; isolation and authority controls demonstrated; full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
@@ -18,4 +18,4 @@ This tracker records actual implementation status. A phase is not complete until
 
 For each phase, record: build version, commit SHA, environment, test run IDs, results, defects, accepted risks, evidence links, approver, and date.
 
-**Current verified state:** Repository access confirmed; README baseline committed. No application runtime, database, service, or deployment has been built or tested.
+**Current verified state:** Phase 0 Owner gate accepted. Phase 1 source files and automated tests are committed to the dedicated work branch. Test execution, persistence, deployment and production operation are not claimed.

@@ -200,3 +200,12 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - These checks establish byte integrity only. They do not establish source authenticity, legal validity, truth, malware absence or evidence approval. Declared media type is not content-sniffed.
 - The content-store adapter is provider-neutral. The included in-memory adapter is ephemeral and development/test-only; SQLite persists metadata, not file bytes. No production storage provider, scanner, encryption/key-management, retention policy or download endpoint is selected or implemented.
 - Existing approval evidence references remain opaque and backward-compatible; legacy references are not silently promoted to verified file evidence.
+
+
+## Approval Evidence Linkage Controls
+
+- Registered `evidence://` references may be attached only by the approval requester while the request is Draft.
+- Attachment requires a registered evidence record whose uploader is the requester, whose target is the exact approval request, and whose integrity status is `INTEGRITY_VERIFIED`.
+- Submission, independent review and final Owner decision re-check registered evidence status and target binding. Missing, failed or unverified registered evidence blocks progression.
+- Legacy external references remain opaque and backward-compatible; they are not treated as verified files.
+- This control checks registry metadata and the most recently recorded integrity result. It does not make underlying storage immutable or re-hash content automatically at each workflow transition; production storage immutability/versioning remains a separate control.

@@ -329,6 +329,14 @@ class FoundationApplication:
             evidence_refs=evidence_refs,
         )
 
+    def attach_approval_evidence_as(
+        self, context: TrustedRequestContext, request_id: str, *, evidence_ref: str,
+    ):
+        return self.access.attach_evidence_to_approval_request(
+            request_id, evidence_ref=evidence_ref,
+            actor_id=self._trusted_employee_id(context),
+        )
+
     def submit_approval_request_as(self, context: TrustedRequestContext, request_id: str):
         return self.access.submit_approval_request(
             request_id, actor_id=self._trusted_employee_id(context),
@@ -676,6 +684,14 @@ class FoundationApplication:
 
     def create_approval_request(self, **fields):
         return self.access.create_approval_request(**fields)
+
+    def attach_approval_evidence(
+        self, request_id: str, *, evidence_ref: str, actor_id: str,
+    ):
+        """Development/compatibility entry point; production routes must use the trusted-context variant."""
+        return self.access.attach_evidence_to_approval_request(
+            request_id, evidence_ref=evidence_ref, actor_id=actor_id,
+        )
 
     def submit_approval_request(self, request_id: str, **fields):
         return self.access.submit_approval_request(request_id, **fields)

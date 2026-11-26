@@ -6,7 +6,7 @@ from uuid import uuid4
 from datetime import datetime, timezone
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceStatus)
 from .repository import ApprovalRecord, ApprovalRequest, AuditEvent, PermissionGrant, RegistryRepository
 
 OWNER_RESERVED_ACTIONS = frozenset({
@@ -554,6 +554,60 @@ class AccessController:
             ))
         return request
 
+    def _validate_registered_evidence_refs(self, request: ApprovalRequest) -> None:
+        for reference in request.evidence_refs:
+            if not reference.startswith("evidence://"):
+                # Legacy external references remain opaque and are not promoted
+                # to registered or integrity-verified evidence.
+                continue
+            evidence = next(
+                (item for item in self.repository.evidence_records.values()
+                 if item.evidence_ref == reference), None
+            )
+            if evidence is None:
+                raise RecordNotFoundError("Registered evidence reference does not exist")
+            if EvidenceStatus(evidence.status) != EvidenceStatus.INTEGRITY_VERIFIED:
+                raise AccessDeniedError("Registered evidence must pass integrity verification before workflow progression")
+            if evidence.resource_type != "approval_request" or evidence.resource_id != request.request_id:
+                raise AccessDeniedError("Evidence is not bound to this approval request")
+
+    def attach_evidence_to_approval_request(
+        self, request_id: str, *, evidence_ref: str, actor_id: str,
+    ) -> ApprovalRequest:
+        request = self._approval_request(request_id)
+        if actor_id != request.requester_id:
+            raise AccessDeniedError("Only the registered requester may attach approval evidence")
+        if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.DRAFT:
+            raise InvalidRecordError("Evidence can only be attached while the request is Draft")
+        evidence = next(
+            (item for item in self.repository.evidence_records.values()
+             if item.evidence_ref == evidence_ref), None
+        )
+        if evidence is None:
+            raise RecordNotFoundError("Registered evidence reference does not exist")
+        if EvidenceStatus(evidence.status) != EvidenceStatus.INTEGRITY_VERIFIED:
+            raise AccessDeniedError("Evidence must pass integrity verification before attachment")
+        if evidence.resource_type != "approval_request" or evidence.resource_id != request_id:
+            raise AccessDeniedError("Evidence is not registered against this approval request")
+        if evidence.uploaded_by != actor_id:
+            raise AccessDeniedError("Only the evidence uploader may attach it to the request")
+        if evidence_ref in request.evidence_refs:
+            return request
+        from dataclasses import replace
+        updated = replace(
+            request, evidence_refs=request.evidence_refs + (evidence_ref,),
+            updated_at=datetime.now(timezone.utc).isoformat(),
+        )
+        with self.repository.transaction():
+            self.repository.update_approval_request(updated)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:approval-request:evidence:{request_id}:{evidence.evidence_id}",
+                actor_id=actor_id, action="approval_request.evidence.attach",
+                resource_type="approval_request", resource_id=request_id,
+                scope_key=request.scope_key, outcome="attached",
+            ))
+        return updated
+
     def submit_approval_request(self, request_id: str, *, actor_id: str) -> ApprovalRequest:
         request = self._approval_request(request_id)
         if actor_id != request.requester_id:
@@ -561,6 +615,7 @@ class AccessController:
         if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.DRAFT:
             raise InvalidRecordError("Only Draft approval requests may be submitted")
         self._active_authority_rule(request.action, request.scope_key)
+        self._validate_registered_evidence_refs(request)
         from dataclasses import replace
         updated = replace(request, status=ApprovalRequestStatus.SUBMITTED,
                           updated_at=datetime.now(timezone.utc).isoformat())
@@ -583,6 +638,7 @@ class AccessController:
         if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.SUBMITTED:
             raise InvalidRecordError("Only Submitted requests may be reviewed")
         rule = self._active_authority_rule(request.action, request.scope_key)
+        self._validate_registered_evidence_refs(request)
         if not approved and not reason.strip():
             raise InvalidRecordError("A review rejection requires a reason")
         if not approved:
@@ -611,6 +667,7 @@ class AccessController:
         if approver_id != self.owner_id:
             raise AccessDeniedError("Only the Owner may make the final approval decision")
         rule = self._active_authority_rule(request.action, request.scope_key)
+        self._validate_registered_evidence_refs(request)
         status = ApprovalRequestStatus(request.status)
         allowed_statuses = {ApprovalRequestStatus.SUBMITTED, ApprovalRequestStatus.REVIEWED}
         if status not in allowed_statuses:

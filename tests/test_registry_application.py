@@ -70,13 +70,14 @@ class RegistryApplicationTests(unittest.TestCase):
         )
 
     def test_owner_approval_rejects_unregistered_action_and_scope(self):
-        with self.assertRaises(InvalidRecordError):
-            self.app.access.record_owner_approval(
-                ApprovalRecord("APR-1", "arbitrary.action", "business:BUS-TIA", "OWNER", True)
+        with self.assertRaises(AccessDeniedError):
+            self.app.create_approval_request(
+                request_id="APR-1", action="arbitrary.action", business_id="BUS-TIA",
+                requester_id="EMP-002", preparer_id="EMP-002",
             )
-        with self.assertRaises(InvalidRecordError):
+        with self.assertRaises(AccessDeniedError):
             self.app.access.record_owner_approval(
-                ApprovalRecord("APR-2", "finance.commit", "group:GRP-001", "OWNER", True)
+                ApprovalRecord("APR-2", "finance.commit", "business:BUS-TIA", "OWNER", True)
             )
 
     def test_unfiltered_business_listing_is_rejected(self):

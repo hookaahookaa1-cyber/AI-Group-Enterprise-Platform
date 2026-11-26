@@ -615,6 +615,7 @@ class AccessController:
         if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.DRAFT:
             raise InvalidRecordError("Only Draft approval requests may be submitted")
         self._active_authority_rule(request.action, request.scope_key)
+        self._validate_registered_evidence_refs(request)
         from dataclasses import replace
         updated = replace(request, status=ApprovalRequestStatus.SUBMITTED,
                           updated_at=datetime.now(timezone.utc).isoformat())

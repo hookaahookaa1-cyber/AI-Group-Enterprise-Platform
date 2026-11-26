@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from uuid import uuid4
+from datetime import datetime, timezone
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus)
-from .repository import ApprovalRecord, AuditEvent, PermissionGrant, RegistryRepository
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus)
+from .repository import ApprovalRecord, ApprovalRequest, AuditEvent, PermissionGrant, RegistryRepository
 
 OWNER_RESERVED_ACTIONS = frozenset({
     "finance.commit", "legal.execute", "contract.bind",
@@ -504,6 +505,160 @@ class AccessController:
                 resource_id=grant_id, scope_key=self.scope_key(grant.business_id),
                 outcome="completed",
             ))
+
+    def _active_authority_rule(self, action: str, scope_key: str) -> ApprovalAuthorityRule:
+        rule = next((
+            item for item in self.repository.authority_rules.values()
+            if item.action == action and item.scope_key == scope_key
+            and AuthorityRuleStatus(item.status) == AuthorityRuleStatus.ACTIVE
+        ), None)
+        if rule is None or rule.approver_type != "OWNER_ONLY":
+            raise AccessDeniedError("No supported active authority rule covers this request")
+        definition = self.repository.permission_catalog.get(action)
+        if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE or not definition.owner_reserved:
+            raise InvalidRecordError("Approval request requires an active Owner-reserved permission")
+        return rule
+
+    def _approval_request(self, request_id: str) -> ApprovalRequest:
+        request = self.repository.approval_requests.get(request_id)
+        if request is None:
+            raise RecordNotFoundError(f"Approval request not found: {request_id}")
+        return request
+
+    def create_approval_request(
+        self, *, request_id: str, action: str, business_id: str,
+        requester_id: str, preparer_id: str, evidence_refs: tuple[str, ...] = (),
+    ) -> ApprovalRequest:
+        if requester_id not in self.repository.employees or preparer_id not in self.repository.employees:
+            raise AccessDeniedError("Requester and preparer must be registered workforce principals")
+        if not request_id.strip() or not evidence_refs == tuple(evidence_refs):
+            raise InvalidRecordError("A request ID and immutable evidence reference tuple are required")
+        scope_key = f"business:{business_id}"
+        if business_id not in self.repository.businesses:
+            raise RecordNotFoundError("Approval request business scope does not exist")
+        self._active_authority_rule(action, scope_key)
+        now = datetime.now(timezone.utc).isoformat()
+        request = ApprovalRequest(
+            request_id, action, scope_key, requester_id, preparer_id,
+            ApprovalRequestStatus.DRAFT, evidence_refs=tuple(evidence_refs),
+            created_at=now, updated_at=now,
+        )
+        with self.repository.transaction():
+            self.repository.add_approval_request(request)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:approval-request:create:{request_id}",
+                actor_id=requester_id, action="approval_request.create",
+                resource_type="approval_request", resource_id=request_id,
+                scope_key=scope_key, outcome="draft",
+            ))
+        return request
+
+    def submit_approval_request(self, request_id: str, *, actor_id: str) -> ApprovalRequest:
+        request = self._approval_request(request_id)
+        if actor_id != request.requester_id:
+            raise AccessDeniedError("Only the registered requester may submit this request")
+        if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.DRAFT:
+            raise InvalidRecordError("Only Draft approval requests may be submitted")
+        self._active_authority_rule(request.action, request.scope_key)
+        from dataclasses import replace
+        updated = replace(request, status=ApprovalRequestStatus.SUBMITTED,
+                          updated_at=datetime.now(timezone.utc).isoformat())
+        with self.repository.transaction():
+            self.repository.update_approval_request(updated)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:approval-request:submit:{request_id}",
+                actor_id=actor_id, action="approval_request.submit",
+                resource_type="approval_request", resource_id=request_id,
+                scope_key=request.scope_key, outcome="submitted",
+            ))
+        return updated
+
+    def review_approval_request(
+        self, request_id: str, *, reviewer_id: str, approved: bool, reason: str = "",
+    ) -> ApprovalRequest:
+        request = self._approval_request(request_id)
+        if reviewer_id not in self.repository.employees or reviewer_id in {request.requester_id, request.preparer_id, self.owner_id}:
+            raise AccessDeniedError("Reviewer must be a registered principal independent of requester, preparer and Owner")
+        if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.SUBMITTED:
+            raise InvalidRecordError("Only Submitted requests may be reviewed")
+        rule = self._active_authority_rule(request.action, request.scope_key)
+        if not approved and not reason.strip():
+            raise InvalidRecordError("A review rejection requires a reason")
+        if not approved:
+            target = ApprovalRequestStatus.REJECTED
+        else:
+            target = ApprovalRequestStatus.REVIEWED
+        from dataclasses import replace
+        updated = replace(request, status=target, reviewer_id=reviewer_id,
+                          reviewer_outcome="approved" if approved else "rejected",
+                          decision_reason=reason,
+                          updated_at=datetime.now(timezone.utc).isoformat())
+        with self.repository.transaction():
+            self.repository.update_approval_request(updated)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:approval-request:review:{request_id}",
+                actor_id=reviewer_id, action="approval_request.review",
+                resource_type="approval_request", resource_id=request_id,
+                scope_key=request.scope_key, outcome=target.value, reason=reason,
+            ))
+        return updated
+
+    def decide_approval_request(
+        self, request_id: str, *, approver_id: str, approved: bool, reason: str = "",
+    ) -> ApprovalRequest:
+        request = self._approval_request(request_id)
+        if approver_id != self.owner_id:
+            raise AccessDeniedError("Only the Owner may make the final approval decision")
+        rule = self._active_authority_rule(request.action, request.scope_key)
+        status = ApprovalRequestStatus(request.status)
+        allowed_statuses = {ApprovalRequestStatus.SUBMITTED, ApprovalRequestStatus.REVIEWED}
+        if status not in allowed_statuses:
+            raise InvalidRecordError("Only Submitted or Reviewed requests can receive a final decision")
+        if rule.independent_review_required and status != ApprovalRequestStatus.REVIEWED:
+            raise AccessDeniedError("An independent review is required before final Owner decision")
+        if not approved and not reason.strip():
+            raise InvalidRecordError("A final rejection requires a reason")
+        if approved:
+            self.record_owner_approval(ApprovalRecord(
+                f"approval:{request_id}", request.action, request.scope_key,
+                approver_id, True, request.preparer_id, request.reviewer_id,
+            ))
+        from dataclasses import replace
+        target = ApprovalRequestStatus.APPROVED if approved else ApprovalRequestStatus.REJECTED
+        updated = replace(request, status=target, approver_id=approver_id,
+                          decision_reason=reason,
+                          updated_at=datetime.now(timezone.utc).isoformat())
+        with self.repository.transaction():
+            self.repository.update_approval_request(updated)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:approval-request:decision:{request_id}",
+                actor_id=approver_id, action="approval_request.final_decision",
+                resource_type="approval_request", resource_id=request_id,
+                scope_key=request.scope_key, outcome=target.value, reason=reason,
+            ))
+        return updated
+
+    def withdraw_approval_request(self, request_id: str, *, actor_id: str, reason: str) -> ApprovalRequest:
+        request = self._approval_request(request_id)
+        if actor_id != request.requester_id:
+            raise AccessDeniedError("Only the requester may withdraw this approval request")
+        if ApprovalRequestStatus(request.status) not in {ApprovalRequestStatus.DRAFT, ApprovalRequestStatus.SUBMITTED, ApprovalRequestStatus.REVIEWED}:
+            raise InvalidRecordError("This approval request can no longer be withdrawn")
+        if not reason.strip():
+            raise InvalidRecordError("Withdrawal requires a reason")
+        from dataclasses import replace
+        updated = replace(request, status=ApprovalRequestStatus.WITHDRAWN,
+                          decision_reason=reason,
+                          updated_at=datetime.now(timezone.utc).isoformat())
+        with self.repository.transaction():
+            self.repository.update_approval_request(updated)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:approval-request:withdraw:{request_id}",
+                actor_id=actor_id, action="approval_request.withdraw",
+                resource_type="approval_request", resource_id=request_id,
+                scope_key=request.scope_key, outcome="withdrawn", reason=reason,
+            ))
+        return updated
 
     def record_owner_approval(self, approval: ApprovalRecord) -> None:
         if approval.approver_id != self.owner_id or not approval.approved:

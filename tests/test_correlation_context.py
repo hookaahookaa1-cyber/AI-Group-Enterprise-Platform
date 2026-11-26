@@ -26,6 +26,10 @@ class CorrelationContextTests(unittest.TestCase):
             self.app.create_employee("EMP-1", "Employee One")
             self.app.create_role("ROLE-1", "Test Role")
             self.app.create_assignment("ASN-1", "EMP-1", "ROLE-1", Scope("G-1"), AssignmentStatus.ASSIGNED)
+            self.app.grant_role_permission(
+                mapping_id="RPM-1-READ", role_id="ROLE-1",
+                permission="business:read", scope=Scope("G-1"), approved_by="OWNER",
+            )
             self.app.grant_business_access(
                 grant_id="GR-1", subject_id="EMP-1", permission="business:read",
                 business_id="B-1", approved_by="OWNER",

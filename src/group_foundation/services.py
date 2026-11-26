@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
+from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship)
 from .repository import ApprovalRecord, AuditEvent, PermissionGrant, RegistryRepository
 
@@ -91,6 +91,8 @@ class RegistryService:
     def register_identity(self, record: PrincipalIdentity) -> None:
         if record.employee_id not in self.repository.employees:
             raise RecordNotFoundError(f"Employee not found: {record.employee_id}")
+        if any(item.employee_id == record.employee_id for item in self.repository.identities.values()):
+            raise DuplicateRecordError(f"An identity is already registered for employee: {record.employee_id}")
         if not record.identity_id.strip() or not record.principal_type.strip() or not record.status.strip():
             raise InvalidRecordError("Identity ID, principal type and status are required")
         self.repository.add_identity(record)

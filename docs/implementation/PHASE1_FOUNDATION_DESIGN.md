@@ -1,6 +1,6 @@
 # Phase 1 — Holding Foundation Design
 
-**Status:** Design baseline under incremental implementation; full Phase 1 acceptance remains pending.  
+**Status:** Design baseline under incremental implementation. Decision/Policy Registry and audit timestamp/correlation support are implemented in the Phase 1 work branch; full Phase 1 acceptance remains pending.  
 **Depends on:** Phase 0 gate acceptance.
 
 ## 1. Required Foundation Capabilities
@@ -60,6 +60,8 @@ Each decision record should include:
 - Change history and superseded decision reference.
 
 Audit events should be append-oriented and include actor, action, resource, scope, timestamp, outcome, correlation reference and reason where available. Secret values must never be written to logs.
+
+Decision lifecycle is separate from ApprovalRecord workflow. Decision transitions are recorded in the append-oriented audit trail; Owner authority is required for final approval/rejection. Policy lifecycle changes are also Owner-controlled. New audit events include UTC occurrence time and correlation ID. SQLite migration adds audit metadata to existing databases and backfills timestamps for legacy audit rows.
 
 ## 6. Minimum Phase 1 Demonstration
 

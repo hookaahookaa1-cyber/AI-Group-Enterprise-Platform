@@ -67,3 +67,6 @@ Latest Phase 1 increment — Identity Session Lifecycle: added In-Memory and SQL
 
 
 Session adapter sharing refinement: multiple FoundationApplication facades over the same in-memory repository now reuse the repository-scoped in-memory binding/session stores, so session revocation is visible across those facades within the same process. SQLite-backed facades already share the repository-owned database connection. This remains process-local for the in-memory adapter and does not provide cross-process production session infrastructure. Tests remain intentionally unrun.
+
+
+Trusted session lifecycle integration: session stores now support employee-scoped session retrieval. Owner-driven workforce identity suspension/revocation automatically revokes every active session for the linked employee and writes per-session audit events; reactivation does not revive old sessions. Added a regression test for automatic session revocation on suspension. Test intentionally not run under the agreed batch-testing approach.

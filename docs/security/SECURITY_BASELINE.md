@@ -140,3 +140,11 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Added self-logout revocation and Owner-only administrative revocation of another session. Administrative revocation requires a reason; both paths write audit events.
 - Revocation is effective on the next protected facade call. This remains a reference implementation: no HTTP session middleware, refresh-token flow, provider back-channel logout, session listing UI or concurrent-device policy is implemented.
 - Tests for self-revocation, SQLite persistence/reopen and Owner/non-Owner administrative boundaries were added but intentionally not run under the batch-testing policy.
+
+
+## Workforce Lifecycle Integration with Session Revocation
+
+- Owner suspension or revocation of a workforce PrincipalIdentity now revokes all active sessions belonging to its linked employee, in addition to the existing grant revocation and access denial controls.
+- Each session revocation is audited with the lifecycle reason. Session revocation is persisted by the SQLite adapter and shared across in-memory application facades that use the same repository instance.
+- Reactivation does not restore old sessions; the employee must authenticate again to establish a new session.
+- A regression test for automatic session revocation on workforce suspension was added but intentionally not run.

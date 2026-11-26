@@ -417,9 +417,26 @@ class FoundationApplication:
         self._trusted_employee_id(context)
         if context.principal.principal_id != self.access.owner_id:
             raise AccessDeniedError("Identity lifecycle changes require the authenticated enrolled Owner")
-        return self.identity_lifecycle.transition(
+        identity = self.repository.identities.get(identity_id)
+        if identity is None:
+            raise RecordNotFoundError(f"Identity not found: {identity_id}")
+        updated = self.identity_lifecycle.transition(
             identity_id, target=target, actor_id=self.access.owner_id, reason=reason,
         )
+        if updated.status in {IdentityStatus.SUSPENDED, IdentityStatus.REVOKED}:
+            for session in self.sessions.list_for_employee(identity.employee_id):
+                if session.active:
+                    self.sessions.revoke(session.session_id, reason=f"workforce_identity_{updated.status.value}: {reason}")
+                    from .repository import AuditEvent
+                    self.repository.append_audit(AuditEvent(
+                        event_id=f"audit:session:lifecycle:{uuid4().hex}",
+                        actor_id=context.principal.employee_id,
+                        action="identity_session.revoke_lifecycle",
+                        resource_type="identity_session", resource_id=session.session_id,
+                        scope_key=f"employee:{identity.employee_id}", outcome="revoked",
+                        reason=f"Workforce identity {updated.status.value}: {reason}",
+                    ))
+        return updated
 
     def correlation(self, correlation_id: str | None = None):
         return correlation_context(correlation_id)

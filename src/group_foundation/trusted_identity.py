@@ -188,6 +188,9 @@ class InMemoryIdentitySessionStore:
     def get(self, session_id: str) -> IdentitySession | None:
         return self._items.get(session_id)
 
+    def list_for_employee(self, employee_id: str) -> tuple[IdentitySession, ...]:
+        return tuple(sorted((s for s in self._items.values() if s.employee_id == employee_id), key=lambda s: s.authenticated_at))
+
     def revoke(self, session_id: str, *, reason: str = "") -> IdentitySession:
         from dataclasses import replace
         session = self.get(session_id)
@@ -236,6 +239,13 @@ class SQLiteIdentitySessionStore:
             (session_id,),
         ).fetchone()
         return IdentitySession(*tuple(row)) if row is not None else None
+
+    def list_for_employee(self, employee_id: str) -> tuple[IdentitySession, ...]:
+        rows = self.connection.execute(
+            "SELECT session_id, principal_id, employee_id, issuer, subject, authenticated_at, expires_at, revoked_at, revocation_reason FROM identity_sessions WHERE employee_id = ? ORDER BY authenticated_at, session_id",
+            (employee_id,),
+        ).fetchall()
+        return tuple(IdentitySession(*tuple(row)) for row in rows)
 
     def revoke(self, session_id: str, *, reason: str = "") -> IdentitySession:
         now = datetime.now(timezone.utc).isoformat()

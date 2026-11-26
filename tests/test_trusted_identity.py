@@ -299,3 +299,18 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
         owner_app.identity_bindings.add(ExternalIdentityBinding("https://issuer.example",
             "owner-session-subject", "OWNER", "EMP-OWNER-SESSION"))
         return owner_app, owner_app.authenticate("owner-session-credential")
+
+
+    def test_suspending_workforce_identity_revokes_all_active_sessions(self):
+        from group_foundation.errors import AccessDeniedError
+        owner_app, owner_context = self._owner_app_context()
+        employee_context = self.app.authenticate("credential")
+        session_id = employee_context.session_id
+        owner_app.transition_identity_as_owner(
+            owner_context, "PRINCIPAL-1", target="suspended", reason="security investigation"
+        )
+        self.assertFalse(owner_app.sessions.get(session_id).active)
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(
+                employee_context, permission="read", business_id="B-1"
+            )

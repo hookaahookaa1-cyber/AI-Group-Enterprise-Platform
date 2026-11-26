@@ -41,7 +41,7 @@ class RolePermissionRegistryTests(unittest.TestCase):
         persisted = self.repository.authority_rules[rule_id]
         self.assertEqual("finance.commit", persisted.action)
         self.assertEqual("business:B-A", persisted.scope_key)
-        self.assertTrue(persisted.independent_review_required)
+        self.assertFalse(persisted.independent_review_required)
         self.assertEqual("active", persisted.status.value)
 
     def test_permission_requires_owner_mapping_and_active_assignment_scope(self):

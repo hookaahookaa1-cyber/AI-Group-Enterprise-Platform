@@ -174,3 +174,12 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Correlation IDs are generated when absent and otherwise constrained to 1–128 safe ASCII characters. `bind()` propagates the ID through the existing operation-scoped correlation context while protected work executes.
 - This increment intentionally does not choose FastAPI, Flask, Django or another framework; it does not parse HTTP headers/cookies, implement CSRF/CORS/rate limiting, create production middleware, or configure an identity provider. Legacy actor-string methods remain development/compatibility-only and must not be routed from production endpoints.
 - Focused boundary tests cover actor derivation, credential non-retention, missing credentials, forged contexts, correlation validation/propagation and revalidation. Tests are included in the current batch and intentionally not run until the agreed integrated checkpoint.
+
+
+## Owner Session Inventory and Bulk Revocation — Implemented Reference Controls
+
+- Implemented Owner-only employee-scoped session inventory and reasoned bulk revocation in `FoundationApplication`.
+- Inventory returns a redacted immutable summary (session/principal/employee IDs, authentication time, expiry, revocation state and reason); external issuer and subject values are withheld.
+- Bulk revocation requires a non-empty reason, revokes only active sessions for the selected registered employee, and writes an audit event per revoked session. Non-Owner callers are denied.
+- These are application-facade reference controls only. No production admin API/UI, provider back-channel logout, or distributed session service is implemented.
+- The initial CI run exposed missing test imports and missing application methods; both were corrected in the current branch batch. The integrated workflow for the corrected head is pending; no pass result is claimed.

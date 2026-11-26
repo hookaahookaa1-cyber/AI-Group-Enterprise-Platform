@@ -137,6 +137,21 @@ class FoundationApplication:
         self.registry.register_reporting_relationship(record)
         return record
 
+    def create_approval_request(self, **fields):
+        return self.access.create_approval_request(**fields)
+
+    def submit_approval_request(self, request_id: str, **fields):
+        return self.access.submit_approval_request(request_id, **fields)
+
+    def review_approval_request(self, request_id: str, **fields):
+        return self.access.review_approval_request(request_id, **fields)
+
+    def decide_approval_request(self, request_id: str, **fields):
+        return self.access.decide_approval_request(request_id, **fields)
+
+    def withdraw_approval_request(self, request_id: str, **fields):
+        return self.access.withdraw_approval_request(request_id, **fields)
+
     def create_authority_rule(
         self, *, rule_id: str, action: str, scope_key: str,
         approver_type: str = "OWNER_ONLY",

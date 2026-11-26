@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from group_foundation.application import FoundationApplication
+from group_foundation.models import AssignmentStatus, Scope
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
 
@@ -22,6 +23,9 @@ class CorrelationContextTests(unittest.TestCase):
             self.app.create_group("G-1", "Group")
             self.app.create_company("C-1", "G-1", "Company")
             self.app.create_business("B-1", "G-1", "C-1", "Business")
+            self.app.create_employee("EMP-1", "Employee One")
+            self.app.create_role("ROLE-1", "Test Role")
+            self.app.create_assignment("ASN-1", "EMP-1", "ROLE-1", Scope("G-1"), AssignmentStatus.ASSIGNED)
             self.app.grant_business_access(
                 grant_id="GR-1", subject_id="EMP-1", permission="business:read",
                 business_id="B-1", approved_by="OWNER",

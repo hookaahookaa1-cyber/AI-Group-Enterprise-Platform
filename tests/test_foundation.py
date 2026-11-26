@@ -93,9 +93,15 @@ class FoundationTests(unittest.TestCase):
         )
         with self.assertRaises(AccessDeniedError):
             self.access.require("EMP-003", "finance.commit", "BUS-A")
-        self.access.record_owner_approval(ApprovalRecord(
-            "APR-001", "finance.commit", "business:BUS-A", "OWNER", True
-        ))
+        self.access.create_approval_request(
+            request_id="APR-001", action="finance.commit", business_id="BUS-A",
+            requester_id="EMP-003", preparer_id="EMP-003",
+        )
+        self.access.submit_approval_request("APR-001", actor_id="EMP-003")
+        self.access.decide_approval_request(
+            "APR-001", approver_id="OWNER", approved=True,
+            reason="Owner approved through governed workflow",
+        )
         self.access.require("EMP-003", "finance.commit", "BUS-A")
 
     def test_unregistered_employee_cannot_receive_a_grant(self):

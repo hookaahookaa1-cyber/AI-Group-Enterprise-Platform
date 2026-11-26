@@ -6,7 +6,7 @@ The in-memory adapter is intentionally explicit and development-only.
 
 from __future__ import annotations
 
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, Scope)
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, Scope)
 from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRepository
 from .services import AccessController, IdentityLifecycleService, RegistryService
 from .governance import DecisionPolicyService
@@ -136,6 +136,19 @@ class FoundationApplication:
         )
         self.registry.register_reporting_relationship(record)
         return record
+
+    def grant_role_permission(
+        self, *, mapping_id: str, role_id: str, permission: str,
+        scope: Scope, approved_by: str,
+    ) -> RolePermissionGrant:
+        mapping = RolePermissionGrant(
+            mapping_id, role_id, permission, scope, approved_by
+        )
+        self.access.grant_role_permission(mapping)
+        return mapping
+
+    def revoke_role_permission(self, *, mapping_id: str, actor_id: str) -> None:
+        self.access.revoke_role_permission(mapping_id, actor_id)
 
     def grant_business_access(
         self, *, grant_id: str, subject_id: str, permission: str,

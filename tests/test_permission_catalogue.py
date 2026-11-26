@@ -14,6 +14,8 @@ class PermissionCatalogueTests(unittest.TestCase):
         self.app.create_business("B-1", "G-1", "C-1", "Business")
         self.app.create_business("B-2", "G-1", "C-1", "Other Business")
         self.app.create_employee("E-1", "Employee")
+        self.app.create_employee("E-PREPARER", "Independent Preparer")
+        self.app.create_employee("E-REVIEWER", "Independent Reviewer")
         self.app.create_role("R-1", "Role")
         self.app.create_assignment(
             "A-1", "E-1", "R-1", Scope("G-1", "C-1", "B-1"),

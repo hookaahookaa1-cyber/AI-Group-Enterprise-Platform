@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from .correlation import current_correlation_id
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship)
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant)
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +62,7 @@ class RegistryRepository(Protocol):
     identities: dict[str, PrincipalIdentity]
     reporting_relationships: dict[str, ReportingRelationship]
     grants: dict[str, PermissionGrant]
+    role_permissions: dict[str, RolePermissionGrant]
     approvals: dict[str, ApprovalRecord]
     audit_events: list[AuditEvent]
     decisions: dict
@@ -81,6 +82,8 @@ class RegistryRepository(Protocol):
     def add_reporting_relationship(self, record: ReportingRelationship) -> None: ...
     def get_business(self, business_id: str) -> Business | None: ...
     def add_grant(self, grant: PermissionGrant) -> None: ...
+    def add_role_permission(self, mapping: RolePermissionGrant) -> None: ...
+    def revoke_role_permission(self, mapping_id: str) -> None: ...
     def revoke_grant(self, grant_id: str) -> None: ...
     def add_approval(self, approval: ApprovalRecord) -> None: ...
     def append_audit(self, event: AuditEvent) -> None: ...
@@ -106,6 +109,7 @@ class InMemoryRegistryRepository:
         self.identities: dict[str, PrincipalIdentity] = {}
         self.reporting_relationships: dict[str, ReportingRelationship] = {}
         self.grants: dict[str, PermissionGrant] = {}
+        self.role_permissions: dict[str, RolePermissionGrant] = {}
         self.approvals: dict[str, ApprovalRecord] = {}
         self.audit_events: list[AuditEvent] = []
         self.decisions: dict = {}
@@ -164,6 +168,17 @@ class InMemoryRegistryRepository:
 
     def add_grant(self, grant: PermissionGrant) -> None:
         self._add(self.grants, grant.grant_id, grant)
+
+    def add_role_permission(self, mapping: RolePermissionGrant) -> None:
+        self._add(self.role_permissions, mapping.mapping_id, mapping)
+
+    def revoke_role_permission(self, mapping_id: str) -> None:
+        from dataclasses import replace
+        from .errors import RecordNotFoundError
+        mapping = self.role_permissions.get(mapping_id)
+        if mapping is None:
+            raise RecordNotFoundError(f"Role permission mapping not found: {mapping_id}")
+        self.role_permissions[mapping_id] = replace(mapping, active=False)
 
     def revoke_grant(self, grant_id: str) -> None:
         from dataclasses import replace

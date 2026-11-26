@@ -18,7 +18,7 @@
 - Deny-by-default business-scoped access.
 - Explicit Owner approval for business access grants and Owner-only revocation.
 - Owner-reserved action approval constrained to registered actions and a valid business scope.
-- Audit events for grants, revocations, allowed access and denied access.
+- Transactional registry-creation audit events for Group, Company, Business, Legal Entity, organization and workforce records, in addition to grants, revocations, approvals, allowed access and denied access.
 - Deterministic seeding of the approved nine departments and eight central virtual employees, preserving the distinct temporary multi-assignments for EMP-003 and EMP-006.
 - Separate reporting-relationship records for the approved CEO-to-director reporting baseline.
 - Planned workforce principal identity records are separate from role, assignment and permission records; they contain no credentials or authentication sessions.
@@ -55,7 +55,8 @@
 **Organization persistence verification**
 - Added tests for reopen durability of departments, employees, roles, assignments, planned workforce identities and reporting relationships.
 - Added tests for atomic rollback of a failed baseline seed, self-reporting rejection and database-level assignment scope integrity.
-- GitHub Actions push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880229312 — passed, Python 3.12, 25 tests.
-- GitHub Actions pull request run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880238873 — passed, Python 3.12, 25 tests.
-- The 25-test suite includes the four new organization persistence tests and all prior registry/persistence tests.
+- Added an integrated Phase 1 acceptance scenario covering one company/two businesses, a Business A-scoped employee assignment, default isolation from Business B, separately approved/revoked cross-business access, Owner-reserved action approval, audit history and no fabricated Legal Entity.
+- GitHub Actions push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880569898 — passed, Python 3.12, 26 tests.
+- GitHub Actions pull request run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880578276 — passed, Python 3.12, 26 tests.
+- The 26-test suite includes organization persistence, registry audit and the integrated Phase 1 acceptance scenario.
 - No deployment or production operation is claimed, and full Phase 1 acceptance remains pending.

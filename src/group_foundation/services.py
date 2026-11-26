@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship)
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship)
 from .repository import ApprovalRecord, AuditEvent, PermissionGrant, RegistryRepository
 
 OWNER_RESERVED_ACTIONS = frozenset({
@@ -141,6 +141,60 @@ class RegistryService:
             self._record_registry_creation(
                 "reporting_relationship", record.relationship_id, f"group:{record.group_id}"
             )
+
+
+class IdentityLifecycleService:
+    """Owner-controlled workforce identity lifecycle; not an authentication provider."""
+
+    _TRANSITIONS = {
+        IdentityStatus.PLANNED: {IdentityStatus.PROVISIONED, IdentityStatus.REVOKED},
+        IdentityStatus.PROVISIONED: {IdentityStatus.ACTIVE, IdentityStatus.SUSPENDED, IdentityStatus.REVOKED},
+        IdentityStatus.ACTIVE: {IdentityStatus.SUSPENDED, IdentityStatus.REVOKED},
+        IdentityStatus.SUSPENDED: {IdentityStatus.ACTIVE, IdentityStatus.REVOKED},
+        IdentityStatus.REVOKED: set(),
+    }
+
+    def __init__(self, repository: RegistryRepository, owner_id: str = "OWNER") -> None:
+        self.repository = repository
+        self.owner_id = owner_id
+
+    def transition(self, identity_id: str, *, target: IdentityStatus | str,
+                   actor_id: str, reason: str = "") -> PrincipalIdentity:
+        if actor_id != self.owner_id:
+            raise AccessDeniedError("Identity lifecycle changes require explicit Owner authority")
+        identity = self.repository.identities.get(identity_id)
+        if identity is None:
+            raise RecordNotFoundError(f"Identity not found: {identity_id}")
+        target = IdentityStatus(target)
+        if target not in self._TRANSITIONS[IdentityStatus(identity.status)]:
+            raise InvalidRecordError(
+                f"Invalid identity transition: {IdentityStatus(identity.status).value} -> {target.value}"
+            )
+        if target in {IdentityStatus.SUSPENDED, IdentityStatus.REVOKED} and not reason.strip():
+            raise InvalidRecordError("A reason is required to suspend or revoke an identity")
+        from dataclasses import replace
+        updated = replace(identity, status=target)
+        with self.repository.transaction():
+            self.repository.update_identity(updated)
+            if target in {IdentityStatus.SUSPENDED, IdentityStatus.REVOKED}:
+                for grant in tuple(self.repository.grants.values()):
+                    if grant.subject_id == identity.employee_id and grant.active:
+                        self.repository.revoke_grant(grant.grant_id)
+                        self.repository.append_audit(AuditEvent(
+                            event_id=f"audit:identity:{identity_id}:{target.value}:grant:{grant.grant_id}",
+                            actor_id=actor_id, action="access.revoke.identity_lifecycle",
+                            resource_type="permission_grant", resource_id=grant.grant_id,
+                            scope_key=f"business:{grant.business_id}", outcome="completed",
+                            reason=f"Identity {target.value}: {reason}",
+                        ))
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:identity:{identity_id}:{target.value}",
+                actor_id=actor_id, action="identity.lifecycle.transition",
+                resource_type="principal_identity", resource_id=identity_id,
+                scope_key=f"employee:{identity.employee_id}", outcome=target.value,
+                reason=reason,
+            ))
+        return updated
 
 
 class AccessController:

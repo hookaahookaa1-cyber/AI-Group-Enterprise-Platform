@@ -88,3 +88,15 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Where the rule requires independent review, approval evidence must include registered preparer and reviewer identities, and preparer, reviewer and final Owner approver must be three distinct principals.
 - Approval records now persist preparer/reviewer evidence. SQLite applies additive nullable-column migration for existing approval rows; rule records persist across reopen. Audit events cover rule creation and lifecycle transitions.
 - This is a development/reference enforcement layer. The acting Owner ID and workforce identities are still supplied at application level; production authentication and trusted-principal derivation remain outstanding.
+
+## Approval Workflow & Evidence Lifecycle
+
+- Added a persisted `ApprovalRequest` workflow with Draft, Submitted, Reviewed, Approved, Rejected and Withdrawn states.
+- A request is created only for an Active Owner-reserved permission with an Active authority rule matching the exact business scope. Requester and preparer must be registered workforce principals.
+- Only the registered requester may submit or withdraw their request. Withdrawal requires a reason and is limited to pre-final states.
+- Review is performed by a registered principal distinct from requester, preparer and Owner. Reviewer rejection requires a reason and ends the request in Rejected.
+- Final approval or rejection is Owner-only. If the authority rule requires independent review, the request must first reach Reviewed; preparer, reviewer and final approver remain distinct.
+- Final approval creates the linked approval record and moves the request to Approved. A final rejection requires a reason. Evidence references are immutable request data and are retained with the request; this increment stores references, not the referenced files themselves.
+- Direct approval-record writes are blocked. All successful approvals must pass through the request workflow, preventing a bypass of the authority lifecycle.
+- Request creation, submission, review, final decision and withdrawal create audit events. Requests, evidence references and approval records persist across SQLite reopen.
+- This remains a development/reference implementation; production identity authentication and trusted actor derivation are not yet implemented.

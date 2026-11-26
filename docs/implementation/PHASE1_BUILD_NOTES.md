@@ -23,8 +23,14 @@
 - Separate reporting-relationship records for the approved CEO-to-director reporting baseline.
 - Planned workforce principal identity records are separate from role, assignment and permission records; they contain no credentials or authentication sessions.
 - Decision Registry and Policy Registry persist scoped records with evidence references, linked requirement IDs, requester/preparer/reviewer/approver fields, rationale, effective/expiry/review dates and supersession references. Decision lifecycle transitions are distinct from approval workflow records; final approve/reject transitions and policy lifecycle changes require Owner authority.
-- Audit events carry UTC occurrence timestamps and correlation IDs for new governance events. SQLite applies additive schema migration and backfills timestamps for legacy audit rows without discarding existing events.
+- Audit events carry UTC occurrence timestamps and correlation IDs. An operation-scoped ContextVar correlation context propagates one upstream/request ID across registry creation, access grants and governance events; nested contexts restore their parent and concurrent task contexts remain isolated. Events created outside an explicit context receive a fresh ID. SQLite applies additive schema migration and backfills timestamps for legacy audit rows without discarding existing events.
 - Governance tests cover lifecycle separation, Owner controls, scope validation, versioned supersession rules, SQLite reopen durability, audit metadata, legacy schema migration and transaction rollback.
+- Correlation tests verify propagation across registry/access/governance, nested-context restoration, no context leakage, and rejection of blank explicit IDs.
+
+**Operation correlation propagation GitHub Actions verification**
+- Push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45892725420 — passed.
+- Runtime: Python 3.12; 36 tests passed, 0 failures, 0 errors.
+- The first run exposed a missing module file during the initial commit sequence; the module was added and the subsequent complete push run passed.
 
 **Governance increment GitHub Actions verification**
 - Push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45884838643 — passed.

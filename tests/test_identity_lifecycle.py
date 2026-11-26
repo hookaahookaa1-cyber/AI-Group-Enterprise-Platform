@@ -1,3 +1,4 @@
+from permission_fixtures import seed_permission_catalogue
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,7 +13,7 @@ class IdentityLifecycleTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.repository = SQLiteRegistryRepository(Path(self.temp.name) / "identity.sqlite3")
-        self.app = FoundationApplication(self.repository)
+        self.app = FoundationApplication(repository)
         self.app.create_group("G-1", "Group")
         self.app.create_company("C-1", "G-1", "Company")
         self.app.create_business("B-1", "G-1", "C-1", "Business")

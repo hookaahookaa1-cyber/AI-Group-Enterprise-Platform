@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Protocol
 
+from .correlation import current_correlation_id
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship)
 
 
@@ -44,7 +45,7 @@ class AuditEvent:
     outcome: str
     reason: str = ""
     occurred_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    correlation_id: str | None = None
+    correlation_id: str = field(default_factory=current_correlation_id)
 
 
 class RegistryRepository(Protocol):

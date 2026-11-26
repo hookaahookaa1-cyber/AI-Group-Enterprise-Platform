@@ -121,3 +121,19 @@ class RolePermissionGrant:
     scope: Scope
     approved_by: str
     active: bool = True
+
+
+class PermissionStatus(StrEnum):
+    DRAFT = "draft"
+    ACTIVE = "active"
+    RETIRED = "retired"
+
+
+@dataclass(frozen=True, slots=True)
+class PermissionDefinition:
+    """Governed catalogue entry; registration alone never grants access."""
+    permission_id: str
+    description: str
+    owner_reserved: bool
+    status: PermissionStatus
+    approved_by: str

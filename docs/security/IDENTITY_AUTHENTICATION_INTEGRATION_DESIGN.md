@@ -1,6 +1,6 @@
 # Phase 1 — Identity & Authentication Integration Design
 
-**Status:** Design baseline drafted; implementation not started  
+**Status:** Design baseline plus partial provider-neutral application wiring; production authentication remains unimplemented  
 **Scope:** Holding Foundation identity boundary  
 **Decision status:** Provider-neutral design. No identity provider, credential store, production session service, or deployment target is selected or configured by this document.
 
@@ -165,9 +165,9 @@ Apply retention and access controls to authentication logs; avoid collecting unn
 - Provider outage and audit-store outage fail closed for privileged operations.
 - All tests and security review evidence are linked to a commit before implementation is marked accepted.
 
-## 13. Explicitly not implemented by this design
+## 13. Explicitly not implemented by this design or the current wiring
 
-This document does not create an identity-provider account, register a production Owner, provision credentials, configure MFA, issue sessions, deploy middleware, connect Telegram, or establish a production security boundary. It is a design baseline only.
+This document and the partial wiring do not create an identity-provider account, register a production Owner, provision credentials, configure MFA, issue durable sessions, deploy API middleware, connect Telegram, or establish a production security boundary. The current FoundationApplication integration accepts a provider-supplied verifier contract and uses process-local context issuance only; no real provider verifier is configured.
 
 ## 14. Open Owner decisions
 

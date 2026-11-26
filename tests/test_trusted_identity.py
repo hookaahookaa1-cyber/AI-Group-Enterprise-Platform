@@ -156,3 +156,41 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             self.app.check_business_access_as(
                 context, permission="read", business_id="B-1"
             )
+
+
+    def test_sqlite_external_binding_survives_repository_reopen(self):
+        import tempfile
+        from pathlib import Path
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "identity.sqlite3"
+            repository = SQLiteRegistryRepository(path)
+            repository.add_employee(Employee("EMP-PERSIST", "Persistent Employee"))
+            repository.add_identity(PrincipalIdentity(
+                "PRINCIPAL-PERSIST", "EMP-PERSIST", status=IdentityStatus.ACTIVE
+            ))
+            app = __import__(
+                "group_foundation.application", fromlist=["FoundationApplication"]
+            ).FoundationApplication(
+                repository, credential_verifier=self.verifier,
+                expected_issuer="https://issuer.example", expected_audience="tia-api",
+            )
+            app.identity_bindings.add(ExternalIdentityBinding(
+                "https://issuer.example", "subject-123", "PRINCIPAL-PERSIST", "EMP-PERSIST"
+            ))
+            repository.close()
+
+            reopened = SQLiteRegistryRepository(path)
+            try:
+                reopened_app = __import__(
+                    "group_foundation.application", fromlist=["FoundationApplication"]
+                ).FoundationApplication(
+                    reopened, credential_verifier=self.verifier,
+                    expected_issuer="https://issuer.example", expected_audience="tia-api",
+                )
+                context = reopened_app.authenticate("credential")
+                self.assertEqual("EMP-PERSIST", context.principal.employee_id)
+            finally:
+                reopened.close()

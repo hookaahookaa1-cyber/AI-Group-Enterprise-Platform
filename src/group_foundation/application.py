@@ -6,6 +6,8 @@ The in-memory adapter is intentionally explicit and development-only.
 
 from __future__ import annotations
 
+from uuid import uuid4
+
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, Scope)
 from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRepository
 from .services import AccessController, IdentityLifecycleService, RegistryService
@@ -101,7 +103,7 @@ class FoundationApplication:
             self.identity_bindings.add(binding)
             from .repository import AuditEvent
             self.repository.append_audit(AuditEvent(
-                event_id=f"audit:external-identity:bind:{binding.principal_id}:{binding.issuer}:{binding.subject}",
+                event_id=f"audit:external-identity:bind:{uuid4().hex}",
                 actor_id=context.principal.employee_id, action="external_identity.bind",
                 resource_type="external_identity_binding", resource_id=binding.principal_id,
                 scope_key=f"employee:{binding.employee_id}", outcome="active",
@@ -120,7 +122,7 @@ class FoundationApplication:
             self.identity_bindings.set_active(issuer, subject, active)
             from .repository import AuditEvent
             self.repository.append_audit(AuditEvent(
-                event_id=f"audit:external-identity:state:{binding.principal_id}:{len(self.repository.audit_events)}",
+                event_id=f"audit:external-identity:state:{uuid4().hex}",
                 actor_id=context.principal.employee_id, action="external_identity.state",
                 resource_type="external_identity_binding", resource_id=binding.principal_id,
                 scope_key=f"employee:{binding.employee_id}",

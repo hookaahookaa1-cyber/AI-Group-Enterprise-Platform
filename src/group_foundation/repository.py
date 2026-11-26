@@ -7,7 +7,8 @@ It is not durable storage and must not be used as a production system of record.
 from __future__ import annotations
 
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Protocol
 
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship)
@@ -42,6 +43,8 @@ class AuditEvent:
     scope_key: str
     outcome: str
     reason: str = ""
+    occurred_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    correlation_id: str | None = None
 
 
 class RegistryRepository(Protocol):
@@ -60,6 +63,8 @@ class RegistryRepository(Protocol):
     grants: dict[str, PermissionGrant]
     approvals: dict[str, ApprovalRecord]
     audit_events: list[AuditEvent]
+    decisions: dict
+    policies: dict
 
     def transaction(self): ...
     def add_group(self, record: Group) -> None: ...
@@ -77,6 +82,10 @@ class RegistryRepository(Protocol):
     def revoke_grant(self, grant_id: str) -> None: ...
     def add_approval(self, approval: ApprovalRecord) -> None: ...
     def append_audit(self, event: AuditEvent) -> None: ...
+    def add_decision(self, record) -> None: ...
+    def update_decision(self, record) -> None: ...
+    def add_policy(self, record) -> None: ...
+    def update_policy(self, record) -> None: ...
 
 
 class InMemoryRegistryRepository:
@@ -96,6 +105,8 @@ class InMemoryRegistryRepository:
         self.grants: dict[str, PermissionGrant] = {}
         self.approvals: dict[str, ApprovalRecord] = {}
         self.audit_events: list[AuditEvent] = []
+        self.decisions: dict = {}
+        self.policies: dict = {}
 
     @contextmanager
     def transaction(self):
@@ -161,3 +172,21 @@ class InMemoryRegistryRepository:
             from .errors import DuplicateRecordError
             raise DuplicateRecordError(f"Audit event already exists: {event.event_id}")
         self.audit_events.append(event)
+
+    def add_decision(self, record) -> None:
+        self._add(self.decisions, record.decision_id, record)
+
+    def update_decision(self, record) -> None:
+        from .errors import RecordNotFoundError
+        if record.decision_id not in self.decisions:
+            raise RecordNotFoundError(f"Decision not found: {record.decision_id}")
+        self.decisions[record.decision_id] = record
+
+    def add_policy(self, record) -> None:
+        self._add(self.policies, record.policy_id, record)
+
+    def update_policy(self, record) -> None:
+        from .errors import RecordNotFoundError
+        if record.policy_id not in self.policies:
+            raise RecordNotFoundError(f"Policy not found: {record.policy_id}")
+        self.policies[record.policy_id] = record

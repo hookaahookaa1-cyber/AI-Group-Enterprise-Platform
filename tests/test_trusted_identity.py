@@ -111,8 +111,10 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             "ASG-1", "EMP-1", "ROLE-1", Scope("G-1", "C-1", "B-1"),
             AssignmentStatus.ASSIGNED,
         ))
+        import time
+        now = int(time.time())
         self.verifier = StubVerifier(VerifiedIdentityClaims(
-            "https://issuer.example", "subject-123", "tia-api", 900, 1100, 950
+            "https://issuer.example", "subject-123", "tia-api", now - 100, now + 3600, now - 50
         ))
         self.app = FoundationApplication(
             self.repo, credential_verifier=self.verifier,
@@ -171,9 +173,8 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             repository.add_identity(PrincipalIdentity(
                 "PRINCIPAL-PERSIST", "EMP-PERSIST", status=IdentityStatus.ACTIVE
             ))
-            app = __import__(
-                "group_foundation.application", fromlist=["FoundationApplication"]
-            ).FoundationApplication(
+            from group_foundation.application import FoundationApplication
+            app = FoundationApplication(
                 repository, credential_verifier=self.verifier,
                 expected_issuer="https://issuer.example", expected_audience="tia-api",
             )
@@ -184,9 +185,7 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
 
             reopened = SQLiteRegistryRepository(path)
             try:
-                reopened_app = __import__(
-                    "group_foundation.application", fromlist=["FoundationApplication"]
-                ).FoundationApplication(
+                reopened_app = FoundationApplication(
                     reopened, credential_verifier=self.verifier,
                     expected_issuer="https://issuer.example", expected_audience="tia-api",
                 )

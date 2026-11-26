@@ -49,6 +49,7 @@ class TrustedRequestContext:
     principal: TrustedPrincipal
     authenticated_at: str
     authentication_method: str
+    expires_at: int | None = None
 
 
 class CredentialVerifier(Protocol):
@@ -193,4 +194,5 @@ class AuthenticationBoundary:
             principal=principal,
             authenticated_at=datetime.fromtimestamp(now, timezone.utc).isoformat(),
             authentication_method="verified_external_credential",
+            expires_at=claims.expires_at,
         )

@@ -52,3 +52,6 @@ Latest Phase 1 implementation increment — Trusted Identity application wiring:
 
 
 Trusted identity wiring follow-up: external identity audit event IDs no longer embed the external subject; added a SQLite repository-reopen integration test for persisted bindings and successful resolution to an existing Active workforce identity. Test remains intentionally unrun under the agreed batch-testing policy. The context registry is process-local and must not be treated as a production session implementation.
+
+
+Trusted context hardening follow-up: authenticated contexts now carry the verified credential expiry and protected facade calls reject expired contexts as well as contexts not issued by the current application instance. Application integration test credentials use a current-time test fixture so they exercise the app boundary rather than an already-expired epoch timestamp. Tests remain intentionally unrun.

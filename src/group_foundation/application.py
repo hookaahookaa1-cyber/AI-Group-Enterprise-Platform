@@ -7,6 +7,7 @@ The in-memory adapter is intentionally explicit and development-only.
 from __future__ import annotations
 
 from uuid import uuid4
+from datetime import datetime, timezone
 
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, Scope)
 from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRepository
@@ -69,6 +70,8 @@ class FoundationApplication:
     def _trusted_employee_id(self, context: TrustedRequestContext) -> str:
         if self._issued_contexts.get(id(context)) is not context:
             raise AccessDeniedError("A request context issued by this application is required")
+        if context.expires_at is None or context.expires_at <= int(datetime.now(timezone.utc).timestamp()):
+            raise AccessDeniedError("Authenticated request context has expired")
         principal = context.principal
         binding = self.identity_bindings.get(principal.issuer, principal.subject)
         if (binding is None or not binding.active

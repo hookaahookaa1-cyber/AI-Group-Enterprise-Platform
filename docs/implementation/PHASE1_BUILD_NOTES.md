@@ -101,3 +101,16 @@
 - GitHub Actions push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45895553077 — passed.
 - Runtime: Python 3.12; 42 tests passed, 0 failures, 0 errors.
 - This is an end-to-end automated acceptance test against the SQLite development/reference adapter, not production deployment or full Phase 1 Owner acceptance.
+
+
+## Separation of Duties — Decision Workflow
+
+- Enforced independent preparation, review and final approval in the decision lifecycle.
+- The preparer is blocked from reviewing or approving the same decision.
+- The reviewer is blocked from final approval; the final approver must be distinct from both preparer and reviewer.
+- The Owner remains the only final decision approver/rejector.
+- Reviewer identity spoofing via a mismatched reviewer_id argument is rejected; reviewer_id, when supplied, must equal actor_id.
+- Added three regression tests covering self-review/self-approval, reviewer self-approval, Owner reviewer/approver collision and reviewer identity spoofing.
+- GitHub Actions push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45895854198 — passed.
+- Runtime: Python 3.12; 45 tests passed, 0 failures, 0 errors.
+- Production identity assurance is still pending: actor_id is not yet derived from an authenticated session or identity provider.

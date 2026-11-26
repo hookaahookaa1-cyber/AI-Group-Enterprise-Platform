@@ -23,6 +23,16 @@ class FoundationApplication:
     def correlation(self, correlation_id: str | None = None):
         return correlation_context(correlation_id)
 
+    def audit_history(
+        self, *, correlation_id: str | None = None,
+        resource_type: str | None = None, resource_id: str | None = None,
+    ):
+        """Read audit history with optional operation/resource filters."""
+        return self.repository.list_audit_events(
+            correlation_id=correlation_id, resource_type=resource_type,
+            resource_id=resource_id,
+        )
+
     def create_group(self, group_id: str, name: str) -> Group:
         record = Group(group_id=group_id, name=name)
         self.registry.register_group(record)

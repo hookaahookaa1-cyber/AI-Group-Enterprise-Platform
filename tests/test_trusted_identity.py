@@ -342,3 +342,22 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             self.app.revoke_employee_sessions_as_owner(
                 context, employee_id="EMP-1", reason="not authorized"
             )
+
+
+    def test_authentication_success_and_failure_are_audited_without_credentials(self):
+        context = self.app.authenticate("super-secret-test-credential")
+        events = self.repo.list_audit_events(resource_type="identity_session")
+        self.assertTrue(any(e.action == "identity.authentication.success" and
+                            e.resource_id == context.session_id for e in events))
+        failing_app = __import__(
+            "group_foundation.application", fromlist=["FoundationApplication"]
+        ).FoundationApplication(
+            self.repo, credential_verifier=StubVerifier(error=ValueError("bad signature")),
+            expected_issuer="https://issuer.example", expected_audience="tia-api",
+        )
+        with self.assertRaises(Exception):
+            failing_app.authenticate("never-log-this-credential")
+        failures = self.repo.list_audit_events(resource_type="authentication_attempt")
+        self.assertTrue(any(e.action == "identity.authentication.failure" for e in failures))
+        self.assertNotIn("never-log-this-credential", repr(failures))
+        self.assertNotIn("super-secret-test-credential", repr(events))

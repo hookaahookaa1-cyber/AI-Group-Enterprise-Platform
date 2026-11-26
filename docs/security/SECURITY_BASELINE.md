@@ -156,3 +156,11 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Added Owner-only bulk revocation of all active sessions for a specified registered employee. A non-empty reason is mandatory and each revoked session creates its own audit event.
 - Non-Owner session inventory and bulk-revocation attempts are denied. These controls are application-facade capabilities only; no administrative UI or API route has been selected.
 - Tests for Owner-only inventory, bulk revocation and non-Owner denial were added but intentionally not run.
+
+
+## Authentication Event Audit
+
+- Successful authentication now writes an audit event linked to the created session and resolved employee.
+- Credential-verification/trusted-resolution failures and workforce-lifecycle denials write generic security audit events with no credential, bearer token or raw external subject recorded.
+- Failed attempts use a system actor and a generic resource reference; no automatic account lockout, rate-limit threshold or alert escalation is assumed by this increment.
+- Tests for success/failure audit evidence and credential non-disclosure were added but intentionally not run.

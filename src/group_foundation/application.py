@@ -17,7 +17,7 @@ from .correlation import correlation_context
 from .errors import AccessDeniedError, RecordNotFoundError
 from .models import IdentityStatus
 from .trusted_identity import (
-    AuthenticationBoundary, CredentialVerifier, ExternalIdentityBinding,
+    AuthenticationBoundary, AuthenticationError, CredentialVerifier, ExternalIdentityBinding,
     IdentitySession, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
     InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, TrustedRequestContext,
 )
@@ -63,7 +63,18 @@ class FoundationApplication:
         """Resolve a verified credential to an active registered workforce identity."""
         if self.authentication is None:
             raise AccessDeniedError("Authentication is not configured for this application")
-        context = self.authentication.authenticate(credential)
+        try:
+            context = self.authentication.authenticate(credential)
+        except AuthenticationError:
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:authentication:failure:{uuid4().hex}",
+                actor_id="SYSTEM", action="identity.authentication.failure",
+                resource_type="authentication_attempt", resource_id="credential_attempt",
+                scope_key="identity", outcome="denied",
+                reason="Credential verification or trusted identity resolution failed",
+            ))
+            raise
         principal = context.principal
         employee = self.repository.employees.get(principal.employee_id)
         identity = next(
@@ -72,6 +83,14 @@ class FoundationApplication:
              and item.employee_id == principal.employee_id), None
         )
         if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:authentication:workforce-denied:{uuid4().hex}",
+                actor_id="SYSTEM", action="identity.authentication.denied",
+                resource_type="principal_identity", resource_id=principal.principal_id,
+                scope_key=f"employee:{principal.employee_id}", outcome="denied",
+                reason="Workforce identity is missing or not Active",
+            ))
             raise AccessDeniedError("Trusted principal is not linked to an Active registered workforce identity")
         if context.session_id is None or context.expires_at is None:
             raise AccessDeniedError('Authentication boundary did not issue a bounded session')
@@ -80,6 +99,13 @@ class FoundationApplication:
             employee_id=principal.employee_id, issuer=principal.issuer,
             subject=principal.subject, authenticated_at=context.authenticated_at,
             expires_at=context.expires_at,
+        ))
+        from .repository import AuditEvent
+        self.repository.append_audit(AuditEvent(
+            event_id=f"audit:authentication:success:{uuid4().hex}",
+            actor_id=principal.employee_id, action="identity.authentication.success",
+            resource_type="identity_session", resource_id=context.session_id,
+            scope_key=f"employee:{principal.employee_id}", outcome="authenticated",
         ))
         self._issued_contexts[id(context)] = context
         return context

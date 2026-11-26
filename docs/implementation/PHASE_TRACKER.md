@@ -73,3 +73,6 @@ Trusted session lifecycle integration: session stores now support employee-scope
 
 
 Session administration follow-up: added Owner-only employee-scoped session inventory and reasoned bulk revocation of all active sessions for a registered employee, with per-session audit events and no credential material returned. Added tests for inventory, bulk revocation and non-Owner denial; tests remain intentionally unrun.
+
+
+Authentication audit follow-up: successful session creation, credential verification/trusted-resolution failures and workforce lifecycle denials now produce audit events. Failure events intentionally avoid logging credentials, bearer values or raw external subjects. No lockout/rate-limit policy has been invented. Regression tests were added and intentionally not run.

@@ -65,7 +65,7 @@ class PhaseOneEndToEndTraceTests(unittest.TestCase):
             actions = {event.action for event in events}
             self.assertTrue(any(action.startswith("registry.create.") for action in actions))
             self.assertIn("access.grant", actions)
-            self.assertIn("access.allow", actions)
+            self.assertTrue(any(event.action == "business:read" and event.outcome == "allowed" for event in events))
             self.assertTrue(any(action.startswith("decision.") for action in actions))
             self.assertTrue(any(action.startswith("policy.") for action in actions))
             self.assertTrue(all(
@@ -87,7 +87,7 @@ class PhaseOneEndToEndTraceTests(unittest.TestCase):
                     [event.event_id for event in persisted],
                 )
                 self.assertIn("access.grant", persisted_actions)
-                self.assertIn("access.allow", persisted_actions)
+                self.assertTrue(any(event.action == "business:read" and event.outcome == "allowed" for event in persisted))
                 self.assertTrue(any(a.startswith("decision.") for a in persisted_actions))
                 self.assertTrue(any(a.startswith("policy.") for a in persisted_actions))
                 self.assertEqual("approved", reopened.decisions["DEC-E2E"].status.value)

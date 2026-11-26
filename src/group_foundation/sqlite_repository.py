@@ -13,7 +13,7 @@ from typing import Iterator
 
 from .errors import DuplicateRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus)
 from .repository import (
     ApprovalRecord, ApprovalRequest, AuditEvent, InMemoryRegistryRepository, PermissionGrant, RolePermissionGrant,
 )

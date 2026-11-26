@@ -27,3 +27,6 @@ Latest Phase 1 increment: end-to-end operation trace acceptance now verifies reg
 
 
 Latest Phase 1 security increment: decision workflow now enforces separation between preparer, reviewer and final approver, rejects reviewer identity spoofing, and preserves Owner-only final approval. GitHub Actions push run 45895854198 passed on Python 3.12 with 45 tests. Production authentication/identity integration and full Phase 1 Owner acceptance remain pending.
+
+
+Latest Phase 1 increment: provider-neutral workforce identity lifecycle (Planned/Provisioned/Active/Suspended/Revoked), Owner-controlled transitions, reasoned suspension/revocation, automatic revocation of active business grants, denial of access/new grants for suspended or revoked identities, and durable SQLite status updates. Latest CI run 45896703766 passed on Python 3.12 with 50 tests. Production authentication/trusted principal derivation and full Owner acceptance remain pending.

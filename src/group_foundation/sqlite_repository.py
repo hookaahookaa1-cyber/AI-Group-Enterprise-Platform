@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Iterator
 
 from .errors import DuplicateRecordError
-from .models import Business, Company, Group, LegalEntity
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, Scope)
 from .repository import (
     ApprovalRecord, AuditEvent, InMemoryRegistryRepository, PermissionGrant,
 )
@@ -93,6 +93,77 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 outcome TEXT NOT NULL,
                 reason TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS departments (
+                department_id TEXT PRIMARY KEY,
+                name TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS employees (
+                employee_id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                workforce_type TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS job_roles (
+                role_id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                department_id TEXT,
+                FOREIGN KEY(department_id) REFERENCES departments(department_id)
+            );
+            CREATE TABLE IF NOT EXISTS assignments (
+                assignment_id TEXT PRIMARY KEY,
+                employee_id TEXT NOT NULL,
+                role_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT,
+                status TEXT NOT NULL,
+                FOREIGN KEY(employee_id) REFERENCES employees(employee_id),
+                FOREIGN KEY(role_id) REFERENCES job_roles(role_id),
+                FOREIGN KEY(group_id) REFERENCES groups(group_id),
+                FOREIGN KEY(company_id) REFERENCES companies(company_id),
+                FOREIGN KEY(business_id) REFERENCES businesses(business_id)
+            );
+            CREATE TABLE IF NOT EXISTS principal_identities (
+                identity_id TEXT PRIMARY KEY,
+                employee_id TEXT NOT NULL UNIQUE,
+                principal_type TEXT NOT NULL,
+                status TEXT NOT NULL,
+                FOREIGN KEY(employee_id) REFERENCES employees(employee_id)
+            );
+            CREATE TABLE IF NOT EXISTS reporting_relationships (
+                relationship_id TEXT PRIMARY KEY,
+                manager_employee_id TEXT NOT NULL,
+                report_employee_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                relationship_type TEXT NOT NULL,
+                active INTEGER NOT NULL,
+                CHECK(manager_employee_id <> report_employee_id),
+                UNIQUE(manager_employee_id, report_employee_id, relationship_type),
+                FOREIGN KEY(manager_employee_id) REFERENCES employees(employee_id),
+                FOREIGN KEY(report_employee_id) REFERENCES employees(employee_id),
+                FOREIGN KEY(group_id) REFERENCES groups(group_id)
+            );
+            CREATE TRIGGER IF NOT EXISTS assignments_scope_insert
+            BEFORE INSERT ON assignments
+            BEGIN
+                SELECT CASE WHEN NEW.company_id IS NOT NULL AND NOT EXISTS (
+                    SELECT 1 FROM companies c WHERE c.company_id=NEW.company_id AND c.group_id=NEW.group_id
+                ) THEN RAISE(ABORT, 'assignment company/group scope mismatch') END;
+                SELECT CASE WHEN NEW.business_id IS NOT NULL AND NOT EXISTS (
+                    SELECT 1 FROM businesses b WHERE b.business_id=NEW.business_id AND b.group_id=NEW.group_id
+                      AND (NEW.company_id IS NULL OR b.company_id=NEW.company_id)
+                ) THEN RAISE(ABORT, 'assignment business scope mismatch') END;
+            END;
+            CREATE TRIGGER IF NOT EXISTS assignments_scope_update
+            BEFORE UPDATE ON assignments
+            BEGIN
+                SELECT CASE WHEN NEW.company_id IS NOT NULL AND NOT EXISTS (
+                    SELECT 1 FROM companies c WHERE c.company_id=NEW.company_id AND c.group_id=NEW.group_id
+                ) THEN RAISE(ABORT, 'assignment company/group scope mismatch') END;
+                SELECT CASE WHEN NEW.business_id IS NOT NULL AND NOT EXISTS (
+                    SELECT 1 FROM businesses b WHERE b.business_id=NEW.business_id AND b.group_id=NEW.group_id
+                      AND (NEW.company_id IS NULL OR b.company_id=NEW.company_id)
+                ) THEN RAISE(ABORT, 'assignment business scope mismatch') END;
+            END;
             """
         )
 
@@ -113,6 +184,12 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 self.companies.clear()
                 self.businesses.clear()
                 self.legal_entities.clear()
+                self.departments.clear()
+                self.employees.clear()
+                self.roles.clear()
+                self.assignments.clear()
+                self.identities.clear()
+                self.reporting_relationships.clear()
                 self.grants.clear()
                 self.approvals.clear()
                 self.audit_events.clear()
@@ -137,6 +214,31 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         for row in self._connection.execute("SELECT * FROM legal_entities"):
             item = LegalEntity(row["legal_entity_id"], row["company_id"], row["registered_name"], row["jurisdiction"], row["registration_evidence_ref"])
             self.legal_entities[item.legal_entity_id] = item
+        for row in self._connection.execute("SELECT * FROM departments"):
+            item = Department(row["department_id"], row["name"])
+            self.departments[item.department_id] = item
+        for row in self._connection.execute("SELECT * FROM employees"):
+            item = Employee(row["employee_id"], row["name"], row["workforce_type"])
+            self.employees[item.employee_id] = item
+        for row in self._connection.execute("SELECT * FROM job_roles"):
+            item = JobRole(row["role_id"], row["title"], row["department_id"])
+            self.roles[item.role_id] = item
+        for row in self._connection.execute("SELECT * FROM assignments"):
+            item = Assignment(
+                row["assignment_id"], row["employee_id"], row["role_id"],
+                Scope(row["group_id"], row["company_id"], row["business_id"]),
+                AssignmentStatus(row["status"]),
+            )
+            self.assignments[item.assignment_id] = item
+        for row in self._connection.execute("SELECT * FROM principal_identities"):
+            item = PrincipalIdentity(row["identity_id"], row["employee_id"], row["principal_type"], row["status"])
+            self.identities[item.identity_id] = item
+        for row in self._connection.execute("SELECT * FROM reporting_relationships"):
+            item = ReportingRelationship(
+                row["relationship_id"], row["manager_employee_id"], row["report_employee_id"],
+                row["group_id"], row["relationship_type"], bool(row["active"]),
+            )
+            self.reporting_relationships[item.relationship_id] = item
         for row in self._connection.execute("SELECT * FROM permission_grants"):
             item = PermissionGrant(row["grant_id"], row["subject_id"], row["permission"], row["business_id"], row["approved_by"], bool(row["active"]))
             self.grants[item.grant_id] = item
@@ -186,6 +288,60 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         except sqlite3.IntegrityError as error:
             self._raise_integrity(error, record.legal_entity_id)
         super().add_legal_entity(record)
+
+    def add_department(self, record: Department) -> None:
+        try:
+            self._connection.execute("INSERT INTO departments VALUES (?, ?)", (record.department_id, record.name))
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, record.department_id)
+        super().add_department(record)
+
+    def add_employee(self, record: Employee) -> None:
+        try:
+            self._connection.execute("INSERT INTO employees VALUES (?, ?, ?)", (record.employee_id, record.name, record.workforce_type))
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, record.employee_id)
+        super().add_employee(record)
+
+    def add_role(self, record: JobRole) -> None:
+        try:
+            self._connection.execute("INSERT INTO job_roles VALUES (?, ?, ?)", (record.role_id, record.title, record.department_id))
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, record.role_id)
+        super().add_role(record)
+
+    def add_assignment(self, record: Assignment) -> None:
+        try:
+            self._connection.execute(
+                "INSERT INTO assignments VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (record.assignment_id, record.employee_id, record.role_id,
+                 record.scope.group_id, record.scope.company_id, record.scope.business_id,
+                 record.status.value),
+            )
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, record.assignment_id)
+        super().add_assignment(record)
+
+    def add_identity(self, record: PrincipalIdentity) -> None:
+        try:
+            self._connection.execute(
+                "INSERT INTO principal_identities VALUES (?, ?, ?, ?)",
+                (record.identity_id, record.employee_id, record.principal_type, record.status),
+            )
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, record.identity_id)
+        super().add_identity(record)
+
+    def add_reporting_relationship(self, record: ReportingRelationship) -> None:
+        try:
+            self._connection.execute(
+                "INSERT INTO reporting_relationships VALUES (?, ?, ?, ?, ?, ?)",
+                (record.relationship_id, record.manager_employee_id, record.report_employee_id,
+                 record.group_id, record.relationship_type, int(record.active)),
+            )
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, record.relationship_id)
+        super().add_reporting_relationship(record)
 
     def add_grant(self, grant: PermissionGrant) -> None:
         try:

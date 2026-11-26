@@ -6,10 +6,8 @@ durable local persistence and relational integrity for Phase 1 verification.
 
 from __future__ import annotations
 
-import json
 import sqlite3
 from contextlib import contextmanager
-from dataclasses import asdict
 from pathlib import Path
 from typing import Iterator
 
@@ -111,6 +109,14 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         except Exception:
             if owns_transaction and self._connection.in_transaction:
                 self._connection.execute("ROLLBACK")
+                self.groups.clear()
+                self.companies.clear()
+                self.businesses.clear()
+                self.legal_entities.clear()
+                self.grants.clear()
+                self.approvals.clear()
+                self.audit_events.clear()
+                self._load_records()
             raise
 
     @staticmethod

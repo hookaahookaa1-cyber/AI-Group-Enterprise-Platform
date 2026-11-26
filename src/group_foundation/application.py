@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, Scope)
 from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRepository
-from .services import AccessController, RegistryService
+from .services import AccessController, IdentityLifecycleService, RegistryService
 from .governance import DecisionPolicyService
 from .correlation import correlation_context
 
@@ -18,6 +18,7 @@ class FoundationApplication:
         self.repository = repository if repository is not None else InMemoryRegistryRepository()
         self.registry = RegistryService(self.repository)
         self.access = AccessController(self.repository)
+        self.identity_lifecycle = IdentityLifecycleService(self.repository)
         self.governance = DecisionPolicyService(self.repository)
 
     def correlation(self, correlation_id: str | None = None):
@@ -122,6 +123,9 @@ class FoundationApplication:
         record = PrincipalIdentity(identity_id, employee_id, principal_type, status)
         self.registry.register_identity(record)
         return record
+
+    def transition_identity(self, identity_id: str, *, target: str, actor_id: str, reason: str = ""):
+        return self.identity_lifecycle.transition(identity_id, target=target, actor_id=actor_id, reason=reason)
 
     def create_reporting_relationship(
         self, relationship_id: str, manager_employee_id: str, report_employee_id: str,

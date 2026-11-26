@@ -140,3 +140,16 @@
 - GitHub Actions run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45897492545 — Python 3.12, **52 tests passed**, 0 failures, 0 errors.
 - **Open RBAC item:** no permission-by-role matrix is currently defined in the source baseline or persisted in this implementation. The code validates that an assignment's role exists but deliberately does not infer permission rights from job titles or department names. A governed role-permission mapping remains a required next increment.
 - Production authentication/trusted-principal derivation remains unimplemented. This does not complete Phase 1 or authorize merge/deployment.
+
+
+## Role-Permission Registry and Three-Gate Authorization
+
+- Added a separate RolePermissionGrant domain record and repository contract, in-memory adapter storage and SQLite reference persistence.
+- Added Owner-controlled application operations to create and revoke role-permission mappings.
+- Each mapping binds a registered JobRole and permission identifier to an explicit Group/Company/Business scope. Mapping scope must be covered by at least one active assignment for that role.
+- Authorization now requires three independent conditions: a registered employee's active assignment covers the target business; an active Owner-approved role-permission mapping for the assigned role covers the requested permission and business; and an active Owner-approved employee PermissionGrant exists for that exact business and permission.
+- Owner approval of one layer cannot bypass either of the other layers. Revoking a role mapping or employee grant denies access immediately.
+- Role titles and department names never imply permissions. No default permission matrix has been fabricated; all effective role-permission mappings are explicit Owner actions.
+- SQLite close/reopen tests verify mapping durability and revoked-state persistence.
+- GitHub Actions run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45898902585 — Python 3.12, **54 tests passed**, 0 failures, 0 errors.
+- This is still a development/reference authorization implementation. Trusted production identity derivation and production authentication remain unimplemented.

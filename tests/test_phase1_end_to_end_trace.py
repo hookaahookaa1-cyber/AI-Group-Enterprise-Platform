@@ -22,6 +22,10 @@ class PhaseOneEndToEndTraceTests(unittest.TestCase):
                 app.create_employee("EMP-001", "Employee One")
                 app.create_role("ROLE-001", "Test Role")
                 app.create_assignment("ASN-001", "EMP-001", "ROLE-001", Scope("G-E2E"), AssignmentStatus.ASSIGNED)
+                app.grant_role_permission(
+                    mapping_id="RPM-E2E-READ", role_id="ROLE-001",
+                    permission="business:read", scope=Scope("G-E2E"), approved_by="OWNER",
+                )
 
                 app.grant_business_access(
                     grant_id="GR-E2E", subject_id="EMP-001",

@@ -110,3 +110,14 @@ class Assignment:
     role_id: str
     scope: Scope
     status: AssignmentStatus = AssignmentStatus.DRAFT
+
+
+@dataclass(frozen=True, slots=True)
+class RolePermissionGrant:
+    """Owner-approved permission mapping for a role within an explicit scope."""
+    mapping_id: str
+    role_id: str
+    permission: str
+    scope: Scope
+    approved_by: str
+    active: bool = True

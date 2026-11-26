@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from .errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
 from .models import Assignment, Business, Company, Group, LegalEntity
-from .repository import ApprovalRecord, AuditEvent, InMemoryRegistryRepository, PermissionGrant
+from .repository import ApprovalRecord, AuditEvent, PermissionGrant, RegistryRepository
 
 OWNER_RESERVED_ACTIONS = frozenset({
     "finance.commit", "legal.execute", "contract.bind",
@@ -13,7 +13,7 @@ OWNER_RESERVED_ACTIONS = frozenset({
 
 
 class RegistryService:
-    def __init__(self, repository: InMemoryRegistryRepository) -> None:
+    def __init__(self, repository: RegistryRepository) -> None:
         self.repository = repository
 
     def register_group(self, record: Group) -> None:
@@ -61,7 +61,7 @@ class RegistryService:
 class AccessController:
     """Deny-by-default business authorization with explicit Owner controls."""
 
-    def __init__(self, repository: InMemoryRegistryRepository, owner_id: str = "OWNER") -> None:
+    def __init__(self, repository: RegistryRepository, owner_id: str = "OWNER") -> None:
         self.repository = repository
         self.owner_id = owner_id
 

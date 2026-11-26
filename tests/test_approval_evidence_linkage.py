@@ -18,7 +18,7 @@ class ApprovalEvidenceLinkageTests(unittest.TestCase):
         self.app = FoundationApplication(self.repository, evidence_content_store=self.store)
         self.app.create_group("G-1", "Group")
         self.app.create_company("C-1", "G-1", "Company")
-        self.app.create_business("B-1", "G-1", "Business")
+        self.app.create_business("B-1", "G-1", "C-1", "Business")
         for employee_id in ("EMP-REQUESTER", "EMP-PREPARER", "EMP-REVIEWER", "EMP-OTHER"):
             self.app.create_employee(employee_id, employee_id)
         self.app.create_permission_definition(

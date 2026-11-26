@@ -11,15 +11,181 @@ from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRep
 from .services import AccessController, IdentityLifecycleService, RegistryService
 from .governance import DecisionPolicyService
 from .correlation import correlation_context
+from .errors import AccessDeniedError, RecordNotFoundError
+from .models import IdentityStatus
+from .trusted_identity import (
+    AuthenticationBoundary, CredentialVerifier, ExternalIdentityBinding,
+    InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, TrustedRequestContext,
+)
 
 
 class FoundationApplication:
-    def __init__(self, repository: RegistryRepository | None = None) -> None:
+    def __init__(
+        self, repository: RegistryRepository | None = None, *,
+        credential_verifier: CredentialVerifier | None = None,
+        expected_issuer: str | None = None, expected_audience: str | None = None,
+    ) -> None:
         self.repository = repository if repository is not None else InMemoryRegistryRepository()
         self.registry = RegistryService(self.repository)
         self.access = AccessController(self.repository)
         self.identity_lifecycle = IdentityLifecycleService(self.repository)
         self.governance = DecisionPolicyService(self.repository)
+        self.identity_bindings = (
+            SQLiteIdentityBindingStore(self.repository.connection)
+            if hasattr(self.repository, "connection")
+            else InMemoryIdentityBindingStore()
+        )
+        self.authentication = None
+        if credential_verifier is not None or expected_issuer is not None or expected_audience is not None:
+            if credential_verifier is None or not expected_issuer or not expected_audience:
+                raise ValueError("Verifier, expected issuer and expected audience must be configured together")
+            self.authentication = AuthenticationBoundary(
+                credential_verifier, self.identity_bindings,
+                expected_issuer=expected_issuer, expected_audience=expected_audience,
+            )
+        # Contexts are accepted only when issued by this application instance.
+        # This is an in-process development boundary, not a distributed session store.
+        self._issued_contexts: dict[int, TrustedRequestContext] = {}
+
+    def authenticate(self, credential: str) -> TrustedRequestContext:
+        """Resolve a verified credential to an active registered workforce identity."""
+        if self.authentication is None:
+            raise AccessDeniedError("Authentication is not configured for this application")
+        context = self.authentication.authenticate(credential)
+        principal = context.principal
+        employee = self.repository.employees.get(principal.employee_id)
+        identity = next(
+            (item for item in self.repository.identities.values()
+             if item.identity_id == principal.principal_id
+             and item.employee_id == principal.employee_id), None
+        )
+        if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
+            raise AccessDeniedError("Trusted principal is not linked to an Active registered workforce identity")
+        self._issued_contexts[id(context)] = context
+        return context
+
+    def _trusted_employee_id(self, context: TrustedRequestContext) -> str:
+        if self._issued_contexts.get(id(context)) is not context:
+            raise AccessDeniedError("A request context issued by this application is required")
+        principal = context.principal
+        binding = self.identity_bindings.get(principal.issuer, principal.subject)
+        if (binding is None or not binding.active
+                or binding.principal_id != principal.principal_id
+                or binding.employee_id != principal.employee_id):
+            raise AccessDeniedError("External identity binding is inactive or no longer matches")
+        employee = self.repository.employees.get(principal.employee_id)
+        identity = next(
+            (item for item in self.repository.identities.values()
+             if item.identity_id == principal.principal_id
+             and item.employee_id == principal.employee_id), None
+        )
+        if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
+            raise AccessDeniedError("Workforce identity is not Active")
+        return principal.employee_id
+
+    def bind_external_identity(
+        self, context: TrustedRequestContext, binding: ExternalIdentityBinding,
+    ) -> None:
+        """Owner-only mapping; no bootstrap Owner or privilege is created here."""
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Only an already enrolled Owner may bind external identities")
+        identity = next(
+            (item for item in self.repository.identities.values()
+             if item.identity_id == binding.principal_id
+             and item.employee_id == binding.employee_id), None
+        )
+        if identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
+            raise AccessDeniedError("Target must be an existing Active workforce identity")
+        with self.repository.transaction():
+            self.identity_bindings.add(binding)
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:external-identity:bind:{binding.principal_id}:{binding.issuer}:{binding.subject}",
+                actor_id=context.principal.employee_id, action="external_identity.bind",
+                resource_type="external_identity_binding", resource_id=binding.principal_id,
+                scope_key=f"employee:{binding.employee_id}", outcome="active",
+            ))
+
+    def set_external_identity_active(
+        self, context: TrustedRequestContext, *, issuer: str, subject: str, active: bool,
+    ) -> None:
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Only an already enrolled Owner may change external identity bindings")
+        binding = self.identity_bindings.get(issuer, subject)
+        if binding is None:
+            raise RecordNotFoundError("External identity binding not found")
+        with self.repository.transaction():
+            self.identity_bindings.set_active(issuer, subject, active)
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:external-identity:state:{binding.principal_id}:{len(self.repository.audit_events)}",
+                actor_id=context.principal.employee_id, action="external_identity.state",
+                resource_type="external_identity_binding", resource_id=binding.principal_id,
+                scope_key=f"employee:{binding.employee_id}",
+                outcome="active" if active else "inactive",
+            ))
+
+    def check_business_access_as(
+        self, context: TrustedRequestContext, *, permission: str, business_id: str,
+    ) -> None:
+        employee_id = self._trusted_employee_id(context)
+        self.access.require(employee_id, permission, business_id)
+
+    def create_approval_request_as(
+        self, context: TrustedRequestContext, *, request_id: str, action: str,
+        business_id: str, evidence_refs: tuple[str, ...] = (),
+    ):
+        employee_id = self._trusted_employee_id(context)
+        return self.access.create_approval_request(
+            request_id=request_id, action=action, business_id=business_id,
+            requester_id=employee_id, preparer_id=employee_id,
+            evidence_refs=evidence_refs,
+        )
+
+    def submit_approval_request_as(self, context: TrustedRequestContext, request_id: str):
+        return self.access.submit_approval_request(
+            request_id, actor_id=self._trusted_employee_id(context),
+        )
+
+    def review_approval_request_as(
+        self, context: TrustedRequestContext, request_id: str, *,
+        approved: bool, reason: str = "",
+    ):
+        return self.access.review_approval_request(
+            request_id, reviewer_id=self._trusted_employee_id(context),
+            approved=approved, reason=reason,
+        )
+
+    def withdraw_approval_request_as(
+        self, context: TrustedRequestContext, request_id: str, *, reason: str,
+    ):
+        return self.access.withdraw_approval_request(
+            request_id, actor_id=self._trusted_employee_id(context), reason=reason,
+        )
+
+    def decide_approval_request_as_owner(
+        self, context: TrustedRequestContext, request_id: str, *,
+        approved: bool, reason: str = "",
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Final approval requires the authenticated enrolled Owner principal")
+        return self.access.decide_approval_request(
+            request_id, approver_id=self.access.owner_id, approved=approved, reason=reason,
+        )
+
+    def transition_identity_as_owner(
+        self, context: TrustedRequestContext, identity_id: str, *,
+        target: str, reason: str = "",
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Identity lifecycle changes require the authenticated enrolled Owner")
+        return self.identity_lifecycle.transition(
+            identity_id, target=target, actor_id=self.access.owner_id, reason=reason,
+        )
 
     def correlation(self, correlation_id: str | None = None):
         return correlation_context(correlation_id)

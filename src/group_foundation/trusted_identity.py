@@ -58,8 +58,40 @@ class CredentialVerifier(Protocol):
 
 
 class IdentityBindingStore(Protocol):
+    def add(self, binding: ExternalIdentityBinding) -> None:
+        ...
+
+    def set_active(self, issuer: str, subject: str, active: bool) -> None:
+        ...
+
     def get(self, issuer: str, subject: str) -> ExternalIdentityBinding | None:
         ...
+
+
+class InMemoryIdentityBindingStore:
+    """Process-local reference store for unit tests and development only."""
+
+    def __init__(self) -> None:
+        self._items: dict[tuple[str, str], ExternalIdentityBinding] = {}
+
+    def add(self, binding: ExternalIdentityBinding) -> None:
+        key = (binding.issuer, binding.subject)
+        if key in self._items or any(
+            item.principal_id == binding.principal_id or item.employee_id == binding.employee_id
+            for item in self._items.values()
+        ):
+            raise ValueError("External subject, principal or employee is already bound")
+        self._items[key] = binding
+
+    def set_active(self, issuer: str, subject: str, active: bool) -> None:
+        key = (issuer, subject)
+        if key not in self._items:
+            raise KeyError("External identity binding not found")
+        from dataclasses import replace
+        self._items[key] = replace(self._items[key], active=bool(active))
+
+    def get(self, issuer: str, subject: str) -> ExternalIdentityBinding | None:
+        return self._items.get((issuer, subject))
 
 
 class SQLiteIdentityBindingStore:

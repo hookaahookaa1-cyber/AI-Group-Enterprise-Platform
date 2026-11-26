@@ -33,6 +33,11 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         self._create_schema()
         self._load_records()
 
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """Shared connection for repository-owned reference stores."""
+        return self._connection
+
     def _create_schema(self) -> None:
         self._connection.executescript(
             """

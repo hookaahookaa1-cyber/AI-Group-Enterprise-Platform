@@ -90,3 +90,69 @@ class TrustedIdentityTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TrustedApplicationIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import (
+            Assignment, AssignmentStatus, Business, Company, Employee, Group,
+            IdentityStatus, JobRole, PrincipalIdentity, Scope,
+        )
+        from group_foundation.repository import InMemoryRegistryRepository
+        self.repo = InMemoryRegistryRepository()
+        self.repo.add_group(Group("G-1", "Group"))
+        self.repo.add_company(Company("C-1", "G-1", "Company"))
+        self.repo.add_business(Business("B-1", "G-1", "C-1", "Business"))
+        self.repo.add_employee(Employee("EMP-1", "Employee"))
+        self.repo.add_role(JobRole("ROLE-1", "Operator", None))
+        self.repo.add_identity(PrincipalIdentity("PRINCIPAL-1", "EMP-1", status=IdentityStatus.ACTIVE))
+        self.repo.add_assignment(Assignment(
+            "ASG-1", "EMP-1", "ROLE-1", Scope("G-1", "C-1", "B-1"),
+            AssignmentStatus.ASSIGNED,
+        ))
+        self.verifier = StubVerifier(VerifiedIdentityClaims(
+            "https://issuer.example", "subject-123", "tia-api", 900, 1100, 950
+        ))
+        self.app = FoundationApplication(
+            self.repo, credential_verifier=self.verifier,
+            expected_issuer="https://issuer.example", expected_audience="tia-api",
+        )
+        self.app.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "subject-123", "PRINCIPAL-1", "EMP-1"
+        ))
+
+    def test_authenticated_context_is_required_and_actor_is_derived(self):
+        from group_foundation.errors import AccessDeniedError
+        from group_foundation.trusted_identity import TrustedRequestContext, TrustedPrincipal
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(
+                TrustedRequestContext(TrustedPrincipal("PRINCIPAL-1", "EMP-1",
+                    "https://issuer.example", "subject-123"), "now", "forged"),
+                permission="read", business_id="B-1",
+            )
+        context = self.app.authenticate("credential")
+        with self.assertRaises(TypeError):
+            self.app.check_business_access_as(
+                context, permission="read", business_id="B-1", actor_id="OWNER"
+            )
+
+    def test_inactive_workforce_identity_is_denied_after_authentication(self):
+        from dataclasses import replace
+        from group_foundation.errors import AccessDeniedError
+        self.repo.update_identity(replace(
+            self.repo.identities["PRINCIPAL-1"], status=IdentityStatus.SUSPENDED
+        ))
+        with self.assertRaises(AccessDeniedError):
+            self.app.authenticate("credential")
+
+    def test_binding_deactivation_invalidates_an_issued_context(self):
+        from group_foundation.errors import AccessDeniedError
+        context = self.app.authenticate("credential")
+        self.app.identity_bindings.set_active(
+            "https://issuer.example", "subject-123", False
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(
+                context, permission="read", business_id="B-1"
+            )

@@ -100,3 +100,15 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Direct approval-record writes are blocked. All successful approvals must pass through the request workflow, preventing a bypass of the authority lifecycle.
 - Request creation, submission, review, final decision and withdrawal create audit events. Requests, evidence references and approval records persist across SQLite reopen.
 - This remains a development/reference implementation; production identity authentication and trusted actor derivation are not yet implemented.
+
+
+## Trusted Identity Application Wiring — Development Increment
+
+- Added a repository-owned SQLite connection accessor and a process-local in-memory binding adapter for development/test use.
+- FoundationApplication can now be configured with a provider-neutral credential verifier, expected issuer and audience; partial configuration is rejected.
+- Authentication resolves the external subject to an existing PrincipalIdentity and Employee, and requires the workforce identity to be Active. No identity or Owner record is auto-created.
+- Application-issued request contexts are checked by object identity within the issuing application instance; each protected call rechecks the external binding and current workforce lifecycle state. This is a development-process boundary, not a distributed session or production middleware.
+- Added context-derived business authorization and approval-request create/submit/review/withdraw/final-decision entry points. These methods do not accept caller-supplied actor identifiers. Owner operations require a previously enrolled Owner principal; this increment does not bootstrap or enroll one.
+- External identity binding and activation changes are Owner-only, audited, and require a pre-existing Active target PrincipalIdentity.
+- Legacy actor-string APIs remain for compatibility/development and are not production entry points. Provider cryptographic verification, session persistence/revocation, API middleware, Owner enrollment/MFA and Telegram pairing remain unimplemented.
+- New integration tests were added but intentionally not run under the agreed batch-testing approach.

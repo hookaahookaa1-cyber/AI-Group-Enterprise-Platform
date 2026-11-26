@@ -189,6 +189,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             self._connection.execute("ALTER TABLE audit_events ADD COLUMN occurred_at TEXT NOT NULL DEFAULT ''")
         if "correlation_id" not in audit_columns:
             self._connection.execute("ALTER TABLE audit_events ADD COLUMN correlation_id TEXT")
+        self._connection.execute("UPDATE audit_events SET occurred_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE occurred_at = ''")
 
     @contextmanager
     def transaction(self) -> Iterator[None]:

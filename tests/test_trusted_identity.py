@@ -362,3 +362,17 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
         self.assertTrue(any(e.action == "identity.authentication.failure" for e in failures))
         self.assertNotIn("never-log-this-credential", repr(failures))
         self.assertNotIn("super-secret-test-credential", repr(events))
+
+
+    def test_trusted_context_rejects_session_record_binding_mismatch(self):
+        from dataclasses import replace
+        from group_foundation.errors import AccessDeniedError
+        context = self.app.authenticate("credential")
+        stored = self.app.sessions.get(context.session_id)
+        self.app.sessions._items[context.session_id] = replace(
+            stored, subject="different-external-subject"
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(
+                context, permission="read", business_id="B-1"
+            )

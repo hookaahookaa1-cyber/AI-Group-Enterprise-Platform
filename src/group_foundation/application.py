@@ -121,7 +121,11 @@ class FoundationApplication:
         now = int(datetime.now(timezone.utc).timestamp())
         if (session is None or not session.active or session.expires_at <= now
                 or session.principal_id != context.principal.principal_id
-                or session.employee_id != context.principal.employee_id):
+                or session.employee_id != context.principal.employee_id
+                or session.issuer != context.principal.issuer
+                or session.subject != context.principal.subject
+                or session.expires_at != context.expires_at
+                or session.authenticated_at != context.authenticated_at):
             raise AccessDeniedError('Authenticated session is missing, expired, revoked or mismatched')
         principal = context.principal
         binding = self.identity_bindings.get(principal.issuer, principal.subject)

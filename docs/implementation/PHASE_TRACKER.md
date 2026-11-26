@@ -79,3 +79,6 @@ Authentication audit follow-up: successful session creation, credential verifica
 
 
 Latest identity/session implementation checkpoint: current branch head includes persistent session creation/revocation, Owner session inventory and bulk revocation, automatic session revocation on workforce suspension/revocation, and generic authentication success/failure auditing. All corresponding regression tests are present but intentionally unrun pending the agreed integrated batch. No production identity provider, Owner enrollment, API middleware, Telegram pairing or deployment is claimed.
+
+
+Trusted session binding hardening: every protected facade call now compares the persisted session's issuer, external subject, authentication timestamp and expiry to the issued request context, in addition to principal/employee identifiers and active/revoked state. Added a regression test for session-record subject mismatch; test intentionally not run.

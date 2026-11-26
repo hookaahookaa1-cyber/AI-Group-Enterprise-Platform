@@ -90,7 +90,7 @@ class RolePermissionRegistryTests(unittest.TestCase):
         )
         self.repository.close()
         self.repository = SQLiteRegistryRepository(self.repository.database_path)
-        self.app = FoundationApplication(repository)
+        self.app = FoundationApplication(self.repository)
         self.assertIn("RPM-A-READ", self.repository.role_permissions)
         self.app.revoke_role_permission(mapping_id="RPM-A-READ", actor_id="OWNER")
         self.repository.close()

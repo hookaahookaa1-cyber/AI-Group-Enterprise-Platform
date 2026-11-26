@@ -183,3 +183,10 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Bulk revocation requires a non-empty reason, revokes only active sessions for the selected registered employee, and writes an audit event per revoked session. Non-Owner callers are denied.
 - These are application-facade reference controls only. No production admin API/UI, provider back-channel logout, or distributed session service is implemented.
 - The initial CI run exposed missing test imports and missing application methods; both were corrected in the current branch batch. The integrated workflow for the corrected head is pending; no pass result is claimed.
+
+
+## Integrated Phase 1 Identity/Request Boundary Verification
+
+- Corrected-head GitHub Actions PR run 45912028350 passed on Python 3.12 with 89 tests, 0 failures and 0 errors at commit `96d0ab192e9c8c02ced58fe187a79dbce894af19`.
+- The passing suite includes trusted identity/session lifecycle, Owner session inventory and bulk revocation, redacted session summaries, and the framework-neutral request authentication boundary.
+- This is automated development/reference test evidence only. It does not establish a production identity provider, HTTP middleware, secure cookie/CSRF configuration, Owner enrollment/MFA, Telegram pairing, deployment or production readiness.

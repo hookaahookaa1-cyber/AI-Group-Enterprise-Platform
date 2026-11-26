@@ -98,7 +98,17 @@ class PermissionCatalogueTests(unittest.TestCase):
         )
         with self.assertRaises(AccessDeniedError):
             self.app.access.record_owner_approval(ApprovalRecord(
+                "APP-MISSING-REVIEW", "finance.commit", "business:B-1", "OWNER", True,
+            ))
+        with self.assertRaises(AccessDeniedError):
+            self.app.access.record_owner_approval(ApprovalRecord(
+                "APP-NO-SOD", "finance.commit", "business:B-1", "OWNER", True,
+                "E-PREPARER", "E-PREPARER",
+            ))
+        with self.assertRaises(AccessDeniedError):
+            self.app.access.record_owner_approval(ApprovalRecord(
                 "APP-WRONG-SCOPE", "finance.commit", "business:B-2", "OWNER", True,
+                "E-PREPARER", "E-REVIEWER",
             ))
         self.app.access.record_owner_approval(ApprovalRecord(
             "APP-VALID", "finance.commit", "business:B-1", "OWNER", True, "E-PREPARER", "E-REVIEWER",

@@ -4,6 +4,7 @@ from pathlib import Path
 
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError
+from group_foundation.models import Scope
 from group_foundation.organization_baseline import seed_approved_central_organization
 from group_foundation.repository import ApprovalRecord
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
@@ -22,13 +23,22 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
             app.create_business("BUS-A", "GRP-ACCEPT", "CMP-ACCEPT", "Business A")
             app.create_business("BUS-B", "GRP-ACCEPT", "CMP-ACCEPT", "Business B")
             seed_approved_central_organization(app, "GRP-ACCEPT")
+            app.create_assignment(
+                "ASN-EMP002-BUSA", "EMP-002", "ROLE-EMP-002-DEP-001",
+                Scope("GRP-ACCEPT", "CMP-ACCEPT", "BUS-A"),
+            )
 
             self.assertEqual(9, len(repository.departments))
             self.assertEqual(8, len(repository.employees))
             self.assertEqual(10, len(repository.assignments))
             self.assertEqual({}, repository.legal_entities)
+            self.assertIn("ASN-EMP002-BUSA", repository.assignments)
+            self.assertFalse(any(
+                item.employee_id == "EMP-002" and item.scope.business_id == "BUS-B"
+                for item in repository.assignments.values()
+            ))
 
-            # An actor with access to A has no implicit access to B.
+            # An actor assigned to A and granted access there has no implicit access to B.
             app.grant_business_access(
                 grant_id="GR-A", subject_id="EMP-002",
                 permission="business:read", business_id="BUS-A", approved_by="OWNER",

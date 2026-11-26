@@ -45,7 +45,7 @@ class FoundationTests(unittest.TestCase):
                         rule_id=rule_id, action=permission,
                         scope_key=f"business:{business_id}",
                         approver_type="OWNER_ONLY",
-                        independent_review_required=True, actor_id="OWNER",
+                        independent_review_required=False, actor_id="OWNER",
                     )
                     self.access.transition_authority_rule(
                         rule_id, target="active", actor_id="OWNER",

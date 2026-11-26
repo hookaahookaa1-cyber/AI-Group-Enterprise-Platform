@@ -133,3 +133,8 @@ Implementation is in progress on `phase1/approval-evidence-linkage`. The request
 - No open pull requests remain at this checkpoint.
 - Phase 1 remains **In Progress**, not Owner-gate accepted. Production content-store adapter, storage immutability/versioning, malware scanning, media-type detection, source/legal authenticity, production identity provider/middleware, Owner enrollment/MFA, Telegram pairing, infrastructure and operational acceptance remain outstanding.
 - Legacy non-`evidence://` references remain opaque and backward-compatible; they are not treated as verified file evidence.
+
+
+## Approval Evidence Ownership Hardening — In Progress
+
+A follow-up security review identified that a registered `evidence://` reference could be supplied through the legacy request-creation parameter and bypass the explicit attach method's uploader/requester equality check. The workflow validation now also checks that every registered evidence record's uploader equals the approval request's requester, regardless of how the reference entered the request. A regression test covers this bypass attempt. The batch is awaiting integrated CI verification; no pass is claimed yet.

@@ -13,7 +13,7 @@ from typing import Iterator
 
 from .errors import DuplicateRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, Scope)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope)
 from .repository import (
     ApprovalRecord, AuditEvent, InMemoryRegistryRepository, PermissionGrant, RolePermissionGrant,
 )
@@ -65,6 +65,13 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 jurisdiction TEXT NOT NULL,
                 registration_evidence_ref TEXT NOT NULL,
                 FOREIGN KEY(company_id) REFERENCES companies(company_id)
+            );
+            CREATE TABLE IF NOT EXISTS permission_catalog (
+                permission_id TEXT PRIMARY KEY,
+                description TEXT NOT NULL,
+                owner_reserved INTEGER NOT NULL,
+                status TEXT NOT NULL,
+                approved_by TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS role_permission_grants (
                 mapping_id TEXT PRIMARY KEY,
@@ -280,6 +287,12 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 row["group_id"], row["relationship_type"], bool(row["active"]),
             )
             self.reporting_relationships[item.relationship_id] = item
+        for row in self._connection.execute("SELECT * FROM permission_catalog"):
+            item = PermissionDefinition(
+                row["permission_id"], row["description"], bool(row["owner_reserved"]),
+                PermissionStatus(row["status"]), row["approved_by"],
+            )
+            self.permission_catalog[item.permission_id] = item
         for row in self._connection.execute("SELECT * FROM role_permission_grants"):
             item = RolePermissionGrant(
                 row["mapping_id"], row["role_id"], row["permission"],
@@ -415,6 +428,27 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         except sqlite3.IntegrityError as error:
             self._raise_integrity(error, record.relationship_id)
         super().add_reporting_relationship(record)
+
+    def add_permission_definition(self, definition: PermissionDefinition) -> None:
+        try:
+            self._connection.execute(
+                "INSERT INTO permission_catalog VALUES (?, ?, ?, ?, ?)",
+                (definition.permission_id, definition.description,
+                 int(definition.owner_reserved), definition.status.value, definition.approved_by),
+            )
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, definition.permission_id)
+        super().add_permission_definition(definition)
+
+    def update_permission_definition(self, definition: PermissionDefinition) -> None:
+        cursor = self._connection.execute(
+            "UPDATE permission_catalog SET description = ?, owner_reserved = ?, status = ?, approved_by = ? WHERE permission_id = ?",
+            (definition.description, int(definition.owner_reserved), definition.status.value,
+             definition.approved_by, definition.permission_id),
+        )
+        if cursor.rowcount == 0:
+            raise RecordNotFoundError(f"Permission not found: {definition.permission_id}")
+        super().update_permission_definition(definition)
 
     def add_role_permission(self, mapping: RolePermissionGrant) -> None:
         try:

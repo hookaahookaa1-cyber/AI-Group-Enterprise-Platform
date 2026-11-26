@@ -215,6 +215,14 @@ class AccessController:
             raise InvalidRecordError("Grant subject, business scope and approver are required")
         if grant.business_id not in self.repository.businesses:
             raise RecordNotFoundError(f"Business not found: {grant.business_id}")
+        subject_identity = next(
+            (item for item in self.repository.identities.values()
+             if item.employee_id == grant.subject_id), None
+        )
+        if subject_identity is not None and IdentityStatus(subject_identity.status) in {
+            IdentityStatus.SUSPENDED, IdentityStatus.REVOKED
+        }:
+            raise AccessDeniedError("Suspended or revoked identities cannot receive access grants")
         if grant.approved_by != self.owner_id:
             raise AccessDeniedError("Business access grants require explicit Owner approval")
         with self.repository.transaction():
@@ -262,6 +270,20 @@ class AccessController:
     def require(self, actor_id: str, permission: str, business_id: str) -> None:
         if business_id not in self.repository.businesses:
             raise RecordNotFoundError(f"Business not found: {business_id}")
+        actor_identity = next(
+            (item for item in self.repository.identities.values()
+             if item.employee_id == actor_id), None
+        )
+        if actor_identity is not None and IdentityStatus(actor_identity.status) in {
+            IdentityStatus.SUSPENDED, IdentityStatus.REVOKED
+        }:
+            self.repository.append_audit(AuditEvent(
+                event_id=f"identity-denied:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
+                actor_id=actor_id, action=permission, resource_type="business",
+                resource_id=business_id, scope_key=self.scope_key(business_id),
+                outcome="denied", reason=f"Identity status is {IdentityStatus(actor_identity.status).value}",
+            ))
+            raise AccessDeniedError("Suspended or revoked identity cannot access business resources")
 
         grant = next((
             item for item in self.repository.grants.values()

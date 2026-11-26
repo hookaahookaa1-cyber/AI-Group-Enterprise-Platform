@@ -193,3 +193,45 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
                 self.assertEqual("EMP-PERSIST", context.principal.employee_id)
             finally:
                 reopened.close()
+
+
+    def test_owner_cannot_prepare_review_or_approve_the_same_request(self):
+        import time
+        from group_foundation.application import FoundationApplication
+        from group_foundation.errors import AccessDeniedError
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity, ApprovalRequestStatus
+        from group_foundation.repository import ApprovalRequest
+        from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
+
+        self.repo.add_employee(Employee("EMP-OWNER", "Owner"))
+        self.repo.add_identity(PrincipalIdentity("OWNER", "EMP-OWNER", status=IdentityStatus.ACTIVE))
+        owner_now = int(time.time())
+        owner_verifier = StubVerifier(VerifiedIdentityClaims(
+            "https://issuer.example", "owner-subject", "tia-api",
+            owner_now - 30, owner_now + 3600, owner_now - 10,
+        ))
+        owner_app = FoundationApplication(
+            self.repo, credential_verifier=owner_verifier,
+            expected_issuer="https://issuer.example", expected_audience="tia-api",
+        )
+        owner_app.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "owner-subject", "OWNER", "EMP-OWNER"
+        ))
+        owner_context = owner_app.authenticate("owner-credential")
+        with self.assertRaises(AccessDeniedError):
+            owner_app.create_approval_request_as(
+                owner_context, request_id="APR-OWNER", action="finance.commit",
+                business_id="B-1",
+            )
+        self.repo.approval_requests["APR-SELF"] = ApprovalRequest(
+            "APR-SELF", "finance.commit", "business:B-1",
+            "EMP-OWNER", "EMP-OWNER", ApprovalRequestStatus.DRAFT,
+        )
+        with self.assertRaises(AccessDeniedError):
+            owner_app.decide_approval_request_as_owner(
+                owner_context, "APR-SELF", approved=True,
+            )
+        with self.assertRaises(AccessDeniedError):
+            owner_app.review_approval_request_as(
+                owner_context, "APR-SELF", approved=True,
+            )

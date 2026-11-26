@@ -143,6 +143,8 @@ class FoundationApplication:
         business_id: str, evidence_refs: tuple[str, ...] = (),
     ):
         employee_id = self._trusted_employee_id(context)
+        if context.principal.principal_id == self.access.owner_id:
+            raise AccessDeniedError("The Owner cannot act as requester/preparer in a request requiring independent final approval")
         return self.access.create_approval_request(
             request_id=request_id, action=action, business_id=business_id,
             requester_id=employee_id, preparer_id=employee_id,
@@ -158,8 +160,11 @@ class FoundationApplication:
         self, context: TrustedRequestContext, request_id: str, *,
         approved: bool, reason: str = "",
     ):
+        employee_id = self._trusted_employee_id(context)
+        if context.principal.principal_id == self.access.owner_id:
+            raise AccessDeniedError("The final Owner approver cannot also act as the independent reviewer")
         return self.access.review_approval_request(
-            request_id, reviewer_id=self._trusted_employee_id(context),
+            request_id, reviewer_id=employee_id,
             approved=approved, reason=reason,
         )
 
@@ -174,12 +179,158 @@ class FoundationApplication:
         self, context: TrustedRequestContext, request_id: str, *,
         approved: bool, reason: str = "",
     ):
-        self._trusted_employee_id(context)
+        employee_id = self._trusted_employee_id(context)
         if context.principal.principal_id != self.access.owner_id:
             raise AccessDeniedError("Final approval requires the authenticated enrolled Owner principal")
+        request = self.access._approval_request(request_id)
+        if employee_id in {request.preparer_id, request.reviewer_id}:
+            raise AccessDeniedError("The Owner cannot finally approve a request they prepared or reviewed")
         return self.access.decide_approval_request(
             request_id, approver_id=self.access.owner_id, approved=approved, reason=reason,
         )
+
+    def create_decision_as(
+        self, context: TrustedRequestContext, *, decision_id: str, decision_type: str,
+        scope_key: str, content: str, rationale: str, evidence_refs=(),
+        linked_requirement_ids=(), effective_at=None, expires_at=None, review_at=None,
+        supersedes_decision_id=None,
+    ):
+        employee_id = self._trusted_employee_id(context)
+        if context.principal.principal_id == self.governance.owner_id:
+            raise AccessDeniedError("The Owner cannot prepare a decision they may later finally approve")
+        return self.governance.create_decision(
+            decision_id=decision_id, decision_type=decision_type, scope_key=scope_key,
+            requester_id=employee_id, preparer_id=employee_id, content=content,
+            rationale=rationale, evidence_refs=evidence_refs,
+            linked_requirement_ids=linked_requirement_ids, effective_at=effective_at,
+            expires_at=expires_at, review_at=review_at,
+            supersedes_decision_id=supersedes_decision_id,
+        )
+
+    def transition_decision_as(
+        self, context: TrustedRequestContext, decision_id: str, *,
+        target: str, rationale: str = "",
+    ):
+        employee_id = self._trusted_employee_id(context)
+        record = self.repository.decisions.get(decision_id)
+        if record is None:
+            raise RecordNotFoundError(f"Decision not found: {decision_id}")
+        if context.principal.principal_id == self.governance.owner_id:
+            if target not in {"approved", "rejected"}:
+                raise AccessDeniedError("The Owner trusted entry point is reserved for final decision outcomes")
+            if employee_id in {record.preparer_id, record.reviewer_id}:
+                raise AccessDeniedError("The Owner cannot finally decide a decision they prepared or reviewed")
+            actor_id = self.governance.owner_id
+        else:
+            actor_id = employee_id
+        return self.governance.transition_decision(
+            decision_id, target=target, actor_id=actor_id, rationale=rationale,
+        )
+
+    def create_policy_as_owner(
+        self, context: TrustedRequestContext, *, policy_id: str, title: str,
+        scope_key: str, statement: str, rationale: str, effective_at=None,
+        expires_at=None, review_at=None, supersedes_policy_id=None,
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.governance.owner_id:
+            raise AccessDeniedError("Policy creation requires the authenticated enrolled Owner")
+        return self.governance.create_policy(
+            policy_id=policy_id, title=title, scope_key=scope_key, owner_id=self.governance.owner_id,
+            statement=statement, rationale=rationale, effective_at=effective_at,
+            expires_at=expires_at, review_at=review_at,
+            supersedes_policy_id=supersedes_policy_id,
+        )
+
+    def transition_policy_as_owner(
+        self, context: TrustedRequestContext, policy_id: str, *,
+        target: str, rationale: str = "",
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.governance.owner_id:
+            raise AccessDeniedError("Policy lifecycle changes require the authenticated enrolled Owner")
+        return self.governance.transition_policy(
+            policy_id, target=target, actor_id=self.governance.owner_id, rationale=rationale,
+        )
+
+    def create_permission_definition_as_owner(
+        self, context: TrustedRequestContext, *, permission_id: str,
+        description: str, owner_reserved: bool,
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Permission catalogue changes require the authenticated enrolled Owner")
+        return self.access.create_permission_definition(
+            permission_id=permission_id, description=description,
+            owner_reserved=owner_reserved, actor_id=self.access.owner_id,
+        )
+
+    def transition_permission_definition_as_owner(
+        self, context: TrustedRequestContext, permission_id: str, *,
+        target: str, reason: str = "",
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Permission lifecycle changes require the authenticated enrolled Owner")
+        return self.access.transition_permission_definition(
+            permission_id, target=target, actor_id=self.access.owner_id, reason=reason,
+        )
+
+    def create_authority_rule_as_owner(
+        self, context: TrustedRequestContext, *, rule_id: str, action: str,
+        scope_key: str, approver_type: str = "OWNER_ONLY",
+        independent_review_required: bool = False,
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Approval authority changes require the authenticated enrolled Owner")
+        return self.access.create_authority_rule(
+            rule_id=rule_id, action=action, scope_key=scope_key,
+            approver_type=approver_type,
+            independent_review_required=independent_review_required,
+            actor_id=self.access.owner_id,
+        )
+
+    def transition_authority_rule_as_owner(
+        self, context: TrustedRequestContext, rule_id: str, *,
+        target: str, reason: str = "",
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Approval authority lifecycle changes require the authenticated enrolled Owner")
+        return self.access.transition_authority_rule(
+            rule_id, target=target, actor_id=self.access.owner_id, reason=reason,
+        )
+
+    def grant_role_permission_as_owner(
+        self, context: TrustedRequestContext, *, mapping_id: str, role_id: str,
+        permission: str, scope: Scope,
+    ) -> RolePermissionGrant:
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Role-permission mapping requires the authenticated enrolled Owner")
+        mapping = RolePermissionGrant(mapping_id, role_id, permission, scope, self.access.owner_id)
+        self.access.grant_role_permission(mapping)
+        return mapping
+
+    def grant_business_access_as_owner(
+        self, context: TrustedRequestContext, *, grant_id: str, subject_id: str,
+        permission: str, business_id: str,
+    ) -> PermissionGrant:
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Business access grants require the authenticated enrolled Owner")
+        grant = PermissionGrant(grant_id, subject_id, permission, business_id, self.access.owner_id)
+        self.access.grant_business_access(grant)
+        return grant
+
+    def revoke_business_access_as_owner(
+        self, context: TrustedRequestContext, *, grant_id: str,
+    ) -> None:
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Business access revocation requires the authenticated enrolled Owner")
+        self.access.revoke_business_access(grant_id, self.access.owner_id)
 
     def transition_identity_as_owner(
         self, context: TrustedRequestContext, identity_id: str, *,

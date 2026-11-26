@@ -112,3 +112,13 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - External identity binding and activation changes are Owner-only, audited, and require a pre-existing Active target PrincipalIdentity.
 - Legacy actor-string APIs remain for compatibility/development and are not production entry points. Provider cryptographic verification, session persistence/revocation, API middleware, Owner enrollment/MFA and Telegram pairing remain unimplemented.
 - New integration tests were added but intentionally not run under the agreed batch-testing approach.
+
+
+## Trusted-Context Governance Entry Points and SoD Preservation
+
+- Added context-derived entry points for decision creation/transitions, policy lifecycle, permission catalogue administration, approval-authority rules, role-permission mappings and individual business grants/revocations.
+- Owner-only operations derive Owner authority from an already authenticated principal whose internal principal ID is the registered Owner ID; no caller-supplied actor/approver/owner string is accepted by these entry points.
+- Trusted Owner principals are prevented from creating/preparing approval requests or acting as independent reviewers. Final approval additionally checks that the Owner's linked employee did not prepare or review the request.
+- Decision finalization similarly checks the linked Owner employee against preparer/reviewer records before invoking the Owner-reserved transition.
+- Legacy actor-string methods remain compatibility/development methods and must not be exposed as production API routes. The trusted facade remains an in-process development boundary until provider verification, durable session management, middleware, and Owner enrollment are implemented.
+- Tests covering Owner self-approval and the new trusted governance entry points were added but intentionally not run.

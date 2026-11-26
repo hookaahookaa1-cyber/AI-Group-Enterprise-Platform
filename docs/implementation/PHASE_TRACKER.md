@@ -55,3 +55,6 @@ Trusted identity wiring follow-up: external identity audit event IDs no longer e
 
 
 Trusted context hardening follow-up: authenticated contexts now carry the verified credential expiry and protected facade calls reject expired contexts as well as contexts not issued by the current application instance. Application integration test credentials use a current-time test fixture so they exercise the app boundary rather than an already-expired epoch timestamp. Tests remain intentionally unrun.
+
+
+Trusted governance integration increment: added context-derived decision/policy lifecycle, permission catalogue, authority-rule, role-permission, business grant/revocation entry points. Owner-sensitive operations derive authority only from an authenticated internal principal ID equal to the reserved Owner ID. Added additional SoD guards so an Owner cannot create/prepare or review an approval request they may finally decide, and final approval checks the Owner-linked employee against preparer/reviewer IDs. New tests were added but intentionally not run. Legacy actor-string APIs remain development/compatibility only.

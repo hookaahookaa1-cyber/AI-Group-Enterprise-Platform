@@ -5,7 +5,7 @@ This tracker records actual implementation status. A phase is not complete until
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
-| 1 | Holding Foundation | In Progress — Decision/Policy Registry, operation-level correlation propagation and audit metadata implemented; 36 GitHub Actions tests passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
+| 1 | Holding Foundation | In Progress — Decision/Policy Registry, operation-level correlation propagation and audit metadata implemented; 40 GitHub Actions tests passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
@@ -18,3 +18,6 @@ This tracker records actual implementation status. A phase is not complete until
 For each phase, record: build version, commit SHA, environment, test run IDs, results, defects, accepted risks, evidence links, approver, and date.
 
 Current verified state: Phase 0 Owner gate accepted. Phase 1 now includes registry and organization/workforce persistence plus a Decision Registry, Policy Registry, additive audit timestamp migration and operation-scoped correlation propagation across registry, access and governance events. GitHub Actions push run 45892725420 passed on Python 3.12 with 36 tests. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed. Full phase gate and Owner acceptance remain pending. SQLite remains a development/reference adapter; deployment, production identity and production operation are not claimed.
+
+
+Latest Phase 1 verification increment: queryable audit history now supports correlation ID, resource type and resource ID filters, with persisted chronological retrieval after SQLite reopen. GitHub Actions push run 45895106712 passed on Python 3.12 with 40 tests. Full Phase 1 gate and Owner acceptance remain pending.

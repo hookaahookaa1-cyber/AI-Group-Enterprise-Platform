@@ -50,13 +50,11 @@ class AuditHistoryQueryTests(unittest.TestCase):
             self.app.create_company("C-R", "G-R", "Company")
         self.repository.close()
         reopened = SQLiteRegistryRepository(self.database)
-        try:
-            app = FoundationApplication(reopened)
-            events = app.audit_history(correlation_id="op-reopen")
-            self.assertEqual({"G-R", "C-R"}, {event.resource_id for event in events})
-            self.assertTrue(all(event.occurred_at for event in events))
-        finally:
-            reopened.close()
+        self.repository = reopened
+        app = FoundationApplication(reopened)
+        events = app.audit_history(correlation_id="op-reopen")
+        self.assertEqual({"G-R", "C-R"}, {event.resource_id for event in events})
+        self.assertTrue(all(event.occurred_at for event in events))
 
     def test_unknown_correlation_returns_empty_history(self):
         self.assertEqual((), self.app.audit_history(correlation_id="missing-operation"))

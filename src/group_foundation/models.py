@@ -1,0 +1,86 @@
+"""Core domain records. These are data models, not persistence implementations."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+class AssignmentStatus(StrEnum):
+    DRAFT = "draft"
+    ASSIGNED = "assigned"
+    ACCEPTED = "accepted"
+    IN_PROGRESS = "in_progress"
+    PENDING_REVIEW = "pending_review"
+    PENDING_APPROVAL = "pending_approval"
+    BLOCKED = "blocked"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+@dataclass(frozen=True, slots=True)
+class Scope:
+    group_id: str
+    company_id: str | None = None
+    business_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Group:
+    group_id: str
+    name: str
+
+
+@dataclass(frozen=True, slots=True)
+class Company:
+    company_id: str
+    group_id: str
+    name: str
+    operating_status: str = "planned"
+
+
+@dataclass(frozen=True, slots=True)
+class Business:
+    business_id: str
+    group_id: str
+    company_id: str
+    name: str
+    operating_status: str = "planned"
+
+
+@dataclass(frozen=True, slots=True)
+class LegalEntity:
+    legal_entity_id: str
+    company_id: str
+    registered_name: str
+    jurisdiction: str
+    registration_evidence_ref: str
+
+
+@dataclass(frozen=True, slots=True)
+class Department:
+    department_id: str
+    name: str
+
+
+@dataclass(frozen=True, slots=True)
+class Employee:
+    employee_id: str
+    name: str
+    workforce_type: str = "virtual"
+
+
+@dataclass(frozen=True, slots=True)
+class JobRole:
+    role_id: str
+    title: str
+    department_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class Assignment:
+    assignment_id: str
+    employee_id: str
+    role_id: str
+    scope: Scope
+    status: AssignmentStatus = AssignmentStatus.DRAFT

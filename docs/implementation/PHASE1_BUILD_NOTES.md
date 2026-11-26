@@ -1,6 +1,6 @@
 # Phase 1 — Holding Foundation Build Notes
 
-**Status:** Initial domain layer and registry application committed to the Phase 1 work branch.  
+**Status:** Phase 1 Foundation domain layer and governance increments committed to the dedicated work branch; full phase acceptance remains pending.  
 **Branch:** `phase-1/holding-foundation-domain`  
 **Architecture:** Provider-neutral; no runtime or hosted environment selected.
 
@@ -24,12 +24,12 @@
 - Planned workforce principal identity records are separate from role, assignment and permission records; they contain no credentials or authentication sessions.
 - Decision Registry and Policy Registry persist scoped records with evidence references, linked requirement IDs, requester/preparer/reviewer/approver fields, rationale, effective/expiry/review dates and supersession references. Decision lifecycle transitions are distinct from approval workflow records; final approve/reject transitions and policy lifecycle changes require Owner authority.
 - Audit events carry UTC occurrence timestamps and correlation IDs for new governance events. SQLite applies additive schema migration and backfills timestamps for legacy audit rows without discarding existing events.
-- Governance tests cover lifecycle separation, Owner controls, scope validation, SQLite reopen durability, audit metadata, legacy schema migration and transaction rollback.
+- Governance tests cover lifecycle separation, Owner controls, scope validation, versioned supersession rules, SQLite reopen durability, audit metadata, legacy schema migration and transaction rollback.
 
 **Governance increment GitHub Actions verification**
-- Push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45884564486 — passed.
-- Pull request run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45884573148 — passed.
-- Runtime: Python 3.12; 32 tests passed, 0 failures, 0 errors.
+- Push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45884838643 — passed.
+- Pull request run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45884844895 — passed.
+- Runtime: Python 3.12; 33 tests passed, 0 failures, 0 errors.
 - This remains a local SQLite development/reference implementation, not a production System of Record or deployed service.
 
 **Current boundaries**

@@ -114,3 +114,16 @@
 - GitHub Actions push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45895854198 — passed.
 - Runtime: Python 3.12; 45 tests passed, 0 failures, 0 errors.
 - Production identity assurance is still pending: actor_id is not yet derived from an authenticated session or identity provider.
+
+
+## Workforce Identity Lifecycle and Access Revocation
+
+- Added provider-neutral identity lifecycle states: Planned → Provisioned → Active → Suspended → Revoked, with controlled reactivation from Suspended and no transition out of Revoked.
+- Lifecycle changes require Owner authority; suspension and revocation require a reason.
+- Suspension/revocation automatically revoke all active permission grants for the employee principal and write audit events.
+- Suspended/revoked principals cannot obtain new business grants and are denied access even if a stale grant exists.
+- Reactivation does not restore previously revoked grants; a new explicit Owner grant is required.
+- SQLite persistence supports identity status updates and survives repository reopen.
+- Regression tests cover lifecycle state transitions, invalid transitions, Owner-only authority, automatic grant revocation, no grant restoration, blocked new grants/access, audit evidence and persistence.
+- Latest GitHub Actions run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45896703766 — Python 3.12, **50 tests passed**, 0 failures, 0 errors.
+- Production authentication and trusted identity derivation remain pending; application-supplied actor IDs are not a production security boundary.

@@ -1,3 +1,4 @@
+from permission_fixtures import seed_permission_catalogue
 import sqlite3
 import tempfile
 import unittest

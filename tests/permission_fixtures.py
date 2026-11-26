@@ -31,7 +31,7 @@ def seed_permission_catalogue(app):
                     rule_id=rule_id, action=permission_id,
                     scope_key=f"business:{business_id}",
                     approver_type="OWNER_ONLY",
-                    independent_review_required=True, actor_id="OWNER",
+                    independent_review_required=False, actor_id="OWNER",
                 )
                 app.transition_authority_rule(
                     rule_id, target="active", actor_id="OWNER",

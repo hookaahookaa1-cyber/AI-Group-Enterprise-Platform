@@ -17,13 +17,13 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
             database = Path(directory) / "phase1-acceptance.sqlite3"
             repository = SQLiteRegistryRepository(database)
             app = FoundationApplication(repository)
-            seed_permission_catalogue(app)
 
             # One organizational company, two distinct operating businesses.
             app.create_group("GRP-ACCEPT", "Acceptance Group")
             app.create_company("CMP-ACCEPT", "GRP-ACCEPT", "Acceptance Company")
             app.create_business("BUS-A", "GRP-ACCEPT", "CMP-ACCEPT", "Business A")
             app.create_business("BUS-B", "GRP-ACCEPT", "CMP-ACCEPT", "Business B")
+            seed_permission_catalogue(app)
             seed_approved_central_organization(app, "GRP-ACCEPT")
             app.create_assignment(
                 "ASN-EMP002-BUSA", "EMP-002", "ROLE-EMP-002-DEP-001",

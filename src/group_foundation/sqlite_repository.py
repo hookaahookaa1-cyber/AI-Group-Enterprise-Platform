@@ -15,7 +15,7 @@ from .errors import DuplicateRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus)
 from .repository import (
-    ApprovalRecord, AuditEvent, InMemoryRegistryRepository, PermissionGrant, RolePermissionGrant,
+    ApprovalRecord, ApprovalRequest, AuditEvent, InMemoryRegistryRepository, PermissionGrant, RolePermissionGrant,
 )
 
 
@@ -103,6 +103,23 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 business_id TEXT NOT NULL,
                 approved_by TEXT NOT NULL,
                 active INTEGER NOT NULL,
+                FOREIGN KEY(business_id) REFERENCES businesses(business_id)
+            );
+            CREATE TABLE IF NOT EXISTS approval_requests (
+                request_id TEXT PRIMARY KEY,
+                action TEXT NOT NULL,
+                scope_key TEXT NOT NULL,
+                business_id TEXT NOT NULL,
+                requester_id TEXT NOT NULL,
+                preparer_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                reviewer_id TEXT,
+                reviewer_outcome TEXT,
+                approver_id TEXT,
+                decision_reason TEXT NOT NULL,
+                evidence_refs TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
                 FOREIGN KEY(business_id) REFERENCES businesses(business_id)
             );
             CREATE TABLE IF NOT EXISTS approvals (
@@ -328,6 +345,16 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         for row in self._connection.execute("SELECT * FROM permission_grants"):
             item = PermissionGrant(row["grant_id"], row["subject_id"], row["permission"], row["business_id"], row["approved_by"], bool(row["active"]))
             self.grants[item.grant_id] = item
+        for row in self._connection.execute("SELECT * FROM approval_requests"):
+            item = ApprovalRequest(
+                row["request_id"], row["action"], row["scope_key"],
+                row["requester_id"], row["preparer_id"],
+                ApprovalRequestStatus(row["status"]), row["reviewer_id"],
+                row["reviewer_outcome"], row["approver_id"], row["decision_reason"],
+                tuple(filter(None, row["evidence_refs"].split(chr(10)))),
+                row["created_at"], row["updated_at"],
+            )
+            self.approval_requests[item.request_id] = item
         for row in self._connection.execute("SELECT * FROM approvals"):
             item = ApprovalRecord(row["approval_id"], row["action"], row["scope_key"], row["approver_id"], bool(row["approved"]), row["preparer_id"], row["reviewer_id"])
             self.approvals[item.approval_id] = item
@@ -540,6 +567,38 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         if cursor.rowcount == 0:
             raise RecordNotFoundError(f"Grant not found: {grant_id}")
         super().revoke_grant(grant_id)
+
+    def add_approval_request(self, request: ApprovalRequest) -> None:
+        business_id = request.scope_key.removeprefix("business:")
+        try:
+            self._connection.execute(
+                """INSERT INTO approval_requests
+                   (request_id, action, scope_key, business_id, requester_id, preparer_id,
+                    status, reviewer_id, reviewer_outcome, approver_id, decision_reason,
+                    evidence_refs, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (request.request_id, request.action, request.scope_key, business_id,
+                 request.requester_id, request.preparer_id, request.status.value,
+                 request.reviewer_id, request.reviewer_outcome, request.approver_id,
+                 request.decision_reason, chr(10).join(request.evidence_refs),
+                 request.created_at, request.updated_at),
+            )
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, request.request_id)
+        super().add_approval_request(request)
+
+    def update_approval_request(self, request: ApprovalRequest) -> None:
+        cursor = self._connection.execute(
+            """UPDATE approval_requests SET status = ?, reviewer_id = ?,
+               reviewer_outcome = ?, approver_id = ?, decision_reason = ?,
+               evidence_refs = ?, updated_at = ? WHERE request_id = ?""",
+            (request.status.value, request.reviewer_id, request.reviewer_outcome,
+             request.approver_id, request.decision_reason,
+             chr(10).join(request.evidence_refs), request.updated_at, request.request_id),
+        )
+        if cursor.rowcount == 0:
+            raise RecordNotFoundError(f"Approval request not found: {request.request_id}")
+        super().update_approval_request(request)
 
     def add_approval(self, approval: ApprovalRecord) -> None:
         business_id = approval.scope_key.removeprefix("business:")

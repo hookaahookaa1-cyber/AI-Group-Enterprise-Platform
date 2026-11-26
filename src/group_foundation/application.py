@@ -324,6 +324,26 @@ class FoundationApplication:
         self.access.grant_business_access(grant)
         return grant
 
+    def revoke_role_permission_as_owner(
+        self, context: TrustedRequestContext, *, mapping_id: str,
+    ) -> None:
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Role-permission revocation requires the authenticated enrolled Owner")
+        self.access.revoke_role_permission(mapping_id, self.access.owner_id)
+
+    def audit_history_as_owner(
+        self, context: TrustedRequestContext, *, correlation_id: str | None = None,
+        resource_type: str | None = None, resource_id: str | None = None,
+    ):
+        self._trusted_employee_id(context)
+        if context.principal.principal_id != self.access.owner_id:
+            raise AccessDeniedError("Audit history access requires the authenticated enrolled Owner")
+        return self.audit_history(
+            correlation_id=correlation_id, resource_type=resource_type,
+            resource_id=resource_id,
+        )
+
     def revoke_business_access_as_owner(
         self, context: TrustedRequestContext, *, grant_id: str,
     ) -> None:

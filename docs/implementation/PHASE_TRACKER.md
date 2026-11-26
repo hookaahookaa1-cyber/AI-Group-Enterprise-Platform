@@ -58,3 +58,6 @@ Trusted context hardening follow-up: authenticated contexts now carry the verifi
 
 
 Trusted governance integration increment: added context-derived decision/policy lifecycle, permission catalogue, authority-rule, role-permission, business grant/revocation entry points. Owner-sensitive operations derive authority only from an authenticated internal principal ID equal to the reserved Owner ID. Added additional SoD guards so an Owner cannot create/prepare or review an approval request they may finally decide, and final approval checks the Owner-linked employee against preparer/reviewer IDs. New tests were added but intentionally not run. Legacy actor-string APIs remain development/compatibility only.
+
+
+Trusted administrative coverage follow-up: added Owner-context-only role-permission revocation and filtered audit-history access. No caller-supplied actor identity is accepted; delegated audit-reader authority remains unconfigured. Tests are included in the pending batch and were not run.

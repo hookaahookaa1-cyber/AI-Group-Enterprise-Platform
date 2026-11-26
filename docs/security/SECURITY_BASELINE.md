@@ -122,3 +122,11 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Decision finalization similarly checks the linked Owner employee against preparer/reviewer records before invoking the Owner-reserved transition.
 - Legacy actor-string methods remain compatibility/development methods and must not be exposed as production API routes. The trusted facade remains an in-process development boundary until provider verification, durable session management, middleware, and Owner enrollment are implemented.
 - Tests covering Owner self-approval and the new trusted governance entry points were added but intentionally not run.
+
+
+## Trusted Owner Administrative Coverage
+
+- Added trusted-context Owner-only entry points for role-permission mapping revocation and filtered audit-history access.
+- These administrative reads/writes derive Owner authority from the authenticated enrolled Owner principal and do not accept caller-supplied actor IDs.
+- Audit-history access is not exposed through the trusted facade to non-Owner principals in this increment; finer delegated audit permissions remain a governed future decision.
+- Tests for this final wrapper increment are included in the Phase 1 batch and intentionally not run.

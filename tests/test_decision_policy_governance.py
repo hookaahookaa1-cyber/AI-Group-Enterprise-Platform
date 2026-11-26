@@ -1,0 +1,113 @@
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from group_foundation.application import FoundationApplication
+from group_foundation.errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
+from group_foundation.governance import DecisionStatus, PolicyStatus
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+
+class DecisionPolicyGovernanceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / "governance.sqlite3"
+        self.repository = SQLiteRegistryRepository(self.path)
+        self.app = FoundationApplication(self.repository)
+        self.app.create_group("G-1", "Group")
+        self.app.create_company("C-1", "G-1", "Company")
+        self.app.create_business("B-1", "G-1", "C-1", "Business")
+
+    def tearDown(self):
+        self.repository.close()
+        self.temp.cleanup()
+
+    def test_decision_lifecycle_is_separate_from_approval_workflow(self):
+        record = self.app.create_decision(
+            decision_id="DEC-1", decision_type="operating",
+            scope_key="business:B-1", requester_id="EMP-1", preparer_id="EMP-2",
+            content="Adopt process X", rationale="Improves control",
+            evidence_refs=("evidence://one",), linked_requirement_ids=("REQ-X",),
+        )
+        self.assertEqual(DecisionStatus.DRAFT, record.status)
+        submitted = self.app.transition_decision("DEC-1", target="submitted", actor_id="EMP-2")
+        reviewed = self.app.transition_decision("DEC-1", target="under_review", actor_id="EMP-3")
+        self.assertEqual("EMP-3", reviewed.reviewer_id)
+        with self.assertRaises(AccessDeniedError):
+            self.app.transition_decision("DEC-1", target="approved", actor_id="EMP-3")
+        approved = self.app.transition_decision(
+            "DEC-1", target="approved", actor_id="OWNER", rationale="Approved"
+        )
+        self.assertEqual(DecisionStatus.APPROVED, approved.status)
+        self.assertEqual("OWNER", approved.approver_id)
+        self.assertEqual(1, approved.version)
+
+    def test_invalid_transition_and_missing_scope_are_rejected(self):
+        with self.assertRaises(RecordNotFoundError):
+            self.app.create_decision(
+                decision_id="DEC-X", decision_type="x", scope_key="business:MISSING",
+                requester_id="A", preparer_id="B", content="x", rationale="x",
+            )
+        self.app.create_decision(
+            decision_id="DEC-2", decision_type="x", scope_key="group:G-1",
+            requester_id="A", preparer_id="B", content="x", rationale="x",
+        )
+        with self.assertRaises(InvalidRecordError):
+            self.app.transition_decision("DEC-2", target="approved", actor_id="OWNER")
+
+    def test_policy_owner_control_and_lifecycle(self):
+        self.app.create_policy(
+            policy_id="POL-1", title="Access Policy", scope_key="group:G-1",
+            owner_id="EMP-001", statement="Least privilege", rationale="Security baseline",
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.transition_policy("POL-1", target="active", actor_id="EMP-001")
+        active = self.app.transition_policy("POL-1", target="active", actor_id="OWNER")
+        self.assertEqual(PolicyStatus.ACTIVE, active.status)
+        inactive = self.app.transition_policy(
+            "POL-1", target="inactive", actor_id="OWNER", rationale="Review required"
+        )
+        self.assertEqual(PolicyStatus.INACTIVE, inactive.status)
+
+    def test_decisions_policies_and_audit_metadata_survive_reopen(self):
+        self.app.create_decision(
+            decision_id="DEC-3", decision_type="strategy", scope_key="business:B-1",
+            requester_id="A", preparer_id="B", content="Decision content", rationale="Reason",
+            evidence_refs=("ref-1", "ref-2"), linked_requirement_ids=("TR-1",),
+        )
+        self.app.create_policy(
+            policy_id="POL-3", title="Data Handling", scope_key="company:C-1",
+            owner_id="EMP-3", statement="Protect data", rationale="Governance",
+        )
+        self.app.transition_policy("POL-3", target="active", actor_id="OWNER")
+        events = self.repository.audit_events
+        self.assertTrue(all(event.occurred_at for event in events))
+        self.assertTrue(all(event.correlation_id for event in events if event.action.startswith(("decision.", "policy."))))
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(self.path)
+        self.app = FoundationApplication(self.repository)
+        decision = self.repository.decisions["DEC-3"]
+        self.assertEqual(("ref-1", "ref-2"), decision.evidence_refs)
+        self.assertEqual(("TR-1",), decision.linked_requirement_ids)
+        self.assertEqual(PolicyStatus.ACTIVE, self.repository.policies["POL-3"].status)
+        governance_events = [e for e in self.repository.audit_events if e.action.startswith(("decision.", "policy."))]
+        self.assertGreaterEqual(len(governance_events), 3)
+        self.assertTrue(all(e.occurred_at and e.correlation_id for e in governance_events))
+
+    def test_failed_transaction_rolls_back_governance_and_audit(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            with self.repository.transaction():
+                self.app.create_decision(
+                    decision_id="DEC-ROLLBACK", decision_type="x", scope_key="business:B-1",
+                    requester_id="A", preparer_id="B", content="x", rationale="x",
+                )
+                self.repository._connection.execute(
+                    "INSERT INTO decisions (decision_id) VALUES (?)", ("DEC-ROLLBACK",)
+                )
+        self.assertNotIn("DEC-ROLLBACK", self.repository.decisions)
+        self.assertFalse(any(e.resource_id == "DEC-ROLLBACK" for e in self.repository.audit_events))
+
+
+if __name__ == "__main__":
+    unittest.main()

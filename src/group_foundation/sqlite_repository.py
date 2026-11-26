@@ -13,7 +13,7 @@ from typing import Iterator
 
 from .errors import DuplicateRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceRecord, EvidenceStatus)
 from .repository import (
     ApprovalRecord, ApprovalRequest, AuditEvent, InMemoryRegistryRepository, PermissionGrant, RolePermissionGrant,
 )
@@ -126,6 +126,23 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
                 FOREIGN KEY(business_id) REFERENCES businesses(business_id)
+            );
+            CREATE TABLE IF NOT EXISTS evidence_records (
+                evidence_id TEXT PRIMARY KEY,
+                evidence_ref TEXT NOT NULL UNIQUE,
+                resource_type TEXT NOT NULL,
+                resource_id TEXT NOT NULL,
+                filename TEXT NOT NULL,
+                declared_media_type TEXT NOT NULL,
+                size_bytes INTEGER NOT NULL CHECK(size_bytes > 0),
+                sha256 TEXT NOT NULL,
+                storage_key TEXT NOT NULL UNIQUE,
+                uploaded_by TEXT NOT NULL,
+                status TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                verified_at TEXT,
+                verification_note TEXT NOT NULL,
+                FOREIGN KEY(uploaded_by) REFERENCES employees(employee_id)
             );
             CREATE TABLE IF NOT EXISTS approvals (
                 approval_id TEXT PRIMARY KEY,
@@ -360,6 +377,15 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 row["created_at"], row["updated_at"],
             )
             self.approval_requests[item.request_id] = item
+        for row in self._connection.execute("SELECT * FROM evidence_records"):
+            item = EvidenceRecord(
+                row["evidence_id"], row["evidence_ref"], row["resource_type"],
+                row["resource_id"], row["filename"], row["declared_media_type"],
+                row["size_bytes"], row["sha256"], row["storage_key"],
+                row["uploaded_by"], EvidenceStatus(row["status"]),
+                row["created_at"], row["verified_at"], row["verification_note"],
+            )
+            self.evidence_records[item.evidence_id] = item
         for row in self._connection.execute("SELECT * FROM approvals"):
             item = ApprovalRecord(row["approval_id"], row["action"], row["scope_key"], row["approver_id"], bool(row["approved"]), row["preparer_id"], row["reviewer_id"])
             self.approvals[item.approval_id] = item
@@ -604,6 +630,30 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         if cursor.rowcount == 0:
             raise RecordNotFoundError(f"Approval request not found: {request.request_id}")
         super().update_approval_request(request)
+
+    def add_evidence_record(self, record: EvidenceRecord) -> None:
+        try:
+            self._connection.execute(
+                """INSERT INTO evidence_records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (record.evidence_id, record.evidence_ref, record.resource_type,
+                 record.resource_id, record.filename, record.declared_media_type,
+                 record.size_bytes, record.sha256, record.storage_key, record.uploaded_by,
+                 record.status.value, record.created_at, record.verified_at,
+                 record.verification_note),
+            )
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, record.evidence_id)
+        super().add_evidence_record(record)
+
+    def update_evidence_record(self, record: EvidenceRecord) -> None:
+        cursor = self._connection.execute(
+            """UPDATE evidence_records SET status = ?, verified_at = ?,
+               verification_note = ? WHERE evidence_id = ?""",
+            (record.status.value, record.verified_at, record.verification_note, record.evidence_id),
+        )
+        if cursor.rowcount == 0:
+            raise RecordNotFoundError(f"Evidence record not found: {record.evidence_id}")
+        super().update_evidence_record(record)
 
     def add_approval(self, approval: ApprovalRecord) -> None:
         business_id = approval.scope_key.removeprefix("business:")

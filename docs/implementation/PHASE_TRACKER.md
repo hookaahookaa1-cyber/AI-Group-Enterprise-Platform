@@ -5,7 +5,7 @@ This tracker records actual implementation status. A phase is not complete until
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
-| 1 | Holding Foundation | In Progress — Decision/Policy Registry, operation-level correlation propagation and audit metadata implemented; 40 GitHub Actions tests passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
+| 1 | Holding Foundation | In Progress — registry, governance, identity lifecycle, assignment-aware authorization and audit controls implemented; latest 52 GitHub Actions tests passed | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
@@ -30,3 +30,6 @@ Latest Phase 1 security increment: decision workflow now enforces separation bet
 
 
 Latest Phase 1 increment: provider-neutral workforce identity lifecycle (Planned/Provisioned/Active/Suspended/Revoked), Owner-controlled transitions, reasoned suspension/revocation, automatic revocation of active business grants, denial of access/new grants for suspended or revoked identities, and durable SQLite status updates. Latest CI run 45896703766 passed on Python 3.12 with 50 tests. Production authentication/trusted principal derivation and full Owner acceptance remain pending.
+
+
+Latest Phase 1 authorization increment: grant creation now requires a registered employee and a qualifying active assignment whose group/company/business scope covers the target business; authorization rechecks the assignment and role record on every access. Owner approval remains independent and cannot bypass assignment scope. GitHub Actions run 45897492545 passed on Python 3.12 with 52 tests. Permission-by-role mapping remains an explicit open RBAC item because no governed permission matrix has yet been defined; production authentication and full Phase 1 Owner acceptance remain pending.

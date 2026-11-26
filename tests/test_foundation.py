@@ -38,6 +38,18 @@ class FoundationTests(unittest.TestCase):
             self.access.transition_permission_definition(
                 permission, target="active", actor_id="OWNER",
             )
+            if reserved:
+                for business_id in ("BUS-A", "BUS-B"):
+                    rule_id = f"AR-{permission}-{business_id}"
+                    self.access.create_authority_rule(
+                        rule_id=rule_id, action=permission,
+                        scope_key=f"business:{business_id}",
+                        approver_type="OWNER_ONLY",
+                        independent_review_required=True, actor_id="OWNER",
+                    )
+                    self.access.transition_authority_rule(
+                        rule_id, target="active", actor_id="OWNER",
+                    )
         for role_id in ("ROLE-002", "ROLE-003"):
             for permission in ("business:read", "finance.commit", "legal.execute",
                                "contract.bind", "subscription.activate",

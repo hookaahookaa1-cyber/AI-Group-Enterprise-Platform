@@ -56,7 +56,7 @@
 - Added tests for reopen durability of departments, employees, roles, assignments, planned workforce identities and reporting relationships.
 - Added tests for atomic rollback of a failed baseline seed, self-reporting rejection and database-level assignment scope integrity.
 - Added an integrated Phase 1 acceptance scenario covering one company/two businesses, a Business A-scoped employee assignment, default isolation from Business B, separately approved/revoked cross-business access, Owner-reserved action approval, audit history and no fabricated Legal Entity.
-- GitHub Actions push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880569898 — passed, Python 3.12, 26 tests.
-- GitHub Actions pull request run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880578276 — passed, Python 3.12, 26 tests.
+- Latest GitHub Actions push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880712601 — passed, Python 3.12, 26 tests.
+- Latest GitHub Actions pull request run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45880719096 — passed, Python 3.12, 26 tests.
 - The 26-test suite includes organization persistence, registry audit and the integrated Phase 1 acceptance scenario.
 - No deployment or production operation is claimed, and full Phase 1 acceptance remains pending.

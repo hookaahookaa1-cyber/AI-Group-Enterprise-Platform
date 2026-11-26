@@ -1,0 +1,126 @@
+"""Repository contracts and in-memory reference implementation.
+
+The in-memory implementation is for unit tests and early domain validation only.
+It is not durable storage and must not be used as a production system of record.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Protocol
+
+from .models import Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity
+
+
+@dataclass(frozen=True, slots=True)
+class PermissionGrant:
+    grant_id: str
+    subject_id: str
+    permission: str
+    business_id: str
+    approved_by: str
+    active: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalRecord:
+    approval_id: str
+    action: str
+    scope_key: str
+    approver_id: str
+    approved: bool
+
+
+@dataclass(frozen=True, slots=True)
+class AuditEvent:
+    event_id: str
+    actor_id: str
+    action: str
+    resource_type: str
+    resource_id: str
+    scope_key: str
+    outcome: str
+    reason: str = ""
+
+
+class RegistryRepository(Protocol):
+    def add_group(self, record: Group) -> None: ...
+    def add_company(self, record: Company) -> None: ...
+    def add_business(self, record: Business) -> None: ...
+    def add_legal_entity(self, record: LegalEntity) -> None: ...
+    def add_department(self, record: Department) -> None: ...
+    def add_employee(self, record: Employee) -> None: ...
+    def add_role(self, record: JobRole) -> None: ...
+    def add_assignment(self, record: Assignment) -> None: ...
+    def get_business(self, business_id: str) -> Business | None: ...
+
+
+class InMemoryRegistryRepository:
+    """Simple deterministic adapter; replace through the protocol in later phases."""
+
+    def __init__(self) -> None:
+        self.groups: dict[str, Group] = {}
+        self.companies: dict[str, Company] = {}
+        self.businesses: dict[str, Business] = {}
+        self.legal_entities: dict[str, LegalEntity] = {}
+        self.departments: dict[str, Department] = {}
+        self.employees: dict[str, Employee] = {}
+        self.roles: dict[str, JobRole] = {}
+        self.assignments: dict[str, Assignment] = {}
+        self.grants: dict[str, PermissionGrant] = {}
+        self.approvals: dict[str, ApprovalRecord] = {}
+        self.audit_events: list[AuditEvent] = []
+
+    @staticmethod
+    def _add(records: dict, key: str, record: object) -> None:
+        if key in records:
+            from .errors import DuplicateRecordError
+            raise DuplicateRecordError(f"Record already exists: {key}")
+        records[key] = record
+
+    def add_group(self, record: Group) -> None:
+        self._add(self.groups, record.group_id, record)
+
+    def add_company(self, record: Company) -> None:
+        self._add(self.companies, record.company_id, record)
+
+    def add_business(self, record: Business) -> None:
+        self._add(self.businesses, record.business_id, record)
+
+    def add_legal_entity(self, record: LegalEntity) -> None:
+        self._add(self.legal_entities, record.legal_entity_id, record)
+
+    def add_department(self, record: Department) -> None:
+        self._add(self.departments, record.department_id, record)
+
+    def add_employee(self, record: Employee) -> None:
+        self._add(self.employees, record.employee_id, record)
+
+    def add_role(self, record: JobRole) -> None:
+        self._add(self.roles, record.role_id, record)
+
+    def add_assignment(self, record: Assignment) -> None:
+        self._add(self.assignments, record.assignment_id, record)
+
+    def get_business(self, business_id: str) -> Business | None:
+        return self.businesses.get(business_id)
+
+    def add_grant(self, grant: PermissionGrant) -> None:
+        self._add(self.grants, grant.grant_id, grant)
+
+    def revoke_grant(self, grant_id: str) -> None:
+        from dataclasses import replace
+        from .errors import RecordNotFoundError
+        grant = self.grants.get(grant_id)
+        if grant is None:
+            raise RecordNotFoundError(f"Grant not found: {grant_id}")
+        self.grants[grant_id] = replace(grant, active=False)
+
+    def add_approval(self, approval: ApprovalRecord) -> None:
+        self._add(self.approvals, approval.approval_id, approval)
+
+    def append_audit(self, event: AuditEvent) -> None:
+        if any(existing.event_id == event.event_id for existing in self.audit_events):
+            from .errors import DuplicateRecordError
+            raise DuplicateRecordError(f"Audit event already exists: {event.event_id}")
+        self.audit_events.append(event)

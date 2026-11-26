@@ -6,7 +6,7 @@ The in-memory adapter is intentionally explicit and development-only.
 
 from __future__ import annotations
 
-from .models import Business, Company, Group, LegalEntity
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, Scope)
 from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRepository
 from .services import AccessController, RegistryService
 
@@ -73,6 +73,49 @@ class FoundationApplication:
             if (group_id is None or business.group_id == group_id)
             and (company_id is None or business.company_id == company_id)
         )
+
+    def create_department(self, department_id: str, name: str) -> Department:
+        record = Department(department_id, name)
+        self.registry.register_department(record)
+        return record
+
+    def create_employee(self, employee_id: str, name: str, workforce_type: str = "virtual") -> Employee:
+        record = Employee(employee_id, name, workforce_type)
+        self.registry.register_employee(record)
+        return record
+
+    def create_role(self, role_id: str, title: str, department_id: str | None = None) -> JobRole:
+        record = JobRole(role_id, title, department_id)
+        self.registry.register_role(record)
+        return record
+
+    def create_assignment(
+        self, assignment_id: str, employee_id: str, role_id: str, scope: Scope,
+        status=None,
+    ) -> Assignment:
+        from .models import AssignmentStatus
+        record = Assignment(assignment_id, employee_id, role_id, scope,
+                            AssignmentStatus.DRAFT if status is None else AssignmentStatus(status))
+        self.registry.register_assignment(record)
+        return record
+
+    def create_identity(
+        self, identity_id: str, employee_id: str, principal_type: str = "virtual_agent",
+        status: str = "planned",
+    ) -> PrincipalIdentity:
+        record = PrincipalIdentity(identity_id, employee_id, principal_type, status)
+        self.registry.register_identity(record)
+        return record
+
+    def create_reporting_relationship(
+        self, relationship_id: str, manager_employee_id: str, report_employee_id: str,
+        group_id: str, relationship_type: str = "reports_to",
+    ) -> ReportingRelationship:
+        record = ReportingRelationship(
+            relationship_id, manager_employee_id, report_employee_id, group_id, relationship_type
+        )
+        self.registry.register_reporting_relationship(record)
+        return record
 
     def grant_business_access(
         self, *, grant_id: str, subject_id: str, permission: str,

@@ -7,13 +7,13 @@ The in-memory adapter is intentionally explicit and development-only.
 from __future__ import annotations
 
 from .models import Business, Company, Group, LegalEntity
-from .repository import InMemoryRegistryRepository, PermissionGrant
+from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRepository
 from .services import AccessController, RegistryService
 
 
 class FoundationApplication:
-    def __init__(self, repository: InMemoryRegistryRepository | None = None) -> None:
-        self.repository = repository or InMemoryRegistryRepository()
+    def __init__(self, repository: RegistryRepository | None = None) -> None:
+        self.repository = repository if repository is not None else InMemoryRegistryRepository()
         self.registry = RegistryService(self.repository)
         self.access = AccessController(self.repository)
 

@@ -4,8 +4,8 @@ This tracker records actual implementation status. A phase is not complete until
 
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
-| 0 | Specification & Governance Lock | **Accepted by Owner — Gate Closed** | Source-derived traceability and conflict log prepared; Owner acceptance received |
-| 1 | Holding Foundation | **In Progress — Initial Domain Layer Committed** | Test company/business created; isolation and authority controls demonstrated; full Phase 1 acceptance evidence approved |
+| 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
+| 1 | Holding Foundation | In Progress — Initial Domain Layer Committed; 9 Unit Tests Passed | Full test company/business demonstration; isolation and authority controls; persistence and full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
@@ -15,7 +15,6 @@ This tracker records actual implementation status. A phase is not complete until
 | 8 | Expansion & Continuous Improvement | Not Started | Controlled expansion after launch |
 
 ## Build Evidence
-
 For each phase, record: build version, commit SHA, environment, test run IDs, results, defects, accepted risks, evidence links, approver, and date.
 
-**Current verified state:** Phase 0 Owner gate accepted. Phase 1 source files and automated tests are committed to the dedicated work branch. Test execution, persistence, deployment and production operation are not claimed.
+Current verified state: Phase 0 Owner gate accepted. Phase 1 initial source files are committed on a dedicated branch. GitHub Actions run 45876946208 executed PYTHONPATH=src python -m unittest discover -s tests -v on Python 3.12; all 9 tests passed. Persistence, deployment and production operation are not claimed.

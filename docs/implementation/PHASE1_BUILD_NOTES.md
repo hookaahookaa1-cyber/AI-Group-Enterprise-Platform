@@ -22,6 +22,19 @@
 - Deterministic seeding of the approved nine departments and eight central virtual employees, preserving the distinct temporary multi-assignments for EMP-003 and EMP-006.
 - Separate reporting-relationship records for the approved CEO-to-director reporting baseline.
 - Planned workforce principal identity records are separate from role, assignment and permission records; they contain no credentials or authentication sessions.
+- Decision Registry and Policy Registry now persist versioned, scoped records with evidence references, linked requirement IDs, accountable requester/preparer/reviewer/approver fields, rationale, effective/expiry/review dates and supersession references. Decision lifecycle transitions are distinct from approval workflow records; final approve/reject transitions and policy lifecycle changes require Owner authority.
+- Audit events now carry UTC occurrence timestamps and correlation IDs for new governance events. SQLite applies additive schema migration and backfills timestamps for legacy audit rows without discarding existing events.
+- Governance tests cover lifecycle separation, Owner controls, scope validation, SQLite reopen durability, audit metadata, legacy schema migration and transaction rollback.
+
+**Governance increment GitHub Actions verification**
+- Push run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45884564486 — passed.
+- Pull request run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45884573148 — passed.
+- Runtime: Python 3.12; 32 tests passed, 0 failures, 0 errors.
+- This remains a local SQLite development/reference implementation, not a production System of Record or deployed service.
+**Current boundaries**
+- Authentication provider, production database, API framework, hosting and deployment remain undecided/unimplemented.
+- Full Phase 1 acceptance and Owner gate approval remain pending.
+undefined
 
 ## Deliberate boundaries
 

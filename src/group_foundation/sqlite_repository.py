@@ -13,9 +13,9 @@ from typing import Iterator
 
 from .errors import DuplicateRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, Scope)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, Scope)
 from .repository import (
-    ApprovalRecord, AuditEvent, InMemoryRegistryRepository, PermissionGrant,
+    ApprovalRecord, AuditEvent, InMemoryRegistryRepository, PermissionGrant, RolePermissionGrant,
 )
 
 
@@ -65,6 +65,20 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 jurisdiction TEXT NOT NULL,
                 registration_evidence_ref TEXT NOT NULL,
                 FOREIGN KEY(company_id) REFERENCES companies(company_id)
+            );
+            CREATE TABLE IF NOT EXISTS role_permission_grants (
+                mapping_id TEXT PRIMARY KEY,
+                role_id TEXT NOT NULL,
+                permission TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT,
+                approved_by TEXT NOT NULL,
+                active INTEGER NOT NULL,
+                FOREIGN KEY(role_id) REFERENCES job_roles(role_id),
+                FOREIGN KEY(group_id) REFERENCES groups(group_id),
+                FOREIGN KEY(company_id) REFERENCES companies(company_id),
+                FOREIGN KEY(business_id) REFERENCES businesses(business_id)
             );
             CREATE TABLE IF NOT EXISTS permission_grants (
                 grant_id TEXT PRIMARY KEY,
@@ -215,6 +229,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 self.identities.clear()
                 self.reporting_relationships.clear()
                 self.grants.clear()
+                self.role_permissions.clear()
                 self.approvals.clear()
                 self.audit_events.clear()
                 self.decisions.clear()
@@ -265,6 +280,13 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 row["group_id"], row["relationship_type"], bool(row["active"]),
             )
             self.reporting_relationships[item.relationship_id] = item
+        for row in self._connection.execute("SELECT * FROM role_permission_grants"):
+            item = RolePermissionGrant(
+                row["mapping_id"], row["role_id"], row["permission"],
+                Scope(row["group_id"], row["company_id"], row["business_id"]),
+                row["approved_by"], bool(row["active"]),
+            )
+            self.role_permissions[item.mapping_id] = item
         for row in self._connection.execute("SELECT * FROM permission_grants"):
             item = PermissionGrant(row["grant_id"], row["subject_id"], row["permission"], row["business_id"], row["approved_by"], bool(row["active"]))
             self.grants[item.grant_id] = item
@@ -393,6 +415,27 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         except sqlite3.IntegrityError as error:
             self._raise_integrity(error, record.relationship_id)
         super().add_reporting_relationship(record)
+
+    def add_role_permission(self, mapping: RolePermissionGrant) -> None:
+        try:
+            self._connection.execute(
+                "INSERT INTO role_permission_grants VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (mapping.mapping_id, mapping.role_id, mapping.permission,
+                 mapping.scope.group_id, mapping.scope.company_id,
+                 mapping.scope.business_id, mapping.approved_by, int(mapping.active)),
+            )
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, mapping.mapping_id)
+        super().add_role_permission(mapping)
+
+    def revoke_role_permission(self, mapping_id: str) -> None:
+        cursor = self._connection.execute(
+            "UPDATE role_permission_grants SET active = 0 WHERE mapping_id = ?",
+            (mapping_id,),
+        )
+        if cursor.rowcount == 0:
+            raise RecordNotFoundError(f"Role permission mapping not found: {mapping_id}")
+        super().revoke_role_permission(mapping_id)
 
     def add_grant(self, grant: PermissionGrant) -> None:
         try:

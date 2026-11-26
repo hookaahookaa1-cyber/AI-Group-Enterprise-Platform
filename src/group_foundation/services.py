@@ -533,6 +533,8 @@ class AccessController:
                 raise AccessDeniedError("Authority rule requires recorded preparer and independent reviewer")
             if len({approval.preparer_id, approval.reviewer_id, approval.approver_id}) != 3:
                 raise AccessDeniedError("Preparer, reviewer and final approver must be three distinct principals")
+            if approval.preparer_id not in self.repository.employees or approval.reviewer_id not in self.repository.employees:
+                raise AccessDeniedError("Preparer and reviewer must be registered workforce principals")
         with self.repository.transaction():
             self.repository.add_approval(approval)
             self.repository.append_audit(AuditEvent(

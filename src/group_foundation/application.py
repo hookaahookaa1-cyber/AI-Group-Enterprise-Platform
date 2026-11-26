@@ -9,6 +9,7 @@ from __future__ import annotations
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, Scope)
 from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRepository
 from .services import AccessController, RegistryService
+from .governance import DecisionPolicyService
 
 
 class FoundationApplication:
@@ -16,6 +17,7 @@ class FoundationApplication:
         self.repository = repository if repository is not None else InMemoryRegistryRepository()
         self.registry = RegistryService(self.repository)
         self.access = AccessController(self.repository)
+        self.governance = DecisionPolicyService(self.repository)
 
     def create_group(self, group_id: str, name: str) -> Group:
         record = Group(group_id=group_id, name=name)
@@ -134,3 +136,16 @@ class FoundationApplication:
 
     def revoke_business_access(self, *, grant_id: str, actor_id: str) -> None:
         self.access.revoke_business_access(grant_id, actor_id)
+
+
+    def create_decision(self, **fields):
+        return self.governance.create_decision(**fields)
+
+    def transition_decision(self, decision_id: str, **fields):
+        return self.governance.transition_decision(decision_id, **fields)
+
+    def create_policy(self, **fields):
+        return self.governance.create_policy(**fields)
+
+    def transition_policy(self, policy_id: str, **fields):
+        return self.governance.transition_policy(policy_id, **fields)

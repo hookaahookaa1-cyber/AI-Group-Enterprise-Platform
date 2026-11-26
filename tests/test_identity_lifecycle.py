@@ -4,7 +4,7 @@ from pathlib import Path
 
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError, InvalidRecordError
-from group_foundation.models import IdentityStatus
+from group_foundation.models import AssignmentStatus, IdentityStatus, Scope
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
 
@@ -17,6 +17,8 @@ class IdentityLifecycleTests(unittest.TestCase):
         self.app.create_company("C-1", "G-1", "Company")
         self.app.create_business("B-1", "G-1", "C-1", "Business")
         self.app.create_employee("EMP-X", "Test Principal")
+        self.app.create_role("ROLE-X", "Test Role")
+        self.app.create_assignment("ASN-X", "EMP-X", "ROLE-X", Scope("G-1"), AssignmentStatus.ASSIGNED)
         self.app.create_identity("ID-EMP-X", "EMP-X")
 
     def tearDown(self):

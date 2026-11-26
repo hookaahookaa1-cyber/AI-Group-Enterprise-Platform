@@ -8,7 +8,9 @@
 
 - Immutable domain records for Group, Company, Business, Legal Entity, Department, Employee, Job/Role, Assignment and explicit Scope.
 - Assignment lifecycle values aligned with the Phase 1 design baseline.
-- In-memory repository adapter for early validation; explicitly not a durable System of Record.
+- In-memory repository adapter for unit tests and early validation.
+- SQLite development/reference persistence adapter for Group, Company, Business, Legal Entity, permission grants, approvals and audit events; foreign keys enforce parent and business-scope integrity.
+- Explicit transaction boundary for compound grant/revoke/approval plus audit writes; failed transactions roll back persisted data and refresh the adapter read model.
 - Registry application facade for creating Group, Company, Business and Legal Entity records and listing companies/businesses using explicit scope filters.
 - Parent/group consistency checks and duplicate-ID rejection.
 - Deny-by-default business-scoped access.
@@ -19,7 +21,8 @@
 
 ## Deliberate boundaries
 
-- In-memory storage is a test/development adapter only; it is not durable and is not a production System of Record.
+- In-memory storage remains a test-only adapter. SQLite is a local development/reference adapter; it is not a production System of Record and does not select the production database provider.
+- Persistence verification tests have been added for reopen durability, scoped grant state, approval/audit retention, cross-group relational rejection and transaction rollback. Their execution result is pending; no test pass is claimed for this increment.
 - No database, hosting, authentication provider, API framework or deployment topology has been selected.
 - Owner identity is represented by a development-time identifier; production identity authentication and authorization integration remain unimplemented.
 - No live user accounts, agents, credentials, secrets or production data are created.
@@ -39,4 +42,4 @@
 - Result: 18 tests passed; 0 failures; 0 errors.
 - Coverage includes registry listing and integrity, cross-group rejection, default business isolation, explicit grant, denial across business boundaries, Owner-only revocation, approval-scope validation, audit evidence, and approved organization counts.
 
-The expanded test result has not yet been confirmed by a refreshed GitHub Actions run. Neither test run is evidence of durable database persistence, full Phase 1 acceptance, deployment or production operation.
+The expanded test result has not yet been confirmed by a refreshed GitHub Actions run. The SQLite persistence tests are newly added and have not yet been executed in GitHub Actions. No deployment or production operation is claimed, and full Phase 1 acceptance remains pending.

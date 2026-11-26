@@ -74,7 +74,25 @@ class Employee:
 class JobRole:
     role_id: str
     title: str
-    department_id: str
+    department_id: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class PrincipalIdentity:
+    identity_id: str
+    employee_id: str
+    principal_type: str = "virtual_agent"
+    status: str = "planned"
+
+
+@dataclass(frozen=True, slots=True)
+class ReportingRelationship:
+    relationship_id: str
+    manager_employee_id: str
+    report_employee_id: str
+    group_id: str
+    relationship_type: str = "reports_to"
+    active: bool = True
 
 
 @dataclass(frozen=True, slots=True)

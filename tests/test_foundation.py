@@ -1,7 +1,7 @@
 import unittest
 
 from group_foundation.errors import AccessDeniedError, InvalidRecordError
-from group_foundation.models import Business, Company, Group, LegalEntity
+from group_foundation.models import Assignment, AssignmentStatus, Business, Company, Employee, Group, JobRole, LegalEntity, Scope
 from group_foundation.repository import (
     ApprovalRecord,
     InMemoryRegistryRepository,
@@ -18,6 +18,12 @@ class FoundationTests(unittest.TestCase):
         self.registry.register_company(Company("CMP-001", "GRP-001", "Planned Company"))
         self.registry.register_business(Business("BUS-A", "GRP-001", "CMP-001", "Business A"))
         self.registry.register_business(Business("BUS-B", "GRP-001", "CMP-001", "Business B"))
+        self.registry.register_employee(Employee('EMP-002', 'Assigned Employee'))
+        self.registry.register_employee(Employee('EMP-003', 'Finance Employee'))
+        self.registry.register_role(JobRole('ROLE-002', 'Assigned Role', None))
+        self.registry.register_role(JobRole('ROLE-003', 'Finance Role', None))
+        self.registry.register_assignment(Assignment('ASN-002', 'EMP-002', 'ROLE-002', Scope('GRP-001'), AssignmentStatus.ASSIGNED))
+        self.registry.register_assignment(Assignment('ASN-003', 'EMP-003', 'ROLE-003', Scope('GRP-001'), AssignmentStatus.ASSIGNED))
         self.access = AccessController(self.repo)
 
     def test_business_records_can_exist_without_legal_entity(self):
@@ -58,6 +64,18 @@ class FoundationTests(unittest.TestCase):
             "APR-001", "finance.commit", "business:BUS-A", "OWNER", True
         ))
         self.access.require("EMP-003", "finance.commit", "BUS-A")
+
+    def test_unregistered_employee_cannot_receive_a_grant(self):
+        from group_foundation.errors import RecordNotFoundError
+        with self.assertRaises(RecordNotFoundError):
+            self.access.grant_business_access(PermissionGrant('GR-UNKNOWN', 'MISSING', 'business:read', 'BUS-A', 'OWNER'))
+
+    def test_assignment_scope_limits_grants(self):
+        self.registry.register_group(Group('GRP-OTHER', 'Other Group'))
+        self.registry.register_company(Company('CMP-OTHER', 'GRP-OTHER', 'Other Company'))
+        self.registry.register_business(Business('BUS-OTHER', 'GRP-OTHER', 'CMP-OTHER', 'Other Business'))
+        with self.assertRaises(AccessDeniedError):
+            self.access.grant_business_access(PermissionGrant('GR-OUTSIDE', 'EMP-002', 'business:read', 'BUS-OTHER', 'OWNER'))
 
     def test_group_mismatch_is_rejected(self):
         self.registry.register_group(Group("GRP-002", "Other Group"))

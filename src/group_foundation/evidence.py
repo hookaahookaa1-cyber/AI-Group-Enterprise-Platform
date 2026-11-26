@@ -59,6 +59,21 @@ class EvidenceRegistryService:
             raise InvalidRecordError("Evidence filename exceeds 255 characters")
         return value
 
+    def _resource_exists(self, resource_type: str, resource_id: str) -> bool:
+        registries = {
+            "group": self.repository.groups,
+            "company": self.repository.companies,
+            "business": self.repository.businesses,
+            "legal_entity": self.repository.legal_entities,
+            "department": self.repository.departments,
+            "employee": self.repository.employees,
+            "approval_request": self.repository.approval_requests,
+            "decision": self.repository.decisions,
+            "policy": self.repository.policies,
+        }
+        registry = registries.get(resource_type)
+        return registry is not None and resource_id in registry
+
     def register(self, *, evidence_id: str, resource_type: str, resource_id: str,
                  filename: str, declared_media_type: str, content: bytes,
                  uploaded_by: str) -> EvidenceRecord:
@@ -72,6 +87,8 @@ class EvidenceRegistryService:
             raise InvalidRecordError("Evidence exceeds the configured size limit")
         if uploaded_by not in self.repository.employees:
             raise AccessDeniedError("Evidence uploader must be a registered employee")
+        if not self._resource_exists(resource_type.strip(), resource_id.strip()):
+            raise RecordNotFoundError("Evidence target resource does not exist or has an unsupported type")
         if evidence_id in self.repository.evidence_records:
             raise DuplicateRecordError(f"Evidence record already exists: {evidence_id}")
 

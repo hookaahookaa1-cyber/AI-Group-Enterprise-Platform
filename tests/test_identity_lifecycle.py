@@ -81,6 +81,31 @@ class IdentityLifecycleTests(unittest.TestCase):
         with self.assertRaises(InvalidRecordError):
             self.transition("active")
 
+    def test_suspended_or_revoked_identity_cannot_receive_new_grants(self):
+        self.transition("provisioned")
+        self.transition("active")
+        self.app.grant_business_access(
+            grant_id="GR-BEFORE", subject_id="EMP-X", permission="business:read",
+            business_id="B-1", approved_by="OWNER",
+        )
+        self.transition("suspended", reason="Security review")
+        with self.assertRaises(AccessDeniedError):
+            self.app.grant_business_access(
+                grant_id="GR-DURING", subject_id="EMP-X", permission="business:read",
+                business_id="B-1", approved_by="OWNER",
+            )
+        self.transition("active")
+        self.app.grant_business_access(
+            grant_id="GR-AFTER", subject_id="EMP-X", permission="business:read",
+            business_id="B-1", approved_by="OWNER",
+        )
+        self.transition("revoked", reason="Permanent offboarding")
+        with self.assertRaises(AccessDeniedError):
+            self.app.grant_business_access(
+                grant_id="GR-AFTER-REVOKED", subject_id="EMP-X",
+                permission="business:read", business_id="B-1", approved_by="OWNER",
+            )
+
     def test_suspension_revokes_all_active_grants_for_employee(self):
         self.transition("provisioned")
         self.transition("active")

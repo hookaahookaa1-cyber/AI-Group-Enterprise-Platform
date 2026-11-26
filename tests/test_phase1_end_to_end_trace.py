@@ -4,6 +4,7 @@ from pathlib import Path
 
 from group_foundation.application import FoundationApplication
 from group_foundation.governance import DecisionStatus, PolicyStatus
+from group_foundation.models import AssignmentStatus, Scope
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
 
@@ -18,6 +19,9 @@ class PhaseOneEndToEndTraceTests(unittest.TestCase):
                 app.create_group("G-E2E", "End-to-end Group")
                 app.create_company("C-E2E", "G-E2E", "End-to-end Company")
                 app.create_business("B-E2E", "G-E2E", "C-E2E", "End-to-end Business")
+                app.create_employee("EMP-001", "Employee One")
+                app.create_role("ROLE-001", "Test Role")
+                app.create_assignment("ASN-001", "EMP-001", "ROLE-001", Scope("G-E2E"), AssignmentStatus.ASSIGNED)
 
                 app.grant_business_access(
                     grant_id="GR-E2E", subject_id="EMP-001",

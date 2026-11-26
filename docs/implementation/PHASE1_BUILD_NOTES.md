@@ -175,3 +175,16 @@
 - Tests cover missing/draft/wrong-scope rules, non-Owner administration, rejection of unsupported delegation, independent-review evidence and separation of duties, plus SQLite persistence.
 - GitHub Actions: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45900568658 — Python 3.12, **60 tests passed**, 0 failures, 0 errors.
 - Test-only authority fixtures are explicitly non-production defaults. No role-based authority matrix has been created.
+
+## Approval Workflow & Evidence Lifecycle
+
+- Added `ApprovalRequest` immutable record and lifecycle statuses: Draft, Submitted, Reviewed, Approved, Rejected and Withdrawn.
+- Added repository contract, in-memory adapter and SQLite persistence for request state, requester/preparer/reviewer/approver identities, decision reason, evidence references and timestamps.
+- Exposed create, submit, review, final decision and withdraw operations through `FoundationApplication`.
+- Creation requires an Active Owner-reserved permission and matching Active business-scoped authority rule. Requester/preparer must be registered employees.
+- Submission and withdrawal are requester-only; withdrawal requires a reason and is available only before a final decision. Review requires a registered reviewer independent from requester, preparer and Owner; review rejection requires a reason.
+- Final approval/rejection is Owner-only. Rules requiring independent review cannot receive a final decision before Reviewed. Final approval creates the linked approval record; final rejection requires a reason.
+- Direct approval-record writes are denied so the governed request lifecycle cannot be bypassed.
+- Audit events cover creation, submission, review, final decision and withdrawal. SQLite reopen tests verify request status, evidence references and linked approval record persistence.
+- GitHub Actions: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45901840271 — Python 3.12, **64 tests passed**, 0 failures, 0 errors.
+- Evidence references are stored as references only; referenced files are not ingested or verified in this increment. Production authentication/trusted actor derivation remains outstanding.

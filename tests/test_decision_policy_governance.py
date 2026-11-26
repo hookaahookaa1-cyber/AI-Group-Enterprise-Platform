@@ -43,6 +43,64 @@ class DecisionPolicyGovernanceTests(unittest.TestCase):
         self.assertEqual("OWNER", approved.approver_id)
         self.assertEqual(1, approved.version)
 
+    def test_preparer_cannot_review_or_approve_own_decision(self):
+        self.app.create_decision(
+            decision_id="DEC-SOD-1", decision_type="operating",
+            scope_key="business:B-1", requester_id="REQUESTER",
+            preparer_id="PREPARER", content="Controlled decision", rationale="Test SoD",
+        )
+        self.app.transition_decision(
+            "DEC-SOD-1", target="submitted", actor_id="PREPARER"
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.transition_decision(
+                "DEC-SOD-1", target="under_review", actor_id="PREPARER"
+            )
+        reviewed = self.app.transition_decision(
+            "DEC-SOD-1", target="under_review", actor_id="REVIEWER"
+        )
+        self.assertEqual("REVIEWER", reviewed.reviewer_id)
+        with self.assertRaises(AccessDeniedError):
+            self.app.transition_decision(
+                "DEC-SOD-1", target="approved", actor_id="PREPARER"
+            )
+        with self.assertRaises(AccessDeniedError):
+            self.app.transition_decision(
+                "DEC-SOD-1", target="approved", actor_id="REVIEWER"
+            )
+
+    def test_reviewer_identity_cannot_be_spoofed_by_caller_parameter(self):
+        self.app.create_decision(
+            decision_id="DEC-SOD-2", decision_type="operating",
+            scope_key="business:B-1", requester_id="REQUESTER",
+            preparer_id="PREPARER", content="Controlled decision", rationale="Test SoD",
+        )
+        self.app.transition_decision(
+            "DEC-SOD-2", target="submitted", actor_id="PREPARER"
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.transition_decision(
+                "DEC-SOD-2", target="under_review", actor_id="CALLER",
+                reviewer_id="IMPERSONATED-REVIEWER",
+            )
+
+    def test_owner_cannot_review_and_then_approve_same_decision(self):
+        self.app.create_decision(
+            decision_id="DEC-SOD-3", decision_type="operating",
+            scope_key="business:B-1", requester_id="REQUESTER",
+            preparer_id="PREPARER", content="Controlled decision", rationale="Test SoD",
+        )
+        self.app.transition_decision(
+            "DEC-SOD-3", target="submitted", actor_id="PREPARER"
+        )
+        self.app.transition_decision(
+            "DEC-SOD-3", target="under_review", actor_id="OWNER"
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.transition_decision(
+                "DEC-SOD-3", target="approved", actor_id="OWNER"
+            )
+
     def test_invalid_transition_and_missing_scope_are_rejected(self):
         with self.assertRaises(RecordNotFoundError):
             self.app.create_decision(

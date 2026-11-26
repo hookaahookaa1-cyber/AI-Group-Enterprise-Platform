@@ -5,7 +5,7 @@ from pathlib import Path
 
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError
-from group_foundation.models import Business, Company, Group, LegalEntity
+from group_foundation.models import AssignmentStatus, Business, Company, Employee, Group, JobRole, LegalEntity, Scope
 from group_foundation.repository import ApprovalRecord, PermissionGrant
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
@@ -24,6 +24,9 @@ class SQLitePersistenceTests(unittest.TestCase):
         app.create_company("CMP-001", "GRP-001", "TIA Operating Company")
         app.create_business("BUS-TIA", "GRP-001", "CMP-001", "TIA")
         app.create_business("BUS-INV", "GRP-001", "CMP-001", "Investment Research")
+        app.create_employee("EMP-002", "Employee Two")
+        app.create_role("ROLE-002", "Test Role")
+        app.create_assignment("ASN-002", "EMP-002", "ROLE-002", Scope("GRP-001"), AssignmentStatus.ASSIGNED)
         app.create_legal_entity(
             "LE-001", "CMP-001", "Registered TIA Ltd", "EG",
             "evidence://registration/001",

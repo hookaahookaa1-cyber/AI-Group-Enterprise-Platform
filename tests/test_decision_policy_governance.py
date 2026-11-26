@@ -95,6 +95,37 @@ class DecisionPolicyGovernanceTests(unittest.TestCase):
         self.assertGreaterEqual(len(governance_events), 3)
         self.assertTrue(all(e.occurred_at and e.correlation_id for e in governance_events))
 
+    def test_supersession_requires_prior_terminal_record_and_increments_version(self):
+        self.app.create_decision(
+            decision_id="DEC-OLD", decision_type="operating", scope_key="business:B-1",
+            requester_id="A", preparer_id="B", content="Old", rationale="Old rationale",
+        )
+        self.app.transition_decision("DEC-OLD", target="submitted", actor_id="B")
+        self.app.transition_decision("DEC-OLD", target="under_review", actor_id="C")
+        self.app.transition_decision("DEC-OLD", target="approved", actor_id="OWNER")
+        replacement = self.app.create_decision(
+            decision_id="DEC-NEW", decision_type="operating", scope_key="business:B-1",
+            requester_id="A", preparer_id="B", content="New", rationale="New rationale",
+            supersedes_decision_id="DEC-OLD",
+        )
+        self.assertEqual(2, replacement.version)
+        self.assertEqual("DEC-OLD", replacement.supersedes_decision_id)
+
+        self.app.create_policy(
+            policy_id="POL-OLD", title="Old policy", scope_key="group:G-1",
+            owner_id="EMP-3", statement="Old rule", rationale="Initial",
+        )
+        self.app.transition_policy(
+            "POL-OLD", target="retired", actor_id="OWNER", rationale="Replaced",
+        )
+        replacement_policy = self.app.create_policy(
+            policy_id="POL-NEW", title="New policy", scope_key="group:G-1",
+            owner_id="EMP-3", statement="New rule", rationale="Updated",
+            supersedes_policy_id="POL-OLD",
+        )
+        self.assertEqual(2, replacement_policy.version)
+        self.assertEqual("POL-OLD", replacement_policy.supersedes_policy_id)
+
     def test_existing_audit_schema_is_migrated_without_losing_events(self):
         legacy = Path(self.temp.name) / "legacy.sqlite3"
         connection = sqlite3.connect(legacy)

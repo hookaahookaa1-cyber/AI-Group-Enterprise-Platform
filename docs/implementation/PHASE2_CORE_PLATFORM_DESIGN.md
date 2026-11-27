@@ -6,12 +6,13 @@
 
 ## Delivery slices
 1. Configuration and secret references: typed environment settings, explicit defaults, fail-closed parsing, and secret references only. Runtime secret material is supplied by the host environment and is never stored in the registry.
-2. Event contract and durable outbox: versioned envelopes with event ID, correlation ID, business ID, type, schema version, UTC timestamp, and JSON payload.
-3. Delivery controls: business-scoped idempotency, atomic claims, state-checked acknowledgements, bounded exponential retry, lease recovery and dead-letter transition.
-4. One-shot scheduling: future-dated events remain pending until due; pending events can be cancelled before claim. Recurring schedules and cron semantics are not implemented.
-5. Backup and restore: local SQLite reference backup/restore with integrity and checksum verification; no encryption or remote retention.
-6. Observability primitives: in-process health/readiness aggregation and low-cardinality metrics registry; no exporter or alert delivery.
-7. Later slices: service/API layer, recurring scheduler/misfire policy, alert routing, production document storage, and recovery tests.
+2. Event contract registry: exact-version payload contracts with required/optional fields, strict JSON types, bounded payload size and fail-closed unknown-version handling.
+3. Event contract and durable outbox: versioned envelopes with event ID, correlation ID, business ID, type, schema version, UTC timestamp, and JSON payload.
+4. Delivery controls: business-scoped idempotency, atomic claims, state-checked acknowledgements, bounded exponential retry, lease recovery and dead-letter transition.
+5. One-shot scheduling: future-dated events remain pending until due; pending events can be cancelled before claim. Recurring schedules and cron semantics are not implemented.
+6. Backup and restore: local SQLite reference backup/restore with integrity and checksum verification; no encryption or remote retention.
+7. Observability primitives: in-process health/readiness aggregation and low-cardinality metrics registry; no exporter or alert delivery.
+8. Later slices: service/API layer, recurring scheduler/misfire policy, alert routing, production document storage, and recovery tests.
 
 ## Current implementation boundaries
 - SQLite outbox is a development/reference adapter, not a production database decision.
@@ -48,3 +49,9 @@
 - Health records accept bounded reason codes only; arbitrary diagnostic payloads are not retained.
 - In-process metrics support counters, gauges and simple observation aggregates with an allowlist of low-cardinality label keys.
 - These are process-local primitives, not persistent monitoring, telemetry export, alert routing, or an availability guarantee.
+
+
+## Event Contract Registry
+- Event types are validated against explicitly registered schema versions; unknown event types and versions fail closed.
+- Contracts define required and optional payload fields, strict JSON value types, and a bounded serialized payload size.
+- Registration is monotonic per event type; schema compatibility governance and consumer rollout coordination remain open work.

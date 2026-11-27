@@ -90,3 +90,10 @@
 - SQLite consumer inbox and deterministic one-batch worker provide local transactional idempotency and duplicate suppression across acknowledgement loss.
 - Worker outcomes can optionally feed the process-local metrics registry.
 - No autonomous background worker, production queue/broker, distributed exactly-once guarantee, production database, external monitoring, or deployment is implemented.
+
+
+## SQLite Outbox Health Probe
+- Probes the local outbox using a connectivity check and aggregate counts by lifecycle state; event payloads and identifiers are never read into the health response.
+- Configurable pending-backlog thresholds classify the outbox as healthy, degraded or unhealthy.
+- Optional low-cardinality gauges and probe latency observations feed the in-process metrics registry.
+- A closed/unavailable database fails closed with a bounded reason code. This is not external monitoring, persistent telemetry or alert delivery.

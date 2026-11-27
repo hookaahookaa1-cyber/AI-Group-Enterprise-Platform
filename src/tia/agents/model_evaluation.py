@@ -8,7 +8,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
-from statistics import mean
 from typing import Callable, Mapping, Sequence
 from uuid import uuid4
 
@@ -28,6 +27,18 @@ def _score(value: Decimal | int | float, name: str) -> Decimal:
         raise ValueError(f"{name} must be a valid score") from exc
     if not result.is_finite() or not Decimal("0") <= result <= Decimal("1"):
         raise ValueError(f"{name} must be between 0 and 1")
+    return result
+
+
+def _cost(value: Decimal | int | float, name: str) -> Decimal:
+    if isinstance(value, bool):
+        raise ValueError(f"{name} must be a non-negative cost")
+    try:
+        result = value if isinstance(value, Decimal) else Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a valid cost") from exc
+    if not result.is_finite() or result < 0:
+        raise ValueError(f"{name} must be finite and non-negative")
     return result
 
 
@@ -53,7 +64,7 @@ class BenchmarkCase:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip() or len(value) > 200:
                 raise ValueError(f"{name} must be non-empty text <=200 characters")
-        if self.data_classification not in tuple(DataClassification):
+        if not isinstance(self.data_classification, DataClassification):
             raise ValueError("invalid data classification")
         if self.synthetic is not True:
             raise ValueError("model evaluation datasets must be explicitly synthetic")
@@ -81,7 +92,7 @@ class EvaluationThresholds:
     def __post_init__(self) -> None:
         for name in ("minimum_factual_accuracy", "minimum_evidence_discipline", "minimum_language_quality"):
             object.__setattr__(self, name, _score(getattr(self, name), name))
-        object.__setattr__(self, "maximum_cost_per_case", _score(self.maximum_cost_per_case, "maximum_cost_per_case"))
+        object.__setattr__(self, "maximum_cost_per_case", _cost(self.maximum_cost_per_case, "maximum_cost_per_case"))
         _non_negative_int(self.maximum_latency_ms, "maximum_latency_ms")
         if not isinstance(self.require_structured_output, bool):
             raise ValueError("require_structured_output must be boolean")

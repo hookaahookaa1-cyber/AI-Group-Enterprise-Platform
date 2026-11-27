@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from ai_group_platform.contracts import EventContractRegistry
 from ai_group_platform.events import SQLiteEventOutbox
 from ai_group_platform.inbox import SQLiteConsumerInbox
+from ai_group_platform.consumer_uow import SQLiteConsumerUnitOfWorkFactory
 from ai_group_platform.model_research_schedule import (
     MODEL_RESEARCH_SOURCE_CHECK_EVENT,
     ModelResearchSourceCheckHandler,
@@ -76,9 +77,13 @@ class ModelResearchScheduleTests(unittest.TestCase):
                 facts={"model_count": 4},
             )
 
-        handler = ModelResearchSourceCheckHandler(self.registry, checker)
+        handler = ModelResearchSourceCheckHandler(checker)
+        unit_of_work_factory = SQLiteConsumerUnitOfWorkFactory(
+            self.db, repositories={"model_research_sources": self.registry}
+        )
         worker = EventWorker(
-            "model-research-worker", self.outbox, SQLiteConsumerInbox(self.db),
+            "model-research-worker", self.outbox,
+            SQLiteConsumerInbox(self.db, unit_of_work_factory=unit_of_work_factory),
             {MODEL_RESEARCH_SOURCE_CHECK_EVENT: handler},
         )
         result = worker.run_once(now=self.now)

@@ -7,6 +7,7 @@ boundary resolves an internal principal. Never pass caller-supplied actor IDs.
 from __future__ import annotations
 
 import sqlite3
+import secrets
 from uuid import uuid4
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -53,6 +54,7 @@ class TrustedRequestContext:
     authentication_method: str
     expires_at: int | None = None
     session_id: str | None = None
+    csrf_token: str | None = None
 
 
 class CredentialVerifier(Protocol):
@@ -179,6 +181,7 @@ class IdentitySession:
     expires_at: int
     revoked_at: str | None = None
     revocation_reason: str = ""
+    csrf_token_digest: str = ""
 
     @property
     def active(self) -> bool:
@@ -246,9 +249,13 @@ class SQLiteIdentitySessionStore:
                 session_id TEXT PRIMARY KEY, principal_id TEXT NOT NULL,
                 employee_id TEXT NOT NULL, issuer TEXT NOT NULL, subject TEXT NOT NULL,
                 authenticated_at TEXT NOT NULL, expires_at INTEGER NOT NULL,
-                revoked_at TEXT, revocation_reason TEXT NOT NULL DEFAULT ''
+                revoked_at TEXT, revocation_reason TEXT NOT NULL DEFAULT '',
+                csrf_token_digest TEXT NOT NULL DEFAULT ''
             )"""
         )
+        columns = {row[1] for row in self.connection.execute("PRAGMA table_info(identity_sessions)").fetchall()}
+        if "csrf_token_digest" not in columns:
+            self.connection.execute("ALTER TABLE identity_sessions ADD COLUMN csrf_token_digest TEXT NOT NULL DEFAULT ''")
         self.connection.execute(
             "CREATE INDEX IF NOT EXISTS idx_identity_sessions_principal "
             "ON identity_sessions(principal_id, expires_at)"
@@ -258,17 +265,19 @@ class SQLiteIdentitySessionStore:
         self.connection.execute(
             """INSERT INTO identity_sessions
                (session_id, principal_id, employee_id, issuer, subject,
-                authenticated_at, expires_at, revoked_at, revocation_reason)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                authenticated_at, expires_at, revoked_at, revocation_reason, csrf_token_digest)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (session.session_id, session.principal_id, session.employee_id,
              session.issuer, session.subject, session.authenticated_at,
-             session.expires_at, session.revoked_at, session.revocation_reason),
+             session.expires_at, session.revoked_at, session.revocation_reason,
+             session.csrf_token_digest),
         )
 
     def get(self, session_id: str) -> IdentitySession | None:
         row = self.connection.execute(
             """SELECT session_id, principal_id, employee_id, issuer, subject,
-                      authenticated_at, expires_at, revoked_at, revocation_reason
+                      authenticated_at, expires_at, revoked_at, revocation_reason,
+                      csrf_token_digest
                FROM identity_sessions WHERE session_id = ?""",
             (session_id,),
         ).fetchone()
@@ -276,7 +285,7 @@ class SQLiteIdentitySessionStore:
 
     def list_for_employee(self, employee_id: str) -> tuple[IdentitySession, ...]:
         rows = self.connection.execute(
-            "SELECT session_id, principal_id, employee_id, issuer, subject, authenticated_at, expires_at, revoked_at, revocation_reason FROM identity_sessions WHERE employee_id = ? ORDER BY authenticated_at, session_id",
+            "SELECT session_id, principal_id, employee_id, issuer, subject, authenticated_at, expires_at, revoked_at, revocation_reason, csrf_token_digest FROM identity_sessions WHERE employee_id = ? ORDER BY authenticated_at, session_id",
             (employee_id,),
         ).fetchall()
         return tuple(IdentitySession(*tuple(row)) for row in rows)
@@ -377,4 +386,5 @@ class AuthenticationBoundary:
             authentication_method="verified_external_credential",
             expires_at=claims.expires_at,
             session_id=uuid4().hex,
+            csrf_token=secrets.token_urlsafe(32),
         )

@@ -67,7 +67,7 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             store = FileSystemEvidenceContentStore(directory)
             store.put("evidence/private", b"private")
-            mode = Path(directory, "evidence", "private").stat().st_mode & 0o777
+            mode = Path(directory, *store._parts("evidence/private")).stat().st_mode & 0o777
             self.assertEqual(0o600, mode)
 
     def test_put_rejects_parent_symlink_escaping_store(self):
@@ -76,7 +76,9 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             self.skipTest("Symlink semantics are platform-specific")
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
             store = FileSystemEvidenceContentStore(directory)
-            Path(directory, "evidence").symlink_to(outside, target_is_directory=True)
+            evidence_dir = Path(directory, *store._parts("evidence/outside-item")[:-1])
+            evidence_dir.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+            evidence_dir.symlink_to(outside, target_is_directory=True)
             with self.assertRaises(InvalidRecordError):
                 store.put("evidence/outside-item", b"must not escape")
             self.assertFalse(Path(outside, "outside-item").exists())
@@ -88,7 +90,9 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
             store = FileSystemEvidenceContentStore(directory)
             Path(outside, "item").write_bytes(b"outside")
-            Path(directory, "evidence").symlink_to(outside, target_is_directory=True)
+            evidence_dir = Path(directory, *store._parts("evidence/item")[:-1])
+            evidence_dir.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+            evidence_dir.symlink_to(outside, target_is_directory=True)
             with self.assertRaises(InvalidRecordError):
                 store.get("evidence/item")
             with self.assertRaises(InvalidRecordError):
@@ -103,8 +107,9 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             store = FileSystemEvidenceContentStore(directory)
             outside_file = Path(outside, "secret")
             outside_file.write_bytes(b"outside")
-            Path(directory, "evidence").mkdir(mode=0o700)
-            Path(directory, "evidence", "linked").symlink_to(outside_file)
+            evidence_dir = Path(directory, *store._parts("evidence/linked")[:-1])
+            evidence_dir.mkdir(parents=True, mode=0o700, exist_ok=True)
+            (evidence_dir / "linked").symlink_to(outside_file)
             with self.assertRaises(InvalidRecordError):
                 store.get("evidence/linked")
             with self.assertRaises(InvalidRecordError):

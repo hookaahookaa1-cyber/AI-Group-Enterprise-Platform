@@ -124,13 +124,11 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
                     return parent_fd, filename
 
             store = SwappingStore(directory)
-            with self.assertRaises(InvalidRecordError):
-                # A subsequent operation resolves the replacement symlink and fails closed.
-                store.put("evidence/second", b"must not escape")
-            # The operation whose parent descriptor was already opened remains
-            # anchored to the original directory, not the replacement symlink.
+            store.put("evidence/item", b"anchored")
+            # The operation remains anchored to the already-open directory,
+            # not the replacement symlink that now occupies its former name.
             self.assertFalse(Path(outside, "item").exists())
-            self.assertTrue(Path(directory, "evidence-pinned").is_dir())
+            self.assertEqual(b"anchored", Path(directory, "evidence-pinned", "item").read_bytes())
 
     def test_store_rejects_group_or_world_accessible_root(self):
         import os

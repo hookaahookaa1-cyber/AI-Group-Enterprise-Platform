@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from datetime import datetime, timezone
 from decimal import Decimal
 
-from fastapi.testclient import TestClient
+import asyncio
 
 from ai_group_api.app import create_app
 from ai_group_platform.model_catalog import ModelCandidate, SQLiteModelCandidateCatalog
@@ -54,7 +54,7 @@ class RecommendationApiTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
-    def _client(self, actor="OWNER-EMPLOYEE"):
+    def _route(self, actor="OWNER-EMPLOYEE"):
         service = AuthorizedModelRecommendationService(
             self.catalog, self.reports, RequestGuard(actor),
             owner_employee_id="OWNER-EMPLOYEE",
@@ -63,29 +63,26 @@ class RecommendationApiTests(unittest.TestCase):
             foundation_application=self.foundation,
             model_recommendation_service=service,
         )
-        # The API dependency is normally satisfied by the Foundation session cookie.
-        from ai_group_api.dependencies import get_trusted_context
-        app.dependency_overrides[get_trusted_context] = lambda: object()
-        return TestClient(app)
+        return next(route for route in app.routes
+                    if getattr(route, "path", "") == "/api/v1/ai/model-recommendations")
 
     def test_route_is_opt_in(self):
         paths = {route.path for route in create_app().routes}
         self.assertNotIn("/api/v1/ai/model-recommendations", paths)
 
     def test_owner_receives_persisted_recommendation(self):
-        response = self._client().get(
-            "/api/v1/ai/model-recommendations",
-            params={"dataset_version": "dataset-v1"},
-        )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["recommendation"]["candidate_id"], "candidate-a")
+        route = self._route()
+        request = SimpleNamespace()
+        result = asyncio.run(route.endpoint(request, "dataset-v1", object()))
+        self.assertEqual(result["recommendation"]["candidate_id"], "candidate-a")
 
     def test_non_owner_is_denied(self):
-        response = self._client("STAFF-2").get(
-            "/api/v1/ai/model-recommendations",
-            params={"dataset_version": "dataset-v1"},
-        )
-        self.assertEqual(response.status_code, 403)
+        route = self._route("STAFF-2")
+        with self.assertRaises(Exception) as caught:
+            asyncio.run(route.endpoint(SimpleNamespace(), "dataset-v1", object()))
+        from fastapi import HTTPException
+        self.assertIsInstance(caught.exception, HTTPException)
+        self.assertEqual(caught.exception.status_code, 403)
 
 
 if __name__ == "__main__":

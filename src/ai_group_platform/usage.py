@@ -46,10 +46,23 @@ class UsageReservationNotFound(UsageControlError):
     pass
 
 
+class UsageReservationAlreadyExists(UsageControlError):
+    def __init__(self, reservation_id: str) -> None:
+        self.reservation_id = reservation_id
+        super().__init__(f"idempotent reservation already exists; provider execution must not be replayed: {reservation_id}")
+
+
+class UsageSettlementExceeded(UsageControlError):
+    def __init__(self, reservation_id: str) -> None:
+        self.reservation_id = reservation_id
+        super().__init__(f"actual provider usage exceeded its reservation and requires reconciliation: {reservation_id}")
+
+
 class UsageReservationStatus(StrEnum):
     RESERVED = "RESERVED"
     SETTLED = "SETTLED"
     RELEASED = "RELEASED"
+    RECONCILIATION_REQUIRED = "RECONCILIATION_REQUIRED"
 
 
 def _aware(value: datetime, name: str) -> datetime:
@@ -278,8 +291,10 @@ class SQLiteProviderUsageGuard:
     def reserve(
         self, *, policy_id: str, business_id: str, idempotency_key: str,
         units: int, reserved_cost: Decimal, currency: str,
-        occurred_at: datetime, reservation_id: str,
+        occurred_at: datetime, reservation_id: str, reject_existing: bool = False,
     ) -> UsageReservation:
+        if not isinstance(reject_existing, bool):
+            raise ValueError("reject_existing must be boolean")
         if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
             raise ValueError("idempotency_key must be non-empty text <=256 characters")
         if not isinstance(reservation_id, str) or not reservation_id.strip() or len(reservation_id) > 128:
@@ -341,7 +356,7 @@ class SQLiteProviderUsageGuard:
             committed_units = 0
             committed_spend = Decimal("0")
             for usage_row in usage_rows:
-                if usage_row["status"] == UsageReservationStatus.SETTLED.value:
+                if usage_row["status"] in {UsageReservationStatus.SETTLED.value, UsageReservationStatus.RECONCILIATION_REQUIRED.value}:
                     committed_units += int(usage_row["actual_units"] or 0)
                     committed_spend += Decimal(usage_row["actual_cost"] or "0")
                 elif usage_row["status"] == UsageReservationStatus.RESERVED.value:
@@ -396,7 +411,16 @@ class SQLiteProviderUsageGuard:
             if item.status != UsageReservationStatus.RESERVED:
                 raise UsageControlError("only a reserved usage record can be settled")
             if actual_units > item.units or cost > item.reserved_cost:
-                raise UsageControlError("actual usage cannot exceed the reserved units or cost")
+                self._connection.execute(
+                    """UPDATE provider_usage_reservations
+                       SET status=?,actual_units=?,actual_cost=?,settled_at=?
+                       WHERE reservation_id=? AND business_id=? AND status=?""",
+                    (UsageReservationStatus.RECONCILIATION_REQUIRED.value,
+                     actual_units, str(cost), instant.isoformat(), reservation_id,
+                     business_id, UsageReservationStatus.RESERVED.value),
+                )
+                self._connection.commit()
+                raise UsageSettlementExceeded(reservation_id)
             self._connection.execute(
                 """
                 UPDATE provider_usage_reservations

@@ -131,6 +131,35 @@ class FoundationApplication:
         )
         return context
 
+    def revoke_context_after_validation_failure(
+        self, context: TrustedRequestContext, *, reason: str,
+    ) -> bool:
+        """Revoke a session created by this app when its immediate boundary check fails."""
+        issued_reference = self._issued_contexts.get(id(context))
+        if issued_reference is None or issued_reference() is not context:
+            return False
+        if not isinstance(reason, str) or not reason.strip():
+            raise ValueError("A reason is required to revoke an unusable authentication context")
+        session = self.sessions.get(context.session_id)
+        if session is None or not session.active:
+            return False
+        from .repository import AuditEvent
+        with self.repository.transaction():
+            # Re-read inside the transaction so a concurrent logout/revocation
+            # remains idempotent and the audit event describes an actual mutation.
+            current = self.sessions.get(context.session_id)
+            if current is None or not current.active:
+                return False
+            self.sessions.revoke(context.session_id, reason=reason)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:session:boundary-validation:{uuid4().hex}",
+                actor_id="SYSTEM", action="identity_session.revoke_boundary_validation_failure",
+                resource_type="identity_session", resource_id=context.session_id,
+                scope_key=f"employee:{context.principal.employee_id}",
+                outcome="revoked", reason=reason,
+            ))
+        return True
+
     def _discard_issued_context(self, context_id: int, reference) -> None:
         if self._issued_contexts.get(context_id) is reference:
             self._issued_contexts.pop(context_id, None)

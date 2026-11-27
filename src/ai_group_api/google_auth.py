@@ -21,7 +21,6 @@ def register_google_auth_routes(app, login_service) -> None:
     if login_service is None:
         raise ValueError("A configured Google OIDC login service is required")
     async def google_login_start():
-    async def google_login_start():
         started = login_service.start()
         return RedirectResponse(started.authorization_url, status_code=302)
 

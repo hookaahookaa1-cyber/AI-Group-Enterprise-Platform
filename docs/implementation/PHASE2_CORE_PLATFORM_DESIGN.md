@@ -7,8 +7,9 @@
 ## Delivery slices
 1. Configuration and secret references: typed environment settings, explicit defaults, fail-closed parsing, and secret references only. Runtime secret material is supplied by the host environment and is never stored in the registry.
 2. Event contract and durable outbox: versioned envelopes with event ID, correlation ID, business ID, type, schema version, UTC timestamp, and JSON payload.
-3. Delivery controls: business-scoped idempotency, atomic claims, state-checked acknowledgements, bounded exponential retry, and dead-letter transition.
-4. Later slices: service/API layer, database adapter decision, scheduler, health/metrics/alerts, document storage, backup/restore, and recovery tests.
+3. Delivery controls: business-scoped idempotency, atomic claims, state-checked acknowledgements, bounded exponential retry, lease recovery and dead-letter transition.
+4. One-shot scheduling: future-dated events remain pending until due; pending events can be cancelled before claim. Recurring schedules and cron semantics are not implemented.
+5. Later slices: service/API layer, recurring scheduler/misfire policy, health/metrics/alerts, document storage, backup/restore, and recovery tests.
 
 ## Current implementation boundaries
 - SQLite outbox is a development/reference adapter, not a production database decision.

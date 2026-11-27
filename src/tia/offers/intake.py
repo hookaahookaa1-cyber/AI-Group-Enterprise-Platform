@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
 from tia.evidence.sqlite_repository import EvidenceNotFound, SQLiteTIAEvidenceRepository
-from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+from tia.requests.sqlite_repository import SQLiteTradeRequestRepository, TradeRequestNotFound
 
 from .models import Offer
 from .sqlite_repository import SQLiteOfferRepository
@@ -29,9 +29,12 @@ class OfferIntakeService:
         self.offers = offers
 
     def receive(self, offer: Offer) -> Offer:
-        request = self.requests.get_for_business(
-            offer.request_id, business_id=offer.scope.business_id,
-        )
+        try:
+            request = self.requests.get_for_business(
+                offer.request_id, business_id=offer.scope.business_id,
+            )
+        except TradeRequestNotFound as exc:
+            raise OfferValidationError("Offer request does not exist in the exact Business scope") from exc
         if request.scope != offer.scope:
             raise OfferValidationError("Offer and trade request must have identical Group/Company/Business scope")
         self.counterparties.get(

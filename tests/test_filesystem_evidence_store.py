@@ -110,5 +110,45 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             self.assertEqual(b"outside", outside_file.read_bytes())
 
 
+    def test_descriptor_relative_write_is_not_redirected_by_parent_symlink_swap(self):
+        import os
+        if os.name != "posix":
+            self.skipTest("Descriptor-relative POSIX operations are required")
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            class SwappingStore(FileSystemEvidenceContentStore):
+                def _open_parent(self, parts, *, create):
+                    parent_fd, filename = super()._open_parent(parts, create=create)
+                    if create and parts[0] == "evidence" and not Path(directory, "evidence-pinned").exists():
+                        os.rename(Path(directory, "evidence"), Path(directory, "evidence-pinned"))
+                        Path(directory, "evidence").symlink_to(outside, target_is_directory=True)
+                    return parent_fd, filename
+
+            store = SwappingStore(directory)
+            with self.assertRaises(InvalidRecordError):
+                # A subsequent operation resolves the replacement symlink and fails closed.
+                store.put("evidence/second", b"must not escape")
+            # The operation whose parent descriptor was already opened remains
+            # anchored to the original directory, not the replacement symlink.
+            self.assertFalse(Path(outside, "item").exists())
+            self.assertTrue(Path(directory, "evidence-pinned").is_dir())
+
+    def test_store_rejects_group_or_world_accessible_root(self):
+        import os
+        if os.name != "posix":
+            self.skipTest("POSIX directory permission semantics are required")
+        with tempfile.TemporaryDirectory() as directory:
+            os.chmod(directory, 0o750)
+            with self.assertRaises(InvalidRecordError):
+                FileSystemEvidenceContentStore(directory)
+
+    def test_store_close_releases_root_and_disables_operations(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = FileSystemEvidenceContentStore(directory)
+            store.close()
+            store.close()
+            with self.assertRaises(InvalidRecordError):
+                store.get("evidence/item")
+
+
 if __name__ == "__main__":
     unittest.main()

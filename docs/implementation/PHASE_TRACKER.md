@@ -360,3 +360,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Integrated PR CI run [45932412185](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932412185) passed on Python 3.12: **160 tests, 0 failures, 0 errors**. Post-merge main CI run [45932443723](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932443723) also passed: **160 tests, 0 failures, 0 errors**.
 - The acceptance scenario now explicitly provisions and activates the two simulated workforce operators before using their permissions. This preserves the approved seeding rule that the central workforce starts as Planned and does not imply deployed or live agents.
 - Earlier CI attempts exposed fixture/acceptance assumptions; those were corrected before merge. The final merged head is the one verified above.
+
+## Enrolled Owner Anti-Lockout Safeguards — 2026-11-27
+
+- Security review identified a recovery gap: normal Owner-authenticated controls could deactivate the sole enrolled Owner external identity binding or suspend/revoke the workforce identity linked to the reserved Owner principal, thereby revoking the only sessions capable of restoring access.
+- The normal in-session lifecycle paths now reject those two self-lockout operations. This does not create a bypass or emergency identity; a future break-glass recovery procedure must be explicitly designed and approved before such recovery is supported.
+- Added regression coverage verifying the Owner binding, workforce identity and current session remain active after denied attempts.
+- Production identity provider, recovery enrollment and break-glass procedures remain unimplemented Phase 1 gates.

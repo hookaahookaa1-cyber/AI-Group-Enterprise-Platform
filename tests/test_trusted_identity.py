@@ -535,6 +535,53 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             )
 
 
+    def test_owner_cannot_deactivate_own_only_external_identity_binding(self):
+        from group_foundation.errors import AccessDeniedError
+        owner_app, owner_context = self._owner_app_context()
+        session_id = owner_context.session_id
+
+        with self.assertRaises(AccessDeniedError):
+            owner_app.set_external_identity_active(
+                owner_context,
+                issuer="https://issuer.example",
+                subject="owner-session-subject",
+                active=False,
+                reason="security incident",
+            )
+
+        binding = owner_app.identity_bindings.get(
+            "https://issuer.example", "owner-session-subject",
+        )
+        self.assertTrue(binding.active)
+        self.assertTrue(owner_app.sessions.get(session_id).active)
+        self.assertEqual(
+            "EMP-OWNER-SESSION",
+            owner_app._trusted_employee_id(owner_context),
+        )
+
+    def test_owner_cannot_suspend_or_revoke_own_only_workforce_identity(self):
+        from group_foundation.errors import AccessDeniedError
+        from group_foundation.models import IdentityStatus
+        owner_app, owner_context = self._owner_app_context()
+        session_id = owner_context.session_id
+
+        for target in ("suspended", "revoked"):
+            with self.subTest(target=target), self.assertRaises(AccessDeniedError):
+                owner_app.transition_identity_as_owner(
+                    owner_context, "OWNER", target=target,
+                    reason="security incident",
+                )
+
+        self.assertEqual(
+            IdentityStatus.ACTIVE,
+            self.repo.identities["OWNER"].status,
+        )
+        self.assertTrue(owner_app.sessions.get(session_id).active)
+        self.assertEqual(
+            "EMP-OWNER-SESSION",
+            owner_app._trusted_employee_id(owner_context),
+        )
+
     def test_owner_can_list_and_bulk_revoke_employee_sessions(self):
         from group_foundation.errors import AccessDeniedError
         owner_app, owner_context = self._owner_app_context()

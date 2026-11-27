@@ -9,6 +9,7 @@ from typing import Mapping, Protocol
 
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError, RecordNotFoundError
+from group_foundation.trusted_identity import AuthenticationError
 from .catalog import AgentRoleSpec
 from .contracts import AgentTaskEnvelope
 from .execution import AgentExecutionDenied
@@ -55,6 +56,6 @@ class FoundationAgentCapabilityAuthorizer:
                 )
         except AgentExecutionDenied:
             raise
-        except (AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
+        except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
             raise AgentExecutionDenied("Foundation denied workload identity or scoped capability") from exc
         return frozenset(task.requested_capabilities)

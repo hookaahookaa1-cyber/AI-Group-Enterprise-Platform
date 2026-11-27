@@ -695,17 +695,19 @@ class AccessController:
             raise AccessDeniedError("An independent review is required before final Owner decision")
         if not approved and not reason.strip():
             raise InvalidRecordError("A final rejection requires a reason")
-        if approved:
-            self._record_owner_approval(ApprovalRecord(
-                f"approval:{request_id}", request.action, request.scope_key,
-                approver_id, True, request.preparer_id, request.reviewer_id,
-            ))
         from dataclasses import replace
         target = ApprovalRequestStatus.APPROVED if approved else ApprovalRequestStatus.REJECTED
         updated = replace(request, status=target, approver_id=approver_id,
                           decision_reason=reason,
                           updated_at=datetime.now(timezone.utc).isoformat())
+        # The approval record, request transition and audit event form one
+        # business operation: none may persist unless all three writes succeed.
         with self.repository.transaction():
+            if approved:
+                self._record_owner_approval(ApprovalRecord(
+                    f"approval:{request_id}", request.action, request.scope_key,
+                    approver_id, True, request.preparer_id, request.reviewer_id,
+                ))
             self.repository.update_approval_request(updated)
             self.repository.append_audit(AuditEvent(
                 event_id=f"audit:approval-request:decision:{request_id}",

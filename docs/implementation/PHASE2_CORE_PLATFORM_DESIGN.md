@@ -97,3 +97,9 @@
 - Configurable pending-backlog thresholds classify the outbox as healthy, degraded or unhealthy.
 - Optional low-cardinality gauges and probe latency observations feed the in-process metrics registry.
 - A closed/unavailable database fails closed with a bounded reason code. This is not external monitoring, persistent telemetry or alert delivery.
+
+
+## Health Check Freshness
+- Health snapshots can apply an explicit maximum age to the latest service checks.
+- Checks older than the configured freshness window are represented as UNKNOWN with a bounded stale-check reason code; stale critical dependencies therefore block readiness.
+- Freshness is opt-in at the snapshot boundary so callers must choose an appropriate interval for their own probe cadence.

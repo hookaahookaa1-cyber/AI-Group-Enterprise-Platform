@@ -1,10 +1,11 @@
 """Provider-neutral in-process health and metric primitives."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from enum import StrEnum
 import re
 import math
 from threading import RLock
+from datetime import timedelta
 from typing import Mapping
 
 class HealthState(StrEnum):
@@ -39,8 +40,20 @@ class HealthRegistry:
         check=HealthCheck(service_id,state,bool(critical),timestamp.astimezone(timezone.utc),latency_ms,reason_code)
         with self._lock: self._checks[service_id]=check
         return check
-    def snapshot(self) -> HealthSnapshot:
-        with self._lock: checks=tuple(sorted(self._checks.values(),key=lambda item:item.service_id))
+    def snapshot(self, *, max_age_seconds: float | None = None, now: datetime | None = None) -> HealthSnapshot:
+        if max_age_seconds is not None and (not isinstance(max_age_seconds,(int,float)) or not math.isfinite(max_age_seconds) or max_age_seconds < 0):
+            raise ValueError("max_age_seconds must be finite and non-negative")
+        instant=now or datetime.now(timezone.utc)
+        if instant.tzinfo is None or instant.utcoffset() is None:
+            raise ValueError("now must be timezone-aware")
+        instant=instant.astimezone(timezone.utc)
+        with self._lock: stored=tuple(sorted(self._checks.values(),key=lambda item:item.service_id))
+        checks=tuple(
+            replace(item,state=HealthState.UNKNOWN,reason_code="STALE_HEALTH_CHECK")
+            if max_age_seconds is not None and (instant-item.checked_at).total_seconds()>max_age_seconds
+            else item
+            for item in stored
+        )
         critical=[item for item in checks if item.critical]
         if any(item.state==HealthState.UNHEALTHY for item in critical): state=HealthState.UNHEALTHY
         elif any(item.state in {HealthState.DEGRADED,HealthState.UNKNOWN} for item in critical): state=HealthState.DEGRADED

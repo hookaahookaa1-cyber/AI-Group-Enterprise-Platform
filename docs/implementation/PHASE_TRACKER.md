@@ -404,3 +404,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Final Owner approval or rejection now also denies decisions prepared or reviewed by the Owner-linked workforce employee. The check is enforced in the governance service itself, not only in the trusted application facade.
 - Added regression scenarios for Owner-linked employee as preparer and as reviewer; rejected decisions remain in Under Review and do not receive a final outcome.
 - This is a reference governance control; production identity and authenticated application middleware remain separate gates.
+
+## Decision Registry Owner-Linked Workforce SoD — Verification Update
+
+- PR #38, `Phase 1: enforce Owner-linked workforce SoD in Decision Registry`, was squash-merged into `main` at `1dfb0ca5a6fce75d87fbe9b6edada6b28d748b5d`.
+- Integrated PR CI run [45932875551](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932875551) passed on Python 3.12: **164 tests, 0 failures, 0 errors**. Post-merge main CI run [45932920779](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932920779) also passed: **164 tests, 0 failures, 0 errors**.
+- Decision finalization now resolves the workforce employee linked to the reserved Owner principal and denies both approval and rejection when that employee prepared or reviewed the decision.
+- Phase 1 remains In Progress; production identity integration and formal Owner gate acceptance remain outstanding.

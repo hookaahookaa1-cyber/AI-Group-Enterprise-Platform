@@ -9,13 +9,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 from uuid import uuid4
+from typing import TYPE_CHECKING
 
 from group_foundation.models import Scope
 from tia.evidence.models import EvidencePolarity
 from tia.evidence.sqlite_repository import EvidenceNotFound, SQLiteTIAEvidenceRepository
 from tia.offers.sqlite_repository import OfferNotFound, SQLiteOfferRepository
 
-from .risk_repository import SQLiteRiskReviewRepository
+if TYPE_CHECKING:
+    from .risk_repository import SQLiteRiskReviewRepository
 
 
 class RiskSeverity(str, Enum):

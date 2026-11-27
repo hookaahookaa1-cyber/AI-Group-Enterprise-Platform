@@ -6,7 +6,7 @@ This tracker records actual implementation status. A phase is not complete until
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
 | 1 | Holding Foundation | Accepted by Owner — Gate Closed (2026-11-27) | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
-| 2 | Core Platform Services | In Progress — typed configuration, contracts, durable outbox/inbox, idempotent worker, one-shot and recurring scheduling, local backup/restore, health/metrics/probes and runtime composition merged; integrated CI passed | Integration, recovery, idempotency and secrets tests pass |
+| 2 | Core Platform Services | In Progress — typed configuration, contracts, durable outbox/inbox, idempotent worker, one-shot/recurring scheduling, local backup/restore, health/metrics/probes, runtime composition, integrated recovery acceptance and metadata-only DLQ inspection merged; integrated CI passed | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
 | 5 | TIA Outreach & Commercial Analysis | Not Started | Approved outreach controls and commercial analysis accepted |
@@ -562,3 +562,12 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 ## Phase 2 — Integrated Runtime Backup/Restore Acceptance
 - Added a file-backed end-to-end test spanning runtime publication, worker processing, backup, checksum/integrity verification, restore to a new database file, process-style reopen and persisted outbox/inbox/handler-effect checks.
 - The test also verifies that the reopened runtime reports readiness. This remains local SQLite reference evidence, not production DR readiness.
+
+
+## Phase 2 Verification Addendum — 2026-11-27
+
+- PR #60, integrated file-backed runtime backup/restore acceptance: PR CI [45942967130](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45942967130) success; main CI [45943004435](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45943004435) success; merge `b327b55f2c84703bcec553195fcbd67f174dbd73`.
+- PR #61, metadata-only dead-letter read model: PR CI [45943081163](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45943081163) success; main CI [45943119194](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45943119194) success; merge `cebb1d6ca25249d07efec4acab4abf5cb7f9ec11`.
+- The integrated recovery test verifies persisted outbox acknowledgement, consumer inbox marker, handler effect and readiness after backup, restore and reopen.
+- Dead-letter inspection returns bounded metadata only. Replay/requeue remains disabled pending governed authorization and audit semantics.
+- Phase 2 remains **In Progress pending Owner acceptance of the provider-neutral Core Platform Services gate**. Production database/broker/storage/identity/monitoring selection, autonomous hosting, deployment, encryption/retention policy and RTO/RPO remain separate decisions and are not authorized by this reference gate.

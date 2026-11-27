@@ -256,10 +256,26 @@ class InMemoryRegistryRepository:
     def add_evidence_record(self, record: EvidenceRecord) -> None:
         self._add(self.evidence_records, record.evidence_id, record)
 
+    @staticmethod
+    def _validate_evidence_record_update(current: EvidenceRecord, updated: EvidenceRecord) -> None:
+        """Keep source/content identity immutable; only verification state may evolve."""
+        from .errors import InvalidRecordError
+        immutable_fields = (
+            "evidence_id", "evidence_ref", "resource_type", "resource_id",
+            "filename", "declared_media_type", "size_bytes", "sha256",
+            "storage_key", "uploaded_by", "created_at",
+        )
+        if any(getattr(current, field) != getattr(updated, field) for field in immutable_fields):
+            raise InvalidRecordError(
+                "Evidence identity, source, uploader and content digest metadata are immutable"
+            )
+
     def update_evidence_record(self, record: EvidenceRecord) -> None:
         from .errors import RecordNotFoundError
-        if record.evidence_id not in self.evidence_records:
+        current = self.evidence_records.get(record.evidence_id)
+        if current is None:
             raise RecordNotFoundError(f"Evidence record not found: {record.evidence_id}")
+        self._validate_evidence_record_update(current, record)
         self.evidence_records[record.evidence_id] = record
 
     def append_audit(self, event: AuditEvent) -> None:

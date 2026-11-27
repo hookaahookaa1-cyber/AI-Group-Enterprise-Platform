@@ -101,6 +101,7 @@ class ModelResponse:
     output_tokens: int
     latency_ms: int
     usage_metadata: Mapping[str, object]
+    warnings: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.provider_id.strip() or not self.model_id.strip() or not self.finish_reason.strip():
@@ -113,7 +114,10 @@ class ModelResponse:
         json.dumps(output, allow_nan=False)
         json.dumps(usage, allow_nan=False)
         object.__setattr__(self, "output_payload", MappingProxyType(output))
+        if any(not isinstance(item, str) or not item.strip() for item in self.warnings):
+            raise ValueError("Model warnings must be non-empty strings")
         object.__setattr__(self, "usage_metadata", MappingProxyType(usage))
+        object.__setattr__(self, "warnings", tuple(self.warnings))
 
 
 @dataclass(frozen=True, slots=True)
@@ -200,7 +204,7 @@ class LLMRoleExecutor(AgentExecutor):
             output_contract=task.expected_output_contract,
             output_payload=validated.payload,
             evidence_ids=validated.evidence_ids,
-            warnings=tuple(response.usage_metadata.get("warnings", ())) + validated.warnings,
+            warnings=response.warnings + validated.warnings,
             started_at=started,
             finished_at=finished,
             usage_metadata={

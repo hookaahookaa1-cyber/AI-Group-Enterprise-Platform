@@ -35,6 +35,9 @@ class StoredTaskState(StrEnum):
     PENDING = "PENDING"
     IN_PROGRESS = "IN_PROGRESS"
     SUCCEEDED = "SUCCEEDED"
+    FAILED = "FAILED"
+    NEEDS_REVIEW = "NEEDS_REVIEW"
+    BLOCKED = "BLOCKED"
     DEAD_LETTER = "DEAD_LETTER"
 
 
@@ -185,7 +188,8 @@ class SQLiteAgentTaskStore:
     ) -> bool:
         if not isinstance(task, AgentTaskEnvelope):
             raise TypeError("task must be an AgentTaskEnvelope")
-        attempts_limit = self.max_attempts if max_attempts is None else max_attempts
+        requested_limit = self.max_attempts if max_attempts is None else max_attempts
+        attempts_limit = min(requested_limit, task.attempt_limit)
         if isinstance(attempts_limit, bool) or not isinstance(attempts_limit, int) or not 1 <= attempts_limit <= 10:
             raise ValueError("max_attempts must be between 1 and 10")
         instant = now or datetime.now(timezone.utc)
@@ -283,12 +287,12 @@ class SQLiteAgentTaskStore:
             """UPDATE tia_agent_tasks SET state=?,result_json=?,claim_token=NULL,
             lease_expires_at=NULL,last_error=NULL,updated_at=?
             WHERE task_id=? AND state=? AND claim_token=? AND lease_expires_at>?""",
-            (StoredTaskState.SUCCEEDED.value, _encode_result(result), _timestamp(instant),
+            (StoredTaskState(result.status.value.upper()).value, _encode_result(result), _timestamp(instant),
              task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant)),
         )
         self.db.commit()
         saved = self.db.execute("SELECT state FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()
-        if saved is None or saved["state"] != StoredTaskState.SUCCEEDED.value:
+        if saved is None or saved["state"] != result.status.value.upper():
             raise AgentTaskLeaseError("task lease changed before completion was committed")
 
     def retry(

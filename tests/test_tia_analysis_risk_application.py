@@ -1,0 +1,232 @@
+"""Trusted application integration for persisted commercial analysis and risk review."""
+
+import sqlite3
+import time
+import unittest
+from decimal import Decimal
+
+from group_foundation.application import FoundationApplication
+from group_foundation.models import (
+    Assignment, AssignmentStatus, Business, Company, Employee, Group,
+    IdentityStatus, JobRole, PermissionDefinition, PermissionStatus,
+    PrincipalIdentity, RolePermissionGrant, Scope,
+)
+from group_foundation.repository import InMemoryRegistryRepository, ScopedPermissionGrant
+from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
+from tia.application import TIAApplication
+from tia.analysis import (
+    CommercialAnalysisService, CostComponent, LandedCostScenario,
+    RiskDisposition, RiskFlag, RiskReviewService, RiskSeverity,
+    SQLiteCommercialAnalysisRepository, SQLiteRiskReviewRepository,
+)
+from tia.companies import CounterpartyProfile, CounterpartyRole, SQLiteCounterpartyRepository
+from tia.discovery import DiscoveryIngestionService, SQLiteDiscoveryRepository
+from tia.evidence import EvidenceItem, EvidencePolarity, SQLiteTIAEvidenceRepository
+from tia.offers import Offer, OfferIntakeService, SQLiteOfferRepository
+from tia.outreach import SQLiteRFQRepository
+from tia.requests import BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest
+from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository
+from tia.website_intelligence import WebsiteInspectionService
+
+
+class StubVerifier:
+    def __init__(self, claims):
+        self.claims = claims
+
+    def verify(self, credential):
+        return self.claims
+
+
+class TIAAnalysisRiskApplicationTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:")
+        foundation_repo = InMemoryRegistryRepository()
+        foundation_repo.add_group(Group("GRP-001", "AI Group"))
+        foundation_repo.add_company(Company("CO-001", "GRP-001", "TIA Company"))
+        foundation_repo.add_business(Business("BUS-TIA", "GRP-001", "CO-001", "TIA"))
+        foundation_repo.add_employee(Employee("EMP-001", "TIA Analyst"))
+        foundation_repo.add_role(JobRole("ROLE-001", "TIA Analyst", None))
+        foundation_repo.add_identity(PrincipalIdentity(
+            "PRINCIPAL-001", "EMP-001", status=IdentityStatus.ACTIVE,
+        ))
+        foundation_repo.add_assignment(Assignment(
+            "ASG-001", "EMP-001", "ROLE-001",
+            Scope("GRP-001", "CO-001", "BUS-TIA"), AssignmentStatus.ASSIGNED,
+        ))
+        permissions = (
+            "tia.request.create", "tia.counterparty.create", "tia.evidence.add",
+            "tia.offer.receive", "tia.analysis.run", "tia.risk.review",
+        )
+        for permission in permissions:
+            foundation_repo.add_permission_definition(PermissionDefinition(
+                permission, "TIA analysis permission", False, PermissionStatus.ACTIVE, "OWNER",
+            ))
+            foundation_repo.add_role_permission(RolePermissionGrant(
+                f"MAP-{permission}", "ROLE-001", permission,
+                Scope("GRP-001", "CO-001", "BUS-TIA"), "OWNER",
+            ))
+            foundation_repo.add_scoped_grant(ScopedPermissionGrant(
+                f"GRANT-{permission}", "EMP-001", permission,
+                Scope("GRP-001", "CO-001", "BUS-TIA"), "OWNER",
+            ))
+        now = int(time.time())
+        foundation = FoundationApplication(
+            foundation_repo,
+            credential_verifier=StubVerifier(VerifiedIdentityClaims(
+                "https://issuer.example", "subject-001", "tia-api",
+                now - 60, now + 3600, now - 30,
+            )),
+            expected_issuer="https://issuer.example",
+            expected_audience="tia-api",
+        )
+        foundation.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "subject-001", "PRINCIPAL-001", "EMP-001",
+        ))
+        self.context = foundation.authenticate("opaque-test-credential")
+
+        self.requests = SQLiteTradeRequestRepository(self.connection)
+        self.counterparties = SQLiteCounterpartyRepository(self.connection)
+        self.evidence = SQLiteTIAEvidenceRepository(self.connection)
+        self.discovery = SQLiteDiscoveryRepository(self.connection)
+        self.verification = SQLiteVerificationRepository(self.connection)
+        self.offers = SQLiteOfferRepository(self.connection)
+        self.analyses = SQLiteCommercialAnalysisRepository(self.connection)
+        self.risk_records = SQLiteRiskReviewRepository(self.connection)
+        offer_intake = OfferIntakeService(
+            requests=self.requests, counterparties=self.counterparties,
+            evidence=self.evidence, offers=self.offers,
+        )
+        self.app = TIAApplication(
+            foundation,
+            trade_requests=self.requests,
+            counterparties=self.counterparties,
+            evidence=self.evidence,
+            discovery=DiscoveryIngestionService(self.discovery),
+            verification=CounterpartyVerificationService(self.evidence, self.verification),
+            website_inspection=WebsiteInspectionService(self.evidence),
+            rfqs=SQLiteRFQRepository(self.connection),
+            offer_intake=offer_intake,
+            offers=self.offers,
+            commercial_analysis=CommercialAnalysisService(
+                offers=self.offers, analyses=self.analyses,
+            ),
+            risk_reviews=RiskReviewService(
+                offers=self.offers, evidence=self.evidence, reviews=self.risk_records,
+            ),
+        )
+
+    def tearDown(self):
+        self.connection.close()
+
+    def create_offer(self):
+        request = TradeRequest(
+            request_id="REQ-ANL-APP-001",
+            scope=Scope("GRP-001", "CO-001", "BUS-TIA"),
+            title="Crude fish oil supply",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil", "Food-grade raw material"),
+            target_countries=("Peru",),
+            annual_quantity_tonnes=Decimal("30000"),
+            created_by="CALLER",
+            created_at="2026-11-27T12:00:00Z",
+        )
+        request = self.app.create_trade_request_as(self.context, request)
+        party = CounterpartyProfile(
+            counterparty_id="CP-ANL-APP-001",
+            scope=request.scope,
+            legal_name="Pacific Marine Oils S.A.",
+            country="Peru",
+            roles=(CounterpartyRole.SUPPLIER,),
+            source_refs=("https://supplier.example/profile",),
+            website_url="https://supplier.example",
+        )
+        self.app.create_counterparty_as(self.context, party)
+        source = EvidenceItem(
+            evidence_id="EV-ANL-APP-001",
+            scope=request.scope,
+            subject_type="counterparty",
+            subject_id=party.counterparty_id,
+            claim_key="export_activity",
+            source_url="https://supplier.example/exports",
+            source_name="Supplier export page",
+            collected_at="2026-11-27T12:10:00Z",
+            observation="Supplier page lists export activity.",
+            polarity=EvidencePolarity.SUPPORTS,
+        )
+        self.app.add_evidence_as(self.context, source)
+        item = Offer(
+            offer_id="OFF-ANL-APP-001",
+            request_id=request.request_id,
+            counterparty_id=party.counterparty_id,
+            scope=request.scope,
+            source_reference="EMAIL-ANL-001",
+            quoted_at="2026-11-27T12:15:00Z",
+            price_per_tonne=Decimal("1250"),
+            currency="USD",
+            quantity_min_tonnes=Decimal("500"),
+            quantity_max_tonnes=Decimal("1000"),
+            incoterm_code="CIF",
+            delivery_port="Shanghai",
+            quality_specs=(),
+            source_evidence_ids=(source.evidence_id,),
+            created_by="CALLER",
+            created_at="2026-11-27T12:16:00Z",
+        )
+        return request, party, source, self.app.receive_offer_as(self.context, item)
+
+    def test_commercial_analysis_is_saved_under_trusted_analyst_and_audited(self):
+        _, _, _, offer = self.create_offer()
+        scenario = LandedCostScenario(
+            offer=offer,
+            base_currency="USD",
+            offer_fx_rate_to_base=Decimal("1"),
+            required_component_keys=("freight", "insurance"),
+            cost_components=(
+                CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+            ),
+            analyst_id="CALLER",
+            analyzed_at="CALLER",
+            selling_price_per_tonne=Decimal("1600"),
+            selling_price_currency="USD",
+            selling_price_fx_rate_to_base=Decimal("1"),
+        )
+        record = self.app.analyze_offers_as(
+            self.context, scenarios=(scenario,),
+            analyzed_at="2026-11-27T12:30:00Z",
+        )
+        self.assertEqual(record.analyst_id, "EMP-001")
+        self.assertEqual(record.results[0].total_landed_cost_per_tonne, Decimal("1370"))
+        self.assertEqual(
+            self.analyses.get_for_business(record.analysis_id, business_id="BUS-TIA"),
+            record,
+        )
+
+    def test_risk_review_is_saved_with_trusted_reviewer_and_manual_disposition(self):
+        _, _, source, offer = self.create_offer()
+        flag = RiskFlag(
+            risk_key="export_activity",
+            severity=RiskSeverity.MEDIUM,
+            rationale="Website claim needs independent corroboration.",
+            evidence_ids=(source.evidence_id,),
+            mitigation="Obtain independent shipment or registry evidence.",
+        )
+        review = self.app.record_offer_risk_review_as(
+            self.context,
+            offer_id=offer.offer_id,
+            business_id="BUS-TIA",
+            disposition=RiskDisposition.HOLD_FOR_CLARIFICATION,
+            rationale="Do not advance until corroboration is obtained.",
+            flags=(flag,),
+            reviewed_at="2026-11-27T12:40:00Z",
+        )
+        self.assertEqual(review.reviewer_id, "EMP-001")
+        self.assertEqual(review.disposition, RiskDisposition.HOLD_FOR_CLARIFICATION)
+        self.assertEqual(
+            self.risk_records.list_for_offer(offer.offer_id, business_id="BUS-TIA"),
+            (review,),
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

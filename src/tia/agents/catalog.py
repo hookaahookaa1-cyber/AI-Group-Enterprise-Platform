@@ -152,7 +152,7 @@ ROLES = (
         "tia.agent.outreach", "Commercial Correspondence & RFQ Coordinator",
         "Prepare accurate commercial drafts, request human approval and organize genuine replies.",
         ("tia.skill.commercial_correspondence", "tia.skill.trade_requirements", "tia.skill.audit_provenance"),
-        ("rfq.draft", "message.draft", "approval.request.submit", "reply.extract"),
+        ("rfq.draft", "message.draft", "approval.request.submit", "reply.extract", "message.send.after_approval"),
         ("message.send.without_approval", "offer.accept", "price.commit", "contract.sign", "payment.execute"),
         ("every external commercial dispatch", "negotiation or binding term change"),
         ("ApprovedTradeRequest", "SelectedCounterparty", "PublishedContactChannel"),

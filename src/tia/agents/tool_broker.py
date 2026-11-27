@@ -1,0 +1,248 @@
+"""Per-call, least-privilege tool broker for TIA agent execution."""
+from __future__ import annotations
+
+import json
+import hashlib
+from dataclasses import dataclass
+from enum import StrEnum
+from types import MappingProxyType
+from typing import Mapping, Protocol
+
+from group_foundation.models import Scope
+
+from .execution import AgentExecutionContext
+
+
+class ToolBrokerError(RuntimeError):
+    """Base class for denied or invalid tool invocations."""
+
+
+class ToolAccessDenied(ToolBrokerError, PermissionError):
+    """Raised when the current task lacks an authorized capability or approval."""
+
+
+class ToolEffect(StrEnum):
+    READ_ONLY = "read_only"
+    INTERNAL_WRITE = "internal_write"
+    EXTERNAL_SIDE_EFFECT = "external_side_effect"
+
+
+@dataclass(frozen=True, slots=True)
+class ToolSpec:
+    tool_id: str
+    capability: str
+    input_contract: str
+    output_contract: str
+    effect: ToolEffect = ToolEffect.READ_ONLY
+    requires_human_approval: bool = False
+
+    def __post_init__(self) -> None:
+        for field_name in ("tool_id", "capability", "input_contract", "output_contract"):
+            value = getattr(self, field_name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{field_name} is required")
+        effect = ToolEffect(self.effect)
+        if effect == ToolEffect.EXTERNAL_SIDE_EFFECT and not self.requires_human_approval:
+            raise ValueError("External side-effect tools must require human approval")
+        if not isinstance(self.requires_human_approval, bool):
+            raise ValueError("requires_human_approval must be boolean")
+        object.__setattr__(self, "effect", effect)
+
+
+@dataclass(frozen=True, slots=True)
+class ToolCallResult:
+    tool_id: str
+    output_contract: str
+    payload: Mapping[str, object]
+    evidence_ids: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.tool_id or not self.output_contract:
+            raise ValueError("tool_id and output_contract are required")
+        copied = dict(self.payload)
+        json.dumps(copied, allow_nan=False)
+        if any(not isinstance(item, str) or not item.strip() for item in (*self.evidence_ids, *self.warnings)):
+            raise ValueError("evidence_ids and warnings must contain non-empty strings")
+        object.__setattr__(self, "payload", MappingProxyType(copied))
+        object.__setattr__(self, "evidence_ids", tuple(self.evidence_ids))
+        object.__setattr__(self, "warnings", tuple(self.warnings))
+
+
+class ToolAdapter(Protocol):
+    async def invoke(
+        self,
+        payload: Mapping[str, object],
+        *,
+        scope: Scope,
+        correlation_id: str,
+        idempotency_key: str,
+    ) -> ToolCallResult:
+        """Invoke one tool operation within the supplied exact Business scope."""
+        ...
+
+
+class ToolApprovalVerifier(Protocol):
+    async def verify(
+        self,
+        approval_ref: str,
+        *,
+        task_id: str,
+        action: str,
+        scope: Scope,
+        payload_digest: str,
+    ) -> bool:
+        """Verify a live, exact-scope Owner approval for this specific action."""
+        ...
+
+
+class ToolAuditSink(Protocol):
+    async def record_attempt(
+        self,
+        *,
+        task_id: str,
+        correlation_id: str,
+        scope: Scope,
+        tool_id: str,
+        idempotency_key: str,
+        approval_ref: str | None,
+        payload_digest: str,
+        outcome: str,
+    ) -> None:
+        """Persist a payload-free audit event before/after a side effect."""
+        ...
+
+
+class ToolRegistry:
+    """Immutable registry of declared tool contracts; adapters are injected."""
+
+    def __init__(self, specs: tuple[ToolSpec, ...]):
+        mapping = {spec.tool_id: spec for spec in specs}
+        if len(mapping) != len(specs):
+            raise ValueError("duplicate tool_id")
+        self._specs = MappingProxyType(mapping)
+
+    def get(self, tool_id: str) -> ToolSpec:
+        try:
+            return self._specs[tool_id]
+        except KeyError as exc:
+            raise ToolBrokerError("Tool is not registered") from exc
+
+
+class ToolBroker:
+    """Enforce task capability, approval, scope, idempotency and audit per call."""
+
+    def __init__(
+        self,
+        registry: ToolRegistry,
+        adapters: Mapping[str, ToolAdapter],
+        *,
+        approval_verifier: ToolApprovalVerifier | None = None,
+        audit_sink: ToolAuditSink | None = None,
+    ) -> None:
+        if set(adapters) - set(registry._specs):
+            raise ValueError("An adapter cannot be registered without a ToolSpec")
+        self.registry = registry
+        self.adapters = dict(adapters)
+        self.approval_verifier = approval_verifier
+        self.audit_sink = audit_sink
+
+    async def invoke(
+        self,
+        context: AgentExecutionContext,
+        tool_id: str,
+        payload: Mapping[str, object],
+        *,
+        idempotency_key: str,
+        approval_ref: str | None = None,
+    ) -> ToolCallResult:
+        spec = self.registry.get(tool_id)
+        if spec.capability not in context.authorized_capabilities:
+            raise ToolAccessDenied("Task is not authorized for this tool capability")
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
+            raise ToolBrokerError("A bounded idempotency key is required")
+        try:
+            safe_payload = dict(payload)
+            json.dumps(safe_payload, allow_nan=False)
+        except (TypeError, ValueError) as exc:
+            raise ToolBrokerError("Tool payload must be JSON-compatible") from exc
+
+        payload_digest = hashlib.sha256(
+            json.dumps(safe_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+
+        if spec.effect == ToolEffect.EXTERNAL_SIDE_EFFECT:
+            if not spec.requires_human_approval or not approval_ref or self.approval_verifier is None:
+                raise ToolAccessDenied("External side effects require a verified human approval")
+            approved = await self.approval_verifier.verify(
+                approval_ref,
+                task_id=context.task.task_id,
+                action=spec.tool_id,
+                scope=context.task.scope,
+                payload_digest=payload_digest,
+            )
+            if approved is not True:
+                raise ToolAccessDenied("Human approval is missing, inactive or mismatched")
+        elif approval_ref is not None:
+            raise ToolBrokerError("An approval reference is not accepted for this tool effect")
+
+        adapter = self.adapters.get(tool_id)
+        if adapter is None:
+            raise ToolBrokerError("No adapter is configured for this tool")
+
+        if spec.effect != ToolEffect.READ_ONLY:
+            if self.audit_sink is None:
+                raise ToolBrokerError("Write-capable tools require an audit sink")
+            await self.audit_sink.record_attempt(
+                task_id=context.task.task_id,
+                correlation_id=context.task.correlation_id,
+                scope=context.task.scope,
+                tool_id=tool_id,
+                idempotency_key=idempotency_key,
+                approval_ref=approval_ref,
+                payload_digest=payload_digest,
+                outcome="started",
+            )
+
+        try:
+            result = await adapter.invoke(
+                safe_payload,
+                scope=context.task.scope,
+                correlation_id=context.task.correlation_id,
+                idempotency_key=idempotency_key,
+            )
+            if not isinstance(result, ToolCallResult):
+                raise ToolBrokerError("Tool adapter returned an invalid result record")
+            if result.tool_id != spec.tool_id or result.output_contract != spec.output_contract:
+                raise ToolBrokerError("Tool adapter result does not match the declared output contract")
+        except Exception:
+            if spec.effect != ToolEffect.READ_ONLY and self.audit_sink is not None:
+                await self.audit_sink.record_attempt(
+                    task_id=context.task.task_id,
+                    correlation_id=context.task.correlation_id,
+                    scope=context.task.scope,
+                    tool_id=tool_id,
+                    idempotency_key=idempotency_key,
+                    approval_ref=approval_ref,
+                    payload_digest=payload_digest,
+                    outcome="outcome_unknown",
+                )
+            raise
+
+        if spec.effect != ToolEffect.READ_ONLY and self.audit_sink is not None:
+            try:
+                await self.audit_sink.record_attempt(
+                    task_id=context.task.task_id,
+                    correlation_id=context.task.correlation_id,
+                    scope=context.task.scope,
+                    tool_id=tool_id,
+                    idempotency_key=idempotency_key,
+                    approval_ref=approval_ref,
+                    payload_digest=payload_digest,
+                    outcome="completed",
+                )
+            except Exception as exc:
+                raise ToolBrokerError(
+                    "Tool effect may have completed but its final audit record failed; reconciliation is required"
+                ) from exc
+        return result

@@ -8,6 +8,10 @@ from .contracts import (
     AgentTaskStatus,
     validate_result_for_task,
 )
+from .tool_broker import (
+    ToolAccessDenied, ToolAdapter, ToolApprovalVerifier, ToolAuditSink,
+    ToolBroker, ToolBrokerError, ToolCallResult, ToolEffect, ToolRegistry, ToolSpec,
+)
 from .execution import (
     AgentCapabilityAuthorizer,
     AgentExecutionContext,
@@ -24,4 +28,6 @@ __all__ = [
     "AgentCapabilityAuthorizer", "AgentExecutionContext",
     "AgentExecutionDenied", "AgentExecutionService",
     "AgentExecutionTimeout", "AgentExecutor",
+    "ToolAccessDenied", "ToolAdapter", "ToolApprovalVerifier", "ToolAuditSink",
+    "ToolBroker", "ToolBrokerError", "ToolCallResult", "ToolEffect", "ToolRegistry", "ToolSpec",
 ]

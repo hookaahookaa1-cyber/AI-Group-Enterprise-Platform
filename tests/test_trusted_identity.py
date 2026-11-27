@@ -533,7 +533,8 @@ class TrustedAuthenticationAtomicityTests(unittest.TestCase):
             repository.close()
             reopened = SQLiteRegistryRepository(database)
             try:
-                self.assertEqual((), reopened and app.sessions.list_for_employee("EMP-ATOMIC"))
+                reopened_app = FoundationApplication(reopened)
+                self.assertEqual((), reopened_app.sessions.list_for_employee("EMP-ATOMIC"))
                 self.assertFalse(any(
                     event.action == "identity.authentication.success"
                     for event in reopened.audit_events

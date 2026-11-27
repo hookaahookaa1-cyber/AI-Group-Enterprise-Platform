@@ -108,3 +108,10 @@ Owner approved ADR-002's provider-neutral workload identity design. PRs #182–#
 - [PR #184](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/184) — [PR CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46059204686) — [post-merge CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46059274848): composition factory wiring worker and Tool Broker through the same Foundation authorizer.
 
 The latest post-merge main CI run passed **600 tests**. These are verified repository/reference capabilities only: no production credential issuer, live agent identities/grants, model provider, production queue/database, external tools, outreach or deployment is active.
+
+
+## Owner-approved hosting and provider portability — 2026-11-27
+
+ADR-003 establishes Google Cloud Run as the initial runtime target for containerized Python services and asynchronous workers, with Cloudflare as an optional edge layer. The AI Group domain/application core, Foundation authorization, workflow contracts and business data models remain provider-neutral; vendor-specific capabilities are isolated behind replaceable adapters. This applies across AI Group businesses, not only TIA.
+
+Cloud Run's native service identity is intended only as bootstrap proof for an internal exchange that issues short-lived, single-use workload credentials; that exchange is not yet implemented or deployed. The decision does not activate billing, cloud resources, production credentials or deployment. See [ADR-003](docs/architecture/ADR-003-CLOUD-RUN-CLOUDFLARE-PORTABILITY.md).

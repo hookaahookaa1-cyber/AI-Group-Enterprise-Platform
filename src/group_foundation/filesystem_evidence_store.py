@@ -54,9 +54,10 @@ class FileSystemEvidenceContentStore:
                 self._closed = True
 
     def __enter__(self) -> "FileSystemEvidenceContentStore":
-        if self._closed:
-            raise InvalidRecordError("Evidence content store is closed")
-        return self
+        with self._lifecycle_lock:
+            if self._closed:
+                raise InvalidRecordError("Evidence content store is closed")
+            return self
 
     def __exit__(self, exc_type, exc_value, traceback) -> None:
         self.close()
@@ -169,7 +170,10 @@ class FileSystemEvidenceContentStore:
 
     def get(self, storage_key: str) -> bytes:
         parts = self._parts(storage_key)
-        parent_fd, filename = self._open_parent(parts, create=False)
+        try:
+            parent_fd, filename = self._open_parent(parts, create=False)
+        except FileNotFoundError as error:
+            raise RecordNotFoundError("Evidence content not found in configured store") from error
         file_fd = None
         try:
             try:

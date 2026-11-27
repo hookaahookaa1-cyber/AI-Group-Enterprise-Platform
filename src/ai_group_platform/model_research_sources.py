@@ -77,6 +77,12 @@ class ModelResearchSource:
         parsed = urlparse(self.url)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError("source URL must be an absolute HTTPS URL without embedded credentials")
+        try:
+            port = parsed.port
+        except ValueError as exc:
+            raise ValueError("source URL contains an invalid port") from exc
+        if port not in (None, 443):
+            raise ValueError("source URL must use the standard HTTPS port")
         if parsed.fragment:
             raise ValueError("source URL must not contain a fragment")
         for name in ("check_interval_seconds", "freshness_ttl_seconds"):

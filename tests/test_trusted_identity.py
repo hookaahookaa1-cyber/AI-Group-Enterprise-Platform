@@ -98,6 +98,9 @@ class TrustedIdentityTests(unittest.TestCase):
                 "https://issuer.example", "subject-123", "tia-api", 1100, 900,
             ),
             VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", -1, 1100,
+            ),
+            VerifiedIdentityClaims(
                 "https://issuer.example", "subject-123", "tia-api", 900, 1100, 1200,
             ),
         )

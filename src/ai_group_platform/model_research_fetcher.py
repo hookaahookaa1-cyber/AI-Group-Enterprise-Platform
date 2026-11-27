@@ -36,7 +36,7 @@ class _AllowlistedRedirectHandler(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         parsed = urlparse(newurl)
         host = (parsed.hostname or "").lower()
-        if parsed.scheme != "https" or host not in self.allowed_hosts:
+        if parsed.scheme != "https" or host not in self.allowed_hosts or parsed.port not in (None, 443) or parsed.username or parsed.password:
             raise SourceRedirectRejected("redirect target is outside the HTTPS host allowlist")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -118,7 +118,9 @@ class OfficialModelSourceFetcher:
         checked_at = self.clock()
         parsed = urlparse(source.url)
         host = (parsed.hostname or "").lower()
-        if parsed.scheme != "https" or host not in self.allowed_hosts:
+        if not source.enabled:
+            raise ValueError("disabled model research sources cannot be fetched")
+        if parsed.scheme != "https" or host not in self.allowed_hosts or parsed.port not in (None, 443) or parsed.username or parsed.password:
             return self._failure(
                 source, checked_at, self.clock(), "SOURCE_HOST_NOT_ALLOWLISTED"
             )

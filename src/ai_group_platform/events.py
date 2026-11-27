@@ -78,9 +78,13 @@ class SQLiteEventOutbox:
         now=_iso(_now()); due=_iso(available_at) if available_at is not None else now; cur=self.db.execute("INSERT OR IGNORE INTO platform_event_outbox(event_id,business_id,idempotency_key,envelope_json,status,attempts,available_at,created_at) VALUES(?,?,?,?,?,0,?,?)",(envelope.event_id,envelope.business_id,idempotency_key,envelope.encode(),EventStatus.PENDING.value,due,now,))
         if commit: self.db.commit()
         return cur.rowcount==1
-    def cancel(self,event_id):
+    def cancel(self,event_id,*,commit=True):
         """Cancel a not-yet-claimed event; in-flight delivery cannot be cancelled here."""
-        cur=self.db.execute("UPDATE platform_event_outbox SET status=?,last_error=NULL WHERE event_id=? AND status=?",(EventStatus.CANCELLED.value,event_id,EventStatus.PENDING.value)); self.db.commit(); return cur.rowcount==1
+        if commit and self.db.in_transaction: raise RuntimeError("cancel(commit=True) cannot run inside an active transaction")
+        if not commit and not self.db.in_transaction: raise RuntimeError("cancel(commit=False) requires an active transaction")
+        cur=self.db.execute("UPDATE platform_event_outbox SET status=?,last_error=NULL WHERE event_id=? AND status=?",(EventStatus.CANCELLED.value,event_id,EventStatus.PENDING.value))
+        if commit: self.db.commit()
+        return cur.rowcount==1
     def _recover_expired(self, instant):
         expired=self.db.execute("SELECT event_id,attempts FROM platform_event_outbox WHERE status=? AND lease_expires_at IS NOT NULL AND lease_expires_at<=?",(EventStatus.IN_FLIGHT.value,_iso(instant))).fetchall()
         for row in expired:

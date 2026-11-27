@@ -141,6 +141,29 @@ class PlatformRuntime:
         self._model_research_handler=handler
         return handler
 
+    def configure_official_model_research(self,*,actor_id,business_id,first_run_at,fetcher=None):
+        """Seed reviewed public sources and schedule them without starting network work."""
+        from .official_model_sources import (
+            OFFICIAL_MODEL_RESEARCH_ALLOWED_HOSTS,
+            seed_official_model_research_sources,
+        )
+        from .model_research_fetcher import OfficialModelSourceFetcher
+        checker=fetcher or OfficialModelSourceFetcher(
+            allowed_hosts=OFFICIAL_MODEL_RESEARCH_ALLOWED_HOSTS
+        )
+        sources=seed_official_model_research_sources(
+            self.model_research_sources,actor_id=actor_id
+        )
+        self.configure_model_research(checker)
+        schedules=tuple(
+            self.schedule_model_research_source(
+                source,business_id=business_id,next_run_at=first_run_at,
+                correlation_id=f"model-research-source:{source.source.source_id}",
+            )
+            for source in sources if source.source.enabled
+        )
+        return sources,schedules
+
     def schedule_model_research_source(self,source,*,business_id,next_run_at,correlation_id):
         """Schedule one enabled source using its registry-defined check interval."""
         from .model_research_schedule import create_model_research_source_schedule

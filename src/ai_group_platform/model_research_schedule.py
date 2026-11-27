@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from hashlib import sha256
+import json
 from typing import Callable
 
 from .contracts import EventContract, EventContractRegistry, JsonKind
@@ -62,6 +63,31 @@ def create_model_research_source_schedule(
         schema_version=1,
         misfire_policy=MisfirePolicy.COALESCE,
     )
+    existing = scheduler.db.execute(
+        "SELECT business_id,event_type,payload_json,correlation_id,schema_version,"
+        "interval_seconds,misfire_policy,enabled "
+        "FROM platform_recurring_schedules WHERE schedule_id=?",
+        (schedule.schedule_id,),
+    ).fetchone()
+    if existing is not None:
+        expected = (
+            schedule.business_id,
+            schedule.event_type,
+            json.dumps(dict(schedule.payload), sort_keys=True, separators=(",", ":")),
+            schedule.correlation_id,
+            schedule.schema_version,
+            schedule.interval_seconds,
+            schedule.misfire_policy.value,
+        )
+        actual = tuple(existing[key] for key in (
+            "business_id", "event_type", "payload_json", "correlation_id",
+            "schema_version", "interval_seconds", "misfire_policy",
+        ))
+        if actual != expected:
+            raise ValueError("existing model research schedule differs; explicit schedule migration is required")
+        if existing["enabled"] != 1:
+            raise ValueError("existing model research schedule is disabled; explicit re-enable is required")
+        return schedule
     scheduler.create(schedule)
     return schedule
 

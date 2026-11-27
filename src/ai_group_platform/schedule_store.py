@@ -1,0 +1,122 @@
+"""Provider-facing persistence boundary for recurring schedules."""
+from __future__ import annotations
+
+from contextlib import AbstractContextManager
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from enum import StrEnum
+import json
+import sqlite3
+from typing import Any, Mapping, Protocol, runtime_checkable
+
+
+class MisfirePolicy(StrEnum):
+    SKIP = "SKIP"
+    COALESCE = "COALESCE"
+    CATCH_UP = "CATCH_UP"
+
+
+@dataclass(frozen=True, slots=True)
+class RecurringSchedule:
+    schedule_id: str
+    business_id: str
+    event_type: str
+    payload: Mapping[str, Any]
+    correlation_id: str
+    interval_seconds: int
+    next_run_at: datetime
+    schema_version: int = 1
+    misfire_policy: MisfirePolicy = MisfirePolicy.COALESCE
+
+
+@dataclass(frozen=True, slots=True)
+class DueSchedule:
+    schedule_id: str
+    business_id: str
+    event_type: str
+    payload: Mapping[str, Any]
+    correlation_id: str
+    schema_version: int
+    interval_seconds: int
+    next_run_at: datetime
+    misfire_policy: MisfirePolicy
+
+
+@runtime_checkable
+class RecurringScheduleStorePort(Protocol):
+    """Schedule repository contract; transaction coordination is external."""
+
+    def create(self, schedule: RecurringSchedule, *, created_at: datetime) -> None: ...
+    def set_enabled(self, schedule_id: str, enabled: bool) -> bool: ...
+    def list_due(self, *, now: datetime, limit: int) -> list[DueSchedule]: ...
+    def update_next_run(self, schedule_id: str, next_run_at: datetime) -> None: ...
+
+
+class SQLiteRecurringScheduleStore:
+    """SQLite reference adapter. Must share the outbox transaction connection."""
+
+    def __init__(self, connection: sqlite3.Connection):
+        self.db = connection
+        self.db.row_factory = sqlite3.Row
+        self.db.execute(
+            "CREATE TABLE IF NOT EXISTS platform_recurring_schedules("
+            "schedule_id TEXT PRIMARY KEY,business_id TEXT NOT NULL,event_type TEXT NOT NULL,"
+            "payload_json TEXT NOT NULL,correlation_id TEXT NOT NULL,schema_version INTEGER NOT NULL,"
+            "interval_seconds INTEGER NOT NULL,next_run_at TEXT NOT NULL,misfire_policy TEXT NOT NULL,"
+            "enabled INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL)"
+        )
+        self.db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_recurring_schedules_due "
+            "ON platform_recurring_schedules(enabled,next_run_at)"
+        )
+        self.db.commit()
+
+    @staticmethod
+    def _iso(value: datetime) -> str:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("schedule timestamps must be timezone-aware")
+        return value.astimezone(timezone.utc).isoformat(timespec="microseconds")
+
+    def create(self, schedule: RecurringSchedule, *, created_at: datetime) -> None:
+        payload_json = json.dumps(
+            dict(schedule.payload), sort_keys=True, separators=(",", ":"), allow_nan=False
+        )
+        self.db.execute(
+            "INSERT INTO platform_recurring_schedules(schedule_id,business_id,event_type,"
+            "payload_json,correlation_id,schema_version,interval_seconds,next_run_at,"
+            "misfire_policy,enabled,created_at) VALUES(?,?,?,?,?,?,?,?,?,1,?)",
+            (schedule.schedule_id, schedule.business_id, schedule.event_type, payload_json,
+             schedule.correlation_id, schedule.schema_version, schedule.interval_seconds,
+             self._iso(schedule.next_run_at), schedule.misfire_policy.value, self._iso(created_at)),
+        )
+        self.db.commit()
+
+    def set_enabled(self, schedule_id: str, enabled: bool) -> bool:
+        cur = self.db.execute(
+            "UPDATE platform_recurring_schedules SET enabled=? WHERE schedule_id=?",
+            (1 if enabled else 0, schedule_id),
+        )
+        self.db.commit()
+        return cur.rowcount == 1
+
+    def list_due(self, *, now: datetime, limit: int) -> list[DueSchedule]:
+        rows = self.db.execute(
+            "SELECT * FROM platform_recurring_schedules WHERE enabled=1 AND next_run_at<=? "
+            "ORDER BY next_run_at,schedule_id LIMIT ?",
+            (self._iso(now), limit),
+        ).fetchall()
+        return [
+            DueSchedule(
+                row["schedule_id"], row["business_id"], row["event_type"],
+                json.loads(row["payload_json"]), row["correlation_id"], row["schema_version"],
+                row["interval_seconds"], datetime.fromisoformat(row["next_run_at"]),
+                MisfirePolicy(row["misfire_policy"]),
+            )
+            for row in rows
+        ]
+
+    def update_next_run(self, schedule_id: str, next_run_at: datetime) -> None:
+        self.db.execute(
+            "UPDATE platform_recurring_schedules SET next_run_at=? WHERE schedule_id=?",
+            (self._iso(next_run_at), schedule_id),
+        )

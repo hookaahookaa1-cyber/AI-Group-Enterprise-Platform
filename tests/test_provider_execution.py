@@ -1,0 +1,99 @@
+import sqlite3
+import unittest
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+from ai_group_platform.provider_execution import (
+    GovernedProviderExecutor, ProviderAccountingFailed, ProviderOperationFailed,
+)
+from ai_group_platform.usage import (
+    PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard,
+    UsageControlError, UsageReservationStatus,
+)
+
+
+class GovernedProviderExecutionTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.now = datetime(2026, 11, 27, 12, tzinfo=timezone.utc)
+        self.guard = SQLiteProviderUsageGuard(self.db, approval_verifier=lambda policy: True)
+        self.executor = GovernedProviderExecutor(self.guard)
+        self.policy = ProviderUsagePolicy(
+            policy_id="POLICY-SEARCH", business_id="BUS-001",
+            provider_id="SEARCH-01", service_id="company-search",
+            window_start=self.now - timedelta(hours=1),
+            window_end=self.now + timedelta(hours=1), unit_limit=10,
+            spend_limit=Decimal("1.00"),
+        )
+        self.guard.add_policy(self.policy)
+
+    def tearDown(self):
+        self.db.close()
+
+    def execute(self, **overrides):
+        values = dict(
+            policy_id=self.policy.policy_id, business_id="BUS-001",
+            provider_id="SEARCH-01", service_id="company-search",
+            idempotency_key="provider-job-1", units=2,
+            reserved_cost=Decimal("0.20"), currency="USD",
+            occurred_at=self.now, reservation_id="RSV-001",
+            operation=lambda: {"items": 2},
+            usage_meter=lambda result: (2, Decimal("0.15")),
+            settled_at=self.now + timedelta(seconds=1),
+        )
+        values.update(overrides)
+        return self.executor.execute(**values)
+
+    def test_provider_call_is_reserved_first_then_settled_from_explicit_metering(self):
+        receipt = self.execute()
+        self.assertEqual(receipt.result, {"items": 2})
+        self.assertEqual(receipt.reservation.status, UsageReservationStatus.RESERVED)
+        self.assertEqual(receipt.settlement.status, UsageReservationStatus.SETTLED)
+        self.assertEqual(receipt.settlement.actual_cost, Decimal("0.15"))
+
+    def test_policy_provider_or_service_mismatch_blocks_before_provider_call(self):
+        called = []
+        with self.assertRaises(UsageControlError):
+            self.execute(provider_id="OTHER", operation=lambda: called.append(True))
+        self.assertEqual(called, [])
+
+    def test_ambiguous_provider_failure_retains_reservation_for_reconciliation(self):
+        with self.assertRaises(ProviderOperationFailed) as raised:
+            self.execute(operation=lambda: (_ for _ in ()).throw(TimeoutError("unknown outcome")))
+        item = self.guard.get_reservation(raised.exception.reservation_id, business_id="BUS-001")
+        self.assertEqual(item.status, UsageReservationStatus.RESERVED)
+
+    def test_accounting_failure_retains_reservation(self):
+        with self.assertRaises(ProviderAccountingFailed) as raised:
+            self.execute(usage_meter=lambda result: (2, Decimal("0.50")))
+        item = self.guard.get_reservation(raised.exception.reservation_id, business_id="BUS-001")
+        self.assertEqual(item.status, UsageReservationStatus.RESERVED)
+
+    def test_paid_provider_is_not_called_without_foundation_approval_verifier(self):
+        paid_guard = SQLiteProviderUsageGuard(self.db)
+        paid_policy = ProviderUsagePolicy(
+            policy_id="POLICY-PAID", business_id="BUS-001",
+            provider_id="AI-01", service_id="classification",
+            window_start=self.now - timedelta(hours=1),
+            window_end=self.now + timedelta(hours=1), unit_limit=5,
+            spend_limit=Decimal("1.00"), paid_usage_approved=True,
+            approval_reference="APR-1",
+        )
+        paid_guard.add_policy(paid_policy)
+        executor = GovernedProviderExecutor(paid_guard)
+        called = []
+        with self.assertRaises(PaidUsageNotApproved):
+            executor.execute(
+                policy_id=paid_policy.policy_id, business_id="BUS-001",
+                provider_id="AI-01", service_id="classification",
+                idempotency_key="paid-attempt", units=1,
+                reserved_cost=Decimal("0.10"), currency="USD",
+                occurred_at=self.now, reservation_id="RSV-PAID",
+                operation=lambda: called.append(True),
+                usage_meter=lambda result: (1, Decimal("0.10")),
+            )
+        self.assertEqual(called, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

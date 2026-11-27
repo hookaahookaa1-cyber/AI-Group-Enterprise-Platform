@@ -13,7 +13,12 @@ from .model_catalog import (
     ModelCatalogError, ModelCatalogNotFound, ModelSource,
     SQLiteModelCandidateCatalog,
 )
-from .model_evaluation_store import (\n    EvaluationReportConflict, EvaluationReportError, EvaluationReportNotFound,\n    SQLiteModelEvaluationReportStore,\n)\nfrom .incidents import (
+from .authorized_evaluation_reports import AuthorizedEvaluationReportService, EvaluationReportAccessDenied
+from .model_evaluation_store import (
+    EvaluationReportConflict, EvaluationReportError, EvaluationReportNotFound,
+    SQLiteModelEvaluationReportStore,
+)
+from .incidents import (
     HealthIncidentBridge, Incident, IncidentEvent, IncidentSeverity,
     IncidentStatus, SQLiteIncidentRegistry,
 )
@@ -38,7 +43,10 @@ __all__ = [
     "ModelCandidate", "ModelCandidateSnapshot", "ModelCatalogConflict",
     "ModelCatalogError", "ModelCatalogNotFound", "ModelSource",
     "SQLiteModelCandidateCatalog",
-    "EvaluationReportConflict", "EvaluationReportError", "EvaluationReportNotFound",\n    "SQLiteModelEvaluationReportStore",\n    "HealthIncidentBridge", "Incident", "IncidentEvent", "IncidentSeverity",
+    "AuthorizedEvaluationReportService", "EvaluationReportAccessDenied",
+    "EvaluationReportConflict", "EvaluationReportError", "EvaluationReportNotFound",
+    "SQLiteModelEvaluationReportStore",
+    "HealthIncidentBridge", "Incident", "IncidentEvent", "IncidentSeverity",
     "IncidentStatus", "SQLiteIncidentRegistry",
     "GovernedProviderExecutor", "ProviderAccountingFailed",
     "ProviderExecutionReceipt", "ProviderOperationFailed",

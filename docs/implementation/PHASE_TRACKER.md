@@ -831,3 +831,17 @@ The decision does not authorize provider selection/activation, paid usage, billi
 - Every lifecycle transition records actor, action and reason code in an append-only incident event history; cross-Business reads are denied.
 - Added a health-to-incident bridge and exposed incident recording from PlatformRuntime. Repeated non-healthy probes deduplicate into the same active incident; healthy checks do not silently close incidents.
 - This is local incident workflow evidence only. External alert delivery, escalation schedules, operator ownership/on-call and production incident runbooks remain outstanding.
+
+
+## Phase 6 merged evidence increments — 2026-11-27
+
+| PR | Delivered evidence | CI result |
+|---|---|---|
+| #122 | Foundation-backed paid-use approval verification against the approved request and persisted Owner approval record | 406 tests passed |
+| #124 | `PlatformRuntime.with_foundation` same-database composition and real approval lifecycle integration test | 408 tests passed |
+| #125 | Local queue capacity invariant harness and measurement script for 5/10/25/50/100/200 tasks | 409 tests passed |
+| #126 | Revalidation of active Owner-reserved permission and independent-review authority before paid use | 410 tests passed |
+| #127 | Governed provider execution wrapper with reservation-before-call, explicit metering and conservative uncertainty handling | 415 tests passed |
+| #128 | Business-scoped incident registry, lifecycle audit and health-to-incident bridge | 420 tests passed |
+
+These are local/reference implementation results, not production acceptance. The capacity harness measures the local single-process SQLite queue path only. No real provider adapters, paid services, external alerts, billing, production deployment, outbound commercial dispatch or launch are enabled.

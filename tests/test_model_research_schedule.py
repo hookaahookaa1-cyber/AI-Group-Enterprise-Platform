@@ -164,3 +164,82 @@ if __name__ == "__main__":
                 runtime.configure_model_research(checker)
         finally:
             db.close()
+
+
+    def test_official_research_bootstrap_seeds_six_sources_and_runs_only_when_invoked(self):
+        from ai_group_platform.model_research_fetcher import OfficialModelSourceFetcher
+        from ai_group_platform.runtime import PlatformRuntime
+        from ai_group_platform.model_research_sources import SourceFreshnessStatus
+
+        db = sqlite3.connect(":memory:")
+        try:
+            runtime = PlatformRuntime(
+                db, consumer_name="official-model-research",
+                contracts=EventContractRegistry(), handlers={},
+            )
+            requested = []
+
+            def transport(url, headers, timeout):
+                requested.append(url)
+                return 200, {
+                    "Content-Type": "text/html; charset=utf-8",
+                    "ETag": '"verified-source-v1"',
+                }, b"official public documentation"
+
+            fetcher = OfficialModelSourceFetcher(
+                allowed_hosts={
+                    "aistudio.google.com", "developers.openai.com",
+                    "platform.openai.com", "platform.claude.com",
+                },
+                transport=transport,
+                clock=lambda: self.now,
+            )
+            sources, schedules = runtime.configure_official_model_research(
+                actor_id="OWNER", business_id="AI-GROUP",
+                first_run_at=self.now, fetcher=fetcher,
+            )
+            self.assertEqual(len(sources), 6)
+            self.assertEqual(len(schedules), 6)
+            self.assertEqual(requested, [])
+
+            scheduled, delivered = runtime.run_model_research_cycle(now=self.now)
+            self.assertEqual(scheduled.events_published, 6)
+            self.assertEqual(delivered.acknowledged, 6)
+            self.assertEqual(len(requested), 6)
+            for source in sources:
+                freshness = runtime.model_research_sources.freshness(
+                    source.source.source_id, now=self.now
+                )
+                self.assertEqual(freshness.status, SourceFreshnessStatus.FRESH)
+                self.assertEqual(freshness.latest_success.http_status, 200)
+        finally:
+            db.close()
+
+    def test_source_schedule_creation_is_idempotent_and_does_not_reset_next_run(self):
+        schedule = create_model_research_source_schedule(
+            self.scheduler, self.source, business_id="AI-GROUP",
+            next_run_at=self.now, correlation_id="corr-idempotent",
+        )
+        self.scheduler.tick(now=self.now)
+        before = self.db.execute(
+            "SELECT next_run_at FROM platform_recurring_schedules WHERE schedule_id=?",
+            (schedule.schedule_id,),
+        ).fetchone()["next_run_at"]
+
+        repeated = create_model_research_source_schedule(
+            self.scheduler, self.source, business_id="AI-GROUP",
+            next_run_at=self.now, correlation_id="corr-idempotent",
+        )
+        after = self.db.execute(
+            "SELECT next_run_at FROM platform_recurring_schedules WHERE schedule_id=?",
+            (schedule.schedule_id,),
+        ).fetchone()["next_run_at"]
+        self.assertEqual(repeated.schedule_id, schedule.schedule_id)
+        self.assertEqual(after, before)
+        self.assertEqual(
+            self.db.execute(
+                "SELECT COUNT(*) FROM platform_recurring_schedules WHERE schedule_id=?",
+                (schedule.schedule_id,),
+            ).fetchone()[0],
+            1,
+        )

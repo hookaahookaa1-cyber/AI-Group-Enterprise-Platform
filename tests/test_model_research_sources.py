@@ -43,7 +43,14 @@ class ModelResearchSourceRegistryTests(unittest.TestCase):
         self.assertEqual(first.version, 1)
         self.assertEqual(first.source.url, self.source.url)
         changed = ModelResearchSource(
-            **{**self.source.__dict__, "label": "Official Gemini model catalogue"}
+            source_id=self.source.source_id,
+            provider_id=self.source.provider_id,
+            label="Official Gemini model catalogue",
+            url=self.source.url,
+            publisher=self.source.publisher,
+            source_kind=self.source.source_kind,
+            check_interval_seconds=self.source.check_interval_seconds,
+            freshness_ttl_seconds=self.source.freshness_ttl_seconds,
         )
         second = self.registry.save_source(
             changed, actor_id="OWNER", change_reason="clarify source label",

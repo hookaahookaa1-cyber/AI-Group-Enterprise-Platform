@@ -104,14 +104,14 @@ class TaskPerformanceCalculator:
                 if due is None:
                     notes["completed_without_valid_due_date"] = notes.get("completed_without_valid_due_date", 0) + 1
                     continue
-                completion = next(
-                    (
-                        _parse_instant(entry.occurred_at)
-                        for entry in reversed(task.history)
-                        if AssignmentStatus(entry.to_status) == AssignmentStatus.COMPLETED
-                    ),
-                    None,
-                )
+                completion = None
+                for entry in reversed(task.history):
+                    if AssignmentStatus(entry.to_status) == AssignmentStatus.COMPLETED:
+                        try:
+                            completion = _parse_instant(entry.occurred_at)
+                        except (TypeError, ValueError):
+                            notes["invalid_completion_timestamp"] = notes.get("invalid_completion_timestamp", 0) + 1
+                        break
                 if completion is None:
                     notes["completed_without_recorded_transition"] = notes.get("completed_without_recorded_transition", 0) + 1
                     continue

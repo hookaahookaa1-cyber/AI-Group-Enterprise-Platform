@@ -912,3 +912,13 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - The post-merge main test suite now reports **600 tests passed**.
 
 **Remaining acceptance boundary:** No production workload credential issuer/verifier or hosting adapter is connected; no live virtual-agent identities or permission grants are provisioned; SQLite remains a reference adapter rather than a selected production distributed database/replay service; the worker is not deployed; no live model/tool provider, external outreach transport, paid service or autonomous commercial operation is active. Structured output/evidence validators, production persistence/queue, usage settlement and real-model role evaluation remain outstanding.
+
+
+## Owner-approved hosting and portability decision — ADR-003 — 2026-11-27
+
+- Owner approved Google Cloud Run as the initial runtime target for AI Group containerized Python services and asynchronous workers, including TIA agents and browser workloads where appropriate.
+- Cloudflare is an optional edge layer for user-facing delivery and ingress; it is not the system of record and is not required for core business logic or agent execution.
+- Provider-neutral domain/application logic, Foundation authorization, workflow contracts, event/task envelopes and business data models must remain independent of infrastructure vendors. Provider-specific integrations are isolated behind adapters and configuration-driven composition.
+- Cloud Run native service identity is a bootstrap proof only. The intended bridge exchanges it for a short-lived, single-use internal workload credential, then relies on existing replay protection and Foundation per-call authorization. This exchange is a design contract, not implemented or deployed.
+- This approval applies to the shared AI Group platform and all businesses, not TIA alone. It does not authorize cloud account/resource creation, billing, paid services, production credentials or deployment.
+- ADR: [ADR-003 — Cloud Run Runtime, Cloudflare Edge, and Provider Portability](../architecture/ADR-003-CLOUD-RUN-CLOUDFLARE-PORTABILITY.md).

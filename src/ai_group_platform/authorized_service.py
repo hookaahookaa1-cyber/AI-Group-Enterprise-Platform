@@ -1,5 +1,4 @@
 """Business-scoped command facade for provider-neutral platform operations."""
-from contextlib import nullcontext
 from .events import EventEnvelope
 from .scheduler import RecurringSchedule
 

@@ -795,3 +795,12 @@ The decision does not authorize provider selection/activation, paid usage, billi
 5. Complete live integration and operational runbooks only after the required Owner/provider/legal/privacy decisions are made.
 6. Conduct a Phase 6 evidence review; do not infer Phase 7 launch approval.
 
+
+
+### Phase 6 implementation — Foundation-backed paid usage authorization
+
+- Added `FoundationProviderUsageApprovalVerifier` to resolve a usage policy's approval reference against the current Foundation approval-request record.
+- Paid reservations require a configured verifier and a matching approved request: exact Business scope, provider/service action, authenticated Owner as final approver, approved independent review, and distinct preparer/reviewer/Owner identities.
+- Verification runs on each paid reservation attempt before an idempotent replay is returned. Missing verifier, missing/mismatched request, non-approved status, or verification errors fail closed.
+- PlatformRuntime accepts the verifier as an explicit dependency; it does not create one implicitly. Until the production composition root wires the trusted Foundation repository and Owner ID, paid usage remains denied by default.
+- Tests use an explicit test-only verifier for quota arithmetic; this is not production approval evidence. No provider adapter, paid service, billing, or external dispatch was enabled.

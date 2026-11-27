@@ -1,0 +1,79 @@
+import asyncio
+import time
+import unittest
+from types import SimpleNamespace
+from http.cookies import SimpleCookie
+
+from ai_group_api.app import create_app
+from ai_group_api.google_auth import SESSION_COOKIE_NAME
+from group_foundation.trusted_identity import AuthenticationError
+
+
+class FakeLoginService:
+    def __init__(self, *, fail=False):
+        self.fail = fail
+        self.started = False
+        self.completed = []
+
+    def start(self):
+        self.started = True
+        return SimpleNamespace(authorization_url="https://accounts.google.com/o/oauth2/v2/auth?state=opaque")
+
+    async def complete(self, *, state, code=None, provider_error=None):
+        self.completed.append((state, code, provider_error))
+        if self.fail:
+            raise AuthenticationError("internal detail must not be returned")
+        return SimpleNamespace(session_id="a" * 32, expires_at=int(time.time()) + 3600)
+
+
+class FastApiGoogleAuthRouteTests(unittest.TestCase):
+    def _route(self, app, path):
+        return next(route for route in app.routes if getattr(route, "path", None) == path)
+
+    def test_login_routes_are_not_mounted_without_explicit_service(self):
+        app = create_app()
+        paths = {route.path for route in app.routes}
+        self.assertNotIn("/api/v1/auth/google/start", paths)
+        self.assertNotIn("/api/v1/auth/google/callback", paths)
+
+    def test_start_route_redirects_only_to_configured_service_url(self):
+        service = FakeLoginService()
+        app = create_app(google_oidc_service=service)
+        response = asyncio.run(self._route(app, "/api/v1/auth/google/start").endpoint())
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["location"], "https://accounts.google.com/o/oauth2/v2/auth?state=opaque")
+        self.assertTrue(service.started)
+
+    def test_callback_sets_secure_host_only_http_only_session_cookie(self):
+        service = FakeLoginService()
+        app = create_app(google_oidc_service=service)
+        response = asyncio.run(self._route(app, "/api/v1/auth/google/callback").endpoint(
+            state="opaque-state", code="one-time-code", error=None,
+        ))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.body, b'{"authenticated":true}')
+        cookie = SimpleCookie()
+        cookie.load(response.headers["set-cookie"])
+        morsel = cookie[SESSION_COOKIE_NAME]
+        self.assertEqual(morsel.value, "a" * 32)
+        self.assertTrue(morsel["secure"])
+        self.assertTrue(morsel["httponly"])
+        self.assertEqual(morsel["samesite"], "lax")
+        self.assertEqual(morsel["path"], "/")
+        self.assertNotIn("domain", morsel)
+        self.assertNotIn(b"a" * 32, response.body)
+
+    def test_callback_error_is_generic_and_does_not_set_cookie(self):
+        service = FakeLoginService(fail=True)
+        app = create_app(google_oidc_service=service)
+        response = asyncio.run(self._route(app, "/api/v1/auth/google/callback").endpoint(
+            state="opaque-state", code="bad-code", error=None,
+        ))
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.body, b'{"error":"authentication_failed"}')
+        self.assertNotIn("set-cookie", response.headers)
+        self.assertNotIn(b"internal detail", response.body)
+
+
+if __name__ == "__main__":
+    unittest.main()

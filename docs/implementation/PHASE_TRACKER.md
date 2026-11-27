@@ -940,3 +940,10 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 
 
 **Cloud Run workload credential exchange verification:** PR #189 merged as `c30ed8955640dbe92e7ca62a88cd892c4a66ab99`. PR CI [46068550215](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46068550215) passed **614 tests**; post-merge main CI [46068631714](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46068631714) passed. The merged implementation reuses the Cloud Run bootstrap verifier, consumes its token digest once through the workload replay-store contract, resolves an Owner-provisioned active workload registration, and delegates short-lived internal credential signing to an injected issuer. Production signer, durable registration store, HTTP endpoint, cloud resources and deployment remain unimplemented/not activated.
+
+
+### Phase 6 — Cloud Run workload registration persistence adapter
+
+- Added a SQLite reference adapter for explicit Cloud Run service-identity to internal virtual-agent registrations.
+- External Google issuer+subject pairs are unique, and each internal virtual-agent subject can be bound to only one Cloud Run identity. Registration activation/deactivation is explicit and malformed/duplicate bindings are rejected.
+- The adapter stores identifiers and active state only; no bearer token or service-account key is persisted. It is a reference persistence adapter, not a production multi-instance registration service or Owner administration workflow.

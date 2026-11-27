@@ -171,10 +171,6 @@ class ToolBroker:
         spec = self.registry.get(tool_id)
         if spec.capability not in context.authorized_capabilities:
             raise ToolAccessDenied("Task is not authorized for this tool capability")
-        try:
-            await self.capability_authorizer.authorize_tool(context, spec.capability)
-        except Exception as exc:
-            raise ToolAccessDenied("Foundation denied this tool capability at call time") from exc
         if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
             raise ToolBrokerError("A bounded idempotency key is required")
         try:
@@ -205,6 +201,12 @@ class ToolBroker:
         adapter = self.adapters.get(tool_id)
         if adapter is None:
             raise ToolBrokerError("No adapter is configured for this tool")
+
+        # Re-check Foundation immediately before the adapter can perform an effect.
+        try:
+            await self.capability_authorizer.authorize_tool(context, spec.capability)
+        except Exception as exc:
+            raise ToolAccessDenied("Foundation denied this tool capability at call time") from exc
 
         if spec.effect != ToolEffect.READ_ONLY:
             if self.audit_sink is None:

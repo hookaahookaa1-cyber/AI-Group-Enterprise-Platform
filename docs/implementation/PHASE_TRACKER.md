@@ -889,3 +889,15 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - GitHub Actions run [46035044415](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46035044415) completed successfully; the Foundation `unit-tests` job and test step both succeeded.
 - Added a framework-neutral SQLite reference for bounded, single-use OIDC authorization transactions: random state/nonce, PKCE S256 challenge, state digest at rest, exact configured HTTPS redirect URI, expiry and atomic one-time consumption.
 - This remains a reference core. HTTP callback/token exchange, secure browser sessions, CSRF, MFA, Owner enrollment and production deployment remain outstanding.
+
+
+## Latest TIA Agent Runtime Reference Increments — 2026-11-27
+
+- PR #141 records the seven TIA role profiles and nine reusable skill definitions, including missions, capabilities, prohibited actions, approval gates and task/result contracts.
+- PRs #144–#146 and #150 add validated task/result envelopes, task-scoped execution boundaries and the per-call Tool Broker with exact Business scope, capability checks, idempotency, payload-bound approval and audit contracts.
+- PR #151 adds the provider-neutral structured model adapter contract and versioned prompts for all seven roles. It uses deterministic fake adapters; no model provider is connected.
+- PR #177 adds SQLite reference persistence for task envelopes/results, Business-scoped idempotent enqueue, bounded claims, retries, deadlines and dead-letter handling. PR CI run [46056400570](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46056400570) passed; post-merge main CI run [46056475251](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46056475251) passed.
+- PR #178 adds the bounded async worker that delegates to the existing execution/authorization interfaces. PR CI run [46056636803](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46056636803) passed; post-merge main CI run [46056725632](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46056725632) passed.
+- PR #179 adds token-bound lease renewal and an async heartbeat for long-running tasks. PR CI run [46057068168](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46057068168) passed; post-merge main CI run [46057143416](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46057143416) passed.
+
+**Acceptance boundary:** These CI runs verify the repository's deterministic test suite and local/reference implementations only. The task worker is not a deployed daemon; the Foundation-backed virtual-agent workload identity/authorization composition, production task queue/database, structured output/evidence validators, live model/tool adapters, usage settlement and role evaluation against real model outputs remain outstanding. No agent is enabled for autonomous commercial operation.

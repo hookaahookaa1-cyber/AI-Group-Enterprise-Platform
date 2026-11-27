@@ -265,11 +265,12 @@ class SQLiteIdentitySessionStore:
         self.connection.execute(
             """INSERT INTO identity_sessions
                (session_id, principal_id, employee_id, issuer, subject,
-                authenticated_at, expires_at, revoked_at, revocation_reason)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                authenticated_at, expires_at, revoked_at, revocation_reason, csrf_token_digest)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (session.session_id, session.principal_id, session.employee_id,
              session.issuer, session.subject, session.authenticated_at,
-             session.expires_at, session.revoked_at, session.revocation_reason),
+             session.expires_at, session.revoked_at, session.revocation_reason,
+             session.csrf_token_digest),
         )
 
     def get(self, session_id: str) -> IdentitySession | None:

@@ -40,7 +40,7 @@ class PlatformRuntime:
             raise ValueError("database connection and contract registry are required")
         if not consumer_name or len(consumer_name)>128:
             raise ValueError("consumer_name is required and must be <=128 characters")
-        unknown_handlers=set(handlers)-{event_type for event_type,_ in contracts._contracts}
+        unknown_handlers={event_type for event_type in handlers if not contracts.supports_event_type(event_type)}
         if unknown_handlers:
             raise ValueError("every handler must have at least one registered event contract")
         self.connection=connection

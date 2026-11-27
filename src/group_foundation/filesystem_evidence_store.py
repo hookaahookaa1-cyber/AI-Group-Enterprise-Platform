@@ -32,15 +32,18 @@ class FileSystemEvidenceContentStore:
             raise InvalidRecordError(
                 "Evidence root must be beneath a parent that is not writable by untrusted users"
             )
-        self._dir_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+        directory_flag = getattr(os, "O_DIRECTORY", 0)
+        self._dir_flags = os.O_RDONLY | directory_flag
         self._nofollow = getattr(os, "O_NOFOLLOW", 0)
-        if os.name != "posix" or not self._nofollow or not hasattr(os, "supports_dir_fd"):
+        if os.name != "posix" or not directory_flag or not self._nofollow or not hasattr(os, "supports_dir_fd"):
             raise InvalidRecordError(
                 "Race-resistant evidence storage requires POSIX dir_fd and O_NOFOLLOW support"
             )
         required = (os.open, os.mkdir, os.unlink, os.stat, os.link)
         if any(func not in os.supports_dir_fd for func in required):
             raise InvalidRecordError("Platform lacks required descriptor-relative filesystem operations")
+        if os.link not in os.supports_follow_symlinks:
+            raise InvalidRecordError("Platform lacks no-follow hard-link publication support")
         self._root_fd = os.open(self.root, self._dir_flags | self._nofollow)
         self._closed = False
         self._lifecycle_lock = threading.Lock()

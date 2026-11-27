@@ -9,7 +9,7 @@
 2. Event contract registry: exact-version payload contracts with required/optional fields, strict JSON types, bounded payload size and fail-closed unknown-version handling.
 3. Event contract and durable outbox: versioned envelopes with event ID, correlation ID, business ID, type, schema version, UTC timestamp, and JSON payload.
 4. Delivery controls: business-scoped idempotency, atomic claims, state-checked acknowledgements, bounded exponential retry, lease recovery and dead-letter transition.
-5. One-shot scheduling: future-dated events remain pending until due; pending events can be cancelled before claim. Recurring schedules and cron semantics are not implemented.
+5. Scheduling: one-shot delayed dispatch plus fixed-interval recurring schedules with explicit SKIP, COALESCE and bounded CATCH_UP misfire policies. Cron expressions and autonomous background execution are not implemented.
 6. Backup and restore: local SQLite reference backup/restore with integrity and checksum verification; no encryption or remote retention.
 7. Observability primitives: in-process health/readiness aggregation and low-cardinality metrics registry; no exporter or alert delivery.
 8. Later slices: service/API layer, recurring scheduler/misfire policy, alert routing, production document storage, and recovery tests.
@@ -103,3 +103,10 @@
 - Health snapshots can apply an explicit maximum age to the latest service checks.
 - Checks older than the configured freshness window are represented as UNKNOWN with a bounded stale-check reason code; stale critical dependencies therefore block readiness.
 - Freshness is opt-in at the snapshot boundary so callers must choose an appropriate interval for their own probe cadence.
+
+
+## Fixed-Interval Recurring Scheduler
+- Recurring schedules use timezone-aware UTC timestamps, positive fixed intervals and registered event contracts.
+- Misfire policies are explicit: SKIP drops overdue occurrences; COALESCE emits one event for the latest due occurrence; CATCH_UP emits a bounded number and leaves remaining occurrences due for the next tick.
+- Schedule advancement and outbox publication share one SQLite transaction; occurrence idempotency keys are stable per schedule and scheduled timestamp.
+- Schedules can be disabled. This is a manually invoked SQLite reference scheduler, not cron, a daemon, or a distributed scheduler.

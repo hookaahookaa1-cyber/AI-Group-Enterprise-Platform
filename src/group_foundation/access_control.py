@@ -1,4 +1,4 @@
-"""Use cases for registry creation, scoped authorization and audit evidence."""
+"""Deny-by-default authorization, permission and approval controls."""
 
 from __future__ import annotations
 

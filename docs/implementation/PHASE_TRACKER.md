@@ -753,3 +753,12 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - Production identity, Owner enrollment/MFA, production database/storage, outbound transport and deployment remain deferred; no paid service or external commitment is authorized.
 
 **Phase 5 status:** Provider-neutral reference workflow is implemented and integrated, including an end-to-end acceptance scenario. Phase 5 remains pending Owner gate review until outbound dispatch/provider prerequisites and the production permission/identity boundary are separately accepted or addressed.
+
+
+## Phase 6 preparation — Full TIA request-to-report software acceptance scenario — 2026-11-27
+
+- PR #118 adds one trusted, exact-Business-scoped scenario spanning trade-request creation and lifecycle, provider-neutral discovery ingestion, counterparty registration, website evidence, criterion-level verification, RFQ approval submission, supplier offer intake, explicit landed-cost/margin analysis inputs, manual evidence-backed risk review, report generation and persisted report retrieval.
+- The scenario asserts trusted actor derivation, evidence/report traceability, report open items and limitations, persisted record equality, and audit coverage.
+- Discovery and website adapters are deterministic fakes; FX, freight, insurance and selling-price values are explicit test fixtures. This proves software composition only, not live supplier discovery, a real supplier verification, a real quotation, or a market-validated margin.
+- RFQ processing stops at Foundation approval request status Submitted. No dispatch, external email, payment, offer acceptance or binding commitment occurs.
+- **Gate status unchanged:** Phase 6 — Enterprise Integration & Operational Acceptance remains Not Started. This preparation scenario does not close the pending Owner gate reviews for Phases 3–5 and does not satisfy live-provider, production identity, deployment, monitoring, capacity, security, recovery or cost-control acceptance.

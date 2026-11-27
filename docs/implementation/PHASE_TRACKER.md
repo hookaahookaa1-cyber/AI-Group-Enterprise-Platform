@@ -482,3 +482,9 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - PR #48, **Phase 2: add provider-neutral health and metrics primitives**, merged at `3389abceb00bbc04bb2d4c549ac10fbcf11a4c58`; final-head PR CI [45935727381](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935727381) and post-merge main CI [45935748899](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935748899) passed.
 - Health readiness now distinguishes critical from optional services and uses bounded reason codes. Process-local metrics support counters, gauges and observation aggregates with low-cardinality label allowlists.
 - Monitoring remains process-local reference code: no persistence, exporter, alert routing, telemetry vendor, or service-level availability commitment.
+
+
+## Phase 2 — Versioned Event Contract Registry
+- Implementation branch created from the latest integrated main baseline.
+- Adds exact-version event contracts, strict JSON typing, required/optional field validation and payload-size limits.
+- Unknown event types/versions and undeclared payload fields fail closed. Schema compatibility and coordinated consumer rollouts remain future governance work.

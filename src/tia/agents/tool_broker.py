@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
@@ -89,6 +90,7 @@ class ToolApprovalVerifier(Protocol):
         task_id: str,
         action: str,
         scope: Scope,
+        payload_digest: str,
     ) -> bool:
         """Verify a live, exact-scope Owner approval for this specific action."""
         ...
@@ -104,6 +106,7 @@ class ToolAuditSink(Protocol):
         tool_id: str,
         idempotency_key: str,
         approval_ref: str | None,
+        payload_digest: str,
         outcome: str,
     ) -> None:
         """Persist a payload-free audit event before/after a side effect."""
@@ -164,6 +167,10 @@ class ToolBroker:
         except (TypeError, ValueError) as exc:
             raise ToolBrokerError("Tool payload must be JSON-compatible") from exc
 
+        payload_digest = hashlib.sha256(
+            json.dumps(safe_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+
         if spec.effect == ToolEffect.EXTERNAL_SIDE_EFFECT:
             if not spec.requires_human_approval or not approval_ref or self.approval_verifier is None:
                 raise ToolAccessDenied("External side effects require a verified human approval")
@@ -172,6 +179,7 @@ class ToolBroker:
                 task_id=context.task.task_id,
                 action=spec.tool_id,
                 scope=context.task.scope,
+                payload_digest=payload_digest,
             )
             if approved is not True:
                 raise ToolAccessDenied("Human approval is missing, inactive or mismatched")
@@ -192,6 +200,7 @@ class ToolBroker:
                 tool_id=tool_id,
                 idempotency_key=idempotency_key,
                 approval_ref=approval_ref,
+                payload_digest=payload_digest,
                 outcome="started",
             )
 
@@ -215,6 +224,7 @@ class ToolBroker:
                     tool_id=tool_id,
                     idempotency_key=idempotency_key,
                     approval_ref=approval_ref,
+                    payload_digest=payload_digest,
                     outcome="failed",
                 )
             raise
@@ -227,6 +237,7 @@ class ToolBroker:
                 tool_id=tool_id,
                 idempotency_key=idempotency_key,
                 approval_ref=approval_ref,
+                payload_digest=payload_digest,
                 outcome="completed",
             )
         return result

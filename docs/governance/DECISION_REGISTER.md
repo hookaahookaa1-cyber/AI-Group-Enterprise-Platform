@@ -30,6 +30,10 @@
 | DEC-BASE-013 | Eight central virtual employees and nine central departments remain the approved baseline; no ninth employee is implied by temporary combined assignments. | Approved | Later explicit Owner decision and approved workforce plan |
 | DEC-BASE-014 | The digital group is not assumed to be a legally registered holding company; operating businesses and legal entities are distinct. | Approved | Organizational Manual §§3, 17; project decisions |
 
+| DEC-VIS-001 | AI Group & TIA Vision 1.0 is approved as the strategic vision baseline, including the extensible TIA commercial-intelligence and trade-facilitation direction. | Approved | Owner approval, 27 November 2026; approval does not authorize spending, incorporation, provider selection, new regulated activity or binding commitments |
+| DEC-TIA-001 | TIA is not restricted to one product, sector, service or market. Its target business scope is extensible across legitimate trade and commercial-intelligence domains; AI Group centrally governs portfolio strategy, material expansion priorities and shared-resource allocation, while TIA executes its approved operating scope. | Approved | Owner approval, 27 November 2026; activate capabilities in controlled phases; material scope, legal, risk, structural or spending changes remain subject to reserved approvals |
+| DEC-ARCH-001 | Preserve the complete approved architecture catalogue AD-001 through AD-073 without deletion, replacement or renumbering. Complete missing detail, cross-architecture dependencies, requirements traceability, implementation mapping and acceptance criteria before declaring enterprise architecture/design closure. AD-012-A remains a reference principle, not an additional architecture. | Approved | Owner instruction, 27 November 2026; no AD-074; architecture completion work must recover source-approved details rather than inventing them |
+
 ## Change Record
 
 Add new decisions with rationale, owner, date, affected requirements/architectures, dependencies, approval evidence, and superseded decision where applicable. Never overwrite decision history.

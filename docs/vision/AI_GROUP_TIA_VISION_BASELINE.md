@@ -2,7 +2,7 @@
 
 **Version:** 1.0  
 **Date:** 27 November 2026  
-**Status:** Consolidated baseline submitted for Owner confirmation  
+**Status:** Approved by Owner — Vision Baseline 1.0  
 **Scope:** Enterprise vision, operating model, TIA business vision, boundaries and future-growth direction
 
 ---
@@ -59,7 +59,7 @@ A role description, agent identity or avatar is not evidence that a functioning 
 
 TIA is the **first operating business** of AI Group, not the Group itself and not its only planned business.
 
-TIA is a **Trade Facilitator & Commercial Intelligence System**. Its purpose is to turn commercial information, market needs, supplier and buyer capabilities, evidence, offers and service-provider intelligence into qualified and assessable commercial opportunities.
+TIA is a **Trade Facilitator & Commercial Intelligence System**. Its purpose is to turn commercial information, market needs, supplier and buyer capabilities, evidence, offers and service-provider intelligence into qualified and assessable commercial opportunities. This is its initial business identity, not a narrow product or sector limitation: TIA is designed as an extensible commercial intelligence and trade-facilitation business that can progressively support multiple product categories, industries, services, transaction structures, counterparties and geographic markets, subject to evidence, capability, governance and approved implementation priorities.
 
 TIA is not limited to a basic company search engine or a directory of suppliers. It is intended to support a commercial opportunity from initial discovery through research, verification, offer analysis, commercial coordination and outcome tracking.
 
@@ -87,6 +87,14 @@ The network records capabilities, geographic coverage, service limits, evidence,
 TIA is designed to support multiple product categories, sectors, services and markets rather than a permanently fixed product list. Product records may include specifications, grades, uses, verified classifications and relevant documents.
 
 TIA may analyze company locations, service coverage, routes, ports, logistics options, regional capability and market gaps. Conclusions must show supporting evidence, confidence and missing information. Customs codes, licenses, regulatory eligibility and market access must not be guessed.
+
+### 5.4 Extensible TIA business scope and Group-level expansion governance
+
+TIA's business scope is intentionally broad and extensible from the strategic-design stage. It may progressively expand beyond an initial pilot or product category into other legitimate trade and commercial-intelligence domains, including additional goods, raw materials, finished products, industrial and agricultural sectors, services, sourcing and procurement cases, multi-party transactions, recurring supply arrangements, and related commercial-support services. This breadth is part of the approved target direction; it does not require implementing every capability at launch.
+
+AI Group centrally owns the enterprise portfolio and expansion governance: identifying and evaluating new business opportunities, setting strategic priorities, approving the addition of business lines or material scope changes, allocating shared resources, setting risk appetite and governance, and deciding whether a new opportunity belongs inside TIA or should become a distinct operating business. TIA owns execution of its approved commercial scope. Shared services and central oversight must not erase TIA's operational accountability or business-data boundaries.
+
+A proposed TIA expansion should be assessed for strategic fit, customer demand, evidence availability, legal/regulatory exposure, operational capability, economics, technology/capacity, cost and impact on existing commitments. Routine extension within an already approved capability and policy may proceed under delegated authority; material new business lines, regulated activities, new legal/contractual exposure, material spending or structural changes require the applicable Owner approval. The architecture should preserve this extensibility now, while implementation activates capabilities in controlled phases to avoid unnecessary Day-One complexity.
 
 ## 6. TIA Commercial Workflow
 
@@ -232,13 +240,15 @@ These are controlled implementation or future business decisions, not reasons to
 
 ## 14. Owner Confirmation Record
 
-This baseline is submitted for explicit Owner confirmation. Upon confirmation, record:
-- Approval date and decision reference.
-- Any amendments required by the Owner.
-- The document version and commit SHA.
-- Any superseded vision statements or scope decisions.
+**Owner decision:** Approved.
 
-Until that confirmation is recorded, the document remains **Consolidated Baseline — Pending Owner Confirmation**. Approval of this vision does not approve spending, legal incorporation, a new business launch, a provider selection or any binding commercial action.
+- **Approval date:** 27 November 2026.
+- **Decision reference:** DEC-VIS-001.
+- **Approved version:** AI Group & TIA Vision 1.0.
+- **Approval scope:** Strategic vision, Group operating model, TIA's extensible commercial-intelligence and trade-facilitation direction, and the boundaries and deferred options recorded in this document.
+- **Architecture preservation:** The approved catalogue remains AD-001 through AD-073, without deletion, replacement or renumbering. AD-012-A remains a reference principle, not an additional architecture.
+
+This approval does not approve spending, legal incorporation, a new business launch, a provider selection, regulated activity, or any binding commercial action. Such matters remain subject to their applicable approval processes.
 
 ---
 

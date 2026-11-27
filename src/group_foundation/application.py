@@ -146,8 +146,8 @@ class FoundationApplication:
             raise AuthenticationError("Session is invalid")
         session = self.sessions.get(session_id)
         now = int(datetime.now(timezone.utc).timestamp())
-        if session is None or not session.active or session.expires_at <= now:
-            raise AuthenticationError("Session is missing, expired or revoked")
+        if session is None or not session.active or session.expires_at <= now or not session.csrf_token_digest:
+            raise AuthenticationError("Session is missing, expired, revoked or lacks CSRF state")
         binding = self.identity_bindings.get(session.issuer, session.subject)
         if (
             not isinstance(binding, ExternalIdentityBinding)

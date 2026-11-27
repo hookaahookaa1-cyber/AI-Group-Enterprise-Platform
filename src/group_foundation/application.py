@@ -13,7 +13,7 @@ import re
 import weakref
 from datetime import datetime, timezone
 
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, Scope)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, Scope)
 from .repository import InMemoryRegistryRepository, PermissionGrant, RegistryRepository
 from .services import AccessController, IdentityLifecycleService, RegistryService
 from .governance import DecisionPolicyService
@@ -24,7 +24,7 @@ from .evidence import EvidenceRegistryService, EvidenceContentStore
 from .trusted_identity import (
     AuthenticationBoundary, AuthenticationError, CredentialVerifier, ExternalIdentityBinding,
     IdentitySession, IdentitySessionSummary, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
-    InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, TrustedRequestContext, TrustedPrincipal,
+    InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, TrustedRequestContext, TrustedPrincipal, WorkloadIdentityBoundary,
 )
 
 
@@ -33,6 +33,10 @@ class FoundationApplication:
         self, repository: RegistryRepository | None = None, *,
         credential_verifier: CredentialVerifier | None = None,
         expected_issuer: str | None = None, expected_audience: str | None = None,
+        workload_credential_verifier: CredentialVerifier | None = None,
+        workload_expected_issuer: str | None = None,
+        workload_expected_audience: str | None = None,
+        workload_max_lifetime_seconds: int = 900,
         evidence_content_store: EvidenceContentStore | None = None,
     ) -> None:
         self.repository = repository if repository is not None else InMemoryRegistryRepository()
@@ -63,6 +67,17 @@ class FoundationApplication:
             if self.sessions is None:
                 self.sessions = InMemoryIdentitySessionStore()
                 setattr(self.repository, "_identity_session_store", self.sessions)
+        self.workload_authentication = None
+        workload_configured = any((workload_credential_verifier, workload_expected_issuer, workload_expected_audience))
+        if workload_configured:
+            if workload_credential_verifier is None or not workload_expected_issuer or not workload_expected_audience:
+                raise ValueError("Workload verifier, expected issuer and expected audience must be configured together")
+            self.workload_authentication = WorkloadIdentityBoundary(
+                workload_credential_verifier, self.identity_bindings,
+                expected_issuer=workload_expected_issuer,
+                expected_audience=workload_expected_audience,
+                max_lifetime_seconds=workload_max_lifetime_seconds,
+            )
         self.authentication = None
         if credential_verifier is not None or expected_issuer is not None or expected_audience is not None:
             if credential_verifier is None or not expected_issuer or not expected_audience:
@@ -128,6 +143,69 @@ class FoundationApplication:
                 event_id=f"audit:authentication:success:{uuid4().hex}",
                 actor_id=principal.employee_id, action="identity.authentication.success",
                 resource_type="identity_session", resource_id=context.session_id,
+                scope_key=f"employee:{principal.employee_id}", outcome="authenticated",
+            ))
+        self._track_context(context)
+        return context
+
+
+    def authenticate_virtual_agent(
+        self, credential: str, *, role_id: str, scope: Scope,
+    ) -> TrustedRequestContext:
+        """Authenticate one registered virtual agent for its assigned role and scope."""
+        if self.workload_authentication is None:
+            raise AccessDeniedError("Workload identity verification is not configured")
+        context = self.workload_authentication.authenticate(credential)
+        principal = context.principal
+        employee = self.repository.employees.get(principal.employee_id)
+        identity = next(
+            (item for item in self.repository.identities.values()
+             if item.identity_id == principal.principal_id
+             and item.employee_id == principal.employee_id), None
+        )
+        if (
+            employee is None or employee.workforce_type != "virtual"
+            or identity is None or identity.principal_type != "virtual_agent"
+            or IdentityStatus(identity.status) != IdentityStatus.ACTIVE
+        ):
+            self.revoke_context_after_validation_failure(
+                context, reason="Workload principal is not an Active registered virtual agent",
+            )
+            raise AccessDeniedError("Workload principal is not an Active registered virtual agent")
+        active_statuses = {
+            AssignmentStatus.ASSIGNED, AssignmentStatus.ACCEPTED,
+            AssignmentStatus.IN_PROGRESS, AssignmentStatus.PENDING_REVIEW,
+            AssignmentStatus.PENDING_APPROVAL,
+        }
+        assigned = any(
+            item.employee_id == principal.employee_id
+            and item.role_id == role_id
+            and AssignmentStatus(item.status) in active_statuses
+            and item.scope.group_id == scope.group_id
+            and (item.scope.company_id is None or item.scope.company_id == scope.company_id)
+            and (item.scope.business_id is None or item.scope.business_id == scope.business_id)
+            for item in self.repository.assignments.values()
+        )
+        if not assigned:
+            self.revoke_context_after_validation_failure(
+                context, reason="Virtual agent has no active assignment for this role and exact scope",
+            )
+            raise AccessDeniedError("Virtual agent has no active assignment for this role and scope")
+        if context.session_id is None or context.expires_at is None or not context.csrf_token:
+            raise AccessDeniedError("Workload verifier did not issue a bounded authentication context")
+        from .repository import AuditEvent
+        with self.repository.transaction():
+            self.sessions.create(IdentitySession(
+                session_id=context.session_id, principal_id=principal.principal_id,
+                employee_id=principal.employee_id, issuer=principal.issuer,
+                subject=principal.subject, authenticated_at=context.authenticated_at,
+                expires_at=context.expires_at,
+                csrf_token_digest=hashlib.sha256(context.csrf_token.encode("utf-8")).hexdigest(),
+            ))
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:workload-authentication:success:{uuid4().hex}",
+                actor_id=principal.employee_id, action="identity.workload.authentication.success",
+                resource_type="workload_identity", resource_id=principal.principal_id,
                 scope_key=f"employee:{principal.employee_id}", outcome="authenticated",
             ))
         self._track_context(context)

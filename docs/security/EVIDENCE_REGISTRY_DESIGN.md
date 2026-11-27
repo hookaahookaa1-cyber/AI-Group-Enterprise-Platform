@@ -79,7 +79,7 @@ Until those decisions are approved, evidence metadata and audit history remain n
 - The root's ancestors must already exist and pass the trust check before the store creates or opens the root; the adapter does not create a storage root beneath an unchecked writable ancestor.
 
 
-## Tenant-Scoped Object Store Contract — Reference Increment
+## Resource-Scoped Object Store Contract — Reference Increment
 
 - The evidence content-store port now exposes explicit scoped operations: put, get, delete and bounded list. Every application-service operation supplies a scope derived from the registered target resource (`resource_type:resource_id`).
 - The in-memory adapter keys objects by both scope and opaque storage key. The filesystem reference adapter hashes the scope into a private namespace beneath the configured root; a storage key copied from another Business/resource scope cannot retrieve or delete the object.

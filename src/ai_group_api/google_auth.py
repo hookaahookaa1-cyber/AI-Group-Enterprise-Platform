@@ -4,7 +4,6 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import re
 
-from fastapi import APIRouter
 from fastapi.responses import JSONResponse, RedirectResponse
 
 from group_foundation.trusted_identity import AuthenticationError
@@ -12,7 +11,7 @@ from group_foundation.trusted_identity import AuthenticationError
 SESSION_COOKIE_NAME = "__Host-ai_group_session"
 
 
-def create_google_auth_router(login_service) -> APIRouter:
+def register_google_auth_routes(app, login_service) -> None:
     """Build login routes around an explicitly configured OIDC login service.
 
     The callback sets only a Secure, HttpOnly, host-only session cookie. No
@@ -21,14 +20,11 @@ def create_google_auth_router(login_service) -> APIRouter:
     """
     if login_service is None:
         raise ValueError("A configured Google OIDC login service is required")
-    router = APIRouter()
-
-    @router.get("/api/v1/auth/google/start", include_in_schema=False)
+    async def google_login_start():
     async def google_login_start():
         started = login_service.start()
         return RedirectResponse(started.authorization_url, status_code=302)
 
-    @router.get("/api/v1/auth/google/callback", include_in_schema=False)
     async def google_login_callback(
         state: str,
         code: str | None = None,
@@ -70,4 +66,5 @@ def create_google_auth_router(login_service) -> APIRouter:
         )
         return response
 
-    return router
+    app.add_api_route("/api/v1/auth/google/start", google_login_start, methods=["GET"], include_in_schema=False)
+    app.add_api_route("/api/v1/auth/google/callback", google_login_callback, methods=["GET"], include_in_schema=False)

@@ -42,6 +42,7 @@ class SQLiteMeetingRepository:
                 group_id TEXT NOT NULL,
                 company_id TEXT NULL,
                 business_id TEXT NULL,
+                scheduled_at TEXT NOT NULL,
                 status TEXT NOT NULL,
                 version INTEGER NOT NULL,
                 record_json TEXT NOT NULL
@@ -130,13 +131,13 @@ class SQLiteMeetingRepository:
             self._connection.execute(
                 """
                 INSERT INTO group_meeting_records
-                    (meeting_id, group_id, company_id, business_id, status, version, record_json)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                    (meeting_id, group_id, company_id, business_id, scheduled_at, status, version, record_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     meeting.meeting_id, meeting.scope.group_id, meeting.scope.company_id,
-                    meeting.scope.business_id, MeetingStatus(meeting.status).value,
-                    meeting.version, self._serialize(meeting),
+                    meeting.scope.business_id, meeting.scheduled_at,
+                    MeetingStatus(meeting.status).value, meeting.version, self._serialize(meeting),
                 ),
             )
         except sqlite3.IntegrityError as exc:

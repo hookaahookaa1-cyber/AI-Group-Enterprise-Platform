@@ -134,3 +134,10 @@
 - The outbox exposes a bounded, read-only dead-letter summary containing event ID, business scope, attempts, bounded error code and timestamps.
 - The summary query does not select or return serialized event payloads.
 - Replay/requeue is deliberately not exposed until operational authorization, audit evidence and replay semantics are separately governed. Callers must apply business-scope authorization before exposing this metadata.
+
+
+## Recurring Scheduler Health Probe
+- Reports enabled schedule count, overdue schedule count and oldest overdue age without exposing schedule IDs or payloads.
+- Configurable warning and critical thresholds classify scheduler backlog as healthy, degraded or unhealthy.
+- Optional process-local low-cardinality gauges and probe latency observations are recorded.
+- Database failure is represented by a bounded reason code. This is not a persistent monitor, alert router or autonomous scheduler supervisor.

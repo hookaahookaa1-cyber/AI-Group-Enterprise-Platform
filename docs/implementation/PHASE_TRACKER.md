@@ -502,3 +502,9 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Invalid payloads fail before persistence; valid publications preserve business-scoped idempotency and caller-owned transaction semantics.
 - PR #50 transactional consumer inbox merged at `cdf1a86047e49560d4fc3207e3d4e7a394b86991`; final-head PR CI [45936174547](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936174547) and post-merge main CI [45936207456](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936207456) passed.
 - Consumer inbox guarantees local SQLite transactional idempotency only, not distributed exactly-once delivery.
+
+
+## Phase 2 — Contract-Aware Publication and Event Worker
+- PR #51, **validate event contracts before outbox publication**, merged at `22165b88a68bd200f6b3df258c3a15fc706ba375`; PR CI [45936281024](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936281024) passed. Post-merge main CI is running.
+- The publisher now validates event contracts before durable outbox persistence.
+- Next implementation slice adds a bounded one-batch worker using the outbox, consumer inbox, lease-aware acknowledgement and retry/dead-letter states.

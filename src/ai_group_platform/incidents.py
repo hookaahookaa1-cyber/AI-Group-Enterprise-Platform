@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
 import re
+from hashlib import sha256
 import sqlite3
 from uuid import uuid4
 
@@ -289,7 +290,7 @@ class HealthIncidentBridge:
             )
             incident, _ = self.incidents.open_or_get(
                 business_id=business_id, service_id=check.service_id,
-                fingerprint=f"health:{check.service_id}:{reason}",
+                fingerprint=f"health:{sha256((check.service_id + chr(0) + reason).encode()).hexdigest()}",
                 severity=severity, reason_code=reason, occurred_at=occurred_at,
             )
             recorded.append(incident)

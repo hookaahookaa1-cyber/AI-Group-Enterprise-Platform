@@ -305,3 +305,11 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - SQLite and in-memory external identity binding stores reject empty/malformed identifiers and non-boolean active state. Every protected request revalidates the exact issuer, subject, principal, employee and active state against its trusted context.
 - Malformed provider claims are normalized to credential-free authentication failures and are audited with the request correlation ID.
 - These controls validate claim structure and mapping consistency only; they do not implement provider cryptographic verification or production identity integration. Phase 1 remains In Progress and is not Owner-gate accepted.
+
+
+## Trusted Request Context Lifecycle Cleanup — 2026-11-27
+
+- PR #30, `Phase 1: release unreferenced trusted request contexts`, was squash-merged into `main` at `6452e27c2aa3c6474ec6e775106cd4754e05f4c6`.
+- Integrated PR CI run [45926438231](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926438231) passed on Python 3.12: **152 tests, 0 failures, 0 errors**. Post-merge main CI run [45926474457](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926474457) also passed with **152 tests, 0 failures, 0 errors**.
+- The in-process trusted request provenance registry now holds identity-checked weak references and automatically releases entries when callers drop their context objects. This prevents an unbounded strong-reference retention list without weakening the exact-object provenance check.
+- This is a lifecycle improvement to the development/reference boundary only. Sessions remain SQLite/reference or process-local adapters; no production distributed session service or middleware is introduced. Phase 1 remains In Progress.

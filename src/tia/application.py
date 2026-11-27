@@ -246,7 +246,7 @@ class TIAApplication:
         else:
             if (
                 existing.action != "tia.rfq.dispatch"
-                or existing.business_id != business_id
+                or existing.scope_key != f"business:{business_id}"
                 or existing.requester_id != actor
                 or existing.preparer_id != actor
             ):

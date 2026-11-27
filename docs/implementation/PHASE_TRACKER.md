@@ -591,3 +591,10 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - Aligned health-probe service identifier limits with metric label constraints.
 - Corrupt scheduler timestamps now fail closed with a bounded state-invalid reason code.
 - Added regression tests for boolean coercion, oversized service IDs and malformed persisted timestamps.
+
+
+## Phase 2 — Authorized Platform Command Facade
+- Added a provider-neutral command service for event publication and recurring schedule creation.
+- Commands require a verified request context and exact business-scoped Foundation permission.
+- Actor identity is derived from the trusted principal; denied authorization prevents runtime side effects.
+- No HTTP framework, authentication provider, permission grant or role mapping is provisioned automatically.

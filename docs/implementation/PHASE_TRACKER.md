@@ -263,3 +263,14 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - A failure-injection test closes and reopens SQLite to verify that neither an orphaned active session nor a success audit event remains after rollback.
 - This is a development/reference guarantee for the SQLite adapter; the in-memory adapter remains non-durable. No production identity provider, HTTP middleware, Owner enrollment/MFA, distributed session service or deployment is introduced.
 - Phase 1 remains In Progress and awaits the remaining implementation/operational gates and explicit Owner acceptance.
+
+
+## Durable Evidence Content Storage — 2026-11-27
+
+- PR #23, `Phase 1: add durable filesystem evidence content adapter`, was squash-merged at `942c0ada9cbdf5c0fcb6197f72ff5b1ede06bbde`.
+- GitHub Actions PR run [45922494977](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45922494977) passed on Python 3.12: **129 tests, 0 failures, 0 errors**. Post-merge main run [45922526137](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45922526137) also passed.
+- Added a local/reference filesystem evidence content adapter with restart persistence, relative-key/path traversal validation, no-overwrite atomic publication, owner-only POSIX file permissions, and safe retrieval/deletion.
+- PR #24, `Phase 1: verify evidence persistence across full restart`, was squash-merged at `ea66d9664ada5526a7b13a5679626c71519b849c`.
+- PR CI run [45922571749](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45922571749) passed on Python 3.12: **130 tests, 0 failures, 0 errors**. It verifies evidence metadata in SQLite and file bytes in the filesystem store survive repository/store recreation, after which SHA-256 integrity verification succeeds.
+- The filesystem adapter is not a production storage decision. Encryption at rest, malware scanning, content-type detection, production authorization, retention policy, backup/restore and operational monitoring remain open. The in-memory content store remains ephemeral.
+- Phase 1 remains In Progress and has not received final Owner acceptance.

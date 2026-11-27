@@ -222,3 +222,13 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Added a SQLite-backed failure-injection regression test proving that a failed request-state update leaves the request Reviewed, creates no approval record and emits no final-decision audit event.
 - The in-memory adapter remains explicitly non-durable and its transaction context is a no-op; atomic persistence guarantees are validated against SQLite, not claimed for the in-memory test adapter.
 - Phase 1 remains In Progress; this increment does not establish production readiness or final Owner acceptance.
+
+
+
+## Trusted Owner Registry Write Atomicity — 2026-11-27
+
+- PR #17, `Phase 1: make trusted Owner registry writes atomic`, was squash-merged at `ea6e3bb5393257a36dce27b83aef4464b15f09d1`.
+- PR CI run [45920865850](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45920865850) passed on Python 3.12: **118 tests, 0 failures, 0 errors**. Post-merge `main` run [45920908138](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45920908138) also passed with **118 tests, 0 failures, 0 errors**.
+- All trusted Owner registry creation entry points now wrap record creation, the registry service's system creation event and the Owner-attributed audit event in one repository transaction.
+- Added a SQLite-backed failure-injection test proving that an Owner audit failure rolls back the registry record and its system creation event. This durable rollback claim applies to the SQLite reference adapter; the in-memory adapter remains non-durable and its transaction context is a no-op.
+- Phase 1 remains In Progress. These controls are development/reference implementation and do not establish production readiness or final Owner acceptance.

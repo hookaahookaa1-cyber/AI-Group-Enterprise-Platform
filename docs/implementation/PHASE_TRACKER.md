@@ -397,3 +397,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Integrated PR CI run [45932723081](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932723081) passed on Python 3.12: **163 tests, 0 failures, 0 errors**. Post-merge main CI run [45932756841](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932756841) also passed: **163 tests, 0 failures, 0 errors**.
 - Both repository adapters now reject mutation of evidence identity/source/uploader/content digest metadata while allowing verification lifecycle updates. SQLite validates before writing, and regression checks confirm rejected updates leave persisted metadata unchanged after reopen.
 - Production evidence storage controls remain outstanding; this local/reference implementation is not production-ready.
+
+## Decision Registry Owner-Linked Workforce SoD — 2026-11-27
+
+- Governance review found that the Decision Registry's low-level final-decision service compared the reserved Owner principal ID with preparer/reviewer IDs, but did not resolve the employee record linked to that Owner principal.
+- Final Owner approval or rejection now also denies decisions prepared or reviewed by the Owner-linked workforce employee. The check is enforced in the governance service itself, not only in the trusted application facade.
+- Added regression scenarios for Owner-linked employee as preparer and as reviewer; rejected decisions remain in Under Review and do not receive a final outcome.
+- This is a reference governance control; production identity and authenticated application middleware remain separate gates.

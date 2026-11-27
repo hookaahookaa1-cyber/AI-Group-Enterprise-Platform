@@ -53,6 +53,7 @@ def register_draft_permissions_as_owner(
     context: TrustedRequestContext,
 ) -> tuple:
     """Register missing Group OS permissions as DRAFT; no activation or grants."""
+    foundation._require_owner_context(context)
     registered = []
     for spec in GROUP_OS_PERMISSION_SPECS:
         existing = foundation.repository.permission_catalog.get(spec.permission_id)
@@ -76,6 +77,7 @@ def activate_permissions_as_owner(
     permission_ids: tuple[str, ...],
 ) -> tuple:
     """Explicit Owner action; activation is never part of catalogue registration."""
+    foundation._require_owner_context(context)
     if not isinstance(permission_ids, tuple) or not permission_ids:
         raise ValueError("permission_ids must be a non-empty tuple")
     activated = []

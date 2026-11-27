@@ -301,19 +301,6 @@ class SQLiteProviderUsageGuard:
             if policy_row is None:
                 raise UsagePolicyNotFound(policy_id)
             policy = self._policy(policy_row)
-            existing = self._connection.execute(
-                "SELECT * FROM provider_usage_reservations WHERE business_id=? AND idempotency_key=?",
-                (business_id, idempotency_key),
-            ).fetchone()
-            if existing is not None:
-                item = self._reservation(existing)
-                if (
-                    item.policy_id != policy_id or item.units != units
-                    or item.reserved_cost != cost or item.currency != currency
-                ):
-                    raise UsageIdempotencyConflict(idempotency_key)
-                self._connection.commit()
-                return item
             if not policy.active:
                 raise UsageControlError("usage policy is inactive")
             if not policy.window_start <= instant < policy.window_end:
@@ -331,6 +318,19 @@ class SQLiteProviderUsageGuard:
                     raise PaidUsageNotApproved("Foundation approval verification failed; paid usage is denied") from exc
                 if verified is not True:
                     raise PaidUsageNotApproved("the referenced Foundation Owner approval is missing, mismatched, or not approved")
+            existing = self._connection.execute(
+                "SELECT * FROM provider_usage_reservations WHERE business_id=? AND idempotency_key=?",
+                (business_id, idempotency_key),
+            ).fetchone()
+            if existing is not None:
+                item = self._reservation(existing)
+                if (
+                    item.policy_id != policy_id or item.units != units
+                    or item.reserved_cost != cost or item.currency != currency
+                ):
+                    raise UsageIdempotencyConflict(idempotency_key)
+                self._connection.commit()
+                return item
             usage_rows = self._connection.execute(
                 """
                 SELECT status,units,reserved_cost,actual_units,actual_cost

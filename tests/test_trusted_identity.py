@@ -78,6 +78,23 @@ class TrustedIdentityTests(unittest.TestCase):
             self.boundary().authenticate("credential")
 
 
+
+    def test_external_binding_rejects_malformed_identifiers_and_active_state(self):
+        malformed = (
+            ExternalIdentityBinding(
+                "https://issuer.example", "subject-bad", "PRINCIPAL-BAD", "EMP-BAD",
+                active="false",
+            ),
+            ExternalIdentityBinding(
+                None, "subject-bad", "PRINCIPAL-BAD", "EMP-BAD",
+            ),
+        )
+        for binding in malformed:
+            with self.subTest(binding=binding), self.assertRaises(ValueError):
+                self.store.add(binding)
+        with self.assertRaises(ValueError):
+            self.store.set_active("https://issuer.example", "subject-123", "false")
+
     def test_malformed_provider_claims_are_rejected_as_authentication_errors(self):
         malformed = (
             None,

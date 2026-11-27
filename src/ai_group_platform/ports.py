@@ -9,7 +9,12 @@ from __future__ import annotations
 
 from contextlib import AbstractContextManager
 from datetime import datetime
-from typing import Callable, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Callable, Protocol, runtime_checkable
+
+from .consumer_uow import ConsumerUnitOfWorkPort
+
+if TYPE_CHECKING:
+    from .broker import BrokerPublishReceipt
 
 from .events import DeadLetterSummary, EventDelivery, EventEnvelope, EventStatus
 
@@ -57,7 +62,7 @@ class ConsumerInboxPort(Protocol):
 
     def process_once(
         self, consumer_name: str, envelope: EventEnvelope,
-        handler: Callable[..., None],
+        handler: Callable[[ConsumerUnitOfWorkPort, EventEnvelope], None],
     ) -> bool: ...
     def was_processed(self, consumer_name: str, event_id: str) -> bool: ...
 
@@ -76,4 +81,4 @@ class EventPublisherPort(Protocol):
 class EventBrokerPublisherPort(Protocol):
     """Provider adapter that publishes a stable message ID to an external broker."""
 
-    def publish(self, envelope: EventEnvelope, *, message_id: str): ...
+    def publish(self, envelope: EventEnvelope, *, message_id: str) -> BrokerPublishReceipt: ...

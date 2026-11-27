@@ -7,6 +7,7 @@ The in-memory adapter is intentionally explicit and development-only.
 from __future__ import annotations
 
 from uuid import uuid4
+import weakref
 from datetime import datetime, timezone
 
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, Scope)
@@ -69,7 +70,7 @@ class FoundationApplication:
             )
         # Contexts are accepted only when issued by this application instance.
         # This is an in-process development boundary, not a distributed session store.
-        self._issued_contexts: dict[int, TrustedRequestContext] = {}
+        self._issued_contexts: dict[int, weakref.ReferenceType[TrustedRequestContext]] = {}
 
     def authenticate(self, credential: str) -> TrustedRequestContext:
         """Resolve a verified credential to an active registered workforce identity."""
@@ -123,11 +124,20 @@ class FoundationApplication:
                 resource_type="identity_session", resource_id=context.session_id,
                 scope_key=f"employee:{principal.employee_id}", outcome="authenticated",
             ))
-        self._issued_contexts[id(context)] = context
+        context_id = id(context)
+        self._issued_contexts[context_id] = weakref.ref(
+            context,
+            lambda reference, key=context_id: self._discard_issued_context(key, reference),
+        )
         return context
 
+    def _discard_issued_context(self, context_id: int, reference) -> None:
+        if self._issued_contexts.get(context_id) is reference:
+            self._issued_contexts.pop(context_id, None)
+
     def _trusted_employee_id(self, context: TrustedRequestContext) -> str:
-        if self._issued_contexts.get(id(context)) is not context:
+        issued_reference = self._issued_contexts.get(id(context))
+        if issued_reference is None or issued_reference() is not context:
             raise AccessDeniedError("A request context issued by this application is required")
         if context.expires_at is None or context.expires_at <= int(datetime.now(timezone.utc).timestamp()):
             raise AccessDeniedError('Authenticated request context has expired')

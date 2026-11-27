@@ -337,6 +337,16 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             )
 
 
+
+    def test_issued_context_registry_releases_unreferenced_contexts(self):
+        import gc
+        context = self.app.authenticate("credential")
+        context_id = id(context)
+        self.assertIn(context_id, self.app._issued_contexts)
+        del context
+        gc.collect()
+        self.assertNotIn(context_id, self.app._issued_contexts)
+
     def test_session_revocation_invalidates_current_context(self):
         from group_foundation.errors import AccessDeniedError
         context = self.app.authenticate("credential")

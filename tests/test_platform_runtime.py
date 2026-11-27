@@ -4,6 +4,7 @@ from datetime import datetime,timezone
 from ai_group_platform.contracts import EventContract,EventContractRegistry,JsonKind
 from ai_group_platform.events import EventEnvelope,EventStatus
 from ai_group_platform.runtime import PlatformRuntime,RuntimeOptions
+from ai_group_platform.scheduler import RecurringSchedule,MisfirePolicy
 
 class PlatformRuntimeTests(unittest.TestCase):
     def setUp(self):
@@ -34,6 +35,17 @@ class PlatformRuntimeTests(unittest.TestCase):
     def test_runtime_health_probe_reports_ready(self):
         result=self.runtime.check_health()
         self.assertTrue(result.snapshot.ready)
+    def test_runtime_exposes_scheduler_health_probe(self):
+        schedule=RecurringSchedule('schedule-1','TIA','platform.task',{'task':'scheduled'},'corr-schedule',60,self.now,misfire_policy=MisfirePolicy.COALESCE)
+        self.runtime.scheduler.create(schedule)
+        result=self.runtime.check_scheduler_health(now=self.now)
+        self.assertEqual(result.enabled_schedules,1)
+        self.assertEqual(result.overdue_schedules,1)
+        self.assertEqual(result.snapshot.state.value,'DEGRADED')
+
+    def test_runtime_rejects_invalid_scheduler_health_thresholds(self):
+        with self.assertRaises(ValueError): RuntimeOptions(scheduler_warning_overdue=5,scheduler_critical_overdue=5)
+
     def test_runtime_components_share_the_supplied_connection(self):
         self.assertIs(self.runtime.outbox.db,self.db)
         self.assertIs(self.runtime.inbox.db,self.db)

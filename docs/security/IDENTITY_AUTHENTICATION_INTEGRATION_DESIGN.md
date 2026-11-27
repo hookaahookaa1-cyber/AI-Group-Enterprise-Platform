@@ -246,3 +246,14 @@ No provider or paid option is approved by this document.
 - GitHub Actions run [46035044415](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46035044415) completed successfully; the Foundation `unit-tests` job and test step succeeded.
 - The reference implementation now persists a digest of random OIDC state, a random nonce and PKCE verifier; it derives an S256 challenge, enforces a bounded transaction lifetime and consumes each valid state atomically once against a configured HTTPS redirect URI.
 - This is not an HTTP callback or a complete OAuth flow. Remaining work includes authorization URL construction, secure code exchange and nonce validation, callback error handling, application middleware, browser session/CSRF/logout controls, MFA/step-up, Owner enrollment and production infrastructure review.
+
+
+## Secure Browser Session Resumption and CSRF — Reference Increment
+
+- New authenticated sessions include a cryptographically random CSRF token. The Foundation session store persists only its SHA-256 digest; the raw value is never stored in the database or audit trail.
+- The FastAPI login callback issues a host-only Secure/HttpOnly session cookie and a separate host-only Secure readable CSRF cookie, both SameSite=Lax and Path=/.
+- Session resumption validates the opaque session ID, active session/expiry, exact external identity binding and active workforce identity before issuing a fresh in-process TrustedRequestContext.
+- State-changing HTTP requests must present the CSRF token in both the CSRF cookie and X-CSRF-Token header; the value is then checked against the digest stored with the active session.
+- Logout requires the CSRF dependency, revokes the current Foundation session and clears both cookies.
+- Sessions created before CSRF digest support are rejected by the new session-resumption path; they must authenticate again.
+- This remains a SQLite/in-memory reference session design. Distributed session storage, key management, cookie deployment review, MFA/step-up and production security acceptance remain outstanding. No protected business API route is enabled by this increment.

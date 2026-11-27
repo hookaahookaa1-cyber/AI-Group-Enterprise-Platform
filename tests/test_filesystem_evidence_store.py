@@ -118,9 +118,12 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             class SwappingStore(FileSystemEvidenceContentStore):
                 def _open_parent(self, parts, *, create):
                     parent_fd, filename = super()._open_parent(parts, create=create)
-                    if create and parts[0] == "evidence" and not Path(directory, "evidence-pinned").exists():
-                        os.rename(Path(directory, "evidence"), Path(directory, "evidence-pinned"))
-                        Path(directory, "evidence").symlink_to(outside, target_is_directory=True)
+                    if create and len(parts) >= 4 and parts[-2] == "evidence":
+                        evidence_dir = Path(directory, *parts[:-1])
+                        pinned_dir = evidence_dir.with_name("evidence-pinned")
+                        if not pinned_dir.exists():
+                            os.rename(evidence_dir, pinned_dir)
+                            evidence_dir.symlink_to(outside, target_is_directory=True)
                     return parent_fd, filename
 
             store = SwappingStore(directory)
@@ -128,7 +131,8 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             # The operation remains anchored to the already-open directory,
             # not the replacement symlink that now occupies its former name.
             self.assertFalse(Path(outside, "item").exists())
-            self.assertEqual(b"anchored", Path(directory, "evidence-pinned", "item").read_bytes())
+            physical_parts = store._parts("evidence/item")
+            self.assertEqual(b"anchored", Path(directory, *physical_parts[:-2], "evidence-pinned", "item").read_bytes())
 
     def test_store_rejects_group_or_world_accessible_root(self):
         import os

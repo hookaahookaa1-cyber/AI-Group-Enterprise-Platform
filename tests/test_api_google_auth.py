@@ -10,8 +10,9 @@ from group_foundation.trusted_identity import AuthenticationError
 
 
 class FakeLoginService:
-    def __init__(self, *, fail=False):
+    def __init__(self, *, fail=False, session_id="a" * 32):
         self.fail = fail
+        self.session_id = session_id
         self.started = False
         self.completed = []
 
@@ -23,7 +24,7 @@ class FakeLoginService:
         self.completed.append((state, code, provider_error))
         if self.fail:
             raise AuthenticationError("internal detail must not be returned")
-        return SimpleNamespace(session_id="a" * 32, expires_at=int(time.time()) + 3600)
+        return SimpleNamespace(session_id=self.session_id, expires_at=int(time.time()) + 3600)
 
 
 class FastApiGoogleAuthRouteTests(unittest.TestCase):
@@ -62,6 +63,15 @@ class FastApiGoogleAuthRouteTests(unittest.TestCase):
         self.assertEqual(morsel["path"], "/")
         self.assertNotIn("domain", morsel)
         self.assertNotIn(b"a" * 32, response.body)
+
+    def test_malformed_session_identifier_is_not_issued_as_cookie(self):
+        service = FakeLoginService(session_id="not-a-session-id")
+        app = create_app(google_oidc_service=service)
+        response = asyncio.run(self._route(app, "/api/v1/auth/google/callback").endpoint(
+            state="opaque-state", code="one-time-code", error=None,
+        ))
+        self.assertEqual(response.status_code, 401)
+        self.assertNotIn("set-cookie", response.headers)
 
     def test_callback_error_is_generic_and_does_not_set_cookie(self):
         service = FakeLoginService(fail=True)

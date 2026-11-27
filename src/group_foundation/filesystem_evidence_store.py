@@ -13,6 +13,8 @@ access controls, backup and operational monitoring.
 from __future__ import annotations
 
 import errno
+from datetime import datetime, timezone
+from hashlib import sha256
 import os
 import secrets
 import stat
@@ -20,10 +22,14 @@ import threading
 from pathlib import Path, PurePosixPath
 
 from .errors import DuplicateRecordError, InvalidRecordError, RecordNotFoundError
+from .evidence import EvidenceObjectMetadata, EvidenceStoreCapabilities
 
 
 class FileSystemEvidenceContentStore:
-    """Persist evidence bytes beneath a dedicated root using descriptor-relative I/O."""
+    """Persist scope-partitioned evidence bytes using descriptor-relative I/O."""
+
+    capabilities = EvidenceStoreCapabilities(durable=True, encryption_at_rest=False, retention_enforced=False, signed_download_urls=False)
+    _LEGACY_SCOPE = "legacy:unscoped"
 
     def __init__(self, root: str | Path) -> None:
         root_path = Path(root).expanduser()
@@ -78,23 +84,21 @@ class FileSystemEvidenceContentStore:
     def __exit__(self, exc_type, exc_value, traceback) -> None:
         self.close()
 
-    def _parts(self, storage_key: str) -> tuple[str, ...]:
-        if (
-            not isinstance(storage_key, str)
-            or not storage_key
-            or "\x00" in storage_key
-            or "\\" in storage_key
-        ):
+    @staticmethod
+    def _scope_parts(scope_key: str) -> tuple[str, str]:
+        if not isinstance(scope_key, str) or not scope_key.strip() or len(scope_key) > 512:
+            raise InvalidRecordError("Evidence scope key is required and must be <=512 characters")
+        if any(ord(char) < 32 or ord(char) == 127 for char in scope_key):
+            raise InvalidRecordError("Evidence scope key contains control characters")
+        return ("tenants", sha256(scope_key.strip().encode("utf-8")).hexdigest())
+
+    def _parts(self, storage_key: str, scope_key: str | None = None) -> tuple[str, ...]:
+        if not isinstance(storage_key, str) or not storage_key or "\x00" in storage_key or "\\" in storage_key:
             raise InvalidRecordError("Evidence storage key must be a non-empty relative POSIX path")
         key = PurePosixPath(storage_key)
-        if (
-            key.is_absolute()
-            or not key.parts
-            or storage_key.endswith("/")
-            or any(part in {"", ".", ".."} for part in key.parts)
-        ):
+        if key.is_absolute() or not key.parts or storage_key.endswith("/") or any(part in {"", ".", ".."} for part in key.parts):
             raise InvalidRecordError("Evidence storage key must not escape the configured root")
-        return key.parts
+        return (*self._scope_parts(scope_key or self._LEGACY_SCOPE), *key.parts)
 
     @staticmethod
     def _validate_private_directory(directory_fd: int) -> None:
@@ -155,10 +159,10 @@ class FileSystemEvidenceContentStore:
                 return b"".join(chunks)
             chunks.append(chunk)
 
-    def put(self, storage_key: str, content: bytes) -> None:
+    def put_scoped(self, scope_key: str, storage_key: str, content: bytes) -> EvidenceObjectMetadata:
         if not isinstance(content, bytes) or not content:
             raise InvalidRecordError("Evidence content must be non-empty bytes")
-        parts = self._parts(storage_key)
+        parts = self._parts(storage_key, scope_key)
         parent_fd, filename = self._open_parent(parts, create=True)
         temporary_name = f".evidence-{secrets.token_hex(16)}"
         temporary_fd = None
@@ -175,15 +179,9 @@ class FileSystemEvidenceContentStore:
             os.close(temporary_fd)
             temporary_fd = None
             try:
-                os.link(
-                    temporary_name,
-                    filename,
-                    src_dir_fd=parent_fd,
-                    dst_dir_fd=parent_fd,
-                    follow_symlinks=False,
-                )
+                os.link(temporary_name, filename, src_dir_fd=parent_fd, dst_dir_fd=parent_fd, follow_symlinks=False)
             except FileExistsError as error:
-                raise DuplicateRecordError("Evidence storage key already exists") from error
+                raise DuplicateRecordError("Evidence storage key already exists in this scope") from error
             os.unlink(temporary_name, dir_fd=parent_fd)
             os.fsync(parent_fd)
         finally:
@@ -194,19 +192,20 @@ class FileSystemEvidenceContentStore:
             except FileNotFoundError:
                 pass
             os.close(parent_fd)
+        return EvidenceObjectMetadata(storage_key, scope_key, len(content), sha256(content).hexdigest(), datetime.now(timezone.utc).isoformat())
 
-    def get(self, storage_key: str) -> bytes:
-        parts = self._parts(storage_key)
+    def get_scoped(self, scope_key: str, storage_key: str) -> bytes:
+        parts = self._parts(storage_key, scope_key)
         try:
             parent_fd, filename = self._open_parent(parts, create=False)
         except FileNotFoundError as error:
-            raise RecordNotFoundError("Evidence content not found in configured store") from error
+            raise RecordNotFoundError("Evidence content not found in configured scope") from error
         file_fd = None
         try:
             try:
                 file_fd = os.open(filename, os.O_RDONLY | self._nofollow, dir_fd=parent_fd)
             except FileNotFoundError as error:
-                raise RecordNotFoundError("Evidence content not found in configured store") from error
+                raise RecordNotFoundError("Evidence content not found in configured scope") from error
             except OSError as error:
                 if error.errno == errno.ELOOP:
                     raise InvalidRecordError("Evidence content must not be a symbolic link") from error
@@ -219,8 +218,8 @@ class FileSystemEvidenceContentStore:
                 os.close(file_fd)
             os.close(parent_fd)
 
-    def delete(self, storage_key: str) -> None:
-        parts = self._parts(storage_key)
+    def delete_scoped(self, scope_key: str, storage_key: str) -> None:
+        parts = self._parts(storage_key, scope_key)
         try:
             parent_fd, filename = self._open_parent(parts, create=False)
         except FileNotFoundError:
@@ -236,3 +235,50 @@ class FileSystemEvidenceContentStore:
             os.fsync(parent_fd)
         finally:
             os.close(parent_fd)
+
+    def list_scoped(self, scope_key: str, *, prefix: str, limit: int = 100) -> tuple[EvidenceObjectMetadata, ...]:
+        if not isinstance(prefix, str) or not prefix or not prefix.endswith("/"):
+            raise InvalidRecordError("Evidence object list prefix must be a directory path ending in '/'")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise InvalidRecordError("Evidence object list limit must be between 1 and 500")
+        prefix_path = PurePosixPath(prefix.rstrip("/"))
+        if prefix_path.is_absolute() or not prefix_path.parts or any(part in {"", ".", ".."} for part in prefix_path.parts):
+            raise InvalidRecordError("Evidence object list prefix must be a safe relative path")
+        list_parts = (*self._scope_parts(scope_key), *prefix_path.parts, "__list__")
+        try:
+            parent_fd, _ = self._open_parent(list_parts, create=False)
+        except FileNotFoundError:
+            return ()
+        try:
+            results = []
+            for name in sorted(os.listdir(parent_fd)):
+                if name.startswith("."):
+                    continue
+                try:
+                    item = os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+                except FileNotFoundError:
+                    continue
+                if not stat.S_ISREG(item.st_mode):
+                    continue
+                storage_key = f"{prefix.rstrip('/')}/{name}"
+                content = self.get_scoped(scope_key, storage_key)
+                results.append(EvidenceObjectMetadata(
+                    storage_key, scope_key, len(content), sha256(content).hexdigest(),
+                    datetime.fromtimestamp(item.st_mtime, timezone.utc).isoformat(),
+                ))
+                if len(results) >= limit:
+                    break
+            return tuple(results)
+        finally:
+            os.close(parent_fd)
+
+    # Legacy helpers use one isolated non-tenant namespace. Application code
+    # must use the scoped methods above.
+    def put(self, storage_key: str, content: bytes) -> None:
+        self.put_scoped(self._LEGACY_SCOPE, storage_key, content)
+
+    def get(self, storage_key: str) -> bytes:
+        return self.get_scoped(self._LEGACY_SCOPE, storage_key)
+
+    def delete(self, storage_key: str) -> None:
+        self.delete_scoped(self._LEGACY_SCOPE, storage_key)

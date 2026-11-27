@@ -379,3 +379,52 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             self.app.check_business_access_as(
                 context, permission="read", business_id="B-1"
             )
+
+
+class TrustedEvidenceAccessAuditTests(TrustedApplicationIntegrationTests):
+    def setUp(self):
+        super().setUp()
+        from group_foundation.application import FoundationApplication
+        from group_foundation.evidence import InMemoryEvidenceContentStore
+        self.store = InMemoryEvidenceContentStore()
+        self.app = FoundationApplication(
+            self.repo, credential_verifier=self.verifier,
+            expected_issuer="https://issuer.example", expected_audience="tia-api",
+            evidence_content_store=self.store,
+        )
+        self.context = self.app.authenticate("credential")
+
+    def test_metadata_read_is_audited_without_exposing_content(self):
+        record = self.app.register_evidence_as(
+            self.context, evidence_id="EV-AUDIT-1", resource_type="business",
+            resource_id="B-1", filename="quote.pdf",
+            declared_media_type="application/pdf", content=b"private quote bytes",
+        )
+        result = self.app.get_evidence_as(self.context, record.evidence_id)
+        self.assertEqual(record.evidence_id, result.evidence_id)
+        event = self.repo.audit_events[-1]
+        self.assertEqual("evidence.metadata_read", event.action)
+        self.assertEqual("allowed", event.outcome)
+        self.assertNotIn("private quote bytes", repr(event))
+
+    def test_missing_evidence_lookup_is_audited_as_denied(self):
+        from group_foundation.errors import RecordNotFoundError
+        with self.assertRaises(RecordNotFoundError):
+            self.app.get_evidence_as(self.context, "EV-DOES-NOT-EXIST")
+        event = self.repo.audit_events[-1]
+        self.assertEqual("evidence.metadata_read", event.action)
+        self.assertEqual("denied", event.outcome)
+        self.assertEqual("EV-DOES-NOT-EXIST", event.resource_id)
+
+    def test_integrity_verification_access_and_result_are_both_audited(self):
+        record = self.app.register_evidence_as(
+            self.context, evidence_id="EV-AUDIT-2", resource_type="business",
+            resource_id="B-1", filename="quote.pdf",
+            declared_media_type="application/pdf", content=b"private quote bytes",
+        )
+        verified = self.app.verify_evidence_integrity_as(self.context, record.evidence_id)
+        self.assertEqual("integrity_verified", verified.status.value)
+        actions = [event.action for event in self.repo.audit_events
+                   if event.resource_id == record.evidence_id]
+        self.assertIn("evidence.integrity_verify", actions)
+        self.assertIn("evidence.integrity_check", actions)

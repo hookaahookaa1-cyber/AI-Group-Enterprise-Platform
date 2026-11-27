@@ -51,6 +51,11 @@ class GoogleCredentialVerifierTests(unittest.TestCase):
         with self.assertRaises(AuthenticationError):
             self.verifier(claims).verify("token")
 
+    def test_malformed_issuer_type_is_rejected(self):
+        claims = dict(self.claims, iss=[])
+        with self.assertRaises(AuthenticationError):
+            self.verifier(claims).verify("token")
+
     def test_wrong_audience_is_rejected(self):
         claims = dict(self.claims, aud="another-client")
         with self.assertRaises(AuthenticationError):

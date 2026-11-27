@@ -9,7 +9,7 @@ from __future__ import annotations
 import sqlite3
 import secrets
 from uuid import uuid4
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Protocol
 
@@ -388,3 +388,50 @@ class AuthenticationBoundary:
             session_id=uuid4().hex,
             csrf_token=secrets.token_urlsafe(32),
         )
+
+
+
+class _BoundedWorkloadCredentialVerifier:
+    """Apply a maximum credential lifetime before normal issuer/audience checks."""
+
+    def __init__(self, verifier: CredentialVerifier, max_lifetime_seconds: int) -> None:
+        self.verifier = verifier
+        self.max_lifetime_seconds = max_lifetime_seconds
+
+    def verify(self, credential: str) -> VerifiedIdentityClaims:
+        claims = self.verifier.verify(credential)
+        if not isinstance(claims, VerifiedIdentityClaims):
+            raise AuthenticationError("Workload verifier returned malformed claims")
+        if claims.expires_at - claims.issued_at > self.max_lifetime_seconds:
+            raise AuthenticationError("Workload credential lifetime exceeds policy")
+        return claims
+
+
+class WorkloadIdentityBoundary:
+    """Provider-neutral, short-lived workload credential verification boundary.
+
+    The injected verifier owns signature/attestation verification. This boundary
+    enforces a maximum token lifetime and exact issuer/audience/binding checks.
+    It does not provision credentials or grant business permissions.
+    """
+
+    def __init__(
+        self, verifier: CredentialVerifier, bindings: IdentityBindingStore, *,
+        expected_issuer: str, expected_audience: str,
+        max_lifetime_seconds: int = 900, clock=None,
+    ) -> None:
+        if (
+            isinstance(max_lifetime_seconds, bool)
+            or not isinstance(max_lifetime_seconds, int)
+            or not 1 <= max_lifetime_seconds <= 3600
+        ):
+            raise ValueError("max_lifetime_seconds must be between 1 and 3600")
+        bounded = _BoundedWorkloadCredentialVerifier(verifier, max_lifetime_seconds)
+        self._boundary = AuthenticationBoundary(
+            bounded, bindings, expected_issuer=expected_issuer,
+            expected_audience=expected_audience, clock=clock,
+        )
+
+    def authenticate(self, credential: str) -> TrustedRequestContext:
+        context = self._boundary.authenticate(credential)
+        return replace(context, authentication_method="verified_workload_credential")

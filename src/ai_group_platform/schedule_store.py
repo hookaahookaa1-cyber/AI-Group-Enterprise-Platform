@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import StrEnum
 import json
 import sqlite3
@@ -57,6 +57,7 @@ class SQLiteRecurringScheduleStore:
 
     def __init__(self, connection: sqlite3.Connection):
         self.db = connection
+        self.db.row_factory = sqlite3.Row
         self.db.execute(
             "CREATE TABLE IF NOT EXISTS platform_recurring_schedules("
             "schedule_id TEXT PRIMARY KEY,business_id TEXT NOT NULL,event_type TEXT NOT NULL,"
@@ -74,7 +75,7 @@ class SQLiteRecurringScheduleStore:
     def _iso(value: datetime) -> str:
         if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("schedule timestamps must be timezone-aware")
-        return value.astimezone(__import__("datetime").timezone.utc).isoformat(timespec="microseconds")
+        return value.astimezone(timezone.utc).isoformat(timespec="microseconds")
 
     def create(self, schedule: RecurringSchedule, *, created_at: datetime) -> None:
         payload_json = json.dumps(

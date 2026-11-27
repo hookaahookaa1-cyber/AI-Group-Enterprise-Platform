@@ -13,6 +13,7 @@ from .publisher import ContractAwarePublisher
 from .scheduler import SQLiteRecurringScheduler
 from .worker import EventHandler, EventWorker
 from .usage import SQLiteProviderUsageGuard
+from .model_registry import SQLiteModelConfigurationStore
 from .incidents import HealthIncidentBridge, SQLiteIncidentRegistry
 
 @dataclass(frozen=True,slots=True)

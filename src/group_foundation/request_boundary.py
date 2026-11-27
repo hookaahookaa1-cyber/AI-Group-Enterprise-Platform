@@ -57,9 +57,13 @@ class RequestAuthenticationGuard:
         request_id = correlation_id if correlation_id is not None else uuid4().hex
         if not isinstance(request_id, str) or not _CORRELATION_PATTERN.fullmatch(request_id):
             raise ValueError("Correlation ID must be 1-128 safe ASCII characters")
-        context = self._application.authenticate(credential)
-        # Validate immediately; downstream handlers must revalidate within bind().
-        self._application._trusted_employee_id(context)
+        # Authentication itself emits audit events, so bind correlation before
+        # invoking the application boundary. The same ID then follows the full
+        # request lifecycle, including successful and failed authentication.
+        with correlation_context(request_id):
+            context = self._application.authenticate(credential)
+            # Validate immediately; downstream handlers must revalidate within bind().
+            self._application._trusted_employee_id(context)
         return AuthenticatedRequest(context=context, correlation_id=request_id)
 
     def _audit_denial(self, request: AuthenticatedRequest) -> None:

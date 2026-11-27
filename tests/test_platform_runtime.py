@@ -7,15 +7,26 @@ from ai_group_platform.runtime import PlatformRuntime,RuntimeOptions
 from ai_group_platform.scheduler import RecurringSchedule,MisfirePolicy
 from ai_group_platform.usage import SQLiteProviderUsageGuard
 
+class HandledRepository:
+    def __init__(self, connection): self.connection = connection
+    def record(self, event):
+        self.connection.execute("INSERT INTO handled(event_id,business_id) VALUES(?,?)", (event.event_id,event.business_id))
+
 class PlatformRuntimeTests(unittest.TestCase):
     def setUp(self):
         self.db=sqlite3.connect(":memory:")
         self.db.execute("CREATE TABLE handled(event_id TEXT PRIMARY KEY, business_id TEXT NOT NULL)")
         registry=EventContractRegistry()
         registry.register(EventContract("platform.task",1,{"task":JsonKind.STRING}))
-        def handler(db,event):
-            db.execute("INSERT INTO handled(event_id,business_id) VALUES(?,?)",(event.event_id,event.business_id))
-        self.runtime=PlatformRuntime(self.db,consumer_name="runtime-test",contracts=registry,handlers={"platform.task":handler},options=RuntimeOptions(base_backoff_seconds=0))
+        repository = HandledRepository(self.db)
+        def handler(unit_of_work,event):
+            unit_of_work.repository("handled").record(event)
+        self.runtime=PlatformRuntime(
+            self.db,consumer_name="runtime-test",contracts=registry,
+            handlers={"platform.task":handler},
+            options=RuntimeOptions(base_backoff_seconds=0),
+            consumer_repositories={"handled":repository},
+        )
         self.now=datetime(2026,11,27,12,0,tzinfo=timezone.utc)
     def tearDown(self): self.db.close()
     def test_runtime_wires_publish_worker_and_inbox_end_to_end(self):
@@ -89,9 +100,14 @@ class PlatformRuntimeTests(unittest.TestCase):
             db.execute("CREATE TABLE handled(event_id TEXT PRIMARY KEY,business_id TEXT NOT NULL)")
             registry=EventContractRegistry()
             registry.register(EventContract("platform.task",1,{"task":JsonKind.STRING}))
-            def handler(connection,event):
-                connection.execute("INSERT INTO handled(event_id,business_id) VALUES(?,?)",(event.event_id,event.business_id))
-            runtime=PlatformRuntime(db,consumer_name="recovery-test",contracts=registry,handlers={"platform.task":handler},options=RuntimeOptions(base_backoff_seconds=0))
+            repository = HandledRepository(db)
+            def handler(unit_of_work,event):
+                unit_of_work.repository("handled").record(event)
+            runtime=PlatformRuntime(
+                db,consumer_name="recovery-test",contracts=registry,
+                handlers={"platform.task":handler},options=RuntimeOptions(base_backoff_seconds=0),
+                consumer_repositories={"handled":repository},
+            )
             event=EventEnvelope("platform.task","TIA",{"task":"persist"},"corr-recovery")
             runtime.publish(event,idempotency_key="recovery-task",available_at=self.now)
             self.assertEqual(runtime.run_worker_once(now=self.now).acknowledged,1)
@@ -101,7 +117,14 @@ class PlatformRuntimeTests(unittest.TestCase):
             restored_manifest=runtime.backups.restore_backup(backup_path,restored_path,expected_sha256=verified.sha256)
             self.assertEqual(restored_manifest.integrity_result,"ok")
             reopened=sqlite3.connect(restored_path)
-            reopened_runtime=PlatformRuntime(reopened,consumer_name="recovery-test",contracts=registry,handlers={"platform.task":handler},options=RuntimeOptions(base_backoff_seconds=0))
+            reopened_repository = HandledRepository(reopened)
+            def reopened_handler(unit_of_work,event):
+                unit_of_work.repository("handled").record(event)
+            reopened_runtime=PlatformRuntime(
+                reopened,consumer_name="recovery-test",contracts=registry,
+                handlers={"platform.task":reopened_handler},options=RuntimeOptions(base_backoff_seconds=0),
+                consumer_repositories={"handled":reopened_repository},
+            )
             self.assertEqual(reopened_runtime.outbox.get(event.event_id).status,EventStatus.ACKNOWLEDGED)
             self.assertTrue(reopened_runtime.inbox.was_processed("recovery-test",event.event_id))
             self.assertEqual(reopened.execute("SELECT COUNT(*) FROM handled").fetchone()[0],1)

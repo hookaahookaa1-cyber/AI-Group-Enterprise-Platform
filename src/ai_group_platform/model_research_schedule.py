@@ -10,13 +10,13 @@ from hashlib import sha256
 import json
 from typing import Callable
 
+from .consumer_uow import ConsumerUnitOfWorkPort
 from .contracts import EventContract, EventContractRegistry, JsonKind
 from .events import EventEnvelope
 from .model_research_sources import (
     ModelResearchObservation,
     ModelResearchSource,
     ModelResearchSourceSnapshot,
-    SQLiteModelResearchSourceRegistry,
 )
 from .scheduler import MisfirePolicy, RecurringSchedule, SQLiteRecurringScheduler
 
@@ -71,13 +71,10 @@ def create_model_research_source_schedule(
     ).fetchone()
     if existing is not None:
         expected = (
-            schedule.business_id,
-            schedule.event_type,
+            schedule.business_id, schedule.event_type,
             json.dumps(dict(schedule.payload), sort_keys=True, separators=(",", ":")),
-            schedule.correlation_id,
-            schedule.schema_version,
-            schedule.interval_seconds,
-            schedule.misfire_policy.value,
+            schedule.correlation_id, schedule.schema_version,
+            schedule.interval_seconds, schedule.misfire_policy.value,
         )
         actual = tuple(existing[key] for key in (
             "business_id", "event_type", "payload_json", "correlation_id",
@@ -99,33 +96,32 @@ SourceChecker = Callable[
 
 
 class ModelResearchSourceCheckHandler:
-    """Worker handler that records injected official-source observations."""
+    """Worker handler using a transaction-bound source repository from its UoW."""
 
-    def __init__(
-        self,
-        registry: SQLiteModelResearchSourceRegistry,
-        checker: SourceChecker,
-    ) -> None:
-        if not isinstance(registry, SQLiteModelResearchSourceRegistry):
-            raise TypeError("a ModelResearchSourceRegistry is required")
+    REPOSITORY_NAME = "model_research_sources"
+
+    def __init__(self, checker: SourceChecker) -> None:
         if not callable(checker):
             raise TypeError("an injected source checker is required")
-        self.registry = registry
         self.checker = checker
 
-    def __call__(self, connection, envelope: EventEnvelope) -> None:
+    def __call__(self, unit_of_work: ConsumerUnitOfWorkPort, envelope: EventEnvelope) -> None:
         if envelope.event_type != MODEL_RESEARCH_SOURCE_CHECK_EVENT or envelope.schema_version != 1:
             raise ValueError("unsupported model research event")
         source_id = envelope.payload.get("source_id")
         if not isinstance(source_id, str) or not source_id.strip():
             raise ValueError("model research event requires a source_id")
-        source = self.registry.get_current_source(source_id).source
+        registry = unit_of_work.repository(self.REPOSITORY_NAME)
+        required = ("get_current_source", "freshness", "record_observation")
+        if any(not callable(getattr(registry, name, None)) for name in required):
+            raise TypeError("model research source repository does not satisfy its contract")
+        source = registry.get_current_source(source_id).source
         if not source.enabled:
             return
-        latest_success = self.registry.freshness(source_id).latest_success
+        latest_success = registry.freshness(source_id).latest_success
         observation = self.checker(source, latest_success)
         if not isinstance(observation, ModelResearchObservation):
             raise TypeError("source checker must return a ModelResearchObservation")
         if observation.source_id != source_id:
             raise ValueError("source checker returned an observation for a different source")
-        self.registry.record_observation(observation)
+        registry.record_observation(observation)

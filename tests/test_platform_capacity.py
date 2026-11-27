@@ -10,6 +10,17 @@ from ai_group_platform.runtime import PlatformRuntime, RuntimeOptions
 CAPACITY_LEVELS = (5, 10, 25, 50, 100, 200)
 
 
+class CapacityRepository:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def record(self, event):
+        self.connection.execute(
+            "INSERT INTO capacity_handled(event_id, business_id) VALUES (?, ?)",
+            (event.event_id, event.business_id),
+        )
+
+
 class PlatformCapacityAcceptanceTests(unittest.TestCase):
     def test_outbox_worker_and_inbox_preserve_every_task_at_blueprint_capacity_levels(self):
         now = datetime(2026, 11, 27, 12, tzinfo=timezone.utc)
@@ -25,16 +36,16 @@ class PlatformCapacityAcceptanceTests(unittest.TestCase):
                     "platform.capacity", 1, {"task": JsonKind.STRING},
                 ))
 
-                def handle(db, event):
-                    db.execute(
-                        "INSERT INTO capacity_handled(event_id, business_id) VALUES (?, ?)",
-                        (event.event_id, event.business_id),
-                    )
+                repository = CapacityRepository(connection)
+
+                def handle(unit_of_work, event):
+                    unit_of_work.repository("capacity_handled").record(event)
 
                 runtime = PlatformRuntime(
                     connection, consumer_name=f"capacity-{task_count}",
                     contracts=contracts, handlers={"platform.capacity": handle},
                     options=RuntimeOptions(base_backoff_seconds=0),
+                    consumer_repositories={"capacity_handled": repository},
                 )
                 events = []
                 for index in range(task_count):

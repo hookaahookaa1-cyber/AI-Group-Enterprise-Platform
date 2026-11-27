@@ -225,19 +225,24 @@ class ToolBroker:
                     idempotency_key=idempotency_key,
                     approval_ref=approval_ref,
                     payload_digest=payload_digest,
-                    outcome="failed",
+                    outcome="outcome_unknown",
                 )
             raise
 
         if spec.effect != ToolEffect.READ_ONLY and self.audit_sink is not None:
-            await self.audit_sink.record_attempt(
-                task_id=context.task.task_id,
-                correlation_id=context.task.correlation_id,
-                scope=context.task.scope,
-                tool_id=tool_id,
-                idempotency_key=idempotency_key,
-                approval_ref=approval_ref,
-                payload_digest=payload_digest,
-                outcome="completed",
-            )
+            try:
+                await self.audit_sink.record_attempt(
+                    task_id=context.task.task_id,
+                    correlation_id=context.task.correlation_id,
+                    scope=context.task.scope,
+                    tool_id=tool_id,
+                    idempotency_key=idempotency_key,
+                    approval_ref=approval_ref,
+                    payload_digest=payload_digest,
+                    outcome="completed",
+                )
+            except Exception as exc:
+                raise ToolBrokerError(
+                    "Tool effect may have completed but its final audit record failed; reconciliation is required"
+                ) from exc
         return result

@@ -167,5 +167,26 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             self.assertFalse(Path(outside, "new-item").exists())
 
 
+    def test_concurrent_puts_publish_exactly_one_value_for_same_key(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        with tempfile.TemporaryDirectory() as directory:
+            store = FileSystemEvidenceContentStore(directory)
+            barrier = Barrier(2)
+
+            def publish(value):
+                barrier.wait()
+                try:
+                    store.put("evidence/concurrent", value)
+                    return "stored"
+                except DuplicateRecordError:
+                    return "duplicate"
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                outcomes = list(pool.map(publish, (b"first", b"second")))
+            self.assertCountEqual(["stored", "duplicate"], outcomes)
+            self.assertIn(store.get("evidence/concurrent"), (b"first", b"second"))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -160,3 +160,10 @@
 - Boolean values are rejected where numeric metrics, thresholds or age durations are required; readiness criticality must be an actual boolean.
 - Probe service identifiers are bounded to the metric label length to prevent health checks from failing during metric publication.
 - Malformed persisted scheduler timestamps produce a bounded unhealthy reason code rather than leaking parse details or raising an unhandled exception.
+
+
+## Authorized Platform Command Facade
+- A framework-neutral service facade exposes event publication and recurring-schedule creation only after RequestAuthenticationGuard binds a verified trusted context.
+- Actor identity is derived from the trusted principal; caller-supplied actor IDs are not accepted.
+- Each command requires an active Foundation permission scoped to the exact target business before the runtime is invoked.
+- Permission catalogue entries, assignments, role mappings and grants are not auto-created by this facade. HTTP transport, credential verification provider and permission provisioning remain separate integrations.

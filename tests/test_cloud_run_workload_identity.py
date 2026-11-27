@@ -117,5 +117,70 @@ class CloudRunExchangeTests(unittest.TestCase):
             )
 
 
+class SQLiteRegistrationStoreTests(unittest.TestCase):
+    def test_registration_store_persists_binding_and_active_state(self):
+        import sqlite3
+        from group_foundation.cloud_run_workload_identity import (
+            SQLiteCloudRunWorkloadRegistrationStore,
+        )
+        connection = sqlite3.connect(":memory:")
+        store = SQLiteCloudRunWorkloadRegistrationStore(connection)
+        record = CloudRunWorkloadRegistration(
+            CANONICAL_GOOGLE_ISSUER, "service-subject",
+            "https://identity.ai-group.internal", "agent-principal",
+        )
+        store.add(record)
+        self.assertEqual(record, store.get(record.google_issuer, record.google_subject))
+        store.set_active(record.google_issuer, record.google_subject, False)
+        self.assertFalse(store.get(record.google_issuer, record.google_subject).active)
+        with self.assertRaises(KeyError):
+            store.set_active(record.google_issuer, "missing", True)
+        connection.close()
+
+    def test_registration_store_rejects_duplicate_external_or_internal_identity(self):
+        import sqlite3
+        from group_foundation.cloud_run_workload_identity import (
+            SQLiteCloudRunWorkloadRegistrationStore,
+        )
+        connection = sqlite3.connect(":memory:")
+        store = SQLiteCloudRunWorkloadRegistrationStore(connection)
+        first = CloudRunWorkloadRegistration(
+            CANONICAL_GOOGLE_ISSUER, "service-subject",
+            "https://identity.ai-group.internal", "agent-principal",
+        )
+        store.add(first)
+        duplicates = (
+            CloudRunWorkloadRegistration(
+                CANONICAL_GOOGLE_ISSUER, "service-subject",
+                "https://identity.ai-group.internal", "other-principal",
+            ),
+            CloudRunWorkloadRegistration(
+                CANONICAL_GOOGLE_ISSUER, "other-subject",
+                "https://identity.ai-group.internal", "agent-principal",
+            ),
+        )
+        for duplicate in duplicates:
+            with self.subTest(duplicate=duplicate), self.assertRaises(ValueError):
+                store.add(duplicate)
+        connection.close()
+
+    def test_registration_store_rejects_malformed_records(self):
+        import sqlite3
+        from group_foundation.cloud_run_workload_identity import (
+            SQLiteCloudRunWorkloadRegistrationStore,
+        )
+        connection = sqlite3.connect(":memory:")
+        store = SQLiteCloudRunWorkloadRegistrationStore(connection)
+        with self.assertRaises(ValueError):
+            store.add(CloudRunWorkloadRegistration(
+                "", "subject", "issuer", "principal",
+            ))
+        with self.assertRaises(ValueError):
+            store.add(CloudRunWorkloadRegistration(
+                "issuer", "subject", "issuer", "principal", active="false",
+            ))
+        connection.close()
+
+
 if __name__ == "__main__":
     unittest.main()

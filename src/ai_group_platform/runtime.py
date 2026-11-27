@@ -12,6 +12,7 @@ from .scheduler_probe import SQLiteSchedulerHealthProbe
 from .publisher import ContractAwarePublisher
 from .scheduler import SQLiteRecurringScheduler
 from .worker import EventHandler, EventWorker
+from .usage import SQLiteProviderUsageGuard
 
 @dataclass(frozen=True,slots=True)
 class RuntimeOptions:
@@ -75,6 +76,7 @@ class PlatformRuntime:
             metrics=self.metrics
         )
         self.backups=SQLiteBackupManager()
+        self.usage_guard=SQLiteProviderUsageGuard(connection)
 
     def publish(self,envelope: EventEnvelope,*,idempotency_key: str,available_at=None,commit=True):
         return self.publisher.publish(envelope,idempotency_key=idempotency_key,available_at=available_at,commit=commit)

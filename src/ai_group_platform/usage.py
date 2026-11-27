@@ -1,0 +1,478 @@
+"""Provider-neutral quota and spend guard for external service usage.
+
+This module is a local reference control. It does not connect to providers,
+estimate prices, authorize payments, or activate paid services.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+from enum import StrEnum
+import sqlite3
+
+
+class UsageControlError(RuntimeError):
+    pass
+
+
+class UsagePolicyNotFound(UsageControlError):
+    pass
+
+
+class UsagePolicyConflict(UsageControlError):
+    pass
+
+
+class UsageIdempotencyConflict(UsageControlError):
+    pass
+
+
+class PaidUsageNotApproved(UsageControlError):
+    pass
+
+
+class UsageQuotaExceeded(UsageControlError):
+    pass
+
+
+class UsageBudgetExceeded(UsageControlError):
+    pass
+
+
+class UsageReservationNotFound(UsageControlError):
+    pass
+
+
+class UsageReservationStatus(StrEnum):
+    RESERVED = "RESERVED"
+    SETTLED = "SETTLED"
+    RELEASED = "RELEASED"
+
+
+def _aware(value: datetime, name: str) -> datetime:
+    if not isinstance(value, datetime) or value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError(f"{name} must be a timezone-aware datetime")
+    return value.astimezone(timezone.utc)
+
+
+def _decimal(value: Decimal, name: str) -> Decimal:
+    if isinstance(value, bool):
+        raise ValueError(f"{name} must be a Decimal")
+    try:
+        result = value if isinstance(value, Decimal) else Decimal(str(value))
+    except (InvalidOperation, TypeError, ValueError) as exc:
+        raise ValueError(f"{name} must be a valid Decimal") from exc
+    if not result.is_finite() or result < 0:
+        raise ValueError(f"{name} must be finite and non-negative")
+    return result
+
+
+@dataclass(frozen=True, slots=True)
+class ProviderUsagePolicy:
+    policy_id: str
+    business_id: str
+    provider_id: str
+    service_id: str
+    window_start: datetime
+    window_end: datetime
+    unit_limit: int
+    spend_limit: Decimal
+    currency: str = "USD"
+    paid_usage_approved: bool = False
+    approval_reference: str | None = None
+    active: bool = True
+
+    def __post_init__(self) -> None:
+        for name in ("policy_id", "business_id", "provider_id", "service_id"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip() or len(value) > 128:
+                raise ValueError(f"{name} must be non-empty text <=128 characters")
+        start = _aware(self.window_start, "window_start")
+        end = _aware(self.window_end, "window_end")
+        if start >= end:
+            raise ValueError("policy window_start must be earlier than window_end")
+        if isinstance(self.unit_limit, bool) or not isinstance(self.unit_limit, int) or self.unit_limit < 1:
+            raise ValueError("unit_limit must be a positive integer")
+        _decimal(self.spend_limit, "spend_limit")
+        if not isinstance(self.currency, str) or len(self.currency) != 3 or not self.currency.isalpha() or self.currency.upper() != self.currency:
+            raise ValueError("currency must be a three-letter uppercase code")
+        if not isinstance(self.paid_usage_approved, bool) or not isinstance(self.active, bool):
+            raise ValueError("approval and active flags must be boolean")
+        if self.paid_usage_approved and (
+            not isinstance(self.approval_reference, str) or not self.approval_reference.strip()
+        ):
+            raise ValueError("paid usage requires an explicit approval reference")
+        if not self.paid_usage_approved and self.approval_reference is not None:
+            raise ValueError("approval_reference is only valid for approved paid usage")
+        object.__setattr__(self, "window_start", start)
+        object.__setattr__(self, "window_end", end)
+        object.__setattr__(self, "spend_limit", _decimal(self.spend_limit, "spend_limit"))
+
+
+@dataclass(frozen=True, slots=True)
+class UsageReservation:
+    reservation_id: str
+    policy_id: str
+    business_id: str
+    idempotency_key: str
+    units: int
+    reserved_cost: Decimal
+    currency: str
+    status: UsageReservationStatus
+    created_at: datetime
+    actual_units: int | None = None
+    actual_cost: Decimal | None = None
+    settled_at: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class UsageSnapshot:
+    policy_id: str
+    business_id: str
+    provider_id: str
+    service_id: str
+    window_start: datetime
+    window_end: datetime
+    unit_limit: int
+    units_committed: int
+    units_remaining: int
+    spend_limit: Decimal
+    spend_committed: Decimal
+    spend_remaining: Decimal
+    currency: str
+    paid_usage_approved: bool
+    approval_reference: str | None
+
+
+class SQLiteProviderUsageGuard:
+    """Atomic, business-scoped usage reservations with fail-closed paid usage."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("A caller-managed sqlite3.Connection is required")
+        self._connection = connection
+        self._connection.row_factory = sqlite3.Row
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS provider_usage_policies (
+                policy_id TEXT PRIMARY KEY,
+                business_id TEXT NOT NULL,
+                provider_id TEXT NOT NULL,
+                service_id TEXT NOT NULL,
+                window_start TEXT NOT NULL,
+                window_end TEXT NOT NULL,
+                unit_limit INTEGER NOT NULL,
+                spend_limit TEXT NOT NULL,
+                currency TEXT NOT NULL,
+                paid_usage_approved INTEGER NOT NULL,
+                approval_reference TEXT,
+                active INTEGER NOT NULL
+            )
+            """
+        )
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS provider_usage_reservations (
+                reservation_id TEXT PRIMARY KEY,
+                policy_id TEXT NOT NULL,
+                business_id TEXT NOT NULL,
+                idempotency_key TEXT NOT NULL,
+                units INTEGER NOT NULL,
+                reserved_cost TEXT NOT NULL,
+                currency TEXT NOT NULL,
+                status TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                actual_units INTEGER,
+                actual_cost TEXT,
+                settled_at TEXT,
+                UNIQUE(business_id, idempotency_key),
+                FOREIGN KEY(policy_id) REFERENCES provider_usage_policies(policy_id)
+            )
+            """
+        )
+        self._connection.execute(
+            """
+            CREATE INDEX IF NOT EXISTS idx_provider_usage_policy_status
+            ON provider_usage_reservations(policy_id, status)
+            """
+        )
+
+    @staticmethod
+    def _policy(row: sqlite3.Row) -> ProviderUsagePolicy:
+        return ProviderUsagePolicy(
+            policy_id=row["policy_id"],
+            business_id=row["business_id"],
+            provider_id=row["provider_id"],
+            service_id=row["service_id"],
+            window_start=datetime.fromisoformat(row["window_start"]),
+            window_end=datetime.fromisoformat(row["window_end"]),
+            unit_limit=row["unit_limit"],
+            spend_limit=Decimal(row["spend_limit"]),
+            currency=row["currency"],
+            paid_usage_approved=bool(row["paid_usage_approved"]),
+            approval_reference=row["approval_reference"],
+            active=bool(row["active"]),
+        )
+
+    @staticmethod
+    def _reservation(row: sqlite3.Row) -> UsageReservation:
+        return UsageReservation(
+            reservation_id=row["reservation_id"],
+            policy_id=row["policy_id"],
+            business_id=row["business_id"],
+            idempotency_key=row["idempotency_key"],
+            units=row["units"],
+            reserved_cost=Decimal(row["reserved_cost"]),
+            currency=row["currency"],
+            status=UsageReservationStatus(row["status"]),
+            created_at=datetime.fromisoformat(row["created_at"]),
+            actual_units=row["actual_units"],
+            actual_cost=Decimal(row["actual_cost"]) if row["actual_cost"] is not None else None,
+            settled_at=datetime.fromisoformat(row["settled_at"]) if row["settled_at"] else None,
+        )
+
+    def add_policy(self, policy: ProviderUsagePolicy) -> ProviderUsagePolicy:
+        if not isinstance(policy, ProviderUsagePolicy):
+            raise TypeError("policy must be a ProviderUsagePolicy")
+        if self._connection.in_transaction:
+            raise RuntimeError("usage policy registration cannot start inside an active transaction")
+        try:
+            self._connection.execute(
+                """
+                INSERT INTO provider_usage_policies
+                    (policy_id,business_id,provider_id,service_id,window_start,window_end,
+                     unit_limit,spend_limit,currency,paid_usage_approved,approval_reference,active)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+                """,
+                (
+                    policy.policy_id, policy.business_id, policy.provider_id,
+                    policy.service_id, policy.window_start.isoformat(),
+                    policy.window_end.isoformat(), policy.unit_limit,
+                    str(policy.spend_limit), policy.currency,
+                    int(policy.paid_usage_approved), policy.approval_reference,
+                    int(policy.active),
+                ),
+            )
+            self._connection.commit()
+        except sqlite3.IntegrityError as exc:
+            self._connection.rollback()
+            raise UsagePolicyConflict(policy.policy_id) from exc
+        return policy
+
+    def get_policy(self, policy_id: str, *, business_id: str) -> ProviderUsagePolicy:
+        row = self._connection.execute(
+            "SELECT * FROM provider_usage_policies WHERE policy_id=? AND business_id=?",
+            (policy_id, business_id),
+        ).fetchone()
+        if row is None:
+            raise UsagePolicyNotFound(policy_id)
+        return self._policy(row)
+
+    def reserve(
+        self, *, policy_id: str, business_id: str, idempotency_key: str,
+        units: int, reserved_cost: Decimal, currency: str,
+        occurred_at: datetime, reservation_id: str,
+    ) -> UsageReservation:
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
+            raise ValueError("idempotency_key must be non-empty text <=256 characters")
+        if not isinstance(reservation_id, str) or not reservation_id.strip() or len(reservation_id) > 128:
+            raise ValueError("reservation_id must be non-empty text <=128 characters")
+        if isinstance(units, bool) or not isinstance(units, int) or units < 1:
+            raise ValueError("units must be a positive integer")
+        cost = _decimal(reserved_cost, "reserved_cost")
+        if not isinstance(currency, str) or len(currency) != 3 or currency.upper() != currency:
+            raise ValueError("currency must be a three-letter uppercase code")
+        instant = _aware(occurred_at, "occurred_at")
+        if self._connection.in_transaction:
+            raise RuntimeError("usage reservation cannot start inside an active transaction")
+        self._connection.execute("BEGIN IMMEDIATE")
+        try:
+            policy_row = self._connection.execute(
+                "SELECT * FROM provider_usage_policies WHERE policy_id=? AND business_id=?",
+                (policy_id, business_id),
+            ).fetchone()
+            if policy_row is None:
+                raise UsagePolicyNotFound(policy_id)
+            policy = self._policy(policy_row)
+            existing = self._connection.execute(
+                "SELECT * FROM provider_usage_reservations WHERE business_id=? AND idempotency_key=?",
+                (business_id, idempotency_key),
+            ).fetchone()
+            if existing is not None:
+                item = self._reservation(existing)
+                if (
+                    item.policy_id != policy_id or item.units != units
+                    or item.reserved_cost != cost or item.currency != currency
+                ):
+                    raise UsageIdempotencyConflict(idempotency_key)
+                self._connection.commit()
+                return item
+            if not policy.active:
+                raise UsageControlError("usage policy is inactive")
+            if not policy.window_start <= instant < policy.window_end:
+                raise UsageControlError("usage is outside the policy window")
+            if currency != policy.currency:
+                raise UsageControlError("usage currency must match the policy currency")
+            if cost > 0 and not policy.paid_usage_approved:
+                raise PaidUsageNotApproved("paid usage requires explicit approval; automatic paid fallback is disabled")
+            usage_rows = self._connection.execute(
+                """
+                SELECT status,units,reserved_cost,actual_units,actual_cost
+                FROM provider_usage_reservations WHERE policy_id=?
+                """,
+                (policy_id,),
+            ).fetchall()
+            committed_units = 0
+            committed_spend = Decimal("0")
+            for usage_row in usage_rows:
+                if usage_row["status"] == UsageReservationStatus.SETTLED.value:
+                    committed_units += int(usage_row["actual_units"] or 0)
+                    committed_spend += Decimal(usage_row["actual_cost"] or "0")
+                elif usage_row["status"] == UsageReservationStatus.RESERVED.value:
+                    committed_units += int(usage_row["units"])
+                    committed_spend += Decimal(usage_row["reserved_cost"])
+            if committed_units + units > policy.unit_limit:
+                raise UsageQuotaExceeded("provider usage quota would be exceeded")
+            if committed_spend + cost > policy.spend_limit:
+                raise UsageBudgetExceeded("provider spend limit would be exceeded")
+            self._connection.execute(
+                """
+                INSERT INTO provider_usage_reservations
+                    (reservation_id,policy_id,business_id,idempotency_key,units,reserved_cost,
+                     currency,status,created_at)
+                VALUES (?,?,?,?,?,?,?,?,?)
+                """,
+                (
+                    reservation_id, policy_id, business_id, idempotency_key, units,
+                    str(cost), currency, UsageReservationStatus.RESERVED.value,
+                    instant.isoformat(),
+                ),
+            )
+            row = self._connection.execute(
+                "SELECT * FROM provider_usage_reservations WHERE reservation_id=?",
+                (reservation_id,),
+            ).fetchone()
+            self._connection.commit()
+            return self._reservation(row)
+        except Exception:
+            self._connection.rollback()
+            raise
+
+    def settle(
+        self, reservation_id: str, *, business_id: str, actual_units: int,
+        actual_cost: Decimal, settled_at: datetime,
+    ) -> UsageReservation:
+        if isinstance(actual_units, bool) or not isinstance(actual_units, int) or actual_units < 0:
+            raise ValueError("actual_units must be a non-negative integer")
+        cost = _decimal(actual_cost, "actual_cost")
+        instant = _aware(settled_at, "settled_at")
+        if self._connection.in_transaction:
+            raise RuntimeError("usage settlement cannot start inside an active transaction")
+        self._connection.execute("BEGIN IMMEDIATE")
+        try:
+            row = self._connection.execute(
+                "SELECT * FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",
+                (reservation_id, business_id),
+            ).fetchone()
+            if row is None:
+                raise UsageReservationNotFound(reservation_id)
+            item = self._reservation(row)
+            if item.status != UsageReservationStatus.RESERVED:
+                raise UsageControlError("only a reserved usage record can be settled")
+            if actual_units > item.units or cost > item.reserved_cost:
+                raise UsageControlError("actual usage cannot exceed the reserved units or cost")
+            self._connection.execute(
+                """
+                UPDATE provider_usage_reservations
+                SET status=?,actual_units=?,actual_cost=?,settled_at=?
+                WHERE reservation_id=? AND business_id=? AND status=?
+                """,
+                (
+                    UsageReservationStatus.SETTLED.value, actual_units, str(cost),
+                    instant.isoformat(), reservation_id, business_id,
+                    UsageReservationStatus.RESERVED.value,
+                ),
+            )
+            updated = self._connection.execute(
+                "SELECT * FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",
+                (reservation_id, business_id),
+            ).fetchone()
+            self._connection.commit()
+            return self._reservation(updated)
+        except Exception:
+            self._connection.rollback()
+            raise
+
+    def release(self, reservation_id: str, *, business_id: str) -> bool:
+        if self._connection.in_transaction:
+            raise RuntimeError("usage release cannot start inside an active transaction")
+        self._connection.execute("BEGIN IMMEDIATE")
+        try:
+            row = self._connection.execute(
+                "SELECT status FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",
+                (reservation_id, business_id),
+            ).fetchone()
+            if row is None:
+                raise UsageReservationNotFound(reservation_id)
+            if row["status"] != UsageReservationStatus.RESERVED.value:
+                self._connection.commit()
+                return False
+            self._connection.execute(
+                "UPDATE provider_usage_reservations SET status=? WHERE reservation_id=? AND business_id=? AND status=?",
+                (
+                    UsageReservationStatus.RELEASED.value, reservation_id, business_id,
+                    UsageReservationStatus.RESERVED.value,
+                ),
+            )
+            self._connection.commit()
+            return True
+        except Exception:
+            self._connection.rollback()
+            raise
+
+    def get_reservation(self, reservation_id: str, *, business_id: str) -> UsageReservation:
+        row = self._connection.execute(
+            "SELECT * FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",
+            (reservation_id, business_id),
+        ).fetchone()
+        if row is None:
+            raise UsageReservationNotFound(reservation_id)
+        return self._reservation(row)
+
+    def snapshot(self, policy_id: str, *, business_id: str) -> UsageSnapshot:
+        policy = self.get_policy(policy_id, business_id=business_id)
+        usage_rows = self._connection.execute(
+            """
+            SELECT status,units,reserved_cost,actual_units,actual_cost
+            FROM provider_usage_reservations WHERE policy_id=?
+            """,
+            (policy_id,),
+        ).fetchall()
+        units = 0
+        spend = Decimal("0")
+        for usage_row in usage_rows:
+            if usage_row["status"] == UsageReservationStatus.SETTLED.value:
+                units += int(usage_row["actual_units"] or 0)
+                spend += Decimal(usage_row["actual_cost"] or "0")
+            elif usage_row["status"] == UsageReservationStatus.RESERVED.value:
+                units += int(usage_row["units"])
+                spend += Decimal(usage_row["reserved_cost"])
+        return UsageSnapshot(
+            policy_id=policy.policy_id,
+            business_id=policy.business_id,
+            provider_id=policy.provider_id,
+            service_id=policy.service_id,
+            window_start=policy.window_start,
+            window_end=policy.window_end,
+            unit_limit=policy.unit_limit,
+            units_committed=units,
+            units_remaining=max(0, policy.unit_limit - units),
+            spend_limit=policy.spend_limit,
+            spend_committed=spend,
+            spend_remaining=max(Decimal("0"), policy.spend_limit - spend),
+            currency=policy.currency,
+            paid_usage_approved=policy.paid_usage_approved,
+            approval_reference=policy.approval_reference,
+        )

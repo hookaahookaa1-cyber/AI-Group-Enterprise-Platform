@@ -211,3 +211,14 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Added trusted-context Owner-only registry creation entry points for groups, companies, businesses, legal entities, departments, employees, roles, assignments, workforce identities and reporting relationships. Each trusted Owner write records an actor-attributed audit event. Existing direct facade methods remain development/compatibility entry points; production adapters must use the trusted Owner methods for structural registry writes.
 - These changes do not create delegated registry-write permissions and do not make legacy direct methods safe for production exposure. No production HTTP adapter is present or claimed.
 - Phase 1 remains **In Progress** and has not received final Owner acceptance. Production identity provider/cryptographic verification, Owner enrollment/MFA, production HTTP middleware and transport controls, Telegram pairing, production database/content storage, evidence malware scanning and authenticity controls, infrastructure and operational acceptance remain outstanding.
+
+
+
+## Approval Finalization Atomicity — 2026-11-27
+
+- PR #16, `Phase 1: make final Owner approval atomic`, was squash-merged at `de0366f231d2b01ec54b9b6a8f92637c4780b486`.
+- PR CI run [45920721081](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45920721081) passed on Python 3.12: **117 tests, 0 failures, 0 errors**. Post-merge `main` run [45920754308](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45920754308) also passed with **117 tests, 0 failures, 0 errors**.
+- Final Owner approval now persists the Owner approval record, approval-request final state transition and final-decision audit event in one repository transaction. A failure in any of these writes rolls back the complete operation in the SQLite reference adapter.
+- Added a SQLite-backed failure-injection regression test proving that a failed request-state update leaves the request Reviewed, creates no approval record and emits no final-decision audit event.
+- The in-memory adapter remains explicitly non-durable and its transaction context is a no-op; atomic persistence guarantees are validated against SQLite, not claimed for the in-memory test adapter.
+- Phase 1 remains In Progress; this increment does not establish production readiness or final Owner acceptance.

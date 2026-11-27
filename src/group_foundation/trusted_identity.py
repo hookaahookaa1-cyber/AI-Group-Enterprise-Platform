@@ -44,7 +44,7 @@ class TrustedPrincipal:
     subject: str
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, weakref_slot=True)
 class TrustedRequestContext:
     """A principal context produced only after credential verification/resolution."""
     principal: TrustedPrincipal

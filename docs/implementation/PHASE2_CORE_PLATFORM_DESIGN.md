@@ -123,3 +123,8 @@
 - PRs #54–#58 add aggregate outbox health probes, health freshness, recurring fixed-interval scheduling, runtime composition and handler/contract consistency checks.
 - Each PR's CI and its post-merge main CI completed successfully on 2026-11-27. See the Phase Tracker for exact run IDs and merge SHAs.
 - Phase 2 remains In Progress. Production database/broker/storage/identity/secret-manager/monitoring choices, autonomous hosting, deployment, encryption/retention policy and measured RTO/RPO remain open and require separate Owner decisions where applicable.
+
+
+## Integrated Runtime Backup/Restore Acceptance
+- A file-backed PlatformRuntime scenario publishes and processes an event, creates a SQLite backup, verifies its SHA-256 and integrity, restores to a new destination, reopens the restored database and verifies the acknowledged outbox state, consumer inbox marker, handler effect and readiness.
+- This is local reference recovery evidence only; it does not establish production RTO/RPO, remote backup, encryption or disaster-recovery readiness.

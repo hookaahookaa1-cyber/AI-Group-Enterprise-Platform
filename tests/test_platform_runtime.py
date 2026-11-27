@@ -23,6 +23,10 @@ class PlatformRuntimeTests(unittest.TestCase):
         self.assertEqual(result.acknowledged,1)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM handled").fetchone()[0],1)
         self.assertEqual(self.runtime.outbox.get(event.event_id).status,EventStatus.ACKNOWLEDGED)
+    def test_runtime_rejects_handlers_without_registered_event_contracts(self):
+        with self.assertRaises(ValueError):
+            PlatformRuntime(self.db,consumer_name="invalid",contracts=self.runtime.contracts,handlers={"unknown.event":lambda db,event:None})
+
     def test_runtime_rejects_unregistered_events_before_persistence(self):
         event=EventEnvelope("unregistered","TIA",{},"corr-runtime")
         with self.assertRaises(ValueError): self.runtime.publish(event,idempotency_key="bad")

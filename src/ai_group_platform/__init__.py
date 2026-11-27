@@ -1,6 +1,9 @@
 """Provider-neutral shared platform services."""
 
-from .authorized_model_configuration import (\n    AuthorizedModelConfigurationService, ModelConfigurationAccessDenied,\n)\nfrom .model_registry import (
+from .authorized_model_configuration import (
+    AuthorizedModelConfigurationService, ModelConfigurationAccessDenied,
+)
+from .model_registry import (
     ModelConfigurationConflict, ModelConfigurationError, ModelConfigurationNotFound,
     ModelConfigurationSnapshot, SQLiteModelConfigurationStore,
 )
@@ -21,7 +24,8 @@ from .usage import (
 )
 
 __all__ = [
-    "AuthorizedModelConfigurationService", "ModelConfigurationAccessDenied",\n    "ModelConfigurationConflict", "ModelConfigurationError",
+    "AuthorizedModelConfigurationService", "ModelConfigurationAccessDenied",
+    "ModelConfigurationConflict", "ModelConfigurationError",
     "ModelConfigurationNotFound", "ModelConfigurationSnapshot",
     "SQLiteModelConfigurationStore",
     "HealthIncidentBridge", "Incident", "IncidentEvent", "IncidentSeverity",

@@ -49,8 +49,8 @@ class RiskFlag:
                 raise ValueError(f"{name} is required")
         if not isinstance(self.severity, RiskSeverity):
             raise ValueError("severity must be a RiskSeverity")
-        if any(not isinstance(item, str) or not item.strip() for item in self.evidence_ids):
-            raise ValueError("evidence_ids entries must be non-empty")
+        if not self.evidence_ids or any(not isinstance(item, str) or not item.strip() for item in self.evidence_ids):
+            raise ValueError("At least one evidence reference is required")
         if len(set(self.evidence_ids)) != len(self.evidence_ids):
             raise ValueError("evidence_ids must be unique")
 

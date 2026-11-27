@@ -968,3 +968,13 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Added conformance tests proving that the current SQLite outbox, inbox and publisher satisfy the declared contracts; existing event contract validation and idempotency remain covered.
 - Explicit limitation: the current consumer handler still receives a SQLite connection, and the recurring scheduler still shares the outbox database transaction directly. These are known SQLite coupling points, not solved by this increment. A provider-neutral unit-of-work contract and scheduler persistence boundary remain next.
 - No database, queue, object-storage, secrets or hosting provider was selected or activated. No production service was deployed.
+
+
+## Provider-portability increment — recurring schedule persistence
+
+- Added a recurring-schedule repository port and a SQLite reference adapter.
+- Refactored the recurring scheduler to use the repository contract rather than issuing SQL directly.
+- Preserved the existing shared-transaction behavior: the default SQLite schedule store must use the same connection as the event outbox, and schedule advancement plus event publication remain inside the outbox transaction.
+- Added adapter conformance and schedule round-trip/enable-toggle tests. Existing scheduler behavior and atomicity tests remain in place.
+- The scheduler accepts an explicit transaction boundary for future compositions; any non-SQLite implementation must coordinate schedule persistence and the transactional outbox atomically. This PR does not claim that a distributed queue can participate in a relational transaction.
+- No new database, broker, hosting, storage or secrets provider was selected or activated. No production deployment occurred.

@@ -24,9 +24,9 @@ class FoundationSessionRequestGuard:
         if not isinstance(session_id, str) or not session_id:
             raise PermissionError("An authenticated Owner session is required")
         context = self.foundation_application.resume_session(session_id)
-        # Foundation performs the complete issued-context, expiry, revocation,
-        # identity-binding and active-workforce checks here.
-        self.foundation_application._trusted_employee_id(context)
+        # resume_session is Foundation's public session boundary. It verifies
+        # expiry, revocation, external binding and active workforce identity,
+        # then issues a fresh trusted context for this request.
         yield context
 
 

@@ -41,6 +41,7 @@ def create_app(
     google_oidc_service=None,
     foundation_application=None,
     model_configuration_service=None,
+    model_catalog_service=None,
 ) -> FastAPI:
     """Create an API app with injected platform health; no provider is activated."""
     registry = health_registry if health_registry is not None else HealthRegistry()
@@ -90,6 +91,11 @@ def create_app(
         if foundation_application is None:
             raise ValueError("Model management routes require the authenticated Foundation application")
         register_model_management_routes(app, model_configuration_service)
+    if model_catalog_service is not None:
+        from .model_catalog import register_model_catalog_routes
+        if foundation_application is None:
+            raise ValueError("Model catalogue routes require the authenticated Foundation application")
+        register_model_catalog_routes(app, model_catalog_service)
     return app
 
 

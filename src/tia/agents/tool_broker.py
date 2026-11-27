@@ -96,6 +96,14 @@ class ToolApprovalVerifier(Protocol):
         ...
 
 
+class ToolCapabilityAuthorizer(Protocol):
+    async def authorize_tool(
+        self, context: AgentExecutionContext, capability: str,
+    ) -> None:
+        """Re-authenticate the workload and re-check Foundation authority per call."""
+        ...
+
+
 class ToolAuditSink(Protocol):
     async def record_attempt(
         self,
@@ -137,13 +145,17 @@ class ToolBroker:
         registry: ToolRegistry,
         adapters: Mapping[str, ToolAdapter],
         *,
+        capability_authorizer: ToolCapabilityAuthorizer,
         approval_verifier: ToolApprovalVerifier | None = None,
         audit_sink: ToolAuditSink | None = None,
     ) -> None:
+        if capability_authorizer is None:
+            raise ValueError("A per-call Foundation capability authorizer is required")
         if set(adapters) - set(registry._specs):
             raise ValueError("An adapter cannot be registered without a ToolSpec")
         self.registry = registry
         self.adapters = dict(adapters)
+        self.capability_authorizer = capability_authorizer
         self.approval_verifier = approval_verifier
         self.audit_sink = audit_sink
 
@@ -159,6 +171,10 @@ class ToolBroker:
         spec = self.registry.get(tool_id)
         if spec.capability not in context.authorized_capabilities:
             raise ToolAccessDenied("Task is not authorized for this tool capability")
+        try:
+            await self.capability_authorizer.authorize_tool(context, spec.capability)
+        except Exception as exc:
+            raise ToolAccessDenied("Foundation denied this tool capability at call time") from exc
         if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
             raise ToolBrokerError("A bounded idempotency key is required")
         try:

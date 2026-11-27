@@ -845,3 +845,10 @@ The decision does not authorize provider selection/activation, paid usage, billi
 | #128 | Business-scoped incident registry, lifecycle audit and health-to-incident bridge | 420 tests passed |
 
 These are local/reference implementation results, not production acceptance. The capacity harness measures the local single-process SQLite queue path only. No real provider adapters, paid services, external alerts, billing, production deployment, outbound commercial dispatch or launch are enabled.
+
+
+### Phase 6 — trusted incident lifecycle authorization
+
+- Added a Foundation application boundary for incident transitions. It validates an application-issued, unexpired trusted request context, requires active `incident:manage` permission for the exact Business, and derives the actor employee ID from the authenticated context.
+- It rejects in-memory or separate incident databases; the incident register must share the same durable SQLite connection as Foundation.
+- The low-level incident registry remains an infrastructure primitive; API/transport callers must use this Foundation boundary rather than supply actor IDs directly.

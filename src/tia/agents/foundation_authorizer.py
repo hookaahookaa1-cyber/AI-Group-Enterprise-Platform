@@ -57,6 +57,7 @@ class FoundationAgentCapabilityAuthorizer:
         self, task: AgentTaskEnvelope, role: AgentRoleSpec,
         capabilities: tuple[str, ...],
     ) -> None:
+        context = None
         try:
             credential = self.credential_provider.get_credential(role.role_id)
             if not isinstance(credential, str) or not credential.strip():
@@ -75,3 +76,13 @@ class FoundationAgentCapabilityAuthorizer:
             raise
         except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
             raise AgentExecutionDenied("Foundation denied workload identity or scoped capability") from exc
+        finally:
+            if context is not None and context.session_id is not None:
+                try:
+                    self.foundation.revoke_current_session_as(
+                        context, reason="workload_authorization_complete",
+                    )
+                except Exception as exc:
+                    raise AgentExecutionDenied(
+                        "Foundation could not close the temporary workload authorization session",
+                    ) from exc

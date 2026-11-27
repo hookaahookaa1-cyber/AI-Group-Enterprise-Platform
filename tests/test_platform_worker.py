@@ -1,0 +1,79 @@
+import sqlite3
+import unittest
+from datetime import datetime,timezone,timedelta
+from ai_group_platform.events import EventEnvelope,SQLiteEventOutbox,EventStatus
+from ai_group_platform.inbox import SQLiteConsumerInbox
+from ai_group_platform.worker import EventWorker
+
+class AckOnceFailOutbox(SQLiteEventOutbox):
+    def __init__(self,db,**kwargs):
+        super().__init__(db,**kwargs); self.fail_next_ack=True
+    def acknowledge(self,event_id,claim_token,*,now=None):
+        if self.fail_next_ack:
+            self.fail_next_ack=False
+            return False
+        return super().acknowledge(event_id,claim_token,now=now)
+
+class EventWorkerTests(unittest.TestCase):
+    def setUp(self):
+        self.db=sqlite3.connect(":memory:")
+        self.outbox=SQLiteEventOutbox(self.db,max_attempts=3,base_backoff_seconds=0,lease_seconds=10)
+        self.inbox=SQLiteConsumerInbox(self.db)
+        self.db.execute("CREATE TABLE effects(id INTEGER PRIMARY KEY,event_id TEXT NOT NULL)")
+        self.event=EventEnvelope("trade.opportunity.created","TIA",{"id":"OP-1"},"corr-1")
+        self.now=datetime(2026,11,27,tzinfo=timezone.utc)
+        self.outbox.publish(self.event,idempotency_key="create:OP-1",available_at=self.now)
+    def tearDown(self): self.db.close()
+    def handler(self,db,event): db.execute("INSERT INTO effects(event_id) VALUES(?)",(event.event_id,))
+    def test_worker_processes_and_acknowledges_one_batch(self):
+        worker=EventWorker("scoring",self.outbox,self.inbox,{"trade.opportunity.created":self.handler})
+        result=worker.run_once(now=self.now)
+        self.assertEqual((result.claimed,result.acknowledged),(1,1))
+        self.assertEqual(self.outbox.get(self.event.event_id).status,EventStatus.ACKNOWLEDGED)
+        self.assertEqual(worker.run_once(now=self.now).claimed,0)
+    def test_handler_failure_is_retried_then_succeeds(self):
+        calls={"count":0}
+        def flaky(db,event):
+            calls["count"]+=1
+            if calls["count"]==1: raise RuntimeError("sensitive exception text must not be stored")
+            self.handler(db,event)
+        worker=EventWorker("scoring",self.outbox,self.inbox,{"trade.opportunity.created":flaky})
+        first=worker.run_once(now=self.now)
+        self.assertEqual(first.retried,1)
+        self.assertEqual(self.outbox.get(self.event.event_id).last_error,"HANDLER_ERROR")
+        second=worker.run_once(now=self.now+timedelta(seconds=1))
+        self.assertEqual(second.acknowledged,1)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM effects").fetchone()[0],1)
+    def test_missing_handler_is_retried_without_exposing_payload(self):
+        worker=EventWorker("scoring",self.outbox,self.inbox,{})
+        result=worker.run_once(now=self.now)
+        self.assertEqual(result.retried,1)
+        self.assertEqual(self.outbox.get(self.event.event_id).last_error,"NO_HANDLER")
+    def test_retry_exhaustion_moves_event_to_dead_letter(self):
+        db=sqlite3.connect(":memory:")
+        outbox=SQLiteEventOutbox(db,max_attempts=1,base_backoff_seconds=0,lease_seconds=10)
+        inbox=SQLiteConsumerInbox(db)
+        event=EventEnvelope("bad.event","TIA",{},"corr-bad")
+        outbox.publish(event,idempotency_key="bad:1",available_at=self.now)
+        worker=EventWorker("scoring",outbox,inbox,{"bad.event":lambda db,e: (_ for _ in ()).throw(RuntimeError())})
+        result=worker.run_once(now=self.now)
+        self.assertEqual(result.dead_lettered,1)
+        self.assertEqual(outbox.get(event.event_id).status,EventStatus.DEAD_LETTER)
+        db.close()
+    def test_inbox_prevents_duplicate_effect_after_acknowledgement_loss(self):
+        db=sqlite3.connect(":memory:")
+        outbox=AckOnceFailOutbox(db,max_attempts=3,base_backoff_seconds=0,lease_seconds=10)
+        inbox=SQLiteConsumerInbox(db)
+        db.execute("CREATE TABLE effects(id INTEGER PRIMARY KEY,event_id TEXT NOT NULL)")
+        event=EventEnvelope("trade.opportunity.created","TIA",{},"corr-2")
+        outbox.publish(event,idempotency_key="once",available_at=self.now)
+        def local_handler(conn,delivery): conn.execute("INSERT INTO effects(event_id) VALUES(?)",(delivery.event_id,))
+        worker=EventWorker("scoring",outbox,inbox,{"trade.opportunity.created":local_handler})
+        first=worker.run_once(now=self.now)
+        self.assertEqual(first.stale_claims,1)
+        second=worker.run_once(now=self.now+timedelta(seconds=11))
+        self.assertEqual(second.duplicate_skipped,1)
+        self.assertEqual(db.execute("SELECT COUNT(*) FROM effects").fetchone()[0],1)
+        self.assertEqual(outbox.get(event.event_id).status,EventStatus.ACKNOWLEDGED)
+        db.close()
+if __name__=="__main__": unittest.main()

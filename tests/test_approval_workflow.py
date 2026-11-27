@@ -81,6 +81,33 @@ class ApprovalWorkflowTests(unittest.TestCase):
             [event.outcome for event in events],
         )
 
+    def test_failed_final_request_update_rolls_back_owner_approval(self):
+        from unittest.mock import patch
+
+        self._request()
+        self.app.submit_approval_request("APR-REQ-1", actor_id="E-REQUESTER")
+        self.app.review_approval_request(
+            "APR-REQ-1", reviewer_id="E-REVIEWER", approved=True,
+        )
+        with patch.object(
+            self.repository, "update_approval_request",
+            side_effect=RuntimeError("simulated persistence failure"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "simulated persistence failure"):
+                self.app.decide_approval_request(
+                    "APR-REQ-1", approver_id="OWNER", approved=True,
+                    reason="Owner approved after independent review",
+                )
+
+        self.assertEqual(
+            "reviewed", self.repository.approval_requests["APR-REQ-1"].status.value,
+        )
+        self.assertNotIn("approval:APR-REQ-1", self.repository.approvals)
+        decision_events = self.repository.list_audit_events(
+            resource_type="approval_request", resource_id="APR-REQ-1",
+        )
+        self.assertFalse(any(event.action == "approval_request.final_decision" for event in decision_events))
+
     def test_reviewer_rejection_and_requester_withdrawal(self):
         self._request()
         self.app.submit_approval_request("APR-REQ-1", actor_id="E-REQUESTER")

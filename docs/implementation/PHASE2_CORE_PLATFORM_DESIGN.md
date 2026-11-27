@@ -31,10 +31,10 @@
 - File-backed SQLite restart persistence and transaction rollback/commit behavior are covered by integration tests.
 
 ## Open implementation work
-- Safe schema evolution and consumer contract validation.
-- Scheduler misfire policy and idempotent task execution.
-- Health/readiness probes and metrics without exposing payloads/secrets.
-- Production-grade encrypted/remote backup, retention, and verified recovery evidence.
+- Schema compatibility policy, compatibility checks and coordinated consumer rollout/version deprecation.
+- Cron expressions, autonomous scheduler/worker lifecycle, distributed scheduling and multi-process coordination.
+- Persistent telemetry, exporters, external monitoring and alert routing; current health and metrics are process-local.
+- Production-grade encrypted/remote backup, retention policy and measured restore/recovery evidence.
 - Production database, queue/broker, storage, hosting and secret manager require explicit Owner decision.
 
 
@@ -117,3 +117,9 @@
 - Runtime options validate retry, lease and health threshold settings; metrics can be disabled without disabling health checks.
 - The runtime does not own/close the connection, start background threads, expose an HTTP listener, load credentials, select providers or deploy itself.
 - This composition root is an integration boundary for the local reference implementation, not a production service host.
+
+
+## Phase 2 Integrated Verification Update
+- PRs #54–#58 add aggregate outbox health probes, health freshness, recurring fixed-interval scheduling, runtime composition and handler/contract consistency checks.
+- Each PR's CI and its post-merge main CI completed successfully on 2026-11-27. See the Phase Tracker for exact run IDs and merge SHAs.
+- Phase 2 remains In Progress. Production database/broker/storage/identity/secret-manager/monitoring choices, autonomous hosting, deployment, encryption/retention policy and measured RTO/RPO remain open and require separate Owner decisions where applicable.

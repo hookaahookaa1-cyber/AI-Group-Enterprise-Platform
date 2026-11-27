@@ -13,6 +13,8 @@ from ai_group_platform.usage import (
     UsagePolicyNotFound,
     UsageQuotaExceeded,
     UsageReservationNotFound,
+    UsageReservationAlreadyExists,
+    UsageSettlementExceeded,
     UsageReservationStatus,
 )
 
@@ -178,6 +180,13 @@ class ProviderUsageGuardTests(unittest.TestCase):
         first = self.reserve(key="same-job", units=2, reservation_id="RSV-IDEMPOTENT-001")
         again = self.reserve(key="same-job", units=2, reservation_id="RSV-IDEMPOTENT-999")
         self.assertEqual(again, first)
+        with self.assertRaises(UsageReservationAlreadyExists):
+            self.guard.reserve(
+                policy_id="POLICY-SEARCH-FREE", business_id="BUS-001",
+                idempotency_key="same-job", units=2, reserved_cost=Decimal("0"),
+                currency="USD", occurred_at=self.now,
+                reservation_id="RSV-IDEMPOTENT-REPLAY", reject_existing=True,
+            )
         with self.assertRaises(UsageIdempotencyConflict):
             self.reserve(key="same-job", units=3, reservation_id="RSV-IDEMPOTENT-002")
 
@@ -201,7 +210,7 @@ class ProviderUsageGuardTests(unittest.TestCase):
 
     def test_settlement_cannot_exceed_reserved_units_or_cost(self):
         item = self.reserve(units=2, key="search:settle-limit", reservation_id="RSV-LIMIT-001")
-        with self.assertRaises(UsageControlError):
+        with self.assertRaises(UsageSettlementExceeded):
             self.guard.settle(
                 item.reservation_id,
                 business_id="BUS-001",
@@ -209,6 +218,12 @@ class ProviderUsageGuardTests(unittest.TestCase):
                 actual_cost=Decimal("0"),
                 settled_at=self.now,
             )
+        overrun = self.guard.get_reservation(item.reservation_id, business_id="BUS-001")
+        self.assertEqual(overrun.status, UsageReservationStatus.RECONCILIATION_REQUIRED)
+        self.assertEqual(overrun.actual_units, 3)
+        snapshot = self.guard.snapshot("POLICY-SEARCH-FREE", business_id="BUS-001")
+        self.assertEqual(snapshot.units_committed, 3)
+        self.assertEqual(snapshot.units_remaining, 2)
 
     def test_business_scope_isolation_applies_to_policy_and_reservation_reads(self):
         item = self.reserve(key="search:private", reservation_id="RSV-SCOPE-001")

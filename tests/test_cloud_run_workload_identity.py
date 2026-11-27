@@ -44,6 +44,9 @@ class FakeAudit:
         self.events.append(kwargs)
 
 
+UNSET = object()
+
+
 class CloudRunExchangeTests(unittest.TestCase):
     def setUp(self):
         self.claims = {
@@ -59,11 +62,11 @@ class CloudRunExchangeTests(unittest.TestCase):
             "https://identity.ai-group.internal", "virtual-agent-principal-01",
         )
 
-    def exchange(self, registration=None, replay=None, issuer=None, audit=None):
+    def exchange(self, registration=UNSET, replay=None, issuer=None, audit=None):
         issuer, audit = issuer or FakeIssuer(), audit or FakeAudit()
         exchange = CloudRunWorkloadCredentialExchange(
             self.verifier,
-            FakeRegistrationStore(registration if registration is not None else self.registration),
+            FakeRegistrationStore(self.registration if registration is UNSET else registration),
             replay or FakeReplayStore(), issuer, audit,
             internal_issuer="https://identity.ai-group.internal",
             internal_audience="ai-group-workload", lifetime_seconds=600,

@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from group_foundation.trusted_identity import AuthenticationError
 
 SESSION_COOKIE_NAME = "__Host-ai_group_session"
+CSRF_COOKIE_NAME = "__Host-ai_group_csrf"
 
 
 def register_google_auth_routes(app, login_service) -> None:
@@ -40,6 +41,8 @@ def register_google_auth_routes(app, login_service) -> None:
                 or isinstance(context.expires_at, bool)
                 or not isinstance(context.expires_at, int)
                 or context.expires_at <= now
+                or not isinstance(context.csrf_token, str)
+                or re.fullmatch(r"[A-Za-z0-9_-]{32,128}", context.csrf_token) is None
             ):
                 raise AuthenticationError("Foundation did not issue a valid bounded session")
         except (AuthenticationError, PermissionError, ValueError):
@@ -61,6 +64,15 @@ def register_google_auth_routes(app, login_service) -> None:
             path="/",
             secure=True,
             httponly=True,
+            samesite="lax",
+        )
+        response.set_cookie(
+            key=CSRF_COOKIE_NAME,
+            value=context.csrf_token,
+            max_age=context.expires_at - now,
+            path="/",
+            secure=True,
+            httponly=False,
             samesite="lax",
         )
         return response

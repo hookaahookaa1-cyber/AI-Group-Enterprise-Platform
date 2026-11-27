@@ -11,7 +11,7 @@ class ModelManagementRouteRegistrationTests(unittest.TestCase):
 
     def test_owner_model_management_routes_are_mounted_when_service_is_injected(self):
         service = object()
-        app = create_app(model_configuration_service=service)
+        app = create_app(model_configuration_service=service, foundation_application=object())
         routes = [route for route in app.routes if getattr(route, "path", "").startswith("/api/v1/ai/model-configurations/")]
         self.assertEqual(len(routes), 3)
         self.assertEqual(

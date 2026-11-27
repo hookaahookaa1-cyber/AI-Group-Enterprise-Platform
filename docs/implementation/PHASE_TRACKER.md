@@ -959,3 +959,12 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Authentication failures return a generic 401; exchange/dependency failures return a generic 503. No bearer token or internal credential is logged by this adapter.
 - Added route tests for opt-in mounting, malformed/missing credentials, success response, cache controls and non-disclosure of internal errors.
 - This is an API adapter implementation only. It is not mounted in the default app, not deployed, and not a production credential issuer. Production ingress restrictions, Cloud Run IAM/service-account configuration, durable production registration/replay stores, signing-key custody/rotation, monitoring and deployment remain unconfigured and require separate operational approval.
+
+
+## Provider-portability increment — event delivery contracts
+
+- Added structural application ports for durable event outbox operations, consumer inbox deduplication, and validated event publication.
+- Re-typed the event worker and contract-aware publisher against those ports while preserving the existing SQLite reference implementations and behavior.
+- Added conformance tests proving that the current SQLite outbox, inbox and publisher satisfy the declared contracts; existing event contract validation and idempotency remain covered.
+- Explicit limitation: the current consumer handler still receives a SQLite connection, and the recurring scheduler still shares the outbox database transaction directly. These are known SQLite coupling points, not solved by this increment. A provider-neutral unit-of-work contract and scheduler persistence boundary remain next.
+- No database, queue, object-storage, secrets or hosting provider was selected or activated. No production service was deployed.

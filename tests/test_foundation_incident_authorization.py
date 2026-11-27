@@ -8,7 +8,7 @@ from ai_group_platform.incidents import IncidentSeverity, IncidentStatus, SQLite
 from ai_group_platform.runtime import PlatformRuntime
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError
-from group_foundation.models import AssignmentStatus, Scope
+from group_foundation.models import AssignmentStatus, RolePermissionGrant, Scope
 from group_foundation.repository import PermissionGrant
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
@@ -59,6 +59,10 @@ class FoundationIncidentAuthorizationTests(unittest.TestCase):
                 )
                 repository.add_grant(PermissionGrant(
                     "GR-INCIDENT", "EMP-OPS", "incident:manage", "B-1", "OWNER",
+                ))
+                repository.add_role_permission(RolePermissionGrant(
+                    "RPM-INCIDENT", "ROLE-OPS", "incident:manage",
+                    Scope("G-1", "C-1", "B-1"), "OWNER",
                 ))
                 foundation.identity_bindings.add(ExternalIdentityBinding(
                     "https://issuer.example", "subject-1", "PRINCIPAL-OPS", "EMP-OPS",

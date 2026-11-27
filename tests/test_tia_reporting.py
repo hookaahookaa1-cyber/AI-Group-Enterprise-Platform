@@ -22,7 +22,7 @@ from tia.requests.sqlite_repository import TradeRequestNotFound
 from tia.requests import (
     BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest,
 )
-from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository
+from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome
 
 
 class TIAReportServiceTests(unittest.TestCase):
@@ -98,7 +98,7 @@ class TIAReportServiceTests(unittest.TestCase):
             group_id="GRP-001",
             counterparty_id=self.counterparty.counterparty_id,
             criterion_key="export_activity",
-            outcome="confirmed",
+            outcome=VerificationOutcome.CONFIRMED,
             evidence_ids=("EV-REPORT-001",),
             rationale="Website statement reviewed; independent corroboration remains a separate item.",
             reviewed_by="EMP-001",

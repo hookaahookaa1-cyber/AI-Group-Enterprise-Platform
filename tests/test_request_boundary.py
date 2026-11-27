@@ -280,6 +280,20 @@ class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
         )
 
 
+
+    def test_missing_credential_is_audited_with_request_correlation(self):
+        with self.assertRaises(AccessDeniedError):
+            self.guard.authenticate("  ", correlation_id="missing-credential:1")
+        failures = [
+            event for event in self.repo.audit_events
+            if event.action == "identity.authentication.failure"
+            and event.correlation_id == "missing-credential:1"
+        ]
+        self.assertEqual(1, len(failures))
+        self.assertEqual("SYSTEM", failures[0].actor_id)
+        self.assertEqual("denied", failures[0].outcome)
+        self.assertEqual("Credential is required", failures[0].reason)
+
     def test_malformed_provider_claims_are_audited_as_authentication_failure(self):
         from group_foundation.trusted_identity import AuthenticationError
 

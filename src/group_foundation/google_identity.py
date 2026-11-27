@@ -68,6 +68,7 @@ class GoogleCredentialVerifier:
         issued_at = claims.get("iat")
         expires_at = claims.get("exp")
         not_before = claims.get("nbf")
+        nonce = claims.get("nonce")
 
         if not isinstance(issuer, str) or issuer not in GOOGLE_ISSUERS:
             raise AuthenticationError("Google identity issuer is invalid")
@@ -83,6 +84,9 @@ class GoogleCredentialVerifier:
         ):
             raise AuthenticationError("Google identity not-before claim is invalid")
 
+        if nonce is not None and (not isinstance(nonce, str) or not nonce.strip()):
+            raise AuthenticationError("Google identity nonce claim is invalid")
+
         return VerifiedIdentityClaims(
             issuer=CANONICAL_GOOGLE_ISSUER,
             subject=subject,
@@ -90,4 +94,5 @@ class GoogleCredentialVerifier:
             issued_at=issued_at,
             expires_at=expires_at,
             not_before=not_before,
+            nonce=nonce,
         )

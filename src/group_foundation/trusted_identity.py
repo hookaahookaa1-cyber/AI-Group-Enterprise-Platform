@@ -25,6 +25,7 @@ class VerifiedIdentityClaims:
     issued_at: int
     expires_at: int
     not_before: int | None = None
+    nonce: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -333,6 +334,7 @@ class AuthenticationBoundary:
             or claims.issued_at < 0
             or claims.expires_at <= 0
             or claims.issued_at >= claims.expires_at
+            or (claims.nonce is not None and (not isinstance(claims.nonce, str) or not claims.nonce.strip()))
             or (
                 claims.not_before is not None
                 and (

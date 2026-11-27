@@ -15,6 +15,7 @@ class GoogleCredentialVerifierTests(unittest.TestCase):
             "aud": "test-client.apps.googleusercontent.com",
             "iat": 1_800_000_000,
             "exp": 1_800_003_600,
+            "nonce": "test-nonce",
         }
 
     def verifier(self, claims=None):
@@ -32,6 +33,7 @@ class GoogleCredentialVerifierTests(unittest.TestCase):
         self.assertEqual("test-client.apps.googleusercontent.com", result.audience)
         self.assertEqual(1_800_000_000, result.issued_at)
         self.assertEqual(1_800_003_600, result.expires_at)
+        self.assertEqual("test-nonce", result.nonce)
 
     def test_legacy_google_issuer_is_normalized(self):
         claims = dict(self.claims, iss="accounts.google.com")
@@ -77,6 +79,11 @@ class GoogleCredentialVerifierTests(unittest.TestCase):
             with self.subTest(credential=credential):
                 with self.assertRaises(AuthenticationError):
                     verifier.verify(credential)
+
+    def test_malformed_nonce_is_rejected(self):
+        claims = dict(self.claims, nonce=[])
+        with self.assertRaises(AuthenticationError):
+            self.verifier(claims).verify("token")
 
     def test_empty_client_id_is_rejected(self):
         with self.assertRaises(ValueError):

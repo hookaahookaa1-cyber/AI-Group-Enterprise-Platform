@@ -1,0 +1,117 @@
+import sqlite3
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from ai_group_platform.contracts import EventContractRegistry
+from ai_group_platform.events import SQLiteEventOutbox
+from ai_group_platform.inbox import SQLiteConsumerInbox
+from ai_group_platform.model_research_schedule import (
+    MODEL_RESEARCH_SOURCE_CHECK_EVENT,
+    ModelResearchSourceCheckHandler,
+    create_model_research_source_schedule,
+    register_model_research_event_contract,
+)
+from ai_group_platform.model_research_sources import (
+    ModelResearchObservation,
+    ModelResearchSource,
+    ObservationOutcome,
+    SQLiteModelResearchSourceRegistry,
+)
+from ai_group_platform.publisher import ContractAwarePublisher
+from ai_group_platform.scheduler import SQLiteRecurringScheduler
+from ai_group_platform.worker import EventWorker
+
+
+class ModelResearchScheduleTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.outbox = SQLiteEventOutbox(self.db)
+        self.contracts = EventContractRegistry()
+        register_model_research_event_contract(self.contracts)
+        self.publisher = ContractAwarePublisher(self.contracts, self.outbox)
+        self.scheduler = SQLiteRecurringScheduler(self.publisher)
+        self.registry = SQLiteModelResearchSourceRegistry(self.db)
+        self.now = datetime(2026, 11, 27, 12, tzinfo=timezone.utc)
+        self.source = ModelResearchSource(
+            source_id="official-provider-models",
+            provider_id="provider-a",
+            label="Official model catalogue",
+            url="https://provider.example/docs/models",
+            publisher="Provider A",
+            source_kind="model_catalog",
+            check_interval_seconds=3600,
+            freshness_ttl_seconds=86400,
+        )
+        self.registry.save_source(
+            self.source, actor_id="OWNER", change_reason="register official source",
+            expected_version=0,
+        )
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_scheduled_check_runs_through_outbox_worker_and_inbox_atomically(self):
+        schedule = create_model_research_source_schedule(
+            self.scheduler, self.source, business_id="AI-GROUP",
+            next_run_at=self.now, correlation_id="corr-model-research",
+        )
+        self.assertEqual(schedule.event_type, MODEL_RESEARCH_SOURCE_CHECK_EVENT)
+        tick = self.scheduler.tick(now=self.now)
+        self.assertEqual(tick.events_published, 1)
+
+        checked = []
+
+        def checker(source, previous_success):
+            checked.append((source.source_id, previous_success))
+            return ModelResearchObservation(
+                observation_id="observation-1",
+                source_id=source.source_id,
+                checked_at=self.now,
+                retrieved_at=self.now + timedelta(seconds=2),
+                outcome=ObservationOutcome.SUCCESS,
+                http_status=200,
+                etag='"v1"',
+                content_sha256="c" * 64,
+                source_revision="v1",
+                facts={"model_count": 4},
+            )
+
+        handler = ModelResearchSourceCheckHandler(self.registry, checker)
+        worker = EventWorker(
+            "model-research-worker", self.outbox, SQLiteConsumerInbox(self.db),
+            {MODEL_RESEARCH_SOURCE_CHECK_EVENT: handler},
+        )
+        result = worker.run_once(now=self.now)
+        self.assertEqual((result.claimed, result.acknowledged, result.retried), (1, 1, 0))
+        self.assertEqual(checked, [(self.source.source_id, None)])
+        self.assertEqual(
+            self.registry.get_observation("observation-1").source_revision, "v1"
+        )
+        self.assertTrue(self.db.execute(
+            "SELECT 1 FROM platform_consumer_inbox WHERE consumer_name=?",
+            ("model-research-worker",),
+        ).fetchone())
+
+    def test_disabled_sources_cannot_be_scheduled_and_contract_registration_is_explicit(self):
+        disabled = ModelResearchSource(
+            source_id="disabled-source",
+            provider_id="provider-a",
+            label="Paused source",
+            url="https://provider.example/docs/paused",
+            publisher="Provider A",
+            source_kind="policy",
+            check_interval_seconds=3600,
+            freshness_ttl_seconds=86400,
+            enabled=False,
+        )
+        with self.assertRaises(ValueError):
+            create_model_research_source_schedule(
+                self.scheduler, disabled, business_id="AI-GROUP",
+                next_run_at=self.now, correlation_id="corr-disabled",
+            )
+        with self.assertRaises(ValueError):
+            register_model_research_event_contract(self.contracts)
+
+
+if __name__ == "__main__":
+    unittest.main()

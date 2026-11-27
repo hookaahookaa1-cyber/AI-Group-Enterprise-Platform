@@ -374,3 +374,11 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Integrated PR CI run [45932576810](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932576810) passed on Python 3.12: **162 tests, 0 failures, 0 errors**. Post-merge main CI run [45932611189](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932611189) also passed: **162 tests, 0 failures, 0 errors**.
 - Normal authenticated controls now deny deactivation of the sole enrolled Owner binding and suspension/revocation of the workforce identity linked to the reserved Owner principal. The denial leaves the Owner's binding, workforce identity and current session intact.
 - This is not a break-glass recovery implementation. Production identity enrollment, alternate recovery, MFA and approved recovery policy remain open gates.
+
+## Evidence Metadata Immutability — 2026-11-27
+
+- Evidence review identified that repository update methods accepted replacement records without enforcing immutability of evidence identity, source binding, uploader, storage key, byte length or SHA-256 metadata.
+- In-memory and SQLite adapters now permit updates only to verification state fields (`status`, `verified_at`, `verification_note`); registered identity/source/content metadata cannot be rewritten through the repository update path.
+- SQLite validates the immutable fields before issuing its UPDATE, so rejected attempts do not mutate persisted metadata.
+- Added regression coverage for attempted digest, uploader and storage-key changes and persistence after reopen.
+- This hardens the local/reference evidence registry; production storage encryption, scanning, access controls, retention, backup and restore remain open gates.

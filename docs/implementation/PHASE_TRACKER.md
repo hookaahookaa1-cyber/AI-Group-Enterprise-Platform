@@ -929,3 +929,11 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Since these Google service identity tokens do not provide a general-purpose `jti`, the adapter derives a SHA-256 replay identifier from the token without storing the bearer token. The future exchange boundary must consume this identifier once in a durable atomic replay store.
 - Added deterministic tests for issuer, audience, subject, time claims, malformed credentials and token-digest replay identity.
 - This adapter does not issue internal workload credentials, bind a service account to an agent, grant Foundation permissions, create Cloud resources or deploy anything. The HTTP exchange endpoint, production registration/replay stores, internal signer/key management and live Cloud Run integration remain outstanding.
+
+
+### Phase 6 — replay-protected Cloud Run credential exchange boundary
+
+- Reuses the already-merged `CloudRunIdentityTokenVerifier`; no duplicate Google verifier is introduced.
+- Added a provider-neutral exchange service that consumes the Google token's SHA-256 credential identifier exactly once using the existing workload replay-store contract, resolves the exact issuer+subject to an Owner-provisioned active internal virtual-agent registration, and delegates signing of a short-lived internal credential (60–900 seconds) to an injected issuer.
+- Added deterministic tests for successful exchange, replay denial, unknown/inactive registrations and bounded lifetime. Exchange audit metadata excludes bearer credentials.
+- This is reference application logic only. A durable production registration store, production internal signer/key management, HTTP endpoint, Cloud Run service-account provisioning and deployment remain outstanding. Foundation's existing WorkloadIdentityBoundary and per-tool capability authorization remain mandatory.

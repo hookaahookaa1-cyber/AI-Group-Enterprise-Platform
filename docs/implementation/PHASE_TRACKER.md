@@ -536,3 +536,9 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Schedule advancement and event publication are atomic on the same SQLite connection; each occurrence has a deterministic idempotency key.
 - Contract validation is applied before event persistence; schedules can be disabled.
 - No cron parser or autonomous background process is included.
+
+
+## Phase 2 — Provider-Neutral Runtime Composition
+- Added a composition root wiring the event contract registry, outbox, inbox, publisher, worker, recurring scheduler, health probe, metrics and SQLite backup utility over one caller-owned connection.
+- Runtime option validation and an end-to-end publish/consume/readiness scenario are covered.
+- No listener, background thread, credentials, external provider, or deployment is started.

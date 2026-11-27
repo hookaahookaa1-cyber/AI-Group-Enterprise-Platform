@@ -815,3 +815,11 @@ The decision does not authorize provider selection/activation, paid usage, billi
 
 
 - Paid-use authorization is revalidated against the current active Owner-reserved permission definition and active independent-review authority rule, so retiring either control blocks new paid reservations even if a historical approval record remains.
+
+
+### Phase 6 — governed provider execution boundary
+
+- Added `GovernedProviderExecutor` so an adapter can only invoke its operation after a matching Business/provider/service usage policy is loaded and a quota/spend reservation succeeds.
+- Successful calls must provide explicit measured units and cost before settlement. Provider failures with unknown billability and accounting/settlement failures retain the reservation for reconciliation; the wrapper never releases quota on ambiguous outcomes.
+- Tests cover reservation-before-call, policy mismatch denial, paid-use denial without Foundation approval, explicit settlement and conservative reservation retention on uncertainty.
+- This is a reusable adapter boundary, not evidence that any live provider adapter has been connected. Every future provider adapter must use it and supply trusted metering/reconciliation.

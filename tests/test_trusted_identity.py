@@ -411,6 +411,115 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
         return owner_app, owner_app.authenticate("owner-session-credential")
 
 
+
+    def test_external_identity_deactivation_revokes_sessions_and_reactivation_does_not_restore(self):
+        from group_foundation.errors import AccessDeniedError
+        owner_app, owner_context = self._owner_app_context()
+        employee_context = self.app.authenticate("credential")
+        session_id = employee_context.session_id
+
+        with self.assertRaises(ValueError):
+            owner_app.set_external_identity_active(
+                owner_context, issuer="https://issuer.example",
+                subject="subject-123", active=False,
+            )
+        owner_app.set_external_identity_active(
+            owner_context, issuer="https://issuer.example",
+            subject="subject-123", active=False, reason="security incident",
+        )
+        self.assertFalse(owner_app.sessions.get(session_id).active)
+        self.assertTrue(any(
+            event.action == "identity_session.revoke_external_identity"
+            and event.resource_id == session_id
+            for event in self.repo.audit_events
+        ))
+
+        owner_app.set_external_identity_active(
+            owner_context, issuer="https://issuer.example",
+            subject="subject-123", active=True,
+        )
+        self.assertFalse(owner_app.sessions.get(session_id).active)
+        with self.assertRaises(AccessDeniedError):
+            self.app._trusted_employee_id(employee_context)
+
+        replacement_context = self.app.authenticate("credential")
+        self.assertEqual("EMP-1", self.app._trusted_employee_id(replacement_context))
+
+
+    def test_binding_deactivation_rolls_back_if_session_revocation_fails(self):
+        import tempfile
+        import time
+        from pathlib import Path
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+        with tempfile.TemporaryDirectory() as directory:
+            repository = SQLiteRegistryRepository(Path(directory) / "binding-atomicity.sqlite3")
+            try:
+                repository.add_employee(Employee("EMP-1", "Employee"))
+                repository.add_identity(PrincipalIdentity(
+                    "PRINCIPAL-1", "EMP-1", status=IdentityStatus.ACTIVE,
+                ))
+                repository.add_employee(Employee("EMP-OWNER", "Owner"))
+                repository.add_identity(PrincipalIdentity(
+                    "OWNER", "EMP-OWNER", status=IdentityStatus.ACTIVE,
+                ))
+                now = int(time.time())
+                employee_app = FoundationApplication(
+                    repository,
+                    credential_verifier=StubVerifier(VerifiedIdentityClaims(
+                        "https://issuer.example", "employee-subject", "tia-api",
+                        now - 30, now + 3600, now - 10,
+                    )),
+                    expected_issuer="https://issuer.example", expected_audience="tia-api",
+                )
+                employee_app.identity_bindings.add(ExternalIdentityBinding(
+                    "https://issuer.example", "employee-subject",
+                    "PRINCIPAL-1", "EMP-1",
+                ))
+                owner_app = FoundationApplication(
+                    repository,
+                    credential_verifier=StubVerifier(VerifiedIdentityClaims(
+                        "https://issuer.example", "owner-subject", "tia-api",
+                        now - 30, now + 3600, now - 10,
+                    )),
+                    expected_issuer="https://issuer.example", expected_audience="tia-api",
+                )
+                owner_app.identity_bindings.add(ExternalIdentityBinding(
+                    "https://issuer.example", "owner-subject", "OWNER", "EMP-OWNER",
+                ))
+                employee_context = employee_app.authenticate("employee-credential")
+                owner_context = owner_app.authenticate("owner-credential")
+                session_id = employee_context.session_id
+                original_revoke = owner_app.sessions.revoke
+
+                def fail_target_session(target_id, *, reason=""):
+                    if target_id == session_id:
+                        raise RuntimeError("simulated session revocation failure")
+                    return original_revoke(target_id, reason=reason)
+
+                owner_app.sessions.revoke = fail_target_session
+                with self.assertRaisesRegex(RuntimeError, "simulated session revocation failure"):
+                    owner_app.set_external_identity_active(
+                        owner_context, issuer="https://issuer.example",
+                        subject="employee-subject", active=False, reason="security incident",
+                    )
+
+                binding = owner_app.identity_bindings.get(
+                    "https://issuer.example", "employee-subject",
+                )
+                self.assertTrue(binding.active)
+                self.assertTrue(employee_app.sessions.get(session_id).active)
+                self.assertFalse(any(
+                    event.action == "external_identity.state"
+                    and event.resource_id == "PRINCIPAL-1"
+                    and event.outcome == "inactive"
+                    for event in repository.audit_events
+                ))
+            finally:
+                repository.close()
+
     def test_suspending_workforce_identity_revokes_all_active_sessions(self):
         from group_foundation.errors import AccessDeniedError
         owner_app, owner_context = self._owner_app_context()

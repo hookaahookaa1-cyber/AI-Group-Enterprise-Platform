@@ -202,3 +202,10 @@ No provider or paid option is approved by this document.
 - The authentication boundary also verifies that the binding returned by the configured store is the expected binding type, matches the exact verified issuer and subject, has non-empty internal principal/employee IDs, and carries a real boolean active state.
 - Every protected request now revalidates the resolved binding's exact issuer, subject, principal ID, employee ID and boolean active state against the trusted request context, not only at initial authentication.
 - The in-process issued-context provenance registry now holds weak references and releases entries when callers drop request contexts, avoiding an unbounded strong-reference retention list. This remains process-local and does not replace production session infrastructure.
+
+
+## External Identity Binding Deactivation — Phase 1 Follow-up
+
+- Owner-controlled binding deactivation now requires a reason and atomically revokes every active session for the linked employee, with a per-session audit event and a binding-state audit event.
+- Reactivating a binding changes only the binding state. Previously revoked sessions remain revoked; the employee must authenticate again to create a new session.
+- On the SQLite reference repository, binding state, session revocations and audit events share one transaction. The in-memory adapter remains non-durable and does not claim rollback guarantees.

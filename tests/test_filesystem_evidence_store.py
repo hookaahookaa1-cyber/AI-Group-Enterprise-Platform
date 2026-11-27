@@ -87,7 +87,7 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             store = FileSystemEvidenceContentStore(directory)
             outside_file = Path(outside, "secret")
             outside_file.write_bytes(b"outside")
-            Path(directory, "evidence").mkdir()
+            Path(directory, "evidence").mkdir(mode=0o700)
             Path(directory, "evidence", "linked").symlink_to(outside_file)
             with self.assertRaises(InvalidRecordError):
                 store.get("evidence/linked")
@@ -103,7 +103,7 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             store = FileSystemEvidenceContentStore(directory)
             outside_file = Path(outside, "secret")
             outside_file.write_bytes(b"outside")
-            Path(directory, "evidence").mkdir()
+            Path(directory, "evidence").mkdir(mode=0o700)
             Path(directory, "evidence", "linked").symlink_to(outside_file)
             with self.assertRaises(DuplicateRecordError):
                 store.put("evidence/linked", b"replacement")
@@ -154,7 +154,7 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             self.skipTest("POSIX symlink semantics are required")
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
             store = FileSystemEvidenceContentStore(directory)
-            Path(directory, "evidence").mkdir()
+            Path(directory, "evidence").mkdir(mode=0o700)
             Path(outside, "item").write_bytes(b"outside")
             Path(directory, "evidence", "nested").symlink_to(outside, target_is_directory=True)
             with self.assertRaises(InvalidRecordError):

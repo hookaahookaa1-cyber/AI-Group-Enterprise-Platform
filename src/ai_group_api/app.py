@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse
 
 from ai_group_platform.health import HealthRegistry
 from .middleware import CorrelationIdMiddleware
-from .google_auth import create_google_auth_router
+from .google_auth import register_google_auth_routes
 
 
 def _snapshot_payload(snapshot) -> dict[str, object]:
@@ -76,7 +76,7 @@ def create_app(
             )
 
     if google_oidc_service is not None:
-        app.include_router(create_google_auth_router(google_oidc_service))
+        register_google_auth_routes(app, google_oidc_service)
     return app
 
 

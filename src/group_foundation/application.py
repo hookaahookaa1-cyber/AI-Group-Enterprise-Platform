@@ -300,22 +300,67 @@ class FoundationApplication:
             uploaded_by=employee_id,
         )
 
+    def _audit_evidence_access(
+        self, *, actor_id: str, evidence_id: str, action: str,
+        outcome: str, reason: str = "", scope_key: str = "evidence:unknown",
+    ) -> None:
+        from .repository import AuditEvent
+        with self.repository.transaction():
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:evidence:{action}:{uuid4().hex}",
+                actor_id=actor_id, action=f"evidence.{action}",
+                resource_type="evidence", resource_id=evidence_id,
+                scope_key=scope_key, outcome=outcome, reason=reason,
+            ))
+
     def get_evidence_as(self, context: TrustedRequestContext, evidence_id: str):
         employee_id = self._trusted_employee_id(context)
         if self.evidence is None:
             raise AccessDeniedError("Evidence content storage adapter is not configured")
-        record = self.evidence.get(evidence_id)
+        try:
+            record = self.evidence.get(evidence_id)
+        except RecordNotFoundError:
+            self._audit_evidence_access(
+                actor_id=employee_id, evidence_id=evidence_id, action="metadata_read",
+                outcome="denied", reason="Evidence record not found",
+            )
+            raise
         if context.principal.principal_id != self.access.owner_id and record.uploaded_by != employee_id:
+            self._audit_evidence_access(
+                actor_id=employee_id, evidence_id=evidence_id, action="metadata_read",
+                outcome="denied", reason="Actor is neither uploader nor enrolled Owner",
+                scope_key=f"{record.resource_type}:{record.resource_id}",
+            )
             raise AccessDeniedError("Only the evidence uploader or Owner may inspect this evidence record")
+        self._audit_evidence_access(
+            actor_id=employee_id, evidence_id=evidence_id, action="metadata_read",
+            outcome="allowed", scope_key=f"{record.resource_type}:{record.resource_id}",
+        )
         return record
 
     def verify_evidence_integrity_as(self, context: TrustedRequestContext, evidence_id: str):
         employee_id = self._trusted_employee_id(context)
         if self.evidence is None:
             raise AccessDeniedError("Evidence content storage adapter is not configured")
-        record = self.evidence.get(evidence_id)
+        try:
+            record = self.evidence.get(evidence_id)
+        except RecordNotFoundError:
+            self._audit_evidence_access(
+                actor_id=employee_id, evidence_id=evidence_id, action="integrity_verify",
+                outcome="denied", reason="Evidence record not found",
+            )
+            raise
         if context.principal.principal_id != self.access.owner_id and record.uploaded_by != employee_id:
+            self._audit_evidence_access(
+                actor_id=employee_id, evidence_id=evidence_id, action="integrity_verify",
+                outcome="denied", reason="Actor is neither uploader nor enrolled Owner",
+                scope_key=f"{record.resource_type}:{record.resource_id}",
+            )
             raise AccessDeniedError("Only the evidence uploader or Owner may verify this evidence record")
+        self._audit_evidence_access(
+            actor_id=employee_id, evidence_id=evidence_id, action="integrity_verify",
+            outcome="allowed", scope_key=f"{record.resource_type}:{record.resource_id}",
+        )
         return self.evidence.verify_integrity(evidence_id, actor_id=employee_id)
 
     def check_business_access_as(

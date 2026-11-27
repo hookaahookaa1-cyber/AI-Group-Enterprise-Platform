@@ -81,3 +81,12 @@
 ## Worker Metrics Integration
 - EventWorker optionally records bounded low-cardinality counters for claims, acknowledgements, retries, dead letters, duplicate skips and stale claims.
 - Metrics remain process-local and optional; no exporter, alerting, persistence or monitoring provider is enabled.
+
+
+## Phase 2 Integrated Event Delivery Slice — Current Boundary
+
+- Versioned event contracts validate payloads before persistence through the contract-aware publisher.
+- SQLite outbox provides business-scoped idempotency, delayed dispatch, lease recovery, bounded retry and dead-letter states.
+- SQLite consumer inbox and deterministic one-batch worker provide local transactional idempotency and duplicate suppression across acknowledgement loss.
+- Worker outcomes can optionally feed the process-local metrics registry.
+- No autonomous background worker, production queue/broker, distributed exactly-once guarantee, production database, external monitoring, or deployment is implemented.

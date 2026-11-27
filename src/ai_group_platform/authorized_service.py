@@ -1,5 +1,4 @@
 """Business-scoped command facade for provider-neutral platform operations."""
-from contextlib import nullcontext
 from .events import EventEnvelope
 from .scheduler import RecurringSchedule
 
@@ -13,6 +12,7 @@ class AuthorizedPlatformCommandService:
     """
     EVENT_PUBLISH_PERMISSION = "platform.event.publish"
     SCHEDULE_MANAGE_PERMISSION = "platform.schedule.manage"
+    DEAD_LETTER_READ_PERMISSION = "platform.dead_letter.read"
 
     def __init__(self, runtime, request_guard, access_controller):
         if runtime is None or request_guard is None or access_controller is None:
@@ -36,3 +36,14 @@ class AuthorizedPlatformCommandService:
             actor_id=context.principal.employee_id
             self.access.require(actor_id,self.SCHEDULE_MANAGE_PERMISSION,schedule.business_id)
             return self.runtime.scheduler.create(schedule)
+
+    def list_dead_letters(self, request, business_id: str, *, limit: int = 100):
+        """Read dead-letter metadata only within the caller's authorized business."""
+        if not isinstance(business_id,str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        if not isinstance(limit,int) or isinstance(limit,bool) or limit<1 or limit>500:
+            raise ValueError("dead-letter limit must be between 1 and 500")
+        with self.request_guard.bind(request) as context:
+            actor_id=context.principal.employee_id
+            self.access.require(actor_id,self.DEAD_LETTER_READ_PERMISSION,business_id)
+            return self.runtime.outbox.list_dead_letters(limit=limit,business_id=business_id)

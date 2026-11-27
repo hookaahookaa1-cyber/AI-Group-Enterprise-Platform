@@ -16,6 +16,7 @@ from .usage import SQLiteProviderUsageGuard
 from .model_registry import SQLiteModelConfigurationStore
 from .model_catalog import SQLiteModelCandidateCatalog
 from .model_evaluation_store import SQLiteModelEvaluationReportStore
+from .model_research_sources import SQLiteModelResearchSourceRegistry
 from .incidents import HealthIncidentBridge, SQLiteIncidentRegistry
 
 @dataclass(frozen=True,slots=True)
@@ -86,6 +87,8 @@ class PlatformRuntime:
         self.model_configurations=SQLiteModelConfigurationStore(connection)
         self.model_catalog=SQLiteModelCandidateCatalog(connection)
         self.model_evaluation_reports=SQLiteModelEvaluationReportStore(connection)
+        self.model_research_sources=SQLiteModelResearchSourceRegistry(connection)
+        self._model_research_handler=None
         self.usage_guard=SQLiteProviderUsageGuard(
             connection, approval_verifier=usage_approval_verifier,
         )
@@ -118,6 +121,41 @@ class PlatformRuntime:
             handlers=handlers, options=options,
             usage_approval_verifier=verifier,
         )
+
+    def configure_model_research(self, checker):
+        """Register the injected official-source checker on this runtime's worker."""
+        from .model_research_schedule import (
+            MODEL_RESEARCH_SOURCE_CHECK_EVENT,
+            ModelResearchSourceCheckHandler,
+            register_model_research_event_contract,
+        )
+        if self._model_research_handler is not None:
+            raise ValueError("model research checker is already configured")
+        register_model_research_event_contract(self.contracts)
+        handler=ModelResearchSourceCheckHandler(self.model_research_sources,checker)
+        handlers=dict(self.worker.handlers)
+        handlers[MODEL_RESEARCH_SOURCE_CHECK_EVENT]=handler
+        self.worker=EventWorker(
+            self.worker.consumer_name,self.outbox,self.inbox,handlers,metrics=self.metrics
+        )
+        self._model_research_handler=handler
+        return handler
+
+    def schedule_model_research_source(self,source,*,business_id,next_run_at,correlation_id):
+        """Schedule one enabled source using its registry-defined check interval."""
+        from .model_research_schedule import create_model_research_source_schedule
+        return create_model_research_source_schedule(
+            self.scheduler,source,business_id=business_id,
+            next_run_at=next_run_at,correlation_id=correlation_id,
+        )
+
+    def run_model_research_cycle(self,*,now=None,schedule_limit=100,worker_limit=100):
+        """Run one bounded scheduler/worker cycle; a supervisor owns repetition."""
+        if self._model_research_handler is None:
+            raise RuntimeError("model research checker must be configured before running a cycle")
+        schedule_result=self.run_scheduler_once(now=now,limit=schedule_limit)
+        worker_result=self.run_worker_once(now=now,limit=worker_limit)
+        return schedule_result,worker_result
 
     def publish(self,envelope: EventEnvelope,*,idempotency_key: str,available_at=None,commit=True):
         return self.publisher.publish(envelope,idempotency_key=idempotency_key,available_at=available_at,commit=commit)

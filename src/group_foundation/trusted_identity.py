@@ -312,9 +312,16 @@ class AuthenticationBoundary:
             or not isinstance(claims.audience, str) or not claims.audience.strip()
             or isinstance(claims.issued_at, bool) or not isinstance(claims.issued_at, int)
             or isinstance(claims.expires_at, bool) or not isinstance(claims.expires_at, int)
+            or claims.expires_at <= 0
+            or claims.issued_at >= claims.expires_at
             or (
                 claims.not_before is not None
-                and (isinstance(claims.not_before, bool) or not isinstance(claims.not_before, int))
+                and (
+                    isinstance(claims.not_before, bool)
+                    or not isinstance(claims.not_before, int)
+                    or claims.not_before < 0
+                    or claims.not_before > claims.expires_at
+                )
             )
         ):
             raise AuthenticationError("Credential verifier returned malformed claims")

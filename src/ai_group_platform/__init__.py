@@ -1,5 +1,13 @@
 """Provider-neutral shared platform services."""
 
+from .incidents import (
+    HealthIncidentBridge,
+    Incident,
+    IncidentEvent,
+    IncidentSeverity,
+    IncidentStatus,
+    SQLiteIncidentRegistry,
+)
 from .provider_execution import (
     GovernedProviderExecutor,
     ProviderAccountingFailed,
@@ -23,6 +31,12 @@ from .usage import (
 )
 
 __all__ = [
+    "HealthIncidentBridge",
+    "Incident",
+    "IncidentEvent",
+    "IncidentSeverity",
+    "IncidentStatus",
+    "SQLiteIncidentRegistry",
     "GovernedProviderExecutor",
     "ProviderAccountingFailed",
     "ProviderExecutionReceipt",

@@ -823,3 +823,11 @@ The decision does not authorize provider selection/activation, paid usage, billi
 - Successful calls must provide explicit measured units and cost before settlement. Provider failures with unknown billability and accounting/settlement failures retain the reservation for reconciliation; the wrapper never releases quota on ambiguous outcomes.
 - Tests cover reservation-before-call, policy mismatch denial, paid-use denial without Foundation approval, explicit settlement and conservative reservation retention on uncertainty.
 - This is a reusable adapter boundary, not evidence that any live provider adapter has been connected. Every future provider adapter must use it and supply trusted metering/reconciliation.
+
+
+### Phase 6 — incident registry and health bridge
+
+- Added a durable SQLite incident register with Business-scoped deduplication, bounded reason codes, severity and lifecycle states (Open → Acknowledged → Mitigating → Resolved → Closed).
+- Every lifecycle transition records actor, action and reason code in an append-only incident event history; cross-Business reads are denied.
+- Added a health-to-incident bridge and exposed incident recording from PlatformRuntime. Repeated non-healthy probes deduplicate into the same active incident; healthy checks do not silently close incidents.
+- This is local incident workflow evidence only. External alert delivery, escalation schedules, operator ownership/on-call and production incident runbooks remain outstanding.

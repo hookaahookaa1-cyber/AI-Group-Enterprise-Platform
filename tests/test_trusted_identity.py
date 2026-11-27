@@ -480,6 +480,25 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             )
 
 
+    def test_protected_request_rejects_binding_store_subject_mismatch(self):
+        from group_foundation.errors import AccessDeniedError
+        from group_foundation.trusted_identity import ExternalIdentityBinding
+        context = self.app.authenticate("credential")
+
+        class InconsistentBindingStore:
+            def get(self, issuer, subject):
+                return ExternalIdentityBinding(
+                    "https://other-issuer.example", "other-subject",
+                    context.principal.principal_id, context.principal.employee_id,
+                )
+
+        self.app.identity_bindings = InconsistentBindingStore()
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(
+                context, permission="read", business_id="B-1",
+            )
+
+
 class TrustedEvidenceAccessAuditTests(unittest.TestCase):
     def setUp(self):
         TrustedApplicationIntegrationTests.setUp(self)

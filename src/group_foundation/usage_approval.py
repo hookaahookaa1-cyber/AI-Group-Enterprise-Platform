@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .models import ApprovalRequestStatus
+from .models import ApprovalRequestStatus, AuthorityRuleStatus, PermissionStatus
 from .repository import RegistryRepository
 
 
@@ -39,13 +39,18 @@ class FoundationProviderUsageApprovalVerifier:
         approval = self._repository.approvals.get(f"approval:{reference}")
         if approval is None:
             return False
+        permission = self._repository.permission_catalog.get(request.action)
+        authority_rule = next((
+            rule for rule in self._repository.authority_rules.values()
+            if rule.action == request.action and rule.scope_key == request.scope_key
+        ), None)
         owner_employee_ids = {
             identity.employee_id
             for identity in self._repository.identities.values()
             if identity.identity_id == self._owner_id
         }
         return (
-            request.status == ApprovalRequestStatus.APPROVED
+            ApprovalRequestStatus(request.status) == ApprovalRequestStatus.APPROVED
             and request.approver_id == self._owner_id
             and request.scope_key == f"business:{policy.business_id}"
             and request.action == provider_usage_approval_action(
@@ -64,4 +69,11 @@ class FoundationProviderUsageApprovalVerifier:
             and approval.approved is True
             and approval.preparer_id == request.preparer_id
             and approval.reviewer_id == request.reviewer_id
+            and permission is not None
+            and PermissionStatus(permission.status) == PermissionStatus.ACTIVE
+            and permission.owner_reserved is True
+            and authority_rule is not None
+            and AuthorityRuleStatus(authority_rule.status) == AuthorityRuleStatus.ACTIVE
+            and authority_rule.approver_type == "OWNER_ONLY"
+            and authority_rule.independent_review_required is True
         )

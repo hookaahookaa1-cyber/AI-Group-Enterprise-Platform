@@ -8,6 +8,7 @@ from .events import EventEnvelope, SQLiteEventOutbox
 from .health import HealthRegistry, MetricRegistry
 from .inbox import SQLiteConsumerInbox
 from .probes import SQLiteOutboxHealthProbe
+from .scheduler_probe import SQLiteSchedulerHealthProbe
 from .publisher import ContractAwarePublisher
 from .scheduler import SQLiteRecurringScheduler
 from .worker import EventHandler, EventWorker
@@ -19,6 +20,8 @@ class RuntimeOptions:
     lease_seconds: int=60
     outbox_warning_pending: int=100
     outbox_critical_pending: int=1000
+    scheduler_warning_overdue: int=1
+    scheduler_critical_overdue: int=25
     metrics_enabled: bool=True
 
     def __post_init__(self):
@@ -26,6 +29,8 @@ class RuntimeOptions:
             raise ValueError("invalid event delivery options")
         if self.outbox_warning_pending<0 or self.outbox_critical_pending<=self.outbox_warning_pending:
             raise ValueError("invalid outbox health thresholds")
+        if self.scheduler_warning_overdue<0 or self.scheduler_critical_overdue<=self.scheduler_warning_overdue:
+            raise ValueError("invalid scheduler health thresholds")
 
 class PlatformRuntime:
     """Wires one SQLite connection into the local platform service components.
@@ -63,6 +68,12 @@ class PlatformRuntime:
             critical_pending=self.options.outbox_critical_pending,
             metrics=self.metrics
         )
+        self.scheduler_health=SQLiteSchedulerHealthProbe(
+            self.scheduler,self.health,
+            warning_overdue=self.options.scheduler_warning_overdue,
+            critical_overdue=self.options.scheduler_critical_overdue,
+            metrics=self.metrics
+        )
         self.backups=SQLiteBackupManager()
 
     def publish(self,envelope: EventEnvelope,*,idempotency_key: str,available_at=None,commit=True):
@@ -76,3 +87,6 @@ class PlatformRuntime:
 
     def check_health(self):
         return self.outbox_health.check()
+
+    def check_scheduler_health(self,*,now=None):
+        return self.scheduler_health.check(now=now)

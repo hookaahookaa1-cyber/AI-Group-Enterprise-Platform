@@ -141,3 +141,10 @@
 - Configurable warning and critical thresholds classify scheduler backlog as healthy, degraded or unhealthy.
 - Optional process-local low-cardinality gauges and probe latency observations are recorded.
 - Database failure is represented by a bounded reason code. This is not a persistent monitor, alert router or autonomous scheduler supervisor.
+
+
+## Runtime Scheduler Health Integration
+- PlatformRuntime now composes the recurring scheduler health probe using the shared health registry and optional metrics registry.
+- Runtime options expose validated warning and critical overdue-schedule thresholds.
+- Callers can request a scheduler health snapshot without directly wiring the probe.
+- This remains an explicit, caller-invoked local probe; no background polling, scheduler daemon, external monitoring or alerting is started.

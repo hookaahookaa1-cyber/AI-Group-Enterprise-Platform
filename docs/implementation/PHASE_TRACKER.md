@@ -812,3 +812,6 @@ The decision does not authorize provider selection/activation, paid usage, billi
 - Added `scripts/measure_platform_capacity.py` to report publish, drain and total elapsed time plus observed throughput at those levels.
 - The test asserts no task loss, duplicate processing, retries or dead letters in the deterministic local run. The script reports measurements without imposing SLO thresholds.
 - This is a local single-process SQLite reference baseline only; it is not production capacity evidence. Production concurrency, broker/database topology, resource limits and SLOs still require the selected deployment environment and measured baseline.
+
+
+- Paid-use authorization is revalidated against the current active Owner-reserved permission definition and active independent-review authority rule, so retiring either control blocks new paid reservations even if a historical approval record remains.

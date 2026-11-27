@@ -10,6 +10,7 @@ from hashlib import sha256
 from typing import Callable, Mapping
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
+from uuid import uuid4
 from urllib.request import (
     HTTPRedirectHandler,
     Request,
@@ -98,7 +99,7 @@ class OfficialModelSourceFetcher:
         failure_code: str, *, http_status: int | None = None,
     ) -> ModelResearchObservation:
         return ModelResearchObservation(
-            observation_id=f"source-check:{source.source_id}:{checked_at.timestamp_ns() if hasattr(checked_at, 'timestamp_ns') else int(checked_at.timestamp() * 1_000_000)}",
+            observation_id=f"source-check:{source.source_id}:{uuid4().hex}",
             source_id=source.source_id,
             checked_at=checked_at,
             retrieved_at=retrieved_at,
@@ -160,7 +161,7 @@ class OfficialModelSourceFetcher:
             if not etag and not last_modified:
                 return self._failure(source, checked_at, retrieved_at, "MISSING_CACHE_VALIDATOR", http_status=304)
             return ModelResearchObservation(
-                observation_id=f"source-check:{source.source_id}:{int(checked_at.timestamp() * 1_000_000)}",
+                observation_id=f"source-check:{source.source_id}:{uuid4().hex}",
                 source_id=source.source_id,
                 checked_at=checked_at,
                 retrieved_at=retrieved_at,
@@ -189,7 +190,7 @@ class OfficialModelSourceFetcher:
 
         digest = sha256(body).hexdigest()
         return ModelResearchObservation(
-            observation_id=f"source-check:{source.source_id}:{int(checked_at.timestamp() * 1_000_000)}",
+            observation_id=f"source-check:{source.source_id}:{uuid4().hex}",
             source_id=source.source_id,
             checked_at=checked_at,
             retrieved_at=retrieved_at,

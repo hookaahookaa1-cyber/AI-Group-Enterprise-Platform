@@ -14,6 +14,7 @@ import errno
 import os
 import secrets
 import stat
+import threading
 from pathlib import Path, PurePosixPath
 
 from .errors import DuplicateRecordError, InvalidRecordError, RecordNotFoundError
@@ -37,6 +38,7 @@ class FileSystemEvidenceContentStore:
             raise InvalidRecordError("Platform lacks required descriptor-relative filesystem operations")
         self._root_fd = os.open(self.root, self._dir_flags | self._nofollow)
         self._closed = False
+        self._lifecycle_lock = threading.Lock()
         try:
             self._validate_private_directory(self._root_fd)
         except Exception:
@@ -46,9 +48,10 @@ class FileSystemEvidenceContentStore:
 
     def close(self) -> None:
         """Release the pinned root directory descriptor."""
-        if not self._closed:
-            os.close(self._root_fd)
-            self._closed = True
+        with self._lifecycle_lock:
+            if not self._closed:
+                os.close(self._root_fd)
+                self._closed = True
 
     def __enter__(self) -> "FileSystemEvidenceContentStore":
         if self._closed:
@@ -82,9 +85,10 @@ class FileSystemEvidenceContentStore:
             )
 
     def _open_parent(self, parts: tuple[str, ...], *, create: bool) -> tuple[int, str]:
-        if self._closed:
-            raise InvalidRecordError("Evidence content store is closed")
-        current_fd = os.dup(self._root_fd)
+        with self._lifecycle_lock:
+            if self._closed:
+                raise InvalidRecordError("Evidence content store is closed")
+            current_fd = os.dup(self._root_fd)
         try:
             for part in parts[:-1]:
                 if create:

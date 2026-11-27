@@ -134,7 +134,7 @@ class GoogleOIDCLoginServiceTests(unittest.TestCase):
             )
 
     def test_only_minimum_identity_scopes_are_accepted(self):
-        with self.assertRaisesRegex(ValueError, "minimum OpenID"):
+        with self.assertRaisesRegex(ValueError, "Only the minimum"):
             GoogleOIDCClientConfig(
                 client_id=self.config.client_id,
                 redirect_uri=self.redirect_uri,

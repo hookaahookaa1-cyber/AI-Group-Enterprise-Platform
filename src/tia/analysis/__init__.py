@@ -13,3 +13,10 @@ __all__ = [
     "CostComponent", "LandedCostCalculator", "LandedCostResult",
     "LandedCostScenario", "LandedCostStatus", "OfferComparison",
 ]
+from .risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewService, RiskSeverity
+from .risk_repository import SQLiteRiskReviewRepository
+
+__all__ += [
+    "RiskDisposition", "RiskFlag", "RiskReview", "RiskReviewService",
+    "RiskSeverity", "SQLiteRiskReviewRepository",
+]

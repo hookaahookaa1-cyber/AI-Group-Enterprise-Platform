@@ -322,3 +322,11 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Corrected PR CI run [45926774806](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926774806) passed on Python 3.12: **154 tests, 0 failures, 0 errors**. Post-merge main CI run [45926813057](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926813057) also passed with **154 tests, 0 failures, 0 errors**.
 - Owner-controlled external identity deactivation now requires a reason and atomically revokes every active session for the linked employee, with per-session and binding-state audit events. Reactivation does not restore revoked sessions; a fresh authentication is required.
 - SQLite rollback is verified against the SQLite reference adapter. The in-memory adapter remains non-durable and does not claim rollback guarantees. Phase 1 remains In Progress.
+
+
+## Request Boundary Missing-Credential Audit — 2026-11-27
+
+- PR #32, `Phase 1: audit missing credentials at the request boundary`, was squash-merged into `main` at `4242fe34fb2c475ed3a82dca2e8830c87637e0da`.
+- Integrated PR CI run [45926948617](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926948617) passed on Python 3.12: **155 tests, 0 failures, 0 errors**. Post-merge main CI run [45926987548](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926987548) also passed with **155 tests, 0 failures, 0 errors**.
+- The framework-neutral request boundary now validates/binds the correlation ID before credential checks and audits missing or blank credentials as generic authentication failures without logging credential material or caller-supplied actor identity.
+- Immediate trusted-context revalidation failures are also recorded as request-boundary denials. Production HTTP middleware and transport controls remain unimplemented; Phase 1 remains In Progress.

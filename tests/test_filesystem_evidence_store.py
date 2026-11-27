@@ -6,6 +6,13 @@ from group_foundation.errors import DuplicateRecordError, InvalidRecordError, Re
 from group_foundation.filesystem_evidence_store import FileSystemEvidenceContentStore
 
 
+def _mkdir_private_parts(root, parts):
+    current = Path(root)
+    for part in parts:
+        current = current / part
+        current.mkdir(mode=0o700, exist_ok=True)
+
+
 class FileSystemEvidenceContentStoreTests(unittest.TestCase):
     def test_scoped_filesystem_objects_are_partitioned_and_listed_with_checksums(self):
         import hashlib
@@ -76,8 +83,9 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             self.skipTest("Symlink semantics are platform-specific")
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
             store = FileSystemEvidenceContentStore(directory)
-            evidence_dir = Path(directory, *store._parts("evidence/outside-item")[:-1])
-            evidence_dir.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+            parts = store._parts("evidence/outside-item")
+            _mkdir_private_parts(directory, parts[:-2])
+            evidence_dir = Path(directory, *parts[:-1])
             evidence_dir.symlink_to(outside, target_is_directory=True)
             with self.assertRaises(InvalidRecordError):
                 store.put("evidence/outside-item", b"must not escape")
@@ -90,8 +98,9 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
             store = FileSystemEvidenceContentStore(directory)
             Path(outside, "item").write_bytes(b"outside")
-            evidence_dir = Path(directory, *store._parts("evidence/item")[:-1])
-            evidence_dir.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+            parts = store._parts("evidence/item")
+            _mkdir_private_parts(directory, parts[:-2])
+            evidence_dir = Path(directory, *parts[:-1])
             evidence_dir.symlink_to(outside, target_is_directory=True)
             with self.assertRaises(InvalidRecordError):
                 store.get("evidence/item")
@@ -107,8 +116,9 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             store = FileSystemEvidenceContentStore(directory)
             outside_file = Path(outside, "secret")
             outside_file.write_bytes(b"outside")
-            evidence_dir = Path(directory, *store._parts("evidence/linked")[:-1])
-            evidence_dir.mkdir(parents=True, mode=0o700, exist_ok=True)
+            parts = store._parts("evidence/linked")
+            _mkdir_private_parts(directory, parts[:-1])
+            evidence_dir = Path(directory, *parts[:-1])
             (evidence_dir / "linked").symlink_to(outside_file)
             with self.assertRaises(InvalidRecordError):
                 store.get("evidence/linked")
@@ -124,8 +134,9 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             store = FileSystemEvidenceContentStore(directory)
             outside_file = Path(outside, "secret")
             outside_file.write_bytes(b"outside")
-            evidence_dir = Path(directory, *store._parts("evidence/linked")[:-1])
-            evidence_dir.mkdir(parents=True, mode=0o700, exist_ok=True)
+            parts = store._parts("evidence/linked")
+            _mkdir_private_parts(directory, parts[:-1])
+            evidence_dir = Path(directory, *parts[:-1])
             (evidence_dir / "linked").symlink_to(outside_file)
             with self.assertRaises(DuplicateRecordError):
                 store.put("evidence/linked", b"replacement")
@@ -181,8 +192,9 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
             store = FileSystemEvidenceContentStore(directory)
             Path(outside, "item").write_bytes(b"outside")
-            evidence_dir = Path(directory, *store._parts("evidence/nested/item")[:-2])
-            evidence_dir.mkdir(parents=True, mode=0o700, exist_ok=True)
+            parts = store._parts("evidence/nested/item")
+            _mkdir_private_parts(directory, parts[:-2])
+            evidence_dir = Path(directory, *parts[:-2])
             (evidence_dir / "nested").symlink_to(outside, target_is_directory=True)
             with self.assertRaises(InvalidRecordError):
                 store.get("evidence/nested/item")

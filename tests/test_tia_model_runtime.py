@@ -1,0 +1,121 @@
+import asyncio
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from group_foundation.models import Scope
+from tia.agents.catalog import TIA_ROLE_CATALOG
+from tia.agents.contracts import AgentTaskEnvelope, AgentTaskStatus
+from tia.agents.execution import AgentExecutionContext
+from tia.agents.model_runtime import (
+    AgentPromptSpec,
+    DEFAULT_PROMPTS,
+    LLMRoleExecutor,
+    ModelResponse,
+    ModelRuntimeError,
+    PromptRegistry,
+    ValidatedAgentOutput,
+)
+
+
+class FakeModelAdapter:
+    def __init__(self, response):
+        self.response = response
+        self.requests = []
+
+    async def generate(self, request):
+        self.requests.append(request)
+        return self.response
+
+
+class FakeOutputValidator:
+    def __init__(self):
+        self.calls = []
+
+    def validate(self, output_contract, payload, *, scope):
+        self.calls.append((output_contract, dict(payload), scope))
+        return ValidatedAgentOutput(
+            payload=payload,
+            evidence_ids=("EVIDENCE-1",),
+            warnings=("independent corroboration pending",),
+        )
+
+
+class TIAModelRuntimeTests(unittest.TestCase):
+    def _context(self):
+        now = datetime.now(timezone.utc)
+        task = AgentTaskEnvelope(
+            task_id="TASK-MODEL-1", role_id="tia.agent.discovery",
+            scope=Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA"),
+            correlation_id="corr-model-1", request_id="REQ-1",
+            input_contract="DiscoveryProfile",
+            input_payload={"product": "crude fish oil", "countries": ["Peru", "Morocco"]},
+            expected_output_contract="SourcedCandidateSet",
+            idempotency_key="model:REQ-1:1", created_at=now - timedelta(seconds=1),
+            deadline_at=now + timedelta(minutes=2),
+            requested_capabilities=("approved_source.search",),
+        )
+        role = TIA_ROLE_CATALOG.get_role(task.role_id)
+        return AgentExecutionContext(task, role, frozenset(task.requested_capabilities))
+
+    def _response(self, *, finish_reason="stop"):
+        return ModelResponse(
+            provider_id="test-provider", model_id="test-model-v1",
+            finish_reason=finish_reason,
+            output_payload={"candidates": [{"name": "Example Ltd", "evidence_ids": ["EVIDENCE-1"]}]},
+            input_tokens=120, output_tokens=45, latency_ms=230,
+            usage_metadata={"provider_request_id": "req-opaque-1"},
+            warnings=("model confidence is not verification",),
+        )
+
+    def test_default_prompt_registry_covers_all_seven_roles(self):
+        self.assertEqual(len(DEFAULT_PROMPTS.list_specs()), 7)
+        for role in TIA_ROLE_CATALOG.list_roles():
+            prompt = DEFAULT_PROMPTS.get(role.role_id)
+            self.assertTrue(set(prompt.input_contracts).issubset(role.input_contracts))
+            self.assertTrue(set(prompt.output_contracts).issubset(role.output_contracts))
+            self.assertTrue(prompt.version)
+
+    def test_executor_builds_provider_neutral_request_and_validates_output(self):
+        context = self._context()
+        adapter = FakeModelAdapter(self._response())
+        validator = FakeOutputValidator()
+        executor = LLMRoleExecutor(adapter, validator, DEFAULT_PROMPTS)
+        result = asyncio.run(executor.run(context))
+        self.assertEqual(result.status, AgentTaskStatus.SUCCEEDED)
+        self.assertEqual(result.evidence_ids, ("EVIDENCE-1",))
+        self.assertEqual(result.warnings, ("model confidence is not verification", "independent corroboration pending"))
+        self.assertEqual(result.usage_metadata["provider_id"], "test-provider")
+        self.assertEqual(result.usage_metadata["input_tokens"], 120)
+        request = adapter.requests[0]
+        self.assertEqual(request.role_id, "tia.agent.discovery")
+        self.assertEqual(request.output_contract, "SourcedCandidateSet")
+        self.assertIn("search snippet is not verification", request.system_instruction)
+        self.assertFalse(hasattr(request, "api_key"))
+        self.assertFalse(hasattr(request, "tools"))
+        self.assertEqual(validator.calls[0][2], context.task.scope)
+
+    def test_incomplete_model_response_is_rejected(self):
+        executor = LLMRoleExecutor(FakeModelAdapter(self._response(finish_reason="length")), FakeOutputValidator(), DEFAULT_PROMPTS)
+        with self.assertRaisesRegex(ModelRuntimeError, "incomplete"):
+            asyncio.run(executor.run(self._context()))
+
+    def test_active_prompt_must_support_task_contracts(self):
+        context = self._context()
+        role = context.role
+        prompt = AgentPromptSpec(
+            role_id=role.role_id, version="1.0.0", system_instruction="Test instruction",
+            input_contracts=("DiscoveryProfile",), output_contracts=("MatchRationale",),
+        )
+        executor = LLMRoleExecutor(FakeModelAdapter(self._response()), FakeOutputValidator(), PromptRegistry((prompt,)))
+        with self.assertRaisesRegex(ModelRuntimeError, "output contract"):
+            asyncio.run(executor.run(context))
+
+    def test_model_response_rejects_negative_usage(self):
+        with self.assertRaisesRegex(ValueError, "input_tokens"):
+            ModelResponse(
+                "provider", "model", "stop", {}, -1, 0, 0, {},
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

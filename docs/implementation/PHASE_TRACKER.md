@@ -6,7 +6,7 @@ This tracker records actual implementation status. A phase is not complete until
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
 | 1 | Holding Foundation | Accepted by Owner — Gate Closed (2026-11-27) | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
-| 2 | Core Platform Services | In Progress — configuration, durable outbox, business-scoped idempotency, lease recovery and transactional outbox pattern merged; integrated CI passed | Integration, recovery, idempotency and secrets tests pass |
+| 2 | Core Platform Services | In Progress — configuration, durable outbox, idempotency, lease recovery, transactional outbox and one-shot delayed scheduling merged; integrated CI passed | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
 | 5 | TIA Outreach & Commercial Analysis | Not Started | Approved outreach controls and commercial analysis accepted |
@@ -458,3 +458,11 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Final PR CI run [45935152114](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935152114) passed; post-merge main CI run [45935190549](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935190549) also passed.
 - Added a transaction context that allows a business record and its outbox event to commit or roll back atomically on the same SQLite connection. Explicit commit ownership prevents accidental commits of caller-owned transactions.
 - This verifies the reference SQLite transaction pattern only. It does not establish production database behavior or cross-service/distributed atomicity.
+
+
+## Phase 2 — One-Shot Delayed Event Scheduling
+
+- PR #45, **Phase 2: add delayed event scheduling and cancellation**, was squash-merged at `6893b63ccdd20ae6d6312b3d0b82f9eedf924105`.
+- Final corrected-head PR CI [45935363279](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935363279) passed; post-merge main CI [45935381872](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935381872) passed.
+- Events may now be scheduled for a future timezone-aware timestamp and remain unclaimable until due. Pending events can be cancelled before claim.
+- This is a one-shot delayed-dispatch primitive only. Recurring schedules, cron semantics, misfire policies and a background scheduler worker remain open.

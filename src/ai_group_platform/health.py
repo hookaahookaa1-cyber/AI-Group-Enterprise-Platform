@@ -32,7 +32,7 @@ class HealthRegistry:
     def record(self,service_id: str,state: HealthState,*,critical=True,checked_at=None,latency_ms=None,reason_code=None):
         if not service_id or len(service_id)>128: raise ValueError("invalid service_id")
         if not isinstance(state,HealthState): raise ValueError("state must be a HealthState")
-        if latency_ms is not None and latency_ms<0: raise ValueError("latency_ms cannot be negative")
+        if latency_ms is not None and (not isinstance(latency_ms,(int,float)) or not math.isfinite(latency_ms) or latency_ms<0): raise ValueError("latency_ms must be finite and non-negative")
         if reason_code is not None and not self._reason.fullmatch(reason_code): raise ValueError("reason_code must be a bounded code, not free text")
         timestamp=checked_at or datetime.now(timezone.utc)
         if timestamp.tzinfo is None or timestamp.utcoffset() is None: raise ValueError("checked_at must be timezone-aware")

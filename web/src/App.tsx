@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { api, Candidate, Evaluation } from "./api";
+import { api, Candidate, Evaluation, RecommendationReport } from "./api";
 
 type Tab = "overview" | "catalog" | "evaluations";
 const percent = (value: string) => `${(Number(value) * 100).toFixed(1)}%`;
@@ -14,15 +14,28 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("overview");
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [evaluations, setEvaluations] = useState<Evaluation[]>([]);
+  const [recommendations, setRecommendations] = useState<RecommendationReport | null>(null);
+  const [recommendationNote, setRecommendationNote] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("");
 
   const refresh = useCallback(async () => {
-    setLoading(true); setError("");
+    setLoading(true); setError(""); setRecommendationNote("");
     try {
       const [catalog, history] = await Promise.all([api.candidates(), api.evaluations()]);
       setCandidates(catalog.items); setEvaluations(history.items);
+      setRecommendations(null);
+      const datasetVersion = history.items[0]?.dataset_version;
+      if (datasetVersion) {
+        try {
+          setRecommendations(await api.recommendations(datasetVersion));
+        } catch (reason) {
+          setRecommendationNote(reason instanceof Error ? reason.message : "Recommendations are not available.");
+        }
+      } else {
+        setRecommendationNote("No archived benchmark dataset is available yet.");
+      }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to load model management data.");
     } finally { setLoading(false); }
@@ -51,7 +64,7 @@ export default function App() {
       <header className="topbar"><div><span className="eyebrow">AI GROUP / MODEL INTELLIGENCE</span><h1>{tab === "overview" ? "Model overview" : tab === "catalog" ? "Model catalogue" : "Evaluation history"}</h1></div>
         <button className="refresh" onClick={() => void refresh()} disabled={loading}>↻ <span>{loading ? "Refreshing" : "Refresh data"}</span></button>
       </header>
-      <div className="notice"><b>Governance boundary</b><span>This workspace displays research and evaluation records only. It does not activate providers, change routing, or authorize spending.</span></div>
+      <div className="notice"><b>Governance boundary</b><span>This workspace displays research and evaluation records only. Recommendations are advisory; they do not activate providers, change routing, or authorize spending.</span></div>
       {error && <div className="error" role="alert"><b>Data unavailable</b><span>{error}</span><button onClick={() => void refresh()}>Try again</button></div>}
       {loading && <div className="loading">Loading authorized model data…</div>}
       {!loading && !error && <>
@@ -62,6 +75,20 @@ export default function App() {
             <Metric label="Latest pass rate" value={latest ? percent(latest.pass_rate) : "—"} detail={latest ? latest.model_id : "No reports yet"} />
             <Metric label="Latest p95 latency" value={latest ? `${latest.p95_latency_ms} ms` : "—"} detail="Most recent evaluation" />
           </div>
+          <div className="section-heading"><div><h2>Model recommendation</h2><p>Advisory ranking from the latest archived dataset: {recommendations?.dataset_version ?? "not available"}</p></div></div>
+          {recommendations?.recommendation ? <div className="recommendation-panel">
+            <div className="recommendation-main">
+              <span className="eyebrow">TOP ELIGIBLE CANDIDATE · {recommendations.confidence.toUpperCase()} CONFIDENCE</span>
+              <h3>{recommendations.recommendation.provider_id} / {recommendations.recommendation.model_id}</h3>
+              <p>Quality {percent(recommendations.recommendation.quality_score)} · p95 {recommendations.recommendation.p95_latency_ms.toLocaleString()} ms · estimated {money(recommendations.recommendation.cost_per_case)} per case</p>
+              <small>Based on {recommendations.recommendation.case_count} synthetic benchmark case(s). Evaluation: {recommendations.recommendation.evaluation_id}</small>
+            </div>
+            <div className="recommendation-side"><b>Advisory only</b><span>No automatic model selection or provider activation.</span></div>
+          </div> : <div className="empty">{recommendationNote || "No eligible model recommendation for this dataset."}</div>}
+          {recommendations && recommendations.comparisons.length > 0 && <div className="table-wrap recommendation-table"><table><thead><tr><th>Candidate</th><th>Eligible</th><th>Quality</th><th>p95 latency</th><th>Est. cost / case</th><th>Assessment</th></tr></thead>
+            <tbody>{recommendations.comparisons.map(item => <tr key={item.candidate_id}><td><b>{item.provider_id}</b><small>{item.model_id}</small></td><td>{item.eligible ? "Yes" : "No"}</td><td>{percent(item.quality_score)}</td><td>{item.p95_latency_ms.toLocaleString()} ms</td><td>{money(item.cost_per_case)}</td><td>{item.reasons.length ? item.reasons.join(", ") : "Meets policy"}</td></tr>)}</tbody>
+          </table></div>}
+          {recommendations?.limitations.map(item => <p className="recommendation-limitation" key={item}>{item}</p>)}
           <div className="section-heading"><div><h2>Recent evaluations</h2><p>Latest archived synthetic benchmark results</p></div><button className="text-button" onClick={() => setTab("evaluations")}>View history →</button></div>
           <EvaluationTable items={evaluations.slice(0, 5)} />
           <div className="section-heading"><div><h2>Candidate models</h2><p>Evidence-backed research records</p></div><button className="text-button" onClick={() => setTab("catalog")}>View catalogue →</button></div>

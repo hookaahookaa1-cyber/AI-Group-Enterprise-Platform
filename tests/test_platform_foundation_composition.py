@@ -70,7 +70,7 @@ class PlatformFoundationCompositionTests(unittest.TestCase):
                     reason="Independent review complete",
                 )
                 foundation.decide_approval_request(
-                    "APR-PAID-1", approved=True,
+                    "APR-PAID-1", approver_id="OWNER", approved=True,
                     reason="Owner approved after independent review",
                 )
                 reservation = runtime.usage_guard.reserve(

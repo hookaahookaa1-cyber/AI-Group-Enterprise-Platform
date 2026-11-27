@@ -7,6 +7,7 @@ from .sqlite_repository import (
     TaskAlreadyExists,
     TaskConcurrencyConflict,
     TaskNotFound,
+    TaskScopeChangeRejected,
 )
 
 __all__ = [
@@ -15,6 +16,7 @@ __all__ = [
     "TaskConcurrencyConflict",
     "TaskLifecyclePolicy",
     "TaskNotFound",
+    "TaskScopeChangeRejected",
     "TaskRecord",
     "TaskTransitionError",
     "TaskTransitionRecord",

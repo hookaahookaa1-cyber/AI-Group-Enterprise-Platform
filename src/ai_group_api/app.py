@@ -42,6 +42,7 @@ def create_app(
     foundation_application=None,
     model_configuration_service=None,
     model_catalog_service=None,
+    evaluation_report_service=None,
 ) -> FastAPI:
     """Create an API app with injected platform health; no provider is activated."""
     registry = health_registry if health_registry is not None else HealthRegistry()
@@ -96,6 +97,11 @@ def create_app(
         if foundation_application is None:
             raise ValueError("Model catalogue routes require the authenticated Foundation application")
         register_model_catalog_routes(app, model_catalog_service)
+    if evaluation_report_service is not None:
+        from .model_evaluations import register_evaluation_report_routes
+        if foundation_application is None:
+            raise ValueError("Evaluation report routes require the authenticated Foundation application")
+        register_evaluation_report_routes(app, evaluation_report_service)
     return app
 
 

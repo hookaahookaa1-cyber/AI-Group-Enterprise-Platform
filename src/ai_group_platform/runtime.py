@@ -15,6 +15,7 @@ from .worker import EventHandler, EventWorker
 from .usage import SQLiteProviderUsageGuard
 from .model_registry import SQLiteModelConfigurationStore
 from .model_catalog import SQLiteModelCandidateCatalog
+from .model_evaluation_store import SQLiteModelEvaluationReportStore
 from .incidents import HealthIncidentBridge, SQLiteIncidentRegistry
 
 @dataclass(frozen=True,slots=True)
@@ -84,6 +85,7 @@ class PlatformRuntime:
         self.health_incidents=HealthIncidentBridge(self.incidents)
         self.model_configurations=SQLiteModelConfigurationStore(connection)
         self.model_catalog=SQLiteModelCandidateCatalog(connection)
+        self.model_evaluation_reports=SQLiteModelEvaluationReportStore(connection)
         self.usage_guard=SQLiteProviderUsageGuard(
             connection, approval_verifier=usage_approval_verifier,
         )

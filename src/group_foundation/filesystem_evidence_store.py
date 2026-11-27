@@ -98,7 +98,8 @@ class FileSystemEvidenceContentStore:
         key = PurePosixPath(storage_key)
         if key.is_absolute() or not key.parts or storage_key.endswith("/") or any(part in {"", ".", ".."} for part in key.parts):
             raise InvalidRecordError("Evidence storage key must not escape the configured root")
-        return (*self._scope_parts(scope_key or self._LEGACY_SCOPE), *key.parts)
+        scope = self._LEGACY_SCOPE if scope_key is None else scope_key
+        return (*self._scope_parts(scope), *key.parts)
 
     @staticmethod
     def _validate_private_directory(directory_fd: int) -> None:
@@ -163,6 +164,7 @@ class FileSystemEvidenceContentStore:
         if not isinstance(content, bytes) or not content:
             raise InvalidRecordError("Evidence content must be non-empty bytes")
         parts = self._parts(storage_key, scope_key)
+        scope_key = scope_key.strip()
         parent_fd, filename = self._open_parent(parts, create=True)
         temporary_name = f".evidence-{secrets.token_hex(16)}"
         temporary_fd = None
@@ -237,8 +239,9 @@ class FileSystemEvidenceContentStore:
             os.close(parent_fd)
 
     def list_scoped(self, scope_key: str, *, prefix: str, limit: int = 100) -> tuple[EvidenceObjectMetadata, ...]:
-        if not isinstance(prefix, str) or not prefix or not prefix.endswith("/"):
-            raise InvalidRecordError("Evidence object list prefix must be a directory path ending in '/'")
+        if not isinstance(prefix, str) or not prefix or not prefix.endswith("/") or "\x00" in prefix or "\\" in prefix:
+            raise InvalidRecordError("Evidence object list prefix must be a safe directory path ending in '/'")
+        scope_key = scope_key.strip()
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
             raise InvalidRecordError("Evidence object list limit must be between 1 and 500")
         prefix_path = PurePosixPath(prefix.rstrip("/"))

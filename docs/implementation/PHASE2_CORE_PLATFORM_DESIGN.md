@@ -63,3 +63,9 @@
 - Duplicate deliveries are skipped for the same consumer; distinct consumers process the same event independently.
 - Handler contract is local database writes only. External side effects are not transactionally guaranteed and must use an outbox pattern.
 - This is a SQLite reference adapter, not a distributed exactly-once delivery guarantee.
+
+
+## Contract-Aware Publisher
+- The publisher validates an event against the exact registered contract before delegating to the durable outbox.
+- Invalid events are rejected before persistence; valid events preserve existing business-scoped idempotency and transaction participation.
+- This is an in-process facade over the SQLite reference outbox, not a production broker or schema registry service.

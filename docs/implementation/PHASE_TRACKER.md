@@ -495,3 +495,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Handler database effects and the deduplication marker share one SQLite transaction; handler failure rolls both back, allowing safe retry.
 - Duplicate deliveries are skipped for the same consumer while separate consumers remain independent.
 - External side effects and distributed exactly-once semantics are explicitly outside this adapter's guarantee.
+
+
+## Phase 2 — Contract-Aware Event Publisher
+- Added a publisher facade that validates event contracts before outbox writes.
+- Invalid payloads fail before persistence; valid publications preserve business-scoped idempotency and caller-owned transaction semantics.
+- PR #50 transactional consumer inbox merged at `cdf1a86047e49560d4fc3207e3d4e7a394b86991`; final-head PR CI [45936174547](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936174547) and post-merge main CI [45936207456](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936207456) passed.
+- Consumer inbox guarantees local SQLite transactional idempotency only, not distributed exactly-once delivery.

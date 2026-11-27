@@ -8,7 +8,7 @@ from ai_group_platform.provider_execution import (
 )
 from ai_group_platform.usage import (
     PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard,
-    UsageControlError, UsageReservationStatus,
+    UsageControlError, UsageReservationStatus, UsageReservationAlreadyExists,
 )
 
 
@@ -64,11 +64,34 @@ class GovernedProviderExecutionTests(unittest.TestCase):
         item = self.guard.get_reservation(raised.exception.reservation_id, business_id="BUS-001")
         self.assertEqual(item.status, UsageReservationStatus.RESERVED)
 
-    def test_accounting_failure_retains_reservation(self):
+    def test_meter_failure_retains_reservation_for_reconciliation(self):
+        with self.assertRaises(ProviderAccountingFailed) as raised:
+            self.execute(usage_meter=lambda result: (_ for _ in ()).throw(RuntimeError("meter unavailable")))
+        item = self.guard.get_reservation(raised.exception.reservation_id, business_id="BUS-001")
+        self.assertEqual(item.status, UsageReservationStatus.RESERVED)
+
+    def test_usage_overrun_is_recorded_and_blocks_future_reservations(self):
         with self.assertRaises(ProviderAccountingFailed) as raised:
             self.execute(usage_meter=lambda result: (2, Decimal("0.50")))
         item = self.guard.get_reservation(raised.exception.reservation_id, business_id="BUS-001")
-        self.assertEqual(item.status, UsageReservationStatus.RESERVED)
+        self.assertEqual(item.status, UsageReservationStatus.RECONCILIATION_REQUIRED)
+        self.assertEqual(item.actual_cost, Decimal("0.50"))
+        snapshot = self.guard.snapshot(self.policy.policy_id, business_id="BUS-001")
+        self.assertEqual(snapshot.spend_committed, Decimal("0.50"))
+        with self.assertRaises(UsageControlError):
+            self.guard.reserve(
+                policy_id=self.policy.policy_id, business_id="BUS-001",
+                idempotency_key="after-overrun", units=1,
+                reserved_cost=Decimal("0.60"), currency="USD",
+                occurred_at=self.now, reservation_id="RSV-AFTER-OVERRUN",
+            )
+
+    def test_provider_operation_is_never_replayed_for_existing_idempotency_key(self):
+        self.execute()
+        called = []
+        with self.assertRaises(UsageReservationAlreadyExists):
+            self.execute(operation=lambda: called.append(True))
+        self.assertEqual(called, [])
 
     def test_paid_provider_is_not_called_without_foundation_approval_verifier(self):
         paid_guard = SQLiteProviderUsageGuard(self.db)

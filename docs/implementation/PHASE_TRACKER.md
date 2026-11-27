@@ -338,3 +338,11 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Integrated PR CI run [45927114944](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45927114944) passed on Python 3.12: **156 tests, 0 failures, 0 errors**. Post-merge main CI run [45927151443](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45927151443) also passed with **156 tests, 0 failures, 0 errors**.
 - If immediate post-authentication request-context validation fails, the application now revokes the newly issued session only when the exact context is proven to have been issued by that application, records the session revocation, and then records the correlation-aware request-boundary denial.
 - This prevents a rejected initial request from leaving an active orphan session. The control remains provider-neutral and process-local; Phase 1 remains In Progress.
+
+## Owner Workforce Separation of Duties Hardening — 2026-11-27
+
+- PR #34, `Phase 1: enforce Owner workforce identity separation of duties`, was squash-merged into `main` at `9b3b959f8154d67ade757ddba541a793e9d57cb0`.
+- Integrated PR CI run [45931871162](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45931871162) passed on Python 3.12: **159 tests, 0 failures, 0 errors**. Post-merge main CI run [45931907322](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45931907322) also passed with **159 tests, 0 failures, 0 errors**.
+- The approval workflow now resolves the workforce employee linked to the reserved Owner principal and prevents that employee from acting as an independent reviewer or as preparer/reviewer on an action finalized by the Owner. Final approval rechecks the linked employee identity, including against inconsistent persisted reviewer metadata.
+- Regression coverage uses the SQLite reference repository and verifies denied attempts do not create review audit events or approval records and do not advance the approval request.
+- This is a reference implementation control, not production identity integration. Phase 1 remains **In Progress** and has not received final Owner gate acceptance.

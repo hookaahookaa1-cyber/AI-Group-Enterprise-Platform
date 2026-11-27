@@ -162,3 +162,13 @@ A follow-up security increment revalidates the actual stored bytes at each appro
 - Registered evidence bytes are now re-read and re-hashed at attachment, submission, independent review and final Owner decision. Mismatch updates integrity status to failed, emits an audit event and denies progression. If no live verifier is configured, registered evidence fails closed.
 - This does not close Phase 1 or establish production readiness. A storage race after bytes are read remains possible; production immutable/versioned storage, malware scanning, media-type detection, authenticity/legal verification, provider integration, identity-provider/middleware, Owner enrollment/MFA, Telegram pairing, infrastructure and operational acceptance remain outstanding.
 - Main post-merge CI run [45915065463](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45915065463) was triggered and is pending at the time of this update.
+
+
+## Evidence Access Audit and Retention Decision Gates — 2026-11-27
+
+- PR #6, `Phase 1: Audit evidence access and define retention decision gates`, was squash-merged into `main` at `342e75cc8adbd221a7712603ee8a80c261323606`.
+- Corrected PR CI run [45915548635](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45915548635) passed on Python 3.12: **108 tests, 0 failures, 0 errors**. An earlier run failed because the new test class unintentionally inherited and reran unrelated identity lifecycle tests; the test class was isolated and the complete suite passed.
+- Trusted evidence metadata reads and integrity-verification access attempts now produce separate allowed/denied audit events, including missing-record attempts. Audit events contain no file bytes, credentials, tokens or external identity subjects.
+- Evidence access remains limited to the uploader and enrolled Owner. No general approver access or content-download endpoint was added.
+- No evidence retention period, legal-hold duration or automatic deletion behavior has been assumed. Retention, holds, disposition authority and proof-of-disposition are explicit Owner decisions documented in `docs/security/EVIDENCE_REGISTRY_DESIGN.md`.
+- This increment does not close Phase 1 or establish production readiness. Production storage immutability/versioning, retention policy approval, durable storage integration, malware scanning, content-type detection and secure download controls remain open.

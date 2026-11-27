@@ -9,7 +9,8 @@
 2. Event contract and durable outbox: versioned envelopes with event ID, correlation ID, business ID, type, schema version, UTC timestamp, and JSON payload.
 3. Delivery controls: business-scoped idempotency, atomic claims, state-checked acknowledgements, bounded exponential retry, lease recovery and dead-letter transition.
 4. One-shot scheduling: future-dated events remain pending until due; pending events can be cancelled before claim. Recurring schedules and cron semantics are not implemented.
-5. Later slices: service/API layer, recurring scheduler/misfire policy, health/metrics/alerts, document storage, backup/restore, and recovery tests.
+5. Backup and restore: local SQLite reference backup/restore with integrity and checksum verification; no encryption or remote retention.
+6. Later slices: service/API layer, recurring scheduler/misfire policy, health/metrics/alerts, production document storage, and recovery tests.
 
 ## Current implementation boundaries
 - SQLite outbox is a development/reference adapter, not a production database decision.
@@ -33,3 +34,9 @@
 - Health/readiness probes and metrics without exposing payloads/secrets.
 - Backup/restore and verified recovery evidence.
 - Production database, queue/broker, storage, hosting and secret manager require explicit Owner decision.
+
+
+## SQLite Backup Reference Adapter
+- Local SQLite snapshots use the SQLite backup API, integrity checks, SHA-256 verification, restrictive local file permissions, and atomic no-overwrite publication.
+- Restore verifies the expected checksum and SQLite integrity before publishing a new destination file.
+- This adapter is not encrypted, not remote, does not define retention, and is not a production disaster-recovery service. RTO/RPO remain undefined pending BIA and measured recovery tests.

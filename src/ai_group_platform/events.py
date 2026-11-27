@@ -83,8 +83,8 @@ class SQLiteEventOutbox:
             self.db.commit()
         except Exception: self.db.rollback(); raise
         return deliveries
-    def acknowledge(self,event_id,claim_token):
-        cur=self.db.execute("UPDATE platform_event_outbox SET status=?,last_error=NULL,claim_token=NULL,lease_expires_at=NULL WHERE event_id=? AND status=? AND claim_token=?",(EventStatus.ACKNOWLEDGED.value,event_id,EventStatus.IN_FLIGHT.value,claim_token)); self.db.commit(); return cur.rowcount==1
+    def acknowledge(self,event_id,claim_token,*,now=None):
+        cur=self.db.execute("UPDATE platform_event_outbox SET status=?,last_error=NULL,claim_token=NULL,lease_expires_at=NULL WHERE event_id=? AND status=? AND claim_token=? AND lease_expires_at>?",(EventStatus.ACKNOWLEDGED.value,event_id,EventStatus.IN_FLIGHT.value,claim_token,_iso(now or _now()))); self.db.commit(); return cur.rowcount==1
     def retry(self,event_id,*,claim_token,error_code,now=None):
         if not error_code.strip(): raise ValueError("error_code is required")
         instant=now or _now(); row=self.db.execute("SELECT attempts,status,claim_token,lease_expires_at FROM platform_event_outbox WHERE event_id=?",(event_id,)).fetchone()

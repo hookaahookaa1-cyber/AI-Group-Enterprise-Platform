@@ -508,3 +508,9 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - PR #51, **validate event contracts before outbox publication**, merged at `22165b88a68bd200f6b3df258c3a15fc706ba375`; PR CI [45936281024](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936281024) passed. Post-merge main CI is running.
 - The publisher now validates event contracts before durable outbox persistence.
 - Next implementation slice adds a bounded one-batch worker using the outbox, consumer inbox, lease-aware acknowledgement and retry/dead-letter states.
+
+
+## Phase 2 — Event Worker and Observability Integration
+- PR #52 deterministic one-batch worker merged at `75e1ac37baed2f496395f0ca234d65c96955f2d8`; corrected-head PR CI [45936491104](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936491104) passed and post-merge main CI [45936525169](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936525169) passed.
+- Worker processes bounded batches, integrates the transactional inbox, and handles acknowledgement loss via lease expiry and duplicate suppression.
+- This follow-up adds optional low-cardinality metrics to worker outcomes; metrics remain process-local.

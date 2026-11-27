@@ -1,0 +1,133 @@
+"""Business-scoped SQLite reference repository for TIA counterparties."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+
+from group_foundation.models import Scope
+
+from .models import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
+
+
+class CounterpartyRepositoryError(RuntimeError):
+    pass
+
+
+class CounterpartyAlreadyExists(CounterpartyRepositoryError):
+    pass
+
+
+class CounterpartyNotFound(CounterpartyRepositoryError):
+    pass
+
+
+class SQLiteCounterpartyRepository:
+    """Persists external party profiles; authorization is enforced by the caller."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("A caller-managed sqlite3.Connection is required")
+        self._connection = connection
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS tia_counterparties (
+                counterparty_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT NULL,
+                business_id TEXT NOT NULL,
+                normalized_name TEXT NOT NULL,
+                country TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                UNIQUE (business_id, normalized_name, country)
+            )
+            """
+        )
+
+    @staticmethod
+    def _dump(item: CounterpartyProfile) -> str:
+        return json.dumps({
+            "counterparty_id": item.counterparty_id,
+            "scope": {
+                "group_id": item.scope.group_id,
+                "company_id": item.scope.company_id,
+                "business_id": item.scope.business_id,
+            },
+            "legal_name": item.legal_name,
+            "country": item.country,
+            "roles": [role.value for role in item.roles],
+            "source_refs": list(item.source_refs),
+            "website_url": item.website_url,
+            "status": item.status.value,
+            "normalized_name": item.normalized_name,
+        }, separators=(",", ":"), sort_keys=True)
+
+    @staticmethod
+    def _load(raw: str) -> CounterpartyProfile:
+        data = json.loads(raw)
+        scope = data["scope"]
+        return CounterpartyProfile(
+            counterparty_id=data["counterparty_id"],
+            scope=Scope(
+                scope["group_id"], company_id=scope.get("company_id"),
+                business_id=scope.get("business_id"),
+            ),
+            legal_name=data["legal_name"],
+            country=data["country"],
+            roles=tuple(CounterpartyRole(item) for item in data["roles"]),
+            source_refs=tuple(data["source_refs"]),
+            website_url=data.get("website_url"),
+            status=CounterpartyStatus(data["status"]),
+            normalized_name=data["normalized_name"],
+        )
+
+    def create(self, item: CounterpartyProfile) -> CounterpartyProfile:
+        if not isinstance(item, CounterpartyProfile):
+            raise TypeError("item must be a CounterpartyProfile")
+        try:
+            self._connection.execute(
+                """
+                INSERT INTO tia_counterparties
+                    (counterparty_id, group_id, company_id, business_id,
+                     normalized_name, country, record_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    item.counterparty_id, item.scope.group_id, item.scope.company_id,
+                    item.scope.business_id, item.normalized_name, item.country,
+                    self._dump(item),
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise CounterpartyAlreadyExists(
+                "Counterparty ID or exact business/name/country identity already exists"
+            ) from exc
+        return item
+
+    def get(self, counterparty_id: str, *, business_id: str) -> CounterpartyProfile:
+        row = self._connection.execute(
+            """
+            SELECT record_json FROM tia_counterparties
+             WHERE counterparty_id = ? AND business_id = ?
+            """,
+            (counterparty_id, business_id),
+        ).fetchone()
+        if row is None:
+            raise CounterpartyNotFound(counterparty_id)
+        return self._load(row[0])
+
+    def list_for_business(self, business_id: str, *, limit: int = 100) -> tuple[CounterpartyProfile, ...]:
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ValueError("limit must be an integer between 1 and 500")
+        rows = self._connection.execute(
+            """
+            SELECT record_json FROM tia_counterparties
+             WHERE business_id = ?
+             ORDER BY normalized_name, country, counterparty_id
+             LIMIT ?
+            """,
+            (business_id, limit),
+        ).fetchall()
+        return tuple(self._load(row[0]) for row in rows)

@@ -5,6 +5,7 @@ from pathlib import Path
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
 from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
+from group_foundation.filesystem_evidence_store import FileSystemEvidenceContentStore
 from group_foundation.models import EvidenceStatus
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
@@ -117,6 +118,38 @@ class EvidenceRegistryTests(unittest.TestCase):
             self.assertEqual("EMP-1", loaded.uploaded_by)
         finally:
             reopened.close()
+
+
+    def test_filesystem_content_and_sqlite_metadata_survive_full_restart(self):
+        storage_root = Path(self.temp.name) / "evidence-content"
+        durable_store = FileSystemEvidenceContentStore(storage_root)
+        service = EvidenceRegistryService(self.repository, durable_store, max_bytes=128)
+        original = service.register(
+            evidence_id="EV-DURABLE", resource_type="business", resource_id="B-1",
+            filename="supplier-quote.pdf", declared_media_type="application/pdf",
+            content=b"durable supplier quote", uploaded_by="EMP-1",
+        )
+        self.repository.close()
+
+        reopened_repository = SQLiteRegistryRepository(self.db_path)
+        try:
+            reopened_store = FileSystemEvidenceContentStore(storage_root)
+            reopened_service = EvidenceRegistryService(
+                reopened_repository, reopened_store, max_bytes=128,
+            )
+            loaded = reopened_service.get("EV-DURABLE")
+            self.assertEqual(original.sha256, loaded.sha256)
+            self.assertEqual(
+                EvidenceStatus.INTEGRITY_VERIFIED,
+                reopened_service.verify_integrity("EV-DURABLE").status,
+            )
+            self.assertTrue(any(
+                event.action == "evidence.integrity_check"
+                and event.resource_id == "EV-DURABLE"
+                for event in reopened_repository.audit_events
+            ))
+        finally:
+            reopened_repository.close()
 
 
 if __name__ == "__main__":

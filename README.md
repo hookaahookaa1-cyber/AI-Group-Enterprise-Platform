@@ -42,10 +42,10 @@ The phase gate status below follows `docs/implementation/PHASE_TRACKER.md`, not 
 - Phase 0 — Specification & Governance Lock: Owner accepted; gate closed.
 - Phase 1 — Holding Foundation: Owner accepted; gate closed on 2026-11-27.
 - Phase 2 — Core Platform Services: Owner accepted; gate closed on 2026-11-27.
-- Phase 3 — Group Operating Systems: integrated provider-neutral reference modules; pending Owner gate review.
-- Phase 4 — TIA Core Commercial Systems: integrated provider-neutral reference modules; pending Owner gate review. Live discovery and website providers are not connected.
-- Phase 5 — TIA Outreach & Commercial Analysis: integrated reference workflow; pending Owner gate review. RFQ dispatch and external offer ingestion are not connected.
-- Phase 6 — Enterprise Integration & Operational Acceptance: phase gate not started.
+- Phase 3 — Group Operating Systems: **Accepted by Owner as Reference Delivery (2026-11-27)**; production adapters and operational limitations are carried into Phase 6.
+- Phase 4 — TIA Core Commercial Systems: **Accepted by Owner as Reference Delivery (2026-11-27)**; live discovery/website providers and production prerequisites are carried into Phase 6.
+- Phase 5 — TIA Outreach & Commercial Analysis: **Accepted by Owner as Reference Delivery (2026-11-27)**; outbound dispatch, external offer ingestion and production prerequisites are carried into Phase 6.
+- Phase 6 — Enterprise Integration & Operational Acceptance: **In Progress (Owner authorized 2026-11-27)**; operational acceptance and production readiness are not yet established.
 - Phase 7 — Day-One Launch: not started.
 - Phase 8 — Expansion & Continuous Improvement: not started.
 
@@ -55,7 +55,7 @@ Commit `f46b25667551d1866a23c0a9059bf0018ec044ff` (2026-11-27) adds request-scop
 
 The commit title uses “Phase 6” to describe this feature increment. It does **not** mean the separately defined Phase 6 — Enterprise Integration & Operational Acceptance gate has started or passed.
 
-PR #118 adds a software-level acceptance scenario spanning the trusted request-to-report path: discovery, evidence, verification, RFQ approval submission, offer intake, explicit-input commercial analysis, manual risk review and persisted report retrieval. It uses deterministic fake adapters and test values; it does not establish live commercial operation. The Phase 6 gate remains Not Started pending prerequisite gate reviews and operational acceptance evidence.
+PR #118 adds a software-level acceptance scenario spanning the trusted request-to-report path: discovery, evidence, verification, RFQ approval submission, offer intake, explicit-input commercial analysis, manual risk review and persisted report retrieval. It uses deterministic fake adapters and test values; it does not establish live commercial operation. The Phase 6 gate is now In Progress following Owner acceptance of Phases 3–5 as Reference Delivery. This software scenario still does not establish live commercial operation.
 
 ## Deferred Production and Live-Operation Work
 
@@ -79,3 +79,10 @@ No production deployment, live commercial discovery, outbound message, binding c
 4. Record tests and evidence; do not mark a phase complete without its gate being met.
 5. Mobile-first operational access is a product requirement.
 6. Keep the phase gate tracker, README and implementation evidence synchronized.
+
+
+## Owner decision — Reference Delivery acceptance and Phase 6 authorization — 2026-11-27
+
+The Owner explicitly approved Phases 3, 4 and 5 as **Reference Delivery**, accepting the integrated provider-neutral reference modules and their documented limitations. The Phase 3–5 gates are closed on this basis only. All live-provider, production identity, deployment, outbound transport, real commercial evidence, monitoring, capacity, security, recovery, mobile operations and cost-control gaps remain mandatory Phase 6 work. This approval does not assert production readiness, authorize paid services, activate providers, permit external outreach or binding commitments, or approve launch.
+
+Phase 6 — Enterprise Integration & Operational Acceptance is authorized to begin. Its gate remains open until the acceptance evidence is complete and separately reviewed. No production SLO/RTO/RPO is to be assumed without measured baseline and Business Impact Analysis. No automatic paid fallback is permitted.

@@ -45,6 +45,7 @@ class SQLiteOperationalReportRepository:
                 company_id TEXT NULL,
                 business_id TEXT NULL,
                 report_type TEXT NOT NULL,
+                period_end TEXT NOT NULL,
                 status TEXT NOT NULL,
                 version INTEGER NOT NULL,
                 record_json TEXT NOT NULL
@@ -139,13 +140,13 @@ class SQLiteOperationalReportRepository:
             self._connection.execute(
                 """
                 INSERT INTO group_operational_reports
-                    (report_id, group_id, company_id, business_id, report_type, status, version, record_json)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    (report_id, group_id, company_id, business_id, report_type, period_end, status, version, record_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     report.report_id, report.scope.group_id, report.scope.company_id,
                     report.scope.business_id, ReportType(report.report_type).value,
-                    ReportStatus(report.status).value, report.version,
+                    report.period_end, ReportStatus(report.status).value, report.version,
                     self._serialize(report),
                 ),
             )

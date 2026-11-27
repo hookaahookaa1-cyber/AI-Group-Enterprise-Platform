@@ -23,10 +23,6 @@ class IdentityLifecycleTests(unittest.TestCase):
         self.app.create_role("ROLE-X", "Test Role")
         self.app.create_assignment("ASN-X", "EMP-X", "ROLE-X", Scope("G-1"), AssignmentStatus.ASSIGNED)
         self.app.create_identity("ID-EMP-X", "EMP-X")
-        self.app.grant_role_permission(
-            mapping_id="RPM-EMP-X-READ", role_id="ROLE-X",
-            permission="business:read", scope=Scope("G-1"), approved_by="OWNER",
-        )
 
     def tearDown(self):
         self.repository.close()

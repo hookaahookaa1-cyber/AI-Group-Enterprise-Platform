@@ -8,7 +8,7 @@ from typing import Any, Mapping
 from uuid import uuid4
 
 class EventStatus(StrEnum):
-    PENDING="PENDING"; IN_FLIGHT="IN_FLIGHT"; ACKNOWLEDGED="ACKNOWLEDGED"; DEAD_LETTER="DEAD_LETTER"
+    PENDING="PENDING"; IN_FLIGHT="IN_FLIGHT"; ACKNOWLEDGED="ACKNOWLEDGED"; DEAD_LETTER="DEAD_LETTER"; CANCELLED="CANCELLED"
 
 def _now(): return datetime.now(timezone.utc)
 def _iso(value):
@@ -71,11 +71,18 @@ class SQLiteEventOutbox:
         except Exception:
             self.db.rollback()
             raise
-    def publish(self, envelope: EventEnvelope, *, idempotency_key: str, commit=True) -> bool:
+    def publish(self, envelope: EventEnvelope, *, idempotency_key: str, available_at=None, commit=True) -> bool:
         if not idempotency_key.strip(): raise ValueError("idempotency_key is required")
         if commit and self.db.in_transaction: raise RuntimeError("publish(commit=True) cannot run inside an active transaction")
         if not commit and not self.db.in_transaction: raise RuntimeError("publish(commit=False) requires an active transaction")
-        now=_iso(_now()); cur=self.db.execute("INSERT OR IGNORE INTO platform_event_outbox(event_id,business_id,idempotency_key,envelope_json,status,attempts,available_at,created_at) VALUES(?,?,?,?,?,0,?,?)",(envelope.event_id,envelope.business_id,idempotency_key,envelope.encode(),EventStatus.PENDING.value,now,now))
+        now=_iso(_now()); due=_iso(available_at) if available_at is not None else now; cur=self.db.execute("INSERT OR IGNORE INTO platform_event_outbox(event_id,business_id,idempotency_key,envelope_json,status,attempts,available_at,created_at) VALUES(?,?,?,?,?,0,?,?)",(envelope.event_id,envelope.business_id,idempotency_key,envelope.encode(),EventStatus.PENDING.value,due,now,))
+        if commit: self.db.commit()
+        return cur.rowcount==1
+    def cancel(self,event_id,*,commit=True):
+        """Cancel a not-yet-claimed event; in-flight delivery cannot be cancelled here."""
+        if commit and self.db.in_transaction: raise RuntimeError("cancel(commit=True) cannot run inside an active transaction")
+        if not commit and not self.db.in_transaction: raise RuntimeError("cancel(commit=False) requires an active transaction")
+        cur=self.db.execute("UPDATE platform_event_outbox SET status=?,last_error=NULL WHERE event_id=? AND status=?",(EventStatus.CANCELLED.value,event_id,EventStatus.PENDING.value))
         if commit: self.db.commit()
         return cur.rowcount==1
     def _recover_expired(self, instant):

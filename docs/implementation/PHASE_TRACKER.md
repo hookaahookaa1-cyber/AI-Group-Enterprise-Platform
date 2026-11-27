@@ -411,3 +411,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Integrated PR CI run [45932875551](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932875551) passed on Python 3.12: **164 tests, 0 failures, 0 errors**. Post-merge main CI run [45932920779](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932920779) also passed: **164 tests, 0 failures, 0 errors**.
 - Decision finalization now resolves the workforce employee linked to the reserved Owner principal and denies both approval and rejection when that employee prepared or reviewed the decision.
 - Phase 1 remains In Progress; production identity integration and formal Owner gate acceptance remain outstanding.
+
+## Authenticated Phase 1 Operational Acceptance Scenario — 2026-11-27
+
+- Added an integrated SQLite-backed scenario spanning Group/Company/Business registry, separate business scopes, active workforce identities, role-permission mapping, individual business grants, verified external identity bindings, authenticated request envelopes, correlation-aware access audit, Owner-controlled identity suspension, automatic grant/session revocation, and persistence after repository reopen.
+- The scenario verifies that an authenticated operator can read only the explicitly authorized business, cannot access a second business in the same company without assignment/grant, and loses access immediately after Owner suspension. The denial, suspended identity, revoked grant and revoked session must persist after restart.
+- This is a reference acceptance scenario; it does not imply production identity, API middleware, hosting, Telegram pairing or deployment.
+- The test is added as part of a complete acceptance batch and is awaiting integrated CI verification.

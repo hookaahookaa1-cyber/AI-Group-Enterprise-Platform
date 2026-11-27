@@ -3,10 +3,7 @@ from datetime import datetime, timezone
 import sqlite3
 from typing import Callable
 
-from .consumer_uow import (
-    ConsumerUnitOfWorkFactoryPort,
-    SQLiteConsumerUnitOfWorkFactory,
-)
+from .consumer_uow import ConsumerUnitOfWorkFactoryPort, SQLiteConsumerUnitOfWorkFactory
 from .events import EventEnvelope
 
 
@@ -26,12 +23,8 @@ class SQLiteConsumerInbox:
     effects must be emitted through an outbox after commit.
     """
 
-    def __init__(
-        self,
-        connection: sqlite3.Connection,
-        *,
-        unit_of_work_factory: ConsumerUnitOfWorkFactoryPort | None = None,
-    ):
+    def __init__(self, connection: sqlite3.Connection, *,
+                 unit_of_work_factory: ConsumerUnitOfWorkFactoryPort | None = None):
         self.db = connection
         self.unit_of_work_factory = unit_of_work_factory or SQLiteConsumerUnitOfWorkFactory(connection)
         self.db.execute(
@@ -51,6 +44,8 @@ class SQLiteConsumerInbox:
             raise ValueError("consumer_name is required and must be <=128 characters")
         if not callable(handler):
             raise TypeError("handler must be callable")
+        if self.db.in_transaction:
+            raise InboxError("consumer inbox cannot start inside a caller-owned transaction")
         try:
             with self.unit_of_work_factory.transaction() as unit_of_work:
                 cur = self.db.execute(
@@ -60,8 +55,6 @@ class SQLiteConsumerInbox:
                      datetime.now(timezone.utc).isoformat(timespec="microseconds")),
                 )
                 if cur.rowcount == 0:
-                    # Raising a private sentinel rolls back the empty transaction
-                    # without exposing a partially-created unit of work.
                     raise _DuplicateDelivery()
                 handler(unit_of_work, envelope)
             return True

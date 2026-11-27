@@ -47,6 +47,9 @@ class EventContractRegistry:
         if kind==JsonKind.INTEGER: return isinstance(value,int) and not isinstance(value,bool)
         if kind==JsonKind.NUMBER: return isinstance(value,(int,float)) and not isinstance(value,bool)
         return isinstance(value,_KIND_TYPES[kind])
+    def supports_event_type(self,event_type: str) -> bool:
+        return any(registered_type==event_type for registered_type,_ in self._contracts)
+
     def validate(self,envelope):
         contract=self._contracts.get((envelope.event_type,envelope.schema_version))
         if contract is None: raise ContractError("event type or schema version is not registered")

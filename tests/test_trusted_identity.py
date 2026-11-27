@@ -485,3 +485,58 @@ class AuditHistoryAccessAuditTests(unittest.TestCase):
             and event.actor_id == "EMP-OWNER"
             for event in history
         ))
+
+
+class TrustedAuthenticationAtomicityTests(unittest.TestCase):
+    def test_failed_success_audit_rolls_back_new_sqlite_session(self):
+        import tempfile
+        import time
+        from pathlib import Path
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / "authentication-atomicity.sqlite3"
+            repository = SQLiteRegistryRepository(database)
+            repository.add_employee(Employee("EMP-ATOMIC", "Atomic Employee"))
+            repository.add_identity(PrincipalIdentity(
+                "PRINCIPAL-ATOMIC", "EMP-ATOMIC", status=IdentityStatus.ACTIVE
+            ))
+            now = int(time.time())
+            verifier = StubVerifier(VerifiedIdentityClaims(
+                "https://issuer.example", "atomic-subject", "tia-api",
+                now - 30, now + 3600, now - 10,
+            ))
+            app = FoundationApplication(
+                repository, credential_verifier=verifier,
+                expected_issuer="https://issuer.example", expected_audience="tia-api",
+            )
+            app.identity_bindings.add(ExternalIdentityBinding(
+                "https://issuer.example", "atomic-subject",
+                "PRINCIPAL-ATOMIC", "EMP-ATOMIC",
+            ))
+
+            append_audit = repository.append_audit
+
+            def fail_success_audit(event):
+                if event.action == "identity.authentication.success":
+                    raise RuntimeError("simulated audit persistence failure")
+                append_audit(event)
+
+            repository.append_audit = fail_success_audit
+            with self.assertRaisesRegex(RuntimeError, "simulated audit persistence failure"):
+                app.authenticate("valid-test-credential")
+            self.assertEqual((), app.sessions.list_for_employee("EMP-ATOMIC"))
+
+            repository.append_audit = append_audit
+            repository.close()
+            reopened = SQLiteRegistryRepository(database)
+            try:
+                self.assertEqual((), reopened and app.sessions.list_for_employee("EMP-ATOMIC"))
+                self.assertFalse(any(
+                    event.action == "identity.authentication.success"
+                    for event in reopened.audit_events
+                ))
+            finally:
+                reopened.close()

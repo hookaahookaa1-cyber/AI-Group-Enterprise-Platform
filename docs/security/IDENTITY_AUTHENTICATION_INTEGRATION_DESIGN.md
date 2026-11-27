@@ -211,3 +211,21 @@ No provider or paid option is approved by this document.
 - On the SQLite reference repository, binding state, session revocations and audit events share one transaction. The in-memory adapter remains non-durable and does not claim rollback guarantees.
 - The framework-neutral request boundary now records missing/blank credential attempts as `identity.authentication.failure` events with the validated request correlation ID and a generic reason; no credential material or caller-provided actor is recorded.
 - If the request boundary's immediate post-authentication context check fails, the application now revokes the just-issued session (when the context is proven to have been issued by that application) and records a session-revocation audit event before recording the generic boundary denial. This prevents an unusable authentication attempt from leaving an active orphan session.
+
+
+## Owner Decision — Google Sign-In Preparation — 2026-11-27
+
+**Decision:** The Owner approved preparing Google OpenID Connect as the initial human sign-in provider for the Owner account. This approval is limited to implementation preparation and does not authorize paid subscriptions, billing activation, production credentials, production deployment, or launch.
+
+- Google is the initial external authentication provider candidate for interactive Owner sign-in.
+- The application must validate Google ID-token signatures and claims using the maintained google-auth library; it must verify issuer, exact OAuth client audience, expiry and immutable sub.
+- Google issuer aliases are normalized to https://accounts.google.com only after successful library verification.
+- The immutable Google sub is the external identity key. Email, display name and phone are profile/contact attributes only and must never be used for automatic account linking or Owner authority.
+- Google authentication proves the external account identity only. The verified issuer+subject must be explicitly linked to an existing internal human PrincipalIdentity and workforce employee through a separately audited Owner enrollment procedure. No first-user bootstrap or email-based Owner inference is allowed.
+- OAuth client ID, client secret (if required by the selected server flow), redirect URI and allowed origins are deployment configuration/secrets; they must never be committed to the repository.
+- Interactive browser sign-in must use a supported secure OIDC flow with state, nonce and PKCE where applicable, plus HTTPS, CSRF protections, secure HttpOnly SameSite cookies, bounded local sessions, logout/revocation and MFA/step-up policy for Owner-reserved actions.
+- The current implementation increment adds a Google ID-token verifier adapter and contract tests only. It does not yet provide an OAuth redirect/callback, nonce/state lifecycle, web/API middleware, browser session cookies, MFA enforcement, production Owner binding, or deployment.
+
+**Pending Owner-supplied setup input:** the Google account to be enrolled must be identified during a secure enrollment ceremony. Do not ask for or store a Google password, verification code, ID token, client secret or recovery code in chat or GitHub. The Owner will complete Google account authorization through the eventual secure sign-in interface.
+
+**Cost boundary:** No Google Cloud billing account, paid product, subscription or paid API is required or activated by this code change. The OAuth consent/client configuration step must be reviewed for applicable Google terms and any requested scopes before use. Use only the minimum openid, email, and profile identity scopes unless a separately approved feature requires more.

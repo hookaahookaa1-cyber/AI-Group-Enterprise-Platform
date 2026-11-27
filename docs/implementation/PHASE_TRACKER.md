@@ -870,3 +870,6 @@ These are local/reference implementation results, not production acceptance. The
 
 - PR #131: Foundation-authenticated incident lifecycle transitions require active Business-scoped `incident:manage` permission and an Owner-approved role-permission mapping; actor identity is derived from the trusted context. CI: 422 tests passed.
 - PR #133: Governed provider execution refuses idempotent replays before invoking the provider and persists known unit/cost overruns as `RECONCILIATION_REQUIRED`, counting actual usage against future limits. CI: 424 tests passed.
+
+
+Latest Phase 6 identity increment — Owner approved preparation of Google OpenID Connect as the initial human sign-in provider. Added a google-auth-backed Google ID-token verifier adapter, exact issuer/audience/subject/time-claim checks, deterministic adapter contract tests, and the explicit decision record. This increment does not implement the OAuth authorization flow, state/nonce/PKCE, web callback/middleware, browser session security, MFA, Owner enrollment, production secrets or deployment. CI evidence has not yet been returned for this PR; do not mark Google sign-in operational.

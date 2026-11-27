@@ -20,9 +20,9 @@ class SQLiteOutboxHealthProbe:
                  critical_pending: int = 1000, metrics: MetricRegistry | None = None):
         if outbox is None or health is None:
             raise ValueError("outbox and health registry are required")
-        if not service_id or len(service_id) > 128:
-            raise ValueError("service_id is required and must be <=128 characters")
-        if warning_pending < 0 or critical_pending <= warning_pending:
+        if not service_id or len(service_id) > 64:
+            raise ValueError("service_id is required and must be <=64 characters")
+        if any(isinstance(value,bool) or not isinstance(value,int) for value in (warning_pending,critical_pending)) or warning_pending < 0 or critical_pending <= warning_pending:
             raise ValueError("critical_pending must be greater than non-negative warning_pending")
         self.outbox=outbox
         self.health=health

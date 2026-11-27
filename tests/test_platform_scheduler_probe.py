@@ -58,7 +58,16 @@ class SQLiteSchedulerHealthProbeTests(unittest.TestCase):
         result=SQLiteSchedulerHealthProbe(self.scheduler,self.health).check(now=self.now)
         self.assertEqual(result.snapshot.state,HealthState.UNHEALTHY)
         self.assertEqual(result.snapshot.checks[0].reason_code,"SCHEDULER_UNAVAILABLE")
+    def test_corrupt_stored_schedule_timestamp_fails_closed(self):
+        self.create("corrupt",self.now)
+        self.db.execute("UPDATE platform_recurring_schedules SET next_run_at=? WHERE schedule_id=?",("not-a-timestamp","corrupt"))
+        self.db.commit()
+        result=SQLiteSchedulerHealthProbe(self.scheduler,self.health).check(now=self.now)
+        self.assertEqual(result.snapshot.state,HealthState.UNHEALTHY)
+        self.assertEqual(result.snapshot.checks[0].reason_code,"SCHEDULER_STATE_INVALID")
+
     def test_invalid_threshold_and_naive_time_are_rejected(self):
         with self.assertRaises(ValueError): SQLiteSchedulerHealthProbe(self.scheduler,self.health,warning_overdue=3,critical_overdue=3)
+        with self.assertRaises(ValueError): SQLiteSchedulerHealthProbe(self.scheduler,self.health,service_id="s"*65)
         with self.assertRaises(ValueError): SQLiteSchedulerHealthProbe(self.scheduler,self.health).check(now=datetime(2026,11,27))
 if __name__=="__main__": unittest.main()

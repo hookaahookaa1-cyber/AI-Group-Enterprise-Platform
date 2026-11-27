@@ -33,15 +33,16 @@ class HealthRegistry:
     def record(self,service_id: str,state: HealthState,*,critical=True,checked_at=None,latency_ms=None,reason_code=None):
         if not service_id or len(service_id)>128: raise ValueError("invalid service_id")
         if not isinstance(state,HealthState): raise ValueError("state must be a HealthState")
-        if latency_ms is not None and (not isinstance(latency_ms,(int,float)) or not math.isfinite(latency_ms) or latency_ms<0): raise ValueError("latency_ms must be finite and non-negative")
+        if not isinstance(critical,bool): raise ValueError("critical must be boolean")
+        if latency_ms is not None and (isinstance(latency_ms,bool) or not isinstance(latency_ms,(int,float)) or not math.isfinite(latency_ms) or latency_ms<0): raise ValueError("latency_ms must be finite and non-negative")
         if reason_code is not None and not self._reason.fullmatch(reason_code): raise ValueError("reason_code must be a bounded code, not free text")
         timestamp=checked_at or datetime.now(timezone.utc)
         if timestamp.tzinfo is None or timestamp.utcoffset() is None: raise ValueError("checked_at must be timezone-aware")
-        check=HealthCheck(service_id,state,bool(critical),timestamp.astimezone(timezone.utc),latency_ms,reason_code)
+        check=HealthCheck(service_id,state,critical,timestamp.astimezone(timezone.utc),latency_ms,reason_code)
         with self._lock: self._checks[service_id]=check
         return check
     def snapshot(self, *, max_age_seconds: float | None = None, now: datetime | None = None) -> HealthSnapshot:
-        if max_age_seconds is not None and (not isinstance(max_age_seconds,(int,float)) or not math.isfinite(max_age_seconds) or max_age_seconds < 0):
+        if max_age_seconds is not None and (isinstance(max_age_seconds,bool) or not isinstance(max_age_seconds,(int,float)) or not math.isfinite(max_age_seconds) or max_age_seconds < 0):
             raise ValueError("max_age_seconds must be finite and non-negative")
         instant=now or datetime.now(timezone.utc)
         if instant.tzinfo is None or instant.utcoffset() is None:
@@ -79,17 +80,17 @@ class MetricRegistry:
             normalized.append((key,str(value)))
         return name,tuple(normalized)
     def increment(self,name,amount=1,*,labels=None):
-        if not isinstance(amount,int) or amount<1: raise ValueError("counter increment must be a positive integer")
+        if isinstance(amount,bool) or not isinstance(amount,int) or amount<1: raise ValueError("counter increment must be a positive integer")
         key=self._key(name,labels)
         with self._lock: self._counters[key]=self._counters.get(key,0)+amount
         return self._counters[key]
     def set_gauge(self,name,value,*,labels=None):
-        if not isinstance(value,(int,float)) or not math.isfinite(value): raise ValueError("gauge must be a finite number")
+        if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value): raise ValueError("gauge must be a finite number")
         key=self._key(name,labels)
         with self._lock: self._gauges[key]=float(value)
         return float(value)
     def observe(self,name,value,*,labels=None):
-        if not isinstance(value,(int,float)) or not math.isfinite(value) or value<0: raise ValueError("observation must be a finite non-negative number")
+        if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value) or value<0: raise ValueError("observation must be a finite non-negative number")
         key=self._key(name,labels)
         with self._lock:
             current=self._observations.get(key,[0,0.0,None,None])

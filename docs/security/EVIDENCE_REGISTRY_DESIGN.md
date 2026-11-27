@@ -72,3 +72,5 @@ Until those decisions are approved, evidence metadata and audit history remain n
 - The root directory descriptor is pinned for the store lifetime and can be released with `close()` or a context manager.
 - Security boundary: this protects against symlink/path-component substitution by principals that cannot modify the private service-owned directory tree. A process running as the same service OS user is inside the storage trust boundary and must not be treated as an untrusted attacker.
 - This remains a local/reference adapter. It does not provide production object storage, encryption/key management, malware scanning, content-type detection, backup/restore, retention enforcement, or production monitoring. The hardening design and regression tests must be reviewed and pass together in the next integrated CI batch before claiming verified race resistance.
+
+- Approval evidence binding and uploader ownership are checked from registry metadata before triggering a live content read. This avoids unnecessary storage access for a reference that is not eligible for the target request; eligible evidence is still re-read and re-hashed at every workflow gate.

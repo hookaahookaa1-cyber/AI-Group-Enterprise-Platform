@@ -59,6 +59,8 @@ PR #118 adds a software-level acceptance scenario spanning the trusted request-t
 
 ## Deferred Production and Live-Operation Work
 
+The Phase 6 acceptance checklist and current evidence/gaps are tracked in [PHASE6_OPERATIONAL_ACCEPTANCE_GAP_MATRIX.md](docs/implementation/PHASE6_OPERATIONAL_ACCEPTANCE_GAP_MATRIX.md).
+
 - Production identity provider, Owner enrollment/MFA and production API middleware.
 - Production database, durable storage, hosting, backup/restore, monitoring and deployment decisions.
 - Live search, company-registry, website-inspection and browser providers.

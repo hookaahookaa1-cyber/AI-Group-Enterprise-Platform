@@ -75,3 +75,4 @@ Until those decisions are approved, evidence metadata and audit history remain n
 
 - Approval evidence binding and uploader ownership are checked from registry metadata before triggering a live content read. This avoids unnecessary storage access for a reference that is not eligible for the target request; eligible evidence is still re-read and re-hashed at every workflow gate.
 - The configured root's immediate parent must not be writable by untrusted users unless it has the POSIX sticky bit (as with a protected shared temporary directory); the root itself and every traversed child directory must remain service-owned and private.
+- Integrity verification now records `INTEGRITY_FAILED` with an audit result when registered content is missing or the adapter refuses unsafe access (for example, a symlink target); transient unclassified I/O failures are not silently converted into a digest mismatch.

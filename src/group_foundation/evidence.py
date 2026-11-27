@@ -1,4 +1,4 @@
-"""Provider-neutral, tenant-scoped evidence object storage and integrity service."""
+"""Provider-neutral, resource-scoped evidence object storage and integrity service."""
 from __future__ import annotations
 
 from dataclasses import dataclass

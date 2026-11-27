@@ -93,7 +93,7 @@ class SQLiteEventOutbox:
         attempts=row["attempts"]+1
         if attempts>=self.max_attempts: status=EventStatus.DEAD_LETTER; due=_iso(instant)
         else: status=EventStatus.PENDING; due=_iso(instant+timedelta(seconds=self.base_backoff_seconds*(2**(attempts-1))))
-        cur=self.db.execute("UPDATE platform_event_outbox SET status=?,attempts=?,available_at=?,last_error=?,claim_token=NULL,lease_expires_at=NULL WHERE event_id=? AND status=? AND claim_token=?",(status.value,attempts,due,error_code[:128],event_id,EventStatus.IN_FLIGHT.value,claim_token)); self.db.commit()
+        cur=self.db.execute("UPDATE platform_event_outbox SET status=?,attempts=?,available_at=?,last_error=?,claim_token=NULL,lease_expires_at=NULL WHERE event_id=? AND status=? AND claim_token=? AND lease_expires_at>?",(status.value,attempts,due,error_code[:128],event_id,EventStatus.IN_FLIGHT.value,claim_token,_iso(instant))); self.db.commit()
         if cur.rowcount!=1: raise ValueError("event claim is no longer valid")
         return status
     def get(self,event_id):

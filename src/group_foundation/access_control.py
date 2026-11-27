@@ -13,6 +13,7 @@ from .workforce_identity import IdentityLifecycleService
 from .registry_service import RegistryService
 from .approval_workflow import ApprovalWorkflowMixin
 from .permission_governance import PermissionGovernanceMixin
+from .scoped_access import ScopedAccessMixin
 
 OWNER_RESERVED_ACTIONS = frozenset({
     "finance.commit", "legal.execute", "contract.bind",
@@ -20,7 +21,7 @@ OWNER_RESERVED_ACTIONS = frozenset({
 })
 
 
-class AccessController(PermissionGovernanceMixin, ApprovalWorkflowMixin):
+class AccessController(ScopedAccessMixin, PermissionGovernanceMixin, ApprovalWorkflowMixin):
     """Deny-by-default business authorization with explicit Owner controls."""
 
     def __init__(

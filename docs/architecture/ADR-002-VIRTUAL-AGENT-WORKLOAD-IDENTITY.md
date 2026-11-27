@@ -1,6 +1,6 @@
 # ADR-002 — Virtual Agent Workload Identity
 
-**Status:** Proposed — requires Owner decision  
+**Status:** Approved by Owner — implementation in progress  
 **Date:** 2026-11-27  
 **Scope:** Authentication of TIA/AI Group virtual agents and internal workers to Foundation services.
 
@@ -37,6 +37,14 @@ Adopt a **provider-neutral workload identity boundary** for internal agents and 
 | OAuth 2.0 client credentials | Standard machine-to-machine model with short-lived access tokens | Requires a token issuer/client lifecycle; client authentication and secret/key rotation still need secure management | Acceptable where a trusted authorization server already exists |
 | Static API keys/shared service secrets | Simple to bootstrap | Long-lived bearer secrets, weaker attribution and rotation/revocation burden | Rejected as the default production design |
 
+## Initial implementation delivered in the reference code
+
+- Added a provider-neutral workload credential verification boundary with issuer/audience checks, a maximum 15-minute default lifetime and one-time credential-ID replay protection.
+- Added in-memory and SQLite reference replay stores; the in-memory adapter is for tests/development only.
+- Added Foundation authentication for an Active `virtual_agent` identity, requiring a virtual workforce record and an active assignment matching the exact TIA role and task scope.
+- Added `FoundationAgentCapabilityAuthorizer`, which obtains credentials just in time and asks Foundation to authorize every requested capability against the active permission catalogue, role mapping, individual scoped grant and Owner-reserved approval rules.
+- No production workload verifier, credential issuer, deployed agent, provider or external commercial tool is connected by this code.
+
 ## Consequences
 
 - The Foundation authorization model remains the source of business authority; the workload credential proves which virtual agent is calling, not what it may do.
@@ -55,9 +63,9 @@ Adopt a **provider-neutral workload identity boundary** for internal agents and 
 - No credential material appears in persisted task/result records, logs or audit payloads.
 - Cross-Business and cross-company isolation is verified under concurrent task execution.
 
-## Owner decision required
+## Owner decision
 
-Approve or reject the provider-neutral workload-identity design above. Approval does **not** select a hosting provider, activate a paid service, create credentials, provision live agents, authorize external outreach or approve production deployment. Those remain separate decisions and gates.
+**Approved by the Owner on 2026-11-27.** Approval covers the provider-neutral identity boundary and its security principles only. It does **not** select a hosting provider, activate a paid service, create live credentials, provision production agents, authorize external outreach or approve production deployment. Those remain separate decisions and gates.
 
 ## References
 

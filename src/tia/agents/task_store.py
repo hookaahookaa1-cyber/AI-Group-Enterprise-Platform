@@ -1,0 +1,341 @@
+"""Durable SQLite reference store for queued TIA agent tasks.
+
+The store persists task envelopes and validated results with idempotent creation,
+lease-based claims and bounded retries. It does not authorize, execute models,
+or connect a production queue.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from enum import StrEnum
+import hashlib
+import json
+import sqlite3
+from typing import Mapping
+from uuid import uuid4
+
+from group_foundation.models import Scope
+from .contracts import AgentTaskEnvelope, AgentTaskResult, validate_result_for_task
+
+
+class AgentTaskStoreError(RuntimeError):
+    """Base error for durable task-store operations."""
+
+
+class AgentTaskConflict(AgentTaskStoreError):
+    """An idempotency key was reused for a different task payload."""
+
+
+class AgentTaskLeaseError(AgentTaskStoreError):
+    """A task lease is missing, expired or no longer owned by the caller."""
+
+
+class StoredTaskState(StrEnum):
+    PENDING = "PENDING"
+    IN_PROGRESS = "IN_PROGRESS"
+    SUCCEEDED = "SUCCEEDED"
+    FAILED = "FAILED"
+    NEEDS_REVIEW = "NEEDS_REVIEW"
+    BLOCKED = "BLOCKED"
+    DEAD_LETTER = "DEAD_LETTER"
+
+
+@dataclass(frozen=True, slots=True)
+class AgentTaskLease:
+    task: AgentTaskEnvelope
+    claim_token: str
+    attempts: int
+    lease_expires_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class StoredAgentTask:
+    task: AgentTaskEnvelope
+    state: StoredTaskState
+    attempts: int
+    max_attempts: int
+    available_at: datetime
+    created_at: datetime
+    updated_at: datetime
+    last_error: str | None
+    result: AgentTaskResult | None
+
+
+def _timestamp(value: datetime) -> str:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("timestamps must be timezone-aware")
+    return value.astimezone(timezone.utc).isoformat(timespec="microseconds")
+
+
+def _decode_task(raw: str) -> AgentTaskEnvelope:
+    data = json.loads(raw)
+    scope = data["scope"]
+    return AgentTaskEnvelope(
+        task_id=data["task_id"], role_id=data["role_id"],
+        scope=Scope(scope["group_id"], scope["company_id"], scope["business_id"]),
+        correlation_id=data["correlation_id"], request_id=data["request_id"],
+        input_contract=data["input_contract"], input_payload=data["input_payload"],
+        expected_output_contract=data["expected_output_contract"],
+        idempotency_key=data["idempotency_key"],
+        created_at=datetime.fromisoformat(data["created_at"]),
+        deadline_at=datetime.fromisoformat(data["deadline_at"]),
+        attempt_limit=data["attempt_limit"], constraints=tuple(data["constraints"]),
+        requested_capabilities=tuple(data["requested_capabilities"]),
+    )
+
+
+def _encode_task(task: AgentTaskEnvelope) -> str:
+    return json.dumps({
+        "task_id": task.task_id, "role_id": task.role_id,
+        "scope": {
+            "group_id": task.scope.group_id,
+            "company_id": task.scope.company_id,
+            "business_id": task.scope.business_id,
+        },
+        "correlation_id": task.correlation_id, "request_id": task.request_id,
+        "input_contract": task.input_contract, "input_payload": dict(task.input_payload),
+        "expected_output_contract": task.expected_output_contract,
+        "idempotency_key": task.idempotency_key,
+        "created_at": _timestamp(task.created_at), "deadline_at": _timestamp(task.deadline_at),
+        "attempt_limit": task.attempt_limit, "constraints": list(task.constraints),
+        "requested_capabilities": list(task.requested_capabilities),
+    }, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+def _encode_result(result: AgentTaskResult) -> str:
+    return json.dumps({
+        "task_id": result.task_id, "role_id": result.role_id,
+        "scope": {
+            "group_id": result.scope.group_id,
+            "company_id": result.scope.company_id,
+            "business_id": result.scope.business_id,
+        },
+        "correlation_id": result.correlation_id, "status": result.status.value,
+        "output_contract": result.output_contract,
+        "output_payload": dict(result.output_payload),
+        "evidence_ids": list(result.evidence_ids), "warnings": list(result.warnings),
+        "started_at": _timestamp(result.started_at), "finished_at": _timestamp(result.finished_at),
+        "usage_metadata": dict(result.usage_metadata or {}),
+    }, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+def _decode_result(raw: str) -> AgentTaskResult:
+    data = json.loads(raw)
+    scope = data["scope"]
+    return AgentTaskResult(
+        task_id=data["task_id"], role_id=data["role_id"],
+        scope=Scope(scope["group_id"], scope["company_id"], scope["business_id"]),
+        correlation_id=data["correlation_id"], status=data["status"],
+        output_contract=data["output_contract"], output_payload=data["output_payload"],
+        evidence_ids=tuple(data["evidence_ids"]), warnings=tuple(data["warnings"]),
+        started_at=datetime.fromisoformat(data["started_at"]),
+        finished_at=datetime.fromisoformat(data["finished_at"]),
+        usage_metadata=data["usage_metadata"],
+    )
+
+
+class SQLiteAgentTaskStore:
+    """Development/reference adapter; caller owns the shared SQLite connection."""
+
+    def __init__(
+        self, connection: sqlite3.Connection, *, lease_seconds: int = 60,
+        max_attempts: int = 3,
+    ) -> None:
+        if connection is None:
+            raise ValueError("a SQLite connection is required")
+        if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or lease_seconds < 1:
+            raise ValueError("lease_seconds must be a positive integer")
+        if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 10:
+            raise ValueError("max_attempts must be between 1 and 10")
+        self.db = connection
+        self.db.row_factory = sqlite3.Row
+        self.lease_seconds = lease_seconds
+        self.max_attempts = max_attempts
+        self.db.execute("""
+            CREATE TABLE IF NOT EXISTS tia_agent_tasks (
+                task_id TEXT PRIMARY KEY,
+                business_id TEXT NOT NULL,
+                idempotency_key TEXT NOT NULL,
+                task_json TEXT NOT NULL,
+                task_digest TEXT NOT NULL,
+                state TEXT NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                max_attempts INTEGER NOT NULL,
+                available_at TEXT NOT NULL,
+                claim_token TEXT,
+                lease_expires_at TEXT,
+                result_json TEXT,
+                last_error TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(business_id, idempotency_key)
+            )
+        """)
+        self.db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_tia_agent_tasks_ready "
+            "ON tia_agent_tasks(state, available_at, created_at)"
+        )
+        self.db.execute(
+            "CREATE INDEX IF NOT EXISTS idx_tia_agent_tasks_lease "
+            "ON tia_agent_tasks(state, lease_expires_at)"
+        )
+        self.db.commit()
+
+    def enqueue(
+        self, task: AgentTaskEnvelope, *, now: datetime | None = None,
+        max_attempts: int | None = None,
+    ) -> bool:
+        if not isinstance(task, AgentTaskEnvelope):
+            raise TypeError("task must be an AgentTaskEnvelope")
+        requested_limit = self.max_attempts if max_attempts is None else max_attempts
+        attempts_limit = min(requested_limit, task.attempt_limit)
+        if isinstance(attempts_limit, bool) or not isinstance(attempts_limit, int) or not 1 <= attempts_limit <= 10:
+            raise ValueError("max_attempts must be between 1 and 10")
+        instant = now or datetime.now(timezone.utc)
+        now_text = _timestamp(instant)
+        if task.deadline_at <= instant:
+            raise ValueError("cannot enqueue a task whose deadline has passed")
+        task_json = _encode_task(task)
+        digest = hashlib.sha256(task_json.encode("utf-8")).hexdigest()
+        cursor = self.db.execute(
+            """INSERT OR IGNORE INTO tia_agent_tasks
+            (task_id,business_id,idempotency_key,task_json,task_digest,state,attempts,
+             max_attempts,available_at,created_at,updated_at)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            (task.task_id, task.scope.business_id, task.idempotency_key, task_json,
+             digest, StoredTaskState.PENDING.value, 0, attempts_limit, now_text,
+             now_text, now_text),
+        )
+        self.db.commit()
+        if cursor.rowcount == 1:
+            return True
+        existing = self.db.execute(
+            "SELECT task_id,task_digest FROM tia_agent_tasks WHERE business_id=? AND idempotency_key=?",
+            (task.scope.business_id, task.idempotency_key),
+        ).fetchone()
+        if existing is None or existing["task_id"] != task.task_id or existing["task_digest"] != digest:
+            raise AgentTaskConflict("idempotency key already belongs to a different task")
+        return False
+
+    def claim(self, *, limit: int = 1, now: datetime | None = None) -> tuple[AgentTaskLease, ...]:
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+            raise ValueError("claim limit must be between 1 and 100")
+        instant = now or datetime.now(timezone.utc)
+        instant_text = _timestamp(instant)
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            expired = self.db.execute(
+                """SELECT task_id,attempts,max_attempts,task_json FROM tia_agent_tasks
+                WHERE state=? AND lease_expires_at<=?""",
+                (StoredTaskState.IN_PROGRESS.value, instant_text),
+            ).fetchall()
+            for row in expired:
+                task = _decode_task(row["task_json"])
+                exhausted = row["attempts"] >= row["max_attempts"] or task.deadline_at <= instant
+                self.db.execute(
+                    """UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
+                    lease_expires_at=NULL,last_error=?,updated_at=? WHERE task_id=?""",
+                    (StoredTaskState.DEAD_LETTER.value if exhausted else StoredTaskState.PENDING.value,
+                     instant_text, "LEASE_EXPIRED", instant_text, row["task_id"]),
+                )
+            rows = self.db.execute(
+                """SELECT * FROM tia_agent_tasks WHERE state=? AND available_at<=?
+                ORDER BY created_at,task_id LIMIT ?""",
+                (StoredTaskState.PENDING.value, instant_text, limit),
+            ).fetchall()
+            leases = []
+            for row in rows:
+                task = _decode_task(row["task_json"])
+                if task.deadline_at <= instant:
+                    self.db.execute(
+                        "UPDATE tia_agent_tasks SET state=?,last_error=?,updated_at=? WHERE task_id=?",
+                        (StoredTaskState.DEAD_LETTER.value, "TASK_DEADLINE_EXPIRED", instant_text, task.task_id),
+                    )
+                    continue
+                token = uuid4().hex
+                expiry = instant + timedelta(seconds=self.lease_seconds)
+                self.db.execute(
+                    """UPDATE tia_agent_tasks SET state=?,attempts=attempts+1,claim_token=?,
+                    lease_expires_at=?,updated_at=? WHERE task_id=? AND state=?""",
+                    (StoredTaskState.IN_PROGRESS.value, token, _timestamp(expiry),
+                     instant_text, task.task_id, StoredTaskState.PENDING.value),
+                )
+                leases.append(AgentTaskLease(task, token, row["attempts"] + 1, expiry))
+            self.db.commit()
+            return tuple(leases)
+        except Exception:
+            self.db.rollback()
+            raise
+
+    def complete(
+        self, task_id: str, claim_token: str, result: AgentTaskResult, *,
+        now: datetime | None = None,
+    ) -> None:
+        instant = now or datetime.now(timezone.utc)
+        row = self.db.execute(
+            "SELECT task_json,state,claim_token,lease_expires_at FROM tia_agent_tasks WHERE task_id=?",
+            (task_id,),
+        ).fetchone()
+        if row is None or row["state"] != StoredTaskState.IN_PROGRESS.value or row["claim_token"] != claim_token:
+            raise AgentTaskLeaseError("task lease is not owned by this worker")
+        if row["lease_expires_at"] <= _timestamp(instant):
+            raise AgentTaskLeaseError("task lease has expired")
+        task = _decode_task(row["task_json"])
+        validate_result_for_task(task, result)
+        self.db.execute(
+            """UPDATE tia_agent_tasks SET state=?,result_json=?,claim_token=NULL,
+            lease_expires_at=NULL,last_error=NULL,updated_at=?
+            WHERE task_id=? AND state=? AND claim_token=? AND lease_expires_at>?""",
+            (StoredTaskState(result.status.value.upper()).value, _encode_result(result), _timestamp(instant),
+             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant)),
+        )
+        self.db.commit()
+        saved = self.db.execute("SELECT state FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()
+        if saved is None or saved["state"] != result.status.value.upper():
+            raise AgentTaskLeaseError("task lease changed before completion was committed")
+
+    def retry(
+        self, task_id: str, claim_token: str, *, error_code: str,
+        now: datetime | None = None, delay_seconds: int = 0,
+    ) -> StoredTaskState:
+        if not isinstance(error_code, str) or not error_code.strip() or len(error_code) > 128:
+            raise ValueError("error_code must be non-empty text <=128 characters")
+        if isinstance(delay_seconds, bool) or not isinstance(delay_seconds, int) or delay_seconds < 0:
+            raise ValueError("delay_seconds must be a non-negative integer")
+        instant = now or datetime.now(timezone.utc)
+        row = self.db.execute(
+            "SELECT task_json,attempts,max_attempts,state,claim_token,lease_expires_at FROM tia_agent_tasks WHERE task_id=?",
+            (task_id,),
+        ).fetchone()
+        if row is None or row["state"] != StoredTaskState.IN_PROGRESS.value or row["claim_token"] != claim_token:
+            raise AgentTaskLeaseError("task lease is not owned by this worker")
+        if row["lease_expires_at"] <= _timestamp(instant):
+            raise AgentTaskLeaseError("task lease has expired")
+        task = _decode_task(row["task_json"])
+        exhausted = row["attempts"] >= row["max_attempts"] or task.deadline_at <= instant
+        next_state = StoredTaskState.DEAD_LETTER if exhausted else StoredTaskState.PENDING
+        available = instant if exhausted else instant + timedelta(seconds=delay_seconds)
+        self.db.execute(
+            """UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
+            lease_expires_at=NULL,last_error=?,updated_at=?
+            WHERE task_id=? AND state=? AND claim_token=?""",
+            (next_state.value, _timestamp(available), error_code, _timestamp(instant),
+             task_id, StoredTaskState.IN_PROGRESS.value, claim_token),
+        )
+        self.db.commit()
+        return next_state
+
+    def get(self, task_id: str) -> StoredAgentTask | None:
+        row = self.db.execute("SELECT * FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()
+        if row is None:
+            return None
+        return StoredAgentTask(
+            task=_decode_task(row["task_json"]), state=StoredTaskState(row["state"]),
+            attempts=row["attempts"], max_attempts=row["max_attempts"],
+            available_at=datetime.fromisoformat(row["available_at"]),
+            created_at=datetime.fromisoformat(row["created_at"]),
+            updated_at=datetime.fromisoformat(row["updated_at"]),
+            last_error=row["last_error"],
+            result=_decode_result(row["result_json"]) if row["result_json"] else None,
+        )

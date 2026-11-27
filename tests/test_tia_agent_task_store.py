@@ -1,0 +1,124 @@
+import sqlite3
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from group_foundation.models import Scope
+from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
+from tia.agents.task_store import (
+    AgentTaskConflict, AgentTaskLeaseError, SQLiteAgentTaskStore, StoredTaskState,
+)
+
+
+class SQLiteAgentTaskStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.store = SQLiteAgentTaskStore(self.db, lease_seconds=10, max_attempts=2)
+        self.now = datetime(2026, 11, 27, 12, 0, tzinfo=timezone.utc)
+        self.task = AgentTaskEnvelope(
+            task_id="TASK-1", role_id="tia.agent.discovery",
+            scope=Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA"),
+            correlation_id="corr-1", request_id="REQ-1",
+            input_contract="DiscoveryProfile", input_payload={"product": "fish oil"},
+            expected_output_contract="SourcedCandidateSet", idempotency_key="discover:REQ-1",
+            created_at=self.now, deadline_at=self.now + timedelta(minutes=5),
+            requested_capabilities=("approved_source.search",),
+        )
+
+    def tearDown(self):
+        self.db.close()
+
+    def _result(self):
+        return AgentTaskResult(
+            task_id=self.task.task_id, role_id=self.task.role_id, scope=self.task.scope,
+            correlation_id=self.task.correlation_id, status=AgentTaskStatus.SUCCEEDED,
+            output_contract=self.task.expected_output_contract, output_payload={"candidates": []},
+            evidence_ids=("EVID-1",), warnings=(),
+            started_at=self.now, finished_at=self.now + timedelta(seconds=1),
+            usage_metadata={"input_tokens": 10},
+        )
+
+    def test_enqueue_is_idempotent_for_identical_task(self):
+        self.assertTrue(self.store.enqueue(self.task, now=self.now))
+        self.assertFalse(self.store.enqueue(self.task, now=self.now))
+        self.assertEqual(self.store.get("TASK-1").state, StoredTaskState.PENDING)
+
+    def test_idempotency_key_cannot_be_reused_for_different_payload(self):
+        self.store.enqueue(self.task, now=self.now)
+        changed = AgentTaskEnvelope(
+            task_id="TASK-2", role_id=self.task.role_id, scope=self.task.scope,
+            correlation_id=self.task.correlation_id, request_id=self.task.request_id,
+            input_contract=self.task.input_contract, input_payload={"product": "other"},
+            expected_output_contract=self.task.expected_output_contract,
+            idempotency_key=self.task.idempotency_key, created_at=self.task.created_at,
+            deadline_at=self.task.deadline_at,
+            requested_capabilities=self.task.requested_capabilities,
+        )
+        with self.assertRaises(AgentTaskConflict):
+            self.store.enqueue(changed, now=self.now)
+
+    def test_claim_and_complete_persist_validated_result(self):
+        self.store.enqueue(self.task, now=self.now)
+        lease = self.store.claim(now=self.now)[0]
+        self.assertEqual(lease.attempts, 1)
+        self.store.complete(self.task.task_id, lease.claim_token, self._result(), now=self.now + timedelta(seconds=2))
+        stored = self.store.get(self.task.task_id)
+        self.assertEqual(stored.state, StoredTaskState.SUCCEEDED)
+        self.assertEqual(stored.result.output_payload["candidates"], [])
+        self.assertEqual(stored.result.usage_metadata["input_tokens"], 10)
+
+    def test_cross_business_result_is_rejected(self):
+        self.store.enqueue(self.task, now=self.now)
+        lease = self.store.claim(now=self.now)[0]
+        bad = AgentTaskResult(
+            task_id=self.task.task_id, role_id=self.task.role_id,
+            scope=Scope("GROUP-1", "COMPANY-1", "OTHER-BUSINESS"),
+            correlation_id=self.task.correlation_id, status=AgentTaskStatus.SUCCEEDED,
+            output_contract=self.task.expected_output_contract, output_payload={"candidates": []},
+            evidence_ids=("EVID-1",), warnings=(), started_at=self.now,
+            finished_at=self.now + timedelta(seconds=1),
+        )
+        with self.assertRaises(ValueError):
+            self.store.complete(self.task.task_id, lease.claim_token, bad, now=self.now + timedelta(seconds=1))
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.IN_PROGRESS)
+
+    def test_expired_lease_is_reclaimed_without_duplicate_active_owner(self):
+        self.store.enqueue(self.task, now=self.now)
+        first = self.store.claim(now=self.now)[0]
+        second = self.store.claim(now=self.now + timedelta(seconds=11))[0]
+        self.assertNotEqual(first.claim_token, second.claim_token)
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.complete(self.task.task_id, first.claim_token, self._result(), now=self.now + timedelta(seconds=12))
+
+    def test_retry_is_bounded_and_dead_letters_after_max_attempts(self):
+        self.store.enqueue(self.task, now=self.now)
+        first = self.store.claim(now=self.now)[0]
+        self.assertEqual(self.store.retry(self.task.task_id, first.claim_token, error_code="MODEL_TIMEOUT", now=self.now + timedelta(seconds=1)), StoredTaskState.PENDING)
+        second = self.store.claim(now=self.now + timedelta(seconds=1))[0]
+        self.assertEqual(self.store.retry(self.task.task_id, second.claim_token, error_code="MODEL_TIMEOUT", now=self.now + timedelta(seconds=2)), StoredTaskState.DEAD_LETTER)
+        stored = self.store.get(self.task.task_id)
+        self.assertEqual(stored.attempts, 2)
+        self.assertEqual(stored.last_error, "MODEL_TIMEOUT")
+
+    def test_task_attempt_limit_caps_store_retry_policy(self):
+        limited = AgentTaskEnvelope(
+            task_id="TASK-LIMIT", role_id=self.task.role_id, scope=self.task.scope,
+            correlation_id=self.task.correlation_id, request_id=self.task.request_id,
+            input_contract=self.task.input_contract, input_payload=dict(self.task.input_payload),
+            expected_output_contract=self.task.expected_output_contract,
+            idempotency_key="limited-task", created_at=self.now,
+            deadline_at=self.task.deadline_at, attempt_limit=1,
+            requested_capabilities=self.task.requested_capabilities,
+        )
+        self.store.enqueue(limited, now=self.now)
+        lease = self.store.claim(now=self.now)[0]
+        self.assertEqual(self.store.retry(limited.task_id, lease.claim_token, error_code="FAILED", now=self.now + timedelta(seconds=1)), StoredTaskState.DEAD_LETTER)
+
+    def test_expired_task_deadline_is_not_executed(self):
+        self.store.enqueue(self.task, now=self.now)
+        leases = self.store.claim(now=self.now + timedelta(minutes=6))
+        self.assertEqual(leases, ())
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.DEAD_LETTER)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -10,7 +10,7 @@ from .model_runtime import (
     ModelResponse, ModelRuntimeError, PromptRegistry, StructuredOutputValidator,
     ValidatedAgentOutput,
 )
-from .model_routing import (
+from .model_evaluation import (\n    BenchmarkCase, DEFAULT_SYNTHETIC_BENCHMARK, EvaluationCaseResult,\n    EvaluationObservation, EvaluationThresholds, ModelEvaluationError,\n    ModelEvaluationReport, ModelEvaluationRunner,\n)\nfrom .model_routing import (
     ConfiguredModelRouter, DataClassification, ModelRoute, ModelRouteNotFound,
     ModelSelection, ModelTarget, ModelTier, ModelRoutingError, NoEligibleModel,
 )
@@ -34,6 +34,6 @@ __all__ = [
     "AgentPromptSpec", "DEFAULT_PROMPTS", "LLMRoleExecutor", "ModelAdapter",
     "ModelRequest", "ModelResponse", "ModelRuntimeError", "PromptRegistry",
     "StructuredOutputValidator", "ValidatedAgentOutput",
-    "ConfiguredModelRouter", "DataClassification", "ModelRoute", "ModelRouteNotFound",
+    "BenchmarkCase", "DEFAULT_SYNTHETIC_BENCHMARK", "EvaluationCaseResult",\n    "EvaluationObservation", "EvaluationThresholds", "ModelEvaluationError",\n    "ModelEvaluationReport", "ModelEvaluationRunner",\n    "ConfiguredModelRouter", "DataClassification", "ModelRoute", "ModelRouteNotFound",
     "ModelSelection", "ModelTarget", "ModelTier", "ModelRoutingError", "NoEligibleModel",
 ]

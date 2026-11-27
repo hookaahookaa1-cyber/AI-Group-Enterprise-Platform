@@ -762,3 +762,12 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - Discovery and website adapters are deterministic fakes; FX, freight, insurance and selling-price values are explicit test fixtures. This proves software composition only, not live supplier discovery, a real supplier verification, a real quotation, or a market-validated margin.
 - RFQ processing stops at Foundation approval request status Submitted. No dispatch, external email, payment, offer acceptance or binding commitment occurs.
 - **Gate status unchanged:** Phase 6 — Enterprise Integration & Operational Acceptance remains Not Started. This preparation scenario does not close the pending Owner gate reviews for Phases 3–5 and does not satisfy live-provider, production identity, deployment, monitoring, capacity, security, recovery or cost-control acceptance.
+
+
+## Phase 6 preparation — Provider quota and spend guard — 2026-11-27
+
+- PR #119 adds a provider-neutral, Business-scoped, time-bounded usage policy and reservation ledger with unit quotas, explicit spend ceilings, currency matching, idempotency, settlement/release and Decimal-based accounting.
+- A missing policy, inactive policy, out-of-window request, exceeded quota/budget, currency mismatch or paid usage without an explicit approval reference fails closed. No automatic paid fallback exists.
+- The guard is available through the local `PlatformRuntime` composition root. PR CI run [46001050067](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46001050067) passed **400 tests, 0 failures, 0 errors**.
+- **Production boundary:** no external provider adapter calls this guard; no usage policy is seeded; the paid-approval reference is not yet verified against the Foundation trusted Owner approval workflow; no pricing, billing, subscription, payment or provider activation is connected.
+- **Gate status unchanged:** this is Phase 6 preparation only. Phase 6 Operational Acceptance remains Not Started until the Phase 3–5 Owner gate reviews and all operational prerequisites are addressed.

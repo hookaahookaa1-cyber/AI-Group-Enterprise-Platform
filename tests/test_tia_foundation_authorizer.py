@@ -54,7 +54,29 @@ class StubCredentialProvider:
         return self.credential
 
 
-def build_fixture(*, grant=True, identity_type="virtual_agent", assignment_role=ROLE_ID):
+class RotatingVerifier:
+    def verify(self, credential):
+        if not credential.startswith("signed-workload-"):
+            raise ValueError("invalid signature")
+        now = int(time.time())
+        return VerifiedIdentityClaims(
+            ISSUER, "workload-subject-orchestrator", AUDIENCE,
+            now - 5, now + 120, now - 5, credential_id=credential,
+        )
+
+
+class RotatingCredentialProvider:
+    def __init__(self):
+        self.calls = 0
+
+    def get_credential(self, role_id):
+        if role_id != ROLE_ID:
+            raise ValueError("unknown workload role")
+        self.calls += 1
+        return f"signed-workload-{self.calls}"
+
+
+def build_fixture(*, grant=True, identity_type="virtual_agent", assignment_role=ROLE_ID, rotating=False):
     repo = InMemoryRegistryRepository()
     repo.add_group(Group("GROUP-1", "Group"))
     repo.add_company(Company("COMPANY-1", "GROUP-1", "Company"))
@@ -77,9 +99,10 @@ def build_fixture(*, grant=True, identity_type="virtual_agent", assignment_role=
         repo.add_scoped_grant(ScopedPermissionGrant(
             "SCOPED-GRANT-1", EMPLOYEE, CAPABILITY, SCOPE, "OWNER", True,
         ))
+    credential_verifier = RotatingVerifier() if rotating else StubVerifier()
     app = FoundationApplication(
         repo,
-        workload_credential_verifier=StubVerifier(),
+        workload_credential_verifier=credential_verifier,
         workload_expected_issuer=ISSUER,
         workload_expected_audience=AUDIENCE,
     )
@@ -97,8 +120,9 @@ def build_fixture(*, grant=True, identity_type="virtual_agent", assignment_role=
         deadline_at=datetime.now(timezone.utc) + timedelta(minutes=2),
         requested_capabilities=(CAPABILITY,),
     )
+    provider = RotatingCredentialProvider() if rotating else StubCredentialProvider()
     authorizer = FoundationAgentCapabilityAuthorizer(
-        app, credential_provider=StubCredentialProvider(),
+        app, credential_provider=provider,
     )
     return app, task, role, authorizer
 
@@ -108,6 +132,9 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
         _, task, role, authorizer = build_fixture()
         granted = asyncio.run(authorizer.authorize(task, role))
         self.assertEqual(granted, frozenset({CAPABILITY}))
+        sessions = authorizer.foundation.sessions.list_for_employee(EMPLOYEE)
+        self.assertEqual(len(sessions), 1)
+        self.assertFalse(sessions[0].active)
 
     def test_missing_individual_scoped_grant_is_denied(self):
         _, task, role, authorizer = build_fixture(grant=False)
@@ -123,6 +150,17 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
         _, task, role, authorizer = build_fixture(assignment_role="tia.agent.discovery")
         with self.assertRaises(AgentExecutionDenied):
             asyncio.run(authorizer.authorize(task, role))
+
+
+    def test_tool_authorization_uses_fresh_identity_and_observes_revoked_grant(self):
+        from tia.agents.execution import AgentExecutionContext
+        _, task, role, authorizer = build_fixture(rotating=True)
+        asyncio.run(authorizer.authorize(task, role))
+        context = AgentExecutionContext(task, role, frozenset({CAPABILITY}))
+        authorizer.foundation.repository.revoke_scoped_grant("SCOPED-GRANT-1")
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(authorizer.authorize_tool(context, CAPABILITY))
+        self.assertEqual(authorizer.credential_provider.calls, 2)
 
     def test_workload_credential_cannot_be_replayed(self):
         _, task, role, authorizer = build_fixture()

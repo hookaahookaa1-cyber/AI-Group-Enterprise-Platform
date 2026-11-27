@@ -1,6 +1,6 @@
-"""Foundation-backed workload authorizer for TIA agent task execution.
+"""Foundation-backed workload authorizer for TIA agent task and tool execution.
 
-Credentials are obtained just-in-time from an injected runtime adapter. They
+Credentials are obtained just in time for every authorization decision. They
 are never placed in task envelopes, prompts, logs or persisted task records.
 """
 from __future__ import annotations
@@ -12,12 +12,12 @@ from group_foundation.errors import AccessDeniedError, RecordNotFoundError
 from group_foundation.trusted_identity import AuthenticationError
 from .catalog import AgentRoleSpec
 from .contracts import AgentTaskEnvelope
-from .execution import AgentExecutionDenied
+from .execution import AgentExecutionContext, AgentExecutionDenied
 
 
 class AgentWorkloadCredentialProvider(Protocol):
     def get_credential(self, role_id: str) -> str:
-        """Return a short-lived, single-use credential for this virtual-agent role."""
+        """Return a fresh, short-lived, single-use credential for this role."""
         ...
 
 
@@ -40,6 +40,24 @@ class FoundationAgentCapabilityAuthorizer:
     ) -> frozenset[str]:
         if task.role_id != role.role_id:
             raise AgentExecutionDenied("Task role does not match the selected role profile")
+        await self._authorize_capabilities(task, role, task.requested_capabilities)
+        return frozenset(task.requested_capabilities)
+
+    async def authorize_tool(
+        self, context: AgentExecutionContext, capability: str,
+    ) -> None:
+        """Re-authenticate and re-check one capability immediately before each tool call."""
+        if capability not in context.role.capabilities:
+            raise AgentExecutionDenied("Tool capability is outside the role profile")
+        if capability not in context.task.requested_capabilities:
+            raise AgentExecutionDenied("Tool capability was not requested for this task")
+        await self._authorize_capabilities(context.task, context.role, (capability,))
+
+    async def _authorize_capabilities(
+        self, task: AgentTaskEnvelope, role: AgentRoleSpec,
+        capabilities: tuple[str, ...],
+    ) -> None:
+        context = None
         try:
             credential = self.credential_provider.get_credential(role.role_id)
             if not isinstance(credential, str) or not credential.strip():
@@ -47,7 +65,7 @@ class FoundationAgentCapabilityAuthorizer:
             context = self.foundation.authenticate_virtual_agent(
                 credential, role_id=role.role_id, scope=task.scope,
             )
-            for capability in task.requested_capabilities:
+            for capability in capabilities:
                 permission = self.capability_permissions.get(capability, capability)
                 if not isinstance(permission, str) or not permission.strip():
                     raise AgentExecutionDenied("Capability has no valid Foundation permission mapping")
@@ -58,4 +76,13 @@ class FoundationAgentCapabilityAuthorizer:
             raise
         except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
             raise AgentExecutionDenied("Foundation denied workload identity or scoped capability") from exc
-        return frozenset(task.requested_capabilities)
+        finally:
+            if context is not None and context.session_id is not None:
+                try:
+                    self.foundation.revoke_current_session_as(
+                        context, reason="workload_authorization_complete",
+                    )
+                except Exception as exc:
+                    raise AgentExecutionDenied(
+                        "Foundation could not close the temporary workload authorization session",
+                    ) from exc

@@ -102,7 +102,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
         spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet")
         adapter = FakeToolAdapter("SourcedCandidateSet")
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter})
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer())
         with self.assertRaises(ToolAccessDenied):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="call-1"))
         self.assertEqual(adapter.calls, [])
@@ -147,7 +147,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
         spec = ToolSpec("tool-under-test", "message.send.after_approval", "RFQDraft", "DispatchReceipt", ToolEffect.EXTERNAL_SIDE_EFFECT, True)
         adapter, audit = FakeToolAdapter("DispatchReceipt"), FakeAudit()
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, audit_sink=audit)
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit)
         with self.assertRaises(ToolAccessDenied):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="dispatch-1", approval_ref="APPROVAL-1"))
         self.assertEqual(adapter.calls, [])

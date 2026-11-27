@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
 import re
+import math
 from threading import RLock
 from typing import Mapping
 
@@ -30,6 +31,7 @@ class HealthRegistry:
     def __init__(self): self._checks={}; self._lock=RLock()
     def record(self,service_id: str,state: HealthState,*,critical=True,checked_at=None,latency_ms=None,reason_code=None):
         if not service_id or len(service_id)>128: raise ValueError("invalid service_id")
+        if not isinstance(state,HealthState): raise ValueError("state must be a HealthState")
         if latency_ms is not None and latency_ms<0: raise ValueError("latency_ms cannot be negative")
         if reason_code is not None and not self._reason.fullmatch(reason_code): raise ValueError("reason_code must be a bounded code, not free text")
         timestamp=checked_at or datetime.now(timezone.utc)
@@ -69,12 +71,12 @@ class MetricRegistry:
         with self._lock: self._counters[key]=self._counters.get(key,0)+amount
         return self._counters[key]
     def set_gauge(self,name,value,*,labels=None):
-        if not isinstance(value,(int,float)): raise ValueError("gauge must be numeric")
+        if not isinstance(value,(int,float)) or not math.isfinite(value): raise ValueError("gauge must be a finite number")
         key=self._key(name,labels)
         with self._lock: self._gauges[key]=float(value)
         return float(value)
     def observe(self,name,value,*,labels=None):
-        if not isinstance(value,(int,float)) or value<0: raise ValueError("observation must be a non-negative number")
+        if not isinstance(value,(int,float)) or not math.isfinite(value) or value<0: raise ValueError("observation must be a finite non-negative number")
         key=self._key(name,labels)
         with self._lock:
             current=self._observations.get(key,[0,0.0,None,None])

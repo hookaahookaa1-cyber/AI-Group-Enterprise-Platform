@@ -1,6 +1,6 @@
 """TIA discovery ingestion public interface."""
 
-from .ingestion import DiscoveryIngestionService, DiscoveryRunResult
+from .ingestion import DiscoveryIngestionError, DiscoveryIngestionService, DiscoveryRunResult
 from .models import CandidateSeed, DiscoveryCandidate, DiscoveryCandidateStatus
 from .ports import DiscoveryAdapter
 from .sqlite_repository import (
@@ -10,6 +10,6 @@ from .sqlite_repository import (
 
 __all__ = [
     "CandidateSeed", "DiscoveryCandidate", "DiscoveryCandidateStatus",
-    "DiscoveryAdapter", "DiscoveryIngestionService", "DiscoveryRunResult",
+    "DiscoveryAdapter", "DiscoveryIngestionError", "DiscoveryIngestionService", "DiscoveryRunResult",
     "SQLiteDiscoveryRepository", "DiscoveryCandidateDuplicate",
 ]

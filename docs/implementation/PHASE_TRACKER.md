@@ -172,3 +172,18 @@ A follow-up security increment revalidates the actual stored bytes at each appro
 - Evidence access remains limited to the uploader and enrolled Owner. No general approver access or content-download endpoint was added.
 - No evidence retention period, legal-hold duration or automatic deletion behavior has been assumed. Retention, holds, disposition authority and proof-of-disposition are explicit Owner decisions documented in `docs/security/EVIDENCE_REGISTRY_DESIGN.md`.
 - This increment does not close Phase 1 or establish production readiness. Production storage immutability/versioning, retention policy approval, durable storage integration, malware scanning, content-type detection and secure download controls remain open.
+
+
+## Trusted Request Boundary Integration — 2026-11-27
+
+- PR #7, `Phase 1: Verify authenticated request boundary end to end`, was squash-merged into `main` at `694f5ebadd50f2d81439d2015be84a3d14e68897`.
+- GitHub Actions PR run [45917166419](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45917166419) passed on Python 3.12: **110 tests, 0 failures, 0 errors**.
+- Added real FoundationApplication integration coverage proving that a request correlation ID propagates into the evidence access audit event, and that a revoked session cannot re-enter the protected request boundary.
+- The framework-neutral request guard remains an adapter contract and reference integration. No HTTP framework, production middleware, identity provider, cookie/CSRF controls or distributed session service has been selected or deployed.
+
+## Authorization Denial Audit Completeness — 2026-11-27
+
+- PR #8, `Phase 1: Complete audit coverage for early authorization denials`, was squash-merged into `main` at `1ccbe554eea03d959a316f27a7546f2a6a9385cc`.
+- GitHub Actions PR run [45917277525](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45917277525) passed on Python 3.12: **111 tests, 0 failures, 0 errors**.
+- Authorization now records denial audit events when the requested business does not exist or the permission is missing/inactive in the permission catalogue. Existing exception and deny-by-default behavior is preserved.
+- These changes improve reference audit completeness; production audit-store durability/availability and the full Phase 1 Owner acceptance gate remain outstanding.

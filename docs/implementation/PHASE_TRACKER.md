@@ -152,3 +152,13 @@ A follow-up security review identified that a registered `evidence://` reference
 ## Approval Evidence Live Integrity Revalidation — In Progress
 
 A follow-up security increment revalidates the actual stored bytes at each approval workflow gate rather than trusting only a previously persisted `INTEGRITY_VERIFIED` status. The configured content-store adapter is used to recompute byte length and SHA-256 at attachment, submission, independent review and final Owner decision. A mismatch updates the record to `INTEGRITY_FAILED`, emits an audit event and denies progression. If no live verifier/content-store adapter is configured, registered `evidence://` references fail closed at workflow gates; legacy opaque external references remain backward-compatible. Tests cover tampering after initial verification and after independent review. The batch is awaiting integrated CI verification; no pass is claimed yet. This check cannot eliminate a storage race after the read; production immutable/versioned storage and operational controls remain necessary.
+
+
+## Current Verified Repository State — 2026-11-27 (Post Live Evidence Integrity Revalidation)
+
+- PR #5, `Phase 1: Revalidate evidence integrity at approval gates`, was squash-merged into `main` at `f6aa52c802f41069be3e3e6b83cfdd160f67633d`.
+- Corrected PR CI run [45915002966](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45915002966) passed on Python 3.12: **105 tests, 0 failures, 0 errors**.
+- The initial PR run [45914941395](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45914941395) failed on a constructor wiring omission; the AccessController constructor was corrected and the complete suite passed on the subsequent head.
+- Registered evidence bytes are now re-read and re-hashed at attachment, submission, independent review and final Owner decision. Mismatch updates integrity status to failed, emits an audit event and denies progression. If no live verifier is configured, registered evidence fails closed.
+- This does not close Phase 1 or establish production readiness. A storage race after bytes are read remains possible; production immutable/versioned storage, malware scanning, media-type detection, authenticity/legal verification, provider integration, identity-provider/middleware, Owner enrollment/MFA, Telegram pairing, infrastructure and operational acceptance remain outstanding.
+- Main post-merge CI run [45915065463](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45915065463) was triggered and is pending at the time of this update.

@@ -27,6 +27,7 @@ class VerifiedIdentityClaims:
     expires_at: int
     not_before: int | None = None
     nonce: str | None = None
+    credential_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -391,32 +392,119 @@ class AuthenticationBoundary:
 
 
 
-class _BoundedWorkloadCredentialVerifier:
-    """Apply a maximum credential lifetime before normal issuer/audience checks."""
+class WorkloadCredentialReplayStore(Protocol):
+    def consume(self, issuer: str, subject: str, credential_id: str, expires_at: int) -> bool:
+        """Atomically accept a credential identifier once until its expiry."""
+        ...
 
-    def __init__(self, verifier: CredentialVerifier, max_lifetime_seconds: int) -> None:
+
+class InMemoryWorkloadCredentialReplayStore:
+    """Process-local replay guard for tests and local development only."""
+
+    def __init__(self) -> None:
+        self._seen: dict[tuple[str, str, str], int] = {}
+
+    def consume(self, issuer: str, subject: str, credential_id: str, expires_at: int) -> bool:
+        now = int(datetime.now(timezone.utc).timestamp())
+        self._seen = {key: expiry for key, expiry in self._seen.items() if expiry > now}
+        key = (issuer, subject, credential_id)
+        if key in self._seen:
+            return False
+        self._seen[key] = expires_at
+        return True
+
+
+class SQLiteWorkloadCredentialReplayStore:
+    """SQLite reference replay guard; use a shared durable store across workers."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        self.connection = connection
+        self.connection.execute(
+            """CREATE TABLE IF NOT EXISTS workload_credential_replays (
+                issuer TEXT NOT NULL, subject TEXT NOT NULL,
+                credential_id TEXT NOT NULL, expires_at INTEGER NOT NULL,
+                PRIMARY KEY (issuer, subject, credential_id)
+            )"""
+        )
+
+    def consume(self, issuer: str, subject: str, credential_id: str, expires_at: int) -> bool:
+        now = int(datetime.now(timezone.utc).timestamp())
+        self.connection.execute(
+            "DELETE FROM workload_credential_replays WHERE expires_at<=?", (now,),
+        )
+        try:
+            self.connection.execute(
+                """INSERT INTO workload_credential_replays
+                   (issuer,subject,credential_id,expires_at) VALUES (?,?,?,?)""",
+                (issuer, subject, credential_id, expires_at),
+            )
+            self.connection.commit()
+            return True
+        except sqlite3.IntegrityError:
+            self.connection.rollback()
+            return False
+
+
+class _BoundedWorkloadCredentialVerifier:
+    """Validate bounded claims and atomically consume the credential ID."""
+
+    def __init__(
+        self, verifier: CredentialVerifier, replay_store: WorkloadCredentialReplayStore,
+        *, expected_issuer: str, expected_audience: str,
+        max_lifetime_seconds: int, clock,
+    ) -> None:
         self.verifier = verifier
+        self.replay_store = replay_store
+        self.expected_issuer = expected_issuer
+        self.expected_audience = expected_audience
         self.max_lifetime_seconds = max_lifetime_seconds
+        self.clock = clock
 
     def verify(self, credential: str) -> VerifiedIdentityClaims:
         claims = self.verifier.verify(credential)
         if not isinstance(claims, VerifiedIdentityClaims):
             raise AuthenticationError("Workload verifier returned malformed claims")
+        if (
+            not isinstance(claims.issuer, str) or not claims.issuer.strip()
+            or not isinstance(claims.subject, str) or not claims.subject.strip()
+            or not isinstance(claims.audience, str) or not claims.audience.strip()
+            or isinstance(claims.issued_at, bool) or not isinstance(claims.issued_at, int)
+            or isinstance(claims.expires_at, bool) or not isinstance(claims.expires_at, int)
+            or not isinstance(claims.credential_id, str) or not claims.credential_id.strip()
+        ):
+            raise AuthenticationError("Workload credential claims are malformed or lack a unique credential ID")
+        now = int(self.clock())
+        if claims.issuer != self.expected_issuer or claims.audience != self.expected_audience:
+            raise AuthenticationError("Workload credential issuer or audience mismatch")
+        if claims.issued_at > now or claims.expires_at <= now:
+            raise AuthenticationError("Workload credential is expired or not yet valid")
         if claims.expires_at - claims.issued_at > self.max_lifetime_seconds:
             raise AuthenticationError("Workload credential lifetime exceeds policy")
+        if claims.not_before is not None and (
+            isinstance(claims.not_before, bool)
+            or not isinstance(claims.not_before, int)
+            or claims.not_before > now
+        ):
+            raise AuthenticationError("Workload credential is not yet valid")
+        if not self.replay_store.consume(
+            claims.issuer, claims.subject, claims.credential_id, claims.expires_at,
+        ):
+            raise AuthenticationError("Workload credential replay detected")
         return claims
 
 
 class WorkloadIdentityBoundary:
-    """Provider-neutral, short-lived workload credential verification boundary.
+    """Provider-neutral, short-lived, replay-protected workload credential boundary.
 
     The injected verifier owns signature/attestation verification. This boundary
-    enforces a maximum token lifetime and exact issuer/audience/binding checks.
+    enforces a maximum token lifetime, issuer/audience binding, unique credential
+    IDs and one-time use before resolving the internal identity binding.
     It does not provision credentials or grant business permissions.
     """
 
     def __init__(
         self, verifier: CredentialVerifier, bindings: IdentityBindingStore, *,
+        replay_store: WorkloadCredentialReplayStore,
         expected_issuer: str, expected_audience: str,
         max_lifetime_seconds: int = 900, clock=None,
     ) -> None:
@@ -426,10 +514,17 @@ class WorkloadIdentityBoundary:
             or not 1 <= max_lifetime_seconds <= 3600
         ):
             raise ValueError("max_lifetime_seconds must be between 1 and 3600")
-        bounded = _BoundedWorkloadCredentialVerifier(verifier, max_lifetime_seconds)
+        if replay_store is None:
+            raise ValueError("a replay-protection store is required")
+        self.clock = clock or (lambda: int(datetime.now(timezone.utc).timestamp()))
+        bounded = _BoundedWorkloadCredentialVerifier(
+            verifier, replay_store, expected_issuer=expected_issuer,
+            expected_audience=expected_audience,
+            max_lifetime_seconds=max_lifetime_seconds, clock=self.clock,
+        )
         self._boundary = AuthenticationBoundary(
             bounded, bindings, expected_issuer=expected_issuer,
-            expected_audience=expected_audience, clock=clock,
+            expected_audience=expected_audience, clock=self.clock,
         )
 
     def authenticate(self, credential: str) -> TrustedRequestContext:

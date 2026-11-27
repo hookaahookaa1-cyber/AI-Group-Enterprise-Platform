@@ -163,6 +163,16 @@ class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
             self.app.revoke_current_session_as(trusted_context)
         with self.assertRaises(AccessDeniedError):
             self.guard.require_context(request)
+        denial_events = [
+            event for event in self.repo.audit_events
+            if event.action == "request.authentication_boundary.denied"
+            and event.resource_id == request.correlation_id
+        ]
+        self.assertEqual(1, len(denial_events))
+        self.assertEqual("SYSTEM", denial_events[0].actor_id)
+        self.assertEqual("denied", denial_events[0].outcome)
+        self.assertEqual(request.correlation_id, denial_events[0].correlation_id)
+        self.assertNotIn("integration-test-credential", denial_events[0].reason)
         with self.assertRaises(AccessDeniedError):
             with self.guard.bind(request):
                 self.fail("A revoked session must not enter protected work")

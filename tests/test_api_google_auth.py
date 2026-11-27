@@ -61,7 +61,7 @@ class FastApiGoogleAuthRouteTests(unittest.TestCase):
         self.assertTrue(morsel["httponly"])
         self.assertEqual(morsel["samesite"], "lax")
         self.assertEqual(morsel["path"], "/")
-        self.assertNotIn("domain", morsel)
+        self.assertEqual(morsel["domain"], "")
         self.assertNotIn(b"a" * 32, response.body)
 
     def test_malformed_session_identifier_is_not_issued_as_cookie(self):

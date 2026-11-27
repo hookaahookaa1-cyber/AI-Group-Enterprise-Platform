@@ -274,3 +274,13 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - PR CI run [45922571749](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45922571749) passed on Python 3.12: **130 tests, 0 failures, 0 errors**. It verifies evidence metadata in SQLite and file bytes in the filesystem store survive repository/store recreation, after which SHA-256 integrity verification succeeds.
 - The filesystem adapter is not a production storage decision. Encryption at rest, malware scanning, content-type detection, production authorization, retention policy, backup/restore and operational monitoring remain open. The in-memory content store remains ephemeral.
 - Phase 1 remains In Progress and has not received final Owner acceptance.
+
+
+
+## Evidence Store Symlink Boundary Regression — 2026-11-27
+
+- PR #26, `Phase 1: test evidence-store symlink escape boundaries`, was squash-merged into `main` at `e72fbc0bb8e15278e6bcdfc66af3b318cafada2f`.
+- GitHub Actions PR run [45924678032](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45924678032) passed on Python 3.12: **134 tests, 0 failures, 0 errors**.
+- Added regression tests for parent-directory symlinks escaping the configured evidence root, final-file symlinks used for reads/deletes, and writes targeting an existing final symlink. Rejection tests verify external target bytes remain unchanged.
+- This verifies the tested symlink cases only. The current path-based adapter still requires a separate race-resistant filesystem-operation design and verification for TOCTOU conditions; PR #26 does not establish that such races are eliminated.
+- The adapter remains local/reference storage, not production storage. Phase 1 remains In Progress and is not Owner-gate accepted.

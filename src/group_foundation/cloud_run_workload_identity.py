@@ -97,3 +97,81 @@ class CloudRunWorkloadCredentialExchange:
             self.audit.record(outcome="denied", internal_subject=internal_subject,
                               reason_code="bootstrap_verification_or_exchange_failed")
             raise
+
+
+class SQLiteCloudRunWorkloadRegistrationStore:
+    """Durable SQLite reference adapter for Owner-provisioned workload bindings.
+
+    The connection lifecycle and transaction ownership remain with the caller.
+    This adapter stores identifiers and status only, never credentials.
+    """
+
+    def __init__(self, connection) -> None:
+        import sqlite3
+        if not isinstance(connection, sqlite3.Connection):
+            raise ValueError("A SQLite connection is required")
+        self.connection = connection
+        self.connection.execute(
+            """CREATE TABLE IF NOT EXISTS cloud_run_workload_registrations (
+                google_issuer TEXT NOT NULL,
+                google_subject TEXT NOT NULL,
+                internal_issuer TEXT NOT NULL,
+                internal_subject TEXT NOT NULL UNIQUE,
+                active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL,
+                PRIMARY KEY (google_issuer, google_subject)
+            )"""
+        )
+
+    @staticmethod
+    def _validate(registration: CloudRunWorkloadRegistration) -> None:
+        if not isinstance(registration, CloudRunWorkloadRegistration):
+            raise ValueError("A Cloud Run workload registration is required")
+        values = (
+            registration.google_issuer, registration.google_subject,
+            registration.internal_issuer, registration.internal_subject,
+        )
+        if any(not isinstance(value, str) or not value.strip() for value in values):
+            raise ValueError("Workload registration identifiers must be non-empty text")
+        if not isinstance(registration.active, bool):
+            raise ValueError("Workload registration active state must be boolean")
+
+    def add(self, registration: CloudRunWorkloadRegistration) -> None:
+        from datetime import datetime, timezone
+        import sqlite3
+        self._validate(registration)
+        try:
+            self.connection.execute(
+                """INSERT INTO cloud_run_workload_registrations
+                   (google_issuer, google_subject, internal_issuer, internal_subject, active, created_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (registration.google_issuer, registration.google_subject,
+                 registration.internal_issuer, registration.internal_subject,
+                 int(registration.active), datetime.now(timezone.utc).isoformat()),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise ValueError("Cloud Run identity or internal workload is already registered") from exc
+
+    def set_active(self, issuer: str, subject: str, active: bool) -> None:
+        if not isinstance(active, bool):
+            raise ValueError("Workload registration active state must be boolean")
+        cursor = self.connection.execute(
+            """UPDATE cloud_run_workload_registrations SET active = ?
+               WHERE google_issuer = ? AND google_subject = ?""",
+            (int(active), issuer, subject),
+        )
+        if cursor.rowcount != 1:
+            raise KeyError("Cloud Run workload registration not found")
+
+    def get(self, issuer: str, subject: str) -> CloudRunWorkloadRegistration | None:
+        row = self.connection.execute(
+            """SELECT google_issuer, google_subject, internal_issuer, internal_subject, active
+               FROM cloud_run_workload_registrations
+               WHERE google_issuer = ? AND google_subject = ?""",
+            (issuer, subject),
+        ).fetchone()
+        if row is None:
+            return None
+        return CloudRunWorkloadRegistration(
+            row[0], row[1], row[2], row[3], bool(row[4]),
+        )

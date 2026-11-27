@@ -32,8 +32,8 @@ The authoritative specifications and decisions are maintained in the ChatGPT Pro
 
 ## Current Execution Baseline
 - Phase 0 — Specification & Governance Lock: Owner accepted; gate closed.
-- Phase 1 — Holding Foundation: initial domain layer and registry application committed on a dedicated work branch; 18 automated tests pass in the isolated development runner.
-- GitHub Actions previously passed the initial 9-test baseline; the latest 18-test increment has been verified in the isolated runner and awaits a refreshed hosted CI result.
+- Phase 1 — Holding Foundation: Owner accepted the gate on 2026-11-27; reference implementation and integrated acceptance evidence are recorded in the phase tracker.
+- Phase 2 — Core Platform Services: in progress. Provider-neutral configuration, event outbox, idempotency, bounded retries, lease expiry and crash recovery are merged; PR and post-merge CI passed.
 - Runtime, database, hosting, AI, search and browser providers: open decisions.
 - No production deployment is claimed.
 

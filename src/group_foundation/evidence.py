@@ -121,11 +121,14 @@ class InMemoryEvidenceContentStore:
 class EvidenceRegistryService:
     def __init__(self, repository: RegistryRepository, content_store: EvidenceContentStore,
                  *, max_bytes: int = 20 * 1024 * 1024,
-                 require_encryption_at_rest: bool = False) -> None:
+                 require_encryption_at_rest: bool = False,
+                 require_retention_enforcement: bool = False) -> None:
         if max_bytes < 1:
             raise ValueError("Evidence size limit must be positive")
         if require_encryption_at_rest and not content_store.capabilities.encryption_at_rest:
             raise ValueError("Configured evidence store does not provide required encryption at rest")
+        if require_retention_enforcement and not content_store.capabilities.retention_enforced:
+            raise ValueError("Configured evidence store does not enforce the required retention policy")
         self.repository = repository
         self.content_store = content_store
         self.max_bytes = max_bytes

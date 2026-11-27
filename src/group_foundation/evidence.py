@@ -32,7 +32,7 @@ class EvidenceStoreCapabilities:
 
 
 class EvidenceContentStore(Protocol):
-    """Tenant-scoped object storage port; metadata remains independently auditable."""
+    """Resource-scoped object storage port; metadata remains independently auditable."""
 
     capabilities: EvidenceStoreCapabilities
 

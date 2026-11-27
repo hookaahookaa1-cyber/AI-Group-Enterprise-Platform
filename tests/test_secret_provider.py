@@ -1,0 +1,122 @@
+import unittest
+
+from group_foundation.errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
+from group_foundation.secrets import (
+    InMemorySecretAccessPolicy,
+    InMemorySecretAuditStore,
+    InMemorySecretStore,
+    SecretAccessContext,
+    SecretAccessService,
+    SecretReference,
+    SecretStorePort,
+    SecretVersionState,
+)
+
+
+class CountingSecretStore(InMemorySecretStore):
+    def __init__(self):
+        super().__init__()
+        self.read_count = 0
+
+    def get_active(self, reference):
+        self.read_count += 1
+        return super().get_active(reference)
+
+
+class SecretProviderBoundaryTests(unittest.TestCase):
+    def setUp(self):
+        self.store = CountingSecretStore()
+        self.policy = InMemorySecretAccessPolicy()
+        self.audit = InMemorySecretAuditStore()
+        self.service = SecretAccessService(self.store, self.policy, self.audit)
+        self.reference = SecretReference("crm/api-token", "business:B-1")
+        self.context = SecretAccessContext("agent:outreach", "business:B-1")
+
+    def test_reference_adapter_satisfies_secret_store_port(self):
+        self.assertIsInstance(self.store, SecretStorePort)
+
+    def test_no_default_permission_and_denial_is_audited_without_secret_material(self):
+        with self.assertRaises(AccessDeniedError):
+            self.service.retrieve_jit(self.context, self.reference)
+        self.assertEqual(1, len(self.audit.events))
+        event = self.audit.events[0]
+        self.assertEqual(("secret.read", "denied"), (event.action, event.outcome))
+        self.assertNotIn("token-value", repr(event))
+
+    def test_secret_is_staged_then_activated_and_retrieved_just_in_time(self):
+        self.policy.grant(
+            self.context.principal_id, self.reference,
+            "secret.write", "secret.activate", "secret.read",
+        )
+        staged = self.service.put_version(self.context, self.reference, b"token-value-1")
+        self.assertEqual(SecretVersionState.STAGED, staged.state)
+        with self.assertRaises(RecordNotFoundError):
+            self.service.retrieve_jit(self.context, self.reference)
+
+        active = self.service.activate_version(self.context, self.reference, staged.version_id)
+        self.assertEqual(SecretVersionState.ACTIVE, active.state)
+        first = self.service.retrieve_jit(self.context, self.reference)
+        second = self.service.retrieve_jit(self.context, self.reference)
+        self.assertEqual(b"token-value-1", first.value)
+        self.assertEqual(first.value, second.value)
+        self.assertEqual(3, self.store.read_count)
+        self.assertIn("value=<redacted>", repr(first))
+        self.assertNotIn("token-value-1", repr(first))
+        self.assertNotIn("token-value-1", repr(self.audit.events))
+        self.assertEqual(
+            ["staged", "not_found", "active", "allowed", "allowed"],
+            [event.outcome for event in self.audit.events],
+        )
+
+    def test_rotation_activates_new_version_before_old_version_is_retired(self):
+        self.policy.grant(
+            self.context.principal_id, self.reference,
+            "secret.write", "secret.activate", "secret.read", "secret.retire",
+        )
+        v1 = self.service.put_version(self.context, self.reference, b"first-secret")
+        self.service.activate_version(self.context, self.reference, v1.version_id)
+        v2 = self.service.put_version(self.context, self.reference, b"second-secret")
+        with self.assertRaises(InvalidRecordError):
+            self.service.retire_version(self.context, self.reference, v1.version_id)
+        self.service.activate_version(self.context, self.reference, v2.version_id)
+        states = {item.version_id: item.state for item in self.store.list_versions(self.reference)}
+        self.assertEqual(SecretVersionState.INACTIVE, states[v1.version_id])
+        retired = self.service.retire_version(self.context, self.reference, v1.version_id)
+        self.assertEqual(SecretVersionState.RETIRED, retired.state)
+        self.assertEqual(b"second-secret", self.service.retrieve_jit(self.context, self.reference).value)
+        with self.assertRaises(InvalidRecordError):
+            self.service.activate_version(self.context, self.reference, v1.version_id)
+
+    def test_secret_reference_is_resource_scoped_even_with_known_secret_id(self):
+        self.policy.grant(
+            self.context.principal_id, self.reference,
+            "secret.write", "secret.activate", "secret.read",
+        )
+        staged = self.service.put_version(self.context, self.reference, b"tenant-one-secret")
+        self.service.activate_version(self.context, self.reference, staged.version_id)
+        other_scope = SecretReference(self.reference.secret_id, "business:B-2")
+        other_context = SecretAccessContext(self.context.principal_id, "business:B-2")
+        with self.assertRaises(AccessDeniedError):
+            self.service.retrieve_jit(other_context, other_scope)
+
+    def test_secret_values_are_never_part_of_audit_records(self):
+        self.policy.grant(
+            self.context.principal_id, self.reference,
+            "secret.write", "secret.activate", "secret.read",
+        )
+        staged = self.service.put_version(self.context, self.reference, b"do-not-log-this")
+        self.service.activate_version(self.context, self.reference, staged.version_id)
+        self.service.retrieve_jit(self.context, self.reference)
+        for event in self.audit.events:
+            self.assertFalse(hasattr(event, "value"))
+            self.assertNotIn("do-not-log-this", repr(event))
+
+    def test_version_listing_requires_explicit_read_permission(self):
+        self.policy.grant(self.context.principal_id, self.reference, "secret.write")
+        with self.assertRaises(AccessDeniedError):
+            self.service.list_versions(self.context, self.reference)
+        self.assertEqual("denied", self.audit.events[-1].outcome)
+
+
+if __name__ == "__main__":
+    unittest.main()

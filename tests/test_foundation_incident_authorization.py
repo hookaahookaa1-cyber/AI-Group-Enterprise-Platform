@@ -98,20 +98,34 @@ class FoundationIncidentAuthorizationTests(unittest.TestCase):
 
     def test_incident_registry_on_separate_database_is_rejected(self):
         import sqlite3
+        import time
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
         from group_foundation.repository import InMemoryRegistryRepository
-        from group_foundation.trusted_identity import TrustedRequestContext, TrustedPrincipal
-        foundation = FoundationApplication(InMemoryRegistryRepository())
-        other = sqlite3.connect(":memory:")
-        incidents = SQLiteIncidentRegistry(other)
-        forged = TrustedRequestContext(
-            TrustedPrincipal("P", "E", "issuer", "subject"), "now", "session",
+
+        repository = InMemoryRegistryRepository()
+        repository.add_employee(Employee("EMP-1", "Employee"))
+        repository.add_identity(PrincipalIdentity("P-1", "EMP-1", status=IdentityStatus.ACTIVE))
+        now = int(time.time())
+        foundation = FoundationApplication(
+            repository, credential_verifier=StubVerifier(VerifiedIdentityClaims(
+                "https://issuer.example", "subject-1", "tia-api",
+                now - 60, now + 3600, now - 30,
+            )), expected_issuer="https://issuer.example", expected_audience="tia-api",
         )
-        with self.assertRaises(AccessDeniedError):
-            foundation.transition_incident_as(
-                forged, incidents, incident_id="INC-1", business_id="B-1",
-                target=IncidentStatus.ACKNOWLEDGED, reason_code="ACKNOWLEDGED",
-            )
-        other.close()
+        foundation.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "subject-1", "P-1", "EMP-1",
+        ))
+        trusted_context = foundation.authenticate("valid-credential")
+        other = sqlite3.connect(":memory:")
+        try:
+            incidents = SQLiteIncidentRegistry(other)
+            with self.assertRaisesRegex(AccessDeniedError, "same durable Foundation database"):
+                foundation.transition_incident_as(
+                    trusted_context, incidents, incident_id="INC-1", business_id="B-1",
+                    target=IncidentStatus.ACKNOWLEDGED, reason_code="ACKNOWLEDGED",
+                )
+        finally:
+            other.close()
 
 
 if __name__ == "__main__":

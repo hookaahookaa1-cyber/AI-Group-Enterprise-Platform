@@ -781,9 +781,22 @@ class AccessController:
 
     def require(self, actor_id: str, permission: str, business_id: str) -> None:
         if business_id not in self.repository.businesses:
+            self.repository.append_audit(AuditEvent(
+                event_id=f"authz-denied:business-not-found:{uuid4().hex}",
+                actor_id=actor_id, action=permission, resource_type="business",
+                resource_id=business_id, scope_key=f"business:{business_id}",
+                outcome="denied", reason="Target business does not exist",
+            ))
             raise RecordNotFoundError(f"Business not found: {business_id}")
         definition = self.repository.permission_catalog.get(permission)
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
+            self.repository.append_audit(AuditEvent(
+                event_id=f"authz-denied:permission-catalogue:{uuid4().hex}",
+                actor_id=actor_id, action=permission, resource_type="business",
+                resource_id=business_id, scope_key=self.scope_key(business_id),
+                outcome="denied",
+                reason="Permission is missing from or inactive in the permission catalogue",
+            ))
             raise AccessDeniedError("Permission is missing from the active permission catalogue")
         if actor_id not in self.repository.employees:
             self.repository.append_audit(AuditEvent(

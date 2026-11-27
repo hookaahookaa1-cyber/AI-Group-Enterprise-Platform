@@ -34,3 +34,15 @@ Raw page bodies are not persisted. A successful check stores a content hash, sou
 The source definitions use a 24-hour check interval and a 48-hour freshness window. These are conservative engineering defaults for the initial research workflow, not provider guarantees or a claim that the sources are already being polled.
 
 Registering source definitions does not create schedules or start a worker. Schedule creation and the supervised runtime cycle remain explicit operations. No general web crawler, provider inference API, credential, paid feed, or model-route activation is included.
+
+
+## One-shot runner
+
+The package exposes `ai-group-model-research` as a one-shot command. It does not run a background loop.
+
+- Set `AI_GROUP_DATABASE_PATH` to the persistent platform SQLite database.
+- Run `ai-group-model-research` to register source definitions and recurring schedules without making HTTP requests.
+- A supervised scheduler may invoke `AI_GROUP_MODEL_RESEARCH_ENABLED=true ai-group-model-research --execute` to execute one bounded due-work cycle.
+- The command exits after one cycle. An OS scheduler or process supervisor controls repetition, logging, restart, and alerting.
+
+The execute gate is intentionally separate from source registration. No command was run against a production database as part of this change.

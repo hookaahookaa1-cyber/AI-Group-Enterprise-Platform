@@ -22,3 +22,6 @@ where = ["src"]
 test = [
     "httpx>=0.27,<1",
 ]
+
+[project.scripts]
+ai-group-model-research = "ai_group_platform.model_research_runner:main"

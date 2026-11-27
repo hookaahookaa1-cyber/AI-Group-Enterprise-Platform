@@ -10,7 +10,8 @@
 3. Delivery controls: business-scoped idempotency, atomic claims, state-checked acknowledgements, bounded exponential retry, lease recovery and dead-letter transition.
 4. One-shot scheduling: future-dated events remain pending until due; pending events can be cancelled before claim. Recurring schedules and cron semantics are not implemented.
 5. Backup and restore: local SQLite reference backup/restore with integrity and checksum verification; no encryption or remote retention.
-6. Later slices: service/API layer, recurring scheduler/misfire policy, health/metrics/alerts, production document storage, and recovery tests.
+6. Observability primitives: in-process health/readiness aggregation and low-cardinality metrics registry; no exporter or alert delivery.
+7. Later slices: service/API layer, recurring scheduler/misfire policy, alert routing, production document storage, and recovery tests.
 
 ## Current implementation boundaries
 - SQLite outbox is a development/reference adapter, not a production database decision.
@@ -40,3 +41,10 @@
 - Local SQLite snapshots use the SQLite backup API, integrity checks, SHA-256 verification, restrictive local file permissions, and atomic no-overwrite publication.
 - Restore verifies the expected checksum and SQLite integrity before publishing a new destination file.
 - This adapter is not encrypted, not remote, does not define retention, and is not a production disaster-recovery service. RTO/RPO remain undefined pending BIA and measured recovery tests.
+
+
+## Health and Metrics Reference Primitives
+- Health snapshots distinguish critical readiness dependencies from optional degraded services.
+- Health records accept bounded reason codes only; arbitrary diagnostic payloads are not retained.
+- In-process metrics support counters, gauges and simple observation aggregates with an allowlist of low-cardinality label keys.
+- These are process-local primitives, not persistent monitoring, telemetry export, alert routing, or an availability guarantee.

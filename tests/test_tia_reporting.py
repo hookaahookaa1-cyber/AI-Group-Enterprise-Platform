@@ -18,6 +18,7 @@ from tia.evidence import EvidenceItem, EvidencePolarity, SQLiteTIAEvidenceReposi
 from tia.offers import Offer, SQLiteOfferRepository
 from tia.outreach import RFQDraft, SQLiteRFQRepository
 from tia.reporting import TIAReportService, SQLiteTIAReportRepository
+from tia.requests.sqlite_repository import TradeRequestNotFound
 from tia.requests import (
     BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest,
 )
@@ -226,7 +227,7 @@ class TIAReportServiceTests(unittest.TestCase):
             self.reports.get_for_business(report.report_id, business_id="BUS-OTHER")
 
     def test_report_service_does_not_mix_other_business_data(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(TradeRequestNotFound):
             self.service.generate(
                 request_id=self.request.request_id,
                 business_id="BUS-OTHER",

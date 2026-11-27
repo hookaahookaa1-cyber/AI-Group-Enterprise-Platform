@@ -646,6 +646,10 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         super().add_evidence_record(record)
 
     def update_evidence_record(self, record: EvidenceRecord) -> None:
+        current = self.evidence_records.get(record.evidence_id)
+        if current is None:
+            raise RecordNotFoundError(f"Evidence record not found: {record.evidence_id}")
+        self._validate_evidence_record_update(current, record)
         cursor = self._connection.execute(
             """UPDATE evidence_records SET status = ?, verified_at = ?,
                verification_note = ? WHERE evidence_id = ?""",

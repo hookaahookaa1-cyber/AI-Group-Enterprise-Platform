@@ -28,16 +28,17 @@ class FileSystemEvidenceContentStore:
     def __init__(self, root: str | Path) -> None:
         root_path = Path(root).expanduser()
         self.root = root_path.resolve()
-        try:
-            parent_mode = self.root.parent.stat().st_mode
-        except FileNotFoundError as error:
-            raise InvalidRecordError(
-                "Evidence root parent must already exist and be trusted"
-            ) from error
-        if parent_mode & 0o022 and not parent_mode & stat.S_ISVTX:
-            raise InvalidRecordError(
-                "Evidence root must be beneath a parent that is not writable by untrusted users"
-            )
+        for ancestor in (self.root.parent, *self.root.parent.parents):
+            try:
+                ancestor_mode = ancestor.stat().st_mode
+            except FileNotFoundError as error:
+                raise InvalidRecordError(
+                    "Evidence root ancestors must already exist and be trusted"
+                ) from error
+            if ancestor_mode & 0o022 and not ancestor_mode & stat.S_ISVTX:
+                raise InvalidRecordError(
+                    "Evidence root must not be beneath an ancestor writable by untrusted users"
+                )
         self.root.mkdir(mode=0o700, exist_ok=True)
         directory_flag = getattr(os, "O_DIRECTORY", 0)
         self._dir_flags = os.O_RDONLY | directory_flag

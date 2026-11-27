@@ -106,19 +106,23 @@ class FoundationApplication:
             raise AccessDeniedError("Trusted principal is not linked to an Active registered workforce identity")
         if context.session_id is None or context.expires_at is None:
             raise AccessDeniedError('Authentication boundary did not issue a bounded session')
-        self.sessions.create(IdentitySession(
-            session_id=context.session_id, principal_id=principal.principal_id,
-            employee_id=principal.employee_id, issuer=principal.issuer,
-            subject=principal.subject, authenticated_at=context.authenticated_at,
-            expires_at=context.expires_at,
-        ))
         from .repository import AuditEvent
-        self.repository.append_audit(AuditEvent(
-            event_id=f"audit:authentication:success:{uuid4().hex}",
-            actor_id=principal.employee_id, action="identity.authentication.success",
-            resource_type="identity_session", resource_id=context.session_id,
-            scope_key=f"employee:{principal.employee_id}", outcome="authenticated",
-        ))
+        # Session creation and its success audit record are one durable operation.
+        # SQLite rolls both back if either write fails; the in-memory adapter is
+        # explicitly non-durable and does not claim transactional rollback.
+        with self.repository.transaction():
+            self.sessions.create(IdentitySession(
+                session_id=context.session_id, principal_id=principal.principal_id,
+                employee_id=principal.employee_id, issuer=principal.issuer,
+                subject=principal.subject, authenticated_at=context.authenticated_at,
+                expires_at=context.expires_at,
+            ))
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:authentication:success:{uuid4().hex}",
+                actor_id=principal.employee_id, action="identity.authentication.success",
+                resource_type="identity_session", resource_id=context.session_id,
+                scope_key=f"employee:{principal.employee_id}", outcome="authenticated",
+            ))
         self._issued_contexts[id(context)] = context
         return context
 

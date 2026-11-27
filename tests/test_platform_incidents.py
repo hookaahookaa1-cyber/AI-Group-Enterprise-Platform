@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from ai_group_platform.health import HealthRegistry, HealthState
 from ai_group_platform.incidents import (
-    HealthIncidentBridge, IncidentSeverity, IncidentStatus,
+    HealthIncidentBridge, IncidentNotFound, IncidentSeverity, IncidentStatus,
     InvalidIncidentTransition, SQLiteIncidentRegistry,
 )
 
@@ -75,7 +75,7 @@ class IncidentRegistryTests(unittest.TestCase):
                 target=IncidentStatus.CLOSED, actor_id="EMP-OPS",
                 reason_code="CLOSE_TOO_EARLY",
             )
-        with self.assertRaises(Exception):
+        with self.assertRaises(IncidentNotFound):
             self.registry.get(incident.incident_id, business_id="BUS-OTHER")
         with self.assertRaises(ValueError):
             self.registry.transition(
@@ -99,6 +99,32 @@ class IncidentRegistryTests(unittest.TestCase):
         self.assertEqual(first[0].severity, IncidentSeverity.CRITICAL)
         self.assertEqual(first[1].severity, IncidentSeverity.MEDIUM)
         self.assertEqual(len(self.registry.list_active(business_id="BUS-001")), 2)
+
+    def test_runtime_records_deduplicated_outbox_health_incident(self):
+        from ai_group_platform.contracts import EventContract, EventContractRegistry, JsonKind
+        from ai_group_platform.events import EventEnvelope
+        from ai_group_platform.runtime import PlatformRuntime, RuntimeOptions
+
+        connection = sqlite3.connect(":memory:")
+        try:
+            contracts = EventContractRegistry()
+            contracts.register(EventContract("incident.test", 1, {"task": JsonKind.STRING}))
+            runtime = PlatformRuntime(
+                connection, consumer_name="incident-runtime", contracts=contracts,
+                handlers={}, options=RuntimeOptions(
+                    outbox_warning_pending=0, outbox_critical_pending=1,
+                ),
+            )
+            event = EventEnvelope("incident.test", "TIA", {"task": "pending"}, "incident-correlation")
+            runtime.publish(event, idempotency_key="incident-pending-1")
+            first = runtime.record_health_incidents("BUS-001")
+            second = runtime.record_health_incidents("BUS-001")
+            self.assertEqual(len(first), 1)
+            self.assertEqual(len(second), 1)
+            self.assertEqual(first[0].incident_id, second[0].incident_id)
+            self.assertEqual(first[0].severity, IncidentSeverity.CRITICAL)
+        finally:
+            connection.close()
 
 
 if __name__ == "__main__":

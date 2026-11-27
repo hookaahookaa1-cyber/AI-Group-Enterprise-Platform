@@ -56,6 +56,7 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
         self.add_request(scope_key="business:BUS-OTHER")
         self.assertFalse(self.verifier(self.policy))
         self.repository.approval_requests.clear()
+        self.repository.approvals.clear()
         self.add_request(action="provider_usage:OTHER:classification")
         self.assertFalse(self.verifier(self.policy))
         self.repository.approval_requests.clear()

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from decimal import Decimal
 
 from group_foundation.models import Scope
 
@@ -117,7 +118,7 @@ class SQLiteCommercialAnalysisRepository:
                 cost_components=tuple(
                     CostComponent(
                         component["key"],
-                        __import__("decimal").Decimal(component["amount_per_tonne"]),
+                        Decimal(component["amount_per_tonne"]),
                         component["currency"],
                         __import__("decimal").Decimal(component["fx_rate_to_base"]),
                     )

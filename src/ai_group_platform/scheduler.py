@@ -60,6 +60,9 @@ class RecurringScheduler:
             raise ValueError("publisher is required")
         self.publisher = publisher
         self.store = schedule_store or SQLiteRecurringScheduleStore(publisher.outbox.db)
+        # Transitional compatibility for existing SQLite health probes and
+        # scheduling helpers. New scheduler logic uses the store port only.
+        self.db = getattr(self.store, "db", None)
         self.transaction_boundary = transaction_boundary or SQLiteTransactionBoundary(publisher.outbox)
         if isinstance(self.store, SQLiteRecurringScheduleStore) and self.store.db is not publisher.outbox.db:
             raise ValueError("SQLite schedule store must share the outbox connection")

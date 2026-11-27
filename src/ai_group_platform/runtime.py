@@ -7,6 +7,7 @@ from .contracts import EventContractRegistry
 from .events import EventEnvelope, SQLiteEventOutbox
 from .health import HealthRegistry, MetricRegistry
 from .inbox import SQLiteConsumerInbox
+from .consumer_uow import SQLiteConsumerUnitOfWorkFactory
 from .probes import SQLiteOutboxHealthProbe
 from .scheduler_probe import SQLiteSchedulerHealthProbe
 from .publisher import ContractAwarePublisher
@@ -44,6 +45,7 @@ class PlatformRuntime:
     The caller owns the connection lifecycle. This class does not start threads,
     open network listeners, load credentials, or select external providers.
     """
+
     def __init__(self,connection: sqlite3.Connection,*,consumer_name: str,
                  contracts: EventContractRegistry,handlers: Mapping[str,EventHandler],
                  options: RuntimeOptions|None=None,
@@ -65,7 +67,13 @@ class PlatformRuntime:
             base_backoff_seconds=self.options.base_backoff_seconds,
             lease_seconds=self.options.lease_seconds
         )
-        self.inbox=SQLiteConsumerInbox(connection)
+        self.model_research_sources=SQLiteModelResearchSourceRegistry(connection)
+        self.consumer_unit_of_work_factory=SQLiteConsumerUnitOfWorkFactory(
+            connection,repositories={"model_research_sources":self.model_research_sources}
+        )
+        self.inbox=SQLiteConsumerInbox(
+            connection,unit_of_work_factory=self.consumer_unit_of_work_factory
+        )
         self.publisher=ContractAwarePublisher(contracts,self.outbox)
         self.worker=EventWorker(consumer_name,self.outbox,self.inbox,handlers,metrics=self.metrics)
         self.scheduler=SQLiteRecurringScheduler(self.publisher)
@@ -87,7 +95,7 @@ class PlatformRuntime:
         self.model_configurations=SQLiteModelConfigurationStore(connection)
         self.model_catalog=SQLiteModelCandidateCatalog(connection)
         self.model_evaluation_reports=SQLiteModelEvaluationReportStore(connection)
-        self.model_research_sources=SQLiteModelResearchSourceRegistry(connection)
+        self.model_research_sources=self.model_research_sources
         self._model_research_handler=None
         self.usage_guard=SQLiteProviderUsageGuard(
             connection, approval_verifier=usage_approval_verifier,
@@ -99,12 +107,7 @@ class PlatformRuntime:
         contracts: EventContractRegistry, handlers: Mapping[str, EventHandler],
         foundation_application, options: RuntimeOptions | None = None,
     ):
-        """Compose the runtime with a Foundation app on the exact same durable DB.
-
-        This is the safe production composition path for paid-use authorization.
-        In-memory Foundation repositories and separate database connections are
-        rejected so approval checks cannot silently read a different authority store.
-        """
+        """Compose the runtime with a Foundation app on the exact same durable DB."""
         repository = getattr(foundation_application, "repository", None)
         if repository is None or getattr(repository, "connection", None) is not connection:
             raise ValueError(
@@ -132,7 +135,7 @@ class PlatformRuntime:
         if self._model_research_handler is not None:
             raise ValueError("model research checker is already configured")
         register_model_research_event_contract(self.contracts)
-        handler=ModelResearchSourceCheckHandler(self.model_research_sources,checker)
+        handler=ModelResearchSourceCheckHandler(checker)
         handlers=dict(self.worker.handlers)
         handlers[MODEL_RESEARCH_SOURCE_CHECK_EVENT]=handler
         self.worker=EventWorker(

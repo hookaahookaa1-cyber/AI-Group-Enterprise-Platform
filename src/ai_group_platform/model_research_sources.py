@@ -139,8 +139,11 @@ class ModelResearchObservation:
             self.http_status is None or not 200 <= self.http_status < 300
         ):
             raise ValueError("successful observations require a 2xx HTTP status")
-        if self.outcome == ObservationOutcome.NOT_MODIFIED and self.http_status != 304:
-            raise ValueError("not_modified observations require HTTP 304")
+        if self.outcome == ObservationOutcome.NOT_MODIFIED:
+            if self.http_status != 304:
+                raise ValueError("not_modified observations require HTTP 304")
+            if not self.etag and not self.last_modified:
+                raise ValueError("not_modified observations require an ETag or Last-Modified validator")
         facts = dict(self.facts or {})
         try:
             encoded = json.dumps(facts, sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -334,6 +337,15 @@ class SQLiteModelResearchSourceRegistry:
         if not isinstance(observation, ModelResearchObservation):
             raise TypeError("observation must be a ModelResearchObservation")
         self.get_current_source(observation.source_id)
+        if observation.outcome == ObservationOutcome.NOT_MODIFIED:
+            prior_success = self.db.execute(
+                "SELECT 1 FROM ai_model_research_observations "
+                "WHERE source_id=? AND outcome IN (?,?) LIMIT 1",
+                (observation.source_id, ObservationOutcome.SUCCESS.value,
+                 ObservationOutcome.NOT_MODIFIED.value),
+            ).fetchone()
+            if prior_success is None:
+                raise ValueError("HTTP 304 requires a previously stored successful source observation")
         encoded = _observation_encode(observation)
         self.db.execute(
             "INSERT INTO ai_model_research_observations VALUES (?,?,?,?,?,?)",

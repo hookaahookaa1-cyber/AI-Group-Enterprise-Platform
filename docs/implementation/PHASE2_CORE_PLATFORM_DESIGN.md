@@ -12,17 +12,18 @@
 
 ## Current implementation boundaries
 - SQLite outbox is a development/reference adapter, not a production database decision.
-- No background worker, distributed lease, multi-process delivery guarantee, broker, or scheduler is implemented by this slice.
-- Claimed events remain IN_FLIGHT until acknowledged or explicitly retried; crash lease expiry/recovery is required before production use.
+- No background worker, distributed broker, multi-process production guarantee, or scheduler is implemented by this slice.
+- Reference outbox claims use lease tokens and expiry; expired claims recover through bounded retry/dead-letter handling. This is not a substitute for a production distributed queue.
 - Payloads must be JSON-compatible. Credentials and secret values must not be placed in event payloads.
 - Idempotency uniqueness is scoped to the pair (business_id, idempotency_key); callers must select keys that identify the intended operation.
+- A caller can include business writes and outbox publication in one SQLite transaction using the outbox transaction context and publish(commit=False).
 - Retry stores a short error code, not raw exception text or sensitive payloads.
 
 ## Acceptance evidence planned
 - Invalid/missing typed configuration fails closed; secret references redact representations.
 - Duplicate publication is rejected within a business but the same key is allowed in another business.
 - Claims, acknowledgements and retry transitions are state-checked; exhausted events enter dead-letter state.
-- File-backed SQLite restart persistence will be tested in a later integration batch.
+- File-backed SQLite restart persistence and transaction rollback/commit behavior are covered by integration tests.
 
 ## Open implementation work
 - Claim lease/visibility timeout and recovery after worker crash.

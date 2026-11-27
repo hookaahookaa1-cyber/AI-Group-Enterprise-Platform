@@ -15,6 +15,22 @@ class EventOutboxTests(unittest.TestCase):
         self.outbox.publish(self.event,idempotency_key='k'); first=self.outbox.claim(now=self.now)[0]; self.assertFalse(self.outbox.acknowledge(self.event.event_id,first.claim_token,now=self.now+timedelta(seconds=11))); self.assertEqual(self.outbox.claim(now=self.now+timedelta(seconds=11)),[]); self.assertEqual(self.outbox.get(self.event.event_id).status,EventStatus.PENDING); second=self.outbox.claim(now=self.now+timedelta(seconds=13))[0]; self.assertNotEqual(first.claim_token,second.claim_token); self.assertFalse(self.outbox.acknowledge(self.event.event_id,first.claim_token)); self.assertTrue(self.outbox.acknowledge(self.event.event_id,second.claim_token))
     def test_expired_claim_exhaustion_moves_to_dead_letter(self):
         self.outbox.publish(self.event,idempotency_key='k'); self.outbox.claim(now=self.now); self.outbox.claim(now=self.now+timedelta(seconds=11)); self.outbox.claim(now=self.now+timedelta(seconds=13)); self.outbox.claim(now=self.now+timedelta(seconds=24)); self.outbox.claim(now=self.now+timedelta(seconds=28)); self.outbox.claim(now=self.now+timedelta(seconds=39)); self.assertEqual(self.outbox.get(self.event.event_id).status,EventStatus.DEAD_LETTER)
+    def test_business_write_and_outbox_publish_share_transaction(self):
+        self.db.execute('CREATE TABLE business_records(record_id TEXT PRIMARY KEY)'); self.db.commit()
+        with self.outbox.transaction():
+            self.db.execute('INSERT INTO business_records VALUES(?)',('BIZ-1',))
+            self.outbox.publish(self.event,idempotency_key='atomic:1',commit=False)
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM business_records').fetchone()[0],1)
+        self.assertEqual(self.outbox.get(self.event.event_id).status,EventStatus.PENDING)
+    def test_business_rollback_also_rolls_back_outbox_event(self):
+        self.db.execute('CREATE TABLE business_records(record_id TEXT PRIMARY KEY)'); self.db.commit()
+        with self.assertRaises(RuntimeError):
+            with self.outbox.transaction():
+                self.db.execute('INSERT INTO business_records VALUES(?)',('BIZ-2',))
+                self.outbox.publish(self.event,idempotency_key='atomic:rollback',commit=False)
+                raise RuntimeError('rollback test')
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM business_records').fetchone()[0],0)
+        self.assertIsNone(self.outbox.get(self.event.event_id))
     def test_rejects_naive_time_and_non_json_payload(self):
         with self.assertRaises(ValueError): EventEnvelope('x','b',{},'c',occurred_at=datetime(2026,1,1))
         with self.assertRaises(TypeError): EventEnvelope('x','b',{'bad':object()},'c')

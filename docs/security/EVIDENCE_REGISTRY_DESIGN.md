@@ -41,3 +41,23 @@ Provide a provider-neutral metadata registry for evidence attached to approval r
 - A stale `INTEGRITY_VERIFIED` metadata status is not trusted by itself. If content changed after the previous check, the record is updated to `INTEGRITY_FAILED`, an audit event is emitted, and the workflow transition is denied.
 - If no content-store adapter/live verifier is configured, registered evidence cannot pass approval workflow gates. Legacy opaque external references retain their existing compatibility treatment.
 - This is a live byte-integrity check only; it still does not establish authenticity, legal validity, malware absence or truth.
+
+
+## Evidence Access Audit — Phase 1 Follow-up
+
+- Trusted metadata inspection and integrity-verification entry points now emit distinct audit events for allowed and denied attempts, including missing-record lookups.
+- Audit events identify the authenticated workforce employee and evidence record, preserve the resource scope where known, and do not include file bytes, credentials, tokens or external identity subjects.
+- Integrity verification produces both an access-attempt event and the existing integrity-result event.
+- This increment does not add a content-download endpoint or expand evidence visibility beyond the uploader and enrolled Owner.
+
+## Retention and Disposition — Owner Decision Required
+
+The current implementation deliberately has no automatic evidence expiry, deletion, archival duration or legal-hold policy. No retention period is inferred from the evidence type or linked business resource.
+
+Before implementing retention automation, the Owner must approve:
+- retention periods by evidence/resource category and the event from which each period is measured;
+- legal, contractual, dispute and investigation hold rules, including who may place and release a hold;
+- disposition authority, approval requirements, audit retention and treatment of evidence referenced by pending or completed approval workflows;
+- whether disposition means logical inactivation, archival, cryptographic erasure or physical deletion, and the required proof of completion.
+
+Until those decisions are approved, evidence metadata and audit history remain non-deletable through the application, and no scheduled purge or storage deletion workflow is provided. Production content storage must separately define immutability/versioning, backup expiry and recoverability controls. The in-memory adapter remains development/test only.

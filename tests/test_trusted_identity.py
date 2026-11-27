@@ -452,6 +452,36 @@ class TrustedEvidenceAccessAuditTests(unittest.TestCase):
         self.assertEqual("evidence.integrity_verify", integrity_event.action)
         self.assertEqual("denied", integrity_event.outcome)
 
+        import time
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
+        self.repo.add_employee(Employee("EMP-OWNER-EVIDENCE", "Evidence Owner"))
+        self.repo.add_identity(PrincipalIdentity(
+            "OWNER", "EMP-OWNER-EVIDENCE", status=IdentityStatus.ACTIVE,
+        ))
+        now = int(time.time())
+        owner_app = FoundationApplication(
+            self.repo,
+            credential_verifier=StubVerifier(VerifiedIdentityClaims(
+                "https://issuer.example", "owner-evidence-subject", "tia-api",
+                now - 30, now + 3600, now - 10,
+            )),
+            expected_issuer="https://issuer.example",
+            expected_audience="tia-api",
+            evidence_content_store=self.store,
+        )
+        owner_app.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "owner-evidence-subject",
+            "OWNER", "EMP-OWNER-EVIDENCE",
+        ))
+        owner_context = owner_app.authenticate("owner-evidence-credential")
+        self.assertEqual(
+            record.evidence_id,
+            owner_app.get_evidence_as(owner_context, record.evidence_id).evidence_id,
+        )
+        self.assertEqual("allowed", self.repo.audit_events[-1].outcome)
+
 
 class AuditHistoryAccessAuditTests(unittest.TestCase):
     def setUp(self):

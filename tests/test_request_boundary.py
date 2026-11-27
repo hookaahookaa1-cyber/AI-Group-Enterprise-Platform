@@ -164,6 +164,46 @@ class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
         self.assertEqual(1, len(events))
         self.assertEqual("request-7:trace", events[0].correlation_id)
 
+    def test_trusted_request_cannot_cross_business_assignment_scope(self):
+        from group_foundation.models import (
+            AssignmentStatus, Business, Company, Group, Scope,
+        )
+        from permission_fixtures import seed_permission_catalogue
+
+        self.app.create_group("G-SCOPE", "Scope Group")
+        self.app.create_company("C-SCOPE", "G-SCOPE", "Scope Company")
+        self.app.create_business("B-SCOPE-A", "G-SCOPE", "C-SCOPE", "Business A")
+        self.app.create_business("B-SCOPE-B", "G-SCOPE", "C-SCOPE", "Business B")
+        seed_permission_catalogue(self.app)
+        self.app.create_role("R-SCOPE-7", "Scoped Role", None)
+        self.app.create_assignment(
+            "ASN-SCOPE-7", "EMP-7", "R-SCOPE-7",
+            Scope("G-SCOPE", "C-SCOPE", "B-SCOPE-A"),
+            AssignmentStatus.ASSIGNED,
+        )
+        self.app.grant_role_permission(
+            mapping_id="RPM-SCOPE-7", role_id="R-SCOPE-7",
+            permission="business:read", scope=Scope("G-SCOPE"),
+            approved_by="OWNER",
+        )
+        self.app.grant_business_access(
+            grant_id="GR-SCOPE-7", subject_id="EMP-7",
+            permission="business:read", business_id="B-SCOPE-A",
+            approved_by="OWNER",
+        )
+
+        request = self.guard.authenticate("integration-test-credential")
+        with self.guard.bind(request) as trusted_context:
+            self.app.check_business_access_as(
+                trusted_context, permission="business:read",
+                business_id="B-SCOPE-A",
+            )
+            with self.assertRaises(AccessDeniedError):
+                self.app.check_business_access_as(
+                    trusted_context, permission="business:read",
+                    business_id="B-SCOPE-B",
+                )
+
     def test_revoked_session_cannot_reenter_protected_request_boundary(self):
         request = self.guard.authenticate("integration-test-credential")
         with self.guard.bind(request) as trusted_context:

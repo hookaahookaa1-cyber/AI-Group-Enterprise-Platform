@@ -241,13 +241,14 @@ class FileSystemEvidenceContentStore:
     def list_scoped(self, scope_key: str, *, prefix: str, limit: int = 100) -> tuple[EvidenceObjectMetadata, ...]:
         if not isinstance(prefix, str) or not prefix or not prefix.endswith("/") or "\x00" in prefix or "\\" in prefix:
             raise InvalidRecordError("Evidence object list prefix must be a safe directory path ending in '/'")
+        scope_parts = self._scope_parts(scope_key)
         scope_key = scope_key.strip()
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
             raise InvalidRecordError("Evidence object list limit must be between 1 and 500")
         prefix_path = PurePosixPath(prefix.rstrip("/"))
         if prefix_path.is_absolute() or not prefix_path.parts or any(part in {"", ".", ".."} for part in prefix_path.parts):
             raise InvalidRecordError("Evidence object list prefix must be a safe relative path")
-        list_parts = (*self._scope_parts(scope_key), *prefix_path.parts, "__list__")
+        list_parts = (*scope_parts, *prefix_path.parts, "__list__")
         try:
             parent_fd, _ = self._open_parent(list_parts, create=False)
         except FileNotFoundError:

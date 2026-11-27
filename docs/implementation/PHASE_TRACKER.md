@@ -864,3 +864,9 @@ These are local/reference implementation results, not production acceptance. The
 
 - Governed provider execution now rejects an existing idempotency reservation before invoking the provider again; ambiguous timeouts/meter failures require reconciliation rather than blind replay.
 - Usage settlement that exceeds reserved units or cost is persisted as RECONCILIATION_REQUIRED with actual measured units/cost. These actual values count against future quota/spend reservations, preventing the reservation ceiling from understating a known overrun.
+
+
+### Phase 6 — provider execution and incident authorization hardening
+
+- PR #131: Foundation-authenticated incident lifecycle transitions require active Business-scoped `incident:manage` permission and an Owner-approved role-permission mapping; actor identity is derived from the trusted context. CI: 422 tests passed.
+- PR #133: Governed provider execution refuses idempotent replays before invoking the provider and persists known unit/cost overruns as `RECONCILIATION_REQUIRED`, counting actual usage against future limits. CI: 424 tests passed.

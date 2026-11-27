@@ -81,6 +81,35 @@ class PlatformRuntime:
             connection, approval_verifier=usage_approval_verifier,
         )
 
+    @classmethod
+    def with_foundation(
+        cls, connection: sqlite3.Connection, *, consumer_name: str,
+        contracts: EventContractRegistry, handlers: Mapping[str, EventHandler],
+        foundation_application, options: RuntimeOptions | None = None,
+    ):
+        """Compose the runtime with a Foundation app on the exact same durable DB.
+
+        This is the safe production composition path for paid-use authorization.
+        In-memory Foundation repositories and separate database connections are
+        rejected so approval checks cannot silently read a different authority store.
+        """
+        repository = getattr(foundation_application, "repository", None)
+        if repository is None or getattr(repository, "connection", None) is not connection:
+            raise ValueError(
+                "FoundationApplication must use the exact same SQLite connection as PlatformRuntime"
+            )
+        access = getattr(foundation_application, "access", None)
+        owner_id = getattr(access, "owner_id", None)
+        if not isinstance(owner_id, str) or not owner_id.strip():
+            raise ValueError("FoundationApplication must expose a configured Owner principal")
+        from group_foundation.usage_approval import FoundationProviderUsageApprovalVerifier
+        verifier = FoundationProviderUsageApprovalVerifier(repository, owner_id=owner_id)
+        return cls(
+            connection, consumer_name=consumer_name, contracts=contracts,
+            handlers=handlers, options=options,
+            usage_approval_verifier=verifier,
+        )
+
     def publish(self,envelope: EventEnvelope,*,idempotency_key: str,available_at=None,commit=True):
         return self.publisher.publish(envelope,idempotency_key=idempotency_key,available_at=available_at,commit=commit)
 

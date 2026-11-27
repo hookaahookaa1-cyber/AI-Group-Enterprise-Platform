@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import re
 
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -40,7 +41,8 @@ def create_google_auth_router(login_service) -> APIRouter:
             now = int(datetime.now(timezone.utc).timestamp())
             if (
                 not isinstance(context.session_id, str)
-                or not context.session_id
+                or re.fullmatch(r"[a-f0-9]{32}", context.session_id) is None
+                or isinstance(context.expires_at, bool)
                 or not isinstance(context.expires_at, int)
                 or context.expires_at <= now
             ):

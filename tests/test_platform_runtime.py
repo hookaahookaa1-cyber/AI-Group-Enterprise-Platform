@@ -5,6 +5,7 @@ from ai_group_platform.contracts import EventContract,EventContractRegistry,Json
 from ai_group_platform.events import EventEnvelope,EventStatus
 from ai_group_platform.runtime import PlatformRuntime,RuntimeOptions
 from ai_group_platform.scheduler import RecurringSchedule,MisfirePolicy
+from ai_group_platform.usage import SQLiteProviderUsageGuard
 
 class PlatformRuntimeTests(unittest.TestCase):
     def setUp(self):
@@ -63,6 +64,7 @@ class PlatformRuntimeTests(unittest.TestCase):
         self.assertIs(self.runtime.outbox.db,self.db)
         self.assertIs(self.runtime.inbox.db,self.db)
         self.assertIs(self.runtime.scheduler.db,self.db)
+        self.assertIsInstance(self.runtime.usage_guard,SQLiteProviderUsageGuard)
     def test_metrics_can_be_disabled_without_disabling_health(self):
         self.db.close()
         other=sqlite3.connect(":memory:")

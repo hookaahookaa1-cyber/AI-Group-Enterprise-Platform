@@ -37,6 +37,12 @@ class FileSystemEvidenceContentStore:
             raise InvalidRecordError("Platform lacks required descriptor-relative filesystem operations")
         self._root_fd = os.open(self.root, self._dir_flags | self._nofollow)
         self._closed = False
+        try:
+            self._validate_private_directory(self._root_fd)
+        except Exception:
+            os.close(self._root_fd)
+            self._closed = True
+            raise
 
     def close(self) -> None:
         """Release the pinned root directory descriptor."""
@@ -65,6 +71,16 @@ class FileSystemEvidenceContentStore:
             raise InvalidRecordError("Evidence storage key must not escape the configured root")
         return key.parts
 
+    @staticmethod
+    def _validate_private_directory(directory_fd: int) -> None:
+        metadata = os.fstat(directory_fd)
+        if not stat.S_ISDIR(metadata.st_mode):
+            raise InvalidRecordError("Evidence storage path component is not a directory")
+        if metadata.st_uid != os.geteuid() or metadata.st_mode & 0o077:
+            raise InvalidRecordError(
+                "Evidence storage directories must be owned by the service user and private (mode 0700)"
+            )
+
     def _open_parent(self, parts: tuple[str, ...], *, create: bool) -> tuple[int, str]:
         if self._closed:
             raise InvalidRecordError("Evidence content store is closed")
@@ -87,6 +103,11 @@ class FileSystemEvidenceContentStore:
                         raise InvalidRecordError(
                             "Evidence storage path contains a linked or non-directory component"
                         ) from error
+                    raise
+                try:
+                    self._validate_private_directory(next_fd)
+                except Exception:
+                    os.close(next_fd)
                     raise
                 os.close(current_fd)
                 current_fd = next_fd

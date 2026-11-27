@@ -40,7 +40,7 @@ class TelegramUpdateAdapterTests(unittest.TestCase):
             TelegramUpdateAdapter.normalize(message)
 
     def test_non_command_and_malformed_update_are_rejected(self):
-        for text in ("hello", "/bad command !", ""):
+        for text in ("hello", "/bad!command", ""):
             message = TelegramIncomingMessage(
                 update_id=12347,
                 paired_actor_ref="paired-actor:EMP-005",

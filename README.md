@@ -65,6 +65,7 @@ PR #118 adds a software-level acceptance scenario spanning the trusted request-t
 - Live FX, freight, insurance, tax/duty and customs data sources.
 - Email/Telegram/WhatsApp transport, RFQ dispatch and external message/offer ingestion.
 - Operational acceptance with real, authorized business data and end-to-end evidence.
+- Provider quota/spend guard exists as a local reference component; it is not yet wired to live provider adapters or Foundation Owner approval verification.
 
 No production deployment, live commercial discovery, outbound message, binding commercial commitment, paid service activation or external provider billing is claimed or authorized by the reference implementation.
 

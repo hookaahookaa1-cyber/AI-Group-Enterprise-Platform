@@ -68,6 +68,18 @@ class EvidenceRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             EvidenceRegistryService(self.repository, self.store, require_retention_enforcement=True)
 
+    def test_foundation_composition_can_require_storage_security_capabilities(self):
+        with self.assertRaises(ValueError):
+            FoundationApplication(
+                self.repository, evidence_content_store=self.store,
+                evidence_require_encryption_at_rest=True,
+            )
+        with self.assertRaises(ValueError):
+            FoundationApplication(
+                self.repository, evidence_content_store=self.store,
+                evidence_require_retention_enforcement=True,
+            )
+
     def test_register_records_digest_and_starts_unverified(self):
         record = self.service.register(
             evidence_id="EV-1", resource_type="business",

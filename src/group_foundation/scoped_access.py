@@ -76,6 +76,13 @@ class ScopedAccessMixin:
                 return True
         return False
 
+    def require_active_assignment_scope(self, employee_id: str, scope: Scope) -> None:
+        if not isinstance(scope, Scope) or not self._scope_exists(scope):
+            raise RecordNotFoundError("Requested Group/Company/Business scope was not found")
+        if employee_id not in self.repository.employees or not self._active_assignment_covers_scope(employee_id, scope):
+            self._audit_scope_denial(employee_id, "assignment.scope", scope, "No active workforce assignment covers the requested scope")
+            raise AccessDeniedError("Employee has no active assignment covering this scope")
+
     def _role_permission_covers_scope(self, actor_id: str, permission: str, scope: Scope) -> bool:
         assigned_roles = {
             assignment.role_id

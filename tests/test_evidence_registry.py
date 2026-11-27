@@ -65,6 +65,8 @@ class EvidenceRegistryTests(unittest.TestCase):
     def test_production_encryption_requirement_fails_closed_for_reference_store(self):
         with self.assertRaises(ValueError):
             EvidenceRegistryService(self.repository, self.store, require_encryption_at_rest=True)
+        with self.assertRaises(ValueError):
+            EvidenceRegistryService(self.repository, self.store, require_retention_enforcement=True)
 
     def test_register_records_digest_and_starts_unverified(self):
         record = self.service.register(
@@ -217,6 +219,8 @@ class EvidenceRegistryTests(unittest.TestCase):
             )
             loaded = reopened_service.get("EV-DURABLE")
             self.assertEqual(original.sha256, loaded.sha256)
+            listed = reopened_service.list_content_objects(resource_type="business", resource_id="B-1")
+            self.assertEqual([loaded.storage_key], [item.storage_key for item in listed])
             self.assertEqual(
                 EvidenceStatus.INTEGRITY_VERIFIED,
                 reopened_service.verify_integrity("EV-DURABLE").status,

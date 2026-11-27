@@ -10,8 +10,14 @@ The model-intelligence foundation has advanced from isolated services and a read
 - Merge commit: `cd6a876f1a6444bc1003b0aaefcb5a72aed77a02`.
 - PR head: `0fdb84346d0bbacb6568a781ee3b16fdd24445b4`.
 - The PR workflow run `46047274502` completed successfully; its unit-tests job and all listed steps succeeded.
-- The merge commit is the current `main` SHA at report preparation time.
-- No workflow runs were returned for the merge commit by the commit-workflow lookup. This report therefore does **not** claim post-merge CI success.
+- PR #166, **use the public Foundation session API for Owner model routes**, was merged by squash.
+- Merge commit: `f755975ccf1668c0962b3f052449575001aa12c5`.
+- Its Phase 1 Foundation Tests workflow run `46051635217` completed successfully.
+- PR #167, **official model research source registry**, was merged by squash at `538f84511f0cf03f0d30a3f6e9b4c17ed7d6e98c`.
+- Its final-head Phase 1 Foundation Tests workflow run `46052029990` completed successfully.
+- PR #168, **scheduled official model research source checks**, was merged by squash at `c7f2db01718ea94b256f5f9293a9f746e8234645`.
+- Its Phase 1 Foundation Tests workflow run `46052262137` completed successfully.
+- The current `main` SHA at report preparation time is `c7f2db01718ea94b256f5f9293a9f746e8234645`. No post-merge workflow runs were returned for these merge commits, so this report claims the stated PR CI results only.
 
 ## What is now present
 
@@ -22,12 +28,15 @@ The model-intelligence foundation has advanced from isolated services and a read
 5. Owner dashboard frontend for model catalogue, evaluation history and recommendations.
 6. Owner model-intelligence composition factory that wires configuration, catalogue, evaluation and recommendation services into the FastAPI app.
 7. Explicit Owner employee ID validation against the enrolled Owner principal and an active workforce identity.
-8. Browser-session revalidation through Foundation using the secure session cookie.
+8. Browser-session revalidation through Foundation's public `resume_session` boundary using the secure session cookie; the Owner model guard no longer calls the private `_trusted_employee_id` method.
+9. A real Foundation + SQLite integration test proving that an active Owner session is accepted and a revoked session is rejected.
+10. A versioned official-source registry with append-only source definitions and observation history, including source publisher/URL, check and retrieval timestamps, HTTP outcome, ETag/Last-Modified, content hash, source revision, normalized facts, and freshness state.
+11. Event-driven source-check scheduling helpers using the existing recurring scheduler, outbox, worker, and inbox. Observation writes join the inbox transaction so the observation and processed-event marker commit atomically.
 
 ## Important boundaries and caveats
 
 - The composition factory is opt-in; its existence does not mean a production application has been composed, deployed or exposed.
-- The session guard currently calls Foundation's `_trusted_employee_id` method. This is a private method and should be replaced with a supported public Foundation API when available.
+- The session guard now uses public `resume_session`; the dedicated test verifies active-session acceptance and revocation rejection. Full composed-app integration coverage remains incomplete.
 - Owner identity validation currently expects Foundation's repository identities to be a dictionary and its repository connection to be the exact same SQLite connection object as the platform runtime. Confirm this against the production composition contract before wiring a deployed service.
 - The dashboard is a source/build artifact, not a deployed production dashboard.
 - Existing evaluation cases are synthetic. Their scores are not independent real-world truth.
@@ -39,20 +48,19 @@ The model-intelligence foundation has advanced from isolated services and a read
 ## Remaining work
 
 ### P0 — verify the composed Owner application
-- Add an integration test using real Foundation and PlatformRuntime objects, not only fakes.
+- Add an integration test using real Foundation, PlatformRuntime, and the composed FastAPI app together.
 - Confirm the shared SQLite connection contract and all runtime store attributes.
-- Replace private Foundation method usage with a public trusted-session/identity API.
 - Test cookie/session expiry, revocation, inactive identity, non-Owner access, CSRF on writes, and logout behavior through the composed FastAPI app.
 - Run the full main-branch CI and retain its result.
 
-### P1 — model research refresh (official-source only)
-- Define a versioned source registry for official provider model/pricing/capability documentation.
-- Record source URL, publisher/label, checked timestamp, retrieval timestamp, source revision/version where available, and freshness/expiry policy.
-- Build a scheduled refresh workflow using the existing recurring scheduler and event/outbox contracts.
-- The scheduler currently provides fixed-interval schedule storage and ticking; it does not itself provide a background process or cron service. A worker/runner must explicitly invoke ticks.
-- Parse and normalize only verified official-source observations; preserve unknowns and provenance.
-- Store candidate revisions append-only and publish freshness/staleness and source-change reports for Owner review.
-- Do not add provider SDK calls, paid APIs, or unauthorised crawling as part of this phase.
+### P1 — complete model research operations (official-source only)
+- The versioned source registry and scheduled source-check event/handler foundation are now merged.
+- Add an explicitly supervised runner that invokes scheduler ticks and drains the event worker; no background process is started automatically by the scheduler.
+- Seed the registry with a small, reviewed set of official provider model/pricing/policy/status sources and source-specific freshness rules.
+- Implement injected, allowlisted official-source retrieval and parsers with bounded response size, timeouts, content-type checks, and provenance. No general-purpose crawling.
+- Normalize verified observations into candidate catalogue revisions only through an auditable review/promotion step; source checks must not auto-approve models or alter routes.
+- Publish freshness/staleness and material source-change reports for Owner review.
+- No provider inference API calls, paid feeds, or unapproved crawling in this phase.
 
 ### P2 — real provider adapter pilot (requires separate Owner approval)
 - Select a limited provider/model pilot only after reviewing current official model identifiers, data policies, prices, and capabilities.
@@ -67,7 +75,7 @@ The model-intelligence foundation has advanced from isolated services and a read
 
 ## Recommended next implementation slice
 
-Start with **P0 composition integration tests and the supported Foundation session API**, then implement the official-source model research registry and scheduled refresh worker. Keep provider activation and paid usage as separate approval gates.
+Continue with **P0 full Owner-composition integration tests**, then wire the source registry and scheduled handler into a supervised runner and add a minimal official-source allowlist. Keep provider activation, confidential-data eligibility, and paid usage as separate approval gates.
 
 ## Status vocabulary
 

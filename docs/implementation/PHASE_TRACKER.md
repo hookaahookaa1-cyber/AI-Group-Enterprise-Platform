@@ -1023,7 +1023,7 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Added explicit adapter capability declarations for durability, encryption at rest, retention enforcement and signed download URLs. Foundation can fail closed when encryption or retention enforcement is required but the configured adapter does not provide it.
 - The in-memory and filesystem adapters do not claim encryption at rest, retention enforcement or signed download URLs. No direct download URL is introduced; authenticated application-mediated access remains the default.
 - Retention periods and legal-hold/disposition rules remain Owner decisions. No retention duration, deletion workflow, production storage vendor, encryption-key provider, paid service or cloud resource was selected or activated.
-- This is a reference implementation increment; CI and post-merge evidence will be recorded after review.
+- PR #198 merged as `65860feba81513a070a5754d126039a2f5cc7336`. PR CI run [46075884038](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46075884038) passed with **638 tests**; post-merge main CI run [46075953650](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46075953650) also passed.
 
 
 ## Provider-portability increment — secret management boundary

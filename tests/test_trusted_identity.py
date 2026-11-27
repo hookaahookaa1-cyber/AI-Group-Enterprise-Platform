@@ -147,6 +147,35 @@ class TrustedIdentityTests(unittest.TestCase):
             with self.subTest(credential=credential), self.assertRaises(AuthenticationError):
                 boundary.authenticate(credential)
 
+
+    def test_resolved_binding_must_match_verified_issuer_subject_and_state(self):
+        invalid_bindings = (
+            ExternalIdentityBinding(
+                "https://other-issuer.example", "subject-123",
+                "PRINCIPAL-1", "EMP-1",
+            ),
+            ExternalIdentityBinding(
+                "https://issuer.example", "other-subject",
+                "PRINCIPAL-1", "EMP-1",
+            ),
+            ExternalIdentityBinding(
+                "https://issuer.example", "subject-123",
+                "PRINCIPAL-1", "EMP-1", active="false",
+            ),
+        )
+        for invalid_binding in invalid_bindings:
+            class MismatchedBindingStore:
+                def get(self, issuer, subject):
+                    return invalid_binding
+
+            boundary = AuthenticationBoundary(
+                StubVerifier(self.claims), MismatchedBindingStore(),
+                expected_issuer="https://issuer.example",
+                expected_audience="tia-api", clock=lambda: 1000,
+            )
+            with self.subTest(binding=invalid_binding), self.assertRaises(AuthenticationError):
+                boundary.authenticate("credential")
+
     def test_external_subject_and_internal_identity_uniqueness(self):
         with self.assertRaises(ValueError):
             self.store.add(ExternalIdentityBinding(

@@ -29,6 +29,14 @@
 - No protected business routes are mounted by this increment. Any future cookie-authenticated state-changing route must use the Foundation session and CSRF dependencies.
 - The routes are not active by default; no OAuth client credentials or production redirect URI are configured.
 
+## Session resumption and CSRF boundary
+
+- Foundation reference sessions now store a SHA-256 digest of a random CSRF token; the raw token is returned only to the login transport for a readable host-only CSRF cookie.
+- The API session dependency resolves the HttpOnly session cookie through Foundation, which rechecks expiry, revocation, external identity binding and active workforce identity.
+- State-changing request dependencies require a matching CSRF cookie and X-CSRF-Token header and verify the token digest against the active session.
+- The opt-in logout route revokes the current Foundation session and clears both session and CSRF cookies.
+- Legacy sessions without CSRF state fail closed for session resumption.
+
 ## Deliberate non-goals
 
 This increment does not implement authentication, authorization middleware, Owner enrollment, OAuth callback/session handling, CSRF, business routes, request persistence, production health probes, deployment, hosting, CORS policy, rate limiting, or external provider integrations. No business operation is exposed by this API increment.

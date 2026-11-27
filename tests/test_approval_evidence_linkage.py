@@ -144,5 +144,39 @@ class ApprovalEvidenceLinkageTests(unittest.TestCase):
             self.app.submit_approval_request("APR-3", actor_id="EMP-REQUESTER")
 
 
+    def test_submission_rehashes_content_even_when_last_status_is_still_verified(self):
+        verified = self._register(evidence_id="EV-LIVE-1")
+        self.app.attach_approval_evidence(
+            "APR-1", evidence_ref=verified.evidence_ref, actor_id="EMP-REQUESTER",
+        )
+        # Tamper the backing bytes without updating the persisted status.
+        self.store._objects[verified.storage_key] = b"changed after verification"
+        with self.assertRaises(AccessDeniedError):
+            self.app.submit_approval_request("APR-1", actor_id="EMP-REQUESTER")
+        self.assertEqual(
+            EvidenceStatus.INTEGRITY_FAILED,
+            self.repository.evidence_records["EV-LIVE-1"].status,
+        )
+
+    def test_final_owner_decision_rechecks_integrity_after_independent_review(self):
+        verified = self._register(evidence_id="EV-LIVE-2")
+        self.app.attach_approval_evidence(
+            "APR-1", evidence_ref=verified.evidence_ref, actor_id="EMP-REQUESTER",
+        )
+        self.app.submit_approval_request("APR-1", actor_id="EMP-REQUESTER")
+        self.app.review_approval_request(
+            "APR-1", reviewer_id="EMP-REVIEWER", approved=True,
+        )
+        self.store._objects[verified.storage_key] = b"changed after review"
+        with self.assertRaises(AccessDeniedError):
+            self.app.decide_approval_request(
+                "APR-1", approver_id="OWNER", approved=True,
+            )
+        self.assertEqual(
+            EvidenceStatus.INTEGRITY_FAILED,
+            self.repository.evidence_records["EV-LIVE-2"].status,
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

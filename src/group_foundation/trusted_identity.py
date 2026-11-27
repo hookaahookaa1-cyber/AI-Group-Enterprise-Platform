@@ -28,6 +28,7 @@ class VerifiedIdentityClaims:
     not_before: int | None = None
     nonce: str | None = None
     credential_id: str | None = None
+    email: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

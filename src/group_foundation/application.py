@@ -24,7 +24,7 @@ from .evidence import EvidenceRegistryService, EvidenceContentStore
 from .trusted_identity import (
     AuthenticationBoundary, AuthenticationError, CredentialVerifier, ExternalIdentityBinding,
     IdentitySession, IdentitySessionSummary, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
-    InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, TrustedRequestContext, TrustedPrincipal, WorkloadIdentityBoundary,
+    InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, InMemoryWorkloadCredentialReplayStore, SQLiteWorkloadCredentialReplayStore, WorkloadCredentialReplayStore, TrustedRequestContext, TrustedPrincipal, WorkloadIdentityBoundary,
 )
 
 
@@ -37,6 +37,7 @@ class FoundationApplication:
         workload_expected_issuer: str | None = None,
         workload_expected_audience: str | None = None,
         workload_max_lifetime_seconds: int = 900,
+        workload_replay_store: WorkloadCredentialReplayStore | None = None,
         evidence_content_store: EvidenceContentStore | None = None,
     ) -> None:
         self.repository = repository if repository is not None else InMemoryRegistryRepository()
@@ -68,12 +69,22 @@ class FoundationApplication:
                 self.sessions = InMemoryIdentitySessionStore()
                 setattr(self.repository, "_identity_session_store", self.sessions)
         self.workload_authentication = None
+        if workload_replay_store is not None:
+            self.workload_replays = workload_replay_store
+        elif hasattr(self.repository, "connection"):
+            self.workload_replays = SQLiteWorkloadCredentialReplayStore(self.repository.connection)
+        else:
+            self.workload_replays = getattr(self.repository, "_workload_replay_store", None)
+            if self.workload_replays is None:
+                self.workload_replays = InMemoryWorkloadCredentialReplayStore()
+                setattr(self.repository, "_workload_replay_store", self.workload_replays)
         workload_configured = any((workload_credential_verifier, workload_expected_issuer, workload_expected_audience))
         if workload_configured:
             if workload_credential_verifier is None or not workload_expected_issuer or not workload_expected_audience:
                 raise ValueError("Workload verifier, expected issuer and expected audience must be configured together")
             self.workload_authentication = WorkloadIdentityBoundary(
                 workload_credential_verifier, self.identity_bindings,
+                replay_store=self.workload_replays,
                 expected_issuer=workload_expected_issuer,
                 expected_audience=workload_expected_audience,
                 max_lifetime_seconds=workload_max_lifetime_seconds,

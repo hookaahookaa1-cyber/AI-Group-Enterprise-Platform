@@ -94,6 +94,12 @@ class TrustedIdentityTests(unittest.TestCase):
             VerifiedIdentityClaims(
                 "https://issuer.example", "subject-123", "tia-api", 900, 1100, "950",
             ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", 1100, 900,
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", 900, 1100, 1200,
+            ),
         )
         for claims in malformed:
             boundary = AuthenticationBoundary(

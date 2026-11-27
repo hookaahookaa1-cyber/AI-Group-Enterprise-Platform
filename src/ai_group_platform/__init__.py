@@ -7,6 +7,7 @@ from .model_registry import (
     ModelConfigurationConflict, ModelConfigurationError, ModelConfigurationNotFound,
     ModelConfigurationSnapshot, SQLiteModelConfigurationStore,
 )
+from .authorized_model_catalog import AuthorizedModelCatalogService, ModelCatalogAccessDenied
 from .model_catalog import (
     ModelCandidate, ModelCandidateSnapshot, ModelCatalogConflict,
     ModelCatalogError, ModelCatalogNotFound, ModelSource,
@@ -33,6 +34,7 @@ __all__ = [
     "ModelConfigurationConflict", "ModelConfigurationError",
     "ModelConfigurationNotFound", "ModelConfigurationSnapshot",
     "SQLiteModelConfigurationStore",
+    "AuthorizedModelCatalogService", "ModelCatalogAccessDenied",
     "ModelCandidate", "ModelCandidateSnapshot", "ModelCatalogConflict",
     "ModelCatalogError", "ModelCatalogNotFound", "ModelSource",
     "SQLiteModelCandidateCatalog",

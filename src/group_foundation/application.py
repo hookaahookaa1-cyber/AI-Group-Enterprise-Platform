@@ -693,66 +693,89 @@ class FoundationApplication:
             scope_key=scope_key, outcome="created",
         ))
 
-    def create_group_as_owner(self, context: TrustedRequestContext, group_id: str, name: str) -> Group:
+    def _create_registry_record_as_owner(
+        self, context: TrustedRequestContext, resource_type: str,
+        resource_id: str, scope_key: str, create_record,
+    ):
         employee_id = self._require_owner_context(context)
-        record = self.create_group(group_id, name)
-        self._audit_owner_registry_write(employee_id, "group", group_id, f"group:{group_id}")
+        # Registry insertion, its system event and the Owner-attributed event
+        # must commit or roll back together on durable repository adapters.
+        with self.repository.transaction():
+            record = create_record()
+            self._audit_owner_registry_write(
+                employee_id, resource_type, resource_id, scope_key,
+            )
         return record
+
+    def create_group_as_owner(self, context: TrustedRequestContext, group_id: str, name: str) -> Group:
+        return self._create_registry_record_as_owner(
+            context, "group", group_id, f"group:{group_id}",
+            lambda: self.create_group(group_id, name),
+        )
 
     def create_company_as_owner(self, context: TrustedRequestContext, company_id: str, group_id: str, name: str, operating_status: str = "planned") -> Company:
-        employee_id = self._require_owner_context(context)
-        record = self.create_company(company_id, group_id, name, operating_status)
-        self._audit_owner_registry_write(employee_id, "company", company_id, f"group:{group_id}")
-        return record
+        return self._create_registry_record_as_owner(
+            context, "company", company_id, f"group:{group_id}",
+            lambda: self.create_company(company_id, group_id, name, operating_status),
+        )
 
     def create_business_as_owner(self, context: TrustedRequestContext, business_id: str, group_id: str, company_id: str, name: str, operating_status: str = "planned") -> Business:
-        employee_id = self._require_owner_context(context)
-        record = self.create_business(business_id, group_id, company_id, name, operating_status)
-        self._audit_owner_registry_write(employee_id, "business", business_id, f"business:{business_id}")
-        return record
+        return self._create_registry_record_as_owner(
+            context, "business", business_id, f"business:{business_id}",
+            lambda: self.create_business(business_id, group_id, company_id, name, operating_status),
+        )
 
     def create_legal_entity_as_owner(self, context: TrustedRequestContext, legal_entity_id: str, company_id: str, registered_name: str, jurisdiction: str, registration_evidence_ref: str) -> LegalEntity:
-        employee_id = self._require_owner_context(context)
-        record = self.create_legal_entity(legal_entity_id, company_id, registered_name, jurisdiction, registration_evidence_ref)
-        self._audit_owner_registry_write(employee_id, "legal_entity", legal_entity_id, f"company:{company_id}")
-        return record
+        return self._create_registry_record_as_owner(
+            context, "legal_entity", legal_entity_id, f"company:{company_id}",
+            lambda: self.create_legal_entity(
+                legal_entity_id, company_id, registered_name, jurisdiction,
+                registration_evidence_ref,
+            ),
+        )
 
     def create_department_as_owner(self, context: TrustedRequestContext, department_id: str, name: str) -> Department:
-        employee_id = self._require_owner_context(context)
-        record = self.create_department(department_id, name)
-        self._audit_owner_registry_write(employee_id, "department", department_id, "organization:central")
-        return record
+        return self._create_registry_record_as_owner(
+            context, "department", department_id, "organization:central",
+            lambda: self.create_department(department_id, name),
+        )
 
     def create_employee_as_owner(self, context: TrustedRequestContext, employee_id: str, name: str, workforce_type: str = "virtual") -> Employee:
-        actor_id = self._require_owner_context(context)
-        record = self.create_employee(employee_id, name, workforce_type)
-        self._audit_owner_registry_write(actor_id, "employee", employee_id, f"employee:{employee_id}")
-        return record
+        return self._create_registry_record_as_owner(
+            context, "employee", employee_id, f"employee:{employee_id}",
+            lambda: self.create_employee(employee_id, name, workforce_type),
+        )
 
     def create_role_as_owner(self, context: TrustedRequestContext, role_id: str, title: str, department_id: str | None = None) -> JobRole:
-        employee_id = self._require_owner_context(context)
-        record = self.create_role(role_id, title, department_id)
-        self._audit_owner_registry_write(employee_id, "role", role_id, f"department:{department_id}" if department_id else "organization:central")
-        return record
+        scope_key = f"department:{department_id}" if department_id else "organization:central"
+        return self._create_registry_record_as_owner(
+            context, "role", role_id, scope_key,
+            lambda: self.create_role(role_id, title, department_id),
+        )
 
     def create_assignment_as_owner(self, context: TrustedRequestContext, assignment_id: str, employee_id: str, role_id: str, scope: Scope, status=None) -> Assignment:
-        actor_id = self._require_owner_context(context)
-        record = self.create_assignment(assignment_id, employee_id, role_id, scope, status)
         scope_key = f"business:{scope.business_id}" if scope.business_id else f"company:{scope.company_id}" if scope.company_id else f"group:{scope.group_id}"
-        self._audit_owner_registry_write(actor_id, "assignment", assignment_id, scope_key)
-        return record
+        return self._create_registry_record_as_owner(
+            context, "assignment", assignment_id, scope_key,
+            lambda: self.create_assignment(
+                assignment_id, employee_id, role_id, scope, status,
+            ),
+        )
 
     def create_identity_as_owner(self, context: TrustedRequestContext, identity_id: str, employee_id: str, principal_type: str = "virtual_agent", status: str = "planned") -> PrincipalIdentity:
-        actor_id = self._require_owner_context(context)
-        record = self.create_identity(identity_id, employee_id, principal_type, status)
-        self._audit_owner_registry_write(actor_id, "principal_identity", identity_id, f"employee:{employee_id}")
-        return record
+        return self._create_registry_record_as_owner(
+            context, "principal_identity", identity_id, f"employee:{employee_id}",
+            lambda: self.create_identity(identity_id, employee_id, principal_type, status),
+        )
 
     def create_reporting_relationship_as_owner(self, context: TrustedRequestContext, relationship_id: str, manager_employee_id: str, report_employee_id: str, group_id: str, relationship_type: str = "reports_to") -> ReportingRelationship:
-        actor_id = self._require_owner_context(context)
-        record = self.create_reporting_relationship(relationship_id, manager_employee_id, report_employee_id, group_id, relationship_type)
-        self._audit_owner_registry_write(actor_id, "reporting_relationship", relationship_id, f"group:{group_id}")
-        return record
+        return self._create_registry_record_as_owner(
+            context, "reporting_relationship", relationship_id, f"group:{group_id}",
+            lambda: self.create_reporting_relationship(
+                relationship_id, manager_employee_id, report_employee_id,
+                group_id, relationship_type,
+            ),
+        )
 
     def correlation(self, correlation_id: str | None = None):
         return correlation_context(correlation_id)

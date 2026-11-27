@@ -41,4 +41,23 @@ class EventOutboxTests(unittest.TestCase):
     def test_invalid_claim_limit_and_missing_event(self):
         with self.assertRaises(ValueError): self.outbox.claim(limit=0)
         self.assertFalse(self.outbox.acknowledge('missing','token'))
+
+    def test_dead_letter_read_model_returns_metadata_without_payload(self):
+        self.outbox=SQLiteEventOutbox(self.db,max_attempts=1,base_backoff_seconds=0,lease_seconds=10)
+        event=EventEnvelope('sensitive.event','TIA',{'private':'payload-do-not-return'},'corr-dlq')
+        self.outbox.publish(event,idempotency_key='dead-letter')
+        claim=self.outbox.claim(now=self.now)[0]
+        self.assertEqual(self.outbox.retry(event.event_id,claim_token=claim.claim_token,error_code='HANDLER_ERROR',now=self.now),EventStatus.DEAD_LETTER)
+        records=self.outbox.list_dead_letters()
+        self.assertEqual(len(records),1)
+        self.assertEqual(records[0].event_id,event.event_id)
+        self.assertEqual(records[0].business_id,'TIA')
+        self.assertFalse(hasattr(records[0],'payload'))
+        self.assertFalse(hasattr(records[0],'envelope'))
+        self.assertEqual(self.outbox.list_dead_letters(business_id='OTHER'),())
+
+    def test_dead_letter_read_limit_is_bounded(self):
+        with self.assertRaises(ValueError): self.outbox.list_dead_letters(limit=0)
+        with self.assertRaises(ValueError): self.outbox.list_dead_letters(limit=501)
+
 if __name__=='__main__': unittest.main()

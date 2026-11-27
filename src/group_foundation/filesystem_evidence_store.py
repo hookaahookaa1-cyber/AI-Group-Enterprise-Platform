@@ -71,7 +71,12 @@ class FileSystemEvidenceContentStore:
         ):
             raise InvalidRecordError("Evidence storage key must be a non-empty relative POSIX path")
         key = PurePosixPath(storage_key)
-        if key.is_absolute() or any(part in {"", ".", ".."} for part in key.parts):
+        if (
+            key.is_absolute()
+            or not key.parts
+            or storage_key.endswith("/")
+            or any(part in {"", ".", ".."} for part in key.parts)
+        ):
             raise InvalidRecordError("Evidence storage key must not escape the configured root")
         return key.parts
 

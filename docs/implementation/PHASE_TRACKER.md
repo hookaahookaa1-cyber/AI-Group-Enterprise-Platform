@@ -16,10 +16,10 @@ This tracker records actual implementation status. A phase is not complete until
 
 ## Latest Verified Phase 1 Snapshot — 2026-11-27
 
-- Latest implementation merge: PR #37, code commit `5d522bc810b6e3dfac1b63b171fba57a6674f97b`; tracker-only follow-up commit: `ec210947d700fa1ffeb24d7808c4aba062f173c6`.
-- Latest integrated PR CI: [45932723081](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932723081), Python 3.12, **163 tests passed, 0 failures, 0 errors**.
-- Latest post-merge main CI: [45932756841](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932756841), Python 3.12, **163 tests passed, 0 failures, 0 errors**.
-- Recent Phase 1 increments also verified Owner SoD (159 tests), Active workforce identity authorization (160 tests), and Owner anti-lockout safeguards (162 tests); details and run links are recorded below.
+- Latest implementation merge: PR #39, code commit `40b7a3c93d98f3a13e3a8f4add503a4d6bde9351`; this added the authenticated end-to-end operational acceptance scenario.
+- Latest integrated PR CI: [45933126071](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45933126071), Python 3.12, **165 tests passed, 0 failures, 0 errors**.
+- Latest post-merge main CI: [45933160778](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45933160778), Python 3.12, **165 tests passed, 0 failures, 0 errors**.
+- Recent Phase 1 increments also verified Owner SoD (159 tests), Active workforce identity authorization (160 tests), Owner anti-lockout safeguards (162 tests), immutable evidence metadata (163 tests) and Decision Registry Owner-linked SoD (164 tests); details and run links are recorded below.
 - Phase 1 is still **In Progress**. These CI results verify the current reference implementation tests only; they do not approve the Phase 1 gate, production readiness, provider selection, deployment, or launch.
 
 ## Build Evidence
@@ -418,3 +418,11 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - The scenario verifies that an authenticated operator can read only the explicitly authorized business, cannot access a second business in the same company without assignment/grant, and loses access immediately after Owner suspension. The denial, suspended identity, revoked grant and revoked session must persist after restart.
 - This is a reference acceptance scenario; it does not imply production identity, API middleware, hosting, Telegram pairing or deployment.
 - The test is added as part of a complete acceptance batch and is awaiting integrated CI verification.
+
+## Authenticated Phase 1 Operational Acceptance Scenario — Verification Update
+
+- PR #39, `Phase 1: add authenticated end-to-end operational acceptance scenario`, was squash-merged into `main` at `40b7a3c93d98f3a13e3a8f4add503a4d6bde9351`.
+- Corrected integrated PR CI run [45933126071](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45933126071) passed on Python 3.12: **165 tests, 0 failures, 0 errors**. Post-merge main CI run [45933160778](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45933160778) also passed: **165 tests, 0 failures, 0 errors**.
+- The scenario proves, within the SQLite reference implementation, authenticated access to the assigned business, denial for a separate business without assignment/grant, Owner-triggered workforce suspension, automatic permission/session revocation, correlation-aware audit denial, and persistence after repository restart.
+- Earlier attempts exposed test-fixture setup mistakes (keyword-only permission API and role mapping scope wider than its assignment); both were corrected before the passing head. The merged code head is the one verified above.
+- This is a Phase 1 reference acceptance scenario, not production deployment or final Owner gate acceptance.

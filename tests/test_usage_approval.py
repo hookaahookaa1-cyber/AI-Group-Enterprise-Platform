@@ -60,6 +60,7 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
         self.add_request(action="provider_usage:OTHER:classification")
         self.assertFalse(self.verifier(self.policy))
         self.repository.approval_requests.clear()
+        self.repository.approvals.clear()
         self.add_request(approver_id="NOT-OWNER")
         self.assertFalse(self.verifier(self.policy))
 
@@ -67,6 +68,7 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
         self.add_request(reviewer_id="OWNER-001")
         self.assertFalse(self.verifier(self.policy))
         self.repository.approval_requests.clear()
+        self.repository.approvals.clear()
         self.add_request(preparer_id="EMP-REVIEW")
         self.assertFalse(self.verifier(self.policy))
 

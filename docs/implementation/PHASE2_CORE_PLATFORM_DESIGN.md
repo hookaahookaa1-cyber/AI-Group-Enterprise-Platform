@@ -22,12 +22,11 @@
 ## Acceptance evidence planned
 - Invalid/missing typed configuration fails closed; secret references redact representations.
 - Duplicate publication is rejected within a business but the same key is allowed in another business.
-- Claims, acknowledgements and retry transitions are state-checked; exhausted events enter dead-letter state.
+- Claims, acknowledgements and retry transitions are state-checked; expired claims recover and exhausted events enter dead-letter state.
+- Business writes and outbox publication commit or roll back together on the same SQLite connection.
 - File-backed SQLite restart persistence and transaction rollback/commit behavior are covered by integration tests.
 
 ## Open implementation work
-- Claim lease/visibility timeout and recovery after worker crash.
-- Transaction boundary between business repositories and outbox.
 - Safe schema evolution and consumer contract validation.
 - Scheduler misfire policy and idempotent task execution.
 - Health/readiness probes and metrics without exposing payloads/secrets.

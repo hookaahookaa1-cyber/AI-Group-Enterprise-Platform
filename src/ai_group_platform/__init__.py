@@ -13,7 +13,7 @@ from .model_catalog import (
     ModelCatalogError, ModelCatalogNotFound, ModelSource,
     SQLiteModelCandidateCatalog,
 )
-from .incidents import (
+from .model_evaluation_store import (\n    EvaluationReportConflict, EvaluationReportError, EvaluationReportNotFound,\n    SQLiteModelEvaluationReportStore,\n)\nfrom .incidents import (
     HealthIncidentBridge, Incident, IncidentEvent, IncidentSeverity,
     IncidentStatus, SQLiteIncidentRegistry,
 )
@@ -38,7 +38,7 @@ __all__ = [
     "ModelCandidate", "ModelCandidateSnapshot", "ModelCatalogConflict",
     "ModelCatalogError", "ModelCatalogNotFound", "ModelSource",
     "SQLiteModelCandidateCatalog",
-    "HealthIncidentBridge", "Incident", "IncidentEvent", "IncidentSeverity",
+    "EvaluationReportConflict", "EvaluationReportError", "EvaluationReportNotFound",\n    "SQLiteModelEvaluationReportStore",\n    "HealthIncidentBridge", "Incident", "IncidentEvent", "IncidentSeverity",
     "IncidentStatus", "SQLiteIncidentRegistry",
     "GovernedProviderExecutor", "ProviderAccountingFailed",
     "ProviderExecutionReceipt", "ProviderOperationFailed",

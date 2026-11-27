@@ -6,7 +6,30 @@ from group_foundation.errors import DuplicateRecordError, InvalidRecordError, Re
 from group_foundation.filesystem_evidence_store import FileSystemEvidenceContentStore
 
 
+def _mkdir_private_parts(root, parts):
+    current = Path(root)
+    for part in parts:
+        current = current / part
+        current.mkdir(mode=0o700, exist_ok=True)
+
+
 class FileSystemEvidenceContentStoreTests(unittest.TestCase):
+    def test_scoped_filesystem_objects_are_partitioned_and_listed_with_checksums(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            store = FileSystemEvidenceContentStore(directory)
+            receipt = store.put_scoped("business:B-1", "evidence/quote", b"scoped bytes")
+            self.assertEqual(hashlib.sha256(b"scoped bytes").hexdigest(), receipt.sha256)
+            self.assertEqual(b"scoped bytes", store.get_scoped("business:B-1", "evidence/quote"))
+            with self.assertRaises(RecordNotFoundError):
+                store.get_scoped("business:B-2", "evidence/quote")
+            listed = store.list_scoped("business:B-1", prefix="evidence/")
+            self.assertEqual(["evidence/quote"], [item.storage_key for item in listed])
+            self.assertEqual(receipt.sha256, listed[0].sha256)
+            self.assertFalse(store.capabilities.encryption_at_rest)
+            self.assertFalse(store.capabilities.retention_enforced)
+            self.assertFalse(store.capabilities.signed_download_urls)
+
     def test_content_survives_store_recreation(self):
         with tempfile.TemporaryDirectory() as directory:
             first = FileSystemEvidenceContentStore(directory)
@@ -51,7 +74,7 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             store = FileSystemEvidenceContentStore(directory)
             store.put("evidence/private", b"private")
-            mode = Path(directory, "evidence", "private").stat().st_mode & 0o777
+            mode = Path(directory, *store._parts("evidence/private")).stat().st_mode & 0o777
             self.assertEqual(0o600, mode)
 
     def test_put_rejects_parent_symlink_escaping_store(self):
@@ -60,7 +83,10 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             self.skipTest("Symlink semantics are platform-specific")
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
             store = FileSystemEvidenceContentStore(directory)
-            Path(directory, "evidence").symlink_to(outside, target_is_directory=True)
+            parts = store._parts("evidence/outside-item")
+            _mkdir_private_parts(directory, parts[:-2])
+            evidence_dir = Path(directory, *parts[:-1])
+            evidence_dir.symlink_to(outside, target_is_directory=True)
             with self.assertRaises(InvalidRecordError):
                 store.put("evidence/outside-item", b"must not escape")
             self.assertFalse(Path(outside, "outside-item").exists())
@@ -72,7 +98,10 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
             store = FileSystemEvidenceContentStore(directory)
             Path(outside, "item").write_bytes(b"outside")
-            Path(directory, "evidence").symlink_to(outside, target_is_directory=True)
+            parts = store._parts("evidence/item")
+            _mkdir_private_parts(directory, parts[:-2])
+            evidence_dir = Path(directory, *parts[:-1])
+            evidence_dir.symlink_to(outside, target_is_directory=True)
             with self.assertRaises(InvalidRecordError):
                 store.get("evidence/item")
             with self.assertRaises(InvalidRecordError):
@@ -87,8 +116,10 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             store = FileSystemEvidenceContentStore(directory)
             outside_file = Path(outside, "secret")
             outside_file.write_bytes(b"outside")
-            Path(directory, "evidence").mkdir(mode=0o700)
-            Path(directory, "evidence", "linked").symlink_to(outside_file)
+            parts = store._parts("evidence/linked")
+            _mkdir_private_parts(directory, parts[:-1])
+            evidence_dir = Path(directory, *parts[:-1])
+            (evidence_dir / "linked").symlink_to(outside_file)
             with self.assertRaises(InvalidRecordError):
                 store.get("evidence/linked")
             with self.assertRaises(InvalidRecordError):
@@ -103,8 +134,10 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             store = FileSystemEvidenceContentStore(directory)
             outside_file = Path(outside, "secret")
             outside_file.write_bytes(b"outside")
-            Path(directory, "evidence").mkdir(mode=0o700)
-            Path(directory, "evidence", "linked").symlink_to(outside_file)
+            parts = store._parts("evidence/linked")
+            _mkdir_private_parts(directory, parts[:-1])
+            evidence_dir = Path(directory, *parts[:-1])
+            (evidence_dir / "linked").symlink_to(outside_file)
             with self.assertRaises(DuplicateRecordError):
                 store.put("evidence/linked", b"replacement")
             self.assertEqual(b"outside", outside_file.read_bytes())
@@ -118,9 +151,12 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             class SwappingStore(FileSystemEvidenceContentStore):
                 def _open_parent(self, parts, *, create):
                     parent_fd, filename = super()._open_parent(parts, create=create)
-                    if create and parts[0] == "evidence" and not Path(directory, "evidence-pinned").exists():
-                        os.rename(Path(directory, "evidence"), Path(directory, "evidence-pinned"))
-                        Path(directory, "evidence").symlink_to(outside, target_is_directory=True)
+                    if create and len(parts) >= 4 and parts[-2] == "evidence":
+                        evidence_dir = Path(directory, *parts[:-1])
+                        pinned_dir = evidence_dir.with_name("evidence-pinned")
+                        if not pinned_dir.exists():
+                            os.rename(evidence_dir, pinned_dir)
+                            evidence_dir.symlink_to(outside, target_is_directory=True)
                     return parent_fd, filename
 
             store = SwappingStore(directory)
@@ -128,7 +164,8 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             # The operation remains anchored to the already-open directory,
             # not the replacement symlink that now occupies its former name.
             self.assertFalse(Path(outside, "item").exists())
-            self.assertEqual(b"anchored", Path(directory, "evidence-pinned", "item").read_bytes())
+            physical_parts = store._parts("evidence/item")
+            self.assertEqual(b"anchored", Path(directory, *physical_parts[:-2], "evidence-pinned", "item").read_bytes())
 
     def test_store_rejects_group_or_world_accessible_root(self):
         import os
@@ -154,9 +191,11 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             self.skipTest("POSIX symlink semantics are required")
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
             store = FileSystemEvidenceContentStore(directory)
-            Path(directory, "evidence").mkdir(mode=0o700)
             Path(outside, "item").write_bytes(b"outside")
-            Path(directory, "evidence", "nested").symlink_to(outside, target_is_directory=True)
+            parts = store._parts("evidence/nested/item")
+            _mkdir_private_parts(directory, parts[:-2])
+            evidence_dir = Path(directory, *parts[:-2])
+            (evidence_dir / "nested").symlink_to(outside, target_is_directory=True)
             with self.assertRaises(InvalidRecordError):
                 store.get("evidence/nested/item")
             with self.assertRaises(InvalidRecordError):

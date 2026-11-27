@@ -1013,3 +1013,14 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Broker failures are retried with a bounded generic error code; no provider exception text or payload is copied into delivery metadata. Invalid/mismatched acceptance receipts are rejected.
 - Added deterministic tests for successful relay, retry after broker failure, acknowledgement-loss republish, stable IDs and receipt validation.
 - No external broker provider, queue service, cloud resource, paid integration or production deployment was selected or activated. Provider adapter selection remains open.
+
+
+## Provider-portability increment — resource-scoped evidence object storage
+
+- Extended the existing Foundation evidence content-store boundary rather than creating a duplicate storage subsystem.
+- Added scoped put/get/delete/list operations. Foundation derives the storage scope from the exact target resource; in-memory objects are keyed by (scope, storage_key), and the local filesystem adapter hashes the scope into a private namespace.
+- Added object metadata receipts/list results containing the opaque key, scope, byte count, SHA-256 and creation timestamp. Registration checks the adapter receipt against the submitted bytes before persisting metadata; integrity verification reads only from the matching resource scope.
+- Added explicit adapter capability declarations for durability, encryption at rest, retention enforcement and signed download URLs. Foundation can fail closed when encryption or retention enforcement is required but the configured adapter does not provide it.
+- The in-memory and filesystem adapters do not claim encryption at rest, retention enforcement or signed download URLs. No direct download URL is introduced; authenticated application-mediated access remains the default.
+- Retention periods and legal-hold/disposition rules remain Owner decisions. No retention duration, deletion workflow, production storage vendor, encryption-key provider, paid service or cloud resource was selected or activated.
+- This is a reference implementation increment; CI and post-merge evidence will be recorded after review.

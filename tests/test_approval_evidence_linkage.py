@@ -109,7 +109,8 @@ class ApprovalEvidenceLinkageTests(unittest.TestCase):
         self.app.attach_approval_evidence(
             "APR-1", evidence_ref=verified.evidence_ref, actor_id="EMP-REQUESTER",
         )
-        self.store._objects[verified.storage_key] = b"tampered"
+        stored, created_at = self.store._objects[("approval_request:APR-1", verified.storage_key)]
+        self.store._objects[("approval_request:APR-1", verified.storage_key)] = (b"tampered", created_at)
         failed = self.app.evidence.verify_integrity("EV-5")
         self.assertEqual(EvidenceStatus.INTEGRITY_FAILED, failed.status)
         with self.assertRaises(AccessDeniedError):
@@ -150,7 +151,8 @@ class ApprovalEvidenceLinkageTests(unittest.TestCase):
             "APR-1", evidence_ref=verified.evidence_ref, actor_id="EMP-REQUESTER",
         )
         # Tamper the backing bytes without updating the persisted status.
-        self.store._objects[verified.storage_key] = b"changed after verification"
+        stored, created_at = self.store._objects[("approval_request:APR-1", verified.storage_key)]
+        self.store._objects[("approval_request:APR-1", verified.storage_key)] = (b"changed after verification", created_at)
         with self.assertRaises(AccessDeniedError):
             self.app.submit_approval_request("APR-1", actor_id="EMP-REQUESTER")
         self.assertEqual(
@@ -167,7 +169,8 @@ class ApprovalEvidenceLinkageTests(unittest.TestCase):
         self.app.review_approval_request(
             "APR-1", reviewer_id="EMP-REVIEWER", approved=True,
         )
-        self.store._objects[verified.storage_key] = b"changed after review"
+        stored, created_at = self.store._objects[("approval_request:APR-1", verified.storage_key)]
+        self.store._objects[("approval_request:APR-1", verified.storage_key)] = (b"changed after review", created_at)
         with self.assertRaises(AccessDeniedError):
             self.app.decide_approval_request(
                 "APR-1", approver_id="OWNER", approved=True,

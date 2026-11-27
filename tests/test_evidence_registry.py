@@ -1,4 +1,5 @@
 import tempfile
+from hashlib import sha256
 import unittest
 from pathlib import Path
 
@@ -26,6 +27,58 @@ class EvidenceRegistryTests(unittest.TestCase):
     def tearDown(self):
         self.repository.close()
         self.temp.cleanup()
+
+    def test_evidence_objects_are_isolated_by_resource_scope(self):
+        record = self.service.register(
+            evidence_id="EV-SCOPE", resource_type="business", resource_id="B-1",
+            filename="scoped.pdf", declared_media_type="application/pdf",
+            content=b"business one content", uploaded_by="EMP-1",
+        )
+        self.assertEqual(b"business one content", self.store.get_scoped("business:B-1", record.storage_key))
+        with self.assertRaises(RecordNotFoundError):
+            self.store.get_scoped("business:B-2", record.storage_key)
+        with self.assertRaises(RecordNotFoundError):
+            self.store.get_scoped("company:C-1", record.storage_key)
+
+    def test_object_listing_returns_integrity_metadata_within_scope_only(self):
+        first = self.service.register(
+            evidence_id="EV-LIST-1", resource_type="business", resource_id="B-1",
+            filename="one.pdf", declared_media_type="application/pdf",
+            content=b"one", uploaded_by="EMP-1",
+        )
+        second = self.service.register(
+            evidence_id="EV-LIST-2", resource_type="business", resource_id="B-1",
+            filename="two.pdf", declared_media_type="application/pdf",
+            content=b"two", uploaded_by="EMP-1",
+        )
+        self.service.register(
+            evidence_id="EV-LIST-3", resource_type="company", resource_id="C-1",
+            filename="other.pdf", declared_media_type="application/pdf",
+            content=b"other", uploaded_by="EMP-1",
+        )
+        listed = self.service.list_content_objects(resource_type="business", resource_id="B-1")
+        self.assertEqual(2, len(listed))
+        self.assertEqual({first.storage_key, second.storage_key}, {item.storage_key for item in listed})
+        self.assertEqual({3}, {item.size_bytes for item in listed})
+        self.assertTrue(all(len(item.sha256) == 64 for item in listed))
+
+    def test_production_encryption_requirement_fails_closed_for_reference_store(self):
+        with self.assertRaises(ValueError):
+            EvidenceRegistryService(self.repository, self.store, require_encryption_at_rest=True)
+        with self.assertRaises(ValueError):
+            EvidenceRegistryService(self.repository, self.store, require_retention_enforcement=True)
+
+    def test_foundation_composition_can_require_storage_security_capabilities(self):
+        with self.assertRaises(ValueError):
+            FoundationApplication(
+                self.repository, evidence_content_store=self.store,
+                evidence_require_encryption_at_rest=True,
+            )
+        with self.assertRaises(ValueError):
+            FoundationApplication(
+                self.repository, evidence_content_store=self.store,
+                evidence_require_retention_enforcement=True,
+            )
 
     def test_register_records_digest_and_starts_unverified(self):
         record = self.service.register(
@@ -58,7 +111,8 @@ class EvidenceRegistryTests(unittest.TestCase):
             filename="invoice.pdf", declared_media_type="application/pdf",
             content=b"original", uploaded_by="EMP-1",
         )
-        self.store._objects[record.storage_key] = b"tampered"
+        stored, created_at = self.store._objects[("business:B-1", record.storage_key)]
+        self.store._objects[("business:B-1", record.storage_key)] = (b"tampered", created_at)
         failed = self.service.verify_integrity("EV-3")
         self.assertEqual(EvidenceStatus.INTEGRITY_FAILED, failed.status)
         self.assertTrue(any(e.outcome == "integrity_failed" for e in self.repository.audit_events))
@@ -177,6 +231,8 @@ class EvidenceRegistryTests(unittest.TestCase):
             )
             loaded = reopened_service.get("EV-DURABLE")
             self.assertEqual(original.sha256, loaded.sha256)
+            listed = reopened_service.list_content_objects(resource_type="business", resource_id="B-1")
+            self.assertEqual([loaded.storage_key], [item.storage_key for item in listed])
             self.assertEqual(
                 EvidenceStatus.INTEGRITY_VERIFIED,
                 reopened_service.verify_integrity("EV-DURABLE").status,
@@ -197,11 +253,11 @@ class EvidenceRegistryTests(unittest.TestCase):
             declared_media_type="application/pdf", content=b"registered bytes",
             uploaded_by="EMP-1",
         )
-        self.store.delete(record.storage_key)
+        self.store.delete_scoped("business:B-1", record.storage_key)
         failed = self.service.verify_integrity(record.evidence_id)
         self.assertEqual(EvidenceStatus.INTEGRITY_FAILED, failed.status)
         self.assertEqual(
-            "Stored evidence content is missing or unsafe to access",
+            "Stored evidence content is missing or unsafe to access in its resource scope",
             failed.verification_note,
         )
         self.assertTrue(any(
@@ -227,7 +283,7 @@ class EvidenceRegistryTests(unittest.TestCase):
             declared_media_type="application/pdf", content=b"original evidence",
             uploaded_by="EMP-1",
         )
-        stored_path = storage_root / record.storage_key
+        stored_path = storage_root / "tenants" / sha256(b"business:B-1").hexdigest() / record.storage_key
         stored_path.unlink()
         stored_path.symlink_to(external_file)
         failed = service.verify_integrity(record.evidence_id)

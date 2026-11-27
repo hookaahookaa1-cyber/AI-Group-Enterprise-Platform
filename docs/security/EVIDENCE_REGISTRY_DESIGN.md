@@ -77,3 +77,16 @@ Until those decisions are approved, evidence metadata and audit history remain n
 - The configured root's ancestor chain must not contain a directory writable by untrusted users unless it has the POSIX sticky bit (as with a protected shared temporary directory); the root itself and every traversed child directory must remain service-owned and private.
 - Integrity verification now records `INTEGRITY_FAILED` with an audit result when registered content is missing or the adapter refuses unsafe access (for example, a symlink target); transient unclassified I/O failures are not silently converted into a digest mismatch.
 - The root's ancestors must already exist and pass the trust check before the store creates or opens the root; the adapter does not create a storage root beneath an unchecked writable ancestor.
+
+
+## Resource-Scoped Object Store Contract — Reference Increment
+
+- The evidence content-store port now exposes explicit scoped operations: put, get, delete and bounded list. Every application-service operation supplies a scope derived from the registered target resource (`resource_type:resource_id`).
+- The in-memory adapter keys objects by both scope and opaque storage key. The filesystem reference adapter hashes the scope into a private namespace beneath the configured root; a storage key copied from another Business/resource scope cannot retrieve or delete the object.
+- Object-list results include the opaque storage key, scope, byte count, SHA-256 and creation timestamp. The registry database remains the authoritative source for evidence identity, uploader, linked resource, declared media type, lifecycle state and audit history.
+- Registration validates the storage adapter's returned byte count and digest against the submitted bytes before persisting the evidence record. Integrity verification reads only from the exact resource scope.
+- Adapters declare capabilities for durability, encryption at rest, retention enforcement and signed download URLs. The service can fail closed when encryption or retention enforcement is required but unavailable.
+- The in-memory and local filesystem reference adapters explicitly declare that they do **not** provide encryption at rest, retention enforcement or signed download URLs. The filesystem adapter is durable local storage only; it is not a production object-storage selection.
+- No signed URL or direct object-download capability is added. The default remains application-mediated access through authenticated and audited Foundation entry points.
+- Retention/disposition periods and legal-hold rules remain Owner decisions as described above. This increment does not invent retention periods or automate deletion.
+- Production storage still requires a separately approved provider and controls for encryption/key custody, retention/immutability, malware scanning, backup/restore, monitoring and access policy.

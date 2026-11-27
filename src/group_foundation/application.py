@@ -39,11 +39,19 @@ class FoundationApplication:
         workload_max_lifetime_seconds: int = 900,
         workload_replay_store: WorkloadCredentialReplayStore | None = None,
         evidence_content_store: EvidenceContentStore | None = None,
+        evidence_require_encryption_at_rest: bool = False,
+        evidence_require_retention_enforcement: bool = False,
     ) -> None:
         self.repository = repository if repository is not None else InMemoryRegistryRepository()
         self.registry = RegistryService(self.repository)
-        self.evidence = (EvidenceRegistryService(self.repository, evidence_content_store)
-                         if evidence_content_store is not None else None)
+        self.evidence = (
+            EvidenceRegistryService(
+                self.repository, evidence_content_store,
+                require_encryption_at_rest=evidence_require_encryption_at_rest,
+                require_retention_enforcement=evidence_require_retention_enforcement,
+            )
+            if evidence_content_store is not None else None
+        )
         integrity_verifier = (
             (lambda evidence_id: self.evidence.verify_integrity(
                 evidence_id, actor_id="SYSTEM"

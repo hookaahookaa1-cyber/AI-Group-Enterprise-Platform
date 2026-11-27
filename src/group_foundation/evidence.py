@@ -1,47 +1,148 @@
-"""Provider-neutral evidence metadata and integrity service."""
+"""Provider-neutral, resource-scoped evidence object storage and integrity service."""
 from __future__ import annotations
 
+from dataclasses import dataclass
+from datetime import datetime, timezone
 from hashlib import sha256
+from pathlib import PurePosixPath
 from typing import Protocol
 from uuid import uuid4
-from datetime import datetime, timezone
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
 from .models import EvidenceRecord, EvidenceStatus
 from .repository import AuditEvent, RegistryRepository
 
 
+@dataclass(frozen=True, slots=True)
+class EvidenceObjectMetadata:
+    storage_key: str
+    scope_key: str
+    size_bytes: int
+    sha256: str
+    created_at: str
+
+
+@dataclass(frozen=True, slots=True)
+class EvidenceStoreCapabilities:
+    """Declared adapter guarantees; false means the feature is not provided."""
+
+    durable: bool
+    encryption_at_rest: bool
+    retention_enforced: bool
+    signed_download_urls: bool
+
+
 class EvidenceContentStore(Protocol):
-    """Port for a future approved object/file storage provider."""
-    def put(self, storage_key: str, content: bytes) -> None: ...
-    def get(self, storage_key: str) -> bytes: ...
-    def delete(self, storage_key: str) -> None: ...
+    """Resource-scoped object storage port; metadata remains independently auditable."""
+
+    capabilities: EvidenceStoreCapabilities
+
+    def put_scoped(
+        self, scope_key: str, storage_key: str, content: bytes,
+    ) -> EvidenceObjectMetadata: ...
+    def get_scoped(self, scope_key: str, storage_key: str) -> bytes: ...
+    def delete_scoped(self, scope_key: str, storage_key: str) -> None: ...
+    def list_scoped(
+        self, scope_key: str, *, prefix: str, limit: int = 100,
+    ) -> tuple[EvidenceObjectMetadata, ...]: ...
 
 
 class InMemoryEvidenceContentStore:
     """Ephemeral reference adapter for tests/development only."""
+
+    capabilities = EvidenceStoreCapabilities(
+        durable=False, encryption_at_rest=False,
+        retention_enforced=False, signed_download_urls=False,
+    )
+
     def __init__(self) -> None:
-        self._objects: dict[str, bytes] = {}
+        self._objects: dict[tuple[str, str], tuple[bytes, str]] = {}
+
+    @staticmethod
+    def _validate_scope(scope_key: str) -> str:
+        if not isinstance(scope_key, str) or not scope_key.strip() or len(scope_key) > 512:
+            raise InvalidRecordError("Evidence scope key is required and must be <=512 characters")
+        if any(ord(char) < 32 or ord(char) == 127 for char in scope_key):
+            raise InvalidRecordError("Evidence scope key contains control characters")
+        return scope_key.strip()
+
+    @staticmethod
+    def _validate_storage_key(storage_key: str) -> str:
+        if not isinstance(storage_key, str) or not storage_key or "\x00" in storage_key or "\\" in storage_key:
+            raise InvalidRecordError("Evidence storage key must be a safe relative POSIX path")
+        path = PurePosixPath(storage_key)
+        if path.is_absolute() or not path.parts or storage_key.endswith("/") or any(part in {"", ".", ".."} for part in path.parts):
+            raise InvalidRecordError("Evidence storage key must not escape its scope")
+        return storage_key
+
+    def put_scoped(self, scope_key: str, storage_key: str, content: bytes) -> EvidenceObjectMetadata:
+        scope = self._validate_scope(scope_key)
+        storage_key = self._validate_storage_key(storage_key)
+        if not isinstance(content, bytes) or not content:
+            raise InvalidRecordError("Evidence content must be non-empty bytes")
+        key = (scope, storage_key)
+        if key in self._objects:
+            raise DuplicateRecordError("Evidence storage key already exists in this scope")
+        stored = bytes(content)
+        created_at = datetime.now(timezone.utc).isoformat()
+        self._objects[key] = (stored, created_at)
+        return EvidenceObjectMetadata(storage_key, scope, len(stored), sha256(stored).hexdigest(), created_at)
+
+    def get_scoped(self, scope_key: str, storage_key: str) -> bytes:
+        key = (self._validate_scope(scope_key), self._validate_storage_key(storage_key))
+        if key not in self._objects:
+            raise RecordNotFoundError("Evidence content not found in configured scope")
+        return self._objects[key][0]
+
+    def delete_scoped(self, scope_key: str, storage_key: str) -> None:
+        self._objects.pop((self._validate_scope(scope_key), self._validate_storage_key(storage_key)), None)
+
+    def list_scoped(self, scope_key: str, *, prefix: str, limit: int = 100) -> tuple[EvidenceObjectMetadata, ...]:
+        scope = self._validate_scope(scope_key)
+        if not isinstance(prefix, str) or not prefix or "\x00" in prefix or "\\" in prefix:
+            raise InvalidRecordError("Evidence object prefix is required and must be a safe relative path")
+        path = PurePosixPath(prefix)
+        if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+            raise InvalidRecordError("Evidence object prefix must not escape its scope")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise InvalidRecordError("Evidence object list limit must be between 1 and 500")
+        result = []
+        for (item_scope, storage_key), (content, created_at) in sorted(self._objects.items()):
+            if item_scope == scope and storage_key.startswith(prefix):
+                result.append(EvidenceObjectMetadata(
+                    storage_key, scope, len(content), sha256(content).hexdigest(), created_at,
+                ))
+                if len(result) >= limit:
+                    break
+        return tuple(result)
+
+    # Legacy unscoped helpers remain for isolated adapter tests only. Application
+    # services use the scoped methods above.
+    _LEGACY_SCOPE = "legacy:unscoped"
 
     def put(self, storage_key: str, content: bytes) -> None:
-        if storage_key in self._objects:
-            raise DuplicateRecordError("Evidence storage key already exists")
-        self._objects[storage_key] = bytes(content)
+        self.put_scoped(self._LEGACY_SCOPE, storage_key, content)
 
     def get(self, storage_key: str) -> bytes:
-        if storage_key not in self._objects:
-            raise RecordNotFoundError("Evidence content not found in configured store")
-        return self._objects[storage_key]
+        return self.get_scoped(self._LEGACY_SCOPE, storage_key)
 
     def delete(self, storage_key: str) -> None:
-        self._objects.pop(storage_key, None)
+        self.delete_scoped(self._LEGACY_SCOPE, storage_key)
 
 
 class EvidenceRegistryService:
     def __init__(self, repository: RegistryRepository, content_store: EvidenceContentStore,
-                 *, max_bytes: int = 20 * 1024 * 1024) -> None:
+                 *, max_bytes: int = 20 * 1024 * 1024,
+                 require_encryption_at_rest: bool = False,
+                 require_retention_enforcement: bool = False) -> None:
         if max_bytes < 1:
             raise ValueError("Evidence size limit must be positive")
+        if not isinstance(require_encryption_at_rest, bool) or not isinstance(require_retention_enforcement, bool):
+            raise ValueError("Evidence storage capability requirements must be boolean")
+        if require_encryption_at_rest and not content_store.capabilities.encryption_at_rest:
+            raise ValueError("Configured evidence store does not provide required encryption at rest")
+        if require_retention_enforcement and not content_store.capabilities.retention_enforced:
+            raise ValueError("Configured evidence store does not enforce the required retention policy")
         self.repository = repository
         self.content_store = content_store
         self.max_bytes = max_bytes
@@ -58,6 +159,10 @@ class EvidenceRegistryService:
         if len(value) > 255:
             raise InvalidRecordError("Evidence filename exceeds 255 characters")
         return value
+
+    @staticmethod
+    def _scope_key(resource_type: str, resource_id: str) -> str:
+        return f"{resource_type.strip()}:{resource_id.strip()}"
 
     def _resource_exists(self, resource_type: str, resource_id: str) -> bool:
         registries = {
@@ -80,6 +185,8 @@ class EvidenceRegistryService:
         required = (evidence_id, resource_type, resource_id, declared_media_type, uploaded_by)
         if not all(isinstance(value, str) and value.strip() for value in required):
             raise InvalidRecordError("Evidence ID, resource, media type and uploader are required")
+        resource_type = resource_type.strip()
+        resource_id = resource_id.strip()
         filename = self._validate_filename(filename)
         if not isinstance(content, bytes) or not content:
             raise InvalidRecordError("Evidence content must be non-empty bytes")
@@ -87,22 +194,27 @@ class EvidenceRegistryService:
             raise InvalidRecordError("Evidence exceeds the configured size limit")
         if uploaded_by not in self.repository.employees:
             raise AccessDeniedError("Evidence uploader must be a registered employee")
-        if not self._resource_exists(resource_type.strip(), resource_id.strip()):
+        if not self._resource_exists(resource_type, resource_id):
             raise RecordNotFoundError("Evidence target resource does not exist or has an unsupported type")
         if evidence_id in self.repository.evidence_records:
             raise DuplicateRecordError(f"Evidence record already exists: {evidence_id}")
 
         now = datetime.now(timezone.utc).isoformat()
         storage_key = f"evidence/{uuid4().hex}"
+        scope_key = self._scope_key(resource_type, resource_id)
+        digest = sha256(content).hexdigest()
         record = EvidenceRecord(
             evidence_id=evidence_id, evidence_ref=f"evidence://{evidence_id}",
-            resource_type=resource_type.strip(), resource_id=resource_id.strip(),
+            resource_type=resource_type, resource_id=resource_id,
             filename=filename, declared_media_type=declared_media_type.strip().lower(),
-            size_bytes=len(content), sha256=sha256(content).hexdigest(),
+            size_bytes=len(content), sha256=digest,
             storage_key=storage_key, uploaded_by=uploaded_by,
             status=EvidenceStatus.STORED_UNVERIFIED, created_at=now,
         )
-        self.content_store.put(storage_key, content)
+        stored = self.content_store.put_scoped(scope_key, storage_key, content)
+        if stored.size_bytes != record.size_bytes or stored.sha256 != record.sha256:
+            self.content_store.delete_scoped(scope_key, storage_key)
+            raise InvalidRecordError("Evidence store receipt does not match submitted content")
         try:
             with self.repository.transaction():
                 self.repository.add_evidence_record(record)
@@ -110,11 +222,10 @@ class EvidenceRegistryService:
                     event_id=f"audit:evidence:register:{evidence_id}",
                     actor_id=uploaded_by, action="evidence.register",
                     resource_type="evidence", resource_id=evidence_id,
-                    scope_key=f"{resource_type.strip()}:{resource_id.strip()}",
-                    outcome="stored_unverified",
+                    scope_key=scope_key, outcome="stored_unverified",
                 ))
         except Exception:
-            self.content_store.delete(storage_key)
+            self.content_store.delete_scoped(scope_key, storage_key)
             raise
         return record
 
@@ -124,13 +235,23 @@ class EvidenceRegistryService:
             raise RecordNotFoundError(f"Evidence record not found: {evidence_id}")
         return record
 
+    def list_content_objects(self, *, resource_type: str, resource_id: str,
+                             limit: int = 100) -> tuple[EvidenceObjectMetadata, ...]:
+        """List content objects only within one explicit resource scope."""
+        if not self._resource_exists(resource_type, resource_id):
+            raise RecordNotFoundError("Evidence target resource does not exist")
+        return self.content_store.list_scoped(
+            self._scope_key(resource_type, resource_id), prefix="evidence/", limit=limit,
+        )
+
     def verify_integrity(self, evidence_id: str, *, actor_id: str = "SYSTEM") -> EvidenceRecord:
         record = self.get(evidence_id)
+        scope_key = self._scope_key(record.resource_type, record.resource_id)
         try:
-            content = self.content_store.get(record.storage_key)
+            content = self.content_store.get_scoped(scope_key, record.storage_key)
         except (RecordNotFoundError, InvalidRecordError):
             valid = False
-            verification_note = "Stored evidence content is missing or unsafe to access"
+            verification_note = "Stored evidence content is missing or unsafe to access in its resource scope"
         else:
             valid = len(content) == record.size_bytes and sha256(content).hexdigest() == record.sha256
             verification_note = (
@@ -151,7 +272,7 @@ class EvidenceRegistryService:
                 event_id=f"audit:evidence:integrity:{evidence_id}:{uuid4().hex}",
                 actor_id=actor_id, action="evidence.integrity_check",
                 resource_type="evidence", resource_id=evidence_id,
-                scope_key=f"{record.resource_type}:{record.resource_id}",
+                scope_key=scope_key,
                 outcome=updated.status.value, reason=updated.verification_note,
             ))
         return updated

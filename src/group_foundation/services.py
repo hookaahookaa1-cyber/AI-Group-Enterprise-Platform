@@ -479,10 +479,8 @@ class AccessController:
             (item for item in self.repository.identities.values()
              if item.employee_id == grant.subject_id), None
         )
-        if subject_identity is not None and IdentityStatus(subject_identity.status) in {
-            IdentityStatus.SUSPENDED, IdentityStatus.REVOKED
-        }:
-            raise AccessDeniedError("Suspended or revoked identities cannot receive access grants")
+        if subject_identity is not None and IdentityStatus(subject_identity.status) != IdentityStatus.ACTIVE:
+            raise AccessDeniedError("Only Active workforce identities may receive access grants")
         if not self._has_active_assignment(grant.subject_id, business):
             raise AccessDeniedError(
                 "Access grant exceeds the employee's active assignment scope"
@@ -852,16 +850,17 @@ class AccessController:
             (item for item in self.repository.identities.values()
              if item.employee_id == actor_id), None
         )
-        if actor_identity is not None and IdentityStatus(actor_identity.status) in {
-            IdentityStatus.SUSPENDED, IdentityStatus.REVOKED
-        }:
+        if actor_identity is not None and IdentityStatus(actor_identity.status) != IdentityStatus.ACTIVE:
+            identity_status = IdentityStatus(actor_identity.status)
             self.repository.append_audit(AuditEvent(
                 event_id=f"identity-denied:{actor_id}:{permission}:{business_id}:{uuid4().hex}",
                 actor_id=actor_id, action=permission, resource_type="business",
                 resource_id=business_id, scope_key=self.scope_key(business_id),
-                outcome="denied", reason=f"Identity status is {IdentityStatus(actor_identity.status).value}",
+                outcome="denied", reason=f"Identity status is {identity_status.value}",
             ))
-            raise AccessDeniedError("Suspended or revoked identity cannot access business resources")
+            raise AccessDeniedError(
+                f"Workforce identity must be Active to access business resources (current: {identity_status.value})"
+            )
 
         grant = next((
             item for item in self.repository.grants.values()

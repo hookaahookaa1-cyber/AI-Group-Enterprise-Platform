@@ -346,3 +346,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - The approval workflow now resolves the workforce employee linked to the reserved Owner principal and prevents that employee from acting as an independent reviewer or as preparer/reviewer on an action finalized by the Owner. Final approval rechecks the linked employee identity, including against inconsistent persisted reviewer metadata.
 - Regression coverage uses the SQLite reference repository and verifies denied attempts do not create review audit events or approval records and do not advance the approval request.
 - This is a reference implementation control, not production identity integration. Phase 1 remains **In Progress** and has not received final Owner gate acceptance.
+
+## Active Workforce Identity Authorization Gate — 2026-11-27
+
+- Authorization review found that a registered identity in Planned or Provisioned state could still pass some employee-ID based authorization paths if a stale permission grant existed. Authentication itself required Active, but the lower-level business authorization and grant-creation checks only excluded Suspended and Revoked.
+- The implementation batch now requires any employee who has a registered PrincipalIdentity to be in **Active** state before receiving a new business grant or using an existing grant. Employees without a PrincipalIdentity remain supported by the explicitly retained legacy/reference path; production identity integration remains a Phase 1 gate.
+- Added regression coverage for stale grants and attempted new grants in Planned and Provisioned states, including denial audit evidence.
+- This change is prepared as a single implementation-and-regression batch. The integrated CI run is intentionally deferred until the batch is complete and opened as a PR, per the Owner's instruction.

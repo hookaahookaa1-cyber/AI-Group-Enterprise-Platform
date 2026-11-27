@@ -25,6 +25,11 @@ class PhaseOneAcceptanceScenarioTests(unittest.TestCase):
             app.create_business("BUS-B", "GRP-ACCEPT", "CMP-ACCEPT", "Business B")
             seed_permission_catalogue(app)
             seed_approved_central_organization(app, "GRP-ACCEPT")
+            # Seeded workforce records are Planned; activate the two simulated
+            # operators explicitly before testing business authorization.
+            for identity_id in ("ID-EMP-002", "ID-EMP-003"):
+                app.transition_identity(identity_id, target="provisioned", actor_id="OWNER")
+                app.transition_identity(identity_id, target="active", actor_id="OWNER")
             app.create_assignment(
                 "ASN-EMP002-BUSA", "EMP-002", "ROLE-EMP-002-DEP-001",
                 Scope("GRP-ACCEPT", "CMP-ACCEPT", "BUS-A"),

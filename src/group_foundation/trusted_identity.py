@@ -78,6 +78,13 @@ class InMemoryIdentityBindingStore:
         self._items: dict[tuple[str, str], ExternalIdentityBinding] = {}
 
     def add(self, binding: ExternalIdentityBinding) -> None:
+        if not isinstance(binding, ExternalIdentityBinding):
+            raise ValueError("An external identity binding record is required")
+        if not all(
+            isinstance(value, str) and value.strip()
+            for value in (binding.issuer, binding.subject, binding.principal_id, binding.employee_id)
+        ) or not isinstance(binding.active, bool):
+            raise ValueError("Binding identifiers must be non-empty text and active must be boolean")
         key = (binding.issuer, binding.subject)
         if key in self._items or any(
             item.principal_id == binding.principal_id or item.employee_id == binding.employee_id
@@ -87,6 +94,8 @@ class InMemoryIdentityBindingStore:
         self._items[key] = binding
 
     def set_active(self, issuer: str, subject: str, active: bool) -> None:
+        if not isinstance(active, bool):
+            raise ValueError("External identity active state must be boolean")
         key = (issuer, subject)
         if key not in self._items:
             raise KeyError("External identity binding not found")
@@ -117,9 +126,13 @@ class SQLiteIdentityBindingStore:
         )
 
     def add(self, binding: ExternalIdentityBinding) -> None:
-        if not all((binding.issuer.strip(), binding.subject.strip(),
-                    binding.principal_id.strip(), binding.employee_id.strip())):
-            raise ValueError("Issuer, subject, principal and employee are required")
+        if not isinstance(binding, ExternalIdentityBinding):
+            raise ValueError("An external identity binding record is required")
+        if not all(
+            isinstance(value, str) and value.strip()
+            for value in (binding.issuer, binding.subject, binding.principal_id, binding.employee_id)
+        ) or not isinstance(binding.active, bool):
+            raise ValueError("Binding identifiers must be non-empty text and active must be boolean")
         try:
             self.connection.execute(
                 """INSERT INTO external_identity_bindings
@@ -133,6 +146,8 @@ class SQLiteIdentityBindingStore:
             raise ValueError("External subject, principal or employee is already bound") from exc
 
     def set_active(self, issuer: str, subject: str, active: bool) -> None:
+        if not isinstance(active, bool):
+            raise ValueError("External identity active state must be boolean")
         cursor = self.connection.execute(
             "UPDATE external_identity_bindings SET active = ? WHERE issuer = ? AND subject = ?",
             (int(active), issuer, subject),
@@ -288,8 +303,11 @@ class AuthenticationBoundary:
         self, verifier: CredentialVerifier, bindings: IdentityBindingStore,
         *, expected_issuer: str, expected_audience: str, clock=None,
     ) -> None:
-        if not expected_issuer.strip() or not expected_audience.strip():
-            raise ValueError("Expected issuer and audience are mandatory")
+        if (
+            not isinstance(expected_issuer, str) or not expected_issuer.strip()
+            or not isinstance(expected_audience, str) or not expected_audience.strip()
+        ):
+            raise ValueError("Expected issuer and audience are mandatory text values")
         self.verifier = verifier
         self.bindings = bindings
         self.expected_issuer = expected_issuer
@@ -297,28 +315,57 @@ class AuthenticationBoundary:
         self.clock = clock or (lambda: int(datetime.now(timezone.utc).timestamp()))
 
     def authenticate(self, credential: str) -> TrustedRequestContext:
-        if not credential or not credential.strip():
+        if not isinstance(credential, str) or not credential.strip():
             raise AuthenticationError("Credential is required")
         try:
             claims = self.verifier.verify(credential)
         except Exception as exc:
             raise AuthenticationError("Credential verification failed") from exc
 
+        if not isinstance(claims, VerifiedIdentityClaims):
+            raise AuthenticationError("Credential verifier returned malformed claims")
+        if (
+            not isinstance(claims.issuer, str) or not claims.issuer.strip()
+            or not isinstance(claims.subject, str) or not claims.subject.strip()
+            or not isinstance(claims.audience, str) or not claims.audience.strip()
+            or isinstance(claims.issued_at, bool) or not isinstance(claims.issued_at, int)
+            or isinstance(claims.expires_at, bool) or not isinstance(claims.expires_at, int)
+            or claims.issued_at < 0
+            or claims.expires_at <= 0
+            or claims.issued_at >= claims.expires_at
+            or (
+                claims.not_before is not None
+                and (
+                    isinstance(claims.not_before, bool)
+                    or not isinstance(claims.not_before, int)
+                    or claims.not_before < 0
+                    or claims.not_before >= claims.expires_at
+                )
+            )
+        ):
+            raise AuthenticationError("Credential verifier returned malformed claims")
+
         now = int(self.clock())
         if claims.issuer != self.expected_issuer:
             raise AuthenticationError("Untrusted credential issuer")
         if claims.audience != self.expected_audience:
             raise AuthenticationError("Credential audience mismatch")
-        if not claims.subject.strip():
-            raise AuthenticationError("Credential subject is missing")
         if claims.issued_at > now or claims.expires_at <= now:
             raise AuthenticationError("Credential is expired or not yet valid")
         if claims.not_before is not None and claims.not_before > now:
             raise AuthenticationError("Credential is not yet valid")
 
         binding = self.bindings.get(claims.issuer, claims.subject)
-        if binding is None or not binding.active:
-            raise AuthenticationError("External identity is unmapped or inactive")
+        if (
+            not isinstance(binding, ExternalIdentityBinding)
+            or binding.issuer != claims.issuer
+            or binding.subject != claims.subject
+            or not isinstance(binding.principal_id, str) or not binding.principal_id.strip()
+            or not isinstance(binding.employee_id, str) or not binding.employee_id.strip()
+            or not isinstance(binding.active, bool)
+            or not binding.active
+        ):
+            raise AuthenticationError("External identity is unmapped, inactive or inconsistent")
         principal = TrustedPrincipal(
             binding.principal_id, binding.employee_id, claims.issuer, claims.subject,
         )

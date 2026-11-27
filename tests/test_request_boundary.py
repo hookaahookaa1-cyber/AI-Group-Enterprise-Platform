@@ -279,6 +279,27 @@ class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
             {event.resource_id for event in owner_events},
         )
 
+
+    def test_malformed_provider_claims_are_audited_as_authentication_failure(self):
+        from group_foundation.trusted_identity import AuthenticationError
+
+        class MalformedVerifier:
+            def verify(self, credential):
+                return {"issuer": "https://issuer.example"}
+
+        self.app.authentication.verifier = MalformedVerifier()
+        with self.assertRaises(AuthenticationError):
+            self.guard.authenticate(
+                "integration-test-credential", correlation_id="malformed-claims:1",
+            )
+        events = [
+            event for event in self.repo.audit_events
+            if event.action == "identity.authentication.failure"
+        ]
+        self.assertEqual(1, len(events))
+        self.assertEqual("malformed-claims:1", events[0].correlation_id)
+        self.assertNotIn("integration-test-credential", repr(events))
+
     def test_revoked_session_cannot_reenter_protected_request_boundary(self):
         request = self.guard.authenticate("integration-test-credential")
         with self.guard.bind(request) as trusted_context:

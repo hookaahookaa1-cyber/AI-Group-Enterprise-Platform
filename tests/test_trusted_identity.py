@@ -3,7 +3,7 @@ import unittest
 
 from group_foundation.trusted_identity import (
     AuthenticationBoundary, AuthenticationError, ExternalIdentityBinding,
-    SQLiteIdentityBindingStore, VerifiedIdentityClaims,
+    InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, VerifiedIdentityClaims,
 )
 
 
@@ -76,6 +76,105 @@ class TrustedIdentityTests(unittest.TestCase):
         self.store.set_active("https://issuer.example", "subject-123", False)
         with self.assertRaises(AuthenticationError):
             self.boundary().authenticate("credential")
+
+
+
+    def test_external_binding_rejects_malformed_identifiers_and_active_state(self):
+        malformed = (
+            ExternalIdentityBinding(
+                "https://issuer.example", "subject-bad", "PRINCIPAL-BAD", "EMP-BAD",
+                active="false",
+            ),
+            ExternalIdentityBinding(
+                None, "subject-bad", "PRINCIPAL-BAD", "EMP-BAD",
+            ),
+        )
+        for binding in malformed:
+            with self.subTest(binding=binding), self.assertRaises(ValueError):
+                self.store.add(binding)
+        with self.assertRaises(ValueError):
+            self.store.set_active("https://issuer.example", "subject-123", "false")
+        memory_store = InMemoryIdentityBindingStore()
+        with self.assertRaises(ValueError):
+            memory_store.add(malformed[0])
+        memory_store.add(ExternalIdentityBinding(
+            "https://issuer.example", "subject-memory", "PRINCIPAL-MEMORY", "EMP-MEMORY",
+        ))
+        with self.assertRaises(ValueError):
+            memory_store.set_active("https://issuer.example", "subject-memory", "false")
+
+    def test_malformed_provider_claims_are_rejected_as_authentication_errors(self):
+        malformed = (
+            None,
+            "not-verified-claims",
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", "900", 1100,
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", None, "tia-api", 900, 1100,
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", 900, True,
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", 900, 1100, "950",
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", 1100, 900,
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", -1, 1100,
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", 900, 1100, 1200,
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", 900, 1100, 1100,
+            ),
+        )
+        for claims in malformed:
+            boundary = AuthenticationBoundary(
+                StubVerifier(claims=claims), self.store,
+                expected_issuer="https://issuer.example",
+                expected_audience="tia-api", clock=lambda: 1000,
+            )
+            with self.subTest(claims=claims), self.assertRaises(AuthenticationError):
+                boundary.authenticate("credential")
+
+    def test_non_text_credentials_are_rejected_without_attribute_errors(self):
+        boundary = self.boundary()
+        for credential in (None, b"credential", 123):
+            with self.subTest(credential=credential), self.assertRaises(AuthenticationError):
+                boundary.authenticate(credential)
+
+
+    def test_resolved_binding_must_match_verified_issuer_subject_and_state(self):
+        invalid_bindings = (
+            ExternalIdentityBinding(
+                "https://other-issuer.example", "subject-123",
+                "PRINCIPAL-1", "EMP-1",
+            ),
+            ExternalIdentityBinding(
+                "https://issuer.example", "other-subject",
+                "PRINCIPAL-1", "EMP-1",
+            ),
+            ExternalIdentityBinding(
+                "https://issuer.example", "subject-123",
+                "PRINCIPAL-1", "EMP-1", active="false",
+            ),
+        )
+        for invalid_binding in invalid_bindings:
+            class MismatchedBindingStore:
+                def get(self, issuer, subject):
+                    return invalid_binding
+
+            boundary = AuthenticationBoundary(
+                StubVerifier(self.claims), MismatchedBindingStore(),
+                expected_issuer="https://issuer.example",
+                expected_audience="tia-api", clock=lambda: 1000,
+            )
+            with self.subTest(binding=invalid_binding), self.assertRaises(AuthenticationError):
+                boundary.authenticate("credential")
 
     def test_external_subject_and_internal_identity_uniqueness(self):
         with self.assertRaises(ValueError):
@@ -378,6 +477,25 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
         with self.assertRaises(AccessDeniedError):
             self.app.check_business_access_as(
                 context, permission="read", business_id="B-1"
+            )
+
+
+    def test_protected_request_rejects_binding_store_subject_mismatch(self):
+        from group_foundation.errors import AccessDeniedError
+        from group_foundation.trusted_identity import ExternalIdentityBinding
+        context = self.app.authenticate("credential")
+
+        class InconsistentBindingStore:
+            def get(self, issuer, subject):
+                return ExternalIdentityBinding(
+                    "https://other-issuer.example", "other-subject",
+                    context.principal.principal_id, context.principal.employee_id,
+                )
+
+        self.app.identity_bindings = InconsistentBindingStore()
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access_as(
+                context, permission="read", business_id="B-1",
             )
 
 

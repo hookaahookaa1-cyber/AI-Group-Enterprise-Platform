@@ -191,3 +191,13 @@ These controls are reference implementation only. They do not create an identity
 - Whether service principals are required in the first production increment.
 
 No provider or paid option is approved by this document.
+
+
+## Provider Claim Shape Validation — Phase 1 Follow-up
+
+- The reference authentication boundary now rejects verifier outputs that are not `VerifiedIdentityClaims`, malformed issuer/subject/audience values, non-integer or boolean time claims, inconsistent issued-at/expiry bounds, and not-before values outside the credential lifetime.
+- Non-text credentials and malformed expected issuer/audience configuration are rejected explicitly. Malformed provider claim results are normalized to authentication failures so the application records the normal credential-free, correlation-aware failure audit event.
+- This validates the shape and consistency of claims returned by the verifier; it does not implement or replace provider signature/cryptographic verification.
+- External identity binding adapters now reject malformed or empty identifier fields and non-boolean active-state values; activation/deactivation cannot rely on Python truthiness (for example, the string `"false"`).
+- The authentication boundary also verifies that the binding returned by the configured store is the expected binding type, matches the exact verified issuer and subject, has non-empty internal principal/employee IDs, and carries a real boolean active state.
+- Every protected request now revalidates the resolved binding's exact issuer, subject, principal ID, employee ID and boolean active state against the trusted request context, not only at initial authentication.

@@ -166,7 +166,7 @@ class SQLiteOfferRepository:
             """
             SELECT record_json FROM tia_supplier_offers
              WHERE request_id = ? AND business_id = ?
-             ORDER BY quoted_at, offer_id
+             ORDER BY offer_id
              LIMIT ?
             """,
             (request_id, business_id, limit),

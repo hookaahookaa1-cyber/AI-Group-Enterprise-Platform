@@ -9,7 +9,7 @@ This tracker records actual implementation status. A phase is not complete until
 | 2 | Core Platform Services | Accepted by Owner — Gate Closed (2026-11-27) | Provider-neutral delivery, authorization, readiness, recovery and idempotency evidence accepted |
 | 3 | Group Operating Systems | Reference modules implemented and integrated — pending Phase 3 gate review | Group Registry/Workforce, Tasks, Meetings, Performance, Reports, Knowledge, Finance Controls and Mobile contracts accepted; production adapters remain deferred |
 | 4 | TIA Core Commercial Systems | Provider-neutral reference core implemented and integrated — pending Phase 4 gate review | TIA request, discovery ingestion, counterparty registry, website evidence, verification and trusted application flow accepted; live external source integration remains a separate approved prerequisite |
-| 5 | TIA Outreach & Commercial Analysis | Not Started | Approved outreach controls and commercial analysis accepted |
+| 5 | TIA Outreach & Commercial Analysis | Provider-neutral reference workflow implemented and integrated — pending Phase 5 gate review | RFQ drafting/approval request, sourced offer intake, auditable landed-cost/margin analysis and manual evidence-backed risk review integrated; actual dispatch remains approval/provider-gated |
 | 6 | Enterprise Integration & Operational Acceptance | Not Started | Operational acceptance evidence complete |
 | 7 | Day-One Launch | Not Started | Explicit launch decision and owner approval |
 | 8 | Expansion & Continuous Improvement | Not Started | Controlled expansion after launch |
@@ -715,3 +715,41 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - SQLite adapters remain local/reference only. No paid service, provider billing, deployment or external commitment is authorized.
 
 **Phase 4 status:** Provider-neutral TIA core reference modules are integrated and passing CI. Phase 4 remains pending Owner gate review until the live-source limitations and required production/permission prerequisites are accepted or addressed. This record does not claim live discovery or production readiness.
+
+
+## Phase 5 — TIA Outreach & Commercial Analysis Reference Delivery — 2026-11-27
+
+### Delivered and merged
+- **RFQ Drafting:** PR #104 adds versioned, business-scoped RFQ drafts with structured quantity, delivery, destination, requested documents and unresolved questions. Submission requires a Foundation approval-request reference; no dispatch state or send method is included.
+- **Supplier Offer Intake:** PR #105 adds structured offer records with source reference, original price text, normalized per-tonne price/currency, quantity range, Incoterm, destination, quality specifications, source evidence and open questions. Intake validates the stored request, counterparty and evidence in the exact Business scope.
+- **Offer Intake Corrections:** PR #107 fixes two post-merge integration defects discovered by main CI (offer list ordering and scoped missing-request validation). Corrected main CI passed.
+- **Landed Cost & Margin:** PR #108 adds Decimal-only calculation using explicit FX rates, explicit required cost components and user-supplied selling price. Missing required components block total cost, margin and ranking. Incoterm cost inclusion is not inferred.
+- **RFQ/Offer Application Integration:** PR #110 wires RFQ draft creation and submission to the shared Foundation approval workflow, derives the actor from trusted context, applies exact Business permissions and audits operations. Repeated approval submission is idempotent. Actual RFQ dispatch is not implemented.
+- **Manual Risk Review:** PR #111 adds evidence-backed risk flags, reviewer-entered severity/mitigation and manual dispositions without hidden scoring.
+- **Auditable Analysis Records:** PR #112 persists analysis inputs, FX/cost snapshots, assumptions, excluded costs, outputs and ranking completeness.
+- **Analysis/Risk Application Integration:** PR #113 adds trusted, scoped, audited application operations for commercial analysis and risk reviews.
+- **Integrated Phase 5 Scenario:** PR #114 tests the full path: trade request → RFQ draft → Foundation approval request submitted → sourced supplier offer intake → landed-cost/margin analysis → evidence-backed risk review.
+
+### Verified Phase 5 integration evidence
+- PR #104 CI run 45968335936 passed.
+- PR #107 corrective PR CI run 45968910845 passed; post-merge main CI run 45968961737 passed.
+- PR #108 clean landed-cost analysis PR CI run 45969040870 passed.
+- PR #110 trusted RFQ/offer integration PR CI run 45969545772 passed; post-merge main CI run 45969604514 passed.
+- PR #111 corrected risk-review PR CI run 45969854045 passed; post-merge main CI run 45969907825 passed.
+- PR #112 analysis-record PR CI run 45970140517 passed; post-merge main CI run 45970197156 passed.
+- PR #113 analysis/risk application PR CI run 45970344010 passed; post-merge main CI run 45970405286 passed.
+- PR #114 end-to-end Phase 5 PR CI run 45970560692 passed; post-merge main CI run 45970609428 passed.
+- Latest verified main commit for the Phase 5 batch: `d7c9ba7939b574411746a627f43795666fa5653b`.
+- Initial main CI for PR #105's offer-intake integration exposed two defects. PR #107 corrected them, and the subsequent integrated main CI passed.
+- PR #106 and PR #109 were closed as superseded and were not merged; the clean replacement branches/PRs were used.
+
+### Phase 5 boundaries and deferred live operation
+- RFQ drafts can be submitted to the Foundation approval workflow. The tested scenario stops at approval request status Submitted; it does not approve or dispatch an RFQ.
+- No email, Telegram, WhatsApp or other outbound provider is connected. No commercial message was sent.
+- Supplier offer intake is a structured manual/application ingestion path; no mailbox polling or external message ingestion connector is connected.
+- No live FX source, market price feed, freight quote, insurance quote, tax/duty database or customs data provider is connected. All rates and cost components must be supplied and recorded explicitly.
+- Risk flags/dispositions are reviewer-entered and evidence-linked. No automated legal, sanctions, export-control, certification or market-access determination is made.
+- Offer analysis does not accept an offer, authorize a purchase/sale, transfer funds or create a binding commitment.
+- Production identity, Owner enrollment/MFA, production database/storage, outbound transport and deployment remain deferred; no paid service or external commitment is authorized.
+
+**Phase 5 status:** Provider-neutral reference workflow is implemented and integrated, including an end-to-end acceptance scenario. Phase 5 remains pending Owner gate review until outbound dispatch/provider prerequisites and the production permission/identity boundary are separately accepted or addressed.

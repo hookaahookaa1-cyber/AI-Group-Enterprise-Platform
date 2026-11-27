@@ -44,6 +44,7 @@ def create_app(
     model_catalog_service=None,
     evaluation_report_service=None,
     model_recommendation_service=None,
+    cloud_run_workload_exchange_service=None,
 ) -> FastAPI:
     """Create an API app with injected platform health; no provider is activated."""
     registry = health_registry if health_registry is not None else HealthRegistry()
@@ -88,6 +89,9 @@ def create_app(
 
     if google_oidc_service is not None:
         register_google_auth_routes(app, google_oidc_service, foundation_application=foundation_application)
+    if cloud_run_workload_exchange_service is not None:
+        from .cloud_run_workload_auth import register_cloud_run_workload_exchange_route
+        register_cloud_run_workload_exchange_route(app, cloud_run_workload_exchange_service)
     if model_configuration_service is not None:
         from .model_management import register_model_management_routes
         if foundation_application is None:

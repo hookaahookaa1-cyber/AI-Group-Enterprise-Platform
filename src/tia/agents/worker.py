@@ -5,6 +5,8 @@ never creates permissions, chooses a model, or invokes tools directly.
 """
 from __future__ import annotations
 
+import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
@@ -14,7 +16,12 @@ from .execution import (
     AgentExecutionService,
     AgentExecutor,
 )
-from .task_store import SQLiteAgentTaskStore, StoredTaskState
+from .task_store import (
+    AgentTaskLease,
+    AgentTaskLeaseError,
+    SQLiteAgentTaskStore,
+    StoredTaskState,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +31,7 @@ class AgentTaskWorkerRun:
     completed_other: int
     retried: int
     dead_lettered: int
+    lease_lost: int = 0
 
 
 class TIAAgentTaskWorker:
@@ -32,6 +40,7 @@ class TIAAgentTaskWorker:
     def __init__(
         self, store: SQLiteAgentTaskStore, *, authorizer: AgentCapabilityAuthorizer,
         executor: AgentExecutor, execution_service: AgentExecutionService | None = None,
+        clock: Callable[[], datetime] | None = None,
     ) -> None:
         if store is None or authorizer is None or executor is None:
             raise ValueError("task store, Foundation-backed authorizer and executor are required")
@@ -39,6 +48,7 @@ class TIAAgentTaskWorker:
         self.authorizer = authorizer
         self.executor = executor
         self.execution_service = execution_service or AgentExecutionService()
+        self.clock = clock or (lambda: datetime.now(timezone.utc))
 
     async def run_once(
         self, *, limit: int = 1, now: datetime | None = None,
@@ -46,35 +56,44 @@ class TIAAgentTaskWorker:
     ) -> AgentTaskWorkerRun:
         if isinstance(retry_delay_seconds, bool) or not isinstance(retry_delay_seconds, int) or retry_delay_seconds < 0:
             raise ValueError("retry_delay_seconds must be a non-negative integer")
-        leases = self.store.claim(limit=limit, now=now)
-        succeeded = completed_other = retried = dead_lettered = 0
-        instant = now or datetime.now(timezone.utc)
+        leases = self.store.claim(limit=limit, now=now or self.clock())
+        succeeded = completed_other = retried = dead_lettered = lease_lost = 0
         for lease in leases:
             try:
-                result = await self.execution_service.execute(
-                    lease.task, authorizer=self.authorizer, executor=self.executor,
-                )
+                result = await self._execute_with_lease(lease)
             except AgentExecutionDenied:
-                self.store.fail_permanently(
-                    lease.task.task_id, lease.claim_token,
-                    error_code="AUTHORIZATION_DENIED", now=instant,
-                )
-                dead_lettered += 1
+                try:
+                    self.store.fail_permanently(
+                        lease.task.task_id, lease.claim_token,
+                        error_code="AUTHORIZATION_DENIED", now=self.clock(),
+                    )
+                    dead_lettered += 1
+                except AgentTaskLeaseError:
+                    lease_lost += 1
+            except AgentTaskLeaseError:
+                lease_lost += 1
             except Exception as exc:
-                # Persist only a stable category, never exception text or payload.
                 code = "EXECUTION_TIMEOUT" if isinstance(exc, TimeoutError) else "EXECUTION_ERROR"
-                state = self.store.retry(
-                    lease.task.task_id, lease.claim_token,
-                    error_code=code, now=instant, delay_seconds=retry_delay_seconds,
-                )
+                try:
+                    state = self.store.retry(
+                        lease.task.task_id, lease.claim_token,
+                        error_code=code, now=self.clock(), delay_seconds=retry_delay_seconds,
+                    )
+                except AgentTaskLeaseError:
+                    lease_lost += 1
+                    continue
                 if state == StoredTaskState.DEAD_LETTER:
                     dead_lettered += 1
                 else:
                     retried += 1
             else:
-                self.store.complete(
-                    lease.task.task_id, lease.claim_token, result, now=instant,
-                )
+                try:
+                    self.store.complete(
+                        lease.task.task_id, lease.claim_token, result, now=self.clock(),
+                    )
+                except AgentTaskLeaseError:
+                    lease_lost += 1
+                    continue
                 if result.status.value == "succeeded":
                     succeeded += 1
                 else:
@@ -82,5 +101,45 @@ class TIAAgentTaskWorker:
         return AgentTaskWorkerRun(
             claimed=len(leases), succeeded=succeeded,
             completed_other=completed_other, retried=retried,
-            dead_lettered=dead_lettered,
+            dead_lettered=dead_lettered, lease_lost=lease_lost,
         )
+
+    async def _execute_with_lease(self, lease: AgentTaskLease):
+        """Renew long-running task leases while the bounded executor is active."""
+        stop = asyncio.Event()
+        lease_lost = False
+        interval = max(0.01, min(self.store.lease_seconds / 3, 30.0))
+
+        async def heartbeat() -> None:
+            nonlocal lease_lost
+            while not stop.is_set():
+                try:
+                    await asyncio.wait_for(stop.wait(), timeout=interval)
+                    return
+                except asyncio.TimeoutError:
+                    pass
+                try:
+                    self.store.renew(
+                        lease.task.task_id, lease.claim_token, now=self.clock(),
+                    )
+                except Exception:
+                    lease_lost = True
+                    return
+
+        execution = asyncio.create_task(self.execution_service.execute(
+            lease.task, authorizer=self.authorizer, executor=self.executor,
+        ))
+        pulse = asyncio.create_task(heartbeat())
+        try:
+            done, _ = await asyncio.wait(
+                (execution, pulse), return_when=asyncio.FIRST_COMPLETED,
+            )
+            if pulse in done and lease_lost:
+                execution.cancel()
+                await asyncio.gather(execution, return_exceptions=True)
+                raise AgentTaskLeaseError("task lease could not be renewed")
+            return await execution
+        finally:
+            stop.set()
+            pulse.cancel()
+            await asyncio.gather(pulse, return_exceptions=True)

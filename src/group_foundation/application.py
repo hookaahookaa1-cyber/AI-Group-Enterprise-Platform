@@ -289,23 +289,48 @@ class FoundationApplication:
             ))
 
     def set_external_identity_active(
-        self, context: TrustedRequestContext, *, issuer: str, subject: str, active: bool,
+        self, context: TrustedRequestContext, *, issuer: str, subject: str,
+        active: bool, reason: str = "",
     ) -> None:
         self._trusted_employee_id(context)
         if context.principal.principal_id != self.access.owner_id:
             raise AccessDeniedError("Only an already enrolled Owner may change external identity bindings")
+        if not isinstance(active, bool):
+            raise ValueError("External identity active state must be boolean")
+        if not isinstance(reason, str):
+            raise ValueError("External identity state reason must be text")
+        if not active and not reason.strip():
+            raise ValueError("A reason is required to deactivate an external identity binding")
         binding = self.identity_bindings.get(issuer, subject)
         if binding is None:
             raise RecordNotFoundError("External identity binding not found")
+        from .repository import AuditEvent
         with self.repository.transaction():
             self.identity_bindings.set_active(issuer, subject, active)
-            from .repository import AuditEvent
+            if not active:
+                # Deactivation must revoke existing sessions atomically. Reactivation
+                # changes only the binding state and never revives those sessions.
+                for session in self.sessions.list_for_employee(binding.employee_id):
+                    if not session.active:
+                        continue
+                    self.sessions.revoke(
+                        session.session_id,
+                        reason=f"external_identity_inactive: {reason}",
+                    )
+                    self.repository.append_audit(AuditEvent(
+                        event_id=f"audit:session:external-identity:{uuid4().hex}",
+                        actor_id=context.principal.employee_id,
+                        action="identity_session.revoke_external_identity",
+                        resource_type="identity_session", resource_id=session.session_id,
+                        scope_key=f"employee:{binding.employee_id}", outcome="revoked",
+                        reason=reason,
+                    ))
             self.repository.append_audit(AuditEvent(
                 event_id=f"audit:external-identity:state:{uuid4().hex}",
                 actor_id=context.principal.employee_id, action="external_identity.state",
                 resource_type="external_identity_binding", resource_id=binding.principal_id,
                 scope_key=f"employee:{binding.employee_id}",
-                outcome="active" if active else "inactive",
+                outcome="active" if active else "inactive", reason=reason,
             ))
 
     def register_evidence_as(

@@ -13,6 +13,7 @@ from tia.requests import (
     TradeRequestLifecycle,
     TradeRequestStatus,
     TradeRequestValidationError,
+    TradeRequestConcurrencyConflict,
 )
 
 
@@ -148,7 +149,7 @@ class TradeRequestRepositoryTests(unittest.TestCase):
             actor_id="EMP-002", occurred_at="2026-11-27T08:10:00Z",
         )
         self.repository.save(ready, expected_version=1)
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TradeRequestConcurrencyConflict):
             self.repository.save(ready, expected_version=1)
 
 

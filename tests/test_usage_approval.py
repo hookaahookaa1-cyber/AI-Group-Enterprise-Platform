@@ -3,7 +3,11 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from ai_group_platform.usage import PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard
-from group_foundation.models import ApprovalRequestStatus
+from dataclasses import replace
+from group_foundation.models import (
+    ApprovalAuthorityRule, ApprovalRequestStatus, AuthorityRuleStatus,
+    PermissionDefinition, PermissionStatus,
+)
 from group_foundation.repository import ApprovalRecord, ApprovalRequest, InMemoryRegistryRepository
 from group_foundation.usage_approval import (
     FoundationProviderUsageApprovalVerifier,
@@ -36,6 +40,18 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
         values.update(overrides)
         request = ApprovalRequest(**values)
         self.repository.add_approval_request(request)
+        if request.action not in self.repository.permission_catalog:
+            self.repository.add_permission_definition(PermissionDefinition(
+                permission_id=request.action, description="Paid provider use",
+                owner_reserved=True, status=PermissionStatus.ACTIVE,
+                approved_by="OWNER-001",
+            ))
+        rule_id = f"AR-{len(self.repository.authority_rules) + 1}"
+        self.repository.add_authority_rule(ApprovalAuthorityRule(
+            rule_id=rule_id, action=request.action, scope_key=request.scope_key,
+            approver_type="OWNER_ONLY", independent_review_required=True,
+            status=AuthorityRuleStatus.ACTIVE, approved_by="OWNER-001",
+        ))
         if request.status == ApprovalRequestStatus.APPROVED and request.approver_id:
             self.repository.add_approval(ApprovalRecord(
                 approval_id=f"approval:{request.request_id}", action=request.action,
@@ -70,6 +86,20 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
         self.repository.approval_requests.clear()
         self.repository.approvals.clear()
         self.add_request(preparer_id="EMP-REVIEW")
+        self.assertFalse(self.verifier(self.policy))
+
+    def test_retired_authority_or_permission_no_longer_authorizes_paid_usage(self):
+        self.add_request()
+        rule_id, rule = next(iter(self.repository.authority_rules.items()))
+        self.repository.authority_rules[rule_id] = replace(
+            rule, status=AuthorityRuleStatus.RETIRED,
+        )
+        self.assertFalse(self.verifier(self.policy))
+        self.repository.authority_rules[rule_id] = rule
+        definition = self.repository.permission_catalog[self.policy.approval_reference and provider_usage_approval_action("AI-01", "classification")]
+        self.repository.permission_catalog[definition.permission_id] = replace(
+            definition, status=PermissionStatus.RETIRED,
+        )
         self.assertFalse(self.verifier(self.policy))
 
     def test_usage_guard_rechecks_foundation_approval_for_every_paid_reservation(self):

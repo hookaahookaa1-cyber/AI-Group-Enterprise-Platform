@@ -7,6 +7,7 @@ from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError, InvalidRecordError
 from group_foundation.models import AssignmentStatus, IdentityStatus, Scope
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
+from group_foundation.repository import PermissionGrant
 
 
 class IdentityLifecycleTests(unittest.TestCase):
@@ -70,6 +71,41 @@ class IdentityLifecycleTests(unittest.TestCase):
             ))
         finally:
             self.repository.close()
+
+    def test_planned_and_provisioned_identities_cannot_receive_or_use_grants(self):
+        # A stale grant must not become usable merely because an identity record
+        # exists in a non-active lifecycle state.
+        self.repository.add_grant(PermissionGrant(
+            "GR-STALE", "EMP-X", "business:read", "B-1", "OWNER",
+        ))
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access(
+                actor_id="EMP-X", permission="business:read", business_id="B-1",
+            )
+
+        with self.assertRaises(AccessDeniedError):
+            self.app.grant_business_access(
+                grant_id="GR-PLANNED", subject_id="EMP-X",
+                permission="business:read", business_id="B-1", approved_by="OWNER",
+            )
+
+        self.transition("provisioned")
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access(
+                actor_id="EMP-X", permission="business:read", business_id="B-1",
+            )
+        with self.assertRaises(AccessDeniedError):
+            self.app.grant_business_access(
+                grant_id="GR-PROVISIONED", subject_id="EMP-X",
+                permission="business:read", business_id="B-1", approved_by="OWNER",
+            )
+
+        denials = [
+            event for event in self.repository.audit_events
+            if event.actor_id == "EMP-X" and event.action == "business:read"
+            and event.outcome == "denied"
+        ]
+        self.assertGreaterEqual(len(denials), 2)
 
     def test_only_owner_can_change_identity_lifecycle(self):
         with self.assertRaises(AccessDeniedError):

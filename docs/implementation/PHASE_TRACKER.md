@@ -584,3 +584,10 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - PlatformRuntime now provides a single method to invoke outbox and recurring-scheduler probes and return a freshness-aware combined HealthSnapshot.
 - Critical dependency failures and stale checks block readiness; service reason fields remain bounded codes.
 - Integration tests cover healthy combined readiness and fail-closed behavior when the shared SQLite connection is unavailable.
+
+
+## Phase 2 — Health and Metrics Validation Hardening
+- Enforced strict boolean/numeric input separation in health and metrics primitives.
+- Aligned health-probe service identifier limits with metric label constraints.
+- Corrupt scheduler timestamps now fail closed with a bounded state-invalid reason code.
+- Added regression tests for boolean coercion, oversized service IDs and malformed persisted timestamps.

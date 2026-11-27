@@ -155,6 +155,20 @@ class SQLiteTradeRequestRepository:
             raise TradeRequestAlreadyExists(request.request_id) from exc
         return request
 
+    def get_for_business(self, request_id: str, *, business_id: str) -> TradeRequest:
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        row = self._connection.execute(
+            """
+            SELECT record_json FROM tia_trade_requests
+             WHERE request_id = ? AND business_id = ?
+            """,
+            (request_id, business_id),
+        ).fetchone()
+        if row is None:
+            raise TradeRequestNotFound(request_id)
+        return self._load(row[0])
+
     def get(self, request_id: str) -> TradeRequest:
         row = self._connection.execute(
             "SELECT record_json FROM tia_trade_requests WHERE request_id = ?",

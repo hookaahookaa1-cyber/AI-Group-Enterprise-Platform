@@ -166,7 +166,18 @@ class FoundationApplication:
         """Authenticate one registered virtual agent for its assigned role and scope."""
         if self.workload_authentication is None:
             raise AccessDeniedError("Workload identity verification is not configured")
-        context = self.workload_authentication.authenticate(credential)
+        try:
+            context = self.workload_authentication.authenticate(credential)
+        except AuthenticationError as exc:
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:workload-authentication:failure:{uuid4().hex}",
+                actor_id="SYSTEM", action="identity.workload.authentication.failure",
+                resource_type="workload_credential", resource_id="credential_attempt",
+                scope_key="identity:workload", outcome="denied",
+                reason="Workload credential verification or replay protection failed",
+            ))
+            raise AccessDeniedError("Workload credential was rejected") from exc
         principal = context.principal
         employee = self.repository.employees.get(principal.employee_id)
         identity = next(
@@ -179,9 +190,14 @@ class FoundationApplication:
             or identity is None or identity.principal_type != "virtual_agent"
             or IdentityStatus(identity.status) != IdentityStatus.ACTIVE
         ):
-            self.revoke_context_after_validation_failure(
-                context, reason="Workload principal is not an Active registered virtual agent",
-            )
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:workload-authentication:principal-denied:{uuid4().hex}",
+                actor_id="SYSTEM", action="identity.workload.authentication.denied",
+                resource_type="workload_identity", resource_id=principal.principal_id,
+                scope_key=f"employee:{principal.employee_id}", outcome="denied",
+                reason="Principal is not an Active registered virtual agent",
+            ))
             raise AccessDeniedError("Workload principal is not an Active registered virtual agent")
         active_statuses = {
             AssignmentStatus.ASSIGNED, AssignmentStatus.ACCEPTED,
@@ -198,9 +214,14 @@ class FoundationApplication:
             for item in self.repository.assignments.values()
         )
         if not assigned:
-            self.revoke_context_after_validation_failure(
-                context, reason="Virtual agent has no active assignment for this role and exact scope",
-            )
+            from .repository import AuditEvent
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:workload-authentication:assignment-denied:{uuid4().hex}",
+                actor_id=principal.employee_id, action="identity.workload.assignment.denied",
+                resource_type="workload_identity", resource_id=principal.principal_id,
+                scope_key=f"business:{scope.business_id}", outcome="denied",
+                reason="No active assignment matches the requested role and scope",
+            ))
             raise AccessDeniedError("Virtual agent has no active assignment for this role and scope")
         if context.session_id is None or context.expires_at is None or not context.csrf_token:
             raise AccessDeniedError("Workload verifier did not issue a bounded authentication context")

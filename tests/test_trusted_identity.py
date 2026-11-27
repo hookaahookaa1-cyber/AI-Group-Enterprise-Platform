@@ -428,3 +428,60 @@ class TrustedEvidenceAccessAuditTests(unittest.TestCase):
                    if event.resource_id == record.evidence_id]
         self.assertIn("evidence.integrity_verify", actions)
         self.assertIn("evidence.integrity_check", actions)
+
+
+class AuditHistoryAccessAuditTests(unittest.TestCase):
+    def setUp(self):
+        TrustedApplicationIntegrationTests.setUp(self)
+
+    def test_non_owner_audit_history_access_is_denied_and_audited(self):
+        from group_foundation.errors import AccessDeniedError
+        context = self.app.authenticate("credential")
+        with self.assertRaises(AccessDeniedError):
+            self.app.audit_history_as_owner(context)
+        event = self.repo.audit_events[-1]
+        self.assertEqual("audit_history.read", event.action)
+        self.assertEqual("audit_history", event.resource_type)
+        self.assertEqual("denied", event.outcome)
+        self.assertEqual("EMP-1", event.actor_id)
+
+    def test_owner_audit_history_access_is_allowed_and_audited(self):
+        import time
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.trusted_identity import (
+            ExternalIdentityBinding, VerifiedIdentityClaims,
+        )
+
+        self.repo.add_employee(Employee("EMP-OWNER", "Owner"))
+        self.repo.add_identity(PrincipalIdentity(
+            "OWNER", "EMP-OWNER", status=IdentityStatus.ACTIVE
+        ))
+        now = int(time.time())
+
+        class OwnerVerifier:
+            def verify(self, credential):
+                if credential != "owner-credential":
+                    raise ValueError("invalid credential")
+                return VerifiedIdentityClaims(
+                    "https://issuer.example", "owner-subject", "tia-api",
+                    now - 30, now + 3600, now - 10,
+                )
+
+        self.app.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "owner-subject", "OWNER", "EMP-OWNER"
+        ))
+        owner_app = FoundationApplication(
+            self.repo, credential_verifier=OwnerVerifier(),
+            expected_issuer="https://issuer.example",
+            expected_audience="tia-api",
+        )
+        owner_context = owner_app.authenticate("owner-credential")
+        history = owner_app.audit_history_as_owner(
+            owner_context, resource_type="audit_history"
+        )
+        self.assertTrue(any(
+            event.action == "audit_history.read" and event.outcome == "allowed"
+            and event.actor_id == "EMP-OWNER"
+            for event in history
+        ))

@@ -66,6 +66,13 @@ class RequestAuthenticationGuard:
             try:
                 self._application._trusted_employee_id(context)
             except AccessDeniedError:
+                revoke_unusable = getattr(
+                    self._application, "revoke_context_after_validation_failure", None,
+                )
+                if callable(revoke_unusable):
+                    revoke_unusable(
+                        context, reason="Immediate trusted request-context validation failed",
+                    )
                 self._audit_request_denial(request_id)
                 raise
         return AuthenticatedRequest(context=context, correlation_id=request_id)

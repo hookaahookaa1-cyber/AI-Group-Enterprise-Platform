@@ -96,12 +96,13 @@ class GroupOperatingSystemsIntegrationTests(unittest.TestCase):
         meeting = MeetingLifecyclePolicy.start(
             meeting, actor_id="EMP-005", occurred_at="2026-11-27T08:00:00Z",
         )
+        meetings.save(meeting, expected_version=1)
         meeting = MeetingLifecyclePolicy.complete(
             meeting, actor_id="EMP-005", occurred_at="2026-11-27T09:10:00Z",
             minutes="Supplier verification completed and recorded.",
             task_refs=(task.task_id,), decision_refs=("DEC-INT-001",),
         )
-        meetings.save(meeting, expected_version=1)
+        meetings.save(meeting, expected_version=2)
         self.assertEqual(meetings.get(meeting.meeting_id).task_refs, (task.task_id,))
 
         # Knowledge records retain evidence references, not document bytes.
@@ -134,11 +135,12 @@ class GroupOperatingSystemsIntegrationTests(unittest.TestCase):
             finance, actor_id="EMP-003", occurred_at="2026-11-27T09:20:00Z",
             approval_request_id="APR-INT-001", evidence_refs=("EVD-INT-001",),
         )
+        finance_repo.save(finance, expected_version=1)
         finance = FinanceControlPolicy.record_approval(
             finance, actor_id="EMP-001", occurred_at="2026-11-27T09:30:00Z",
             approval_request_id="APR-INT-001", approval_verified=True,
         )
-        finance_repo.save(finance, expected_version=1)
+        finance_repo.save(finance, expected_version=2)
         self.assertEqual(finance_repo.get(finance.record_id).status, FinanceStatus.APPROVED)
 
         # Mobile read model composes only authorized snapshots supplied by caller.

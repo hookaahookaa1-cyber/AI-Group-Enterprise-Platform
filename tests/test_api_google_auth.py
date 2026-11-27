@@ -10,9 +10,10 @@ from group_foundation.trusted_identity import AuthenticationError
 
 
 class FakeLoginService:
-    def __init__(self, *, fail=False, session_id="a" * 32):
+    def __init__(self, *, fail=False, session_id="a" * 32, foundation_application=None):
         self.fail = fail
         self.session_id = session_id
+        self.foundation_application = foundation_application
         self.started = False
         self.completed = []
 
@@ -24,7 +25,7 @@ class FakeLoginService:
         self.completed.append((state, code, provider_error))
         if self.fail:
             raise AuthenticationError("internal detail must not be returned")
-        return SimpleNamespace(session_id=self.session_id, expires_at=int(time.time()) + 3600)
+        return SimpleNamespace(session_id=self.session_id, expires_at=int(time.time()) + 3600, csrf_token="c" * 43)
 
 
 class FastApiGoogleAuthRouteTests(unittest.TestCase):
@@ -54,7 +55,9 @@ class FastApiGoogleAuthRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.body, b'{"authenticated":true}')
         cookie = SimpleCookie()
-        cookie.load(response.headers["set-cookie"])
+        for key, value in response.raw_headers:
+            if key.lower() == b"set-cookie":
+                cookie.load(value.decode("latin-1"))
         morsel = cookie[SESSION_COOKIE_NAME]
         self.assertEqual(morsel.value, "a" * 32)
         self.assertTrue(morsel["secure"])
@@ -63,6 +66,12 @@ class FastApiGoogleAuthRouteTests(unittest.TestCase):
         self.assertEqual(morsel["path"], "/")
         self.assertEqual(morsel["domain"], "")
         self.assertNotIn(b"a" * 32, response.body)
+        csrf = cookie["__Host-ai_group_csrf"]
+        self.assertEqual(csrf.value, "c" * 43)
+        self.assertTrue(csrf["secure"])
+        self.assertFalse(csrf["httponly"])
+        self.assertEqual(csrf["samesite"], "lax")
+        self.assertEqual(csrf["path"], "/")
 
     def test_malformed_session_identifier_is_not_issued_as_cookie(self):
         service = FakeLoginService(session_id="not-a-session-id")

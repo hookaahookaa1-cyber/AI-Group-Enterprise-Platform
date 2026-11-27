@@ -32,7 +32,7 @@
 - Safe schema evolution and consumer contract validation.
 - Scheduler misfire policy and idempotent task execution.
 - Health/readiness probes and metrics without exposing payloads/secrets.
-- Backup/restore and verified recovery evidence.
+- Production-grade encrypted/remote backup, retention, and verified recovery evidence.
 - Production database, queue/broker, storage, hosting and secret manager require explicit Owner decision.
 
 

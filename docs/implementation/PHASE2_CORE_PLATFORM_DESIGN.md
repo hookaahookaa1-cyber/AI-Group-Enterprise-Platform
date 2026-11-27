@@ -167,3 +167,9 @@
 - Actor identity is derived from the trusted principal; caller-supplied actor IDs are not accepted.
 - Each command requires an active Foundation permission scoped to the exact target business before the runtime is invoked.
 - Permission catalogue entries, assignments, role mappings and grants are not auto-created by this facade. HTTP transport, credential verification provider and permission provisioning remain separate integrations.
+
+
+## Authorized Dead-Letter Inspection
+- The authorized command facade exposes read-only dead-letter metadata only after a trusted request is bound and the caller has the active platform.dead_letter.read permission for the exact business.
+- The query is filtered by that business ID and returns metadata only; serialized event payloads are not exposed.
+- Replay/requeue, cross-business/global dead-letter listing and state mutation remain unavailable through this facade.

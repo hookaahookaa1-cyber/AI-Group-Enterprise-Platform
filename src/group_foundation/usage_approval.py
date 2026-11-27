@@ -43,6 +43,7 @@ class FoundationProviderUsageApprovalVerifier:
         authority_rule = next((
             rule for rule in self._repository.authority_rules.values()
             if rule.action == request.action and rule.scope_key == request.scope_key
+            and AuthorityRuleStatus(rule.status) == AuthorityRuleStatus.ACTIVE
         ), None)
         owner_employee_ids = {
             identity.employee_id

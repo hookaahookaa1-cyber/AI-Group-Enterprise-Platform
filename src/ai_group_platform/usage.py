@@ -344,6 +344,8 @@ class SQLiteProviderUsageGuard:
                     or item.reserved_cost != cost or item.currency != currency
                 ):
                     raise UsageIdempotencyConflict(idempotency_key)
+                if reject_existing:
+                    raise UsageReservationAlreadyExists(item.reservation_id)
                 self._connection.commit()
                 return item
             usage_rows = self._connection.execute(
@@ -491,7 +493,7 @@ class SQLiteProviderUsageGuard:
         units = 0
         spend = Decimal("0")
         for usage_row in usage_rows:
-            if usage_row["status"] == UsageReservationStatus.SETTLED.value:
+            if usage_row["status"] in {UsageReservationStatus.SETTLED.value, UsageReservationStatus.RECONCILIATION_REQUIRED.value}:
                 units += int(usage_row["actual_units"] or 0)
                 spend += Decimal(usage_row["actual_cost"] or "0")
             elif usage_row["status"] == UsageReservationStatus.RESERVED.value:

@@ -90,7 +90,7 @@ Phase 6 — Enterprise Integration & Operational Acceptance is authorized to beg
 
 ## Latest TIA Agent Runtime Reference Delivery — 2026-11-27
 
-The repository now contains the seven-role/fourteen? role and skill design baseline, provider-neutral model execution contracts, a durable SQLite agent task store, a bounded async task worker and lease renewal. PRs #177–#179 are merged; their pull-request CI and post-merge main CI runs completed successfully:
+The repository now contains the seven-role, nine-skill design baseline, provider-neutral model execution contracts, a durable SQLite agent task store, a bounded async task worker and lease renewal. PRs #177–#179 are merged; their pull-request CI and post-merge main CI runs completed successfully:
 
 - [PR #177](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/177) — [CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46056400570) — [post-merge CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46056475251)
 - [PR #178](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/178) — [CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46056636803) — [post-merge CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46056725632)

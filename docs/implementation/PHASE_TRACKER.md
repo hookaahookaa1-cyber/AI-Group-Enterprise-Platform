@@ -947,3 +947,6 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Added a SQLite reference adapter for explicit Cloud Run service-identity to internal virtual-agent registrations.
 - External Google issuer+subject pairs are unique, and each internal virtual-agent subject can be bound to only one Cloud Run identity. Registration activation/deactivation is explicit and malformed/duplicate bindings are rejected.
 - The adapter stores identifiers and active state only; no bearer token or service-account key is persisted. It is a reference persistence adapter, not a production multi-instance registration service or Owner administration workflow.
+
+
+**Cloud Run registration store verification:** PR #190 merged as `da739ec0611e420d50e87e8a1646520a08aed8c1`. PR CI [46068789477](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46068789477) passed **617 tests**; post-merge main CI [46068876259](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46068876259) passed **617 tests**. The SQLite registration adapter is a reference implementation only; it is not a production multi-instance store or Owner administration workflow.

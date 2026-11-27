@@ -5,6 +5,7 @@ from typing import Callable,Mapping
 import sqlite3
 from .events import EventEnvelope,SQLiteEventOutbox,EventStatus
 from .inbox import SQLiteConsumerInbox
+from .health import MetricRegistry
 
 EventHandler=Callable[[sqlite3.Connection,EventEnvelope],None]
 
@@ -20,7 +21,7 @@ class WorkerRun:
 class EventWorker:
     """Runs one bounded batch with lease-aware ack/retry and inbox deduplication."""
     def __init__(self,consumer_name: str,outbox: SQLiteEventOutbox,
-                 inbox: SQLiteConsumerInbox,handlers: Mapping[str,EventHandler]):
+                 inbox: SQLiteConsumerInbox,handlers: Mapping[str,EventHandler],metrics: MetricRegistry|None=None):
         if not consumer_name or len(consumer_name)>128:
             raise ValueError("consumer_name is required and must be <=128 characters")
         if outbox is None or inbox is None:
@@ -29,6 +30,7 @@ class EventWorker:
         self.outbox=outbox
         self.inbox=inbox
         self.handlers=dict(handlers)
+        self.metrics=metrics
         if any(not key or not callable(handler) for key,handler in self.handlers.items()):
             raise ValueError("every event type must have a callable handler")
 
@@ -58,4 +60,8 @@ class EventWorker:
                 else: retried+=1
             except ValueError:
                 stale+=1
-        return WorkerRun(len(deliveries),acked,retried,dead,duplicates,stale)
+        result=WorkerRun(len(deliveries),acked,retried,dead,duplicates,stale)
+        if self.metrics is not None:
+            for outcome,count in (("claimed",result.claimed),("acknowledged",result.acknowledged),("retried",result.retried),("dead_lettered",result.dead_lettered),("duplicate_skipped",result.duplicate_skipped),("stale_claims",result.stale_claims)):
+                if count: self.metrics.increment("event_worker.operations",count,labels={"service":"event-worker","outcome":outcome})
+        return result

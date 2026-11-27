@@ -36,6 +36,14 @@ class FoundationProviderUsageApprovalVerifier:
         request = self._repository.approval_requests.get(reference)
         if request is None:
             return False
+        approval = self._repository.approvals.get(f"approval:{reference}")
+        if approval is None:
+            return False
+        owner_employee_ids = {
+            identity.employee_id
+            for identity in self._repository.identities.values()
+            if identity.identity_id == self._owner_id
+        }
         return (
             request.status == ApprovalRequestStatus.APPROVED
             and request.approver_id == self._owner_id
@@ -48,4 +56,12 @@ class FoundationProviderUsageApprovalVerifier:
             and request.reviewer_id != self._owner_id
             and request.preparer_id != self._owner_id
             and request.preparer_id != request.reviewer_id
+            and request.preparer_id not in owner_employee_ids
+            and request.reviewer_id not in owner_employee_ids
+            and approval.action == request.action
+            and approval.scope_key == request.scope_key
+            and approval.approver_id == self._owner_id
+            and approval.approved is True
+            and approval.preparer_id == request.preparer_id
+            and approval.reviewer_id == request.reviewer_id
         )

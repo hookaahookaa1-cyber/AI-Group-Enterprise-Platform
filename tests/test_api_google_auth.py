@@ -9,6 +9,14 @@ from ai_group_api.google_auth import SESSION_COOKIE_NAME
 from group_foundation.trusted_identity import AuthenticationError
 
 
+class FakeFoundation:
+    def __init__(self):
+        self.revoked = []
+
+    def revoke_current_session_as(self, context, *, reason):
+        self.revoked.append((context, reason))
+
+
 class FakeLoginService:
     def __init__(self, *, fail=False, session_id="a" * 32, foundation_application=None):
         self.fail = fail
@@ -81,6 +89,21 @@ class FastApiGoogleAuthRouteTests(unittest.TestCase):
         ))
         self.assertEqual(response.status_code, 401)
         self.assertNotIn("set-cookie", response.headers)
+
+    def test_logout_requires_configured_foundation_and_clears_both_cookies(self):
+        service = FakeLoginService()
+        foundation = FakeFoundation()
+        app = create_app(google_oidc_service=service, foundation_application=foundation)
+        route = self._route(app, "/api/v1/auth/logout")
+        context = SimpleNamespace(session_id="a" * 32)
+        response = asyncio.run(route.endpoint(context=context))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.body, b'{"logged_out":true}')
+        self.assertEqual(foundation.revoked, [(context, "browser_logout")])
+        deleted = [value.decode("latin-1") for key, value in response.raw_headers if key.lower() == b"set-cookie"]
+        self.assertEqual(len(deleted), 2)
+        self.assertTrue(any(SESSION_COOKIE_NAME in item for item in deleted))
+        self.assertTrue(any("__Host-ai_group_csrf" in item for item in deleted))
 
     def test_callback_error_is_generic_and_does_not_set_cookie(self):
         service = FakeLoginService(fail=True)

@@ -147,3 +147,8 @@ A follow-up security review identified that a registered `evidence://` reference
 - Post-merge main CI [45913562446](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45913562446) also passed with **103 tests**.
 - Registered evidence used by an approval request must be uploaded by that request's registered requester, bound to that exact request, and have a current recorded `INTEGRITY_VERIFIED` status. This rule also covers references supplied through the compatibility request-creation path.
 - No open pull requests remain at this checkpoint. Phase 1 remains In Progress and not Owner-gate accepted.
+
+
+## Approval Evidence Live Integrity Revalidation — In Progress
+
+A follow-up security increment revalidates the actual stored bytes at each approval workflow gate rather than trusting only a previously persisted `INTEGRITY_VERIFIED` status. The configured content-store adapter is used to recompute byte length and SHA-256 at attachment, submission, independent review and final Owner decision. A mismatch updates the record to `INTEGRITY_FAILED`, emits an audit event and denies progression. If no live verifier/content-store adapter is configured, registered `evidence://` references fail closed at workflow gates; legacy opaque external references remain backward-compatible. Tests cover tampering after initial verification and after independent review. The batch is awaiting integrated CI verification; no pass is claimed yet. This check cannot eliminate a storage race after the read; production immutable/versioned storage and operational controls remain necessary.

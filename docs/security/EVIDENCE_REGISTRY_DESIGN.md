@@ -33,3 +33,11 @@ Provide a provider-neutral metadata registry for evidence attached to approval r
 
 - Workflow progression now requires each registered `evidence://` record to be uploaded by the same registered employee who is the approval requester, in addition to integrity-verified status and exact request binding.
 - This check applies even when a reference is supplied through the legacy request-creation argument rather than the explicit attach operation; the explicit attachment method remains the normal path.
+
+
+## Live Integrity Revalidation at Approval Gates
+
+- When a registered `evidence://` record is attached, submitted, independently reviewed or presented for final Owner decision, the workflow re-reads its bytes through the configured content-store adapter and recomputes byte length and SHA-256.
+- A stale `INTEGRITY_VERIFIED` metadata status is not trusted by itself. If content changed after the previous check, the record is updated to `INTEGRITY_FAILED`, an audit event is emitted, and the workflow transition is denied.
+- If no content-store adapter/live verifier is configured, registered evidence cannot pass approval workflow gates. Legacy opaque external references retain their existing compatibility treatment.
+- This is a live byte-integrity check only; it still does not establish authenticity, legal validity, malware absence or truth.

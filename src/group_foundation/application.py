@@ -33,11 +33,19 @@ class FoundationApplication:
     ) -> None:
         self.repository = repository if repository is not None else InMemoryRegistryRepository()
         self.registry = RegistryService(self.repository)
-        self.access = AccessController(self.repository)
-        self.identity_lifecycle = IdentityLifecycleService(self.repository)
-        self.governance = DecisionPolicyService(self.repository)
         self.evidence = (EvidenceRegistryService(self.repository, evidence_content_store)
                          if evidence_content_store is not None else None)
+        integrity_verifier = (
+            (lambda evidence_id: self.evidence.verify_integrity(
+                evidence_id, actor_id="SYSTEM"
+            ).status.value == "integrity_verified")
+            if self.evidence is not None else None
+        )
+        self.access = AccessController(
+            self.repository, evidence_integrity_verifier=integrity_verifier
+        )
+        self.identity_lifecycle = IdentityLifecycleService(self.repository)
+        self.governance = DecisionPolicyService(self.repository)
         if hasattr(self.repository, "connection"):
             self.identity_bindings = SQLiteIdentityBindingStore(self.repository.connection)
             self.sessions = SQLiteIdentitySessionStore(self.repository.connection)

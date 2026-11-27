@@ -39,7 +39,6 @@ class FileSystemEvidenceContentStore:
                 raise InvalidRecordError(
                     "Evidence root must not be beneath an ancestor writable by untrusted users"
                 )
-        self.root.mkdir(mode=0o700, exist_ok=True)
         directory_flag = getattr(os, "O_DIRECTORY", 0)
         self._dir_flags = os.O_RDONLY | directory_flag
         self._nofollow = getattr(os, "O_NOFOLLOW", 0)
@@ -52,6 +51,7 @@ class FileSystemEvidenceContentStore:
             raise InvalidRecordError("Platform lacks required descriptor-relative filesystem operations")
         if os.link not in os.supports_follow_symlinks:
             raise InvalidRecordError("Platform lacks no-follow hard-link publication support")
+        self.root.mkdir(mode=0o700, exist_ok=True)
         self._root_fd = os.open(self.root, self._dir_flags | self._nofollow)
         self._closed = False
         self._lifecycle_lock = threading.Lock()

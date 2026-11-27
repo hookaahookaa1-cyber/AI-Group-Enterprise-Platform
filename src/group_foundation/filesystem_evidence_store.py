@@ -143,6 +143,8 @@ class FileSystemEvidenceContentStore:
             view = memoryview(content)
             while view:
                 written = os.write(temporary_fd, view)
+                if written <= 0:
+                    raise OSError("Evidence content write made no forward progress")
                 view = view[written:]
             os.fsync(temporary_fd)
             os.close(temporary_fd)

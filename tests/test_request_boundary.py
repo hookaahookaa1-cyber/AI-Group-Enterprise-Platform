@@ -281,6 +281,31 @@ class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
 
 
 
+
+    def test_immediate_context_validation_failure_revokes_new_session(self):
+        def reject_context(context):
+            raise AccessDeniedError("simulated post-authentication context failure")
+
+        self.app._trusted_employee_id = reject_context
+        with self.assertRaises(AccessDeniedError):
+            self.guard.authenticate(
+                "integration-test-credential", correlation_id="post-auth-denial:1",
+            )
+        sessions = self.app.sessions.list_for_employee("EMP-7")
+        self.assertEqual(1, len(sessions))
+        self.assertFalse(sessions[0].active)
+        self.assertTrue(any(
+            event.action == "identity_session.revoke_boundary_validation_failure"
+            and event.resource_id == sessions[0].session_id
+            and event.outcome == "revoked"
+            for event in self.repo.audit_events
+        ))
+        self.assertTrue(any(
+            event.action == "request.authentication_boundary.denied"
+            and event.correlation_id == "post-auth-denial:1"
+            for event in self.repo.audit_events
+        ))
+
     def test_missing_credential_is_audited_with_request_correlation(self):
         with self.assertRaises(AccessDeniedError):
             self.guard.authenticate("  ", correlation_id="missing-credential:1")

@@ -515,6 +515,14 @@ class AccessController:
                 outcome="completed",
             ))
 
+    def _owner_employee_ids(self) -> set[str]:
+        """Resolve workforce employees linked to the reserved Owner principal."""
+        return {
+            identity.employee_id
+            for identity in self.repository.identities.values()
+            if identity.identity_id == self.owner_id
+        }
+
     def _active_authority_rule(self, action: str, scope_key: str) -> ApprovalAuthorityRule:
         rule = next((
             item for item in self.repository.authority_rules.values()
@@ -654,8 +662,15 @@ class AccessController:
         self, request_id: str, *, reviewer_id: str, approved: bool, reason: str = "",
     ) -> ApprovalRequest:
         request = self._approval_request(request_id)
-        if reviewer_id not in self.repository.employees or reviewer_id in {request.requester_id, request.preparer_id, self.owner_id}:
-            raise AccessDeniedError("Reviewer must be a registered principal independent of requester, preparer and Owner")
+        owner_employee_ids = self._owner_employee_ids()
+        if (
+            reviewer_id not in self.repository.employees
+            or reviewer_id in {request.requester_id, request.preparer_id, self.owner_id}
+            or reviewer_id in owner_employee_ids
+        ):
+            raise AccessDeniedError(
+                "Reviewer must be a registered principal independent of requester, preparer and Owner"
+            )
         if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.SUBMITTED:
             raise InvalidRecordError("Only Submitted requests may be reviewed")
         rule = self._active_authority_rule(request.action, request.scope_key)
@@ -767,6 +782,11 @@ class AccessController:
             raise AccessDeniedError("No active Owner-approved authority rule covers this action and business scope")
         if authority_rule.approver_type != "OWNER_ONLY":
             raise AccessDeniedError("Configured approver type is not supported by this authorization adapter")
+        owner_employee_ids = self._owner_employee_ids()
+        if approval.preparer_id in owner_employee_ids or approval.reviewer_id in owner_employee_ids:
+            raise AccessDeniedError(
+                "The Owner's linked workforce employee cannot prepare or review an Owner-finalized action"
+            )
         if authority_rule.independent_review_required:
             if not approval.preparer_id or not approval.reviewer_id:
                 raise AccessDeniedError("Authority rule requires recorded preparer and independent reviewer")

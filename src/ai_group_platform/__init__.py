@@ -26,6 +26,8 @@ from .usage import (
     UsageQuotaExceeded,
     UsageReservation,
     UsageReservationNotFound,
+    UsageReservationAlreadyExists,
+    UsageSettlementExceeded,
     UsageReservationStatus,
     UsageSnapshot,
 )
@@ -52,6 +54,8 @@ __all__ = [
     "UsageQuotaExceeded",
     "UsageReservation",
     "UsageReservationNotFound",
+    "UsageReservationAlreadyExists",
+    "UsageSettlementExceeded",
     "UsageReservationStatus",
     "UsageSnapshot",
 ]

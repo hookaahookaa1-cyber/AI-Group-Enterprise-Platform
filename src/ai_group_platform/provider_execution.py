@@ -74,6 +74,7 @@ class GovernedProviderExecutor:
             idempotency_key=idempotency_key, units=units,
             reserved_cost=reserved_cost, currency=currency,
             occurred_at=occurred_at, reservation_id=reservation_id,
+            reject_existing=True,
         )
         try:
             result = operation()

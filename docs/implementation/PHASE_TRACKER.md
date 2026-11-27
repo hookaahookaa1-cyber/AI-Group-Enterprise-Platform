@@ -858,3 +858,9 @@ These are local/reference implementation results, not production acceptance. The
 
 - PR #131 adds `FoundationApplication.transition_incident_as`: validates a live Foundation-issued context, requires the active Business-scoped `incident:manage` permission and Owner-approved role-permission mapping, derives the actor ID from the authenticated workforce identity, and requires the incident register to share the durable Foundation database.
 - CI: 422 tests passed. Human incident transitions must use this Foundation boundary; direct low-level registry calls are infrastructure-only.
+
+
+### Phase 6 — provider execution replay and overrun safety
+
+- Governed provider execution now rejects an existing idempotency reservation before invoking the provider again; ambiguous timeouts/meter failures require reconciliation rather than blind replay.
+- Usage settlement that exceeds reserved units or cost is persisted as RECONCILIATION_REQUIRED with actual measured units/cost. These actual values count against future quota/spend reservations, preventing the reservation ceiling from understating a known overrun.

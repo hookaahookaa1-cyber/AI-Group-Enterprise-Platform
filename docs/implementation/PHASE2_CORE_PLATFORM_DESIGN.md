@@ -154,3 +154,9 @@
 - PlatformRuntime can invoke both local outbox and recurring-scheduler probes and return one freshness-aware HealthSnapshot.
 - Readiness is true only when every registered critical dependency is healthy; stale checks can be converted to UNKNOWN using an explicit maximum age.
 - The snapshot contains bounded service health metadata only. It does not represent end-user/API availability, external dependencies not registered with the runtime, or production service-level objectives.
+
+
+## Health and Metrics Input Hardening
+- Boolean values are rejected where numeric metrics, thresholds or age durations are required; readiness criticality must be an actual boolean.
+- Probe service identifiers are bounded to the metric label length to prevent health checks from failing during metric publication.
+- Malformed persisted scheduler timestamps produce a bounded unhealthy reason code rather than leaking parse details or raising an unhandled exception.

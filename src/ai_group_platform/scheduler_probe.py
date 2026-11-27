@@ -2,7 +2,6 @@
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from time import monotonic
-import math
 import sqlite3
 from .health import HealthRegistry, HealthSnapshot, HealthState, MetricRegistry
 
@@ -22,8 +21,8 @@ class SQLiteSchedulerHealthProbe:
                  metrics: MetricRegistry | None = None):
         if scheduler is None or health is None:
             raise ValueError("scheduler and health registry are required")
-        if not service_id or len(service_id) > 128:
-            raise ValueError("service_id is required and must be <=128 characters")
+        if not service_id or len(service_id) > 64:
+            raise ValueError("service_id is required and must be <=64 characters")
         if not isinstance(warning_overdue,int) or isinstance(warning_overdue,bool) or warning_overdue < 0:
             raise ValueError("warning_overdue must be a non-negative integer")
         if not isinstance(critical_overdue,int) or isinstance(critical_overdue,bool) or critical_overdue <= warning_overdue:
@@ -44,6 +43,9 @@ class SQLiteSchedulerHealthProbe:
         try:
             db=self.scheduler.db
             db.execute("SELECT 1").fetchone()
+            malformed=db.execute("SELECT COUNT(*) FROM platform_recurring_schedules WHERE enabled=1 AND julianday(next_run_at) IS NULL").fetchone()[0]
+            if malformed:
+                raise ValueError("enabled scheduler state contains an invalid timestamp")
             row=db.execute(
                 "SELECT COUNT(*) AS enabled_count, "
                 "SUM(CASE WHEN next_run_at<=? THEN 1 ELSE 0 END) AS overdue_count, "
@@ -75,6 +77,11 @@ class SQLiteSchedulerHealthProbe:
             return SchedulerHealthResult(self.health.snapshot(),enabled,overdue,oldest,latency)
         except sqlite3.Error:
             self.health.record(self.service_id,HealthState.UNHEALTHY,critical=True,reason_code="SCHEDULER_UNAVAILABLE")
+            if self.metrics is not None:
+                self.metrics.increment("scheduler.health_probe_failures",labels={"service":self.service_id})
+            return SchedulerHealthResult(self.health.snapshot(),0,0,0.0,None)
+        except (TypeError,ValueError):
+            self.health.record(self.service_id,HealthState.UNHEALTHY,critical=True,reason_code="SCHEDULER_STATE_INVALID")
             if self.metrics is not None:
                 self.metrics.increment("scheduler.health_probe_failures",labels={"service":self.service_id})
             return SchedulerHealthResult(self.health.snapshot(),0,0,0.0,None)

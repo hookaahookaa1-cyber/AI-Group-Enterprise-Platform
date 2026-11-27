@@ -41,6 +41,10 @@ class SQLiteOutboxHealthProbeTests(unittest.TestCase):
     def test_thresholds_are_validated(self):
         with self.assertRaises(ValueError):
             SQLiteOutboxHealthProbe(self.outbox,self.health,warning_pending=5,critical_pending=5)
+        with self.assertRaises(ValueError):
+            SQLiteOutboxHealthProbe(self.outbox,self.health,service_id="s"*65)
+        with self.assertRaises(ValueError):
+            SQLiteOutboxHealthProbe(self.outbox,self.health,warning_pending=True)
     def test_probe_never_returns_event_payloads_or_identifiers(self):
         self.publish("private-opportunity")
         result=SQLiteOutboxHealthProbe(self.outbox,self.health).check()

@@ -13,6 +13,8 @@ class HealthRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError): registry.record("db",HealthState.HEALTHY,reason_code="database connection failed")
         with self.assertRaises(ValueError): registry.record("db",HealthState.HEALTHY,checked_at=datetime(2026,1,1))
         with self.assertRaises(ValueError): registry.record("db",HealthState.HEALTHY,latency_ms=-1)
+        with self.assertRaises(ValueError): registry.record("db",HealthState.HEALTHY,critical="false")
+        with self.assertRaises(ValueError): registry.snapshot(max_age_seconds=True)
 
 
     def test_stale_critical_health_check_becomes_unknown_and_not_ready(self):
@@ -51,5 +53,8 @@ class MetricRegistryTests(unittest.TestCase):
         metrics=MetricRegistry()
         with self.assertRaises(ValueError): metrics.increment("requests.total",0)
         with self.assertRaises(ValueError): metrics.observe("latency",float("nan"))
+        with self.assertRaises(ValueError): metrics.increment("requests.total",True)
+        with self.assertRaises(ValueError): metrics.set_gauge("queue.depth",True)
+        with self.assertRaises(ValueError): metrics.observe("latency",True)
 if __name__=="__main__": unittest.main()
 

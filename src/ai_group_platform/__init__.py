@@ -1,5 +1,11 @@
 """Provider-neutral shared platform services."""
 
+from .provider_execution import (
+    GovernedProviderExecutor,
+    ProviderAccountingFailed,
+    ProviderExecutionReceipt,
+    ProviderOperationFailed,
+)
 from .usage import (
     PaidUsageNotApproved,
     ProviderUsagePolicy,
@@ -17,6 +23,10 @@ from .usage import (
 )
 
 __all__ = [
+    "GovernedProviderExecutor",
+    "ProviderAccountingFailed",
+    "ProviderExecutionReceipt",
+    "ProviderOperationFailed",
     "PaidUsageNotApproved",
     "ProviderUsagePolicy",
     "SQLiteProviderUsageGuard",

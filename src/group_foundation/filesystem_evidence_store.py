@@ -25,7 +25,7 @@ class FileSystemEvidenceContentStore:
 
     def __init__(self, root: str | Path) -> None:
         root_path = Path(root).expanduser()
-        root_path.mkdir(parents=True, exist_ok=True)
+        root_path.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.root = root_path.resolve()
         self._dir_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
         self._nofollow = getattr(os, "O_NOFOLLOW", 0)

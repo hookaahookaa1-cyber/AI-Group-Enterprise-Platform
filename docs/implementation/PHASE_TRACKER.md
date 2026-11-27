@@ -922,3 +922,11 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Cloud Run native service identity is a bootstrap proof only. The intended bridge exchanges it for a short-lived, single-use internal workload credential, then relies on existing replay protection and Foundation per-call authorization. This exchange is a design contract, not implemented or deployed.
 - This approval applies to the shared AI Group platform and all businesses, not TIA alone. It does not authorize cloud account/resource creation, billing, paid services, production credentials or deployment.
 - ADR: [ADR-003 — Cloud Run Runtime, Cloudflare Edge, and Provider Portability](../architecture/ADR-003-CLOUD-RUN-CLOUDFLARE-PORTABILITY.md).
+
+## Cloud Run workload credential exchange — implementation increment — 2026-11-27
+
+- Added a Google Cloud Run identity-token verifier adapter using the maintained `google-auth` verification path, with issuer, audience, subject, expiry, verified service-account email and time-claim checks.
+- Added a provider-neutral exchange use case that maps the verified Google service-account subject/email to an explicitly registered internal virtual-agent principal, then delegates signing of a short-lived internal credential (60–900 seconds) to an injected issuer.
+- Exchange audit records contain outcome and internal subject metadata only; bearer credentials and raw claims are never recorded. Unknown, inactive, mismatched and unverified workloads fail closed.
+- Added deterministic tests for claim verification, registration binding, disabled/unknown workloads, email mismatch and bounded credential lifetime.
+- This is a tested-by-CI candidate/reference adapter only until PR checks pass. The internal signing implementation, durable registration store, HTTP exchange endpoint, production key management, Cloud Run service account provisioning and deployment are not included or activated. Foundation remains responsible for replay protection, active agent/role/scope binding and per-tool capability authorization.

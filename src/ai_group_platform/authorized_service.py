@@ -1,0 +1,38 @@
+"""Business-scoped command facade for provider-neutral platform operations."""
+from contextlib import nullcontext
+from .events import EventEnvelope
+from .scheduler import RecurringSchedule
+
+class AuthorizedPlatformCommandService:
+    """Requires a verified request context and active business permission per command.
+
+    The transport adapter must authenticate through RequestAuthenticationGuard.
+    Actor IDs are derived only from the bound trusted principal; they are never
+    accepted as command arguments. Permissions must already exist in the
+    Foundation catalogue and have active assignment, role mapping and grant.
+    """
+    EVENT_PUBLISH_PERMISSION = "platform.event.publish"
+    SCHEDULE_MANAGE_PERMISSION = "platform.schedule.manage"
+
+    def __init__(self, runtime, request_guard, access_controller):
+        if runtime is None or request_guard is None or access_controller is None:
+            raise ValueError("runtime, request guard and access controller are required")
+        self.runtime=runtime
+        self.request_guard=request_guard
+        self.access=access_controller
+
+    def publish_event(self, request, envelope: EventEnvelope, *, idempotency_key: str, available_at=None):
+        if not isinstance(envelope,EventEnvelope):
+            raise TypeError("an EventEnvelope is required")
+        with self.request_guard.bind(request) as context:
+            actor_id=context.principal.employee_id
+            self.access.require(actor_id,self.EVENT_PUBLISH_PERMISSION,envelope.business_id)
+            return self.runtime.publish(envelope,idempotency_key=idempotency_key,available_at=available_at)
+
+    def create_schedule(self, request, schedule: RecurringSchedule):
+        if not isinstance(schedule,RecurringSchedule):
+            raise TypeError("a RecurringSchedule is required")
+        with self.request_guard.bind(request) as context:
+            actor_id=context.principal.employee_id
+            self.access.require(actor_id,self.SCHEDULE_MANAGE_PERMISSION,schedule.business_id)
+            return self.runtime.scheduler.create(schedule)

@@ -442,3 +442,11 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Implemented typed environment configuration, fail-closed parsing, secret references with redacted representations, versioned business-scoped event envelopes, SQLite reference outbox, atomic claims, state-checked acknowledgements, bounded exponential retries, and dead-letter transitions.
 - The SQLite adapter is development/reference only. No production broker, distributed worker lease, scheduler, database provider, hosting, subscription, paid service, or deployment is selected or enabled.
 - Follow-up required before production: claim lease/visibility recovery, transactional outbox integration, event schema evolution, scheduler, health/metrics/alerts, backup/restore and recovery evidence.
+
+
+## Phase 2 — Outbox Lease and Crash Recovery
+
+- PR #42, **Phase 2: add event claim leases and crash recovery**, was squash-merged at `deff7f4c2d3269e51f12e9bae2d00792b97b3ff6`.
+- Final corrected-head PR CI [45935002233](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935002233) passed; post-merge main CI [45935012500](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935012500) also passed.
+- Outbox claims now carry lease tokens and expiry timestamps. Expired in-flight events are recovered with bounded retries and dead-letter exhaustion; stale workers cannot acknowledge or retry after lease expiry or claim replacement.
+- Existing SQLite outbox databases receive additive lease-column migrations. SQLite remains a reference adapter; multi-process production guarantees and broker topology remain unapproved/open.

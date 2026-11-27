@@ -69,7 +69,7 @@ class GoogleCredentialVerifier:
         expires_at = claims.get("exp")
         not_before = claims.get("nbf")
 
-        if issuer not in GOOGLE_ISSUERS:
+        if not isinstance(issuer, str) or issuer not in GOOGLE_ISSUERS:
             raise AuthenticationError("Google identity issuer is invalid")
         if not isinstance(subject, str) or not subject.strip():
             raise AuthenticationError("Google identity subject is missing")

@@ -4,6 +4,7 @@ from datetime import datetime,timezone,timedelta
 from ai_group_platform.events import EventEnvelope,SQLiteEventOutbox,EventStatus
 from ai_group_platform.inbox import SQLiteConsumerInbox
 from ai_group_platform.worker import EventWorker
+from ai_group_platform.health import MetricRegistry
 
 class AckOnceFailOutbox(SQLiteEventOutbox):
     def __init__(self,db,**kwargs):
@@ -26,11 +27,14 @@ class EventWorkerTests(unittest.TestCase):
     def tearDown(self): self.db.close()
     def handler(self,db,event): db.execute("INSERT INTO effects(event_id) VALUES(?)",(event.event_id,))
     def test_worker_processes_and_acknowledges_one_batch(self):
-        worker=EventWorker("scoring",self.outbox,self.inbox,{"trade.opportunity.created":self.handler})
+        metrics=MetricRegistry()
+        worker=EventWorker("scoring",self.outbox,self.inbox,{"trade.opportunity.created":self.handler},metrics=metrics)
         result=worker.run_once(now=self.now)
         self.assertEqual((result.claimed,result.acknowledged),(1,1))
         self.assertEqual(self.outbox.get(self.event.event_id).status,EventStatus.ACKNOWLEDGED)
         self.assertEqual(worker.run_once(now=self.now).claimed,0)
+        snapshot=metrics.snapshot()
+        self.assertEqual(sum(snapshot["counters"].values()),2)
     def test_handler_failure_is_retried_then_succeeds(self):
         calls={"count":0}
         def flaky(db,event):

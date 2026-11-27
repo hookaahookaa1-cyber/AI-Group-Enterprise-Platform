@@ -353,3 +353,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - The implementation batch now requires any employee who has a registered PrincipalIdentity to be in **Active** state before receiving a new business grant or using an existing grant. Employees without a PrincipalIdentity remain supported by the explicitly retained legacy/reference path; production identity integration remains a Phase 1 gate.
 - Added regression coverage for stale grants and attempted new grants in Planned and Provisioned states, including denial audit evidence.
 - This change is prepared as a single implementation-and-regression batch. The integrated CI run is intentionally deferred until the batch is complete and opened as a PR, per the Owner's instruction.
+
+## Active Workforce Identity Authorization Gate — Verification Update
+
+- PR #35, `Phase 1: require Active workforce identity for business authorization`, was squash-merged into `main` at `81c9c40ad097b21a512854bb6adb3c3faca03bbb`.
+- Integrated PR CI run [45932412185](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932412185) passed on Python 3.12: **160 tests, 0 failures, 0 errors**. Post-merge main CI run [45932443723](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932443723) also passed: **160 tests, 0 failures, 0 errors**.
+- The acceptance scenario now explicitly provisions and activates the two simulated workforce operators before using their permissions. This preserves the approved seeding rule that the central workforce starts as Planned and does not imply deployed or live agents.
+- Earlier CI attempts exposed fixture/acceptance assumptions; those were corrected before merge. The final merged head is the one verified above.

@@ -24,6 +24,7 @@ PERMISSION = "group.task.read"
 def seeded_repository():
     repository = InMemoryRegistryRepository()
     repository.add_group(Group("GRP-001", "AI Group"))
+    repository.add_group(Group("GRP-OTHER", "Other Group"))
     repository.add_company(Company("CO-001", "GRP-001", "AI Group Operations", "active"))
     repository.add_company(Company("CO-002", "GRP-001", "Other Company", "active"))
     repository.add_business(Business("BUS-001", "GRP-001", "CO-001", "TIA", "active"))

@@ -1,0 +1,74 @@
+# Phase 6 — Enterprise Integration & Operational Acceptance Gap Matrix
+
+**Assessment date:** 2026-11-27  
+**Phase gate status:** Not Started  
+**Purpose:** Translate the approved Implementation Master Blueprint's Phase 6 scope and Day-One Operational Acceptance Checklist into an evidence-based readiness matrix.
+
+This matrix distinguishes implemented reference capabilities from operational proof. A passing unit or fake-adapter integration test is not evidence of live provider operation, production readiness or launch acceptance.
+
+## Status definitions
+
+- **Reference verified:** The repository contains a tested provider-neutral/local reference implementation.
+- **Partial:** Some contracts, domain logic or local tests exist, but a required operational component or proof is missing.
+- **Blocked by prerequisite:** The work depends on a preceding Owner gate, an approved provider/identity decision, or a production environment.
+- **Not started:** No implementation or acceptance evidence is currently recorded.
+
+## Operational acceptance matrix
+
+| Blueprint acceptance area | Current evidence | Status | Remaining acceptance work |
+|---|---|---|---|
+| Group registry and Business isolation | Foundation registry, exact scope authorization and isolation tests; Phase 1 gate accepted by Owner | Reference verified | Re-run against the selected production persistence and identity boundary |
+| Owner/CEO/Director/Employee authority and reserved approvals | Foundation role/permission/approval registries, trusted request context and separation-of-duties tests | Partial | Production identity provider, Owner enrollment/MFA and live principal-to-employee binding |
+| Employee/task/assignment lifecycle | Group Operating Systems workforce/task/assignment modules and integrated local scenario | Reference verified | Complete Phase 3 Owner gate review; verify production application/API authorization and mobile operation |
+| Audit trail and Decision Registry | Durable Foundation audit history, correlation propagation, Decision/Policy Registry and trusted operations | Reference verified | Verify retention, access, monitoring and tamper-resistance in selected production storage |
+| Database, queue, events and idempotency | SQLite outbox/inbox, scheduler, retry/lease recovery, transactional publish, local backup/restore tests | Reference verified | Select production database/broker, then repeat recovery, concurrency and failure-injection acceptance |
+| Secrets and provider configuration | Typed environment configuration and secret references with redacted representations | Partial | Select secret-management/runtime approach; verify rotation, access control, deployment injection and leak scanning |
+| Backup and restore | File-backed SQLite backup, integrity verification, restore and reopen acceptance | Reference verified | Select production storage; define retention/encryption and test recovery against approved RTO/RPO |
+| Monitoring, alerts and incident process | Health registry, aggregate probes, low-cardinality metrics, readiness snapshots and bounded reason codes | Partial | External alert delivery, deduplication/escalation, service ownership, incident workflow and operator runbooks |
+| Telegram authorization and command controls | Mobile/Telegram command contracts and dashboard read model | Partial | Live bot/pairing, trusted identity mapping, command authorization, rate limits, delivery/retry and security tests |
+| TIA request-to-report end-to-end | PR #118 scenario spans request → fake discovery → counterparty/evidence/verification → RFQ approval submission → offer → analysis → risk → persisted report | Reference verified | Approved live sources, real supplier evidence and production identity/persistence; repeat the same trace with authorized real data |
+| Evidence/source traceability | Source metadata, observations, evidence classifications, criterion checks and report evidence IDs | Reference verified | Verify real source terms, freshness, independent corroboration and evidence retention in operation |
+| Outreach approval and duplicate-send prevention | RFQ draft and Foundation approval request submission; no dispatch method/provider is connected | Partial | Implement approved transport adapter, dispatch idempotency/outbox, response intake and duplicate-send prevention tests; dispatch remains human-approved |
+| Cost and quota controls | Provider usage guard with time-bounded policy, quota/spend reservations, idempotency, Decimal accounting and fail-closed paid-usage check | Partial | Connect provider adapters to reservations; verify policy activation through Foundation Owner approval and audit; reconcile trusted provider usage receipts |
+| Mobile-first Owner operations | Mobile command contract and dashboard read model | Partial | Deliver and test a usable Owner-facing mobile interface; verify authentication, approvals and exception handling |
+| Limitations, fallback and degraded mode | Reference limitations are recorded; outbox retry/dead-letter and health state exist | Partial | Provider-specific fallback, pause/resume, safe shutdown and operator instructions; test them under provider outage and quota exhaustion |
+| Launch decision and approval | No production deployment or launch is recorded | Not started | Complete all required acceptance evidence, review residual risks and record an explicit Owner launch decision |
+
+## Cross-cutting Phase 6 evidence still required
+
+### Capacity and performance
+
+The Blueprint defines target concurrency test levels of 5, 10, 25, 50, 100 and 200 tasks, with separate measurements for AI API, Browser, Search, Database, Queue, Telegram and end-to-end workloads.
+
+No production SLO, RTO or RPO values are assumed. Establish a measured baseline first, complete a Business Impact Analysis, then propose values for Owner review.
+
+### Security and resilience
+
+Before operational acceptance, test the selected production boundary for:
+
+- Authentication, authorization, tenant/Business isolation and Owner separation of duties.
+- Secret handling, rotation and leak prevention.
+- Provider timeouts, throttling, quota exhaustion and untrusted content.
+- Retry bounds, duplicate suppression, dead-letter handling and safe pause/resume.
+- Backup integrity, restore and recovery under realistic failure injection.
+- Audit completeness and traceability across the end-to-end workflow.
+
+### Cost and provider decisions
+
+No provider, paid tier, billing account, subscription or spending ceiling is selected by this matrix. Provider evaluation must record free-tier limits, billing prerequisites, quotas, data terms, privacy, persistence, uptime/sleep behavior, backup/restore, portability and cost after quota.
+
+No automatic paid fallback is permitted. A provider or service without an active, approved usage policy must remain blocked or enter an approved degraded/queued mode.
+
+## Gate dependencies and Owner decisions
+
+1. Phases 3, 4 and 5 remain pending their recorded Owner gate reviews. Phase 6 does not become active merely because Phase 6 preparation code or tests have been merged.
+2. Production identity, Owner enrollment/MFA, database/storage, hosting, search/browser/AI providers and outbound transport require explicit decisions at the point their selection or activation is necessary.
+3. Paid usage and any financial commitment require explicit approval. The local usage guard's approval reference is not yet verified against the Foundation Owner approval workflow.
+4. Legal/privacy/retention requirements must be reviewed for the actual operating entity, data types and jurisdictions before the relevant live integrations are enabled.
+
+## Current conclusion
+
+The repository now has meaningful reference evidence for the core request-to-report flow and a local provider quota/spend guard. Phase 6 remains **Not Started** because the operational acceptance boundary still requires prerequisite gate reviews, production identity and provider decisions, live integrations, capacity/security/recovery tests, monitoring/incident operations and explicit Owner acceptance.
+
+---
+**End of Phase 6 Operational Acceptance Gap Matrix**

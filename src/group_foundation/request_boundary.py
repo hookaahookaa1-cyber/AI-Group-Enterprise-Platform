@@ -62,11 +62,32 @@ class RequestAuthenticationGuard:
         self._application._trusted_employee_id(context)
         return AuthenticatedRequest(context=context, correlation_id=request_id)
 
+    def _audit_denial(self, request: AuthenticatedRequest) -> None:
+        """Record a generic boundary denial without trusting caller identity or error text."""
+        repository = getattr(self._application, "repository", None)
+        if repository is None:
+            return
+        from .repository import AuditEvent
+        with correlation_context(request.correlation_id):
+            repository.append_audit(AuditEvent(
+                event_id=f"audit:request-boundary:denied:{uuid4().hex}",
+                actor_id="SYSTEM", action="request.authentication_boundary.denied",
+                resource_type="authenticated_request", resource_id=request.correlation_id,
+                scope_key="identity", outcome="denied",
+                reason="Trusted request context or session validation failed",
+            ))
+
     def require_context(self, request: AuthenticatedRequest) -> TrustedRequestContext:
         """Revalidate request provenance, expiry, session, binding and workforce state."""
         if not isinstance(request, AuthenticatedRequest):
             raise AccessDeniedError("An authenticated request envelope is required")
-        self._application._trusted_employee_id(request.context)
+        if not isinstance(request.correlation_id, str) or not _CORRELATION_PATTERN.fullmatch(request.correlation_id):
+            raise AccessDeniedError("Authenticated request correlation ID is invalid")
+        try:
+            self._application._trusted_employee_id(request.context)
+        except AccessDeniedError:
+            self._audit_denial(request)
+            raise
         return request.context
 
     @contextmanager

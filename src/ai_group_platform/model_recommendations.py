@@ -42,10 +42,12 @@ class RecommendationPolicy:
             if name.startswith("minimum_") and parsed > 1:
                 raise ValueError(f"{name} must be between 0 and 1")
             object.__setattr__(self, name, parsed)
-        if self.maximum_p95_latency_ms < 0:
-            raise ValueError("maximum_p95_latency_ms must be non-negative")
-        if isinstance(self.maximum_p95_latency_ms, bool):
-            raise ValueError("maximum_p95_latency_ms must be an integer")
+        if (
+            isinstance(self.maximum_p95_latency_ms, bool)
+            or not isinstance(self.maximum_p95_latency_ms, int)
+            or self.maximum_p95_latency_ms < 0
+        ):
+            raise ValueError("maximum_p95_latency_ms must be a non-negative integer")
         if self.quality_weight + self.latency_weight + self.cost_weight != Decimal("1"):
             raise ValueError("recommendation weights must sum exactly to 1")
 

@@ -6,7 +6,7 @@ from ai_group_platform.inbox import InboxError,SQLiteConsumerInbox
 class ConsumerInboxTests(unittest.TestCase):
     def setUp(self):
         self.db=sqlite3.connect(":memory:")
-        self.db.execute("CREATE TABLE effects(event_id TEXT PRIMARY KEY,amount INTEGER NOT NULL)")
+        self.db.execute("CREATE TABLE effects(id INTEGER PRIMARY KEY AUTOINCREMENT,event_id TEXT NOT NULL,amount INTEGER NOT NULL)")
         self.inbox=SQLiteConsumerInbox(self.db)
         self.event=EventEnvelope("trade.opportunity.created","TIA",{"id":"OP-1"},"corr-1")
     def tearDown(self): self.db.close()

@@ -5,8 +5,8 @@ This tracker records actual implementation status. A phase is not complete until
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
-| 1 | Holding Foundation | In Progress — registry, governance, assignment-aware authorization, audit, trusted identity/session reference lifecycle, evidence registry and security hardening implemented; integrated CI verified through 163 tests | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
-| 2 | Core Platform Services | Not Started | Integration, recovery, idempotency and secrets tests pass |
+| 1 | Holding Foundation | Accepted by Owner — Gate Closed (2026-11-27) | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
+| 2 | Core Platform Services | In Progress — provider-neutral configuration and event outbox foundation merged; PR and main CI passed | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
 | 5 | TIA Outreach & Commercial Analysis | Not Started | Approved outreach controls and commercial analysis accepted |
@@ -426,3 +426,19 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - The scenario proves, within the SQLite reference implementation, authenticated access to the assigned business, denial for a separate business without assignment/grant, Owner-triggered workforce suspension, automatic permission/session revocation, correlation-aware audit denial, and persistence after repository restart.
 - Earlier attempts exposed test-fixture setup mistakes (keyword-only permission API and role mapping scope wider than its assignment); both were corrected before the passing head. The merged code head is the one verified above.
 - This is a Phase 1 reference acceptance scenario, not production deployment or final Owner gate acceptance.
+
+
+## Owner Phase 1 Gate Acceptance and Phase 2 Start — 2026-11-27
+
+- Owner explicitly accepted closure of **Phase 1 — Holding Foundation Gate** and authorized commencement of **Phase 2 — Core Platform Services** in the project conversation on 2026-11-27.
+- This approval closes the Phase 1 project gate for the reference implementation. It does not assert production readiness, production identity, final database/storage selection, or deployment.
+- Phase 2 authorization is limited to provider-neutral, zero-cost implementation. It does not authorize paid services, subscriptions, billing, provider selection, production deployment, or paid fallback.
+
+## Phase 2 — Configuration and Event Outbox Foundation
+
+- PR #40, **Phase 2: provider-neutral configuration and event outbox foundation**, was squash-merged to main at `28e780be59c5b02e4e33851af3c076f72c3c68c4`.
+- PR CI run [45934718106](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45934718106) completed successfully.
+- Post-merge main CI run [45934757868](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45934757868) completed successfully.
+- Implemented typed environment configuration, fail-closed parsing, secret references with redacted representations, versioned business-scoped event envelopes, SQLite reference outbox, atomic claims, state-checked acknowledgements, bounded exponential retries, and dead-letter transitions.
+- The SQLite adapter is development/reference only. No production broker, distributed worker lease, scheduler, database provider, hosting, subscription, paid service, or deployment is selected or enabled.
+- Follow-up required before production: claim lease/visibility recovery, transactional outbox integration, event schema evolution, scheduler, health/metrics/alerts, backup/restore and recovery evidence.

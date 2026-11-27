@@ -19,6 +19,17 @@ from ai_group_platform.runtime import PlatformRuntime, RuntimeOptions
 CAPACITY_LEVELS = (5, 10, 25, 50, 100, 200)
 
 
+class CapacityRepository:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def record(self, event):
+        self.connection.execute(
+            "INSERT INTO capacity_handled(event_id, business_id) VALUES (?, ?)",
+            (event.event_id, event.business_id),
+        )
+
+
 def measure(task_count: int) -> dict:
     connection = sqlite3.connect(":memory:")
     connection.execute(
@@ -27,16 +38,16 @@ def measure(task_count: int) -> dict:
     contracts = EventContractRegistry()
     contracts.register(EventContract("platform.capacity", 1, {"task": JsonKind.STRING}))
 
-    def handle(db, event):
-        db.execute(
-            "INSERT INTO capacity_handled(event_id, business_id) VALUES (?, ?)",
-            (event.event_id, event.business_id),
-        )
+    repository = CapacityRepository(connection)
+
+    def handle(unit_of_work, event):
+        unit_of_work.repository("capacity_handled").record(event)
 
     runtime = PlatformRuntime(
         connection, consumer_name=f"capacity-benchmark-{task_count}",
         contracts=contracts, handlers={"platform.capacity": handle},
         options=RuntimeOptions(base_backoff_seconds=0),
+        consumer_repositories={"capacity_handled": repository},
     )
     now = datetime.now(timezone.utc)
     events = [EventEnvelope(

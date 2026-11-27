@@ -115,3 +115,52 @@ class ModelResearchScheduleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_platform_runtime_composes_source_registry_checker_and_bounded_cycle(self):
+        from ai_group_platform.runtime import PlatformRuntime
+
+        db = sqlite3.connect(":memory:")
+        try:
+            runtime = PlatformRuntime(
+                db, consumer_name="runtime-model-research",
+                contracts=EventContractRegistry(), handlers={},
+            )
+            calls = []
+
+            def checker(source, previous_success):
+                calls.append((source.source_id, previous_success))
+                return ModelResearchObservation(
+                    observation_id="runtime-observation",
+                    source_id=source.source_id,
+                    checked_at=self.now,
+                    retrieved_at=self.now + timedelta(seconds=1),
+                    outcome=ObservationOutcome.SUCCESS,
+                    http_status=200,
+                    content_sha256="d" * 64,
+                    facts={"checked_by": "injected-test-checker"},
+                )
+
+            runtime.configure_model_research(checker)
+            runtime.model_research_sources.save_source(
+                self.source, actor_id="OWNER", change_reason="runtime integration",
+                expected_version=0,
+            )
+            runtime.schedule_model_research_source(
+                self.source, business_id="AI-GROUP", next_run_at=self.now,
+                correlation_id="corr-runtime-research",
+            )
+            scheduled, delivered = runtime.run_model_research_cycle(now=self.now)
+            self.assertEqual(scheduled.events_published, 1)
+            self.assertEqual(delivered.acknowledged, 1)
+            self.assertEqual(calls, [(self.source.source_id, None)])
+            self.assertEqual(
+                runtime.model_research_sources.get_observation(
+                    "runtime-observation"
+                ).facts["checked_by"],
+                "injected-test-checker",
+            )
+            with self.assertRaises(ValueError):
+                runtime.configure_model_research(checker)
+        finally:
+            db.close()

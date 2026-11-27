@@ -143,6 +143,13 @@ class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
         request = self.guard.authenticate(
             "integration-test-credential", correlation_id="request-7:trace"
         )
+        authentication_events = [
+            event for event in self.repo.audit_events
+            if event.action == "identity.authentication.success"
+            and event.resource_id == request.context.session_id
+        ]
+        self.assertEqual(1, len(authentication_events))
+        self.assertEqual("request-7:trace", authentication_events[0].correlation_id)
         with self.guard.bind(request) as trusted_context:
             self.assertIs(request.context, trusted_context)
             self.assertEqual("EMP-7", request.actor_id)

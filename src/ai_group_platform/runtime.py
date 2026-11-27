@@ -1,0 +1,75 @@
+"""Provider-neutral composition root for the local Core Platform reference runtime."""
+from dataclasses import dataclass
+import sqlite3
+from typing import Callable, Mapping
+from .backup import SQLiteBackupManager
+from .contracts import EventContractRegistry
+from .events import EventEnvelope, SQLiteEventOutbox
+from .health import HealthRegistry, MetricRegistry
+from .inbox import SQLiteConsumerInbox
+from .probes import SQLiteOutboxHealthProbe
+from .publisher import ContractAwarePublisher
+from .scheduler import SQLiteRecurringScheduler
+from .worker import EventHandler, EventWorker
+
+@dataclass(frozen=True,slots=True)
+class RuntimeOptions:
+    max_attempts: int=5
+    base_backoff_seconds: int=2
+    lease_seconds: int=60
+    outbox_warning_pending: int=100
+    outbox_critical_pending: int=1000
+    metrics_enabled: bool=True
+
+    def __post_init__(self):
+        if self.max_attempts<1 or self.base_backoff_seconds<0 or self.lease_seconds<1:
+            raise ValueError("invalid event delivery options")
+        if self.outbox_warning_pending<0 or self.outbox_critical_pending<=self.outbox_warning_pending:
+            raise ValueError("invalid outbox health thresholds")
+
+class PlatformRuntime:
+    """Wires one SQLite connection into the local platform service components.
+
+    The caller owns the connection lifecycle. This class does not start threads,
+    open network listeners, load credentials, or select external providers.
+    """
+    def __init__(self,connection: sqlite3.Connection,*,consumer_name: str,
+                 contracts: EventContractRegistry,handlers: Mapping[str,EventHandler],
+                 options: RuntimeOptions|None=None):
+        if connection is None or contracts is None:
+            raise ValueError("database connection and contract registry are required")
+        if not consumer_name or len(consumer_name)>128:
+            raise ValueError("consumer_name is required and must be <=128 characters")
+        self.connection=connection
+        self.options=options or RuntimeOptions()
+        self.metrics=MetricRegistry() if self.options.metrics_enabled else None
+        self.health=HealthRegistry()
+        self.contracts=contracts
+        self.outbox=SQLiteEventOutbox(
+            connection,max_attempts=self.options.max_attempts,
+            base_backoff_seconds=self.options.base_backoff_seconds,
+            lease_seconds=self.options.lease_seconds
+        )
+        self.inbox=SQLiteConsumerInbox(connection)
+        self.publisher=ContractAwarePublisher(contracts,self.outbox)
+        self.worker=EventWorker(consumer_name,self.outbox,self.inbox,handlers,metrics=self.metrics)
+        self.scheduler=SQLiteRecurringScheduler(self.publisher)
+        self.outbox_health=SQLiteOutboxHealthProbe(
+            self.outbox,self.health,
+            warning_pending=self.options.outbox_warning_pending,
+            critical_pending=self.options.outbox_critical_pending,
+            metrics=self.metrics
+        )
+        self.backups=SQLiteBackupManager()
+
+    def publish(self,envelope: EventEnvelope,*,idempotency_key: str,available_at=None,commit=True):
+        return self.publisher.publish(envelope,idempotency_key=idempotency_key,available_at=available_at,commit=commit)
+
+    def run_worker_once(self,*,limit=1,now=None):
+        return self.worker.run_once(limit=limit,now=now)
+
+    def run_scheduler_once(self,*,now=None,limit=100,max_catch_up_per_schedule=10):
+        return self.scheduler.tick(now=now,limit=limit,max_catch_up_per_schedule=max_catch_up_per_schedule)
+
+    def check_health(self):
+        return self.outbox_health.check()

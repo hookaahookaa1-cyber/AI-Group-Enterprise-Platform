@@ -198,9 +198,30 @@ class ScopedAccessMixin:
             scope=scope, approved_by=approved_by, active=True,
         )
         self.repository.add_scoped_grant(grant)
+        resource_type = "business" if scope.business_id else "company" if scope.company_id else "group"
+        resource_id = scope.business_id or scope.company_id or scope.group_id
+        self.repository.append_audit(AuditEvent(
+            event_id=f"scoped-grant-created:{uuid4().hex}",
+            actor_id=approved_by, action="permission.grant",
+            resource_type=resource_type, resource_id=resource_id,
+            scope_key=self.scope_key_for(scope), outcome="allowed",
+            reason=f"Owner-approved scoped permission grant created: {grant_id}",
+        ))
         return grant
 
     def revoke_scoped_permission(self, grant_id: str, *, revoked_by: str) -> None:
         if revoked_by != self.owner_id:
             raise AccessDeniedError("Scoped permission revocation requires the enrolled Owner")
+        grant = self.repository.scoped_grants.get(grant_id)
+        if grant is None:
+            raise RecordNotFoundError(f"Scoped permission grant not found: {grant_id}")
         self.repository.revoke_scoped_grant(grant_id)
+        resource_type = "business" if grant.scope.business_id else "company" if grant.scope.company_id else "group"
+        resource_id = grant.scope.business_id or grant.scope.company_id or grant.scope.group_id
+        self.repository.append_audit(AuditEvent(
+            event_id=f"scoped-grant-revoked:{uuid4().hex}",
+            actor_id=revoked_by, action="permission.revoke",
+            resource_type=resource_type, resource_id=resource_id,
+            scope_key=self.scope_key_for(grant.scope), outcome="allowed",
+            reason=f"Owner revoked scoped permission grant: {grant_id}",
+        ))

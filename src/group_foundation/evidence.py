@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
+from pathlib import PurePosixPath
 from typing import Protocol
 from uuid import uuid4
 
@@ -65,10 +66,18 @@ class InMemoryEvidenceContentStore:
             raise InvalidRecordError("Evidence scope key contains control characters")
         return scope_key.strip()
 
+    @staticmethod
+    def _validate_storage_key(storage_key: str) -> str:
+        if not isinstance(storage_key, str) or not storage_key or "\x00" in storage_key or "\\" in storage_key:
+            raise InvalidRecordError("Evidence storage key must be a safe relative POSIX path")
+        path = PurePosixPath(storage_key)
+        if path.is_absolute() or not path.parts or storage_key.endswith("/") or any(part in {"", ".", ".."} for part in path.parts):
+            raise InvalidRecordError("Evidence storage key must not escape its scope")
+        return storage_key
+
     def put_scoped(self, scope_key: str, storage_key: str, content: bytes) -> EvidenceObjectMetadata:
         scope = self._validate_scope(scope_key)
-        if not isinstance(storage_key, str) or not storage_key.strip():
-            raise InvalidRecordError("Evidence storage key is required")
+        storage_key = self._validate_storage_key(storage_key)
         if not isinstance(content, bytes) or not content:
             raise InvalidRecordError("Evidence content must be non-empty bytes")
         key = (scope, storage_key)
@@ -80,18 +89,21 @@ class InMemoryEvidenceContentStore:
         return EvidenceObjectMetadata(storage_key, scope, len(stored), sha256(stored).hexdigest(), created_at)
 
     def get_scoped(self, scope_key: str, storage_key: str) -> bytes:
-        key = (self._validate_scope(scope_key), storage_key)
+        key = (self._validate_scope(scope_key), self._validate_storage_key(storage_key))
         if key not in self._objects:
             raise RecordNotFoundError("Evidence content not found in configured scope")
         return self._objects[key][0]
 
     def delete_scoped(self, scope_key: str, storage_key: str) -> None:
-        self._objects.pop((self._validate_scope(scope_key), storage_key), None)
+        self._objects.pop((self._validate_scope(scope_key), self._validate_storage_key(storage_key)), None)
 
     def list_scoped(self, scope_key: str, *, prefix: str, limit: int = 100) -> tuple[EvidenceObjectMetadata, ...]:
         scope = self._validate_scope(scope_key)
-        if not isinstance(prefix, str) or not prefix:
-            raise InvalidRecordError("Evidence object prefix is required")
+        if not isinstance(prefix, str) or not prefix or "\x00" in prefix or "\\" in prefix:
+            raise InvalidRecordError("Evidence object prefix is required and must be a safe relative path")
+        path = PurePosixPath(prefix)
+        if path.is_absolute() or any(part in {"", ".", ".."} for part in path.parts):
+            raise InvalidRecordError("Evidence object prefix must not escape its scope")
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
             raise InvalidRecordError("Evidence object list limit must be between 1 and 500")
         result = []

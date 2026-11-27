@@ -514,3 +514,11 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - PR #52 deterministic one-batch worker merged at `75e1ac37baed2f496395f0ca234d65c96955f2d8`; corrected-head PR CI [45936491104](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936491104) passed and post-merge main CI [45936525169](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936525169) passed.
 - Worker processes bounded batches, integrates the transactional inbox, and handles acknowledgement loss via lease expiry and duplicate suppression.
 - This follow-up adds optional low-cardinality metrics to worker outcomes; metrics remain process-local.
+
+
+## Phase 2 — Event Worker Metrics Integration
+
+- PR #53, **add optional worker outcome metrics**, merged at `0ffbd8eabc22c1bbc965c4007ad172e15874eaf3`.
+- Corrected-head PR CI [45936613232](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936613232) passed; post-merge main CI [45936646456](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936646456) passed.
+- EventWorker optionally records bounded counters for claimed, acknowledged, retried, dead-lettered, duplicate-skipped and stale-claim outcomes.
+- Metrics are process-local only. No exporter, alert routing, persistent monitoring or service-level availability commitment exists.

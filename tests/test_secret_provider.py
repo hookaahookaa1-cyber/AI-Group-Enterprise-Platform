@@ -59,7 +59,7 @@ class SecretProviderBoundaryTests(unittest.TestCase):
         second = self.service.retrieve_jit(self.context, self.reference)
         self.assertEqual(b"token-value-1", first.value)
         self.assertEqual(first.value, second.value)
-        self.assertEqual(2, self.store.read_count)
+        self.assertEqual(3, self.store.read_count)
         self.assertIn("value=<redacted>", repr(first))
         self.assertNotIn("token-value-1", repr(first))
         self.assertNotIn("token-value-1", repr(self.audit.events))

@@ -148,3 +148,9 @@
 - Runtime options expose validated warning and critical overdue-schedule thresholds.
 - Callers can request a scheduler health snapshot without directly wiring the probe.
 - This remains an explicit, caller-invoked local probe; no background polling, scheduler daemon, external monitoring or alerting is started.
+
+
+## Unified Runtime Readiness Snapshot
+- PlatformRuntime can invoke both local outbox and recurring-scheduler probes and return one freshness-aware HealthSnapshot.
+- Readiness is true only when every registered critical dependency is healthy; stale checks can be converted to UNKNOWN using an explicit maximum age.
+- The snapshot contains bounded service health metadata only. It does not represent end-user/API availability, external dependencies not registered with the runtime, or production service-level objectives.

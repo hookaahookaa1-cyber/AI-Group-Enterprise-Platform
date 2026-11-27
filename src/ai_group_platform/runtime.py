@@ -90,3 +90,9 @@ class PlatformRuntime:
 
     def check_scheduler_health(self,*,now=None):
         return self.scheduler_health.check(now=now)
+
+    def check_all_health(self,*,max_age_seconds=None):
+        """Run local probes and return one freshness-aware readiness snapshot."""
+        self.outbox_health.check()
+        self.scheduler_health.check()
+        return self.health.snapshot(max_age_seconds=max_age_seconds)

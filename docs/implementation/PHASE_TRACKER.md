@@ -578,3 +578,9 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - Exposes overdue count and oldest overdue age without schedule IDs or event payloads.
 - Configurable warning/critical thresholds feed the existing health registry; optional low-cardinality metrics are supported.
 - Tests cover thresholds, disabled schedules, database failure and metadata non-disclosure.
+
+
+## Phase 2 — Unified Runtime Readiness Snapshot
+- PlatformRuntime now provides a single method to invoke outbox and recurring-scheduler probes and return a freshness-aware combined HealthSnapshot.
+- Critical dependency failures and stale checks block readiness; service reason fields remain bounded codes.
+- Integration tests cover healthy combined readiness and fail-closed behavior when the shared SQLite connection is unavailable.

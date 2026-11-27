@@ -81,6 +81,8 @@ class TaskLifecyclePolicy:
             raise TaskTransitionError("A trusted actor identity is required")
         if not isinstance(occurred_at, str) or not occurred_at.strip():
             raise TaskTransitionError("A transition timestamp is required")
+        if not isinstance(approval_confirmed, bool):
+            raise TaskTransitionError("approval_confirmed must be a verified boolean outcome")
         try:
             target_status = AssignmentStatus(target)
         except (TypeError, ValueError) as exc:

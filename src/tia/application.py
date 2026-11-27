@@ -32,6 +32,10 @@ from tia.outreach.sqlite_repository import SQLiteRFQRepository
 from tia.offers.models import Offer
 from tia.offers.intake import OfferIntakeService
 from tia.offers.sqlite_repository import SQLiteOfferRepository
+from tia.analysis.landed_cost import LandedCostScenario
+from tia.analysis.records import CommercialAnalysisRecord
+from tia.analysis.service import CommercialAnalysisService
+from tia.analysis.risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewService
 from group_foundation.models import ApprovalRequestStatus
 
 
@@ -55,6 +59,8 @@ class TIAApplication:
         rfqs: SQLiteRFQRepository | None = None,
         offer_intake: OfferIntakeService | None = None,
         offers: SQLiteOfferRepository | None = None,
+        commercial_analysis: CommercialAnalysisService | None = None,
+        risk_reviews: RiskReviewService | None = None,
     ) -> None:
         self.foundation = foundation
         self.trade_requests = trade_requests
@@ -66,6 +72,8 @@ class TIAApplication:
         self.rfqs = rfqs
         self.offer_intake = offer_intake
         self.offers = offers
+        self.commercial_analysis = commercial_analysis
+        self.risk_reviews = risk_reviews
 
     def _authorize(self, context: TrustedRequestContext, permission: str, scope) -> str:
         self.foundation.check_scope_access_as(
@@ -294,3 +302,44 @@ class TIAApplication:
         )
         self._audit(actor, "tia.offer.read", "trade_request", request_id, business_id)
         return result
+
+    def analyze_offers_as(
+        self, context: TrustedRequestContext, *,
+        scenarios: tuple[LandedCostScenario, ...], analyzed_at: str,
+    ) -> CommercialAnalysisRecord:
+        if self.commercial_analysis is None:
+            raise RuntimeError("Commercial analysis service is not configured")
+        if not scenarios:
+            raise ValueError("At least one offer scenario is required")
+        scope = scenarios[0].offer.scope
+        if any(item.offer.scope != scope for item in scenarios):
+            raise ValueError("All analyzed offers must share the exact Business scope")
+        actor = self._authorize(context, "tia.analysis.run", scope)
+        with self.foundation.repository.transaction():
+            record = self.commercial_analysis.analyze(
+                scenarios, analyst_id=actor, analyzed_at=analyzed_at,
+            )
+            self._audit(actor, "tia.analysis.run", "commercial_analysis", record.analysis_id, scope.business_id)
+        return record
+
+    def record_offer_risk_review_as(
+        self, context: TrustedRequestContext, *,
+        offer_id: str, business_id: str,
+        disposition: RiskDisposition, rationale: str,
+        flags: tuple[RiskFlag, ...], reviewed_at: str,
+    ) -> RiskReview:
+        if self.risk_reviews is None:
+            raise RuntimeError("Offer risk review service is not configured")
+        actor = self._authorize_business(context, "tia.risk.review", business_id)
+        with self.foundation.repository.transaction():
+            review = self.risk_reviews.record(
+                offer_id=offer_id,
+                business_id=business_id,
+                reviewer_id=actor,
+                reviewed_at=reviewed_at,
+                disposition=disposition,
+                rationale=rationale,
+                flags=flags,
+            )
+            self._audit(actor, "tia.risk.review", "offer_risk_review", review.review_id, business_id)
+        return review

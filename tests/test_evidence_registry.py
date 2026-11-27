@@ -102,6 +102,44 @@ class EvidenceRegistryTests(unittest.TestCase):
                 content=b"quote", uploaded_by="UNKNOWN",
             )
 
+    def test_registered_evidence_identity_and_digest_metadata_are_immutable(self):
+        from dataclasses import replace
+
+        record = self.service.register(
+            evidence_id="EV-IMMUTABLE", resource_type="business", resource_id="B-1",
+            filename="source.pdf", declared_media_type="application/pdf",
+            content=b"original source bytes", uploaded_by="EMP-1",
+        )
+        with self.assertRaises(InvalidRecordError):
+            self.repository.update_evidence_record(replace(
+                record, sha256="0" * 64,
+            ))
+        with self.assertRaises(InvalidRecordError):
+            self.repository.update_evidence_record(replace(
+                record, uploaded_by="EMP-OTHER",
+            ))
+        with self.assertRaises(InvalidRecordError):
+            self.repository.update_evidence_record(replace(
+                record, storage_key="evidence/redirected",
+            ))
+
+        unchanged = self.repository.evidence_records["EV-IMMUTABLE"]
+        self.assertEqual(record.sha256, unchanged.sha256)
+        self.assertEqual("EMP-1", unchanged.uploaded_by)
+        self.assertEqual(record.storage_key, unchanged.storage_key)
+
+        self.repository.close()
+        reopened = SQLiteRegistryRepository(self.db_path)
+        try:
+            persisted = reopened.evidence_records["EV-IMMUTABLE"]
+            self.assertEqual(record.sha256, persisted.sha256)
+            self.assertEqual("EMP-1", persisted.uploaded_by)
+            self.assertEqual(record.storage_key, persisted.storage_key)
+        finally:
+            reopened.close()
+            # Rebind the fixture repository so tearDown closes the live handle.
+            self.repository = SQLiteRegistryRepository(self.db_path)
+
     def test_evidence_metadata_survives_sqlite_reopen(self):
         self.service.register(
             evidence_id="EV-5", resource_type="business", resource_id="B-1",

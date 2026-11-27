@@ -1,0 +1,122 @@
+import asyncio
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from group_foundation.models import Scope
+from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
+from tia.agents.execution import (
+    AgentExecutionDenied,
+    AgentExecutionService,
+    AgentExecutionTimeout,
+)
+
+
+class FakeAuthorizer:
+    def __init__(self, granted):
+        self.granted = frozenset(granted)
+
+    async def authorize(self, task, role):
+        return self.granted
+
+
+class FakeExecutor:
+    def __init__(self, *, delay=0, wrong_scope=False):
+        self.delay = delay
+        self.wrong_scope = wrong_scope
+        self.context = None
+
+    async def run(self, context):
+        self.context = context
+        if self.delay:
+            await asyncio.sleep(self.delay)
+        now = datetime.now(timezone.utc)
+        scope = context.task.scope
+        if self.wrong_scope:
+            scope = Scope(scope.group_id, scope.company_id, "OTHER-BUSINESS")
+        return AgentTaskResult(
+            task_id=context.task.task_id,
+            role_id=context.task.role_id,
+            scope=scope,
+            correlation_id=context.task.correlation_id,
+            status=AgentTaskStatus.SUCCEEDED,
+            output_contract=context.task.expected_output_contract,
+            output_payload={"candidates": []},
+            evidence_ids=("EVIDENCE-1",),
+            warnings=(),
+            started_at=now,
+            finished_at=now,
+        )
+
+
+class AgentExecutionBoundaryTests(unittest.TestCase):
+    def _task(self, *, deadline_seconds=60):
+        now = datetime.now(timezone.utc)
+        return AgentTaskEnvelope(
+            task_id="TASK-EXEC-1",
+            role_id="tia.agent.discovery",
+            scope=Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA"),
+            correlation_id="corr-exec-1",
+            request_id="REQ-1",
+            input_contract="DiscoveryProfile",
+            input_payload={"product": "fish oil"},
+            expected_output_contract="SourcedCandidateSet",
+            idempotency_key="discover:REQ-1:1",
+            created_at=now - timedelta(seconds=1),
+            deadline_at=now + timedelta(seconds=deadline_seconds),
+            requested_capabilities=("approved_source.search", "candidate.create"),
+        )
+
+    def test_executor_receives_only_exact_authorized_capabilities(self):
+        task = self._task()
+        executor = FakeExecutor()
+        result = asyncio.run(AgentExecutionService().execute(
+            task,
+            authorizer=FakeAuthorizer({"approved_source.search", "candidate.create"}),
+            executor=executor,
+        ))
+        self.assertEqual(result.status, AgentTaskStatus.SUCCEEDED)
+        self.assertEqual(executor.context.authorized_capabilities, frozenset(task.requested_capabilities))
+
+    def test_missing_capability_grant_blocks_execution(self):
+        task = self._task()
+        executor = FakeExecutor()
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(AgentExecutionService().execute(
+                task,
+                authorizer=FakeAuthorizer({"approved_source.search"}),
+                executor=executor,
+            ))
+        self.assertIsNone(executor.context)
+
+    def test_grant_outside_role_profile_blocks_execution(self):
+        task = self._task()
+        executor = FakeExecutor()
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(AgentExecutionService().execute(
+                task,
+                authorizer=FakeAuthorizer({"approved_source.search", "candidate.create", "outreach.send"}),
+                executor=executor,
+            ))
+        self.assertIsNone(executor.context)
+
+    def test_execution_rejects_cross_business_result(self):
+        task = self._task()
+        with self.assertRaises(ValueError):
+            asyncio.run(AgentExecutionService().execute(
+                task,
+                authorizer=FakeAuthorizer(task.requested_capabilities),
+                executor=FakeExecutor(wrong_scope=True),
+            ))
+
+    def test_execution_is_bounded_by_task_deadline(self):
+        task = self._task(deadline_seconds=0.02)
+        with self.assertRaises(AgentExecutionTimeout):
+            asyncio.run(AgentExecutionService().execute(
+                task,
+                authorizer=FakeAuthorizer(task.requested_capabilities),
+                executor=FakeExecutor(delay=0.1),
+            ))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -59,6 +59,7 @@ class AgentTaskEnvelope:
     deadline_at: datetime
     attempt_limit: int = 3
     constraints: tuple[str, ...] = ()
+    requested_capabilities: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for field_name in (
@@ -78,6 +79,8 @@ class AgentTaskEnvelope:
             raise AgentTaskContractError("deadline_at must be later than created_at")
         if any(not isinstance(item, str) or not item.strip() for item in self.constraints):
             raise AgentTaskContractError("constraints must contain non-empty strings")
+        if any(not isinstance(item, str) or not item.strip() for item in self.requested_capabilities):
+            raise AgentTaskContractError("requested_capabilities must contain non-empty strings")
         try:
             role = TIA_ROLE_CATALOG.get_role(self.role_id)
         except KeyError as exc:
@@ -86,8 +89,13 @@ class AgentTaskEnvelope:
             raise AgentTaskContractError("input_contract is not declared for this role")
         if self.expected_output_contract not in role.output_contracts:
             raise AgentTaskContractError("expected_output_contract is not declared for this role")
+        if not set(self.requested_capabilities).issubset(set(role.capabilities)):
+            raise AgentTaskContractError("requested capabilities exceed the role capability profile")
+        if len(set(self.requested_capabilities)) != len(self.requested_capabilities):
+            raise AgentTaskContractError("requested_capabilities must be unique")
         object.__setattr__(self, "input_payload", _payload(self.input_payload, "input_payload"))
         object.__setattr__(self, "constraints", tuple(self.constraints))
+        object.__setattr__(self, "requested_capabilities", tuple(self.requested_capabilities))
 
 
 @dataclass(frozen=True, slots=True)

@@ -522,3 +522,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Corrected-head PR CI [45936613232](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936613232) passed; post-merge main CI [45936646456](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45936646456) passed.
 - EventWorker optionally records bounded counters for claimed, acknowledged, retried, dead-lettered, duplicate-skipped and stale-claim outcomes.
 - Metrics are process-local only. No exporter, alert routing, persistent monitoring or service-level availability commitment exists.
+
+
+## Phase 2 — SQLite Outbox Health Probe
+- Added an aggregate-only health probe for the local SQLite outbox.
+- Checks database availability and pending/in-flight/dead-letter counts without exposing event payloads or identifiers.
+- Applies configurable warning/critical backlog thresholds and can publish low-cardinality process-local metrics.
+- Focused tests cover healthy/degraded/unhealthy states, database failure and payload non-disclosure.

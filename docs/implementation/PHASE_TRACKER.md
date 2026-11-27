@@ -1024,3 +1024,13 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - The in-memory and filesystem adapters do not claim encryption at rest, retention enforcement or signed download URLs. No direct download URL is introduced; authenticated application-mediated access remains the default.
 - Retention periods and legal-hold/disposition rules remain Owner decisions. No retention duration, deletion workflow, production storage vendor, encryption-key provider, paid service or cloud resource was selected or activated.
 - This is a reference implementation increment; CI and post-merge evidence will be recorded after review.
+
+
+## Provider-portability increment — secret management boundary
+
+- Added a provider-neutral secret-store port, scoped secret references, staged/active/inactive/retired version lifecycle, and a policy-checked JIT retrieval service.
+- Reads and mutations require an explicit principal + exact resource scope + action grant. The in-memory reference policy has no default permissions.
+- Secret material is fetched on demand without service-side caching. Its string/repr output is redacted; audit events record only actor, scope, reference, action, outcome, version ID and timestamp.
+- Added tests for default-deny behavior, scope isolation, staged activation, rotation, retirement, JIT reads and audit redaction.
+- The included store, policy and audit sink are in-memory only. They do not provide durable persistence, encryption at rest, KMS/HSM, rotation scheduling or production monitoring.
+- No production vault/provider, credential issuer, paid service or cloud resource was selected or activated. The boundary is not yet wired into TIA Tool Broker or Cloud Run workload identity exchange; that requires a separate security-reviewed integration.

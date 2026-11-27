@@ -1,0 +1,63 @@
+"""FastAPI application factory for the platform HTTP boundary.
+
+This module intentionally exposes only non-sensitive liveness/readiness probes.
+Business operations, identity and authorization remain in platform services.
+"""
+
+from __future__ import annotations
+
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+
+from ai_group_platform.health import HealthRegistry, HealthState
+
+
+def _snapshot_payload(snapshot) -> dict[str, object]:
+    return {
+        "state": snapshot.state.value,
+        "ready": snapshot.ready,
+        "checks": [
+            {
+                "service_id": check.service_id,
+                "state": check.state.value,
+                "critical": check.critical,
+                "checked_at": check.checked_at.isoformat(),
+                "latency_ms": check.latency_ms,
+                "reason_code": check.reason_code,
+            }
+            for check in snapshot.checks
+        ],
+    }
+
+
+def create_app(*, health_registry: HealthRegistry | None = None) -> FastAPI:
+    """Create an API app with injected health state; no provider is activated."""
+    registry = health_registry if health_registry is not None else HealthRegistry()
+    app = FastAPI(
+        title="AI Group Platform API",
+        version="0.1.0",
+        docs_url="/api/docs",
+        redoc_url=None,
+        openapi_url="/api/openapi.json",
+    )
+    app.state.health_registry = registry
+
+    @app.get("/api/v1/health/live", tags=["health"])
+    async def liveness() -> dict[str, str]:
+        """Indicate that the HTTP process is responding; no dependency claims."""
+        return {"status": "alive"}
+
+    @app.get("/api/v1/health/ready", tags=["health"])
+    async def readiness() -> JSONResponse:
+        """Report readiness only from explicitly registered critical checks."""
+        snapshot = registry.snapshot()
+        payload = _snapshot_payload(snapshot)
+        return JSONResponse(
+            status_code=200 if snapshot.ready else 503,
+            content=payload,
+        )
+
+    return app
+
+
+app = create_app()

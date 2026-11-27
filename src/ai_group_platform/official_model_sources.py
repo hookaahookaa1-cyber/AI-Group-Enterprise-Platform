@@ -13,6 +13,14 @@ from .model_research_sources import (
 )
 
 
+OFFICIAL_MODEL_RESEARCH_ALLOWED_HOSTS = frozenset({
+    "aistudio.google.com",
+    "developers.openai.com",
+    "platform.openai.com",
+    "platform.claude.com",
+})
+
+
 OFFICIAL_MODEL_RESEARCH_SOURCES = (
     ModelResearchSource(
         source_id="google-gemini-model-catalog",

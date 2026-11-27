@@ -571,3 +571,10 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - The integrated recovery test verifies persisted outbox acknowledgement, consumer inbox marker, handler effect and readiness after backup, restore and reopen.
 - Dead-letter inspection returns bounded metadata only. Replay/requeue remains disabled pending governed authorization and audit semantics.
 - Phase 2 remains **In Progress pending Owner acceptance of the provider-neutral Core Platform Services gate**. Production database/broker/storage/identity/monitoring selection, autonomous hosting, deployment, encryption/retention policy and RTO/RPO remain separate decisions and are not authorized by this reference gate.
+
+
+## Phase 2 — Recurring Scheduler Health Probe
+- Added aggregate-only monitoring of enabled and overdue recurring schedules.
+- Exposes overdue count and oldest overdue age without schedule IDs or event payloads.
+- Configurable warning/critical thresholds feed the existing health registry; optional low-cardinality metrics are supported.
+- Tests cover thresholds, disabled schedules, database failure and metadata non-disclosure.

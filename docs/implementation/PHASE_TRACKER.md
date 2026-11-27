@@ -980,3 +980,14 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - No new database, broker, hosting, storage or secrets provider was selected or activated. No production deployment occurred.
 
 - Compatibility follow-up: retained a transitional `scheduler.db` attribute for existing SQLite health probes and model-research scheduling helpers; configured the SQLite schedule adapter's row mapping explicitly. The first CI run exposed these integration assumptions and was not accepted. The corrected head is awaiting a fresh CI run.
+
+
+## Provider-portability increment — shared transaction boundary contract
+
+- Added a structural `TransactionBoundaryPort` for atomic transaction scopes shared by participating persistence adapters.
+- Re-typed the recurring scheduler's injected transaction boundary against this contract; the current `SQLiteTransactionBoundary` adapter delegates to the existing outbox transaction.
+- Added a runtime protocol-conformance test for the SQLite reference boundary.
+- This is a typed composition seam, not a new database transaction engine. The schedule store and outbox still share one SQLite connection today; cross-provider atomicity is not implemented.
+- PR #193 status correction: the initial CI failure was fixed; corrected PR CI run [46073429687](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46073429687) passed, PR #193 merged as `76dee91252c6099dc544f015935e592861cac176`, and post-merge main CI run [46073555800](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46073555800) passed. The earlier note saying the corrected head was awaiting CI is superseded.
+- The consumer handler remains SQLite-connection based. A provider-neutral consumer unit-of-work requires a deliberate handler/repository migration; this increment does not claim to solve that boundary.
+- No production database, queue, object-storage, secrets provider or cloud resource was selected or activated.

@@ -15,6 +15,13 @@ from .events import DeadLetterSummary, EventDelivery, EventEnvelope, EventStatus
 
 
 @runtime_checkable
+class TransactionBoundaryPort(Protocol):
+    """Atomic transaction scope shared by participating persistence adapters."""
+
+    def transaction(self) -> AbstractContextManager[object]: ...
+
+
+@runtime_checkable
 class EventOutboxPort(Protocol):
     """Durable, idempotent event delivery port."""
 

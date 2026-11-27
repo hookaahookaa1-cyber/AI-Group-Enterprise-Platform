@@ -7,9 +7,11 @@ from ai_group_platform.ports import (
     ConsumerInboxPort,
     EventOutboxPort,
     EventPublisherPort,
+    TransactionBoundaryPort,
 )
 from ai_group_platform.contracts import EventContract, EventContractRegistry, JsonKind
 from ai_group_platform.publisher import ContractAwarePublisher
+from ai_group_platform.scheduler import SQLiteTransactionBoundary
 
 
 class EventAdapterPortTests(unittest.TestCase):
@@ -22,6 +24,7 @@ class EventAdapterPortTests(unittest.TestCase):
             "test.event", 1, {"value": JsonKind.STRING}
         ))
         self.publisher = ContractAwarePublisher(self.registry, self.outbox)
+        self.transaction_boundary = SQLiteTransactionBoundary(self.outbox)
 
     def tearDown(self):
         self.db.close()
@@ -30,6 +33,7 @@ class EventAdapterPortTests(unittest.TestCase):
         self.assertIsInstance(self.outbox, EventOutboxPort)
         self.assertIsInstance(self.inbox, ConsumerInboxPort)
         self.assertIsInstance(self.publisher, EventPublisherPort)
+        self.assertIsInstance(self.transaction_boundary, TransactionBoundaryPort)
 
     def test_publisher_port_preserves_contract_validation_and_idempotency(self):
         event = EventEnvelope(

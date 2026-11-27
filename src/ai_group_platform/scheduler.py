@@ -1,10 +1,8 @@
 """Recurring event scheduler using a replaceable schedule repository."""
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
-from typing import Any
-
 from .events import EventEnvelope
-from .ports import EventOutboxPort
+from .ports import EventOutboxPort, TransactionBoundaryPort
 from .publisher import ContractAwarePublisher
 from .schedule_store import (
     MisfirePolicy,
@@ -54,7 +52,7 @@ class RecurringScheduler:
         self,
         publisher: ContractAwarePublisher,
         schedule_store: RecurringScheduleStorePort | None = None,
-        transaction_boundary: Any | None = None,
+        transaction_boundary: TransactionBoundaryPort | None = None,
     ):
         if publisher is None:
             raise ValueError("publisher is required")

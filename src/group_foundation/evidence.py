@@ -126,16 +126,24 @@ class EvidenceRegistryService:
 
     def verify_integrity(self, evidence_id: str, *, actor_id: str = "SYSTEM") -> EvidenceRecord:
         record = self.get(evidence_id)
-        content = self.content_store.get(record.storage_key)
-        valid = len(content) == record.size_bytes and sha256(content).hexdigest() == record.sha256
+        try:
+            content = self.content_store.get(record.storage_key)
+        except (RecordNotFoundError, InvalidRecordError):
+            valid = False
+            verification_note = "Stored evidence content is missing or unsafe to access"
+        else:
+            valid = len(content) == record.size_bytes and sha256(content).hexdigest() == record.sha256
+            verification_note = (
+                "Byte length and SHA-256 match" if valid
+                else "Stored bytes do not match registered size or SHA-256"
+            )
         now = datetime.now(timezone.utc).isoformat()
         from dataclasses import replace
         updated = replace(
             record,
             status=EvidenceStatus.INTEGRITY_VERIFIED if valid else EvidenceStatus.INTEGRITY_FAILED,
             verified_at=now,
-            verification_note=("Byte length and SHA-256 match" if valid else
-                               "Stored bytes do not match registered size or SHA-256"),
+            verification_note=verification_note,
         )
         with self.repository.transaction():
             self.repository.update_evidence_record(updated)

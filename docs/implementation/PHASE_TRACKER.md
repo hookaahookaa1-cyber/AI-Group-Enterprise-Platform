@@ -922,3 +922,10 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Cloud Run native service identity is a bootstrap proof only. The intended bridge exchanges it for a short-lived, single-use internal workload credential, then relies on existing replay protection and Foundation per-call authorization. This exchange is a design contract, not implemented or deployed.
 - This approval applies to the shared AI Group platform and all businesses, not TIA alone. It does not authorize cloud account/resource creation, billing, paid services, production credentials or deployment.
 - ADR: [ADR-003 — Cloud Run Runtime, Cloudflare Edge, and Provider Portability](../architecture/ADR-003-CLOUD-RUN-CLOUDFLARE-PORTABILITY.md).
+
+### Phase 6 — Cloud Run bootstrap identity verifier reference
+
+- Added `CloudRunIdentityTokenVerifier`, a provider-specific bootstrap verifier that delegates Google signature/audience/expiry verification to google-auth's general-purpose ID-token verifier, requires the exact configured audience and a registered service-account subject, and canonicalizes the accepted Google issuer values.
+- Since these Google service identity tokens do not provide a general-purpose `jti`, the adapter derives a SHA-256 replay identifier from the token without storing the bearer token. The future exchange boundary must consume this identifier once in a durable atomic replay store.
+- Added deterministic tests for issuer, audience, subject, time claims, malformed credentials and token-digest replay identity.
+- This adapter does not issue internal workload credentials, bind a service account to an agent, grant Foundation permissions, create Cloud resources or deploy anything. The HTTP exchange endpoint, production registration/replay stores, internal signer/key management and live Cloud Run integration remain outstanding.

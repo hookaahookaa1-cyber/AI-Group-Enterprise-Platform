@@ -3,10 +3,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Callable,Mapping
 import sqlite3
-from .events import EventEnvelope,SQLiteEventOutbox,EventStatus
-from .inbox import SQLiteConsumerInbox
+from .events import EventEnvelope,EventStatus
+from .ports import ConsumerInboxPort,EventOutboxPort
 from .health import MetricRegistry
 
+# Current handler transaction context is SQLite-specific. See ports.py.
 EventHandler=Callable[[sqlite3.Connection,EventEnvelope],None]
 
 @dataclass(frozen=True,slots=True)
@@ -20,8 +21,8 @@ class WorkerRun:
 
 class EventWorker:
     """Runs one bounded batch with lease-aware ack/retry and inbox deduplication."""
-    def __init__(self,consumer_name: str,outbox: SQLiteEventOutbox,
-                 inbox: SQLiteConsumerInbox,handlers: Mapping[str,EventHandler],metrics: MetricRegistry|None=None):
+    def __init__(self,consumer_name: str,outbox: EventOutboxPort,
+                 inbox: ConsumerInboxPort,handlers: Mapping[str,EventHandler],metrics: MetricRegistry|None=None):
         if not consumer_name or len(consumer_name)>128:
             raise ValueError("consumer_name is required and must be <=128 characters")
         if outbox is None or inbox is None:

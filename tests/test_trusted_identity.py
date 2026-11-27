@@ -430,6 +430,29 @@ class TrustedEvidenceAccessAuditTests(unittest.TestCase):
         self.assertIn("evidence.integrity_check", actions)
 
 
+    def test_non_uploader_evidence_metadata_and_integrity_access_are_denied_and_audited(self):
+        from group_foundation.errors import AccessDeniedError
+        self.repo.add_employee(__import__(
+            "group_foundation.models", fromlist=["Employee"]
+        ).Employee("EMP-OTHER-EVIDENCE", "Other Uploader"))
+        record = self.app.evidence.register(
+            evidence_id="EV-OTHER-UPLOADER", resource_type="business",
+            resource_id="B-1", filename="private.pdf",
+            declared_media_type="application/pdf", content=b"private bytes",
+            uploaded_by="EMP-OTHER-EVIDENCE",
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.get_evidence_as(self.context, record.evidence_id)
+        metadata_event = self.repo.audit_events[-1]
+        self.assertEqual("evidence.metadata_read", metadata_event.action)
+        self.assertEqual("denied", metadata_event.outcome)
+        with self.assertRaises(AccessDeniedError):
+            self.app.verify_evidence_integrity_as(self.context, record.evidence_id)
+        integrity_event = self.repo.audit_events[-1]
+        self.assertEqual("evidence.integrity_verify", integrity_event.action)
+        self.assertEqual("denied", integrity_event.outcome)
+
+
 class AuditHistoryAccessAuditTests(unittest.TestCase):
     def setUp(self):
         TrustedApplicationIntegrationTests.setUp(self)

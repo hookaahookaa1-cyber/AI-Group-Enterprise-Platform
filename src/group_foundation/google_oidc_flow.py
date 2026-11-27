@@ -31,6 +31,8 @@ class GoogleOIDCClientConfig:
             parsed = urlsplit(value) if isinstance(value, str) else None
             if parsed is None or parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password or parsed.fragment:
                 raise ValueError(f"{name} must be an absolute HTTPS URL without userinfo or fragment")
+            if name == "redirect_uri" and parsed.query:
+                raise ValueError("redirect_uri must not contain query parameters")
         if urlsplit(self.authorization_endpoint).query:
             raise ValueError("authorization_endpoint must not contain preconfigured query parameters")
         if not self.scopes or any(scope not in {"openid", "email", "profile"} for scope in self.scopes):

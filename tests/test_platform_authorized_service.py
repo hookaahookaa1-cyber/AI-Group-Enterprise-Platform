@@ -28,9 +28,10 @@ class Access:
         if self.deny: raise AccessDeniedError("denied by access policy")
 
 class Runtime:
-    def __init__(self): self.published=[]; self.scheduler=self
+    def __init__(self): self.published=[]; self.scheduler=self; self.outbox=self; self.dead_letter_queries=[]
     def publish(self,envelope,**kwargs): self.published.append((envelope,kwargs)); return True
     def create(self,schedule): self.created=schedule; return "created"
+    def list_dead_letters(self,**kwargs): self.dead_letter_queries.append(kwargs); return ("metadata-only",)
 
 class AuthorizedPlatformCommandServiceTests(unittest.TestCase):
     def setUp(self):
@@ -56,6 +57,23 @@ class AuthorizedPlatformCommandServiceTests(unittest.TestCase):
         with self.assertRaises(AccessDeniedError):
             self.service.publish_event(self.request,event,idempotency_key="denied")
         self.assertEqual(self.runtime.published,[])
+    def test_dead_letter_read_is_authorized_and_filtered_to_exact_business(self):
+        result=self.service.list_dead_letters(self.request,"BUS-005",limit=20)
+        self.assertEqual(result,("metadata-only",))
+        self.assertEqual(self.access.calls,[("EMP-001","platform.dead_letter.read","BUS-005")])
+        self.assertEqual(self.runtime.dead_letter_queries,[{"limit":20,"business_id":"BUS-005"}])
+
+    def test_denied_dead_letter_read_never_queries_outbox(self):
+        self.access.deny=True
+        with self.assertRaises(AccessDeniedError):
+            self.service.list_dead_letters(self.request,"BUS-006")
+        self.assertEqual(self.runtime.dead_letter_queries,[])
+
+    def test_dead_letter_limit_is_bounded(self):
+        with self.assertRaises(ValueError):
+            self.service.list_dead_letters(self.request,"BUS-007",limit=501)
+        self.assertEqual(self.guard.bound,0)
+
     def test_actor_identity_is_not_accepted_from_request_input(self):
         event=EventEnvelope("trade.opportunity.created","BUS-004",{"id":"OP-4"},"corr-4")
         self.service.publish_event(self.request,event,idempotency_key="trusted-actor")

@@ -54,12 +54,9 @@ class TIAApplication:
         self.website_inspection = website_inspection
 
     def _authorize(self, context: TrustedRequestContext, permission: str, scope) -> str:
-        try:
-            self.foundation.check_scope_access_as(
-                context, permission=permission, scope=scope,
-            )
-        except Exception:
-            raise
+        self.foundation.check_scope_access_as(
+            context, permission=permission, scope=scope,
+        )
         return context.principal.employee_id
 
     def _audit(self, actor_id: str, action: str, resource_type: str, resource_id: str, business_id: str) -> None:
@@ -118,19 +115,26 @@ class TIAApplication:
         self, context: TrustedRequestContext, item: EvidenceItem,
     ) -> EvidenceItem:
         actor = self._authorize(context, "tia.evidence.add", item.scope)
+        if item.subject_type == "counterparty":
+            self.counterparties.get(item.subject_id, business_id=item.scope.business_id)
+        elif item.subject_type == "trade_request":
+            self.trade_requests.get_for_business(item.subject_id, business_id=item.scope.business_id)
+        else:
+            raise ValueError("TIA evidence must reference a registered counterparty or trade request")
         with self.foundation.repository.transaction():
             self.evidence.add_evidence(item)
             self._audit(actor, "tia.evidence.add", "evidence", item.evidence_id, item.scope.business_id)
         return item
 
     def run_discovery_as(
-        self, context: TrustedRequestContext, request: TradeRequest,
-        adapter: DiscoveryAdapter,
+        self, context: TrustedRequestContext, *,
+        request_id: str, business_id: str, adapter: DiscoveryAdapter,
     ) -> DiscoveryRunResult:
-        actor = self._authorize(context, "tia.discovery.run", request.scope)
+        actor = self._authorize_business(context, "tia.discovery.run", business_id)
+        request = self.trade_requests.get_for_business(request_id, business_id=business_id)
         with self.foundation.repository.transaction():
             result = self.discovery.run(request, adapter)
-            self._audit(actor, "tia.discovery.run", "trade_request", request.request_id, request.scope.business_id)
+            self._audit(actor, "tia.discovery.run", "trade_request", request.request_id, business_id)
         return result
 
     def inspect_counterparty_website_as(
@@ -142,6 +146,8 @@ class TIAApplication:
         item = self.counterparties.get(counterparty_id, business_id=business_id)
         with self.foundation.repository.transaction():
             records = self.website_inspection.inspect(item, adapter)
+            for record in records:
+                self._audit(actor, "tia.evidence.add.website_inspection", "evidence", record.evidence_id, business_id)
             self._audit(actor, "tia.website.inspect", "counterparty", counterparty_id, business_id)
         return records
 

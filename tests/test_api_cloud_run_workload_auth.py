@@ -1,6 +1,5 @@
-import asyncio
+import json
 import unittest
-from types import SimpleNamespace
 
 from ai_group_api.app import create_app
 from group_foundation.trusted_identity import AuthenticationError
@@ -40,7 +39,7 @@ class CloudRunWorkloadExchangeHttpTests(unittest.TestCase):
             "access_token": "internal-short-lived-token",
             "token_type": "Bearer",
             "expires_in": 600,
-        }, response.body and __import__("json").loads(response.body))
+        }, json.loads(response.body))
         self.assertEqual(["google-bootstrap-token"], service.received)
         self.assertEqual("no-store", response.headers["cache-control"])
         self.assertEqual("no-cache", response.headers["pragma"])

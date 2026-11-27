@@ -113,5 +113,31 @@ class RolePermissionRegistryTests(unittest.TestCase):
         self.assertFalse(self.repository.role_permissions["RPM-A-READ"].active)
 
 
+    def test_unknown_business_and_inactive_permission_denials_are_audited(self):
+        from group_foundation.errors import RecordNotFoundError
+
+        with self.assertRaises(RecordNotFoundError):
+            self.app.check_business_access(
+                actor_id="EMP-1", permission="business:read",
+                business_id="B-NOT-REGISTERED",
+            )
+        missing_business_event = self.repository.audit_events[-1]
+        self.assertEqual("business:read", missing_business_event.action)
+        self.assertEqual("B-NOT-REGISTERED", missing_business_event.resource_id)
+        self.assertEqual("denied", missing_business_event.outcome)
+        self.assertEqual("Target business does not exist", missing_business_event.reason)
+
+        with self.assertRaises(AccessDeniedError):
+            self.app.check_business_access(
+                actor_id="EMP-1", permission="unregistered:permission",
+                business_id="B-A",
+            )
+        inactive_permission_event = self.repository.audit_events[-1]
+        self.assertEqual("unregistered:permission", inactive_permission_event.action)
+        self.assertEqual("B-A", inactive_permission_event.resource_id)
+        self.assertEqual("denied", inactive_permission_event.outcome)
+        self.assertIn("permission catalogue", inactive_permission_event.reason)
+
+
 if __name__ == "__main__":
     unittest.main()

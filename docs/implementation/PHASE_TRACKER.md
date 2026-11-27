@@ -8,7 +8,7 @@ This tracker records actual implementation status. A phase is not complete until
 | 1 | Holding Foundation | Accepted by Owner — Gate Closed (2026-11-27) | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Accepted by Owner — Gate Closed (2026-11-27) | Provider-neutral delivery, authorization, readiness, recovery and idempotency evidence accepted |
 | 3 | Group Operating Systems | Reference modules implemented and integrated — pending Phase 3 gate review | Group Registry/Workforce, Tasks, Meetings, Performance, Reports, Knowledge, Finance Controls and Mobile contracts accepted; production adapters remain deferred |
-| 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
+| 4 | TIA Core Commercial Systems | Provider-neutral reference core implemented and integrated — pending Phase 4 gate review | TIA request, discovery ingestion, counterparty registry, website evidence, verification and trusted application flow accepted; live external source integration remains a separate approved prerequisite |
 | 5 | TIA Outreach & Commercial Analysis | Not Started | Approved outreach controls and commercial analysis accepted |
 | 6 | Enterprise Integration & Operational Acceptance | Not Started | Operational acceptance evidence complete |
 | 7 | Day-One Launch | Not Started | Explicit launch decision and owner approval |
@@ -672,3 +672,46 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - No autonomous hosting, paid services, production deployment, provider selection or external commitments have been authorized.
 
 **Phase 3 status:** Integrated provider-neutral reference modules are implemented and passing CI. The phase remains pending Owner gate review until the production-exclusion and application-integration limitations above are accepted or addressed. This record does not claim production readiness.
+
+
+## Phase 4 — TIA Core Commercial Systems Integrated Reference Delivery — 2026-11-27
+
+### Delivered and merged
+- **Trade Request Management:** PR #93 adds business-scoped immutable request records, product requirement fields, completeness/lifecycle transitions, optimistic concurrency and a local SQLite reference adapter. REQ-0001 test data follows the approved request profile; the TOTOX question remains unresolved and no value is invented.
+- **Counterparty Registry:** PR #94 adds a separate external-party registry for buyers, suppliers, manufacturers, exporters, importers, distributors and logistics providers. It does not duplicate AI Group's own Company/Business registry. Exact duplicate prevention is deterministic within a Business.
+- **Source Evidence & Claim Assessment:** PR #95 adds traceable source metadata, observations, support/contradict/neutral polarity and explicit evidence classifications with reviewer rationale. New sources do not silently change existing classifications.
+- **Discovery Ingestion:** PR #96 adds a provider-neutral adapter contract, sourced candidate ingestion and retry duplicate suppression.
+- **Website Intelligence:** PR #97 adds a provider-neutral website inspection contract and persists extracted observations as evidence. Adapter security requirements include terms compliance, redirect/SSRF protections, bounded retrieval and no authentication/CAPTCHA bypass.
+- **Criterion-level Verification:** PR #98 adds evidence-linked verification outcomes and checks evidence belongs to the same Business, counterparty and criterion.
+- **Trusted TIA Application Boundary:** PR #100 integrates Foundation-issued trusted contexts, exact Business-scope authorization, Owner-governed permissions, trusted actor derivation and TIA audit events across request, counterparty, evidence, discovery, website inspection and verification operations.
+- **Integrated commercial flow:** PR #101 adds an end-to-end test spanning request creation, lifecycle transition, discovery candidate ingestion, counterparty registration, website evidence and verification.
+- **Implementation notes:** PR #102 documents module responsibilities, REQ-0001 traceability, acceptance boundary and deferred production/live-source requirements.
+
+### Verified delivery evidence
+| PR | Increment | PR CI | Post-merge main CI | Merge commit |
+|---|---|---:|---:|---|
+| #93 | Trade Request Management | 45965621284 — success | 45965675756 — success | `c201a6ce1942366d57728c675c814c9f2049687c` |
+| #94 | Counterparty Registry | 45965846604 — success | 45965899943 — success | `06fce8e2eb486e139e615d6d834b46fb0bb0695d` |
+| #95 | Source Evidence & Claim Assessments | 45966062946 — success | 45966117728 — success | `f496cceb813bad4fbec2a44916df9039f4ffdcf5` |
+| #96 | Discovery Ingestion | 45966391711 — success (corrected head) | 45966573876 — success | `b9412d33741e6c74defc24cff3a51d11bfb5f6b3` |
+| #97 | Website Intelligence Contract | 45966553778 — success | 45966780059 — success | `294bbed9bc4a7ebe6f9ad15dddd75c55d2380dfc` |
+| #98 | Counterparty Verification | 45966755043 — success | 45966828760 — success | `27a4a6f6b829df7b052bb88a8b9b690203cb343e` |
+| #100 | Trusted TIA Application Boundary | 45967576815 — success (corrected head) | 45967635603 — success | `d86fdafd245cec756a0eb755280d6071f9fc1b4d` |
+| #101 | Integrated TIA commercial flow | 45967780351 — success | 45967891930 — success | `1fa2164e58decca161fca93285a1830219b23dcf` |
+| #102 | Phase 4 implementation notes | 45967865908 — success | 45967946014 — success | `1c58d4571041d5be62f12b5a5f53371853fd125a` |
+
+- Latest verified main commit for this Phase 4 batch: `1c58d4571041d5be62f12b5a5f53371853fd125a`.
+- All listed corrected PR heads and post-merge main CI runs passed.
+- Initial CI attempts on PR #93, #96 and #100 exposed test expectation/export/authorization issues. Each was corrected on a subsequent head; only corrected green heads were merged.
+- PR #99 was closed as superseded by the corrected PR #100; it was not merged.
+
+### Phase 4 gate limitations — reference implementation, not live commercial operation
+- Discovery and website inspection use provider-neutral contracts and deterministic fake adapters in tests. No live Search, registry API, Browser or crawler provider has been selected or connected.
+- A fake-adapter end-to-end test proves internal integration only; it does not prove a real company was discovered, contacted, verified or commercially qualified.
+- TIA permission identifiers are not automatically activated or granted. Owner-governed permission catalogue activation, role mappings and individual scoped grants are required before protected operations can be used by real principals.
+- Production identity provider, Owner enrollment, MFA, production API middleware, Telegram pairing/live bot and production database/storage remain deferred.
+- No automated legal opinion, sanctions/export-control determination, factory certification, GACC/customs clearance or destination-market eligibility guarantee is made.
+- No RFQ dispatch, outreach sending, offer intake, landed-cost/margin workflow or binding commercial action is included; those are later Phase 5 capabilities.
+- SQLite adapters remain local/reference only. No paid service, provider billing, deployment or external commitment is authorized.
+
+**Phase 4 status:** Provider-neutral TIA core reference modules are integrated and passing CI. Phase 4 remains pending Owner gate review until the live-source limitations and required production/permission prerequisites are accepted or addressed. This record does not claim live discovery or production readiness.

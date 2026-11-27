@@ -4,6 +4,7 @@ from datetime import datetime, timezone, timedelta
 
 from ai_group_platform.broker import BrokerPublishReceipt, OutboxRelay
 from ai_group_platform.events import EventEnvelope, EventStatus, SQLiteEventOutbox
+from ai_group_platform.ports import EventBrokerPublisherPort, EventDeliveryQueuePort
 
 
 class FakeBroker:
@@ -44,6 +45,8 @@ class OutboxRelayTests(unittest.TestCase):
         )
         self.broker = FakeBroker()
         self.relay = OutboxRelay(self.outbox, self.broker)
+        self.assertIsInstance(self.outbox, EventDeliveryQueuePort)
+        self.assertIsInstance(self.broker, EventBrokerPublisherPort)
         self.event = EventEnvelope(
             "platform.task", "TIA", {"task": "relay"}, "corr-relay",
             event_id="evt-relay-1", occurred_at=self.now,

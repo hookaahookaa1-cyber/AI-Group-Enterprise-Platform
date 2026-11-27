@@ -313,3 +313,12 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Integrated PR CI run [45926438231](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926438231) passed on Python 3.12: **152 tests, 0 failures, 0 errors**. Post-merge main CI run [45926474457](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926474457) also passed with **152 tests, 0 failures, 0 errors**.
 - The in-process trusted request provenance registry now holds identity-checked weak references and automatically releases entries when callers drop their context objects. This prevents an unbounded strong-reference retention list without weakening the exact-object provenance check.
 - This is a lifecycle improvement to the development/reference boundary only. Sessions remain SQLite/reference or process-local adapters; no production distributed session service or middleware is introduced. Phase 1 remains In Progress.
+
+
+## External Identity Binding Deactivation and Session Revocation — 2026-11-27
+
+- PR #31, `Phase 1: revoke sessions when external identity bindings are disabled`, was squash-merged into `main` at `e228b7b9ce3ae6e262c3a88ebe8e23dedd4bf7ed`.
+- The first PR CI run [45926661584](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926661584) exposed a test-fixture issue: its rollback assertion used the in-memory repository, whose transaction adapter is explicitly non-durable and does not provide rollback semantics. The atomicity test was corrected to use the SQLite reference repository.
+- Corrected PR CI run [45926774806](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926774806) passed on Python 3.12: **154 tests, 0 failures, 0 errors**. Post-merge main CI run [45926813057](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926813057) also passed with **154 tests, 0 failures, 0 errors**.
+- Owner-controlled external identity deactivation now requires a reason and atomically revokes every active session for the linked employee, with per-session and binding-state audit events. Reactivation does not restore revoked sessions; a fresh authentication is required.
+- SQLite rollback is verified against the SQLite reference adapter. The in-memory adapter remains non-durable and does not claim rollback guarantees. Phase 1 remains In Progress.

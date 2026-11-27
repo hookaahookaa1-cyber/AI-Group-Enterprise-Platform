@@ -209,3 +209,4 @@ No provider or paid option is approved by this document.
 - Owner-controlled binding deactivation now requires a reason and atomically revokes every active session for the linked employee, with a per-session audit event and a binding-state audit event.
 - Reactivating a binding changes only the binding state. Previously revoked sessions remain revoked; the employee must authenticate again to create a new session.
 - On the SQLite reference repository, binding state, session revocations and audit events share one transaction. The in-memory adapter remains non-durable and does not claim rollback guarantees.
+- The framework-neutral request boundary now records missing/blank credential attempts as `identity.authentication.failure` events with the validated request correlation ID and a generic reason; no credential material or caller-provided actor is recorded.

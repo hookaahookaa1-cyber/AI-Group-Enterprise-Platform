@@ -160,14 +160,15 @@ class FoundationApplication:
         """Revoke the caller's own authenticated session."""
         employee_id = self._trusted_employee_id(context)
         assert context.session_id is not None
-        self.sessions.revoke(context.session_id, reason=reason)
         from .repository import AuditEvent
-        self.repository.append_audit(AuditEvent(
-            event_id=f"audit:session:self:{uuid4().hex}", actor_id=employee_id,
-            action="identity_session.revoke_self", resource_type="identity_session",
-            resource_id=context.session_id, scope_key=f"employee:{employee_id}",
-            outcome="revoked", reason=reason,
-        ))
+        with self.repository.transaction():
+            self.sessions.revoke(context.session_id, reason=reason)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:session:self:{uuid4().hex}", actor_id=employee_id,
+                action="identity_session.revoke_self", resource_type="identity_session",
+                resource_id=context.session_id, scope_key=f"employee:{employee_id}",
+                outcome="revoked", reason=reason,
+            ))
 
     def revoke_session_as_owner(self, context: TrustedRequestContext, *, session_id: str, reason: str) -> None:
         """Owner-only administrative revocation; no session credential is exposed."""
@@ -179,14 +180,15 @@ class FoundationApplication:
         session = self.sessions.get(session_id)
         if session is None:
             raise RecordNotFoundError("Identity session not found")
-        self.sessions.revoke(session_id, reason=reason)
         from .repository import AuditEvent
-        self.repository.append_audit(AuditEvent(
-            event_id=f"audit:session:admin:{uuid4().hex}", actor_id=employee_id,
-            action="identity_session.revoke_admin", resource_type="identity_session",
-            resource_id=session_id, scope_key=f"employee:{session.employee_id}",
-            outcome="revoked", reason=reason,
-        ))
+        with self.repository.transaction():
+            self.sessions.revoke(session_id, reason=reason)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:session:admin:{uuid4().hex}", actor_id=employee_id,
+                action="identity_session.revoke_admin", resource_type="identity_session",
+                resource_id=session_id, scope_key=f"employee:{session.employee_id}",
+                outcome="revoked", reason=reason,
+            ))
 
     def list_employee_sessions_as_owner(
         self, context: TrustedRequestContext, *, employee_id: str,
@@ -225,20 +227,21 @@ class FoundationApplication:
         if employee_id not in self.repository.employees:
             raise RecordNotFoundError("Employee not found")
         revoked_ids: list[str] = []
-        for session in self.sessions.list_for_employee(employee_id):
-            if not session.active:
-                continue
-            self.sessions.revoke(session.session_id, reason=reason)
-            revoked_ids.append(session.session_id)
-            from .repository import AuditEvent
-            self.repository.append_audit(AuditEvent(
-                event_id=f"audit:session:bulk:{uuid4().hex}",
-                actor_id=context.principal.employee_id,
-                action="identity_session.revoke_employee",
-                resource_type="identity_session", resource_id=session.session_id,
-                scope_key=f"employee:{employee_id}", outcome="revoked",
-                reason=reason,
-            ))
+        from .repository import AuditEvent
+        with self.repository.transaction():
+            for session in self.sessions.list_for_employee(employee_id):
+                if not session.active:
+                    continue
+                self.sessions.revoke(session.session_id, reason=reason)
+                revoked_ids.append(session.session_id)
+                self.repository.append_audit(AuditEvent(
+                    event_id=f"audit:session:bulk:{uuid4().hex}",
+                    actor_id=context.principal.employee_id,
+                    action="identity_session.revoke_employee",
+                    resource_type="identity_session", resource_id=session.session_id,
+                    scope_key=f"employee:{employee_id}", outcome="revoked",
+                    reason=reason,
+                ))
         return tuple(revoked_ids)
 
     def bind_external_identity(

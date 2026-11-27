@@ -235,6 +235,8 @@ class SQLiteProviderUsageGuard:
     def add_policy(self, policy: ProviderUsagePolicy) -> ProviderUsagePolicy:
         if not isinstance(policy, ProviderUsagePolicy):
             raise TypeError("policy must be a ProviderUsagePolicy")
+        if self._connection.in_transaction:
+            raise RuntimeError("usage policy registration cannot start inside an active transaction")
         try:
             self._connection.execute(
                 """
@@ -314,19 +316,22 @@ class SQLiteProviderUsageGuard:
                 raise UsageControlError("usage currency must match the policy currency")
             if cost > 0 and not policy.paid_usage_approved:
                 raise PaidUsageNotApproved("paid usage requires explicit approval; automatic paid fallback is disabled")
-            usage = self._connection.execute(
+            usage_rows = self._connection.execute(
                 """
-                SELECT
-                    COALESCE(SUM(CASE WHEN status='SETTLED' THEN actual_units
-                                      WHEN status='RESERVED' THEN units ELSE 0 END),0) AS units,
-                    COALESCE(SUM(CASE WHEN status='SETTLED' THEN CAST(actual_cost AS NUMERIC)
-                                      WHEN status='RESERVED' THEN CAST(reserved_cost AS NUMERIC) ELSE 0 END),0) AS spend
+                SELECT status,units,reserved_cost,actual_units,actual_cost
                 FROM provider_usage_reservations WHERE policy_id=?
                 """,
                 (policy_id,),
-            ).fetchone()
-            committed_units = int(usage["units"])
-            committed_spend = Decimal(str(usage["spend"]))
+            ).fetchall()
+            committed_units = 0
+            committed_spend = Decimal("0")
+            for usage_row in usage_rows:
+                if usage_row["status"] == UsageReservationStatus.SETTLED.value:
+                    committed_units += int(usage_row["actual_units"] or 0)
+                    committed_spend += Decimal(usage_row["actual_cost"] or "0")
+                elif usage_row["status"] == UsageReservationStatus.RESERVED.value:
+                    committed_units += int(usage_row["units"])
+                    committed_spend += Decimal(usage_row["reserved_cost"])
             if committed_units + units > policy.unit_limit:
                 raise UsageQuotaExceeded("provider usage quota would be exceeded")
             if committed_spend + cost > policy.spend_limit:
@@ -437,19 +442,22 @@ class SQLiteProviderUsageGuard:
 
     def snapshot(self, policy_id: str, *, business_id: str) -> UsageSnapshot:
         policy = self.get_policy(policy_id, business_id=business_id)
-        usage = self._connection.execute(
+        usage_rows = self._connection.execute(
             """
-            SELECT
-                COALESCE(SUM(CASE WHEN status='SETTLED' THEN actual_units
-                                  WHEN status='RESERVED' THEN units ELSE 0 END),0) AS units,
-                COALESCE(SUM(CASE WHEN status='SETTLED' THEN CAST(actual_cost AS NUMERIC)
-                                  WHEN status='RESERVED' THEN CAST(reserved_cost AS NUMERIC) ELSE 0 END),0) AS spend
+            SELECT status,units,reserved_cost,actual_units,actual_cost
             FROM provider_usage_reservations WHERE policy_id=?
             """,
             (policy_id,),
-        ).fetchone()
-        units = int(usage["units"])
-        spend = Decimal(str(usage["spend"]))
+        ).fetchall()
+        units = 0
+        spend = Decimal("0")
+        for usage_row in usage_rows:
+            if usage_row["status"] == UsageReservationStatus.SETTLED.value:
+                units += int(usage_row["actual_units"] or 0)
+                spend += Decimal(usage_row["actual_cost"] or "0")
+            elif usage_row["status"] == UsageReservationStatus.RESERVED.value:
+                units += int(usage_row["units"])
+                spend += Decimal(usage_row["reserved_cost"])
         return UsageSnapshot(
             policy_id=policy.policy_id,
             business_id=policy.business_id,

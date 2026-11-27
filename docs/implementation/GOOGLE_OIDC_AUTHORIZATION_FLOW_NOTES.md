@@ -13,6 +13,10 @@
 - Only after nonce validation does the flow delegate to FoundationApplication.authenticate, which resolves the verified issuer+subject to an explicitly enrolled active internal identity, persists the bounded reference session and writes the authentication audit event.
 - Tests cover authorization URL parameters, PKCE, nonce match/mismatch, provider error, missing code, state replay, redirect URI binding and minimum scopes.
 
+## Optional FastAPI transport adapter
+
+An opt-in FastAPI router now exposes the start and callback paths only when a configured GoogleOIDCLoginService is injected. The callback returns a generic authentication result and sets a host-only Secure/HttpOnly/SameSite=Lax session cookie. The router is not mounted by default. It does not add protected business routes, session-resume middleware or logout; those must be implemented with CSRF and live session validation before any authenticated business API is exposed.
+
 ## Security boundary and remaining gaps
 
 - The flow service is not an HTTP route. A future FastAPI callback must validate query parameters, handle provider errors, avoid reflecting untrusted values, set Secure/HttpOnly/SameSite cookies, rotate session identifiers and enforce CSRF on state-changing cookie-authenticated routes.

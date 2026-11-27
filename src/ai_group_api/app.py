@@ -13,6 +13,7 @@ from fastapi.responses import JSONResponse
 
 from ai_group_platform.health import HealthRegistry
 from .middleware import CorrelationIdMiddleware
+from .google_auth import register_google_auth_routes
 
 
 def _snapshot_payload(snapshot) -> dict[str, object]:
@@ -37,6 +38,7 @@ def create_app(
     *,
     health_registry: HealthRegistry | None = None,
     health_check: Callable[[], object] | None = None,
+    google_oidc_service=None,
 ) -> FastAPI:
     """Create an API app with injected platform health; no provider is activated."""
     registry = health_registry if health_registry is not None else HealthRegistry()
@@ -49,7 +51,6 @@ def create_app(
     )
     app.state.health_registry = registry
     app.add_middleware(CorrelationIdMiddleware)
-
     @app.get("/api/v1/health/live", tags=["health"])
     async def liveness() -> dict[str, str]:
         """Indicate that the HTTP process is responding; no dependency claims."""
@@ -74,6 +75,8 @@ def create_app(
                 content={"state": "UNKNOWN", "ready": False, "checks": []},
             )
 
+    if google_oidc_service is not None:
+        register_google_auth_routes(app, google_oidc_service)
     return app
 
 

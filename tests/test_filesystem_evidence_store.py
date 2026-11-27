@@ -148,5 +148,24 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
                 store.get("evidence/item")
 
 
+    def test_nested_parent_symlink_cannot_escape_store(self):
+        import os
+        if os.name != "posix":
+            self.skipTest("POSIX symlink semantics are required")
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            store = FileSystemEvidenceContentStore(directory)
+            Path(directory, "evidence").mkdir()
+            Path(outside, "item").write_bytes(b"outside")
+            Path(directory, "evidence", "nested").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(InvalidRecordError):
+                store.get("evidence/nested/item")
+            with self.assertRaises(InvalidRecordError):
+                store.delete("evidence/nested/item")
+            with self.assertRaises(InvalidRecordError):
+                store.put("evidence/nested/new-item", b"must not escape")
+            self.assertEqual(b"outside", Path(outside, "item").read_bytes())
+            self.assertFalse(Path(outside, "new-item").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

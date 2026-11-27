@@ -1,0 +1,153 @@
+import asyncio
+import time
+import unittest
+
+from group_foundation.application import FoundationApplication
+from group_foundation.models import (
+    Assignment, AssignmentStatus, Business, Company, Employee, Group,
+    IdentityStatus, JobRole, PermissionDefinition, PermissionStatus,
+    PrincipalIdentity, RolePermissionGrant, Scope,
+)
+from group_foundation.repository import InMemoryRegistryRepository, ScopedPermissionGrant
+from group_foundation.trusted_identity import (
+    ExternalIdentityBinding, VerifiedIdentityClaims,
+)
+from tia.agents.catalog import TIA_ROLE_CATALOG
+from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.execution import AgentExecutionDenied
+from tia.agents.foundation_authorizer import FoundationAgentCapabilityAuthorizer
+
+
+ISSUER = "https://workload.example"
+AUDIENCE = "tia-agent-runtime"
+EMPLOYEE = "EMP-ORCHESTRATOR"
+PRINCIPAL = "PRINCIPAL-ORCHESTRATOR"
+ROLE_ID = "tia.agent.orchestrator"
+CAPABILITY = "task.route"
+SCOPE = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
+
+
+class StubVerifier:
+    def __init__(self, credential_id="credential-1", *, lifetime=120):
+        now = int(time.time())
+        self.claims = VerifiedIdentityClaims(
+            ISSUER, "workload-subject-orchestrator", AUDIENCE,
+            now - 5, now + lifetime, now - 5,
+            credential_id=credential_id,
+        )
+
+    def verify(self, credential):
+        if credential != "signed-workload-credential":
+            raise ValueError("invalid signature")
+        return self.claims
+
+
+class StubCredentialProvider:
+    def __init__(self, credential="signed-workload-credential"):
+        self.credential = credential
+
+    def get_credential(self, role_id):
+        if role_id != ROLE_ID:
+            raise ValueError("unknown workload role")
+        return self.credential
+
+
+def build_fixture(*, grant=True, identity_type="virtual_agent", assignment_role=ROLE_ID):
+    repo = InMemoryRegistryRepository()
+    repo.add_group(Group("GROUP-1", "Group"))
+    repo.add_company(Company("COMPANY-1", "GROUP-1", "Company"))
+    repo.add_business(Business("BUSINESS-1", "GROUP-1", "COMPANY-1", "TIA"))
+    repo.add_employee(Employee(EMPLOYEE, "TIA Orchestrator", workforce_type="virtual"))
+    repo.add_role(JobRole(ROLE_ID, "TIA Operations Coordinator", None))
+    repo.add_identity(PrincipalIdentity(
+        PRINCIPAL, EMPLOYEE, principal_type=identity_type, status=IdentityStatus.ACTIVE,
+    ))
+    repo.add_assignment(Assignment(
+        "ASSIGNMENT-1", EMPLOYEE, assignment_role, SCOPE, AssignmentStatus.ASSIGNED,
+    ))
+    repo.add_permission_definition(PermissionDefinition(
+        CAPABILITY, "Route approved TIA tasks", False, PermissionStatus.ACTIVE, "OWNER",
+    ))
+    repo.add_role_permission(RolePermissionGrant(
+        "ROLE-PERMISSION-1", ROLE_ID, CAPABILITY, SCOPE, "OWNER", True,
+    ))
+    if grant:
+        repo.add_scoped_grant(ScopedPermissionGrant(
+            "SCOPED-GRANT-1", EMPLOYEE, CAPABILITY, SCOPE, "OWNER", True,
+        ))
+    app = FoundationApplication(
+        repo,
+        workload_credential_verifier=StubVerifier(),
+        workload_expected_issuer=ISSUER,
+        workload_expected_audience=AUDIENCE,
+    )
+    app.identity_bindings.add(ExternalIdentityBinding(
+        ISSUER, "workload-subject-orchestrator", PRINCIPAL, EMPLOYEE,
+    ))
+    role = TIA_ROLE_CATALOG.get_role(ROLE_ID)
+    task = AgentTaskEnvelope(
+        task_id="TASK-1", role_id=ROLE_ID, scope=SCOPE,
+        correlation_id="CORR-1", request_id="REQUEST-1",
+        input_contract=role.input_contracts[0], input_payload={"request": "sample"},
+        expected_output_contract=role.output_contracts[0],
+        idempotency_key="IDEMPOTENCY-1",
+        created_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc),
+        deadline_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+            + __import__("datetime").timedelta(minutes=2),
+        requested_capabilities=(CAPABILITY,),
+    )
+    authorizer = FoundationAgentCapabilityAuthorizer(
+        app, credential_provider=StubCredentialProvider(),
+    )
+    return app, task, role, authorizer
+
+
+class FoundationAgentAuthorizerTests(unittest.TestCase):
+    def test_active_virtual_agent_receives_only_foundation_approved_capabilities(self):
+        _, task, role, authorizer = build_fixture()
+        granted = asyncio.run(authorizer.authorize(task, role))
+        self.assertEqual(granted, frozenset({CAPABILITY}))
+
+    def test_missing_individual_scoped_grant_is_denied(self):
+        _, task, role, authorizer = build_fixture(grant=False)
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(authorizer.authorize(task, role))
+
+    def test_human_identity_cannot_authenticate_as_virtual_agent(self):
+        _, task, role, authorizer = build_fixture(identity_type="human")
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(authorizer.authorize(task, role))
+
+    def test_agent_must_have_the_exact_active_role_assignment(self):
+        _, task, role, authorizer = build_fixture(assignment_role="tia.agent.discovery")
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(authorizer.authorize(task, role))
+
+    def test_workload_credential_cannot_be_replayed(self):
+        _, task, role, authorizer = build_fixture()
+        asyncio.run(authorizer.authorize(task, role))
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(authorizer.authorize(task, role))
+
+    def test_workload_credential_lifetime_is_bounded(self):
+        repo = InMemoryRegistryRepository()
+        from group_foundation.trusted_identity import (
+            InMemoryIdentityBindingStore, InMemoryWorkloadCredentialReplayStore,
+            WorkloadIdentityBoundary, AuthenticationError,
+        )
+        bindings = InMemoryIdentityBindingStore()
+        bindings.add(ExternalIdentityBinding(
+            ISSUER, "subject", PRINCIPAL, EMPLOYEE,
+        ))
+        verifier = StubVerifier(lifetime=901)
+        boundary = WorkloadIdentityBoundary(
+            verifier, bindings, replay_store=InMemoryWorkloadCredentialReplayStore(),
+            expected_issuer=ISSUER, expected_audience=AUDIENCE,
+            max_lifetime_seconds=900,
+        )
+        with self.assertRaises(AuthenticationError):
+            boundary.authenticate("signed-workload-credential")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -61,3 +61,14 @@ Before implementing retention automation, the Owner must approve:
 - whether disposition means logical inactivation, archival, cryptographic erasure or physical deletion, and the required proof of completion.
 
 Until those decisions are approved, evidence metadata and audit history remain non-deletable through the application, and no scheduled purge or storage deletion workflow is provided. Production content storage must separately define immutability/versioning, backup expiry and recoverability controls. The in-memory adapter remains development/test only.
+
+
+
+## Local Filesystem Adapter Hardening — Phase 1
+
+- POSIX filesystem operations are anchored to an open root directory descriptor. Each intermediate path component is opened relative to its parent descriptor with `O_NOFOLLOW`; final content reads use `O_NOFOLLOW` and require a regular file.
+- Writes use an unpredictable exclusive temporary file in the opened parent directory, mode `0600`, then publish with descriptor-relative hard-link creation that does not overwrite an existing key. Deletion uses descriptor-relative metadata inspection and unlink; it never follows a final symlink.
+- The configured root and every traversed directory must be owned by the service user and private (no group/other permissions). Unsupported platforms lacking the required POSIX descriptor-relative primitives fail closed rather than silently using path-based operations.
+- The root directory descriptor is pinned for the store lifetime and can be released with `close()` or a context manager.
+- Security boundary: this protects against symlink/path-component substitution by principals that cannot modify the private service-owned directory tree. A process running as the same service OS user is inside the storage trust boundary and must not be treated as an untrusted attacker.
+- This remains a local/reference adapter. It does not provide production object storage, encryption/key management, malware scanning, content-type detection, backup/restore, retention enforcement, or production monitoring. The hardening design and regression tests must be reviewed and pass together in the next integrated CI batch before claiming verified race resistance.

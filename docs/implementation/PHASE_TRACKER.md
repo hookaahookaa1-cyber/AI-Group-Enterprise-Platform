@@ -950,3 +950,12 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 
 
 **Cloud Run registration store verification:** PR #190 merged as `da739ec0611e420d50e87e8a1646520a08aed8c1`. PR CI [46068789477](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46068789477) passed **617 tests**; post-merge main CI [46068876259](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46068876259) passed **617 tests**. The SQLite registration adapter is a reference implementation only; it is not a production multi-instance store or Owner administration workflow.
+
+
+## Cloud Run workload exchange HTTP boundary — implementation increment
+
+- Added an opt-in FastAPI route at `POST /api/v1/internal/workload-identity/exchange`. It is not mounted unless a fully composed exchange service is explicitly injected.
+- The route accepts only a single Bearer bootstrap token, delegates all cryptographic verification, one-time replay consumption, workload registration and internal credential issuance to the existing exchange service, and returns the bounded credential with `Cache-Control: no-store` / `Pragma: no-cache`.
+- Authentication failures return a generic 401; exchange/dependency failures return a generic 503. No bearer token or internal credential is logged by this adapter.
+- Added route tests for opt-in mounting, malformed/missing credentials, success response, cache controls and non-disclosure of internal errors.
+- This is an API adapter implementation only. It is not mounted in the default app, not deployed, and not a production credential issuer. Production ingress restrictions, Cloud Run IAM/service-account configuration, durable production registration/replay stores, signing-key custody/rotation, monitoring and deployment remain unconfigured and require separate operational approval.

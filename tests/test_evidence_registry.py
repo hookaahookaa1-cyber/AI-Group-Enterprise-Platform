@@ -174,5 +174,28 @@ class EvidenceRegistryTests(unittest.TestCase):
         ))
 
 
+    def test_filesystem_symlink_substitution_fails_integrity_without_reading_target(self):
+        import os
+        if os.name != "posix":
+            self.skipTest("POSIX symlink semantics are required")
+        storage_root = Path(self.temp.name) / "evidence-secure"
+        external_file = Path(self.temp.name) / "external-secret"
+        external_file.write_bytes(b"external secret")
+        filesystem_store = FileSystemEvidenceContentStore(storage_root)
+        service = EvidenceRegistryService(self.repository, filesystem_store, max_bytes=128)
+        record = service.register(
+            evidence_id="EV-SYMLINK-TAMPER", resource_type="business",
+            resource_id="B-1", filename="evidence.pdf",
+            declared_media_type="application/pdf", content=b"original evidence",
+            uploaded_by="EMP-1",
+        )
+        stored_path = storage_root / record.storage_key
+        stored_path.unlink()
+        stored_path.symlink_to(external_file)
+        failed = service.verify_integrity(record.evidence_id)
+        self.assertEqual(EvidenceStatus.INTEGRITY_FAILED, failed.status)
+        self.assertEqual(b"external secret", external_file.read_bytes())
+
+
 if __name__ == "__main__":
     unittest.main()

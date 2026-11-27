@@ -178,5 +178,39 @@ class ApprovalEvidenceLinkageTests(unittest.TestCase):
         )
 
 
+    def test_wrong_request_binding_is_rejected_before_live_content_read(self):
+        self.app.create_approval_request(
+            request_id="APR-SEC-1", action="finance.commit", business_id="B-1",
+            requester_id="EMP-REQUESTER", preparer_id="EMP-PREPARER",
+        )
+        verified = self._register(evidence_id="EV-SEC-1", resource_id="APR-SEC-1")
+        calls = []
+        self.app.access.evidence_integrity_verifier = lambda evidence_id: calls.append(evidence_id) or True
+        with self.assertRaises(AccessDeniedError):
+            self.app.attach_approval_evidence(
+                "APR-1", evidence_ref=verified.evidence_ref, actor_id="EMP-REQUESTER",
+            )
+        self.assertEqual([], calls)
+
+    def test_wrong_uploader_is_rejected_before_live_content_read(self):
+        self.app.create_approval_request(
+            request_id="APR-SEC-2", action="finance.commit", business_id="B-1",
+            requester_id="EMP-REQUESTER", preparer_id="EMP-PREPARER",
+        )
+        verified = self._register(
+            evidence_id="EV-SEC-2", resource_id="APR-SEC-2", uploader="EMP-OTHER",
+        )
+        from dataclasses import replace
+        request = self.repository.approval_requests["APR-SEC-2"]
+        self.repository.update_approval_request(replace(
+            request, evidence_refs=(verified.evidence_ref,),
+        ))
+        calls = []
+        self.app.access.evidence_integrity_verifier = lambda evidence_id: calls.append(evidence_id) or True
+        with self.assertRaises(AccessDeniedError):
+            self.app.submit_approval_request("APR-SEC-2", actor_id="EMP-REQUESTER")
+        self.assertEqual([], calls)
+
+
 if __name__ == "__main__":
     unittest.main()

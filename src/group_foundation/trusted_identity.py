@@ -356,8 +356,16 @@ class AuthenticationBoundary:
             raise AuthenticationError("Credential is not yet valid")
 
         binding = self.bindings.get(claims.issuer, claims.subject)
-        if binding is None or not binding.active:
-            raise AuthenticationError("External identity is unmapped or inactive")
+        if (
+            not isinstance(binding, ExternalIdentityBinding)
+            or binding.issuer != claims.issuer
+            or binding.subject != claims.subject
+            or not isinstance(binding.principal_id, str) or not binding.principal_id.strip()
+            or not isinstance(binding.employee_id, str) or not binding.employee_id.strip()
+            or not isinstance(binding.active, bool)
+            or not binding.active
+        ):
+            raise AuthenticationError("External identity is unmapped, inactive or inconsistent")
         principal = TrustedPrincipal(
             binding.principal_id, binding.employee_id, claims.issuer, claims.subject,
         )

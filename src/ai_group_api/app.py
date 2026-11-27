@@ -39,6 +39,7 @@ def create_app(
     health_registry: HealthRegistry | None = None,
     health_check: Callable[[], object] | None = None,
     google_oidc_service=None,
+    foundation_application=None,
 ) -> FastAPI:
     """Create an API app with injected platform health; no provider is activated."""
     registry = health_registry if health_registry is not None else HealthRegistry()
@@ -49,6 +50,12 @@ def create_app(
         redoc_url=None,
         openapi_url="/api/openapi.json",
     )
+    oidc_foundation = getattr(google_oidc_service, "foundation_application", None)
+    if foundation_application is not None and oidc_foundation is not None and foundation_application is not oidc_foundation:
+        raise ValueError("Google OIDC service and API must share the same FoundationApplication")
+    if foundation_application is None:
+        foundation_application = oidc_foundation
+    app.state.foundation_application = foundation_application
     app.state.health_registry = registry
     app.add_middleware(CorrelationIdMiddleware)
     @app.get("/api/v1/health/live", tags=["health"])
@@ -76,7 +83,7 @@ def create_app(
             )
 
     if google_oidc_service is not None:
-        register_google_auth_routes(app, google_oidc_service)
+        register_google_auth_routes(app, google_oidc_service, foundation_application=foundation_application)
     return app
 
 

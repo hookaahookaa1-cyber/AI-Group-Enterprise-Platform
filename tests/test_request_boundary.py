@@ -205,6 +205,52 @@ class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
                     business_id="B-SCOPE-B",
                 )
 
+    def test_trusted_registry_reads_return_only_authorized_businesses(self):
+        from group_foundation.models import (
+            AssignmentStatus, Business, Company, Group, Scope,
+        )
+        from permission_fixtures import seed_permission_catalogue
+
+        self.app.create_group("G-READ", "Read Group")
+        self.app.create_company("C-READ", "G-READ", "Read Company")
+        self.app.create_business("B-READ-A", "G-READ", "C-READ", "Authorized Business")
+        self.app.create_business("B-READ-B", "G-READ", "C-READ", "Unauthorized Business")
+        seed_permission_catalogue(self.app)
+        self.app.create_role("R-READ-7", "Read Role", None)
+        self.app.create_assignment(
+            "ASN-READ-7", "EMP-7", "R-READ-7",
+            Scope("G-READ", "C-READ", "B-READ-A"),
+            AssignmentStatus.ASSIGNED,
+        )
+        self.app.grant_role_permission(
+            mapping_id="RPM-READ-7", role_id="R-READ-7",
+            permission="business:read",
+            scope=Scope("G-READ", "C-READ", "B-READ-A"),
+            approved_by="OWNER",
+        )
+        self.app.grant_business_access(
+            grant_id="GR-READ-7", subject_id="EMP-7",
+            permission="business:read", business_id="B-READ-A",
+            approved_by="OWNER",
+        )
+
+        request = self.guard.authenticate("integration-test-credential")
+        with self.guard.bind(request) as trusted_context:
+            visible = self.app.list_businesses_as(
+                trusted_context, company_id="C-READ",
+            )
+            self.assertEqual(["B-READ-A"], [item.business_id for item in visible])
+            companies = self.app.list_companies_as(
+                trusted_context, group_id="G-READ",
+            )
+            self.assertEqual(["C-READ"], [item.company_id for item in companies])
+            self.assertEqual(
+                "B-READ-A",
+                self.app.get_business_as(trusted_context, "B-READ-A").business_id,
+            )
+            with self.assertRaises(AccessDeniedError):
+                self.app.get_business_as(trusted_context, "B-READ-B")
+
     def test_revoked_session_cannot_reenter_protected_request_boundary(self):
         request = self.guard.authenticate("integration-test-credential")
         with self.guard.bind(request) as trusted_context:

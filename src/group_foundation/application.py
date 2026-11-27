@@ -369,6 +369,54 @@ class FoundationApplication:
         employee_id = self._trusted_employee_id(context)
         self.access.require(employee_id, permission, business_id)
 
+    def get_business_as(
+        self, context: TrustedRequestContext, business_id: str, *,
+        permission: str = "business:read",
+    ) -> Business:
+        """Return one business only after authorization from the trusted principal."""
+        employee_id = self._trusted_employee_id(context)
+        self.access.require(employee_id, permission, business_id)
+        return self.repository.businesses[business_id]
+
+    def list_businesses_as(
+        self, context: TrustedRequestContext, *,
+        group_id: str | None = None, company_id: str | None = None,
+        permission: str = "business:read",
+    ) -> tuple[Business, ...]:
+        """List only businesses individually authorized for the trusted principal."""
+        self._trusted_employee_id(context)
+        if group_id is None and company_id is None:
+            raise ValueError("At least one explicit group_id or company_id filter is required")
+        candidates = (
+            business for business in self.repository.businesses.values()
+            if (group_id is None or business.group_id == group_id)
+            and (company_id is None or business.company_id == company_id)
+        )
+        visible = []
+        for business in candidates:
+            try:
+                self.check_business_access_as(
+                    context, permission=permission, business_id=business.business_id,
+                )
+            except AccessDeniedError:
+                continue
+            visible.append(business)
+        return tuple(visible)
+
+    def list_companies_as(
+        self, context: TrustedRequestContext, *,
+        group_id: str, permission: str = "business:read",
+    ) -> tuple[Company, ...]:
+        """List companies only when at least one contained business is authorized."""
+        visible_businesses = self.list_businesses_as(
+            context, group_id=group_id, permission=permission,
+        )
+        visible_company_ids = {business.company_id for business in visible_businesses}
+        return tuple(
+            company for company in self.repository.companies.values()
+            if company.group_id == group_id and company.company_id in visible_company_ids
+        )
+
     def create_approval_request_as(
         self, context: TrustedRequestContext, *, request_id: str, action: str,
         business_id: str, evidence_refs: tuple[str, ...] = (),

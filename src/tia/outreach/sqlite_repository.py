@@ -135,8 +135,20 @@ class SQLiteRFQRepository:
         return self._load(row[0])
 
     def save(self, item: RFQDraft, *, expected_version: int) -> RFQDraft:
+        if not isinstance(item, RFQDraft):
+            raise TypeError("item must be an RFQDraft")
+        if isinstance(expected_version, bool) or not isinstance(expected_version, int) or expected_version < 1:
+            raise ValueError("expected_version must be a positive integer")
         if item.version != expected_version + 1:
             raise ValueError("Updated RFQ version must be expected_version + 1")
+        current = self.get_for_business(item.rfq_id, business_id=item.scope.business_id)
+        if (
+            current.scope != item.scope
+            or current.request_id != item.request_id
+            or current.counterparty_id != item.counterparty_id
+            or current.created_by != item.created_by
+        ):
+            raise ValueError("RFQ scope, request, counterparty and creator are immutable")
         cursor = self._connection.execute(
             """
             UPDATE tia_rfq_drafts

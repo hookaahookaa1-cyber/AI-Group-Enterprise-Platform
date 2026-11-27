@@ -187,3 +187,12 @@ A follow-up security increment revalidates the actual stored bytes at each appro
 - GitHub Actions PR run [45917277525](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45917277525) passed on Python 3.12: **111 tests, 0 failures, 0 errors**.
 - Authorization now records denial audit events when the requested business does not exist or the permission is missing/inactive in the permission catalogue. Existing exception and deny-by-default behavior is preserved.
 - These changes improve reference audit completeness; production audit-store durability/availability and the full Phase 1 Owner acceptance gate remain outstanding.
+
+
+## Governance Audit-History Access Audit — 2026-11-27
+
+- PR #9, `Phase 1: Audit access to governance audit history`, was squash-merged into `main` at `2d931ddf9aa082cfbad06810f99fcfce38bd7757`.
+- GitHub Actions PR run [45917420500](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45917420500) passed on Python 3.12: **113 tests, 0 failures, 0 errors**.
+- Trusted attempts to read governance audit history now generate an `audit_history.read` event with allowed/denied outcome. Owner-only access remains unchanged; non-Owner requests are still denied.
+- The access event is recorded after trusted session/context revalidation and contains no audit payload or authentication credential.
+- No delegated audit access or production log platform is introduced. Production audit-store durability, access monitoring and retention remain deployment/policy work.

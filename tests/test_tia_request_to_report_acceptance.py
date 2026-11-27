@@ -362,7 +362,7 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
         self.assertEqual(report.evidence_ids, (evidence.evidence_id,))
         self.assertIn("Confirm buyer's TOTOX requirement.", report.open_items)
         self.assertIn("Confirm offer validity and payment terms.", report.open_items)
-        self.assertIn("Request shipment or official registry evidence.", report.open_items)
+        self.assertIn("OFF-OP-ACCEPT-001: Request shipment or official registry evidence.", report.open_items)
         self.assertIn("No offer is accepted", report.markdown)
         self.assertIn("1. Trade Request", report.markdown)
         self.assertIn("10. Open Items & Limitations", report.markdown)

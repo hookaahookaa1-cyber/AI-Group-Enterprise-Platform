@@ -46,6 +46,19 @@ class PlatformRuntimeTests(unittest.TestCase):
     def test_runtime_rejects_invalid_scheduler_health_thresholds(self):
         with self.assertRaises(ValueError): RuntimeOptions(scheduler_warning_overdue=5,scheduler_critical_overdue=5)
 
+    def test_runtime_combines_outbox_and_scheduler_readiness(self):
+        snapshot=self.runtime.check_all_health(max_age_seconds=30)
+        self.assertTrue(snapshot.ready)
+        self.assertEqual(len(snapshot.checks),2)
+        self.assertEqual(snapshot.state.value,'HEALTHY')
+
+    def test_unified_readiness_fails_closed_when_database_is_unavailable(self):
+        self.db.close()
+        snapshot=self.runtime.check_all_health(max_age_seconds=30)
+        self.assertFalse(snapshot.ready)
+        self.assertEqual(snapshot.state.value,'UNHEALTHY')
+        self.assertEqual({check.reason_code for check in snapshot.checks},{'OUTBOX_UNAVAILABLE','SCHEDULER_UNAVAILABLE'})
+
     def test_runtime_components_share_the_supplied_connection(self):
         self.assertIs(self.runtime.outbox.db,self.db)
         self.assertIs(self.runtime.inbox.db,self.db)

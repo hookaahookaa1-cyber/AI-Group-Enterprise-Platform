@@ -125,11 +125,22 @@ class ModelResearchSourceRegistryTests(unittest.TestCase):
 
     def test_stale_not_modified_and_disabled_states(self):
         self.register()
-        observed = ModelResearchObservation(
-            observation_id="obs-304",
+        baseline = ModelResearchObservation(
+            observation_id="obs-baseline",
             source_id=self.source.source_id,
             checked_at=self.now,
             retrieved_at=self.now + timedelta(seconds=1),
+            outcome=ObservationOutcome.SUCCESS,
+            http_status=200,
+            etag='"unchanged"',
+            content_sha256="b" * 64,
+        )
+        self.registry.record_observation(baseline)
+        observed = ModelResearchObservation(
+            observation_id="obs-304",
+            source_id=self.source.source_id,
+            checked_at=self.now + timedelta(hours=1),
+            retrieved_at=self.now + timedelta(hours=1, seconds=1),
             outcome=ObservationOutcome.NOT_MODIFIED,
             http_status=304,
             etag='"unchanged"',
@@ -188,6 +199,12 @@ class ModelResearchSourceRegistryTests(unittest.TestCase):
                 observation_id="bad-failure", source_id=self.source.source_id,
                 checked_at=self.now, retrieved_at=self.now + timedelta(seconds=1),
                 outcome=ObservationOutcome.FAILED,
+            )
+        with self.assertRaises(ValueError):
+            ModelResearchObservation(
+                observation_id="bad-304", source_id=self.source.source_id,
+                checked_at=self.now, retrieved_at=self.now + timedelta(seconds=1),
+                outcome=ObservationOutcome.NOT_MODIFIED, http_status=304,
             )
 
 

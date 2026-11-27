@@ -145,7 +145,7 @@ class ToolBroker:
         registry: ToolRegistry,
         adapters: Mapping[str, ToolAdapter],
         *,
-        capability_authorizer: ToolCapabilityAuthorizer,
+        capability_authorizer: ToolCapabilityAuthorizer | None = None,
         approval_verifier: ToolApprovalVerifier | None = None,
         audit_sink: ToolAuditSink | None = None,
     ) -> None:

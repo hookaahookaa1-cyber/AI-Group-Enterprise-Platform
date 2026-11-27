@@ -183,7 +183,8 @@ class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
         )
         self.app.grant_role_permission(
             mapping_id="RPM-SCOPE-7", role_id="R-SCOPE-7",
-            permission="business:read", scope=Scope("G-SCOPE"),
+            permission="business:read",
+            scope=Scope("G-SCOPE", "C-SCOPE", "B-SCOPE-A"),
             approved_by="OWNER",
         )
         self.app.grant_business_access(

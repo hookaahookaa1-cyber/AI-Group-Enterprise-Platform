@@ -488,3 +488,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Implementation branch created from the latest integrated main baseline.
 - Adds exact-version event contracts, strict JSON typing, required/optional field validation and payload-size limits.
 - Unknown event types/versions and undeclared payload fields fail closed. Schema compatibility and coordinated consumer rollouts remain future governance work.
+
+
+## Phase 2 — Transactional Consumer Inbox
+- Added a per-consumer event inbox with uniqueness on (consumer_name, event_id).
+- Handler database effects and the deduplication marker share one SQLite transaction; handler failure rolls both back, allowing safe retry.
+- Duplicate deliveries are skipped for the same consumer while separate consumers remain independent.
+- External side effects and distributed exactly-once semantics are explicitly outside this adapter's guarantee.

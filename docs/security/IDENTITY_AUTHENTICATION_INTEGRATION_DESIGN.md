@@ -229,3 +229,12 @@ No provider or paid option is approved by this document.
 **Pending Owner-supplied setup input:** the Google account to be enrolled must be identified during a secure enrollment ceremony. Do not ask for or store a Google password, verification code, ID token, client secret or recovery code in chat or GitHub. The Owner will complete Google account authorization through the eventual secure sign-in interface.
 
 **Cost boundary:** No Google Cloud billing account, paid product, subscription or paid API is required or activated by this code change. The OAuth consent/client configuration step must be reviewed for applicable Google terms and any requested scopes before use. Use only the minimum openid, email, and profile identity scopes unless a separately approved feature requires more.
+
+
+## Google OIDC verifier — merged and CI-verified — 2026-11-27
+
+- PR #136 merged to `main` as commit `1b6d3af9dec7344ded37c85e352ccd1e15604f4e`.
+- GitHub Actions run [46034356527](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46034356527) completed successfully; the Foundation `unit-tests` job and `Run foundation unit tests` step both succeeded.
+- This confirms CI execution of the configured Foundation unit-test workflow and the deterministic Google adapter contract tests in that commit. It does not prove a live Google token exchange or production login.
+- Remaining implementation sequence: (1) framework-neutral, durable, single-use OIDC authorization transaction handling for state, nonce and PKCE; (2) a reviewed HTTP callback/middleware integration using the repository's eventual application framework; (3) secure browser session cookie, CSRF, logout/revocation and session rotation; (4) Owner MFA/step-up and explicit issuer+subject enrollment; (5) production security review and deployment acceptance.
+- Do not choose or activate an HTTP framework, hosting service, secret manager, paid provider or production OAuth client without an evidence-based architecture review and any required Owner decision. Keep all credential and Owner-binding operations out of chat and GitHub.

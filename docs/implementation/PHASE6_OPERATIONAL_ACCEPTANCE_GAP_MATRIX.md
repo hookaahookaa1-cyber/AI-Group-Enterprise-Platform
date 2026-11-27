@@ -79,3 +79,8 @@ The repository now has meaningful reference evidence for the core request-to-rep
 ## Owner decision and Phase 6 start — 2026-11-27
 
 Phases 3–5 are accepted as Reference Delivery and their phase gates are closed on that basis. This acceptance does not represent production readiness. Every outstanding item in this matrix remains mandatory Phase 6 work. Phase 6 is In Progress; no production provider, paid service, billing, deployment, outbound outreach or launch is authorized by this status change.
+
+
+## Google OIDC verifier — merged and CI-verified — 2026-11-27
+
+PR #136 is merged to `main` as commit `1b6d3af9dec7344ded37c85e352ccd1e15604f4e`. GitHub Actions run [46034356527](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46034356527) completed successfully; the Foundation unit-test job and test step both succeeded. This closes the immediate verifier-test/CI item only. The Google OIDC row remains **Partial** because the authorization-code flow, state/nonce/PKCE, callback/middleware, secure browser sessions/CSRF, MFA/step-up, explicit Owner subject enrollment and production security review remain unimplemented. No production login, credentials, billing, deployment or launch is enabled.

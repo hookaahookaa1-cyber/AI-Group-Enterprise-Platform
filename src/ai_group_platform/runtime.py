@@ -14,6 +14,7 @@ from .scheduler import SQLiteRecurringScheduler
 from .worker import EventHandler, EventWorker
 from .usage import SQLiteProviderUsageGuard
 from .model_registry import SQLiteModelConfigurationStore
+from .model_catalog import SQLiteModelCandidateCatalog
 from .incidents import HealthIncidentBridge, SQLiteIncidentRegistry
 
 @dataclass(frozen=True,slots=True)
@@ -82,6 +83,7 @@ class PlatformRuntime:
         self.incidents=SQLiteIncidentRegistry(connection)
         self.health_incidents=HealthIncidentBridge(self.incidents)
         self.model_configurations=SQLiteModelConfigurationStore(connection)
+        self.model_catalog=SQLiteModelCandidateCatalog(connection)
         self.usage_guard=SQLiteProviderUsageGuard(
             connection, approval_verifier=usage_approval_verifier,
         )

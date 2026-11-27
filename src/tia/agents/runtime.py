@@ -1,0 +1,68 @@
+"""Safe composition root for the Foundation-backed TIA runtime.
+
+The factory requires a Foundation application and a workload credential
+provider. It does not select a model, start a worker process, or activate tools.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Mapping
+
+from group_foundation.application import FoundationApplication
+
+from .execution import AgentExecutor
+from .foundation_authorizer import (
+    AgentWorkloadCredentialProvider,
+    FoundationAgentCapabilityAuthorizer,
+)
+from .task_store import SQLiteAgentTaskStore
+from .tool_broker import (
+    ToolAdapter,
+    ToolApprovalVerifier,
+    ToolAuditSink,
+    ToolBroker,
+    ToolRegistry,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class TIAAgentRuntime:
+    """Explicitly composed reference runtime; lifecycle remains caller-owned."""
+
+    worker: object
+    tool_broker: ToolBroker
+    authorizer: FoundationAgentCapabilityAuthorizer
+
+
+def build_tia_agent_runtime(
+    store: SQLiteAgentTaskStore,
+    *,
+    foundation: FoundationApplication,
+    credential_provider: AgentWorkloadCredentialProvider,
+    executor: AgentExecutor,
+    tool_registry: ToolRegistry,
+    tool_adapters: Mapping[str, ToolAdapter],
+    approval_verifier: ToolApprovalVerifier | None = None,
+    audit_sink: ToolAuditSink | None = None,
+    capability_permissions: Mapping[str, str] | None = None,
+) -> TIAAgentRuntime:
+    """Wire task execution and every tool call through the same Foundation gate."""
+    if store is None or executor is None or tool_registry is None:
+        raise ValueError("task store, executor and tool registry are required")
+    authorizer = FoundationAgentCapabilityAuthorizer(
+        foundation,
+        credential_provider=credential_provider,
+        capability_permissions=capability_permissions,
+    )
+    from .worker import TIAAgentTaskWorker
+
+    worker = TIAAgentTaskWorker(
+        store, authorizer=authorizer, executor=executor,
+    )
+    broker = ToolBroker(
+        tool_registry, tool_adapters,
+        capability_authorizer=authorizer,
+        approval_verifier=approval_verifier,
+        audit_sink=audit_sink,
+    )
+    return TIAAgentRuntime(worker=worker, tool_broker=broker, authorizer=authorizer)

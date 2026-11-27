@@ -7,10 +7,10 @@ This tracker records actual implementation status. A phase is not complete until
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
 | 1 | Holding Foundation | Accepted by Owner — Gate Closed (2026-11-27) | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
 | 2 | Core Platform Services | Accepted by Owner — Gate Closed (2026-11-27) | Provider-neutral delivery, authorization, readiness, recovery and idempotency evidence accepted |
-| 3 | Group Operating Systems | Reference modules implemented and integrated — pending Phase 3 gate review | Group Registry/Workforce, Tasks, Meetings, Performance, Reports, Knowledge, Finance Controls and Mobile contracts accepted; production adapters remain deferred |
-| 4 | TIA Core Commercial Systems | Provider-neutral reference core implemented and integrated — pending Phase 4 gate review | TIA request, discovery ingestion, counterparty registry, website evidence, verification and trusted application flow accepted; live external source integration remains a separate approved prerequisite |
-| 5 | TIA Outreach & Commercial Analysis | Provider-neutral reference workflow implemented and integrated — pending Phase 5 gate review | RFQ drafting/approval request, sourced offer intake, auditable landed-cost/margin analysis and manual evidence-backed risk review integrated; actual dispatch remains approval/provider-gated |
-| 6 | Enterprise Integration & Operational Acceptance | Not Started | Operational acceptance evidence complete |
+| 3 | Group Operating Systems | **Accepted by Owner as Reference Delivery — Gate Closed (2026-11-27)** | Group Registry/Workforce, Tasks, Meetings, Performance, Reports, Knowledge, Finance Controls and Mobile contracts accepted; production adapters remain deferred |
+| 4 | TIA Core Commercial Systems | **Accepted by Owner as Reference Delivery — Gate Closed (2026-11-27)** | TIA request, discovery ingestion, counterparty registry, website evidence, verification and trusted application flow accepted; live external source integration remains a separate approved prerequisite |
+| 5 | TIA Outreach & Commercial Analysis | **Accepted by Owner as Reference Delivery — Gate Closed (2026-11-27)** | RFQ drafting/approval request, sourced offer intake, auditable landed-cost/margin analysis and manual evidence-backed risk review integrated; actual dispatch remains approval/provider-gated |
+| 6 | Enterprise Integration & Operational Acceptance | **In Progress — Owner authorized start (2026-11-27)** | Operational acceptance evidence complete |
 | 7 | Day-One Launch | Not Started | Explicit launch decision and owner approval |
 | 8 | Expansion & Continuous Improvement | Not Started | Controlled expansion after launch |
 
@@ -778,3 +778,20 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - Added `docs/implementation/PHASE6_OPERATIONAL_ACCEPTANCE_GAP_MATRIX.md` to map every Day-One Operational Acceptance Checklist area to current repository evidence, status and remaining work.
 - The matrix distinguishes reference-tested capabilities from production/live-operation proof and lists capacity, security, recovery, monitoring, incident, provider and cost-control prerequisites.
 - **No gate transition:** Phase 6 remains Not Started. Phases 3–5 remain pending Owner gate review. No provider, paid service, billing, deployment or launch is authorized by the matrix.
+
+
+## Owner decision — Phase 3–5 Reference Delivery acceptance — 2026-11-27
+
+The Owner approved closing Phases 3, 4 and 5 as **Reference Delivery**, with the documented production/live-operation limitations transferred to Phase 6. This is acceptance of the provider-neutral reference implementation and its recorded evidence only; it is not production readiness or live commercial acceptance. Phase 6 is authorized to start and remains open until its operational acceptance evidence is complete and separately approved.
+
+The decision does not authorize provider selection/activation, paid usage, billing, production deployment, external outreach, offer acceptance, purchase/sale commitments, or launch. No automatic paid fallback is permitted. SLO/RTO/RPO values must follow measured baseline and Business Impact Analysis, then Owner review.
+
+## Phase 6 execution sequence — initial work order
+
+1. Establish production identity, Owner enrollment/MFA and trusted-principal enforcement requirements; keep all sensitive actions fail-closed.
+2. Integrate the usage reservation guard with the Foundation Owner approval workflow before any paid provider adapter can be enabled.
+3. Define provider-neutral deployment, secret-management and persistence acceptance contracts without selecting or activating a provider.
+4. Build repeatable capacity, failure-injection, backup/restore and security acceptance harnesses at the Blueprint's 5/10/25/50/100/200 task levels.
+5. Complete live integration and operational runbooks only after the required Owner/provider/legal/privacy decisions are made.
+6. Conduct a Phase 6 evidence review; do not infer Phase 7 launch approval.
+

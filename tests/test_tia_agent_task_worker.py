@@ -89,6 +89,30 @@ class TIAAgentTaskWorkerTests(unittest.TestCase):
         self.assertEqual(stored.last_error, "EXECUTION_TIMEOUT")
         self.assertNotIn("sensitive", stored.last_error)
 
+    def test_worker_renews_lease_during_long_running_execution(self):
+        class SlowExecutor(Executor):
+            async def run(self, context):
+                self.calls += 1
+                await asyncio.sleep(1.2)
+                now = datetime.now(timezone.utc)
+                return AgentTaskResult(
+                    task_id=context.task.task_id, role_id=context.task.role_id,
+                    scope=context.task.scope, correlation_id=context.task.correlation_id,
+                    status=AgentTaskStatus.SUCCEEDED,
+                    output_contract=context.task.expected_output_contract,
+                    output_payload={"candidates": []}, evidence_ids=("EVID-1",),
+                    warnings=(), started_at=now, finished_at=now,
+                )
+
+        self.store.lease_seconds = 1
+        worker = TIAAgentTaskWorker(
+            self.store, authorizer=Authorizer(), executor=SlowExecutor(),
+        )
+        result = asyncio.run(worker.run_once())
+        self.assertEqual(result.succeeded, 1)
+        self.assertEqual(result.lease_lost, 0)
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.SUCCEEDED)
+
     def test_worker_does_not_claim_tasks_before_retry_delay(self):
         worker = TIAAgentTaskWorker(self.store, authorizer=Authorizer(), executor=Executor(fail=True))
         asyncio.run(worker.run_once(now=self.now, retry_delay_seconds=10))

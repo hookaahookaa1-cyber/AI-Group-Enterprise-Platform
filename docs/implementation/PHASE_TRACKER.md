@@ -1034,3 +1034,14 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Added tests for default-deny behavior, scope isolation, staged activation, rotation, retirement, JIT reads and audit redaction.
 - The included store, policy and audit sink are in-memory only. They do not provide durable persistence, encryption at rest, KMS/HSM, rotation scheduling or production monitoring.
 - No production vault/provider, credential issuer, paid service or cloud resource was selected or activated. The boundary is not yet wired into TIA Tool Broker or Cloud Run workload identity exchange; that requires a separate security-reviewed integration.
+
+
+**Secret-management boundary verification:** PR #199 merged as `3383282e3e95f32564731a5f13b24291f0ac04d0`. PR CI run [46076364760](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46076364760) passed **645 tests**; post-merge main CI run [46076439680](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46076439680) passed. The implementation is a provider-neutral reference boundary with in-memory adapters only; no production vault, key-management service or live credential injection is active.
+
+
+## Phase 6 — failure-injection and recovery acceptance harness
+
+- Added file-backed failure-injection scenarios covering: handler failure after a repository write (both business write and inbox marker roll back); process restart and successful retry; successful business commit followed by lost queue acknowledgement (redelivery is deduplicated by the inbox); broker acceptance followed by lost source acknowledgement (relay republishes the same stable event ID); and backup/restore of a pending event followed by successful processing.
+- Corrected `scripts/measure_platform_capacity.py` to use the current repository-only consumer unit-of-work handler contract. Added a regression test that executes the measurement function.
+- These scenarios complement the existing 5/10/25/50/100/200 local queue-capacity invariant harness and SQLite backup integrity/restore tests.
+- The tests establish local reference behavior only. They do not prove multi-process production concurrency, external broker durability, cloud failure recovery, provider SLA, or production RTO/RPO.

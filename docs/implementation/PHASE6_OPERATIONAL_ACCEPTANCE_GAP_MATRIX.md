@@ -84,3 +84,8 @@ Phases 3–5 are accepted as Reference Delivery and their phase gates are closed
 ## Google OIDC verifier — merged and CI-verified — 2026-11-27
 
 PR #136 is merged to `main` as commit `1b6d3af9dec7344ded37c85e352ccd1e15604f4e`. GitHub Actions run [46034356527](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46034356527) completed successfully; the Foundation unit-test job and test step both succeeded. This closes the immediate verifier-test/CI item only. The Google OIDC row remains **Partial** because the authorization-code flow, state/nonce/PKCE, callback/middleware, secure browser sessions/CSRF, MFA/step-up, explicit Owner subject enrollment and production security review remain unimplemented. No production login, credentials, billing, deployment or launch is enabled.
+
+
+## OIDC authorization transaction core — merged and CI-verified — 2026-11-27
+
+PR #138 is merged to `main` as commit `14867334b08d7e94e67d16bd50b73941b56da383`. GitHub Actions run [46035044415](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46035044415) completed successfully; the Foundation unit-test job and test step succeeded. The repository now includes a framework-neutral SQLite reference for bounded single-use OIDC state/nonce/PKCE transactions. The Google OIDC operational status remains **Partial**: no HTTP callback, authorization-code exchange, browser session/cookie security, CSRF middleware, MFA/step-up, Owner enrollment or production deployment is implemented.

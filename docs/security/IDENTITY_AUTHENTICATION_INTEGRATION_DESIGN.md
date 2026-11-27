@@ -238,3 +238,11 @@ No provider or paid option is approved by this document.
 - This confirms CI execution of the configured Foundation unit-test workflow and the deterministic Google adapter contract tests in that commit. It does not prove a live Google token exchange or production login.
 - Remaining implementation sequence: (1) framework-neutral, durable, single-use OIDC authorization transaction handling for state, nonce and PKCE; (2) a reviewed HTTP callback/middleware integration using the repository's eventual application framework; (3) secure browser session cookie, CSRF, logout/revocation and session rotation; (4) Owner MFA/step-up and explicit issuer+subject enrollment; (5) production security review and deployment acceptance.
 - Do not choose or activate an HTTP framework, hosting service, secret manager, paid provider or production OAuth client without an evidence-based architecture review and any required Owner decision. Keep all credential and Owner-binding operations out of chat and GitHub.
+
+
+## OIDC authorization transaction core — merged and CI-verified — 2026-11-27
+
+- PR #138 merged to `main` as commit `14867334b08d7e94e67d16bd50b73941b56da383`.
+- GitHub Actions run [46035044415](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46035044415) completed successfully; the Foundation `unit-tests` job and test step succeeded.
+- The reference implementation now persists a digest of random OIDC state, a random nonce and PKCE verifier; it derives an S256 challenge, enforces a bounded transaction lifetime and consumes each valid state atomically once against a configured HTTPS redirect URI.
+- This is not an HTTP callback or a complete OAuth flow. Remaining work includes authorization URL construction, secure code exchange and nonce validation, callback error handling, application middleware, browser session/CSRF/logout controls, MFA/step-up, Owner enrollment and production infrastructure review.

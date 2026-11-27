@@ -297,20 +297,33 @@ class AuthenticationBoundary:
         self.clock = clock or (lambda: int(datetime.now(timezone.utc).timestamp()))
 
     def authenticate(self, credential: str) -> TrustedRequestContext:
-        if not credential or not credential.strip():
+        if not isinstance(credential, str) or not credential.strip():
             raise AuthenticationError("Credential is required")
         try:
             claims = self.verifier.verify(credential)
         except Exception as exc:
             raise AuthenticationError("Credential verification failed") from exc
 
+        if not isinstance(claims, VerifiedIdentityClaims):
+            raise AuthenticationError("Credential verifier returned malformed claims")
+        if (
+            not isinstance(claims.issuer, str) or not claims.issuer.strip()
+            or not isinstance(claims.subject, str) or not claims.subject.strip()
+            or not isinstance(claims.audience, str) or not claims.audience.strip()
+            or isinstance(claims.issued_at, bool) or not isinstance(claims.issued_at, int)
+            or isinstance(claims.expires_at, bool) or not isinstance(claims.expires_at, int)
+            or (
+                claims.not_before is not None
+                and (isinstance(claims.not_before, bool) or not isinstance(claims.not_before, int))
+            )
+        ):
+            raise AuthenticationError("Credential verifier returned malformed claims")
+
         now = int(self.clock())
         if claims.issuer != self.expected_issuer:
             raise AuthenticationError("Untrusted credential issuer")
         if claims.audience != self.expected_audience:
             raise AuthenticationError("Credential audience mismatch")
-        if not claims.subject.strip():
-            raise AuthenticationError("Credential subject is missing")
         if claims.issued_at > now or claims.expires_at <= now:
             raise AuthenticationError("Credential is expired or not yet valid")
         if claims.not_before is not None and claims.not_before > now:

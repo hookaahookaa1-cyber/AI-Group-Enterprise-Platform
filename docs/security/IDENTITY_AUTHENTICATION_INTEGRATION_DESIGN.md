@@ -199,3 +199,4 @@ No provider or paid option is approved by this document.
 - Non-text credentials and malformed expected issuer/audience configuration are rejected explicitly. Malformed provider claim results are normalized to authentication failures so the application records the normal credential-free, correlation-aware failure audit event.
 - This validates the shape and consistency of claims returned by the verifier; it does not implement or replace provider signature/cryptographic verification.
 - External identity binding adapters now reject malformed or empty identifier fields and non-boolean active-state values; activation/deactivation cannot rely on Python truthiness (for example, the string `"false"`).
+- The authentication boundary also verifies that the binding returned by the configured store is the expected binding type, matches the exact verified issuer and subject, has non-empty internal principal/employee IDs, and carries a real boolean active state.

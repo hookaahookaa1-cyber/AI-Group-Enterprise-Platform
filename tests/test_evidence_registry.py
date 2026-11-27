@@ -152,5 +152,27 @@ class EvidenceRegistryTests(unittest.TestCase):
             reopened_repository.close()
 
 
+    def test_missing_stored_content_is_recorded_as_integrity_failure(self):
+        record = self.service.register(
+            evidence_id="EV-MISSING-CONTENT", resource_type="business",
+            resource_id="B-1", filename="missing.pdf",
+            declared_media_type="application/pdf", content=b"registered bytes",
+            uploaded_by="EMP-1",
+        )
+        self.store.delete(record.storage_key)
+        failed = self.service.verify_integrity(record.evidence_id)
+        self.assertEqual(EvidenceStatus.INTEGRITY_FAILED, failed.status)
+        self.assertEqual(
+            "Stored evidence content is missing or unsafe to access",
+            failed.verification_note,
+        )
+        self.assertTrue(any(
+            event.action == "evidence.integrity_check"
+            and event.resource_id == record.evidence_id
+            and event.outcome == "integrity_failed"
+            for event in self.repository.audit_events
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()

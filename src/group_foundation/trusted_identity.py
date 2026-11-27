@@ -78,6 +78,13 @@ class InMemoryIdentityBindingStore:
         self._items: dict[tuple[str, str], ExternalIdentityBinding] = {}
 
     def add(self, binding: ExternalIdentityBinding) -> None:
+        if not isinstance(binding, ExternalIdentityBinding):
+            raise ValueError("An external identity binding record is required")
+        if not all(
+            isinstance(value, str) and value.strip()
+            for value in (binding.issuer, binding.subject, binding.principal_id, binding.employee_id)
+        ) or not isinstance(binding.active, bool):
+            raise ValueError("Binding identifiers must be non-empty text and active must be boolean")
         key = (binding.issuer, binding.subject)
         if key in self._items or any(
             item.principal_id == binding.principal_id or item.employee_id == binding.employee_id
@@ -87,6 +94,8 @@ class InMemoryIdentityBindingStore:
         self._items[key] = binding
 
     def set_active(self, issuer: str, subject: str, active: bool) -> None:
+        if not isinstance(active, bool):
+            raise ValueError("External identity active state must be boolean")
         key = (issuer, subject)
         if key not in self._items:
             raise KeyError("External identity binding not found")
@@ -117,9 +126,13 @@ class SQLiteIdentityBindingStore:
         )
 
     def add(self, binding: ExternalIdentityBinding) -> None:
-        if not all((binding.issuer.strip(), binding.subject.strip(),
-                    binding.principal_id.strip(), binding.employee_id.strip())):
-            raise ValueError("Issuer, subject, principal and employee are required")
+        if not isinstance(binding, ExternalIdentityBinding):
+            raise ValueError("An external identity binding record is required")
+        if not all(
+            isinstance(value, str) and value.strip()
+            for value in (binding.issuer, binding.subject, binding.principal_id, binding.employee_id)
+        ) or not isinstance(binding.active, bool):
+            raise ValueError("Binding identifiers must be non-empty text and active must be boolean")
         try:
             self.connection.execute(
                 """INSERT INTO external_identity_bindings
@@ -133,6 +146,8 @@ class SQLiteIdentityBindingStore:
             raise ValueError("External subject, principal or employee is already bound") from exc
 
     def set_active(self, issuer: str, subject: str, active: bool) -> None:
+        if not isinstance(active, bool):
+            raise ValueError("External identity active state must be boolean")
         cursor = self.connection.execute(
             "UPDATE external_identity_bindings SET active = ? WHERE issuer = ? AND subject = ?",
             (int(active), issuer, subject),

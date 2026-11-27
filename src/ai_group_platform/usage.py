@@ -153,6 +153,7 @@ class SQLiteProviderUsageGuard:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
         self._connection = connection
+        self._connection.row_factory = sqlite3.Row
         self._connection.execute(
             """
             CREATE TABLE IF NOT EXISTS provider_usage_policies (

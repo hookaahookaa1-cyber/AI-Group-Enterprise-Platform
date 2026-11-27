@@ -90,10 +90,7 @@ class OutboxRelayTests(unittest.TestCase):
     def test_broker_receipt_must_match_stable_event_id(self):
         class WrongIdBroker:
             def publish(self, envelope, *, message_id):
-                return BrokerPublishReceipt("wrong-id", self_time(), False)
-
-        def self_time():
-            return datetime.now(timezone.utc)
+                return BrokerPublishReceipt("wrong-id", datetime.now(timezone.utc), False)
 
         relay = OutboxRelay(self.outbox, WrongIdBroker())
         result = relay.run_once(now=self.now)

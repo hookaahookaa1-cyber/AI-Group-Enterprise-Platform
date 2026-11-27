@@ -1,5 +1,6 @@
 """Provider-neutral domain foundation for the AI Group platform."""
 
+from .usage_approval import FoundationProviderUsageApprovalVerifier, provider_usage_approval_action
 from .models import (
     Assignment,
     AssignmentStatus,
@@ -16,4 +17,5 @@ from .models import (
 __all__ = [
     "Assignment", "AssignmentStatus", "Business", "Company", "Department",
     "Employee", "Group", "JobRole", "LegalEntity", "Scope",
+    "FoundationProviderUsageApprovalVerifier", "provider_usage_approval_action",
 ]

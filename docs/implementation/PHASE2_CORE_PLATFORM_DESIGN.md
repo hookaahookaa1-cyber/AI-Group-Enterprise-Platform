@@ -76,3 +76,8 @@
 - The consumer inbox prevents duplicate local handler effects if processing commits but acknowledgement is lost and the event is redelivered after lease expiry.
 - Missing handlers are retried with a bounded error code; retry exhaustion moves the event to dead-letter state.
 - This is a manually invoked worker primitive. No daemon, background thread, process supervisor, horizontal scaling or production broker is implemented.
+
+
+## Worker Metrics Integration
+- EventWorker optionally records bounded low-cardinality counters for claims, acknowledgements, retries, dead letters, duplicate skips and stale claims.
+- Metrics remain process-local and optional; no exporter, alerting, persistence or monitoring provider is enabled.

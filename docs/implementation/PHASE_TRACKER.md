@@ -253,3 +253,13 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Self-logout, Owner single-session revocation and Owner bulk-session revocation now execute their session-store mutations and corresponding audit events in one repository transaction.
 - Bulk session revocation is all-or-nothing on the SQLite reference adapter. Added SQLite-backed failure-injection tests for a mid-batch revocation failure and audit-write failures on both self-logout and Owner single-session revocation.
 - This does not provide distributed-session guarantees or establish production identity/session readiness. Phase 1 remains In Progress and awaits final Owner acceptance.
+
+
+## Authentication Session Creation Atomicity — 2026-11-27
+
+- PR #21, `Phase 1: make authentication session creation atomic`, was squash-merged into `main` at `f67acbc2d60b011bc0db933fbcc0be94675418de`.
+- GitHub Actions PR run [45922191762](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45922191762) passed on Python 3.12: **123 tests, 0 failures, 0 errors**.
+- Successful authentication now writes the bounded identity session and its `identity.authentication.success` audit event in one repository transaction. A failed audit write rolls back session creation in the SQLite reference adapter.
+- A failure-injection test closes and reopens SQLite to verify that neither an orphaned active session nor a success audit event remains after rollback.
+- This is a development/reference guarantee for the SQLite adapter; the in-memory adapter remains non-durable. No production identity provider, HTTP middleware, Owner enrollment/MFA, distributed session service or deployment is introduced.
+- Phase 1 remains In Progress and awaits the remaining implementation/operational gates and explicit Owner acceptance.

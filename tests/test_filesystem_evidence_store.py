@@ -188,5 +188,15 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             self.assertIn(store.get("evidence/concurrent"), (b"first", b"second"))
 
 
+    def test_store_rejects_untrusted_writable_root_parent(self):
+        import os
+        if os.name != "posix":
+            self.skipTest("POSIX directory permission semantics are required")
+        with tempfile.TemporaryDirectory() as directory:
+            os.chmod(directory, 0o777)
+            with self.assertRaises(InvalidRecordError):
+                FileSystemEvidenceContentStore(Path(directory, "evidence-root"))
+
+
 if __name__ == "__main__":
     unittest.main()

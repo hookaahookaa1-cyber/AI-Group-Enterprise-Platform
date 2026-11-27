@@ -7,6 +7,22 @@ from group_foundation.filesystem_evidence_store import FileSystemEvidenceContent
 
 
 class FileSystemEvidenceContentStoreTests(unittest.TestCase):
+    def test_scoped_filesystem_objects_are_partitioned_and_listed_with_checksums(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            store = FileSystemEvidenceContentStore(directory)
+            receipt = store.put_scoped("business:B-1", "evidence/quote", b"scoped bytes")
+            self.assertEqual(hashlib.sha256(b"scoped bytes").hexdigest(), receipt.sha256)
+            self.assertEqual(b"scoped bytes", store.get_scoped("business:B-1", "evidence/quote"))
+            with self.assertRaises(RecordNotFoundError):
+                store.get_scoped("business:B-2", "evidence/quote")
+            listed = store.list_scoped("business:B-1", prefix="evidence/")
+            self.assertEqual(["evidence/quote"], [item.storage_key for item in listed])
+            self.assertEqual(receipt.sha256, listed[0].sha256)
+            self.assertFalse(store.capabilities.encryption_at_rest)
+            self.assertFalse(store.capabilities.retention_enforced)
+            self.assertFalse(store.capabilities.signed_download_urls)
+
     def test_content_survives_store_recreation(self):
         with tempfile.TemporaryDirectory() as directory:
             first = FileSystemEvidenceContentStore(directory)

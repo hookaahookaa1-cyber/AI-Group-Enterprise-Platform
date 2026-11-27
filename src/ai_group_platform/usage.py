@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 import sqlite3
+from typing import Callable
 
 
 class UsageControlError(RuntimeError):
@@ -149,10 +150,14 @@ class UsageSnapshot:
 class SQLiteProviderUsageGuard:
     """Atomic, business-scoped usage reservations with fail-closed paid usage."""
 
-    def __init__(self, connection: sqlite3.Connection) -> None:
+    def __init__(
+        self, connection: sqlite3.Connection, *,
+        approval_verifier: Callable[[ProviderUsagePolicy], bool] | None = None,
+    ) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
         self._connection = connection
+        self._approval_verifier = approval_verifier
         self._connection.row_factory = sqlite3.Row
         self._connection.execute(
             """
@@ -315,8 +320,17 @@ class SQLiteProviderUsageGuard:
                 raise UsageControlError("usage is outside the policy window")
             if currency != policy.currency:
                 raise UsageControlError("usage currency must match the policy currency")
-            if cost > 0 and not policy.paid_usage_approved:
-                raise PaidUsageNotApproved("paid usage requires explicit approval; automatic paid fallback is disabled")
+            if cost > 0:
+                if not policy.paid_usage_approved:
+                    raise PaidUsageNotApproved("paid usage requires explicit approval; automatic paid fallback is disabled")
+                if self._approval_verifier is None:
+                    raise PaidUsageNotApproved("paid usage requires a configured Foundation approval verifier")
+                try:
+                    verified = self._approval_verifier(policy)
+                except Exception as exc:
+                    raise PaidUsageNotApproved("Foundation approval verification failed; paid usage is denied") from exc
+                if verified is not True:
+                    raise PaidUsageNotApproved("the referenced Foundation Owner approval is missing, mismatched, or not approved")
             usage_rows = self._connection.execute(
                 """
                 SELECT status,units,reserved_cost,actual_units,actual_cost

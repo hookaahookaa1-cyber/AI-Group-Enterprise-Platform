@@ -152,5 +152,50 @@ class EvidenceRegistryTests(unittest.TestCase):
             reopened_repository.close()
 
 
+    def test_missing_stored_content_is_recorded_as_integrity_failure(self):
+        record = self.service.register(
+            evidence_id="EV-MISSING-CONTENT", resource_type="business",
+            resource_id="B-1", filename="missing.pdf",
+            declared_media_type="application/pdf", content=b"registered bytes",
+            uploaded_by="EMP-1",
+        )
+        self.store.delete(record.storage_key)
+        failed = self.service.verify_integrity(record.evidence_id)
+        self.assertEqual(EvidenceStatus.INTEGRITY_FAILED, failed.status)
+        self.assertEqual(
+            "Stored evidence content is missing or unsafe to access",
+            failed.verification_note,
+        )
+        self.assertTrue(any(
+            event.action == "evidence.integrity_check"
+            and event.resource_id == record.evidence_id
+            and event.outcome == "integrity_failed"
+            for event in self.repository.audit_events
+        ))
+
+
+    def test_filesystem_symlink_substitution_fails_integrity_without_reading_target(self):
+        import os
+        if os.name != "posix":
+            self.skipTest("POSIX symlink semantics are required")
+        storage_root = Path(self.temp.name) / "evidence-secure"
+        external_file = Path(self.temp.name) / "external-secret"
+        external_file.write_bytes(b"external secret")
+        filesystem_store = FileSystemEvidenceContentStore(storage_root)
+        service = EvidenceRegistryService(self.repository, filesystem_store, max_bytes=128)
+        record = service.register(
+            evidence_id="EV-SYMLINK-TAMPER", resource_type="business",
+            resource_id="B-1", filename="evidence.pdf",
+            declared_media_type="application/pdf", content=b"original evidence",
+            uploaded_by="EMP-1",
+        )
+        stored_path = storage_root / record.storage_key
+        stored_path.unlink()
+        stored_path.symlink_to(external_file)
+        failed = service.verify_integrity(record.evidence_id)
+        self.assertEqual(EvidenceStatus.INTEGRITY_FAILED, failed.status)
+        self.assertEqual(b"external secret", external_file.read_bytes())
+
+
 if __name__ == "__main__":
     unittest.main()

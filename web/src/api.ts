@@ -15,6 +15,17 @@ export type Evaluation = {
   results: { case_id: string; accepted: boolean; failed_checks: string[];
     latency_ms: number; input_tokens: number; output_tokens: number; estimated_cost: string }[];
 };
+export type ModelRecommendation = {
+  provider_id: string; model_id: string; candidate_id: string; evaluation_id: string;
+  dataset_version: string; case_count: number; quality_score: string;
+  p95_latency_ms: number; cost_per_case: string; composite_score: string | null;
+  eligible: boolean; reasons: string[];
+};
+export type RecommendationReport = {
+  dataset_version: string; generated_for: string;
+  recommendation: ModelRecommendation | null; comparisons: ModelRecommendation[];
+  confidence: "high" | "medium" | "low"; limitations: string[];
+};
 
 async function get<T>(path: string): Promise<T> {
   const response = await fetch(path, {
@@ -33,4 +44,6 @@ async function get<T>(path: string): Promise<T> {
 export const api = {
   candidates: () => get<{ items: Candidate[] }>("/api/v1/ai/model-candidates"),
   evaluations: () => get<{ items: Evaluation[] }>("/api/v1/ai/model-evaluations"),
+  recommendations: (datasetVersion: string) =>
+    get<RecommendationReport>(`/api/v1/ai/model-recommendations?dataset_version=${encodeURIComponent(datasetVersion)}`),
 };

@@ -7,6 +7,9 @@ The in-memory adapter is intentionally explicit and development-only.
 from __future__ import annotations
 
 from uuid import uuid4
+import hashlib
+import hmac
+import re
 import weakref
 from datetime import datetime, timezone
 
@@ -21,7 +24,7 @@ from .evidence import EvidenceRegistryService, EvidenceContentStore
 from .trusted_identity import (
     AuthenticationBoundary, AuthenticationError, CredentialVerifier, ExternalIdentityBinding,
     IdentitySession, IdentitySessionSummary, InMemoryIdentitySessionStore, SQLiteIdentitySessionStore,
-    InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, TrustedRequestContext,
+    InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, TrustedRequestContext, TrustedPrincipal,
 )
 
 
@@ -111,12 +114,15 @@ class FoundationApplication:
         # Session creation and its success audit record are one durable operation.
         # SQLite rolls both back if either write fails; the in-memory adapter is
         # explicitly non-durable and does not claim transactional rollback.
+        if not isinstance(context.csrf_token, str) or not context.csrf_token:
+            raise AccessDeniedError("Authentication boundary did not issue a CSRF token")
         with self.repository.transaction():
             self.sessions.create(IdentitySession(
                 session_id=context.session_id, principal_id=principal.principal_id,
                 employee_id=principal.employee_id, issuer=principal.issuer,
                 subject=principal.subject, authenticated_at=context.authenticated_at,
                 expires_at=context.expires_at,
+                csrf_token_digest=hashlib.sha256(context.csrf_token.encode("utf-8")).hexdigest(),
             ))
             self.repository.append_audit(AuditEvent(
                 event_id=f"audit:authentication:success:{uuid4().hex}",
@@ -124,12 +130,73 @@ class FoundationApplication:
                 resource_type="identity_session", resource_id=context.session_id,
                 scope_key=f"employee:{principal.employee_id}", outcome="authenticated",
             ))
+        self._track_context(context)
+        return context
+
+    def _track_context(self, context: TrustedRequestContext) -> None:
         context_id = id(context)
         self._issued_contexts[context_id] = weakref.ref(
             context,
             lambda reference, key=context_id: self._discard_issued_context(key, reference),
         )
+
+    def resume_session(self, session_id: str) -> TrustedRequestContext:
+        """Resolve a Secure session-cookie ID into a fresh trusted request context."""
+        if not isinstance(session_id, str) or re.fullmatch(r"[a-f0-9]{32}", session_id) is None:
+            raise AuthenticationError("Session is invalid")
+        session = self.sessions.get(session_id)
+        now = int(datetime.now(timezone.utc).timestamp())
+        if session is None or not session.active or session.expires_at <= now:
+            raise AuthenticationError("Session is missing, expired or revoked")
+        binding = self.identity_bindings.get(session.issuer, session.subject)
+        if (
+            not isinstance(binding, ExternalIdentityBinding)
+            or binding.issuer != session.issuer
+            or binding.subject != session.subject
+            or binding.principal_id != session.principal_id
+            or binding.employee_id != session.employee_id
+            or not isinstance(binding.active, bool)
+            or not binding.active
+        ):
+            raise AuthenticationError("Session identity binding is inactive or inconsistent")
+        employee = self.repository.employees.get(session.employee_id)
+        identity = next(
+            (item for item in self.repository.identities.values()
+             if item.identity_id == session.principal_id
+             and item.employee_id == session.employee_id), None
+        )
+        if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
+            raise AuthenticationError("Session workforce identity is not Active")
+        context = TrustedRequestContext(
+            principal=TrustedPrincipal(
+                session.principal_id, session.employee_id, session.issuer, session.subject,
+            ),
+            authenticated_at=session.authenticated_at,
+            authentication_method="secure_session_cookie",
+            expires_at=session.expires_at,
+            session_id=session.session_id,
+        )
+        self._track_context(context)
         return context
+
+    def verify_csrf_token(self, session_id: str, csrf_token: str) -> bool:
+        """Verify a browser CSRF token against the digest stored with its session."""
+        if (
+            not isinstance(session_id, str)
+            or re.fullmatch(r"[a-f0-9]{32}", session_id) is None
+            or not isinstance(csrf_token, str)
+            or not csrf_token
+            or len(csrf_token) > 256
+        ):
+            return False
+        session = self.sessions.get(session_id)
+        now = int(datetime.now(timezone.utc).timestamp())
+        if session is None or not session.active or session.expires_at <= now:
+            return False
+        if not session.csrf_token_digest:
+            return False
+        supplied = hashlib.sha256(csrf_token.encode("utf-8")).hexdigest()
+        return hmac.compare_digest(supplied, session.csrf_token_digest)
 
     def revoke_context_after_validation_failure(
         self, context: TrustedRequestContext, *, reason: str,

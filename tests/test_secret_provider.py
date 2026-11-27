@@ -64,7 +64,7 @@ class SecretProviderBoundaryTests(unittest.TestCase):
         self.assertNotIn("token-value-1", repr(first))
         self.assertNotIn("token-value-1", repr(self.audit.events))
         self.assertEqual(
-            ["staged", "active", "not_found", "allowed", "allowed"],
+            ["staged", "not_found", "active", "allowed", "allowed"],
             [event.outcome for event in self.audit.events],
         )
 

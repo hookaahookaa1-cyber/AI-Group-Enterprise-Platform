@@ -333,6 +333,10 @@ class FoundationApplication:
         binding = self.identity_bindings.get(issuer, subject)
         if binding is None:
             raise RecordNotFoundError("External identity binding not found")
+        if not active and binding.principal_id == self.access.owner_id:
+            raise AccessDeniedError(
+                "The enrolled Owner's only identity binding cannot be deactivated through the normal session; use an approved break-glass recovery process"
+            )
         from .repository import AuditEvent
         with self.repository.transaction():
             self.identity_bindings.set_active(issuer, subject, active)
@@ -736,6 +740,14 @@ class FoundationApplication:
         identity = self.repository.identities.get(identity_id)
         if identity is None:
             raise RecordNotFoundError(f"Identity not found: {identity_id}")
+        target_status = IdentityStatus(target)
+        if (
+            identity.identity_id == self.access.owner_id
+            and target_status in {IdentityStatus.SUSPENDED, IdentityStatus.REVOKED}
+        ):
+            raise AccessDeniedError(
+                "The sole enrolled Owner workforce identity cannot be deactivated through the normal session; use an approved break-glass recovery process"
+            )
         # Identity state, grant revocation, session revocation and their audit
         # records are one security transition on durable repository adapters.
         with self.repository.transaction():

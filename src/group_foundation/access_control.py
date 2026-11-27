@@ -1,5 +1,3 @@
-"""Deny-by-default authorization, permission and approval controls."""
-
 """Use cases for registry creation, scoped authorization and audit evidence."""
 
 from __future__ import annotations
@@ -18,7 +16,6 @@ OWNER_RESERVED_ACTIONS = frozenset({
     "finance.commit", "legal.execute", "contract.bind",
     "subscription.activate", "strategy.restructure", "production.launch",
 })
-
 
 
 class AccessController:

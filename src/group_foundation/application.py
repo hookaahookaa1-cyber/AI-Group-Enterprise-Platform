@@ -575,8 +575,18 @@ class FoundationApplication:
         self, context: TrustedRequestContext, *, correlation_id: str | None = None,
         resource_type: str | None = None, resource_id: str | None = None,
     ):
-        self._trusted_employee_id(context)
-        if context.principal.principal_id != self.access.owner_id:
+        employee_id = self._trusted_employee_id(context)
+        from .repository import AuditEvent
+        is_owner = context.principal.principal_id == self.access.owner_id
+        self.repository.append_audit(AuditEvent(
+            event_id=f"audit:audit-history:read:{uuid4().hex}",
+            actor_id=employee_id, action="audit_history.read",
+            resource_type="audit_history", resource_id=resource_id or "*",
+            scope_key="governance:audit",
+            outcome="allowed" if is_owner else "denied",
+            reason="" if is_owner else "Audit history access requires the authenticated enrolled Owner",
+        ))
+        if not is_owner:
             raise AccessDeniedError("Audit history access requires the authenticated enrolled Owner")
         return self.audit_history(
             correlation_id=correlation_id, resource_type=resource_type,

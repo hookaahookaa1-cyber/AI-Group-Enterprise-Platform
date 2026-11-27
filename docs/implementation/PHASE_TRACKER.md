@@ -295,3 +295,13 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Approval evidence request binding and uploader ownership are checked before live content reads. Missing or unsafe stored bytes now produce `INTEGRITY_FAILED` and an audit result. Non-uploaders are denied and audited; the enrolled Owner retains access.
 - Security boundary: processes running as the same service OS user remain within the storage trust boundary. This adapter is not production storage and does not provide encryption/key management, malware scanning, content-type detection, approved retention, backup/restore or production monitoring.
 - Phase 1 remains **In Progress** and is not Owner-gate accepted. Production identity provider/middleware, Owner enrollment/MFA, Telegram pairing, production database/content storage, retention policy and operational acceptance remain open.
+
+
+## Trusted Identity Claim and Binding Validation Hardening — 2026-11-27
+
+- PR #29, `Phase 1: harden trusted identity claim and binding validation`, was squash-merged into `main` at `ce1923764d20ba9c3218d50f159b932b67b98e70`.
+- Integrated PR CI run [45926242226](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926242226) passed on Python 3.12: **151 tests, 0 failures, 0 errors**. Post-merge main CI run [45926288501](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926288501) also passed with **151 tests, 0 failures, 0 errors**.
+- The provider-neutral authentication boundary now validates credential type, exact `VerifiedIdentityClaims` shape, issuer/subject/audience values, integer/non-boolean timestamps, non-negative and consistent validity windows, and exact binding-store resolution.
+- SQLite and in-memory external identity binding stores reject empty/malformed identifiers and non-boolean active state. Every protected request revalidates the exact issuer, subject, principal, employee and active state against its trusted context.
+- Malformed provider claims are normalized to credential-free authentication failures and are audited with the request correlation ID.
+- These controls validate claim structure and mapping consistency only; they do not implement provider cryptographic verification or production identity integration. Phase 1 remains In Progress and is not Owner-gate accepted.

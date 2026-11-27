@@ -13,6 +13,7 @@ from .publisher import ContractAwarePublisher
 from .scheduler import SQLiteRecurringScheduler
 from .worker import EventHandler, EventWorker
 from .usage import SQLiteProviderUsageGuard
+from .incidents import HealthIncidentBridge, SQLiteIncidentRegistry
 
 @dataclass(frozen=True,slots=True)
 class RuntimeOptions:
@@ -77,6 +78,8 @@ class PlatformRuntime:
             metrics=self.metrics
         )
         self.backups=SQLiteBackupManager()
+        self.incidents=SQLiteIncidentRegistry(connection)
+        self.health_incidents=HealthIncidentBridge(self.incidents)
         self.usage_guard=SQLiteProviderUsageGuard(
             connection, approval_verifier=usage_approval_verifier,
         )
@@ -124,6 +127,11 @@ class PlatformRuntime:
 
     def check_scheduler_health(self,*,now=None):
         return self.scheduler_health.check(now=now)
+
+    def record_health_incidents(self, business_id: str, *, max_age_seconds=None):
+        """Persist Business-scoped incidents from the latest aggregate health probes."""
+        snapshot = self.check_all_health(max_age_seconds=max_age_seconds)
+        return self.health_incidents.record_snapshot(business_id, snapshot)
 
     def check_all_health(self,*,max_age_seconds=None):
         """Run local probes and return one freshness-aware readiness snapshot."""

@@ -7,6 +7,11 @@ from .model_registry import (
     ModelConfigurationConflict, ModelConfigurationError, ModelConfigurationNotFound,
     ModelConfigurationSnapshot, SQLiteModelConfigurationStore,
 )
+from .model_catalog import (
+    ModelCandidate, ModelCandidateSnapshot, ModelCatalogConflict,
+    ModelCatalogError, ModelCatalogNotFound, ModelSource,
+    SQLiteModelCandidateCatalog,
+)
 from .incidents import (
     HealthIncidentBridge, Incident, IncidentEvent, IncidentSeverity,
     IncidentStatus, SQLiteIncidentRegistry,
@@ -28,6 +33,9 @@ __all__ = [
     "ModelConfigurationConflict", "ModelConfigurationError",
     "ModelConfigurationNotFound", "ModelConfigurationSnapshot",
     "SQLiteModelConfigurationStore",
+    "ModelCandidate", "ModelCandidateSnapshot", "ModelCatalogConflict",
+    "ModelCatalogError", "ModelCatalogNotFound", "ModelSource",
+    "SQLiteModelCandidateCatalog",
     "HealthIncidentBridge", "Incident", "IncidentEvent", "IncidentSeverity",
     "IncidentStatus", "SQLiteIncidentRegistry",
     "GovernedProviderExecutor", "ProviderAccountingFailed",

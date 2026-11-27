@@ -145,9 +145,15 @@ class FoundationApplication:
             raise AccessDeniedError('Authenticated session is missing, expired, revoked or mismatched')
         principal = context.principal
         binding = self.identity_bindings.get(principal.issuer, principal.subject)
-        if (binding is None or not binding.active
-                or binding.principal_id != principal.principal_id
-                or binding.employee_id != principal.employee_id):
+        if (
+            not isinstance(binding, ExternalIdentityBinding)
+            or binding.issuer != principal.issuer
+            or binding.subject != principal.subject
+            or binding.principal_id != principal.principal_id
+            or binding.employee_id != principal.employee_id
+            or not isinstance(binding.active, bool)
+            or not binding.active
+        ):
             raise AccessDeniedError("External identity binding is inactive or no longer matches")
         employee = self.repository.employees.get(principal.employee_id)
         identity = next(

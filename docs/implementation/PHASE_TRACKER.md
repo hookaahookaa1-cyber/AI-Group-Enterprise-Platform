@@ -852,3 +852,9 @@ These are local/reference implementation results, not production acceptance. The
 - Added a Foundation application boundary for incident transitions. It validates an application-issued, unexpired trusted request context, requires active `incident:manage` permission for the exact Business, and derives the actor employee ID from the authenticated context.
 - It rejects in-memory or separate incident databases; the incident register must share the same durable SQLite connection as Foundation.
 - The low-level incident registry remains an infrastructure primitive; API/transport callers must use this Foundation boundary rather than supply actor IDs directly.
+
+
+### Phase 6 — trusted incident action boundary
+
+- PR #131 adds `FoundationApplication.transition_incident_as`: validates a live Foundation-issued context, requires the active Business-scoped `incident:manage` permission and Owner-approved role-permission mapping, derives the actor ID from the authenticated workforce identity, and requires the incident register to share the durable Foundation database.
+- CI: 422 tests passed. Human incident transitions must use this Foundation boundary; direct low-level registry calls are infrastructure-only.

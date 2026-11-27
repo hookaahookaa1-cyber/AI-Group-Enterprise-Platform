@@ -6,7 +6,7 @@ This tracker records actual implementation status. A phase is not complete until
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
 | 1 | Holding Foundation | Accepted by Owner — Gate Closed (2026-11-27) | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
-| 2 | Core Platform Services | In Progress — configuration, durable outbox, idempotency, lease recovery, transactional outbox and one-shot delayed scheduling merged; integrated CI passed | Integration, recovery, idempotency and secrets tests pass |
+| 2 | Core Platform Services | In Progress — configuration, durable outbox, idempotency, lease recovery, transactional outbox, one-shot scheduling and local SQLite backup/restore reference merged; integrated CI passed | Integration, recovery, idempotency and secrets tests pass |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
 | 5 | TIA Outreach & Commercial Analysis | Not Started | Approved outreach controls and commercial analysis accepted |
@@ -466,3 +466,11 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Final corrected-head PR CI [45935363279](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935363279) passed; post-merge main CI [45935381872](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935381872) passed.
 - Events may now be scheduled for a future timezone-aware timestamp and remain unclaimable until due. Pending events can be cancelled before claim.
 - This is a one-shot delayed-dispatch primitive only. Recurring schedules, cron semantics, misfire policies and a background scheduler worker remain open.
+
+
+## Phase 2 — SQLite Backup and Restore Reference
+
+- PR #46, **Phase 2: add SQLite backup and restore reference adapter**, was squash-merged at `9db98d80ad6f83a1b7744f38a9fccd6fe7c33c4e`.
+- PR CI [45935493778](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935493778) passed; post-merge main CI [45935540275](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45935540275) passed.
+- Implemented local SQLite backup/restore via the SQLite backup API, integrity checks, SHA-256 verification, restrictive local permissions, active-transaction rejection, and atomic no-overwrite publication.
+- This is a local reference utility only: no encryption, remote backup, retention, production DR service, or RTO/RPO guarantee.

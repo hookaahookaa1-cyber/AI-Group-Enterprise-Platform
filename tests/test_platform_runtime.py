@@ -118,9 +118,11 @@ class PlatformRuntimeTests(unittest.TestCase):
             self.assertEqual(restored_manifest.integrity_result,"ok")
             reopened=sqlite3.connect(restored_path)
             reopened_repository = HandledRepository(reopened)
+            def reopened_handler(unit_of_work,event):
+                unit_of_work.repository("handled").record(event)
             reopened_runtime=PlatformRuntime(
                 reopened,consumer_name="recovery-test",contracts=registry,
-                handlers={"platform.task":handler},options=RuntimeOptions(base_backoff_seconds=0),
+                handlers={"platform.task":reopened_handler},options=RuntimeOptions(base_backoff_seconds=0),
                 consumer_repositories={"handled":reopened_repository},
             )
             self.assertEqual(reopened_runtime.outbox.get(event.event_id).status,EventStatus.ACKNOWLEDGED)

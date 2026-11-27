@@ -31,6 +31,10 @@ class TaskConcurrencyConflict(TaskRepositoryError):
     pass
 
 
+class TaskScopeChangeRejected(TaskRepositoryError):
+    pass
+
+
 class SQLiteTaskRepository:
     def __init__(self, connection: sqlite3.Connection) -> None:
         if not isinstance(connection, sqlite3.Connection):
@@ -162,17 +166,21 @@ class SQLiteTaskRepository:
             raise ValueError("expected_version must be a positive integer")
         if task.version != expected_version + 1:
             raise ValueError("Updated task version must be exactly expected_version + 1")
+        existing = self.get(task.task_id)
+        if (
+            existing.scope != task.scope
+            or existing.created_by != task.created_by
+        ):
+            raise TaskScopeChangeRejected(
+                "Task scope and creator are immutable after creation"
+            )
         cursor = self._connection.execute(
             """
             UPDATE group_task_records
-               SET group_id = ?, company_id = ?, business_id = ?, status = ?,
-                   version = ?, record_json = ?
+               SET status = ?, version = ?, record_json = ?
              WHERE task_id = ? AND version = ?
             """,
             (
-                task.scope.group_id,
-                task.scope.company_id,
-                task.scope.business_id,
                 AssignmentStatus(task.status).value,
                 task.version,
                 self._serialize(task),

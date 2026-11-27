@@ -381,9 +381,9 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             )
 
 
-class TrustedEvidenceAccessAuditTests(TrustedApplicationIntegrationTests):
+class TrustedEvidenceAccessAuditTests(unittest.TestCase):
     def setUp(self):
-        super().setUp()
+        TrustedApplicationIntegrationTests.setUp(self)
         from group_foundation.application import FoundationApplication
         from group_foundation.evidence import InMemoryEvidenceContentStore
         self.store = InMemoryEvidenceContentStore()

@@ -77,6 +77,39 @@ class TrustedIdentityTests(unittest.TestCase):
         with self.assertRaises(AuthenticationError):
             self.boundary().authenticate("credential")
 
+
+    def test_malformed_provider_claims_are_rejected_as_authentication_errors(self):
+        malformed = (
+            None,
+            "not-verified-claims",
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", "900", 1100,
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", None, "tia-api", 900, 1100,
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", 900, True,
+            ),
+            VerifiedIdentityClaims(
+                "https://issuer.example", "subject-123", "tia-api", 900, 1100, "950",
+            ),
+        )
+        for claims in malformed:
+            boundary = AuthenticationBoundary(
+                StubVerifier(claims=claims), self.store,
+                expected_issuer="https://issuer.example",
+                expected_audience="tia-api", clock=lambda: 1000,
+            )
+            with self.subTest(claims=claims), self.assertRaises(AuthenticationError):
+                boundary.authenticate("credential")
+
+    def test_non_text_credentials_are_rejected_without_attribute_errors(self):
+        boundary = self.boundary()
+        for credential in (None, b"credential", 123):
+            with self.subTest(credential=credential), self.assertRaises(AuthenticationError):
+                boundary.authenticate(credential)
+
     def test_external_subject_and_internal_identity_uniqueness(self):
         with self.assertRaises(ValueError):
             self.store.add(ExternalIdentityBinding(

@@ -43,6 +43,9 @@ class SQLiteSchedulerHealthProbe:
         try:
             db=self.scheduler.db
             db.execute("SELECT 1").fetchone()
+            malformed=db.execute("SELECT COUNT(*) FROM platform_recurring_schedules WHERE enabled=1 AND julianday(next_run_at) IS NULL").fetchone()[0]
+            if malformed:
+                raise ValueError("enabled scheduler state contains an invalid timestamp")
             row=db.execute(
                 "SELECT COUNT(*) AS enabled_count, "
                 "SUM(CASE WHEN next_run_at<=? THEN 1 ELSE 0 END) AS overdue_count, "

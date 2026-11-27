@@ -41,7 +41,8 @@ class PlatformRuntime:
     """
     def __init__(self,connection: sqlite3.Connection,*,consumer_name: str,
                  contracts: EventContractRegistry,handlers: Mapping[str,EventHandler],
-                 options: RuntimeOptions|None=None):
+                 options: RuntimeOptions|None=None,
+                 usage_approval_verifier: Callable | None = None):
         if connection is None or contracts is None:
             raise ValueError("database connection and contract registry are required")
         if not consumer_name or len(consumer_name)>128:
@@ -76,7 +77,9 @@ class PlatformRuntime:
             metrics=self.metrics
         )
         self.backups=SQLiteBackupManager()
-        self.usage_guard=SQLiteProviderUsageGuard(connection)
+        self.usage_guard=SQLiteProviderUsageGuard(
+            connection, approval_verifier=usage_approval_verifier,
+        )
 
     def publish(self,envelope: EventEnvelope,*,idempotency_key: str,available_at=None,commit=True):
         return self.publisher.publish(envelope,idempotency_key=idempotency_key,available_at=available_at,commit=commit)

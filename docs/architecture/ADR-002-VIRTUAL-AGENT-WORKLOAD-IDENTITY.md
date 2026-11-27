@@ -44,6 +44,7 @@ Adopt a **provider-neutral workload identity boundary** for internal agents and 
 - Added Foundation authentication for an Active `virtual_agent` identity, requiring a virtual workforce record and an active assignment matching the exact TIA role and task scope.
 - Added `FoundationAgentCapabilityAuthorizer`, which obtains credentials just in time and asks Foundation to authorize every requested capability against the active permission catalogue, role mapping, individual scoped grant and Owner-reserved approval rules.
 - The Tool Broker now requires a per-call Foundation authorizer. It obtains a fresh single-use workload credential and rechecks current identity, role, scope and permission immediately before every tool adapter invocation; temporary authorization sessions are revoked after the check.
+- Added a runtime composition factory that wires the task worker and Tool Broker to the same Foundation authorizer, preventing accidental omission of the per-call gate in the supported composition path.
 - No production workload verifier, credential issuer, deployed agent, provider or external commercial tool is connected by this code.
 
 ## Consequences

@@ -24,9 +24,6 @@ class FakeFoundation:
         self.resumed.append(session_id)
         return SimpleNamespace(principal=SimpleNamespace(employee_id="employee-owner"))
 
-    def _trusted_employee_id(self, context):
-        return context.principal.employee_id
-
 
 def test_owner_employee_must_be_explicitly_linked_to_enrolled_active_principal():
     foundation = FakeFoundation()

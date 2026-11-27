@@ -110,3 +110,10 @@
 - Misfire policies are explicit: SKIP drops overdue occurrences; COALESCE emits one event for the latest due occurrence; CATCH_UP emits a bounded number and leaves remaining occurrences due for the next tick.
 - Schedule advancement and outbox publication share one SQLite transaction; occurrence idempotency keys are stable per schedule and scheduled timestamp.
 - Schedules can be disabled. This is a manually invoked SQLite reference scheduler, not cron, a daemon, or a distributed scheduler.
+
+
+## Provider-Neutral Runtime Composition Root
+- PlatformRuntime wires one caller-owned SQLite connection into the event outbox, consumer inbox, contract-aware publisher, deterministic worker, recurring scheduler, health probe, metrics registry and local backup utility.
+- Runtime options validate retry, lease and health threshold settings; metrics can be disabled without disabling health checks.
+- The runtime does not own/close the connection, start background threads, expose an HTTP listener, load credentials, select providers or deploy itself.
+- This composition root is an integration boundary for the local reference implementation, not a production service host.

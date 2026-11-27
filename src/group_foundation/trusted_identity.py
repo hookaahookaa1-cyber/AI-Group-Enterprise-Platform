@@ -288,8 +288,11 @@ class AuthenticationBoundary:
         self, verifier: CredentialVerifier, bindings: IdentityBindingStore,
         *, expected_issuer: str, expected_audience: str, clock=None,
     ) -> None:
-        if not expected_issuer.strip() or not expected_audience.strip():
-            raise ValueError("Expected issuer and audience are mandatory")
+        if (
+            not isinstance(expected_issuer, str) or not expected_issuer.strip()
+            or not isinstance(expected_audience, str) or not expected_audience.strip()
+        ):
+            raise ValueError("Expected issuer and audience are mandatory text values")
         self.verifier = verifier
         self.bindings = bindings
         self.expected_issuer = expected_issuer

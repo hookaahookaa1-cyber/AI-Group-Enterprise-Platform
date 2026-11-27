@@ -11,6 +11,7 @@ from dataclasses import replace
 from uuid import uuid4
 
 from group_foundation.repository import AuditEvent
+from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedRequestContext
 
 from tia.companies.models import CounterpartyProfile
@@ -89,10 +90,15 @@ class TIAApplication:
         return request
 
     def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
-        self.foundation.check_business_access_as(
-            context, permission=permission, business_id=business_id,
+        business = self.foundation.repository.businesses.get(business_id)
+        if business is None:
+            self.foundation.check_business_access_as(
+                context, permission=permission, business_id=business_id,
+            )
+        return self._authorize(
+            context, permission,
+            Scope(business.group_id, business.company_id, business.business_id),
         )
-        return context.principal.employee_id
 
     def create_counterparty_as(
         self, context: TrustedRequestContext, item: CounterpartyProfile,

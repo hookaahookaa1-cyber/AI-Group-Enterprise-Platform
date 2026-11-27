@@ -330,3 +330,11 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Integrated PR CI run [45926948617](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926948617) passed on Python 3.12: **155 tests, 0 failures, 0 errors**. Post-merge main CI run [45926987548](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45926987548) also passed with **155 tests, 0 failures, 0 errors**.
 - The framework-neutral request boundary now validates/binds the correlation ID before credential checks and audits missing or blank credentials as generic authentication failures without logging credential material or caller-supplied actor identity.
 - Immediate trusted-context revalidation failures are also recorded as request-boundary denials. Production HTTP middleware and transport controls remain unimplemented; Phase 1 remains In Progress.
+
+
+## Immediate Request-Context Validation Session Cleanup — 2026-11-27
+
+- PR #33, `Phase 1: revoke sessions rejected at initial request validation`, was squash-merged into `main` at `b02479935088b603169622dd5d8f21fcb0b3e5dc`.
+- Integrated PR CI run [45927114944](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45927114944) passed on Python 3.12: **156 tests, 0 failures, 0 errors**. Post-merge main CI run [45927151443](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45927151443) also passed with **156 tests, 0 failures, 0 errors**.
+- If immediate post-authentication request-context validation fails, the application now revokes the newly issued session only when the exact context is proven to have been issued by that application, records the session revocation, and then records the correlation-aware request-boundary denial.
+- This prevents a rejected initial request from leaving an active orphan session. The control remains provider-neutral and process-local; Phase 1 remains In Progress.

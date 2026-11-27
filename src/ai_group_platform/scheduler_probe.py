@@ -62,7 +62,7 @@ class SQLiteSchedulerHealthProbe:
             latency=(monotonic()-started)*1000
             if overdue>=self.critical_overdue:
                 state,reason=HealthState.UNHEALTHY,"SCHEDULER_BACKLOG_CRITICAL"
-            elif overdue>self.warning_overdue or (self.warning_overdue==0 and overdue>0):
+            elif (overdue>=self.warning_overdue if self.warning_overdue>0 else overdue>0):
                 state,reason=HealthState.DEGRADED,"SCHEDULER_BACKLOG_HIGH"
             else:
                 state,reason=HealthState.HEALTHY,None

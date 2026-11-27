@@ -32,7 +32,7 @@ class SQLiteSchedulerHealthProbeTests(unittest.TestCase):
     def test_warning_and_critical_backlog_thresholds(self):
         probe=SQLiteSchedulerHealthProbe(self.scheduler,self.health,warning_overdue=1,critical_overdue=3)
         self.create("one",self.now-timedelta(minutes=1))
-        self.assertEqual(probe.check(now=self.now).snapshot.state,HealthState.HEALTHY)
+        self.assertEqual(probe.check(now=self.now).snapshot.state,HealthState.DEGRADED)
         self.create("two",self.now-timedelta(minutes=2))
         self.assertEqual(probe.check(now=self.now).snapshot.state,HealthState.DEGRADED)
         self.create("three",self.now-timedelta(minutes=3))

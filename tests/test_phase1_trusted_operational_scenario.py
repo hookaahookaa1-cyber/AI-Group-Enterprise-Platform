@@ -66,7 +66,8 @@ class PhaseOneTrustedOperationalScenarioTests(unittest.TestCase):
             )
             seed_app.grant_role_permission(
                 mapping_id="RPM-OPERATOR-READ", role_id="ROLE-OPERATOR",
-                permission="business:read", scope=Scope("G-TRUSTED"),
+                permission="business:read",
+                scope=Scope("G-TRUSTED", "C-TRUSTED", "B-TRUSTED-A"),
                 approved_by="OWNER",
             )
             seed_app.grant_business_access(

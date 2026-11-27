@@ -1,6 +1,6 @@
 # Phase 2 — Core Platform Services Design Baseline
 
-**Status:** In implementation — provider-neutral reference components only.  
+**Status:** Provider-neutral reference implementation complete — awaiting Owner gate acceptance.  
 **Owner authorization:** Phase 2 start approved on 2026-11-27.  
 **Cost boundary:** Zero-Cost; no provider selection, subscription, billing, production deployment, or paid fallback is authorized.
 
@@ -12,7 +12,7 @@
 5. Scheduling: one-shot delayed dispatch plus fixed-interval recurring schedules with explicit SKIP, COALESCE and bounded CATCH_UP misfire policies. Cron expressions and autonomous background execution are not implemented.
 6. Backup and restore: local SQLite reference backup/restore with integrity and checksum verification; no encryption or remote retention.
 7. Observability primitives: in-process health/readiness aggregation and low-cardinality metrics registry; no exporter or alert delivery.
-8. Later slices: service/API layer, recurring scheduler/misfire policy, alert routing, production document storage, and recovery tests.
+8. Remaining production/integration slices: HTTP transport adapter after identity-provider selection, persistent telemetry/exporters and alert routing, production document/object storage, encrypted remote backups, measured recovery objectives, cron/distributed scheduling, and autonomous hosting.
 
 ## Current implementation boundaries
 - SQLite outbox is a development/reference adapter, not a production database decision.
@@ -173,3 +173,19 @@
 - The authorized command facade exposes read-only dead-letter metadata only after a trusted request is bound and the caller has the active platform.dead_letter.read permission for the exact business.
 - The query is filtered by that business ID and returns metadata only; serialized event payloads are not exposed.
 - Replay/requeue, cross-business/global dead-letter listing and state mutation remain unavailable through this facade.
+
+
+## Phase 2 Provider-Neutral Reference Gate — Acceptance Checklist
+
+The following local/reference capabilities are implemented and integrated:
+- Typed environment configuration and redacted secret references; no secret values are stored in the registry.
+- Exact-version event contracts, durable SQLite outbox, transactional consumer inbox, idempotent worker, bounded retries, lease recovery and dead-letter transition.
+- One-shot delayed dispatch and fixed-interval recurring schedules with explicit SKIP, COALESCE and bounded CATCH_UP misfire policies.
+- Local SQLite backup/restore with SHA-256 and integrity verification, plus a file-backed runtime recovery scenario that verifies persisted delivery, inbox and handler effects after restore/reopen.
+- Low-cardinality in-process metrics, outbox/scheduler health probes, freshness-aware unified readiness and bounded failure reason codes.
+- Authenticated, business-scoped command facade for event publication, schedule creation and metadata-only dead-letter inspection. No caller-supplied actor identity is trusted.
+- Latest integrated main CI: 256 tests passed, 0 failures, 0 errors (2026-11-27).
+
+**Explicit exclusions:** no production database, broker, storage, identity provider, secret manager, monitoring provider, HTTP host, background daemon, external alerting, encryption/remote backup policy, production deployment, RTO/RPO commitment or paid service is selected or enabled. The SQLite adapters are reference/development implementations only. Replay/requeue is not exposed.
+
+**Gate decision requested:** Owner acceptance of this provider-neutral reference baseline only. Any production provider selection, paid service, incorporation, deployment, regulated activity or binding commitment requires a separate explicit decision.

@@ -86,22 +86,51 @@ class OfficialModelSourceFetcherTests(unittest.TestCase):
         self.assertEqual(observation.outcome, ObservationOutcome.NOT_MODIFIED)
         self.assertEqual(observation.http_status, 304)
 
-    def test_unexpected_304_is_failed_and_untrusted_hosts_are_never_requested(self):
+    def test_unexpected_304_and_untrusted_hosts_fail_closed(self):
         calls = []
 
-        def transport(url, headers, timeout):
+        def not_modified_transport(url, headers, timeout):
             calls.append(url)
             return 304, {"ETag": '"v1"'}, b""
 
-        fetcher = OfficialModelSourceFetcher(
-            allowed_hosts={"another.example"},
-            transport=transport,
+        allowed_fetcher = OfficialModelSourceFetcher(
+            allowed_hosts={"provider.example"},
+            transport=not_modified_transport,
             clock=lambda: self.now,
         )
-        observation = fetcher(self.source, None)
-        self.assertEqual(observation.outcome, ObservationOutcome.FAILED)
-        self.assertEqual(observation.failure_code, "SOURCE_HOST_NOT_ALLOWLISTED")
-        self.assertEqual(calls, [])
+        unexpected = allowed_fetcher(self.source, None)
+        self.assertEqual(unexpected.outcome, ObservationOutcome.FAILED)
+        self.assertEqual(unexpected.failure_code, "UNEXPECTED_NOT_MODIFIED")
+
+        untrusted_fetcher = OfficialModelSourceFetcher(
+            allowed_hosts={"another.example"},
+            transport=not_modified_transport,
+            clock=lambda: self.now,
+        )
+        untrusted = untrusted_fetcher(self.source, None)
+        self.assertEqual(untrusted.outcome, ObservationOutcome.FAILED)
+        self.assertEqual(untrusted.failure_code, "SOURCE_HOST_NOT_ALLOWLISTED")
+        self.assertEqual(calls, [self.source.url])
+
+    def test_disabled_sources_cannot_be_fetched(self):
+        disabled = ModelResearchSource(
+            source_id=self.source.source_id,
+            provider_id=self.source.provider_id,
+            label=self.source.label,
+            url=self.source.url,
+            publisher=self.source.publisher,
+            source_kind=self.source.source_kind,
+            check_interval_seconds=self.source.check_interval_seconds,
+            freshness_ttl_seconds=self.source.freshness_ttl_seconds,
+            enabled=False,
+        )
+        fetcher = OfficialModelSourceFetcher(
+            allowed_hosts={"provider.example"},
+            transport=lambda url, headers, timeout: (200, {"Content-Type": "text/plain"}, b"ok"),
+            clock=lambda: self.now,
+        )
+        with self.assertRaises(ValueError):
+            fetcher(disabled, None)
 
     def test_non_success_status_unsupported_content_and_oversize_fail_closed(self):
         cases = [

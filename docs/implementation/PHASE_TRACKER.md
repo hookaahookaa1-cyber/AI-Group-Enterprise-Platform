@@ -284,3 +284,14 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Added regression tests for parent-directory symlinks escaping the configured evidence root, final-file symlinks used for reads/deletes, and writes targeting an existing final symlink. Rejection tests verify external target bytes remain unchanged.
 - This verifies the tested symlink cases only. The current path-based adapter still requires a separate race-resistant filesystem-operation design and verification for TOCTOU conditions; PR #26 does not establish that such races are eliminated.
 - The adapter remains local/reference storage, not production storage. Phase 1 remains In Progress and is not Owner-gate accepted.
+
+
+## Evidence Store Descriptor-Relative Security Hardening — 2026-11-27
+
+- PR #28, `Phase 1: harden evidence storage against symlink and path races`, was squash-merged into `main` at `e067a42f14c4968571c8a51e64db02f27da171e2`.
+- Integrated PR CI run [45925747793](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45925747793) passed on Python 3.12: **145 tests, 0 failures, 0 errors**. Post-merge main CI run [45925789202](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45925789202) also passed with **145 tests, 0 failures, 0 errors**.
+- The local/reference filesystem adapter now uses POSIX directory descriptors, `O_NOFOLLOW`, private service-owned directories, trusted ancestor validation, exclusive temporary files and atomic no-overwrite hard-link publication. It fails closed when required primitives are unavailable.
+- Regression coverage includes nested/final symlinks, directory-path substitution after opening, concurrent publication, path-key validation, private directory/root-parent checks and descriptor lifecycle.
+- Approval evidence request binding and uploader ownership are checked before live content reads. Missing or unsafe stored bytes now produce `INTEGRITY_FAILED` and an audit result. Non-uploaders are denied and audited; the enrolled Owner retains access.
+- Security boundary: processes running as the same service OS user remain within the storage trust boundary. This adapter is not production storage and does not provide encryption/key management, malware scanning, content-type detection, approved retention, backup/restore or production monitoring.
+- Phase 1 remains **In Progress** and is not Owner-gate accepted. Production identity provider/middleware, Owner enrollment/MFA, Telegram pairing, production database/content storage, retention policy and operational acceptance remain open.

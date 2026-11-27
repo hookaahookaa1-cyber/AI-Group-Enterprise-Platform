@@ -1,0 +1,243 @@
+import sqlite3
+import unittest
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+from ai_group_platform.usage import (
+    PaidUsageNotApproved,
+    ProviderUsagePolicy,
+    SQLiteProviderUsageGuard,
+    UsageBudgetExceeded,
+    UsageControlError,
+    UsageIdempotencyConflict,
+    UsagePolicyNotFound,
+    UsageQuotaExceeded,
+    UsageReservationNotFound,
+    UsageReservationStatus,
+)
+
+
+class ProviderUsageGuardTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:")
+        self.guard = SQLiteProviderUsageGuard(self.connection)
+        self.start = datetime(2026, 11, 27, 0, 0, tzinfo=timezone.utc)
+        self.end = self.start + timedelta(days=1)
+        self.now = self.start + timedelta(hours=2)
+        self.free_policy = ProviderUsagePolicy(
+            policy_id="POLICY-SEARCH-FREE",
+            business_id="BUS-001",
+            provider_id="SEARCH-01",
+            service_id="company-search",
+            window_start=self.start,
+            window_end=self.end,
+            unit_limit=5,
+            spend_limit=Decimal("0"),
+        )
+        self.guard.add_policy(self.free_policy)
+
+    def tearDown(self):
+        self.connection.close()
+
+    def paid_policy(self, *, policy_id="POLICY-AI-PAID", business_id="BUS-001",
+                    unit_limit=10, spend_limit="10.00"):
+        return ProviderUsagePolicy(
+            policy_id=policy_id,
+            business_id=business_id,
+            provider_id="AI-01",
+            service_id="classification",
+            window_start=self.start,
+            window_end=self.end,
+            unit_limit=unit_limit,
+            spend_limit=Decimal(spend_limit),
+            currency="USD",
+            paid_usage_approved=True,
+            approval_reference="OWNER-APPROVAL-001",
+        )
+
+    def reserve(self, *, policy_id="POLICY-SEARCH-FREE", business_id="BUS-001",
+                key="job-001", units=1, cost="0", currency="USD", reservation_id="RSV-001"):
+        return self.guard.reserve(
+            policy_id=policy_id,
+            business_id=business_id,
+            idempotency_key=key,
+            units=units,
+            reserved_cost=Decimal(cost),
+            currency=currency,
+            occurred_at=self.now,
+            reservation_id=reservation_id,
+        )
+
+    def test_free_tier_reservation_and_settlement_update_snapshot(self):
+        item = self.reserve(units=2, key="search:job:1", reservation_id="RSV-FREE-001")
+        self.assertEqual(item.status, UsageReservationStatus.RESERVED)
+        settled = self.guard.settle(
+            item.reservation_id,
+            business_id="BUS-001",
+            actual_units=2,
+            actual_cost=Decimal("0"),
+            settled_at=self.now + timedelta(minutes=1),
+        )
+        self.assertEqual(settled.status, UsageReservationStatus.SETTLED)
+        snapshot = self.guard.snapshot("POLICY-SEARCH-FREE", business_id="BUS-001")
+        self.assertEqual(snapshot.units_committed, 2)
+        self.assertEqual(snapshot.units_remaining, 3)
+        self.assertEqual(snapshot.spend_committed, Decimal("0"))
+        self.assertEqual(snapshot.spend_remaining, Decimal("0"))
+
+    def test_paid_usage_is_denied_without_explicit_approval(self):
+        policy = ProviderUsagePolicy(
+            policy_id="POLICY-NO-PAID",
+            business_id="BUS-001",
+            provider_id="AI-01",
+            service_id="summarization",
+            window_start=self.start,
+            window_end=self.end,
+            unit_limit=10,
+            spend_limit=Decimal("10"),
+        )
+        self.guard.add_policy(policy)
+        with self.assertRaises(PaidUsageNotApproved):
+            self.reserve(
+                policy_id=policy.policy_id,
+                key="paid:attempt:1",
+                units=1,
+                cost="0.01",
+                reservation_id="RSV-DENIED-001",
+            )
+
+    def test_paid_policy_requires_approval_reference(self):
+        with self.assertRaises(ValueError):
+            ProviderUsagePolicy(
+                policy_id="POLICY-INVALID-PAID",
+                business_id="BUS-001",
+                provider_id="AI-01",
+                service_id="summarization",
+                window_start=self.start,
+                window_end=self.end,
+                unit_limit=10,
+                spend_limit=Decimal("10"),
+                paid_usage_approved=True,
+            )
+
+    def test_approved_paid_usage_is_bounded_and_decimal_exact(self):
+        policy = self.paid_policy(spend_limit="0.30")
+        self.guard.add_policy(policy)
+        item = self.reserve(
+            policy_id=policy.policy_id,
+            key="ai:job:1",
+            units=2,
+            cost="0.10",
+            reservation_id="RSV-PAID-001",
+        )
+        self.guard.settle(
+            item.reservation_id,
+            business_id="BUS-001",
+            actual_units=2,
+            actual_cost=Decimal("0.07"),
+            settled_at=self.now + timedelta(minutes=1),
+        )
+        second = self.reserve(
+            policy_id=policy.policy_id,
+            key="ai:job:2",
+            units=2,
+            cost="0.20",
+            reservation_id="RSV-PAID-002",
+        )
+        snapshot = self.guard.snapshot(policy.policy_id, business_id="BUS-001")
+        self.assertEqual(snapshot.spend_committed, Decimal("0.27"))
+        self.assertEqual(snapshot.spend_remaining, Decimal("0.03"))
+        self.assertEqual(second.reserved_cost, Decimal("0.20"))
+        with self.assertRaises(UsageBudgetExceeded):
+            self.reserve(
+                policy_id=policy.policy_id,
+                key="ai:job:3",
+                units=1,
+                cost="0.04",
+                reservation_id="RSV-PAID-003",
+            )
+
+    def test_unit_quota_is_enforced_before_new_reservation(self):
+        self.reserve(units=4, key="search:large", reservation_id="RSV-QUOTA-001")
+        with self.assertRaises(UsageQuotaExceeded):
+            self.reserve(units=2, key="search:overflow", reservation_id="RSV-QUOTA-002")
+
+    def test_reservation_is_idempotent_and_payload_conflicts_are_rejected(self):
+        first = self.reserve(key="same-job", units=2, reservation_id="RSV-IDEMPOTENT-001")
+        again = self.reserve(key="same-job", units=2, reservation_id="RSV-IDEMPOTENT-999")
+        self.assertEqual(again, first)
+        with self.assertRaises(UsageIdempotencyConflict):
+            self.reserve(key="same-job", units=3, reservation_id="RSV-IDEMPOTENT-002")
+
+    def test_release_returns_reserved_quota_and_cannot_release_settled_usage(self):
+        item = self.reserve(units=5, key="search:release", reservation_id="RSV-RELEASE-001")
+        self.assertTrue(self.guard.release(item.reservation_id, business_id="BUS-001"))
+        self.assertFalse(self.guard.release(item.reservation_id, business_id="BUS-001"))
+        self.assertEqual(
+            self.guard.snapshot("POLICY-SEARCH-FREE", business_id="BUS-001").units_committed,
+            0,
+        )
+        settled = self.reserve(key="search:settle", reservation_id="RSV-SETTLE-001")
+        self.guard.settle(
+            settled.reservation_id,
+            business_id="BUS-001",
+            actual_units=1,
+            actual_cost=Decimal("0"),
+            settled_at=self.now,
+        )
+        self.assertFalse(self.guard.release(settled.reservation_id, business_id="BUS-001"))
+
+    def test_settlement_cannot_exceed_reserved_units_or_cost(self):
+        item = self.reserve(units=2, key="search:settle-limit", reservation_id="RSV-LIMIT-001")
+        with self.assertRaises(UsageControlError):
+            self.guard.settle(
+                item.reservation_id,
+                business_id="BUS-001",
+                actual_units=3,
+                actual_cost=Decimal("0"),
+                settled_at=self.now,
+            )
+
+    def test_business_scope_isolation_applies_to_policy_and_reservation_reads(self):
+        item = self.reserve(key="search:private", reservation_id="RSV-SCOPE-001")
+        with self.assertRaises(UsagePolicyNotFound):
+            self.guard.get_policy("POLICY-SEARCH-FREE", business_id="BUS-OTHER")
+        with self.assertRaises(UsageReservationNotFound):
+            self.guard.get_reservation(item.reservation_id, business_id="BUS-OTHER")
+        with self.assertRaises(UsageReservationNotFound):
+            self.guard.release(item.reservation_id, business_id="BUS-OTHER")
+
+    def test_inactive_and_out_of_window_policies_fail_closed(self):
+        inactive = ProviderUsagePolicy(
+            policy_id="POLICY-INACTIVE",
+            business_id="BUS-001",
+            provider_id="SEARCH-02",
+            service_id="company-search",
+            window_start=self.start,
+            window_end=self.end,
+            unit_limit=5,
+            spend_limit=Decimal("0"),
+            active=False,
+        )
+        self.guard.add_policy(inactive)
+        with self.assertRaises(UsageControlError):
+            self.reserve(policy_id=inactive.policy_id, key="inactive", reservation_id="RSV-INACTIVE")
+        with self.assertRaises(UsageControlError):
+            self.guard.reserve(
+                policy_id="POLICY-SEARCH-FREE",
+                business_id="BUS-001",
+                idempotency_key="outside-window",
+                units=1,
+                reserved_cost=Decimal("0"),
+                currency="USD",
+                occurred_at=self.end,
+                reservation_id="RSV-OUTSIDE",
+            )
+
+    def test_currency_must_match_policy(self):
+        with self.assertRaises(UsageControlError):
+            self.reserve(currency="EUR", key="wrong-currency", reservation_id="RSV-CURRENCY")
+
+
+if __name__ == "__main__":
+    unittest.main()

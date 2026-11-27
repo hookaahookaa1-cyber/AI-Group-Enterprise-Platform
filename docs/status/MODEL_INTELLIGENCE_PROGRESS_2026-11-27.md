@@ -17,7 +17,9 @@ The model-intelligence foundation has advanced from isolated services and a read
 - Its final-head Phase 1 Foundation Tests workflow run `46052029990` completed successfully.
 - PR #168, **scheduled official model research source checks**, was merged by squash at `c7f2db01718ea94b256f5f9293a9f746e8234645`.
 - Its Phase 1 Foundation Tests workflow run `46052262137` completed successfully.
-- The current `main` SHA at report preparation time is `c7f2db01718ea94b256f5f9293a9f746e8234645`. No post-merge workflow runs were returned for these merge commits, so this report claims the stated PR CI results only.
+- PR #174, **bootstrap official model research sources and schedules**, was merged by squash at `e0bc1fe128c4eef7f6d9ac6926a19a156713670a`; Phase 1 workflow `46053284875` completed successfully.
+- PR #175, **supervised one-shot model research runner**, was merged by squash at `08db27975c21e04a3e1307d64e50faa7050c60f4`; Phase 1 workflow `46053433650` completed successfully, running 575 tests.
+- The current `main` SHA at report preparation time is `08db27975c21e04a3e1307d64e50faa7050c60f4`. No post-merge workflow runs were returned for these merge commits, so this report claims the stated PR CI results only.
 
 ## What is now present
 
@@ -32,6 +34,9 @@ The model-intelligence foundation has advanced from isolated services and a read
 9. A real Foundation + SQLite integration test proving that an active Owner session is accepted and a revoked session is rejected.
 10. A versioned official-source registry with append-only source definitions and observation history, including source publisher/URL, check and retrieval timestamps, HTTP outcome, ETag/Last-Modified, content hash, source revision, normalized facts, and freshness state.
 11. Event-driven source-check scheduling helpers using the existing recurring scheduler, outbox, worker, and inbox. Observation writes join the inbox transaction so the observation and processed-event marker commit atomically.
+12. A reviewed official-source allowlist for Google, OpenAI, and Anthropic model/pricing documentation, with an HTTPS-only bounded fetcher, exact host allowlist, conditional GET, response-size ceiling, and hash-only content provenance.
+13. An explicit runtime bootstrap that seeds six official source definitions and creates idempotent schedules without initiating network requests.
+14. A one-shot `ai-group-model-research` CLI entry point. Actual HTTP checks require both `--execute` and `AI_GROUP_MODEL_RESEARCH_ENABLED=true`; the command exits after one bounded cycle and does not create a background loop.
 
 ## Important boundaries and caveats
 
@@ -39,6 +44,9 @@ The model-intelligence foundation has advanced from isolated services and a read
 - The session guard now uses public `resume_session`; the dedicated test verifies active-session acceptance and revocation rejection. Full composed-app integration coverage remains incomplete.
 - Owner identity validation currently expects Foundation's repository identities to be a dictionary and its repository connection to be the exact same SQLite connection object as the platform runtime. Confirm this against the production composition contract before wiring a deployed service.
 - The dashboard is a source/build artifact, not a deployed production dashboard.
+- Official-source fetcher tests use injected fake transports. No live external model-source fetch has been executed by CI or against a production database.
+- The one-shot runner is a packaged entry point, not an installed OS scheduler or supervised production process. No recurring source monitoring is currently running.
+- Source pages are currently hashed and their metadata/freshness is recorded; page bodies are not persisted or parsed into model-candidate updates. Catalogue promotion remains a separate manual/reviewed action.
 - Existing evaluation cases are synthetic. Their scores are not independent real-world truth.
 - Recommendations are advisory only and do not change routes or activate providers.
 - Catalogue entries must remain evidence-backed. Unknown prices, context windows, capabilities, limits, privacy and region fields must remain unknown rather than inferred.
@@ -75,7 +83,7 @@ The model-intelligence foundation has advanced from isolated services and a read
 
 ## Recommended next implementation slice
 
-Continue with **P0 full Owner-composition integration tests**, then wire the source registry and scheduled handler into a supervised runner and add a minimal official-source allowlist. Keep provider activation, confidential-data eligibility, and paid usage as separate approval gates.
+Continue with **Owner review of proposed ADR-006** for the AI Intelligence & Model Operations domain. In parallel, the next technical slice is controlled non-production validation of the one-shot official-source runner, followed by bounded parsers and an Owner-only source freshness view. Keep recurring execution, provider activation, confidential-data eligibility, and paid usage behind explicit approval gates.
 
 ## Status vocabulary
 

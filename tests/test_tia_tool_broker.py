@@ -20,13 +20,16 @@ from tia.agents.tool_broker import (
 
 
 class FakeToolAdapter:
-    def __init__(self, result_contract, *, wrong_contract=False):
+    def __init__(self, result_contract, *, wrong_contract=False, fail=False):
         self.result_contract = result_contract
         self.wrong_contract = wrong_contract
+        self.fail = fail
         self.calls = []
 
     async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
         self.calls.append((dict(payload), scope, correlation_id, idempotency_key))
+        if self.fail:
+            raise TimeoutError("provider response timed out")
         return ToolCallResult(
             tool_id="tool-under-test",
             output_contract="WrongContract" if self.wrong_contract else self.result_contract,
@@ -46,11 +49,14 @@ class FakeApprover:
 
 
 class FakeAudit:
-    def __init__(self):
+    def __init__(self, *, fail_outcome=None):
         self.events = []
+        self.fail_outcome = fail_outcome
 
     async def record_attempt(self, **event):
         self.events.append(event)
+        if event["outcome"] == self.fail_outcome:
+            raise RuntimeError("audit store unavailable")
 
 
 class ToolBrokerTests(unittest.TestCase):
@@ -145,6 +151,24 @@ class ToolBrokerTests(unittest.TestCase):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="dispatch-1", approval_ref="WRONG-APPROVAL"))
         self.assertEqual(adapter.calls, [])
         self.assertEqual(audit.events, [])
+
+    def test_adapter_timeout_is_recorded_as_unknown_side_effect_outcome(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE)
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet", fail=True), FakeAudit()
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, audit_sink=audit)
+        with self.assertRaises(TimeoutError):
+            asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="write-2"))
+        self.assertEqual([event["outcome"] for event in audit.events], ["started", "outcome_unknown"])
+
+    def test_final_audit_failure_after_tool_execution_requires_reconciliation(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE)
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit(fail_outcome="completed")
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, audit_sink=audit)
+        with self.assertRaisesRegex(ToolBrokerError, "reconciliation is required"):
+            asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="write-3"))
+        self.assertEqual(len(adapter.calls), 1)
 
     def test_external_tool_must_declare_human_approval(self):
         with self.assertRaisesRegex(ValueError, "must require human approval"):

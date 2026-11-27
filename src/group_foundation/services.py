@@ -157,9 +157,13 @@ class IdentityLifecycleService:
         IdentityStatus.REVOKED: set(),
     }
 
-    def __init__(self, repository: RegistryRepository, owner_id: str = "OWNER") -> None:
+    def __init__(
+        self, repository: RegistryRepository, owner_id: str = "OWNER",
+        evidence_integrity_verifier: Callable[[str], bool] | None = None,
+    ) -> None:
         self.repository = repository
         self.owner_id = owner_id
+        self.evidence_integrity_verifier = evidence_integrity_verifier
 
     def transition(self, identity_id: str, *, target: IdentityStatus | str,
                    actor_id: str, reason: str = "") -> PrincipalIdentity:
@@ -568,6 +572,12 @@ class AccessController:
                 raise RecordNotFoundError("Registered evidence reference does not exist")
             if EvidenceStatus(evidence.status) != EvidenceStatus.INTEGRITY_VERIFIED:
                 raise AccessDeniedError("Registered evidence must pass integrity verification before workflow progression")
+            if self.evidence_integrity_verifier is None:
+                raise AccessDeniedError("Live evidence integrity verification is unavailable")
+            # Re-read the bytes and compare their digest at every workflow gate;
+            # a previously verified status is not sufficient if content changed later.
+            if not self.evidence_integrity_verifier(evidence.evidence_id):
+                raise AccessDeniedError("Evidence content no longer matches its registered integrity digest")
             if evidence.resource_type != "approval_request" or evidence.resource_id != request.request_id:
                 raise AccessDeniedError("Evidence is not bound to this approval request")
             if evidence.uploaded_by != request.requester_id:
@@ -589,6 +599,8 @@ class AccessController:
             raise RecordNotFoundError("Registered evidence reference does not exist")
         if EvidenceStatus(evidence.status) != EvidenceStatus.INTEGRITY_VERIFIED:
             raise AccessDeniedError("Evidence must pass integrity verification before attachment")
+        if self.evidence_integrity_verifier is None or not self.evidence_integrity_verifier(evidence.evidence_id):
+            raise AccessDeniedError("Evidence content must pass a live integrity check before attachment")
         if evidence.resource_type != "approval_request" or evidence.resource_id != request_id:
             raise AccessDeniedError("Evidence is not registered against this approval request")
         if evidence.uploaded_by != actor_id:

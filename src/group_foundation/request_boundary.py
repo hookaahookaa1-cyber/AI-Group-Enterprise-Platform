@@ -52,34 +52,54 @@ class RequestAuthenticationGuard:
         Credentials are passed through, never copied into the envelope, audit
         metadata, exception text, or correlation identifier.
         """
-        if not isinstance(credential, str) or not credential.strip():
-            raise AccessDeniedError("A valid authentication credential is required")
         request_id = correlation_id if correlation_id is not None else uuid4().hex
         if not isinstance(request_id, str) or not _CORRELATION_PATTERN.fullmatch(request_id):
             raise ValueError("Correlation ID must be 1-128 safe ASCII characters")
-        # Authentication itself emits audit events, so bind correlation before
-        # invoking the application boundary. The same ID then follows the full
-        # request lifecycle, including successful and failed authentication.
+        # Bind correlation before validating credentials so even an empty
+        # credential attempt is represented in the security audit trail.
         with correlation_context(request_id):
+            if not isinstance(credential, str) or not credential.strip():
+                self._audit_authentication_failure(request_id)
+                raise AccessDeniedError("A valid authentication credential is required")
             context = self._application.authenticate(credential)
             # Validate immediately; downstream handlers must revalidate within bind().
-            self._application._trusted_employee_id(context)
+            try:
+                self._application._trusted_employee_id(context)
+            except AccessDeniedError:
+                self._audit_request_denial(request_id)
+                raise
         return AuthenticatedRequest(context=context, correlation_id=request_id)
 
-    def _audit_denial(self, request: AuthenticatedRequest) -> None:
+    def _audit_authentication_failure(self, correlation_id: str) -> None:
+        """Audit a missing credential without recording any caller-supplied secret."""
+        repository = getattr(self._application, "repository", None)
+        if repository is None:
+            return
+        from .repository import AuditEvent
+        repository.append_audit(AuditEvent(
+            event_id=f"audit:authentication:missing:{uuid4().hex}",
+            actor_id="SYSTEM", action="identity.authentication.failure",
+            resource_type="authentication_attempt", resource_id="credential_attempt",
+            scope_key="identity", outcome="denied", reason="Credential is required",
+        ))
+
+    def _audit_request_denial(self, correlation_id: str) -> None:
         """Record a generic boundary denial without trusting caller identity or error text."""
         repository = getattr(self._application, "repository", None)
         if repository is None:
             return
         from .repository import AuditEvent
+        repository.append_audit(AuditEvent(
+            event_id=f"audit:request-boundary:denied:{uuid4().hex}",
+            actor_id="SYSTEM", action="request.authentication_boundary.denied",
+            resource_type="authenticated_request", resource_id=correlation_id,
+            scope_key="identity", outcome="denied",
+            reason="Trusted request context or session validation failed",
+        ))
+
+    def _audit_denial(self, request: AuthenticatedRequest) -> None:
         with correlation_context(request.correlation_id):
-            repository.append_audit(AuditEvent(
-                event_id=f"audit:request-boundary:denied:{uuid4().hex}",
-                actor_id="SYSTEM", action="request.authentication_boundary.denied",
-                resource_type="authenticated_request", resource_id=request.correlation_id,
-                scope_key="identity", outcome="denied",
-                reason="Trusted request context or session validation failed",
-            ))
+            self._audit_request_denial(request.correlation_id)
 
     def require_context(self, request: AuthenticatedRequest) -> TrustedRequestContext:
         """Revalidate request provenance, expiry, session, binding and workforce state."""

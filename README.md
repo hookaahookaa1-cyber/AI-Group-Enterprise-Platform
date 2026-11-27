@@ -96,4 +96,15 @@ The repository now contains the seven-role, nine-skill design baseline, provider
 - [PR #178](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/178) — [CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46056636803) — [post-merge CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46056725632)
 - [PR #179](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/179) — [CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46057068168) — [post-merge CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46057143416)
 
-These are local/reference capabilities, not production agent operation. No model provider or production queue is connected; Foundation-backed virtual-agent identity/authorization composition, production persistence, structured evidence validation, provider adapters and real-output evaluation remain Phase 6 work.
+These are local/reference capabilities, not production agent operation. No model provider or production queue is connected; production workload credentials, live identity/grant provisioning, production persistence, structured evidence validation, provider adapters and real-output evaluation remain Phase 6 work.
+
+
+## Foundation-Backed TIA Runtime Security — 2026-11-27
+
+Owner approved ADR-002's provider-neutral workload identity design. PRs #182–#184 are merged, and their PR CI plus post-merge CI passed:
+
+- [PR #182](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/182) — [PR CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46058311427) — [post-merge CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46058370200): bounded, replay-protected workload credentials; Foundation validation of virtual-agent identity, role and exact scope; capability authorization.
+- [PR #183](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/183) — [PR CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46058924568) — [post-merge CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46058992255): mandatory per-call Foundation authorization in the Tool Broker.
+- [PR #184](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/184) — [PR CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46059204686) — [post-merge CI](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46059274848): composition factory wiring worker and Tool Broker through the same Foundation authorizer.
+
+The latest post-merge main CI run passed **600 tests**. These are verified repository/reference capabilities only: no production credential issuer, live agent identities/grants, model provider, production queue/database, external tools, outreach or deployment is active.

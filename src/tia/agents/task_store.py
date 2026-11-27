@@ -268,6 +268,34 @@ class SQLiteAgentTaskStore:
             self.db.rollback()
             raise
 
+
+    def renew(self, task_id: str, claim_token: str, *, now: datetime | None = None) -> datetime:
+        """Extend a live lease, never beyond the task's own deadline."""
+        instant = now or datetime.now(timezone.utc)
+        row = self.db.execute(
+            "SELECT task_json,state,claim_token,lease_expires_at FROM tia_agent_tasks WHERE task_id=?",
+            (task_id,),
+        ).fetchone()
+        if row is None or row["state"] != StoredTaskState.IN_PROGRESS.value or row["claim_token"] != claim_token:
+            raise AgentTaskLeaseError("task lease is not owned by this worker")
+        now_text = _timestamp(instant)
+        if row["lease_expires_at"] <= now_text:
+            raise AgentTaskLeaseError("task lease has expired")
+        task = _decode_task(row["task_json"])
+        expiry = min(instant + timedelta(seconds=self.lease_seconds), task.deadline_at)
+        if expiry <= instant:
+            raise AgentTaskLeaseError("task deadline has expired")
+        cursor = self.db.execute(
+            """UPDATE tia_agent_tasks SET lease_expires_at=?,updated_at=?
+            WHERE task_id=? AND state=? AND claim_token=? AND lease_expires_at>?""",
+            (_timestamp(expiry), now_text, task_id, StoredTaskState.IN_PROGRESS.value,
+             claim_token, now_text),
+        )
+        self.db.commit()
+        if cursor.rowcount != 1:
+            raise AgentTaskLeaseError("task lease changed before renewal")
+        return expiry
+
     def complete(
         self, task_id: str, claim_token: str, result: AgentTaskResult, *,
         now: datetime | None = None,

@@ -8,7 +8,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
-import hashlib
 import json
 import re
 import sqlite3
@@ -73,6 +72,8 @@ class ModelResearchSource:
     def __post_init__(self) -> None:
         for name in ("source_id", "provider_id", "label", "publisher", "source_kind"):
             _required_text(getattr(self, name), name, 160 if name in {"source_id", "provider_id"} else 200)
+        if self.source_kind not in {"model_catalog", "pricing", "release_notes", "policy", "quota", "status"}:
+            raise ValueError("source_kind must identify an approved research source category")
         parsed = urlparse(self.url)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError("source URL must be an absolute HTTPS URL without embedded credentials")

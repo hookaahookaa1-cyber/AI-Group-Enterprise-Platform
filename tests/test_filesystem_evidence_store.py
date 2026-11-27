@@ -25,7 +25,7 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
     def test_rejects_absolute_traversal_and_windows_paths(self):
         with tempfile.TemporaryDirectory() as directory:
             store = FileSystemEvidenceContentStore(directory)
-            for key in ("../outside", "/tmp/outside", "evidence/../../outside", r"evidence\\outside"):
+            for key in ("../outside", "/tmp/outside", "evidence/../../outside", r"evidence\\outside", ".", "./", "evidence/"):
                 with self.subTest(key=key), self.assertRaises(InvalidRecordError):
                     store.put(key, b"bytes")
 

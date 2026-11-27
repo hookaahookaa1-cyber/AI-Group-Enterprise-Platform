@@ -1,10 +1,11 @@
 """Validated event publication facade joining contracts and the durable outbox."""
 from .contracts import EventContractRegistry
-from .events import EventEnvelope,SQLiteEventOutbox
+from .events import EventEnvelope
+from .ports import EventOutboxPort
 
 class ContractAwarePublisher:
     """Rejects unregistered or invalid event payloads before outbox persistence."""
-    def __init__(self,registry: EventContractRegistry,outbox: SQLiteEventOutbox):
+    def __init__(self,registry: EventContractRegistry,outbox: EventOutboxPort):
         if registry is None or outbox is None: raise ValueError("registry and outbox are required")
         self.registry=registry
         self.outbox=outbox

@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from ai_group_platform.usage import PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard
 from group_foundation.models import ApprovalRequestStatus
-from group_foundation.repository import ApprovalRequest, InMemoryRegistryRepository
+from group_foundation.repository import ApprovalRecord, ApprovalRequest, InMemoryRegistryRepository
 from group_foundation.usage_approval import (
     FoundationProviderUsageApprovalVerifier,
     provider_usage_approval_action,
@@ -34,7 +34,15 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
             approver_id="OWNER-001",
         )
         values.update(overrides)
-        self.repository.add_approval_request(ApprovalRequest(**values))
+        request = ApprovalRequest(**values)
+        self.repository.add_approval_request(request)
+        if request.status == ApprovalRequestStatus.APPROVED and request.approver_id:
+            self.repository.add_approval(ApprovalRecord(
+                approval_id=f"approval:{request.request_id}", action=request.action,
+                scope_key=request.scope_key, approver_id=request.approver_id,
+                approved=True, preparer_id=request.preparer_id,
+                reviewer_id=request.reviewer_id,
+            ))
 
     def test_approved_owner_request_authorizes_matching_business_provider_and_service(self):
         self.add_request()

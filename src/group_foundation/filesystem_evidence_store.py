@@ -114,10 +114,14 @@ class FileSystemEvidenceContentStore:
         try:
             for part in parts[:-1]:
                 if create:
+                    created = False
                     try:
                         os.mkdir(part, 0o700, dir_fd=current_fd)
+                        created = True
                     except FileExistsError:
                         pass
+                    if created:
+                        os.fsync(current_fd)
                 try:
                     next_fd = os.open(
                         part,

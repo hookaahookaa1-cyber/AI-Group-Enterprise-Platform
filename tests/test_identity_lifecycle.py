@@ -73,6 +73,10 @@ class IdentityLifecycleTests(unittest.TestCase):
             self.repository.close()
 
     def test_planned_and_provisioned_identities_cannot_receive_or_use_grants(self):
+        self.app.grant_role_permission(
+            mapping_id="RPM-EMP-X-READ", role_id="ROLE-X",
+            permission="business:read", scope=Scope("G-1"), approved_by="OWNER",
+        )
         # A stale grant must not become usable merely because an identity record
         # exists in a non-active lifecycle state.
         self.repository.add_grant(PermissionGrant(

@@ -12,7 +12,7 @@ from group_foundation.models import (
 )
 from group_foundation.repository import InMemoryRegistryRepository, ScopedPermissionGrant
 from group_foundation.trusted_identity import (
-    ExternalIdentityBinding, VerifiedIdentityClaims,
+    ExternalIdentityBinding, VerifiedIdentityClaims, SQLiteWorkloadCredentialReplayStore,
 )
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
@@ -133,7 +133,7 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
     def test_workload_credential_lifetime_is_bounded(self):
         from group_foundation.trusted_identity import (
             InMemoryIdentityBindingStore, InMemoryWorkloadCredentialReplayStore,
-            SQLiteWorkloadCredentialReplayStore, WorkloadIdentityBoundary, AuthenticationError,
+            WorkloadIdentityBoundary, AuthenticationError,
         )
         bindings = InMemoryIdentityBindingStore()
         bindings.add(ExternalIdentityBinding(

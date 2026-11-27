@@ -99,6 +99,20 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(stored.attempts, 2)
         self.assertEqual(stored.last_error, "MODEL_TIMEOUT")
 
+    def test_task_attempt_limit_caps_store_retry_policy(self):
+        limited = AgentTaskEnvelope(
+            task_id="TASK-LIMIT", role_id=self.task.role_id, scope=self.task.scope,
+            correlation_id=self.task.correlation_id, request_id=self.task.request_id,
+            input_contract=self.task.input_contract, input_payload=dict(self.task.input_payload),
+            expected_output_contract=self.task.expected_output_contract,
+            idempotency_key="limited-task", created_at=self.now,
+            deadline_at=self.task.deadline_at, attempt_limit=1,
+            requested_capabilities=self.task.requested_capabilities,
+        )
+        self.store.enqueue(limited, now=self.now)
+        lease = self.store.claim(now=self.now)[0]
+        self.assertEqual(self.store.retry(limited.task_id, lease.claim_token, error_code="FAILED", now=self.now + timedelta(seconds=1)), StoredTaskState.DEAD_LETTER)
+
     def test_expired_task_deadline_is_not_executed(self):
         self.store.enqueue(self.task, now=self.now)
         leases = self.store.claim(now=self.now + timedelta(minutes=6))

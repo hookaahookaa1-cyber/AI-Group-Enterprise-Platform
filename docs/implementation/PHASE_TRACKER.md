@@ -873,3 +873,11 @@ These are local/reference implementation results, not production acceptance. The
 
 
 Latest Phase 6 identity increment — Owner approved preparation of Google OpenID Connect as the initial human sign-in provider. Added a google-auth-backed Google ID-token verifier adapter, exact issuer/audience/subject/time-claim checks, deterministic adapter contract tests, and the explicit decision record. This increment does not implement the OAuth authorization flow, state/nonce/PKCE, web callback/middleware, browser session security, MFA, Owner enrollment, production secrets or deployment. CI evidence has not yet been returned for this PR; do not mark Google sign-in operational.
+
+
+## Google OIDC verifier — merged and CI-verified — 2026-11-27
+
+- PR #136 was merged to `main` as commit `1b6d3af9dec7344ded37c85e352ccd1e15604f4e`.
+- GitHub Actions run [46034356527](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46034356527) completed successfully. The `unit-tests` job and its `Run foundation unit tests` step both reported success.
+- This verifies the repository's configured Foundation unit-test workflow for that commit; no test-count claim is made here. PR #136 added deterministic adapter contract tests, while the production Google signature/claim verification path delegates to `google-auth`.
+- The earlier statement above that CI evidence had not yet been returned is superseded by this entry. No OAuth redirect/callback, state/nonce/PKCE lifecycle, web middleware, secure browser cookie session, MFA, Owner enrollment or deployment was delivered. Google sign-in is not operational.

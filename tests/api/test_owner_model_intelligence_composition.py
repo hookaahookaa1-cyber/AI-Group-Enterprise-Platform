@@ -45,7 +45,7 @@ def test_guard_requires_cookie_and_revalidates_foundation_session():
         with guard.bind(request):
             pass
 
-    request.cookies["ai_group_session"] = "a" * 32
+    request.cookies["__Host-ai_group_session"] = "a" * 32
     with guard.bind(request) as context:
         assert context.principal.employee_id == "employee-owner"
     assert foundation.resumed == ["a" * 32]

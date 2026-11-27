@@ -13,18 +13,6 @@ class HealthRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError): registry.record("db",HealthState.HEALTHY,reason_code="database connection failed")
         with self.assertRaises(ValueError): registry.record("db",HealthState.HEALTHY,checked_at=datetime(2026,1,1))
         with self.assertRaises(ValueError): registry.record("db",HealthState.HEALTHY,latency_ms=-1)
-class MetricRegistryTests(unittest.TestCase):
-    def test_counter_gauge_and_observation(self):
-        metrics=MetricRegistry(); self.assertEqual(metrics.increment("requests.total",labels={"service":"api","outcome":"success"}),1); self.assertEqual(metrics.increment("requests.total",2,labels={"service":"api","outcome":"success"}),3); self.assertEqual(metrics.set_gauge("queue.depth",4,labels={"service":"events"}),4.0); self.assertEqual(metrics.observe("request.latency_ms",12,labels={"operation":"lookup"})["count"],1); self.assertEqual(metrics.observe("request.latency_ms",20,labels={"operation":"lookup"})["max"],20.0)
-    def test_unbounded_or_sensitive_labels_are_rejected(self):
-        metrics=MetricRegistry()
-        with self.assertRaises(ValueError): metrics.increment("requests.total",labels={"customer_id":"123"})
-        with self.assertRaises(ValueError): metrics.increment("requests.total",labels={"service":"secret key"})
-    def test_invalid_metric_values_are_rejected(self):
-        metrics=MetricRegistry()
-        with self.assertRaises(ValueError): metrics.increment("requests.total",0)
-        with self.assertRaises(ValueError): metrics.observe("latency",float("nan"))
-if __name__=="__main__": unittest.main()
 
 
     def test_stale_critical_health_check_becomes_unknown_and_not_ready(self):
@@ -51,3 +39,17 @@ if __name__=="__main__": unittest.main()
         registry=HealthRegistry()
         with self.assertRaises(ValueError):
             registry.snapshot(max_age_seconds=float("inf"))
+
+class MetricRegistryTests(unittest.TestCase):
+    def test_counter_gauge_and_observation(self):
+        metrics=MetricRegistry(); self.assertEqual(metrics.increment("requests.total",labels={"service":"api","outcome":"success"}),1); self.assertEqual(metrics.increment("requests.total",2,labels={"service":"api","outcome":"success"}),3); self.assertEqual(metrics.set_gauge("queue.depth",4,labels={"service":"events"}),4.0); self.assertEqual(metrics.observe("request.latency_ms",12,labels={"operation":"lookup"})["count"],1); self.assertEqual(metrics.observe("request.latency_ms",20,labels={"operation":"lookup"})["max"],20.0)
+    def test_unbounded_or_sensitive_labels_are_rejected(self):
+        metrics=MetricRegistry()
+        with self.assertRaises(ValueError): metrics.increment("requests.total",labels={"customer_id":"123"})
+        with self.assertRaises(ValueError): metrics.increment("requests.total",labels={"service":"secret key"})
+    def test_invalid_metric_values_are_rejected(self):
+        metrics=MetricRegistry()
+        with self.assertRaises(ValueError): metrics.increment("requests.total",0)
+        with self.assertRaises(ValueError): metrics.observe("latency",float("nan"))
+if __name__=="__main__": unittest.main()
+

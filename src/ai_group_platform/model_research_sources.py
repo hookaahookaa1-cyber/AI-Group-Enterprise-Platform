@@ -336,24 +336,31 @@ class SQLiteModelResearchSourceRegistry:
     def record_observation(self, observation: ModelResearchObservation) -> ModelResearchObservation:
         if not isinstance(observation, ModelResearchObservation):
             raise TypeError("observation must be a ModelResearchObservation")
-        self.get_current_source(observation.source_id)
-        if observation.outcome == ObservationOutcome.NOT_MODIFIED:
-            prior_success = self.db.execute(
-                "SELECT 1 FROM ai_model_research_observations "
-                "WHERE source_id=? AND outcome IN (?,?) LIMIT 1",
-                (observation.source_id, ObservationOutcome.SUCCESS.value,
-                 ObservationOutcome.NOT_MODIFIED.value),
-            ).fetchone()
-            if prior_success is None:
-                raise ValueError("HTTP 304 requires a previously stored successful source observation")
+        if self.db.in_transaction:
+            raise RuntimeError("observation recording cannot start inside an active transaction")
         encoded = _observation_encode(observation)
-        self.db.execute(
-            "INSERT INTO ai_model_research_observations VALUES (?,?,?,?,?,?)",
-            (observation.observation_id, observation.source_id,
-             _iso(observation.checked_at), _iso(observation.retrieved_at),
-             observation.outcome.value, encoded),
-        )
-        self.db.commit()
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            self.get_current_source(observation.source_id)
+            if observation.outcome == ObservationOutcome.NOT_MODIFIED:
+                prior_success = self.db.execute(
+                    "SELECT 1 FROM ai_model_research_observations "
+                    "WHERE source_id=? AND outcome IN (?,?) LIMIT 1",
+                    (observation.source_id, ObservationOutcome.SUCCESS.value,
+                     ObservationOutcome.NOT_MODIFIED.value),
+                ).fetchone()
+                if prior_success is None:
+                    raise ValueError("HTTP 304 requires a previously stored successful source observation")
+            self.db.execute(
+                "INSERT INTO ai_model_research_observations VALUES (?,?,?,?,?,?)",
+                (observation.observation_id, observation.source_id,
+                 _iso(observation.checked_at), _iso(observation.retrieved_at),
+                 observation.outcome.value, encoded),
+            )
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
         return observation
 
     def get_observation(self, observation_id: str) -> ModelResearchObservation:

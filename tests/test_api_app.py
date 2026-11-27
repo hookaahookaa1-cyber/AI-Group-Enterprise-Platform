@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 
 from ai_group_api.app import create_app
@@ -19,19 +20,19 @@ class FastApiApplicationTests(unittest.TestCase):
     def test_liveness_does_not_claim_dependency_readiness(self):
         app = create_app()
         endpoint = self._route(app, "/api/v1/health/live").endpoint
-        self.assertEqual(endpoint(), {"status": "alive"})
+        self.assertEqual(asyncio.run(endpoint()), {"status": "alive"})
 
     def test_readiness_is_unavailable_until_critical_checks_are_registered(self):
         app = create_app()
-        response = self._route(app, "/api/v1/health/ready").endpoint()
+        response = asyncio.run(self._route(app, "/api/v1/health/ready").endpoint())
         self.assertEqual(response.status_code, 503)
-        self.assertFalse(response.body is None)
+        self.assertIn(b'"ready":false', response.body)
 
     def test_readiness_uses_injected_platform_health_registry(self):
         health = HealthRegistry()
         health.record("api-runtime", HealthState.HEALTHY, critical=True)
         app = create_app(health_registry=health)
-        response = self._route(app, "/api/v1/health/ready").endpoint()
+        response = asyncio.run(self._route(app, "/api/v1/health/ready").endpoint())
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'"ready":true', response.body)
 
@@ -39,7 +40,7 @@ class FastApiApplicationTests(unittest.TestCase):
         health = HealthRegistry()
         health.record("database", HealthState.UNHEALTHY, critical=True, reason_code="CONNECTION_FAILED")
         app = create_app(health_registry=health)
-        response = self._route(app, "/api/v1/health/ready").endpoint()
+        response = asyncio.run(self._route(app, "/api/v1/health/ready").endpoint())
         self.assertEqual(response.status_code, 503)
         self.assertIn(b'"state":"UNHEALTHY"', response.body)
 

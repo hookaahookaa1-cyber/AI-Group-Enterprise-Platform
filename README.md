@@ -55,6 +55,8 @@ Commit `f46b25667551d1866a23c0a9059bf0018ec044ff` (2026-11-27) adds request-scop
 
 The commit title uses “Phase 6” to describe this feature increment. It does **not** mean the separately defined Phase 6 — Enterprise Integration & Operational Acceptance gate has started or passed.
 
+PR #118 adds a software-level acceptance scenario spanning the trusted request-to-report path: discovery, evidence, verification, RFQ approval submission, offer intake, explicit-input commercial analysis, manual risk review and persisted report retrieval. It uses deterministic fake adapters and test values; it does not establish live commercial operation. The Phase 6 gate remains Not Started pending prerequisite gate reviews and operational acceptance evidence.
+
 ## Deferred Production and Live-Operation Work
 
 - Production identity provider, Owner enrollment/MFA and production API middleware.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from uuid import uuid4
 from datetime import datetime, timezone
+from typing import Callable
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceStatus)
@@ -207,9 +208,13 @@ class IdentityLifecycleService:
 class AccessController:
     """Deny-by-default business authorization with explicit Owner controls."""
 
-    def __init__(self, repository: RegistryRepository, owner_id: str = "OWNER") -> None:
+    def __init__(
+        self, repository: RegistryRepository, owner_id: str = "OWNER",
+        evidence_integrity_verifier: Callable[[str], bool] | None = None,
+    ) -> None:
         self.repository = repository
         self.owner_id = owner_id
+        self.evidence_integrity_verifier = evidence_integrity_verifier
 
     @staticmethod
     def scope_key(business_id: str) -> str:

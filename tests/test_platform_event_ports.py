@@ -6,6 +6,7 @@ from ai_group_platform.inbox import SQLiteConsumerInbox
 from ai_group_platform.ports import (
     ConsumerInboxPort,
     EventOutboxPort,
+    EventDeliveryQueuePort,
     EventPublisherPort,
     TransactionBoundaryPort,
 )
@@ -31,6 +32,7 @@ class EventAdapterPortTests(unittest.TestCase):
 
     def test_sqlite_reference_adapters_satisfy_event_ports(self):
         self.assertIsInstance(self.outbox, EventOutboxPort)
+        self.assertIsInstance(self.outbox, EventDeliveryQueuePort)
         self.assertIsInstance(self.inbox, ConsumerInboxPort)
         self.assertIsInstance(self.publisher, EventPublisherPort)
         self.assertIsInstance(self.transaction_boundary, TransactionBoundaryPort)

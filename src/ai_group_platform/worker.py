@@ -5,7 +5,7 @@ from typing import Callable, Mapping
 
 from .consumer_uow import ConsumerUnitOfWorkPort
 from .events import EventEnvelope, EventStatus
-from .ports import ConsumerInboxPort, EventOutboxPort
+from .ports import ConsumerInboxPort, EventDeliveryQueuePort
 from .health import MetricRegistry
 
 
@@ -23,17 +23,19 @@ class WorkerRun:
 
 
 class EventWorker:
-    """Runs one bounded batch with lease-aware ack/retry and inbox deduplication."""
+    """Consumes a delivery queue using a transactional inbox and repository UoW."""
 
-    def __init__(self, consumer_name: str, outbox: EventOutboxPort,
+    def __init__(self, consumer_name: str, queue: EventDeliveryQueuePort,
                  inbox: ConsumerInboxPort, handlers: Mapping[str, EventHandler],
                  metrics: MetricRegistry | None = None):
         if not consumer_name or len(consumer_name) > 128:
             raise ValueError("consumer_name is required and must be <=128 characters")
-        if outbox is None or inbox is None:
-            raise ValueError("outbox and inbox are required")
+        if queue is None or inbox is None:
+            raise ValueError("queue and inbox are required")
         self.consumer_name = consumer_name
-        self.outbox = outbox
+        self.queue = queue
+        # Backward-compatible attribute; the worker depends only on the queue port.
+        self.outbox = queue
         self.inbox = inbox
         self.handlers = dict(handlers)
         self.metrics = metrics
@@ -41,7 +43,7 @@ class EventWorker:
             raise ValueError("every event type must have a callable handler")
 
     def run_once(self, *, limit=1, now: datetime | None = None) -> WorkerRun:
-        deliveries = self.outbox.claim(limit=limit, now=now)
+        deliveries = self.queue.claim(limit=limit, now=now)
         acked = retried = dead = duplicates = stale = 0
         for delivery in deliveries:
             event = delivery.envelope
@@ -51,7 +53,7 @@ class EventWorker:
             else:
                 try:
                     processed = self.inbox.process_once(self.consumer_name, event, handler)
-                    if self.outbox.acknowledge(event.event_id, delivery.claim_token, now=now):
+                    if self.queue.acknowledge(event.event_id, delivery.claim_token, now=now):
                         acked += 1
                         if not processed:
                             duplicates += 1
@@ -61,7 +63,7 @@ class EventWorker:
                 except Exception:
                     error_code = "HANDLER_ERROR"
             try:
-                status = self.outbox.retry(
+                status = self.queue.retry(
                     event.event_id, claim_token=delivery.claim_token,
                     error_code=error_code, now=now,
                 )

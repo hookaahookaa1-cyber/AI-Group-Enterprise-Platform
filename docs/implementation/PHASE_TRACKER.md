@@ -1002,3 +1002,14 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Adapter constraint: SQLite repositories registered with the reference unit-of-work factory must share the exact same SQLite connection and must not commit independently. A separate database or external side effect is not made atomic by this abstraction; external effects must remain outbox-driven.
 - The current production status remains reference/local SQLite only. No production database or queue provider was selected, and no service was deployed or activated.
 - PR #195 merged as `5ea468946381c6523419630614d535837aa9b2e1`. PR CI run [46074451234](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46074451234) passed; post-merge main CI run [46074511470](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46074511470) passed. The final main run executed **629 tests** successfully. An earlier run exposed six capacity subtests still using the old raw-connection handler signature; those acceptance tests were migrated before the successful PR run.
+
+
+## Provider-portability increment — broker delivery boundary and outbox relay
+
+- Split the former combined event persistence/delivery contract into a transactional `EventOutboxPort` and a lease-aware `EventDeliveryQueuePort`. The SQLite reference outbox currently implements both.
+- Re-typed the event worker against `EventDeliveryQueuePort`, allowing the same consumer worker contract to be composed with a future broker-backed queue adapter without changing business handlers.
+- Added a provider-neutral broker publisher contract and `OutboxRelay`. The relay claims durable outbox events, publishes them with the stable `event_id` as broker message ID, and acknowledges the source outbox only after receiving a matching broker acceptance receipt.
+- Delivery is explicitly **at least once**, not exactly once. If broker acceptance succeeds but the source acknowledgement is lost, the event can be published again. Stable message IDs support broker-side deduplication where available; the consumer inbox remains the authoritative defense against duplicate business effects.
+- Broker failures are retried with a bounded generic error code; no provider exception text or payload is copied into delivery metadata. Invalid/mismatched acceptance receipts are rejected.
+- Added deterministic tests for successful relay, retry after broker failure, acknowledgement-loss republish, stable IDs and receipt validation.
+- No external broker provider, queue service, cloud resource, paid integration or production deployment was selected or activated. Provider adapter selection remains open.

@@ -54,6 +54,61 @@ class FileSystemEvidenceContentStoreTests(unittest.TestCase):
             mode = Path(directory, "evidence", "private").stat().st_mode & 0o777
             self.assertEqual(0o600, mode)
 
+    def test_put_rejects_parent_symlink_escaping_store(self):
+        import os
+        if os.name != "posix":
+            self.skipTest("Symlink semantics are platform-specific")
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            store = FileSystemEvidenceContentStore(directory)
+            Path(directory, "evidence").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(InvalidRecordError):
+                store.put("evidence/outside-item", b"must not escape")
+            self.assertFalse(Path(outside, "outside-item").exists())
+
+    def test_get_and_delete_reject_parent_symlink_escaping_store(self):
+        import os
+        if os.name != "posix":
+            self.skipTest("Symlink semantics are platform-specific")
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            store = FileSystemEvidenceContentStore(directory)
+            Path(outside, "item").write_bytes(b"outside")
+            Path(directory, "evidence").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(InvalidRecordError):
+                store.get("evidence/item")
+            with self.assertRaises(InvalidRecordError):
+                store.delete("evidence/item")
+            self.assertEqual(b"outside", Path(outside, "item").read_bytes())
+
+    def test_get_and_delete_reject_final_symlink_escaping_store(self):
+        import os
+        if os.name != "posix":
+            self.skipTest("Symlink semantics are platform-specific")
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            store = FileSystemEvidenceContentStore(directory)
+            outside_file = Path(outside, "secret")
+            outside_file.write_bytes(b"outside")
+            Path(directory, "evidence").mkdir()
+            Path(directory, "evidence", "linked").symlink_to(outside_file)
+            with self.assertRaises(InvalidRecordError):
+                store.get("evidence/linked")
+            with self.assertRaises(InvalidRecordError):
+                store.delete("evidence/linked")
+            self.assertEqual(b"outside", outside_file.read_bytes())
+
+    def test_put_does_not_replace_or_follow_existing_final_symlink(self):
+        import os
+        if os.name != "posix":
+            self.skipTest("Symlink semantics are platform-specific")
+        with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as outside:
+            store = FileSystemEvidenceContentStore(directory)
+            outside_file = Path(outside, "secret")
+            outside_file.write_bytes(b"outside")
+            Path(directory, "evidence").mkdir()
+            Path(directory, "evidence", "linked").symlink_to(outside_file)
+            with self.assertRaises(DuplicateRecordError):
+                store.put("evidence/linked", b"replacement")
+            self.assertEqual(b"outside", outside_file.read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()

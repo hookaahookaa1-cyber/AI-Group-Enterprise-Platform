@@ -65,8 +65,6 @@ class IdentitySessionAtomicityTests(unittest.TestCase):
 
     def test_failed_session_revocation_rolls_back_identity_suspension(self):
         session_id = self.employee_context.session_id
-        original_revoke = self.owner_app.sessions.revoke
-
         def fail_revoke(session_id, *, reason):
             raise RuntimeError("simulated session-store failure")
 

@@ -1,0 +1,163 @@
+import asyncio
+import hashlib
+import json
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from group_foundation.models import Scope
+from tia.agents.catalog import TIA_ROLE_CATALOG
+from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.execution import AgentExecutionContext
+from tia.agents.tool_broker import (
+    ToolAccessDenied,
+    ToolBroker,
+    ToolBrokerError,
+    ToolCallResult,
+    ToolEffect,
+    ToolRegistry,
+    ToolSpec,
+)
+
+
+class FakeToolAdapter:
+    def __init__(self, result_contract, *, wrong_contract=False):
+        self.result_contract = result_contract
+        self.wrong_contract = wrong_contract
+        self.calls = []
+
+    async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
+        self.calls.append((dict(payload), scope, correlation_id, idempotency_key))
+        return ToolCallResult(
+            tool_id="tool-under-test",
+            output_contract="WrongContract" if self.wrong_contract else self.result_contract,
+            payload={"ok": True},
+            evidence_ids=("EVID-1",),
+        )
+
+
+class FakeApprover:
+    def __init__(self, accepted=True):
+        self.accepted = accepted
+        self.calls = []
+
+    async def verify(self, approval_ref, *, task_id, action, scope, payload_digest):
+        self.calls.append((approval_ref, task_id, action, scope, payload_digest))
+        return self.accepted
+
+
+class FakeAudit:
+    def __init__(self):
+        self.events = []
+
+    async def record_attempt(self, **event):
+        self.events.append(event)
+
+
+class ToolBrokerTests(unittest.TestCase):
+    def _context(self, role_id, input_contract, output_contract, capability):
+        now = datetime.now(timezone.utc)
+        role = TIA_ROLE_CATALOG.get_role(role_id)
+        task = AgentTaskEnvelope(
+            task_id="TASK-TOOL-1", role_id=role_id,
+            scope=Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA"),
+            correlation_id="corr-tool-1", request_id="REQ-1",
+            input_contract=input_contract, input_payload={"request": "REQ-1"},
+            expected_output_contract=output_contract,
+            idempotency_key="task-idempotency-1", created_at=now - timedelta(seconds=1),
+            deadline_at=now + timedelta(minutes=2), requested_capabilities=(capability,),
+        )
+        return AgentExecutionContext(task, role, frozenset({capability}))
+
+    def test_read_only_tool_requires_task_capability_and_receives_exact_scope(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter})
+        result = asyncio.run(broker.invoke(context, spec.tool_id, {"query": "fish oil"}, idempotency_key="call-1"))
+        self.assertEqual(result.output_contract, "SourcedCandidateSet")
+        payload, scope, correlation, idem = adapter.calls[0]
+        self.assertEqual(scope, context.task.scope)
+        self.assertEqual(correlation, context.task.correlation_id)
+        self.assertEqual(idem, "call-1")
+        self.assertEqual(payload["query"], "fish oil")
+
+    def test_ungranted_tool_capability_is_denied_before_adapter_call(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter})
+        with self.assertRaises(ToolAccessDenied):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="call-1"))
+        self.assertEqual(adapter.calls, [])
+
+    def test_write_tool_requires_audit_sink_before_adapter_call(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE)
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter})
+        with self.assertRaisesRegex(ToolBrokerError, "audit sink"):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="call-1"))
+        self.assertEqual(adapter.calls, [])
+
+    def test_internal_write_records_start_and_completion(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE)
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, audit_sink=audit)
+        asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="write-1"))
+        self.assertEqual([event["outcome"] for event in audit.events], ["started", "completed"])
+        self.assertTrue(audit.events[0]["payload_digest"])
+
+    def test_external_side_effect_requires_owner_approval_and_audit(self):
+        context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
+        spec = ToolSpec("tool-under-test", "message.send.after_approval", "RFQDraft", "DispatchReceipt", ToolEffect.EXTERNAL_SIDE_EFFECT, True)
+        adapter, approver, audit = FakeToolAdapter("DispatchReceipt"), FakeApprover(), FakeAudit()
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, approval_verifier=approver, audit_sink=audit)
+        asyncio.run(broker.invoke(
+            context, spec.tool_id, {"recipient": "verified@example.test", "body": "approved text"},
+            idempotency_key="dispatch-1", approval_ref="APPROVAL-1",
+        ))
+        expected_digest = hashlib.sha256(json.dumps(
+            {"recipient": "verified@example.test", "body": "approved text"},
+            sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        ).encode("utf-8")).hexdigest()
+        self.assertEqual(approver.calls[0][0], "APPROVAL-1")
+        self.assertEqual(approver.calls[0][2], spec.tool_id)
+        self.assertEqual(approver.calls[0][4], expected_digest)
+        self.assertEqual([event["outcome"] for event in audit.events], ["started", "completed"])
+
+    def test_external_side_effect_is_denied_without_approval_verifier(self):
+        context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
+        spec = ToolSpec("tool-under-test", "message.send.after_approval", "RFQDraft", "DispatchReceipt", ToolEffect.EXTERNAL_SIDE_EFFECT, True)
+        adapter, audit = FakeToolAdapter("DispatchReceipt"), FakeAudit()
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, audit_sink=audit)
+        with self.assertRaises(ToolAccessDenied):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="dispatch-1", approval_ref="APPROVAL-1"))
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(audit.events, [])
+
+    def test_rejected_approval_blocks_external_adapter(self):
+        context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
+        spec = ToolSpec("tool-under-test", "message.send.after_approval", "RFQDraft", "DispatchReceipt", ToolEffect.EXTERNAL_SIDE_EFFECT, True)
+        adapter, approver, audit = FakeToolAdapter("DispatchReceipt"), FakeApprover(accepted=False), FakeAudit()
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, approval_verifier=approver, audit_sink=audit)
+        with self.assertRaises(ToolAccessDenied):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="dispatch-1", approval_ref="WRONG-APPROVAL"))
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(audit.events, [])
+
+    def test_external_tool_must_declare_human_approval(self):
+        with self.assertRaisesRegex(ValueError, "must require human approval"):
+            ToolSpec("tool-under-test", "message.send.after_approval", "RFQDraft", "DispatchReceipt", ToolEffect.EXTERNAL_SIDE_EFFECT)
+
+    def test_adapter_result_must_match_declared_output_contract(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet", wrong_contract=True)
+        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter})
+        with self.assertRaisesRegex(ToolBrokerError, "output contract"):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="call-1"))
+
+
+if __name__ == "__main__":
+    unittest.main()

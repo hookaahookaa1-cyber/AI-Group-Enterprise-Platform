@@ -137,6 +137,14 @@ class DecisionPolicyService:
             self._audit("decision.create", "decision", decision_id, scope_key, requester_id, "created")
         return record
 
+    def _owner_employee_ids(self) -> set[str]:
+        """Resolve workforce employees linked to the reserved Owner principal."""
+        return {
+            identity.employee_id
+            for identity in self.repository.identities.values()
+            if identity.identity_id == self.owner_id
+        }
+
     def transition_decision(self, decision_id: str, *, target: DecisionStatus | str,
                             actor_id: str, rationale: str = "", reviewer_id: str | None = None) -> DecisionRecord:
         record = self.repository.decisions.get(decision_id)
@@ -145,8 +153,14 @@ class DecisionPolicyService:
         target = DecisionStatus(target)
         if target not in _DECISION_TRANSITIONS[record.status]:
             raise InvalidRecordError(f"Invalid decision transition: {record.status.value} -> {target.value}")
-        if target in {DecisionStatus.APPROVED, DecisionStatus.REJECTED} and actor_id != self.owner_id:
-            raise AccessDeniedError("Final decision approval/rejection requires explicit Owner authority")
+        if target in {DecisionStatus.APPROVED, DecisionStatus.REJECTED}:
+            if actor_id != self.owner_id:
+                raise AccessDeniedError("Final decision approval/rejection requires explicit Owner authority")
+            owner_employee_ids = self._owner_employee_ids()
+            if record.preparer_id in owner_employee_ids or record.reviewer_id in owner_employee_ids:
+                raise AccessDeniedError(
+                    "The Owner-linked workforce employee cannot prepare or review a decision finalized by the Owner"
+                )
         if target == DecisionStatus.UNDER_REVIEW:
             if not actor_id.strip():
                 raise InvalidRecordError("A reviewer must be identified before review")

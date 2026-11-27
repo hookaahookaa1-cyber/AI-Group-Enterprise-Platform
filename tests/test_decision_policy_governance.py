@@ -84,6 +84,55 @@ class DecisionPolicyGovernanceTests(unittest.TestCase):
                 reviewer_id="IMPERSONATED-REVIEWER",
             )
 
+    def test_owner_linked_workforce_employee_cannot_prepare_or_review_owner_final_decision(self):
+        self.app.create_employee("EMP-OWNER", "Owner Workforce Record")
+        self.app.create_identity("OWNER", "EMP-OWNER", status="active")
+
+        self.app.create_decision(
+            decision_id="DEC-OWNER-PREPARER", decision_type="operating",
+            scope_key="business:B-1", requester_id="EMP-REQUESTER",
+            preparer_id="EMP-OWNER", content="Owner-prepared decision",
+            rationale="Test Owner workforce SoD",
+        )
+        self.app.transition_decision(
+            "DEC-OWNER-PREPARER", target="submitted", actor_id="EMP-OWNER",
+        )
+        self.app.transition_decision(
+            "DEC-OWNER-PREPARER", target="under_review", actor_id="EMP-REVIEWER",
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.transition_decision(
+                "DEC-OWNER-PREPARER", target="approved", actor_id="OWNER",
+                rationale="Owner decision",
+            )
+
+        self.app.create_decision(
+            decision_id="DEC-OWNER-REVIEWER", decision_type="operating",
+            scope_key="business:B-1", requester_id="EMP-REQUESTER",
+            preparer_id="EMP-PREPARER", content="Owner-reviewed decision",
+            rationale="Test Owner workforce SoD",
+        )
+        self.app.transition_decision(
+            "DEC-OWNER-REVIEWER", target="submitted", actor_id="EMP-PREPARER",
+        )
+        self.app.transition_decision(
+            "DEC-OWNER-REVIEWER", target="under_review", actor_id="EMP-OWNER",
+        )
+        with self.assertRaises(AccessDeniedError):
+            self.app.transition_decision(
+                "DEC-OWNER-REVIEWER", target="approved", actor_id="OWNER",
+                rationale="Owner decision",
+            )
+
+        self.assertEqual(
+            DecisionStatus.UNDER_REVIEW,
+            self.repository.decisions["DEC-OWNER-PREPARER"].status,
+        )
+        self.assertEqual(
+            DecisionStatus.UNDER_REVIEW,
+            self.repository.decisions["DEC-OWNER-REVIEWER"].status,
+        )
+
     def test_owner_cannot_review_and_then_approve_same_decision(self):
         self.app.create_decision(
             decision_id="DEC-SOD-3", decision_type="operating",

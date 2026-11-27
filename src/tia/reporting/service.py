@@ -1,0 +1,237 @@
+"""TIA request-to-report aggregation with explicit provenance and open items."""
+
+from __future__ import annotations
+
+from uuid import uuid4
+
+from tia.companies.models import normalize_legal_name
+from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
+from tia.discovery.sqlite_repository import SQLiteDiscoveryRepository
+from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
+from tia.offers.sqlite_repository import SQLiteOfferRepository
+from tia.outreach.sqlite_repository import SQLiteRFQRepository
+from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+from tia.verification.sqlite_repository import SQLiteVerificationRepository
+from tia.analysis.repository import SQLiteCommercialAnalysisRepository
+from tia.analysis.risk_repository import SQLiteRiskReviewRepository
+
+from .models import ReportSection, TIAReport
+from .sqlite_repository import SQLiteTIAReportRepository
+
+
+class TIAReportService:
+    """Creates a traceable report from records already stored in one Business."""
+
+    LIMITATIONS = (
+        "This report summarizes stored records and source observations; it is not a legal or regulatory certification.",
+        "A source statement does not independently prove legal identity, factory capability, export eligibility or destination-market access.",
+        "No offer is accepted and no purchase, sale, payment or binding commitment is authorized by this report.",
+        "External provider coverage and source freshness depend on the evidence actually recorded; fake-adapter tests are not live research.",
+    )
+
+    def __init__(
+        self, *,
+        requests: SQLiteTradeRequestRepository,
+        discovery: SQLiteDiscoveryRepository,
+        counterparties: SQLiteCounterpartyRepository,
+        evidence: SQLiteTIAEvidenceRepository,
+        verifications: SQLiteVerificationRepository,
+        offers: SQLiteOfferRepository,
+        analyses: SQLiteCommercialAnalysisRepository,
+        risk_reviews: SQLiteRiskReviewRepository,
+        rfqs: SQLiteRFQRepository,
+        reports: SQLiteTIAReportRepository,
+    ) -> None:
+        self.requests = requests
+        self.discovery = discovery
+        self.counterparties = counterparties
+        self.evidence = evidence
+        self.verifications = verifications
+        self.offers = offers
+        self.analyses = analyses
+        self.risk_reviews = risk_reviews
+        self.rfqs = rfqs
+        self.reports = reports
+
+    def generate(
+        self, *, request_id: str, business_id: str,
+        generated_by: str, generated_at: str,
+        additional_open_items: tuple[str, ...] = (),
+    ) -> TIAReport:
+        request = self.requests.get_for_business(request_id, business_id=business_id)
+        scope = request.scope
+        candidates = self.discovery.list_for_request(request_id, business_id=business_id)
+        offers = self.offers.list_for_request(request_id, business_id=business_id)
+        analyses = self.analyses.list_for_request(request_id, business_id=business_id)
+        rfqs = self.rfqs.list_for_request(request_id, business_id=business_id)
+
+        candidate_keys = {
+            (normalize_legal_name(item.legal_name), item.country)
+            for item in candidates
+        }
+        offer_counterparty_ids = {item.counterparty_id for item in offers}
+        all_counterparties = self.counterparties.list_for_business(business_id)
+        counterparties = tuple(
+            item for item in all_counterparties
+            if item.counterparty_id in offer_counterparty_ids
+            or (item.normalized_name, item.country) in candidate_keys
+        )
+        if any(item.scope != scope for item in counterparties + tuple(offers)):
+            raise ValueError("Report inputs must belong to the exact request scope")
+        if any(item.scope != scope for item in analyses + tuple(rfqs) + tuple(candidates)):
+            raise ValueError("Report inputs must belong to the exact request scope")
+
+        verifications = tuple(
+            check
+            for party in counterparties
+            for check in self.verifications.list_for_counterparty(
+                party.counterparty_id, business_id=business_id,
+            )
+        )
+        risk_reviews = tuple(
+            review
+            for offer in offers
+            for review in self.risk_reviews.list_for_offer(
+                offer.offer_id, business_id=business_id,
+            )
+        )
+
+        evidence_ids = set()
+        for offer in offers:
+            evidence_ids.update(offer.source_evidence_ids)
+        for check in verifications:
+            evidence_ids.update(check.evidence_ids)
+        for review in risk_reviews:
+            for flag in review.flags:
+                evidence_ids.update(flag.evidence_ids)
+        evidence_items = tuple(
+            self.evidence.get_evidence(item, business_id=business_id)
+            for item in sorted(evidence_ids)
+        )
+        if any(item.scope != scope for item in evidence_items):
+            raise ValueError("Report evidence must belong to the exact request scope")
+
+        sections: list[ReportSection] = []
+        sections.append(ReportSection(
+            "1. Trade Request",
+            "\n".join((
+                f"- Request: {request.request_id} — {request.title}",
+                f"- Buyer mode: {request.buyer_mode.value}",
+                f"- Product: {request.product.product_name} ({request.product.grade_or_intended_use})",
+                f"- Target countries: {', '.join(request.target_countries) or 'Not specified'}",
+                f"- Annual target: {request.annual_quantity_tonnes or 'Not specified'} tonnes",
+                f"- Trial lot: {request.trial_lot_min_tonnes or 'Not specified'}–{request.trial_lot_max_tonnes or 'Not specified'} tonnes",
+                f"- Status: {request.status.value}",
+            )),
+        ))
+        candidate_body = "\n".join(
+            f"- {item.legal_name} — {item.country}; roles: {', '.join(role.value for role in item.roles)}; source: {item.source_name} ({item.source_url})"
+            for item in candidates
+        ) or "No discovery candidates are currently stored for this request."
+        sections.append(ReportSection("2. Discovery Results", candidate_body))
+        party_body = "\n".join(
+            f"- {item.legal_name} — {item.country}; roles: {', '.join(role.value for role in item.roles)}; status: {item.status.value}; website: {item.website_url or 'Not recorded'}"
+            for item in counterparties
+        ) or "No registered counterparties are linked to the discovered candidates or offers."
+        sections.append(ReportSection("3. Counterparties", party_body))
+        verification_body = "\n".join(
+            f"- {item.counterparty_id} / {item.criterion_key}: {item.outcome.value}; reviewer: {item.reviewed_by}; evidence: {', '.join(item.evidence_ids)}; rationale: {item.rationale}"
+            for item in verifications
+        ) or "No criterion-level verification checks are recorded for the included counterparties."
+        sections.append(ReportSection(
+            "4. Verification Checks", verification_body,
+            tuple(sorted({ref for item in verifications for ref in item.evidence_ids})),
+        ))
+        rfq_body = "\n".join(
+            f"- {item.rfq_id} → {item.counterparty_id}; status: {item.status.value}; approval reference: {item.approval_request_id or 'Not submitted'}; destination: {item.destination_port}; quantity: {item.requested_quantity_tonnes} tonnes"
+            for item in rfqs
+        ) or "No RFQ drafts are recorded for this request."
+        sections.append(ReportSection("5. RFQ Drafts & Approval References", rfq_body))
+        offer_body = "\n".join(
+            f"- {item.offer_id} from {item.counterparty_id}: {item.price_per_tonne} {item.currency}/tonne; quantity {item.quantity_min_tonnes}–{item.quantity_max_tonnes} tonnes; {item.incoterm_code} {item.delivery_port}; source {item.source_reference}; open questions: {', '.join(item.open_questions) or 'None recorded'}"
+            for item in offers
+        ) or "No supplier offers are recorded for this request."
+        sections.append(ReportSection(
+            "6. Supplier Offers", offer_body,
+            tuple(sorted({ref for item in offers for ref in item.source_evidence_ids})),
+        ))
+        analysis_body = "\n".join(
+            f"- {item.analysis_id}: base currency {item.base_currency}; analyst {item.analyst_id}; ranking complete: {item.ranking_complete}; ranked offers: {', '.join(item.ranked_offer_ids) or 'No complete ranking'}; results: "
+            + "; ".join(
+                f"{result.offer_id}={result.total_landed_cost_per_tonne if result.total_landed_cost_per_tonne is not None else 'INCOMPLETE'} {result.base_currency} (missing: {', '.join(result.missing_components) or 'none'})"
+                for result in item.results
+            )
+            for item in analyses
+        ) or "No commercial cost analysis is recorded for this request."
+        sections.append(ReportSection("7. Commercial Analysis", analysis_body))
+        risk_body = "\n".join(
+            f"- {item.offer_id}: disposition {item.disposition.value}; reviewer {item.reviewer_id}; "
+            + "; ".join(
+                f"{flag.risk_key} [{flag.severity.value}]: {flag.rationale}; mitigation: {flag.mitigation or 'Not recorded'}"
+                for flag in item.flags
+            )
+            for item in risk_reviews
+        ) or "No manual offer risk reviews are recorded."
+        sections.append(ReportSection(
+            "8. Risk Review", risk_body,
+            tuple(sorted({
+                ref for item in risk_reviews for flag in item.flags
+                for ref in flag.evidence_ids
+            })),
+        ))
+        evidence_body = "\n".join(
+            f"- {item.evidence_id}: {item.source_name}; collected {item.collected_at}; polarity {item.polarity.value}; source {item.source_url}; observation: {item.observation}"
+            for item in evidence_items
+        ) or "No source evidence is linked to the included records."
+        sections.append(ReportSection(
+            "9. Source Evidence Register", evidence_body,
+            tuple(item.evidence_id for item in evidence_items),
+        ))
+
+        open_items = list(request.open_questions) + list(additional_open_items)
+        for item in rfqs:
+            open_items.extend(item.open_questions)
+        for item in offers:
+            open_items.extend(item.open_questions)
+        for item in analyses:
+            for result in item.results:
+                open_items.extend(
+                    f"{result.offer_id}: missing cost component {key}"
+                    for key in result.missing_components
+                )
+        for item in risk_reviews:
+            for flag in item.flags:
+                if flag.mitigation:
+                    open_items.append(f"{item.offer_id}: {flag.mitigation}")
+        unique_open_items = tuple(dict.fromkeys(value for value in open_items if value.strip()))
+        sections.append(ReportSection(
+            "10. Open Items & Limitations",
+            "\n".join([*(f"- {item}" for item in unique_open_items), *(f"- Limitation: {item}" for item in self.LIMITATIONS)])
+            or "No open items recorded.",
+        ))
+        title = f"TIA Commercial Intelligence Report — {request.title}"
+        markdown = "\n\n".join(
+            [f"# {title}", f"Request: {request.request_id} | Business: {business_id} | Generated by: {generated_by} | At: {generated_at}"]
+            + [f"## {section.heading}\n\n{section.body}" for section in sections]
+        )
+        report = TIAReport(
+            report_id=f"RPT-{uuid4().hex}",
+            request_id=request_id,
+            scope=scope,
+            generated_by=generated_by,
+            generated_at=generated_at,
+            title=title,
+            sections=tuple(sections),
+            counterparty_ids=tuple(item.counterparty_id for item in counterparties),
+            discovery_candidate_ids=tuple(item.candidate_id for item in candidates),
+            rfq_ids=tuple(item.rfq_id for item in rfqs),
+            offer_ids=tuple(item.offer_id for item in offers),
+            verification_check_ids=tuple(item.check_id for item in verifications),
+            analysis_ids=tuple(item.analysis_id for item in analyses),
+            risk_review_ids=tuple(item.review_id for item in risk_reviews),
+            evidence_ids=tuple(item.evidence_id for item in evidence_items),
+            open_items=unique_open_items,
+            limitations=self.LIMITATIONS,
+            markdown=markdown,
+        )
+        return self.reports.add(report)

@@ -56,8 +56,10 @@ class PhaseOneTrustedOperationalScenarioTests(unittest.TestCase):
             seed_app.create_identity("PRINCIPAL-OPERATOR", "EMP-OPERATOR", status="active")
 
             seed_app.create_permission_definition(
-                "business:read", "Read business information",
-                owner_reserved=False, actor_id="OWNER",
+                permission_id="business:read",
+                description="Read business information",
+                owner_reserved=False,
+                actor_id="OWNER",
             )
             seed_app.transition_permission_definition(
                 "business:read", target="active", actor_id="OWNER",

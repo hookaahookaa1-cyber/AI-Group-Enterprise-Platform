@@ -47,4 +47,36 @@ class PlatformRuntimeTests(unittest.TestCase):
         self.assertIsNone(runtime.metrics)
         self.assertTrue(runtime.check_health().snapshot.ready)
         other.close()
+
+    def test_file_backed_runtime_survives_backup_restore_and_reopen(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            source_path=root/"runtime.sqlite"
+            backup_path=root/"runtime-backup.sqlite"
+            restored_path=root/"runtime-restored.sqlite"
+            db=sqlite3.connect(source_path)
+            db.execute("CREATE TABLE handled(event_id TEXT PRIMARY KEY,business_id TEXT NOT NULL)")
+            registry=EventContractRegistry()
+            registry.register(EventContract("platform.task",1,{"task":JsonKind.STRING}))
+            def handler(connection,event):
+                connection.execute("INSERT INTO handled(event_id,business_id) VALUES(?,?)",(event.event_id,event.business_id))
+            runtime=PlatformRuntime(db,consumer_name="recovery-test",contracts=registry,handlers={"platform.task":handler},options=RuntimeOptions(base_backoff_seconds=0))
+            event=EventEnvelope("platform.task","TIA",{"task":"persist"},"corr-recovery")
+            runtime.publish(event,idempotency_key="recovery-task",available_at=self.now)
+            self.assertEqual(runtime.run_worker_once(now=self.now).acknowledged,1)
+            manifest=runtime.backups.create_backup(db,backup_path)
+            db.close()
+            verified=runtime.backups.verify_backup(backup_path,expected_sha256=manifest.sha256)
+            restored_manifest=runtime.backups.restore_backup(backup_path,restored_path,expected_sha256=verified.sha256)
+            self.assertEqual(restored_manifest.integrity_result,"ok")
+            reopened=sqlite3.connect(restored_path)
+            reopened_runtime=PlatformRuntime(reopened,consumer_name="recovery-test",contracts=registry,handlers={"platform.task":handler},options=RuntimeOptions(base_backoff_seconds=0))
+            self.assertEqual(reopened_runtime.outbox.get(event.event_id).status,EventStatus.ACKNOWLEDGED)
+            self.assertTrue(reopened_runtime.inbox.was_processed("recovery-test",event.event_id))
+            self.assertEqual(reopened.execute("SELECT COUNT(*) FROM handled").fetchone()[0],1)
+            self.assertTrue(reopened_runtime.check_health().snapshot.ready)
+            reopened.close()
+
 if __name__=="__main__": unittest.main()

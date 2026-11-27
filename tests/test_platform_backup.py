@@ -1,0 +1,28 @@
+import sqlite3, tempfile, unittest
+from pathlib import Path
+from ai_group_platform.backup import BackupError, SQLiteBackupManager
+
+class SQLiteBackupTests(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory(); self.root=Path(self.temp.name); self.source=sqlite3.connect(":memory:"); self.source.execute("CREATE TABLE records(id TEXT PRIMARY KEY,value TEXT NOT NULL)"); self.source.execute("INSERT INTO records VALUES(?,?)",("R1","persisted")); self.source.commit(); self.manager=SQLiteBackupManager()
+    def tearDown(self): self.source.close(); self.temp.cleanup()
+    def test_backup_verify_and_restore_round_trip(self):
+        backup=self.root/"snapshot.sqlite"; manifest=self.manager.create_backup(self.source,backup); verified=self.manager.verify_backup(backup,expected_sha256=manifest.sha256); self.assertEqual(verified.integrity_result,"ok"); restored=self.root/"restored.sqlite"; restored_manifest=self.manager.restore_backup(backup,restored,expected_sha256=manifest.sha256); db=sqlite3.connect(restored); self.assertEqual(db.execute("SELECT value FROM records WHERE id='R1'").fetchone()[0],"persisted"); db.close(); self.assertEqual(restored_manifest.integrity_result,"ok")
+    def test_checksum_mismatch_fails_closed(self):
+        backup=self.root/"snapshot.sqlite"; self.manager.create_backup(self.source,backup)
+        with self.assertRaises(BackupError): self.manager.verify_backup(backup,expected_sha256="0"*64)
+    def test_backup_and_restore_never_overwrite_existing_files(self):
+        backup=self.root/"snapshot.sqlite"; self.manager.create_backup(self.source,backup)
+        with self.assertRaises(BackupError): self.manager.create_backup(self.source,backup)
+        target=self.root/"restored.sqlite"; target.write_text("keep")
+        with self.assertRaises(BackupError): self.manager.restore_backup(backup,target,expected_sha256=self.manager.verify_backup(backup).sha256)
+        self.assertEqual(target.read_text(),"keep")
+    def test_source_active_transaction_is_rejected(self):
+        self.source.execute("INSERT INTO records VALUES(?,?)",("R2","uncommitted"))
+        with self.assertRaises(BackupError): self.manager.create_backup(self.source,self.root/"snapshot.sqlite")
+        self.source.rollback()
+    def test_corrupt_backup_is_rejected(self):
+        backup=self.root/"bad.sqlite"; backup.write_bytes(b"not a database")
+        with self.assertRaises(BackupError): self.manager.verify_backup(backup)
+
+if __name__=="__main__": unittest.main()

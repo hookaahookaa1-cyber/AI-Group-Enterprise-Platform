@@ -23,7 +23,8 @@ class GovernedProviderExecutionTests(unittest.TestCase):
             provider_id="SEARCH-01", service_id="company-search",
             window_start=self.now - timedelta(hours=1),
             window_end=self.now + timedelta(hours=1), unit_limit=10,
-            spend_limit=Decimal("1.00"),
+            spend_limit=Decimal("1.00"), paid_usage_approved=True,
+            approval_reference="TEST-OWNER-APPROVAL",
         )
         self.guard.add_policy(self.policy)
 

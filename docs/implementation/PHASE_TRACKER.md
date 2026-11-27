@@ -804,3 +804,11 @@ The decision does not authorize provider selection/activation, paid usage, billi
 - Verification runs on each paid reservation attempt before an idempotent replay is returned. Missing verifier, missing/mismatched request, non-approved status, or verification errors fail closed.
 - PlatformRuntime accepts the verifier as an explicit dependency; it does not create one implicitly. Until the production composition root wires the trusted Foundation repository and Owner ID, paid usage remains denied by default.
 - Tests use an explicit test-only verifier for quota arithmetic; this is not production approval evidence. No provider adapter, paid service, billing, or external dispatch was enabled.
+
+
+### Phase 6 — repeatable capacity acceptance harness
+
+- Added an invariant test for the Blueprint task levels 5, 10, 25, 50, 100 and 200 across the local SQLite outbox, worker and inbox.
+- Added `scripts/measure_platform_capacity.py` to report publish, drain and total elapsed time plus observed throughput at those levels.
+- The test asserts no task loss, duplicate processing, retries or dead letters in the deterministic local run. The script reports measurements without imposing SLO thresholds.
+- This is a local single-process SQLite reference baseline only; it is not production capacity evidence. Production concurrency, broker/database topology, resource limits and SLOs still require the selected deployment environment and measured baseline.

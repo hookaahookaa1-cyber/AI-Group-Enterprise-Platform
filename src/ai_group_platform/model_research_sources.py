@@ -336,10 +336,10 @@ class SQLiteModelResearchSourceRegistry:
     def record_observation(self, observation: ModelResearchObservation) -> ModelResearchObservation:
         if not isinstance(observation, ModelResearchObservation):
             raise TypeError("observation must be a ModelResearchObservation")
-        if self.db.in_transaction:
-            raise RuntimeError("observation recording cannot start inside an active transaction")
+        owns_transaction = not self.db.in_transaction
         encoded = _observation_encode(observation)
-        self.db.execute("BEGIN IMMEDIATE")
+        if owns_transaction:
+            self.db.execute("BEGIN IMMEDIATE")
         try:
             self.get_current_source(observation.source_id)
             if observation.outcome == ObservationOutcome.NOT_MODIFIED:
@@ -357,9 +357,11 @@ class SQLiteModelResearchSourceRegistry:
                  _iso(observation.checked_at), _iso(observation.retrieved_at),
                  observation.outcome.value, encoded),
             )
-            self.db.commit()
+            if owns_transaction:
+                self.db.commit()
         except Exception:
-            self.db.rollback()
+            if owns_transaction:
+                self.db.rollback()
             raise
         return observation
 

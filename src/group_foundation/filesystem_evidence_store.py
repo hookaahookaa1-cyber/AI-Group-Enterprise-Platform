@@ -10,6 +10,7 @@ access controls, backup and operational monitoring.
 """
 from __future__ import annotations
 
+import errno
 import os
 import secrets
 import stat
@@ -35,6 +36,21 @@ class FileSystemEvidenceContentStore:
         if any(func not in os.supports_dir_fd for func in required):
             raise InvalidRecordError("Platform lacks required descriptor-relative filesystem operations")
         self._root_fd = os.open(self.root, self._dir_flags | self._nofollow)
+        self._closed = False
+
+    def close(self) -> None:
+        """Release the pinned root directory descriptor."""
+        if not self._closed:
+            os.close(self._root_fd)
+            self._closed = True
+
+    def __enter__(self) -> "FileSystemEvidenceContentStore":
+        if self._closed:
+            raise InvalidRecordError("Evidence content store is closed")
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback) -> None:
+        self.close()
 
     def _parts(self, storage_key: str) -> tuple[str, ...]:
         if (
@@ -50,6 +66,8 @@ class FileSystemEvidenceContentStore:
         return key.parts
 
     def _open_parent(self, parts: tuple[str, ...], *, create: bool) -> tuple[int, str]:
+        if self._closed:
+            raise InvalidRecordError("Evidence content store is closed")
         current_fd = os.dup(self._root_fd)
         try:
             for part in parts[:-1]:
@@ -65,9 +83,9 @@ class FileSystemEvidenceContentStore:
                         dir_fd=current_fd,
                     )
                 except OSError as error:
-                    if error.errno in (getattr(os, "ENOENT", 2), getattr(os, "ELOOP", 40), getattr(os, "ENOTDIR", 20)):
+                    if error.errno in (errno.ELOOP, errno.ENOTDIR):
                         raise InvalidRecordError(
-                            "Evidence storage path contains a missing, linked or non-directory component"
+                            "Evidence storage path contains a linked or non-directory component"
                         ) from error
                     raise
                 os.close(current_fd)
@@ -134,7 +152,7 @@ class FileSystemEvidenceContentStore:
             except FileNotFoundError as error:
                 raise RecordNotFoundError("Evidence content not found in configured store") from error
             except OSError as error:
-                if error.errno == getattr(os, "ELOOP", 40):
+                if error.errno == errno.ELOOP:
                     raise InvalidRecordError("Evidence content must not be a symbolic link") from error
                 raise
             if not stat.S_ISREG(os.fstat(file_fd).st_mode):
@@ -149,10 +167,8 @@ class FileSystemEvidenceContentStore:
         parts = self._parts(storage_key)
         try:
             parent_fd, filename = self._open_parent(parts, create=False)
-        except InvalidRecordError as error:
-            if "missing" in str(error):
-                return
-            raise
+        except FileNotFoundError:
+            return
         try:
             try:
                 entry = os.stat(filename, dir_fd=parent_fd, follow_symlinks=False)

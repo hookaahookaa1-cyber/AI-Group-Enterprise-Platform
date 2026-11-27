@@ -598,3 +598,10 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - Commands require a verified request context and exact business-scoped Foundation permission.
 - Actor identity is derived from the trusted principal; denied authorization prevents runtime side effects.
 - No HTTP framework, authentication provider, permission grant or role mapping is provisioned automatically.
+
+
+## Phase 2 — Authorized Dead-Letter Inspection
+- Added business-scoped dead-letter metadata reads to the authenticated platform command facade.
+- Requires a trusted request context and active platform.dead_letter.read permission for the exact requested business.
+- Query is constrained to that business and bounded to 1–500 records; denied access does not query the outbox.
+- No payload exposure, replay, requeue or cross-business listing is provided.

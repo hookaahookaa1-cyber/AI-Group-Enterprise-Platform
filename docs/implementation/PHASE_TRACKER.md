@@ -557,3 +557,8 @@ Latest verified main code commit: `ca0763be4e46eb4fafc8111822be51a4849cb590`.
 | #58 | Runtime handler/event-contract consistency validation | 45942763402 — success | 45942797290 — success | `ca0763be4e46eb4fafc8111822be51a4849cb590` |
 
 All five PR heads and their post-merge main runs completed successfully. This verifies the repository's automated test workflow only; it is not evidence of production deployment, multi-process resilience, external provider integration, or production recovery objectives.
+
+
+## Phase 2 — Integrated Runtime Backup/Restore Acceptance
+- Added a file-backed end-to-end test spanning runtime publication, worker processing, backup, checksum/integrity verification, restore to a new database file, process-style reopen and persisted outbox/inbox/handler-effect checks.
+- The test also verifies that the reopened runtime reports readiness. This remains local SQLite reference evidence, not production DR readiness.

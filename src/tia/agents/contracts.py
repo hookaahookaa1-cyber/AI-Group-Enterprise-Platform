@@ -111,6 +111,7 @@ class AgentTaskResult:
     warnings: tuple[str, ...]
     started_at: datetime
     finished_at: datetime
+    usage_metadata: Mapping[str, object] | None = None
 
     def __post_init__(self) -> None:
         for field_name in ("task_id", "role_id", "correlation_id", "output_contract"):
@@ -138,6 +139,7 @@ class AgentTaskResult:
         object.__setattr__(self, "output_payload", _payload(self.output_payload, "output_payload"))
         object.__setattr__(self, "evidence_ids", tuple(self.evidence_ids))
         object.__setattr__(self, "warnings", tuple(self.warnings))
+        object.__setattr__(self, "usage_metadata", _payload(self.usage_metadata or {}, "usage_metadata"))
 
 
 def validate_result_for_task(task: AgentTaskEnvelope, result: AgentTaskResult) -> None:

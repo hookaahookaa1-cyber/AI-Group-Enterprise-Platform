@@ -1,0 +1,265 @@
+"""Provider-neutral structured model runtime for TIA role execution.
+
+No vendor SDK is imported here. Concrete adapters are injected and cannot
+receive unrestricted tool handles through this interface.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from types import MappingProxyType
+from typing import Mapping, Protocol
+
+from group_foundation.models import Scope
+
+from .catalog import TIA_ROLE_CATALOG
+from .contracts import AgentTaskResult, AgentTaskStatus
+from .execution import AgentExecutionContext, AgentExecutor
+
+
+class ModelRuntimeError(RuntimeError):
+    """Raised when a provider response or structured output is unusable."""
+
+
+@dataclass(frozen=True, slots=True)
+class AgentPromptSpec:
+    role_id: str
+    version: str
+    system_instruction: str
+    input_contracts: tuple[str, ...]
+    output_contracts: tuple[str, ...]
+    max_output_tokens: int = 2048
+    data_classification: str = "business_confidential"
+
+    def __post_init__(self) -> None:
+        if self.role_id not in {role.role_id for role in TIA_ROLE_CATALOG.list_roles()}:
+            raise ValueError("Prompt role is not registered in the TIA role catalogue")
+        if not self.version.strip() or not self.system_instruction.strip():
+            raise ValueError("Prompt version and system instruction are required")
+        role = TIA_ROLE_CATALOG.get_role(self.role_id)
+        if not set(self.input_contracts).issubset(role.input_contracts):
+            raise ValueError("Prompt input contracts exceed the role contract")
+        if not set(self.output_contracts).issubset(role.output_contracts):
+            raise ValueError("Prompt output contracts exceed the role contract")
+        if not self.input_contracts or not self.output_contracts:
+            raise ValueError("Prompt must declare input and output contracts")
+        if isinstance(self.max_output_tokens, bool) or not 128 <= self.max_output_tokens <= 16384:
+            raise ValueError("max_output_tokens must be between 128 and 16384")
+
+
+class PromptRegistry:
+    def __init__(self, specs: tuple[AgentPromptSpec, ...]):
+        mapping = {spec.role_id: spec for spec in specs}
+        if len(mapping) != len(specs):
+            raise ValueError("Only one active prompt version per role is supported in this registry")
+        self._specs = MappingProxyType(mapping)
+
+    def get(self, role_id: str) -> AgentPromptSpec:
+        try:
+            return self._specs[role_id]
+        except KeyError as exc:
+            raise ModelRuntimeError("No active prompt is registered for this role") from exc
+
+    def list_specs(self) -> tuple[AgentPromptSpec, ...]:
+        return tuple(self._specs[key] for key in sorted(self._specs))
+
+
+@dataclass(frozen=True, slots=True)
+class ModelRequest:
+    task_id: str
+    role_id: str
+    correlation_id: str
+    system_instruction: str
+    input_contract: str
+    input_payload: Mapping[str, object]
+    constraints: tuple[str, ...]
+    output_contract: str
+    max_output_tokens: int
+    deadline_at: datetime
+
+    def __post_init__(self) -> None:
+        if not all((self.task_id, self.role_id, self.correlation_id, self.system_instruction, self.input_contract, self.output_contract)):
+            raise ValueError("Model request identifiers and contracts are required")
+        if self.max_output_tokens < 128 or self.max_output_tokens > 16384:
+            raise ValueError("Model request token limit is outside the approved bound")
+        if self.deadline_at.tzinfo is None or self.deadline_at.utcoffset() is None:
+            raise ValueError("Model request deadline must be timezone-aware")
+        copied = dict(self.input_payload)
+        json.dumps(copied, allow_nan=False)
+        object.__setattr__(self, "input_payload", MappingProxyType(copied))
+        object.__setattr__(self, "constraints", tuple(self.constraints))
+
+
+@dataclass(frozen=True, slots=True)
+class ModelResponse:
+    provider_id: str
+    model_id: str
+    finish_reason: str
+    output_payload: Mapping[str, object]
+    input_tokens: int
+    output_tokens: int
+    latency_ms: int
+    usage_metadata: Mapping[str, object]
+    warnings: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.provider_id.strip() or not self.model_id.strip() or not self.finish_reason.strip():
+            raise ValueError("Model response provider, model and finish reason are required")
+        for name, value in (("input_tokens", self.input_tokens), ("output_tokens", self.output_tokens), ("latency_ms", self.latency_ms)):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"{name} must be a non-negative integer")
+        output = dict(self.output_payload)
+        usage = dict(self.usage_metadata)
+        json.dumps(output, allow_nan=False)
+        json.dumps(usage, allow_nan=False)
+        object.__setattr__(self, "output_payload", MappingProxyType(output))
+        if any(not isinstance(item, str) or not item.strip() for item in self.warnings):
+            raise ValueError("Model warnings must be non-empty strings")
+        object.__setattr__(self, "usage_metadata", MappingProxyType(usage))
+        object.__setattr__(self, "warnings", tuple(self.warnings))
+
+
+@dataclass(frozen=True, slots=True)
+class ValidatedAgentOutput:
+    payload: Mapping[str, object]
+    evidence_ids: tuple[str, ...] = ()
+    warnings: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        copied = dict(self.payload)
+        json.dumps(copied, allow_nan=False)
+        if any(not isinstance(item, str) or not item.strip() for item in (*self.evidence_ids, *self.warnings)):
+            raise ValueError("Evidence IDs and warnings must be non-empty strings")
+        object.__setattr__(self, "payload", MappingProxyType(copied))
+        object.__setattr__(self, "evidence_ids", tuple(self.evidence_ids))
+        object.__setattr__(self, "warnings", tuple(self.warnings))
+
+
+class ModelAdapter(Protocol):
+    async def generate(self, request: ModelRequest) -> ModelResponse:
+        """Return one structured response; tool execution is not part of this API."""
+        ...
+
+
+class StructuredOutputValidator(Protocol):
+    def validate(
+        self,
+        output_contract: str,
+        payload: Mapping[str, object],
+        *,
+        scope: Scope,
+    ) -> ValidatedAgentOutput:
+        """Validate schema, field semantics and evidence references for this scope."""
+        ...
+
+
+class LLMRoleExecutor(AgentExecutor):
+    """Execute one role through an injected model adapter and strict validator."""
+
+    def __init__(self, adapter: ModelAdapter, validator: StructuredOutputValidator, prompts: PromptRegistry):
+        self.adapter = adapter
+        self.validator = validator
+        self.prompts = prompts
+
+    async def run(self, context: AgentExecutionContext) -> AgentTaskResult:
+        task = context.task
+        prompt = self.prompts.get(context.role.role_id)
+        if task.input_contract not in prompt.input_contracts:
+            raise ModelRuntimeError("Task input contract is not supported by the active prompt")
+        if task.expected_output_contract not in prompt.output_contracts:
+            raise ModelRuntimeError("Task output contract is not supported by the active prompt")
+        started = datetime.now(timezone.utc)
+        request = ModelRequest(
+            task_id=task.task_id,
+            role_id=task.role_id,
+            correlation_id=task.correlation_id,
+            system_instruction=prompt.system_instruction,
+            input_contract=task.input_contract,
+            input_payload=task.input_payload,
+            constraints=task.constraints,
+            output_contract=task.expected_output_contract,
+            max_output_tokens=prompt.max_output_tokens,
+            deadline_at=task.deadline_at,
+        )
+        response = await self.adapter.generate(request)
+        if not isinstance(response, ModelResponse):
+            raise ModelRuntimeError("Model adapter returned an invalid response record")
+        if response.finish_reason not in {"stop", "completed"}:
+            raise ModelRuntimeError("Model response is incomplete or was stopped before structured output completion")
+        validated = self.validator.validate(
+            task.expected_output_contract,
+            response.output_payload,
+            scope=task.scope,
+        )
+        if not isinstance(validated, ValidatedAgentOutput):
+            raise ModelRuntimeError("Structured output validator returned an invalid result")
+        finished = datetime.now(timezone.utc)
+        return AgentTaskResult(
+            task_id=task.task_id,
+            role_id=task.role_id,
+            scope=task.scope,
+            correlation_id=task.correlation_id,
+            status=AgentTaskStatus.SUCCEEDED,
+            output_contract=task.expected_output_contract,
+            output_payload=validated.payload,
+            evidence_ids=validated.evidence_ids,
+            warnings=response.warnings + validated.warnings,
+            started_at=started,
+            finished_at=finished,
+            usage_metadata={
+                "provider_id": response.provider_id,
+                "model_id": response.model_id,
+                "input_tokens": response.input_tokens,
+                "output_tokens": response.output_tokens,
+                "latency_ms": response.latency_ms,
+                "finish_reason": response.finish_reason,
+                "provider_usage": dict(response.usage_metadata),
+            },
+        )
+
+
+DEFAULT_PROMPTS = PromptRegistry((
+    AgentPromptSpec(
+        "tia.agent.orchestrator", "1.0.0",
+        "Coordinate only the approved workflow. Decompose tasks, preserve exact Business scope, validate dependencies, and stop at approval gates. Never fabricate approvals, bypass verification, authorize spending, or make commercial commitments.",
+        ("TradeRequest", "WorkflowState", "TaskResult"),
+        ("TaskPlan", "WorkflowStatus", "EscalationRecord"),
+    ),
+    AgentPromptSpec(
+        "tia.agent.request_manager", "1.0.0",
+        "Normalize the trade request without changing its commercial meaning. Distinguish supplied facts, normalized values, assumptions, missing fields and questions. Never invent specifications, quantities, prices or delivery terms.",
+        ("TradeInquiry", "ExistingTradeRequest"),
+        ("NormalizedTradeRequest", "CompletenessReport", "ClarificationQuestions"),
+    ),
+    AgentPromptSpec(
+        "tia.agent.discovery", "1.0.0",
+        "Find relevant candidate counterparties only from supplied approved-source results. Preserve provenance and uncertainty. A search snippet is not verification. Never fabricate companies, websites, contacts, capacity or certifications.",
+        ("DiscoveryProfile", "ApprovedSourcePolicy", "CounterpartyIndex"),
+        ("SourcedCandidateSet", "MatchRationale", "ResearchLimitations"),
+    ),
+    AgentPromptSpec(
+        "tia.agent.website_intelligence", "1.0.0",
+        "Extract only statements supported by supplied public-page observations. Separate company self-claims from corroborated facts. Preserve page/source references and identify missing or contradictory evidence. Never infer legal identity, factory ownership or export eligibility from a website alone.",
+        ("CounterpartyRecord", "ApprovedRetrievalPolicy"),
+        ("WebsiteObservationSet", "EvidenceReferences", "RetrievalLimitations"),
+    ),
+    AgentPromptSpec(
+        "tia.agent.verification", "1.0.0",
+        "Assess each criterion separately against the supplied evidence. Explain source authority, entity match, freshness, support, contradiction and unknowns. Never issue unsupported legal, sanctions or regulatory clearance and never convert insufficient evidence into a pass.",
+        ("CounterpartyRecord", "VerificationCriteria", "EvidenceSet"),
+        ("CriterionAssessmentSet", "RiskFlags", "UnresolvedChecks"),
+    ),
+    AgentPromptSpec(
+        "tia.agent.outreach", "1.0.0",
+        "Prepare factual commercial drafts from approved request data only. Do not send messages, negotiate, accept offers, promise volumes, agree prices, sign or pay. Mark unknown terms and prepare an approval-ready draft for human review.",
+        ("ApprovedTradeRequest", "SelectedCounterparty", "PublishedContactChannel"),
+        ("RFQDraft", "ApprovalRequest", "StructuredOfferIntake", "FollowUpDraft"),
+    ),
+    AgentPromptSpec(
+        "tia.agent.commercial_analyst", "1.0.0",
+        "Compare only genuine supplied offers. Show original terms, normalized values, sources, assumptions and missing cost inputs. Do not invent prices, freight, duties, exchange rates, capacity or revenue. Produce decision support, never offer acceptance or a binding commitment.",
+        ("TradeRequest", "SupplierOfferSet", "SourcedCostInputs", "VerificationSummary"),
+        ("OfferComparison", "CostBuildUp", "MarginScenarios", "OpportunityReport"),
+    ),
+))

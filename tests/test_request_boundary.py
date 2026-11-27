@@ -84,3 +84,85 @@ class RequestAuthenticationBoundaryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        import time
+        from group_foundation.application import FoundationApplication
+        from group_foundation.evidence import InMemoryEvidenceContentStore
+        from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
+        from group_foundation.repository import InMemoryRegistryRepository
+        from group_foundation.trusted_identity import (
+            ExternalIdentityBinding, VerifiedIdentityClaims,
+        )
+
+        class Verifier:
+            def __init__(self, claims):
+                self.claims = claims
+
+            def verify(self, credential):
+                if credential != "integration-test-credential":
+                    raise ValueError("invalid credential")
+                return self.claims
+
+        now = int(time.time())
+        self.repo = InMemoryRegistryRepository()
+        self.repo.add_employee(Employee("EMP-7", "Integration Employee"))
+        self.repo.add_identity(PrincipalIdentity(
+            "PRINCIPAL-7", "EMP-7", status=IdentityStatus.ACTIVE
+        ))
+        self.app = FoundationApplication(
+            self.repo,
+            credential_verifier=Verifier(VerifiedIdentityClaims(
+                "https://issuer.example", "subject-7", "tia-api",
+                now - 30, now + 3600, now - 10,
+            )),
+            expected_issuer="https://issuer.example",
+            expected_audience="tia-api",
+            evidence_content_store=InMemoryEvidenceContentStore(),
+        )
+        self.app.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "subject-7", "PRINCIPAL-7", "EMP-7"
+        ))
+        self.guard = RequestAuthenticationGuard(self.app)
+
+    def test_real_request_context_propagates_correlation_to_evidence_audit(self):
+        from group_foundation.models import Business, Company, Group
+
+        self.repo.add_group(Group("G-7", "Group"))
+        self.repo.add_company(Company("C-7", "G-7", "Company"))
+        self.repo.add_business(Business("B-7", "G-7", "C-7", "Business"))
+        context = self.app.authenticate("integration-test-credential")
+        record = self.app.register_evidence_as(
+            context, evidence_id="EV-REQUEST-7", resource_type="business",
+            resource_id="B-7", filename="support.pdf",
+            declared_media_type="application/pdf", content=b"evidence bytes",
+        )
+
+        request = self.guard.authenticate(
+            "integration-test-credential", correlation_id="request-7:trace"
+        )
+        with self.guard.bind(request) as trusted_context:
+            self.assertIs(request.context, trusted_context)
+            self.assertEqual("EMP-7", request.actor_id)
+            self.app.get_evidence_as(trusted_context, record.evidence_id)
+
+        events = [
+            event for event in self.repo.audit_events
+            if event.resource_type == "evidence"
+            and event.resource_id == record.evidence_id
+            and event.action == "evidence.metadata_read"
+        ]
+        self.assertEqual(1, len(events))
+        self.assertEqual("request-7:trace", events[0].correlation_id)
+
+    def test_revoked_session_cannot_reenter_protected_request_boundary(self):
+        request = self.guard.authenticate("integration-test-credential")
+        with self.guard.bind(request) as trusted_context:
+            self.app.revoke_current_session_as(trusted_context)
+        with self.assertRaises(AccessDeniedError):
+            self.guard.require_context(request)
+        with self.assertRaises(AccessDeniedError):
+            with self.guard.bind(request):
+                self.fail("A revoked session must not enter protected work")

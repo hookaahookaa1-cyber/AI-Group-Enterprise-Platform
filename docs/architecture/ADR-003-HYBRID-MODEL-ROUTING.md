@@ -21,7 +21,11 @@ Model routing is independent of agent identity and must support assignment at ro
 | Independent final assessment / high-impact review | Claude family | Optional second-opinion reviewer for selected high-impact tasks; not a universal last step and not an authority override. |
 | Deterministic calculations, policy enforcement, schema validation | Application code / SQL / rules engine | Do not spend model tokens on work that deterministic software can perform more reliably. |
 
-This allocation is a hypothesis for evaluation, not a claim that a particular model has passed TIA benchmarks. The exact model IDs, versions, prices, quotas, privacy terms and context limits must be verified at the time of each pilot.\n\n**Important pricing clarification:** Google DeepMind's Gemini 3.5 Flash-Lite model card lists a price of $0.30 per 1M input tokens and $2.50 per 1M output tokens. Google's Gemini API pricing page currently lists free-tier access for selected models (including Gemini 3.1 Flash-Lite and Gemini 3.5 Flash) but does not list Gemini 3.5 Flash-Lite in its model pricing table. Therefore, this project must treat Gemini 3.5 Flash-Lite as **paid-priced / free-tier availability unconfirmed**, not promise that its API use is free. The lower-cost free-tier comparator can be evaluated separately, subject to the exact currently available model and data-use policy. See:\n- https://deepmind.google/models/model-cards/gemini-3-5-flash-lite/\n- https://ai.google.dev/gemini-api/docs/pricing
+This allocation is a hypothesis for evaluation, not a claim that a particular model has passed TIA benchmarks. The exact model IDs, versions, prices, quotas, privacy terms and context limits must be verified at the time of each pilot.
+
+**Important pricing clarification:** Google DeepMind's Gemini 3.5 Flash-Lite model card lists a price of $0.30 per 1M input tokens and $2.50 per 1M output tokens. Google's Gemini API pricing page currently lists free-tier access for selected models (including Gemini 3.1 Flash-Lite and Gemini 3.5 Flash) but does not list Gemini 3.5 Flash-Lite in its model pricing table. Therefore, this project must treat Gemini 3.5 Flash-Lite as **paid-priced / free-tier availability unconfirmed**, not promise that its API use is free. The lower-cost free-tier comparator can be evaluated separately, subject to the exact currently available model and data-use policy. See:
+- https://deepmind.google/models/model-cards/gemini-3-5-flash-lite/
+- https://ai.google.dev/gemini-api/docs/pricing
 
 ## Control plane and Owner Dashboard
 

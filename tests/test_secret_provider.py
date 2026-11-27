@@ -79,7 +79,8 @@ class SecretProviderBoundaryTests(unittest.TestCase):
         with self.assertRaises(InvalidRecordError):
             self.service.retire_version(self.context, self.reference, v1.version_id)
         self.service.activate_version(self.context, self.reference, v2.version_id)
-        self.assertEqual(SecretVersionState.INACTIVE, self.store.list_versions(self.reference)[0].state)
+        states = {item.version_id: item.state for item in self.store.list_versions(self.reference)}
+        self.assertEqual(SecretVersionState.INACTIVE, states[v1.version_id])
         retired = self.service.retire_version(self.context, self.reference, v1.version_id)
         self.assertEqual(SecretVersionState.RETIRED, retired.state)
         self.assertEqual(b"second-secret", self.service.retrieve_jit(self.context, self.reference).value)

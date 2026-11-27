@@ -2,7 +2,9 @@
 
 POSIX operations are anchored to directory file descriptors. Every path
 component is opened relative to its already-open parent with O_NOFOLLOW, so
-symlink swaps cannot redirect operations outside the configured root.
+untrusted principals without write access to the private service-owned tree
+cannot redirect operations through symlink substitution. The service OS user
+itself is inside the storage trust boundary.
 
 This adapter is not a production object-storage decision. Production use still
 requires an approved storage service, encryption, malware scanning, retention,

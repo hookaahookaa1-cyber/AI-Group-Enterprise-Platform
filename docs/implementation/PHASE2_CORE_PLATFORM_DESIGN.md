@@ -69,3 +69,10 @@
 - The publisher validates an event against the exact registered contract before delegating to the durable outbox.
 - Invalid events are rejected before persistence; valid events preserve existing business-scoped idempotency and transaction participation.
 - This is an in-process facade over the SQLite reference outbox, not a production broker or schema registry service.
+
+
+## Deterministic Event Worker
+- A bounded `run_once` worker claims one batch, dispatches by event type, and acknowledges or retries with safe error codes.
+- The consumer inbox prevents duplicate local handler effects if processing commits but acknowledgement is lost and the event is redelivered after lease expiry.
+- Missing handlers are retried with a bounded error code; retry exhaustion moves the event to dead-letter state.
+- This is a manually invoked worker primitive. No daemon, background thread, process supervisor, horizontal scaling or production broker is implemented.

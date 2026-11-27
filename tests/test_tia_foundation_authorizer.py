@@ -1,6 +1,8 @@
 import asyncio
 import time
 import unittest
+import sqlite3
+from datetime import datetime, timedelta, timezone
 
 from group_foundation.application import FoundationApplication
 from group_foundation.models import (
@@ -91,9 +93,8 @@ def build_fixture(*, grant=True, identity_type="virtual_agent", assignment_role=
         input_contract=role.input_contracts[0], input_payload={"request": "sample"},
         expected_output_contract=role.output_contracts[0],
         idempotency_key="IDEMPOTENCY-1",
-        created_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc),
-        deadline_at=__import__("datetime").datetime.now(__import__("datetime").timezone.utc)
-            + __import__("datetime").timedelta(minutes=2),
+        created_at=datetime.now(timezone.utc),
+        deadline_at=datetime.now(timezone.utc) + timedelta(minutes=2),
         requested_capabilities=(CAPABILITY,),
     )
     authorizer = FoundationAgentCapabilityAuthorizer(
@@ -130,10 +131,9 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
             asyncio.run(authorizer.authorize(task, role))
 
     def test_workload_credential_lifetime_is_bounded(self):
-        repo = InMemoryRegistryRepository()
         from group_foundation.trusted_identity import (
             InMemoryIdentityBindingStore, InMemoryWorkloadCredentialReplayStore,
-            WorkloadIdentityBoundary, AuthenticationError,
+            SQLiteWorkloadCredentialReplayStore, WorkloadIdentityBoundary, AuthenticationError,
         )
         bindings = InMemoryIdentityBindingStore()
         bindings.add(ExternalIdentityBinding(
@@ -147,6 +147,15 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
         )
         with self.assertRaises(AuthenticationError):
             boundary.authenticate("signed-workload-credential")
+
+    def test_sqlite_replay_guard_rejects_repeated_credential_id(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            replay = SQLiteWorkloadCredentialReplayStore(db)
+            self.assertTrue(replay.consume(ISSUER, "subject", "jti-1", int(time.time()) + 60))
+            self.assertFalse(replay.consume(ISSUER, "subject", "jti-1", int(time.time()) + 60))
+        finally:
+            db.close()
 
 
 if __name__ == "__main__":

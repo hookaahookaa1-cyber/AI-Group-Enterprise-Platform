@@ -6,7 +6,7 @@ This tracker records actual implementation status. A phase is not complete until
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
 | 1 | Holding Foundation | Accepted by Owner — Gate Closed (2026-11-27) | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |
-| 2 | Core Platform Services | In Progress — typed configuration, contracts, durable outbox/inbox, idempotent worker, one-shot/recurring scheduling, local backup/restore, health/metrics/probes, runtime composition, integrated recovery acceptance and metadata-only DLQ inspection merged; integrated CI passed | Integration, recovery, idempotency and secrets tests pass |
+| 2 | Core Platform Services | Provider-neutral reference implementation complete — awaiting Owner gate acceptance | Integrated delivery, authorization, readiness, recovery, idempotency and secrets evidence accepted by Owner |
 | 3 | Group Operating Systems | Not Started | Workforce, tasks, approvals, knowledge and mobile-first operations accepted |
 | 4 | TIA Core Commercial Systems | Not Started | TIA core request, discovery, registry and verification accepted |
 | 5 | TIA Outreach & Commercial Analysis | Not Started | Approved outreach controls and commercial analysis accepted |
@@ -605,3 +605,20 @@ All five PR heads and their post-merge main runs completed successfully. This ve
 - Requires a trusted request context and active platform.dead_letter.read permission for the exact requested business.
 - Query is constrained to that business and bounded to 1–500 records; denied access does not query the outbox.
 - No payload exposure, replay, requeue or cross-business listing is provided.
+
+
+## Phase 2 — Provider-Neutral Core Platform Gate Evidence (2026-11-27)
+
+| PR | Integrated increment | PR CI | Post-merge main CI | Merge commit |
+|---|---|---:|---:|---|
+| #63 | Recurring scheduler health probe | 45943625316 — success | 45943678527 — success | `abcdac7a384d24e3a24f934d4cb34b613fd86170` |
+| #64 | Runtime scheduler health integration | 45943765337 — success | 45943802777 — success | `da8d6235cc408009eadd3e2043f41961b332112a` |
+| #65 | Unified runtime readiness snapshot | 45943887889 — success | 45943936464 — success | `29d31812caee1650fe9a8b568c472e2255687867` |
+| #66 | Health/metrics validation hardening | 45944131757 — success | 45944172653 — success | `be698a586dcf06a7c55f4b2677118641cb48f785` |
+| #67 | Authorized platform command facade | 45944339209 — success | 45944384381 — success | `d80fd1dfd0288bd0e363608c36425c2f922aa1e8` |
+| #68 | Business-scoped authorized dead-letter inspection | 45944500367 — success | 45944547535 — success | `11ee48c315e36e48627289eee90be5feadc455d2` |
+
+- Latest verified main commit: `11ee48c315e36e48627289eee90be5feadc455d2`.
+- Latest post-merge main CI: [45944547535](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45944547535) — **256 tests passed, 0 failures, 0 errors**.
+- PR #66 had an initial failed CI attempt because the malformed scheduler timestamp fixture was filtered out by the due-time query before validation. The probe was corrected to detect invalid enabled timestamps before due filtering; corrected PR CI and main CI both passed. The failed attempt is retained in GitHub history and is not the merged head.
+- Phase 2 reference gate is ready for Owner acceptance. This does not mean production readiness or authorize any provider, spending, subscription, deployment, or regulated activity.

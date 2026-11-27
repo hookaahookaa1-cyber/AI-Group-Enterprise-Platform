@@ -1,4 +1,5 @@
 """SQLite reference outbox with idempotency, lease recovery and bounded retries."""
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from enum import StrEnum
@@ -59,9 +60,24 @@ class SQLiteEventOutbox:
         self.db.execute("CREATE INDEX IF NOT EXISTS idx_platform_outbox_ready ON platform_event_outbox(status,available_at,created_at)")
         self.db.execute("CREATE INDEX IF NOT EXISTS idx_platform_outbox_lease ON platform_event_outbox(status,lease_expires_at)")
         self.db.commit()
-    def publish(self, envelope: EventEnvelope, *, idempotency_key: str) -> bool:
+    @contextmanager
+    def transaction(self):
+        """Share one SQLite transaction between a business write and outbox publish."""
+        if self.db.in_transaction: raise RuntimeError("outbox transaction cannot be nested")
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            yield self
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+    def publish(self, envelope: EventEnvelope, *, idempotency_key: str, commit=True) -> bool:
         if not idempotency_key.strip(): raise ValueError("idempotency_key is required")
-        now=_iso(_now()); cur=self.db.execute("INSERT OR IGNORE INTO platform_event_outbox(event_id,business_id,idempotency_key,envelope_json,status,attempts,available_at,created_at) VALUES(?,?,?,?,?,0,?,?)",(envelope.event_id,envelope.business_id,idempotency_key,envelope.encode(),EventStatus.PENDING.value,now,now)); self.db.commit(); return cur.rowcount==1
+        if commit and self.db.in_transaction: raise RuntimeError("publish(commit=True) cannot run inside an active transaction")
+        if not commit and not self.db.in_transaction: raise RuntimeError("publish(commit=False) requires an active transaction")
+        now=_iso(_now()); cur=self.db.execute("INSERT OR IGNORE INTO platform_event_outbox(event_id,business_id,idempotency_key,envelope_json,status,attempts,available_at,created_at) VALUES(?,?,?,?,?,0,?,?)",(envelope.event_id,envelope.business_id,idempotency_key,envelope.encode(),EventStatus.PENDING.value,now,now))
+        if commit: self.db.commit()
+        return cur.rowcount==1
     def _recover_expired(self, instant):
         expired=self.db.execute("SELECT event_id,attempts FROM platform_event_outbox WHERE status=? AND lease_expires_at IS NOT NULL AND lease_expires_at<=?",(EventStatus.IN_FLIGHT.value,_iso(instant))).fetchall()
         for row in expired:

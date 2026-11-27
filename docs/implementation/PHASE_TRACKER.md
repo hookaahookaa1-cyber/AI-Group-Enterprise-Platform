@@ -991,3 +991,14 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - PR #193 status correction: the initial CI failure was fixed; corrected PR CI run [46073429687](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46073429687) passed, PR #193 merged as `76dee91252c6099dc544f015935e592861cac176`, and post-merge main CI run [46073555800](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46073555800) passed. The earlier note saying the corrected head was awaiting CI is superseded.
 - The consumer handler remains SQLite-connection based. A provider-neutral consumer unit-of-work requires a deliberate handler/repository migration; this increment does not claim to solve that boundary.
 - No production database, queue, object-storage, secrets provider or cloud resource was selected or activated.
+
+
+## Provider-portability increment — consumer unit of work
+
+- Added a provider-neutral consumer unit-of-work contract: event handlers receive a repository-only transaction scope and no longer receive a raw SQLite connection.
+- Added a SQLite reference unit-of-work factory that owns the transaction containing both the inbox deduplication marker and registered repository writes. Handler exceptions roll back both; duplicate deliveries roll back the unused transaction and are acknowledged as duplicates by the worker.
+- Runtime composition registers named transaction-bound repositories. The model-research handler now resolves its source repository through the unit of work rather than depending on a concrete SQLite registry in its handler signature.
+- Migrated inbox, worker, runtime, and model-research tests to the new handler contract, including atomic rollback, duplicate delivery, acknowledgement-loss replay, and repository-only handler access.
+- Adapter constraint: SQLite repositories registered with the reference unit-of-work factory must share the exact same SQLite connection and must not commit independently. A separate database or external side effect is not made atomic by this abstraction; external effects must remain outbox-driven.
+- The current production status remains reference/local SQLite only. No production database or queue provider was selected, and no service was deployed or activated.
+- PR and CI status will be recorded after the branch is reviewed and its checks complete.

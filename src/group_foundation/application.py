@@ -450,6 +450,32 @@ class FoundationApplication:
         employee_id = self._trusted_employee_id(context)
         self.access.require(employee_id, permission, business_id)
 
+    def check_scope_access_as(
+        self, context: TrustedRequestContext, *, permission: str, scope: Scope,
+    ) -> None:
+        """Authorize a trusted principal against an exact Group/Company/Business scope."""
+        employee_id = self._trusted_employee_id(context)
+        self.access.require_scope(employee_id, permission, scope)
+
+    def grant_scoped_permission_as_owner(
+        self, context: TrustedRequestContext, *, grant_id: str,
+        subject_id: str, permission: str, scope: Scope,
+    ):
+        """Create a Group/Company/Business permission grant only from an Owner session."""
+        self._require_owner_context(context)
+        return self.access.grant_scoped_permission(
+            grant_id=grant_id, subject_id=subject_id, permission=permission,
+            scope=scope, approved_by=context.principal.principal_id,
+        )
+
+    def revoke_scoped_permission_as_owner(
+        self, context: TrustedRequestContext, *, grant_id: str,
+    ) -> None:
+        self._require_owner_context(context)
+        self.access.revoke_scoped_permission(
+            grant_id, revoked_by=context.principal.principal_id,
+        )
+
     def get_business_as(
         self, context: TrustedRequestContext, business_id: str, *,
         permission: str = "business:read",

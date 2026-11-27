@@ -1,0 +1,157 @@
+"""Tests for Group/Company/Business scope-aware authorization."""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from group_foundation.access_control import AccessController
+from group_foundation.errors import AccessDeniedError
+from group_foundation.models import (
+    Assignment, AssignmentStatus, Business, Company, Employee, Group, JobRole,
+    PermissionDefinition, PermissionStatus, RolePermissionGrant, Scope,
+)
+from group_foundation.repository import (
+    ApprovalRecord, InMemoryRegistryRepository, ScopedPermissionGrant,
+)
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+
+OWNER = "OWNER-PRINCIPAL"
+EMPLOYEE = "EMP-001"
+PERMISSION = "group.task.read"
+
+
+def seeded_repository():
+    repository = InMemoryRegistryRepository()
+    repository.add_group(Group("GRP-001", "AI Group"))
+    repository.add_group(Group("GRP-OTHER", "Other Group"))
+    repository.add_company(Company("CO-001", "GRP-001", "AI Group Operations", "active"))
+    repository.add_company(Company("CO-002", "GRP-001", "Other Company", "active"))
+    repository.add_business(Business("BUS-001", "GRP-001", "CO-001", "TIA", "active"))
+    repository.add_business(Business("BUS-002", "GRP-001", "CO-002", "Other Activity", "active"))
+    repository.add_employee(Employee(EMPLOYEE, "Test Employee"))
+    repository.add_role(JobRole("ROLE-001", "Operations Manager", None))
+    repository.add_assignment(Assignment(
+        "ASN-001", EMPLOYEE, "ROLE-001", Scope("GRP-001"),
+        AssignmentStatus.ACCEPTED,
+    ))
+    repository.add_permission_definition(PermissionDefinition(
+        PERMISSION, "Read Group tasks", False, PermissionStatus.ACTIVE, OWNER,
+    ))
+    repository.add_role_permission(RolePermissionGrant(
+        "RPM-001", "ROLE-001", PERMISSION, Scope("GRP-001"), OWNER, True,
+    ))
+    repository.add_scoped_grant(ScopedPermissionGrant(
+        "SGR-001", EMPLOYEE, PERMISSION, Scope("GRP-001"), OWNER, True,
+    ))
+    return repository
+
+
+class ScopedAccessControlTests(unittest.TestCase):
+    def test_group_wide_assignment_and_grant_authorize_group_scope(self):
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+        access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+        self.assertEqual(repository.audit_events[-1].outcome, "allowed")
+        self.assertEqual(repository.audit_events[-1].scope_key, "group:GRP-001")
+
+    def test_business_scoped_assignment_cannot_access_group_scope(self):
+        repository = seeded_repository()
+        repository.assignments["ASN-001"] = Assignment(
+            "ASN-001", EMPLOYEE, "ROLE-001",
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+            AssignmentStatus.ACCEPTED,
+        )
+        access = AccessController(repository, owner_id=OWNER)
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+
+    def test_group_grant_can_cover_child_business_but_not_another_group(self):
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+        access.require_scope(
+            EMPLOYEE, PERMISSION,
+            Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
+        )
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-OTHER"))
+
+    def test_company_scope_isolated_from_other_company(self):
+        repository = seeded_repository()
+        repository.assignments["ASN-001"] = Assignment(
+            "ASN-001", EMPLOYEE, "ROLE-001",
+            Scope("GRP-001", company_id="CO-001"),
+            AssignmentStatus.ACCEPTED,
+        )
+        repository.role_permissions["RPM-001"] = RolePermissionGrant(
+            "RPM-001", "ROLE-001", PERMISSION, Scope("GRP-001", company_id="CO-001"), OWNER, True,
+        )
+        repository.scoped_grants["SGR-001"] = ScopedPermissionGrant(
+            "SGR-001", EMPLOYEE, PERMISSION, Scope("GRP-001", company_id="CO-001"), OWNER, True,
+        )
+        access = AccessController(repository, owner_id=OWNER)
+        access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001", company_id="CO-001"))
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001", company_id="CO-002"))
+
+    def test_owner_reserved_permission_requires_exact_scope_approval(self):
+        repository = seeded_repository()
+        repository.add_permission_definition(PermissionDefinition(
+            "group.finance.approve", "Approve Group finance request", True,
+            PermissionStatus.ACTIVE, OWNER,
+        ))
+        repository.add_role_permission(RolePermissionGrant(
+            "RPM-FIN", "ROLE-001", "group.finance.approve", Scope("GRP-001"), OWNER, True,
+        ))
+        repository.add_scoped_grant(ScopedPermissionGrant(
+            "SGR-FIN", EMPLOYEE, "group.finance.approve", Scope("GRP-001"), OWNER, True,
+        ))
+        access = AccessController(repository, owner_id=OWNER)
+        with self.assertRaises(AccessDeniedError):
+            access.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
+        repository.add_approval(ApprovalRecord(
+            "APR-OWNER-001", "group.finance.approve", "group:GRP-001",
+            OWNER, True, preparer_id="EMP-002",
+        ))
+        access.require_scope(EMPLOYEE, "group.finance.approve", Scope("GRP-001"))
+
+    def test_scoped_grant_creation_requires_owner(self):
+        repository = seeded_repository()
+        access = AccessController(repository, owner_id=OWNER)
+        with self.assertRaises(AccessDeniedError):
+            access.grant_scoped_permission(
+                grant_id="SGR-NEW", subject_id=EMPLOYEE, permission=PERMISSION,
+                scope=Scope("GRP-001"), approved_by=EMPLOYEE,
+            )
+        grant = access.grant_scoped_permission(
+            grant_id="SGR-NEW", subject_id=EMPLOYEE, permission=PERMISSION,
+            scope=Scope("GRP-001"), approved_by=OWNER,
+        )
+        self.assertEqual(grant.approved_by, OWNER)
+        self.assertEqual(repository.audit_events[-1].action, "permission.grant")
+
+    def test_sqlite_scoped_grant_survives_reopen_and_can_be_revoked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "foundation.sqlite"
+            repository = SQLiteRegistryRepository(path)
+            repository.add_group(Group("GRP-001", "AI Group"))
+            repository.add_employee(Employee(EMPLOYEE, "Test Employee"))
+            repository.add_permission_definition(PermissionDefinition(
+                PERMISSION, "Read Group tasks", False, PermissionStatus.ACTIVE, OWNER,
+            ))
+            repository.add_scoped_grant(ScopedPermissionGrant(
+                "SGR-DB", EMPLOYEE, PERMISSION, Scope("GRP-001"), OWNER, True,
+            ))
+            repository._connection.commit()
+            repository.close()
+
+            reopened = SQLiteRegistryRepository(path)
+            self.assertTrue(reopened.scoped_grants["SGR-DB"].active)
+            access = AccessController(reopened, owner_id=OWNER)
+            access.revoke_scoped_permission("SGR-DB", revoked_by=OWNER)
+            self.assertFalse(reopened.scoped_grants["SGR-DB"].active)
+            reopened.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

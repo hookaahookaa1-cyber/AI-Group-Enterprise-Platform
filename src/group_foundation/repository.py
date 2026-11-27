@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from .correlation import current_correlation_id
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, EvidenceRecord)
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, EvidenceRecord, Scope)
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,6 +21,17 @@ class PermissionGrant:
     subject_id: str
     permission: str
     business_id: str
+    approved_by: str
+    active: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class ScopedPermissionGrant:
+    """Owner-approved permission grant at Group, Company or Business scope."""
+    grant_id: str
+    subject_id: str
+    permission: str
+    scope: Scope
     approved_by: str
     active: bool = True
 
@@ -81,6 +92,7 @@ class RegistryRepository(Protocol):
     identities: dict[str, PrincipalIdentity]
     reporting_relationships: dict[str, ReportingRelationship]
     grants: dict[str, PermissionGrant]
+    scoped_grants: dict[str, ScopedPermissionGrant]
     role_permissions: dict[str, RolePermissionGrant]
     permission_catalog: dict[str, PermissionDefinition]
     authority_rules: dict[str, ApprovalAuthorityRule]
@@ -105,6 +117,8 @@ class RegistryRepository(Protocol):
     def add_reporting_relationship(self, record: ReportingRelationship) -> None: ...
     def get_business(self, business_id: str) -> Business | None: ...
     def add_grant(self, grant: PermissionGrant) -> None: ...
+    def add_scoped_grant(self, grant: ScopedPermissionGrant) -> None: ...
+    def revoke_scoped_grant(self, grant_id: str) -> None: ...
     def add_role_permission(self, mapping: RolePermissionGrant) -> None: ...
     def add_permission_definition(self, definition: PermissionDefinition) -> None: ...
     def update_permission_definition(self, definition: PermissionDefinition) -> None: ...
@@ -140,6 +154,7 @@ class InMemoryRegistryRepository:
         self.identities: dict[str, PrincipalIdentity] = {}
         self.reporting_relationships: dict[str, ReportingRelationship] = {}
         self.grants: dict[str, PermissionGrant] = {}
+        self.scoped_grants: dict[str, ScopedPermissionGrant] = {}
         self.role_permissions: dict[str, RolePermissionGrant] = {}
         self.permission_catalog: dict[str, PermissionDefinition] = {}
         self.authority_rules: dict[str, ApprovalAuthorityRule] = {}
@@ -203,6 +218,17 @@ class InMemoryRegistryRepository:
 
     def add_grant(self, grant: PermissionGrant) -> None:
         self._add(self.grants, grant.grant_id, grant)
+
+    def add_scoped_grant(self, grant: ScopedPermissionGrant) -> None:
+        self._add(self.scoped_grants, grant.grant_id, grant)
+
+    def revoke_scoped_grant(self, grant_id: str) -> None:
+        from dataclasses import replace
+        from .errors import RecordNotFoundError
+        grant = self.scoped_grants.get(grant_id)
+        if grant is None:
+            raise RecordNotFoundError(f"Scoped permission grant not found: {grant_id}")
+        self.scoped_grants[grant_id] = replace(grant, active=False)
 
     def add_permission_definition(self, definition: PermissionDefinition) -> None:
         self._add(self.permission_catalog, definition.permission_id, definition)

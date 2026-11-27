@@ -15,7 +15,7 @@ from .errors import DuplicateRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceRecord, EvidenceStatus)
 from .repository import (
-    ApprovalRecord, ApprovalRequest, AuditEvent, InMemoryRegistryRepository, PermissionGrant, RolePermissionGrant,
+    ApprovalRecord, ApprovalRequest, AuditEvent, InMemoryRegistryRepository, PermissionGrant, ScopedPermissionGrant, RolePermissionGrant,
 )
 
 
@@ -108,6 +108,19 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 business_id TEXT NOT NULL,
                 approved_by TEXT NOT NULL,
                 active INTEGER NOT NULL,
+                FOREIGN KEY(business_id) REFERENCES businesses(business_id)
+            );
+            CREATE TABLE IF NOT EXISTS scoped_permission_grants (
+                grant_id TEXT PRIMARY KEY,
+                subject_id TEXT NOT NULL,
+                permission TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT,
+                approved_by TEXT NOT NULL,
+                active INTEGER NOT NULL,
+                FOREIGN KEY(group_id) REFERENCES groups(group_id),
+                FOREIGN KEY(company_id) REFERENCES companies(company_id),
                 FOREIGN KEY(business_id) REFERENCES businesses(business_id)
             );
             CREATE TABLE IF NOT EXISTS approval_requests (
@@ -291,6 +304,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 self.identities.clear()
                 self.reporting_relationships.clear()
                 self.grants.clear()
+                self.scoped_grants.clear()
                 self.role_permissions.clear()
                 self.permission_catalog.clear()
                 self.authority_rules.clear()
@@ -367,6 +381,13 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         for row in self._connection.execute("SELECT * FROM permission_grants"):
             item = PermissionGrant(row["grant_id"], row["subject_id"], row["permission"], row["business_id"], row["approved_by"], bool(row["active"]))
             self.grants[item.grant_id] = item
+        for row in self._connection.execute("SELECT * FROM scoped_permission_grants"):
+            item = ScopedPermissionGrant(
+                row["grant_id"], row["subject_id"], row["permission"],
+                Scope(row["group_id"], row["company_id"], row["business_id"]),
+                row["approved_by"], bool(row["active"]),
+            )
+            self.scoped_grants[item.grant_id] = item
         for row in self._connection.execute("SELECT * FROM approval_requests"):
             item = ApprovalRequest(
                 row["request_id"], row["action"], row["scope_key"],
@@ -598,6 +619,27 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         if cursor.rowcount == 0:
             raise RecordNotFoundError(f"Grant not found: {grant_id}")
         super().revoke_grant(grant_id)
+
+    def add_scoped_grant(self, grant: ScopedPermissionGrant) -> None:
+        try:
+            self._connection.execute(
+                "INSERT INTO scoped_permission_grants VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (grant.grant_id, grant.subject_id, grant.permission,
+                 grant.scope.group_id, grant.scope.company_id, grant.scope.business_id,
+                 grant.approved_by, int(grant.active)),
+            )
+        except sqlite3.IntegrityError as error:
+            self._raise_integrity(error, grant.grant_id)
+        super().add_scoped_grant(grant)
+
+    def revoke_scoped_grant(self, grant_id: str) -> None:
+        cursor = self._connection.execute(
+            "UPDATE scoped_permission_grants SET active = 0 WHERE grant_id = ?",
+            (grant_id,),
+        )
+        if cursor.rowcount == 0:
+            raise RecordNotFoundError(f"Scoped permission grant not found: {grant_id}")
+        super().revoke_scoped_grant(grant_id)
 
     def add_approval_request(self, request: ApprovalRequest) -> None:
         business_id = request.scope_key.removeprefix("business:")

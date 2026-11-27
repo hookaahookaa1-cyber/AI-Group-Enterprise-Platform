@@ -978,3 +978,5 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Added adapter conformance and schedule round-trip/enable-toggle tests. Existing scheduler behavior and atomicity tests remain in place.
 - The scheduler accepts an explicit transaction boundary for future compositions; any non-SQLite implementation must coordinate schedule persistence and the transactional outbox atomically. This PR does not claim that a distributed queue can participate in a relational transaction.
 - No new database, broker, hosting, storage or secrets provider was selected or activated. No production deployment occurred.
+
+- Compatibility follow-up: retained a transitional `scheduler.db` attribute for existing SQLite health probes and model-research scheduling helpers; configured the SQLite schedule adapter's row mapping explicitly. The first CI run exposed these integration assumptions and was not accepted. The corrected head is awaiting a fresh CI run.

@@ -19,6 +19,16 @@ class ModelManagementRouteRegistrationTests(unittest.TestCase):
             {"GET", "PUT", "POST"},
         )
 
+    def test_model_catalog_routes_are_opt_in(self):
+        app = create_app()
+        paths = {route.path for route in app.routes}
+        self.assertNotIn("/api/v1/ai/model-candidates", paths)
+
+    def test_model_catalog_routes_mount_only_when_service_is_injected(self):
+        app = create_app(model_catalog_service=object(), foundation_application=object())
+        routes = [route for route in app.routes if getattr(route, "path", "").startswith("/api/v1/ai/model-candidates")]
+        self.assertEqual(len(routes), 3)
+        self.assertEqual({method for route in routes for method in route.methods}, {"GET"})
 
 if __name__ == "__main__":
     unittest.main()

@@ -881,3 +881,11 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - GitHub Actions run [46034356527](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46034356527) completed successfully. The `unit-tests` job and its `Run foundation unit tests` step both reported success.
 - This verifies the repository's configured Foundation unit-test workflow for that commit; no test-count claim is made here. PR #136 added deterministic adapter contract tests, while the production Google signature/claim verification path delegates to `google-auth`.
 - The earlier statement above that CI evidence had not yet been returned is superseded by this entry. No OAuth redirect/callback, state/nonce/PKCE lifecycle, web middleware, secure browser cookie session, MFA, Owner enrollment or deployment was delivered. Google sign-in is not operational.
+
+
+## OIDC authorization transaction core — merged and CI-verified — 2026-11-27
+
+- PR #138 merged to `main` as commit `14867334b08d7e94e67d16bd50b73941b56da383`.
+- GitHub Actions run [46035044415](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46035044415) completed successfully; the Foundation `unit-tests` job and test step both succeeded.
+- Added a framework-neutral SQLite reference for bounded, single-use OIDC authorization transactions: random state/nonce, PKCE S256 challenge, state digest at rest, exact configured HTTPS redirect URI, expiry and atomic one-time consumption.
+- This remains a reference core. HTTP callback/token exchange, secure browser sessions, CSRF, MFA, Owner enrollment and production deployment remain outstanding.

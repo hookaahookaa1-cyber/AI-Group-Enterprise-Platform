@@ -199,7 +199,7 @@ class ToolBrokerTests(unittest.TestCase):
     def test_tool_broker_requires_a_per_call_authorizer(self):
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
         with self.assertRaisesRegex(ValueError, "per-call Foundation"):
-            ToolBroker(ToolRegistry((spec,)), {spec.tool_id: FakeToolAdapter("SourcedCandidateSet")}, capability_authorizer=FakeCapabilityAuthorizer())
+            ToolBroker(ToolRegistry((spec,)), {spec.tool_id: FakeToolAdapter("SourcedCandidateSet")})
 
     def test_external_tool_must_declare_human_approval(self):
         with self.assertRaisesRegex(ValueError, "must require human approval"):

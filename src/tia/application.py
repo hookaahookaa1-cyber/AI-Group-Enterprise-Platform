@@ -26,6 +26,13 @@ from tia.verification.service import CounterpartyVerificationService
 from tia.verification.models import VerificationCheck, VerificationOutcome
 from tia.website_intelligence.inspection import WebsiteInspectionService
 from tia.website_intelligence.ports import WebsiteInspectionAdapter
+from tia.outreach.models import RFQDraft
+from tia.outreach.lifecycle import RFQDraftLifecycle, RFQValidationError
+from tia.outreach.sqlite_repository import SQLiteRFQRepository
+from tia.offers.models import Offer
+from tia.offers.intake import OfferIntakeService
+from tia.offers.sqlite_repository import SQLiteOfferRepository
+from group_foundation.models import ApprovalRequestStatus
 
 
 class TIAAuthorizationError(PermissionError):
@@ -45,6 +52,9 @@ class TIAApplication:
         discovery: DiscoveryIngestionService,
         verification: CounterpartyVerificationService,
         website_inspection: WebsiteInspectionService,
+        rfqs: SQLiteRFQRepository | None = None,
+        offer_intake: OfferIntakeService | None = None,
+        offers: SQLiteOfferRepository | None = None,
     ) -> None:
         self.foundation = foundation
         self.trade_requests = trade_requests
@@ -53,6 +63,9 @@ class TIAApplication:
         self.discovery = discovery
         self.verification = verification
         self.website_inspection = website_inspection
+        self.rfqs = rfqs
+        self.offer_intake = offer_intake
+        self.offers = offers
 
     def _authorize(self, context: TrustedRequestContext, permission: str, scope) -> str:
         self.foundation.check_scope_access_as(
@@ -179,3 +192,105 @@ class TIAApplication:
             )
             self._audit(actor, "tia.verification.record", "verification_check", check.check_id, business_id)
         return check
+
+    def create_rfq_as(
+        self, context: TrustedRequestContext, rfq: RFQDraft,
+    ) -> RFQDraft:
+        if self.rfqs is None:
+            raise RuntimeError("RFQ repository is not configured")
+        actor = self._authorize(context, "tia.rfq.create", rfq.scope)
+        request = self.trade_requests.get_for_business(
+            rfq.request_id, business_id=rfq.scope.business_id,
+        )
+        if request.scope != rfq.scope:
+            raise ValueError("RFQ and trade request must have identical scope")
+        self.counterparties.get(
+            rfq.counterparty_id, business_id=rfq.scope.business_id,
+        )
+        stored = replace(rfq, created_by=actor)
+        with self.foundation.repository.transaction():
+            self.rfqs.create(stored)
+            self._audit(actor, "tia.rfq.create", "rfq_draft", stored.rfq_id, stored.scope.business_id)
+        return stored
+
+    def get_rfq_as(
+        self, context: TrustedRequestContext, *, rfq_id: str, business_id: str,
+    ) -> RFQDraft:
+        if self.rfqs is None:
+            raise RuntimeError("RFQ repository is not configured")
+        actor = self._authorize_business(context, "tia.rfq.read", business_id)
+        item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
+        self._audit(actor, "tia.rfq.read", "rfq_draft", rfq_id, business_id)
+        return item
+
+    def submit_rfq_for_approval_as(
+        self, context: TrustedRequestContext, *, rfq_id: str, business_id: str,
+        occurred_at: str,
+    ) -> RFQDraft:
+        if self.rfqs is None:
+            raise RuntimeError("RFQ repository is not configured")
+        actor = self._authorize_business(context, "tia.rfq.submit", business_id)
+        item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
+        if item.status.value == "ready_for_approval" and item.approval_request_id:
+            return item
+        approval_id = f"APR-RFQ-{item.rfq_id}"
+        existing = self.foundation.repository.approval_requests.get(approval_id)
+        if existing is None:
+            self.foundation.create_approval_request_as(
+                context,
+                request_id=approval_id,
+                action="tia.rfq.dispatch",
+                business_id=business_id,
+            )
+            self.foundation.submit_approval_request_as(context, approval_id)
+        else:
+            if (
+                existing.action != "tia.rfq.dispatch"
+                or existing.business_id != business_id
+                or existing.requester_id != actor
+                or existing.preparer_id != actor
+            ):
+                raise RFQValidationError("Existing approval reference does not match this RFQ and actor")
+            if existing.status == ApprovalRequestStatus.DRAFT:
+                self.foundation.submit_approval_request_as(context, approval_id)
+            elif existing.status in {
+                ApprovalRequestStatus.REJECTED,
+                ApprovalRequestStatus.WITHDRAWN,
+            }:
+                raise RFQValidationError("The linked Foundation approval request is no longer active")
+        updated = RFQDraftLifecycle.transition(
+            item,
+            target="ready_for_approval",
+            actor_id=actor,
+            occurred_at=occurred_at,
+            approval_request_id=approval_id,
+        )
+        with self.foundation.repository.transaction():
+            self.rfqs.save(updated, expected_version=item.version)
+            self._audit(actor, "tia.rfq.submit_for_approval", "rfq_draft", rfq_id, business_id)
+        return updated
+
+    def receive_offer_as(
+        self, context: TrustedRequestContext, offer: Offer,
+    ) -> Offer:
+        if self.offer_intake is None:
+            raise RuntimeError("Offer intake service is not configured")
+        actor = self._authorize(context, "tia.offer.receive", offer.scope)
+        received = replace(offer, created_by=actor)
+        with self.foundation.repository.transaction():
+            result = self.offer_intake.receive(received)
+            self._audit(actor, "tia.offer.receive", "supplier_offer", result.offer_id, result.scope.business_id)
+        return result
+
+    def list_offers_as(
+        self, context: TrustedRequestContext, *, request_id: str,
+        business_id: str, limit: int = 200,
+    ) -> tuple[Offer, ...]:
+        if self.offers is None:
+            raise RuntimeError("Offer repository is not configured")
+        actor = self._authorize_business(context, "tia.offer.read", business_id)
+        result = self.offers.list_for_request(
+            request_id, business_id=business_id, limit=limit,
+        )
+        self._audit(actor, "tia.offer.read", "trade_request", request_id, business_id)
+        return result

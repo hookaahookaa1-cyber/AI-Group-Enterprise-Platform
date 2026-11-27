@@ -65,6 +65,8 @@ class PlatformRuntimeTests(unittest.TestCase):
         self.assertIs(self.runtime.inbox.db,self.db)
         self.assertIs(self.runtime.scheduler.db,self.db)
         self.assertIsInstance(self.runtime.usage_guard,SQLiteProviderUsageGuard)
+        from ai_group_platform.model_registry import SQLiteModelConfigurationStore
+        self.assertIsInstance(self.runtime.model_configurations,SQLiteModelConfigurationStore)
     def test_metrics_can_be_disabled_without_disabling_health(self):
         self.db.close()
         other=sqlite3.connect(":memory:")

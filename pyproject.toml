@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Provider-neutral domain foundation for the AI Group platform"
 requires-python = ">=3.11"
 dependencies = [
-    "google-auth>=2.0,<3",
+    "google-auth>=2.38,<3",
 ]
 
 [tool.setuptools]

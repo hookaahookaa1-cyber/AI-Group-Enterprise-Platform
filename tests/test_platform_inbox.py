@@ -11,7 +11,7 @@ class ConsumerInboxTests(unittest.TestCase):
         self.event=EventEnvelope("trade.opportunity.created","TIA",{"id":"OP-1"},"corr-1")
     def tearDown(self): self.db.close()
     def handler(self,db,event):
-        db.execute("INSERT INTO effects VALUES(?,?)",(event.event_id,1))
+        db.execute("INSERT INTO effects(event_id,amount) VALUES(?,?)",(event.event_id,1))
     def test_duplicate_delivery_commits_effect_once(self):
         self.assertTrue(self.inbox.process_once("scoring",self.event,self.handler))
         self.assertFalse(self.inbox.process_once("scoring",self.event,self.handler))
@@ -22,7 +22,7 @@ class ConsumerInboxTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM effects").fetchone()[0],2)
     def test_handler_failure_rolls_back_effect_and_inbox_marker(self):
         def fail(db,event):
-            db.execute("INSERT INTO effects VALUES(?,?)",(event.event_id,1))
+            db.execute("INSERT INTO effects(event_id,amount) VALUES(?,?)",(event.event_id,1))
             raise RuntimeError("simulated failure")
         with self.assertRaises(RuntimeError): self.inbox.process_once("scoring",self.event,fail)
         self.assertFalse(self.inbox.was_processed("scoring",self.event.event_id))

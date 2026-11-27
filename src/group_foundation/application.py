@@ -1103,6 +1103,29 @@ class FoundationApplication:
         self.access.revoke_business_access(grant_id, actor_id)
 
 
+    def transition_incident_as(
+        self, context: TrustedRequestContext, incident_registry, *,
+        incident_id: str, business_id: str, target, reason_code: str,
+    ):
+        """Transition a Business incident using a trusted workforce actor.
+
+        The incident registry must share the durable Foundation SQLite connection.
+        The caller's authenticated employee must hold the active incident:manage
+        permission for this exact Business. The registry records the derived actor.
+        """
+        employee_id = self._trusted_employee_id(context)
+        repository_connection = getattr(self.repository, "connection", None)
+        incident_connection = getattr(incident_registry, "db", None)
+        if repository_connection is None or incident_connection is not repository_connection:
+            raise AccessDeniedError(
+                "Incident lifecycle changes require an incident registry on the same durable Foundation database"
+            )
+        self.access.require(employee_id, "incident:manage", business_id)
+        return incident_registry.transition(
+            incident_id, business_id=business_id, target=target,
+            actor_id=employee_id, reason_code=reason_code,
+        )
+
     def create_decision(self, **fields):
         return self.governance.create_decision(**fields)
 

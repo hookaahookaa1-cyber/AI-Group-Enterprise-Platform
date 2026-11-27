@@ -66,6 +66,20 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(stored.result.output_payload["candidates"], [])
         self.assertEqual(stored.result.usage_metadata["input_tokens"], 10)
 
+    def test_live_lease_can_be_renewed_but_expired_lease_cannot(self):
+        self.store.enqueue(self.task, now=self.now)
+        lease = self.store.claim(now=self.now)[0]
+        renewed = self.store.renew(
+            self.task.task_id, lease.claim_token,
+            now=self.now + timedelta(seconds=5),
+        )
+        self.assertEqual(renewed, self.now + timedelta(seconds=15))
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.renew(
+                self.task.task_id, lease.claim_token,
+                now=self.now + timedelta(seconds=16),
+            )
+
     def test_cross_business_result_is_rejected(self):
         self.store.enqueue(self.task, now=self.now)
         lease = self.store.claim(now=self.now)[0]

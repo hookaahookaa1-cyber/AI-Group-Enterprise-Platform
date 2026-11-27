@@ -257,7 +257,7 @@ class EvidenceRegistryTests(unittest.TestCase):
         failed = self.service.verify_integrity(record.evidence_id)
         self.assertEqual(EvidenceStatus.INTEGRITY_FAILED, failed.status)
         self.assertEqual(
-            "Stored evidence content is missing or unsafe to access",
+            "Stored evidence content is missing or unsafe to access in its resource scope",
             failed.verification_note,
         )
         self.assertTrue(any(

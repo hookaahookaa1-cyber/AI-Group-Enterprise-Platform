@@ -326,6 +326,25 @@ class SQLiteAgentTaskStore:
         self.db.commit()
         return next_state
 
+    def fail_permanently(
+        self, task_id: str, claim_token: str, *, error_code: str,
+        now: datetime | None = None,
+    ) -> None:
+        """Dead-letter a task immediately after a non-retryable policy failure."""
+        if not isinstance(error_code, str) or not error_code.strip() or len(error_code) > 128:
+            raise ValueError("error_code must be non-empty text <=128 characters")
+        instant = now or datetime.now(timezone.utc)
+        cursor = self.db.execute(
+            """UPDATE tia_agent_tasks SET state=?,claim_token=NULL,lease_expires_at=NULL,
+            last_error=?,updated_at=? WHERE task_id=? AND state=? AND claim_token=?
+            AND lease_expires_at>?""",
+            (StoredTaskState.DEAD_LETTER.value, error_code, _timestamp(instant),
+             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant)),
+        )
+        self.db.commit()
+        if cursor.rowcount != 1:
+            raise AgentTaskLeaseError("task lease is not owned by this worker or has expired")
+
     def get(self, task_id: str) -> StoredAgentTask | None:
         row = self.db.execute("SELECT * FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()
         if row is None:

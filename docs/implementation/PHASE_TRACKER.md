@@ -232,3 +232,14 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - All trusted Owner registry creation entry points now wrap record creation, the registry service's system creation event and the Owner-attributed audit event in one repository transaction.
 - Added a SQLite-backed failure-injection test proving that an Owner audit failure rolls back the registry record and its system creation event. This durable rollback claim applies to the SQLite reference adapter; the in-memory adapter remains non-durable and its transaction context is a no-op.
 - Phase 1 remains In Progress. These controls are development/reference implementation and do not establish production readiness or final Owner acceptance.
+
+
+
+## Workforce Identity and Session Revocation Atomicity — 2026-11-27
+
+- PR #18, `Phase 1: make identity suspension and session revocation atomic`, was squash-merged at `845543d5380d8b8823495261c9c059603c19639a`.
+- PR CI run [45921019806](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45921019806) passed on Python 3.12: **119 tests, 0 failures, 0 errors**. Post-merge `main` run [45921053135](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45921053135) also passed with **119 tests, 0 failures, 0 errors**.
+- Trusted Owner suspension/revocation now wraps the workforce identity lifecycle transition, automatic business-grant revocations, all active session revocations and associated audit events in one repository transaction.
+- Added a SQLite-backed failure-injection regression test proving that a session-store failure rolls back the identity transition and its audit record, leaving the identity Active and the session active rather than partially suspended.
+- Durable atomicity is validated against the SQLite reference adapter, whose session store shares the repository connection. The in-memory adapter remains non-durable and does not provide rollback semantics.
+- Phase 1 remains In Progress; no production identity provider, distributed session store or production middleware is claimed.

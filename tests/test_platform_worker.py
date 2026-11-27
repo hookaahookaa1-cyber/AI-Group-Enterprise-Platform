@@ -34,7 +34,7 @@ class EventWorkerTests(unittest.TestCase):
         self.assertEqual(self.outbox.get(self.event.event_id).status,EventStatus.ACKNOWLEDGED)
         self.assertEqual(worker.run_once(now=self.now).claimed,0)
         snapshot=metrics.snapshot()
-        self.assertEqual(next(iter(snapshot["counters"].values())),2)
+        self.assertEqual(sum(snapshot["counters"].values()),2)
     def test_handler_failure_is_retried_then_succeeds(self):
         calls={"count":0}
         def flaky(db,event):

@@ -164,6 +164,26 @@ class SQLiteRFQRepository:
             raise RFQConcurrencyConflict(item.rfq_id)
         return item
 
+    def list_for_request(
+        self, request_id: str, *, business_id: str, limit: int = 100,
+    ) -> tuple[RFQDraft, ...]:
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ValueError("request_id is required")
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ValueError("limit must be between 1 and 500")
+        rows = self._connection.execute(
+            """
+            SELECT record_json FROM tia_rfq_drafts
+             WHERE request_id = ? AND business_id = ?
+             ORDER BY rfq_id
+             LIMIT ?
+            """,
+            (request_id, business_id, limit),
+        ).fetchall()
+        return tuple(self._load(row[0]) for row in rows)
+
     def list_for_business(self, business_id: str, *, limit: int = 100) -> tuple[RFQDraft, ...]:
         if not isinstance(business_id, str) or not business_id.strip():
             raise ValueError("business_id is required")

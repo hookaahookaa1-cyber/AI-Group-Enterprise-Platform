@@ -529,3 +529,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Checks database availability and pending/in-flight/dead-letter counts without exposing event payloads or identifiers.
 - Applies configurable warning/critical backlog thresholds and can publish low-cardinality process-local metrics.
 - Focused tests cover healthy/degraded/unhealthy states, database failure and payload non-disclosure.
+
+
+## Phase 2 — Fixed-Interval Recurring Scheduler
+- Added UTC fixed-interval recurring schedules with explicit SKIP, COALESCE and bounded CATCH_UP misfire policies.
+- Schedule advancement and event publication are atomic on the same SQLite connection; each occurrence has a deterministic idempotency key.
+- Contract validation is applied before event persistence; schedules can be disabled.
+- No cron parser or autonomous background process is included.

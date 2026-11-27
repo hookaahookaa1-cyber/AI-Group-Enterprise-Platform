@@ -251,6 +251,34 @@ class RealApplicationRequestBoundaryIntegrationTests(unittest.TestCase):
             with self.assertRaises(AccessDeniedError):
                 self.app.get_business_as(trusted_context, "B-READ-B")
 
+    def test_registry_writes_require_trusted_owner_context_and_are_audited(self):
+        request = self.guard.authenticate("integration-test-credential")
+        with self.guard.bind(request) as trusted_context:
+            with self.assertRaises(AccessDeniedError):
+                self.app.create_group_as_owner(trusted_context, "G-DENIED", "Denied Group")
+
+            # Model a deployment whose enrolled Owner principal is this authenticated identity.
+            self.app.access.owner_id = trusted_context.principal.principal_id
+            group = self.app.create_group_as_owner(trusted_context, "G-OWNER", "Owner Group")
+            company = self.app.create_company_as_owner(
+                trusted_context, "C-OWNER", group.group_id, "Owner Company"
+            )
+            business = self.app.create_business_as_owner(
+                trusted_context, "B-OWNER", group.group_id, company.company_id, "Owner Business"
+            )
+
+        self.assertEqual("B-OWNER", business.business_id)
+        owner_events = [
+            event for event in self.repo.audit_events
+            if event.action.startswith("registry.owner_write.")
+        ]
+        self.assertEqual(3, len(owner_events))
+        self.assertTrue(all(event.actor_id == "EMP-7" for event in owner_events))
+        self.assertEqual(
+            {"G-OWNER", "C-OWNER", "B-OWNER"},
+            {event.resource_id for event in owner_events},
+        )
+
     def test_revoked_session_cannot_reenter_protected_request_boundary(self):
         request = self.guard.authenticate("integration-test-credential")
         with self.guard.bind(request) as trusted_context:

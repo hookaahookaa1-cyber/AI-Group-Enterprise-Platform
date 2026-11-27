@@ -10,7 +10,6 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
 import json
-from math import isfinite
 from types import MappingProxyType
 from typing import Mapping
 
@@ -69,7 +68,7 @@ class AgentTaskEnvelope:
             value = getattr(self, field_name)
             if not isinstance(value, str) or not value.strip():
                 raise AgentTaskContractError(f"{field_name} is required")
-        if not isinstance(self.scope, Scope) or not self.scope.group_id.strip() or not self.scope.business_id:
+        if (not isinstance(self.scope, Scope) or not isinstance(self.scope.group_id, str) or not self.scope.group_id.strip() or not isinstance(self.scope.company_id, str) or not self.scope.company_id.strip() or not isinstance(self.scope.business_id, str) or not self.scope.business_id.strip()):
             raise AgentTaskContractError("TIA agent tasks require an exact Group and Business scope")
         if isinstance(self.attempt_limit, bool) or not isinstance(self.attempt_limit, int) or not 1 <= self.attempt_limit <= 10:
             raise AgentTaskContractError("attempt_limit must be an integer from 1 to 10")

@@ -40,6 +40,15 @@ class EventEnvelope:
         return cls(event_id=v["event_id"],event_type=v["event_type"],business_id=v["business_id"],correlation_id=v["correlation_id"],schema_version=v["schema_version"],occurred_at=datetime.fromisoformat(v["occurred_at"]),payload=v["payload"])
 
 @dataclass(frozen=True, slots=True)
+class DeadLetterSummary:
+    event_id: str
+    business_id: str
+    attempts: int
+    last_error: str | None
+    created_at: datetime
+    available_at: datetime
+
+@dataclass(frozen=True, slots=True)
 class EventDelivery:
     envelope: EventEnvelope
     status: EventStatus
@@ -123,3 +132,26 @@ class SQLiteEventOutbox:
         row=self.db.execute("SELECT * FROM platform_event_outbox WHERE event_id=?",(event_id,)).fetchone()
         if row is None: return None
         return EventDelivery(EventEnvelope.decode(row["envelope_json"]),EventStatus(row["status"]),row["attempts"],datetime.fromisoformat(row["available_at"]),row["last_error"],row["claim_token"])
+
+    def list_dead_letters(self, *, limit=100, business_id=None):
+        """Return bounded metadata only; event payloads are never included."""
+        if not isinstance(limit,int) or isinstance(limit,bool) or limit<1 or limit>500:
+            raise ValueError("dead-letter limit must be between 1 and 500")
+        if business_id is not None and (not isinstance(business_id,str) or not business_id.strip()):
+            raise ValueError("business_id filter must be a non-empty string")
+        if business_id is None:
+            rows=self.db.execute(
+                "SELECT event_id,business_id,attempts,last_error,created_at,available_at "
+                "FROM platform_event_outbox WHERE status=? ORDER BY created_at,event_id LIMIT ?",
+                (EventStatus.DEAD_LETTER.value,limit)
+            ).fetchall()
+        else:
+            rows=self.db.execute(
+                "SELECT event_id,business_id,attempts,last_error,created_at,available_at "
+                "FROM platform_event_outbox WHERE status=? AND business_id=? ORDER BY created_at,event_id LIMIT ?",
+                (EventStatus.DEAD_LETTER.value,business_id,limit)
+            ).fetchall()
+        return tuple(DeadLetterSummary(
+            row["event_id"],row["business_id"],row["attempts"],row["last_error"],
+            datetime.fromisoformat(row["created_at"]),datetime.fromisoformat(row["available_at"])
+        ) for row in rows)

@@ -128,3 +128,9 @@
 ## Integrated Runtime Backup/Restore Acceptance
 - A file-backed PlatformRuntime scenario publishes and processes an event, creates a SQLite backup, verifies its SHA-256 and integrity, restores to a new destination, reopens the restored database and verifies the acknowledged outbox state, consumer inbox marker, handler effect and readiness.
 - This is local reference recovery evidence only; it does not establish production RTO/RPO, remote backup, encryption or disaster-recovery readiness.
+
+
+## Dead-Letter Read Model
+- The outbox exposes a bounded, read-only dead-letter summary containing event ID, business scope, attempts, bounded error code and timestamps.
+- The summary query does not select or return serialized event payloads.
+- Replay/requeue is deliberately not exposed until operational authorization, audit evidence and replay semantics are separately governed. Callers must apply business-scope authorization before exposing this metadata.

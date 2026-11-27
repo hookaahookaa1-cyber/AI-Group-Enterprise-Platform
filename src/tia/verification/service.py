@@ -32,6 +32,8 @@ class CounterpartyVerificationService:
         evidence_ids: tuple[str, ...], rationale: str,
         reviewed_by: str, reviewed_at: str,
     ) -> VerificationCheck:
+        if not evidence_ids:
+            raise VerificationError("At least one evidence reference is required")
         evidence = []
         for evidence_id in evidence_ids:
             try:

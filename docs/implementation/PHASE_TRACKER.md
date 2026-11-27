@@ -243,3 +243,13 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - Added a SQLite-backed failure-injection regression test proving that a session-store failure rolls back the identity transition and its audit record, leaving the identity Active and the session active rather than partially suspended.
 - Durable atomicity is validated against the SQLite reference adapter, whose session store shares the repository connection. The in-memory adapter remains non-durable and does not provide rollback semantics.
 - Phase 1 remains In Progress; no production identity provider, distributed session store or production middleware is claimed.
+
+
+
+## Session Administration Atomicity — 2026-11-27
+
+- PR #19, `Phase 1: make session administration atomic`, was squash-merged at `9143bdd82d119b769f3d7000ce0c455932a59f1d`.
+- PR CI run [45921146089](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45921146089) passed on Python 3.12: **122 tests, 0 failures, 0 errors**. Post-merge `main` run [45921178695](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45921178695) also passed with **122 tests, 0 failures, 0 errors**.
+- Self-logout, Owner single-session revocation and Owner bulk-session revocation now execute their session-store mutations and corresponding audit events in one repository transaction.
+- Bulk session revocation is all-or-nothing on the SQLite reference adapter. Added SQLite-backed failure-injection tests for a mid-batch revocation failure and audit-write failures on both self-logout and Owner single-session revocation.
+- This does not provide distributed-session guarantees or establish production identity/session readiness. Phase 1 remains In Progress and awaits final Owner acceptance.

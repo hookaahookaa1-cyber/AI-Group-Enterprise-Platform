@@ -411,6 +411,40 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
         return owner_app, owner_app.authenticate("owner-session-credential")
 
 
+
+    def test_external_identity_deactivation_revokes_sessions_and_reactivation_does_not_restore(self):
+        from group_foundation.errors import AccessDeniedError
+        owner_app, owner_context = self._owner_app_context()
+        employee_context = self.app.authenticate("credential")
+        session_id = employee_context.session_id
+
+        with self.assertRaises(ValueError):
+            owner_app.set_external_identity_active(
+                owner_context, issuer="https://issuer.example",
+                subject="subject-123", active=False,
+            )
+        owner_app.set_external_identity_active(
+            owner_context, issuer="https://issuer.example",
+            subject="subject-123", active=False, reason="security incident",
+        )
+        self.assertFalse(owner_app.sessions.get(session_id).active)
+        self.assertTrue(any(
+            event.action == "identity_session.revoke_external_identity"
+            and event.resource_id == session_id
+            for event in self.repo.audit_events
+        ))
+
+        owner_app.set_external_identity_active(
+            owner_context, issuer="https://issuer.example",
+            subject="subject-123", active=True,
+        )
+        self.assertFalse(owner_app.sessions.get(session_id).active)
+        with self.assertRaises(AccessDeniedError):
+            self.app._trusted_employee_id(employee_context)
+
+        replacement_context = self.app.authenticate("credential")
+        self.assertEqual("EMP-1", self.app._trusted_employee_id(replacement_context))
+
     def test_suspending_workforce_identity_revokes_all_active_sessions(self):
         from group_foundation.errors import AccessDeniedError
         owner_app, owner_context = self._owner_app_context()

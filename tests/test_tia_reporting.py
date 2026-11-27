@@ -1,0 +1,240 @@
+"""Tests for complete, traceable TIA request-to-report generation."""
+
+import sqlite3
+import unittest
+from decimal import Decimal
+
+from group_foundation.models import Scope
+from tia.analysis import (
+    CommercialAnalysisService, CostComponent, LandedCostScenario,
+    RiskDisposition, RiskFlag, RiskReviewService, RiskSeverity,
+    SQLiteCommercialAnalysisRepository, SQLiteRiskReviewRepository,
+)
+from tia.companies import CounterpartyProfile, CounterpartyRole, SQLiteCounterpartyRepository
+from tia.discovery import (
+    CandidateSeed, DiscoveryCandidate, SQLiteDiscoveryRepository,
+)
+from tia.evidence import EvidenceItem, EvidencePolarity, SQLiteTIAEvidenceRepository
+from tia.offers import Offer, SQLiteOfferRepository
+from tia.outreach import RFQDraft, SQLiteRFQRepository
+from tia.reporting import TIAReportService, SQLiteTIAReportRepository
+from tia.requests.sqlite_repository import TradeRequestNotFound
+from tia.requests import (
+    BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest,
+)
+from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome
+
+
+class TIAReportServiceTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:")
+        self.scope = Scope("GRP-001", "CO-001", "BUS-TIA")
+        self.requests = SQLiteTradeRequestRepository(self.connection)
+        self.discovery = SQLiteDiscoveryRepository(self.connection)
+        self.counterparties = SQLiteCounterpartyRepository(self.connection)
+        self.evidence = SQLiteTIAEvidenceRepository(self.connection)
+        self.verifications = SQLiteVerificationRepository(self.connection)
+        self.offers = SQLiteOfferRepository(self.connection)
+        self.analyses = SQLiteCommercialAnalysisRepository(self.connection)
+        self.risk_records = SQLiteRiskReviewRepository(self.connection)
+        self.rfqs = SQLiteRFQRepository(self.connection)
+        self.reports = SQLiteTIAReportRepository(self.connection)
+
+        self.request = TradeRequest(
+            request_id="REQ-REPORT-001",
+            scope=self.scope,
+            title="Crude Fish Oil — Food-Grade Raw Material",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil", "Food-grade raw material"),
+            target_countries=("Peru", "Morocco"),
+            annual_quantity_tonnes=Decimal("30000"),
+            trial_lot_min_tonnes=Decimal("500"),
+            trial_lot_max_tonnes=Decimal("1000"),
+            open_questions=("Confirm TOTOX requirement with buyer.",),
+            created_by="EMP-001",
+            created_at="2026-11-27T14:00:00Z",
+        )
+        self.requests.create(self.request)
+        seed = CandidateSeed(
+            legal_name="Pacific Marine Oils S.A.",
+            country="Peru",
+            roles=(CounterpartyRole.SUPPLIER, CounterpartyRole.MANUFACTURER),
+            source_url="https://directory.example.org/pacific",
+            source_name="Public supplier directory",
+            discovered_at="2026-11-27T14:05:00Z",
+            website_url="https://supplier.example",
+        )
+        self.discovery.add(DiscoveryCandidate.from_seed(
+            candidate_id="DCR-001", request=self.request, seed=seed,
+        ))
+        self.counterparty = CounterpartyProfile(
+            counterparty_id="CP-REPORT-001",
+            scope=self.scope,
+            legal_name=seed.legal_name,
+            country=seed.country,
+            roles=seed.roles,
+            source_refs=(seed.source_url,),
+            website_url=seed.website_url,
+        )
+        self.counterparties.create(self.counterparty)
+        self.source = EvidenceItem(
+            evidence_id="EV-REPORT-001",
+            scope=self.scope,
+            subject_type="counterparty",
+            subject_id=self.counterparty.counterparty_id,
+            claim_key="export_activity",
+            source_url="https://supplier.example/exports",
+            source_name="Supplier export page",
+            collected_at="2026-11-27T14:10:00Z",
+            observation="Supplier website lists export activity.",
+            polarity=EvidencePolarity.SUPPORTS,
+        )
+        self.evidence.add_evidence(self.source)
+        self.verification_service = CounterpartyVerificationService(
+            self.evidence, self.verifications,
+        )
+        self.verification_service.record(
+            business_id="BUS-TIA",
+            group_id="GRP-001",
+            counterparty_id=self.counterparty.counterparty_id,
+            criterion_key="export_activity",
+            outcome=VerificationOutcome.CONFIRMED,
+            evidence_ids=("EV-REPORT-001",),
+            rationale="Website statement reviewed; independent corroboration remains a separate item.",
+            reviewed_by="EMP-001",
+            reviewed_at="2026-11-27T14:15:00Z",
+        )
+        self.rfqs.create(RFQDraft(
+            rfq_id="RFQ-REPORT-001",
+            request_id=self.request.request_id,
+            counterparty_id=self.counterparty.counterparty_id,
+            scope=self.scope,
+            subject="Request for Quotation",
+            body="Please provide formal quote and documents.",
+            requested_quantity_tonnes=Decimal("1000"),
+            requested_delivery_terms="CIF",
+            destination_port="Shanghai",
+            requested_documents=("COA",),
+            open_questions=("Confirm offer validity.",),
+            created_by="EMP-001",
+            created_at="2026-11-27T14:20:00Z",
+        ))
+        self.offer = Offer(
+            offer_id="OFF-REPORT-001",
+            request_id=self.request.request_id,
+            counterparty_id=self.counterparty.counterparty_id,
+            scope=self.scope,
+            source_reference="EMAIL-REPORT-001",
+            quoted_at="2026-11-27T14:25:00Z",
+            price_per_tonne=Decimal("1250"),
+            currency="USD",
+            quantity_min_tonnes=Decimal("500"),
+            quantity_max_tonnes=Decimal("1000"),
+            incoterm_code="CIF",
+            delivery_port="Shanghai",
+            quality_specs=(),
+            source_evidence_ids=("EV-REPORT-001",),
+            created_by="EMP-001",
+            created_at="2026-11-27T14:26:00Z",
+            open_questions=("Confirm payment terms.",),
+        )
+        self.offers.create(self.offer)
+        self.analysis_service = CommercialAnalysisService(
+            offers=self.offers, analyses=self.analyses,
+        )
+        self.analysis_service.analyze(
+            (LandedCostScenario(
+                offer=self.offer,
+                base_currency="USD",
+                offer_fx_rate_to_base=Decimal("1"),
+                required_component_keys=("freight", "insurance"),
+                cost_components=(
+                    CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                    CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+                ),
+                analyst_id="EMP-001",
+                analyzed_at="2026-11-27T14:30:00Z",
+            ),),
+            analyst_id="EMP-001",
+            analyzed_at="2026-11-27T14:30:00Z",
+        )
+        self.risk_service = RiskReviewService(
+            offers=self.offers, evidence=self.evidence, reviews=self.risk_records,
+        )
+        self.risk_service.record(
+            offer_id=self.offer.offer_id,
+            business_id="BUS-TIA",
+            reviewer_id="EMP-001",
+            reviewed_at="2026-11-27T14:35:00Z",
+            disposition=RiskDisposition.HOLD_FOR_CLARIFICATION,
+            rationale="Independent export corroboration is still required.",
+            flags=(RiskFlag(
+                risk_key="export_activity",
+                severity=RiskSeverity.MEDIUM,
+                rationale="Website evidence is not independent corroboration.",
+                evidence_ids=("EV-REPORT-001",),
+                mitigation="Obtain independent registry or shipment evidence.",
+            ),),
+        )
+        self.service = TIAReportService(
+            requests=self.requests,
+            discovery=self.discovery,
+            counterparties=self.counterparties,
+            evidence=self.evidence,
+            verifications=self.verifications,
+            offers=self.offers,
+            analyses=self.analyses,
+            risk_reviews=self.risk_records,
+            rfqs=self.rfqs,
+            reports=self.reports,
+        )
+
+    def tearDown(self):
+        self.connection.close()
+
+    def test_report_aggregates_all_modules_and_preserves_traceability(self):
+        report = self.service.generate(
+            request_id=self.request.request_id,
+            business_id="BUS-TIA",
+            generated_by="EMP-001",
+            generated_at="2026-11-27T14:40:00Z",
+        )
+        self.assertEqual(report.discovery_candidate_ids, ("DCR-001",))
+        self.assertEqual(report.counterparty_ids, ("CP-REPORT-001",))
+        self.assertEqual(report.rfq_ids, ("RFQ-REPORT-001",))
+        self.assertEqual(report.offer_ids, ("OFF-REPORT-001",))
+        self.assertEqual(report.evidence_ids, ("EV-REPORT-001",))
+        self.assertIn("Confirm TOTOX requirement with buyer.", report.open_items)
+        self.assertIn("Confirm offer validity.", report.open_items)
+        self.assertIn("Confirm payment terms.", report.open_items)
+        self.assertIn("EV-REPORT-001", report.markdown)
+        self.assertIn("HOLD_FOR_CLARIFICATION", report.markdown.upper())
+        self.assertIn("not a legal or regulatory certification", report.markdown)
+
+    def test_report_round_trip_and_business_scope(self):
+        report = self.service.generate(
+            request_id=self.request.request_id,
+            business_id="BUS-TIA",
+            generated_by="EMP-001",
+            generated_at="2026-11-27T14:40:00Z",
+        )
+        self.assertEqual(
+            self.reports.get_for_business(report.report_id, business_id="BUS-TIA"),
+            report,
+        )
+        from tia.reporting import TIAReportNotFound
+        with self.assertRaises(TIAReportNotFound):
+            self.reports.get_for_business(report.report_id, business_id="BUS-OTHER")
+
+    def test_report_service_does_not_mix_other_business_data(self):
+        with self.assertRaises(TradeRequestNotFound):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-OTHER",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

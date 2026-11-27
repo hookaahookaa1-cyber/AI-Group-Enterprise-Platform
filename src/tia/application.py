@@ -36,6 +36,8 @@ from tia.analysis.landed_cost import LandedCostScenario
 from tia.analysis.records import CommercialAnalysisRecord
 from tia.analysis.service import CommercialAnalysisService
 from tia.analysis.risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewService
+from tia.reporting.models import TIAReport
+from tia.reporting.service import TIAReportService
 from group_foundation.models import ApprovalRequestStatus
 
 
@@ -61,6 +63,7 @@ class TIAApplication:
         offers: SQLiteOfferRepository | None = None,
         commercial_analysis: CommercialAnalysisService | None = None,
         risk_reviews: RiskReviewService | None = None,
+        reporting: TIAReportService | None = None,
     ) -> None:
         self.foundation = foundation
         self.trade_requests = trade_requests
@@ -74,6 +77,7 @@ class TIAApplication:
         self.offers = offers
         self.commercial_analysis = commercial_analysis
         self.risk_reviews = risk_reviews
+        self.reporting = reporting
 
     def _authorize(self, context: TrustedRequestContext, permission: str, scope) -> str:
         self.foundation.check_scope_access_as(
@@ -343,3 +347,22 @@ class TIAApplication:
             )
             self._audit(actor, "tia.risk.review", "offer_risk_review", review.review_id, business_id)
         return review
+
+    def generate_report_as(
+        self, context: TrustedRequestContext, *,
+        request_id: str, business_id: str, generated_at: str,
+        additional_open_items: tuple[str, ...] = (),
+    ) -> TIAReport:
+        if self.reporting is None:
+            raise RuntimeError("TIA reporting service is not configured")
+        actor = self._authorize_business(context, "tia.report.generate", business_id)
+        with self.foundation.repository.transaction():
+            report = self.reporting.generate(
+                request_id=request_id,
+                business_id=business_id,
+                generated_by=actor,
+                generated_at=generated_at,
+                additional_open_items=additional_open_items,
+            )
+            self._audit(actor, "tia.report.generate", "tia_report", report.report_id, business_id)
+        return report

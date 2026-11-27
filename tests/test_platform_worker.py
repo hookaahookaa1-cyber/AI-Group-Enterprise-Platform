@@ -50,13 +50,16 @@ class EventWorkerTests(unittest.TestCase):
         self.assertEqual(result.retried,1)
         self.assertEqual(self.outbox.get(self.event.event_id).last_error,"NO_HANDLER")
     def test_retry_exhaustion_moves_event_to_dead_letter(self):
-        outbox=SQLiteEventOutbox(self.db,max_attempts=1,base_backoff_seconds=0,lease_seconds=10)
+        db=sqlite3.connect(":memory:")
+        outbox=SQLiteEventOutbox(db,max_attempts=1,base_backoff_seconds=0,lease_seconds=10)
+        inbox=SQLiteConsumerInbox(db)
         event=EventEnvelope("bad.event","TIA",{},"corr-bad")
         outbox.publish(event,idempotency_key="bad:1")
-        worker=EventWorker("scoring",outbox,self.inbox,{"bad.event":lambda db,e: (_ for _ in ()).throw(RuntimeError())})
+        worker=EventWorker("scoring",outbox,inbox,{"bad.event":lambda db,e: (_ for _ in ()).throw(RuntimeError())})
         result=worker.run_once(now=self.now)
         self.assertEqual(result.dead_lettered,1)
         self.assertEqual(outbox.get(event.event_id).status,EventStatus.DEAD_LETTER)
+        db.close()
     def test_inbox_prevents_duplicate_effect_after_acknowledgement_loss(self):
         db=sqlite3.connect(":memory:")
         outbox=AckOnceFailOutbox(db,max_attempts=3,base_backoff_seconds=0,lease_seconds=10)

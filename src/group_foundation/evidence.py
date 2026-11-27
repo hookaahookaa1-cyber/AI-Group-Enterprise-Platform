@@ -125,6 +125,8 @@ class EvidenceRegistryService:
                  require_retention_enforcement: bool = False) -> None:
         if max_bytes < 1:
             raise ValueError("Evidence size limit must be positive")
+        if not isinstance(require_encryption_at_rest, bool) or not isinstance(require_retention_enforcement, bool):
+            raise ValueError("Evidence storage capability requirements must be boolean")
         if require_encryption_at_rest and not content_store.capabilities.encryption_at_rest:
             raise ValueError("Configured evidence store does not provide required encryption at rest")
         if require_retention_enforcement and not content_store.capabilities.retention_enforced:

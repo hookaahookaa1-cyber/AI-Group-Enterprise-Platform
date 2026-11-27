@@ -11,8 +11,10 @@
 - API documentation is versioned under /api/docs and /api/openapi.json.
 - GET /api/v1/health/live reports only that the HTTP process responds; it makes no dependency-readiness claim.
 - GET /api/v1/health/ready uses the existing provider-neutral HealthRegistry. It returns HTTP 503 until at least one explicitly registered critical check is healthy, and returns 503 when a critical check is unhealthy or unknown.
-- The health registry is injected into the app factory, allowing the composition root to provide real platform checks without coupling the API to storage or providers.
-- Unit tests cover route registration, liveness semantics, empty-registry behavior, healthy readiness and critical dependency failure.
+- The health registry and an optional health-check callback are injected into the app factory, allowing the composition root to run real platform probes without coupling the API to storage or providers.
+- Readiness fails closed if a probe raises an exception; internal exception details are not returned.
+- ASGI correlation middleware validates an incoming X-Correlation-ID against a bounded character/length policy, generates a new ID for invalid or absent values, binds it to the existing Foundation ContextVar for downstream audit correlation, and returns it in the response header.
+- Unit tests cover route registration, liveness semantics, empty-registry behavior, healthy readiness, critical dependency failure, probe exceptions, and correlation ID propagation/replacement.
 - CI installs the declared project dependencies before running the existing full unittest suite.
 
 ## Deliberate non-goals
@@ -31,7 +33,7 @@ This increment does not implement authentication, authorization middleware, Owne
 
 ## Next implementation increments
 
-1. Define a composition root that injects existing platform services and health probes without creating a second system of record.
+1. Define a composition root that injects existing platform services and health probes without creating a second system of record (the callback seam now exists).
 2. Add request correlation and structured error handling with bounded request metadata.
 3. Implement authentication integration only after the platform OIDC authorization-code/PKCE and secure session design is completed.
 4. Add authorization dependencies that call the Foundation's trusted identity and Business-scoped access services; never accept raw caller scope as authority.

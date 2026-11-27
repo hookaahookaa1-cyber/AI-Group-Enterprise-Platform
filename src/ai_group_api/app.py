@@ -6,10 +6,13 @@ Business operations, identity and authorization remain in platform services.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 
-from ai_group_platform.health import HealthRegistry, HealthState
+from ai_group_platform.health import HealthRegistry
+from .middleware import CorrelationIdMiddleware
 
 
 def _snapshot_payload(snapshot) -> dict[str, object]:
@@ -30,8 +33,12 @@ def _snapshot_payload(snapshot) -> dict[str, object]:
     }
 
 
-def create_app(*, health_registry: HealthRegistry | None = None) -> FastAPI:
-    """Create an API app with injected health state; no provider is activated."""
+def create_app(
+    *,
+    health_registry: HealthRegistry | None = None,
+    health_check: Callable[[], object] | None = None,
+) -> FastAPI:
+    """Create an API app with injected platform health; no provider is activated."""
     registry = health_registry if health_registry is not None else HealthRegistry()
     app = FastAPI(
         title="AI Group Platform API",
@@ -41,6 +48,7 @@ def create_app(*, health_registry: HealthRegistry | None = None) -> FastAPI:
         openapi_url="/api/openapi.json",
     )
     app.state.health_registry = registry
+    app.add_middleware(CorrelationIdMiddleware)
 
     @app.get("/api/v1/health/live", tags=["health"])
     async def liveness() -> dict[str, str]:
@@ -48,14 +56,23 @@ def create_app(*, health_registry: HealthRegistry | None = None) -> FastAPI:
         return {"status": "alive"}
 
     @app.get("/api/v1/health/ready", tags=["health"])
-    async def readiness() -> JSONResponse:
+    def readiness() -> JSONResponse:
         """Report readiness only from explicitly registered critical checks."""
-        snapshot = registry.snapshot()
-        payload = _snapshot_payload(snapshot)
-        return JSONResponse(
-            status_code=200 if snapshot.ready else 503,
-            content=payload,
-        )
+        try:
+            if health_check is not None:
+                health_check()
+            snapshot = registry.snapshot()
+            payload = _snapshot_payload(snapshot)
+            return JSONResponse(
+                status_code=200 if snapshot.ready else 503,
+                content=payload,
+            )
+        except Exception:
+            # Do not leak internal probe errors or mark the process ready.
+            return JSONResponse(
+                status_code=503,
+                content={"state": "UNKNOWN", "ready": False, "checks": []},
+            )
 
     return app
 

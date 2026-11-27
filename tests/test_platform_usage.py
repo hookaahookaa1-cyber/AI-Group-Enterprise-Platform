@@ -239,5 +239,43 @@ class ProviderUsageGuardTests(unittest.TestCase):
             self.reserve(currency="EUR", key="wrong-currency", reservation_id="RSV-CURRENCY")
 
 
+    def test_policy_and_reservation_survive_database_reopen(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = Path(directory) / "usage.sqlite"
+            first_connection = sqlite3.connect(database_path)
+            first_guard = SQLiteProviderUsageGuard(first_connection)
+            policy = self.paid_policy(policy_id="POLICY-PERSISTED", spend_limit="1.00")
+            first_guard.add_policy(policy)
+            reservation = first_guard.reserve(
+                policy_id=policy.policy_id,
+                business_id="BUS-001",
+                idempotency_key="persisted:job",
+                units=2,
+                reserved_cost=Decimal("0.25"),
+                currency="USD",
+                occurred_at=self.now,
+                reservation_id="RSV-PERSISTED",
+            )
+            first_connection.close()
+
+            reopened_connection = sqlite3.connect(database_path)
+            reopened_guard = SQLiteProviderUsageGuard(reopened_connection)
+            self.assertEqual(
+                reopened_guard.get_policy(policy.policy_id, business_id="BUS-001"),
+                policy,
+            )
+            self.assertEqual(
+                reopened_guard.get_reservation(reservation.reservation_id, business_id="BUS-001"),
+                reservation,
+            )
+            self.assertEqual(
+                reopened_guard.snapshot(policy.policy_id, business_id="BUS-001").spend_committed,
+                Decimal("0.25"),
+            )
+            reopened_connection.close()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -20,7 +20,7 @@ from ai_group_platform.usage import (
 class ProviderUsageGuardTests(unittest.TestCase):
     def setUp(self):
         self.connection = sqlite3.connect(":memory:")
-        self.guard = SQLiteProviderUsageGuard(self.connection)
+        self.guard = SQLiteProviderUsageGuard(self.connection, approval_verifier=lambda policy: True)
         self.start = datetime(2026, 11, 27, 0, 0, tzinfo=timezone.utc)
         self.end = self.start + timedelta(days=1)
         self.now = self.start + timedelta(hours=2)
@@ -118,6 +118,18 @@ class ProviderUsageGuardTests(unittest.TestCase):
                 unit_limit=10,
                 spend_limit=Decimal("10"),
                 paid_usage_approved=True,
+            )
+
+    def test_paid_usage_fails_closed_without_foundation_verifier(self):
+        guard = SQLiteProviderUsageGuard(self.connection)
+        policy = self.paid_policy(policy_id="POLICY-UNVERIFIED")
+        guard.add_policy(policy)
+        with self.assertRaises(PaidUsageNotApproved):
+            guard.reserve(
+                policy_id=policy.policy_id, business_id="BUS-001",
+                idempotency_key="paid:no-verifier", units=1,
+                reserved_cost=Decimal("0.01"), currency="USD",
+                occurred_at=self.now, reservation_id="RSV-NO-VERIFIER",
             )
 
     def test_approved_paid_usage_is_bounded_and_decimal_exact(self):
@@ -245,7 +257,7 @@ class ProviderUsageGuardTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             database_path = Path(directory) / "usage.sqlite"
             first_connection = sqlite3.connect(database_path)
-            first_guard = SQLiteProviderUsageGuard(first_connection)
+            first_guard = SQLiteProviderUsageGuard(first_connection, approval_verifier=lambda policy: True)
             policy = self.paid_policy(policy_id="POLICY-PERSISTED", spend_limit="1.00")
             first_guard.add_policy(policy)
             reservation = first_guard.reserve(
@@ -261,7 +273,7 @@ class ProviderUsageGuardTests(unittest.TestCase):
             first_connection.close()
 
             reopened_connection = sqlite3.connect(database_path)
-            reopened_guard = SQLiteProviderUsageGuard(reopened_connection)
+            reopened_guard = SQLiteProviderUsageGuard(reopened_connection, approval_verifier=lambda policy: True)
             self.assertEqual(
                 reopened_guard.get_policy(policy.policy_id, business_id="BUS-001"),
                 policy,

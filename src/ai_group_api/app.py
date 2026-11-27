@@ -51,9 +51,6 @@ def create_app(
     )
     app.state.health_registry = registry
     app.add_middleware(CorrelationIdMiddleware)
-    if google_oidc_service is not None:
-        app.include_router(create_google_auth_router(google_oidc_service))
-
     @app.get("/api/v1/health/live", tags=["health"])
     async def liveness() -> dict[str, str]:
         """Indicate that the HTTP process is responding; no dependency claims."""
@@ -78,6 +75,8 @@ def create_app(
                 content={"state": "UNKNOWN", "ready": False, "checks": []},
             )
 
+    if google_oidc_service is not None:
+        app.include_router(create_google_auth_router(google_oidc_service))
     return app
 
 

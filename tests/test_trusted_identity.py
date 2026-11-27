@@ -3,7 +3,7 @@ import unittest
 
 from group_foundation.trusted_identity import (
     AuthenticationBoundary, AuthenticationError, ExternalIdentityBinding,
-    SQLiteIdentityBindingStore, VerifiedIdentityClaims,
+    InMemoryIdentityBindingStore, SQLiteIdentityBindingStore, VerifiedIdentityClaims,
 )
 
 
@@ -94,6 +94,14 @@ class TrustedIdentityTests(unittest.TestCase):
                 self.store.add(binding)
         with self.assertRaises(ValueError):
             self.store.set_active("https://issuer.example", "subject-123", "false")
+        memory_store = InMemoryIdentityBindingStore()
+        with self.assertRaises(ValueError):
+            memory_store.add(malformed[0])
+        memory_store.add(ExternalIdentityBinding(
+            "https://issuer.example", "subject-memory", "PRINCIPAL-MEMORY", "EMP-MEMORY",
+        ))
+        with self.assertRaises(ValueError):
+            memory_store.set_active("https://issuer.example", "subject-memory", "false")
 
     def test_malformed_provider_claims_are_rejected_as_authentication_errors(self):
         malformed = (

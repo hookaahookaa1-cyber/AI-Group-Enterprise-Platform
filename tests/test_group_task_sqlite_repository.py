@@ -12,6 +12,7 @@ from group_operating_systems.tasks.sqlite_repository import (
     TaskAlreadyExists,
     TaskConcurrencyConflict,
     TaskNotFound,
+    TaskScopeChangeRejected,
 )
 
 
@@ -90,6 +91,32 @@ class SQLiteTaskRepositoryTests(unittest.TestCase):
             self.assertEqual(restored.version, 2)
             self.assertEqual(len(restored.history), 1)
             third.close()
+
+    def test_scope_and_creator_are_immutable_after_creation(self):
+        self.repository.create(self.task)
+        moved = TaskRecord(
+            task_id=self.task.task_id,
+            scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-002"),
+            title=self.task.title,
+            created_by=self.task.created_by,
+            assignee_id=self.task.assignee_id,
+            status=AssignmentStatus.ASSIGNED,
+            version=2,
+        )
+        with self.assertRaises(TaskScopeChangeRejected):
+            self.repository.save(moved, expected_version=1)
+
+        reassigned_creator = TaskRecord(
+            task_id=self.task.task_id,
+            scope=self.scope,
+            title=self.task.title,
+            created_by="EMP-001",
+            assignee_id=self.task.assignee_id,
+            status=AssignmentStatus.ASSIGNED,
+            version=2,
+        )
+        with self.assertRaises(TaskScopeChangeRejected):
+            self.repository.save(reassigned_creator, expected_version=1)
 
     def test_missing_task_and_invalid_limits_are_rejected(self):
         with self.assertRaises(TaskNotFound):

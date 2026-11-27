@@ -382,3 +382,10 @@ Latest Phase 1 request-boundary audit increment: the request correlation ID is n
 - SQLite validates the immutable fields before issuing its UPDATE, so rejected attempts do not mutate persisted metadata.
 - Added regression coverage for attempted digest, uploader and storage-key changes and persistence after reopen.
 - This hardens the local/reference evidence registry; production storage encryption, scanning, access controls, retention, backup and restore remain open gates.
+
+## Evidence Metadata Immutability — Verification Update
+
+- PR #37, `Phase 1: make registered evidence identity and digest metadata immutable`, was squash-merged into `main` at `5d522bc810b6e3dfac1b63b171fba57a6674f97b`.
+- Integrated PR CI run [45932723081](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932723081) passed on Python 3.12: **163 tests, 0 failures, 0 errors**. Post-merge main CI run [45932756841](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45932756841) also passed: **163 tests, 0 failures, 0 errors**.
+- Both repository adapters now reject mutation of evidence identity/source/uploader/content digest metadata while allowing verification lifecycle updates. SQLite validates before writing, and regression checks confirm rejected updates leave persisted metadata unchanged after reopen.
+- Production evidence storage controls remain outstanding; this local/reference implementation is not production-ready.

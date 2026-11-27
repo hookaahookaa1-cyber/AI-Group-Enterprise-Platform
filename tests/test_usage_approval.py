@@ -96,7 +96,7 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
         )
         self.assertFalse(self.verifier(self.policy))
         self.repository.authority_rules[rule_id] = rule
-        definition = self.repository.permission_catalog[self.policy.approval_reference and provider_usage_approval_action("AI-01", "classification")]
+        definition = self.repository.permission_catalog[provider_usage_approval_action("AI-01", "classification")]
         self.repository.permission_catalog[definition.permission_id] = replace(
             definition, status=PermissionStatus.RETIRED,
         )

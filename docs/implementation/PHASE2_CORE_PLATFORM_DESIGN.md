@@ -55,3 +55,11 @@
 - Event types are validated against explicitly registered schema versions; unknown event types and versions fail closed.
 - Contracts define required and optional payload fields, strict JSON value types, and a bounded serialized payload size.
 - Registration is monotonic per event type; schema compatibility governance and consumer rollout coordination remain open work.
+
+
+## Transactional Consumer Inbox
+- The SQLite inbox deduplicates each event per consumer using a unique (consumer_name, event_id) key.
+- The inbox marker and handler database writes commit or roll back together on the same SQLite connection.
+- Duplicate deliveries are skipped for the same consumer; distinct consumers process the same event independently.
+- Handler contract is local database writes only. External side effects are not transactionally guaranteed and must use an outbox pattern.
+- This is a SQLite reference adapter, not a distributed exactly-once delivery guarantee.

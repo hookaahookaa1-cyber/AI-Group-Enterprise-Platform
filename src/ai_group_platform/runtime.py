@@ -49,7 +49,8 @@ class PlatformRuntime:
     def __init__(self,connection: sqlite3.Connection,*,consumer_name: str,
                  contracts: EventContractRegistry,handlers: Mapping[str,EventHandler],
                  options: RuntimeOptions|None=None,
-                 usage_approval_verifier: Callable | None = None):
+                 usage_approval_verifier: Callable | None = None,
+                 consumer_repositories: Mapping[str, object] | None = None):
         if connection is None or contracts is None:
             raise ValueError("database connection and contract registry are required")
         if not consumer_name or len(consumer_name)>128:
@@ -68,8 +69,12 @@ class PlatformRuntime:
             lease_seconds=self.options.lease_seconds
         )
         self.model_research_sources=SQLiteModelResearchSourceRegistry(connection)
+        repositories = dict(consumer_repositories or {})
+        if "model_research_sources" in repositories:
+            raise ValueError("model_research_sources is a reserved consumer repository name")
+        repositories["model_research_sources"] = self.model_research_sources
         self.consumer_unit_of_work_factory=SQLiteConsumerUnitOfWorkFactory(
-            connection,repositories={"model_research_sources":self.model_research_sources}
+            connection,repositories=repositories
         )
         self.inbox=SQLiteConsumerInbox(
             connection,unit_of_work_factory=self.consumer_unit_of_work_factory
@@ -95,7 +100,6 @@ class PlatformRuntime:
         self.model_configurations=SQLiteModelConfigurationStore(connection)
         self.model_catalog=SQLiteModelCandidateCatalog(connection)
         self.model_evaluation_reports=SQLiteModelEvaluationReportStore(connection)
-        self.model_research_sources=self.model_research_sources
         self._model_research_handler=None
         self.usage_guard=SQLiteProviderUsageGuard(
             connection, approval_verifier=usage_approval_verifier,

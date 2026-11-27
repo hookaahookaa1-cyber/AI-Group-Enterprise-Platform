@@ -72,6 +72,11 @@ class ModelResearchSourceRegistryTests(unittest.TestCase):
             )
         with self.assertRaises(ValueError):
             ModelResearchSource(
+                "bad-port", "provider", "label", "https://example.com:8443", "publisher",
+                "model_catalog", 3600, 86400,
+            )
+        with self.assertRaises(ValueError):
+            ModelResearchSource(
                 "bad-kind", "provider", "label", "https://example.com", "publisher",
                 "social", 3600, 86400,
             )

@@ -101,7 +101,7 @@ class FileSystemEvidenceContentStore:
         metadata = os.fstat(directory_fd)
         if not stat.S_ISDIR(metadata.st_mode):
             raise InvalidRecordError("Evidence storage path component is not a directory")
-        if metadata.st_uid != os.geteuid() or metadata.st_mode & 0o077:
+        if metadata.st_uid != os.geteuid() or metadata.st_mode & 0o777 != 0o700:
             raise InvalidRecordError(
                 "Evidence storage directories must be owned by the service user and private (mode 0700)"
             )

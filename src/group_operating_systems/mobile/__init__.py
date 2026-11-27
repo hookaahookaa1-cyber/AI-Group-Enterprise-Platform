@@ -5,6 +5,6 @@ from .telegram_adapter import TelegramIncomingMessage, TelegramNormalizationErro
 
 __all__ = [
     "CommandResult", "CommandSource", "CommandStatus", "MobileCommand",
-    "MobileDashboardSnapshot", "TelegramIncomingMessage",
+    "MobileDashboardBuilder", "MobileDashboardSnapshot", "TelegramIncomingMessage",
     "TelegramNormalizationError", "TelegramUpdateAdapter",
 ]

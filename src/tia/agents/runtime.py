@@ -16,6 +16,7 @@ from .foundation_authorizer import (
     FoundationAgentCapabilityAuthorizer,
 )
 from .task_store import SQLiteAgentTaskStore
+from .worker import TIAAgentTaskWorker
 from .tool_broker import (
     ToolAdapter,
     ToolApprovalVerifier,
@@ -29,7 +30,7 @@ from .tool_broker import (
 class TIAAgentRuntime:
     """Explicitly composed reference runtime; lifecycle remains caller-owned."""
 
-    worker: object
+    worker: TIAAgentTaskWorker
     tool_broker: ToolBroker
     authorizer: FoundationAgentCapabilityAuthorizer
 
@@ -54,8 +55,6 @@ def build_tia_agent_runtime(
         credential_provider=credential_provider,
         capability_permissions=capability_permissions,
     )
-    from .worker import TIAAgentTaskWorker
-
     worker = TIAAgentTaskWorker(
         store, authorizer=authorizer, executor=executor,
     )

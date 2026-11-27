@@ -324,7 +324,7 @@ class AuthenticationBoundary:
                     isinstance(claims.not_before, bool)
                     or not isinstance(claims.not_before, int)
                     or claims.not_before < 0
-                    or claims.not_before > claims.expires_at
+                    or claims.not_before >= claims.expires_at
                 )
             )
         ):

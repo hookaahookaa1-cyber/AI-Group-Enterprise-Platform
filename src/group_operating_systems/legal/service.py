@@ -16,7 +16,7 @@ class LegalServiceError(RuntimeError):
 
 class LegalGovernanceApplicationService:
     def __init__(self, *, context_verifier, authorizer, entity_verifier,
-                 official_source_verifier, qualified_reviewer, approval_verifier,
+                 official_source_verifier, counterparty_verifier, qualified_reviewer, approval_verifier,
                  signatory_verifier, evidence_verifier, repository: SQLiteLegalRepository,
                  audit_sink, transaction_context: Callable[[], object],
                  permission_refs: dict[str, str], clock: Callable[[], str]):
@@ -33,6 +33,7 @@ class LegalGovernanceApplicationService:
         self.authorizer = authorizer
         self.entity_verifier = entity_verifier
         self.official_source_verifier = official_source_verifier
+        self.counterparty_verifier = counterparty_verifier
         self.qualified_reviewer = qualified_reviewer
         self.approval_verifier = approval_verifier
         self.signatory_verifier = signatory_verifier
@@ -139,6 +140,10 @@ class LegalGovernanceApplicationService:
         entity = self.repository.get("entity", record.legal_entity_ref)
         if entity.scope != record.scope or entity.status != LegalEntityStatus.ACTIVE or entity.jurisdiction_code != record.jurisdiction_code:
             raise LegalServiceError("Contract requires an active legal entity in the same scope and jurisdiction")
+        if not self.counterparty_verifier.is_verified_counterparty(
+            record.counterparty_ref, scope=record.scope, jurisdiction_code=record.jurisdiction_code
+        ):
+            raise LegalServiceError("Contract counterparty verification is required")
         with self.transaction_context():
             saved = self.repository.create("contract", record)
             self._audit(trusted, saved, "contract", "contract.draft_created", correlation_id)

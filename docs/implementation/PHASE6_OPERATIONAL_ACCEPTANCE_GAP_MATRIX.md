@@ -385,3 +385,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Acceptance tests now run through the actual Foundation AccessController/registry and verify permission catalogue, active role mapping, active assignment, exact Business grant, active identity, Company isolation and suspended-identity denial. Authorization outcomes are recorded in the Foundation reference audit repository.
 - Combined D01–D09 acceptance [46198634522](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198634522): **342/342 passed**.
 - This closes the fake-authorizer gap for the reference composition only. Live OIDC-to-Foundation identity binding, approved production permission/grant setup, production database/audit, process supervision, alerting and multi-process recovery remain open. No production schedule active; TIA remains paused.
+
+
+## Worker heartbeat freshness — reference acceptance (2026-11-29)
+- PR #353 merged: [worker heartbeat health probe](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/353).
+- The worker now exposes a thread-safe process-local completion heartbeat. Freshness probe distinguishes never-run, fresh and stale states and emits bounded aggregate metrics. The configured freshness interval is an explicit technical setting, not a discovered business SLA or inferred deadline.
+- Combined D01–D09 acceptance [46199007796](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199007796): **349/349 passed**.
+- This is not an external process monitor, durable heartbeat, alert channel, restart manager or production worker supervisor. Production runtime, independent liveness checks, metrics/logs/traces, alert delivery, restart/drain controls and recovery exercises remain open. Phase 6 remains incomplete; TIA remains paused.

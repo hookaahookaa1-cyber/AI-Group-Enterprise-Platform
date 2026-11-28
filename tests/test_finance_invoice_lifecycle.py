@@ -2,6 +2,8 @@
 import sqlite3
 import unittest
 from decimal import Decimal
+from dataclasses import replace
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal,TrustedRequestContext
 from group_operating_systems.finance.invoicing import (
@@ -98,6 +100,23 @@ class FinanceInvoiceAcceptanceTests(unittest.TestCase):
             (InvoiceLine("LINE-1","Consulting services",Decimal("1"),Decimal("100.00"),
                 "ACCOUNT-REVENUE","STANDARD"),),
             "fixture://invoice/source/001","EMP-FIN","2026-11-28T10:00:00Z")
+
+
+    def test_invoice_defaults_to_egypt_and_rejects_unlisted_foreign_jurisdiction(self):
+        draft=self.draft()
+        self.assertEqual(draft.jurisdiction_context.country_codes,("EG",))
+        with self.assertRaisesRegex(ValueError,"explicitly covered"):
+            replace(draft,jurisdiction_code="GB")
+
+    def test_pending_cross_border_invoice_cannot_calculate_tax(self):
+        context=ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG","AE"),connection_type="service_delivery",
+            evidence_refs=("contract:invoice-xborder",))
+        draft=replace(self.draft(),jurisdiction_context=context)
+        self.service.create_draft(_actor("EMP-FIN","p-fin"),draft,correlation_id="ix1")
+        with self.assertRaisesRegex(InvoiceServiceError,"pending"):
+            self.service.calculate_tax(_actor("EMP-FIN","p-fin"),"INV-001",
+                tax_rule_ref="TAX-RULE-ACTIVE",correlation_id="ix2")
 
     def test_invoice_requires_jurisdiction_tax_review_owner_approval_and_posted_journal(self):
         draft=self.draft()

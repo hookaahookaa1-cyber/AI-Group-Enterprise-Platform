@@ -253,7 +253,7 @@ class HumanTalentAssigneeVerifier:
             allowed_role_ids=task.allowed_role_ids,
         ):
             raise AssigneeIneligible(employee_id, ("no_active_in_scope_role_assignment",))
-        self.profile_access_authorizer.require_match_access(scope)
+        self.profile_access_authorizer.require_match_access(Scope(scope.group_id))
         profile = self.profile_repository.get(employee_id)
         now = self.clock()
         additional_reserved = self.profile_repository.active_reserved_hours(employee_id, profile)

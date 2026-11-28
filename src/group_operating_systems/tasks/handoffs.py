@@ -363,6 +363,23 @@ class SQLiteHandoffRepository:
             raise HandoffRepositoryError("Persisted handoff key does not match record ID")
         return record
 
+    def list_for_scope(self, scope: Scope, *, limit: int = 100) -> tuple[HandoffRecord, ...]:
+        """List handoffs for one exact Group/Company/Business scope."""
+        if not isinstance(scope, Scope):
+            raise TypeError("scope must be a Foundation Scope")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ValueError("limit must be an integer between 1 and 500")
+        rows = self._connection.execute(
+            """
+            SELECT record_json FROM group_task_handoffs
+             WHERE group_id = ? AND company_id IS ? AND business_id IS ?
+             ORDER BY handoff_id
+             LIMIT ?
+            """,
+            (scope.group_id, scope.company_id, scope.business_id, limit),
+        ).fetchall()
+        return tuple(self._deserialize(row[0]) for row in rows)
+
     def save(self, record: HandoffRecord, *, expected_version: int) -> HandoffRecord:
         if not isinstance(record, HandoffRecord):
             raise TypeError("record must be a HandoffRecord")

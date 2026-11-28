@@ -1,6 +1,6 @@
 """Departmental operating-system catalogs and reference contracts."""
 from .catalog import DepartmentCapabilityCatalog, CatalogReferenceError
-from .models import (
+from .task_binding import (\n    BoundDepartmentTaskPackage,\n    TaskEnvelopeCatalogBinder,\n    TaskPackageBindingError,\n)\nfrom .models import (
     CatalogStatus,
     DepartmentServiceDefinition,
     DepartmentTaskDefinition,
@@ -14,7 +14,7 @@ from .models import (
 )
 
 __all__ = [
-    "CatalogReferenceError",
+    "BoundDepartmentTaskPackage",\n    "CatalogReferenceError",
     "CatalogStatus",
     "DepartmentCapabilityCatalog",
     "DepartmentServiceDefinition",
@@ -25,5 +25,5 @@ __all__ = [
     "PromptPackageDefinition",
     "ScopePolicy",
     "ToolEffect",
-    "ToolManifestDefinition",
+    "ToolManifestDefinition",\n    "TaskEnvelopeCatalogBinder",\n    "TaskPackageBindingError",
 ]

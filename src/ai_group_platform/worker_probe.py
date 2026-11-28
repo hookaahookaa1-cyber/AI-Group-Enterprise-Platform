@@ -1,6 +1,7 @@
 """Process-local worker heartbeat health; external supervision remains required."""
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import math
 from .health import HealthRegistry, HealthSnapshot, HealthState, MetricRegistry
 from .worker import WorkerHeartbeatTracker
 
@@ -22,7 +23,7 @@ class WorkerHeartbeatHealthProbe:
             raise ValueError("heartbeat tracker and health registry are required")
         if not service_id or len(service_id) > 64:
             raise ValueError("service_id is required and must be <=64 characters")
-        if isinstance(max_age_seconds, bool) or not isinstance(max_age_seconds, (int, float)) or max_age_seconds <= 0:
+        if isinstance(max_age_seconds, bool) or not isinstance(max_age_seconds, (int, float)) or not math.isfinite(max_age_seconds) or max_age_seconds <= 0:
             raise ValueError("max_age_seconds must be positive")
         self.heartbeat = heartbeat
         self.health = health

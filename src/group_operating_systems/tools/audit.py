@@ -175,6 +175,22 @@ class SQLiteGroupToolAuditSink:
             previous = row[15]
         return AuditChainVerification(valid=True, event_count=len(rows), first_invalid_event_id=None)
 
+    def chain_head(self) -> tuple[int, str]:
+        row = self.connection.execute(
+            "SELECT COUNT(*), (SELECT event_hash FROM group_tool_audit_events ORDER BY rowid DESC LIMIT 1) "
+            "FROM group_tool_audit_events"
+        ).fetchone()
+        return int(row[0]), str(row[1] or "")
+
+    def hash_at(self, sequence: int) -> str | None:
+        if isinstance(sequence, bool) or not isinstance(sequence, int) or sequence < 1:
+            raise ValueError("sequence must be a positive integer")
+        row = self.connection.execute(
+            "SELECT event_hash FROM group_tool_audit_events ORDER BY rowid LIMIT 1 OFFSET ?",
+            (sequence - 1,),
+        ).fetchone()
+        return str(row[0]) if row is not None else None
+
 
 @dataclass(frozen=True, slots=True)
 class AuditChainVerification:

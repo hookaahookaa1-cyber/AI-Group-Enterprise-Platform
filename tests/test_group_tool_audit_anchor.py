@@ -1,0 +1,143 @@
+import asyncio
+import sqlite3
+import time
+import unittest
+from datetime import datetime, timezone, timedelta
+
+from group_foundation.application import FoundationApplication
+from group_foundation.models import (
+    AssignmentStatus, PermissionDefinition, PermissionStatus, RolePermissionGrant, Scope,
+)
+from group_foundation.repository import InMemoryRegistryRepository, ScopedPermissionGrant
+from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
+from group_operating_systems.tools.audit import SQLiteGroupToolAuditSink
+from group_operating_systems.tools.audit_anchor import (
+    AuditChainAnchorCoordinator, AuditAnchorConflict,
+)
+from group_operating_systems.tools.foundation_context import FoundationGroupToolContextVerifier
+
+
+class CredentialVerifier:
+    def verify(self, credential):
+        if credential != "valid-credential":
+            raise ValueError("invalid test credential")
+        now = int(time.time())
+        return VerifiedIdentityClaims(
+            "https://issuer.example", "audit-anchor-owner", "group-tool-api",
+            now - 60, now + 3600, now - 30,
+        )
+
+
+class InMemoryAnchorStore:
+    def __init__(self):
+        self.anchor = None
+        self.fail_compare_and_set = False
+
+    def read_latest_anchor(self):
+        return self.anchor
+
+    def compare_and_set_anchor(self, *, expected_sequence, anchor):
+        current = self.anchor.sequence if self.anchor else None
+        if self.fail_compare_and_set or current != expected_sequence:
+            return False
+        self.anchor = anchor
+        return True
+
+
+class GroupToolAuditAnchorTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
+        self.sink = SQLiteGroupToolAuditSink(self.db)
+        repository = InMemoryRegistryRepository()
+        self.foundation = FoundationApplication(
+            repository, credential_verifier=CredentialVerifier(),
+            expected_issuer="https://issuer.example", expected_audience="group-tool-api",
+        )
+        self.foundation.create_group("G-ANCHOR", "Anchor Group")
+        self.foundation.create_employee("EMP-OWNER", "Audit Owner")
+        self.foundation.create_role("ROLE-OWNER", "Audit Owner")
+        scope = Scope("G-ANCHOR")
+        self.foundation.create_assignment(
+            "ASN-OWNER", "EMP-OWNER", "ROLE-OWNER", scope, AssignmentStatus.ACCEPTED,
+        )
+        self.foundation.create_identity(
+            "PRINCIPAL-OWNER", "EMP-OWNER", principal_type="human", status="active",
+        )
+        self.foundation.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "audit-anchor-owner", "PRINCIPAL-OWNER", "EMP-OWNER",
+        ))
+        for permission in ("group.tool.audit.anchor", "group.tool.audit.integrity.read"):
+            self.foundation.repository.add_permission_definition(PermissionDefinition(
+                permission, "Owner-controlled Group Tool audit integrity permission",
+                False, PermissionStatus.ACTIVE, "OWNER",
+            ))
+            self.foundation.repository.add_role_permission(RolePermissionGrant(
+                "RPM-" + permission, "ROLE-OWNER", permission, scope, "OWNER", True,
+            ))
+            self.foundation.repository.add_scoped_grant(ScopedPermissionGrant(
+                "GRANT-" + permission, "EMP-OWNER", permission, scope, "OWNER", True,
+            ))
+        self.context = self.foundation.authenticate("valid-credential")
+        self.store = InMemoryAnchorStore()
+        self.coordinator = AuditChainAnchorCoordinator(
+            self.sink, self.store, FoundationGroupToolContextVerifier(self.foundation),
+            self.foundation.access, group_id="G-ANCHOR",
+            clock=lambda: datetime(2026, 11, 29, 12, tzinfo=timezone.utc),
+        )
+        self.scope = Scope("G-ANCHOR", company_id="C-1", business_id="B-1")
+
+    def append(self, task_id):
+        asyncio.run(self.sink.record_attempt(
+            principal_id="PRINCIPAL-OWNER", employee_id="EMP-OWNER",
+            task_id=task_id, correlation_id="corr:" + task_id, scope=self.scope,
+            tool_ref="ops.service_catalog.read@1.0.0",
+            idempotency_key="idem:" + task_id, payload_digest="d" * 64,
+            outcome="completed", approval_ref=None,
+        ))
+
+    def test_external_anchor_detects_tail_deletion_and_reports_unanchored_events(self):
+        self.append("TASK-1")
+        self.append("TASK-2")
+        unanchored = self.coordinator.verify(self.context)
+        self.assertFalse(unanchored.anchored)
+        self.assertEqual(unanchored.reason_code, "AUDIT_CHAIN_NOT_ANCHORED")
+
+        anchor = self.coordinator.anchor_current(self.context)
+        self.assertEqual(anchor.sequence, 2)
+        verified = self.coordinator.verify(self.context)
+        self.assertTrue(verified.valid)
+        self.assertEqual(verified.unanchored_events, 0)
+
+        self.append("TASK-3")
+        pending = self.coordinator.verify(self.context)
+        self.assertTrue(pending.valid)
+        self.assertEqual(pending.unanchored_events, 1)
+        advanced_anchor = self.coordinator.anchor_current(self.context)
+        self.assertEqual(advanced_anchor.sequence, 3)
+
+        last_id = self.db.execute(
+            "SELECT event_id FROM group_tool_audit_events ORDER BY rowid DESC LIMIT 1"
+        ).fetchone()[0]
+        self.db.execute("DELETE FROM group_tool_audit_events WHERE event_id=?", (last_id,))
+        self.db.commit()
+        tampered = self.coordinator.verify(self.context)
+        self.assertFalse(tampered.valid)
+        self.assertEqual(tampered.reason_code, "AUDIT_ANCHOR_MISMATCH")
+
+    def test_anchor_cas_conflict_is_explicit(self):
+        self.append("TASK-1")
+        self.store.fail_compare_and_set = True
+        with self.assertRaises(AuditAnchorConflict):
+            self.coordinator.anchor_current(self.context)
+
+    def test_anchor_and_integrity_reads_are_foundation_permission_gated(self):
+        self.append("TASK-1")
+        self.foundation.sessions.revoke(self.context.session_id, reason="test_revocation")
+        from group_foundation.trusted_identity import AuthenticationError
+        with self.assertRaises(AuthenticationError):
+            self.coordinator.verify(self.context)
+
+
+if __name__ == "__main__":
+    unittest.main()

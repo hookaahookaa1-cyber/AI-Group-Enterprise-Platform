@@ -216,3 +216,11 @@ D01 is eligible for Owner review only when:
 - Regression tests verify suspended identities and wrong/missing Foundation roles cannot claim a review case or create audit entries.
 - Combined workflow [46176389122](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176389122): **310 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - The gate is an adapter contract with synthetic test identities/assignments; production reviewer mapping and durable identity source remain unconfigured.
+
+
+## Notification transition idempotency binding — verified increment (2026-11-28)
+- PR #317 merged: [bind notification idempotency keys to exact transition requests](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/317), merge commit `e7217c445e42f45631a162b3ef6cb71070d6b259`.
+- Notification acknowledgement/resolution action records now retain a request digest binding the idempotency key to actor, exact Group/Company/Business scope, target status, expected version and reason. Reusing a key for a different request is rejected.
+- Existing SQLite action ledgers receive an additive `request_digest` migration; prior action history is preserved and legacy replay is constrained by actor/action/reason/version checks.
+- Combined workflow [46176633827](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176633827): **311 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- SQLite reference and synthetic acceptance only; no production notification delivery or scheduler is active.

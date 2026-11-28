@@ -1503,3 +1503,11 @@ All listed results are GitHub Actions Python 3.12 enterprise acceptance runs wit
 - Technology service/change/release/incident/backup/security/SLO records primarily describe technical assets and operations. Hosting region, provider domicile, data residency, CDN/backup location and telemetry destinations must remain separate technical/location attributes.
 - These technical locations do not independently prove an activity-level cross-border legal relationship. Where a specific technology arrangement itself creates an evidenced cross-border activity, it must use the shared activity jurisdiction review lifecycle.
 - No D02 production provider, cloud region, data residency setting or cross-border transfer has been selected or activated.
+
+
+## D03 cross-border jurisdiction determination lifecycle (2026-11-28)
+- PR #283 merged: [authorized D03 research jurisdiction determination](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/283), merge commit `476c47ad29d6109aa0bb82f1e83c085ebc9f2f67`.
+- CI: [workflow 46161295242](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46161295242) — **261 tests passed, 0 failures, 0 errors, 0 skipped**.
+- D03 now has an authorized determination operation requiring trusted reviewer identity, qualified reviewer assignment, exact project scope, verified Owner approval and matching approval evidence retained in the determined context.
+- The repository allows only the shared immutable-facts Pending Review → Determined transition and audits the decision. Country list, connection facts and evidence references cannot be changed during determination.
+- This is an internal reference workflow tested with synthetic providers and SQLite. It is not legal/tax advice or production integration.

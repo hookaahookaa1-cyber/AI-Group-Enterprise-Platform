@@ -145,10 +145,9 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
         self.assertEqual(enabled, 0)
         self.assertTrue(runtime.scheduler.set_enabled(schedule.schedule_id, True))
 
-        tick = runtime.scheduler.tick(now=self.now)
-        self.assertEqual(tick.events_published, 1)
-        batch = runtime.worker.run_once(now=self.now)
-        self.assertEqual((batch.claimed, batch.acknowledged, batch.retried), (1, 1, 0))
+        cycle = runtime.run_cycle(now=self.now)
+        self.assertEqual(cycle.schedule.events_published, 1)
+        self.assertEqual((cycle.worker.claimed, cycle.worker.acknowledged, cycle.worker.retried), (1, 1, 0))
         cases = runtime.review_repository.list_open(business_id="BUS-001")
         self.assertEqual(len(cases), 1)
         self.assertEqual(cases[0].sla_id, "SLA-FULL-PATH")
@@ -157,10 +156,9 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
 
         # A later scheduled scan is delivered, but the review case remains unique.
         later = self.now.replace(minute=5)
-        next_tick = runtime.scheduler.tick(now=later)
-        self.assertEqual(next_tick.events_published, 1)
-        second_batch = runtime.worker.run_once(now=later)
-        self.assertEqual(second_batch.acknowledged, 1)
+        next_cycle = runtime.run_cycle(now=later)
+        self.assertEqual(next_cycle.schedule.events_published, 1)
+        self.assertEqual(next_cycle.worker.acknowledged, 1)
         self.assertEqual(len(runtime.review_repository.list_open(business_id="BUS-001")), 1)
 
 
@@ -187,7 +185,6 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
         runtime.register_schedule(recovery_schedule)
         self.assertEqual(runtime.scheduler.tick(now=self.now).events_published, 0)
         runtime.scheduler.set_enabled(recovery_schedule.schedule_id, True)
-        self.assertEqual(runtime.scheduler.tick(now=self.now).events_published, 1)
 
         self.db.execute("""
             CREATE TRIGGER fail_sla_review_insert
@@ -197,8 +194,9 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
             END
         """)
         self.db.commit()
-        failed = runtime.worker.run_once(now=self.now)
-        self.assertEqual((failed.retried, failed.acknowledged), (1, 0))
+        failed_cycle = runtime.run_cycle(now=self.now)
+        self.assertEqual(failed_cycle.schedule.events_published, 1)
+        self.assertEqual((failed_cycle.worker.retried, failed_cycle.worker.acknowledged), (1, 0))
         self.assertEqual(runtime.review_repository.list_open(business_id="BUS-001"), ())
         inbox_count = self.db.execute(
             "SELECT COUNT(*) FROM platform_consumer_inbox"
@@ -207,8 +205,9 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
 
         self.db.execute("DROP TRIGGER fail_sla_review_insert")
         self.db.commit()
-        recovered = runtime.worker.run_once(now=self.now.replace(second=3))
-        self.assertEqual((recovered.acknowledged, recovered.retried), (1, 0))
+        recovered_cycle = runtime.run_cycle(now=self.now.replace(second=3))
+        self.assertEqual(recovered_cycle.schedule.events_published, 0)
+        self.assertEqual((recovered_cycle.worker.acknowledged, recovered_cycle.worker.retried), (1, 0))
         cases = runtime.review_repository.list_open(business_id="BUS-001")
         self.assertEqual(len(cases), 1)
         self.assertEqual(cases[0].sla_id, "SLA-RECOVERY")

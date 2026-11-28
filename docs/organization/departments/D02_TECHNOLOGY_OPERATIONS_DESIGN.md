@@ -38,3 +38,13 @@ Cloud runtime, CI/CD, monitoring/APM, backup/object storage, key management, vul
 
 ## Prepared final-batch acceptance
 Service activation; change review/Owner approval/implementation/verification; release digest/test/security/review/approval/deployment evidence; incident mitigation/recovery/postmortem; backup encryption/restore; independent security remediation; risk acceptance; SLO source evidence; and exact-scope reads. Tests are prepared but not run until the single final enterprise batch.
+
+
+## Jurisdiction, hosting and data-location boundaries
+Technology records describe technical services, assets, environments, providers, data classifications, backup locations and operational dependencies. These facts must not be treated as legal jurisdiction determinations by themselves.
+
+- Record data residency/storage region, provider's legal domicile, service execution region, data-subject/employee location, and contractual governing law as separate attributes when the relevant integration is designed.
+- A foreign cloud region, vendor domicile, CDN edge, backup location, telemetry destination or software dependency does not by itself replace the Group's Egypt default or prove a cross-border legal activity.
+- If a technology change or service arrangement itself creates an evidenced activity involving Egypt and another country, capture an explicit activity-level jurisdiction context and route it through the shared legal review/Owner approval lifecycle.
+- Do not infer tax, privacy, transfer, localization or regulatory obligations from infrastructure geography. Require current authoritative evidence, applicability review and qualified legal assessment.
+- No production hosting region, provider, data residency setting or cross-border transfer is selected or activated by this design.

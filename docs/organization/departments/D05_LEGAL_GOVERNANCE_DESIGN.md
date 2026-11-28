@@ -36,3 +36,8 @@ Government registries, official legal databases, external counsel workflow, e-si
 
 ## Prepared final-batch acceptance
 Entity verification and Owner activation; counterparty gate; independent contract review; Owner approval; signed-document/signatory evidence; official compliance source and due-date handling; obligation completion evidence; and exact Business isolation. The tests are prepared but deliberately not run until the single final enterprise batch.
+
+
+## Group jurisdiction default enforcement
+
+Legal contract and compliance-obligation records use the shared ActivityJurisdictionContext. The default is Egypt (EG). A foreign jurisdiction must be explicitly recorded as an activity-specific cross-border country with evidence. Contract approval and obligation activation remain blocked until the cross-border determination has independent review and Owner approval evidence. Actual legal-entity incorporation jurisdiction remains an independently verified fact.

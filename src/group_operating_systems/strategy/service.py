@@ -184,6 +184,10 @@ class StrategyApplicationService:
     def advance_opportunity(self,context,opportunity_id,*,target_stage,stage_evidence_refs,
                             reason="",approval_ref=None,market_sizing_ref=None,business_case_ref=None,
                             correlation_id):
+        try:
+            record.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise StrategyServiceError(str(exc)) from exc
         trusted=self._trusted(context); opportunity=self.repository.get("opportunity",opportunity_id)
         self._authorize(trusted,"opportunity.advance",opportunity.scope)
         target=OpportunityStage(target_stage)

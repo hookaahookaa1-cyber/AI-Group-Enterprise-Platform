@@ -8,7 +8,7 @@ import sqlite3
 from group_foundation.models import Scope
 
 from .models import (
-    KnowledgeRecord, KnowledgeStatus, KnowledgeTransitionRecord,
+    KnowledgeRecord, KnowledgeStatus, KnowledgeTransitionRecord, KnowledgeClassification,
 )
 
 
@@ -76,6 +76,12 @@ class SQLiteKnowledgeRepository:
             "reviewed_by": record.reviewed_by,
             "reviewed_at": record.reviewed_at,
             "replacement_record_id": record.replacement_record_id,
+            "classification": KnowledgeClassification(record.classification).value,
+            "audience_refs": list(record.audience_refs),
+            "document_refs": list(record.document_refs),
+            "retention_until": record.retention_until,
+            "approval_ref": record.approval_ref,
+            "published_at": record.published_at,
             "history": [
                 {
                     "record_id": item.record_id,
@@ -127,6 +133,12 @@ class SQLiteKnowledgeRepository:
             reviewed_by=data.get("reviewed_by"),
             reviewed_at=data.get("reviewed_at"),
             replacement_record_id=data.get("replacement_record_id"),
+            classification=KnowledgeClassification(data.get("classification","internal")),
+            audience_refs=tuple(data.get("audience_refs",[])),
+            document_refs=tuple(data.get("document_refs",[])),
+            retention_until=data.get("retention_until"),
+            approval_ref=data.get("approval_ref"),
+            published_at=data.get("published_at"),
             history=history,
         )
 

@@ -9,6 +9,7 @@ from .models import (
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
 )
 from .repository import SQLiteResearchRepository
+from group_operating_systems.jurisdiction import JurisdictionContextError
 
 
 class ResearchServiceError(RuntimeError): pass
@@ -118,6 +119,10 @@ class ResearchIntelligenceApplicationService:
         self._authorize(trusted,"project.activate",project.scope)
         if project.status!=ResearchStatus.DRAFT:
             raise ResearchServiceError("Only Draft research projects may be activated")
+        try:
+            project.jurisdiction_context.require_determined()
+        except JurisdictionContextError as exc:
+            raise ResearchServiceError("Cross-border research activity must receive an approved jurisdiction determination before activation") from exc
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=project_id,scope=project.scope):
             raise ResearchServiceError("Owner approval evidence is not verified for project activation")
         active=replace(project,status=ResearchStatus.ACTIVE,approval_ref=approval_ref,version=project.version+1)

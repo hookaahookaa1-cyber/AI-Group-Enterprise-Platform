@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-group.invalid/schemas/tool-manifest.schema.json",
+  "title": "Agent Tool Manifest",
+  "description": "Proposed composition-registered tool manifest. Task and prompt payloads cannot register or grant tools.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tool_id",
+    "version",
+    "owner_department_id",
+    "purpose",
+    "input_contract_ref",
+    "output_contract_ref",
+    "effect_class",
+    "required_permission_ref",
+    "scope_policy",
+    "data_classifications",
+    "approval_required",
+    "idempotency_policy",
+    "timeout_seconds",
+    "owner_ref",
+    "status"
+  ],
+  "properties": {
+    "tool_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner_department_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapter_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_contract_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_contract_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "effect_class": {
+      "enum": [
+        "read_only",
+        "internal_write",
+        "external_side_effect"
+      ]
+    },
+    "required_permission_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope_policy": {
+      "enum": [
+        "group",
+        "company",
+        "business",
+        "task_specific"
+      ]
+    },
+    "data_classifications": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "approval_required": {
+      "type": "boolean"
+    },
+    "approval_policy_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "secret_alias_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Composition-time registered alias only; never supplied by task input."
+    },
+    "idempotency_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3600
+    },
+    "retry_policy_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "quota_policy_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cost_class": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "audit_event_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "approved",
+        "disabled",
+        "retired"
+      ]
+    }
+  }
+}

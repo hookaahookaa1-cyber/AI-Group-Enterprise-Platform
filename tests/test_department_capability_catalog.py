@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 
 from group_operating_systems.catalog import (
     CatalogReferenceError,
@@ -150,10 +151,7 @@ class DepartmentCapabilityCatalogTests(unittest.TestCase):
             )
 
     def test_task_must_reference_known_service(self):
-        invalid = task()
-        invalid = DepartmentTaskDefinition(
-            **{**invalid.__dict__, "service_id": "UNKNOWN"}
-        )
+        invalid = replace(task(), service_id="UNKNOWN")
         with self.assertRaisesRegex(CatalogReferenceError, "unknown service_id"):
             self.build(task_definition=invalid)
 

@@ -38,6 +38,11 @@ class _OfficialSource:
         return source.startswith("https://official.")
 
 
+class _Counterparty:
+    def is_verified_counterparty(self,ref,*,scope,jurisdiction_code):
+        return ref=="COUNTERPARTY-001" and isinstance(scope,Scope)
+
+
 class _Qualified:
     def is_qualified_reviewer(self,employee,*,jurisdiction_code,review_type):
         return employee=="EMP-COUNSEL"
@@ -74,7 +79,7 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
         self.audit=_Audit()
         self.service=LegalGovernanceApplicationService(
             context_verifier=_Context(),authorizer=_Authorizer(),
-            entity_verifier=_EntityVerifier(),official_source_verifier=_OfficialSource(),
+            entity_verifier=_EntityVerifier(),official_source_verifier=_OfficialSource(),counterparty_verifier=_Counterparty(),
             qualified_reviewer=_Qualified(),approval_verifier=_Approval(),
             signatory_verifier=_Signatory(),evidence_verifier=_Evidence(),
             repository=self.repo,audit_sink=self.audit,transaction_context=lambda:self.db,

@@ -26,6 +26,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_task_sla_workflows",
     "tests.test_sla_scan_schedule_acceptance",
     "tests.test_sla_schedule_control_authorization",
+    "tests.test_foundation_sla_schedule_control_integration",
     "tests.test_sla_scan_escalation_consumer",
     "tests.test_sla_review_case_workflow",
     "tests.test_sla_review_operational_reporting",

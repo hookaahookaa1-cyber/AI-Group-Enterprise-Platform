@@ -52,7 +52,8 @@ class SQLiteLegalRepository:
     def _deserialize(cls,record_type,raw):
         data=json.loads(raw); s=data["scope"]
         data["scope"]=Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id"))
-        data["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(data.get("jurisdiction_context"))
+        if record_type in {"contract", "obligation"}:
+            data["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(data.get("jurisdiction_context"))
         model=cls._TYPES[record_type]
         if record_type=="entity": data["status"]=LegalEntityStatus(data["status"])
         elif record_type=="contract":

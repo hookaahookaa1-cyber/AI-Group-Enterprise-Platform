@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 from datetime import datetime
 
@@ -329,8 +330,13 @@ class SQLiteHumanTalentProfileRepository:
         profile = self.get(employee_id)
         if profile.scope.group_id != scope.group_id or profile.employment_status != EmploymentStatus.ACTIVE:
             return False
-        if isinstance(effort_hours, bool) or not isinstance(effort_hours, (int, float)) or effort_hours <= 0:
-            raise ValueError("effort_hours must be positive")
+        if (
+            isinstance(effort_hours, bool)
+            or not isinstance(effort_hours, (int, float))
+            or not math.isfinite(effort_hours)
+            or effort_hours <= 0
+        ):
+            raise ValueError("effort_hours must be finite and positive")
         existing = self._connection.execute(
             "SELECT employee_id, group_id, period_start, period_end, effort_hours, status "
             "FROM group_hr_capacity_reservations WHERE task_id = ?",

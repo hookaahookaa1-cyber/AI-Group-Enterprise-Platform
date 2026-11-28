@@ -105,3 +105,8 @@ TIA cannot be considered enterprise-ready while these dependencies are only assu
 ## 9. Task-contract reconciliation finding
 
 The current repository intentionally contains separate contracts: Group `TaskRecord` for enterprise work-item lifecycle and TIA `AgentTaskEnvelope/AgentTaskResult` for bounded role-specific execution. They are not duplicates and should not be collapsed into one status model. The missing design is an explicit WorkItem-to-ExecutionRun relationship, task-definition registry, service/task type, structured input/output acceptance, and handoff/review linkage. See `ENTERPRISE_TASK_CONTRACT_RECONCILIATION.md`. No schema migration or runtime code change is included in this audit PR.
+
+
+## 10. Proposed contract artifacts
+
+Seven draft JSON Schema files now define the target Work Item, Execution Run, Execution Result, Task Definition, Prompt Package, Tool Manifest and Evaluation Suite. All parse as valid JSON. They are not yet registered with a JSON Schema validator or runtime, and they do not alter current Group/TIA contracts. Full schema meta-validation, compatibility design and migration tests remain open.

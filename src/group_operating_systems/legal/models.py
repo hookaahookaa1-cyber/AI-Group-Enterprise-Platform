@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
 class LegalEntityStatus(StrEnum):
@@ -93,6 +94,7 @@ class ContractRecord:
     signed_at:str|None=None
     execution_recorded_at:str|None=None
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
         for key in ("contract_id","legal_entity_ref","counterparty_ref","contract_type","jurisdiction_code",
@@ -100,6 +102,10 @@ class ContractRecord:
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope is required")
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext) or not context.allows_jurisdiction(self.jurisdiction_code):
+            raise ValueError("Contract jurisdiction must be explicitly covered by its activity jurisdiction context")
+        object.__setattr__(self, "jurisdiction_context", context)
         if not isinstance(self.clause_evidence_refs,tuple) or not self.clause_evidence_refs:
             raise ValueError("Contract review requires clause/page evidence references")
         if any(not isinstance(x,str) or not x.strip() for x in self.clause_evidence_refs):
@@ -152,6 +158,7 @@ class ComplianceObligation:
     completed_at:str|None=None
     completion_evidence_ref:str|None=None
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
         for key in ("obligation_id","legal_entity_ref","jurisdiction_code","obligation_type","description",
@@ -160,6 +167,10 @@ class ComplianceObligation:
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope is required")
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext) or not context.allows_jurisdiction(self.jurisdiction_code):
+            raise ValueError("Obligation jurisdiction must be explicitly covered by its activity jurisdiction context")
+        object.__setattr__(self, "jurisdiction_context", context)
         object.__setattr__(self,"status",ObligationStatus(self.status))
         if self.version<1: raise ValueError("Version must be positive")
         if self.status in {ObligationStatus.REVIEWED,ObligationStatus.ACTIVE} and not all((self.reviewed_by,self.reviewed_at)):

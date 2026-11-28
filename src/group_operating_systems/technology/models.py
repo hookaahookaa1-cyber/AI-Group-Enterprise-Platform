@@ -256,6 +256,7 @@ class SecurityFindingRecord:
     created_at:str
     status:SecurityFindingStatus=SecurityFindingStatus.OPEN
     remediation_evidence_ref:str|None=None
+    remediated_by:str|None=None
     verified_by:str|None=None
     verified_at:str|None=None
     owner_risk_acceptance_ref:str|None=None
@@ -270,8 +271,10 @@ class SecurityFindingRecord:
         object.__setattr__(self,"status",SecurityFindingStatus(self.status))
         if self.status in {SecurityFindingStatus.REMEDIATED,SecurityFindingStatus.VERIFIED} and not self.remediation_evidence_ref:
             raise ValueError("Remediated finding requires evidence")
-        if self.status==SecurityFindingStatus.VERIFIED and not all((self.verified_by,self.verified_at)):
-            raise ValueError("Verified finding requires independent verification")
+        if self.status==SecurityFindingStatus.VERIFIED and not all((self.verified_by,self.verified_at,self.remediated_by)):
+            raise ValueError("Verified finding requires independent remediation verification")
+        if self.status==SecurityFindingStatus.VERIFIED and self.verified_by in {self.opened_by,self.remediated_by}:
+            raise ValueError("Security finding verifier must be independent")
         if self.status==SecurityFindingStatus.ACCEPTED_RISK and not self.owner_risk_acceptance_ref:
             raise ValueError("Risk acceptance requires explicit Owner evidence")
         if self.version<1: raise ValueError("Version must be positive")

@@ -44,8 +44,12 @@ class ResearchIntelligenceApplicationService:
         self.authorizer.require_scope(trusted.principal.employee_id,self.permission_refs[key],scope)
 
     def _audit(self,trusted,record,record_type,action,correlation_id):
-        record_id={"source":record.source_id,"project":record.project_id,"evidence":record.evidence_id,
-            "finding":record.finding_id,"report":record.report_id}[record_type]
+        if record_type=="source": record_id=record.source_id
+        elif record_type=="project": record_id=record.project_id
+        elif record_type=="evidence": record_id=record.evidence_id
+        elif record_type=="finding": record_id=record.finding_id
+        elif record_type=="report": record_id=record.report_id
+        else: raise ValueError("Unknown research record type")
         status=record.status.value
         self.audit_sink.record_research_event(principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,scope=record.scope,record_type=record_type,

@@ -60,6 +60,30 @@ class SQLiteHumanTalentProfileRepository:
             )
             """
         )
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS group_hr_talent_profile_versions (
+                employee_id TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                record_json TEXT NOT NULL,
+                PRIMARY KEY (employee_id, version)
+            )
+            """
+        )
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS group_hr_capacity_reservations (
+                task_id TEXT PRIMARY KEY,
+                employee_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                period_start TEXT NOT NULL,
+                period_end TEXT NOT NULL,
+                effort_hours REAL NOT NULL,
+                status TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            """
+        )
 
     @staticmethod
     def _serialize(profile: HumanTalentProfile) -> str:
@@ -202,6 +226,10 @@ class SQLiteHumanTalentProfileRepository:
             updated_at=data["updated_at"],
         )
 
+    @property
+    def connection(self) -> sqlite3.Connection:
+        return self._connection
+
     def get_scope(self, employee_id: str) -> Scope:
         row = self._connection.execute(
             "SELECT group_id FROM group_hr_talent_profiles WHERE employee_id = ?",
@@ -233,6 +261,10 @@ class SQLiteHumanTalentProfileRepository:
             )
         except sqlite3.IntegrityError as exc:
             raise TalentProfileAlreadyExists(profile.employee_id) from exc
+        self._connection.execute(
+            "INSERT INTO group_hr_talent_profile_versions (employee_id, version, record_json) VALUES (?, ?, ?)",
+            (profile.employee_id, profile.version, self._serialize(profile)),
+        )
         return profile
 
     def get(self, employee_id: str) -> HumanTalentProfile:
@@ -268,4 +300,92 @@ class SQLiteHumanTalentProfileRepository:
         )
         if cursor.rowcount == 0:
             raise TalentProfileConcurrencyConflict(profile.employee_id)
+        self._connection.execute(
+            "INSERT INTO group_hr_talent_profile_versions (employee_id, version, record_json) VALUES (?, ?, ?)",
+            (profile.employee_id, profile.version, self._serialize(profile)),
+        )
         return profile
+
+    def get_version(self, employee_id: str, version: int) -> HumanTalentProfile:
+        row = self._connection.execute(
+            "SELECT record_json FROM group_hr_talent_profile_versions WHERE employee_id = ? AND version = ?",
+            (employee_id, version),
+        ).fetchone()
+        if row is None:
+            raise TalentProfileNotFound(f"{employee_id}@{version}")
+        return self._deserialize(row[0])
+
+    def reserve_capacity(
+        self,
+        *,
+        employee_id: str,
+        task_id: str,
+        scope: Scope,
+        effort_hours: float,
+        updated_at: str,
+    ) -> bool:
+        profile = self.get(employee_id)
+        if profile.scope.group_id != scope.group_id or profile.employment_status != EmploymentStatus.ACTIVE:
+            return False
+        if isinstance(effort_hours, bool) or not isinstance(effort_hours, (int, float)) or effort_hours <= 0:
+            raise ValueError("effort_hours must be positive")
+        existing = self._connection.execute(
+            "SELECT employee_id, group_id, period_start, period_end, effort_hours, status "
+            "FROM group_hr_capacity_reservations WHERE task_id = ?",
+            (task_id,),
+        ).fetchone()
+        if existing is not None and existing[5] == "reserved":
+            if (
+                existing[0] == employee_id and existing[1] == scope.group_id
+                and existing[2] == profile.capacity.period_start
+                and existing[3] == profile.capacity.period_end
+                and existing[4] == effort_hours
+            ):
+                return True
+            raise TalentProfileConcurrencyConflict("Task already has a different active capacity reservation")
+        reserved = self._connection.execute(
+            """
+            SELECT COALESCE(SUM(effort_hours), 0)
+              FROM group_hr_capacity_reservations
+             WHERE employee_id = ? AND group_id = ?
+               AND period_start = ? AND period_end = ? AND status = 'reserved'
+               AND task_id != ?
+            """,
+            (
+                employee_id, scope.group_id, profile.capacity.period_start,
+                profile.capacity.period_end, task_id,
+            ),
+        ).fetchone()[0]
+        total = profile.capacity.allocated_hours + profile.capacity.reserved_hours + reserved + effort_hours
+        if total > profile.capacity.available_hours:
+            return False
+        self._connection.execute(
+            """
+            INSERT INTO group_hr_capacity_reservations
+                (task_id, employee_id, group_id, period_start, period_end, effort_hours, status, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, 'reserved', ?)
+            ON CONFLICT(task_id) DO UPDATE SET
+                employee_id = excluded.employee_id,
+                group_id = excluded.group_id,
+                period_start = excluded.period_start,
+                period_end = excluded.period_end,
+                effort_hours = excluded.effort_hours,
+                status = 'reserved',
+                updated_at = excluded.updated_at
+            """,
+            (
+                task_id, employee_id, scope.group_id, profile.capacity.period_start,
+                profile.capacity.period_end, float(effort_hours), updated_at,
+            ),
+        )
+        return True
+
+    def release_capacity(self, task_id: str, *, updated_at: str) -> None:
+        self._connection.execute(
+            """
+            UPDATE group_hr_capacity_reservations
+               SET status = 'released', updated_at = ?
+             WHERE task_id = ? AND status = 'reserved'
+            """,
+            (updated_at, task_id),
+        )

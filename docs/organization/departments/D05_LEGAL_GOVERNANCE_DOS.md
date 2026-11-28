@@ -185,6 +185,20 @@ Inspected repository tree and Foundation governance modules:
 
 **Gaps:** no inspected legal department system for jurisdictional research, regulatory source catalogue, contract lifecycle, clause/obligation tracking, licensing/compliance calendar, legal matter/counsel workflow, IP rights register or country-specific legal profiles. Governance controls are not the same as a professional legal operating system. Current production legal operation is not evidenced.
 
+## 10.1 Reference implementation increment — entity, contract and compliance records
+
+A D05 reference implementation is being prepared on branch `feature/d05-legal-governance-record-systems`:
+
+- **Legal entity register:** jurisdiction- and scope-specific legal entity records with official registry evidence, independent verification and separate Owner activation approval. No entity or jurisdiction is pre-seeded.
+- **Contract lifecycle:** draft intake requires an active in-scope legal entity and verified counterparty; clause/page evidence is mandatory; preparer submission, independent qualified review and Owner approval are separate stages.
+- **Execution evidence:** the system does not sign or execute contracts. It records an executed state only after a trusted evidence adapter verifies the signed document metadata and a separate signatory verifier confirms authority.
+- **Compliance obligation register:** jurisdiction/entity-scoped obligations preserve competent authority, official source, publication/effective dates, due date and accountable employee; activation requires qualified independent review and Owner approval; completion requires evidence.
+- **Exact-scope SQLite persistence:** entity, contract and obligation records are isolated by Group/Company/Business and use versioned updates.
+
+**Prepared but not executed:** final-batch tests cover entity verification/Owner activation, contract separation of duties and execution evidence, compliance source/review/approval/completion, and Business isolation. No tests are run during the build programme.
+
+**Limits:** source, entity, counterparty, counsel-qualification, signatory and evidence verifiers are integration ports/test fixtures; no live government registry, legal database, external counsel or e-signature integration is connected. This is not legal advice and does not replace licensed counsel. No jurisdiction-specific obligations are seeded, no legal filing is submitted, and no contract is signed by an Agent.
+
 ## 11. Quality and evaluation
 
 Measures:

@@ -27,6 +27,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_sla_scan_schedule_acceptance",
     "tests.test_sla_scan_escalation_consumer",
     "tests.test_sla_review_case_workflow",
+    "tests.test_sla_clock_pause_resume",
     # D02 — Technology & AI Systems
     "tests.test_technology_operations_workflows",
     # D03 — AI Research & Technology Intelligence

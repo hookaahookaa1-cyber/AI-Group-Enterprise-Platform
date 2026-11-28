@@ -71,8 +71,12 @@ class SQLiteStrategyRepository:
         if record_type not in self._MODELS or not isinstance(record,self._MODELS[record_type]):
             raise TypeError("Strategy record type/model mismatch")
         if record.version!=1: raise ValueError("New strategy records start at version 1")
-        if record_type!="revenue" and getattr(record,"status",getattr(record,"stage",None)).value!="draft":
-            raise ValueError("New strategy records must start as Draft")
+        if record_type=="opportunity" and record.stage != OpportunityStage.DISCOVERED:
+            raise ValueError("New opportunities must start as Discovered")
+        if record_type not in {"revenue","opportunity"} and record.status != AssessmentStatus.DRAFT and record_type in {"market_sizing","business_case"}:
+            raise ValueError("New assessments/business cases must start as Draft")
+        if record_type=="objective" and record.status != ObjectiveStatus.DRAFT:
+            raise ValueError("New strategic objectives must start as Draft")
         key=getattr(record,self._KEYS[record_type])
         try:
             self.connection.execute("INSERT INTO group_strategy_records VALUES (?,?,?,?,?,?,?,?)",

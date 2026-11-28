@@ -43,6 +43,16 @@ class DueSchedule:
     misfire_policy: MisfirePolicy
 
 
+@dataclass(frozen=True, slots=True)
+class ScheduleControlAction:
+    schedule_id: str
+    business_id: str
+    actor_id: str
+    enabled: bool
+    reason_code: str
+    occurred_at: datetime
+
+
 @runtime_checkable
 class RecurringScheduleStorePort(Protocol):
     """Schedule repository contract; transaction coordination is external."""
@@ -50,6 +60,7 @@ class RecurringScheduleStorePort(Protocol):
     def create(self, schedule: RecurringSchedule, *, created_at: datetime, enabled: bool = True) -> None: ...
     def set_enabled(self, schedule_id: str, enabled: bool) -> bool: ...
     def set_enabled_for_business(self, schedule_id: str, business_id: str, enabled: bool, *, actor_id: str, reason_code: str, idempotency_key: str, occurred_at: datetime) -> bool: ...
+    def list_control_actions(self, schedule_id: str, business_id: str, *, limit: int = 50) -> tuple[ScheduleControlAction, ...]: ...
     def list_due(self, *, now: datetime, limit: int) -> list[DueSchedule]: ...
     def update_next_run(self, schedule_id: str, next_run_at: datetime) -> None: ...
 
@@ -152,6 +163,23 @@ class SQLiteRecurringScheduleStore:
                  occurred,request_digest),
             )
         return True
+
+    def list_control_actions(self, schedule_id: str, business_id: str, *, limit: int = 50) -> tuple[ScheduleControlAction, ...]:
+        for name, value in (("schedule_id", schedule_id), ("business_id", business_id)):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 100:
+            raise ValueError("control history limit must be between 1 and 100")
+        rows = self.db.execute(
+            "SELECT schedule_id,business_id,actor_id,enabled,reason_code,occurred_at "
+            "FROM platform_schedule_control_actions WHERE schedule_id=? AND business_id=? "
+            "ORDER BY action_id DESC LIMIT ?",
+            (schedule_id, business_id, limit),
+        ).fetchall()
+        return tuple(ScheduleControlAction(
+            row["schedule_id"], row["business_id"], row["actor_id"],
+            bool(row["enabled"]), row["reason_code"], datetime.fromisoformat(row["occurred_at"]),
+        ) for row in rows)
 
     def list_due(self, *, now: datetime, limit: int) -> list[DueSchedule]:
         rows = self.db.execute(

@@ -57,6 +57,7 @@ class TalentMatchingEngine:
         *,
         task_id: str | None = None,
         now: datetime | None = None,
+        additional_reserved_hours: float = 0,
     ) -> TalentMatchDecision:
         current_time = self._now(now)
         reasons: list[str] = []
@@ -133,7 +134,9 @@ class TalentMatchingEngine:
         capacity = profile.capacity
         period_start = datetime.fromisoformat(capacity.period_start.replace("Z", "+00:00"))
         period_end = datetime.fromisoformat(capacity.period_end.replace("Z", "+00:00"))
-        remaining = capacity.remaining_hours
+        if isinstance(additional_reserved_hours, bool) or not isinstance(additional_reserved_hours, (int, float)) or additional_reserved_hours < 0:
+            raise ValueError("additional_reserved_hours must be non-negative")
+        remaining = capacity.remaining_hours - additional_reserved_hours
         snapshot_updated = datetime.fromisoformat(capacity.updated_at.replace("Z", "+00:00"))
         if not period_start <= current_time < period_end:
             reasons.append("capacity_snapshot_outside_current_period")
@@ -253,25 +256,27 @@ class HumanTalentAssigneeVerifier:
         self.profile_access_authorizer.require_match_access(scope)
         profile = self.profile_repository.get(employee_id)
         now = self.clock()
+        additional_reserved = self.profile_repository.active_reserved_hours(employee_id, profile)
         decision = self.matching_engine.evaluate(
             profile,
             task,
             scope,
             task_id=task_id,
             now=now,
-        )
-        self.audit_sink.record_talent_match(
-            task_id=task_id,
-            employee_id=employee_id,
-            scope=scope,
-            eligible=decision.eligible,
-            reason_codes=decision.reason_codes,
-            matched_competencies=decision.matched_competencies,
-            competency_gaps=decision.competency_gaps,
-            required_effort_hours=decision.required_effort_hours,
-            remaining_capacity_hours=decision.remaining_capacity_hours,
+            additional_reserved_hours=additional_reserved,
         )
         if not decision.eligible:
+            self.audit_sink.record_talent_match(
+                task_id=task_id,
+                employee_id=employee_id,
+                scope=scope,
+                eligible=False,
+                reason_codes=decision.reason_codes,
+                matched_competencies=decision.matched_competencies,
+                competency_gaps=decision.competency_gaps,
+                required_effort_hours=decision.required_effort_hours,
+                remaining_capacity_hours=decision.remaining_capacity_hours,
+            )
             raise AssigneeIneligible(employee_id, decision.reason_codes)
         reserved = self.profile_repository.reserve_capacity(
             employee_id=employee_id,
@@ -281,7 +286,29 @@ class HumanTalentAssigneeVerifier:
             updated_at=now.isoformat(),
         )
         if not reserved:
+            self.audit_sink.record_talent_match(
+                task_id=task_id,
+                employee_id=employee_id,
+                scope=scope,
+                eligible=False,
+                reason_codes=("capacity_reservation_failed",),
+                matched_competencies=decision.matched_competencies,
+                competency_gaps=decision.competency_gaps,
+                required_effort_hours=decision.required_effort_hours,
+                remaining_capacity_hours=decision.remaining_capacity_hours,
+            )
             raise AssigneeIneligible(employee_id, ("capacity_reservation_failed",))
+        self.audit_sink.record_talent_match(
+            task_id=task_id,
+            employee_id=employee_id,
+            scope=scope,
+            eligible=True,
+            reason_codes=(),
+            matched_competencies=decision.matched_competencies,
+            competency_gaps=(),
+            required_effort_hours=decision.required_effort_hours,
+            remaining_capacity_hours=decision.remaining_capacity_hours,
+        )
         return employee_id
 
     def release_capacity(self, task_id: str) -> None:

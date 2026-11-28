@@ -182,6 +182,12 @@ class AgentCapabilityProfile:
             raise ValueError("Agent capability profile cannot contain duplicate tool evidence")
         if len(set(competency_ids)) != len(competency_ids):
             raise ValueError("Agent capability profile cannot contain duplicate competency records")
+        if self.status == AgentCapabilityStatus.ACTIVE and (
+            not self.capability_evidence or not self.competencies
+        ):
+            raise ValueError("Active agent profiles require evaluated capability and competency evidence")
+        if not self.supported_locales:
+            raise ValueError("Agent capability profiles must declare at least one supported locale")
         if isinstance(self.max_concurrent_tasks, bool) or not isinstance(self.max_concurrent_tasks, int) or self.max_concurrent_tasks < 1:
             raise ValueError("max_concurrent_tasks must be a positive integer")
         object.__setattr__(self, "last_evaluated_at", _timestamp(self.last_evaluated_at, "last_evaluated_at"))

@@ -1743,3 +1743,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Added a read-only schedule status query returning only schedule ID, Business, event type, interval, next-run timestamp, enabled state and misfire policy. It requires trusted identity and the distinct `platform.schedule.audit.read` permission; lookup is constrained by schedule ID and exact Business ID and omits payload data.
 - Combined D01–D09 acceptance [46198447291](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198447291): **339 tests passed, 0 failures, 0 errors, 0 skipped**.
 - SQLite/reference only. Foundation read-permission provisioning, production identity/database, audit retention, scheduler/worker supervision and alerting remain open. No schedule was enabled; TIA remains paused.
+
+
+## Real Foundation authorization integration for SLA schedule control — verified increment (2026-11-29)
+- PR #351 merged as `7247c9b41af91afffd1a3bd77965562812fd06be`: [Foundation SLA schedule control integration tests](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/351).
+- Acceptance now exercises the actual Foundation `AccessController` and registry rather than only a permissive authorization double. Tests require active permission catalogue entries, role mapping, active assignment, exact Business grant and active workforce identity; they verify Company-scope isolation, suspended-identity denial and Foundation authorization audit events.
+- Combined D01–D09 acceptance [46198634522](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198634522): **342 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Synthetic Foundation registry and SQLite only. No production identity or persistence is connected; no production grants are created and no schedule is enabled. TIA remains paused.

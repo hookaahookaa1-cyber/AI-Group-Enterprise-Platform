@@ -125,3 +125,8 @@ These tests use synthetic identities/providers and SQLite reference components. 
 ## 9. Go/no-go rule
 
 **Current decision: NO-GO for production activation.** The reference path is useful for deterministic development and acceptance, but the operational prerequisites in Section 7 remain open. D01 and Phase 6 are not complete, and TIA remains paused until the enterprise readiness gates are passed and the Owner gives any required explicit approvals.
+
+- PR #351: integration acceptance through the actual Foundation AccessController/registry, including active permission, role mapping, assignment, Business grant and identity checks, Company isolation and suspended-identity denial.
+- Combined D01–D09 workflow #46198634522: 342 tests passed, zero failures, zero errors, zero skipped.
+
+The Foundation integration test uses a synthetic in-memory Foundation registry; it is not live OIDC-to-Foundation authentication or production grant provisioning. Production identity, durable audit and infrastructure remain open.

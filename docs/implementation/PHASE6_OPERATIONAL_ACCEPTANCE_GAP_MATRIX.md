@@ -378,3 +378,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Added a metadata-only schedule status query protected by `platform.schedule.audit.read` and exact Business filtering. The result excludes event payload and is read-only.
 - Combined D01–D09 acceptance [46198447291](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198447291): **339/339 passed**.
 - Remaining: provision and approve the read permission through Foundation; connect live identity and production persistence; complete supervisor/worker lifecycle, durable audit, monitoring and production recovery tests. No production schedule active; TIA remains paused.
+
+
+## SLA schedule controls — real Foundation authorization acceptance (2026-11-29)
+- PR #351 merged: [Foundation SLA schedule control integration](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/351).
+- Acceptance tests now run through the actual Foundation AccessController/registry and verify permission catalogue, active role mapping, active assignment, exact Business grant, active identity, Company isolation and suspended-identity denial. Authorization outcomes are recorded in the Foundation reference audit repository.
+- Combined D01–D09 acceptance [46198634522](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198634522): **342/342 passed**.
+- This closes the fake-authorizer gap for the reference composition only. Live OIDC-to-Foundation identity binding, approved production permission/grant setup, production database/audit, process supervision, alerting and multi-process recovery remain open. No production schedule active; TIA remains paused.

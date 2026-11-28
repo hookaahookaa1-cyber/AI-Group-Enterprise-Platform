@@ -13,7 +13,7 @@ The approved Group policy is implemented by `group_operating_systems.jurisdictio
 
 ## Boundary
 
-This is a reusable domain primitive and test coverage. It is not yet injected into every D05/D06 or other department application-service record, does not load official Egyptian tax rules, and does not activate a legal entity. Follow-on integration must add the context to each activity record and enforce the gate at legal/tax decision and activation boundaries.
+This is a reusable domain primitive and test coverage. It is integrated into the jurisdiction-sensitive activity records and transitions listed below across D02–D09. It does not load official Egyptian tax rules or activate a legal entity. Remaining work is limited to any newly introduced jurisdiction-sensitive record and the eventual source-backed country rule catalog.
 
 
 ## D04 knowledge and learning coverage

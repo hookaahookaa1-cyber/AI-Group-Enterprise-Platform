@@ -1,6 +1,7 @@
 """Authorized research source governance, evidence capture and report workflows."""
 from __future__ import annotations
 from dataclasses import replace
+from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
 from .models import (

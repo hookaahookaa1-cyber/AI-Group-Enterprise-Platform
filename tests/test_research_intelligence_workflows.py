@@ -139,7 +139,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         read=self.service.read_report(_actor("EMP-STRATEGY","p-strategy"),"RPT-001",
             purpose="strategic_decision_support",correlation_id="r13")
         self.assertEqual(read.report_id,"RPT-001")
-        self.assertEqual(self.audit.events[-1]["record_id"],"RPT-001")
+        self.assertEqual(self.audit.events[-1]["report_id"],"RPT-001")
 
     def test_high_confidence_finding_requires_primary_source_or_independent_corroboration(self):
         source=ResearchSource("SRC-002",self.scope,"Community discussion",

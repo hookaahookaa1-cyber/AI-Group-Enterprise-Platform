@@ -114,6 +114,7 @@ class TalentMatchingEngine:
                     item.months for item in profile.experience
                     if item.domain_id == domain_id
                     and item.status == EvidenceStatus.VERIFIED
+                    and item.is_currently_verified(now=current_time)
                 ),
                 default=0,
             )

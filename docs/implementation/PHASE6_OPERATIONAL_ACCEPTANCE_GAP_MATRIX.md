@@ -244,3 +244,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Capability matching must resolve the exact employee ID already authorized by Foundation. A mismatched employee is rejected and any resulting capacity reservation is released.
 - Combined workflow [46174939331](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174939331): **308/308 pass**, 0 failures/errors/skips.
 - Production identity/capability integrations remain open; D01/Phase 6 incomplete and TIA paused.
+
+
+## Foundation-gated SLA review claim — verified increment (2026-11-28)
+- PR #315 merged: [gate SLA review claims on active Foundation workforce assignments](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/315), merge commit `52f1f933b24c70db41a51a91590287f992936933`.
+- Review claims can require Foundation active identity, explicit role and exact Group/Company/Business assignment before independent-reviewer eligibility. Suspended identities and wrong roles fail closed before claim persistence or audit.
+- Combined acceptance [46176389122](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176389122): **310/310 passed**, 0 failures/errors/skips.
+- Synthetic test registries only. Production identity/role mapping and reviewer provisioning remain outstanding; D01/Phase 6 incomplete; TIA paused.

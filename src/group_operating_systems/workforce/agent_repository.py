@@ -9,6 +9,8 @@ from group_foundation.models import Scope
 from .agent_models import (
     AgentCapabilityProfile,
     AgentCapabilityStatus,
+    AgentCapabilityEvidence,
+    AgentToolEvidence,
     AgentCompetencyEvidence,
     AgentEvidenceStatus,
 )
@@ -87,8 +89,30 @@ class SQLiteAgentCapabilityRepository:
             "principal_ref": profile.principal_ref,
             "scope": {"group_id": profile.scope.group_id},
             "status": profile.status.value,
-            "capability_ids": list(profile.capability_ids),
-            "allowed_tool_refs": list(profile.allowed_tool_refs),
+            "capability_evidence": [
+                {
+                    "capability_id": item.capability_id,
+                    "evaluation_suite_ref": item.evaluation_suite_ref,
+                    "evaluation_run_ref": item.evaluation_run_ref,
+                    "evidence_refs": list(item.evidence_refs),
+                    "status": item.status.value,
+                    "evaluated_at": item.evaluated_at,
+                    "expires_at": item.expires_at,
+                }
+                for item in profile.capability_evidence
+            ],
+            "tool_evidence": [
+                {
+                    "tool_ref": item.tool_ref,
+                    "evaluation_suite_ref": item.evaluation_suite_ref,
+                    "evaluation_run_ref": item.evaluation_run_ref,
+                    "evidence_refs": list(item.evidence_refs),
+                    "status": item.status.value,
+                    "evaluated_at": item.evaluated_at,
+                    "expires_at": item.expires_at,
+                }
+                for item in profile.tool_evidence
+            ],
             "competencies": [
                 {
                     "competency_id": item.competency_id,
@@ -119,8 +143,30 @@ class SQLiteAgentCapabilityRepository:
             principal_ref=data["principal_ref"],
             scope=Scope(data["scope"]["group_id"]),
             status=AgentCapabilityStatus(data["status"]),
-            capability_ids=tuple(data["capability_ids"]),
-            allowed_tool_refs=tuple(data["allowed_tool_refs"]),
+            capability_evidence=tuple(
+                AgentCapabilityEvidence(
+                    capability_id=item["capability_id"],
+                    evaluation_suite_ref=item["evaluation_suite_ref"],
+                    evaluation_run_ref=item["evaluation_run_ref"],
+                    evidence_refs=tuple(item["evidence_refs"]),
+                    status=AgentEvidenceStatus(item["status"]),
+                    evaluated_at=item["evaluated_at"],
+                    expires_at=item["expires_at"],
+                )
+                for item in data["capability_evidence"]
+            ),
+            tool_evidence=tuple(
+                AgentToolEvidence(
+                    tool_ref=item["tool_ref"],
+                    evaluation_suite_ref=item["evaluation_suite_ref"],
+                    evaluation_run_ref=item["evaluation_run_ref"],
+                    evidence_refs=tuple(item["evidence_refs"]),
+                    status=AgentEvidenceStatus(item["status"]),
+                    evaluated_at=item["evaluated_at"],
+                    expires_at=item["expires_at"],
+                )
+                for item in data["tool_evidence"]
+            ),
             competencies=tuple(
                 AgentCompetencyEvidence(
                     competency_id=item["competency_id"],

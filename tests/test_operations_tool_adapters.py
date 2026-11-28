@@ -1,0 +1,260 @@
+import asyncio
+import unittest
+from dataclasses import replace
+from types import SimpleNamespace
+
+from group_foundation.models import AssignmentStatus, Scope
+from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+from group_operating_systems.catalog.catalog import DepartmentCapabilityCatalog
+from group_operating_systems.catalog.models import CatalogStatus
+from group_operating_systems.catalog.seeds.operations import EVALUATIONS, PROMPTS, SERVICES, TASKS, TOOLS
+from group_operating_systems.operations.tool_adapters import (
+    OperationsToolAdapter,
+    OperationsToolContractValidator,
+    OperationsToolServices,
+    build_operations_tool_adapters,
+)
+from group_operating_systems.tasks import TaskExecutionEnvelope, TaskRecord
+from group_operating_systems.tasks.handoffs import HandoffStatus
+from group_operating_systems.tools.broker import GroupToolExecutionContext
+
+
+def approved_catalog():
+    return DepartmentCapabilityCatalog(
+        services=tuple(replace(x, status=CatalogStatus.APPROVED) for x in SERVICES),
+        tasks=tuple(replace(x, status=CatalogStatus.APPROVED) for x in TASKS),
+        prompts=tuple(replace(x, status=CatalogStatus.APPROVED) for x in PROMPTS),
+        tools=tuple(replace(x, status=CatalogStatus.APPROVED) for x in TOOLS),
+        evaluations=tuple(replace(x, status=CatalogStatus.APPROVED) for x in EVALUATIONS),
+    )
+
+
+def execution_context():
+    scope = Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001")
+    trusted = TrustedRequestContext(
+        principal=TrustedPrincipal(
+            principal_id="principal:ops-agent",
+            employee_id="EMP-OPS-AGENT",
+            issuer="https://identity.example",
+            subject="ops-agent-subject",
+        ),
+        authenticated_at="2026-11-28T09:00:00+00:00",
+        authentication_method="verified_external_credential",
+        expires_at=1795860000,
+        session_id="session-ops-adapter",
+    )
+    envelope = TaskExecutionEnvelope(
+        task_id="TASK-PARENT",
+        task_type="intake_triage",
+        task_type_version="1.0.0",
+        scope=scope,
+        requester_ref=trusted.principal.principal_id,
+        accountable_owner_ref="EMP-005",
+        objective="Run Operations adapter tests",
+        priority="normal",
+        input_contract_ref="OPS.Intake.Request@1.0.0",
+        inputs={"request": "test"},
+        required_competencies=("workflow_triage", "service_ownership", "risk_assessment"),
+        required_capabilities=("task.read", "task.create", "service.catalog.read"),
+        required_permission_refs=("group.task.read", "group.task.create", "group.service_catalog.read"),
+        allowed_tool_refs=("ops.task.read@1.0.0", "ops.task.create_draft@1.0.0", "ops.service_catalog.read@1.0.0"),
+        workflow_ref="OPS-WF-INTAKE@1.0.0",
+        output_contract_ref="OPS.Intake.Triage@1.0.0",
+        acceptance_criteria=("Requester objective is explicit",),
+        idempotency_key="idem:parent",
+        correlation_id="corr:parent",
+        created_at="2026-11-28T09:00:00+00:00",
+        updated_at="2026-11-28T09:00:00+00:00",
+    )
+    task = TaskRecord(
+        task_id="TASK-PARENT",
+        scope=scope,
+        title="Parent Operations task",
+        created_by="EMP-OWNER",
+        assignee_id="EMP-OPS-AGENT",
+        status=AssignmentStatus.IN_PROGRESS,
+    )
+    return GroupToolExecutionContext(trusted, task, envelope)
+
+
+class OperationsToolContractValidatorTests(unittest.TestCase):
+    def setUp(self):
+        self.catalog = approved_catalog()
+        self.validator = OperationsToolContractValidator(tuple(self.catalog.tools.values()))
+
+    def test_validates_strict_versioned_input_contract(self):
+        manifest = self.catalog.get_tool("ops.task.read", "1.0.0")
+        self.validator.validate(manifest.input_contract_ref, {"task_id": "TASK-1"})
+
+    def test_rejects_missing_extra_and_wrongly_typed_fields(self):
+        manifest = self.catalog.get_tool("ops.task.read", "1.0.0")
+        with self.assertRaises(ValueError):
+            self.validator.validate(manifest.input_contract_ref, {})
+        with self.assertRaises(ValueError):
+            self.validator.validate(manifest.input_contract_ref, {"task_id": "TASK-1", "scope": "other"})
+        with self.assertRaises(ValueError):
+            self.validator.validate(manifest.input_contract_ref, {"task_id": 42})
+
+    def test_rejects_boolean_as_expected_version_integer(self):
+        manifest = self.catalog.get_tool("ops.task.assign", "1.0.0")
+        with self.assertRaisesRegex(ValueError, "not boolean"):
+            self.validator.validate(
+                manifest.input_contract_ref,
+                {"task_id": "TASK-1", "expected_version": True, "assignee_ref": "principal:agent"},
+            )
+
+    def test_unknown_contract_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "not registered"):
+            self.validator.validate("unknown@1.0.0", {})
+
+
+class OperationsToolAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.catalog = approved_catalog()
+        self.calls = {}
+        self.created = []
+
+        class TaskCreation:
+            def create_task(inner, context, task, envelope):
+                self.created.append((context, task, envelope))
+                return task
+
+        class Lifecycle:
+            def transition(inner, context, task_id, **kwargs):
+                self.calls["lifecycle"] = (context, task_id, kwargs)
+                return SimpleNamespace(task_id=task_id, status=kwargs["target"], version=kwargs["expected_version"] + 1)
+
+        class Handoffs:
+            def create_handoff(inner, context, **kwargs):
+                self.calls["handoff_create"] = (context, kwargs)
+                return SimpleNamespace(
+                    handoff_id=kwargs["handoff_id"], status=HandoffStatus.PROPOSED,
+                    version=1, evidence_refs=kwargs["evidence_refs"],
+                )
+
+            def respond(inner, context, handoff_id, **kwargs):
+                self.calls["handoff_respond"] = (context, handoff_id, kwargs)
+                return SimpleNamespace(handoff_id=handoff_id, status=kwargs["decision"], version=kwargs["expected_version"] + 1)
+
+            def escalate(inner, context, handoff_id, **kwargs):
+                self.calls["handoff_escalate"] = (context, handoff_id, kwargs)
+                return SimpleNamespace(handoff_id=handoff_id, status=HandoffStatus.ESCALATED, version=kwargs["expected_version"] + 1)
+
+        class Queries:
+            def read_task(inner, context, task_id, *, correlation_id):
+                self.calls["read_task"] = (context, task_id, correlation_id)
+                return SimpleNamespace(
+                    task=TaskRecord(
+                        task_id=task_id, scope=execution_context().task.scope,
+                        title="Read task", created_by="EMP-OWNER",
+                    ),
+                    execution_contract=execution_context().envelope,
+                )
+
+            def read_handoff(inner, context, handoff_id, *, correlation_id):
+                self.calls["read_handoff"] = (context, handoff_id, correlation_id)
+                return SimpleNamespace(
+                    handoff_id=handoff_id, source_task_id="TASK-A", target_task_id="TASK-B",
+                    source_department_id="D02", target_department_id="D01",
+                    target_service_id="OPS-SVC-001", recipient_owner_ref="EMP-005",
+                    evidence_refs=("evidence://source",), acceptance_criteria=("Review",),
+                    sla_due_at="2026-11-28T11:00:00+00:00", status=HandoffStatus.PROPOSED,
+                    version=1, response_reason="",
+                )
+
+            def read_service_catalog(inner, context, scope, *, correlation_id, department_id):
+                self.calls["service_catalog"] = (context, scope, correlation_id, department_id)
+                return ((), ())
+
+            def workload_report(inner, context, scope, *, correlation_id):
+                self.calls["report"] = (context, scope, correlation_id)
+                return SimpleNamespace(
+                    generated_at="2026-11-28T10:00:00+00:00", total_tasks=3,
+                    tasks_by_status={"in_progress": 2, "completed": 1},
+                    overdue_tasks=("TASK-2",), open_handoffs=1, escalated_handoffs=0,
+                )
+
+        self.services = OperationsToolServices(
+            catalog=self.catalog,
+            task_creation=TaskCreation(),
+            task_lifecycle=Lifecycle(),
+            handoffs=Handoffs(),
+            queries=Queries(),
+            id_factory=lambda: "TASK-CHILD-001",
+            clock=lambda: "2026-11-28T10:00:00+00:00",
+        )
+
+    def adapter(self, tool_id):
+        manifest = self.catalog.get_tool(tool_id, "1.0.0")
+        return OperationsToolAdapter(manifest, self.services)
+
+    def invoke(self, tool_id, payload):
+        return asyncio.run(self.adapter(tool_id).invoke(
+            payload, scope=execution_context().task.scope,
+            correlation_id="corr:adapter", idempotency_key="idem:adapter",
+            execution_context=execution_context(),
+        ))
+
+    def test_builder_registers_only_approved_d01_manifests(self):
+        adapters = build_operations_tool_adapters(self.catalog, self.services)
+        self.assertEqual(len(adapters), 17)
+        draft = build_operations_tool_adapters(
+            DepartmentCapabilityCatalog(
+                services=SERVICES, tasks=TASKS, prompts=PROMPTS,
+                tools=TOOLS, evaluations=EVALUATIONS,
+            ),
+            self.services,
+        )
+        self.assertEqual(dict(draft), {})
+
+    def test_task_creation_derives_scope_owner_and_contracts_from_approved_catalog(self):
+        result = self.invoke("ops.task.create_draft", {
+            "task_type": "intake_triage",
+            "task_type_version": "1.0.0",
+            "title": "Child task",
+            "objective": "Triage a new request",
+            "inputs": {"request": "Review supplier lead"},
+            "priority": "normal",
+        })
+        context, task, envelope = self.created[0]
+        self.assertEqual(result.payload["task_id"], "TASK-CHILD-001")
+        self.assertEqual(task.scope, execution_context().task.scope)
+        self.assertEqual(task.created_by, "EMP-OPS-AGENT")
+        self.assertEqual(envelope.accountable_owner_ref, "EMP-005")
+        self.assertEqual(envelope.allowed_tool_refs, TASKS[0].allowed_tool_refs)
+
+    def test_lifecycle_adapter_uses_governed_transition_service(self):
+        result = self.invoke("ops.task.assign", {
+            "task_id": "TASK-CHILD",
+            "expected_version": 2,
+            "assignee_ref": "principal:agent-002",
+            "reason": "Capacity and competency match",
+        })
+        _, task_id, kwargs = self.calls["lifecycle"]
+        self.assertEqual(task_id, "TASK-CHILD")
+        self.assertEqual(kwargs["target"], AssignmentStatus.ASSIGNED)
+        self.assertEqual(result.payload["status"], "assigned")
+
+    def test_handoff_adapter_delegates_verified_evidence_and_broker_idempotency(self):
+        result = self.invoke("ops.handoff.propose", {
+            "handoff_id": "HANDOFF-1",
+            "source_task_id": "TASK-SOURCE",
+            "target_task_id": "TASK-TARGET",
+            "evidence_refs": ["evidence://verified/source"],
+            "acceptance_criteria": ["Review assumptions"],
+            "sla_due_at": "2026-11-28T11:00:00+00:00",
+        })
+        _, kwargs = self.calls["handoff_create"]
+        self.assertEqual(kwargs["idempotency_key"], "idem:adapter")
+        self.assertEqual(kwargs["evidence_refs"], ("evidence://verified/source",))
+        self.assertEqual(result.evidence_refs, ("evidence://verified/source",))
+
+    def test_report_adapter_returns_workload_and_sla_metrics(self):
+        result = self.invoke("ops.report.read", {})
+        self.assertEqual(result.payload["total_tasks"], 3)
+        self.assertEqual(result.payload["overdue_tasks"], ["TASK-2"])
+        self.assertEqual(result.payload["open_handoffs"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

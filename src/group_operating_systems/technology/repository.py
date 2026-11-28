@@ -5,6 +5,7 @@ from dataclasses import fields
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from .models import (
     TechnologyServiceRecord,ChangeRequestRecord,ReleaseRecord,IncidentRecord,
     BackupEvidenceRecord,SecurityFindingRecord,SLOSnapshotRecord,
@@ -57,6 +58,7 @@ class SQLiteTechnologyRepository:
             value=getattr(record,f.name)
             if isinstance(value,Scope): value={"group_id":value.group_id,"company_id":value.company_id,"business_id":value.business_id}
             elif isinstance(value,StrEnum): value=value.value
+            elif isinstance(value,ActivityJurisdictionContext): value=value.to_dict()
             elif isinstance(value,Decimal): value=str(value)
             elif isinstance(value,tuple): value=list(value)
             data[f.name]=value
@@ -66,6 +68,8 @@ class SQLiteTechnologyRepository:
     def _deserialize(cls,record_type,raw):
         d=json.loads(raw); s=d["scope"]
         d["scope"]=Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id"))
+        if record_type == "service":
+            d["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(d.get("jurisdiction_context"))
         for key,enum_type in cls._ENUMS[record_type].items(): d[key]=enum_type(d[key])
         for key in cls._DECIMALS[record_type]: d[key]=Decimal(d[key])
         for key in cls._TUPLES[record_type]: d[key]=tuple(d.get(key,[]))

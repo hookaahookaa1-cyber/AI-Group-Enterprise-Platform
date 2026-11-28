@@ -82,6 +82,7 @@ class KnowledgeRecord:
                 raise ValueError(f"{name} must be a tuple of non-empty strings")
         object.__setattr__(self,"classification",KnowledgeClassification(self.classification))
         object.__setattr__(self,"status",KnowledgeStatus(self.status))
+        object.__setattr__(self,"status",KnowledgeStatus(self.status))
         if self.retention_until is not None and (not isinstance(self.retention_until,str) or not self.retention_until.strip()):
             raise ValueError("retention_until must be non-empty when provided")
         if self.status == KnowledgeStatus.PUBLISHED and not all((

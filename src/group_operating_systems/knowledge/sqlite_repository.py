@@ -6,6 +6,7 @@ import json
 import sqlite3
 
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 from .models import (
     KnowledgeRecord, KnowledgeStatus, KnowledgeTransitionRecord, KnowledgeClassification,
@@ -82,6 +83,7 @@ class SQLiteKnowledgeRepository:
             "retention_until": record.retention_until,
             "approval_ref": record.approval_ref,
             "published_at": record.published_at,
+            "jurisdiction_context": record.jurisdiction_context.to_dict(),
             "history": [
                 {
                     "record_id": item.record_id,
@@ -140,6 +142,7 @@ class SQLiteKnowledgeRepository:
             approval_ref=data.get("approval_ref"),
             published_at=data.get("published_at"),
             history=history,
+            jurisdiction_context=ActivityJurisdictionContext.from_dict(data.get("jurisdiction_context")),
         )
 
     def create(self, record: KnowledgeRecord) -> KnowledgeRecord:

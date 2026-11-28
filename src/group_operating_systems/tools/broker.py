@@ -417,6 +417,7 @@ class GroupToolBroker:
                 scope=task.scope,
                 correlation_id=envelope.correlation_id,
                 idempotency_key=idempotency_key,
+                execution_context=context,
             )
             if not isinstance(result, GroupToolCallResult):
                 raise GroupToolBrokerError("Adapter returned an invalid result record")

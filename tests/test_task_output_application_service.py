@@ -12,6 +12,7 @@ from group_operating_systems.tasks.outputs import (
     TaskOutputApplicationService,
     TaskOutputConflict,
     TaskOutputError,
+    TaskOutputNotFound,
     TaskOutputEvidenceRepositoryVerifier,
     TaskOutputStatus,
 )
@@ -157,7 +158,7 @@ class TaskOutputApplicationServiceTests(unittest.TestCase):
         return self.service.submit_output(
             context or actor(),
             self.task.task_id,
-            expected_task_version=1 if self.tasks.get(self.task.task_id).version == 1 else self.tasks.get(self.task.task_id).version,
+            expected_task_version=self.tasks.get(self.task.task_id).version,
             payload=payload or {"supplier": "Example Co", "risk": "medium"},
             evidence_refs=evidence_refs,
             idempotency_key=key,
@@ -198,13 +199,13 @@ class TaskOutputApplicationServiceTests(unittest.TestCase):
         self.evidence.valid = False
         with self.assertRaisesRegex(TaskOutputError, "missing, unverified"):
             self.submit(key="idem:bad-evidence")
-        self.assertEqual(self.outputs.get if False else len(self.audit.events), 0)
+        self.assertEqual(len(self.audit.events), 0)
 
     def test_contract_failure_prevents_output_persistence(self):
         self.validator.valid = False
         with self.assertRaisesRegex(ValueError, "contract invalid"):
             self.submit()
-        with self.assertRaises(Exception):
+        with self.assertRaises(TaskOutputNotFound):
             self.outputs.get(self.task.task_id)
 
     def test_output_must_be_reviewed_by_different_authorized_reviewer(self):

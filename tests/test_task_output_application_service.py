@@ -172,6 +172,7 @@ class TaskOutputApplicationServiceTests(unittest.TestCase):
                     updated_at="2026-11-28T10:01:00+00:00"),
             expected_version=current.version,
         )
+        self.connection.commit()
 
     def test_submit_persists_immutable_digest_and_verified_evidence(self):
         record = self.submit()
@@ -244,8 +245,9 @@ class TaskOutputApplicationServiceTests(unittest.TestCase):
                     updated_at="2026-11-28T10:02:00+00:00"),
             expected_version=current.version,
         )
+        self.connection.commit()
         second = self.submit(key="idem:output-2", payload={"supplier": "Example Co", "risk": "low"})
-        self.assertEqual(second.version, 2)
+        self.assertEqual(second.version, 3)
         self.assertEqual(second.status, TaskOutputStatus.SUBMITTED)
 
     def test_naive_timestamps_and_empty_evidence_are_rejected(self):

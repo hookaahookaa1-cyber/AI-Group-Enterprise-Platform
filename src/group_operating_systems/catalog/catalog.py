@@ -1,6 +1,7 @@
 """Immutable, cross-validated department capability catalog composition."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Mapping
 
@@ -26,19 +27,19 @@ def _index(items: tuple, key_fn, name: str) -> Mapping:
     return MappingProxyType(mapping)
 
 
-@__import__("dataclasses").dataclass(frozen=True, slots=True, init=False)
+@dataclass(frozen=True, slots=True, init=False)
 class DepartmentCapabilityCatalog:
-    services: Mapping
-    tasks: Mapping
-    prompts: Mapping
-    tools: Mapping
-    evaluations: Mapping
-
     """Validate service, task, prompt, tool and evaluation references.
 
     This catalog is declarative metadata only. Foundation remains the authority
     for identity, permission grants, approvals and every tool invocation.
     """
+
+    services: Mapping
+    tasks: Mapping
+    prompts: Mapping
+    tools: Mapping
+    evaluations: Mapping
 
     def __init__(
         self,

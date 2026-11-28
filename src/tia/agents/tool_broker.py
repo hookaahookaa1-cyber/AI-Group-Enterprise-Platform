@@ -9,6 +9,7 @@ from types import MappingProxyType
 from typing import Mapping, Protocol
 
 from group_foundation.models import Scope
+from group_foundation.secrets import SecretMaterial
 
 from .execution import AgentExecutionContext
 
@@ -35,6 +36,7 @@ class ToolSpec:
     output_contract: str
     effect: ToolEffect = ToolEffect.READ_ONLY
     requires_human_approval: bool = False
+    secret_alias: str | None = None
 
     def __post_init__(self) -> None:
         for field_name in ("tool_id", "capability", "input_contract", "output_contract"):
@@ -46,6 +48,11 @@ class ToolSpec:
             raise ValueError("External side-effect tools must require human approval")
         if not isinstance(self.requires_human_approval, bool):
             raise ValueError("requires_human_approval must be boolean")
+        if self.secret_alias is not None:
+            if not isinstance(self.secret_alias, str) or not self.secret_alias.strip() or len(self.secret_alias) > 128:
+                raise ValueError("secret_alias must be a bounded, non-empty registered alias")
+            if self.capability != "secret.read":
+                raise ValueError("Secret-aware tools must declare secret.read")
         object.__setattr__(self, "effect", effect)
 
 
@@ -79,6 +86,26 @@ class ToolAdapter(Protocol):
         idempotency_key: str,
     ) -> ToolCallResult:
         """Invoke one tool operation within the supplied exact Business scope."""
+        ...
+
+
+class SecretAwareToolAdapter(Protocol):
+    async def invoke_with_secret(
+        self,
+        payload: Mapping[str, object],
+        *,
+        secret: SecretMaterial,
+        scope: Scope,
+        correlation_id: str,
+        idempotency_key: str,
+    ) -> ToolCallResult:
+        """Use JIT material inside a trusted adapter; never return or persist it."""
+        ...
+
+
+class TIASecretGateway(Protocol):
+    async def retrieve_for_adapter(self, context: AgentExecutionContext, alias: str) -> SecretMaterial:
+        """Retrieve an allowlisted secret for the exact task Business."""
         ...
 
 
@@ -148,6 +175,7 @@ class ToolBroker:
         capability_authorizer: ToolCapabilityAuthorizer | None = None,
         approval_verifier: ToolApprovalVerifier | None = None,
         audit_sink: ToolAuditSink | None = None,
+        secret_gateway: TIASecretGateway | None = None,
     ) -> None:
         if capability_authorizer is None:
             raise ValueError("A per-call Foundation capability authorizer is required")
@@ -158,6 +186,14 @@ class ToolBroker:
         self.capability_authorizer = capability_authorizer
         self.approval_verifier = approval_verifier
         self.audit_sink = audit_sink
+        self.secret_gateway = secret_gateway
+        for registered_tool_id, registered_spec in registry._specs.items():
+            if registered_spec.secret_alias is not None:
+                registered_adapter = self.adapters.get(registered_tool_id)
+                if registered_adapter is None or not callable(getattr(registered_adapter, "invoke_with_secret", None)):
+                    raise ValueError("Secret-aware tools require a dedicated trusted adapter")
+                if secret_gateway is None:
+                    raise ValueError("Secret-aware tools require a Foundation-gated secret gateway")
 
     async def invoke(
         self,
@@ -223,14 +259,40 @@ class ToolBroker:
             )
 
         try:
-            result = await adapter.invoke(
-                safe_payload,
-                scope=context.task.scope,
-                correlation_id=context.task.correlation_id,
-                idempotency_key=idempotency_key,
-            )
+            if spec.secret_alias is not None:
+                # The alias is fixed in trusted ToolSpec registration, not payload.
+                material = await self.secret_gateway.retrieve_for_adapter(context, spec.secret_alias)
+                secret_bytes = material.value
+                try:
+                    result = await adapter.invoke_with_secret(
+                        safe_payload,
+                        secret=material,
+                        scope=context.task.scope,
+                        correlation_id=context.task.correlation_id,
+                        idempotency_key=idempotency_key,
+                    )
+                finally:
+                    # Python bytes cannot be reliably zeroized.
+                    material = None
+            else:
+                secret_bytes = None
+                result = await adapter.invoke(
+                    safe_payload,
+                    scope=context.task.scope,
+                    correlation_id=context.task.correlation_id,
+                    idempotency_key=idempotency_key,
+                )
             if not isinstance(result, ToolCallResult):
                 raise ToolBrokerError("Tool adapter returned an invalid result record")
+            if secret_bytes:
+                serialized = json.dumps(
+                    {"payload": dict(result.payload), "evidence_ids": result.evidence_ids,
+                     "warnings": result.warnings},
+                    ensure_ascii=False, allow_nan=False,
+                ).encode("utf-8")
+                if secret_bytes in serialized:
+                    raise ToolBrokerError("Adapter output contained secret material")
+                secret_bytes = None
             if result.tool_id != spec.tool_id or result.output_contract != spec.output_contract:
                 raise ToolBrokerError("Tool adapter result does not match the declared output contract")
         except Exception:

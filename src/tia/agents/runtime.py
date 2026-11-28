@@ -23,6 +23,7 @@ from .tool_broker import (
     ToolAuditSink,
     ToolBroker,
     ToolRegistry,
+    TIASecretGateway,
 )
 
 
@@ -46,6 +47,7 @@ def build_tia_agent_runtime(
     approval_verifier: ToolApprovalVerifier | None = None,
     audit_sink: ToolAuditSink | None = None,
     capability_permissions: Mapping[str, str] | None = None,
+    secret_gateway: TIASecretGateway | None = None,
 ) -> TIAAgentRuntime:
     """Wire task execution and every tool call through the same Foundation gate."""
     if store is None or executor is None or tool_registry is None:
@@ -63,5 +65,6 @@ def build_tia_agent_runtime(
         capability_authorizer=authorizer,
         approval_verifier=approval_verifier,
         audit_sink=audit_sink,
+        secret_gateway=secret_gateway,
     )
     return TIAAgentRuntime(worker=worker, tool_broker=broker, authorizer=authorizer)

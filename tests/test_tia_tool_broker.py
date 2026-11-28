@@ -5,6 +5,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from group_foundation.models import Scope
+from group_foundation.secrets import SecretMaterial, SecretReference
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionContext
@@ -37,6 +38,30 @@ class FakeToolAdapter:
             evidence_ids=("EVID-1",),
         )
 
+
+
+class FakeSecretGateway:
+    def __init__(self, material):
+        self.material = material
+        self.calls = []
+
+    async def retrieve_for_adapter(self, context, alias):
+        self.calls.append((context.task.task_id, alias, context.task.scope.business_id))
+        return self.material
+
+
+class FakeSecretAwareAdapter:
+    def __init__(self, *, leak=False):
+        self.calls = []
+        self.leak = leak
+
+    async def invoke_with_secret(self, payload, *, secret, scope, correlation_id, idempotency_key):
+        self.calls.append((dict(payload), secret.value, scope, correlation_id, idempotency_key))
+        return ToolCallResult(
+            tool_id="secret-tool",
+            output_contract="ProviderResult",
+            payload={"token": secret.value.decode()} if self.leak else {"sent": True},
+        )
 
 class FakeCapabilityAuthorizer:
     def __init__(self, accepted=True):
@@ -84,6 +109,50 @@ class ToolBrokerTests(unittest.TestCase):
             deadline_at=now + timedelta(minutes=2), requested_capabilities=(capability,),
         )
         return AgentExecutionContext(task, role, frozenset({capability}))
+
+
+    def test_secret_is_retrieved_by_registered_alias_and_passed_only_to_trusted_adapter(self):
+        context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "secret.read")
+        spec = ToolSpec("secret-tool", "secret.read", "ApprovedTradeRequest", "ProviderResult", secret_alias="mail-provider")
+        reference = SecretReference("mail/token", "business:BUSINESS-TIA")
+        material = SecretMaterial(reference, "v1", b"super-secret-sentinel", "2026-11-28T00:00:00Z")
+        gateway = FakeSecretGateway(material)
+        adapter = FakeSecretAwareAdapter()
+        broker = ToolBroker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), secret_gateway=gateway,
+        )
+        result = asyncio.run(broker.invoke(
+            context, spec.tool_id, {"operation": "send"}, idempotency_key="secret-call-1",
+        ))
+        self.assertEqual(result.payload["sent"], True)
+        self.assertEqual(gateway.calls, [(context.task.task_id, "mail-provider", "BUSINESS-TIA")])
+        self.assertEqual(adapter.calls[0][1], b"super-secret-sentinel")
+        self.assertNotIn("super-secret-sentinel", repr(result))
+
+    def test_secret_aware_adapter_cannot_return_secret_material(self):
+        context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "secret.read")
+        spec = ToolSpec("secret-tool", "secret.read", "ApprovedTradeRequest", "ProviderResult", secret_alias="mail-provider")
+        reference = SecretReference("mail/token", "business:BUSINESS-TIA")
+        material = SecretMaterial(reference, "v1", b"super-secret-sentinel", "2026-11-28T00:00:00Z")
+        broker = ToolBroker(
+            ToolRegistry((spec,)), {spec.tool_id: FakeSecretAwareAdapter(leak=True)},
+            capability_authorizer=FakeCapabilityAuthorizer(), secret_gateway=FakeSecretGateway(material),
+        )
+        with self.assertRaisesRegex(ToolBrokerError, "contained secret material"):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="secret-call-2"))
+
+    def test_secret_aware_tool_requires_gateway_and_dedicated_adapter(self):
+        spec = ToolSpec("secret-tool", "secret.read", "ApprovedTradeRequest", "ProviderResult", secret_alias="mail-provider")
+        registry = ToolRegistry((spec,))
+        with self.assertRaisesRegex(ValueError, "Foundation-gated secret gateway"):
+            ToolBroker(registry, {"secret-tool": FakeSecretAwareAdapter()}, capability_authorizer=FakeCapabilityAuthorizer())
+        with self.assertRaisesRegex(ValueError, "dedicated trusted adapter"):
+            ToolBroker(registry, {"secret-tool": FakeToolAdapter("ProviderResult")}, capability_authorizer=FakeCapabilityAuthorizer(), secret_gateway=FakeSecretGateway(None))
+
+    def test_secret_alias_cannot_be_declared_on_unrelated_capability(self):
+        with self.assertRaisesRegex(ValueError, "secret.read"):
+            ToolSpec("bad-secret-tool", "approved_source.search", "DiscoveryProfile", "Result", secret_alias="mail-provider")
 
     def test_read_only_tool_requires_task_capability_and_receives_exact_scope(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")

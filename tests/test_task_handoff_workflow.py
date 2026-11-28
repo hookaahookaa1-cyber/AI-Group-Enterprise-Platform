@@ -329,6 +329,36 @@ class TaskHandoffApplicationServiceTests(unittest.TestCase):
         with self.assertRaises(HandoffNotFound):
             self.handoffs.get("HANDOFF-001")
 
+    def test_acceptance_audit_failure_rolls_back_transition_and_retry_is_single(self):
+        self.create()
+        audit_count_before = len(self.audit.events)
+        self.audit.error = RuntimeError("audit unavailable")
+        with self.assertRaisesRegex(RuntimeError, "audit unavailable"):
+            self.service.respond(
+                owner_context("principal:recipient", "EMP-RECIPIENT"),
+                "HANDOFF-001",
+                decision=HandoffStatus.ACCEPTED,
+                expected_version=1,
+            )
+
+        after_failure = self.handoffs.get("HANDOFF-001")
+        self.assertEqual(after_failure.status, HandoffStatus.PROPOSED)
+        self.assertEqual(after_failure.version, 1)
+        self.assertEqual(self.tasks.get("TASK-TARGET").status, AssignmentStatus.DRAFT)
+        self.assertIsNone(self.tasks.get("TASK-TARGET").assignee_id)
+
+        self.audit.error = None
+        accepted = self.service.respond(
+            owner_context("principal:recipient", "EMP-RECIPIENT"),
+            "HANDOFF-001",
+            decision=HandoffStatus.ACCEPTED,
+            expected_version=1,
+        )
+        self.assertEqual(accepted.status, HandoffStatus.ACCEPTED)
+        self.assertEqual(accepted.version, 2)
+        self.assertEqual(len(accepted.history), 1)
+        self.assertEqual(len(self.audit.events), audit_count_before + 1)
+
     def test_acceptance_rejects_target_task_that_changed_after_proposal(self):
         self.create()
         assigned = replace(

@@ -213,12 +213,15 @@ class SQLiteTaskOutputRepository:
         current = self.get(record.task_id)
         if current.scope != record.scope or current.submitted_by_employee_id != record.submitted_by_employee_id:
             raise TaskOutputConflict("Task output scope and submitter are immutable")
-        cursor = self.connection.execute(
-            """UPDATE group_task_outputs SET version = ?, status = ?, idempotency_key = ?, record_json = ?
-               WHERE task_id = ? AND version = ?""",
-            (record.version, record.status.value, record.idempotency_key,
-             self._serialize(record), record.task_id, expected_version),
-        )
+        try:
+            cursor = self.connection.execute(
+                """UPDATE group_task_outputs SET version = ?, status = ?, idempotency_key = ?, record_json = ?
+                   WHERE task_id = ? AND version = ?""",
+                (record.version, record.status.value, record.idempotency_key,
+                 self._serialize(record), record.task_id, expected_version),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise TaskOutputConflict("Task output idempotency key is already in use") from exc
         if cursor.rowcount != 1:
             raise TaskOutputConflict("Task output version changed concurrently")
         return record
@@ -436,8 +439,8 @@ class TaskOutputApplicationService:
         target = TaskOutputStatus(decision)
         if target not in {TaskOutputStatus.ACCEPTED, TaskOutputStatus.REJECTED}:
             raise ValueError("Output review decision must be accepted or rejected")
-        if target == TaskOutputStatus.REJECTED and not isinstance(reason, str) or (
-            target == TaskOutputStatus.REJECTED and not reason.strip()
+        if target == TaskOutputStatus.REJECTED and (
+            not isinstance(reason, str) or not reason.strip()
         ):
             raise TaskOutputError("A rejection reason is required")
         with self.transaction_context():

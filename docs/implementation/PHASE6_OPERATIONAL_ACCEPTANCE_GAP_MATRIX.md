@@ -357,3 +357,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - A trusted request now needs the active `platform.schedule.manage` permission for the requested Business. The state update is constrained by both schedule ID and Business ID, preventing a caller authorized for one Business from changing another Business's schedule.
 - Combined D01–D09 acceptance [46197910954](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46197910954): **331/331 passed**.
 - Remaining: Owner-approved permission catalogue/role/grant configuration, production authentication and Foundation identity integration, durable production scheduler/database, multi-process concurrency/recovery, monitoring/alerting, operator outcome audit and production supervision. This increment does not enable any schedule or authorize TIA resumption.
+
+
+## Audited, idempotent SLA schedule control (2026-11-29)
+- PR #345 merged: [audited idempotent schedule controls](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/345).
+- The schedule control operation now requires a reason and idempotency key, stores the trusted actor and request digest, and atomically commits the Business-constrained state update with its action record. Failure to persist the audit record rolls back the schedule state. A key cannot be reused for a different action.
+- Combined D01–D09 acceptance [46198121587](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198121587): **335/335 passed**.
+- Remaining: production-grade durable audit integration, Owner-approved permission catalogue/role/grant setup, production authentication, production scheduler/worker supervision, multi-process concurrency/recovery, monitoring/alerting and operational incident ownership. No production schedule is active; TIA remains paused.

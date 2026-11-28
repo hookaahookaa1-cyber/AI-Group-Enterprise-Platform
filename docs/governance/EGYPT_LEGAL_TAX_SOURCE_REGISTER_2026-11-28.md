@@ -117,3 +117,30 @@ The Owner has selected Egypt as the default country, but the actual first legal 
 - do not file, pay, sign or submit anything to a government authority.
 
 The next entity setup record should be completed only from actual incorporation documents and official registry evidence.
+
+
+## 7. Preliminary legal-form decision matrix — not a recommendation
+
+The GAFI source set identifies multiple incorporation routes. The following is a screening aid only; the final form must be confirmed by Egyptian counsel against the real ownership, activity, liability, licensing and tax facts.
+
+| Form | Preliminary fit signal | Main issue to verify |
+|---|---|---|
+| Single Member Company (SMC) | One founder, which may be a natural or corporate person under the GAFI procedure | Founder eligibility, activity restrictions, capital and governance requirements, and suitability for the intended holding/operating structure |
+| Limited Liability Company (LLC) | Two or more partners; GAFI portal describes 2–50 partners and liability limited to each partner's share | Shareholder composition, management, transfer restrictions, activity approvals, capital and tax consequences |
+| Sole Proprietorship | One individual directly operating the activity | The proprietor bears personal liability; confirm whether this is acceptable and whether the activity may use this form |
+| Joint Stock Company | Share-capital structure where multiple founders/investors and formal governance/capital structure are appropriate | Founder minimum, capital/payment rules, auditor, board/governance, securities and disclosure obligations |
+| General/Limited Partnership | A partnership model where personal participation and partner liability structure are deliberately intended | Personal liability of general partners and suitability for the planned group structure |
+
+**No form is preselected.** The 2026 GAFI English guide is expressly an informational translation; the Arabic text prevails. The GAFI service portal's current formation requirements and official registry documents must be checked again at the time of filing.
+
+## 8. Inputs required to recommend the first legal form
+
+Before a recommendation can be made, the Owner must establish:
+- whether the founder is one natural person, multiple natural persons, or an existing legal entity;
+- the exact activities to be included in the first entity (holding, software/AI services, trading, marketing, consulting, import/export, etc.);
+- whether the entity will directly trade and invoice customers or only own/coordinate subsidiaries;
+- whether outside investors or partner ownership are expected;
+- the intended liability separation and any regulated activity/licensing exposure;
+- the actual registered name, address and management details once selected.
+
+The system may prepare a comparison and draft formation checklist, but must not file, pay fees, sign incorporation documents or activate the entity without explicit Owner approval.

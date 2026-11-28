@@ -1104,3 +1104,10 @@ Latest mobile communications increment: secure Telegram Owner command gateway me
 - Initial task-type and prompt catalogues have been drafted for all nine departments (D01–D09), including required inputs, output expectations, tool categories, authority boundaries and acceptance scenarios.
 - A common task/agent/tool/evaluation package standard and a reconciliation note for Group `TaskRecord`, TIA `AgentTaskEnvelope/AgentTaskResult` and platform `EventEnvelope` have been added.
 - These are design artifacts only. No JSON Schema registry, runtime task-type registry, prompt deployment, tool registration, permission grant or task-schema migration was performed. Exact permission/tool IDs must be resolved against existing catalogs before activation.
+
+
+## Enterprise cross-department design baseline — 2026-11-28
+
+- Added proposed machine-readable schemas for Work Item, Agent Execution Run/Result, Task Definition, Prompt Package, Tool Manifest and Evaluation Suite under `docs/schemas/proposed/`; JSON parsing validation passed, but full schema meta-validation and runtime integration remain open.
+- Added initial task/prompt catalogues for all nine departments, a department-to-architecture traceability matrix, six cross-department acceptance scenario designs and a dependency-ordered enterprise capability roadmap.
+- No schema migrations, runtime task registries, prompt deployments, tool registrations, permission grants, production provider activation or external workflows were implemented in this documentation batch.

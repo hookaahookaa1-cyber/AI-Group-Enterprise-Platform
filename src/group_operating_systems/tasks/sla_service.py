@@ -13,14 +13,14 @@ class SLAServiceError(RuntimeError): pass
 
 
 class TaskSLAApplicationService:
-    def __init__(self,*,context_verifier,authorizer,approval_verifier,evidence_verifier,
+    def __init__(self,*,context_verifier,authorizer,approval_verifier,task_verifier,evidence_verifier,
                  repository:SQLiteSLARepository,audit_sink,transaction_context:Callable[[],object],
                  permission_refs:dict[str,str],clock:Callable[[],str]):
         required={"sla.profile.create","sla.task.start","sla.task.breach","sla.task.complete","sla.report.read"}
         if not isinstance(permission_refs,dict) or set(permission_refs)!=required:
             raise ValueError("Exact SLA permission references are required")
         self.context_verifier=context_verifier; self.authorizer=authorizer
-        self.approval_verifier=approval_verifier; self.evidence_verifier=evidence_verifier
+        self.approval_verifier=approval_verifier; self.task_verifier=task_verifier; self.evidence_verifier=evidence_verifier
         self.repository=repository; self.audit_sink=audit_sink
         self.transaction_context=transaction_context; self.permission_refs=dict(permission_refs); self.clock=clock
 
@@ -57,6 +57,8 @@ class TaskSLAApplicationService:
     def start_task(self,context,*,sla_id,task_id,service_id,priority,scope,correlation_id):
         trusted=self._trusted(context); self._authorize(trusted,"sla.task.start",scope)
         profile=self.repository.get_profile(scope,service_id,priority)
+        if not self.task_verifier.verify_active_task(task_id,service_id=service_id,scope=scope):
+            raise SLAServiceError("Task is not active in the requested service/scope")
         now=datetime.fromisoformat(self.clock().replace("Z","+00:00"))
         if now.tzinfo is None: raise SLAServiceError("SLA clock must be timezone-aware")
         due=now+timedelta(minutes=profile.target_minutes)
@@ -115,7 +117,7 @@ class TaskSLAApplicationService:
             period_start,period_end,len(records),
             sum(x.status==SLAStatus.COMPLETED_ON_TIME for x in records),
             sum(x.status==SLAStatus.COMPLETED_LATE for x in records),
-            sum(x.status in {SLAStatus.BREACHED,SLAStatus.ON_TRACK} and not x.completed_at for x in records),
+            sum(x.status==SLAStatus.BREACHED and not x.completed_at for x in records),
             average,tuple(x.sla_id for x in records),self.clock())
         self.audit_sink.record_sla_report_read(principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,scope=scope,service_id=service_id,

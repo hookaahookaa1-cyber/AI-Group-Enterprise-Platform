@@ -201,3 +201,9 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - PR #302 adds failure injection at notification persistence and proves that incident creation plus the transactional incident inbox marker roll back together; a retry then creates exactly one incident, inbox marker and notification.
 - Combined workflow [46173420318](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46173420318): **299/299 passed, 0 failures, 0 errors, 0 skipped**.
 - Synthetic SQLite only. Production persistence, broker, worker supervision, identity/role assignment, notification delivery and full operational recovery remain open; Phase 6 remains in progress.
+
+
+## Foundation workforce assignment source adapter — verified increment (2026-11-28)
+- Adds a reusable, read-only Foundation RegistryRepository adapter implementing active workforce assignment checks for role-queue membership and human/AI-agent task assignment ports.
+- It requires an existing employee, exactly one Active identity, an allowed role, an active assignment status and a valid exact Business scope. Unknown/inactive/mismatched records fail closed.
+- Synthetic in-memory tests only. Production identity/assignment persistence, Owner-authorized workforce provisioning, approved role mappings and operational authorization acceptance remain open.

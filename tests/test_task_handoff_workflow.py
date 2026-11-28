@@ -331,6 +331,7 @@ class TaskHandoffApplicationServiceTests(unittest.TestCase):
 
     def test_acceptance_audit_failure_rolls_back_transition_and_retry_is_single(self):
         self.create()
+        audit_count_before = len(self.audit.events)
         self.audit.error = RuntimeError("audit unavailable")
         with self.assertRaisesRegex(RuntimeError, "audit unavailable"):
             self.service.respond(
@@ -356,7 +357,7 @@ class TaskHandoffApplicationServiceTests(unittest.TestCase):
         self.assertEqual(accepted.status, HandoffStatus.ACCEPTED)
         self.assertEqual(accepted.version, 2)
         self.assertEqual(len(accepted.history), 1)
-        self.assertEqual(len(self.audit.events), 1)
+        self.assertEqual(len(self.audit.events), audit_count_before + 1)
 
     def test_acceptance_rejects_target_task_that_changed_after_proposal(self):
         self.create()

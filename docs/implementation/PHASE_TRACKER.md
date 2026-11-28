@@ -1072,3 +1072,10 @@ Latest mobile communications increment: secure Telegram Owner command gateway me
 - Recorded Owner-approved separation of stable employee/principal identity, mutable presentation profile and time-bounded role assignment, including Owner-controlled CEO succession (DEC-ORG-001).
 - Corrected the voice/call design so CEO-only incoming-call authority follows the current active CEO assignment rather than a hard-coded display name. This is a design/documentation update only; the current reference call policy still accepts configured principal references and is not yet wired to a dynamic workforce-role resolver.
 - No runtime code, production identity, voice provider, call infrastructure, deployment or live operation changed in this documentation increment. No test run is claimed.
+
+
+## Workforce profile clarification — 2026-11-28
+
+- Owner clarified that AI workforce customization primarily means changing an existing agent's presentation (display name, preferred address, synthetic voice, language/dialect and communication persona) while retaining the same agent identity, memory/history and role assignment. This is not employee replacement or CEO succession.
+- Added a separate target HR/talent capability for future human employees: qualifications, verified skills, experience, competency evidence, training, performance, responsibilities, availability and workload.
+- Presentation editing and human competency management are design/documentation targets, not operational features. They do not alter model/tool capabilities or grant permissions.

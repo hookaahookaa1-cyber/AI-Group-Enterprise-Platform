@@ -12,7 +12,8 @@ from .probes import SQLiteOutboxHealthProbe
 from .scheduler_probe import SQLiteSchedulerHealthProbe
 from .publisher import ContractAwarePublisher
 from .scheduler import SQLiteRecurringScheduler
-from .worker import EventHandler, EventWorker
+from .worker import EventHandler, EventWorker, SQLiteWorkerHeartbeatStore
+from .worker_probe import WorkerHeartbeatHealthProbe
 from .usage import SQLiteProviderUsageGuard
 from .model_registry import SQLiteModelConfigurationStore
 from .model_catalog import SQLiteModelCandidateCatalog
@@ -80,7 +81,9 @@ class PlatformRuntime:
             connection,unit_of_work_factory=self.consumer_unit_of_work_factory
         )
         self.publisher=ContractAwarePublisher(contracts,self.outbox)
-        self.worker=EventWorker(consumer_name,self.outbox,self.inbox,handlers,metrics=self.metrics)
+        self.worker_heartbeat=SQLiteWorkerHeartbeatStore(connection,consumer_name)
+        self.worker=EventWorker(consumer_name,self.outbox,self.inbox,handlers,metrics=self.metrics,heartbeat=self.worker_heartbeat)
+        self.worker_health=WorkerHeartbeatHealthProbe(self.worker_heartbeat,self.health,metrics=self.metrics)
         self.scheduler=SQLiteRecurringScheduler(self.publisher)
         self.outbox_health=SQLiteOutboxHealthProbe(
             self.outbox,self.health,
@@ -198,6 +201,10 @@ class PlatformRuntime:
 
     def check_health(self):
         return self.outbox_health.check()
+
+    def check_worker_health(self,*,now=None,max_age_seconds=120.0):
+        self.worker_health.max_age_seconds=float(max_age_seconds)
+        return self.worker_health.check(now=now)
 
     def check_scheduler_health(self,*,now=None):
         return self.scheduler_health.check(now=now)

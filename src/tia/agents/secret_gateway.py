@@ -65,7 +65,7 @@ class TIAFoundationSecretGateway:
             raise ValueError("Secret alias and Business scope pairs must be unique")
         self._access = access
         self._authorizer = capability_authorizer
-        self._references: Mapping[str, SecretReference] = MappingProxyType(mapping)
+        self._references: Mapping[tuple[str, str], SecretReference] = MappingProxyType(mapping)
         self._capability = capability
 
     async def retrieve_for_adapter(

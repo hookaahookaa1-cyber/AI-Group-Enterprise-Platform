@@ -38,6 +38,14 @@ class SQLiteTaskRepositoryTests(unittest.TestCase):
         with self.assertRaises(TaskAlreadyExists):
             self.repository.create(self.task)
 
+    def test_get_scope_returns_only_exact_scope_metadata(self):
+        self.repository.create(self.task)
+        self.assertEqual(self.repository.get_scope("TSK-001"), self.scope)
+        with self.assertRaises(TaskNotFound):
+            self.repository.get_scope("missing")
+        with self.assertRaises(ValueError):
+            self.repository.get_scope(" ")
+
     def test_exact_scope_filter_does_not_mix_businesses(self):
         self.repository.create(self.task)
         other = TaskRecord(

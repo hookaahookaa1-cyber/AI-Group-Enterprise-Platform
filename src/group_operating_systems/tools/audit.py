@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from uuid import uuid4
 
 from group_foundation.models import Scope
+from group_foundation.trusted_identity import TrustedRequestContext
 
 
 _ALLOWED_OUTCOMES = frozenset({
@@ -98,3 +100,79 @@ class SQLiteGroupToolAuditSink:
                 values["idempotency_key"], payload_digest, outcome, approval_ref,
                 occurred_at.astimezone(timezone.utc).isoformat(timespec="microseconds"),
             ))
+
+
+@dataclass(frozen=True, slots=True)
+class GroupToolAuditRecord:
+    """Bounded metadata-only audit view; deliberately excludes digest and idempotency key."""
+    event_id: str
+    principal_id: str
+    employee_id: str
+    task_id: str
+    correlation_id: str
+    scope: Scope
+    tool_ref: str
+    outcome: str
+    approval_ref: str | None
+    occurred_at: datetime
+
+
+class SQLiteGroupToolAuditReader:
+    """Exact-scope, permission-gated reader for Group Tool audit metadata."""
+
+    def __init__(self, connection: sqlite3.Connection, context_verifier, authorizer, *,
+                 permission_ref: str = "group.tool.audit.read") -> None:
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("A caller-managed sqlite3.Connection is required")
+        if context_verifier is None or not callable(getattr(context_verifier, "verify", None)):
+            raise ValueError("A trusted-context verifier is required")
+        if authorizer is None or not callable(getattr(authorizer, "require_scope", None)):
+            raise ValueError("A Foundation scope authorizer is required")
+        self.connection = connection
+        self.context_verifier = context_verifier
+        self.authorizer = authorizer
+        self.permission_ref = SQLiteGroupToolAuditSink._required_text(
+            "permission_ref", permission_ref, limit=128,
+        )
+
+    def list_events(self, context: TrustedRequestContext, *, scope: Scope,
+                    limit: int = 50, before: datetime | None = None) -> tuple[GroupToolAuditRecord, ...]:
+        if not isinstance(context, TrustedRequestContext):
+            raise TypeError("A Foundation trusted request context is required")
+        if not isinstance(scope, Scope):
+            raise TypeError("scope must be a Foundation Scope")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+            raise ValueError("limit must be an integer between 1 and 100")
+        if before is not None and (
+            not isinstance(before, datetime) or before.tzinfo is None or before.utcoffset() is None
+        ):
+            raise ValueError("before must be timezone-aware")
+        trusted = self.context_verifier.verify(context)
+        if not isinstance(trusted, TrustedRequestContext):
+            raise PermissionError("Foundation context verifier returned an invalid principal")
+        self.authorizer.require_scope(
+            trusted.principal.employee_id, self.permission_ref, scope,
+        )
+        query = (
+            "SELECT event_id, principal_id, employee_id, task_id, correlation_id, "
+            "group_id, company_id, business_id, tool_ref, outcome, approval_ref, occurred_at "
+            "FROM group_tool_audit_events "
+            "WHERE group_id=? AND company_id IS ? AND business_id IS ?"
+        )
+        args: list[object] = [scope.group_id, scope.company_id, scope.business_id]
+        if before is not None:
+            query += " AND occurred_at < ?"
+            args.append(before.astimezone(timezone.utc).isoformat(timespec="microseconds"))
+        query += " ORDER BY occurred_at DESC, event_id DESC LIMIT ?"
+        args.append(limit)
+        rows = self.connection.execute(query, tuple(args)).fetchall()
+        return tuple(
+            GroupToolAuditRecord(
+                event_id=row[0], principal_id=row[1], employee_id=row[2],
+                task_id=row[3], correlation_id=row[4],
+                scope=Scope(row[5], company_id=row[6], business_id=row[7]),
+                tool_ref=row[8], outcome=row[9], approval_ref=row[10],
+                occurred_at=datetime.fromisoformat(row[11]),
+            )
+            for row in rows
+        )

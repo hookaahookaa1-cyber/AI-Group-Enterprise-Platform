@@ -110,7 +110,7 @@ class GroupToolAuditReaderTests(unittest.TestCase):
         one = self.reader.list_events(self.context, scope=self.scope1, limit=1)
         self.assertEqual(len(one), 1)
         self.assertEqual(one[0].task_id, "TASK-A2")
-        before = datetime(2026, 11, 29, 12, 2, tzinfo=timezone.utc)
+        before = datetime(2026, 11, 29, 12, 0, 1, tzinfo=timezone.utc)
         older = self.reader.list_events(self.context, scope=self.scope1, before=before)
         self.assertEqual({item.task_id for item in older}, {"TASK-A1"})
 

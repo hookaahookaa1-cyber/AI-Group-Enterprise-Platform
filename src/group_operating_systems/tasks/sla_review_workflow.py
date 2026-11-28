@@ -168,7 +168,10 @@ class SLAReviewCaseWorkflowService:
         ) is not True:
             raise SLAReviewWorkflowError("Reviewer is not independently eligible for this task")
         with self.transaction_context():
-            current = self.workflow_repository.get(case_id) or self._initial(case)
+            current = self.workflow_repository.get(case_id)
+            if current is None:
+                current = self._initial(case)
+                self.workflow_repository.save(current, expected_version=None)
             if current.version != expected_version:
                 if current.reviewer_employee_id == trusted.principal.employee_id and current.last_idempotency_key == idempotency_key:
                     return current
@@ -182,7 +185,7 @@ class SLAReviewCaseWorkflowService:
                 current.reason, current.evidence_refs, self.clock(), current.version + 1,
                 idempotency_key, hashlib.sha256((case_id + trusted.principal.employee_id + idempotency_key).encode()).hexdigest()
             )
-            saved = self.workflow_repository.save(updated, expected_version=current.version if self.workflow_repository.get(case_id) else None)
+            saved = self.workflow_repository.save(updated, expected_version=current.version)
             self.audit_sink.record_sla_review_case_event(
                 principal_id=trusted.principal.principal_id, employee_id=trusted.principal.employee_id,
                 scope=scope, case_id=case_id, action="sla.review_case.claimed",

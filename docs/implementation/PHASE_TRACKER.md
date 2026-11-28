@@ -1463,3 +1463,10 @@ The Owner has explicitly established Egypt (ISO code `EG`) as the default countr
 - Knowledge records, learning modules and learning paths carry the shared context and default to EG.
 - Publication of knowledge and learning modules/paths blocks pending cross-border determinations.
 - Added focused D04 acceptance cases and included them in the combined one-shot runner. No tests were executed during incremental implementation.
+
+
+## Egypt default jurisdiction — consolidated department coverage (2026-11-28)
+
+The shared context is now applied to D02 technology services, D03 research projects, D04 knowledge/learning, D05 contracts/compliance obligations, D06 tax evidence, D07 opportunities, D08 campaigns/marketplace listings and D09 onboarding/offboarding. Country-specific transitions are blocked until explicit cross-border determinations are reviewed and Owner-approved. D01 remains the orchestration layer and carries activity context through the domain record rather than forcing every generic internal task to have a legal jurisdiction.
+
+The combined acceptance runner now includes the jurisdiction core, department-record coverage and existing D05/D06/D09 integration tests. **No test suite has been executed during this implementation batch.** The single final run remains pending until the remaining implementation and static review are complete.

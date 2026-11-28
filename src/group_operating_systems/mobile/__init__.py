@@ -3,9 +3,19 @@
 from .dashboard import MobileDashboardBuilder
 from .contracts import CommandResult, CommandSource, CommandStatus, MobileCommand, MobileDashboardSnapshot
 from .telegram_adapter import TelegramIncomingMessage, TelegramNormalizationError, TelegramUpdateAdapter
+from .telegram_gateway import (
+    TelegramCommandAuthorizationPort, TelegramCommandDenied, TelegramDocumentIntakePort,
+    TelegramDuplicateUpdate, TelegramInboundUpdate, TelegramOwnerCommandGateway,
+    TelegramPairingDenied, TelegramPairingPort, TelegramPrincipal, TelegramWebhookAuthenticator,
+    TelegramWebhookDenied,
+)
 
 __all__ = [
     "CommandResult", "CommandSource", "CommandStatus", "MobileCommand",
     "MobileDashboardBuilder", "MobileDashboardSnapshot", "TelegramIncomingMessage",
-    "TelegramNormalizationError", "TelegramUpdateAdapter",
+    "TelegramNormalizationError", "TelegramUpdateAdapter", "TelegramCommandAuthorizationPort",
+    "TelegramCommandDenied", "TelegramDocumentIntakePort", "TelegramDuplicateUpdate",
+    "TelegramInboundUpdate", "TelegramOwnerCommandGateway", "TelegramPairingDenied",
+    "TelegramPairingPort", "TelegramPrincipal", "TelegramWebhookAuthenticator",
+    "TelegramWebhookDenied",
 ]

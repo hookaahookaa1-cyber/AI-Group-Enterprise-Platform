@@ -1456,3 +1456,14 @@ The earlier attempts were diagnostic runs that exposed defects; only run `461177
 ## Owner policy decision — Egypt default country context (2026-11-28)
 
 The Owner has explicitly established Egypt (ISO code `EG`) as the default country for all AI Group activities unless an activity explicitly records cross-border involvement between Egypt and another country. This is a Group-wide jurisdictional defaulting policy, not proof of an incorporated Egyptian legal entity, tax registration, tax residency, licence or statutory liability. Cross-border involvement must be recorded with the countries, transaction facts and evidence, then reviewed for the actual legal/tax consequences. Do not infer tax rates, currency, governing law or place of supply from the default. See `docs/governance/EGYPT_DEFAULT_COUNTRY_AND_JURISDICTION_POLICY.md`.
+
+
+## Egypt default jurisdiction — D05/D06 runtime integration in progress (2026-11-28)
+
+- Added the shared jurisdiction context domain primitive: Egypt (EG) is the sole default when no cross-border involvement is explicitly recorded.
+- Explicit cross-border activity must include EG plus the other country/countries, a connection type and evidence references.
+- Cross-border contexts begin pending review; a jurisdiction-sensitive transition requires a reviewer, determination reference and Owner approval evidence.
+- Wired the context into Legal contracts/compliance obligations and Finance tax evidence; contract approval, obligation activation and tax-rule activation are gated.
+- The registered legal entity's actual jurisdiction remains a registry fact, not inferred from the Group default.
+- Added test cases to existing D05/D06 acceptance modules. **No tests have been executed during incremental work**, per Owner's one-shot test instruction. The combined runner already includes these modules and the jurisdiction context module.
+- Remaining: extend jurisdiction context to all other activity records that create jurisdictional exposure, review source-backed Egyptian tax/legal catalogs only after the actual legal entity/tax registration and effective activity are verified, then run the combined suite once at final acceptance.

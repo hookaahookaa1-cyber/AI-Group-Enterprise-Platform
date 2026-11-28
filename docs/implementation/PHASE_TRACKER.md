@@ -1581,3 +1581,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Tests cover both workforce kinds, missing/denied Foundation mapping, capacity failure/retry and release.
 - Combined D01–D09 acceptance [46174258615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174258615): **306 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - Synthetic adapter acceptance only. Production workforce mapping, identity/assignment persistence, role mapping approval, capability registries and operational worker supervision remain outstanding. D01/Phase 6 remain incomplete; TIA remains paused.
+
+
+### Foundation gate in integrated D01 task lifecycle (2026-11-28)
+- PR #307 merged as `b9824a36d703c7680a2f1c83f54e25a65bfbc9ad`: [integrate Foundation assignment gate into D01 task lifecycle](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/307).
+- Full integrated D01 task-cycle fixtures now apply the Foundation active identity and exact-scope role assignment gate before human/AI-agent capacity matching. Both workforce kinds complete the synthetic task cycle; a suspended agent identity is denied before capacity reservation and the task remains Draft.
+- Combined D01–D09 acceptance [46174474901](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174474901): **307 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- Synthetic in-memory test evidence only. Production identity/workforce mappings, durable assignment persistence and live capability sources remain outstanding. D01/Phase 6 remain incomplete; TIA remains paused.

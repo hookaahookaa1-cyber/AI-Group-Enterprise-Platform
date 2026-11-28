@@ -103,6 +103,8 @@ class SQLiteLearningRepository:
 
     def list_for_scope(self,record_type,scope:Scope,*,limit=250):
         if record_type not in self._MODELS: raise ValueError("Unknown learning record type")
+        if not isinstance(scope,Scope) or scope.company_id is not None or scope.business_id is not None:
+            raise ValueError("Learning reads require Group scope")
         if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=500:
             raise ValueError("limit must be an integer between 1 and 500")
         rows=self.connection.execute("""SELECT record_json FROM group_learning_records
@@ -111,6 +113,8 @@ class SQLiteLearningRepository:
         return tuple(self._deserialize(record_type,x[0]) for x in rows)
 
     def list_for_learner(self,learner_ref,scope:Scope,*,limit=250):
+        if not isinstance(scope,Scope) or scope.company_id is not None or scope.business_id is not None:
+            raise ValueError("Learning reads require Group scope")
         if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=500:
             raise ValueError("limit must be an integer between 1 and 500")
         rows=self.connection.execute("""SELECT record_json FROM group_learning_records

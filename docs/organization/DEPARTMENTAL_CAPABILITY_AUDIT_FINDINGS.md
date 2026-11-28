@@ -247,3 +247,24 @@ The correct next sequence is: governed assignment and lifecycle; explicit handof
 3. Build the Operations review interface/workflow so an authorized reviewer can accept/reject outputs and the assigned agent can complete only after acceptance.
 4. Demonstrate a complete D01 task: create → assign → execute → submit output/evidence → review → accept/reject → complete/rework, including both human and AI-agent assignment.
 5. Present the D01 package and evidence for Owner approval; no self-promotion or Foundation grants.
+
+
+## 19. D01 evidence-backed output submission tool — 2026-11-28
+
+- PR #233 merged: D01 now declares ops.task.submit_output@1.0.0, with a dedicated task.output.submit capability and Foundation permission reference. All four D01 task packages include output submission, submit-for-review and completion tool ceilings; each task's reviewer is bound to its service owner.
+- The adapter delegates to TaskOutputApplicationService, which checks the currently assigned task, task version, approved output contract and integrity-verified evidence. It cannot submit output for a different task.
+- CI: 841 tests passed.
+
+### Current boundary
+
+- D01 packages remain Draft; the new tool is not active because the approved-package binder fails closed.
+- Reviewer accept/reject is a separate authorized application-service operation. No reviewer UI or notification flow is connected.
+- Evaluation suites remain declarative; evaluation runner and persisted run/case evidence are not yet implemented.
+- Production evidence provider, durable output store, Foundation grants, runtime and deployment remain unconfigured.
+
+### Next sequence
+
+1. Implement deterministic evaluation execution and persist suite/case/run results with thresholds and evidence references.
+2. Build the reviewer interaction/workflow and verify accepted/rejected outputs can drive complete/rework transitions.
+3. Run a full D01 scenario from task creation through evidence submission, review and completion with human and AI-agent assignees.
+4. Prepare the D01 package for Owner review; do not approve manifests or issue Foundation grants autonomously.

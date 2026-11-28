@@ -1478,3 +1478,6 @@ The combined acceptance runner now includes the jurisdiction core, department-re
 - Identified 2026 amendments: VAT Law 149/2026, Unified Tax Procedures Law 150/2026, Income Tax Law 151/2026; the ETA index lists an official correction/erratum for all three. These must be read together before configuration.
 - No tax rates or rule parameters were seeded. All sources are Captured/Pending Legal Review. GAFI English guide is informational translation; Arabic text prevails. Ministry of Finance portal explicitly says the Official Gazette is the controlling legal source.
 - First legal form and actual legal/tax registration are not yet known. No Active legal entity or tax rule may be created without official registry evidence.
+
+
+D04 follow-up: LearningAssessment records also carry the Egypt-default activity jurisdiction context, and publishing an assessment is blocked while an explicit cross-border determination is pending. The D04 jurisdiction acceptance module covers KnowledgeRecord, LearningModule, LearningAssessment and LearningPath.

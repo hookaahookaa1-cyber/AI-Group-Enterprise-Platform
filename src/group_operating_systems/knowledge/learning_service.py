@@ -22,7 +22,7 @@ class LearningManagementApplicationService:
                  assignment_reviewer,repository:SQLiteLearningRepository,audit_sink,
                  transaction_context:Callable[[],object],permission_refs:dict[str,str],
                  clock:Callable[[],str]):
-        required={"module.create","module.review","module.publish","assessment.create","assessment.publish",
+        required={"module.create","module.review","module.publish","assessment.create","assessment.review","assessment.publish",
             "path.create","path.review","path.publish","assignment.create","assignment.start",
             "assessment.evaluate","assignment.verify","learning.read"}
         if not isinstance(permission_refs,dict) or set(permission_refs)!=required:
@@ -80,7 +80,7 @@ class LearningManagementApplicationService:
 
     def review_assessment(self,context,assessment_id,*,correlation_id):
         trusted=self._trusted(context); assessment=self.repository.get("assessment",assessment_id)
-        self._authorize(trusted,"assessment.publish",assessment.scope)
+        self._authorize(trusted,"assessment.review",assessment.scope)
         if assessment.status!=LearningStatus.DRAFT or trusted.principal.employee_id==assessment.created_by:
             raise LearningServiceError("Assessment requires independent review")
         if not self.content_reviewer.is_learning_reviewer(trusted.principal.employee_id,scope=assessment.scope):
@@ -240,6 +240,8 @@ class LearningManagementApplicationService:
             passed=passed,evidence_refs=evidence_refs,evaluated_by=evaluated_by,
             evaluated_at=evaluated_at)
         existing=self.repository.list_for_scope("result",assignment.scope,limit=500)
+        if len(existing)>=500:
+            raise LearningServiceError("Learning result history limit reached; complete pagination is required")
         prior=[x for x in existing if x.assignment_id==assignment_id and x.module_id==module_id]
         if any(x.passed for x in prior):
             raise LearningServiceError("A passed module assessment cannot be repeated")

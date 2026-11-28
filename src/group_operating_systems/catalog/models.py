@@ -169,6 +169,8 @@ class DepartmentTaskDefinition:
             ):
                 raise ValueError("estimated_effort_hours must be a finite positive number")
         if self.status == CatalogStatus.APPROVED:
+            if not self.required_competencies:
+                raise ValueError("Approved tasks require at least one defined competency")
             if set(competency_levels) != set(self.required_competencies):
                 raise ValueError("Approved tasks require a minimum proficiency for every required competency")
             if self.estimated_effort_hours is None:

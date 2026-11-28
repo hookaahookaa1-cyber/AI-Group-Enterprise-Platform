@@ -1,6 +1,7 @@
 """Provider-neutral composition root for the local Core Platform reference runtime."""
 from dataclasses import dataclass
 import sqlite3
+import math
 from typing import Callable, Mapping
 from .backup import SQLiteBackupManager
 from .contracts import EventContractRegistry
@@ -204,6 +205,8 @@ class PlatformRuntime:
         return self.outbox_health.check()
 
     def check_worker_health(self,*,now=None,max_age_seconds=120.0):
+        if isinstance(max_age_seconds,bool) or not isinstance(max_age_seconds,(int,float)) or not math.isfinite(max_age_seconds) or max_age_seconds<=0:
+            raise ValueError("max_age_seconds must be a positive finite number")
         self.worker_health.max_age_seconds=float(max_age_seconds)
         return self.worker_health.check(now=now)
 

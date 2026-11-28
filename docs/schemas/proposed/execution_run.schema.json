@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-group.invalid/schemas/execution-run.schema.json",
+  "title": "Agent Execution Run",
+  "description": "Proposed child execution envelope linked to an enterprise Work Item. Documentation contract only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "execution_id",
+    "work_item_id",
+    "attempt_number",
+    "agent_principal_ref",
+    "role_id",
+    "scope",
+    "correlation_id",
+    "idempotency_key",
+    "input_contract_id",
+    "input_contract_version",
+    "input_payload",
+    "output_contract_id",
+    "output_contract_version",
+    "status",
+    "created_at",
+    "deadline_at",
+    "attempt_limit"
+  ],
+  "properties": {
+    "execution_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "work_item_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt_number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "agent_principal_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_contract_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "input_payload": {
+      "type": "object"
+    },
+    "output_contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_contract_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requested_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "allowed_tool_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "prompt_package_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt_package_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_policy_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approval_policy_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "created",
+        "queued",
+        "claimed",
+        "running",
+        "succeeded",
+        "failed",
+        "needs_review",
+        "blocked",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deadline_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "started_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "attempt_limit": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "lease_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provider_usage_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "result_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "error_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "warning_codes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "group_id",
+        "company_id",
+        "business_id"
+      ],
+      "properties": {
+        "group_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "company_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "business_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -1079,3 +1079,35 @@ Latest mobile communications increment: secure Telegram Owner command gateway me
 - Owner clarified that AI workforce customization primarily means changing an existing agent's presentation (display name, preferred address, synthetic voice, language/dialect and communication persona) while retaining the same agent identity, memory/history and role assignment. This is not employee replacement or CEO succession.
 - Added a separate target HR/talent capability for future human employees: qualifications, verified skills, experience, competency evidence, training, performance, responsibilities, availability and workload.
 - Presentation editing and human competency management are design/documentation targets, not operational features. They do not alter model/tool capabilities or grant permissions.
+
+
+## Owner-directed enterprise capability audit hold — 2026-11-28
+
+- Owner directed a pause on further TIA feature expansion, Telegram/voice feature work, new external integrations and launch activity until AI Group's nine central departments have complete, bounded, testable professional operating specifications and the enterprise readiness gate is evidenced.
+- This is a sequencing/priority hold, not a rollback of previously merged work and not authorization to deploy, spend, provision production credentials or perform external actions.
+- Audit baseline: `docs/organization/DEPARTMENTAL_CAPABILITY_AUDIT.md` and `docs/organization/DEPARTMENTAL_CAPABILITY_REGISTER.md`.
+- Audit work must reconcile source responsibilities, the shared platform and AD-001..AD-073 with actual repository code/tests. Do not treat reference delivery or design approval as production operation.
+- Phase 6 / TIA resumption work is paused except for security, data-integrity, auditability, build/test reliability and audit-traceability corrections.
+- Resume requires the explicit enterprise readiness gate in the audit document and Owner acceptance. No automatic phase transition is implied.
+
+
+## Departmental operating specification progress — 2026-11-28
+
+- First-pass Department Operating Specifications have been drafted for all nine central departments under `docs/organization/departments/` (D01–D09). They preserve the approved organizational structure and distinguish department responsibilities from actual technical implementation.
+- Repository evidence reviews were included for D01 Operations, D02 Technology, D03 AI Research, D04 Knowledge, D05 Legal/Governance, D06 Finance and D09 HR. D07 Strategy and D08 Marketing were checked against the current repository tree; no dedicated department operating modules were identified in the inspected paths.
+- These documents are draft specifications only. They do not close Group Operating Systems, Phase 6 or the enterprise readiness gate. Current CI evidence and operational integration must be verified separately.
+- TIA feature expansion and Phase 6 resumption remain paused under the Owner-directed enterprise capability audit hold.
+
+
+## Department task/prompt catalogue progress — 2026-11-28
+
+- Initial task-type and prompt catalogues have been drafted for all nine departments (D01–D09), including required inputs, output expectations, tool categories, authority boundaries and acceptance scenarios.
+- A common task/agent/tool/evaluation package standard and a reconciliation note for Group `TaskRecord`, TIA `AgentTaskEnvelope/AgentTaskResult` and platform `EventEnvelope` have been added.
+- These are design artifacts only. No JSON Schema registry, runtime task-type registry, prompt deployment, tool registration, permission grant or task-schema migration was performed. Exact permission/tool IDs must be resolved against existing catalogs before activation.
+
+
+## Enterprise cross-department design baseline — 2026-11-28
+
+- Added proposed machine-readable schemas for Work Item, Agent Execution Run/Result, Task Definition, Prompt Package, Tool Manifest and Evaluation Suite under `docs/schemas/proposed/`; JSON parsing validation passed, but full schema meta-validation and runtime integration remain open.
+- Added initial task/prompt catalogues for all nine departments, a department-to-architecture traceability matrix, six cross-department acceptance scenario designs and a dependency-ordered enterprise capability roadmap.
+- No schema migrations, runtime task registries, prompt deployments, tool registrations, permission grants, production provider activation or external workflows were implemented in this documentation batch.

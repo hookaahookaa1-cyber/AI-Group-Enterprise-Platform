@@ -338,3 +338,25 @@ class MarketingApplicationService:
             saved=self.repository.create("performance",snapshot)
             self._audit(trusted,saved,"performance","campaign.performance_recorded",correlation_id)
         return saved
+
+    def list_leads(self,context,scope,*,correlation_id):
+        trusted=self._trusted(context); self._authorize(trusted,"lead.read",scope)
+        with self.transaction_context():
+            records=self.repository.list_for_scope("lead",scope,limit=500)
+            if len(records)>=500:
+                raise MarketingServiceError("Lead result limit reached; complete pagination is required")
+            self.audit_sink.record_marketing_read(principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,scope=scope,record_type="lead",
+                result_count=len(records),correlation_id=correlation_id)
+        return records
+
+    def list_campaigns(self,context,scope,*,correlation_id):
+        trusted=self._trusted(context); self._authorize(trusted,"marketing.read",scope)
+        with self.transaction_context():
+            records=self.repository.list_for_scope("campaign",scope,limit=500)
+            if len(records)>=500:
+                raise MarketingServiceError("Campaign result limit reached; complete pagination is required")
+            self.audit_sink.record_marketing_read(principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,scope=scope,record_type="campaign",
+                result_count=len(records),correlation_id=correlation_id)
+        return records

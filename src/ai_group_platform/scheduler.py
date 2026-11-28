@@ -101,6 +101,16 @@ class RecurringScheduler:
             raise ValueError("enabled must be boolean")
         return self.store.set_enabled(schedule_id, enabled)
 
+    def set_enabled_for_business(self, schedule_id: str, business_id: str, enabled: bool) -> bool:
+        """Change schedule state only when its persisted Business matches exactly."""
+        if not isinstance(schedule_id, str) or not schedule_id.strip():
+            raise ValueError("schedule_id is required")
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        if not isinstance(enabled, bool):
+            raise ValueError("enabled must be boolean")
+        return self.store.set_enabled_for_business(schedule_id, business_id, enabled)
+
     def tick(
         self, *, now: datetime | None = None, limit: int = 100,
         max_catch_up_per_schedule: int = 10,

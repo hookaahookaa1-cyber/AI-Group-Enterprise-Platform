@@ -83,6 +83,10 @@ class HRLifecycleApplicationService:
         if not self.evidence_verifier.verify_onboarding_checklist(
             record.checklist_evidence_refs,employee_id=record.employee_id,scope=record.scope):
             raise HRLifecycleServiceError("Onboarding checklist evidence is not verified")
+        for training_ref in record.required_training_refs:
+            assignment=self.records.get("training",training_ref)
+            if assignment.employee_id!=record.employee_id or assignment.scope!=record.scope:
+                raise HRLifecycleServiceError("Required training assignment does not belong to this employee and Group")
         with self.transaction_context():
             saved=self.records.create("onboarding",record)
             self._audit(trusted,saved,"onboarding","onboarding.created",correlation_id)
@@ -122,6 +126,9 @@ class HRLifecycleApplicationService:
         if not self.role_assignment_verifier.has_active_assignment(
             record.employee_id,record.role_assignment_ref,scope=record.scope):
             raise HRLifecycleServiceError("Foundation role assignment is not active")
+        if not self.access_lifecycle_verifier.verify_onboarding_access_active(
+            record.employee_id,record.role_assignment_ref,scope=record.scope):
+            raise HRLifecycleServiceError("Foundation access activation is not verified")
         profile=self._employee_profile(record.employee_id,record.scope)
         current_training={x.training_ref for x in profile.training if x.status==EvidenceStatus.VERIFIED}
         if not set(record.required_training_refs).issubset(current_training):
@@ -226,7 +233,7 @@ class HRLifecycleApplicationService:
             self._audit(trusted,saved,"training","training.assigned",correlation_id)
         return saved
 
-    def record_training_completion(self,context,assignment_id,*,completion_evidence_refs,completed_at,correlation_id):
+    def record_training_completion(self,context,assignment_id,*,completion_evidence_refs,correlation_id):
         trusted=self._trusted(context); record=self.records.get("training",assignment_id)
         self._authorize(trusted,"training.complete",record.scope)
         if record.status not in {TrainingAssignmentStatus.ASSIGNED,TrainingAssignmentStatus.IN_PROGRESS}:
@@ -235,7 +242,7 @@ class HRLifecycleApplicationService:
             employee_id=record.employee_id,course_ref=record.course_ref,scope=record.scope):
             raise HRLifecycleServiceError("Training completion evidence is not verified")
         completed=replace(record,status=TrainingAssignmentStatus.COMPLETED,
-            completion_evidence_refs=tuple(completion_evidence_refs),completed_at=completed_at,
+            completion_evidence_refs=tuple(completion_evidence_refs),completed_at=self.clock(),
             version=record.version+1)
         with self.transaction_context():
             saved=self.records.save("training",completed,expected_version=record.version)
@@ -275,6 +282,10 @@ class HRLifecycleApplicationService:
         if not self.evidence_verifier.verify_performance_evidence(record.metric_evidence_refs,
             employee_id=record.employee_id,scope=record.scope):
             raise HRLifecycleServiceError("Performance metrics require verified evidence")
+        if not self.evidence_verifier.verify_performance_review_artifacts(
+            record.findings_summary_ref,record.development_plan_ref,scope=record.scope,employee_id=record.employee_id
+        ):
+            raise HRLifecycleServiceError("Performance findings and development plan references are not verified")
         with self.transaction_context():
             saved=self.records.create("performance_review",record)
             self._audit(trusted,saved,"performance_review","performance_review.created",correlation_id)

@@ -277,3 +277,17 @@ Each department now has an initial task-type catalogue with required inputs, out
 | D09 HR/Talent | `departments/D09_HR_TASK_PROMPT_CATALOG.md` |
 
 Next required step: reconcile each task's logical inputs/outputs with versioned schemas, current runtime tool IDs, active Foundation permission definitions and integration tests before enabling any task type.
+
+
+## 8. Proposed machine-readable contracts
+
+Draft JSON Schema contracts are under `docs/schemas/proposed/`:
+- `work_item.schema.json` — enterprise Work Item.
+- `execution_run.schema.json` — child Agent Execution Run.
+- `execution_result.schema.json` — structured execution result.
+- `task_definition.schema.json` — registered department task type.
+- `prompt_package.schema.json` — versioned role/task prompt package.
+- `tool_manifest.schema.json` — composition-registered tool manifest.
+- `evaluation_suite.schema.json` — task evaluation and regression suite.
+
+These files passed JSON parsing validation in the authoring environment. They are **proposed contracts only**: no runtime schema registry, Pydantic models, migration or production validation is implemented. A full JSON Schema validator, compatibility review and Owner approval are required before code adoption.

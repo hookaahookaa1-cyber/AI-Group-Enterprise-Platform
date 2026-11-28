@@ -97,7 +97,7 @@ class TaskSLAApplicationService:
             task_id=record.task_id,scope=record.scope):
             raise SLAServiceError("Task completion evidence is not verified")
         now=datetime.fromisoformat(self.clock().replace("Z","+00:00"))
-        due=datetime.fromisoformat(record.due_at.replace("Z","+00:00"))
+        due=datetime.fromisoformat(record.due_at.replace("Z","+00:00"))+timedelta(minutes=record.paused_minutes)
         status=SLAStatus.COMPLETED_ON_TIME if now<=due else SLAStatus.COMPLETED_LATE
         updated=replace(record,status=status,completed_at=now.isoformat(),
             evidence_refs=record.evidence_refs+(completion_evidence_ref,),version=record.version+1)
@@ -126,7 +126,7 @@ class TaskSLAApplicationService:
         for item in completed:
             start=datetime.fromisoformat(item.started_at.replace("Z","+00:00"))
             end=datetime.fromisoformat(item.completed_at.replace("Z","+00:00"))
-            minutes.append(Decimal(str((end-start).total_seconds()/60)))
+            minutes.append(max(Decimal("0"), Decimal(str((end-start).total_seconds()/60))-Decimal(item.paused_minutes)))
         average=sum(minutes,Decimal("0"))/len(minutes) if minutes else Decimal("0")
         result=SLAReport("SLA-REPORT:"+service_id+":"+period_start+":"+period_end,scope,service_id,
             period_start,period_end,len(records),

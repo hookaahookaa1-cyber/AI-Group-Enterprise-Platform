@@ -85,13 +85,71 @@ class AgentCompetencyEvidence:
 
 
 @dataclass(frozen=True, slots=True)
+class AgentCapabilityEvidence:
+    capability_id: str
+    evaluation_suite_ref: str
+    evaluation_run_ref: str
+    evidence_refs: tuple[str, ...]
+    status: AgentEvidenceStatus
+    evaluated_at: str
+    expires_at: str
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "capability_id", _required(self.capability_id, "capability_id"))
+        object.__setattr__(self, "evaluation_suite_ref", _required(self.evaluation_suite_ref, "evaluation_suite_ref"))
+        object.__setattr__(self, "evaluation_run_ref", _required(self.evaluation_run_ref, "evaluation_run_ref"))
+        object.__setattr__(self, "evidence_refs", _refs(self.evidence_refs, "evidence_refs", required=True))
+        object.__setattr__(self, "status", AgentEvidenceStatus(self.status))
+        object.__setattr__(self, "evaluated_at", _timestamp(self.evaluated_at, "evaluated_at"))
+        object.__setattr__(self, "expires_at", _timestamp(self.expires_at, "expires_at"))
+        if datetime.fromisoformat(self.expires_at.replace("Z", "+00:00")) <= datetime.fromisoformat(self.evaluated_at.replace("Z", "+00:00")):
+            raise ValueError("Capability evidence expiry must be after evaluation")
+
+    def is_currently_verified(self, *, now: datetime) -> bool:
+        return (
+            self.status == AgentEvidenceStatus.VERIFIED
+            and datetime.fromisoformat(self.expires_at.replace("Z", "+00:00")) > now
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class AgentToolEvidence:
+    tool_ref: str
+    evaluation_suite_ref: str
+    evaluation_run_ref: str
+    evidence_refs: tuple[str, ...]
+    status: AgentEvidenceStatus
+    evaluated_at: str
+    expires_at: str
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "tool_ref", _required(self.tool_ref, "tool_ref"))
+        if "@" not in self.tool_ref:
+            raise ValueError("Agent tool evidence must identify an exact tool_id@version")
+        object.__setattr__(self, "evaluation_suite_ref", _required(self.evaluation_suite_ref, "evaluation_suite_ref"))
+        object.__setattr__(self, "evaluation_run_ref", _required(self.evaluation_run_ref, "evaluation_run_ref"))
+        object.__setattr__(self, "evidence_refs", _refs(self.evidence_refs, "evidence_refs", required=True))
+        object.__setattr__(self, "status", AgentEvidenceStatus(self.status))
+        object.__setattr__(self, "evaluated_at", _timestamp(self.evaluated_at, "evaluated_at"))
+        object.__setattr__(self, "expires_at", _timestamp(self.expires_at, "expires_at"))
+        if datetime.fromisoformat(self.expires_at.replace("Z", "+00:00")) <= datetime.fromisoformat(self.evaluated_at.replace("Z", "+00:00")):
+            raise ValueError("Tool evidence expiry must be after evaluation")
+
+    def is_currently_verified(self, *, now: datetime) -> bool:
+        return (
+            self.status == AgentEvidenceStatus.VERIFIED
+            and datetime.fromisoformat(self.expires_at.replace("Z", "+00:00")) > now
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class AgentCapabilityProfile:
     employee_id: str
     principal_ref: str
     scope: Scope
     status: AgentCapabilityStatus
-    capability_ids: tuple[str, ...]
-    allowed_tool_refs: tuple[str, ...]
+    capability_evidence: tuple[AgentCapabilityEvidence, ...]
+    tool_evidence: tuple[AgentToolEvidence, ...]
     competencies: tuple[AgentCompetencyEvidence, ...]
     supported_locales: tuple[str, ...]
     max_concurrent_tasks: int
@@ -106,17 +164,22 @@ class AgentCapabilityProfile:
         if not isinstance(self.scope, Scope) or self.scope.company_id is not None or self.scope.business_id is not None:
             raise ValueError("Agent capability profiles must use Group scope")
         object.__setattr__(self, "status", AgentCapabilityStatus(self.status))
-        object.__setattr__(self, "capability_ids", _refs(self.capability_ids, "capability_ids", required=True))
-        object.__setattr__(self, "allowed_tool_refs", _refs(self.allowed_tool_refs, "allowed_tool_refs"))
-        for tool_ref in self.allowed_tool_refs:
-            if "@" not in tool_ref:
-                raise ValueError("Agent tool capability references must use exact tool_id@version form")
         object.__setattr__(self, "supported_locales", _refs(self.supported_locales, "supported_locales"))
-        if not isinstance(self.competencies, tuple) or any(
-            not isinstance(item, AgentCompetencyEvidence) for item in self.competencies
+        for name, expected_type in (
+            ("capability_evidence", AgentCapabilityEvidence),
+            ("tool_evidence", AgentToolEvidence),
+            ("competencies", AgentCompetencyEvidence),
         ):
-            raise TypeError("competencies must be a tuple of AgentCompetencyEvidence")
+            values = getattr(self, name)
+            if not isinstance(values, tuple) or any(not isinstance(item, expected_type) for item in values):
+                raise TypeError(f"{name} must be a tuple of {expected_type.__name__}")
+        capability_ids = [item.capability_id for item in self.capability_evidence]
+        tool_refs = [item.tool_ref for item in self.tool_evidence]
         competency_ids = [item.competency_id for item in self.competencies]
+        if len(set(capability_ids)) != len(capability_ids):
+            raise ValueError("Agent capability profile cannot contain duplicate capability evidence")
+        if len(set(tool_refs)) != len(tool_refs):
+            raise ValueError("Agent capability profile cannot contain duplicate tool evidence")
         if len(set(competency_ids)) != len(competency_ids):
             raise ValueError("Agent capability profile cannot contain duplicate competency records")
         if isinstance(self.max_concurrent_tasks, bool) or not isinstance(self.max_concurrent_tasks, int) or self.max_concurrent_tasks < 1:

@@ -184,6 +184,33 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
         self.assertEqual(self.guard.calls, 0)
 
 
+    def test_schedule_status_read_is_authorized_and_business_scoped(self):
+        self.service.set_schedule_enabled(
+            self.request, "SCH-1", "BUS-1", enabled=True,
+            reason_code="STATUS_READ_TEST", idempotency_key="status-read",
+        )
+        status = self.service.get_schedule_status(self.request, "SCH-1", "BUS-1")
+        self.assertEqual(status.schedule_id, "SCH-1")
+        self.assertEqual(status.business_id, "BUS-1")
+        self.assertTrue(status.enabled)
+        self.assertEqual(status.interval_seconds, 300)
+        self.assertIsNone(self.service.get_schedule_status(
+            self.request, "SCH-1", "BUS-2",
+        ))
+        self.assertEqual(self.access.calls[-2:], [
+            ("EMP-TRUSTED", "platform.schedule.audit.read", "BUS-1"),
+            ("EMP-TRUSTED", "platform.schedule.audit.read", "BUS-2"),
+        ])
+
+    def test_schedule_status_denial_prevents_store_read(self):
+        self.access.deny = True
+        with self.assertRaises(AccessDeniedError):
+            self.service.get_schedule_status(self.request, "SCH-1", "BUS-1")
+        self.assertEqual(self.guard.calls, 1)
+        self.assertEqual(self.access.calls, [
+            ("EMP-TRUSTED", "platform.schedule.audit.read", "BUS-1"),
+        ])
+
     def test_schedule_control_history_is_authorized_bounded_and_business_scoped(self):
         self.service.set_schedule_enabled(
             self.request, "SCH-1", "BUS-1", enabled=True,

@@ -4,6 +4,7 @@ from dataclasses import replace
 from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
+from group_operating_systems.jurisdiction import JurisdictionContextError
 from .models import (
     StrategicObjective,ObjectiveStatus,OpportunityRecord,OpportunityStage,
     MarketSizingAssessment,AssessmentStatus,BusinessCase,OpportunityRevenueEvidence,
@@ -96,6 +97,8 @@ class StrategyApplicationService:
         opportunity=self.repository.get("opportunity",assessment.opportunity_id)
         if opportunity.scope!=assessment.scope:
             raise StrategyServiceError("Market sizing opportunity scope mismatch")
+        if opportunity.jurisdiction_context!=assessment.jurisdiction_context:
+            raise StrategyServiceError("Market sizing must preserve the opportunity activity jurisdiction context")
         if not self.evidence_verifier.verify_market_sizing_sources(
             assessment.evidence_refs,scope=assessment.scope,opportunity_id=assessment.opportunity_id
         ):
@@ -127,6 +130,8 @@ class StrategyApplicationService:
         sizing=self.repository.get("market_sizing",market_sizing_ref)
         if opportunity.scope!=case.scope or sizing.scope!=case.scope or sizing.opportunity_id!=case.opportunity_id:
             raise StrategyServiceError("Business case, opportunity and market sizing scope must match")
+        if opportunity.jurisdiction_context!=case.jurisdiction_context or sizing.jurisdiction_context!=case.jurisdiction_context:
+            raise StrategyServiceError("Business case, opportunity and market sizing must share the same activity jurisdiction context")
         if sizing.status!=AssessmentStatus.REVIEWED:
             raise StrategyServiceError("Business case requires independently reviewed market sizing")
         if not self.evidence_verifier.verify_business_case_evidence(
@@ -187,6 +192,12 @@ class StrategyApplicationService:
         trusted=self._trusted(context); opportunity=self.repository.get("opportunity",opportunity_id)
         self._authorize(trusted,"opportunity.advance",opportunity.scope)
         target=OpportunityStage(target_stage)
+        if target in {OpportunityStage.QUALIFIED,OpportunityStage.BUSINESS_CASE,OpportunityStage.OWNER_REVIEW,
+                      OpportunityStage.APPROVED,OpportunityStage.ACTIVE,OpportunityStage.WON}:
+            try:
+                opportunity.jurisdiction_context.require_determined()
+            except JurisdictionContextError as exc:
+                raise StrategyServiceError("Cross-border activity must be determined before qualification or commercial progression") from exc
         allowed={
             OpportunityStage.DISCOVERED:{OpportunityStage.RESEARCH,OpportunityStage.REJECTED},
             OpportunityStage.RESEARCH:{OpportunityStage.QUALIFIED,OpportunityStage.REJECTED},
@@ -258,6 +269,13 @@ class StrategyApplicationService:
         opportunity=self.repository.get("opportunity",record.opportunity_id)
         if opportunity.scope!=record.scope or opportunity.currency!=record.currency:
             raise StrategyServiceError("Revenue evidence must match exact opportunity scope and currency")
+        if opportunity.jurisdiction_context!=record.jurisdiction_context:
+            raise StrategyServiceError("Revenue evidence must preserve the opportunity activity jurisdiction context")
+        if record.stage in {RevenueStage.CONTRACTED,RevenueStage.INVOICED,RevenueStage.COLLECTED}:
+            try:
+                record.jurisdiction_context.require_determined()
+            except JurisdictionContextError as exc:
+                raise StrategyServiceError("Cross-border jurisdiction review is required before revenue evidence is recorded") from exc
         if opportunity.stage in {OpportunityStage.LOST,OpportunityStage.REJECTED}:
             raise StrategyServiceError("Closed-lost/rejected opportunities cannot receive revenue evidence")
         if record.stage==RevenueStage.CONTRACTED and opportunity.stage not in {OpportunityStage.APPROVED,OpportunityStage.ACTIVE,OpportunityStage.WON}:

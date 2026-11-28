@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
 class TaxRuleStatus(StrEnum):
@@ -41,6 +42,7 @@ class TaxRuleEvidence:
     reviewed_at: str | None = None
     version: int = 1
     approval_ref: str | None = None
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
         required=("rule_id","jurisdiction_code","legal_entity_ref","tax_registration_ref",
@@ -62,6 +64,12 @@ class TaxRuleEvidence:
                 raise ValueError(f"{date_field} must be a non-empty timestamp/date")
         if self.effective_to and self.effective_to < self.effective_from:
             raise ValueError("Tax rule effective period is invalid")
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid activity jurisdiction context is required")
+        if not context.allows_jurisdiction(self.jurisdiction_code):
+            raise ValueError("Tax rule jurisdiction is outside the activity jurisdiction context")
+        object.__setattr__(self, "jurisdiction_context", context)
         object.__setattr__(self,"status",TaxRuleStatus(self.status))
         if self.version < 1: raise ValueError("Tax rule version must be positive")
         if self.status in {TaxRuleStatus.REVIEWED,TaxRuleStatus.ACTIVE} and not all((self.reviewed_by,self.reviewed_at)):

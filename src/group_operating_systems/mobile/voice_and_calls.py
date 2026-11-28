@@ -196,16 +196,13 @@ class CallRequest:
     call_id: str
     initiator_ref: str
     recipient_ref: str
-    owner_ref: str
-    ceo_ref: str
     business_id: str
     requested_at: str
     reason: str
 
     def __post_init__(self) -> None:
         for field_name in (
-            "call_id", "initiator_ref", "recipient_ref", "owner_ref",
-            "ceo_ref", "business_id", "requested_at", "reason",
+            "call_id", "initiator_ref", "recipient_ref", "business_id", "requested_at", "reason",
         ):
             value = getattr(self, field_name)
             if not isinstance(value, str) or not value.strip():
@@ -215,16 +212,26 @@ class CallRequest:
 
 
 class OwnerCallPolicy:
-    """Owner may call scoped colleagues; only the configured CEO may call the Owner."""
+    """Owner may call scoped colleagues; only the configured CEO may call the Owner.
+
+    Owner/CEO references are provisioned configuration, never values supplied by
+    a client or call request. The initiator reference must come from trusted auth.
+    """
+
+    def __init__(self, *, owner_ref: str, ceo_ref: str) -> None:
+        if not owner_ref.strip() or not ceo_ref.strip() or owner_ref == ceo_ref:
+            raise ValueError("Distinct Owner and CEO principal references are required")
+        self.owner_ref = owner_ref
+        self.ceo_ref = ceo_ref
 
     def authorize(self, request: CallRequest, *, recipient_is_active_and_in_scope: bool) -> None:
         if not recipient_is_active_and_in_scope:
             raise CallAuthorizationDenied("The recipient is inactive or outside the authorized Business scope")
-        if request.recipient_ref == request.owner_ref:
-            if request.initiator_ref != request.ceo_ref:
+        if request.recipient_ref == self.owner_ref:
+            if request.initiator_ref != self.ceo_ref:
                 raise CallAuthorizationDenied("Only the designated CEO may initiate an incoming call to the Owner")
             return
-        if request.initiator_ref == request.owner_ref:
+        if request.initiator_ref == self.owner_ref:
             return
         raise CallAuthorizationDenied("Only the Owner may initiate calls to other internal participants")
 

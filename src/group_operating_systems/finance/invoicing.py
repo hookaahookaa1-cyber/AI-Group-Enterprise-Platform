@@ -84,6 +84,10 @@ class InvoiceRecord:
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext):
+            raise ValueError("Invoice activity jurisdiction context is required")
+        if not self.jurisdiction_context.allows_jurisdiction(self.jurisdiction_code):
+            raise JurisdictionContextError("Invoice jurisdiction must be included in its explicit activity context")
         object.__setattr__(self,"kind",InvoiceKind(self.kind))
         object.__setattr__(self,"status",InvoiceStatus(self.status))
         if len(self.currency)!=3 or self.currency.upper()!=self.currency or not self.currency.isalpha():

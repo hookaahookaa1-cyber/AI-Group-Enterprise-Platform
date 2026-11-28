@@ -193,8 +193,8 @@ class LearningManagementApplicationService:
     def record_assessment_result(self,context,assignment_id,module_id,*,evaluation_run_ref,correlation_id):
         trusted=self._trusted(context); assignment=self.repository.get("assignment",assignment_id)
         self._authorize(trusted,"assessment.evaluate",assignment.scope)
-        if assignment.status not in {LearningAssignmentStatus.ASSIGNED,LearningAssignmentStatus.IN_PROGRESS}:
-            raise LearningServiceError("Learning assignment is not open for assessment")
+        if assignment.status!=LearningAssignmentStatus.IN_PROGRESS:
+            raise LearningServiceError("Learner must start the assignment before assessment")
         if trusted.principal.employee_id!=assignment.learner_ref and trusted.principal.principal_id!=assignment.learner_ref:
             raise LearningServiceError("Only the assigned learner may submit an assessment run")
         path=self.repository.get("path",assignment.path_ref)
@@ -226,14 +226,19 @@ class LearningManagementApplicationService:
             passed=passed,evidence_refs=evidence_refs,evaluated_by=evaluated_by,
             evaluated_at=evaluated_at)
         existing=self.repository.list_for_scope("result",assignment.scope,limit=500)
-        if any(x.assignment_id==assignment_id and x.module_id==module_id for x in existing):
-            raise LearningServiceError("An assessment result already exists for this module assignment")
+        prior=[x for x in existing if x.assignment_id==assignment_id and x.module_id==module_id]
+        if any(x.passed for x in prior):
+            raise LearningServiceError("A passed module assessment cannot be repeated")
+        if len(prior)>=assessment.max_attempts:
+            raise LearningServiceError("Maximum assessment attempts have been reached")
         with self.transaction_context():
             saved=self.repository.create("result",result)
             self._audit(trusted,saved,"result","assessment.result_recorded",correlation_id)
             all_results=self.repository.list_for_scope("result",assignment.scope,limit=500)
-            module_results={x.module_id:x for x in all_results if x.assignment_id==assignment_id}
-            if all(ref in module_results and module_results[ref].passed for ref in path.module_refs):
+            module_results={ref:next((x for x in reversed(all_results)
+                if x.assignment_id==assignment_id and x.module_id==ref and x.passed),None)
+                for ref in path.module_refs}
+            if all(module_results[ref] is not None for ref in path.module_refs):
                 completed=replace(assignment,status=LearningAssignmentStatus.COMPLETED,
                     completed_at=self.clock(),completion_result_refs=tuple(module_results[x].result_id for x in path.module_refs),
                     version=assignment.version+1)

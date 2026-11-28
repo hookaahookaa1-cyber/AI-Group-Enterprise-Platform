@@ -56,8 +56,11 @@ class FinanceControlRecord:
     version: int = 1
     history: tuple[FinanceTransitionRecord, ...] = field(default_factory=tuple)
     cost_center_ref: str | None = None
+    jurisdiction_context: ActivityJurisdictionContext = field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self) -> None:
+        if not isinstance(self.jurisdiction_context, ActivityJurisdictionContext):
+            raise ValueError("Finance activity jurisdiction context is required")
         for name in ("record_id", "description", "created_by", "category", "currency"):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():

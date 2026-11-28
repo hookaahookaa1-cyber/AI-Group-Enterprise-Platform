@@ -40,7 +40,7 @@ NOW = datetime(2026, 11, 28, 10, 0, tzinfo=timezone.utc)
 NOW_ISO = "2026-11-28T10:00:00+00:00"
 
 
-def profile(*, employee_id="EMP-101", available_hours=40, allocated_hours=8, competencies=None, qualifications=None, conflicts=()):
+def profile(*, employee_id="EMP-101", available_hours=40, allocated_hours=8, competencies=None, qualifications=None, experience=None, conflicts=()):
     return HumanTalentProfile(
         employee_id=employee_id,
         scope=Scope("GROUP-001"),
@@ -69,7 +69,7 @@ def profile(*, employee_id="EMP-101", available_hours=40, allocated_hours=8, com
                 expires_at="2027-10-01T00:00:00+00:00",
             ),
         ),
-        experience=(
+        experience=experience if experience is not None else (
             ExperienceEvidence(
                 domain_id="industrial_market",
                 months=36,
@@ -398,6 +398,47 @@ class HumanTalentRegistryTests(unittest.TestCase):
             low_capacity, task_definition(), Scope("GROUP-001"), now=NOW,
         )
         self.assertIn("insufficient_available_capacity", decision.reason_codes)
+
+    def test_matching_rejects_expired_verified_experience(self):
+        expired = profile(experience=(
+            ExperienceEvidence(
+                domain_id="industrial_market",
+                months=60,
+                status=EvidenceStatus.VERIFIED,
+                evidence_refs=("evidence://experience/old",),
+                verified_by="EMP-HR-001",
+                verified_at="2024-01-01T00:00:00+00:00",
+                expires_at="2026-11-27T00:00:00+00:00",
+            ),
+        ))
+        decision = TalentMatchingEngine().evaluate(
+            expired, task_definition(), Scope("GROUP-001"), now=NOW,
+        )
+        self.assertFalse(decision.eligible)
+        self.assertIn("verified_experience_gap", decision.reason_codes)
+
+    def test_matching_reservation_fails_on_concurrent_capacity_consumption(self):
+        self.repository.reserve_capacity(
+            employee_id="EMP-101", task_id="TASK-OTHER-RESERVED",
+            scope=Scope("GROUP-001"), effort_hours=28, updated_at=NOW_ISO,
+        )
+        verifier = HumanTalentAssigneeVerifier(
+            principal_resolver=PrincipalResolver(),
+            assignment_verifier=ActiveAssignmentVerifier(),
+            profile_repository=self.repository,
+            profile_access_authorizer=MatchAccessAuthorizer(),
+            matching_engine=TalentMatchingEngine(),
+            audit_sink=MatchAudit(),
+            clock=lambda: NOW,
+        )
+        with self.assertRaises(AssigneeIneligible) as caught:
+            verifier.resolve_eligible_assignee(
+                "principal:employee-101",
+                package=SimpleNamespace(task=task_definition()),
+                scope=Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001"),
+                task_id="TASK-ASSIGN-RACE",
+            )
+        self.assertIn("capacity_reservation_failed", caught.exception.reason_codes)
 
     def test_human_assignee_verifier_checks_foundation_and_reserves_capacity(self):
         verifier = HumanTalentAssigneeVerifier(

@@ -1722,3 +1722,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - The authorized command now requires a verified request context, derives the actor from the trusted principal, checks `platform.schedule.manage` for the requested Business, and updates only when both schedule ID and persisted Business ID match in one conditional store operation. Denied requests and cross-Business mismatches do not mutate schedule state.
 - Combined D01–D09 acceptance [46197910954](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46197910954): **331 tests passed, 0 failures, 0 errors, 0 skipped** across the enterprise acceptance runner.
 - This is SQLite/reference authorization only. It does not provision permission catalogue entries, role mappings, grants, Owner approvals, production identity integration, or a production scheduler. No schedule was enabled. D01/Phase 6 remain incomplete; TIA remains paused.
+
+
+## Audited, idempotent SLA schedule state changes — verified increment (2026-11-29)
+- PR #345 merged as `709c64986e091eef395987b76b82478eac09cd7f`: [audited idempotent schedule controls](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/345).
+- Schedule enable/disable now requires a reason code and idempotency key. The SQLite reference store atomically commits the exact-Business state update with an action ledger containing trusted actor, target state, reason, timestamp and request digest. Exact replay returns the prior outcome; reuse of a key for a different request is rejected. Audit persistence failure rolls back the state change.
+- Combined D01–D09 acceptance [46198121587](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198121587): **335 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Reference-only SQLite evidence. Production audit durability, permission/grant provisioning, production authentication, scheduler supervision and multi-process recovery remain open. No schedule was enabled; TIA remains paused.

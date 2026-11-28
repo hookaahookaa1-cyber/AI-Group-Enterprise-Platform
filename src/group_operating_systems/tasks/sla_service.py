@@ -106,6 +106,18 @@ class TaskSLAApplicationService:
             self._audit(trusted,saved,"sla.completed",correlation_id)
         return saved
 
+    def due_queue(self,context,scope,service_id,*,correlation_id):
+        """Read-only, exact-scope queue; due items are not auto-declared breached."""
+        trusted=self._trusted(context); self._authorize(trusted,"sla.report.read",scope)
+        now=datetime.fromisoformat(self.clock().replace("Z","+00:00"))
+        if now.tzinfo is None: raise SLAServiceError("SLA clock must be timezone-aware")
+        records=self.repository.list_due_for_service(scope,service_id,as_of=now.isoformat())
+        self.audit_sink.record_sla_report_read(principal_id=trusted.principal.principal_id,
+            employee_id=trusted.principal.employee_id,scope=scope,service_id=service_id,
+            period_start=now.date().isoformat(),period_end=now.date().isoformat(),
+            correlation_id=correlation_id)
+        return records
+
     def report(self,context,scope,service_id,*,period_start,period_end,correlation_id):
         trusted=self._trusted(context); self._authorize(trusted,"sla.report.read",scope)
         records=self.repository.list_for_service(scope,service_id,period_start=period_start,period_end=period_end)
@@ -121,7 +133,8 @@ class TaskSLAApplicationService:
             sum(x.status==SLAStatus.COMPLETED_ON_TIME for x in records),
             sum(x.status==SLAStatus.COMPLETED_LATE for x in records),
             sum(x.status==SLAStatus.BREACHED and not x.completed_at for x in records),
-            average,tuple(x.sla_id for x in records),self.clock())
+            average,tuple(x.sla_id for x in records),self.clock(),
+            sum(x.status==SLAStatus.ON_TRACK and datetime.fromisoformat(x.due_at.replace("Z","+00:00"))<=datetime.fromisoformat(self.clock().replace("Z","+00:00")) for x in records))
         self.audit_sink.record_sla_report_read(principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,scope=scope,service_id=service_id,
             period_start=period_start,period_end=period_end,correlation_id=correlation_id)

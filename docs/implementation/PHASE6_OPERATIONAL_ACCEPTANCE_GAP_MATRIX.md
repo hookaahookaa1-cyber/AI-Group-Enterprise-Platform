@@ -175,3 +175,10 @@ PR #295 merged as `66b23761d531ead7ffe6fb5b100f8805fdb96dca`. Combined CI [46169
 ## D01 SLA incident outbox worker — verified increment (2026-11-28)
 
 PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169995305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46169995305) passed **287/287** enterprise tests. A bounded callable worker now claims confirmed-SLA-breach events, delegates to the incident handler, acknowledges successes, retries failures with bounded backoff and dead-letters exhausted attempts. The worker is not scheduled, deployed or supervised. Remaining: production broker/worker deployment and supervision, dead-letter alerting/operator replay, internal notification delivery, incident response workflow, full failure/recovery matrix and complete D01 acceptance.
+
+
+## D01 SLA incident dead-letter operator controls (2026-11-28)
+- PR #297 merged: [governed SLA incident dead-letter inspection/replay](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/297), commit `48ed0ae5bb9be74842b8c8c821adf4d124b3c2a7`.
+- Exact-scope permission-gated listing; metadata only. Manual replay is limited to the verified SLA breach v1 event, requires reason/correlation, preserves event ID for inbox deduplication, records actor and action atomically, and allows at most two operator replays.
+- Workflow [46170440876](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46170440876): 291/291 pass, 0 failures/errors/skips.
+- Open: operational alerting, operator interface, production identity/permissions, durable production broker, worker scheduling/supervision, and full failure/recovery matrix. No production activation or external messages.

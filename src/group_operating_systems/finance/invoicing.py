@@ -76,6 +76,7 @@ class InvoiceRecord:
     journal_ref:str|None=None
     settled_amount:Decimal=Decimal("0")
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("invoice_id","legal_entity_ref","jurisdiction_code","counterparty_ref",

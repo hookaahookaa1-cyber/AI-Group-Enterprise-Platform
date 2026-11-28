@@ -1547,3 +1547,11 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Replay preserves event ID for transactional inbox deduplication, resets delivery attempts only after explicit authorization, records actor/reason/time/replay count atomically, and caps operator replays at two.
 - Combined acceptance workflow [46170440876](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46170440876): **291 passed, 0 failures, 0 errors, 0 skipped** across 52 modules.
 - Reference SQLite implementation only. Production worker/scheduler, operator UI, alerting and full recovery matrix remain open; Phase 6 remains in progress and TIA remains paused.
+
+
+### D01 internal notification inbox and incident lifecycle (2026-11-28)
+- PR #299 merged as `34e198720281bbb602de0623ae933b99d04fd658`: [D01 internal notification inbox and incident lifecycle controls](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/299).
+- SLA incident creation now atomically creates a D01 Operations role-queue notification with the incident inbox marker. Notifications are exact Business-scope records; role inbox reads require role-membership verification; personal inbox reads are restricted to the authenticated employee.
+- Notification lifecycle: NEW → ACKNOWLEDGED → RESOLVED, with trusted identity, exact-scope permissions, reason codes, optimistic version checks, idempotency keys and action history. Incident lifecycle operations are permission-gated and preserve incident event history.
+- Combined acceptance [46172888701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46172888701): **295 passed, 0 failures, 0 errors, 0 skipped** across 53 modules.
+- SQLite reference only; no production role membership, personal assignment, delivery provider, worker/scheduler or external notification is active. D01 and Phase 6 remain incomplete; TIA remains paused.

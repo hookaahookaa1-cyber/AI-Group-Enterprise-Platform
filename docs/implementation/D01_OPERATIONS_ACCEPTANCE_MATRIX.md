@@ -177,3 +177,11 @@ D01 is eligible for Owner review only when:
 - The adapter decorates either workforce capability verifier; the composite router continues to keep human HR and AI-agent capability records separate. Failed Foundation checks never call the capacity verifier. Capacity errors remain retryable and release is delegated to the same capability verifier.
 - Combined D01–D09 workflow [46174258615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174258615): **306 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - This proves adapter behavior with synthetic tests only. Production workforce mapping callbacks, live identity/assignment persistence, role mapping approval and actual capability registries remain unconnected. No workforce records or grants were provisioned; D01/Phase 6 remain incomplete.
+
+
+## Foundation gate integrated into D01 task lifecycle — verified increment (2026-11-28)
+- PR #307 merged: [integrate Foundation assignment gate into D01 task lifecycle](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/307), merge commit `b9824a36d703c7680a2f1c83f54e25a65bfbc9ad`.
+- The integrated D01 lifecycle fixture now uses the Foundation active identity/assignment verifier before the human/AI-agent capability verifier. Full synthetic human and AI-agent task cycles pass through task creation, assignment, execution, output, review and completion.
+- A suspended Foundation agent identity is rejected before capability matching and leaves no capacity reservation.
+- Combined workflow [46174474901](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174474901): **307 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- This remains synthetic in-memory acceptance. Production workforce mapping, identity/assignment persistence and capability registries are not connected. D01/Phase 6 remain incomplete.

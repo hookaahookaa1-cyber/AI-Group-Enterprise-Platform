@@ -215,3 +215,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Synthetic tests cover both principal kinds, fail-closed Foundation denial, missing mappings, capacity failure/retry and release.
 - Combined workflow [46174258615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174258615): **306/306 pass**, 0 failures/errors/skips.
 - Remaining: wire trusted production employee/agent-to-Foundation mappings and approved role mappings; connect durable Foundation identity/assignment and actual human/agent capability registries; complete full task assignment/handoff/recovery/isolation acceptance; deploy/supervise operational workers only after approval. Synthetic CI does not establish live staffing or production readiness. TIA remains paused.
+
+
+## Foundation identity gate in integrated D01 task lifecycle — verified increment (2026-11-28)
+- PR #307 merged: [integrate Foundation assignment gate into D01 task lifecycle](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/307), merge commit `b9824a36d703c7680a2f1c83f54e25a65bfbc9ad`.
+- Full integrated task-cycle tests now exercise human and AI-agent assignments through the Foundation active identity + exact-scope role-assignment gate. A suspended identity is rejected before capability matching; no capacity is reserved and the task remains Draft.
+- Combined workflow [46174474901](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174474901): **307/307 passed**, 0 failures/errors/skips.
+- The integrated scenario is synthetic and in-memory. Production workforce/identity providers, approved role mapping, durable persistence, live agent runtime and worker supervision remain open. D01 and Phase 6 are not operationally accepted; TIA remains paused.

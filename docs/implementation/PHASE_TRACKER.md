@@ -1778,3 +1778,11 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - The unified runtime readiness snapshot now includes outbox, scheduler and durable worker heartbeat. A newly initialized worker with no completed cycle reports `WORKER_NOT_RUN` and keeps combined readiness degraded; a successful cycle followed by a fresh heartbeat allows readiness to become healthy. Heartbeat-store unavailability/invalid state fails closed.
 - Combined D01–D09 acceptance [46199688143](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199688143): **388 tests passed, 0 failures, 0 errors, 0 skipped**.
 - This remains a SQLite/reference readiness check. It does not prove external process liveness or supply supervision, restart, alert delivery or production deployment. Phase 6 remains incomplete; TIA remains paused.
+
+
+## D01 real Operations adapters through Group Tool Broker — verified increment (2026-11-29)
+- PR #361 merged as `734afe0057df024ea7393920f90c0f52ff65000d`: [all 18 real D01 adapters through Broker](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/361).
+- Added a single acceptance matrix invoking all 18 approved exact-version D01 manifests through the actual `OperationsToolAdapter` builder and `GroupToolBroker`, with task-definition-derived allowlists and the actual Operations input/output contract validator. It covers task read/draft/lifecycle/output, handoff read/propose/decide/escalate, service catalogue and workload report.
+- Each invocation verifies tool/version/output-contract binding, one authorization call and paired started/completed audit events.
+- Combined D01–D09 acceptance [46199968756](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199968756): **389 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Adapter/application service fixtures, synthetic identity/authorization/audit and SQLite invocation ledger only. This closes a reference integration-test coverage gap, not live Foundation/provider deployment or production operations. Phase 6 remains incomplete; TIA remains paused.

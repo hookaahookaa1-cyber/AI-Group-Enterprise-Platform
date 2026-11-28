@@ -52,3 +52,8 @@ New legal, finance, procurement, sales, marketing, HR, technology, research and 
 - source evidence, reviewer, decision and approval references for any country-specific legal/tax determination.
 
 The implementation must reject an unreviewed attempt to activate country-specific tax rules or legal obligations without verified entity/registration and official evidence.
+
+
+## Official source register
+
+The Egyptian legal, tax and incorporation source inventory is maintained in `docs/governance/EGYPT_LEGAL_TAX_SOURCE_REGISTER_2026-11-28.md`. All entries remain pending qualified legal/tax review and Owner approval; no tax rules are activated by this policy.

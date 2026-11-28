@@ -323,4 +323,36 @@ class FoundationActiveWorkforceAssignmentVerifierTests(unittest.TestCase):
         ))
 
 
+
+class NotificationIdempotencyMigrationTests(unittest.TestCase):
+    def test_existing_action_ledger_is_migrated_without_losing_history(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            db.execute("""CREATE TABLE platform_internal_notification_actions (
+                action_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                notification_id TEXT NOT NULL,
+                idempotency_key TEXT NOT NULL,
+                actor_employee_id TEXT NOT NULL,
+                action TEXT NOT NULL,
+                reason_code TEXT NOT NULL,
+                occurred_at TEXT NOT NULL,
+                resulting_version INTEGER NOT NULL,
+                UNIQUE(notification_id,idempotency_key)
+            )""")
+            db.execute("""INSERT INTO platform_internal_notification_actions
+                (notification_id,idempotency_key,actor_employee_id,action,reason_code,occurred_at,resulting_version)
+                VALUES ('NTF-1','key-1','EMP-OPS','ACKNOWLEDGED','REVIEWED',
+                        '2026-11-28T10:00:00+00:00',2)""")
+            SQLiteInternalNotificationInbox(db)
+            columns = {row[1] for row in db.execute(
+                "PRAGMA table_info(platform_internal_notification_actions)"
+            ).fetchall()}
+            self.assertIn("request_digest", columns)
+            row = db.execute("""SELECT actor_employee_id,action,reason_code,resulting_version,
+                request_digest FROM platform_internal_notification_actions WHERE idempotency_key='key-1'""").fetchone()
+            self.assertEqual(row, ("EMP-OPS","ACKNOWLEDGED","REVIEWED",2,None))
+        finally:
+            db.close()
+
+
 if __name__=="__main__": unittest.main()

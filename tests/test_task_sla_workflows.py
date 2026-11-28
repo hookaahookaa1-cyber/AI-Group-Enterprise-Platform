@@ -97,6 +97,31 @@ class SLAOperatingAcceptanceTests(unittest.TestCase):
                 task_id="TASK-002",service_id="UNKNOWN",priority="normal",
                 scope=self.scope,correlation_id="s6")
 
+    def test_due_queue_is_exact_scope_read_only_and_does_not_auto_breach(self):
+        self.prepare_profile()
+        record=self.service.start_task(_actor("EMP-OPS","p-ops"),sla_id="SLA-DUE",
+            task_id="TASK-DUE",service_id="OPS-SVC-001",priority="normal",
+            scope=self.scope,correlation_id="due-start")
+        self.now="2026-11-28T11:05:00+00:00"
+        queue=self.service.due_queue(_actor("EMP-OWNER","p-owner"),self.scope,
+            "OPS-SVC-001",correlation_id="due-read")
+        self.assertEqual(tuple(x.sla_id for x in queue),("SLA-DUE",))
+        self.assertEqual(self.repo.get_record("SLA-DUE").status,SLAStatus.ON_TRACK)
+        report=self.service.report(_actor("EMP-OWNER","p-owner"),self.scope,"OPS-SVC-001",
+            period_start="2026-11-28",period_end="2026-11-28",correlation_id="due-report")
+        self.assertEqual(report.overdue_unconfirmed,1)
+        self.assertEqual(report.open_breaches,0)
+
+    def test_due_queue_does_not_return_another_business_scope(self):
+        self.prepare_profile()
+        self.service.start_task(_actor("EMP-OPS","p-ops"),sla_id="SLA-OWN",
+            task_id="TASK-OWN",service_id="OPS-SVC-001",priority="normal",
+            scope=self.scope,correlation_id="scope-start")
+        other=Scope("GROUP-001",company_id="COMP-001",business_id="BUS-002")
+        self.now="2026-11-28T12:05:00+00:00"
+        self.assertEqual(self.service.due_queue(_actor("EMP-OWNER","p-owner"),other,
+            "OPS-SVC-001",correlation_id="scope-read"),())
+
 
 if __name__=="__main__":
     unittest.main()

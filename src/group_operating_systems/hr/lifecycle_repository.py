@@ -23,10 +23,10 @@ class SQLiteHRLifecycleRepository:
     _STATUSES={"onboarding":HRLifecycleStatus,"offboarding":HRLifecycleStatus,
         "training":TrainingAssignmentStatus,"performance_review":PerformanceReviewStatus}
     _IMMUTABLE={
-        "onboarding":("employee_id","scope","planned_start_at","role_assignment_ref","manager_employee_ref","identity_evidence_ref","required_training_refs","checklist_evidence_refs","created_by","created_at"),
-        "offboarding":("employee_id","scope","effective_at","reason_code","initiated_by","created_at"),
-        "training":("employee_id","scope","competency_id","course_ref","provider","due_at","assigned_by","created_at"),
-        "performance_review":("employee_id","scope","period_start","period_end","objective_refs","metric_evidence_refs","findings_summary_ref","development_plan_ref","prepared_by","created_at"),
+        "onboarding":("employee_id","scope","planned_start_at","role_assignment_ref","manager_employee_ref","identity_evidence_ref","required_training_refs","checklist_evidence_refs","created_by","created_at","retention_until"),
+        "offboarding":("employee_id","scope","effective_at","reason_code","initiated_by","created_at","retention_until"),
+        "training":("employee_id","scope","competency_id","course_ref","provider","due_at","assigned_by","created_at","retention_until"),
+        "performance_review":("employee_id","scope","period_start","period_end","objective_refs","metric_evidence_refs","findings_summary_ref","development_plan_ref","prepared_by","created_at","retention_until"),
     }
 
     def __init__(self,connection:sqlite3.Connection):

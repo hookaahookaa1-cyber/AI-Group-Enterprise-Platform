@@ -1484,3 +1484,10 @@ D04 follow-up: LearningAssessment records also carry the Egypt-default activity 
 
 
 D06 follow-up: InvoiceRecord now carries the shared Egypt-default jurisdiction context. Tax calculation and invoice approval block unresolved cross-border invoices. The existing invoice lifecycle acceptance module includes model-default, foreign-jurisdiction rejection and pending cross-border tax-gate cases; it remains queued for the one-shot run.
+
+
+## Jurisdiction context persistence and legal source register
+
+- Added JSON-safe serialization/deserialization for jurisdiction context across Finance tax/invoice, Legal, Marketing, Research, Strategy, Technology, HR lifecycle, Knowledge and Learning repositories. Legacy records with no context restore to Egypt (EG); explicit pending/determined cross-border metadata is retained.
+- Added repository-backed acceptance coverage for pending cross-border Finance tax/invoice and Legal contract gates; other domain repository round-trip coverage is included in the combined test batch where fixtures exist.
+- Added `EGYPT_LEGAL_TAX_SOURCE_REGISTER_2026-11-28.md` covering current official GAFI/ETA/PDPC sources and 2026 amendments/errata. All sources remain pending legal/tax review.

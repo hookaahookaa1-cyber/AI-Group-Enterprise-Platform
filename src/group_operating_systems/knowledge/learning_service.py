@@ -44,9 +44,8 @@ class LearningManagementApplicationService:
         self.authorizer.require_scope(trusted.principal.employee_id,self.permission_refs[key],scope)
 
     def _audit(self,trusted,record,record_type,action,correlation_id):
-        record_id=(getattr(record,"module_id",None) or getattr(record,"assessment_id",None)
-            or getattr(record,"path_id",None) or getattr(record,"assignment_id",None)
-            or record.result_id)
+        record_id={"module":record.module_id,"assessment":record.assessment_id,"path":record.path_id,
+            "assignment":record.assignment_id,"result":record.result_id}[record_type]
         status=getattr(record,"status",None)
         self.audit_sink.record_learning_event(principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,scope=record.scope,record_type=record_type,

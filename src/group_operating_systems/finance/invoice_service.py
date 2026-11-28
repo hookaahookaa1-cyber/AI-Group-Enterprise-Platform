@@ -1,6 +1,7 @@
 """AP/AR invoice lifecycle and settlement evidence; never executes payments."""
 from __future__ import annotations
 from dataclasses import replace
+from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
 from .invoicing import InvoiceRecord,InvoiceStatus,SettlementRecord,SettlementStatus

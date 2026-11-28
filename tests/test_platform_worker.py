@@ -6,7 +6,9 @@ from ai_group_platform.consumer_uow import SQLiteConsumerUnitOfWorkFactory
 from ai_group_platform.events import EventEnvelope, SQLiteEventOutbox, EventStatus
 from ai_group_platform.inbox import SQLiteConsumerInbox
 from ai_group_platform.worker import EventWorker
-from ai_group_platform.health import MetricRegistry
+from ai_group_platform.health import HealthRegistry, HealthState, MetricRegistry
+from ai_group_platform.worker import WorkerHeartbeatTracker
+from ai_group_platform.worker_probe import WorkerHeartbeatHealthProbe
 
 
 class EffectsRepository:
@@ -46,6 +48,35 @@ class EventWorkerTests(unittest.TestCase):
 
     def handler(self, unit_of_work, event):
         unit_of_work.repository("effects").add(event)
+
+    def test_worker_heartbeat_reports_never_run_fresh_and_stale_states(self):
+        heartbeat = WorkerHeartbeatTracker()
+        health = HealthRegistry()
+        probe = WorkerHeartbeatHealthProbe(heartbeat, health, max_age_seconds=30)
+        before = probe.check(now=self.now)
+        self.assertEqual(before.snapshot.state, HealthState.DEGRADED)
+        self.assertEqual(before.snapshot.checks[0].reason_code, "WORKER_NOT_RUN")
+        worker = EventWorker("scoring", self.outbox, self.inbox,
+                             {"trade.opportunity.created": self.handler}, heartbeat=heartbeat)
+        worker.run_once(now=self.now)
+        fresh = probe.check(now=self.now + timedelta(seconds=30))
+        self.assertEqual(fresh.snapshot.state, HealthState.HEALTHY)
+        self.assertEqual(fresh.completed_runs, 1)
+        stale = probe.check(now=self.now + timedelta(seconds=31))
+        self.assertEqual(stale.snapshot.state, HealthState.UNHEALTHY)
+        self.assertEqual(stale.snapshot.checks[0].reason_code, "WORKER_HEARTBEAT_STALE")
+
+    def test_worker_heartbeat_records_empty_successful_poll(self):
+        db = sqlite3.connect(":memory:")
+        outbox = SQLiteEventOutbox(db)
+        inbox = SQLiteConsumerInbox(db)
+        heartbeat = WorkerHeartbeatTracker()
+        worker = EventWorker("scoring", outbox, inbox, {}, heartbeat=heartbeat)
+        worker.run_once(now=self.now)
+        worker.run_once(now=self.now + timedelta(seconds=1))
+        self.assertEqual(heartbeat.snapshot().completed_runs, 2)
+        self.assertEqual(heartbeat.snapshot().last_claimed, 0)
+        db.close()
 
     def test_worker_processes_and_acknowledges_one_batch(self):
         metrics = MetricRegistry()

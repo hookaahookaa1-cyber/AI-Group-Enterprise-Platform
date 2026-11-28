@@ -1,6 +1,7 @@
 """Deterministic one-batch event worker; intentionally no background thread."""
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
+from threading import RLock
 from typing import Callable, Mapping
 
 from .consumer_uow import ConsumerUnitOfWorkPort
@@ -10,6 +11,38 @@ from .health import MetricRegistry
 
 
 EventHandler = Callable[[ConsumerUnitOfWorkPort, EventEnvelope], None]
+
+
+@dataclass(frozen=True, slots=True)
+class WorkerHeartbeat:
+    last_completed_at: datetime | None
+    completed_runs: int
+    last_claimed: int
+    last_acknowledged: int
+    last_retried: int
+    last_dead_lettered: int
+
+
+class WorkerHeartbeatTracker:
+    """Process-local completion heartbeat; it is not an external process supervisor."""
+    def __init__(self):
+        self._lock = RLock()
+        self._heartbeat = WorkerHeartbeat(None, 0, 0, 0, 0, 0)
+
+    def record(self, completed_at: datetime, result: "WorkerRun") -> WorkerHeartbeat:
+        if completed_at.tzinfo is None or completed_at.utcoffset() is None:
+            raise ValueError("completed_at must be timezone-aware")
+        with self._lock:
+            self._heartbeat = WorkerHeartbeat(
+                completed_at.astimezone(timezone.utc),
+                self._heartbeat.completed_runs + 1,
+                result.claimed, result.acknowledged, result.retried, result.dead_lettered,
+            )
+            return self._heartbeat
+
+    def snapshot(self) -> WorkerHeartbeat:
+        with self._lock:
+            return self._heartbeat
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,7 +60,8 @@ class EventWorker:
 
     def __init__(self, consumer_name: str, queue: EventDeliveryQueuePort,
                  inbox: ConsumerInboxPort, handlers: Mapping[str, EventHandler],
-                 metrics: MetricRegistry | None = None):
+                 metrics: MetricRegistry | None = None,
+                 heartbeat: WorkerHeartbeatTracker | None = None):
         if not consumer_name or len(consumer_name) > 128:
             raise ValueError("consumer_name is required and must be <=128 characters")
         if queue is None or inbox is None:
@@ -39,6 +73,7 @@ class EventWorker:
         self.inbox = inbox
         self.handlers = dict(handlers)
         self.metrics = metrics
+        self.heartbeat = heartbeat
         if any(not key or not callable(handler) for key, handler in self.handlers.items()):
             raise ValueError("every event type must have a callable handler")
 
@@ -74,6 +109,9 @@ class EventWorker:
             except ValueError:
                 stale += 1
         result = WorkerRun(len(deliveries), acked, retried, dead, duplicates, stale)
+        if self.heartbeat is not None:
+            completed_at = now or datetime.now(timezone.utc)
+            self.heartbeat.record(completed_at, result)
         if self.metrics is not None:
             for outcome, count in (
                 ("claimed", result.claimed), ("acknowledged", result.acknowledged),

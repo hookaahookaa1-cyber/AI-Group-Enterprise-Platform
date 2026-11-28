@@ -1,0 +1,1 @@
+Prepared final-batch test coverage is in tests/test_hr_lifecycle_workflows.py.

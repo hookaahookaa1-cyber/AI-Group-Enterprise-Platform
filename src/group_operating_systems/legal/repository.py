@@ -4,6 +4,7 @@ import json,sqlite3
 from enum import StrEnum
 from dataclasses import fields
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
 from .models import (
     ContractRecord,ContractStatus,LegalEntityRecord,LegalEntityStatus,
     ComplianceObligation,ObligationStatus,
@@ -19,8 +20,8 @@ class SQLiteLegalRepository:
     _TYPES={"entity":LegalEntityRecord,"contract":ContractRecord,"obligation":ComplianceObligation}
     _IMMUTABLE={
         "entity":("scope","legal_name","jurisdiction_code","legal_form","registration_number","tax_registration_ref","official_registry_source_ref","created_by","created_at"),
-        "contract":("scope","legal_entity_ref","counterparty_ref","contract_type","jurisdiction_code","title","source_document_ref","clause_evidence_refs","prepared_by","created_at","effective_date","expiry_date","value_amount","currency"),
-        "obligation":("scope","legal_entity_ref","jurisdiction_code","obligation_type","description","competent_authority","official_source_ref","source_published_at","effective_from","due_at","responsible_employee_ref","created_by","created_at"),
+        "contract":("scope","legal_entity_ref","counterparty_ref","contract_type","jurisdiction_code","jurisdiction_context","title","source_document_ref","clause_evidence_refs","prepared_by","created_at","effective_date","expiry_date","value_amount","currency"),
+        "obligation":("scope","legal_entity_ref","jurisdiction_code","jurisdiction_context","obligation_type","description","competent_authority","official_source_ref","source_published_at","effective_from","due_at","responsible_employee_ref","created_by","created_at"),
     }
 
     def __init__(self,connection:sqlite3.Connection):
@@ -42,6 +43,11 @@ class SQLiteLegalRepository:
             value=getattr(record,f.name)
             if isinstance(value,Scope): value=cls._scope_json(value)
             elif isinstance(value,StrEnum): value=value.value
+            elif isinstance(value,ActivityJurisdictionContext):
+                value={"cross_border":value.cross_border,"country_codes":list(value.country_codes),
+                    "connection_type":value.connection_type,"evidence_refs":list(value.evidence_refs),
+                    "review_status":value.review_status.value,"reviewed_by":value.reviewed_by,
+                    "determination_ref":value.determination_ref,"owner_approval_ref":value.owner_approval_ref}
             elif isinstance(value,tuple): value=list(value)
             data[f.name]=value
         return json.dumps(data,sort_keys=True,separators=(",",":"))
@@ -53,9 +59,24 @@ class SQLiteLegalRepository:
         model=cls._TYPES[record_type]
         if record_type=="entity": data["status"]=LegalEntityStatus(data["status"])
         elif record_type=="contract":
+            if "jurisdiction_context" in data:
+                jc=data["jurisdiction_context"]
+                data["jurisdiction_context"]=ActivityJurisdictionContext(
+                    cross_border=jc["cross_border"],country_codes=tuple(jc["country_codes"]),
+                    connection_type=jc.get("connection_type"),evidence_refs=tuple(jc.get("evidence_refs",())),
+                    review_status=CrossBorderReviewStatus(jc["review_status"]),reviewed_by=jc.get("reviewed_by"),
+                    determination_ref=jc.get("determination_ref"),owner_approval_ref=jc.get("owner_approval_ref"))
             data["status"]=ContractStatus(data["status"])
             data["clause_evidence_refs"]=tuple(data["clause_evidence_refs"])
-        else: data["status"]=ObligationStatus(data["status"])
+        else:
+            data["status"]=ObligationStatus(data["status"])
+            if "jurisdiction_context" in data:
+                jc=data["jurisdiction_context"]
+                data["jurisdiction_context"]=ActivityJurisdictionContext(
+                    cross_border=jc["cross_border"],country_codes=tuple(jc["country_codes"]),
+                    connection_type=jc.get("connection_type"),evidence_refs=tuple(jc.get("evidence_refs",())),
+                    review_status=CrossBorderReviewStatus(jc["review_status"]),reviewed_by=jc.get("reviewed_by"),
+                    determination_ref=jc.get("determination_ref"),owner_approval_ref=jc.get("owner_approval_ref"))
         return model(**data)
 
     @staticmethod

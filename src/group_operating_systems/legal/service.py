@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
+from group_operating_systems.jurisdiction import JurisdictionContextError
 from .models import (
     ContractRecord, ContractStatus, LegalEntityRecord, LegalEntityStatus,
     ComplianceObligation, ObligationStatus,
@@ -189,6 +190,10 @@ class LegalGovernanceApplicationService:
         self._authorize(trusted, "contract.approve", record.scope)
         if record.status != ContractStatus.REVIEWED:
             raise LegalServiceError("Only independently reviewed contracts may be approved")
+        try:
+            record.jurisdiction_context.require_determined()
+        except JurisdictionContextError as exc:
+            raise LegalServiceError("Cross-border jurisdiction review must be completed before contract approval") from exc
         if not self.approval_verifier.verify_approved_request(
             approval_ref, task_id=contract_id, scope=record.scope
         ):
@@ -279,6 +284,10 @@ class LegalGovernanceApplicationService:
         entity = self.repository.get("entity", record.legal_entity_ref)
         if record.status != ObligationStatus.REVIEWED or entity.status != LegalEntityStatus.ACTIVE:
             raise LegalServiceError("Obligation requires review and an active legal entity")
+        try:
+            record.jurisdiction_context.require_determined()
+        except JurisdictionContextError as exc:
+            raise LegalServiceError("Cross-border jurisdiction review must be completed before obligation activation") from exc
         if not self.approval_verifier.verify_approved_request(
             approval_ref, task_id=obligation_id, scope=record.scope
         ):

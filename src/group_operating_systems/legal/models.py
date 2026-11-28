@@ -4,7 +4,8 @@ These are governance records and workflow controls, not legal advice or a
 substitute for qualified counsel, registry verification or authorized signing.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from group_foundation.models import Scope
@@ -93,8 +94,13 @@ class ContractRecord:
     signed_at:str|None=None
     execution_recorded_at:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext):
+            raise ValueError("Contract activity jurisdiction context is required")
+        if not self.jurisdiction_context.allows_jurisdiction(self.jurisdiction_code):
+            raise JurisdictionContextError("Contract jurisdiction must be included in its explicit activity context")
         for key in ("contract_id","legal_entity_ref","counterparty_ref","contract_type","jurisdiction_code",
                     "title","source_document_ref","prepared_by","created_at"):
             value=getattr(self,key)
@@ -152,8 +158,13 @@ class ComplianceObligation:
     completed_at:str|None=None
     completion_evidence_ref:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext):
+            raise ValueError("Compliance obligation activity jurisdiction context is required")
+        if not self.jurisdiction_context.allows_jurisdiction(self.jurisdiction_code):
+            raise JurisdictionContextError("Obligation jurisdiction must be included in its explicit activity context")
         for key in ("obligation_id","legal_entity_ref","jurisdiction_code","obligation_type","description",
                     "competent_authority","official_source_ref","source_published_at","effective_from",
                     "due_at","responsible_employee_ref","created_by","created_at"):

@@ -1,6 +1,7 @@
 """Batch acceptance cases for D06 budget planning and variance."""
 import sqlite3
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 from group_foundation.models import Scope
 from group_operating_systems.finance.budgeting import (
@@ -59,7 +60,8 @@ class BudgetPlanningAcceptanceTests(unittest.TestCase):
                 "Hosting renewal",Decimal("20"),"USD","EMP-003","hosting",
                 FinanceStatus.APPROVED,created_at="2026-11-16T00:00:00Z",cost_center_ref="CC-TECH"),
         )
-        snapshot=build_budget_snapshot(self.plan,records)
+        approved=replace(self.plan,status=BudgetStatus.APPROVED,approval_ref='APR-BUD-001',version=2)
+        snapshot=build_budget_snapshot(approved,records)
         hosting=snapshot.lines[0]
         self.assertEqual(hosting.actual,Decimal("30"))
         self.assertEqual(hosting.committed,Decimal("20"))

@@ -30,6 +30,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_sla_clock_pause_resume",
     "tests.test_sla_breach_incident_linkage",
     "tests.test_sla_incident_outbox_worker",
+    "tests.test_sla_dead_letter_governance",
     # D02 — Technology & AI Systems
     "tests.test_technology_operations_workflows",
     # D03 — AI Research & Technology Intelligence

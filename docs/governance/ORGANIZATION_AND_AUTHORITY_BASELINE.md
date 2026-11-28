@@ -1,6 +1,6 @@
 # Organization & Authority Baseline
 
-**Status:** Approved project baseline; implementation not yet built.
+**Status:** Approved organizational baseline; implementation is partially represented by provider-neutral reference components. Production workforce provisioning and role-assignment operations are not yet active.
 
 ## 1. Authority Levels
 
@@ -34,12 +34,12 @@ A temporary combined assignment does not merge the departments or their control 
 
 | Employee ID | Name | Approved Role |
 |---|---|---|
-| EMP-001 | أحمد المصري | AI Group CEO |
+| EMP-001 | أحمد المصري | Initial AI Group CEO appointment (subject to Owner-controlled role assignment) |
 | EMP-002 | محمود عبدالعزيز | Strategy & Business Development Director |
 | EMP-003 | كريم منصور | Finance, Administration, Legal & Governance Manager (temporary multi-assignment) |
 | EMP-004 | مريم الشربيني | Marketing & Communications Director |
 | EMP-005 | مصطفى حمدي | Operations & Organizational Management Director |
-| EMP-006 | نورهان السيد | HR & Learning Manager (temporary dual assignment) |
+| EMP-006 | نورهان السيد | HR & Learning Manager (temporary dual assignment; may be changed only through an Owner-approved assignment change) |
 | EMP-007 | عمر فؤاد | AI Research & Innovation Director |
 | EMP-008 | يوسف عادل | Technology & AI Systems Director |
 
@@ -65,3 +65,19 @@ This is an approved workforce plan, not evidence that eight technical agents hav
 ## 6. Implementation Controls
 
 The organization registry must separately model Department, Employee, Job/Role, Assignment, Reporting Relationship, Permission and Approval Authority. A person/agent can hold multiple temporary assignments without collapsing the underlying department records.
+
+
+## 7. Employee Identity, Appointments & Executive Succession
+
+The workforce table above records the initial approved appointment plan. It does **not** permanently bind the CEO office to EMP-001 or make a job title part of an employee's immutable identity.
+
+- Employee ID and underlying principal identity are stable. A change of title, department, display name, voice profile or executive appointment does not create a new employee identity or rewrite historical records.
+- Job/role definitions are separate from time-bounded role assignments. An employee may hold one or more assignments only where explicitly permitted; assignments have scope, effective time, status, authorizing Owner decision and immutable history.
+- The AI Group CEO office is a unique Group-scope active assignment. Only the Owner may appoint, remove, suspend or replace its holder. A transfer must close the prior active assignment and activate the successor assignment as one governed change; no overlapping active CEOs are allowed.
+- A successor may be an existing employee/agent (including EMP-006). Appointment to CEO does not automatically preserve, remove or combine their former department assignments. The Owner must explicitly decide which former assignments end, continue or are reassigned, subject to separation-of-duties controls.
+- CEO authority is derived from the active, authorized assignment plus Foundation permissions and Owner-reserved approval rules. It is never inferred from a display name, title string, chat handle, voice or model output.
+- Changing an employee's display name or presentation profile is a separate Owner-authorized profile change. It does not appoint that employee CEO or grant CEO permissions.
+- Reassignment never transfers the previous holder's employee ID, workload identity, credentials, audit history, call history or voice identity to the successor.
+- All old decisions, tasks, messages and calls remain attributed to the principal who actually performed them. Current and historical assignment records must both be queryable.
+
+See `EMPLOYEE_IDENTITY_ROLE_ASSIGNMENT_AND_EXECUTIVE_SUCCESSION.md` for the detailed lifecycle and acceptance requirements.

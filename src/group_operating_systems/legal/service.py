@@ -197,28 +197,31 @@ class LegalGovernanceApplicationService:
             self._audit(trusted, saved, "contract", "contract.approved", correlation_id)
         return saved
 
-    def record_contract_execution(self, context, contract_id, *, signatory_employee_ref,
-                                  execution_evidence_ref, executed_at, correlation_id):
+    def record_contract_execution(self, context, contract_id, *, execution_evidence_ref, correlation_id):
         trusted = self._trusted(context)
         record = self.repository.get("contract", contract_id)
         self._authorize(trusted, "contract.record_execution", record.scope)
         if record.status != ContractStatus.APPROVED:
             raise LegalServiceError("Only an Owner-approved contract may be recorded as executed")
+        signed = self.evidence_verifier.verify_signed_contract(
+            execution_evidence_ref, scope=record.scope, contract_id=contract_id
+        )
+        if not isinstance(signed, dict) or not all(
+            isinstance(signed.get(key), str) and signed.get(key).strip()
+            for key in ("signatory_employee_ref", "signed_at")
+        ):
+            raise LegalServiceError("Verified signed-document metadata is required")
+        signatory = signed["signatory_employee_ref"]
         if not self.signatory_verifier.is_authorized_signatory(
-            signatory_employee_ref,
-            legal_entity_ref=record.legal_entity_ref,
+            signatory, legal_entity_ref=record.legal_entity_ref,
             contract_type=record.contract_type,
         ):
             raise LegalServiceError("Signatory authority is not independently verified")
-        if not self.evidence_verifier.verify_evidence(
-            execution_evidence_ref, scope=record.scope, record_id=contract_id
-        ):
-            raise LegalServiceError("Signed document evidence is not verified")
         executed = replace(
             record, status=ContractStatus.EXECUTED,
             execution_evidence_ref=execution_evidence_ref,
-            signatory_employee_ref=signatory_employee_ref,
-            executed_at=executed_at, version=record.version + 1,
+            signatory_employee_ref=signatory, signed_at=signed["signed_at"],
+            execution_recorded_at=self.clock(), version=record.version + 1,
         )
         with self.transaction_context():
             saved = self.repository.save("contract", executed, expected_version=record.version)

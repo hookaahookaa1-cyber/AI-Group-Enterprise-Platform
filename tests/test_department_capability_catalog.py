@@ -162,8 +162,9 @@ class DepartmentCapabilityCatalogTests(unittest.TestCase):
 
     def test_task_must_reference_exact_tool_manifest_version(self):
         invalid_task = task(tools=("ops.task.read@9.9.9",))
+        invalid_prompt = prompt(tool_allowlist=("ops.task.read@9.9.9",))
         with self.assertRaisesRegex(CatalogReferenceError, "unknown tool manifest"):
-            self.build(task_definition=invalid_task)
+            self.build(task_definition=invalid_task, prompt_definition=invalid_prompt)
 
     def test_task_must_declare_tool_permission_reference(self):
         invalid_task = task(permissions=())

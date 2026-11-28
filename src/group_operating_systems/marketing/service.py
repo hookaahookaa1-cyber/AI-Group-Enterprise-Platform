@@ -8,6 +8,7 @@ from dataclasses import replace
 from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 from .models import (
     BrandProfile,MarketingStatus,ProductMarketingBrief,CreativeAssetRecord,AssetRightsStatus,
     CampaignPlan,CampaignPerformanceSnapshot,MarketplaceListing,ListingStatus,
@@ -214,11 +215,40 @@ class MarketingApplicationService:
             raise MarketingServiceError("Campaign requires Marketing and Finance review")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=campaign_id,scope=campaign.scope):
             raise MarketingServiceError("Owner approval evidence is not verified")
+        try:
+            campaign.jurisdiction_context.require_determined()
+        except JurisdictionContextError as exc:
+            raise MarketingServiceError("Cross-border jurisdiction review is required before campaign approval") from exc
         approved=replace(campaign,status=MarketingStatus.APPROVED,owner_approval_ref=approval_ref,
             version=campaign.version+1)
         with self.transaction_context():
             saved=self.repository.save("campaign",approved,expected_version=campaign.version)
             self._audit(trusted,saved,"campaign","campaign.approved",correlation_id)
+        return saved
+
+    def determine_marketing_jurisdiction(self,context,record_type,record_id,*,determined_context,approval_ref,correlation_id):
+        trusted=self._trusted(context)
+        if record_type not in {"campaign","listing"}:
+            raise MarketingServiceError("Only campaign and marketplace-listing activity contexts may be determined here")
+        record=self.repository.get(record_type,record_id)
+        permission_key="campaign.approve" if record_type=="campaign" else "listing.approve"
+        self._authorize(trusted,permission_key,record.scope)
+        if not isinstance(determined_context,ActivityJurisdictionContext):
+            raise MarketingServiceError("A complete activity jurisdiction context is required")
+        if determined_context.reviewed_by!=trusted.principal.employee_id:
+            raise MarketingServiceError("Jurisdiction reviewer must match the authenticated employee")
+        if not self.approval_verifier.verify_approved_request(approval_ref,task_id=record_id,scope=record.scope):
+            raise MarketingServiceError("Owner approval evidence for jurisdiction determination is not verified")
+        if determined_context.owner_approval_ref!=approval_ref:
+            raise MarketingServiceError("Determined context must retain the verified Owner approval reference")
+        try:
+            validate_context_transition(record.jurisdiction_context,determined_context)
+        except JurisdictionContextError as exc:
+            raise MarketingServiceError("Marketing jurisdiction determination transition is invalid") from exc
+        updated=replace(record,jurisdiction_context=determined_context,version=record.version+1)
+        with self.transaction_context():
+            saved=self.repository.save(record_type,updated,expected_version=record.version)
+            self._audit(trusted,saved,record_type,"marketing.jurisdiction_determined",correlation_id)
         return saved
 
     def create_listing(self,context,listing:MarketplaceListing,*,correlation_id):
@@ -279,6 +309,10 @@ class MarketingApplicationService:
             raise MarketingServiceError("Only reviewed marketplace listings may be approved")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=listing_id,scope=listing.scope):
             raise MarketingServiceError("Owner approval evidence is not verified")
+        try:
+            listing.jurisdiction_context.require_determined()
+        except JurisdictionContextError as exc:
+            raise MarketingServiceError("Cross-border jurisdiction review is required before listing approval") from exc
         ready=replace(listing,status=ListingStatus.READY_FOR_OWNER,owner_approval_ref=approval_ref,
             version=listing.version+1)
         with self.transaction_context():
@@ -291,6 +325,10 @@ class MarketingApplicationService:
         self._authorize(trusted,"listing.record_publication",listing.scope)
         if listing.status!=ListingStatus.READY_FOR_OWNER:
             raise MarketingServiceError("Only an Owner-approved listing may be recorded as manually published")
+        try:
+            listing.jurisdiction_context.require_determined()
+        except JurisdictionContextError as exc:
+            raise MarketingServiceError("Cross-border jurisdiction review is required before publication") from exc
         publication=self.publication_verifier.verify_manual_publication(
             publication_evidence_ref,platform=listing.platform,listing_id=listing_id,scope=listing.scope)
         if not isinstance(publication,dict) or not all(
@@ -327,6 +365,8 @@ class MarketingApplicationService:
             raise MarketingServiceError("Performance metrics require an approved campaign in exact scope")
         if campaign.currency!=snapshot.currency:
             raise MarketingServiceError("Performance currency must match the approved campaign currency")
+        if campaign.jurisdiction_context!=snapshot.jurisdiction_context:
+            raise MarketingServiceError("Performance snapshot must preserve the campaign activity jurisdiction context")
         existing=self.repository.list_for_scope("performance",snapshot.scope,limit=500)
         related=[x for x in existing if x.campaign_id==snapshot.campaign_id]
         if len(existing)>=500:

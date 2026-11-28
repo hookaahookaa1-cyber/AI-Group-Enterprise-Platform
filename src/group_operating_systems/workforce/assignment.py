@@ -64,6 +64,10 @@ class FoundationGatedWorkforceAssigneeVerifier:
         self.employee_id_resolver = employee_id_resolver
         self.allowed_role_ids_resolver = allowed_role_ids_resolver
 
+    @property
+    def connection(self):
+        return getattr(self.capability_verifier, "connection", None)
+
     def resolve_eligible_assignee(
         self,
         assignee_ref: str,

@@ -4,7 +4,15 @@ import unittest
 from types import SimpleNamespace
 from dataclasses import replace
 
-from group_foundation.models import AssignmentStatus, Scope
+from group_foundation.models import (
+    Assignment as FoundationAssignment,
+    AssignmentStatus as FoundationAssignmentStatus,
+    Business, Company, Employee, Group, IdentityStatus, JobRole,
+    PrincipalIdentity, AssignmentStatus, Scope,
+)
+from group_foundation.repository import InMemoryRegistryRepository
+from group_foundation.workforce_identity import FoundationActiveWorkforceAssignmentVerifier
+from group_operating_systems.workforce.assignment import FoundationGatedWorkforceAssigneeVerifier
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.catalog.catalog import DepartmentCapabilityCatalog
 from group_operating_systems.catalog.models import CatalogStatus
@@ -111,7 +119,36 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
         self.outputs = SQLiteTaskOutputRepository(self.db)
         self.reviews = SQLiteTaskReviewWorkflowRepository(self.db)
         self.contexts, self.auth, self.audit = ContextVerifier(), Authorizer(), Audit()
-        self.assignees = SyntheticAssignees(self.db)
+        self.synthetic_assignees = SyntheticAssignees(self.db)
+        self.foundation_registry = InMemoryRegistryRepository()
+        self.foundation_registry.add_group(Group("GROUP-001", "AI Group"))
+        self.foundation_registry.add_company(Company("COMP-001", "GROUP-001", "Operating Company"))
+        self.foundation_registry.add_business(Business("BUS-001", "GROUP-001", "COMP-001", "Operations"))
+        for employee_id, label, role_id, principal_type in (
+            ("EMP-HUMAN", "Synthetic human", "ROLE-HUMAN-D01", "human"),
+            ("EMP-AGENT", "Synthetic AI agent", "ROLE-AGENT-D01", "virtual_agent"),
+        ):
+            self.foundation_registry.add_employee(Employee(employee_id, label))
+            self.foundation_registry.add_role(JobRole(role_id, label, "D01"))
+            self.foundation_registry.add_identity(PrincipalIdentity(
+                "IDENTITY-" + employee_id, employee_id, principal_type, IdentityStatus.ACTIVE,
+            ))
+            self.foundation_registry.add_assignment(FoundationAssignment(
+                "ASSIGN-" + employee_id, employee_id, role_id, self.scope,
+                FoundationAssignmentStatus.ASSIGNED,
+            ))
+        self.foundation_assignment_verifier = FoundationActiveWorkforceAssignmentVerifier(
+            self.foundation_registry,
+        )
+        self.assignees = FoundationGatedWorkforceAssigneeVerifier(
+            capability_verifier=self.synthetic_assignees,
+            foundation_verifier=self.foundation_assignment_verifier,
+            employee_id_resolver=lambda ref: self.synthetic_assignees.profiles.get(ref, (None, ""))[1],
+            allowed_role_ids_resolver=lambda ref, package: (
+                ("ROLE-HUMAN-D01",) if ref == "principal:human"
+                else ("ROLE-AGENT-D01",) if ref == "principal:agent" else ()
+            ),
+        )
         self.now = "2026-11-28T10:30:00+00:00"
         self.create = TaskCreationApplicationService(
             context_verifier=self.contexts, authorizer=self.auth, package_binder=self.binder,
@@ -201,7 +238,7 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
                 self.assertEqual(replay.workflow, result.workflow)
                 self.assertEqual(self.tasks.get(task_id).version, 6)
                 self.assertEqual(self.outputs.get(task_id).version, 2)
-                self.assertNotIn(task_id, self.assignees.reserved)
+                self.assertNotIn(task_id, self.synthetic_assignees.reserved)
 
     def test_completed_task_handoff_is_integrated_with_real_task_and_output_records(self):
         source_id="TASK-D01-HANDOFF-SOURCE"
@@ -265,6 +302,22 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
         self.assertEqual(accepted.responded_by_employee_id,"EMP-TECH")
         self.assertEqual(self.tasks.get(target_id).status,AssignmentStatus.DRAFT)
         self.assertTrue(any(name=="record_handoff_event" for name,_ in self.audit.events))
+
+
+    def test_suspended_foundation_identity_blocks_real_lifecycle_assignment_before_capacity(self):
+        task_id = "TASK-D01-FOUNDATION-DENY"
+        draft = self.create_draft(task_id)
+        self.foundation_registry.identities["IDENTITY-EMP-AGENT"] = PrincipalIdentity(
+            "IDENTITY-EMP-AGENT", "EMP-AGENT", "virtual_agent", IdentityStatus.SUSPENDED,
+        )
+        with self.assertRaisesRegex(PermissionError, "active Foundation identity"):
+            self.lifecycle.transition(
+                actor("EMP-OWNER", "principal:owner"), task_id,
+                target=AssignmentStatus.ASSIGNED, expected_version=draft.version,
+                assignee_ref="principal:agent",
+            )
+        self.assertEqual(self.tasks.get(task_id).status, AssignmentStatus.DRAFT)
+        self.assertNotIn(task_id, self.synthetic_assignees.reserved)
 
     def test_unassigned_worker_cannot_submit_output(self):
         task_id = "TASK-D01-DENY"

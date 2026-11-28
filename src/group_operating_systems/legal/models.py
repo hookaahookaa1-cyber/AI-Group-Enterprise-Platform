@@ -89,7 +89,8 @@ class ContractRecord:
     approval_ref:str|None=None
     execution_evidence_ref:str|None=None
     signatory_employee_ref:str|None=None
-    executed_at:str|None=None
+    signed_at:str|None=None
+    execution_recorded_at:str|None=None
     version:int=1
 
     def __post_init__(self):
@@ -116,7 +117,7 @@ class ContractRecord:
             raise ValueError("Reviewed contract requires independent reviewer evidence")
         if self.status in {ContractStatus.APPROVED,ContractStatus.EXECUTED} and not self.approval_ref:
             raise ValueError("Approved contract requires Owner approval evidence")
-        if self.status==ContractStatus.EXECUTED and not all((self.execution_evidence_ref,self.signatory_employee_ref,self.executed_at)):
+        if self.status==ContractStatus.EXECUTED and not all((self.execution_evidence_ref,self.signatory_employee_ref,self.signed_at,self.execution_recorded_at)):
             raise ValueError("Executed status requires human signature evidence and authorized signatory identity")
 
 

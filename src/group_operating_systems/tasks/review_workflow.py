@@ -69,6 +69,10 @@ class TaskReviewWorkflowRecord:
             object.__setattr__(self, "resulting_task_status", AssignmentStatus(self.resulting_task_status))
         if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
             raise ValueError("Workflow version must be a positive integer")
+        for name in ("expected_task_version", "expected_output_version"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
 
 
 class SQLiteTaskReviewWorkflowRepository:
@@ -249,6 +253,15 @@ class TaskOutputReviewWorkflowService:
         if target_decision == TaskOutputStatus.REJECTED and (not isinstance(reason, str) or not reason.strip()):
             raise ValueError("A rejection reason is required")
         trusted = self.output_service._trusted(context)
+        if isinstance(expected_task_version, bool) or not isinstance(expected_task_version, int) or expected_task_version < 1:
+            raise ValueError("expected_task_version must be a positive integer")
+        if isinstance(expected_output_version, bool) or not isinstance(expected_output_version, int) or expected_output_version < 1:
+            raise ValueError("expected_output_version must be a positive integer")
+        envelope = self.contract_repository.get(task_id)
+        if target_decision == TaskOutputStatus.ACCEPTED and envelope.approval_policy_ref and not approval_request_id:
+            raise TaskReviewWorkflowError("Owner approval request is required by this task package")
+        if (not envelope.approval_policy_ref or target_decision == TaskOutputStatus.REJECTED) and approval_request_id is not None:
+            raise TaskReviewWorkflowError("Approval request is not applicable to this review decision")
         request_digest = self._request_digest(
             task_id=task_id,
             expected_task_version=expected_task_version,
@@ -262,8 +275,11 @@ class TaskOutputReviewWorkflowService:
         with self.transaction_context():
             workflow = self.workflow_repository.get_by_idempotency_key(idempotency_key)
             if workflow is None:
+                workflow_id = self.workflow_id_factory()
+                if not isinstance(workflow_id, str) or not workflow_id.strip():
+                    raise TaskReviewWorkflowError("Review workflow ID factory returned an invalid ID")
                 workflow = TaskReviewWorkflowRecord(
-                    workflow_id=self.workflow_id_factory(),
+                    workflow_id=workflow_id,
                     idempotency_key=idempotency_key,
                     request_digest=request_digest,
                     task_id=task_id,
@@ -313,7 +329,6 @@ class TaskOutputReviewWorkflowService:
                 workflow = updated_workflow
 
         task = self.task_repository.get(task_id)
-        envelope = self.contract_repository.get(task_id)
         if target_decision == TaskOutputStatus.REJECTED:
             target_status = AssignmentStatus.IN_PROGRESS
         elif envelope.approval_policy_ref:
@@ -337,6 +352,8 @@ class TaskOutputReviewWorkflowService:
                 )
             elif task.status == target_status:
                 # Recovery after lifecycle transition committed but workflow checkpoint did not.
+                if task.version != expected_task_version + 1:
+                    raise TaskReviewWorkflowConflict("Task advanced beyond the expected review transition")
                 if target_status == AssignmentStatus.PENDING_APPROVAL and task.approval_request_id != approval_request_id:
                     raise TaskReviewWorkflowConflict("Existing approval request does not match this review workflow")
             else:

@@ -60,9 +60,9 @@ class TIAFoundationSecretGateway:
             raise ValueError("Secret access service and Foundation authorizer are required")
         if not isinstance(capability, str) or not capability.strip():
             raise ValueError("A Foundation secret-read capability is required")
-        mapping = {item.alias: item.reference for item in grants}
+        mapping = {(item.alias, item.reference.scope_key): item.reference for item in grants}
         if len(mapping) != len(grants):
-            raise ValueError("Secret aliases must be unique")
+            raise ValueError("Secret alias and Business scope pairs must be unique")
         self._access = access
         self._authorizer = capability_authorizer
         self._references: Mapping[str, SecretReference] = MappingProxyType(mapping)
@@ -74,8 +74,8 @@ class TIAFoundationSecretGateway:
         """Return JIT material to a trusted adapter, never to task/model state."""
         if not isinstance(context, AgentExecutionContext):
             raise TIASecretAccessDenied("A validated TIA execution context is required")
-        if not isinstance(alias, str) or alias not in self._references:
-            raise TIASecretAccessDenied("Secret alias is not registered")
+        if not isinstance(alias, str) or not alias.strip():
+            raise TIASecretAccessDenied("A registered secret alias is required")
         if self._capability not in context.authorized_capabilities:
             raise TIASecretAccessDenied("Task did not request the secret-read capability")
         if self._capability not in context.role.capabilities:
@@ -85,9 +85,9 @@ class TIAFoundationSecretGateway:
         if not scope.business_id:
             raise TIASecretAccessDenied("An exact Business scope is required")
         expected_scope_key = f"business:{scope.business_id}"
-        reference = self._references[alias]
-        if reference.scope_key != expected_scope_key:
-            raise TIASecretAccessDenied("Secret reference does not belong to the task Business")
+        reference = self._references.get((alias, expected_scope_key))
+        if reference is None:
+            raise TIASecretAccessDenied("Secret alias is not registered for the task Business")
 
         # Fresh credential + Foundation identity/assignment/permission check.
         await self._authorizer.authorize_tool(context, self._capability)

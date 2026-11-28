@@ -1470,3 +1470,11 @@ The Owner has explicitly established Egypt (ISO code `EG`) as the default countr
 The shared context is now applied to D02 technology services, D03 research projects, D04 knowledge/learning, D05 contracts/compliance obligations, D06 tax evidence, D07 opportunities, D08 campaigns/marketplace listings and D09 onboarding/offboarding. Country-specific transitions are blocked until explicit cross-border determinations are reviewed and Owner-approved. D01 remains the orchestration layer and carries activity context through the domain record rather than forcing every generic internal task to have a legal jurisdiction.
 
 The combined acceptance runner now includes the jurisdiction core, department-record coverage and existing D05/D06/D09 integration tests. **No test suite has been executed during this implementation batch.** The single final run remains pending until the remaining implementation and static review are complete.
+
+
+## Egypt legal/tax source research — current as of 2026-11-28
+
+- Added an official Egyptian source register covering GAFI corporate formation sources, Companies Law 159/1981, Investment Law 72/2017, ETA income/VAT/unified tax procedure legislation, 2026 amendments and erratum, e-invoice guidance, Labour Law 14/2025 and PDPC source portal.
+- Identified 2026 amendments: VAT Law 149/2026, Unified Tax Procedures Law 150/2026, Income Tax Law 151/2026; the ETA index lists an official correction/erratum for all three. These must be read together before configuration.
+- No tax rates or rule parameters were seeded. All sources are Captured/Pending Legal Review. GAFI English guide is informational translation; Arabic text prevails. Ministry of Finance portal explicitly says the Official Gazette is the controlling legal source.
+- First legal form and actual legal/tax registration are not yet known. No Active legal entity or tax rule may be created without official registry evidence.

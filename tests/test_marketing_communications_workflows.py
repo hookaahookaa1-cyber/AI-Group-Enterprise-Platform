@@ -2,6 +2,7 @@
 import sqlite3
 import unittest
 from decimal import Decimal
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal,TrustedRequestContext
 from group_operating_systems.marketing import (
@@ -150,6 +151,45 @@ class MarketingApplicationAcceptanceTests(unittest.TestCase):
         approved=self.service.approve_campaign(_actor("EMP-OWNER","p-owner"),"CAMP-001",
             approval_ref="APR-OWNER-CAMP-001",correlation_id="c11")
         self.assertEqual(approved.status,MarketingStatus.APPROVED)
+
+
+    def test_cross_border_campaign_requires_determination_before_owner_approval(self):
+        self.prepare_brand_product_asset()
+        pending = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "AE"),
+            connection_type="campaign execution and paid media operations across Egypt and UAE",
+            evidence_refs=("campaign-scope:CAMP-XB", "media-plan:CAMP-XB"),
+        )
+        campaign = CampaignPlan(
+            "CAMP-XB", self.scope, "BRAND-001", "Generate qualified regional buyer enquiries",
+            "Industrial buyers in Egypt and UAE", CampaignChannel.PAID_SOCIAL,
+            "2026-12-01", "2026-12-15", Decimal("400"), "USD", "BUD-001",
+            ("ASSET-001",), "EMP-MKT", "2026-11-28T12:00:00Z",
+            jurisdiction_context=pending,
+        )
+        self.service.create_campaign(_actor("EMP-MKT", "p-mkt"), campaign, correlation_id="xb-campaign")
+        self.assertEqual(self.repo.get("campaign", "CAMP-XB").jurisdiction_context, pending)
+        self.service.review_campaign(_actor("EMP-MKT-REVIEW", "p-review"), "CAMP-XB",
+            finance_review_ref="FIN-REVIEW-001", correlation_id="xb-review")
+        with self.assertRaisesRegex(MarketingServiceError, "Cross-border jurisdiction review"):
+            self.service.approve_campaign(_actor("EMP-OWNER", "p-owner"), "CAMP-XB",
+                approval_ref="APR-OWNER-CAMP-XB", correlation_id="xb-block")
+        determined = ActivityJurisdictionContext.cross_border_determined(
+            country_codes=("EG", "AE"),
+            connection_type="campaign execution and paid media operations across Egypt and UAE",
+            evidence_refs=("campaign-scope:CAMP-XB", "media-plan:CAMP-XB"),
+            reviewed_by="EMP-LEGAL", determination_ref="DET-CAMP-XB",
+            owner_approval_ref="APR-OWNER-CAMP-XB",
+        )
+        self.service.determine_marketing_jurisdiction(
+            _actor("EMP-LEGAL", "p-legal"), "campaign", "CAMP-XB",
+            determined_context=determined, approval_ref="APR-OWNER-CAMP-XB",
+            correlation_id="xb-determined",
+        )
+        approved = self.service.approve_campaign(_actor("EMP-OWNER", "p-owner"), "CAMP-XB",
+            approval_ref="APR-OWNER-CAMP-XB", correlation_id="xb-approved")
+        self.assertEqual(approved.status, MarketingStatus.APPROVED)
+        self.assertEqual(approved.jurisdiction_context, determined)
 
     def test_marketplace_listing_is_manual_and_requires_owner_approval_and_publication_proof(self):
         self.prepare_brand_product_asset()

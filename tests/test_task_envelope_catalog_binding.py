@@ -63,7 +63,6 @@ def definitions(*, task_status=CatalogStatus.APPROVED, tool_status=CatalogStatus
         output_contract_ref="Market.Output@1.0.0",
         workflow_ref="market-research-playbook@1.0.0",
         required_competencies=("market_analysis",),
-        required_competencies=("market_analysis",),
         required_capabilities=("market_research",),
         required_permission_refs=("research.read",),
         allowed_role_ids=("group.agent.strategy",),

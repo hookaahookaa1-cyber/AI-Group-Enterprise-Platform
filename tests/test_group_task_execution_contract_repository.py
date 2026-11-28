@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -136,6 +137,18 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
         }
         self.assertIn("idempotency_key", columns)
         legacy_connection.close()
+
+    def test_schema_v1_contracts_without_competencies_remain_readable(self):
+        self.task_repository.create(self.task)
+        legacy = json.loads(self.contracts._serialize(envelope()))
+        legacy.pop("required_competencies", None)
+        self.connection.execute(
+            "INSERT INTO group_task_execution_contracts "
+            "(task_id, schema_version, idempotency_key, contract_json) VALUES (?, 1, ?, ?)",
+            ("TASK-DB-001", "idem:TASK-DB-001", json.dumps(legacy)),
+        )
+        restored = self.contracts.get("TASK-DB-001")
+        self.assertEqual(restored.required_competencies, ())
 
     def test_unsupported_schema_version_fails_closed(self):
         self.task_repository.create(self.task)

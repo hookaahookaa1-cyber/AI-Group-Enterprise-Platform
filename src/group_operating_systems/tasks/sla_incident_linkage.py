@@ -49,13 +49,16 @@ class SLABreachIncidentEventHandler:
 
     def __init__(self, *, incidents: SQLiteIncidentRegistry,
                  inbox: SQLiteSLABreachIncidentInbox, connection: sqlite3.Connection,
-                 clock):
+                 clock, notifications=None):
         if incidents.db is not connection or inbox.db is not connection:
             raise ValueError("Incident registry and inbox must share the event transaction connection")
         self.incidents = incidents
         self.inbox = inbox
         self.db = connection
         self.clock = clock
+        if notifications is not None and notifications.db is not connection:
+            raise ValueError("Notification inbox must share the incident transaction connection")
+        self.notifications = notifications
 
     @staticmethod
     def _severity(priority: str) -> IncidentSeverity:
@@ -116,8 +119,14 @@ class SLABreachIncidentEventHandler:
             processed_at = datetime.fromisoformat(self.clock().replace("Z", "+00:00"))
             if processed_at.tzinfo is None or processed_at.utcoffset() is None:
                 raise SLABreachIncidentLinkError("Handler clock must be timezone-aware")
+            processed_at_text = processed_at.astimezone(timezone.utc).isoformat()
             self.inbox.record(envelope.event_id, payload["business_id"],
-                              incident.incident_id, processed_at.astimezone(timezone.utc).isoformat())
+                              incident.incident_id, processed_at_text)
+            if self.notifications is not None:
+                self.notifications.create_incident_notification(
+                    source_event_id=envelope.event_id, business_id=payload["business_id"],
+                    group_id=payload["group_id"], company_id=payload["company_id"],
+                    incident_id=incident.incident_id, created_at=processed_at_text)
             self.db.commit()
             return incident.incident_id
         except Exception:

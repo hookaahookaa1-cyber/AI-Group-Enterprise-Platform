@@ -57,3 +57,11 @@ Technology records describe technical services, assets, environments, providers,
 - The tracker is volatile process memory and is not an external liveness endpoint. It cannot detect a dead worker from another process, persist through restart, supervise/restart/drain workers, or deliver alerts.
 - Production acceptance still requires an independently supervised runtime, durable heartbeat/metrics/logs/traces, alert delivery, controlled restart/drain, multi-process concurrency and recovery tests, and approved operations ownership/runbooks.
 - PR #353 acceptance: combined D01–D09 workflow #46199007796, 349 passed, 0 failures, 0 errors, 0 skipped. Reference tests only; no production runtime activated.
+
+
+## Outbox pending-age observability — reference capability
+
+- The SQLite outbox probe now reports the oldest pending event age using the persisted creation timestamp and an injectable timezone-aware clock. It excludes IN_FLIGHT and terminal records and fails closed on malformed or timezone-naive timestamps.
+- The metric is aggregate-only and low-cardinality; it does not expose event identifiers, Business identifiers or commercial payloads. It is a diagnostic signal, not an approved business SLA or automatic escalation threshold.
+- PR #355 acceptance: combined D01–D09 workflow #46199190568, 374 passed, 0 failures, 0 errors, 0 skipped.
+- Production broker monitoring, durable telemetry, alert delivery, operational threshold approval and on-call ownership remain open.

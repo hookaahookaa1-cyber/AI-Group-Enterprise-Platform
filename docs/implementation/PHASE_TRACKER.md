@@ -1757,3 +1757,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - `EventWorker` can record a thread-safe completion heartbeat for successful `run_once` invocations, including empty polls. The health probe distinguishes never-run (`WORKER_NOT_RUN`), fresh and stale (`WORKER_HEARTBEAT_STALE`) states, reports bounded aggregate counts and low-cardinality metrics, and requires a timezone-aware check time plus explicit positive finite freshness threshold.
 - Combined D01–D09 acceptance [46199007796](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199007796): **349 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Process-local memory only. It cannot detect a dead process externally, survive restart, supervise/restart workers, deliver alerts or replace durable heartbeat/metrics infrastructure. Production supervision remains an open Phase 6 gate; no service activated; TIA remains paused.
+
+
+## Oldest pending outbox age — verified increment (2026-11-29)
+- PR #355 merged as `bb9b0c6bf29f86a5e6ef77f31f3ec8d4c3084eda`: [oldest pending outbox age telemetry](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/355).
+- The SQLite outbox health probe now reports the age of the oldest PENDING event from its persisted `created_at` timestamp using an injectable timezone-aware clock. IN_FLIGHT and terminal events are excluded; malformed/naive stored timestamps fail closed. Only an aggregate gauge is exposed; event IDs, Business IDs and payloads remain hidden.
+- Combined D01–D09 acceptance [46199190568](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199190568): **374 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Reference SQLite only. No production broker, durable monitoring, alert delivery or operational thresholds are selected. No production service activated; TIA remains paused.

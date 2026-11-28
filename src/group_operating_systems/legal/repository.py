@@ -4,6 +4,7 @@ import json,sqlite3
 from enum import StrEnum
 from dataclasses import fields
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from .models import (
     ContractRecord,ContractStatus,LegalEntityRecord,LegalEntityStatus,
     ComplianceObligation,ObligationStatus,
@@ -42,6 +43,7 @@ class SQLiteLegalRepository:
             value=getattr(record,f.name)
             if isinstance(value,Scope): value=cls._scope_json(value)
             elif isinstance(value,StrEnum): value=value.value
+            elif isinstance(value,ActivityJurisdictionContext): value=value.to_dict()
             elif isinstance(value,tuple): value=list(value)
             data[f.name]=value
         return json.dumps(data,sort_keys=True,separators=(",",":"))
@@ -50,6 +52,7 @@ class SQLiteLegalRepository:
     def _deserialize(cls,record_type,raw):
         data=json.loads(raw); s=data["scope"]
         data["scope"]=Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id"))
+        data["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(data.get("jurisdiction_context"))
         model=cls._TYPES[record_type]
         if record_type=="entity": data["status"]=LegalEntityStatus(data["status"])
         elif record_type=="contract":

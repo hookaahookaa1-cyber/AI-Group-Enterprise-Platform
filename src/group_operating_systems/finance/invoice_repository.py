@@ -38,7 +38,7 @@ class SQLiteInvoiceRepository:
             if isinstance(value,Scope): value=cls._scope(value)
             elif isinstance(value,StrEnum): value=value.value
             elif isinstance(value,Decimal): value=str(value)
-            elif isinstance(value,tuple): value=[{k:getattr(x,k) for k in ("line_id","description","quantity","unit_price","revenue_expense_account_ref","tax_code")} for x in value]
+            elif isinstance(value,tuple): value=[{k:(str(getattr(x,k)) if isinstance(getattr(x,k),Decimal) else getattr(x,k)) for k in ("line_id","description","quantity","unit_price","revenue_expense_account_ref","tax_code")} for x in value]
             d[f.name]=value
         return json.dumps(d,sort_keys=True,separators=(",",":"))
 
@@ -75,6 +75,12 @@ class SQLiteInvoiceRepository:
     def create_invoice(self,record:InvoiceRecord):
         if not isinstance(record,InvoiceRecord) or record.version!=1 or record.status!=InvoiceStatus.DRAFT:
             raise ValueError("New invoices must start as Draft version 1")
+        duplicate=self.connection.execute("""SELECT 1 FROM group_finance_invoices
+            WHERE group_id=? AND company_id IS ? AND business_id IS ? AND legal_entity_ref=?
+            AND counterparty_ref=? AND invoice_number=? AND kind=? LIMIT 1""",
+            (record.scope.group_id,record.scope.company_id,record.scope.business_id,
+             record.legal_entity_ref,record.counterparty_ref,record.invoice_number,record.kind.value)).fetchone()
+        if duplicate: raise InvoiceRecordConflict("Duplicate invoice number for this entity/counterparty/type")
         try:
             self.connection.execute("INSERT INTO group_finance_invoices VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                 (record.invoice_id,record.scope.group_id,record.scope.company_id,record.scope.business_id,

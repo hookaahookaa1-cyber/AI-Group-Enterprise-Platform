@@ -1786,3 +1786,11 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Each invocation verifies tool/version/output-contract binding, one authorization call and paired started/completed audit events.
 - Combined D01–D09 acceptance [46199968756](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199968756): **389 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Adapter/application service fixtures, synthetic identity/authorization/audit and SQLite invocation ledger only. This closes a reference integration-test coverage gap, not live Foundation/provider deployment or production operations. Phase 6 remains incomplete; TIA remains paused.
+
+
+## D01 all-adapter Foundation authorization — verified increment (2026-11-29)
+- PR #365 merged as `51e0d8446b19952db0dd8829e3538b97717173e9`: [D01 Broker authorization through Foundation AccessController](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/365).
+- Strengthened the all-18 actual Operations adapter/Broker matrix to use the real Foundation `AccessController` and in-memory registry, with active permission definitions, role mappings, assignment, identity and exact Business grants. All 18 calls produce Foundation authorization audit evidence.
+- Added real Foundation denials for cross-Company scope and suspended identity; both are rejected before adapter execution and before a new invocation-ledger claim. Restored the existing D01 read-only and draft Broker tests to their known-good fixtures.
+- Combined D01–D09 acceptance [46200627612](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200627612): **389 tests passed, 0 failures, 0 errors, 0 skipped**.
+- In-memory Foundation and SQLite reference only; trusted-context verification remains synthetic and no production permissions/grants or live identity are provisioned. Phase 6 remains incomplete; TIA remains paused.

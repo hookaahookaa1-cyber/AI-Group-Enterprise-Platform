@@ -36,6 +36,7 @@ class PlatformRuntimeTests(unittest.TestCase):
         self.assertEqual(result.acknowledged,1)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM handled").fetchone()[0],1)
         self.assertEqual(self.runtime.outbox.get(event.event_id).status,EventStatus.ACKNOWLEDGED)
+        self.assertEqual(self.runtime.worker_heartbeat.snapshot().completed_runs,1)
     def test_runtime_rejects_handlers_without_registered_event_contracts(self):
         with self.assertRaises(ValueError):
             PlatformRuntime(self.db,consumer_name="invalid",contracts=self.runtime.contracts,handlers={"unknown.event":lambda db,event:None})
@@ -44,6 +45,19 @@ class PlatformRuntimeTests(unittest.TestCase):
         event=EventEnvelope("unregistered","TIA",{},"corr-runtime")
         with self.assertRaises(ValueError): self.runtime.publish(event,idempotency_key="bad")
         self.assertIsNone(self.runtime.outbox.get(event.event_id))
+    def test_runtime_persists_worker_heartbeat_and_exposes_freshness_probe(self):
+        from ai_group_platform.worker import SQLiteWorkerHeartbeatStore
+        self.assertIsInstance(self.runtime.worker_heartbeat, SQLiteWorkerHeartbeatStore)
+        before = self.runtime.check_worker_health(now=self.now)
+        self.assertEqual(before.snapshot.state.value, "DEGRADED")
+        event=EventEnvelope("platform.task","TIA",{"task":"heartbeat"}, "corr-heartbeat")
+        self.runtime.publish(event,idempotency_key="heartbeat-task",available_at=self.now)
+        result=self.runtime.run_worker_once(now=self.now)
+        self.assertEqual(result.acknowledged,1)
+        after=self.runtime.check_worker_health(now=self.now)
+        self.assertEqual(after.snapshot.state.value,"HEALTHY")
+        self.assertEqual(after.completed_runs,1)
+
     def test_runtime_health_probe_reports_ready(self):
         result=self.runtime.check_health()
         self.assertTrue(result.snapshot.ready)
@@ -75,6 +89,7 @@ class PlatformRuntimeTests(unittest.TestCase):
         self.assertIs(self.runtime.outbox.db,self.db)
         self.assertIs(self.runtime.inbox.db,self.db)
         self.assertIs(self.runtime.scheduler.db,self.db)
+        self.assertIs(self.runtime.worker_heartbeat.db,self.db)
         self.assertIsInstance(self.runtime.usage_guard,SQLiteProviderUsageGuard)
         from ai_group_platform.model_registry import SQLiteModelConfigurationStore
         self.assertIsInstance(self.runtime.model_configurations,SQLiteModelConfigurationStore)

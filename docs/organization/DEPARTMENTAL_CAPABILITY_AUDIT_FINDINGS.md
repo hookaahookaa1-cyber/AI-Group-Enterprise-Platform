@@ -115,3 +115,11 @@ Seven draft JSON Schema files now define the target Work Item, Execution Run, Ex
 ## 11. Cross-department proof requirements
 
 Six integrated scenarios have been specified in `CROSS_DEPARTMENT_ACCEPTANCE_SCENARIOS.md`. The dependency-ordered roadmap is in `ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md`. These scenarios are test designs only; they have not been executed. Passing local synthetic scenarios will not be treated as production readiness.
+
+
+## 12. First shared catalog reference implementation — 2026-11-28
+
+- PR #212 merged: `src/group_operating_systems/catalog/` provides immutable reference models for department services, task definitions, prompt packages, exact-version tool manifests and evaluation suites.
+- The composition catalog validates service/task scope and contract compatibility, prompt role/tool/permission ceilings, exact tool manifest version, tool capability/permission declarations, approval-policy matching and approved dependency states.
+- Full repository unit-test workflow passed on the isolated code PR: 700 tests passed.
+- This remains an in-memory declarative reference catalog. It has no persistence, API, Foundation authorization adapter, governed approval workflow, prompt execution, tool invocation, department seed data or production integration. It does not make any department operational.

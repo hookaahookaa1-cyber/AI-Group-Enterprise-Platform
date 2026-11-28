@@ -18,6 +18,7 @@ class LearningAssignmentStatus(StrEnum):
     IN_PROGRESS="in_progress"
     COMPLETED="completed"
     VERIFIED="verified"
+    FAILED="failed"
     CANCELLED="cancelled"
 
 
@@ -161,7 +162,7 @@ class LearningAssignment:
         object.__setattr__(self,"status",LearningAssignmentStatus(self.status))
         if not isinstance(self.completion_result_refs,tuple) or any(not isinstance(x,str) or not x.strip() for x in self.completion_result_refs):
             raise ValueError("Completion result refs must be a tuple")
-        if self.status in {LearningAssignmentStatus.COMPLETED,LearningAssignmentStatus.VERIFIED} and not all((self.completed_at,self.completion_result_refs)):
+        if self.status in {LearningAssignmentStatus.COMPLETED,LearningAssignmentStatus.VERIFIED,LearningAssignmentStatus.FAILED} and not all((self.completed_at,self.completion_result_refs)):
             raise ValueError("Completed learning assignment requires result evidence")
         if self.version<1: raise ValueError("Version must be positive")
 

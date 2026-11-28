@@ -93,6 +93,7 @@ The following are mandatory open items, not capabilities established by the curr
 - a selected and Owner-approved production database and broker/queue;
 - a selected scheduler/runtime and an independently supervised worker process;
 - Foundation-backed identity and exact Business-scoped permission checks for schedule activation, disablement, inspection, and replay;
+- Owner-approved Foundation catalogue/role/grant setup for both `platform.schedule.manage` and the distinct read-only `platform.schedule.audit.read` permission;
 - durable audit, metrics, logs, traces, and alert delivery;
 - bounded retries, lease expiry, dead-letter ownership, and operator-approved reconciliation;
 - multi-process concurrency, restart, backup/restore, and provider outage tests on the selected infrastructure;
@@ -113,7 +114,8 @@ The repository records the following reference increments:
 - PR #340: documentation of the registration hardening.
 - PR #343: trusted, exact-Business schedule enable/disable authorization.
 - PR #345: reason-bound, idempotent and atomic schedule-control action ledger.
-- Combined D01–D09 workflow #46198121587: 335 tests passed, zero failures, zero errors, zero skipped.
+- PR #347: bounded, read-only schedule-control history with exact-Business isolation and a distinct audit-read permission.
+- Combined D01–D09 workflow #46198298446: 337 tests passed, zero failures, zero errors, zero skipped.
 
 These tests use synthetic identities/providers and SQLite reference components. The reference action ledger is not a production-grade immutable audit service. They do not prove production integration, continuous supervision, notification delivery, or launch readiness.
 

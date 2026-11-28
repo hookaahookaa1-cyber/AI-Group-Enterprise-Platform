@@ -24,13 +24,16 @@ class Capability:
         self.calls = []
         self.reservations = set()
         self.releases = []
+        self.resolved_override = None
 
     def resolve_eligible_assignee(self, assignee_ref, *, package, scope, task_id):
         self.calls.append((assignee_ref, scope, task_id))
         if self.fail:
             raise RuntimeError("capacity reservation failed")
         self.reservations.add(task_id)
-        return assignee_ref
+        if self.resolved_override is not None:
+            return self.resolved_override
+        return {"human:001": "EMP-001", "agent:001": "EMP-AGENT-001"}.get(assignee_ref, "")
 
     def release_capacity(self, task_id):
         self.releases.append(task_id)
@@ -57,10 +60,10 @@ class FoundationGatedAssignmentTests(unittest.TestCase):
     def test_human_and_ai_agent_use_foundation_gate_before_capability_reservation(self):
         self.assertEqual(self.gated.resolve_eligible_assignee(
             "human:001", package=None, scope=self.scope, task_id="TASK-H",
-        ), "human:001")
+        ), "EMP-001")
         self.assertEqual(self.gated.resolve_eligible_assignee(
             "agent:001", package=None, scope=self.scope, task_id="TASK-A",
-        ), "agent:001")
+        ), "EMP-AGENT-001")
         self.assertEqual([call[0] for call in self.foundation.calls],
                          ["EMP-001", "EMP-AGENT-001"])
         self.assertEqual({call[0] for call in self.capability.calls},
@@ -83,6 +86,16 @@ class FoundationGatedAssignmentTests(unittest.TestCase):
             )
         self.assertEqual(self.capability.calls, [])
 
+
+    def test_capability_source_cannot_substitute_a_different_employee(self):
+        self.capability.resolved_override = "EMP-UNRELATED"
+        with self.assertRaisesRegex(WorkforceAssigneeRoutingError, "different from the Foundation identity"):
+            self.gated.resolve_eligible_assignee(
+                "human:001", package=None, scope=self.scope, task_id="TASK-SUBSTITUTION",
+            )
+        self.assertEqual(self.capability.reservations, set())
+        self.assertEqual(self.capability.releases, ["TASK-SUBSTITUTION"])
+
     def test_capacity_failure_is_retryable_without_phantom_reservation(self):
         self.capability.fail = True
         with self.assertRaisesRegex(RuntimeError, "capacity reservation failed"):
@@ -93,7 +106,7 @@ class FoundationGatedAssignmentTests(unittest.TestCase):
         self.capability.fail = False
         self.assertEqual(self.gated.resolve_eligible_assignee(
             "agent:001", package=None, scope=self.scope, task_id="TASK-RETRY",
-        ), "agent:001")
+        ), "EMP-AGENT-001")
         self.assertEqual(self.capability.reservations, {"TASK-RETRY"})
         self.gated.release_capacity("TASK-RETRY")
         self.assertEqual(self.capability.reservations, set())

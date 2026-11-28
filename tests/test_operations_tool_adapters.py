@@ -372,5 +372,97 @@ class OperationsToolAdapterTests(unittest.TestCase):
         self.assertEqual(result.payload["open_handoffs"], 1)
 
 
+    def test_draft_creation_runs_through_broker_and_replay_does_not_repeat_write(self):
+        import sqlite3
+        from group_operating_systems.catalog.task_binding import TaskEnvelopeCatalogBinder
+        from group_operating_systems.tools.broker import (
+            GroupToolBroker, SQLiteGroupToolInvocationLedger,
+        )
+
+        class ContextVerifier:
+            def verify(inner, value): return value
+
+        class Authorizer:
+            def __init__(inner): inner.calls = []
+            def require_scope(inner, actor, permission, scope):
+                inner.calls.append((actor, permission, scope))
+
+        class Audit:
+            def __init__(inner): inner.events = []
+            async def record_attempt(inner, **event): inner.events.append(event)
+
+        connection = sqlite3.connect(":memory:")
+        self.addCleanup(connection.close)
+        authorizer, audit = Authorizer(), Audit()
+        adapters = build_operations_tool_adapters(self.catalog, self.services)
+        broker = GroupToolBroker(
+            package_binder=TaskEnvelopeCatalogBinder(self.catalog),
+            context_verifier=ContextVerifier(), authorizer=authorizer,
+            contract_validator=OperationsToolContractValidator(tuple(self.catalog.tools.values())),
+            adapters=adapters,
+            invocation_ledger=SQLiteGroupToolInvocationLedger(connection),
+            audit_sink=audit,
+        )
+        current = execution_context()
+        payload = {
+            "task_type": "intake_triage", "task_type_version": "1.0.0",
+            "title": "Broker-created task", "objective": "Triage supplier inquiry",
+            "inputs": {"request": "Review supplied buyer request"}, "priority": "normal",
+        }
+        first = asyncio.run(broker.invoke(
+            current, "ops.task.create_draft@1.0.0", payload,
+            idempotency_key="idem:broker-draft-create",
+        ))
+        replay = asyncio.run(broker.invoke(
+            current, "ops.task.create_draft@1.0.0", payload,
+            idempotency_key="idem:broker-draft-create",
+        ))
+        self.assertEqual(first, replay)
+        self.assertEqual(len(self.created), 1)
+        self.assertEqual(self.created[0][1].status, AssignmentStatus.DRAFT)
+        self.assertIsNone(self.created[0][1].assignee_id)
+        self.assertEqual(authorizer.calls[0][1], "group.task.create")
+        self.assertEqual([x["outcome"] for x in audit.events],
+                         ["started", "completed", "idempotent_replay"])
+
+    def test_foundation_denial_prevents_d01_write_adapter_execution(self):
+        import sqlite3
+        from group_operating_systems.catalog.task_binding import TaskEnvelopeCatalogBinder
+        from group_operating_systems.tools.broker import (
+            GroupToolAccessDenied, GroupToolBroker, SQLiteGroupToolInvocationLedger,
+        )
+
+        class ContextVerifier:
+            def verify(inner, value): return value
+
+        class DenyAll:
+            def require_scope(inner, actor, permission, scope):
+                raise PermissionError("synthetic Foundation denial")
+
+        class Audit:
+            async def record_attempt(inner, **event): pass
+
+        connection = sqlite3.connect(":memory:")
+        self.addCleanup(connection.close)
+        broker = GroupToolBroker(
+            package_binder=TaskEnvelopeCatalogBinder(self.catalog),
+            context_verifier=ContextVerifier(), authorizer=DenyAll(),
+            contract_validator=OperationsToolContractValidator(tuple(self.catalog.tools.values())),
+            adapters=build_operations_tool_adapters(self.catalog, self.services),
+            invocation_ledger=SQLiteGroupToolInvocationLedger(connection),
+            audit_sink=Audit(),
+        )
+        with self.assertRaises(GroupToolAccessDenied):
+            asyncio.run(broker.invoke(
+                execution_context(), "ops.task.create_draft@1.0.0",
+                {"task_type": "intake_triage", "task_type_version": "1.0.0",
+                 "title": "Denied", "objective": "Must not create",
+                 "inputs": {"request": "x"}, "priority": "normal"},
+                idempotency_key="idem:denied-draft-create",
+            ))
+        self.assertEqual(self.created, [])
+        self.assertEqual(connection.execute("SELECT COUNT(*) FROM group_tool_invocations").fetchone()[0], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

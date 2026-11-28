@@ -16,11 +16,11 @@ Voice notes and live calls are different capabilities. A voice note is an asynch
 The initial policy is deliberately restrictive:
 
 1. The Owner may initiate an in-app call to an active, authorized employee or virtual agent in the selected Business scope.
-2. Only the specifically provisioned CEO principal (Ahmed Mansour's internal directory identity, not a display-name match) may initiate an incoming call to the Owner.
+2. Only the principal holding the currently active, Owner-authorized AI Group CEO assignment may initiate an incoming call to the Owner. The CEO principal is resolved from the authoritative workforce/role-assignment registry at call time; it is not hard-coded to a person's name and is never accepted from client input.
 3. All other principals are denied when attempting to initiate a call to the Owner.
 4. Non-Owner principals cannot initiate calls to other internal participants under the initial policy. They can submit a message/task or escalate to the CEO.
 5. The CEO may contact the Owner when an important matter requires a live decision. The invitation should show the verified caller, Business, and reason before the Owner accepts.
-6. Owner/CEO identity references are provisioned configuration, never client-supplied fields. The caller identity comes from the authenticated session/workload identity, not a display name, phone number, voiceprint or user-supplied claim.
+6. Owner identity is provisioned through trusted Foundation configuration. CEO identity is resolved from the single active Group-scope CEO assignment in the authoritative workforce registry. Neither is client-supplied. The caller identity comes from the authenticated session/workload identity, not a display name, phone number, voiceprint or user-supplied claim.
 7. The recipient must be active and authorized in the exact Business scope. Every call invitation and signaling operation must be re-authorized; revocation or suspension terminates eligibility.
 
 The CEO-only incoming rule applies to calls addressed to the Owner. It does not prevent the Owner from calling other departments or agents.
@@ -76,7 +76,7 @@ Implemented as provider-neutral reference contracts:
 - mobile.voice_and_calls.OwnerCallPolicy
 - mobile.voice_and_calls.InAppCallSignalingPort
 
-The reference service creates reviewable voice drafts and requires confirmation. The call policy permits Owner-initiated calls to active in-scope participants and permits incoming calls to the Owner only from the configured CEO principal.
+The reference service creates reviewable voice drafts and requires confirmation. The call policy currently accepts a configured CEO principal reference; production integration must replace any static CEO binding with a fresh lookup of the unique active CEO assignment, followed by Foundation authorization at invitation and session establishment. Incoming calls to the Owner are permitted only from that current assignment holder.
 
 Not implemented/configured:
 - Telegram voice/audio media downloader, secure scanner and object-store adapter.
@@ -98,3 +98,17 @@ Every employee/agent who is allowed to speak through TTS or an in-app voice inte
 - The same approved voice profile is reused for spoken notifications, synthesized replies and future call-side AI speech where supported.
 
 The initial design uses licensed/provider catalog voices, not cloning a real employee's voice or using a voiceprint as authentication. Actual voice selection is a later catalog/provider configuration step; names and sample styles in product discussions are illustrative until the Owner approves the available voices. The transcription/synthesis vendor is not selected, and no TTS output is live yet.
+
+
+## 8. CEO succession and voice identity
+
+CEO appointment is an organizational role assignment, not a rename or transfer of an Agent identity.
+
+- If the Owner appoints Norhan (EMP-006) as CEO, her existing employee/principal identity, work history and approved synthetic voice profile remain hers. The CEO call policy resolves her as the current CEO because her CEO assignment is active.
+- Ahmed El-Masry (EMP-001) retains his own principal, history and voice profile after his CEO assignment ends. Any new role or status is a separate Owner decision.
+- A successor does not inherit the predecessor's voice. A voice-profile change is a separately authorized, versioned presentation-profile change for that same principal.
+- CEO-only incoming-call eligibility follows the current active CEO assignment. When succession is committed, the outgoing holder immediately loses this eligibility and the successor gains it only after the authoritative assignment change and Foundation authorization are effective.
+- Assignment changes must be audited and atomic; failed or ambiguous succession leaves the prior valid assignment intact or fails closed. Never allow two active Group CEOs.
+- The reference policy in `mobile.voice_and_calls.OwnerCallPolicy` currently takes configured Owner/CEO references. This is not yet a production dynamic role resolver; do not claim that CEO succession is operational until the registry resolver and per-call Foundation checks are implemented and tested.
+
+The employee/role/presentation separation is specified in `../governance/EMPLOYEE_IDENTITY_ROLE_ASSIGNMENT_AND_EXECUTIVE_SUCCESSION.md`.

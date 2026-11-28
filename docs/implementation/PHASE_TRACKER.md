@@ -1065,3 +1065,10 @@ No production secret alias, live provider, credential, Foundation grant, paid se
 
 
 Latest mobile communications increment: secure Telegram Owner command gateway merged in PR #206 (reference ingress only; no live bot credentials or webhook). Owner voice-note processing and in-app audio-call policy are now documented at `docs/communication/OWNER_VOICE_AND_IN_APP_CALLS_DESIGN.md`. Provider-neutral voice transcription/addressing/directory ports, a review-only voice draft service, and an OwnerCallPolicy are implemented with unit tests. The call policy permits Owner-initiated calls to active in-scope colleagues/agents and restricts incoming calls to the Owner to the configured CEO principal only. This is design/reference code: no speech provider, Telegram audio downloader/scanner, mobile call UI, signaling/WebRTC/TURN service, push delivery, production directory binding or deployment is configured. Voice and live calls are not operational; no paid provider or production activation is authorized by this increment.
+
+
+## Documentation alignment — 2026-11-28
+
+- Recorded Owner-approved separation of stable employee/principal identity, mutable presentation profile and time-bounded role assignment, including Owner-controlled CEO succession (DEC-ORG-001).
+- Corrected the voice/call design so CEO-only incoming-call authority follows the current active CEO assignment rather than a hard-coded display name. This is a design/documentation update only; the current reference call policy still accepts configured principal references and is not yet wired to a dynamic workforce-role resolver.
+- No runtime code, production identity, voice provider, call infrastructure, deployment or live operation changed in this documentation increment. No test run is claimed.

@@ -27,6 +27,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_sla_scan_schedule_acceptance",
     "tests.test_sla_scan_escalation_consumer",
     "tests.test_sla_review_case_workflow",
+    "tests.test_sla_review_operational_reporting",
     "tests.test_sla_clock_pause_resume",
     "tests.test_sla_breach_incident_linkage",
     "tests.test_sla_incident_outbox_worker",

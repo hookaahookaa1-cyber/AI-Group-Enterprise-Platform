@@ -78,6 +78,8 @@ class BudgetApplicationService:
         trusted=self._trusted(context); plan=self.budgets.get(budget_id)
         self._authorize(trusted,"budget.read",plan.scope)
         records=self.finance.list_for_scope(plan.scope,limit=500)
+        if len(records) >= 500:
+            raise BudgetServiceError("Finance source record limit reached; a complete paginated report is required")
         with self.transaction_context():
             snapshot=build_budget_snapshot(plan,records)
             self.audit_sink.record_budget_read(principal_id=trusted.principal.principal_id,

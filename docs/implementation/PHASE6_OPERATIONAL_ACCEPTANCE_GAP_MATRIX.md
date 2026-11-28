@@ -350,3 +350,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - The runbook documents the current SQLite reference sequence, safe failure/retry handling, shutdown/containment considerations, and evidence required before any production operation.
 - CI workflow [46197348135](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46197348135) passed the one-shot D01–D09 acceptance job.
 - This is operational documentation, not a production integration. Scheduler/worker supervision, production identity authorization, durable broker/database, monitoring/alert delivery, and production recovery acceptance remain open. No schedule was enabled and TIA remains paused.
+
+
+## Foundation-authorized SLA schedule state control (2026-11-29)
+- PR #343 merged: [authorized recurring schedule activation](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/343).
+- A trusted request now needs the active `platform.schedule.manage` permission for the requested Business. The state update is constrained by both schedule ID and Business ID, preventing a caller authorized for one Business from changing another Business's schedule.
+- Combined D01–D09 acceptance [46197910954](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46197910954): **331/331 passed**.
+- Remaining: Owner-approved permission catalogue/role/grant configuration, production authentication and Foundation identity integration, durable production scheduler/database, multi-process concurrency/recovery, monitoring/alerting, operator outcome audit and production supervision. This increment does not enable any schedule or authorize TIA resumption.

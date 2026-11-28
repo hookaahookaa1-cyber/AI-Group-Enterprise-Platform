@@ -1715,3 +1715,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Added an operator-oriented reference procedure covering prerequisites, disabled schedule registration, bounded scheduler/worker cycles, expected invariants, transactional recovery, failure containment, shutdown considerations, monitoring evidence, and production go/no-go criteria.
 - PR #341 acceptance workflow [46197348135](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46197348135) completed successfully.
 - Documentation only; no production schedule, worker, provider, credential, or notification channel was activated. The runbook explicitly records NO-GO for production activation. D01 and Phase 6 remain incomplete; TIA remains paused.
+
+
+## Foundation-authorized SLA schedule state control — verified increment (2026-11-29)
+- PR #343 merged as `a57acd84b3b9d4a60f9c2dedc81f93a264f769e5`: [Foundation-authorized recurring schedule activation](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/343).
+- The authorized command now requires a verified request context, derives the actor from the trusted principal, checks `platform.schedule.manage` for the requested Business, and updates only when both schedule ID and persisted Business ID match in one conditional store operation. Denied requests and cross-Business mismatches do not mutate schedule state.
+- Combined D01–D09 acceptance [46197910954](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46197910954): **331 tests passed, 0 failures, 0 errors, 0 skipped** across the enterprise acceptance runner.
+- This is SQLite/reference authorization only. It does not provision permission catalogue entries, role mappings, grants, Owner approvals, production identity integration, or a production scheduler. No schedule was enabled. D01/Phase 6 remain incomplete; TIA remains paused.

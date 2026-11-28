@@ -355,3 +355,11 @@ D01 is eligible for Owner review only when:
 - Foundation-authenticated Broker acceptance verifies started/completed audit rows and verifies revoked-session denial creates no new invocation-ledger or audit event.
 - Combined D01–D09 acceptance [46201083450](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201083450): **390 tests passed, 0 failures, 0 errors, 0 skipped**.
 - SQLite reference only; production retention, tamper resistance, durable external archival and approved audit readers remain open.
+
+
+## Exact-scope Group Tool audit reader — verified increment (2026-11-29)
+- PR #372 merged as `3b1f059b99b740684fb250c6ea6ef8a3d88df816`: [scoped audit reader](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/372).
+- Added a permission-gated read service requiring `group.tool.audit.read` after Foundation session revalidation. It filters by exact Group/Company/Business scope, bounds reads to 1–100 rows and accepts only timezone-aware pagination cursors.
+- The typed read model excludes payload, payload digest and idempotency key; only actor/task/correlation/scope/tool/outcome/approval/time metadata is exposed.
+- Combined D01–D09 acceptance [46201428399](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201428399): **393 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Production permission definition and grant require separate Owner governance; production audit storage, retention, tamper resistance and archival remain open.

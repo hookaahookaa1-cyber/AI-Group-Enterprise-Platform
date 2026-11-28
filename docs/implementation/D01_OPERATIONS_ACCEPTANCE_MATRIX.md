@@ -185,3 +185,11 @@ D01 is eligible for Owner review only when:
 - A suspended Foundation agent identity is rejected before capability matching and leaves no capacity reservation.
 - Combined workflow [46174474901](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174474901): **307 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - This remains synthetic in-memory acceptance. Production workforce mapping, identity/assignment persistence and capability registries are not connected. D01/Phase 6 remain incomplete.
+
+
+## AI-agent-originated cross-department handoff — verified increment (2026-11-28)
+- PR #309 merged: [verify AI-agent task handoff through Foundation workforce gate](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/309), merge commit `7562512af7eab94d75a53acfe98d30ce858a70b8`.
+- The integrated D01→D02 handoff scenario now starts from a completed AI-agent-assigned source task. The agent path passes Foundation identity/role/scope verification, capability matching, task execution, evidence-backed output, independent review and completion before the governed handoff is proposed and accepted.
+- The receiving Technology task remains Draft after acceptance; no automatic assignment or execution occurs.
+- Combined workflow [46174600001](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174600001): **307 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- Synthetic in-memory acceptance only. Live agent identity/runtime and production workforce/capability providers remain unconfigured; D01/Phase 6 remain incomplete.

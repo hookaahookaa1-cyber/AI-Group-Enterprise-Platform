@@ -1588,3 +1588,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Full integrated D01 task-cycle fixtures now apply the Foundation active identity and exact-scope role assignment gate before human/AI-agent capacity matching. Both workforce kinds complete the synthetic task cycle; a suspended agent identity is denied before capacity reservation and the task remains Draft.
 - Combined D01–D09 acceptance [46174474901](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174474901): **307 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - Synthetic in-memory test evidence only. Production identity/workforce mappings, durable assignment persistence and live capability sources remain outstanding. D01/Phase 6 remain incomplete; TIA remains paused.
+
+
+### AI-agent-originated cross-department handoff (2026-11-28)
+- PR #309 merged as `7562512af7eab94d75a53acfe98d30ce858a70b8`: [AI-agent task handoff through Foundation workforce gate](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/309).
+- The D01→D02 integrated handoff scenario now originates from a completed AI-agent-assigned task. Foundation identity/role/scope verification, capability matching, task execution, evidence-backed output, independent review and completion precede handoff. Acceptance leaves the receiving task Draft.
+- Combined D01–D09 acceptance [46174600001](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174600001): **307 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- Synthetic in-memory test only; live agent runtime and production workforce/provider integrations remain outstanding. D01/Phase 6 incomplete; TIA paused.

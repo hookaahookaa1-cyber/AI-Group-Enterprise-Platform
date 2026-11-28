@@ -222,3 +222,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Full integrated task-cycle tests now exercise human and AI-agent assignments through the Foundation active identity + exact-scope role-assignment gate. A suspended identity is rejected before capability matching; no capacity is reserved and the task remains Draft.
 - Combined workflow [46174474901](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174474901): **307/307 passed**, 0 failures/errors/skips.
 - The integrated scenario is synthetic and in-memory. Production workforce/identity providers, approved role mapping, durable persistence, live agent runtime and worker supervision remain open. D01 and Phase 6 are not operationally accepted; TIA remains paused.
+
+
+## AI-agent-originated D01→D02 handoff — verified increment (2026-11-28)
+- PR #309 merged: [verify AI-agent task handoff through Foundation workforce gate](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/309), merge commit `7562512af7eab94d75a53acfe98d30ce858a70b8`.
+- A completed AI-agent source task now traverses Foundation active identity/role/scope checks, agent capability assignment, evidence-backed output, independent review and completion before cross-department handoff acceptance. The receiving task remains Draft.
+- Combined workflow [46174600001](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174600001): **307/307 pass**, 0 failures/errors/skips.
+- Synthetic only; no live agent runtime, workforce identity source, production handoff operations or worker supervision. D01/Phase 6 remain incomplete; TIA remains paused.

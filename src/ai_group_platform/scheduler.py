@@ -118,6 +118,10 @@ class RecurringScheduler:
             occurred_at=occurred_at,
         )
 
+    def get_schedule_status(self, schedule_id: str, business_id: str):
+        """Read schedule metadata for one exact Business, without payload data."""
+        return self.store.get_status_for_business(schedule_id, business_id)
+
     def list_control_actions(self, schedule_id: str, business_id: str, *, limit: int = 50):
         """Return bounded schedule-control metadata for one exact Business."""
         return self.store.list_control_actions(schedule_id, business_id, limit=limit)

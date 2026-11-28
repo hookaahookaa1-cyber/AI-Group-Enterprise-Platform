@@ -44,3 +44,14 @@ A production adapter must provide authenticated JIT retrieval, exact scope bindi
 - Reference tests cover fresh authorization, unknown aliases, cross-Business reference denial, missing task capability, Foundation denial, second-policy denial and redacted audit/material representations.
 - The five external-provider TIA role profiles (discovery, website intelligence, verification, outreach and commercial analysis) declare `secret.read` as an available capability. This is only a role ceiling: it does not create a Foundation PermissionDefinition, role mapping, individual scoped grant or Owner approval.
 - Production composition remains blocked until the Owner-governed Foundation permission catalogue/mappings and scoped grants are configured, a production secret provider is selected, and runtime composition exposes only this gateway to approved adapters. The in-memory store/policy/audit remain development references; no credentials or provider were activated.
+
+
+## TIA Tool Broker secret-aware adapter integration — 2026-11-28
+
+- PR #204 merged to `main` as commit `5d2aa4fdc4700d05cfb6bfa280a975113240e640`. PR CI run [46089267447](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46089267447) passed with **661 tests**.
+- `ToolSpec` can declare a composition-bound `secret_alias`; secret-aware tools must declare `secret.read`. The alias is not read from task payloads.
+- The Tool Broker requires both a dedicated `invoke_with_secret` adapter method and an injected Foundation-gated secret gateway whenever a registered tool declares a secret alias.
+- At invocation, the broker performs its existing per-call Foundation capability check, then asks the gateway for JIT material using the trusted registered alias. The gateway independently performs its Foundation check and explicit SecretAccessService policy/audit gate before returning the material to the trusted adapter.
+- The broker rejects direct return-channel disclosure when the raw secret bytes appear in the adapter result. This is a narrow guardrail, not a sandbox: adapter code remains trusted and must not log, persist, expose to models, or transmit secret material to unapproved destinations.
+- The optional gateway is wired through `build_tia_agent_runtime`. No tool is configured with a production secret alias and no live provider credentials are present.
+- Python immutable bytes cannot be reliably zeroized. No production secret provider, live Foundation secret grant, production credential injection or deployment is active. Post-merge main CI was not yet available when this documentation update was prepared; PR CI is the verified evidence.

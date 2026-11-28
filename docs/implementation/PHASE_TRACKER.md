@@ -1051,3 +1051,14 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 PR #202 merged to `main` as commit `fef4d4987b0414da19a61f52c791a6e0911c13bd`. PR CI run [46088779850](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46088779850) passed with **657 tests**; post-merge main CI run [46088827500](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46088827500) also passed.
 
 The new `src/tia/agents/secret_gateway.py` exposes only composition-registered logical aliases keyed by exact Business scope, checks task and role `secret.read` capability, invokes the Foundation-backed per-call authorizer before access, and then passes through the existing explicit SecretAccessService policy and audit gate. Five external-provider role profiles declare `secret.read` as a capability ceiling; this does not create a Foundation permission definition, role mapping or individual scoped grant. The reference tests use a fake Foundation authorizer and in-memory secret adapters. No production secret manager, credentials, live provider adapter or deployment is selected or activated.
+
+
+## TIA Tool Broker secret-aware adapter integration — merged and PR-CI verified — 2026-11-28
+
+PR #204 merged to `main` as `5d2aa4fdc4700d05cfb6bfa280a975113240e640`. PR CI run [46089267447](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46089267447) passed with **661 tests**.
+
+The Tool Broker now supports a composition-bound `secret_alias` on `ToolSpec`, requires a dedicated `invoke_with_secret` adapter and the Foundation-gated secret gateway, and supplies JIT secret material only through that trusted adapter boundary. The alias is not task-payload-controlled. Runtime composition accepts the optional gateway. Tests verify scoped retrieval handoff, direct result-channel leakage rejection, required gateway/adapter, and capability binding.
+
+The broker's existing per-call Foundation check remains in place; the gateway performs its own fresh Foundation check and second explicit SecretAccessService policy/audit check. This does not sandbox adapter code: adapter implementations must never log, persist, expose to models, or transmit secrets to unapproved destinations. Python immutable bytes cannot be reliably zeroized.
+
+No production secret alias, live provider, credential, Foundation grant, paid service or deployment is configured. PR CI is verified; post-merge main CI was not yet available at the time of this update. Production secret readiness remains Partial.

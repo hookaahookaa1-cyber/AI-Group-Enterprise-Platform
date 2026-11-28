@@ -92,9 +92,10 @@ class SQLiteSLARepository:
              SLAStatus.ON_TRACK.value,SLAStatus.BREACHED.value,limit)).fetchall()
         cutoff=__import__("datetime").datetime.fromisoformat(as_of.replace("Z","+00:00"))
         records=tuple(self._record_from(x[0]) for x in rows)
+        from datetime import timedelta
         return tuple(record for record in records if
-            __import__("datetime").datetime.fromisoformat(record.due_at.replace("Z","+00:00"))<=cutoff
-            or __import__("datetime").datetime.fromisoformat(record.escalation_at.replace("Z","+00:00"))<=cutoff)
+            __import__("datetime").datetime.fromisoformat(record.due_at.replace("Z","+00:00")) + timedelta(minutes=record.paused_minutes)<=cutoff
+            or __import__("datetime").datetime.fromisoformat(record.escalation_at.replace("Z","+00:00")) + timedelta(minutes=record.paused_minutes)<=cutoff)
 
     def list_for_service(self,scope,service_id,*,period_start,period_end,limit=500):
         rows=self.connection.execute("""SELECT record_json FROM group_task_sla_records

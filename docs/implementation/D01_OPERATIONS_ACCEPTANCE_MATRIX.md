@@ -106,3 +106,12 @@ D01 is eligible for Owner review only when:
 - Claim and decision writes are version-checked, idempotency-key bound and audited. Stale writes and unauthorized/cross-scope actions fail closed.
 - **Boundary:** this workflow records a review decision only. It does not mutate the underlying SLA status, create an incident, pause/resume the clock, assign Owner approval, or send notifications. A confirmed review is not itself an SLA status transition; the separate SLA breach service remains the only path that can change that status after its own permission/evidence checks.
 - Acceptance is synthetic and does not establish production reviewer identities, grants, persistence, worker supervision or notification delivery.
+
+## SLA clock pause/resume — implementation increment
+
+- Adds a separate, versioned pause-interval ledger with pause/resume timestamps, reasons, actors and idempotency keys.
+- Pause is permitted only for an active `ON_TRACK` SLA and changes its state to `PAUSED`; a matching authorized resume closes the interval and returns it to `ON_TRACK`.
+- Resume duration is rounded up to whole minutes and accumulated in the SLA record. Effective target and escalation times are shifted by the accumulated paused duration while original target timestamps remain immutable.
+- Due-queue queries, breach eligibility, completion-on-time calculation and resolution-time reporting account for accumulated pause minutes.
+- Both actions require trusted identity, exact-scope Foundation permission, timezone-aware clock values, reason, optimistic SLA version checks and audit. Pause/resume intervals remain as historical records.
+- **Boundary:** only the reference SQLite service is implemented. No automatic pause policy, incident-triggered pause, scheduler, production persistence or live worker is enabled. Existing SLA records are not automatically paused.

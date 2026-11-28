@@ -4,7 +4,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-from group_foundation.models import Scope
+from group_foundation.models import AssignmentStatus, Scope
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.hr.models import (
     CapacitySnapshot,
@@ -528,6 +528,102 @@ class HumanTalentRegistryTests(unittest.TestCase):
             scope=Scope("GROUP-001"), effort_hours=5, updated_at=NOW_ISO,
         ))
         verifier.release_capacity("TASK-ASSIGN-1")
+
+    def test_human_talent_resolver_is_transactionally_integrated_with_task_assignment(self):
+        connection = self.connection
+        task_repository = SQLiteTaskRepository(connection)
+        contract_repository = SQLiteTaskExecutionContractRepository(connection, task_repository)
+        scope = Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001")
+        task_record = TaskRecord(
+            task_id="TASK-HR-INTEGRATION",
+            scope=scope,
+            title="Market research",
+            created_by="EMP-HR-MANAGER",
+        )
+        envelope = TaskExecutionEnvelope(
+            task_id="TASK-HR-INTEGRATION",
+            task_type="market_research",
+            task_type_version="1.0.0",
+            scope=scope,
+            requester_ref="principal:hr-manager",
+            accountable_owner_ref="EMP-STRATEGY",
+            objective="Prepare a market overview",
+            priority="normal",
+            input_contract_ref="Market.Input@1.0.0",
+            inputs={"market": "Egypt"},
+            required_competencies=("market_analysis",),
+            required_capabilities=("market_research",),
+            required_permission_refs=("task.create",),
+            allowed_tool_refs=("research.search@1.0.0",),
+            workflow_ref="market-research@1.0.0",
+            output_contract_ref="Market.Output@1.0.0",
+            acceptance_criteria=("Cite primary sources",),
+            idempotency_key="idem:TASK-HR-INTEGRATION",
+            correlation_id="corr:TASK-HR-INTEGRATION",
+            created_at=NOW_ISO,
+            updated_at=NOW_ISO,
+        )
+        task_repository.create(task_record)
+        contract_repository.attach(envelope)
+        self.connection.commit()
+
+        human_resolver = HumanTalentAssigneeVerifier(
+            principal_resolver=PrincipalResolver(),
+            assignment_verifier=ActiveAssignmentVerifier(),
+            profile_repository=self.repository,
+            profile_access_authorizer=MatchAccessAuthorizer(),
+            matching_engine=TalentMatchingEngine(),
+            audit_sink=MatchAudit(),
+            clock=lambda: NOW,
+        )
+
+        class ApprovalVerifier:
+            def verify_pending_request(self, approval_request_id, *, task_id, scope):
+                return True
+
+            def verify_approved_request(self, approval_request_id, *, task_id, scope):
+                return True
+
+        class TaskAudit:
+            def record_task_transition(self, **event):
+                return None
+
+        class PackageBinder:
+            def bind(self, execution_envelope):
+                return SimpleNamespace(task=task_definition())
+
+        service = TaskLifecycleApplicationService(
+            context_verifier=ContextVerifier(),
+            authorizer=Authorizer(),
+            package_binder=PackageBinder(),
+            task_repository=task_repository,
+            contract_repository=contract_repository,
+            approval_verifier=ApprovalVerifier(),
+            assignee_verifier=human_resolver,
+            audit_sink=TaskAudit(),
+            transaction_context=lambda: connection,
+            transition_permission_refs={
+                AssignmentStatus.ASSIGNED: "task.assign",
+                AssignmentStatus.ACCEPTED: "task.accept",
+                AssignmentStatus.IN_PROGRESS: "task.start",
+                AssignmentStatus.PENDING_REVIEW: "task.review",
+                AssignmentStatus.COMPLETED: "task.complete",
+            },
+            clock=lambda: NOW_ISO,
+        )
+        assigned = service.transition(
+            trusted_context(), task_record.task_id,
+            target=AssignmentStatus.ASSIGNED, expected_version=1,
+            assignee_ref="principal:employee-101",
+        )
+        self.assertEqual(assigned.assignee_id, "EMP-101")
+        self.assertEqual(self.repository.active_reserved_hours("EMP-101", self.profile), 5.0)
+        service.transition(trusted_context(), task_record.task_id, target=AssignmentStatus.ACCEPTED, expected_version=2)
+        service.transition(trusted_context(), task_record.task_id, target=AssignmentStatus.IN_PROGRESS, expected_version=3)
+        service.transition(trusted_context(), task_record.task_id, target=AssignmentStatus.PENDING_REVIEW, expected_version=4)
+        completed = service.transition(trusted_context(), task_record.task_id, target=AssignmentStatus.COMPLETED, expected_version=5)
+        self.assertEqual(completed.status, AssignmentStatus.COMPLETED)
+        self.assertEqual(self.repository.active_reserved_hours("EMP-101", self.profile), 0.0)
 
     def test_human_assignee_verifier_fails_closed_on_missing_foundation_or_hr_access(self):
         verifier = HumanTalentAssigneeVerifier(

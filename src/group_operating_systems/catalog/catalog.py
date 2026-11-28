@@ -97,6 +97,18 @@ class DepartmentCapabilityCatalog:
                 if tool.requires_human_approval and task.approval_policy_ref is None:
                     raise CatalogReferenceError(f"approval-gated tool requires task approval policy: {tool_ref}")
 
+            if task.status.value == "approved":
+                if service.status.value != "approved":
+                    raise CatalogReferenceError("approved task requires an approved service")
+                if prompt.status.value != "approved":
+                    raise CatalogReferenceError("approved task requires an approved prompt package")
+                if evaluation.status.value != "approved":
+                    raise CatalogReferenceError("approved task requires an approved evaluation suite")
+                for tool_ref in task.allowed_tool_refs:
+                    tool_id, tool_version = tool_ref.rsplit("@", 1)
+                    if self.tools[(tool_id, tool_version)].status.value != "approved":
+                        raise CatalogReferenceError(f"approved task references a non-approved tool: {tool_ref}")
+
     def get_service(self, service_id: str) -> DepartmentServiceDefinition:
         try:
             return self.services[service_id]

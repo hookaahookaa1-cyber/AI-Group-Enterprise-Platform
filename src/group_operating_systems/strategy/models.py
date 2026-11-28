@@ -119,6 +119,12 @@ class OpportunityRecord:
         object.__setattr__(self,"stage",OpportunityStage(self.stage))
         if self.stage in {OpportunityStage.APPROVED,OpportunityStage.ACTIVE,OpportunityStage.WON} and not self.owner_approval_ref:
             raise ValueError("Approved/active/won opportunity requires Owner approval evidence")
+        if not isinstance(self.stage_evidence_refs,tuple) or any(not isinstance(x,str) or not x.strip() for x in self.stage_evidence_refs):
+            raise ValueError("Stage evidence references must be non-empty text")
+        if self.stage in {OpportunityStage.LOST,OpportunityStage.REJECTED} and not self.stage_reason.strip():
+            raise ValueError("Lost/rejected opportunities require a reason")
+        if self.stage in {OpportunityStage.APPROVED,OpportunityStage.ACTIVE,OpportunityStage.WON} and not self.stage_updated_by:
+            raise ValueError("Approved opportunity stage requires an accountable actor")
         if self.version<1: raise ValueError("Version must be positive")
 
 

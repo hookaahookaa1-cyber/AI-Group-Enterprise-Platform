@@ -33,3 +33,14 @@ Provide a governed boundary for retrieving external credentials (API keys, OAuth
 ## Production provider acceptance requirements
 
 A production adapter must provide authenticated JIT retrieval, exact scope binding, versioned rotation, least-privilege IAM, auditable reads/writes/activation/retirement, encryption at rest and in transit, key rotation, failure-safe revocation, bounded caching (prefer none), and explicit no-secret logging guarantees. Provider selection remains open.
+
+## TIA Foundation-bound retrieval reference — 2026-11-28
+
+- `src/tia/agents/secret_gateway.py` adds `TIAFoundationSecretGateway`. Adapters request a composition-registered logical alias; they cannot provide an arbitrary secret ID or vault path.
+- Alias registration is keyed by both alias and exact `business:<business_id>` scope. A reference registered for another Business is not selected.
+- Retrieval requires the task's `secret.read` capability, the role profile's `secret.read` capability, and a fresh call to the Foundation-backed per-tool authorizer before the secret service is invoked.
+- The existing `SecretAccessService` remains a second explicit deny-by-default policy and audit gate. Its role-keyed grant is not a replacement for Foundation identity/assignment/permission checks.
+- The gateway returns `SecretMaterial` only to a trusted adapter boundary. It must never be passed to a model, planner, task result, event, or log. Python bytes cannot be reliably zeroized.
+- Reference tests cover fresh authorization, unknown aliases, cross-Business reference denial, missing task capability, Foundation denial, second-policy denial and redacted audit/material representations.
+- The five external-provider TIA role profiles (discovery, website intelligence, verification, outreach and commercial analysis) declare `secret.read` as an available capability. This is only a role ceiling: it does not create a Foundation PermissionDefinition, role mapping, individual scoped grant or Owner approval.
+- Production composition remains blocked until the Owner-governed Foundation permission catalogue/mappings and scoped grants are configured, a production secret provider is selected, and runtime composition exposes only this gateway to approved adapters. The in-memory store/policy/audit remain development references; no credentials or provider were activated.

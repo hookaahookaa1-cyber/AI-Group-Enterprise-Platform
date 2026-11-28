@@ -110,6 +110,11 @@ class SQLiteLegalRepository:
         prior=self.get(record_type,key)
         if any(getattr(prior,k)!=getattr(record,k) for k in self._IMMUTABLE[record_type]):
             raise LegalRecordConflict("Legal record identity, scope, source and original terms are immutable")
+        if record_type in {"contract", "obligation"}:
+            try:
+                validate_context_transition(prior.jurisdiction_context, record.jurisdiction_context)
+            except ValueError as exc:
+                raise LegalRecordConflict("Legal activity jurisdiction context transition is invalid") from exc
         if record.version!=expected_version+1: raise ValueError("Version must increment exactly once")
         key=self._record_key(record_type,record)
         cur=self.connection.execute("""UPDATE group_legal_records SET status=?,version=?,record_json=?

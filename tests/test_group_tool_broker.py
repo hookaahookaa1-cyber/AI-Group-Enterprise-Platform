@@ -283,6 +283,7 @@ class GroupToolBrokerTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "audit unavailable"):
             self.invoke(broker=broker, key="idem:audit-failure")
         self.assertEqual(self.read_adapter.calls, [])
+        audit.fail_on = None
         result = self.invoke(broker=broker, key="idem:audit-failure")
         self.assertEqual(result.payload["status"], "ok")
 

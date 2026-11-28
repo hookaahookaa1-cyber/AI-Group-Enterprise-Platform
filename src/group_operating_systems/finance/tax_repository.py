@@ -74,7 +74,7 @@ class SQLiteTaxEvidenceRepository:
         prior=self.get(record.rule_id)
         immutable=("scope","jurisdiction_code","legal_entity_ref","tax_registration_ref","activity_code",
             "tax_type","tax_period","rule_reference","parameters","official_source_ref","source_publisher",
-            "source_published_at","source_retrieved_at","effective_from","effective_to","created_by","created_at")
+            "source_published_at","source_retrieved_at","effective_from","effective_to","created_by","created_at","jurisdiction_context")
         if any(getattr(prior,k)!=getattr(record,k) for k in immutable):
             raise TaxEvidenceConflict("Tax evidence provenance and applicability scope are immutable")
         if prior.status in {TaxRuleStatus.ACTIVE,TaxRuleStatus.SUPERSEDED}:

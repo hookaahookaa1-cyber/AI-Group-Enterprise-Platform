@@ -44,8 +44,12 @@ class LearningManagementApplicationService:
         self.authorizer.require_scope(trusted.principal.employee_id,self.permission_refs[key],scope)
 
     def _audit(self,trusted,record,record_type,action,correlation_id):
-        record_id={"module":record.module_id,"assessment":record.assessment_id,"path":record.path_id,
-            "assignment":record.assignment_id,"result":record.result_id}[record_type]
+        if record_type=="module": record_id=record.module_id
+        elif record_type=="assessment": record_id=record.assessment_id
+        elif record_type=="path": record_id=record.path_id
+        elif record_type=="assignment": record_id=record.assignment_id
+        elif record_type=="result": record_id=record.result_id
+        else: raise ValueError("Unknown learning record type")
         status=getattr(record,"status",None)
         self.audit_sink.record_learning_event(principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,scope=record.scope,record_type=record_type,

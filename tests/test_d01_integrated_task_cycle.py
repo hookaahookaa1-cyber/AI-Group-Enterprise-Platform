@@ -243,6 +243,7 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
 
     def test_self_review_is_denied_and_output_remains_pending(self):
         task_id = "TASK-D01-SELF-REVIEW"
+        self.current_task_id = task_id
         draft = self.create_draft(task_id)
         owner, worker = actor("EMP-OWNER", "principal:owner"), actor("EMP-HUMAN", "principal:human")
         assigned = self.lifecycle.transition(owner, task_id, target=AssignmentStatus.ASSIGNED,

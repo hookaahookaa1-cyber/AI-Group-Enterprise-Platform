@@ -197,7 +197,7 @@ class HRLifecycleAcceptanceTests(unittest.TestCase):
         self.assertEqual(disputed.status,PerformanceReviewStatus.DISPUTED)
 
     def test_hr_workflow_repository_does_not_leak_between_business_scopes(self):
-        other_scope=Scope("GROUP-001",company_id="COMP-002",business_id="BUS-002")
+        other_scope=Scope("GROUP-002")
         assignment=TrainingAssignment("TRAIN-OTHER","EMP-101",other_scope,"safety",
             "COURSE-OTHER","Provider","2026-12-10T00:00:00Z","EMP-HR",
             "2026-11-28T10:00:00Z","2027-11-28")

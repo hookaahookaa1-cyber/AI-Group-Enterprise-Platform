@@ -2,6 +2,8 @@
 import sqlite3
 import unittest
 from decimal import Decimal
+from dataclasses import replace
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.finance.budgeting import BudgetLine, BudgetPlan, BudgetStatus

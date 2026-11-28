@@ -1631,3 +1631,11 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Added an exact-scope, permission-gated, read-only report for review status counts, reviewer assignment, age based on persisted first-seen timestamps, and overdue status only when an exact-scope SLA record and matching SLAProfile exist. No inferred thresholds or workflow mutations.
 - Combined D01–D09 acceptance [46177211407](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46177211407): **315 passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - SQLite/synthetic acceptance only. Production identity/permissions, database, scheduling/delivery and worker supervision remain open. D01/Phase 6 incomplete; TIA remains paused.
+
+
+## D01 Tool Broker write-path acceptance — verified increment (2026-11-28)
+- PR #321 merged as `c43d982a35c6918f2207491203c4e54bc6b92367`: [D01 broker write-path acceptance](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/321).
+- Added real D01 Operations adapter-through-Broker acceptance for governed Draft task creation, verifying it remains unassigned/Draft and an idempotent replay does not repeat the write.
+- Added Foundation-denial test proving denial occurs before the adapter executes and before an invocation-ledger claim is persisted.
+- Combined D01–D09 acceptance [46178080823](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46178080823): **317 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- These are synthetic identity/authorization and SQLite reference tests. They do not establish production Foundation connectivity, production database/broker, full 18-tool production coverage, deployment or worker supervision. D01/Phase 6 remain incomplete; TIA remains paused.

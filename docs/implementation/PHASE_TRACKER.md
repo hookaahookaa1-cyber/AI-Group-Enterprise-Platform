@@ -1379,3 +1379,22 @@ Next:
 2. Exercise both worker profiles plus denial, cross-scope isolation, duplicate, adapter failure and checkpoint recovery scenarios from the acceptance matrix.
 3. Preserve per-scenario evidence and do not mark D01 accepted until every required scenario passes.
 4. Keep catalogue promotion, Foundation grants and TIA resumption as separate explicit Owner decisions.
+
+
+## D01 integrated human/AI task-cycle reference harness — 2026-11-28
+
+- PR #245 merged: added an integrated reference test using the real governed TaskCreationApplicationService, TaskLifecycleApplicationService, TaskOutputApplicationService, TaskOutputEvidenceRepositoryVerifier and TaskOutputReviewWorkflowService over shared SQLite repositories.
+- The test exercises both synthetic human and AI-agent assignees through Draft creation, assignment, acceptance, start, evidence-backed output submission, pending-review queue, designated reviewer acceptance, completion and idempotent review replay. It also verifies that a non-assignee cannot submit output.
+- GitHub Actions run [46112770475](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46112770475) passed on Python 3.12: **864 tests passed, 0 failures, 0 errors**.
+
+Important limits:
+- Foundation identity/authorization, human and AI capability eligibility, evidence verification, output-contract validation and audit are synthetic test fixtures. The approved D01 package snapshot exists only inside the test; the actual repository D01 catalogues remain Draft.
+- The integrated harness does not yet invoke the Group Tool Broker for every lifecycle operation, use production workforce registries, exercise cross-department handoffs/SLA reporting, or cover the complete acceptance matrix's denial/isolation/failure-recovery scenarios.
+- No production identity, permission grant, package promotion, provider, deployment or external side effect was created. This is not D01 operational acceptance; TIA remains paused.
+
+Next:
+1. Extend the integrated harness through the real Group Tool Broker for all applicable D01 operations, with exact task/prompt/tool allowlists and per-call authorization.
+2. Add cross-department handoff acceptance/rejection and exact-scope SLA/workload reporting to the integrated scenario.
+3. Add second-Business isolation, wrong reviewer/self-review, stale version, evidence failure, duplicate mutation and failure/checkpoint recovery scenarios.
+4. Generate a reproducible per-scenario evidence package against the authoritative D01 acceptance matrix; do not declare D01 accepted until every required scenario passes.
+5. Keep catalogue promotion, Foundation grants and TIA resumption as separate explicit Owner decisions.

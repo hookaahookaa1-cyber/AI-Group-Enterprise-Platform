@@ -151,6 +151,7 @@ class SQLiteFinanceRepository:
             version=data["version"],
             history=history,
             cost_center_ref=data.get("cost_center_ref"),
+            jurisdiction_context=jurisdiction_context,
         )
 
     def create(self, record: FinanceControlRecord) -> FinanceControlRecord:

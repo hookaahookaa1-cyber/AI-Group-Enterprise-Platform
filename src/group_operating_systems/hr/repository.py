@@ -398,6 +398,20 @@ class SQLiteHumanTalentProfileRepository:
             raise TalentProfileNotFound(f"{employee_id}@{version}")
         return self._deserialize(row[0])
 
+    def active_reserved_hours(self, employee_id: str, profile: HumanTalentProfile) -> float:
+        return float(self._connection.execute(
+            """
+            SELECT COALESCE(SUM(effort_hours), 0)
+              FROM group_hr_capacity_reservations
+             WHERE employee_id = ? AND group_id = ?
+               AND period_start = ? AND period_end = ? AND status = 'reserved'
+            """,
+            (
+                employee_id, profile.scope.group_id,
+                profile.capacity.period_start, profile.capacity.period_end,
+            ),
+        ).fetchone()[0])
+
     def reserve_capacity(
         self,
         *,

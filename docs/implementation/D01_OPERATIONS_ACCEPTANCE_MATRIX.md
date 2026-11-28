@@ -163,3 +163,9 @@ D01 is eligible for Owner review only when:
 - The test verifies rollback of the incident record and incident inbox marker when notification persistence fails, followed by successful replay that creates exactly one incident, marker and notification.
 - Combined acceptance workflow [46173420318](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46173420318) passed **299 tests, 0 failures, 0 errors, 0 skipped**.
 - This is synthetic SQLite transaction/recovery evidence only; no production database, broker, worker, delivery provider or live staffing is established.
+
+
+## Foundation active workforce assignment verifier (2026-11-28)
+- Adds a read-only adapter over the Foundation registry for exact role membership checks used by notification queues and workforce matching.
+- A positive result requires a registered employee, exactly one Active workforce identity, an active assignment in an allowed role, and a valid exact Group/Company/Business scope. Unknown roles, inactive identities, inactive assignments and scope mismatches fail closed.
+- The adapter creates no identity, assignment, permission grant or role mapping. Tests use an in-memory Foundation registry; this does not establish a live production identity source.

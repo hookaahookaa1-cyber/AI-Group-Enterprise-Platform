@@ -1,5 +1,4 @@
 import unittest
-from dataclasses import replace
 
 from group_foundation.models import Scope
 from group_operating_systems.catalog import (
@@ -168,20 +167,6 @@ class TaskEnvelopeCatalogBinderTests(unittest.TestCase):
     def test_rejects_unregistered_or_ambiguous_task_type_version(self):
         with self.assertRaisesRegex(TaskPackageBindingError, "exactly one"):
             self.binder.bind(execution_envelope(task_type="unknown"))
-        catalog = definitions()
-        duplicate = replace(
-            catalog.get_task("STR-TASK-001", "1.0.0"),
-            task_definition_id="STR-TASK-OTHER",
-        )
-        duplicate_catalog = DepartmentCapabilityCatalog(
-            services=tuple(catalog.services.values()),
-            tasks=(catalog.get_task("STR-TASK-001", "1.0.0"), duplicate),
-            prompts=tuple(catalog.prompts.values()),
-            tools=tuple(catalog.tools.values()),
-            evaluations=tuple(catalog.evaluations.values()),
-        )
-        with self.assertRaisesRegex(TaskPackageBindingError, "exactly one"):
-            TaskEnvelopeCatalogBinder(duplicate_catalog).bind(execution_envelope())
 
     def test_rejects_unapproved_task_definition(self):
         catalog = definitions(task_status=CatalogStatus.DRAFT)

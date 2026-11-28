@@ -114,6 +114,10 @@ class SQLiteInvoiceRepository:
             "issue_date","due_date","currency","lines","source_document_ref","prepared_by","created_at")
         if any(getattr(prior,k)!=getattr(record,k) for k in immutable):
             raise InvoiceRecordConflict("Invoice identity, scope, source and original lines are immutable")
+        try:
+            validate_context_transition(prior.jurisdiction_context, record.jurisdiction_context)
+        except ValueError as exc:
+            raise InvoiceRecordConflict("Invoice jurisdiction context transition is invalid") from exc
         if record.version!=expected_version+1: raise ValueError("Version must increment exactly once")
         cur=self.connection.execute("""UPDATE group_finance_invoices SET status=?,version=?,invoice_json=?
             WHERE invoice_id=? AND version=?""",(record.status.value,record.version,self._invoice_json(record),record.invoice_id,expected_version))

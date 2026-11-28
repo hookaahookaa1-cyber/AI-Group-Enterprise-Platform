@@ -746,6 +746,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
             GroupToolAccessDenied, GroupToolBroker, SQLiteGroupToolInvocationLedger,
         )
         from group_operating_systems.tools.foundation_context import FoundationGroupToolContextVerifier
+        from group_operating_systems.tools.audit import SQLiteGroupToolAuditSink
 
         class CredentialVerifier:
             def verify(inner, credential):
@@ -756,13 +757,6 @@ class OperationsToolAdapterTests(unittest.TestCase):
                     "https://issuer.example", "ops-subject", "group-tool-api",
                     now - 60, now + 3600, now - 30,
                 )
-
-        class Audit:
-            def __init__(inner):
-                inner.events = []
-
-            async def record_attempt(inner, **event):
-                inner.events.append(event)
 
         foundation = FoundationApplication(
             InMemoryRegistryRepository(),
@@ -818,7 +812,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
         context = GroupToolExecutionContext(trusted, task, envelope)
         connection = sqlite3.connect(":memory:")
         self.addCleanup(connection.close)
-        audit = Audit()
+        audit = SQLiteGroupToolAuditSink(connection)
         broker = GroupToolBroker(
             package_binder=TaskEnvelopeCatalogBinder(self.catalog),
             context_verifier=verifier,
@@ -833,6 +827,16 @@ class OperationsToolAdapterTests(unittest.TestCase):
             idempotency_key="idem:foundation-session:allowed",
         ))
         self.assertEqual(result.tool_id, "ops.service_catalog.read")
+        audit_rows = connection.execute(
+            "SELECT principal_id, employee_id, task_id, tool_ref, outcome, payload_digest "
+            "FROM group_tool_audit_events ORDER BY occurred_at, rowid"
+        ).fetchall()
+        self.assertEqual([row[4] for row in audit_rows], ["started", "completed"])
+        self.assertTrue(all(len(row[5]) == 64 for row in audit_rows))
+        self.assertTrue(all(row[0] == "PRINCIPAL-CTX" and row[1] == "EMP-CTX" for row in audit_rows))
+        self.assertNotIn("payload", {
+            row[1] for row in connection.execute("PRAGMA table_info(group_tool_audit_events)").fetchall()
+        })
         prior_catalog_call = self.calls["service_catalog"]
 
         foundation.sessions.revoke(trusted.session_id, reason="test_session_revocation")
@@ -843,6 +847,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
             ))
         self.assertEqual(self.calls["service_catalog"], prior_catalog_call)
         self.assertEqual(connection.execute("SELECT COUNT(*) FROM group_tool_invocations").fetchone()[0], 1)
+        self.assertEqual(connection.execute("SELECT COUNT(*) FROM group_tool_audit_events").fetchone()[0], 2)
 
 
 

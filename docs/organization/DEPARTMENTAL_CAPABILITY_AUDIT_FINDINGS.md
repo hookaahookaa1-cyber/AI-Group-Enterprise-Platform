@@ -100,3 +100,8 @@ TIA cannot be considered enterprise-ready while these dependencies are only assu
 - No live provider, production database/queue/object store/secrets vault, external marketing channel, accounting provider, legal research subscription, HRIS or production deployment is inferred.
 - No external source/website/platform terms or current tax/legal rates were researched as part of this internal repository audit.
 - Any gap conclusion must be updated if later repository inspection finds additional implementation evidence.
+
+
+## 9. Task-contract reconciliation finding
+
+The current repository intentionally contains separate contracts: Group `TaskRecord` for enterprise work-item lifecycle and TIA `AgentTaskEnvelope/AgentTaskResult` for bounded role-specific execution. They are not duplicates and should not be collapsed into one status model. The missing design is an explicit WorkItem-to-ExecutionRun relationship, task-definition registry, service/task type, structured input/output acceptance, and handoff/review linkage. See `ENTERPRISE_TASK_CONTRACT_RECONCILIATION.md`. No schema migration or runtime code change is included in this audit PR.

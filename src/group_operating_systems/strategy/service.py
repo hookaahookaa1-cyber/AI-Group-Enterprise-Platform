@@ -76,8 +76,10 @@ class StrategyApplicationService:
         trusted=self._trusted(context); self._authorize(trusted,"opportunity.create",record.scope)
         if record.created_by!=trusted.principal.employee_id or record.stage!=OpportunityStage.DISCOVERED:
             raise StrategyServiceError("Only the authenticated preparer may create a Discovered opportunity")
-        if not record.source_refs or not record.evidence_refs:
-            raise StrategyServiceError("Opportunity discovery requires source and evidence references")
+        if not record.source_refs or not record.evidence_refs or not self.evidence_verifier.verify_discovery_evidence(
+            record.source_refs,record.evidence_refs,scope=record.scope,opportunity_id=record.opportunity_id
+        ):
+            raise StrategyServiceError("Opportunity discovery requires verified source and evidence references")
         if record.linked_objective_ref:
             objective=self.repository.get("objective",record.linked_objective_ref)
             if objective.scope!=record.scope or objective.status not in {ObjectiveStatus.APPROVED,ObjectiveStatus.ACTIVE}:
@@ -127,6 +129,10 @@ class StrategyApplicationService:
             raise StrategyServiceError("Business case, opportunity and market sizing scope must match")
         if sizing.status!=AssessmentStatus.REVIEWED:
             raise StrategyServiceError("Business case requires independently reviewed market sizing")
+        if not self.evidence_verifier.verify_business_case_evidence(
+            case.evidence_refs,scope=case.scope,opportunity_id=case.opportunity_id
+        ):
+            raise StrategyServiceError("Business case evidence is not verified")
         with self.transaction_context():
             saved=self.repository.create("business_case",case)
             self._audit(trusted,saved,"business_case","business_case.created",correlation_id)
@@ -142,6 +148,9 @@ class StrategyApplicationService:
         if not self.department_reviewer.is_department_reviewer(trusted.principal.employee_id,
             department=department,scope=case.scope):
             raise StrategyServiceError("Department reviewer assignment is not verified")
+        if not self.department_reviewer.verify_review_record(review_ref,department=department,
+            scope=case.scope,case_id=case_id):
+            raise StrategyServiceError("Department review evidence is not verified")
         field={"Finance":"finance_review_ref","Legal":"legal_review_ref","Operations":"operations_review_ref"}[department]
         reviewer_field={"Finance":"finance_reviewed_by","Legal":"legal_reviewed_by","Operations":"operations_reviewed_by"}[department]
         if getattr(case,field):
@@ -192,6 +201,10 @@ class StrategyApplicationService:
         refs=tuple(stage_evidence_refs)
         if not refs or any(not isinstance(x,str) or not x.strip() for x in refs):
             raise StrategyServiceError("Every opportunity stage transition requires evidence references")
+        if not self.evidence_verifier.verify_stage_evidence(
+            refs,stage=target,scope=opportunity.scope,opportunity_id=opportunity_id
+        ):
+            raise StrategyServiceError("Opportunity stage evidence is not verified")
         if target in {OpportunityStage.LOST,OpportunityStage.REJECTED} and not reason.strip():
             raise StrategyServiceError("Lost/rejected opportunity requires a reason")
         changes={"stage":target,"stage_evidence_refs":refs,"stage_reason":reason,

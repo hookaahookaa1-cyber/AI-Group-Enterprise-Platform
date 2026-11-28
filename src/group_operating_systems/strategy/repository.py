@@ -5,6 +5,7 @@ from dataclasses import fields
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus, validate_context_transition
 from .models import (
     StrategicObjective,ObjectiveStatus,OpportunityRecord,OpportunityStage,
     MarketSizingAssessment,AssessmentStatus,BusinessCase,OpportunityRevenueEvidence,RevenueStage,
@@ -22,8 +23,8 @@ class SQLiteStrategyRepository:
         "revenue":OpportunityRevenueEvidence}
     _KEYS={"objective":"objective_id","opportunity":"opportunity_id",
         "market_sizing":"assessment_id","business_case":"case_id","revenue":"revenue_record_id"}
-    _ENUMS={"objective":("status",ObjectiveStatus),"opportunity":("stage",OpportunityStage),
-        "market_sizing":("status",AssessmentStatus),"business_case":("status",AssessmentStatus),
+    _ENUMS={"objective":("status",ObjectiveStatus),"opportunity":("stage",OpportunityStage,"jurisdiction_context","jurisdiction_context"),
+        "market_sizing":("status",AssessmentStatus),"business_case":("status",AssessmentStatus,"jurisdiction_context","jurisdiction_context"),
         "revenue":("stage",RevenueStage)}
     _DECIMALS={"objective":("baseline_value","target_value"),"opportunity":("forecast_value",),
         "market_sizing":("tam","sam","som"),"business_case":("forecast_revenue","startup_cost","operating_cost"),
@@ -35,7 +36,7 @@ class SQLiteStrategyRepository:
         "opportunity":("scope","title","market","geography","customer_problem","target_buyer_segment","proposed_solution","source_refs","evidence_refs","forecast_value","currency","created_by","created_at","linked_objective_ref"),
         "market_sizing":("scope","opportunity_id","methodology","currency","tam","sam","som","assumptions","evidence_refs","prepared_by","created_at"),
         "business_case":("scope","opportunity_id","revenue_model","forecast_revenue","startup_cost","operating_cost","currency","assumptions","evidence_refs","prepared_by","created_at"),
-        "revenue":(),
+        "revenue":("jurisdiction_context",),
     }
 
     def __init__(self,connection:sqlite3.Connection):
@@ -52,6 +53,11 @@ class SQLiteStrategyRepository:
         for f in fields(record):
             value=getattr(record,f.name)
             if isinstance(value,Scope): value={"group_id":value.group_id,"company_id":value.company_id,"business_id":value.business_id}
+            elif isinstance(value,ActivityJurisdictionContext):
+                value={"cross_border":value.cross_border,"country_codes":list(value.country_codes),
+                    "connection_type":value.connection_type,"evidence_refs":list(value.evidence_refs),
+                    "review_status":value.review_status.value,"reviewed_by":value.reviewed_by,
+                    "determination_ref":value.determination_ref,"owner_approval_ref":value.owner_approval_ref}
             elif isinstance(value,StrEnum): value=value.value
             elif isinstance(value,Decimal): value=str(value)
             elif isinstance(value,tuple): value=list(value)
@@ -62,6 +68,15 @@ class SQLiteStrategyRepository:
     def _deserialize(cls,record_type,raw):
         data=json.loads(raw); scope=data["scope"]
         data["scope"]=Scope(scope["group_id"],company_id=scope.get("company_id"),business_id=scope.get("business_id"))
+        jc=data.get("jurisdiction_context")
+        if jc is None:
+            data["jurisdiction_context"]=ActivityJurisdictionContext.egypt_default()
+        else:
+            data["jurisdiction_context"]=ActivityJurisdictionContext(
+                cross_border=jc["cross_border"],country_codes=tuple(jc["country_codes"]),
+                connection_type=jc.get("connection_type"),evidence_refs=tuple(jc.get("evidence_refs",())),
+                review_status=CrossBorderReviewStatus(jc["review_status"]),reviewed_by=jc.get("reviewed_by"),
+                determination_ref=jc.get("determination_ref"),owner_approval_ref=jc.get("owner_approval_ref"))
         enum_field,enum_type=cls._ENUMS[record_type]; data[enum_field]=enum_type(data[enum_field])
         for key in cls._DECIMALS[record_type]: data[key]=Decimal(data[key])
         for key in cls._TUPLES[record_type]: data[key]=tuple(data.get(key,[]))
@@ -94,8 +109,13 @@ class SQLiteStrategyRepository:
 
     def save(self,record_type,record,*,expected_version):
         key=getattr(record,self._KEYS[record_type]); prior=self.get(record_type,key)
-        if any(getattr(prior,k)!=getattr(record,k) for k in self._IMMUTABLE[record_type]):
+        immutable_fields=tuple(k for k in self._IMMUTABLE[record_type] if k!="jurisdiction_context")
+        if any(getattr(prior,k)!=getattr(record,k) for k in immutable_fields):
             raise StrategyRecordConflict("Strategy record scope and source assumptions are immutable")
+        try:
+            validate_context_transition(prior.jurisdiction_context,record.jurisdiction_context)
+        except ValueError as exc:
+            raise StrategyRecordConflict("Strategy activity jurisdiction context transition is invalid") from exc
         if record.version!=expected_version+1: raise ValueError("Version must increment exactly once")
         status=getattr(record,"status",getattr(record,"stage",None)).value
         cur=self.connection.execute("""UPDATE group_strategy_records SET status=?,version=?,record_json=?

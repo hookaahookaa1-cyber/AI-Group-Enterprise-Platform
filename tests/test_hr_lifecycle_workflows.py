@@ -212,5 +212,16 @@ class HRLifecycleAcceptanceTests(unittest.TestCase):
         self.assertEqual(self.audit.events[-1]["purpose"],"annual_review")
 
 
+    def test_onboarding_and_offboarding_default_to_egypt_jurisdiction(self):
+        from group_operating_systems.hr.lifecycle_models import OnboardingRecord, OffboardingRecord
+        onboarding=OnboardingRecord("ONB-EG","EMP-101",self.scope,"2026-12-01",
+            "ROLE-001","EMP-MANAGER","fixture://identity",(),(),"EMP-HR",
+            "2026-11-28T10:00:00Z","2027-11-28")
+        offboarding=OffboardingRecord("OFF-EG","EMP-101",self.scope,"2026-12-01",
+            "resignation","EMP-HR","2026-11-28T10:00:00Z","2027-11-28")
+        self.assertEqual(onboarding.jurisdiction_context.country_codes,("EG",))
+        self.assertEqual(offboarding.jurisdiction_context.country_codes,("EG",))
+
+
 if __name__=="__main__":
     unittest.main()

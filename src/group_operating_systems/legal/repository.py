@@ -43,6 +43,11 @@ class SQLiteLegalRepository:
             value=getattr(record,f.name)
             if isinstance(value,Scope): value=cls._scope_json(value)
             elif isinstance(value,StrEnum): value=value.value
+            elif isinstance(value,ActivityJurisdictionContext):
+                value={"cross_border":value.cross_border,"country_codes":list(value.country_codes),
+                    "connection_type":value.connection_type,"evidence_refs":list(value.evidence_refs),
+                    "review_status":value.review_status.value,"reviewed_by":value.reviewed_by,
+                    "determination_ref":value.determination_ref,"owner_approval_ref":value.owner_approval_ref}
             elif isinstance(value,tuple): value=list(value)
             data[f.name]=value
         return json.dumps(data,sort_keys=True,separators=(",",":"))

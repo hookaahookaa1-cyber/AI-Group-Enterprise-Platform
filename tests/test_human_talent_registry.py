@@ -144,7 +144,7 @@ class Authorizer:
 
 class EmployeeDirectory:
     def employee_exists(self, employee_id, *, group_id):
-        return employee_id == "EMP-101" and group_id == "GROUP-001"
+        return employee_id in {"EMP-101", "EMP-102"} and group_id == "GROUP-001"
 
 
 class ProfileAudit:
@@ -301,6 +301,41 @@ class HumanTalentRegistryTests(unittest.TestCase):
         self.assertEqual(authorizer.calls[0][1], "hr.profile.read")
         self.assertEqual(audit.events[0]["action"], "profile_read")
         self.assertNotIn("competencies", audit.events[0])
+
+    def test_profile_service_creates_updates_and_preserves_versions(self):
+        authorizer = Authorizer()
+        audit = ProfileAudit()
+        repository = SQLiteHumanTalentProfileRepository(self.connection)
+        service = HumanTalentProfileService(
+            context_verifier=ContextVerifier(),
+            authorizer=authorizer,
+            employee_directory=EmployeeDirectory(),
+            repository=repository,
+            audit_sink=audit,
+            transaction_context=lambda: self.connection,
+            read_permission_ref="hr.profile.read",
+            write_permission_ref="hr.profile.write",
+        )
+        initial = profile(employee_id="EMP-102")
+        service.create_profile(trusted_context(), initial)
+        updated = replace(
+            initial,
+            version=2,
+            responsibilities=("Commercial analysis",),
+            updated_at="2026-11-28T11:00:00+00:00",
+        )
+        service.update_profile(
+            trusted_context(), updated, expected_version=1, purpose="competency_review",
+        )
+        self.assertEqual(service.get_profile_version(
+            trusted_context(), "EMP-102", 1, purpose="audit_review",
+        ), initial)
+        self.assertEqual(service.get_profile(
+            trusted_context(), "EMP-102", purpose="workforce_planning",
+        ), updated)
+        self.assertEqual([event["action"] for event in audit.events], [
+            "profile_created", "profile_updated", "profile_version_read", "profile_read",
+        ])
 
     def test_profile_service_denial_prevents_profile_disclosure(self):
         service = HumanTalentProfileService(

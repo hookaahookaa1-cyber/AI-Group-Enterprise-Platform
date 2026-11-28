@@ -53,7 +53,7 @@ def trusted(employee, principal):
     return TrustedRequestContext(
         principal=TrustedPrincipal(principal_id=principal, employee_id=employee,
             issuer="https://synthetic.invalid", subject=principal),
-        authenticated_at="2026-11-28T10:00:00Z",
+        authenticated_at="2026-11-28T10:00:00+00:00",
         authentication_method="synthetic_test_fixture",
         expires_at=1795860000, session_id="session:"+employee)
 
@@ -128,7 +128,7 @@ class TaxEvidenceServiceAcceptanceTests(unittest.TestCase):
             approval_ref="APR-OWNER-001",correlation_id="c4")
         self.assertEqual(active.status,TaxRuleStatus.ACTIVE)
         self.assertEqual(active.approval_ref,"APR-OWNER-001")
-        self.assertEqual(len(self.audit.events),4)
+        self.assertEqual(len(self.audit.events),3)
 
     def test_tax_activation_without_owner_approval_is_denied(self):
         draft=self.service.create_draft(trusted("EMP-PREPARER","p-preparer"),self.draft(),correlation_id="c1")

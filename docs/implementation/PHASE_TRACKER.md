@@ -1079,3 +1079,13 @@ Latest mobile communications increment: secure Telegram Owner command gateway me
 - Owner clarified that AI workforce customization primarily means changing an existing agent's presentation (display name, preferred address, synthetic voice, language/dialect and communication persona) while retaining the same agent identity, memory/history and role assignment. This is not employee replacement or CEO succession.
 - Added a separate target HR/talent capability for future human employees: qualifications, verified skills, experience, competency evidence, training, performance, responsibilities, availability and workload.
 - Presentation editing and human competency management are design/documentation targets, not operational features. They do not alter model/tool capabilities or grant permissions.
+
+
+## Owner-directed enterprise capability audit hold — 2026-11-28
+
+- Owner directed a pause on further TIA feature expansion, Telegram/voice feature work, new external integrations and launch activity until AI Group's nine central departments have complete, bounded, testable professional operating specifications and the enterprise readiness gate is evidenced.
+- This is a sequencing/priority hold, not a rollback of previously merged work and not authorization to deploy, spend, provision production credentials or perform external actions.
+- Audit baseline: `docs/organization/DEPARTMENTAL_CAPABILITY_AUDIT.md` and `docs/organization/DEPARTMENTAL_CAPABILITY_REGISTER.md`.
+- Audit work must reconcile source responsibilities, the shared platform and AD-001..AD-073 with actual repository code/tests. Do not treat reference delivery or design approval as production operation.
+- Phase 6 / TIA resumption work is paused except for security, data-integrity, auditability, build/test reliability and audit-traceability corrections.
+- Resume requires the explicit enterprise readiness gate in the audit document and Owner acceptance. No automatic phase transition is implied.

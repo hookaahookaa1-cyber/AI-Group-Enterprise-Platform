@@ -54,7 +54,7 @@ class _Approval:
 
 
 class _Signatory:
-    def is_authorized_signatory(self,employee,*,legal_entity_ref,contract_type):
+    def is_human_authorized_signatory(self,employee,*,legal_entity_ref,contract_type):
         return employee=="HUMAN-SIGNATORY"
 
 

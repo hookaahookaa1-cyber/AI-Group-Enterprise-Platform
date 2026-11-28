@@ -5,6 +5,7 @@ from dataclasses import fields
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from .models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,ResearchFindingStatus,
@@ -28,7 +29,7 @@ class SQLiteResearchRepository:
     _TUPLES={"source":(),"project":("source_ids",),"evidence":(),"finding":("evidence_refs",),"report":("finding_refs",)}
     _IMMUTABLE={
         "source":("scope","name","source_type","trust_tier","source_locator","permitted_use","terms_ref","license_ref","access_policy_ref","robots_policy_ref","retrieval_mode","rate_limit_per_minute","created_by","created_at"),
-        "project":("scope","title","research_question","decision_context","market","geography","period_start","period_end","methodology","source_ids","created_by","created_at"),
+        "project":("scope","title","research_question","decision_context","market","geography","period_start","period_end","methodology","source_ids","created_by","created_at","jurisdiction_context"),
         "evidence":("project_id","source_id","scope","source_url","publisher","title","published_at","retrieved_at","document_ref","content_hash","source_version","extraction_method","prepared_by"),
         "finding":("project_id","scope","claim","claim_type","evidence_refs","confidence","confidence_rationale","limitations","prepared_by","created_at"),
         "report":("project_id","scope","executive_summary","finding_refs","methodology","assumptions","limitations","recommendation","prepared_by","created_at"),
@@ -52,6 +53,11 @@ class SQLiteResearchRepository:
             elif isinstance(value,StrEnum): value=value.value
             elif isinstance(value,Decimal): value=str(value)
             elif isinstance(value,tuple): value=list(value)
+            elif isinstance(value,ActivityJurisdictionContext):
+                value={"cross_border":value.cross_border,"country_codes":list(value.country_codes),
+                    "connection_type":value.connection_type,"evidence_refs":list(value.evidence_refs),
+                    "review_status":value.review_status.value,"reviewed_by":value.reviewed_by,
+                    "determination_ref":value.determination_ref,"owner_approval_ref":value.owner_approval_ref}
             data[f.name]=value
         return json.dumps(data,sort_keys=True,separators=(",",":"))
 
@@ -59,6 +65,13 @@ class SQLiteResearchRepository:
     def _deserialize(cls,record_type,raw):
         d=json.loads(raw); s=d["scope"]
         d["scope"]=Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id"))
+        if record_type=="project" and "jurisdiction_context" in d:
+            context=d["jurisdiction_context"]
+            context["country_codes"]=tuple(context["country_codes"])
+            context["evidence_refs"]=tuple(context["evidence_refs"])
+            from group_operating_systems.jurisdiction import CrossBorderReviewStatus
+            context["review_status"]=CrossBorderReviewStatus(context["review_status"])
+            d["jurisdiction_context"]=ActivityJurisdictionContext(**context)
         for key,enum_type in cls._ENUMS[record_type].items(): d[key]=enum_type(d[key])
         for key in cls._DECIMALS[record_type]: d[key]=Decimal(d[key])
         for key in cls._TUPLES[record_type]: d[key]=tuple(d.get(key,[]))

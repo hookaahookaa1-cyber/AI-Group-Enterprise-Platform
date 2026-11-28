@@ -335,3 +335,11 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - The full-path and failure/recovery acceptance now exercise this single explicit cycle boundary.
 - Combined D01–D09 acceptance [46196429734](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46196429734): **326 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - This is an explicitly invoked reference cycle, not a supervisor: no timer, background thread, process manager, deployment or production worker was added. Production scheduling, supervision, alerting and operational acceptance remain open; TIA remains paused.
+
+ 
+## D01 SLA schedule registration validation — verified increment (2026-11-28)
+- PR #339 merged as `dfdd706fbde3a994b5d77f0d866506db2fb5ed22`: [SLA schedule registration hardening](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/339).
+- The runtime registration boundary now independently enforces the minimum 60-second SLA scan interval and a non-empty service identifier, in addition to exact Business/event/payload scope matching. Callers cannot bypass these constraints by constructing a schedule object directly instead of using the factory.
+- Tests prove invalid schedules are rejected before persistence.
+- Combined D01–D09 acceptance [46196580066](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46196580066): **327 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- Reference-only validation; no production schedule activation or deployment. D01 and Phase 6 remain incomplete; TIA remains paused.

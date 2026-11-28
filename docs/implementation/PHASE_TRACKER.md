@@ -1729,3 +1729,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Schedule enable/disable now requires a reason code and idempotency key. The SQLite reference store atomically commits the exact-Business state update with an action ledger containing trusted actor, target state, reason, timestamp and request digest. Exact replay returns the prior outcome; reuse of a key for a different request is rejected. Audit persistence failure rolls back the state change.
 - Combined D01–D09 acceptance [46198121587](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198121587): **335 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Reference-only SQLite evidence. Production audit durability, permission/grant provisioning, production authentication, scheduler supervision and multi-process recovery remain open. No schedule was enabled; TIA remains paused.
+
+
+## Scoped SLA schedule control history — verified increment (2026-11-29)
+- PR #347 merged as `ed890bfa3216a098e74f3d8df41f598612a531fa`: [scoped schedule control history](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/347).
+- Added a bounded, read-only schedule action-history query constrained by schedule ID and exact Business ID. The command derives the actor from a verified request and requires the separate `platform.schedule.audit.read` permission. Returned fields are metadata only: actor, target state, reason and timestamp; request digests/idempotency keys are not exposed.
+- Combined D01–D09 acceptance [46198298446](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198298446): **337 tests passed, 0 failures, 0 errors, 0 skipped**.
+- SQLite/reference only. The new read permission has not been provisioned in Foundation; production audit storage/retention and live identity integration remain open. No schedule was enabled; TIA remains paused.

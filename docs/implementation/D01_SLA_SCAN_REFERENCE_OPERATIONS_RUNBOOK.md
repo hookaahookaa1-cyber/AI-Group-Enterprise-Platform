@@ -40,9 +40,11 @@ If any precondition is not met, stop the test and correct the fixture or configu
    - events published or skipped;
    - occurrences still due;
    - events claimed, acknowledged, retried, or dead-lettered.
-7. Inspect the review-case repository for the expected exact-Business case. Confirm the source event, SLA record, service, and scope match.
-8. Repeat the same cycle at a later scheduled instant and verify that the unique review-case behavior prevents duplicate open cases.
-9. Preserve the workflow run, test output, commit SHA, and any injected-failure details as acceptance evidence.
+7. Inspect schedule status through the read-only authorized command using `platform.schedule.audit.read`. Confirm schedule ID, Business ID, event type, interval, next-run timestamp, enabled state and misfire policy. The status query omits payload data.
+8. Inspect the bounded control history using the same distinct audit-read permission. Confirm the trusted actor, target state, reason and timestamp. Do not treat the SQLite reference ledger as production-grade immutable audit.
+9. Inspect the review-case repository for the expected exact-Business case. Confirm the source event, SLA record, service, and scope match.
+10. Repeat the same cycle at a later scheduled instant and verify that the unique review-case behavior prevents duplicate open cases.
+11. Preserve the workflow run, test output, commit SHA, and any injected-failure details as acceptance evidence.
 
 The scheduler tick and worker batch are bounded operations. A successful `run_cycle()` call is not evidence of a continuously running scheduler or supervised worker.
 
@@ -115,7 +117,8 @@ The repository records the following reference increments:
 - PR #343: trusted, exact-Business schedule enable/disable authorization.
 - PR #345: reason-bound, idempotent and atomic schedule-control action ledger.
 - PR #347: bounded, read-only schedule-control history with exact-Business isolation and a distinct audit-read permission.
-- Combined D01–D09 workflow #46198298446: 337 tests passed, zero failures, zero errors, zero skipped.
+- PR #349: read-only schedule status inspection with exact-Business isolation and no payload exposure.
+- Combined D01–D09 workflow #46198447291: 339 tests passed, zero failures, zero errors, zero skipped.
 
 These tests use synthetic identities/providers and SQLite reference components. The reference action ledger is not a production-grade immutable audit service. They do not prove production integration, continuous supervision, notification delivery, or launch readiness.
 

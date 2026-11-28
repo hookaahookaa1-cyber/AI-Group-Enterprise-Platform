@@ -1794,3 +1794,11 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Added real Foundation denials for cross-Company scope and suspended identity; both are rejected before adapter execution and before a new invocation-ledger claim. Restored the existing D01 read-only and draft Broker tests to their known-good fixtures.
 - Combined D01–D09 acceptance [46200627612](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200627612): **389 tests passed, 0 failures, 0 errors, 0 skipped**.
 - In-memory Foundation and SQLite reference only; trusted-context verification remains synthetic and no production permissions/grants or live identity are provisioned. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Foundation session revalidation for Group Tool Broker — verified increment (2026-11-29)
+- PR #367 merged as `2cd680cef288ea3074fd4b459a13351b0754dd60`: [Foundation-backed Broker context verifier](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/367).
+- Added `FoundationGroupToolContextVerifier`, which re-resolves every Broker request through `FoundationApplication.resume_session()`. It checks session presence/expiry/revocation, external identity binding, active workforce identity and exact principal continuity before authorization and adapter execution.
+- Added end-to-end Broker acceptance using Foundation credential authentication, session issuance, actual AccessController, real D01 service-catalog adapter and SQLite invocation ledger. A revoked session is denied before adapter execution and before a new ledger claim.
+- Combined D01–D09 acceptance [46200888843](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200888843): **390 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Credential verifier and Foundation in-memory registry are synthetic test fixtures; this does not configure a production OIDC provider, production session store or production grants. Phase 6 remains incomplete; TIA remains paused.

@@ -16,7 +16,6 @@ from group_operating_systems.hr.models import (
     EvidenceStatus,
     ExperienceEvidence,
     HumanTalentProfile,
-    ProficiencyLevel,
     QualificationEvidence,
     TrainingEvidence,
     PerformanceEvidence,
@@ -35,6 +34,7 @@ from group_operating_systems.hr.repository import (
     TalentProfileNotFound,
     TalentProfileCapacityConflict,
 )
+from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.hr.service import (
     HumanTalentProfileService,
     TalentProfileServiceError,

@@ -136,7 +136,15 @@ class TaskExecutionEnvelope:
             object.__setattr__(self, "output", _freeze_json(self.output, "output"))
 
         for field_name in ("required_competencies", "required_capabilities", "required_permission_refs", "acceptance_criteria"):
-            object.__setattr__(self, field_name, _unique_texts(getattr(self, field_name), field_name, allow_empty=False))
+            object.__setattr__(
+                self,
+                field_name,
+                _unique_texts(
+                    getattr(self, field_name),
+                    field_name,
+                    allow_empty=(field_name == "required_competencies"),
+                ),
+            )
 
         for field_name in ("allowed_tool_refs", "evidence_refs", "dependencies"):
             object.__setattr__(self, field_name, _unique_texts(getattr(self, field_name), field_name))

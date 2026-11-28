@@ -5,6 +5,7 @@ substitute for qualified counsel, registry verification or authorized signing.
 """
 from __future__ import annotations
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from group_foundation.models import Scope
 
@@ -107,8 +108,15 @@ class ContractRecord:
             raise ValueError("Clause evidence references must be unique")
         if (self.currency is None) != (self.value_amount is None):
             raise ValueError("Contract value and currency must be supplied together")
-        if self.currency is not None and (len(self.currency)!=3 or self.currency.upper()!=self.currency):
+        if self.currency is not None and (len(self.currency)!=3 or self.currency.upper()!=self.currency or not self.currency.isalpha()):
             raise ValueError("Currency must be a three-letter uppercase code")
+        if self.value_amount is not None:
+            try:
+                amount = Decimal(self.value_amount)
+            except (InvalidOperation, TypeError):
+                raise ValueError("Contract value must be a decimal string")
+            if not amount.is_finite() or amount < 0:
+                raise ValueError("Contract value must be finite and non-negative")
         if self.effective_date and self.expiry_date and self.expiry_date<self.effective_date:
             raise ValueError("Contract dates are invalid")
         object.__setattr__(self,"status",ContractStatus(self.status))

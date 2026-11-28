@@ -198,6 +198,30 @@ class DepartmentCapabilityCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(CatalogReferenceError, "unknown task definition version"):
             catalog.get_task("OPS-TASK-001", "2.0.0")
 
+    def test_approved_task_requires_approved_service_prompt_tools_and_evaluation(self):
+        approved_task = replace(task(), status=CatalogStatus.APPROVED)
+        with self.assertRaisesRegex(CatalogReferenceError, "approved task requires an approved service"):
+            self.build(task_definition=approved_task)
+
+        approved_service = replace(service(), status=CatalogStatus.APPROVED)
+        with self.assertRaisesRegex(CatalogReferenceError, "approved task requires an approved prompt"):
+            DepartmentCapabilityCatalog(
+                services=(approved_service,),
+                tasks=(approved_task,),
+                prompts=(prompt(),),
+                tools=(tool(),),
+                evaluations=(evaluation(),),
+            )
+
+        approved_catalog = DepartmentCapabilityCatalog(
+            services=(approved_service,),
+            tasks=(approved_task,),
+            prompts=(replace(prompt(), status=CatalogStatus.APPROVED),),
+            tools=(replace(tool(), status=CatalogStatus.APPROVED),),
+            evaluations=(replace(evaluation(), status=CatalogStatus.APPROVED),),
+        )
+        self.assertEqual(approved_catalog.get_task("OPS-TASK-001", "1.0.0").status, CatalogStatus.APPROVED)
+
 
 if __name__ == "__main__":
     unittest.main()

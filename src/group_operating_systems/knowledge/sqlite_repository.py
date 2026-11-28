@@ -8,7 +8,7 @@ import sqlite3
 from group_foundation.models import Scope
 
 from .models import (
-    KnowledgeRecord, KnowledgeStatus, KnowledgeTransitionRecord, KnowledgeClassification,
+    KnowledgeRecord, KnowledgeStatus, KnowledgeTransitionRecord, KnowledgeClassification, KnowledgeClassification,
 )
 
 

@@ -4,6 +4,7 @@ from dataclasses import replace
 from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
+from group_operating_systems.jurisdiction import JurisdictionContextError
 from .invoicing import InvoiceRecord,InvoiceStatus,SettlementRecord,SettlementStatus
 from .invoice_repository import SQLiteInvoiceRepository
 

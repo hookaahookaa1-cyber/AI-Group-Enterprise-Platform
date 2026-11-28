@@ -25,6 +25,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_task_handoff_workflow",
     "tests.test_task_sla_workflows",
     "tests.test_sla_scan_schedule_acceptance",
+    "tests.test_sla_scan_escalation_consumer",
     # D02 — Technology & AI Systems
     "tests.test_technology_operations_workflows",
     # D03 — AI Research & Technology Intelligence

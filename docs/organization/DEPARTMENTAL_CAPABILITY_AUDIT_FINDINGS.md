@@ -292,3 +292,23 @@ The correct next sequence is: governed assignment and lifecycle; explicit handof
 3. Compose the D01 evaluation runner with isolated fixtures and retain run evidence against each package version.
 4. Execute the full D01 acceptance scenario with both human and AI-agent assignees, including failure, denial, duplicate and recovery paths.
 5. Present all evidence for Owner review. No catalogue promotion, production grants or TIA resumption without the required gates.
+
+
+## 21. Designated task output review queue — 2026-11-28
+
+- PR #237 merged: SQLite output repository now lists submitted outputs by exact Group/Company/Business scope. TaskOutputApplicationService exposes a Foundation-authorized review queue that filters to tasks in Pending Review and enforces the designated reviewer reference from the execution envelope.
+- Queue access is audited without exposing output payloads in the audit event.
+- CI: 852 tests passed.
+
+### Remaining gaps
+
+- This is an application-service queue only. No Owner Dashboard screen, Telegram review command, push notification or email alert is connected.
+- Review acceptance/rejection and the subsequent task lifecycle transition are separate service calls; an orchestration/UI layer must handle retries and partial progress safely.
+- Production Foundation permission grants, evidence provider, encrypted output store and runtime remain unconfigured.
+
+### Next sequence
+
+1. Add an Owner/department review workflow interface and idempotent decision orchestration.
+2. Build end-to-end D01 acceptance tests across creation, assignment, execution, evidence submission, reviewer decision, completion/rework and audit.
+3. Validate both human and AI-agent assignees and all denial/recovery paths.
+4. Prepare evidence for Owner approval; catalogue remains Draft and TIA stays paused.

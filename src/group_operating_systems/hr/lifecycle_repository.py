@@ -4,6 +4,7 @@ import json,sqlite3
 from dataclasses import fields
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from .lifecycle_models import (
     OnboardingRecord,OffboardingRecord,TrainingAssignment,PerformanceReviewRecord,
     HRLifecycleStatus,TrainingAssignmentStatus,PerformanceReviewStatus,
@@ -44,6 +45,7 @@ class SQLiteHRLifecycleRepository:
             value=getattr(record,f.name)
             if isinstance(value,Scope): value={"group_id":value.group_id,"company_id":value.company_id,"business_id":value.business_id}
             elif isinstance(value,StrEnum): value=value.value
+            elif isinstance(value,ActivityJurisdictionContext): value=value.to_dict()
             elif isinstance(value,tuple): value=list(value)
             data[f.name]=value
         return json.dumps(data,sort_keys=True,separators=(",",":"))
@@ -51,6 +53,8 @@ class SQLiteHRLifecycleRepository:
     @classmethod
     def _deserialize(cls,record_type,raw):
         data=json.loads(raw); data["scope"]=Scope(data["scope"]["group_id"],company_id=data["scope"].get("company_id"),business_id=data["scope"].get("business_id"))
+        if record_type in {"onboarding", "offboarding"}:
+            data["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(data.get("jurisdiction_context"))
         data["status"]=cls._STATUSES[record_type](data["status"])
         for key,value in tuple(data.items()):
             if isinstance(value,list): data[key]=tuple(value)

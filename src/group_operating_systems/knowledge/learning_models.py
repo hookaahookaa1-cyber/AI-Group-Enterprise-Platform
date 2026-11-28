@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
 class LearningStatus(StrEnum):
@@ -44,8 +45,13 @@ class LearningModule:
     reviewed_at:str|None=None
     approval_ref:str|None=None
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid learning jurisdiction context is required")
+        object.__setattr__(self, "jurisdiction_context", context)
         for key in ("module_id","title","description","owner_ref","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
@@ -119,8 +125,13 @@ class LearningPath:
     reviewed_at:str|None=None
     approval_ref:str|None=None
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid learning jurisdiction context is required")
+        object.__setattr__(self, "jurisdiction_context", context)
         for key in ("path_id","title","description","owner_ref","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")

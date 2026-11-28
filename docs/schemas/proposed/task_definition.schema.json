@@ -20,7 +20,7 @@
     "workflow_version",
     "required_capabilities",
     "required_permissions",
-    "allowed_tool_ids",
+    "allowed_tool_refs",
     "acceptance_criteria",
     "owner_ref",
     "status"
@@ -114,7 +114,7 @@
       },
       "uniqueItems": true
     },
-    "allowed_tool_ids": {
+    "allowed_tool_refs": {
       "type": "array",
       "items": {
         "type": "string"

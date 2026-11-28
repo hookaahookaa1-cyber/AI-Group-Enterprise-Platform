@@ -173,11 +173,6 @@ TASKS = (
             "Any created task remains Draft and unassigned",
         ),
         owner_ref=OWNER_REF,
-        required_competency_levels={
-            "workflow_triage": ProficiencyLevel.INTERMEDIATE,
-            "service_ownership": ProficiencyLevel.INTERMEDIATE,
-            "risk_assessment": ProficiencyLevel.BASIC,
-        },
         estimated_effort_hours=0.5,
         status=CatalogStatus.DRAFT,
     ),

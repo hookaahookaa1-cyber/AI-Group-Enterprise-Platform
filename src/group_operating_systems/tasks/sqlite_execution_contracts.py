@@ -47,7 +47,7 @@ def _thaw_json(value: Any) -> Any:
 class SQLiteTaskExecutionContractRepository:
     """Persist one immutable version-1 contract snapshot per existing task."""
 
-    SCHEMA_VERSION = 1
+    SCHEMA_VERSION = 2
 
     def __init__(
         self,
@@ -141,7 +141,7 @@ class SQLiteTaskExecutionContractRepository:
             priority=record["priority"],
             input_contract_ref=record["input_contract_ref"],
             inputs=record["inputs"],
-            required_competencies=tuple(record["required_competencies"]),
+            required_competencies=tuple(record.get("required_competencies", ())),
             required_capabilities=tuple(record["required_capabilities"]),
             required_permission_refs=tuple(record["required_permission_refs"]),
             allowed_tool_refs=tuple(record["allowed_tool_refs"]),
@@ -202,7 +202,7 @@ class SQLiteTaskExecutionContractRepository:
         if row is None:
             raise TaskExecutionContractNotFound(task_id)
         schema_version, raw = row
-        if schema_version != self.SCHEMA_VERSION:
+        if schema_version not in {1, self.SCHEMA_VERSION}:
             raise TaskExecutionContractVersionUnsupported(
                 f"Unsupported task execution contract schema version: {schema_version}"
             )

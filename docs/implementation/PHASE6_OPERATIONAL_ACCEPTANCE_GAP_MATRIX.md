@@ -147,3 +147,7 @@ PR #287 and CI workflow [46161710157](https://github.com/hookaahookaa1-cyber/AI-
 
 ## D01 SLA queue progress — 2026-11-28
 PR #289 and CI workflow [46162065615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46162065615) add an audited, exact-scope read-only SLA due queue and a report distinction between overdue-unconfirmed work and evidence-confirmed breaches. This is local SQLite/reference behavior; periodic scheduler, notification/incident provider and production persistence remain unconnected. Phase 6 remains in progress.
+
+
+## D01 recurring SLA scan event boundary — 2026-11-28
+PR #291 adds a versioned Business-scoped `operations.sla.scan.requested` event contract and a schedule factory that rejects non-Business scope, naive timestamps and intervals below 60 seconds. Synthetic CI workflow [46162692711](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46162692711) passed **269/269** combined enterprise tests. The reference scheduler/outbox can publish the validated event, but no consumer, SLA due-queue invocation, internal escalation-review/incident workflow, pause/resume policy, notification provider or production schedule is connected. Phase 6 remains in progress; no operational readiness or production activation is implied.

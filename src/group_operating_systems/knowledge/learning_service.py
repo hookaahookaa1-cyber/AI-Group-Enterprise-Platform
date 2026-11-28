@@ -235,6 +235,8 @@ class LearningManagementApplicationService:
             saved=self.repository.create("result",result)
             self._audit(trusted,saved,"result","assessment.result_recorded",correlation_id)
             all_results=self.repository.list_for_scope("result",assignment.scope,limit=500)
+            if len(all_results)>=500:
+                raise LearningServiceError("Learning result history limit reached; complete pagination is required")
             module_results={ref:next((x for x in reversed(all_results)
                 if x.assignment_id==assignment_id and x.module_id==ref and x.passed),None)
                 for ref in path.module_refs}
@@ -244,6 +246,12 @@ class LearningManagementApplicationService:
                     version=assignment.version+1)
                 self.repository.save("assignment",completed,expected_version=assignment.version)
                 self._audit(trusted,completed,"assignment","learning.completed",correlation_id)
+            elif not passed and len(prior)+1>=assessment.max_attempts:
+                failed=replace(assignment,status=LearningAssignmentStatus.FAILED,
+                    completed_at=self.clock(),completion_result_refs=(result.result_id,),
+                    version=assignment.version+1)
+                self.repository.save("assignment",failed,expected_version=assignment.version)
+                self._audit(trusted,failed,"assignment","learning.failed_max_attempts",correlation_id)
         return saved
 
     def verify_assignment(self,context,assignment_id,*,correlation_id):

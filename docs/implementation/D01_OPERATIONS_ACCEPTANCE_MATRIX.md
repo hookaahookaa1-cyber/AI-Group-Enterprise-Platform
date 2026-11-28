@@ -131,3 +131,11 @@ D01 is eligible for Owner review only when:
 - Exhausted attempts are dead-lettered; the worker returns batch counts without exposing event payloads.
 - The transactional incident inbox makes a handler replay safe if incident creation succeeds but acknowledgement is lost.
 - **Boundary:** this is a callable worker component only. It is not scheduled, deployed, supervised or connected to production infrastructure. Dead-letter alerting/operator replay and production incident response remain open.
+
+
+## D01 SLA incident dead-letter governance (2026-11-28)
+- PR #297 merged: [governed dead-letter inspection and operator replay](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/297), merge commit `48ed0ae5bb9be74842b8c8c821adf4d124b3c2a7`.
+- Authorized read/replay operations require trusted identity, exact Group/Company/Business scope and distinct permissions. Listing returns bounded metadata only; payloads are not exposed.
+- Replay requires a reason and correlation ID, accepts only the evidence-bearing `operations.sla.breach.confirmed` v1 contract with matching scope, preserves the original event ID, and is capped at two operator replays per event. The operator action ledger records actor, reason, timestamp and replay count in the same transaction as the outbox state change.
+- Combined acceptance workflow [46170440876](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46170440876): **291 tests passed, 0 failures, 0 errors, 0 skipped** across 52 modules.
+- This is SQLite/reference acceptance only. No automatic replay, production operator UI, alerting, production broker/worker or external notification is enabled. D01 and Phase 6 remain incomplete.

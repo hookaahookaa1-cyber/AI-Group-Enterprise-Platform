@@ -86,6 +86,10 @@ class KnowledgeApplicationService:
 
     def publish(self,context,record_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); record=self.repository.get(record_id)
+        try:
+            record.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise KnowledgeServiceError(str(exc)) from exc
         self._authorize(trusted,"knowledge.publish",record.scope)
         if record.status!=KnowledgeStatus.REVIEWED:
             raise KnowledgeServiceError("Only reviewed knowledge may be published")

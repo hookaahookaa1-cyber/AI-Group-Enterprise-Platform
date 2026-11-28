@@ -38,6 +38,7 @@ class CampaignChannel(StrEnum):
 class ListingStatus(StrEnum):
     DRAFT="draft"
     UNDER_REVIEW="under_review"
+    REVIEWED="reviewed"
     READY_FOR_OWNER="ready_for_owner"
     PUBLISHED="published"
     REJECTED="rejected"
@@ -230,8 +231,10 @@ class MarketplaceListing:
             if not isinstance(values,tuple) or not values or any(not isinstance(x,str) or not x.strip() for x in values):
                 raise ValueError(f"{key} are required")
         object.__setattr__(self,"status",ListingStatus(self.status))
-        if self.status==ListingStatus.READY_FOR_OWNER and not all((self.review_ref,self.owner_approval_ref)):
-            raise ValueError("Ready listing requires review and Owner approval")
+        if self.status in {ListingStatus.REVIEWED,ListingStatus.READY_FOR_OWNER,ListingStatus.PUBLISHED} and not self.review_ref:
+            raise ValueError("Reviewed listing requires independent review evidence")
+        if self.status in {ListingStatus.READY_FOR_OWNER,ListingStatus.PUBLISHED} and not self.owner_approval_ref:
+            raise ValueError("Ready/published listing requires Owner approval")
         if self.status==ListingStatus.PUBLISHED and not all((self.publication_evidence_ref,self.published_at,self.external_listing_ref)):
             raise ValueError("Published listing requires external publication evidence and listing reference")
         if self.publication_mode!="manual": raise ValueError("Marketplace publication remains manual in this release")
@@ -295,12 +298,13 @@ class MarketingLeadRecord:
     product_interest_ref:str
     assigned_owner_ref:str
     captured_at:str
+    retention_until:str
     status:LeadStatus=LeadStatus.NEW
     version:int=1
 
     def __post_init__(self):
         for key in ("lead_id","source_channel","source_ref","contact_ref","consent_basis",
-                    "consent_evidence_ref","product_interest_ref","assigned_owner_ref","captured_at"):
+                    "consent_evidence_ref","product_interest_ref","assigned_owner_ref","captured_at","retention_until"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")

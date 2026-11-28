@@ -101,7 +101,7 @@ def build_budget_snapshot(plan: BudgetPlan, records: tuple[FinanceControlRecord,
         totals[(line.category,line.cost_center_ref)]=[Decimal("0"),Decimal("0")]
     for record in records:
         if record.scope != plan.scope or record.currency != plan.currency: continue
-        key=(record.category, record.category)  # fallback cost center until source record carries a cost-center field
+        key=(record.category, record.cost_center_ref or "")
         if key not in totals: continue
         if record.record_type == FinanceRecordType.COST_RECORD and record.status == FinanceStatus.RECORDED:
             totals[key][0]+=record.amount

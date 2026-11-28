@@ -457,3 +457,11 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Each metadata event links to the previous event hash; appends are serialized, and legacy audit rows are backfilled. Verification detects modified rows and interior deletion.
 - Combined D01–D09 acceptance [46201650105](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201650105): **397/397 passed**.
 - The local chain cannot prevent full-chain rewrite or undetected tail deletion without an independent external anchor. Immutable production storage, retention, archival, key/anchor ownership and monitoring remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Independent audit anchoring — provider-neutral reference acceptance (2026-11-29)
+- PR #376 merged: [external audit anchor contract](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/376).
+- A provider-neutral compare-and-set anchor port now supports independent checkpoints of the Group Tool audit chain. The coordinator revalidates Foundation sessions, requires separate Group-scoped anchor/read permissions, verifies local integrity and prior checkpoints, and reports events not yet anchored.
+- Acceptance proves that deletion of previously anchored tail records is detected and that compare-and-set conflicts fail explicitly.
+- Combined D01–D09 acceptance [46201919391](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201919391): **400/400 passed**.
+- No production anchor provider/store is selected. Before production use, Owner must choose the independent provider/storage, retention policy and anchor/key custody. Permission definitions/grants, external archival and monitoring remain unprovisioned. Phase 6 remains incomplete; TIA remains paused.

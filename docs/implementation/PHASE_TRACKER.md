@@ -1825,3 +1825,11 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - SQLite audit records now carry a SHA-256 link to the previous event. Appends serialize under `BEGIN IMMEDIATE`; existing pre-chain records are migrated/backfilled. The verifier detects altered records and deletion of interior events.
 - Combined D01–D09 acceptance [46201650105](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201650105): **397 tests passed, 0 failures, 0 errors, 0 skipped**.
 - This is tamper-evident reference integrity, not immutable storage: a privileged actor could rewrite the full chain or delete its tail. Production needs an independently controlled external anchor, immutable retention and archival. No production audit store is active; TIA remains paused.
+
+
+## Independent audit-chain anchor contract — verified increment (2026-11-29)
+- PR #376 merged as `e1c9c886ed2ca36dbfb7f889ac774910414ec9b7`: [provider-neutral external anchor port](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/376).
+- Added an `AuditAnchorStore` compare-and-set contract and `AuditChainAnchorCoordinator`. It verifies the local chain before anchoring, compares against the previous independent checkpoint, reports unanchored event count, and detects divergence or deletion of previously anchored tail records.
+- Anchor and integrity operations require Foundation session revalidation and distinct Group-scoped permissions: `group.tool.audit.anchor` and `group.tool.audit.integrity.read`.
+- Combined D01–D09 acceptance [46201919391](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201919391): **400 tests passed, 0 failures, 0 errors, 0 skipped**.
+- No external anchor provider is implemented or activated; tests use an in-memory store. A material Owner decision is now needed before production anchoring: independent storage/provider, retention and custody/ownership of the anchor. Production permissions/grants must also be approved. TIA remains paused.

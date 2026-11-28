@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
 class InvoiceKind(StrEnum):
@@ -75,6 +76,7 @@ class InvoiceRecord:
     journal_ref:str|None=None
     settled_amount:Decimal=Decimal("0")
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
         for key in ("invoice_id","legal_entity_ref","jurisdiction_code","counterparty_ref",
@@ -82,6 +84,10 @@ class InvoiceRecord:
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext) or not context.allows_jurisdiction(self.jurisdiction_code):
+            raise ValueError("Invoice jurisdiction must be explicitly covered by its activity jurisdiction context")
+        object.__setattr__(self, "jurisdiction_context", context)
         object.__setattr__(self,"kind",InvoiceKind(self.kind))
         object.__setattr__(self,"status",InvoiceStatus(self.status))
         if len(self.currency)!=3 or self.currency.upper()!=self.currency or not self.currency.isalpha():

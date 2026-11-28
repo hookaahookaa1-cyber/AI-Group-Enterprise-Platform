@@ -12,7 +12,9 @@ from group_foundation.models import (
 )
 from group_foundation.repository import InMemoryRegistryRepository
 from group_foundation.workforce_identity import FoundationActiveWorkforceAssignmentVerifier
-from group_operating_systems.workforce.assignment import FoundationGatedWorkforceAssigneeVerifier
+from group_operating_systems.workforce.assignment import (
+    CompositeWorkforceAssigneeVerifier, FoundationGatedWorkforceAssigneeVerifier,
+)
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.catalog.catalog import DepartmentCapabilityCatalog
 from group_operating_systems.catalog.models import CatalogStatus
@@ -90,6 +92,11 @@ class SyntheticAssignees:
     def release_capacity(self, task_id): self.reserved.pop(task_id, None)
 
 
+class PrincipalKindResolver:
+    def resolve_kind(self, principal_ref):
+        return {"principal:human": "human", "principal:agent": "ai_agent"}.get(principal_ref, "unknown")
+
+
 class ApprovalVerifier:
     def verify_pending_request(self, approval_request_id, *, task_id, scope): return False
     def verify_approved_request(self, approval_request_id, *, task_id, scope): return False
@@ -119,7 +126,10 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
         self.outputs = SQLiteTaskOutputRepository(self.db)
         self.reviews = SQLiteTaskReviewWorkflowRepository(self.db)
         self.contexts, self.auth, self.audit = ContextVerifier(), Authorizer(), Audit()
-        self.synthetic_assignees = SyntheticAssignees(self.db)
+        self.synthetic_human_assignees = SyntheticAssignees(self.db)
+        self.synthetic_human_assignees.profiles = {"principal:human": ("human", "EMP-HUMAN")}
+        self.synthetic_agent_assignees = SyntheticAssignees(self.db)
+        self.synthetic_agent_assignees.profiles = {"principal:agent": ("ai_agent", "EMP-AGENT")}
         self.foundation_registry = InMemoryRegistryRepository()
         self.foundation_registry.add_group(Group("GROUP-001", "AI Group"))
         self.foundation_registry.add_company(Company("COMP-001", "GROUP-001", "Operating Company"))
@@ -140,14 +150,26 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
         self.foundation_assignment_verifier = FoundationActiveWorkforceAssignmentVerifier(
             self.foundation_registry,
         )
-        self.assignees = FoundationGatedWorkforceAssigneeVerifier(
-            capability_verifier=self.synthetic_assignees,
+        self.human_assignee_verifier = FoundationGatedWorkforceAssigneeVerifier(
+            capability_verifier=self.synthetic_human_assignees,
             foundation_verifier=self.foundation_assignment_verifier,
-            employee_id_resolver=lambda ref: self.synthetic_assignees.profiles.get(ref, (None, ""))[1],
+            employee_id_resolver=lambda ref: self.synthetic_human_assignees.profiles.get(ref, (None, ""))[1],
             allowed_role_ids_resolver=lambda ref, package: (
-                ("ROLE-HUMAN-D01",) if ref == "principal:human"
-                else ("ROLE-AGENT-D01",) if ref == "principal:agent" else ()
+                ("ROLE-HUMAN-D01",) if ref == "principal:human" else ()
             ),
+        )
+        self.agent_assignee_verifier = FoundationGatedWorkforceAssigneeVerifier(
+            capability_verifier=self.synthetic_agent_assignees,
+            foundation_verifier=self.foundation_assignment_verifier,
+            employee_id_resolver=lambda ref: self.synthetic_agent_assignees.profiles.get(ref, (None, ""))[1],
+            allowed_role_ids_resolver=lambda ref, package: (
+                ("ROLE-AGENT-D01",) if ref == "principal:agent" else ()
+            ),
+        )
+        self.assignees = CompositeWorkforceAssigneeVerifier(
+            principal_kind_resolver=PrincipalKindResolver(),
+            human_verifier=self.human_assignee_verifier,
+            agent_verifier=self.agent_assignee_verifier,
         )
         self.now = "2026-11-28T10:30:00+00:00"
         self.create = TaskCreationApplicationService(
@@ -238,7 +260,8 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
                 self.assertEqual(replay.workflow, result.workflow)
                 self.assertEqual(self.tasks.get(task_id).version, 6)
                 self.assertEqual(self.outputs.get(task_id).version, 2)
-                self.assertNotIn(task_id, self.synthetic_assignees.reserved)
+                self.assertNotIn(task_id, self.synthetic_human_assignees.reserved)
+                self.assertNotIn(task_id, self.synthetic_agent_assignees.reserved)
 
     def test_completed_task_handoff_is_integrated_with_real_task_and_output_records(self):
         source_id="TASK-D01-HANDOFF-SOURCE"
@@ -317,7 +340,7 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
                 assignee_ref="principal:agent",
             )
         self.assertEqual(self.tasks.get(task_id).status, AssignmentStatus.DRAFT)
-        self.assertNotIn(task_id, self.synthetic_assignees.reserved)
+        self.assertNotIn(task_id, self.synthetic_agent_assignees.reserved)
 
     def test_unassigned_worker_cannot_submit_output(self):
         task_id = "TASK-D01-DENY"

@@ -73,6 +73,21 @@ class AssigneeVerifier:
         return None
 
 
+class OutputEvidenceVerifier:
+    def __init__(self, submitted=True, accepted=True):
+        self.submitted = submitted
+        self.accepted = accepted
+        self.calls = []
+
+    def verify_submitted_output(self, task_id, scope):
+        self.calls.append(("submitted", task_id, scope))
+        return self.submitted
+
+    def verify_accepted_output(self, task_id, scope):
+        self.calls.append(("accepted", task_id, scope))
+        return self.accepted
+
+
 class AuditSink:
     def __init__(self, error=None):
         self.error = error
@@ -147,6 +162,7 @@ class TaskLifecycleApplicationServiceTests(unittest.TestCase):
         self.binder = PackageBinder()
         self.approvals = ApprovalVerifier()
         self.assignees = AssigneeVerifier()
+        self.outputs = OutputEvidenceVerifier()
         self.audit = AuditSink()
         permissions = {
             AssignmentStatus.ASSIGNED: "task.assign",
@@ -169,6 +185,7 @@ class TaskLifecycleApplicationServiceTests(unittest.TestCase):
             audit_sink=self.audit,
             transaction_context=lambda: self.connection,
             transition_permission_refs=permissions,
+            output_evidence_verifier=self.outputs,
             clock=lambda: "2026-11-28T10:05:00+00:00",
         )
 
@@ -186,6 +203,22 @@ class TaskLifecycleApplicationServiceTests(unittest.TestCase):
         self.transition(AssignmentStatus.ACCEPTED, 2)
         self.transition(AssignmentStatus.IN_PROGRESS, 3)
         return self.transition(AssignmentStatus.PENDING_REVIEW, 4)
+
+    def test_task_cannot_enter_review_without_submitted_output_evidence(self):
+        self.transition(AssignmentStatus.ASSIGNED, 1, assignee_ref="principal:strategy")
+        self.transition(AssignmentStatus.ACCEPTED, 2)
+        self.transition(AssignmentStatus.IN_PROGRESS, 3)
+        self.outputs.submitted = False
+        with self.assertRaisesRegex(TaskTransitionApplicationError, "must be submitted before review"):
+            self.transition(AssignmentStatus.PENDING_REVIEW, 4)
+        self.assertEqual(self.tasks.get(self.task.task_id).status, AssignmentStatus.IN_PROGRESS)
+
+    def test_task_cannot_complete_until_reviewer_accepts_output(self):
+        self.move_to_pending_review()
+        self.outputs.accepted = False
+        with self.assertRaisesRegex(TaskTransitionApplicationError, "explicitly accepted"):
+            self.transition(AssignmentStatus.COMPLETED, 5)
+        self.assertEqual(self.tasks.get(self.task.task_id).status, AssignmentStatus.PENDING_REVIEW)
 
     def test_assignment_resolves_eligible_assignee_and_records_audit(self):
         updated = self.transition(AssignmentStatus.ASSIGNED, 1, assignee_ref="principal:strategy")

@@ -128,6 +128,10 @@ class LearningManagementApplicationService:
 
     def publish_module(self,context,module_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); module=self.repository.get("module",module_id)
+        try:
+            module.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise LearningServiceError(str(exc)) from exc
         self._authorize(trusted,"module.publish",module.scope)
         if module.status!=LearningStatus.REVIEWED:
             raise LearningServiceError("Only independently reviewed modules may be published")
@@ -168,6 +172,10 @@ class LearningManagementApplicationService:
 
     def publish_path(self,context,path_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); path=self.repository.get("path",path_id)
+        try:
+            path.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise LearningServiceError(str(exc)) from exc
         self._authorize(trusted,"path.publish",path.scope)
         if path.status!=LearningStatus.REVIEWED:
             raise LearningServiceError("Only independently reviewed learning paths may be published")

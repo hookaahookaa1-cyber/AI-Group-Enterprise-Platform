@@ -67,6 +67,17 @@ class AuthorizedPlatformCommandService:
                 occurred_at=self.clock(),
             )
 
+    def get_schedule_status(self, request, schedule_id: str, business_id: str):
+        """Read current schedule metadata after exact-Business audit-read authorization."""
+        if not isinstance(schedule_id, str) or not schedule_id.strip():
+            raise ValueError("schedule_id is required")
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        with self.request_guard.bind(request) as context:
+            actor_id=context.principal.employee_id
+            self.access.require(actor_id,self.SCHEDULE_AUDIT_READ_PERMISSION,business_id)
+            return self.runtime.scheduler.get_schedule_status(schedule_id, business_id)
+
     def list_schedule_control_history(self, request, schedule_id: str, business_id: str, *, limit: int = 50):
         """Read bounded schedule-control metadata after exact-Business authorization."""
         if not isinstance(schedule_id, str) or not schedule_id.strip():

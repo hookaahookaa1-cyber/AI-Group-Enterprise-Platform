@@ -44,6 +44,17 @@ class DueSchedule:
 
 
 @dataclass(frozen=True, slots=True)
+class ScheduleStatus:
+    schedule_id: str
+    business_id: str
+    event_type: str
+    interval_seconds: int
+    next_run_at: datetime
+    enabled: bool
+    misfire_policy: MisfirePolicy
+
+
+@dataclass(frozen=True, slots=True)
 class ScheduleControlAction:
     schedule_id: str
     business_id: str
@@ -60,6 +71,7 @@ class RecurringScheduleStorePort(Protocol):
     def create(self, schedule: RecurringSchedule, *, created_at: datetime, enabled: bool = True) -> None: ...
     def set_enabled(self, schedule_id: str, enabled: bool) -> bool: ...
     def set_enabled_for_business(self, schedule_id: str, business_id: str, enabled: bool, *, actor_id: str, reason_code: str, idempotency_key: str, occurred_at: datetime) -> bool: ...
+    def get_status_for_business(self, schedule_id: str, business_id: str) -> ScheduleStatus | None: ...
     def list_control_actions(self, schedule_id: str, business_id: str, *, limit: int = 50) -> tuple[ScheduleControlAction, ...]: ...
     def list_due(self, *, now: datetime, limit: int) -> list[DueSchedule]: ...
     def update_next_run(self, schedule_id: str, next_run_at: datetime) -> None: ...
@@ -163,6 +175,24 @@ class SQLiteRecurringScheduleStore:
                  occurred,request_digest),
             )
         return True
+
+    def get_status_for_business(self, schedule_id: str, business_id: str) -> ScheduleStatus | None:
+        if not isinstance(schedule_id, str) or not schedule_id.strip():
+            raise ValueError("schedule_id is required")
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        row = self.db.execute(
+            "SELECT schedule_id,business_id,event_type,interval_seconds,next_run_at,enabled,misfire_policy "
+            "FROM platform_recurring_schedules WHERE schedule_id=? AND business_id=?",
+            (schedule_id, business_id),
+        ).fetchone()
+        if row is None:
+            return None
+        return ScheduleStatus(
+            row["schedule_id"], row["business_id"], row["event_type"],
+            row["interval_seconds"], datetime.fromisoformat(row["next_run_at"]),
+            bool(row["enabled"]), MisfirePolicy(row["misfire_policy"]),
+        )
 
     def list_control_actions(self, schedule_id: str, business_id: str, *, limit: int = 50) -> tuple[ScheduleControlAction, ...]:
         for name, value in (("schedule_id", schedule_id), ("business_id", business_id)):

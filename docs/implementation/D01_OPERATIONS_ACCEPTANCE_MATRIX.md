@@ -309,3 +309,10 @@ D01 is eligible for Owner review only when:
 - Tests prove invalid schedules are rejected before persistence.
 - Combined D01–D09 acceptance [46196580066](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46196580066): **327 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - Reference-only validation; no production schedule activation or deployment. D01 and Phase 6 remain incomplete; TIA remains paused.
+
+
+## Foundation-authorized SLA schedule control — integration acceptance (2026-11-29)
+- PR #351 merged: [Foundation SLA schedule control integration](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/351).
+- The acceptance path uses the real Foundation AccessController and registry, not a permissive test authorizer. It verifies active permission definitions, role-permission mapping, assignment, Business grant and identity status. A Company-scoped assignment cannot control another Company's schedule; suspended identity is denied. Foundation authorization decisions are recorded in the reference audit repository.
+- Combined D01–D09 acceptance [46198634522](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198634522): **342 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Synthetic identity/registry and SQLite only; no live OIDC integration, production grants, production audit, schedule activation or TIA resumption.

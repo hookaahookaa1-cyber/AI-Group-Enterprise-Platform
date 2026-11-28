@@ -170,4 +170,4 @@ ROLES = (
     ),
 )
 
-TIA_ROLE_CATALOG = RoleCatalog(SKILLS, ROLES), "secret.read", "secret.read", "secret.read", "secret.read", "secret.read"
+TIA_ROLE_CATALOG = RoleCatalog(SKILLS, ROLES)

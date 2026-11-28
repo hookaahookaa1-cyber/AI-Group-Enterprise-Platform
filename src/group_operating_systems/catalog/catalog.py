@@ -26,7 +26,14 @@ def _index(items: tuple, key_fn, name: str) -> Mapping:
     return MappingProxyType(mapping)
 
 
+@__import__("dataclasses").dataclass(frozen=True, slots=True, init=False)
 class DepartmentCapabilityCatalog:
+    services: Mapping
+    tasks: Mapping
+    prompts: Mapping
+    tools: Mapping
+    evaluations: Mapping
+
     """Validate service, task, prompt, tool and evaluation references.
 
     This catalog is declarative metadata only. Foundation remains the authority
@@ -42,11 +49,11 @@ class DepartmentCapabilityCatalog:
         tools: tuple[ToolManifestDefinition, ...],
         evaluations: tuple[EvaluationSuiteDefinition, ...],
     ) -> None:
-        self.services = _index(services, lambda item: item.service_id, "service_id")
-        self.tasks = _index(tasks, lambda item: (item.task_definition_id, item.version), "task definition")
-        self.prompts = _index(prompts, lambda item: (item.prompt_package_id, item.version), "prompt package")
-        self.tools = _index(tools, lambda item: (item.tool_id, item.version), "tool manifest")
-        self.evaluations = _index(evaluations, lambda item: (item.evaluation_suite_id, item.version), "evaluation suite")
+        object.__setattr__(self, "services", _index(services, lambda item: item.service_id, "service_id"))
+        object.__setattr__(self, "tasks", _index(tasks, lambda item: (item.task_definition_id, item.version), "task definition"))
+        object.__setattr__(self, "prompts", _index(prompts, lambda item: (item.prompt_package_id, item.version), "prompt package"))
+        object.__setattr__(self, "tools", _index(tools, lambda item: (item.tool_id, item.version), "tool manifest"))
+        object.__setattr__(self, "evaluations", _index(evaluations, lambda item: (item.evaluation_suite_id, item.version), "evaluation suite"))
         self._validate_references()
 
     def _validate_references(self) -> None:
@@ -70,6 +77,8 @@ class DepartmentCapabilityCatalog:
                     or prompt.task_definition_id != task.task_definition_id
                     or prompt.task_definition_version != task.version):
                 raise CatalogReferenceError("prompt package does not match task definition")
+            if prompt.role_id not in task.allowed_role_ids:
+                raise CatalogReferenceError("prompt role is not allowed by the task definition")
             if prompt.input_contract_ref != task.input_contract_ref or prompt.output_contract_ref != task.output_contract_ref:
                 raise CatalogReferenceError("prompt package contracts do not match task definition")
             if not set(prompt.tool_allowlist).issubset(set(task.allowed_tool_refs)):
@@ -94,8 +103,10 @@ class DepartmentCapabilityCatalog:
                     raise CatalogReferenceError(f"task references unknown tool manifest: {tool_ref}")
                 if tool.required_permission_ref not in task.required_permission_refs:
                     raise CatalogReferenceError(f"task does not declare the permission required by tool: {tool_ref}")
-                if tool.requires_human_approval and task.approval_policy_ref is None:
-                    raise CatalogReferenceError(f"approval-gated tool requires task approval policy: {tool_ref}")
+                if tool.capability not in task.required_capabilities:
+                    raise CatalogReferenceError(f"task does not declare the capability required by tool: {tool_ref}")
+                if tool.requires_human_approval and task.approval_policy_ref != tool.approval_policy_ref:
+                    raise CatalogReferenceError(f"task approval policy does not match tool policy: {tool_ref}")
 
             if task.status.value == "approved":
                 if service.status.value != "approved":

@@ -1,6 +1,7 @@
 """Integrated D01 reference task cycle with synthetic test-only ports."""
 import sqlite3
 import unittest
+from types import SimpleNamespace
 from dataclasses import replace
 
 from group_foundation.models import AssignmentStatus, Scope
@@ -14,6 +15,7 @@ from group_operating_systems.tasks.application import TaskCreationApplicationSer
 from group_operating_systems.tasks.lifecycle_application import TaskLifecycleApplicationService
 from group_operating_systems.tasks.outputs import SQLiteTaskOutputRepository, TaskOutputApplicationService, TaskOutputEvidenceRepositoryVerifier
 from group_operating_systems.tasks.review_workflow import SQLiteTaskReviewWorkflowRepository, TaskOutputReviewWorkflowService
+from group_operating_systems.tasks.handoffs import HandoffStatus, SQLiteHandoffRepository, TaskHandoffApplicationService
 from group_operating_systems.tasks.sqlite_execution_contracts import SQLiteTaskExecutionContractRepository
 from group_operating_systems.tasks.sqlite_repository import SQLiteTaskRepository
 
@@ -200,6 +202,68 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
                 self.assertEqual(self.tasks.get(task_id).version, 6)
                 self.assertEqual(self.outputs.get(task_id).version, 2)
                 self.assertNotIn(task_id, self.assignees.reserved)
+
+    def test_completed_task_handoff_is_integrated_with_real_task_and_output_records(self):
+        source_id="TASK-D01-HANDOFF-SOURCE"
+        result,replay=self.cycle("principal:human","EMP-HUMAN",source_id)
+        self.assertEqual(result.task.status,AssignmentStatus.COMPLETED)
+        target_id="TASK-D02-HANDOFF-TARGET"
+        target=TaskRecord(task_id=target_id,scope=self.scope,title="Technology follow-up",
+            description="Synthetic cross-department target",created_by="EMP-OWNER",
+            created_at=self.now,updated_at=self.now)
+        target_envelope=TaskExecutionEnvelope(
+            task_id=target_id,task_type="TECH.Security.Followup",task_type_version="1.0.0",
+            scope=self.scope,requester_ref="principal:owner",accountable_owner_ref="EMP-TECH",
+            objective="Review a technology control finding",priority="normal",
+            input_contract_ref="TECH.Input@1.0.0",inputs={"source_task_id":source_id},
+            required_competencies=("security_review",),required_capabilities=("technology.review",),
+            required_permission_refs=("technology.read",),allowed_tool_refs=("technology.read@1.0.0",),
+            workflow_ref="TECH.Security.workflow@1.0.0",output_contract_ref="TECH.Output@1.0.0",
+            acceptance_criteria=("Record evidence-backed review",),idempotency_key="idem:"+target_id,
+            correlation_id="corr:"+target_id,created_at=self.now,updated_at=self.now,
+            reviewer_ref="EMP-TECH-REVIEWER")
+        self.tasks.create(target)
+        self.contracts.attach(target_envelope)
+
+        class HandoffBinder:
+            def bind(self,envelope):
+                if envelope.task_id==source_id:
+                    return SimpleNamespace(task=SimpleNamespace(
+                        department_id="D01",service_id="OPS-SVC-001",owner_ref="EMP-OPS"))
+                if envelope.task_id==target_id:
+                    return SimpleNamespace(task=SimpleNamespace(
+                        department_id="D02",service_id="TECH-SVC-001",owner_ref="EMP-TECH"))
+                raise PermissionError("unknown synthetic package")
+        class HandoffEvidence:
+            def verify_evidence_refs(self,refs,*,source_task_id,scope):
+                stored=self.outputs.get(source_task_id)
+                return (scope==self_scope and tuple(refs)==stored.evidence_refs
+                    and stored.status.value=="accepted")
+        self_scope=self.scope
+        handoff_service=TaskHandoffApplicationService(
+            context_verifier=self.contexts,authorizer=self.auth,package_binder=HandoffBinder(),
+            task_repository=self.tasks,contract_repository=self.contracts,
+            handoff_repository=SQLiteHandoffRepository(self.db),evidence_verifier=HandoffEvidence(),
+            audit_sink=self.audit,transaction_context=lambda:self.db,
+            permission_refs={HandoffStatus.PROPOSED:"group.task.handoff.create",
+                HandoffStatus.ACCEPTED:"group.task.handoff.accept",
+                HandoffStatus.REJECTED:"group.task.handoff.reject"},
+            clock=lambda:self.now)
+        proposed=handoff_service.create_handoff(actor("EMP-OPS","principal:ops"),
+            handoff_id="HANDOFF-D01-D02",source_task_id=source_id,target_task_id=target_id,
+            evidence_refs=result.output.evidence_refs,
+            acceptance_criteria=("Technology reviewer validates the evidence",),
+            sla_due_at="2026-11-28T11:30:00+00:00",
+            idempotency_key="idem:handoff:"+source_id,correlation_id="corr:handoff:"+source_id)
+        self.assertEqual(proposed.status,HandoffStatus.PROPOSED)
+        self.assertEqual(proposed.source_department_id,"D01")
+        self.assertEqual(proposed.target_department_id,"D02")
+        accepted=handoff_service.respond(actor("EMP-TECH","principal:tech-owner"),
+            "HANDOFF-D01-D02",decision=HandoffStatus.ACCEPTED,expected_version=1)
+        self.assertEqual(accepted.status,HandoffStatus.ACCEPTED)
+        self.assertEqual(accepted.responded_by_employee_id,"EMP-TECH")
+        self.assertEqual(self.tasks.get(target_id).status,AssignmentStatus.DRAFT)
+        self.assertTrue(any(name=="record_handoff_event" for name,_ in self.audit.events))
 
     def test_unassigned_worker_cannot_submit_output(self):
         task_id = "TASK-D01-DENY"

@@ -53,3 +53,7 @@ __all__ += [
     "TaxRuleEvidence", "TaxRuleStatus", "SQLiteTaxEvidenceRepository",
     "TaxEvidenceConflict", "TaxEvidenceNotFound",
 ]
+
+from .tax_service import TaxEvidenceApplicationService, TaxEvidenceServiceError
+
+__all__ += ["TaxEvidenceApplicationService", "TaxEvidenceServiceError"]

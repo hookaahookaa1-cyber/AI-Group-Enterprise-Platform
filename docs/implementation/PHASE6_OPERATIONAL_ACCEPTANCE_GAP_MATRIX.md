@@ -155,3 +155,7 @@ PR #291 adds a versioned Business-scoped `operations.sla.scan.requested` event c
 
 ## D01 SLA scan consumer — implementation increment
 The recurring scan event now has a reference consumer using transactional inbox deduplication and a same-database Unit of Work. It checks exact Business/service scope and creates idempotent internal review cases for target-due or escalation-due SLA records, retaining source event/task/SLA references. It does not mark breaches, create incidents, pause/resume clocks, assign reviewers or notify. Synthetic end-to-end acceptance is being added to the combined D01–D09 suite; no production worker, identity, broker or schedule is active.
+
+
+## D01 SLA scan consumer — verified increment (2026-11-28)
+PR #292 adds a transactional, idempotent scan-event consumer and internal human-review cases for target-due and escalation-due SLA records. It validates exact Business scope and persists the review case atomically with the inbox deduplication marker. CI workflow [46166869547](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46166869547) passed **274/274** combined D01–D09 tests. No SLA breach is automatically declared and no task state is changed. Review disposition/assignment, incident linkage, pause/resume, production worker/provider operation and notifications remain open; Phase 6 remains in progress.

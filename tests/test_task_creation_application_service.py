@@ -12,6 +12,7 @@ from group_operating_systems.tasks.application import (
 from group_operating_systems.tasks.sqlite_execution_contracts import (
     SQLiteTaskExecutionContractRepository,
     TaskExecutionContractNotFound,
+    TaskExecutionIdempotencyConflict,
 )
 from group_operating_systems.tasks.sqlite_repository import (
     SQLiteTaskRepository,
@@ -237,7 +238,7 @@ class TaskCreationApplicationServiceTests(unittest.TestCase):
             created_by="EMP-OWNER",
         )
         second_envelope = replace(first_envelope, task_id="TASK-APP-002")
-        with self.assertRaises(Exception):
+        with self.assertRaises(TaskExecutionIdempotencyConflict):
             self.service.create_task(trusted_context(), second_task, second_envelope)
         with self.assertRaises(TaskNotFound):
             self.tasks.get("TASK-APP-002")

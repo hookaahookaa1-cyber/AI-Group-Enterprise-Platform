@@ -3,7 +3,7 @@
 from .contracts import TaskExecutionEnvelope
 from .lifecycle import TaskLifecyclePolicy, TaskTransitionError
 from .models import TaskRecord, TaskTransitionRecord
-from .sqlite_repository import (
+from .sqlite_execution_contracts import (\n    SQLiteTaskExecutionContractRepository,\n    TaskExecutionContractAlreadyExists,\n    TaskExecutionContractNotFound,\n    TaskExecutionContractVersionUnsupported,\n)\nfrom .sqlite_repository import (
     SQLiteTaskRepository,
     TaskAlreadyExists,
     TaskConcurrencyConflict,
@@ -12,7 +12,7 @@ from .sqlite_repository import (
 )
 
 __all__ = [
-    "SQLiteTaskRepository",
+    "SQLiteTaskExecutionContractRepository",\n    "SQLiteTaskRepository",\n    "TaskExecutionContractAlreadyExists",\n    "TaskExecutionContractNotFound",\n    "TaskExecutionContractVersionUnsupported",
     "TaskAlreadyExists",
     "TaskConcurrencyConflict",
     "TaskExecutionEnvelope",

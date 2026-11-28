@@ -6,6 +6,7 @@ not execute task work or perform any external side effect.
 from __future__ import annotations
 
 from contextlib import AbstractContextManager
+from datetime import datetime
 from dataclasses import dataclass
 from typing import Callable, Protocol
 
@@ -241,7 +242,14 @@ class OperationsQueryApplicationService:
                 status = task.status.value
                 counts[status] = counts.get(status, 0) + 1
                 if task.due_at and status not in {"completed", "cancelled"}:
-                    if task.due_at < now:
+                    try:
+                        due = datetime.fromisoformat(task.due_at.replace("Z", "+00:00"))
+                        current = datetime.fromisoformat(now.replace("Z", "+00:00"))
+                    except (TypeError, ValueError) as exc:
+                        raise OperationsQueryError("Task due date or report clock is invalid") from exc
+                    if due.tzinfo is None or current.tzinfo is None:
+                        raise OperationsQueryError("Task due dates and report clock must be timezone-aware")
+                    if due <= current:
                         overdue.append(task.task_id)
             open_handoffs = sum(item.status.value in {"proposed", "escalated"} for item in handoffs)
             escalated = sum(item.status.value == "escalated" for item in handoffs)

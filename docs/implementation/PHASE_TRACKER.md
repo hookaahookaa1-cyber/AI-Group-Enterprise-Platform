@@ -1624,3 +1624,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Notification transition idempotency now binds actor, exact Group/Company/Business scope, target, expected version and reason; changed-request reuse is rejected. Existing SQLite action history is preserved through an additive schema migration.
 - Combined D01–D09 acceptance [46176633827](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176633827): **311 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - Synthetic SQLite acceptance only; production notification delivery and scheduler remain unconfigured. D01/Phase 6 incomplete; TIA paused.
+
+
+### D01 SLA review operational reporting (2026-11-28)
+- PR #319 merged as `e06cecacd27ae687984fac55d86c67c768e781d9`: [scoped SLA review operational reporting](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/319).
+- Added an exact-scope, permission-gated, read-only report for review status counts, reviewer assignment, age based on persisted first-seen timestamps, and overdue status only when an exact-scope SLA record and matching SLAProfile exist. No inferred thresholds or workflow mutations.
+- Combined D01–D09 acceptance [46177211407](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46177211407): **315 passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- SQLite/synthetic acceptance only. Production identity/permissions, database, scheduling/delivery and worker supervision remain open. D01/Phase 6 incomplete; TIA remains paused.

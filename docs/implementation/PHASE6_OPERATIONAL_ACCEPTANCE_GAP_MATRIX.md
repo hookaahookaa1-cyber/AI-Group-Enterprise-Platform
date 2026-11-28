@@ -120,3 +120,22 @@ PR #204 merged to `main` as commit `5d2aa4fdc4700d05cfb6bfa280a975113240e640`. P
 The Tool Broker now supports composition-bound secret aliases on `ToolSpec`, requires a dedicated secret-aware adapter plus the Foundation-gated secret gateway, and passes JIT material only through that adapter method. The gateway remains Business-scoped and applies both Foundation authorization and the existing explicit SecretAccessService policy/audit. The runtime composition root accepts the optional gateway. Tests cover delivery, direct result-channel leakage, missing gateway/adapter and invalid capability declaration.
 
 This is a tested reference integration, not a production secret service. Adapter code remains trusted and must not log, persist, expose to models or send secrets to unapproved destinations; Python bytes cannot be reliably zeroized. No production aliases, credentials, provider, scoped grants or deployment are active. Post-merge main CI was not yet available when this entry was prepared. Phase 6 remains Partial for production secret operations.
+
+
+## Jurisdiction-control audit update — 2026-11-28
+The original cross-cutting matrix above predates the following implementation increments. These additions refine the departmental jurisdiction status; they do not change the Phase 6 production-readiness conclusion.
+
+| Department / domain | Current jurisdiction treatment | Remaining operational boundary |
+|---|---|---|
+| D02 Technology | Documented separation of activity jurisdiction from provider domicile, hosting/runtime region, data residency, CDN/backup region and telemetry destination (PR #282). | No production provider or region is selected. Any actual cross-border technology arrangement still needs activity-specific evidence and legal review. |
+| D03 Research | Project-level Egypt-default activity context; immutable SQLite persistence; activation blocked while pending; authorized reviewer/Owner determination lifecycle and audit (PRs #281, #283). Latest combined acceptance: 261/261. | No live source retrieval, crawler, paid research database, or production evidence storage. Synthetic adapters only. |
+| D09 HR | Documented distinction between Group talent profiles and an actual employment relationship (PR #285). | No legal employer, employment contract, payroll jurisdiction or HRIS has been selected. Employment-specific cross-border review must be attached to the actual relationship, not generic talent data. |
+| D04 Knowledge | Existing Egypt-default context and learning-record context acceptance. | Keep document source country, data residency and learner location distinct from the activity's legal jurisdiction. Production LMS/storage/scanning remain unconnected. |
+| D05 Legal / D06 Finance / D07 Strategy / D08 Marketing | Shared Egypt-default activity context and reviewed determination lifecycle are implemented for their covered records (PRs #274–#280). | Actual legal entity, tax registration, tax rules, bank/payment/ERP and external execution remain separate prerequisites and are not established by activity context. |
+| D01 Operations | Generic tasks and service catalogue remain operational workflow records; no universal jurisdiction is inferred from task metadata. | When a task represents a jurisdiction-sensitive underlying activity, it must reference that activity's context; avoid blanket jurisdiction fields on generic internal tasks. |
+
+### Current cross-department conclusion
+- The shared jurisdiction model is implemented across the activity records where the activity itself is the relevant legal unit; it is not a universal country label for people, sources, servers, providers or generic tasks.
+- Egypt remains the Group default. Cross-border status must be explicitly evidenced; it is never inferred solely from a foreign source, customer/vendor country, currency, hosting region or person's residence.
+- A determined activity context is not legal advice, a verified legal entity, a tax registration, a tax rule, a privacy transfer assessment or an authorization to execute a transaction.
+- Production identity, live legal entity verification, provider selection, data processing agreements, current jurisdiction-specific legal review and operational controls remain Phase 6 prerequisites.

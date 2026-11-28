@@ -6,6 +6,7 @@ import math
 import sqlite3
 
 from group_foundation.models import Scope
+from group_operating_systems.workforce.competency import ProficiencyLevel
 
 from .models import (
     CapacitySnapshot,
@@ -17,7 +18,6 @@ from .models import (
     EvidenceStatus,
     ExperienceEvidence,
     HumanTalentProfile,
-    ProficiencyLevel,
     QualificationEvidence,
     TrainingEvidence,
     PerformanceEvidence,

@@ -1,5 +1,7 @@
 import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
 
 from group_foundation.models import Scope
 from group_operating_systems.tasks import TaskExecutionEnvelope, TaskRecord
@@ -9,6 +11,7 @@ from group_operating_systems.tasks.sqlite_execution_contracts import (
     TaskExecutionContractNotFound,
     TaskExecutionContractVersionUnsupported,
 )
+from group_operating_systems.tasks.sqlite_repository import SQLiteTaskRepository, TaskNotFound
 
 
 def envelope(scope=None):
@@ -43,23 +46,20 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
     def setUp(self):
         self.connection = sqlite3.connect(":memory:")
         self.scope = Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001")
-        self.tasks = TaskRecord(
+        self.task = TaskRecord(
             task_id="TASK-DB-001",
             scope=self.scope,
             title="Market research",
             created_by="EMP-005",
         )
-        self.task_repository = __import__(
-            "group_operating_systems.tasks.sqlite_repository",
-            fromlist=["SQLiteTaskRepository"],
-        ).SQLiteTaskRepository(self.connection)
+        self.task_repository = SQLiteTaskRepository(self.connection)
         self.contracts = SQLiteTaskExecutionContractRepository(self.connection, self.task_repository)
 
     def tearDown(self):
         self.connection.close()
 
     def test_attach_and_read_round_trip_nested_contract(self):
-        self.task_repository.create(self.tasks)
+        self.task_repository.create(self.task)
         original = envelope()
         self.contracts.attach(original)
         restored = self.contracts.get("TASK-DB-001")
@@ -68,16 +68,16 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
         self.assertEqual(restored.output["summary"]["count"], 3)
 
     def test_attach_requires_existing_task(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(TaskNotFound):
             self.contracts.attach(envelope())
 
     def test_attach_requires_exact_matching_scope(self):
-        self.task_repository.create(self.tasks)
+        self.task_repository.create(self.task)
         with self.assertRaisesRegex(ValueError, "scope must match"):
             self.contracts.attach(envelope(Scope("GROUP-OTHER")))
 
     def test_only_one_immutable_contract_can_be_attached(self):
-        self.task_repository.create(self.tasks)
+        self.task_repository.create(self.task)
         self.contracts.attach(envelope())
         with self.assertRaises(TaskExecutionContractAlreadyExists):
             self.contracts.attach(envelope())
@@ -87,18 +87,24 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             self.contracts.get("TASK-DB-001")
 
     def test_contract_survives_database_reopen(self):
-        self.task_repository.create(self.tasks)
-        self.contracts.attach(envelope())
-        self.connection.commit()
-        self.connection.close()
+        with tempfile.TemporaryDirectory() as directory:
+            db_path = Path(directory) / "task-contracts.sqlite"
+            first = sqlite3.connect(db_path)
+            first_tasks = SQLiteTaskRepository(first)
+            first_contracts = SQLiteTaskExecutionContractRepository(first, first_tasks)
+            first_tasks.create(self.task)
+            first_contracts.attach(envelope())
+            first.commit()
+            first.close()
 
-        self.connection = sqlite3.connect(":memory:")
-        self.connection.close()
-        with self.assertRaises(TaskExecutionContractNotFound):
-            self.contracts.get("TASK-DB-001")
+            second = sqlite3.connect(db_path)
+            second_tasks = SQLiteTaskRepository(second)
+            second_contracts = SQLiteTaskExecutionContractRepository(second, second_tasks)
+            self.assertEqual(second_contracts.get("TASK-DB-001"), envelope())
+            second.close()
 
     def test_unsupported_schema_version_fails_closed(self):
-        self.task_repository.create(self.tasks)
+        self.task_repository.create(self.task)
         self.contracts.attach(envelope())
         self.connection.execute(
             "UPDATE group_task_execution_contracts SET schema_version = 99 WHERE task_id = ?",

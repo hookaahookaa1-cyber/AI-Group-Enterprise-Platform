@@ -1296,3 +1296,20 @@ Next:
 3. Run D01 evaluation suites in an isolated fixture environment and retain evidence per package version.
 4. Demonstrate D01 end-to-end for human and AI-agent workforce.
 5. Obtain explicit Owner approval before catalogue promotion, Foundation grants or TIA resumption.
+
+
+## Designated task output review queue — 2026-11-28
+
+- PR #237 merged: exact-scope pending output review queue with Foundation permission, designated reviewer matching and audit.
+- Full Python 3.12 suite: 852 tests passed, 0 failures, 0 errors.
+
+Still open:
+- Owner/department review UI, notification and idempotent decision orchestration.
+- Full D01 end-to-end acceptance for human and AI-agent assignees.
+- Production evidence/identity/authorization adapters and deployment.
+
+Next:
+1. Build review decision orchestration with safe retry/reconciliation.
+2. Demonstrate task create → assign → execute → evidence submit → review → complete/rework.
+3. Validate human/AI workforce and denial/recovery paths.
+4. Obtain Owner approval before D01 package promotion or TIA resumption.

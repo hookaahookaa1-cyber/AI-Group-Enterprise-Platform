@@ -1470,6 +1470,7 @@ The Owner-approved Group default remains Egypt (EG). The following code-level co
 | #277 | D06 budgets and finance controls | Budget and finance-control contexts default to EG; contexts persist and are immutable; pending cross-border review blocks approval; budget variance excludes records from a different jurisdiction context | 252 tests passed |
 | #278 | Shared jurisdiction lifecycle | Allow only Pending Review → Determined after reviewer/determination/Owner approval evidence; keep country list, connection facts and evidence immutable; apply transition validation to finance and legal repositories | 253 tests passed |
 | #279 | D07 Strategy & Business Development | Egypt-default activity context on objectives, opportunities, market sizing, business cases and revenue evidence; linked-context consistency; Owner-approved determination; block qualification/commercial progression and recognized revenue while cross-border review is pending | 255 tests passed |
+| #280 | D08 Marketing & Communications | Egypt-default context across marketing records; persistence and immutable activity facts; Owner-approved cross-border determination before campaign/listing approval and manual publication; performance snapshots retain campaign context | 256 tests passed |
 
 All listed results are GitHub Actions Python 3.12 enterprise acceptance runs with zero failures, errors and skips. These are automated reference/integration tests using synthetic fixtures, not production operational acceptance.
 

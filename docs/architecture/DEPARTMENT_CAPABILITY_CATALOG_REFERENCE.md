@@ -57,3 +57,21 @@ The reference catalog enforces dependency approval when a task is marked approve
 The unit tests cover valid composition, duplicate IDs, missing service references, exact tool versioning, task/prompt tool allowlist, permission and capability ceilings, approval-gated tools, policy matching, immutable catalog composition and approved dependency state.
 
 CI results must be checked against the latest commit SHA before marking this reference implementation Tested.
+
+
+## Execution envelope binding
+
+The catalog package now also exposes `TaskEnvelopeCatalogBinder`. It resolves a task instance by the exact task type and semantic version, and checks that the envelope is consistent with one approved task definition and its approved service, prompt, evaluation suite and tool manifests.
+
+The binder rejects:
+- Contract or workflow mismatches.
+- Accountable-owner mismatch.
+- Competency, capability or permission escalation.
+- Tool allowlists wider than the task and prompt package.
+- Weakened acceptance criteria.
+- Scope level inconsistent with the task definition.
+- Mismatched reviewer or approval-policy references.
+
+The execution envelope carries required competencies separately from required capabilities and permissions. Competencies describe the professional skill profile; capabilities and permission references describe technical/action authority. They are not interchangeable.
+
+This remains metadata validation only. The binder does not check the assignee's actual verified talent profile, authorize the requester, grant access, approve a task, execute prompts or invoke tools. Those require subsequent Foundation-backed application services and Tool Broker enforcement.

@@ -182,3 +182,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Exact-scope permission-gated listing; metadata only. Manual replay is limited to the verified SLA breach v1 event, requires reason/correlation, preserves event ID for inbox deduplication, records actor and action atomically, and allows at most two operator replays.
 - Workflow [46170440876](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46170440876): 291/291 pass, 0 failures/errors/skips.
 - Open: operational alerting, operator interface, production identity/permissions, durable production broker, worker scheduling/supervision, and full failure/recovery matrix. No production activation or external messages.
+
+
+## D01 internal notification and incident response increment — 2026-11-28
+- PR #299 merged: [internal incident notification inbox and lifecycle](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/299), commit `34e198720281bbb602de0623ae933b99d04fd658`.
+- Internal role-queue notification is created atomically with the SLA incident and event inbox marker; replay deduplicates. Notification access is exact-scope and role-membership checked; employee inbox access is self-only. Notification NEW → ACKNOWLEDGED → RESOLVED actions are permission-gated, versioned, idempotent and reason-coded. Incident lifecycle application service adds trusted scoped transitions and retains incident event history.
+- Combined workflow [46172888701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46172888701): 295/295 pass, 0 failures/errors/skips.
+- Open: production identity/role membership source, persistent production database/broker, operator UI, worker supervision, delivery channels/provider, notification retry/expiry policy, service-level monitoring and full D01 failure/recovery evidence. No external delivery or production activation.

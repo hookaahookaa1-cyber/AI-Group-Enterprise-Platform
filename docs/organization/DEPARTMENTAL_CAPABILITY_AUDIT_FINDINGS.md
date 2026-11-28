@@ -201,3 +201,26 @@ The correct next sequence is: governed assignment and lifecycle; explicit handof
 4. Seed Foundation role/permission definitions as proposals, then obtain Owner approval before grants.
 5. Run an end-to-end D01 Operations acceptance scenario with both AI-agent and human assignees, including denial, duplicate, tool failure and recovery.
 6. Only after Operations passes, proceed to specialized department catalogues and systems. TIA remains paused.
+
+
+## 17. Group Tool Broker and D01 adapter composition — 2026-11-28
+
+- PR #228 merged: provider-neutral Group Tool Broker, separate from the TIA broker. Each call revalidates trusted identity and assigned in-progress task, binds an approved package, checks exact tool ID/version against task and prompt allowlists, enforces capability/permission ceilings and Foundation scope authorization, validates input/output contracts, verifies required human approvals, audits calls and uses a reference idempotency ledger. Completed calls replay cached results; unknown write outcomes fail closed pending reconciliation. CI: 820 tests passed.
+- PR #229 merged: strict versioned input/output contract validation and all 17 D01 Operations adapters. Mutations delegate only to governed task creation/lifecycle/handoff application services; reads delegate to the authorized Operations query service. Child task ownership, scope, tools, capabilities, permissions, workflow and acceptance criteria are derived from the approved catalogue, not caller-supplied policy. Draft manifests do not produce adapters. CI: 829 tests passed.
+
+### Remaining gaps
+
+- D01 services/tasks/prompts/tools/evaluations remain Draft; therefore the approved-package binder prevents live execution and the adapter builder returns no active adapters from the current seed.
+- The Group Tool Broker and adapters are reference compositions; production Foundation context/authorization/audit ports, permission definitions/grants, durable idempotency storage and runtime composition are not configured.
+- Evaluation suites are declarative; no evaluation execution runner or verified evaluation evidence exists yet.
+- No governed task output/evidence store is connected to completion/review acceptance.
+- No production database, scheduler, evidence provider, UI or deployment is active.
+
+### Next sequence
+
+1. Build immutable task output/evidence persistence with contract validation, scope binding, content digests and audit.
+2. Connect evidence verification to task review/completion so a task cannot be accepted as complete without required output evidence.
+3. Build a deterministic evaluation runner for the D01 evaluation suites, with persisted run/case results and explicit thresholds. Evaluation results inform approval but do not self-approve catalogues.
+4. Compose D01 services and tool broker with reference adapters, then run cross-department acceptance scenarios including both human and AI-agent assignees.
+5. Prepare D01 catalogue for Owner review; do not change Draft to Approved or create Foundation grants without explicit Owner authorization.
+6. Continue remaining department capability foundations only after D01 end-to-end acceptance. TIA remains paused.

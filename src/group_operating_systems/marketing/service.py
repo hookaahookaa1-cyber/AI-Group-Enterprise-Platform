@@ -277,11 +277,11 @@ class MarketingApplicationService:
         return saved
 
     def approve_listing(self,context,listing_id,*,approval_ref,correlation_id):
+        trusted=self._trusted(context); listing=self.repository.get("listing",listing_id)
         try:
-            record.jurisdiction_context.require_determined()
+            listing.jurisdiction_context.require_determined()
         except ValueError as exc:
             raise MarketingServiceError(str(exc)) from exc
-        trusted=self._trusted(context); listing=self.repository.get("listing",listing_id)
         self._authorize(trusted,"listing.approve",listing.scope)
         if listing.status!=ListingStatus.REVIEWED:
             raise MarketingServiceError("Only reviewed marketplace listings may be approved")

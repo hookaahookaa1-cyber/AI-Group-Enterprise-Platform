@@ -46,14 +46,14 @@ class SQLiteAccountingRepository:
             "account_id":a.account_id,"scope":{"group_id":a.scope.group_id,"company_id":a.scope.company_id,"business_id":a.scope.business_id},
             "code":a.code,"name":a.name,"account_class":a.account_class.value,"normal_side":a.normal_side.value,
             "created_by":a.created_by,"created_at":a.created_at,"parent_account_id":a.parent_account_id,
-            "active":a.active,"postable":a.postable,"version":a.version},sort_keys=True,separators=(",",":"))
+            "active":a.active,"postable":a.postable,"version":a.version,"is_contra":a.is_contra},sort_keys=True,separators=(",",":"))
 
     @classmethod
     def _account_from(cls, raw):
         d=json.loads(raw); s=d["scope"]
         return LedgerAccount(d["account_id"],Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id")),
             d["code"],d["name"],AccountClass(d["account_class"]),AccountNormalSide(d["normal_side"]),
-            d["created_by"],d["created_at"],d.get("parent_account_id"),d["active"],d["postable"],d["version"])
+            d["created_by"],d["created_at"],d.get("parent_account_id"),d["active"],d["postable"],d["version"],d.get("is_contra",False))
 
     @classmethod
     def _journal_json(cls, j):

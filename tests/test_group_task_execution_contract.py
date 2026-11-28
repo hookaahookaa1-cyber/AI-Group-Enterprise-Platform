@@ -17,6 +17,7 @@ def envelope(**overrides):
         "priority": "normal",
         "input_contract_ref": "MarketResearch.Input@1.0.0",
         "inputs": {"market": "Egypt", "filters": ["industrial", "B2B"]},
+        "required_competencies": ("market_analysis", "source_verification"),
         "required_capabilities": ("market_research", "source_verification"),
         "required_permission_refs": ("research.read",),
         "allowed_tool_refs": ("research.search@1.0.0", "knowledge.read@2.0.0"),

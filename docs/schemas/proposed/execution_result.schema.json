@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-group.invalid/schemas/execution-result.schema.json",
+  "title": "Agent Execution Result",
+  "description": "Proposed structured result from one Agent execution attempt. Documentation contract only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "result_id",
+    "execution_id",
+    "work_item_id",
+    "agent_principal_ref",
+    "role_id",
+    "scope",
+    "correlation_id",
+    "status",
+    "output_contract_id",
+    "output_contract_version",
+    "output_payload",
+    "evidence_refs",
+    "warnings",
+    "started_at",
+    "finished_at"
+  ],
+  "properties": {
+    "result_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "execution_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "work_item_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent_principal_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "$ref": "#/$defs/scope"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "needs_review",
+        "blocked",
+        "partial"
+      ]
+    },
+    "output_contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_contract_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_payload": {
+      "type": "object"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validation_results": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "prompt_package_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tool_invocation_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "usage_metadata": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "group_id",
+        "company_id",
+        "business_id"
+      ],
+      "properties": {
+        "group_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "company_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "business_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

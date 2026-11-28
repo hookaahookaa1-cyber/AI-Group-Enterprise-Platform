@@ -10,6 +10,8 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Mapping
 
+from group_operating_systems.hr.models import ProficiencyLevel
+
 
 class CatalogStatus(StrEnum):
     DRAFT = "draft"
@@ -107,6 +109,10 @@ class DepartmentTaskDefinition:
     owner_ref: str
     approval_policy_ref: str | None = None
     reviewer_ref: str | None = None
+    required_competency_levels: Mapping[str, ProficiencyLevel | str] = field(default_factory=dict)
+    required_qualification_refs: tuple[str, ...] = ()
+    required_experience_months: Mapping[str, int] = field(default_factory=dict)
+    estimated_effort_hours: float | None = None
     status: CatalogStatus = CatalogStatus.DRAFT
 
     def __post_init__(self) -> None:
@@ -129,6 +135,44 @@ class DepartmentTaskDefinition:
             object.__setattr__(self, "approval_policy_ref", _required_text(self.approval_policy_ref, "approval_policy_ref"))
         if self.reviewer_ref is not None:
             object.__setattr__(self, "reviewer_ref", _required_text(self.reviewer_ref, "reviewer_ref"))
+
+        competency_levels = {}
+        if not isinstance(self.required_competency_levels, Mapping):
+            raise TypeError("required_competency_levels must be a mapping")
+        for competency_id, level in self.required_competency_levels.items():
+            competency_id = _required_text(competency_id, "required_competency_levels key")
+            if competency_id not in self.required_competencies:
+                raise ValueError("Minimum proficiency may be declared only for required competencies")
+            competency_levels[competency_id] = ProficiencyLevel(level)
+        object.__setattr__(self, "required_competency_levels", MappingProxyType(competency_levels))
+        object.__setattr__(
+            self,
+            "required_qualification_refs",
+            _unique_refs(self.required_qualification_refs, "required_qualification_refs"),
+        )
+
+        experience_months = {}
+        if not isinstance(self.required_experience_months, Mapping):
+            raise TypeError("required_experience_months must be a mapping")
+        for domain_id, months in self.required_experience_months.items():
+            domain_id = _required_text(domain_id, "required_experience_months key")
+            if isinstance(months, bool) or not isinstance(months, int) or months < 1:
+                raise ValueError("Required experience months must be positive integers")
+            experience_months[domain_id] = months
+        object.__setattr__(self, "required_experience_months", MappingProxyType(experience_months))
+
+        if self.estimated_effort_hours is not None:
+            if (
+                isinstance(self.estimated_effort_hours, bool)
+                or not isinstance(self.estimated_effort_hours, (int, float))
+                or not 0 < self.estimated_effort_hours < float("inf")
+            ):
+                raise ValueError("estimated_effort_hours must be a finite positive number")
+        if self.status == CatalogStatus.APPROVED:
+            if set(competency_levels) != set(self.required_competencies):
+                raise ValueError("Approved tasks require a minimum proficiency for every required competency")
+            if self.estimated_effort_hours is None:
+                raise ValueError("Approved tasks require an estimated effort for capacity planning")
 
 
 @dataclass(frozen=True, slots=True)

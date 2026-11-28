@@ -156,3 +156,10 @@ D01 is eligible for Owner review only when:
 - Unknown queue IDs, missing mappings, invalid scope and absent employee references fail closed. The adapter requires an exact Business scope and checks the active assignment against the mapped role; it does not infer membership from a job title, persona, HR talent profile or notification recipient string.
 - Synthetic tests cover positive membership, missing assignment, unknown queue and Company/Business isolation. No role assignments are created or changed by this adapter.
 - **Boundary:** this is an adapter contract, not a live workforce directory. Production Foundation assignment persistence, identity binding and approved queue-to-role mappings remain prerequisites; no staffing or role grant has been provisioned.
+
+
+## D01 incident-notification atomic failure and replay acceptance
+- PR #302 adds failure injection at the notification persistence boundary after the incident record is opened but before the shared transaction commits.
+- The test verifies rollback of the incident record and incident inbox marker when notification persistence fails, followed by successful replay that creates exactly one incident, marker and notification.
+- Combined acceptance workflow [46173420318](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46173420318) passed **299 tests, 0 failures, 0 errors, 0 skipped**.
+- This is synthetic SQLite transaction/recovery evidence only; no production database, broker, worker, delivery provider or live staffing is established.

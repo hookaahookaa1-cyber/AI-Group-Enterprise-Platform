@@ -195,3 +195,9 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Adds explicit queue ID to Foundation role ID mapping backed by the active workforce assignment verifier. Membership requires the exact Group, Company and Business scope; unknown queues fail closed.
 - Synthetic tests cover positive membership, absent assignment and scope isolation. No assignments or grants are provisioned.
 - Production identity/assignment persistence, approved queue mappings, operator UI and notification delivery remain open. This is not live staffing or production readiness.
+
+
+## D01 incident-notification atomic recovery — verified increment (2026-11-28)
+- PR #302 adds failure injection at notification persistence and proves that incident creation plus the transactional incident inbox marker roll back together; a retry then creates exactly one incident, inbox marker and notification.
+- Combined workflow [46173420318](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46173420318): **299/299 passed, 0 failures, 0 errors, 0 skipped**.
+- Synthetic SQLite only. Production persistence, broker, worker supervision, identity/role assignment, notification delivery and full operational recovery remain open; Phase 6 remains in progress.

@@ -45,3 +45,11 @@ __all__ += [
     "BudgetVarianceLine", "build_budget_snapshot", "BudgetConflict",
     "BudgetNotFound", "SQLiteBudgetRepository",
 ]
+
+from .tax import TaxRuleEvidence, TaxRuleStatus
+from .tax_repository import SQLiteTaxEvidenceRepository, TaxEvidenceConflict, TaxEvidenceNotFound
+
+__all__ += [
+    "TaxRuleEvidence", "TaxRuleStatus", "SQLiteTaxEvidenceRepository",
+    "TaxEvidenceConflict", "TaxEvidenceNotFound",
+]

@@ -33,3 +33,7 @@ Web/source retrieval, paid databases, market data, government/company registries
 
 ## Prepared final-batch acceptance
 Source policy review and Owner approval; project source allowlist; evidence provenance/hash/object integrity; independent verification; high-confidence corroboration; finding review; report evidence integrity; Owner approval; exact scope; and audited reads. Tests are prepared but not run until the single final enterprise batch.
+
+
+## Jurisdiction context
+Research projects default to Egypt (EG) unless explicit cross-border involvement is recorded. Cross-border project activation is blocked until the activity's countries, connection type, evidence, independent reviewer determination and Owner approval are recorded.

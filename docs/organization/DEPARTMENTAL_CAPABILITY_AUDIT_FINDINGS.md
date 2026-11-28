@@ -224,3 +224,26 @@ The correct next sequence is: governed assignment and lifecycle; explicit handof
 4. Compose D01 services and tool broker with reference adapters, then run cross-department acceptance scenarios including both human and AI-agent assignees.
 5. Prepare D01 catalogue for Owner review; do not change Draft to Approved or create Foundation grants without explicit Owner authorization.
 6. Continue remaining department capability foundations only after D01 end-to-end acceptance. TIA remains paused.
+
+
+## 18. Evidence-backed task output and review gates — 2026-11-28
+
+- PR #231 merged: immutable task output records store exact task scope, approved output-contract reference, canonical content digest, verified evidence references, idempotency key, version and review status.
+- TaskOutputApplicationService permits only the assigned workforce member to submit output, validates the approved output contract and verifies evidence integrity/task binding. A distinct authorized reviewer can accept or reject; rejection requires a reason, and a new output revision is allowed only after rejection and return to progress.
+- TaskLifecycleApplicationService now fails closed: a task cannot enter Pending Review without submitted evidence-backed output and cannot reach Completed without explicit reviewer acceptance. Owner approval remains separately revalidated for tasks in Pending Approval.
+- CI: 838 tests passed.
+
+### Remaining gaps
+
+- Output and evidence persistence is a SQLite reference adapter. Production encrypted/durable storage, evidence provider and retention/deletion policies are not configured.
+- Contract and evidence verifiers, Foundation permissions and audit sink are injected; production compositions and grants are not configured.
+- Reviewer interaction is an application-service contract only; no Owner/department review UI or notification route is connected.
+- D01 catalogue and all its tools remain Draft. No department agent can execute this package yet.
+
+### Next sequence
+
+1. Add the task output submission operation to the D01 task tool allowlists and compose its adapter through TaskOutputApplicationService.
+2. Build deterministic D01 evaluation execution and persist suite/case/run evidence; evaluation must not self-approve a package.
+3. Build the Operations review interface/workflow so an authorized reviewer can accept/reject outputs and the assigned agent can complete only after acceptance.
+4. Demonstrate a complete D01 task: create → assign → execute → submit output/evidence → review → accept/reject → complete/rework, including both human and AI-agent assignment.
+5. Present the D01 package and evidence for Owner approval; no self-promotion or Foundation grants.

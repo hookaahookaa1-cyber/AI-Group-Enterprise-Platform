@@ -139,7 +139,7 @@ class RecurringScheduler:
     def _publish(self, row, occurrence: datetime):
         envelope = EventEnvelope(
             row.event_type, row.business_id, row.payload, row.correlation_id,
-            schema_version=row.schema_version,
+            schema_version=row.schema_version, occurred_at=occurrence,
         )
         key = f"schedule:{row.schedule_id}:{_iso(occurrence)}"
         self.publisher.publish(envelope, idempotency_key=key, available_at=occurrence, commit=False)

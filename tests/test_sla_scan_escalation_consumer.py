@@ -10,7 +10,10 @@ from ai_group_platform.worker import EventWorker
 from group_foundation.models import Scope
 from group_operating_systems.tasks.sla_models import TaskSLARecord
 from group_operating_systems.tasks.sla_repository import SQLiteSLARepository
-from group_operating_systems.tasks.sla_events import SLA_SCAN_EVENT
+from group_operating_systems.tasks.sla_events import (
+    SLA_SCAN_EVENT, build_sla_scan_schedule,
+)
+from group_operating_systems.tasks.sla_runtime import build_sla_scan_reference_runtime
 from group_operating_systems.tasks.sla_escalation import (
     SLAScanEventHandler, SQLiteSLAReviewCaseRepository,
 )
@@ -111,6 +114,53 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
         result = worker.run_once(now=self.now)
         self.assertEqual(result.retried, 1)
         self.assertEqual(self.review.list_open(business_id="BUS-001"), ())
+
+
+    def test_scheduler_to_worker_reference_composition_runs_full_path(self):
+        runtime = build_sla_scan_reference_runtime(
+            connection=self.db, scope=self.scope,
+        )
+        record = TaskSLARecord(
+            sla_id="SLA-FULL-PATH", task_id="TASK-FULL-PATH",
+            scope=self.scope, service_id="OPS-SVC-001", priority="HIGH",
+            started_at="2026-11-28T10:00:00+00:00",
+            due_at="2026-11-28T15:00:00+00:00",
+            escalation_at="2026-11-28T17:00:00+00:00",
+            status="on_track",
+        )
+        runtime.sla_repository.create_record(record)
+        self.db.commit()
+        schedule = build_sla_scan_schedule(
+            schedule_id="sla-scan:BUS-001:OPS-SVC-001",
+            scope=self.scope, service_id="OPS-SVC-001",
+            interval_seconds=300, first_run_at=self.now,
+            correlation_id="corr-full-path",
+        )
+        runtime.scheduler.create(schedule)
+
+        tick = runtime.scheduler.tick(now=self.now)
+        self.assertEqual(tick.events_published, 1)
+        batch = runtime.worker.run_once(now=self.now)
+        self.assertEqual((batch.claimed, batch.acknowledged, batch.retried), (1, 1, 0))
+        cases = runtime.review_repository.list_open(business_id="BUS-001")
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0].sla_id, "SLA-FULL-PATH")
+        self.assertEqual(cases[0].review_type, "TARGET_DUE_REVIEW")
+        self.assertEqual(runtime.sla_repository.get_record("SLA-FULL-PATH").status.value, "on_track")
+
+        # A later scheduled scan is delivered, but the review case remains unique.
+        later = self.now.replace(minute=5)
+        next_tick = runtime.scheduler.tick(now=later)
+        self.assertEqual(next_tick.events_published, 1)
+        second_batch = runtime.worker.run_once(now=later)
+        self.assertEqual(second_batch.acknowledged, 1)
+        self.assertEqual(len(runtime.review_repository.list_open(business_id="BUS-001")), 1)
+
+    def test_reference_runtime_rejects_non_business_scope(self):
+        with self.assertRaises(ValueError):
+            build_sla_scan_reference_runtime(
+                connection=self.db, scope=Scope("GROUP-001"),
+            )
 
     def test_duplicate_event_delivery_does_not_duplicate_case(self):
         self.add_sla("SLA-005", due="2026-11-28T14:00:00+00:00",

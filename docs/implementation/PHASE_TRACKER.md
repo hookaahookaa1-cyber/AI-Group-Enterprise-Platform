@@ -1419,16 +1419,17 @@ This section supersedes earlier forward-looking notes that said the remaining ei
 ### Final one-shot acceptance batch
 
 - PR #247 and PR #258 are merged; their tests are included in the final suite.
-- A one-shot runner and manifest are prepared in branch `test/final-enterprise-department-acceptance-batch` (PR to follow): `python -m tests.run_enterprise_department_acceptance`.
+- A one-shot runner and manifest are merged: `python -m tests.run_enterprise_department_acceptance`.
 - The runner selects D01–D09 and shared enterprise identity/permission/audit/architecture/task-broker acceptance modules. TIA-specific test modules are deliberately excluded while the Owner pause remains active.
-- **Final batch status: NOT RUN.** No final pass/fail result, department acceptance or production readiness is claimed. The user requested one combined execution after all department implementation is complete; do not run partial test suites during the remaining review/finalization work.
+- **Final batch status: PASS.** The final one-shot run completed 233/233 tests across 43 modules with zero failures, errors or skips. This is automated reference acceptance, not production operational acceptance.
 
 ### Remaining pre-run checks
 
-1. Finish static/source review of the newly added D02/D03/D04/D06/D09 and D01 SLA workflows; correct any defects without running tests.
-2. Verify the final runner module list against the repository tree and add any missing D01–D09 acceptance modules.
-3. Reconcile the authoritative department acceptance matrices and required evidence outputs.
-4. Merge the final runner/manifest PR, then run the one-shot batch exactly once and produce the complete report requested by the Owner.
+1. Select the first legal entity and accounting jurisdiction; obtain qualified accountant validation before seeding tax rules.
+2. Approve any production identities, grants, catalogue promotions and provider integrations separately.
+3. Wire SLA records to task lifecycle events/scheduler/escalation provider.
+4. Connect and operationally validate the selected storage, monitoring, backup, security, LMS, HRIS, ERP and external communication adapters as separately approved.
+5. Keep TIA paused until the Owner explicitly authorizes resumption.
 5. Keep production grants, catalogue promotion, paid providers, cloud deployment, external communications, payments, legal execution and TIA resumption as separate explicit Owner decisions.
 
 

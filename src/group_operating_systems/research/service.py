@@ -44,8 +44,8 @@ class ResearchIntelligenceApplicationService:
         self.authorizer.require_scope(trusted.principal.employee_id,self.permission_refs[key],scope)
 
     def _audit(self,trusted,record,record_type,action,correlation_id):
-        record_id=(getattr(record,"source_id",None) or getattr(record,"project_id",None)
-            or getattr(record,"evidence_id",None) or getattr(record,"finding_id",None) or record.report_id)
+        record_id={"source":record.source_id,"project":record.project_id,"evidence":record.evidence_id,
+            "finding":record.finding_id,"report":record.report_id}[record_type]
         status=record.status.value
         self.audit_sink.record_research_event(principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,scope=record.scope,record_type=record_type,
@@ -193,6 +193,13 @@ class ResearchIntelligenceApplicationService:
         if not self.qualified_reviewer.is_qualified_reviewer(
             trusted.principal.employee_id,review_type="finding_review",scope=finding.scope):
             raise ResearchServiceError("Finding reviewer qualification is not verified")
+        evidence=tuple(self.repository.get("evidence",ref) for ref in finding.evidence_refs)
+        if any(x.status!=ResearchEvidenceStatus.VERIFIED or x.scope!=finding.scope for x in evidence):
+            raise ResearchServiceError("Finding evidence is no longer verified")
+        if not self.finding_verifier.validate_claim(finding.claim,evidence=evidence,
+            confidence=finding.confidence,confidence_rationale=finding.confidence_rationale,
+            limitations=finding.limitations,scope=finding.scope):
+            raise ResearchServiceError("Finding could not be independently corroborated")
         reviewed=replace(finding,status=ResearchFindingStatus.REVIEWED,
             reviewed_by=trusted.principal.employee_id,reviewed_at=self.clock(),version=finding.version+1)
         with self.transaction_context():

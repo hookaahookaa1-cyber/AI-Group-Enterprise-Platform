@@ -52,7 +52,7 @@ class SQLiteBudgetRepository:
         return BudgetPlan(d["budget_id"],Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id")),
             d["period_start"],d["period_end"],d["currency"],
             tuple(BudgetLine(x["line_id"],x["category"],x["cost_center_ref"],Decimal(x["budget_amount"]),Decimal(x["remaining_forecast"])) for x in d["lines"]),
-            d["created_by"],d["created_at"],d["idempotency_key"],BudgetStatus(d["status"]),d.get("approval_ref"),d["version"])
+            d["created_by"],d["created_at"],d["idempotency_key"],BudgetStatus(d["status"]),d.get("approval_ref"),d["version"],context)
 
     def create(self, plan: BudgetPlan):
         if not isinstance(plan,BudgetPlan) or plan.version!=1 or plan.status!=BudgetStatus.DRAFT:

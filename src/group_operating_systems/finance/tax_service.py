@@ -72,6 +72,10 @@ class TaxEvidenceApplicationService:
         self._authorize(trusted,"tax.evidence.activate",record.scope)
         if record.status!=TaxRuleStatus.REVIEWED:
             raise TaxEvidenceServiceError("Only independently reviewed tax evidence can be activated")
+        try:
+            record.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise TaxEvidenceServiceError(str(exc)) from exc
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=rule_id,scope=record.scope):
             raise TaxEvidenceServiceError("Explicit Owner approval is required to activate a tax rule")
         active=replace(record,status=TaxRuleStatus.ACTIVE,approval_ref=approval_ref,version=record.version+1)

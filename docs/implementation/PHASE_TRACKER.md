@@ -1667,3 +1667,12 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Matrix test resolves each of the 18 exact-version D01 manifests to a task definition that explicitly allowlists it, then invokes through GroupToolBroker and verifies exact tool/version/output-contract binding plus per-call authorization and audit.
 - Combined D01–D09 acceptance [46178640740](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46178640740): **323 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - The matrix uses synthetic adapters, authorization and SQLite invocation ledger; it proves reference broker composition/allowlisting, not live Foundation/provider integration, production tool behavior, or approval of Draft catalog entries. D01/Phase 6 remain incomplete; TIA paused.
+
+ 
+## D01 recurring SLA scan runtime composition — verified increment (2026-11-28)
+- PR #331 merged as `51f4b484d42fee1a66059c40c3f00f17fa1c5c67`: [D01 SLA scan scheduler/worker reference composition](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/331).
+- Added `SLAScanReferenceRuntime`, wiring the versioned SLA scan event contract, recurring scheduler, SQLite outbox, bounded EventWorker, transactional inbox/UoW, SLA repository and review-case repository over one explicitly supplied SQLite connection and exact Foundation Business scope.
+- Added full-path acceptance from scheduled occurrence → outbox → worker → inbox → internal review case, including repeated scans, unique review-case behavior and rejection of non-Business scope.
+- Corrected the scheduler to set `EventEnvelope.occurred_at` to the scheduled occurrence timestamp. Previously, `available_at` reflected the scheduled time while `occurred_at` defaulted to wall-clock creation time; this could cause time-sensitive SLA review classification to use the wrong instant.
+- Combined D01–D09 acceptance [46195822088](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46195822088): **325 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- Boundary: SQLite/reference composition only. Construction starts no background services; caller explicitly invokes scheduler/worker methods. No production scheduler/worker supervision, production database/broker, live Foundation adapter, notification delivery, or deployment is established. D01 and Phase 6 remain incomplete; TIA remains paused.

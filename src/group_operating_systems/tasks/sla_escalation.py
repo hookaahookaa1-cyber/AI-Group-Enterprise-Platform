@@ -102,6 +102,18 @@ class SQLiteSLAReviewCaseRepository:
             row["status"],row["first_seen_at"],row["source_event_id"],
         ), created
 
+    def get(self, case_id: str) -> SLAReviewCase | None:
+        row = self.db.execute(
+            "SELECT * FROM operations_sla_review_cases WHERE case_id=?", (case_id,)
+        ).fetchone()
+        if row is None:
+            return None
+        return SLAReviewCase(
+            row["case_id"], row["business_id"], row["group_id"], row["company_id"],
+            row["service_id"], row["sla_id"], row["task_id"], row["review_type"],
+            row["status"], row["first_seen_at"], row["source_event_id"],
+        )
+
     def list_open(self, *, business_id: str) -> tuple[SLAReviewCase, ...]:
         rows = self.db.execute(
             """SELECT * FROM operations_sla_review_cases

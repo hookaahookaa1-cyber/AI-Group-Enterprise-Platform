@@ -123,3 +123,11 @@ D01 is eligible for Owner review only when:
 - The internal incident handler uses a transactional inbox and deterministic SLA fingerprint/incident ID. Incident creation and inbox marker share one transaction; replay returns the same incident and cannot create duplicates.
 - Incident severity is mapped from the recorded SLA priority; incidents are opened as internal records only. No external notification is sent.
 - **Boundary:** this is an SQLite reference event-to-incident path. The outbox consumer is not deployed or supervised in production. Dead-letter operations, operator replay, notification/incident response workflow and full failure/recovery acceptance remain open.
+
+## SLA incident outbox worker — implementation increment
+
+- Adds a bounded batch worker for `operations.sla.breach.confirmed` events only.
+- Claims events through the platform outbox lease mechanism, delegates to the exact-contract incident handler, acknowledges successful delivery and retries failures using the outbox's bounded backoff/attempt policy.
+- Exhausted attempts are dead-lettered; the worker returns batch counts without exposing event payloads.
+- The transactional incident inbox makes a handler replay safe if incident creation succeeds but acknowledgement is lost.
+- **Boundary:** this is a callable worker component only. It is not scheduled, deployed, supervised or connected to production infrastructure. Dead-letter alerting/operator replay and production incident response remain open.

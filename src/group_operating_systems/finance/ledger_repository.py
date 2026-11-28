@@ -122,7 +122,7 @@ class SQLiteAccountingRepository:
             if journal.entry_date < original.entry_date:
                 raise LedgerInvariantError("A reversal cannot predate its original journal")
             existing_rows = self.connection.execute(
-                "SELECT journal_json FROM group_ledger_journals WHERE group_id=? AND company_id IS ? AND business_id=?",
+                "SELECT journal_json FROM group_ledger_journals WHERE group_id=? AND company_id IS ? AND business_id IS ?",
                 (journal.scope.group_id, journal.scope.company_id, journal.scope.business_id),
             ).fetchall()
             if any(self._journal_from(row[0]).reversal_of == original.journal_id for row in existing_rows):

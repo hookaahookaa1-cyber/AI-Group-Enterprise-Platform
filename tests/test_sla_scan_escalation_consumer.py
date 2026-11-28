@@ -7,7 +7,6 @@ from ai_group_platform.consumer_uow import SQLiteConsumerUnitOfWorkFactory
 from ai_group_platform.events import EventEnvelope, SQLiteEventOutbox
 from ai_group_platform.inbox import SQLiteConsumerInbox
 from ai_group_platform.worker import EventWorker
-from ai_group_platform.schedule_store import MisfirePolicy
 from group_foundation.models import Scope
 from group_operating_systems.tasks.sla_models import TaskSLARecord
 from group_operating_systems.tasks.sla_repository import SQLiteSLARepository

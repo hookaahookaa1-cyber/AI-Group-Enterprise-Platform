@@ -204,6 +204,21 @@ A new D06 implementation increment is being prepared on branch `feature/d06-acco
 
 **Important limits:** these are reference application and SQLite components, not a deployed statutory accounting system. No chart of accounts, accounting basis, legal entity, country tax rates, tax bands or tax obligations have been seeded. No tax calculation, filing, payment, bank connection, AP/AR, invoice OCR, payroll or bank reconciliation is claimed. Country-specific tax configuration remains blocked until the Owner confirms the relevant legal entity and jurisdiction and qualified accounting/tax review is available. No financial transaction, payment or filing is executed by these components.
 
+## 9.2 Reference implementation increment — AP/AR invoice and settlement evidence
+
+A jurisdiction-gated AP/AR invoice lifecycle is being prepared on branch feature/d06-finance-invoice-receivables-payables, complementing the existing double-entry ledger, budget planning and official tax-rule evidence registry:
+
+- **Invoice capture:** structured lines, legal entity, jurisdiction, counterparty, invoice number/type, dates, currency and source document. Duplicate invoice numbers are rejected within the exact entity/counterparty/type/scope.
+- **Tax calculation:** invoice approval is blocked until an active official tax rule applies to the verified legal entity, jurisdiction and issue date. The tax adapter must return a reproducible calculation reference; no tax rate is assumed or seeded.
+- **Segregation of duties:** independent Finance review and separate Owner approval precede posting.
+- **Ledger posting:** invoice may be marked Posted only after a verifier confirms a matching posted double-entry journal.
+- **Settlement evidence:** AP/AR settlement records are accepted only after external bank/receipt evidence verification; partial and full balances are reconciled to invoice outstanding amount.
+- **No payment execution:** the service records evidence of settlements after an authorized external action. It does not initiate transfers, debit cards, bank instructions or tax filings.
+
+**Prepared but not executed:** final-batch tests cover legal entity/jurisdiction gate, active tax rule, invoice duplicate detection, review/Owner approval, posted journal linkage and partial/final settlement reconciliation. No tests are run during the build programme.
+
+**Limits:** legal entity, tax rule and counterparty verifiers, tax calculator, ledger journal verifier and bank/receipt evidence are ports/test fixtures. No jurisdiction-specific tax rules, bank connection, accounting ERP or payment provider is activated. Statutory tax treatment remains blocked until the Owner confirms the first legal entity/jurisdiction and a qualified accountant validates the chart/basis/rules.
+
 ## 10. Quality and evaluation
 
 Measures:

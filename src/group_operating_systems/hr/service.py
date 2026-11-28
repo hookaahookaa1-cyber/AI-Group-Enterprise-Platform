@@ -57,7 +57,10 @@ class HumanTalentProfileService:
         read_permission_ref: str,
         write_permission_ref: str,
     ) -> None:
-        if not read_permission_ref.strip() or not write_permission_ref.strip():
+        if (
+            not isinstance(read_permission_ref, str) or not read_permission_ref.strip()
+            or not isinstance(write_permission_ref, str) or not write_permission_ref.strip()
+        ):
             raise ValueError("HR read and write permission references are mandatory")
         if not callable(transaction_context):
             raise TypeError("A shared transaction context factory is required")

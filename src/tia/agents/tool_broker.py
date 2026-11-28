@@ -9,6 +9,7 @@ from types import MappingProxyType
 from typing import Mapping, Protocol
 
 from group_foundation.models import Scope
+from group_foundation.secrets import SecretMaterial
 
 from .execution import AgentExecutionContext
 
@@ -35,6 +36,7 @@ class ToolSpec:
     output_contract: str
     effect: ToolEffect = ToolEffect.READ_ONLY
     requires_human_approval: bool = False
+    secret_alias: str | None = None
 
     def __post_init__(self) -> None:
         for field_name in ("tool_id", "capability", "input_contract", "output_contract"):
@@ -46,6 +48,11 @@ class ToolSpec:
             raise ValueError("External side-effect tools must require human approval")
         if not isinstance(self.requires_human_approval, bool):
             raise ValueError("requires_human_approval must be boolean")
+        if self.secret_alias is not None:
+            if not isinstance(self.secret_alias, str) or not self.secret_alias.strip() or len(self.secret_alias) > 128:
+                raise ValueError("secret_alias must be a bounded, non-empty registered alias")
+            if self.capability != "secret.read":
+                raise ValueError("Secret-aware tools must declare secret.read")
         object.__setattr__(self, "effect", effect)
 
 

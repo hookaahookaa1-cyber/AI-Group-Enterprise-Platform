@@ -257,6 +257,8 @@ class StrategyApplicationService:
             record.evidence_ref,scope=record.scope,opportunity_id=record.opportunity_id):
             raise StrategyServiceError("Revenue source/evidence is not verified")
         existing=self.repository.list_for_scope("revenue",record.scope,limit=500)
+        if len(existing)>=500:
+            raise StrategyServiceError("Revenue evidence limit reached; paginated reconciliation is required")
         related=[x for x in existing if x.opportunity_id==record.opportunity_id and x.currency==record.currency]
         contracted=sum((x.amount for x in related if x.stage==RevenueStage.CONTRACTED),Decimal("0"))
         invoiced=sum((x.amount for x in related if x.stage==RevenueStage.INVOICED),Decimal("0"))
@@ -279,6 +281,8 @@ class StrategyApplicationService:
         with self.transaction_context():
             opportunities=self.repository.list_for_scope("opportunity",scope,limit=500)
             revenues=self.repository.list_for_scope("revenue",scope,limit=500)
+            if len(opportunities)>=500 or len(revenues)>=500:
+                raise StrategyServiceError("Portfolio result limit reached; complete pagination is required")
             open_forecast=sum((x.forecast_value for x in opportunities
                 if x.currency==currency and x.stage not in {OpportunityStage.WON,OpportunityStage.LOST,OpportunityStage.REJECTED}),Decimal("0"))
             related=[x for x in revenues if x.currency==currency]

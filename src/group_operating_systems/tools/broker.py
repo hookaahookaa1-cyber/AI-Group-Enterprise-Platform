@@ -156,8 +156,8 @@ class GroupToolInvocationLedger(Protocol):
         """Mark a write attempt outcome unknown; do not permit blind replay."""
         ...
 
-    def release_read(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None:
-        """Release a failed read-only claim so a safe retry is possible."""
+    def release_unstarted(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None:
+        """Release a claim when the adapter has not yet been invoked."""
         ...
 
 
@@ -251,7 +251,7 @@ class SQLiteGroupToolInvocationLedger:
                 (task_id, tool_ref, idempotency_key),
             )
 
-    def release_read(self, *, task_id, tool_ref, idempotency_key):
+    def release_unstarted(self, *, task_id, tool_ref, idempotency_key):
         with self.connection:
             self.connection.execute(
                 """DELETE FROM group_tool_invocations
@@ -277,6 +277,9 @@ class GroupToolBroker:
     ) -> None:
         if not isinstance(adapters, Mapping) or not adapters:
             raise ValueError("At least one exact-version tool adapter must be injected")
+        if any(item is None for item in (package_binder, context_verifier, authorizer,
+                                         contract_validator, invocation_ledger, audit_sink)):
+            raise ValueError("Package, identity, authorization, validation, ledger and audit ports are mandatory")
         if any(not isinstance(key, str) or "@" not in key for key in adapters):
             raise ValueError("Adapters must be keyed by exact tool_id@version references")
         if any(not callable(getattr(adapter, "invoke", None)) for adapter in adapters.values()):
@@ -374,9 +377,22 @@ class GroupToolBroker:
             idempotency_key=idempotency_key, payload_digest=payload_digest,
         )
         if cached is not None:
+            await self.audit_sink.record_attempt(
+                principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,
+                task_id=task.task_id,
+                correlation_id=envelope.correlation_id,
+                scope=task.scope,
+                tool_ref=tool_ref,
+                idempotency_key=idempotency_key,
+                payload_digest=payload_digest,
+                outcome="idempotent_replay",
+                approval_ref=approval_ref,
+            )
             return cached
 
-        await self.audit_sink.record_attempt(
+        try:
+            await self.audit_sink.record_attempt(
             principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,
             task_id=task.task_id,
@@ -386,8 +402,13 @@ class GroupToolBroker:
             idempotency_key=idempotency_key,
             payload_digest=payload_digest,
             outcome="started",
-            approval_ref=approval_ref,
-        )
+                approval_ref=approval_ref,
+            )
+        except Exception:
+            self.invocation_ledger.release_unstarted(
+                task_id=task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
+            )
+            raise
         adapter = self.adapters[tool_ref]
         try:
             result = await adapter.invoke(
@@ -409,7 +430,7 @@ class GroupToolBroker:
             )
         except Exception:
             if manifest.effect == ToolEffect.READ_ONLY:
-                self.invocation_ledger.release_read(
+                self.invocation_ledger.release_unstarted(
                     task_id=task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
                 )
             else:

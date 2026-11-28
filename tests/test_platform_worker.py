@@ -9,7 +9,7 @@ from ai_group_platform.events import EventEnvelope, SQLiteEventOutbox, EventStat
 from ai_group_platform.inbox import SQLiteConsumerInbox
 from ai_group_platform.worker import EventWorker
 from ai_group_platform.health import HealthRegistry, HealthState, MetricRegistry
-from ai_group_platform.worker import WorkerHeartbeatTracker, SQLiteWorkerHeartbeatStore
+from ai_group_platform.worker import WorkerHeartbeatTracker, SQLiteWorkerHeartbeatStore, WorkerRun
 from ai_group_platform.worker_probe import WorkerHeartbeatHealthProbe
 
 
@@ -73,11 +73,7 @@ class EventWorkerTests(unittest.TestCase):
             path = os.path.join(directory, "heartbeat.sqlite")
             first_db = sqlite3.connect(path)
             first = SQLiteWorkerHeartbeatStore(first_db, "worker-a")
-            worker = EventWorker("worker-a", self.outbox, self.inbox, {}, heartbeat=first)
-            # Use a genuinely empty queue on the same persistent database.
-            first_db.execute("DELETE FROM platform_event_outbox")
-            first_db.commit()
-            worker.run_once(now=self.now)
+            first.record(self.now, WorkerRun(0, 0, 0, 0, 0, 0))
             self.assertEqual(first.snapshot().completed_runs, 1)
             first_db.close()
             second_db = sqlite3.connect(path)

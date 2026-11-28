@@ -6,6 +6,16 @@ import sqlite3
 from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import StrEnum
+from typing import Callable, Mapping, Protocol
+
+from group_foundation.trusted_identity import TrustedRequestContext
+from group_foundation.models import AssignmentStatus
+from group_operating_systems.catalog.task_binding import TaskEnvelopeCatalogBinder
+from .application import ScopedTaskAuthorizer, TrustedRequestContextVerifier
+from .contracts import TaskExecutionEnvelope
+from .models import TaskRecord
+from .sqlite_execution_contracts import SQLiteTaskExecutionContractRepository
+from .sqlite_repository import SQLiteTaskRepository
 
 from group_foundation.models import Scope
 
@@ -374,3 +384,285 @@ class SQLiteHandoffRepository:
         if cursor.rowcount == 0:
             raise HandoffConcurrencyConflict(record.handoff_id)
         return record
+
+
+
+class HandoffEvidenceVerifier(Protocol):
+    def verify_evidence_refs(
+        self, evidence_refs: tuple[str, ...], *, source_task_id: str, scope: Scope,
+    ) -> bool:
+        """Confirm evidence exists, is integrity-verified and is bound to the source task."""
+        ...
+
+
+class HandoffAuditSink(Protocol):
+    def record_handoff_event(
+        self,
+        *,
+        principal_id: str,
+        employee_id: str,
+        handoff_id: str,
+        scope: Scope,
+        correlation_id: str,
+        from_status: HandoffStatus | None,
+        to_status: HandoffStatus,
+        version: int,
+        reason: str,
+    ) -> None:
+        """Persist a payload-free handoff event in the same unit of work."""
+        ...
+
+
+class TaskHandoffApplicationError(RuntimeError):
+    """Raised when a cross-department handoff cannot safely progress."""
+
+
+class TaskHandoffApplicationService:
+    """Create and govern handoffs between approved department task packages."""
+
+    def __init__(
+        self,
+        *,
+        context_verifier: TrustedRequestContextVerifier,
+        authorizer: ScopedTaskAuthorizer,
+        package_binder: TaskEnvelopeCatalogBinder,
+        task_repository: SQLiteTaskRepository,
+        contract_repository: SQLiteTaskExecutionContractRepository,
+        handoff_repository: SQLiteHandoffRepository,
+        evidence_verifier: HandoffEvidenceVerifier,
+        audit_sink: HandoffAuditSink,
+        transaction_context: Callable,
+        permission_refs: Mapping[HandoffStatus | str, str],
+        clock: Callable[[], str] | None = None,
+    ) -> None:
+        if not callable(transaction_context):
+            raise TypeError("A shared transaction context factory is required")
+        connections = (
+            getattr(task_repository, "_connection", None),
+            getattr(contract_repository, "_connection", None),
+            getattr(handoff_repository, "_connection", None),
+        )
+        if connections[0] is None or any(connection is not connections[0] for connection in connections[1:]):
+            raise ValueError("Task, contract and handoff repositories must share one database connection")
+        permissions = {}
+        for status, permission in permission_refs.items():
+            target = HandoffStatus(status)
+            if not isinstance(permission, str) or not permission.strip():
+                raise ValueError("Every supported handoff transition requires a permission reference")
+            permissions[target] = permission.strip()
+        if HandoffStatus.PROPOSED not in permissions or HandoffStatus.ACCEPTED not in permissions or HandoffStatus.REJECTED not in permissions:
+            raise ValueError("Create, accept and reject permissions are mandatory")
+        self.context_verifier = context_verifier
+        self.authorizer = authorizer
+        self.package_binder = package_binder
+        self.task_repository = task_repository
+        self.contract_repository = contract_repository
+        self.handoff_repository = handoff_repository
+        self.evidence_verifier = evidence_verifier
+        self.audit_sink = audit_sink
+        self.transaction_context = transaction_context
+        self.permission_refs = permissions
+        self.clock = clock or (lambda: datetime.now().astimezone().isoformat())
+
+    def _trusted(self, context: TrustedRequestContext):
+        if not isinstance(context, TrustedRequestContext):
+            raise TaskHandoffApplicationError("A verified trusted request context is required")
+        try:
+            trusted = self.context_verifier.verify(context)
+        except Exception as exc:
+            raise TaskHandoffApplicationError("Trusted request context is invalid or inactive") from exc
+        if not isinstance(trusted, TrustedRequestContext):
+            raise TaskHandoffApplicationError("Context verifier returned an invalid trusted context")
+        return trusted
+
+    def create_handoff(
+        self,
+        context: TrustedRequestContext,
+        *,
+        handoff_id: str,
+        source_task_id: str,
+        target_task_id: str,
+        evidence_refs: tuple[str, ...],
+        acceptance_criteria: tuple[str, ...],
+        sla_due_at: str,
+        idempotency_key: str,
+        correlation_id: str,
+    ) -> HandoffRecord:
+        trusted = self._trusted(context)
+        source_scope = self.task_repository.get_scope(source_task_id)
+        target_scope = self.task_repository.get_scope(target_task_id)
+        if source_scope != target_scope:
+            raise TaskHandoffApplicationError("Cross-department handoffs must remain within the same exact scope")
+        permission = self.permission_refs[HandoffStatus.PROPOSED]
+        try:
+            self.authorizer.require_scope(trusted.principal.employee_id, permission, source_scope)
+        except Exception as exc:
+            raise TaskHandoffApplicationError("Foundation denied handoff creation for this actor or scope") from exc
+
+        with self.transaction_context():
+            source_task = self.task_repository.get(source_task_id)
+            target_task = self.task_repository.get(target_task_id)
+            if source_task.status != AssignmentStatus.COMPLETED:
+                raise TaskHandoffApplicationError("Source task must be completed before handoff")
+            if target_task.status != AssignmentStatus.DRAFT or target_task.assignee_id is not None:
+                raise TaskHandoffApplicationError("Target task must be an unassigned Draft task")
+
+            source_envelope = self.contract_repository.get(source_task_id)
+            target_envelope = self.contract_repository.get(target_task_id)
+            if source_envelope.scope != source_scope or target_envelope.scope != target_scope:
+                raise TaskHandoffApplicationError("Task execution contract scope mismatch")
+            source_package = self.package_binder.bind(source_envelope)
+            target_package = self.package_binder.bind(target_envelope)
+            if source_package.task.department_id == target_package.task.department_id:
+                raise TaskHandoffApplicationError("Handoff must cross department boundaries")
+            if target_package.task.owner_ref == trusted.principal.employee_id:
+                raise TaskHandoffApplicationError("A department cannot hand work to itself")
+            if not self.evidence_verifier.verify_evidence_refs(
+                evidence_refs, source_task_id=source_task_id, scope=source_scope,
+            ):
+                raise TaskHandoffApplicationError("Handoff evidence is missing, unverified or not bound to the source task")
+
+            now = self.clock()
+            created = HandoffRecord(
+                handoff_id=handoff_id,
+                scope=source_scope,
+                source_task_id=source_task_id,
+                target_task_id=target_task_id,
+                source_department_id=source_package.task.department_id,
+                target_department_id=target_package.task.department_id,
+                target_service_id=target_package.task.service_id,
+                sender_principal_ref=trusted.principal.principal_id,
+                sender_employee_id=trusted.principal.employee_id,
+                recipient_owner_ref=target_package.task.owner_ref,
+                evidence_refs=evidence_refs,
+                acceptance_criteria=acceptance_criteria,
+                sla_due_at=sla_due_at,
+                idempotency_key=idempotency_key,
+                correlation_id=correlation_id,
+                created_at=now,
+                updated_at=now,
+            )
+            self.handoff_repository.create(created)
+            self.audit_sink.record_handoff_event(
+                principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,
+                handoff_id=created.handoff_id,
+                scope=created.scope,
+                correlation_id=created.correlation_id,
+                from_status=None,
+                to_status=created.status,
+                version=created.version,
+                reason="handoff proposed",
+            )
+        return created
+
+    def respond(
+        self,
+        context: TrustedRequestContext,
+        handoff_id: str,
+        *,
+        decision: HandoffStatus | str,
+        expected_version: int,
+        reason: str = "",
+    ) -> HandoffRecord:
+        target = HandoffStatus(decision)
+        if target not in {HandoffStatus.ACCEPTED, HandoffStatus.REJECTED}:
+            raise ValueError("decision must be accepted or rejected")
+        return self._transition(
+            context, handoff_id, target=target, expected_version=expected_version, reason=reason,
+        )
+
+    def cancel(
+        self,
+        context: TrustedRequestContext,
+        handoff_id: str,
+        *,
+        expected_version: int,
+        reason: str,
+    ) -> HandoffRecord:
+        return self._transition(
+            context, handoff_id, target=HandoffStatus.CANCELLED,
+            expected_version=expected_version, reason=reason,
+        )
+
+    def escalate(
+        self,
+        context: TrustedRequestContext,
+        handoff_id: str,
+        *,
+        expected_version: int,
+        reason: str,
+    ) -> HandoffRecord:
+        return self._transition(
+            context, handoff_id, target=HandoffStatus.ESCALATED,
+            expected_version=expected_version, reason=reason,
+        )
+
+    def _transition(
+        self,
+        context: TrustedRequestContext,
+        handoff_id: str,
+        *,
+        target: HandoffStatus,
+        expected_version: int,
+        reason: str,
+    ) -> HandoffRecord:
+        trusted = self._trusted(context)
+        if isinstance(expected_version, bool) or not isinstance(expected_version, int) or expected_version < 1:
+            raise ValueError("expected_version must be a positive integer")
+        scope = self.handoff_repository.get_scope(handoff_id)
+        permission = self.permission_refs.get(target)
+        if permission is None:
+            raise TaskHandoffApplicationError("This handoff transition is not configured")
+        try:
+            self.authorizer.require_scope(trusted.principal.employee_id, permission, scope)
+        except Exception as exc:
+            raise TaskHandoffApplicationError("Foundation denied this handoff transition or scope") from exc
+
+        with self.transaction_context():
+            record = self.handoff_repository.get(handoff_id)
+            if record.scope != scope:
+                raise TaskHandoffApplicationError("Handoff scope changed during authorization")
+            if record.version != expected_version:
+                raise HandoffConcurrencyConflict(handoff_id)
+            if target == HandoffStatus.ACCEPTED:
+                target_task = self.task_repository.get(record.target_task_id)
+                target_envelope = self.contract_repository.get(record.target_task_id)
+                target_package = self.package_binder.bind(target_envelope)
+                if target_task.scope != record.scope or target_task.status.value != "draft" or target_task.assignee_id is not None:
+                    raise TaskHandoffApplicationError("Receiving task is no longer an unassigned Draft in the handoff scope")
+                if (
+                    target_package.task.department_id != record.target_department_id
+                    or target_package.task.service_id != record.target_service_id
+                    or target_package.task.owner_ref != record.recipient_owner_ref
+                ):
+                    raise TaskHandoffApplicationError("Receiving task no longer matches the accepted service owner")
+            if target == HandoffStatus.ESCALATED:
+                now = datetime.fromisoformat(self.clock().replace("Z", "+00:00"))
+                due = datetime.fromisoformat(record.sla_due_at.replace("Z", "+00:00"))
+                if now <= due:
+                    raise TaskHandoffApplicationError("Handoff SLA has not expired")
+            try:
+                updated = HandoffLifecyclePolicy.transition(
+                    record,
+                    target=target,
+                    actor_principal_ref=trusted.principal.principal_id,
+                    actor_employee_id=trusted.principal.employee_id,
+                    occurred_at=self.clock(),
+                    reason=reason,
+                )
+            except HandoffTransitionError:
+                raise
+            self.handoff_repository.save(updated, expected_version=record.version)
+            self.audit_sink.record_handoff_event(
+                principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,
+                handoff_id=updated.handoff_id,
+                scope=updated.scope,
+                correlation_id=updated.correlation_id,
+                from_status=record.status,
+                to_status=updated.status,
+                version=updated.version,
+                reason=reason,
+            )
+        return updated

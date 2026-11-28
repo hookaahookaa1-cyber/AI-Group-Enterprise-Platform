@@ -144,3 +144,11 @@ The Foundation integration test uses a synthetic in-memory Foundation registry; 
 - PR #353: [process-local worker heartbeat health probe](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/353).
 - Combined D01–D09 workflow #46199007796: **349 tests passed, zero failures, zero errors, zero skipped**.
 - This acceptance proves only the in-process reference signal. Production worker supervision, durable heartbeat, alerting and restart/recovery remain open.
+
+
+## Outbox queue-age inspection (reference only)
+
+- Inspect the aggregate `event_outbox.oldest_pending_age_seconds` gauge together with pending, in-flight and dead-letter counts. The age is calculated from the oldest PENDING record's persisted creation timestamp and an explicit timezone-aware probe clock.
+- Claimed/in-flight events and terminal events are excluded from pending age. A malformed or timezone-naive stored timestamp marks the probe unhealthy rather than inventing an age.
+- The metric contains no event IDs, Business IDs or payload data. The reference probe does not choose operational warning/critical age thresholds, send alerts, or monitor an external broker.
+- PR #355: [oldest pending outbox age telemetry](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/355); combined D01–D09 workflow #46199190568: 374 passed, 0 failures, 0 errors, 0 skipped.

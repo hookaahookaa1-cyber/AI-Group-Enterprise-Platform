@@ -172,6 +172,21 @@ Inspected source baseline:
 
 **Gaps:** no production HRIS, verified credential workflow, competency evidence engine, proficiency rubric implementation, skills-based task matching, capacity planner, performance-review workflow, onboarding/offboarding application, or AI presentation editor/persistence/TTS catalog integration is evidenced. Human talent and agent presentation are target capabilities, not live systems.
 
+## 8.1 Reference implementation increment — onboarding, offboarding, learning and performance
+
+A D09 HR lifecycle increment is being prepared on branch feature/d09-hr-learning-performance-lifecycle, building on the existing evidence-based talent profile and capacity-matching components:
+
+- **Onboarding workflow:** inactive employee profile, identity evidence, proposed Foundation role assignment, checklist evidence, required training assignments, Owner approval, and completion only after role/access activation is independently verified.
+- **Offboarding workflow:** legal-hold clearance, Owner approval, verified asset return, access revocation, role revocation and session invalidation; the service records evidence and does not itself revoke access or terminate credentials.
+- **Learning lifecycle:** assign training, record source-backed completion, independently verify by a qualified assessor, and update the talent profile's training evidence. Training completion does not automatically assert competency; competency must be separately assessed.
+- **Performance review:** objective and metric evidence, manager submission, independent qualified reviewer, and employee acknowledgement or dispute with response evidence. No single-score ranking or automated adverse employment action.
+- **Privacy and retention:** workflow records use stable employee references and evidence pointers rather than unnecessary personal details; retention deadlines are explicit and HR reads are purpose-audited.
+- **Capacity and handoff:** offboarding is blocked while workload/capacity reservations remain; employment status changes only after the lifecycle evidence gate is complete.
+
+**Prepared but not executed:** final-batch tests cover independent training verification, profile update, onboarding/Owner approval, offboarding/access closure, independent performance review, employee dispute and purpose-limited reads. No tests are run during the build programme.
+
+**Limits:** Foundation identity, role assignment, access/session revocation, legal-hold, evidence, training assessor and performance reviewer integrations remain test ports. No production HRIS, LMS, identity provider or payroll is connected. Employment decisions remain human-governed and subject to applicable law.
+
 ## 9. Quality, privacy and evaluation
 
 Measures:

@@ -297,6 +297,7 @@ class MarketingLeadRecord:
     consent_evidence_ref:str
     product_interest_ref:str
     assigned_owner_ref:str
+    captured_by:str
     captured_at:str
     retention_until:str
     status:LeadStatus=LeadStatus.NEW
@@ -304,7 +305,7 @@ class MarketingLeadRecord:
 
     def __post_init__(self):
         for key in ("lead_id","source_channel","source_ref","contact_ref","consent_basis",
-                    "consent_evidence_ref","product_interest_ref","assigned_owner_ref","captured_at","retention_until"):
+                    "consent_evidence_ref","product_interest_ref","assigned_owner_ref","captured_by","captured_at","retention_until"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")

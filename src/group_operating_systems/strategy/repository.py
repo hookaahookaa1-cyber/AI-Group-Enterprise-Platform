@@ -5,6 +5,7 @@ from dataclasses import fields
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from .models import (
     StrategicObjective,ObjectiveStatus,OpportunityRecord,OpportunityStage,
     MarketSizingAssessment,AssessmentStatus,BusinessCase,OpportunityRevenueEvidence,RevenueStage,
@@ -53,6 +54,7 @@ class SQLiteStrategyRepository:
             value=getattr(record,f.name)
             if isinstance(value,Scope): value={"group_id":value.group_id,"company_id":value.company_id,"business_id":value.business_id}
             elif isinstance(value,StrEnum): value=value.value
+            elif isinstance(value,ActivityJurisdictionContext): value=value.to_dict()
             elif isinstance(value,Decimal): value=str(value)
             elif isinstance(value,tuple): value=list(value)
             data[f.name]=value
@@ -62,6 +64,8 @@ class SQLiteStrategyRepository:
     def _deserialize(cls,record_type,raw):
         data=json.loads(raw); scope=data["scope"]
         data["scope"]=Scope(scope["group_id"],company_id=scope.get("company_id"),business_id=scope.get("business_id"))
+        if record_type == "opportunity":
+            data["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(data.get("jurisdiction_context"))
         enum_field,enum_type=cls._ENUMS[record_type]; data[enum_field]=enum_type(data[enum_field])
         for key in cls._DECIMALS[record_type]: data[key]=Decimal(data[key])
         for key in cls._TUPLES[record_type]: data[key]=tuple(data.get(key,[]))

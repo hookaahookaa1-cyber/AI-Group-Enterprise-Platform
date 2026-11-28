@@ -111,3 +111,12 @@ PR #202 merged to `main` as commit `fef4d4987b0414da19a61f52c791a6e0911c13bd`. P
 The merged `TIAFoundationSecretGateway` resolves only pre-registered aliases for the exact task Business, checks task/role capability, performs fresh Foundation per-call authorization, and then invokes the existing deny-by-default SecretAccessService policy and metadata-only audit. The alias registry is keyed by alias plus Business scope; task payloads cannot supply arbitrary secret IDs or vault paths.
 
 The tests use a fake Foundation authorizer and the in-memory secret provider. They do not prove live Foundation integration, production secret storage, secure memory erasure, production grants, or deployment. The `secret.read` role profile entry is a capability ceiling only; no PermissionDefinition, role mapping or individual grant is created by this change. Phase 6 remains Partial for secrets until Owner-governed Foundation permission setup, adapter/runtime integration, production provider selection and operational leak/rotation acceptance are complete.
+
+
+## TIA Tool Broker secret-aware adapter integration — merged, PR-CI verified — 2026-11-28
+
+PR #204 merged to `main` as commit `5d2aa4fdc4700d05cfb6bfa280a975113240e640`. PR CI run [46089267447](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46089267447) passed with **661 tests**.
+
+The Tool Broker now supports composition-bound secret aliases on `ToolSpec`, requires a dedicated secret-aware adapter plus the Foundation-gated secret gateway, and passes JIT material only through that adapter method. The gateway remains Business-scoped and applies both Foundation authorization and the existing explicit SecretAccessService policy/audit. The runtime composition root accepts the optional gateway. Tests cover delivery, direct result-channel leakage, missing gateway/adapter and invalid capability declaration.
+
+This is a tested reference integration, not a production secret service. Adapter code remains trusted and must not log, persist, expose to models or send secrets to unapproved destinations; Python bytes cannot be reliably zeroized. No production aliases, credentials, provider, scoped grants or deployment are active. Post-merge main CI was not yet available when this entry was prepared. Phase 6 remains Partial for production secret operations.

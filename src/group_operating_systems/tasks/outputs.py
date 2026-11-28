@@ -304,6 +304,9 @@ class TaskOutputApplicationService:
             raise ValueError("Task, contract and output repositories must share one connection")
         if not callable(transaction_context) or not callable(clock):
             raise TypeError("Transaction context and clock are required")
+        if any(item is None for item in (context_verifier, authorizer, package_binder,
+                                         contract_validator, evidence_source, audit_sink)):
+            raise ValueError("Identity, authorization, package, contract, evidence and audit ports are mandatory")
         if not submit_permission_ref or not review_permission_ref:
             raise ValueError("Output submit and review permission references are required")
         self.context_verifier = context_verifier
@@ -367,9 +370,7 @@ class TaskOutputApplicationService:
             if task.assignee_id != trusted.principal.employee_id:
                 raise TaskOutputError("Only the assigned workforce member can submit task output")
             envelope = self.contract_repository.get(task_id)
-            package = self.package_binder.bind(envelope)
-            if not self.contract_validator:
-                raise TaskOutputError("Task output contract validator is unavailable")
+            self.package_binder.bind(envelope)
             self.contract_validator.validate(envelope.output_contract_ref, json.loads(serialized))
             if self.evidence_source.verify_evidence_refs(
                 evidence_refs, task_id=task_id, scope=scope,
@@ -450,6 +451,12 @@ class TaskOutputApplicationService:
             if task.status != AssignmentStatus.PENDING_REVIEW:
                 raise TaskOutputError("Task must be pending review before output can be reviewed")
             record = self.output_repository.get(task_id)
+            if record.scope != scope:
+                raise TaskOutputError("Task output scope does not match the authorized task scope")
+            if isinstance(expected_output_version, bool) or not isinstance(expected_output_version, int) or expected_output_version < 1:
+                raise ValueError("expected_output_version must be a positive integer")
+            if isinstance(expected_task_version, bool) or not isinstance(expected_task_version, int) or expected_task_version < 1:
+                raise ValueError("expected_task_version must be a positive integer")
             if record.version != expected_output_version or record.status != TaskOutputStatus.SUBMITTED:
                 raise TaskOutputConflict("Submitted output version is stale or already reviewed")
             if record.submitted_by_employee_id == trusted.principal.employee_id:

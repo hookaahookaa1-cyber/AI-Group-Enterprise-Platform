@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
 class HRLifecycleStatus(StrEnum):
@@ -50,8 +51,13 @@ class OnboardingRecord:
     completion_evidence_refs:tuple[str,...]=()
     completed_at:str|None=None
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid employment jurisdiction context is required")
+        object.__setattr__(self, "jurisdiction_context", context)
         for key in ("onboarding_id","employee_id","planned_start_at","role_assignment_ref",
                     "manager_employee_ref","identity_evidence_ref","created_by","created_at","retention_until"):
             value=getattr(self,key)
@@ -90,8 +96,13 @@ class OffboardingRecord:
     session_invalidation_ref:str|None=None
     completed_at:str|None=None
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid employment jurisdiction context is required")
+        object.__setattr__(self, "jurisdiction_context", context)
         for key in ("offboarding_id","employee_id","effective_at","reason_code","initiated_by","created_at","retention_until"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")

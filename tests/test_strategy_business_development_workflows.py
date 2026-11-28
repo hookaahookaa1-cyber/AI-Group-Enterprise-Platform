@@ -40,11 +40,19 @@ class _Qualified:
 class _DepartmentReviewer:
     def is_department_reviewer(self,employee,*,department,scope):
         return {"Finance":"EMP-FIN","Legal":"EMP-LEGAL","Operations":"EMP-OPS"}.get(department)==employee
+    def verify_review_record(self,ref,*,department,scope,case_id):
+        return bool(ref) and ref.endswith("-REVIEW-001") or ref in {"F1","L1","O1"}
 
 
 class _Evidence:
+    def verify_discovery_evidence(self,sources,evidence,*,scope,opportunity_id):
+        return bool(sources) and bool(evidence) and all(x.startswith("source://") for x in sources)
     def verify_market_sizing_sources(self,refs,*,scope,opportunity_id):
         return bool(refs) and all(x.startswith("evidence://market/") for x in refs)
+    def verify_business_case_evidence(self,refs,*,scope,opportunity_id):
+        return bool(refs) and all(x.startswith("evidence://") for x in refs)
+    def verify_stage_evidence(self,refs,*,stage,scope,opportunity_id):
+        return bool(refs) and all(x.startswith("evidence://") for x in refs)
     def verify_revenue_source(self,stage,source,evidence,*,scope,opportunity_id):
         return source.startswith("source://") and evidence.startswith("evidence://revenue/")
 

@@ -1456,3 +1456,34 @@ The earlier attempts were diagnostic runs that exposed defects; only run `461177
 ## Owner policy decision — Egypt default country context (2026-11-28)
 
 The Owner has explicitly established Egypt (ISO code `EG`) as the default country for all AI Group activities unless an activity explicitly records cross-border involvement between Egypt and another country. This is a Group-wide jurisdictional defaulting policy, not proof of an incorporated Egyptian legal entity, tax registration, tax residency, licence or statutory liability. Cross-border involvement must be recorded with the countries, transaction facts and evidence, then reviewed for the actual legal/tax consequences. Do not infer tax rates, currency, governing law or place of supply from the default. See `docs/governance/EGYPT_DEFAULT_COUNTRY_AND_JURISDICTION_POLICY.md`.
+
+## Egypt-default jurisdiction policy — Finance and Legal enforcement increments — 2026-11-28
+
+The Owner-approved Group default remains Egypt (EG). The following code-level controls have now been merged:
+
+| PR | Scope | Implemented controls | CI result |
+|---|---|---|---|
+| #273 | Shared jurisdiction foundation | Acceptance coverage for default Egypt, explicit cross-border countries/evidence/review and Owner approval; foreign associations do not silently replace EG | 242 tests passed |
+| #274 | D06 AP/AR invoices | Invoice activity context defaults to EG; jurisdiction code must be present in the explicit context; pending cross-border context blocks tax calculation; context persists in SQLite and is immutable | 245 tests passed |
+| #275 | D05 contracts and obligations | Contract/obligation activity context defaults to EG; explicit country membership; SQLite persistence and immutability; pending cross-border review blocks contract approval and obligation activation | 248 tests passed |
+| #276 | D06 tax-rule evidence | Tax evidence context defaults to EG; foreign jurisdiction requires explicit context; context persists immutably; pending cross-border review blocks tax-rule activation | 250 tests passed |
+| #277 | D06 budgets and finance controls | Budget and finance-control contexts default to EG; contexts persist and are immutable; pending cross-border review blocks approval; budget variance excludes records from a different jurisdiction context | 252 tests passed |
+
+All listed results are GitHub Actions Python 3.12 enterprise acceptance runs with zero failures, errors and skips. These are automated reference/integration tests using synthetic fixtures, not production operational acceptance.
+
+### Important boundaries
+
+- A legal entity's registered jurisdiction remains a verified legal fact; the Group default does not create or imply an Egyptian company or tax registration.
+- Currency, governing law, tax residency, place of supply, customs, data location and contracting entity remain separate attributes.
+- No Egyptian tax rates or legal rules have been seeded or activated.
+- The implementation covers the finance and legal record types listed above. It does not yet establish universal enforcement across every departmental record type or every external integration.
+- No production provider, identity grant, filing, payment, contract execution, external message, deployment or TIA workflow was activated. TIA remains paused.
+
+### Next implementation gates
+
+1. Extend and verify the shared activity-jurisdiction context across remaining finance, procurement, sales, HR, technology, research, marketing and operations records where jurisdiction is relevant.
+2. Verify tax-evidence and invoice rules against actual legal-entity registration and tax-registration records, while preserving the distinction between activity context and entity registration.
+3. Add end-to-end denial tests for pending/invalid cross-border context across legal obligations, contracts, invoices, tax evidence, budgets and commitments.
+4. Update the department capability/evaluation acceptance matrix and run the next consolidated acceptance batch after the implementation set is complete.
+5. Complete remaining Phase 6 operational integration and security gates; do not infer production readiness from these passing tests.
+6. TIA resumption remains conditional on the enterprise readiness review and a separate explicit Owner go-ahead for the TIA workstream. Production activation and external outreach remain separately approval-gated.

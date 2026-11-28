@@ -47,8 +47,8 @@ class KnowledgeLifecyclePolicy:
         record: KnowledgeRecord, *, actor_id: str, occurred_at: str,
         replacement_record_id: str, reason: str,
     ) -> KnowledgeRecord:
-        if record.status != KnowledgeStatus.REVIEWED:
-            raise KnowledgeTransitionError("Only reviewed records can be superseded")
+        if record.status not in {KnowledgeStatus.REVIEWED, KnowledgeStatus.PUBLISHED}:
+            raise KnowledgeTransitionError("Only reviewed or published records can be superseded")
         if not isinstance(actor_id, str) or not actor_id.strip():
             raise KnowledgeTransitionError("An actor identity is required")
         if not isinstance(occurred_at, str) or not occurred_at.strip():

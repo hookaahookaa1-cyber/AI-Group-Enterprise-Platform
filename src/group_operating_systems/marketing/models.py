@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
 class MarketingStatus(StrEnum):
@@ -172,8 +173,13 @@ class CampaignPlan:
     finance_review_ref:str|None=None
     owner_approval_ref:str|None=None
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid activity jurisdiction context is required")
+        object.__setattr__(self, "jurisdiction_context", context)
         for key in ("campaign_id","brand_id","objective","audience","planned_start","planned_end","currency","approved_budget_ref","created_by","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
@@ -216,8 +222,13 @@ class MarketplaceListing:
     published_at:str|None=None
     publication_mode:str="manual"
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid activity jurisdiction context is required")
+        object.__setattr__(self, "jurisdiction_context", context)
         for key in ("listing_id","platform","brand_id","product_brief_id","title","description","category","currency","prepared_by","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")

@@ -4,7 +4,7 @@
 
 ## 1. Purpose
 
-Keep the identity and history of each employee/virtual agent stable while allowing the Owner to change names, presentation, departments, job assignments and executive office holders without rebuilding agents or corrupting audit history.
+Keep the identity and history of each AI agent stable while allowing the Owner to customize its display name, voice and communication persona without replacing the agent. Separately, support human workforce management through competency, qualification, experience and performance records. Organizational role reassignment is a distinct capability, not the mechanism for changing an agent's presentation.
 
 ## 2. Three separate records
 
@@ -25,12 +25,12 @@ Keep the identity and history of each employee/virtual agent stable while allowi
 - A successor's former assignments are not silently retained or removed. The Owner explicitly decides their disposition and any temporary overlap, subject to separation-of-duties rules.
 - CEO authority is effective only with an active assignment and separately governed Foundation role mappings, scoped grants and reserved-approval controls. Role title text alone never grants permissions.
 
-### 2.3 Presentation profile
+### 2.3 AI Agent Presentation Profile
 
-- Display name, preferred form of address, language, speaking style and synthetic voice catalog key are presentation attributes, separate from identity and authorization.
-- A presentation-profile update is versioned and Owner-authorized where it affects official identity or communication.
+- For an AI agent, display name, preferred form of address, language, dialect, communication style/persona and synthetic voice catalog key are configurable presentation attributes, separate from its stable agent identity, capabilities, role assignment and authorization.
+- A presentation-profile update is versioned and Owner-authorized. It changes how the same agent presents and communicates; it does not replace the agent or reset its memory, task history or audit attribution.
 - The voice profile remains associated with the employee/principal, not with the job title. Promotion to CEO does not replace the employee's voice with the previous CEO's voice.
-- A profile change never grants a role or permission. A role change never changes the person's identity or automatically changes their voice.
+- A profile change never grants a role or permission, changes the model/tools/capabilities, or changes the agent's organizational assignment. A role change never changes the agent's identity or automatically changes its voice.
 - No real-person voice cloning or voiceprint authentication is implied.
 
 ## 3. CEO succession example
@@ -83,3 +83,24 @@ Changing Ahmed's display name or voice without changing role assignments is only
 10. Prove every appointment and protected action is auditable and Owner-authorized.
 
 This document defines the approved target behavior. It does not claim that employee administration, dynamic succession, production identity provisioning or live calling is operational.
+
+
+## 7. Human Employee Competency & Talent Profile
+
+The presentation profile above is specific to AI agents. Human employees require a separate HR/talent record, not an artificial voice/persona profile.
+
+A human employee profile should support:
+- Education, qualifications, professional licenses and verified certifications.
+- Employment history, sector/domain experience, projects and demonstrated achievements.
+- Skills taxonomy with proficiency level, evidence/source, assessor and last-verified date.
+- Functional and leadership competencies, language skills and specialist knowledge.
+- Training completed, learning needs, development plans and mentoring.
+- Performance objectives, periodic reviews, outcomes and manager feedback.
+- Current role/responsibilities, availability, workload/capacity and relevant work arrangement.
+- Optional matching signals such as location or shift availability only where relevant, lawful and access-controlled.
+
+Work allocation should match task requirements against demonstrated skills, experience, proficiency, availability, workload and conflict-of-interest constraints. Job title alone is insufficient evidence of competence.
+
+Human records must follow data minimization, purpose limitation, role-based access, retention controls and applicable employment/privacy law. Do not infer sensitive traits or collect unrelated personal data. Assessment results must retain provenance and should support human review rather than become an opaque automatic employment decision.
+
+This is a target capability for the future human workforce. It does not assert that a human HR information system, employee portal or automated competency engine currently exists.

@@ -143,9 +143,14 @@ class StrategyApplicationService:
             department=department,scope=case.scope):
             raise StrategyServiceError("Department reviewer assignment is not verified")
         field={"Finance":"finance_review_ref","Legal":"legal_review_ref","Operations":"operations_review_ref"}[department]
+        reviewer_field={"Finance":"finance_reviewed_by","Legal":"legal_reviewed_by","Operations":"operations_reviewed_by"}[department]
         if getattr(case,field):
             raise StrategyServiceError("This department review has already been recorded")
-        changes={field:review_ref,"version":case.version+1}
+        if trusted.principal.employee_id in {
+            case.finance_reviewed_by,case.legal_reviewed_by,case.operations_reviewed_by
+        }:
+            raise StrategyServiceError("Finance, Legal and Operations reviews require distinct reviewers")
+        changes={field:review_ref,reviewer_field:trusted.principal.employee_id,"version":case.version+1}
         candidate=replace(case,**changes)
         if all((candidate.finance_review_ref,candidate.legal_review_ref,candidate.operations_review_ref)):
             candidate=replace(candidate,status=AssessmentStatus.REVIEWED)

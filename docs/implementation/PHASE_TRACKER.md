@@ -1280,3 +1280,19 @@ Next:
 2. Build authorized reviewer interaction and complete/rework workflow.
 3. Demonstrate full D01 end-to-end acceptance with human and AI workforce.
 4. Obtain explicit Owner approval before any catalogue promotion or permission grants.
+
+
+## Deterministic department evaluation runner — 2026-11-28
+
+- PR #235 merged: isolated fixture-based evaluation runner with expected-check enforcement, output digests, verified evidence, release thresholds, immutable case/run persistence, idempotency and audit.
+- Draft suites can be evaluated for evidence generation; the runner does not approve catalogues or grant permissions.
+- Full Python 3.12 suite: 850 tests passed, 0 failures, 0 errors.
+
+Remaining: no production sandbox/evaluator/evidence provider or durable production store; reviewer queue/UI and D01 end-to-end acceptance remain open.
+
+Next:
+1. Add authorized reviewer queue for submitted outputs.
+2. Connect review decisions to completion/rework transitions.
+3. Run D01 evaluation suites in an isolated fixture environment and retain evidence per package version.
+4. Demonstrate D01 end-to-end for human and AI-agent workforce.
+5. Obtain explicit Owner approval before catalogue promotion, Foundation grants or TIA resumption.

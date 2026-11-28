@@ -20,7 +20,7 @@ class SQLiteLegalRepository:
     _TYPES={"entity":LegalEntityRecord,"contract":ContractRecord,"obligation":ComplianceObligation}
     _IMMUTABLE={
         "entity":("scope","legal_name","jurisdiction_code","legal_form","registration_number","tax_registration_ref","official_registry_source_ref","created_by","created_at"),
-        "contract":("scope","legal_entity_ref","counterparty_ref","contract_type","jurisdiction_code","jurisdiction_context","title","source_document_ref","clause_evidence_refs","prepared_by","created_at","effective_date","expiry_date","value_amount","currency"),
+        "contract":("scope","legal_entity_ref","counterparty_ref","contract_type","jurisdiction_code","title","source_document_ref","clause_evidence_refs","prepared_by","created_at","effective_date","expiry_date","value_amount","currency"),
         "obligation":("scope","legal_entity_ref","jurisdiction_code","jurisdiction_context","obligation_type","description","competent_authority","official_source_ref","source_published_at","effective_from","due_at","responsible_employee_ref","created_by","created_at"),
     }
 

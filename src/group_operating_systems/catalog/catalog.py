@@ -72,7 +72,7 @@ class DepartmentCapabilityCatalog:
                 raise CatalogReferenceError("prompt package does not match task definition")
             if prompt.input_contract_ref != task.input_contract_ref or prompt.output_contract_ref != task.output_contract_ref:
                 raise CatalogReferenceError("prompt package contracts do not match task definition")
-            if not set(prompt.tool_allowlist).issubset(set(task.allowed_tool_ids)):
+            if not set(prompt.tool_allowlist).issubset(set(task.allowed_tool_refs)):
                 raise CatalogReferenceError("prompt tool allowlist exceeds task definition")
             if not set(prompt.permission_refs).issubset(set(task.required_permission_refs)):
                 raise CatalogReferenceError("prompt permission references exceed task definition")
@@ -85,14 +85,17 @@ class DepartmentCapabilityCatalog:
                     or evaluation.task_definition_version != task.version):
                 raise CatalogReferenceError("evaluation suite does not match task definition")
 
-            for tool_id in task.allowed_tool_ids:
-                candidates = [item for (registered_id, _), item in self.tools.items() if registered_id == tool_id]
-                if not candidates:
-                    raise CatalogReferenceError(f"task references unknown tool_id: {tool_id}")
-                if not any(item.required_permission_ref in task.required_permission_refs for item in candidates):
-                    raise CatalogReferenceError(f"task does not declare the permission required by tool: {tool_id}")
-                if any(item.requires_human_approval for item in candidates) and task.approval_policy_ref is None:
-                    raise CatalogReferenceError(f"approval-gated tool requires task approval policy: {tool_id}")
+            for tool_ref in task.allowed_tool_refs:
+                if "@" not in tool_ref:
+                    raise CatalogReferenceError("tool references must include an exact version as tool_id@version")
+                tool_id, tool_version = tool_ref.rsplit("@", 1)
+                tool = self.tools.get((tool_id, tool_version))
+                if tool is None:
+                    raise CatalogReferenceError(f"task references unknown tool manifest: {tool_ref}")
+                if tool.required_permission_ref not in task.required_permission_refs:
+                    raise CatalogReferenceError(f"task does not declare the permission required by tool: {tool_ref}")
+                if tool.requires_human_approval and task.approval_policy_ref is None:
+                    raise CatalogReferenceError(f"approval-gated tool requires task approval policy: {tool_ref}")
 
     def get_service(self, service_id: str) -> DepartmentServiceDefinition:
         try:

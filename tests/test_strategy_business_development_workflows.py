@@ -9,7 +9,7 @@ from group_foundation.trusted_identity import TrustedPrincipal,TrustedRequestCon
 from group_operating_systems.strategy import (
     StrategicObjective,ObjectiveStatus,OpportunityRecord,OpportunityStage,
     MarketSizingAssessment,AssessmentStatus,BusinessCase,OpportunityRevenueEvidence,
-    RevenueStage,SQLiteStrategyRepository,StrategyApplicationService,StrategyServiceError,
+    RevenueStage,SQLiteStrategyRepository,StrategyApplicationService,StrategyServiceError,StrategyRecordConflict,
 )
 
 
@@ -251,7 +251,7 @@ class StrategyApplicationAcceptanceTests(unittest.TestCase):
         )
         self.create_opportunity()
         current = self.repo.get("opportunity", "OPP-001")
-        with self.assertRaises(Exception):
+        with self.assertRaises(StrategyRecordConflict):
             self.repo.save("opportunity", replace(current, jurisdiction_context=pending, version=2), expected_version=1)
 
     def test_market_sizing_rejects_invalid_tam_sam_som_order(self):

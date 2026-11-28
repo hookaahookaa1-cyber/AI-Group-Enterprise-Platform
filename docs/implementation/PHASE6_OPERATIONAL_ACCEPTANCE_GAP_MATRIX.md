@@ -392,3 +392,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - The worker now exposes a thread-safe process-local completion heartbeat. Freshness probe distinguishes never-run, fresh and stale states and emits bounded aggregate metrics. The configured freshness interval is an explicit technical setting, not a discovered business SLA or inferred deadline.
 - Combined D01–D09 acceptance [46199007796](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199007796): **349/349 passed**.
 - This is not an external process monitor, durable heartbeat, alert channel, restart manager or production worker supervisor. Production runtime, independent liveness checks, metrics/logs/traces, alert delivery, restart/drain controls and recovery exercises remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Outbox queue-age observability — reference acceptance (2026-11-29)
+- PR #355 merged: [oldest pending outbox age telemetry](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/355).
+- Probe now reports pending count and oldest pending event age based on persisted creation time; in-flight and terminal states are not counted as pending. Timestamp corruption/naive timestamp fails closed. Only low-cardinality aggregate telemetry is emitted.
+- Combined D01–D09 acceptance [46199190568](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199190568): **374/374 passed**.
+- This is SQLite reference telemetry, not production queue monitoring. Broker integration, durable metrics, alert delivery, approved thresholds, queue ownership and recovery remain open. Phase 6 remains incomplete; TIA remains paused.

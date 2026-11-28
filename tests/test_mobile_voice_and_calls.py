@@ -159,3 +159,35 @@ class OwnerCallPolicyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VoiceIdentityProfileTests(unittest.TestCase):
+    def test_each_person_can_have_a_distinct_stable_voice_profile(self):
+        from group_operating_systems.mobile.voice_and_calls import VoiceIdentityProfile
+
+        ceo_voice = VoiceIdentityProfile(
+            principal_ref="employee:ceo",
+            provider_voice_key="catalog:voice-male-01",
+            locale="ar-EG",
+            speaking_style="calm, confident, executive",
+        )
+        norhan_voice = VoiceIdentityProfile(
+            principal_ref="employee:norhan",
+            provider_voice_key="catalog:voice-female-04",
+            locale="ar-EG",
+            speaking_style="warm, clear, professional",
+        )
+        self.assertNotEqual(ceo_voice.provider_voice_key, norhan_voice.provider_voice_key)
+        self.assertEqual(ceo_voice.locale, "ar-EG")
+        self.assertEqual(norhan_voice.locale, "ar-EG")
+
+    def test_speaking_rate_is_bounded(self):
+        from group_operating_systems.mobile.voice_and_calls import VoiceIdentityProfile
+
+        with self.assertRaises(ValueError):
+            VoiceIdentityProfile(
+                principal_ref="employee:ceo",
+                provider_voice_key="catalog:voice-01",
+                locale="ar-EG",
+                speaking_rate=2.0,
+            )

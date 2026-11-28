@@ -315,7 +315,7 @@ class TechnologyOperationsApplicationService:
             evidence_ref,finding=finding,scope=finding.scope):
             raise TechnologyServiceError("Security remediation evidence is not verified")
         updated=replace(finding,status=SecurityFindingStatus.REMEDIATED,
-            remediation_evidence_ref=evidence_ref,version=finding.version+1)
+            remediation_evidence_ref=evidence_ref,remediated_by=trusted.principal.employee_id,version=finding.version+1)
         with self.transaction_context():
             saved=self.repository.save("security_finding",updated,expected_version=finding.version)
             self._audit(trusted,saved,"security_finding","security_finding.remediated",correlation_id)
@@ -324,7 +324,7 @@ class TechnologyOperationsApplicationService:
     def verify_security_finding(self,context,finding_id,*,correlation_id):
         trusted=self._trusted(context); finding=self.repository.get("security_finding",finding_id)
         self._authorize(trusted,"security.verify",finding.scope)
-        if finding.status!=SecurityFindingStatus.REMEDIATED or trusted.principal.employee_id==finding.opened_by:
+        if finding.status!=SecurityFindingStatus.REMEDIATED or trusted.principal.employee_id in {finding.opened_by,finding.remediated_by}:
             raise TechnologyServiceError("Security remediation requires independent verification")
         if not self.security_verifier.verify_remediation_effectiveness(
             finding.remediation_evidence_ref,finding=finding,scope=finding.scope):
@@ -339,6 +339,8 @@ class TechnologyOperationsApplicationService:
     def accept_security_risk(self,context,finding_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); finding=self.repository.get("security_finding",finding_id)
         self._authorize(trusted,"security.accept_risk",finding.scope)
+        if finding.status not in {SecurityFindingStatus.OPEN,SecurityFindingStatus.IN_PROGRESS,SecurityFindingStatus.REMEDIATED}:
+            raise TechnologyServiceError("Only unresolved security findings may be accepted as risk")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=finding_id,scope=finding.scope):
             raise TechnologyServiceError("Security risk acceptance requires explicit Owner approval")
         accepted=replace(finding,status=SecurityFindingStatus.ACCEPTED_RISK,

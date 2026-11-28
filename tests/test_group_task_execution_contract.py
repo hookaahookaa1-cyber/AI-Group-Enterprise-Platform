@@ -55,9 +55,11 @@ class TaskExecutionEnvelopeTests(unittest.TestCase):
             task.output["result"]["score"] = 1.0
 
     def test_task_and_contract_refs_require_exact_versions(self):
-        for field in ("task_type_version", "input_contract_ref", "workflow_ref", "output_contract_ref"):
+        for field in ("input_contract_ref", "workflow_ref", "output_contract_ref"):
             with self.subTest(field=field), self.assertRaisesRegex(ValueError, "exact id@version"):
                 envelope(**{field: "latest"})
+        with self.assertRaisesRegex(ValueError, "semantic version"):
+            envelope(task_type_version="latest")
         with self.assertRaisesRegex(ValueError, "exact id@version"):
             envelope(allowed_tool_refs=("research.search",))
 

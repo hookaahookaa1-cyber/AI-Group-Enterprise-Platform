@@ -71,10 +71,6 @@ class TalentMatchingEngine:
         if profile.employment_status != EmploymentStatus.ACTIVE:
             reasons.append("employee_not_active")
 
-        allowed_roles = set(task_definition.allowed_role_ids)
-        if not allowed_roles.intersection(profile.role_ids):
-            reasons.append("no_allowed_role_match")
-
         required_levels = task_definition.required_competency_levels
         if set(required_levels) != set(task_definition.required_competencies):
             reasons.append("task_competency_thresholds_incomplete")

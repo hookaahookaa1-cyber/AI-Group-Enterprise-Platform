@@ -222,7 +222,12 @@ class DepartmentCapabilityCatalogTests(unittest.TestCase):
             catalog.services = {}
 
     def test_approved_task_requires_approved_service_prompt_tools_and_evaluation(self):
-        approved_task = replace(task(), status=CatalogStatus.APPROVED)
+        approved_task = replace(
+            task(),
+            status=CatalogStatus.APPROVED,
+            required_competency_levels={"workflow_triage": "intermediate"},
+            estimated_effort_hours=1.5,
+        )
         with self.assertRaisesRegex(CatalogReferenceError, "approved task requires an approved service"):
             self.build(task_definition=approved_task)
 

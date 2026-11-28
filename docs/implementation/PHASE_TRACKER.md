@@ -1511,3 +1511,10 @@ All listed results are GitHub Actions Python 3.12 enterprise acceptance runs wit
 - D03 now has an authorized determination operation requiring trusted reviewer identity, qualified reviewer assignment, exact project scope, verified Owner approval and matching approval evidence retained in the determined context.
 - The repository allows only the shared immutable-facts Pending Review → Determined transition and audits the decision. Country list, connection facts and evidence references cannot be changed during determination.
 - This is an internal reference workflow tested with synthetic providers and SQLite. It is not legal/tax advice or production integration.
+
+
+## D01 integrated handoff increment (2026-11-28)
+- PR #287 merged: [integrated D01 task completion and cross-department handoff](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/287), merge commit `797bb3a7badef0b8e2e05ee2b15c0655994e4378`.
+- CI: [workflow 46161710157](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46161710157) — **262 tests passed, 0 failures, 0 errors, 0 skipped**.
+- The D01 integrated acceptance harness now runs a governed human task cycle through accepted evidence-backed output and completion, then creates a cross-department D01→D02 handoff from that same task/output record, verifies source evidence binding and receiving-owner acceptance, and confirms the target task remains Draft pending its own assignment.
+- This closes one integrated reference scenario only. It does not close the complete D01 acceptance matrix, integrate automatic SLA lifecycle scheduling, prove production Foundation/HR registries, or establish operational readiness.

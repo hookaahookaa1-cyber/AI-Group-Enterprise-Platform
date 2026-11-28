@@ -420,3 +420,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - The acceptance suite now exercises every approved exact-version D01 manifest using the actual Operations adapter builder and Broker, strict Operations input/output contracts, task-derived allowlists, invocation ledger, authorization and audit seams. It verifies all 18 operations return the exact manifest output contract and emit expected authorization/audit evidence.
 - Combined D01–D09 acceptance [46199968756](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199968756): **389/389 passed**.
 - Authorization/audit are synthetic and persistence is SQLite reference. Live Foundation identity, production audit/invocation persistence, deployment and production recovery remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## D01 real Foundation authorization across all adapter manifests — reference acceptance (2026-11-29)
+- PR #365 merged: [all 18 D01 adapters with Foundation AccessController](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/365).
+- All 18 actual D01 Operations adapters now run through GroupToolBroker with the real Foundation AccessController and an in-memory registry seeded with exact permissions, role mappings, active assignment/identity and Business grants. Tests confirm allowed audit events for every manifest, cross-Company denial, suspended-identity denial, and no adapter or invocation-ledger execution after denial.
+- Combined D01–D09 acceptance [46200627612](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200627612): **389/389 passed**.
+- Trusted-context verifier, Foundation registry, service fixtures and SQLite ledger are synthetic/reference. Live credential verification, production Foundation persistence, approved production grants, production audit and runtime deployment remain open. Phase 6 remains incomplete; TIA remains paused.

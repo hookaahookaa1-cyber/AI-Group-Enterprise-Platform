@@ -331,3 +331,11 @@ D01 is eligible for Owner review only when:
 - Covered read, draft creation, task transitions, output submission, handoff read/propose/accept/reject/escalate, service catalogue and workload report. Each invocation verifies exact tool ID/version/output contract, one authorization decision and started/completed audit records.
 - Combined D01–D09 acceptance [46199968756](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199968756): **389 tests passed, 0 failures, 0 errors, 0 skipped**.
 - This is full reference adapter-to-Broker coverage, not production service/provider acceptance. Identity and authorization are synthetic; invocation ledger is SQLite reference. Live Foundation, production persistence/audit, multi-process recovery and deployment remain open.
+
+
+## D01 actual adapters with Foundation AccessController — verified increment (2026-11-29)
+- PR #365 merged as `51e0d8446b19952db0dd8829e3538b97717173e9`: [Foundation-authorized D01 Broker matrix](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/365).
+- The all-18 actual Operations adapter/Broker test now uses the Foundation `AccessController` and in-memory registry instead of a permissive authorizer. It seeds each exact manifest permission, an active role mapping, active assignment/identity and Business grant, then verifies an allowed Foundation audit event for every adapter invocation.
+- Cross-Company and suspended-identity denials are verified to happen before the adapter and before invocation-ledger claim. Existing read-only and draft Broker tests are retained with their original fixtures.
+- Combined D01–D09 acceptance [46200627612](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200627612): **389 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Reference acceptance only: in-memory Foundation registry, synthetic trusted-context verifier, test application services and SQLite ledger. Live OIDC/session verification, production grants/permissions, durable audit and production deployment remain open.

@@ -52,3 +52,6 @@ TaxRuleEvidence uses the shared ActivityJurisdictionContext and defaults to Egyp
 ## Egyptian tax source baseline
 
 Use `docs/governance/EGYPT_LEGAL_TAX_SOURCE_REGISTER_2026-11-28.md` for the current ETA source set, including Laws 149/2026 (VAT), 150/2026 (unified tax procedures), 151/2026 (income tax), and the official correction notice. All source records remain pending qualified review and Owner approval; no rates, bands, exemptions or deadlines are active.
+
+
+Invoices now carry the shared activity jurisdiction context and default to EG. Tax calculation and invoice approval are blocked while an explicit cross-border determination remains pending. A tax rule must still match the verified legal entity, tax registration, transaction date and jurisdiction.

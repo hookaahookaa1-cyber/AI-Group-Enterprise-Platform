@@ -239,7 +239,6 @@ class HumanTalentProfile:
     employee_id: str
     scope: Scope
     employment_status: EmploymentStatus
-    role_ids: tuple[str, ...]
     competencies: tuple[CompetencyEvidence, ...]
     qualifications: tuple[QualificationEvidence, ...]
     experience: tuple[ExperienceEvidence, ...]
@@ -254,11 +253,15 @@ class HumanTalentProfile:
         if not isinstance(self.scope, Scope) or self.scope.company_id is not None or self.scope.business_id is not None:
             raise ValueError("Human talent profiles must use Group scope; role assignments remain separately scoped")
         object.__setattr__(self, "employment_status", EmploymentStatus(self.employment_status))
-        object.__setattr__(self, "role_ids", _refs(self.role_ids, "role_ids", required=True))
-        for name in ("competencies", "qualifications", "experience", "conflicts"):
+        for name, expected_type in (
+            ("competencies", CompetencyEvidence),
+            ("qualifications", QualificationEvidence),
+            ("experience", ExperienceEvidence),
+            ("conflicts", ConflictOfInterest),
+        ):
             values = getattr(self, name)
-            if not isinstance(values, tuple):
-                raise TypeError(f"{name} must be a tuple")
+            if not isinstance(values, tuple) or any(not isinstance(item, expected_type) for item in values):
+                raise TypeError(f"{name} must be a tuple of {expected_type.__name__}")
         object.__setattr__(self, "responsibilities", _refs(self.responsibilities, "responsibilities"))
         if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
             raise ValueError("version must be a positive integer")

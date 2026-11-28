@@ -40,6 +40,7 @@ class TaxRuleEvidence:
     reviewed_by: str | None = None
     reviewed_at: str | None = None
     version: int = 1
+    approval_ref: str | None = None
 
     def __post_init__(self):
         required=("rule_id","jurisdiction_code","legal_entity_ref","tax_registration_ref",
@@ -67,3 +68,5 @@ class TaxRuleEvidence:
             raise ValueError("Reviewed tax rules require a reviewer and timestamp")
         if self.status == TaxRuleStatus.ACTIVE and not self.source_published_at:
             raise ValueError("Active tax rules require a dated official source")
+        if self.status == TaxRuleStatus.ACTIVE and not self.approval_ref:
+            raise ValueError("Active tax rules require explicit Owner approval evidence")

@@ -1653,3 +1653,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Added failure injection at receiving-owner handoff acceptance: audit failure rolls back the handoff transition; the target task remains unchanged; retry after recovery records one Accepted transition, history entry and audit event.
 - Combined D01–D09 acceptance [46178369893](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46178369893): **319 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - SQLite and synthetic identity/audit only. Production persistence, Foundation, Broker, scheduler/worker supervision and complete operational recovery remain open; D01/Phase 6 incomplete; TIA paused.
+
+
+## D01 Operations adapter dispatch matrix — verified increment (2026-11-28)
+- PR #327 merged as `7f7723839043530393b61fc7dee0aba73bfa5d26`: [adapter dispatch matrix tests](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/327).
+- Added table-driven tests for all eight task lifecycle adapter mappings, handoff accept/reject/escalate dispatch, and task/handoff read evidence preservation.
+- Combined D01–D09 acceptance [46178512998](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46178512998): **322 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- Adapter dispatch uses synthetic service doubles. This does not replace production application-service/Broker/provider integration, nor establish production readiness. D01/Phase 6 incomplete; TIA paused.

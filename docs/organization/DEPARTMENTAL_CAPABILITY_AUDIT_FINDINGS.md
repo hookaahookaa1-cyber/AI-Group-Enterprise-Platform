@@ -163,3 +163,18 @@ The correct next sequence is: governed assignment and lifecycle; explicit handof
 - Handoff evidence verifier and SLA scheduler are injected/reference only; no production evidence source or scheduler is connected.
 - Acceptance of a handoff does not automatically assign or start the receiving task.
 - Department catalogues remain draft/unpopulated; no complete approved task/prompt/tool/evaluation package is ready for live execution.
+
+
+## 15. Human and AI-agent workforce capability registries — 2026-11-28
+
+- PR #222 merged: privacy-minimized Human Talent Profile subsystem with verified competency/qualification/experience evidence, training, objective performance, development goals, capacity and conflicts; HR access permissions/audit; version history; atomic capacity reservations. Approved task definitions now require minimum proficiency and effort estimates. CI: 783 tests passed.
+- PR #223 merged: separate AI-Agent Capability Profile subsystem with evaluation-backed competencies, capabilities and exact-version tool evidence; Foundation identity/role verification; concurrency slots; dedicated match authorization; and a composite router for human vs AI-agent assignees. Persona/name/voice remain separate presentation attributes. CI: 799 tests passed.
+- The governed task lifecycle now has reference resolvers for both human employees and AI agents. Capacity/workload reservation is committed in the same transaction as task assignment and released on completion/cancellation.
+
+### Remaining gaps
+
+- No production HRIS, employee evidence/credential verification provider or HR permission grants are configured.
+- No AI-agent capability profiles are populated with verified evaluation runs; no live model/provider or agent runtime is selected.
+- Foundation principal-kind, identity and active role assignment adapters are still required in production.
+- Agent capability evaluation runner and scheduled re-evaluation are not implemented.
+- Department catalogues remain draft/unpopulated. There are still no complete approved service/task/prompt/tool/evaluation packages for live work.

@@ -1169,3 +1169,26 @@ Next sequence:
 4. Populate the D01 Operations catalogue and connect its approved task packages to the new lifecycle/handoff services.
 5. Continue department-by-department service/task/tool/prompt/evaluation package implementation.
 6. Demonstrate end-to-end cross-department acceptance before resuming TIA feature expansion.
+
+
+## Human and AI-agent workforce capability registries — 2026-11-28
+
+Merged and tested:
+- PR #222 — Human Talent Profile registry, evidence-backed matching and atomic hour reservations; 783 full-suite tests passed.
+- PR #223 — AI-Agent Capability Profile registry, evaluated tool/capability/competency evidence, concurrency slots and Foundation-resolved human/agent assignment router; 799 full-suite tests passed.
+
+Both registries are separate:
+- Human profiles store professional competency, qualifications, experience, training, objective performance, development, capacity and conflict evidence.
+- AI-agent profiles store evaluation-backed technical capabilities, exact tool versions, competency evidence and concurrency.
+- Stable identities and active role assignments remain in Foundation.
+- AI-agent presentation persona/name/voice is separate from technical capabilities.
+
+Neither registry is production populated or connected to live identity/evaluation providers. No model, provider or deployment is selected.
+
+### Next implementation sequence
+
+1. Populate the D01 Operations service/task/prompt/tool/evaluation catalogue using the now-complete task, lifecycle, handoff and workforce capability foundations.
+2. Implement actual internal Operations tool adapters and connect them through a governed Group Tool Broker boundary.
+3. Validate the full Operations flow: create task → bind approved package → match/assign human or AI agent → execute authorized internal operation → handoff → accept/reject → evidence-backed completion and audit.
+4. Only after Operations acceptance, proceed to the remaining departmental catalogues and specialized systems.
+5. Reassess TIA prerequisites after the enterprise workflow is demonstrated end-to-end.

@@ -1,0 +1,113 @@
+import asyncio
+import sqlite3
+import unittest
+from datetime import datetime, timezone, timedelta
+
+from group_foundation.models import Scope
+from group_operating_systems.tools.audit import SQLiteGroupToolAuditSink
+
+
+class GroupToolAuditHashChainTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
+        self.scope = Scope("G-1", company_id="C-1", business_id="B-1")
+        self.base = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
+        self.tick = 0
+
+        def clock():
+            self.tick += 1
+            return self.base + timedelta(seconds=self.tick)
+
+        self.clock = clock
+        self.sink = SQLiteGroupToolAuditSink(self.db, clock=self.clock)
+
+    def append(self, task_id):
+        asyncio.run(self.sink.record_attempt(
+            principal_id="P-1", employee_id="EMP-1", task_id=task_id,
+            correlation_id="corr:" + task_id, scope=self.scope,
+            tool_ref="ops.service_catalog.read@1.0.0",
+            idempotency_key="idem:" + task_id, payload_digest="b" * 64,
+            outcome="completed", approval_ref=None,
+        ))
+
+    def test_hash_chain_validates_after_multiple_appends_and_sink_reopen(self):
+        self.append("TASK-1")
+        self.append("TASK-2")
+        reopened = SQLiteGroupToolAuditSink(self.db, clock=self.clock)
+        self.assertTrue(reopened.verify_chain().valid)
+        self.assertEqual(reopened.verify_chain().event_count, 2)
+        self.sink = reopened
+        self.append("TASK-3")
+        result = self.sink.verify_chain()
+        self.assertTrue(result.valid)
+        self.assertEqual(result.event_count, 3)
+
+    def test_modifying_an_event_is_detected(self):
+        self.append("TASK-1")
+        self.append("TASK-2")
+        self.append("TASK-3")
+        second_id = self.db.execute(
+            "SELECT event_id FROM group_tool_audit_events ORDER BY rowid LIMIT 1 OFFSET 1"
+        ).fetchone()[0]
+        self.db.execute(
+            "UPDATE group_tool_audit_events SET outcome='failed' WHERE event_id=?",
+            (second_id,),
+        )
+        self.db.commit()
+        result = self.sink.verify_chain()
+        self.assertFalse(result.valid)
+        self.assertEqual(result.first_invalid_event_id, second_id)
+
+    def test_deleting_an_interior_event_breaks_following_chain(self):
+        self.append("TASK-1")
+        self.append("TASK-2")
+        self.append("TASK-3")
+        rows = self.db.execute(
+            "SELECT event_id FROM group_tool_audit_events ORDER BY rowid"
+        ).fetchall()
+        self.db.execute("DELETE FROM group_tool_audit_events WHERE event_id=?", (rows[1][0],))
+        self.db.commit()
+        result = self.sink.verify_chain()
+        self.assertFalse(result.valid)
+        self.assertEqual(result.first_invalid_event_id, rows[2][0])
+
+    def test_legacy_audit_table_is_backfilled_into_a_valid_chain(self):
+        legacy = sqlite3.connect(":memory:")
+        try:
+            legacy.execute("""
+                CREATE TABLE group_tool_audit_events (
+                    event_id TEXT PRIMARY KEY, principal_id TEXT NOT NULL,
+                    employee_id TEXT NOT NULL, task_id TEXT NOT NULL,
+                    correlation_id TEXT NOT NULL, group_id TEXT NOT NULL,
+                    company_id TEXT, business_id TEXT, tool_ref TEXT NOT NULL,
+                    idempotency_key TEXT NOT NULL, payload_digest TEXT NOT NULL,
+                    outcome TEXT NOT NULL, approval_ref TEXT, occurred_at TEXT NOT NULL
+                )
+            """)
+            for index in range(2):
+                legacy.execute("""
+                    INSERT INTO group_tool_audit_events VALUES (
+                        ?, 'P-1', 'EMP-1', ?, ?, 'G-1', 'C-1', 'B-1',
+                        'ops.service_catalog.read@1.0.0', ?, ?, 'completed', NULL, ?
+                    )
+                """, (
+                    f"event-{index}", f"TASK-{index}", f"corr-{index}",
+                    f"idem-{index}", "c" * 64,
+                    (self.base + timedelta(seconds=index)).isoformat(),
+                ))
+            legacy.commit()
+            migrated = SQLiteGroupToolAuditSink(legacy)
+            self.assertTrue(migrated.verify_chain().valid)
+            self.assertEqual(migrated.verify_chain().event_count, 2)
+            columns = {row[1] for row in legacy.execute(
+                "PRAGMA table_info(group_tool_audit_events)"
+            ).fetchall()}
+            self.assertIn("prev_hash", columns)
+            self.assertIn("event_hash", columns)
+        finally:
+            legacy.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

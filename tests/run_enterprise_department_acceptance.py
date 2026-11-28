@@ -16,6 +16,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_operations_department_catalog",
     "tests.test_operations_tool_adapters",
     "tests.test_group_tool_audit_reader",
+    "tests.test_group_tool_audit_chain",
     "tests.test_operations_query_service",
     "tests.test_d01_all_suite_evaluation_acceptance",
     "tests.test_d01_integrated_task_cycle",

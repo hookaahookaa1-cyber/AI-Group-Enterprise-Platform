@@ -1,6 +1,8 @@
 """Durable metadata-only audit sink for Group Tool Broker calls."""
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 import sqlite3
 from dataclasses import dataclass
@@ -41,7 +43,9 @@ class SQLiteGroupToolAuditSink:
                     'started', 'completed', 'idempotent_replay', 'failed', 'outcome_unknown'
                 )),
                 approval_ref TEXT,
-                occurred_at TEXT NOT NULL
+                occurred_at TEXT NOT NULL,
+                prev_hash TEXT NOT NULL DEFAULT '',
+                event_hash TEXT NOT NULL DEFAULT ''
             )
         """)
         self.connection.execute(
@@ -52,6 +56,22 @@ class SQLiteGroupToolAuditSink:
             "CREATE INDEX IF NOT EXISTS idx_group_tool_audit_scope_time "
             "ON group_tool_audit_events(group_id, company_id, business_id, occurred_at)"
         )
+        columns = {row[1] for row in self.connection.execute(
+            "PRAGMA table_info(group_tool_audit_events)"
+        ).fetchall()}
+        needs_backfill = False
+        if "prev_hash" not in columns:
+            self.connection.execute(
+                "ALTER TABLE group_tool_audit_events ADD COLUMN prev_hash TEXT NOT NULL DEFAULT ''"
+            )
+            needs_backfill = True
+        if "event_hash" not in columns:
+            self.connection.execute(
+                "ALTER TABLE group_tool_audit_events ADD COLUMN event_hash TEXT NOT NULL DEFAULT ''"
+            )
+            needs_backfill = True
+        if needs_backfill:
+            self._backfill_hash_chain()
         self.connection.commit()
 
     @staticmethod
@@ -59,6 +79,31 @@ class SQLiteGroupToolAuditSink:
         if not isinstance(value, str) or not value.strip() or len(value) > limit:
             raise ValueError(f"{name} must be non-empty text of at most {limit} characters")
         return value
+
+    @staticmethod
+    def _hash_record(previous_hash: str, fields: tuple[object, ...]) -> str:
+        material = json.dumps(
+            [previous_hash, *fields], sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False, allow_nan=False,
+        ).encode("utf-8")
+        return hashlib.sha256(material).hexdigest()
+
+    def _backfill_hash_chain(self) -> None:
+        rows = self.connection.execute("""
+            SELECT event_id, principal_id, employee_id, task_id, correlation_id,
+                   group_id, company_id, business_id, tool_ref, idempotency_key,
+                   payload_digest, outcome, approval_ref, occurred_at
+            FROM group_tool_audit_events ORDER BY rowid
+        """).fetchall()
+        previous = ""
+        for row in rows:
+            fields = tuple(row)
+            event_hash = self._hash_record(previous, fields)
+            self.connection.execute(
+                "UPDATE group_tool_audit_events SET prev_hash=?, event_hash=? WHERE event_id=?",
+                (previous, event_hash, row[0]),
+            )
+            previous = event_hash
 
     async def record_attempt(
         self, *, principal_id: str, employee_id: str, task_id: str,
@@ -85,21 +130,57 @@ class SQLiteGroupToolAuditSink:
         occurred_at = self.clock()
         if not isinstance(occurred_at, datetime) or occurred_at.tzinfo is None or occurred_at.utcoffset() is None:
             raise ValueError("audit clock must return a timezone-aware datetime")
+        occurred_text = occurred_at.astimezone(timezone.utc).isoformat(timespec="microseconds")
         event_id = uuid4().hex
-        with self.connection:
+        fields = (
+            event_id, values["principal_id"], values["employee_id"], values["task_id"],
+            values["correlation_id"], scope.group_id, scope.company_id, scope.business_id,
+            values["tool_ref"], values["idempotency_key"], payload_digest, outcome,
+            approval_ref, occurred_text,
+        )
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            latest = self.connection.execute(
+                "SELECT event_hash FROM group_tool_audit_events ORDER BY rowid DESC LIMIT 1"
+            ).fetchone()
+            previous_hash = latest[0] if latest else ""
+            event_hash = self._hash_record(previous_hash, fields)
             self.connection.execute("""
                 INSERT INTO group_tool_audit_events (
                     event_id, principal_id, employee_id, task_id, correlation_id,
                     group_id, company_id, business_id, tool_ref, idempotency_key,
-                    payload_digest, outcome, approval_ref, occurred_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                event_id, values["principal_id"], values["employee_id"],
-                values["task_id"], values["correlation_id"], scope.group_id,
-                scope.company_id, scope.business_id, values["tool_ref"],
-                values["idempotency_key"], payload_digest, outcome, approval_ref,
-                occurred_at.astimezone(timezone.utc).isoformat(timespec="microseconds"),
-            ))
+                    payload_digest, outcome, approval_ref, occurred_at, prev_hash, event_hash
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (*fields, previous_hash, event_hash))
+            self.connection.commit()
+        except Exception:
+            self.connection.rollback()
+            raise
+
+    def verify_chain(self) -> "AuditChainVerification":
+        rows = self.connection.execute("""
+            SELECT event_id, principal_id, employee_id, task_id, correlation_id,
+                   group_id, company_id, business_id, tool_ref, idempotency_key,
+                   payload_digest, outcome, approval_ref, occurred_at, prev_hash, event_hash
+            FROM group_tool_audit_events ORDER BY rowid
+        """).fetchall()
+        previous = ""
+        for row in rows:
+            fields = tuple(row[:14])
+            expected = self._hash_record(previous, fields)
+            if row[14] != previous or row[15] != expected:
+                return AuditChainVerification(
+                    valid=False, event_count=len(rows), first_invalid_event_id=row[0],
+                )
+            previous = row[15]
+        return AuditChainVerification(valid=True, event_count=len(rows), first_invalid_event_id=None)
+
+
+@dataclass(frozen=True, slots=True)
+class AuditChainVerification:
+    valid: bool
+    event_count: int
+    first_invalid_event_id: str | None
 
 
 @dataclass(frozen=True, slots=True)

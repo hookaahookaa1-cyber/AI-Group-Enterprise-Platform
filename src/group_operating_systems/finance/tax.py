@@ -4,7 +4,8 @@ No country defaults or rates are seeded. Records are research evidence, not
 automated tax determinations or filing instructions.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 from enum import StrEnum
 from group_foundation.models import Scope
 

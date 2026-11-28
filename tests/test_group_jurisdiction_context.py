@@ -73,6 +73,13 @@ class ActivityJurisdictionContextTests(unittest.TestCase):
         with self.assertRaisesRegex(JurisdictionContextError, "review status"):
             ActivityJurisdictionContext(review_status=CrossBorderReviewStatus.PENDING_REVIEW)
 
+    def test_cross_border_evidence_references_must_be_unique(self):
+        with self.assertRaisesRegex(JurisdictionContextError, "unique"):
+            ActivityJurisdictionContext.cross_border_pending(
+                country_codes=("EG", "SA"), connection_type="import_export",
+                evidence_refs=("shipment:1", "shipment:1"),
+            )
+
     def test_country_codes_are_unique_uppercase_alpha2(self):
         with self.assertRaisesRegex(JurisdictionContextError, "unique"):
             ActivityJurisdictionContext.cross_border_pending(

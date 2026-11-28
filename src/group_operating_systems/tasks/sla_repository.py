@@ -83,6 +83,19 @@ class SQLiteSLARepository:
         if cur.rowcount!=1: raise SLARecordConflict(record.sla_id)
         return record
 
+    def list_due_for_service(self,scope,service_id,*,as_of,limit=500):
+        """Return open SLA records whose target or escalation time has arrived."""
+        rows=self.connection.execute("""SELECT record_json FROM group_task_sla_records
+            WHERE group_id=? AND company_id IS ? AND business_id IS ? AND service_id=?
+            AND status IN (?,?) ORDER BY sla_id LIMIT ?""",
+            (scope.group_id,scope.company_id,scope.business_id,service_id,
+             SLAStatus.ON_TRACK.value,SLAStatus.BREACHED.value,limit)).fetchall()
+        cutoff=__import__("datetime").datetime.fromisoformat(as_of.replace("Z","+00:00"))
+        records=tuple(self._record_from(x[0]) for x in rows)
+        return tuple(record for record in records if
+            __import__("datetime").datetime.fromisoformat(record.due_at.replace("Z","+00:00"))<=cutoff
+            or __import__("datetime").datetime.fromisoformat(record.escalation_at.replace("Z","+00:00"))<=cutoff)
+
     def list_for_service(self,scope,service_id,*,period_start,period_end,limit=500):
         rows=self.connection.execute("""SELECT record_json FROM group_task_sla_records
             WHERE group_id=? AND company_id IS ? AND business_id IS ? AND service_id=?

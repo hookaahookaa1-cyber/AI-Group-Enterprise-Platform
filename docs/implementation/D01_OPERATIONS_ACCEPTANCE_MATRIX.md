@@ -224,3 +224,11 @@ D01 is eligible for Owner review only when:
 - Existing SQLite action ledgers receive an additive `request_digest` migration; prior action history is preserved and legacy replay is constrained by actor/action/reason/version checks.
 - Combined workflow [46176633827](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176633827): **311 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - SQLite reference and synthetic acceptance only; no production notification delivery or scheduler is active.
+
+
+## SLA review operational reporting — verified increment (2026-11-28)
+- PR #319 merged as `e06cecacd27ae687984fac55d86c67c768e781d9`: [scoped SLA review operational reporting](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/319).
+- Added a read-only, permission-gated report for exact Group/Company/Business scope: review status counts, reviewer assignment, case age from recorded `first_seen_at`, and open/overdue counts.
+- Overdue is reported only when the exact-scope task SLA record and matching SLAProfile exist. The report uses persisted due/escalation timestamps and recorded pause minutes; it does not infer thresholds or mutate review/SLA state.
+- Combined workflow [46177211407](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46177211407): **315 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- SQLite reference and synthetic acceptance only. Production identity, permission grants, durable database, report scheduling/delivery and operational supervision remain unconfigured; D01/Phase 6 remain incomplete and TIA remains paused.

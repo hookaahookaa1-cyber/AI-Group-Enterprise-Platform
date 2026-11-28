@@ -13,7 +13,6 @@ from group_operating_systems.tasks.application import (
 from .models import HumanTalentProfile
 from .repository import (
     SQLiteHumanTalentProfileRepository,
-    TalentProfileConcurrencyConflict,
 )
 
 

@@ -1,0 +1,56 @@
+# D01 Operations — Integrated Acceptance Matrix
+
+**Status:** Defined; execution not yet evidenced  
+**Version:** 1.0  
+**Department:** D01 — Operations  
+**Catalogue state:** Draft  
+**Environment:** Reference/test only
+
+## Purpose
+
+This matrix defines the evidence required to establish that D01 Operations is a working operating unit rather than a collection of prompts or isolated application services. It is a test contract, not an approval to activate Draft catalogue entries, issue Foundation grants, deploy infrastructure, or perform external actions.
+
+## Acceptance scenarios
+
+| ID | Scenario | Required proof | Fail-closed condition |
+|---|---|---|---|
+| OPS-AT-001 | Intake and task creation | Trusted requester, exact Group/Company/Business scope, approved service/task/prompt/evaluation package, valid input contract, idempotent Draft task and audit correlation | Missing owner, scope, input, approved package or permission; duplicate key with changed payload |
+| OPS-AT-002H | Human assignment | Registered active human identity and role, evidence-backed competency/qualification/experience thresholds, availability, conflict checks and atomic capacity reservation | Inactive identity/assignment, insufficient competency, unavailable capacity, conflicting scope |
+| OPS-AT-002A | AI-agent assignment | Registered active agent identity and role, evaluation-backed competencies and exact-version tool evidence, concurrency slot and Foundation authorization | Persona/name/voice mistaken for capability; missing evaluation evidence, tool mismatch, revoked identity or full concurrency |
+| OPS-AT-003 | Lifecycle and tool invocation | Assigned worker accepts/starts task; current assignee invokes exact manifest version through Group Tool Broker; task, prompt and permission allowlists match; audit and idempotency evidence persist | Wrong principal, wrong task status/version/scope, non-allowlisted tool, missing grant or invalid contract |
+| OPS-AT-004 | Evidence-backed output | Tool result is contract-valid; output is submitted by assigned worker; content digest and evidence refs are persisted and independently verified against exact task/scope | Missing/unverified evidence, malformed output, wrong task, duplicate key with changed content |
+| OPS-AT-005 | Designated review | Authorized reviewer queue contains only pending outputs for exact scope and designated reviewer; queue access and decisions are audited | Submitter self-review, wrong reviewer, cross-scope query, missing review permission |
+| OPS-AT-006A | Accepted output | Reviewer decision is idempotently recorded; output becomes Accepted; task moves to Completed only when no separate Owner-approval policy applies | Completion without accepted output, stale task/output version, mismatched idempotency request |
+| OPS-AT-006R | Rejected output and rework | Rejection requires reason; task returns to In Progress; revised output is a new version and prior evidence/history remain immutable | Rejection without reason, overwriting prior output, unauthorized resubmission |
+| OPS-AT-006O | Owner approval boundary | If package requires Owner approval, accepted output moves only to Pending Approval and remains incomplete until separate Owner approval workflow validates exact task, scope and request | Missing/mismatched approval request, reviewer treated as Owner, task completed before approval |
+| OPS-AT-007 | Cross-department handoff | Completed source task, different approved target service, exact scope, verified evidence, acceptance criteria, receiving owner, timezone-aware SLA; recipient accepts/rejects | Same department, unapproved service, missing evidence/SLA, sender impersonates recipient |
+| OPS-AT-008 | SLA and workload reporting | Exact-scope report reconciles task/handoff states, due times, overdue status, owners and audit references | Naive timestamps, cross-scope leakage, forecast represented as actual completion |
+| OPS-AT-009 | Duplicate and retry safety | Replays return prior committed result; same key with changed payload/scope is rejected; unknown write outcomes require reconciliation | Blind retry after ambiguous write; duplicate task, handoff, output or transition |
+| OPS-AT-010 | Failure and recovery | Inject failures before invocation, after invocation, after output review, after lifecycle transition and before final checkpoint; recovery preserves one logical result and audit trail | Silent state advancement, lost audit, duplicate side effect, unsafe automatic replay |
+| OPS-AT-011 | Isolation | Repeat core reads and mutations with a second Business scope and unauthorized principal | Any data, evidence, queue item or action crosses scope or permission boundary |
+| OPS-AT-012 | Evaluation evidence | Run every D01 suite case against isolated fixture executor; persist suite/version, case results, expected checks, output digest, evidence refs, thresholds and warnings | Missing case/check/evidence/metric; evaluation result changes catalogue status or grants execution |
+
+## Required execution profiles
+
+- **Human profile:** test-only Foundation employee/active assignment plus a Human Talent Profile with verified competency evidence, required qualifications/experience and available capacity.
+- **AI-agent profile:** test-only Foundation principal/active assignment plus an Agent Capability Profile with evaluation-backed competencies, exact tool-version evidence and available concurrency.
+- **Reviewer profile:** separate authorized reviewer identity matching the task's designated reviewer policy.
+- **Owner profile:** separate Owner identity for any approval-policy path. Owner is never simulated by the worker or reviewer.
+
+All identities, grants, profiles and evidence used by the harness must be synthetic test fixtures and clearly labelled as such. They must not create production identities, grants or real personnel records.
+
+## Evidence package for every scenario
+
+Record scenario ID and result (passed, failed, blocked, not_run); repository commit, test command, CI run URL and environment; synthetic identity/profile fixture references (never secrets); task, output, handoff and workflow IDs with expected/resulting versions; exact scope and service/task/prompt/tool/evaluation versions; evidence references and content digests (not raw confidential payloads); audit correlation ID and event references; failure injection point and retry/reconciliation outcome; defect, accepted risk, owner and remediation status.
+
+## Exit criteria
+
+D01 is eligible for Owner review only when:
+1. Every required scenario is passed; no required scenario is blocked or not_run.
+2. Both human and AI-agent assignment/execution paths pass using distinct synthetic identities.
+3. All denial, scope-isolation, idempotency, failure and recovery checks pass.
+4. Evaluation thresholds are met with independently verified evidence.
+5. No test or evaluator has promoted a Draft package, issued a Foundation grant or caused an external side effect.
+6. Evidence is reproducible from a documented commit and CI run.
+
+**Owner decision remains separate:** passing this matrix is evidence for review, not automatic catalogue approval, permission activation, deployment, or launch.

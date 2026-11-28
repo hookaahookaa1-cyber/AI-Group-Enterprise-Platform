@@ -238,7 +238,8 @@ class MarketplaceListing:
         if self.status==ListingStatus.PUBLISHED and not all((self.publication_evidence_ref,self.published_at,self.external_listing_ref)):
             raise ValueError("Published listing requires external publication evidence and listing reference")
         if self.publication_mode!="manual": raise ValueError("Marketplace publication remains manual in this release")
-        if self.version<1: raise ValueError("Version must be positive")
+        if self.retention_until < self.captured_at[:10]:
+            raise ValueError("Lead retention deadline cannot predate capture")
 
 
 @dataclass(frozen=True,slots=True)
@@ -268,6 +269,8 @@ class CampaignPerformanceSnapshot:
                 raise ValueError(f"{key} must be a non-negative integer")
         if not isinstance(self.spend,Decimal) or not self.spend.is_finite() or self.spend<0:
             raise ValueError("Spend must be a non-negative Decimal")
+        if self.period_end<self.period_start:
+            raise ValueError("Performance reporting period is invalid")
         if self.clicks>self.impressions or self.leads>self.clicks or self.conversions>self.leads:
             raise ValueError("Campaign funnel metrics cannot exceed the preceding stage")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")

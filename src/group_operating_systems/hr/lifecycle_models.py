@@ -44,6 +44,7 @@ class OnboardingRecord:
     checklist_evidence_refs:tuple[str,...]
     created_by:str
     created_at:str
+    retention_until:str
     status:HRLifecycleStatus=HRLifecycleStatus.DRAFT
     approval_ref:str|None=None
     completion_evidence_refs:tuple[str,...]=()
@@ -52,7 +53,7 @@ class OnboardingRecord:
 
     def __post_init__(self):
         for key in ("onboarding_id","employee_id","planned_start_at","role_assignment_ref",
-                    "manager_employee_ref","identity_evidence_ref","created_by","created_at"):
+                    "manager_employee_ref","identity_evidence_ref","created_by","created_at","retention_until"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope) or self.scope.company_id is not None or self.scope.business_id is not None:
@@ -66,6 +67,7 @@ class OnboardingRecord:
             raise ValueError("Onboarding approval reference is required")
         if self.status==HRLifecycleStatus.COMPLETED and not all((self.completed_at,self.completion_evidence_refs)):
             raise ValueError("Completed onboarding requires evidence and timestamp")
+        if self.retention_until < self.created_at[:10]: raise ValueError("Retention deadline cannot predate record creation")
         if self.version<1: raise ValueError("Version must be positive")
 
 
@@ -89,7 +91,7 @@ class OffboardingRecord:
     version:int=1
 
     def __post_init__(self):
-        for key in ("offboarding_id","employee_id","effective_at","reason_code","initiated_by","created_at"):
+        for key in ("offboarding_id","employee_id","effective_at","reason_code","initiated_by","created_at","retention_until"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope) or self.scope.company_id is not None or self.scope.business_id is not None:
@@ -114,6 +116,7 @@ class TrainingAssignment:
     due_at:str
     assigned_by:str
     created_at:str
+    retention_until:str
     status:TrainingAssignmentStatus=TrainingAssignmentStatus.ASSIGNED
     completion_evidence_refs:tuple[str,...]=()
     completed_at:str|None=None
@@ -122,7 +125,7 @@ class TrainingAssignment:
     version:int=1
 
     def __post_init__(self):
-        for key in ("assignment_id","employee_id","competency_id","course_ref","provider","due_at","assigned_by","created_at"):
+        for key in ("assignment_id","employee_id","competency_id","course_ref","provider","due_at","assigned_by","created_at","retention_until"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope) or self.scope.company_id is not None or self.scope.business_id is not None:
@@ -150,6 +153,7 @@ class PerformanceReviewRecord:
     development_plan_ref:str
     prepared_by:str
     created_at:str
+    retention_until:str
     status:PerformanceReviewStatus=PerformanceReviewStatus.DRAFT
     reviewer_ref:str|None=None
     reviewed_at:str|None=None
@@ -158,7 +162,7 @@ class PerformanceReviewRecord:
 
     def __post_init__(self):
         for key in ("review_id","employee_id","period_start","period_end","findings_summary_ref",
-                    "development_plan_ref","prepared_by","created_at"):
+                    "development_plan_ref","prepared_by","created_at","retention_until"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope) or self.scope.company_id is not None or self.scope.business_id is not None:

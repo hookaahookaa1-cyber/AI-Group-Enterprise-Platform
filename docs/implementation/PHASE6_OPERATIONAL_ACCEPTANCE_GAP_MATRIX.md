@@ -364,3 +364,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - The schedule control operation now requires a reason and idempotency key, stores the trusted actor and request digest, and atomically commits the Business-constrained state update with its action record. Failure to persist the audit record rolls back the schedule state. A key cannot be reused for a different action.
 - Combined D01–D09 acceptance [46198121587](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198121587): **335/335 passed**.
 - Remaining: production-grade durable audit integration, Owner-approved permission catalogue/role/grant setup, production authentication, production scheduler/worker supervision, multi-process concurrency/recovery, monitoring/alerting and operational incident ownership. No production schedule is active; TIA remains paused.
+
+
+## Scoped SLA schedule audit-history read (2026-11-29)
+- PR #347 merged: [scoped schedule control history](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/347).
+- A read-only history command requires the separate `platform.schedule.audit.read` permission and filters by both schedule ID and Business ID. Results are bounded and omit request digests/idempotency keys.
+- Combined D01–D09 acceptance [46198298446](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198298446): **337/337 passed**.
+- Remaining: Foundation permission catalogue/role/grant approval and live integration; production-grade audit storage, retention and tamper-resistance; external monitoring/alerting and production operations. Reference implementation only; TIA remains paused.

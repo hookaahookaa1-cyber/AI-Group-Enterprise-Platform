@@ -292,6 +292,22 @@ The following current-main files were inspected. This records implementation pre
 9. AI prompt/evaluation governance must be connected to actual agent task types, data classifications, model/provider policy and regression datasets.
 10. Existing code/test presence is not sufficient to claim current CI is green or the feature is operational.
 
+## 12.1 Reference implementation increment — service, change, release and reliability records
+
+A D02 provider-neutral reference operations system is being prepared on branch feature/d02-technology-ai-systems-os:
+
+- **Service register:** owner, criticality, data classification, dependencies, runbook, RTO/RPO and Owner-approved activation.
+- **Controlled change:** impact assessment, rollback plan, test evidence, security review, independent review, Owner approval, implementation evidence and independent outcome verification.
+- **Release control:** immutable artifact digest/source commit, exact environment, CI/test evidence, security scan, independent review and Owner approval. Deployment is recorded only from external evidence; this service does not deploy.
+- **Incident lifecycle:** severity, impact, mitigation, recovery and postmortem evidence; incident closure requires recovery and postmortem.
+- **Backup/recovery evidence:** backup object/hash, encryption proof, secret alias (never key material), retention deadline and restore-test evidence.
+- **Security findings:** sourced finding, remediation plan/evidence, separate remediation and verification actors, or explicit Owner risk acceptance.
+- **SLO snapshots:** evidence-backed availability, p95 latency and error rate, with exact service scope and reporting period.
+
+**Prepared but not executed:** final-batch tests cover service activation, change/release approval and evidence, incident recovery/closure, backup restore evidence, independent security remediation verification and SLO reporting. No tests are run during the build programme.
+
+**Limits:** monitoring, CI/CD, cloud deployment, backup storage, key management, vulnerability scanner, incident paging and SLO sources are test ports. No cloud service, production credential, deployment, restore operation or paid provider is activated. The records do not prove production readiness.
+
 ## 13. Implementation backlog (ordered)
 
 | ID | Work item | Priority | Dependency | Acceptance evidence |

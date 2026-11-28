@@ -1555,3 +1555,9 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Notification lifecycle: NEW → ACKNOWLEDGED → RESOLVED, with trusted identity, exact-scope permissions, reason codes, optimistic version checks, idempotency keys and action history. Incident lifecycle operations are permission-gated and preserve incident event history.
 - Combined acceptance [46172888701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46172888701): **295 passed, 0 failures, 0 errors, 0 skipped** across 53 modules.
 - SQLite reference only; no production role membership, personal assignment, delivery provider, worker/scheduler or external notification is active. D01 and Phase 6 remain incomplete; TIA remains paused.
+
+
+### D01 role-queue membership adapter (2026-11-28)
+- Adds an explicit notification queue ID to Foundation role ID mapping adapter backed by the active workforce assignment verifier.
+- Membership is checked against the exact Group, Company and Business scope. Unknown queues and missing mappings fail closed. Synthetic tests cover active membership and scope isolation.
+- No role assignments or grants are created. Production identity and assignment persistence, approved queue mappings, and notification delivery remain outstanding. D01 and Phase 6 remain incomplete; TIA remains paused.

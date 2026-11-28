@@ -148,3 +148,11 @@ D01 is eligible for Owner review only when:
 - Notification lifecycle supports NEW → ACKNOWLEDGED → RESOLVED with trusted identity, exact-scope permissions, reason codes, optimistic versions, idempotency keys and an immutable action ledger. Incident lifecycle application service adds trusted, permission-gated read/acknowledge/mitigate/resolve/close operations; incident registry history records transitions.
 - Combined workflow [46172888701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46172888701): **295 tests passed, 0 failures, 0 errors, 0 skipped** across 53 modules.
 - Reference SQLite only. Role queue has no live staffing/membership source, employee notification delivery is not configured, and no email/Telegram/SMS/push/provider or production worker is enabled. No automatic assignment. D01/Phase 6 operational acceptance remains open.
+
+
+## D01 Foundation-backed role-queue membership — implementation increment
+
+- Adds `FoundationRoleQueueMembershipAdapter`, which resolves a notification queue to an explicitly configured Foundation role ID and delegates membership checks to the active workforce-assignment verifier.
+- Unknown queue IDs, missing mappings, invalid scope and absent employee references fail closed. The adapter requires an exact Business scope and checks the active assignment against the mapped role; it does not infer membership from a job title, persona, HR talent profile or notification recipient string.
+- Synthetic tests cover positive membership, missing assignment, unknown queue and Company/Business isolation. No role assignments are created or changed by this adapter.
+- **Boundary:** this is an adapter contract, not a live workforce directory. Production Foundation assignment persistence, identity binding and approved queue-to-role mappings remain prerequisites; no staffing or role grant has been provisioned.

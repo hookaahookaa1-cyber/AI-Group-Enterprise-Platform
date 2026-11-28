@@ -152,3 +152,12 @@ The Foundation integration test uses a synthetic in-memory Foundation registry; 
 - Claimed/in-flight events and terminal events are excluded from pending age. A malformed or timezone-naive stored timestamp marks the probe unhealthy rather than inventing an age.
 - The metric contains no event IDs, Business IDs or payload data. The reference probe does not choose operational warning/critical age thresholds, send alerts, or monitor an external broker.
 - PR #355: [oldest pending outbox age telemetry](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/355); combined D01–D09 workflow #46199190568: 374 passed, 0 failures, 0 errors, 0 skipped.
+
+
+## Durable worker heartbeat inspection (reference only)
+
+- The runtime stores successful worker-cycle completion metadata in `platform_worker_heartbeats`, keyed by the configured stable consumer/worker ID. The table is in the caller-supplied SQLite database and is included in that database's backup/restore scope.
+- Use `runtime.check_worker_health(now=..., max_age_seconds=...)` with a timezone-aware clock and an explicitly chosen positive finite freshness threshold. A missing record reports `WORKER_NOT_RUN`; a recent completion is healthy; an old completion reports `WORKER_HEARTBEAT_STALE`.
+- A completed cycle increments the cumulative completed-run count and records bounded claimed/acknowledged/retried/dead-letter counts. These counts describe the latest completed cycle, not cumulative totals. A successful empty poll still refreshes the heartbeat.
+- A crash before completion does not refresh the timestamp. This is a durable completion signal, not an external process liveness endpoint, distributed lease, supervisor, restart manager or alert channel. Production operations must supply independent monitoring and process supervision.
+- PR #357: [durable worker heartbeat](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/357); combined D01–D09 workflow #46199508911: 388 passed, 0 failures, 0 errors, 0 skipped.

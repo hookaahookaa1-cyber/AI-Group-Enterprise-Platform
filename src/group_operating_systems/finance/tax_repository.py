@@ -53,7 +53,7 @@ class SQLiteTaxEvidenceRepository:
             d["tax_type"],d["tax_period"],d["rule_reference"],tuple(tuple(x) for x in d["parameters"]),
             d["official_source_ref"],d["source_publisher"],d.get("source_published_at",""),
             d["source_retrieved_at"],d["effective_from"],d.get("effective_to"),d["created_by"],d["created_at"],
-            TaxRuleStatus(d["status"]),d.get("reviewed_by"),d.get("reviewed_at"),d["version"],d.get("approval_ref"))
+            TaxRuleStatus(d["status"]),d.get("reviewed_by"),d.get("reviewed_at"),d["version"],d.get("approval_ref"),context)
 
     def create(self,record:TaxRuleEvidence):
         if not isinstance(record,TaxRuleEvidence) or record.version!=1 or record.status!=TaxRuleStatus.DRAFT:

@@ -133,7 +133,7 @@ class Audit:
 
 
 class Adapter:
-    def __init__(self, tool_id, version="1.0.0", output_contract="OPS.Tool.ops.task.read.Output.v1", error=None):
+    def __init__(self, tool_id, version="1.0.0", output_contract="OPS.Tool.ops.task.read.Output@1.0.0", error=None):
         self.tool_id = tool_id
         self.version = version
         self.output_contract = output_contract
@@ -251,7 +251,7 @@ class GroupToolBrokerTests(unittest.TestCase):
         write_context = execution_context("ops.task.create_draft@1.0.0")
         failing = Adapter(
             "ops.task.create_draft",
-            output_contract="OPS.Tool.ops.task.create_draft.Output.v1",
+            output_contract="OPS.Tool.ops.task.create_draft.Output@1.0.0",
             error=RuntimeError("adapter timeout"),
         )
         broker = GroupToolBroker(

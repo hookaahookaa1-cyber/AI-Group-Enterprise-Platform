@@ -261,3 +261,10 @@ D01 is eligible for Owner review only when:
 - Added table-driven tests for all eight task lifecycle adapter mappings, handoff accept/reject/escalate dispatch, and task/handoff read evidence preservation.
 - Combined D01–D09 acceptance [46178512998](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46178512998): **322 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - Adapter dispatch uses synthetic service doubles. This does not replace production application-service/Broker/provider integration, nor establish production readiness. D01/Phase 6 incomplete; TIA paused.
+
+
+## D01 all-manifest Broker allowlist matrix — verified increment (2026-11-28)
+- PR #329 merged as `26df0c876913c5419c4611965922e80a9e024074`: [all 18 D01 manifests through Group Tool Broker](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/329).
+- Matrix test resolves each of the 18 exact-version D01 manifests to a task definition that explicitly allowlists it, then invokes through GroupToolBroker and verifies exact tool/version/output-contract binding plus per-call authorization and audit.
+- Combined D01–D09 acceptance [46178640740](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46178640740): **323 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- The matrix uses synthetic adapters, authorization and SQLite invocation ledger; it proves reference broker composition/allowlisting, not live Foundation/provider integration, production tool behavior, or approval of Draft catalog entries. D01/Phase 6 remain incomplete; TIA paused.

@@ -14,6 +14,7 @@ from group_operating_systems.catalog.task_binding import TaskEnvelopeCatalogBind
 from group_operating_systems.tasks import TaskExecutionEnvelope, TaskRecord
 from group_operating_systems.tools.broker import (
     GroupToolAccessDenied,
+    GroupToolBrokerError,
     GroupToolBroker,
     GroupToolCallResult,
     GroupToolExecutionContext,

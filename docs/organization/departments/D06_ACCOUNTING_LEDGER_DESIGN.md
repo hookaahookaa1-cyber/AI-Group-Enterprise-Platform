@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Provide a provider-neutral management accounting foundation while the legal entity, accounting basis and initial tax jurisdiction remain undecided. This design is not a statutory accounting opinion or a claim of production operation.
+Provide a provider-neutral management accounting foundation with Egypt (EG) as the Owner-approved default country context. The actual legal entity, accounting basis and tax registrations still require verification. This design is not a statutory accounting opinion or a claim of production operation.
 
 ## Chart of accounts
 
@@ -28,7 +28,9 @@ Provide a provider-neutral management accounting foundation while the legal enti
 
 ## Tax evidence
 
-- No jurisdiction or legal entity is assumed and no default tax rates are loaded.
+- Egypt (EG) is the default country context for Group activities unless explicit cross-border involvement is recorded. This default does not establish a registered Egyptian legal entity or tax registration. No default tax rates are loaded.
+- Cross-border transactions preserve Egypt as the Group default and add the other country as a transaction-specific jurisdiction for qualified review; a foreign counterparty alone does not silently replace the default.
+- Currency, governing law, place of supply, customs, tax applicability and legal entity are separate determinations and must not be inferred from the default country.
 - Each tax-rule record requires exact jurisdiction, verified legal entity and tax-registration references, activity, tax type, tax period, rule reference, structured extracted parameters, official source provenance, publication/retrieval dates and effective period.
 - A qualified independent reviewer must review the evidence. Activation requires explicit Owner approval evidence.
 - The register stores evidence and applicability context; it does not automatically decide tax applicability, calculate a tax liability, submit a return or make a payment.

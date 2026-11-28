@@ -24,7 +24,8 @@ class SQLiteInvoiceRepository:
             UNIQUE(group_id,company_id,business_id,legal_entity_ref,counterparty_ref,invoice_number,kind))""")
         connection.execute("""CREATE TABLE IF NOT EXISTS group_finance_settlements (
             settlement_id TEXT PRIMARY KEY, invoice_id TEXT NOT NULL, group_id TEXT NOT NULL,
-            company_id TEXT, business_id TEXT, status TEXT NOT NULL, version INTEGER NOT NULL,
+            company_id TEXT, business_id TEXT, external_reference TEXT NOT NULL,
+            status TEXT NOT NULL, version INTEGER NOT NULL,
             settlement_json TEXT NOT NULL, UNIQUE(invoice_id,external_reference))""")
 
     @staticmethod
@@ -110,9 +111,9 @@ class SQLiteInvoiceRepository:
         if not isinstance(record,SettlementRecord) or record.version!=1 or record.status!=SettlementStatus.RECORDED:
             raise ValueError("New settlements must start as Recorded version 1")
         try:
-            self.connection.execute("INSERT INTO group_finance_settlements VALUES (?,?,?,?,?,?,?,?)",
+            self.connection.execute("INSERT INTO group_finance_settlements VALUES (?,?,?,?,?,?,?,?,?)",
                 (record.settlement_id,record.invoice_id,record.scope.group_id,record.scope.company_id,
-                 record.scope.business_id,record.status.value,record.version,self._settlement_json(record)))
+                 record.scope.business_id,record.external_reference,record.status.value,record.version,self._settlement_json(record)))
         except sqlite3.IntegrityError as exc: raise InvoiceRecordConflict(record.settlement_id) from exc
         return record
 

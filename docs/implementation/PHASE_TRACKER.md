@@ -1097,3 +1097,10 @@ Latest mobile communications increment: secure Telegram Owner command gateway me
 - Repository evidence reviews were included for D01 Operations, D02 Technology, D03 AI Research, D04 Knowledge, D05 Legal/Governance, D06 Finance and D09 HR. D07 Strategy and D08 Marketing were checked against the current repository tree; no dedicated department operating modules were identified in the inspected paths.
 - These documents are draft specifications only. They do not close Group Operating Systems, Phase 6 or the enterprise readiness gate. Current CI evidence and operational integration must be verified separately.
 - TIA feature expansion and Phase 6 resumption remain paused under the Owner-directed enterprise capability audit hold.
+
+
+## Department task/prompt catalogue progress — 2026-11-28
+
+- Initial task-type and prompt catalogues have been drafted for all nine departments (D01–D09), including required inputs, output expectations, tool categories, authority boundaries and acceptance scenarios.
+- A common task/agent/tool/evaluation package standard and a reconciliation note for Group `TaskRecord`, TIA `AgentTaskEnvelope/AgentTaskResult` and platform `EventEnvelope` have been added.
+- These are design artifacts only. No JSON Schema registry, runtime task-type registry, prompt deployment, tool registration, permission grant or task-schema migration was performed. Exact permission/tool IDs must be resolved against existing catalogs before activation.

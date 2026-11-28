@@ -6,9 +6,10 @@ The D05 reference system manages evidence-backed legal entity records, contract 
 ## Legal entity register
 - Require exact Group/Company/Business scope, jurisdiction, legal name/form, registration number, tax-registration reference and official registry source.
 - Create Draft records only.
+- Apply Egypt (EG) as the Group default country context unless the activity explicitly records cross-border involvement; this does not assert that a legal entity is already registered in Egypt.
 - Independent jurisdiction-qualified verification is required before Verified.
 - Owner approval is required before Active.
-- No country or legal entity is seeded by default.
+- Egypt is the Owner-approved default country context. No legal entity, tax registration, tax rate or statutory obligation is seeded or assumed by default.
 
 ## Contract lifecycle
 - Intake requires an Active legal entity in the same exact scope/jurisdiction and a verified counterparty.

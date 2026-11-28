@@ -79,6 +79,8 @@ class LearningAssessment:
     created_by:str
     created_at:str
     status:LearningStatus=LearningStatus.DRAFT
+    reviewed_by:str|None=None
+    reviewed_at:str|None=None
     approval_ref:str|None=None
     version:int=1
 
@@ -94,6 +96,8 @@ class LearningAssessment:
         if isinstance(self.max_attempts,bool) or not isinstance(self.max_attempts,int) or self.max_attempts<1:
             raise ValueError("max_attempts must be a positive integer")
         object.__setattr__(self,"status",LearningStatus(self.status))
+        if self.status in {LearningStatus.REVIEWED,LearningStatus.PUBLISHED} and not all((self.reviewed_by,self.reviewed_at)):
+            raise ValueError("Reviewed assessment requires independent reviewer")
         if self.status==LearningStatus.PUBLISHED and not self.approval_ref:
             raise ValueError("Published assessment requires Owner approval")
         if self.version<1: raise ValueError("Version must be positive")

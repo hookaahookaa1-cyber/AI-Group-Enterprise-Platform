@@ -78,3 +78,8 @@ class SQLiteOutboxHealthProbe:
             if self.metrics is not None:
                 self.metrics.increment("event_outbox.health_probe_failures",labels={"service":self.service_id})
             return OutboxHealthResult(self.health.snapshot(),0,0,0,None,0.0)
+        except (TypeError, ValueError):
+            self.health.record(self.service_id,HealthState.UNHEALTHY,critical=True,reason_code="OUTBOX_STATE_INVALID")
+            if self.metrics is not None:
+                self.metrics.increment("event_outbox.health_probe_failures",labels={"service":self.service_id})
+            return OutboxHealthResult(self.health.snapshot(),0,0,0,None,0.0)

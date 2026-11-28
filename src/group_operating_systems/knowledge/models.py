@@ -85,6 +85,10 @@ class KnowledgeRecord:
         object.__setattr__(self,"status",KnowledgeStatus(self.status))
         if self.retention_until is not None and (not isinstance(self.retention_until,str) or not self.retention_until.strip()):
             raise ValueError("retention_until must be non-empty when provided")
+        if self.classification in {KnowledgeClassification.CONFIDENTIAL,KnowledgeClassification.RESTRICTED} and not self.audience_refs:
+            raise ValueError("Confidential/Restricted knowledge requires an explicit audience")
+        if self.classification == KnowledgeClassification.RESTRICTED and not self.retention_until:
+            raise ValueError("Restricted knowledge requires a retention deadline")
         if self.status == KnowledgeStatus.PUBLISHED and not all((
             self.reviewed_by,self.reviewed_at,self.approval_ref,self.published_at
         )):

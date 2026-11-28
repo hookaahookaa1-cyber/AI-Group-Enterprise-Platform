@@ -1,8 +1,11 @@
 """D03 research activity jurisdiction context acceptance tests."""
 import sqlite3
 import unittest
+from contextlib import nullcontext
 from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
+from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+from group_operating_systems.research.service import ResearchIntelligenceApplicationService, ResearchServiceError
 from group_operating_systems.research.models import ResearchProject
 from group_operating_systems.research.repository import SQLiteResearchRepository
 
@@ -44,6 +47,69 @@ class ResearchJurisdictionContextTests(unittest.TestCase):
         project=self.project(context)
         with self.assertRaises(JurisdictionContextError):
             project.jurisdiction_context.require_determined()
+
+    def _service_for_jurisdiction(self, reviewer_ok=True):
+        class ContextVerifier:
+            def verify(self, value): return value
+        class Authorizer:
+            def require_scope(self, employee, permission, scope): return None
+        class Qualified:
+            def is_qualified_reviewer(self, employee, *, review_type, scope):
+                return reviewer_ok and employee=="EMP-REVIEWER" and review_type=="jurisdiction_determination"
+        class Approval:
+            def verify_approved_request(self, ref, *, task_id, scope): return ref=="APR-OWNER-"+task_id
+        class Audit:
+            def __init__(self): self.events=[]
+            def record_research_event(self, **event): self.events.append(event)
+        audit=Audit()
+        keys=("source.create","source.review","source.approve","project.create","project.activate",
+            "evidence.capture","evidence.verify","finding.create","finding.review",
+            "report.create","report.review","report.approve","research.read")
+        service=ResearchIntelligenceApplicationService(
+            context_verifier=ContextVerifier(),authorizer=Authorizer(),source_policy_verifier=None,
+            evidence_capture_verifier=None,document_storage_verifier=None,qualified_reviewer=Qualified(),
+            finding_verifier=None,report_verifier=None,approval_verifier=Approval(),
+            repository=self.repo,audit_sink=audit,transaction_context=nullcontext,
+            permission_refs={key:"permission:"+key for key in keys},clock=lambda:"2026-11-28T16:00:00Z")
+        return service,audit
+
+    def _trusted_reviewer(self, employee="EMP-REVIEWER"):
+        return TrustedRequestContext(
+            principal=TrustedPrincipal(principal_id="P-"+employee,employee_id=employee,
+                issuer="https://synthetic.invalid",subject=employee),
+            authenticated_at="2026-11-28T15:00:00Z",authentication_method="synthetic",
+            expires_at=1795860000,session_id="session:"+employee)
+
+    def test_authorized_determination_preserves_facts_and_owner_approval(self):
+        pending=ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG","AE"),connection_type="commissioned research for an activity in both countries",
+            evidence_refs=("owner-request:research-1",))
+        self.repo.create("project",self.project(pending))
+        service,audit=self._service_for_jurisdiction()
+        determined=ActivityJurisdictionContext.cross_border_determined(
+            country_codes=("EG","AE"),connection_type="commissioned research for an activity in both countries",
+            evidence_refs=("owner-request:research-1",),reviewed_by="EMP-REVIEWER",
+            determination_ref="DEC-RESEARCH-1",owner_approval_ref="APR-OWNER-PROJ-1")
+        updated=service.determine_project_jurisdiction(self._trusted_reviewer(),"PROJ-1",
+            determined_context=determined,approval_ref="APR-OWNER-PROJ-1",correlation_id="jurisdiction-1")
+        self.assertEqual(updated.jurisdiction_context,determined)
+        self.assertEqual(updated.version,2)
+        self.assertEqual(audit.events[-1]["action"],"research.jurisdiction_determined")
+        self.assertEqual(self.repo.get("project","PROJ-1").jurisdiction_context,determined)
+
+    def test_determination_rejects_reviewer_identity_spoofing(self):
+        pending=ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG","SA"),connection_type="commissioned research for an activity in both countries",
+            evidence_refs=("owner-request:research-2",))
+        self.repo.create("project",self.project(pending))
+        service,_=self._service_for_jurisdiction()
+        determined=ActivityJurisdictionContext.cross_border_determined(
+            country_codes=("EG","SA"),connection_type="commissioned research for an activity in both countries",
+            evidence_refs=("owner-request:research-2",),reviewed_by="EMP-REVIEWER",
+            determination_ref="DEC-RESEARCH-2",owner_approval_ref="APR-OWNER-PROJ-1")
+        with self.assertRaises(ResearchServiceError):
+            service.determine_project_jurisdiction(self._trusted_reviewer("EMP-OTHER"),"PROJ-1",
+                determined_context=determined,approval_ref="APR-OWNER-PROJ-1",correlation_id="spoof-1")
 
 
 if __name__=="__main__":

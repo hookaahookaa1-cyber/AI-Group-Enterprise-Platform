@@ -71,6 +71,6 @@ class SQLiteBudgetRepository:
 
     def list_for_scope(self,scope:Scope):
         rows=self.connection.execute("""SELECT budget_json FROM group_budget_plans
-            WHERE group_id=? AND company_id IS ? AND business_id IS ? ORDER BY period_start,budget_id""",
+            WHERE group_id=? AND company_id IS ? AND business_id IS ? ORDER BY budget_id""",
             (scope.group_id,scope.company_id,scope.business_id)).fetchall()
         return tuple(self._deserialize(x[0]) for x in rows)

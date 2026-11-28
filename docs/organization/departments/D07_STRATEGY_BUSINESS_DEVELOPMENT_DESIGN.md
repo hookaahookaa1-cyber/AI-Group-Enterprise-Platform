@@ -35,3 +35,7 @@ Market and sector data providers, CRM/partnership systems, market-data licensing
 
 ## Prepared final-batch acceptance
 Objective Owner approval; market-sizing evidence/order; independent review; three distinct department business-case reviews; Owner approvals; opportunity stage gates; duplicate/inconsistent revenue evidence; stage reconciliation; exact Business isolation; and pipeline-versus-realized-revenue reporting. Tests are prepared but not run until the single final enterprise batch.
+
+
+## Jurisdiction context
+Commercial opportunity records carry the shared Group jurisdiction context and default to Egypt (EG). An explicit cross-border opportunity must record Egypt plus the other country/countries, connection type and evidence; advancement remains blocked until review and Owner approval evidence are present.

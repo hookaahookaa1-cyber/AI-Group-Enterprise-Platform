@@ -1,0 +1,131 @@
+"""End-to-end synthetic acceptance for SLA scan → internal review cases."""
+import sqlite3
+import unittest
+from datetime import datetime, timezone
+
+from ai_group_platform.consumer_uow import SQLiteConsumerUnitOfWorkFactory
+from ai_group_platform.events import EventEnvelope, SQLiteEventOutbox
+from ai_group_platform.inbox import SQLiteConsumerInbox
+from ai_group_platform.worker import EventWorker
+from group_foundation.models import Scope
+from group_operating_systems.tasks.sla_models import TaskSLARecord
+from group_operating_systems.tasks.sla_repository import SQLiteSLARepository
+from group_operating_systems.tasks.sla_events import SLA_SCAN_EVENT
+from group_operating_systems.tasks.sla_escalation import (
+    SLAScanEventHandler, SQLiteSLAReviewCaseRepository,
+)
+
+
+class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.scope = Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001")
+        self.sla = SQLiteSLARepository(self.db)
+        self.review = SQLiteSLAReviewCaseRepository(self.db)
+        self.outbox = SQLiteEventOutbox(self.db)
+        self.inbox = SQLiteConsumerInbox(
+            self.db,
+            unit_of_work_factory=SQLiteConsumerUnitOfWorkFactory(
+                self.db,
+                repositories={
+                    "sla_repository": self.sla,
+                    "sla_review_repository": self.review,
+                },
+            ),
+        )
+        self.handler = SLAScanEventHandler(expected_scope=self.scope)
+        self.worker = EventWorker(
+            "d01-sla-review-consumer", self.outbox, self.inbox,
+            {SLA_SCAN_EVENT: self.handler},
+        )
+        self.now = datetime(2026, 11, 28, 16, 0, tzinfo=timezone.utc)
+
+    def tearDown(self):
+        self.db.close()
+
+    def add_sla(self, sla_id, *, due, escalation, status="on_track"):
+        record = TaskSLARecord(
+            sla_id=sla_id, task_id="TASK-" + sla_id, scope=self.scope,
+            service_id="OPS-SVC-001", priority="HIGH",
+            started_at="2026-11-28T10:00:00+00:00",
+            due_at=due, escalation_at=escalation,
+            status=status,
+        )
+        self.sla.create_record(record)
+        self.db.commit()
+
+    def publish_scan(self, *, business_id="BUS-001", payload_business="BUS-001",
+                     event_id="scan-event-1", occurred_at=None):
+        event = EventEnvelope(
+            SLA_SCAN_EVENT, business_id,
+            {"group_id":"GROUP-001","company_id":"COMP-001",
+             "business_id":payload_business,"service_id":"OPS-SVC-001"},
+            "corr-sla-scan", event_id=event_id,
+            occurred_at=occurred_at or self.now,
+        )
+        self.outbox.publish(event, idempotency_key="scan:" + event_id, available_at=event.occurred_at)
+
+    def test_worker_creates_internal_target_review_without_declaring_breach(self):
+        self.add_sla("SLA-001", due="2026-11-28T15:00:00+00:00",
+                     escalation="2026-11-28T17:00:00+00:00")
+        self.publish_scan()
+        result = self.worker.run_once(now=self.now)
+        self.assertEqual(result.acknowledged, 1)
+        cases = self.review.list_open(business_id="BUS-001")
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0].review_type, "TARGET_DUE_REVIEW")
+        self.assertEqual(self.sla.get_record("SLA-001").status.value, "on_track")
+
+    def test_escalation_due_creates_escalation_review_and_replay_is_idempotent(self):
+        self.add_sla("SLA-002", due="2026-11-28T14:00:00+00:00",
+                     escalation="2026-11-28T15:00:00+00:00")
+        self.publish_scan()
+        first = self.worker.run_once(now=self.now)
+        self.assertEqual(first.acknowledged, 1)
+        # A second event for the same scan window cannot create a duplicate case.
+        self.publish_scan(event_id="scan-event-2")
+        second = self.worker.run_once(now=self.now)
+        self.assertEqual(second.acknowledged, 1)
+        cases = self.review.list_open(business_id="BUS-001")
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0].review_type, "ESCALATION_DUE_REVIEW")
+        self.assertEqual(cases[0].source_event_id, "scan-event-1")
+
+    def test_business_scope_mismatch_is_retried_and_no_case_is_created(self):
+        self.add_sla("SLA-003", due="2026-11-28T14:00:00+00:00",
+                     escalation="2026-11-28T15:00:00+00:00")
+        self.publish_scan(business_id="BUS-OTHER", payload_business="BUS-001")
+        result = self.worker.run_once(now=self.now)
+        self.assertEqual(result.retried, 1)
+        self.assertEqual(self.review.list_open(business_id="BUS-001"), ())
+
+    def test_expected_scope_is_enforced(self):
+        self.add_sla("SLA-004", due="2026-11-28T14:00:00+00:00",
+                     escalation="2026-11-28T15:00:00+00:00")
+        other = Scope("GROUP-001", company_id="COMP-001", business_id="BUS-OTHER")
+        worker = EventWorker(
+            "wrong-scope-consumer", self.outbox, self.inbox,
+            {SLA_SCAN_EVENT: SLAScanEventHandler(expected_scope=other)},
+        )
+        self.publish_scan()
+        result = worker.run_once(now=self.now)
+        self.assertEqual(result.retried, 1)
+        self.assertEqual(self.review.list_open(business_id="BUS-001"), ())
+
+    def test_duplicate_event_delivery_does_not_duplicate_case(self):
+        self.add_sla("SLA-005", due="2026-11-28T14:00:00+00:00",
+                     escalation="2026-11-28T15:00:00+00:00")
+        self.publish_scan()
+        first = self.worker.run_once(now=self.now)
+        self.assertEqual(first.acknowledged, 1)
+        # Directly replaying the same event uses the transactional inbox marker.
+        event = self.outbox.get("scan-event-1").envelope
+        processed = self.inbox.process_once(
+            "d01-sla-review-consumer", event, self.handler,
+        )
+        self.assertFalse(processed)
+        self.assertEqual(len(self.review.list_open(business_id="BUS-001")), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

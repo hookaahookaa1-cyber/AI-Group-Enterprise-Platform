@@ -151,3 +151,7 @@ PR #289 and CI workflow [46162065615](https://github.com/hookaahookaa1-cyber/AI-
 
 ## D01 recurring SLA scan event boundary — 2026-11-28
 PR #291 adds a versioned Business-scoped `operations.sla.scan.requested` event contract and a schedule factory that rejects non-Business scope, naive timestamps and intervals below 60 seconds. Synthetic CI workflow [46162692711](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46162692711) passed **269/269** combined enterprise tests. The reference scheduler/outbox can publish the validated event, but no consumer, SLA due-queue invocation, internal escalation-review/incident workflow, pause/resume policy, notification provider or production schedule is connected. Phase 6 remains in progress; no operational readiness or production activation is implied.
+
+
+## D01 SLA scan consumer — implementation increment
+The recurring scan event now has a reference consumer using transactional inbox deduplication and a same-database Unit of Work. It checks exact Business/service scope and creates idempotent internal review cases for target-due or escalation-due SLA records, retaining source event/task/SLA references. It does not mark breaches, create incidents, pause/resume clocks, assign reviewers or notify. Synthetic end-to-end acceptance is being added to the combined D01–D09 suite; no production worker, identity, broker or schedule is active.

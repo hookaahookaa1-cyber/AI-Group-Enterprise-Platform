@@ -81,3 +81,11 @@ D01 is eligible for Owner review only when:
 - CI workflow [46162692711](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46162692711) passed **269/269** combined enterprise tests (0 failures, 0 errors, 0 skipped).
 - The added test proves contract-validated recurring schedule → outbox publication for an exact Business/service scope, idempotent single publication, and disabled-schedule behavior. The factory itself only returns a schedule definition; it does not persist or enable it.
 - Remaining: no event consumer/worker invokes `due_queue`; no internal escalation-review case or incident linkage; no pause/resume clock policy; no notifications; no production schedule/worker/provider. This increment is not D01 operational acceptance.
+
+
+## SLA scan consumer and internal review cases — implementation increment
+- Adds a deterministic event consumer using the existing transactional inbox/Unit of Work boundary. It verifies the event type, exact payload shape, Business ID consistency and optional configured exact scope.
+- Reads due SLA records for the event's exact Business/service scope and creates idempotent internal review cases: `TARGET_DUE_REVIEW` or `ESCALATION_DUE_REVIEW`. A later scan cannot duplicate an existing case for the same SLA/review type.
+- The review case records retain source event ID and the exact task/SLA/service/Business references. Review-case writes and inbox deduplication share one transaction.
+- This does not mark an SLA breached, mutate the task, automatically open an incident, pause/resume the SLA clock, assign a reviewer, or send notifications. It records an internal human-review requirement only.
+- Production consumer identity, durable production database/broker, scheduled worker supervisor and operational incident linkage remain open.

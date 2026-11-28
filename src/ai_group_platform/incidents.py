@@ -143,7 +143,7 @@ class SQLiteIncidentRegistry:
     def open_or_get(
         self, *, business_id: str, service_id: str, fingerprint: str,
         severity: IncidentSeverity, reason_code: str, incident_id: str | None = None,
-        occurred_at: datetime | None = None,
+        occurred_at: datetime | None = None, commit: bool = True,
     ) -> tuple[Incident, bool]:
         for name, value in (("business_id", business_id), ("service_id", service_id)):
             if not isinstance(value, str) or not value.strip() or len(value) > 128:
@@ -157,9 +157,12 @@ class SQLiteIncidentRegistry:
         if not isinstance(identifier, str) or not identifier.strip() or len(identifier) > 128:
             raise ValueError("incident_id must be non-empty text <=128 characters")
         instant = self._timestamp(occurred_at).isoformat()
-        if self.db.in_transaction:
+        if commit and self.db.in_transaction:
             raise RuntimeError("incident creation cannot start inside an active transaction")
-        self.db.execute("BEGIN IMMEDIATE")
+        if not commit and not self.db.in_transaction:
+            raise RuntimeError("commit=False requires a caller-owned transaction")
+        if commit:
+            self.db.execute("BEGIN IMMEDIATE")
         try:
             existing = self.db.execute(
                 """SELECT * FROM platform_incidents WHERE business_id=? AND service_id=?
@@ -167,7 +170,8 @@ class SQLiteIncidentRegistry:
                 (business_id, service_id, fingerprint),
             ).fetchone()
             if existing is not None:
-                self.db.commit()
+                if commit:
+                    self.db.commit()
                 return self._from_row(existing), False
             self.db.execute(
                 """INSERT INTO platform_incidents
@@ -183,10 +187,12 @@ class SQLiteIncidentRegistry:
             row = self.db.execute(
                 "SELECT * FROM platform_incidents WHERE incident_id=?", (identifier,),
             ).fetchone()
-            self.db.commit()
+            if commit:
+                self.db.commit()
             return self._from_row(row), True
         except Exception:
-            self.db.rollback()
+            if commit:
+                self.db.rollback()
             raise
 
     def get(self, incident_id: str, *, business_id: str) -> Incident:

@@ -1,6 +1,5 @@
 """Task and assignment workflow domain contracts."""
 
-from .application import TaskCreationApplicationService, TaskCreationError
 from .contracts import TaskExecutionEnvelope
 from .lifecycle import TaskLifecyclePolicy, TaskTransitionError
 from .models import TaskRecord, TaskTransitionRecord
@@ -24,8 +23,6 @@ __all__ = [
     "SQLiteTaskRepository",
     "TaskAlreadyExists",
     "TaskConcurrencyConflict",
-    "TaskCreationApplicationService",
-    "TaskCreationError",
     "TaskExecutionContractAlreadyExists",
     "TaskExecutionContractNotFound",
     "TaskExecutionContractVersionUnsupported",

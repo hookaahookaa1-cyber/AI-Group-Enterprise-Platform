@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
 class TechStatus(StrEnum):
@@ -80,8 +81,13 @@ class TechnologyServiceRecord:
     status:TechStatus=TechStatus.DRAFT
     approval_ref:str|None=None
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid activity jurisdiction context is required")
+        object.__setattr__(self, "jurisdiction_context", context)
         for key in ("service_id","name","description","owner_ref","criticality","data_classification","runbook_ref","created_by","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")

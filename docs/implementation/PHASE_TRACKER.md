@@ -1150,3 +1150,22 @@ The test counts are the full repository unit-test suite at each relevant merged 
 4. Tool/runtime execution boundary, evidence-backed outputs and task-level evaluation.
 5. Populate and approve the nine departmental catalogues, then test cross-department workflows.
 6. Reassess TIA prerequisites only after enterprise acceptance evidence exists.
+
+
+## Governed task lifecycle and cross-department handoffs — 2026-11-28
+
+Merged increments:
+- PR #219 — governed task lifecycle application service; 746 full-suite tests passed.
+- PR #220 — evidence-backed cross-department handoff workflow; 760 full-suite tests passed.
+
+The lifecycle service covers authorization, assignment eligibility checks, review, approval request verification, completion and audit. The handoff service covers proposed/accepted/rejected/cancelled/escalated handoffs with explicit receiving ownership and SLA controls.
+
+These remain reference implementations. Production identity/session validation, Foundation permission seeding/grants, HR competency/capacity data, approval adapter, evidence verifier, scheduler, durable database and audit integration remain unconfigured.
+
+Next sequence:
+1. Build the governed Human Talent Profile/competency registry and explainable eligibility/capacity matching.
+2. Connect the workforce eligibility resolver to task assignment and enforce capacity reservations.
+3. Add HR-specific access controls, audit, correction and retention handling.
+4. Populate the D01 Operations catalogue and connect its approved task packages to the new lifecycle/handoff services.
+5. Continue department-by-department service/task/tool/prompt/evaluation package implementation.
+6. Demonstrate end-to-end cross-department acceptance before resuming TIA feature expansion.

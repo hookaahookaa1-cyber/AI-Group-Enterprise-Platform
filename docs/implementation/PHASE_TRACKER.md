@@ -1617,3 +1617,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - SLA review claim eligibility now supports active Foundation identity and explicit role assignment in exact Group/Company/Business scope before independent reviewer verification. Suspended identities and wrong roles are rejected without claim state or audit writes.
 - Combined D01–D09 acceptance [46176389122](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176389122): **310 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - Synthetic in-memory test evidence only; production identity and reviewer mappings remain open. D01/Phase 6 incomplete; TIA paused.
+
+
+### Internal notification idempotency request binding (2026-11-28)
+- PR #317 merged as `e7217c445e42f45631a162b3ef6cb71070d6b259`: [notification idempotency keys bound to exact requests](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/317).
+- Notification transition idempotency now binds actor, exact Group/Company/Business scope, target, expected version and reason; changed-request reuse is rejected. Existing SQLite action history is preserved through an additive schema migration.
+- Combined D01–D09 acceptance [46176633827](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176633827): **311 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- Synthetic SQLite acceptance only; production notification delivery and scheduler remain unconfigured. D01/Phase 6 incomplete; TIA paused.

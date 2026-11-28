@@ -77,7 +77,7 @@ class TaskSLAApplicationService:
         trusted=self._trusted(context); record=self.repository.get_record(sla_id)
         self._authorize(trusted,"sla.task.breach",record.scope)
         now=datetime.fromisoformat(self.clock().replace("Z","+00:00"))
-        due=datetime.fromisoformat(record.due_at.replace("Z","+00:00"))
+        due=datetime.fromisoformat(record.due_at.replace("Z","+00:00"))+timedelta(minutes=record.paused_minutes)
         if record.status!=SLAStatus.ON_TRACK or now<due:
             raise SLAServiceError("SLA cannot be marked breached before its target time")
         if not self.evidence_verifier.verify_sla_breach(evidence_ref,task_id=record.task_id,scope=record.scope):
@@ -134,7 +134,7 @@ class TaskSLAApplicationService:
             sum(x.status==SLAStatus.COMPLETED_LATE for x in records),
             sum(x.status==SLAStatus.BREACHED and not x.completed_at for x in records),
             average,tuple(x.sla_id for x in records),self.clock(),
-            sum(x.status==SLAStatus.ON_TRACK and datetime.fromisoformat(x.due_at.replace("Z","+00:00"))<=datetime.fromisoformat(self.clock().replace("Z","+00:00")) for x in records))
+            sum(x.status==SLAStatus.ON_TRACK and datetime.fromisoformat(x.due_at.replace("Z","+00:00"))+timedelta(minutes=x.paused_minutes)<=datetime.fromisoformat(self.clock().replace("Z","+00:00")) for x in records))
         self.audit_sink.record_sla_report_read(principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,scope=scope,service_id=service_id,
             period_start=period_start,period_end=period_end,correlation_id=correlation_id)

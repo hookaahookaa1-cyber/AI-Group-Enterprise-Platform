@@ -1,6 +1,6 @@
 import sqlite3
 import unittest
-from contextlib import nullcontext
+from dataclasses import replace
 
 from group_foundation.models import AssignmentStatus, Scope
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
@@ -196,9 +196,7 @@ class TaskCreationApplicationServiceTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(TaskCreationError, "unassigned Draft"):
             self.service.create_task(trusted_context(), assigned, envelope)
-        completed = TaskExecutionEnvelope(
-            **{**envelope.__dict__, "status": AssignmentStatus.COMPLETED}
-        )
+        completed = replace(envelope, status=AssignmentStatus.COMPLETED)
         with self.assertRaisesRegex(TaskCreationError, "unassigned Draft"):
             self.service.create_task(trusted_context(), task, completed)
 

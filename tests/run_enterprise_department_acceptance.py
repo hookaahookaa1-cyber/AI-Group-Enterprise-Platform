@@ -37,6 +37,9 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_internal_notification_inbox_and_incident_workflow",
     "tests.test_foundation_gated_workforce_assignment",
     "tests.test_platform_worker",
+    "tests.test_platform_probes",
+    "tests.test_platform_scheduler_probe",
+    "tests.test_platform_health",
     # D02 — Technology & AI Systems
     "tests.test_technology_operations_workflows",
     # D03 — AI Research & Technology Intelligence

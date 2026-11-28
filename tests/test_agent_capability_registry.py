@@ -389,6 +389,59 @@ class AgentCapabilityRegistryTests(unittest.TestCase):
         self.assertEqual(authorizer.calls[0][1], "agent.capability.read")
         self.assertEqual(audit.events[0]["action"], "agent_capability_profile_read")
 
+    def test_agent_profile_service_creates_updates_and_audits(self):
+        connection = sqlite3.connect(":memory:")
+        repository = SQLiteAgentCapabilityRepository(connection)
+        authorizer = Authorizer()
+        audit = ProfileAudit()
+        service = AgentCapabilityProfileService(
+            context_verifier=ContextVerifier(),
+            authorizer=authorizer,
+            employee_directory=EmployeeDirectory(),
+            repository=repository,
+            audit_sink=audit,
+            transaction_context=lambda: connection,
+            read_permission_ref="agent.capability.read",
+            write_permission_ref="agent.capability.write",
+        )
+        initial = profile()
+        service.create_profile(trusted_context(), initial, purpose="agent_capability_registration")
+        updated = replace(
+            initial,
+            version=2,
+            supported_locales=("en",),
+            updated_at="2026-11-28T11:00:00+00:00",
+        )
+        service.update_profile(
+            trusted_context(), updated, expected_version=1, purpose="evaluation_refresh",
+        )
+        self.assertEqual(service.get_profile(
+            trusted_context(), "EMP-AGENT-007", purpose="capability_review",
+        ), updated)
+        self.assertEqual([event["action"] for event in audit.events], [
+            "agent_capability_profile_created",
+            "agent_capability_profile_updated",
+            "agent_capability_profile_read",
+        ])
+        self.assertEqual(authorizer.calls[0][1], "agent.capability.write")
+        connection.close()
+
+    def test_agent_profile_service_denies_unauthorized_read(self):
+        service = AgentCapabilityProfileService(
+            context_verifier=ContextVerifier(),
+            authorizer=Authorizer(error=PermissionError("denied")),
+            employee_directory=EmployeeDirectory(),
+            repository=self.repository,
+            audit_sink=ProfileAudit(),
+            transaction_context=lambda: self.connection,
+            read_permission_ref="agent.capability.read",
+            write_permission_ref="agent.capability.write",
+        )
+        with self.assertRaisesRegex(AgentCapabilityProfileServiceError, "Foundation denied"):
+            service.get_profile(
+                trusted_context(), "EMP-AGENT-007", purpose="capability_review",
+            )
+
     def test_composite_assignee_router_uses_foundation_principal_kind(self):
         calls = []
 

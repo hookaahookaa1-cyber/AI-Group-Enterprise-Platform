@@ -196,6 +196,15 @@ class HRLifecycleAcceptanceTests(unittest.TestCase):
             dispute=True,response_evidence_ref="fixture://employee-response/PR-001",correlation_id="c17")
         self.assertEqual(disputed.status,PerformanceReviewStatus.DISPUTED)
 
+    def test_hr_workflow_repository_does_not_leak_between_business_scopes(self):
+        other_scope=Scope("GROUP-001",company_id="COMP-002",business_id="BUS-002")
+        assignment=TrainingAssignment("TRAIN-OTHER","EMP-101",other_scope,"safety",
+            "COURSE-OTHER","Provider","2026-12-10T00:00:00Z","EMP-HR",
+            "2026-11-28T10:00:00Z","2027-11-28")
+        self.records.create("training",assignment)
+        self.assertEqual(self.records.list_for_employee("training","EMP-101",scope=self.scope),())
+        self.assertEqual(self.records.list_for_employee("training","EMP-101",scope=other_scope),(assignment,))
+
     def test_hr_workflow_reads_are_group_scoped_and_purpose_audited(self):
         records=self.service.list_employee_workflows(_actor("EMP-HR","p-hr"),"EMP-102",self.scope,
             record_type="performance_review",purpose="annual_review",correlation_id="c18")

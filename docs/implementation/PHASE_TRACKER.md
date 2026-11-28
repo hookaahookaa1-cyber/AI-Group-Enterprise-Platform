@@ -1481,3 +1481,6 @@ The combined acceptance runner now includes the jurisdiction core, department-re
 
 
 D04 follow-up: LearningAssessment records also carry the Egypt-default activity jurisdiction context, and publishing an assessment is blocked while an explicit cross-border determination is pending. The D04 jurisdiction acceptance module covers KnowledgeRecord, LearningModule, LearningAssessment and LearningPath.
+
+
+D06 follow-up: InvoiceRecord now carries the shared Egypt-default jurisdiction context. Tax calculation and invoice approval block unresolved cross-border invoices. The existing invoice lifecycle acceptance module includes model-default, foreign-jurisdiction rejection and pending cross-border tax-gate cases; it remains queued for the one-shot run.

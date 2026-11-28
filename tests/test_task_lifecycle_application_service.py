@@ -63,11 +63,14 @@ class AssigneeVerifier:
         self.error = error
         self.calls = []
 
-    def resolve_eligible_assignee(self, assignee_ref, *, package, scope):
-        self.calls.append((assignee_ref, package, scope))
+    def resolve_eligible_assignee(self, assignee_ref, *, package, scope, task_id):
+        self.calls.append((assignee_ref, package, scope, task_id))
         if self.error:
             raise self.error
         return self.employee_id
+
+    def release_capacity(self, task_id):
+        return None
 
 
 class AuditSink:

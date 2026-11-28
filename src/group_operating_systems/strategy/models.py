@@ -190,6 +190,9 @@ class BusinessCase:
     finance_review_ref:str|None=None
     legal_review_ref:str|None=None
     operations_review_ref:str|None=None
+    finance_reviewed_by:str|None=None
+    legal_reviewed_by:str|None=None
+    operations_reviewed_by:str|None=None
     status:AssessmentStatus=AssessmentStatus.DRAFT
     owner_approval_ref:str|None=None
     version:int=1
@@ -210,8 +213,15 @@ class BusinessCase:
             if not isinstance(values,tuple) or not values or any(not isinstance(x,str) or not x.strip() for x in values):
                 raise ValueError(f"{key} are required")
         object.__setattr__(self,"status",AssessmentStatus(self.status))
-        if self.status==AssessmentStatus.REVIEWED and not all((self.finance_review_ref,self.legal_review_ref,self.operations_review_ref)):
+        if self.status==AssessmentStatus.REVIEWED and not all((
+            self.finance_review_ref,self.legal_review_ref,self.operations_review_ref,
+            self.finance_reviewed_by,self.legal_reviewed_by,self.operations_reviewed_by
+        )):
             raise ValueError("Business case review requires Finance, Legal and Operations sign-offs")
+        if self.status==AssessmentStatus.REVIEWED and len({
+            self.finance_reviewed_by,self.legal_reviewed_by,self.operations_reviewed_by
+        })!=3:
+            raise ValueError("Finance, Legal and Operations reviews require three distinct reviewers")
         if self.status==AssessmentStatus.APPROVED and not self.owner_approval_ref:
             raise ValueError("Approved business case requires Owner approval")
         if self.version<1: raise ValueError("Version must be positive")

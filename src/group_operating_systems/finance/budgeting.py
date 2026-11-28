@@ -48,8 +48,11 @@ class BudgetPlan:
     status: BudgetStatus = BudgetStatus.DRAFT
     approval_ref: str | None = None
     version: int = 1
+    jurisdiction_context: ActivityJurisdictionContext = field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
+        if not isinstance(self.jurisdiction_context, ActivityJurisdictionContext):
+            raise ValueError("Budget activity jurisdiction context is required")
         for key in ("budget_id","period_start","period_end","currency","created_by","created_at","idempotency_key"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")

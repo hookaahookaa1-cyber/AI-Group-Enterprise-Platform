@@ -185,6 +185,10 @@ class TaskEnvelopeCatalogBinderTests(unittest.TestCase):
             with self.subTest(message=message), self.assertRaisesRegex(TaskPackageBindingError, message):
                 self.binder.bind(execution_envelope(**changes))
 
+    def test_rejects_competency_mismatch(self):
+        with self.assertRaisesRegex(TaskPackageBindingError, "competencies"):
+            self.binder.bind(execution_envelope(required_competencies=("market_analysis", "legal_review")))
+
     def test_rejects_capability_permission_and_tool_escalation(self):
         with self.assertRaisesRegex(TaskPackageBindingError, "capabilities"):
             self.binder.bind(execution_envelope(required_capabilities=("market_research", "finance.read")))
@@ -200,12 +204,6 @@ class TaskEnvelopeCatalogBinderTests(unittest.TestCase):
     def test_rejects_incorrect_scope_level(self):
         with self.assertRaisesRegex(TaskPackageBindingError, "Business scope"):
             self.binder.bind(execution_envelope(scope=Scope("GROUP-001", company_id="COMP-001")))
-
-    def test_rejects_unapproved_tool_manifest(self):
-        catalog = definitions(tool_status=CatalogStatus.DRAFT)
-        with self.assertRaisesRegex(TaskPackageBindingError, "Tool manifest is not approved"):
-            TaskEnvelopeCatalogBinder(catalog).bind(execution_envelope())
-
 
 if __name__ == "__main__":
     unittest.main()

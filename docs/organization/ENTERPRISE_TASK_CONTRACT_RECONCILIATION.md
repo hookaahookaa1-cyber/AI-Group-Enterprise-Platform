@@ -142,3 +142,17 @@ This document does not:
 ## 10. Acceptance gate
 
 The reconciliation is complete when WorkItem, ExecutionRun, TaskDefinition, Result, Review/Approval, Handoff and Event are separately modeled; current schemas have a backward-compatible migration plan; role and Foundation authorization remain authoritative; representative cross-department execution tests pass; and Owner accepts the resulting enterprise task contract.
+
+
+## 11. Proposed schema artifacts
+
+The first proposed machine-readable contracts are:
+- `docs/schemas/proposed/work_item.schema.json`
+- `docs/schemas/proposed/execution_run.schema.json`
+- `docs/schemas/proposed/execution_result.schema.json`
+- `docs/schemas/proposed/task_definition.schema.json`
+- `docs/schemas/proposed/prompt_package.schema.json`
+- `docs/schemas/proposed/tool_manifest.schema.json`
+- `docs/schemas/proposed/evaluation_suite.schema.json`
+
+All seven files passed JSON parsing validation. This is syntax validation only, not full JSON Schema meta-validation, cross-schema reference validation, runtime compatibility or acceptance. The schemas remain proposed until reviewed against current dataclasses, event contracts, Foundation permission records and migrations.

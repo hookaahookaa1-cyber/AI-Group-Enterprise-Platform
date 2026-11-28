@@ -74,7 +74,9 @@ class SQLiteBudgetRepository:
 
     def save(self,plan:BudgetPlan,*,expected_version:int):
         prior=self.get(plan.budget_id)
-        if prior.scope!=plan.scope or prior.created_by!=plan.created_by or prior.idempotency_key!=plan.idempotency_key:
+        if (prior.scope!=plan.scope or prior.created_by!=plan.created_by
+                or prior.idempotency_key!=plan.idempotency_key
+                or prior.jurisdiction_context!=plan.jurisdiction_context):
             raise BudgetConflict("Budget ownership and scope are immutable")
         if prior.status in {BudgetStatus.APPROVED,BudgetStatus.CLOSED}:
             raise BudgetConflict("Approved/closed budgets are immutable; create a controlled revision")

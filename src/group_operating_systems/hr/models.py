@@ -173,6 +173,8 @@ class ExperienceEvidence:
     evidence_refs: tuple[str, ...] = ()
     verified_by: str | None = None
     verified_at: str | None = None
+    review_at: str | None = None
+    expires_at: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "domain_id", _text(self.domain_id, "domain_id"))
@@ -182,11 +184,20 @@ class ExperienceEvidence:
         object.__setattr__(self, "evidence_refs", _refs(self.evidence_refs, "evidence_refs"))
         if self.verified_by is not None:
             object.__setattr__(self, "verified_by", _text(self.verified_by, "verified_by"))
-        object.__setattr__(self, "verified_at", _timestamp(self.verified_at, "verified_at", required=False))
+        for name in ("verified_at", "review_at", "expires_at"):
+            object.__setattr__(self, name, _timestamp(getattr(self, name), name, required=False))
         if self.status == EvidenceStatus.VERIFIED and (
             not self.evidence_refs or not self.verified_by or not self.verified_at
         ):
             raise ValueError("Verified experience requires evidence, verifier and verification time")
+
+    def is_currently_verified(self, *, now: datetime) -> bool:
+        if self.status != EvidenceStatus.VERIFIED:
+            return False
+        for timestamp in (self.review_at, self.expires_at):
+            if timestamp is not None and datetime.fromisoformat(timestamp.replace("Z", "+00:00")) <= now:
+                return False
+        return True
 
 
 @dataclass(frozen=True, slots=True)

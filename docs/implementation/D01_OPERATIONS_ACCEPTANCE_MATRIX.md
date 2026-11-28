@@ -316,3 +316,10 @@ D01 is eligible for Owner review only when:
 - The acceptance path uses the real Foundation AccessController and registry, not a permissive test authorizer. It verifies active permission definitions, role-permission mapping, assignment, Business grant and identity status. A Company-scoped assignment cannot control another Company's schedule; suspended identity is denied. Foundation authorization decisions are recorded in the reference audit repository.
 - Combined D01–D09 acceptance [46198634522](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198634522): **342 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Synthetic identity/registry and SQLite only; no live OIDC integration, production grants, production audit, schedule activation or TIA resumption.
+
+
+## Unified worker readiness — verified increment (2026-11-29)
+- PR #359 merged: [worker health included in unified readiness](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/359).
+- The D01 platform readiness snapshot now includes durable worker heartbeat in addition to outbox and scheduler. No completed worker cycle means `WORKER_NOT_RUN` and readiness is degraded. A recent successful cycle is required before the combined result can be healthy. Heartbeat persistence failure or invalid data fails closed.
+- Combined D01–D09 acceptance [46199688143](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199688143): **388 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Reference SQLite only; no external liveness endpoint, process supervisor, restart manager, alert channel or production runtime. D01/Phase 6 remain incomplete; TIA remains paused.

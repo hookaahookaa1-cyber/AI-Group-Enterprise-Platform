@@ -1313,3 +1313,41 @@ Next:
 2. Demonstrate task create → assign → execute → evidence submit → review → complete/rework.
 3. Validate human/AI workforce and denial/recovery paths.
 4. Obtain Owner approval before D01 package promotion or TIA resumption.
+
+## D01 review orchestration and acceptance gate definition — 2026-11-28
+
+- PR #239 merged: idempotent reviewer-decision orchestration now coordinates evidence-backed output review with task completion, rework, or a required Owner-approval state. It records durable workflow checkpoints and supports reconciliation after either the output decision or task transition commits before the next checkpoint.
+- Full Python 3.12 suite: **860 tests passed, 0 failures, 0 errors** on code commit `a18558104f7914aef59edd25cf12d02c33ce426b`.
+- This closes the previously listed reference-level review orchestration gap. It does **not** demonstrate the complete D01 operating cycle.
+
+### D01 acceptance status
+
+The following capabilities exist as reference implementations and are covered by component-level tests: draft task creation, Foundation-authorized lifecycle transitions and read services, workforce capability registries and assignment routing, exact-version Group Tool Broker, D01 internal adapters, evidence-backed task output, authorized reviewer queue, review-to-lifecycle orchestration, deterministic fixture evaluation, and cross-department handoffs.
+
+The integrated D01 acceptance gate remains **NOT RUN / NOT ACCEPTED**. No claim is made that a human or AI-agent has completed a real integrated task through the full broker and workforce path.
+
+### Required integrated acceptance scenarios
+
+See `docs/implementation/D01_OPERATIONS_ACCEPTANCE_MATRIX.md` for the authoritative scenario matrix. At minimum it must prove:
+1. Exact-scope intake creates a Draft, unassigned task from the approved catalogue package.
+2. Human and AI-agent assignments independently satisfy Foundation identity/role, evidence-backed competency, capability, availability and capacity checks.
+3. Only the active assignee invokes exact-version tools through the Group Tool Broker; unauthorized, cross-scope, stale-version and non-allowlisted calls fail closed.
+4. Tool results and task outputs satisfy strict contracts; output evidence is integrity-verified and bound to the exact task and Business scope.
+5. The designated reviewer sees only eligible pending outputs; self-review and wrong-reviewer decisions are denied.
+6. Acceptance completes the task only after review; rejection returns it to In Progress with a reason; approval-policy tasks stop at Pending Approval until the separate Owner approval workflow completes.
+7. Handoff acceptance/rejection is performed only by the receiving service owner and preserves evidence, SLA, idempotency and history.
+8. Duplicate requests, adapter failure, ambiguous outcomes, checkpoint failure and recovery do not duplicate side effects or silently advance state.
+9. Workload/SLA reporting reflects persisted task and handoff state without confusing forecasts with actual completion.
+
+### Current boundary and next implementation gates
+
+- All D01 service/task/prompt/tool/evaluation catalogue entries remain Draft. No catalogue entry is promoted by tests or evaluation results.
+- Proposed Operations role identifiers are not proof of registered Foundation roles; no Foundation permission grants are seeded or issued.
+- SQLite, evidence verification, audit, identity, approval, evaluation executor and workforce adapters remain local/reference or injected components. No production database, encrypted evidence store, identity provider, reviewer UI, notifications, runtime, deployment or external communication is configured.
+- Deterministic evaluation currently uses isolated fixtures; it is not a production AI-agent sandbox or proof of live agent performance.
+
+Next:
+1. Build and run the integrated D01 reference acceptance harness using the real application services, adapters and broker with explicit test-only Foundation/HR/evidence fixtures; cover human and AI-agent paths plus all denial/recovery scenarios.
+2. Record per-scenario evidence, evaluation results, audit correlation and defects; do not mark the gate accepted until every required scenario passes.
+3. Review the resulting package evidence with the Owner. Catalogue promotion and Foundation grants remain separate explicit Owner decisions.
+4. Only after D01 acceptance, continue the remaining eight department capability builds. Keep TIA feature work paused until the enterprise audit and implementation programme are complete.

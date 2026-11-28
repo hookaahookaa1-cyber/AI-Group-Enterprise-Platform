@@ -1771,3 +1771,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - `PlatformRuntime` now stores per-worker completion metadata in `platform_worker_heartbeats` within the caller-supplied SQLite database. The stable consumer/worker ID scopes the record; atomic upsert preserves completed-run count and aggregate outcome counts. Runtime reconfiguration retains the same store, and a separate freshness probe can inspect the record after database close/reopen.
 - Combined D01–D09 acceptance [46199508911](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199508911): **388 tests passed, 0 failures, 0 errors, 0 skipped**.
 - This records completed `run_once` cycles only. A crash before completion leaves the prior timestamp to age into stale status. It is not a supervisor, distributed lease, process liveness endpoint, restart manager or alert channel. Production database, independent monitoring and supervision remain open; no service activated; TIA remains paused.
+
+
+## Unified worker readiness — verified increment (2026-11-29)
+- PR #359 merged as `dbd21518f35d075a12e9fed2805da33ab4cd3a77`: [include durable worker health in unified readiness](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/359).
+- The unified runtime readiness snapshot now includes outbox, scheduler and durable worker heartbeat. A newly initialized worker with no completed cycle reports `WORKER_NOT_RUN` and keeps combined readiness degraded; a successful cycle followed by a fresh heartbeat allows readiness to become healthy. Heartbeat-store unavailability/invalid state fails closed.
+- Combined D01–D09 acceptance [46199688143](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199688143): **388 tests passed, 0 failures, 0 errors, 0 skipped**.
+- This remains a SQLite/reference readiness check. It does not prove external process liveness or supply supervision, restart, alert delivery or production deployment. Phase 6 remains incomplete; TIA remains paused.

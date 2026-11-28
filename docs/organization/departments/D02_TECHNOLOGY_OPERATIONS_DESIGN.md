@@ -73,3 +73,11 @@ Technology records describe technical services, assets, environments, providers,
 - The heartbeat records successful bounded `run_once` completions, including empty polls. It retains cumulative completed-run count and latest-cycle claimed/acknowledged/retried/dead-letter counts. Runtime worker reconfiguration reuses the same store.
 - PR #357 acceptance: combined D01–D09 workflow #46199508911, 388 passed, 0 failures, 0 errors, 0 skipped.
 - This does not provide an external process liveness endpoint, distributed lease, automatic restart, alert delivery or supervisor. Production database HA, independent monitoring, process supervision and operational recovery remain open.
+
+
+## Unified platform readiness — worker heartbeat included
+
+- The combined runtime readiness snapshot now evaluates outbox backlog, scheduler backlog and durable worker completion freshness. A worker that has not completed any cycle is reported as `WORKER_NOT_RUN`, so startup remains degraded until one successful bounded cycle has been observed.
+- Worker heartbeat read failures or invalid stored state fail closed. The result remains metadata-only and does not expose task content.
+- PR #359 acceptance: combined D01–D09 workflow #46199688143, 388 passed, 0 failures, 0 errors, 0 skipped.
+- The readiness result is not a process liveness guarantee. Independent runtime supervision, restart/drain, alert delivery and production monitoring remain required.

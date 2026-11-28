@@ -161,3 +161,12 @@ The Foundation integration test uses a synthetic in-memory Foundation registry; 
 - A completed cycle increments the cumulative completed-run count and records bounded claimed/acknowledged/retried/dead-letter counts. These counts describe the latest completed cycle, not cumulative totals. A successful empty poll still refreshes the heartbeat.
 - A crash before completion does not refresh the timestamp. This is a durable completion signal, not an external process liveness endpoint, distributed lease, supervisor, restart manager or alert channel. Production operations must supply independent monitoring and process supervision.
 - PR #357: [durable worker heartbeat](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/357); combined D01–D09 workflow #46199508911: 388 passed, 0 failures, 0 errors, 0 skipped.
+
+
+## Combined readiness interpretation — worker included
+
+- `PlatformRuntime.check_all_health(now=..., max_age_seconds=...)` now evaluates outbox, recurring scheduler and the durable worker heartbeat together.
+- A fresh database with no completed worker cycle reports degraded readiness with `WORKER_NOT_RUN`. Run one bounded worker cycle and recheck using a timezone-aware clock; readiness can become healthy only when all three probes are healthy.
+- Heartbeat-store database failure or malformed stored data is reported as unhealthy using bounded reason codes; the probe does not leak exception text or task payloads.
+- This combined check is still an in-process/reference health calculation. It cannot detect a dead process externally. Use independent supervision and monitoring before production activation.
+- PR #359: [unified worker readiness](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/359); combined D01–D09 workflow #46199688143: 388 passed, 0 failures, 0 errors, 0 skipped.

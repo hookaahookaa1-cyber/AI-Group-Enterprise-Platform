@@ -406,3 +406,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - The platform runtime now persists per-worker successful-cycle heartbeat metadata in its caller-supplied SQLite database, keyed by stable worker ID. The dedicated health probe reads the last completion and freshness after database reopen. Aggregate counters only; no task payloads or customer data.
 - Combined D01–D09 acceptance [46199508911](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199508911): **388/388 passed**.
 - This does not prove a process is currently alive: a process that dies retains its previous completion timestamp, which becomes stale. External supervision, independent liveness, production database HA, alert delivery, restart/drain and recovery exercises remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Unified worker readiness — reference acceptance (2026-11-29)
+- PR #359 merged: [worker health included in unified readiness](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/359).
+- The combined readiness snapshot now covers outbox, scheduler and durable worker completion heartbeat. Startup without a completed worker cycle is degraded (`WORKER_NOT_RUN`); a recent successful cycle can clear that condition. Failure to read/validate the heartbeat store is unhealthy.
+- Combined D01–D09 acceptance [46199688143](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199688143): **388/388 passed**.
+- This is not external process liveness or production supervision. Independent runtime monitoring, restart/drain, alerts, durable production database and operational recovery remain open. Phase 6 remains incomplete; TIA remains paused.

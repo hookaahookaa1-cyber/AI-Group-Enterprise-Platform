@@ -7,6 +7,7 @@ import sqlite3
 from decimal import Decimal
 
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
 
 from .models import (
     FinanceControlRecord, FinanceRecordType, FinanceStatus, FinanceTransitionRecord,

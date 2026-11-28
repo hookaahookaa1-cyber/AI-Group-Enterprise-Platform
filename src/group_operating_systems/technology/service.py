@@ -45,9 +45,14 @@ class TechnologyOperationsApplicationService:
         self.authorizer.require_scope(trusted.principal.employee_id,self.permission_refs[key],scope)
 
     def _audit(self,trusted,record,record_type,action,correlation_id):
-        record_id={"service":record.service_id,"change":record.change_id,"release":record.release_id,
-            "incident":record.incident_id,"backup":record.backup_id,
-            "security_finding":record.finding_id,"slo":record.snapshot_id}[record_type]
+        if record_type=="service": record_id=record.service_id
+        elif record_type=="change": record_id=record.change_id
+        elif record_type=="release": record_id=record.release_id
+        elif record_type=="incident": record_id=record.incident_id
+        elif record_type=="backup": record_id=record.backup_id
+        elif record_type=="security_finding": record_id=record.finding_id
+        elif record_type=="slo": record_id=record.snapshot_id
+        else: raise ValueError("Unknown technology record type")
         status=getattr(record,"status",None)
         self.audit_sink.record_technology_event(principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,scope=record.scope,record_type=record_type,

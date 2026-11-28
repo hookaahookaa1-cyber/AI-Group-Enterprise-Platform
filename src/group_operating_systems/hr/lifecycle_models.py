@@ -68,7 +68,6 @@ class OnboardingRecord:
         if self.status==HRLifecycleStatus.COMPLETED and not all((self.completed_at,self.completion_evidence_refs)):
             raise ValueError("Completed onboarding requires evidence and timestamp")
         if self.retention_until < self.created_at[:10]: raise ValueError("Retention deadline cannot predate record creation")
-        if self.retention_until < self.created_at[:10]: raise ValueError("Retention deadline cannot predate record creation")
         if self.version<1: raise ValueError("Version must be positive")
 
 
@@ -81,6 +80,7 @@ class OffboardingRecord:
     reason_code:str
     initiated_by:str
     created_at:str
+    retention_until:str
     status:HRLifecycleStatus=HRLifecycleStatus.DRAFT
     approval_ref:str|None=None
     legal_hold_ref:str|None=None

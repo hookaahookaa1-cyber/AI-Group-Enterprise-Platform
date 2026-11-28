@@ -3,6 +3,7 @@
 import sqlite3
 import unittest
 from decimal import Decimal
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 from group_foundation.models import Scope
 from group_operating_systems.finance import (
@@ -140,6 +141,32 @@ class FinanceControlTests(unittest.TestCase):
         )
         with self.assertRaises(FinanceOwnershipChangeRejected):
             self.repository.save(changed_amount, expected_version=1)
+
+    def test_pending_cross_border_commitment_cannot_be_approved_and_context_is_persisted(self):
+        pending_context = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "AE"),
+            connection_type="cross-border supplier commitment",
+            evidence_refs=("supplier-contract:CTR-XB",),
+        )
+        record = FinanceControlRecord(
+            record_id="FIN-XB", scope=self.scope,
+            record_type=FinanceRecordType.COMMITMENT_REQUEST,
+            description="Cross-border supplier commitment",
+            amount=Decimal("100"), currency="AED", created_by="EMP-003",
+            category="professional_services", jurisdiction_context=pending_context,
+        )
+        self.repository.create(record)
+        restored = self.repository.get("FIN-XB")
+        self.assertEqual(restored.jurisdiction_context, pending_context)
+        pending = FinanceControlPolicy.submit_for_approval(
+            restored, actor_id="EMP-003", occurred_at="2026-11-28T10:00:00Z",
+            approval_request_id="APR-XB", evidence_refs=("EVD-XB",),
+        )
+        with self.assertRaisesRegex(FinanceTransitionError, "Cross-border jurisdiction review"):
+            FinanceControlPolicy.record_approval(
+                pending, actor_id="EMP-001", occurred_at="2026-11-28T11:00:00Z",
+                approval_request_id="APR-XB", approval_verified=True,
+            )
 
 
 if __name__ == "__main__":

@@ -3,6 +3,7 @@ from __future__ import annotations
 import json, sqlite3
 from decimal import Decimal
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
 from .budgeting import BudgetLine, BudgetPlan, BudgetStatus
 
 
@@ -28,16 +29,30 @@ class SQLiteBudgetRepository:
             "lines":[{"line_id":x.line_id,"category":x.category,"cost_center_ref":x.cost_center_ref,
                 "budget_amount":str(x.budget_amount),"remaining_forecast":str(x.remaining_forecast)} for x in plan.lines],
             "created_by":plan.created_by,"created_at":plan.created_at,"idempotency_key":plan.idempotency_key,
-            "status":plan.status.value,"approval_ref":plan.approval_ref,"version":plan.version},
+            "status":plan.status.value,"approval_ref":plan.approval_ref,"version":plan.version,
+            "jurisdiction_context":{"cross_border":plan.jurisdiction_context.cross_border,
+                "country_codes":list(plan.jurisdiction_context.country_codes),
+                "connection_type":plan.jurisdiction_context.connection_type,
+                "evidence_refs":list(plan.jurisdiction_context.evidence_refs),
+                "review_status":plan.jurisdiction_context.review_status.value,
+                "reviewed_by":plan.jurisdiction_context.reviewed_by,
+                "determination_ref":plan.jurisdiction_context.determination_ref,
+                "owner_approval_ref":plan.jurisdiction_context.owner_approval_ref}},
             sort_keys=True,separators=(",",":"))
 
     @staticmethod
     def _deserialize(raw):
         d=json.loads(raw); s=d["scope"]
+        jc=d.get("jurisdiction_context")
+        context=ActivityJurisdictionContext() if jc is None else ActivityJurisdictionContext(
+            cross_border=jc["cross_border"],country_codes=tuple(jc["country_codes"]),
+            connection_type=jc.get("connection_type"),evidence_refs=tuple(jc.get("evidence_refs",())),
+            review_status=CrossBorderReviewStatus(jc["review_status"]),reviewed_by=jc.get("reviewed_by"),
+            determination_ref=jc.get("determination_ref"),owner_approval_ref=jc.get("owner_approval_ref"))
         return BudgetPlan(d["budget_id"],Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id")),
             d["period_start"],d["period_end"],d["currency"],
             tuple(BudgetLine(x["line_id"],x["category"],x["cost_center_ref"],Decimal(x["budget_amount"]),Decimal(x["remaining_forecast"])) for x in d["lines"]),
-            d["created_by"],d["created_at"],d["idempotency_key"],BudgetStatus(d["status"]),d.get("approval_ref"),d["version"])
+            d["created_by"],d["created_at"],d["idempotency_key"],BudgetStatus(d["status"]),d.get("approval_ref"),d["version"],context)
 
     def create(self, plan: BudgetPlan):
         if not isinstance(plan,BudgetPlan) or plan.version!=1 or plan.status!=BudgetStatus.DRAFT:
@@ -59,7 +74,9 @@ class SQLiteBudgetRepository:
 
     def save(self,plan:BudgetPlan,*,expected_version:int):
         prior=self.get(plan.budget_id)
-        if prior.scope!=plan.scope or prior.created_by!=plan.created_by or prior.idempotency_key!=plan.idempotency_key:
+        if (prior.scope!=plan.scope or prior.created_by!=plan.created_by
+                or prior.idempotency_key!=plan.idempotency_key
+                or prior.jurisdiction_context!=plan.jurisdiction_context):
             raise BudgetConflict("Budget ownership and scope are immutable")
         if prior.status in {BudgetStatus.APPROVED,BudgetStatus.CLOSED}:
             raise BudgetConflict("Approved/closed budgets are immutable; create a controlled revision")

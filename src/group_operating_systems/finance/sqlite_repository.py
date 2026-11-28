@@ -7,6 +7,7 @@ import sqlite3
 from decimal import Decimal
 
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
 
 from .models import (
     FinanceControlRecord, FinanceRecordType, FinanceStatus, FinanceTransitionRecord,
@@ -79,6 +80,16 @@ class SQLiteFinanceRepository:
             "created_at": record.created_at,
             "version": record.version,
             "cost_center_ref": record.cost_center_ref,
+            "jurisdiction_context": {
+                "cross_border": record.jurisdiction_context.cross_border,
+                "country_codes": list(record.jurisdiction_context.country_codes),
+                "connection_type": record.jurisdiction_context.connection_type,
+                "evidence_refs": list(record.jurisdiction_context.evidence_refs),
+                "review_status": record.jurisdiction_context.review_status.value,
+                "reviewed_by": record.jurisdiction_context.reviewed_by,
+                "determination_ref": record.jurisdiction_context.determination_ref,
+                "owner_approval_ref": record.jurisdiction_context.owner_approval_ref,
+            },
             "history": [
                 {
                     "record_id": item.record_id,
@@ -110,6 +121,13 @@ class SQLiteFinanceRepository:
             )
             for item in data.get("history", [])
         )
+        jc = data.get("jurisdiction_context")
+        jurisdiction_context = ActivityJurisdictionContext() if jc is None else ActivityJurisdictionContext(
+            cross_border=jc["cross_border"], country_codes=tuple(jc["country_codes"]),
+            connection_type=jc.get("connection_type"), evidence_refs=tuple(jc.get("evidence_refs", ())),
+            review_status=CrossBorderReviewStatus(jc["review_status"]), reviewed_by=jc.get("reviewed_by"),
+            determination_ref=jc.get("determination_ref"), owner_approval_ref=jc.get("owner_approval_ref"),
+        )
         return FinanceControlRecord(
             record_id=data["record_id"],
             scope=Scope(
@@ -133,6 +151,7 @@ class SQLiteFinanceRepository:
             version=data["version"],
             history=history,
             cost_center_ref=data.get("cost_center_ref"),
+            jurisdiction_context=jurisdiction_context,
         )
 
     def create(self, record: FinanceControlRecord) -> FinanceControlRecord:
@@ -177,6 +196,7 @@ class SQLiteFinanceRepository:
             and existing.created_by == record.created_by
             and existing.category == record.category
             and existing.cost_center_ref == record.cost_center_ref
+            and existing.jurisdiction_context == record.jurisdiction_context
         )
         if not immutable:
             raise FinanceOwnershipChangeRejected("Finance scope and original financial terms are immutable")

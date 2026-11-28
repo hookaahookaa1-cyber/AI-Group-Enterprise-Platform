@@ -1,7 +1,8 @@
 """Scoped budget plans and variance calculations; no payment execution."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
@@ -47,8 +48,11 @@ class BudgetPlan:
     status: BudgetStatus = BudgetStatus.DRAFT
     approval_ref: str | None = None
     version: int = 1
+    jurisdiction_context: ActivityJurisdictionContext = field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
+        if not isinstance(self.jurisdiction_context, ActivityJurisdictionContext):
+            raise ValueError("Budget activity jurisdiction context is required")
         for key in ("budget_id","period_start","period_end","currency","created_by","created_at","idempotency_key"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
@@ -102,7 +106,8 @@ def build_budget_snapshot(plan: BudgetPlan, records: tuple[FinanceControlRecord,
     for line in plan.lines:
         totals[(line.category,line.cost_center_ref)]=[Decimal("0"),Decimal("0")]
     for record in records:
-        if record.scope != plan.scope or record.currency != plan.currency: continue
+        if (record.scope != plan.scope or record.currency != plan.currency
+                or record.jurisdiction_context != plan.jurisdiction_context): continue
         record_start = record.period_start or (record.created_at[:10] if record.created_at else "")
         record_end = record.period_end or record_start
         if not record_start or record_end < plan.period_start or record_start > plan.period_end:

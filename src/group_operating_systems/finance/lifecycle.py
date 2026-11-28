@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from group_operating_systems.jurisdiction import JurisdictionContextError
 
 from .models import (
     FinanceControlRecord, FinanceRecordType, FinanceStatus, FinanceTransitionRecord,
@@ -55,6 +56,10 @@ class FinanceControlPolicy:
             raise FinanceTransitionError("Only pending finance requests can be approved")
         if not isinstance(approval_verified, bool) or not approval_verified:
             raise FinanceTransitionError("A separately verified Foundation approval is required")
+        try:
+            record.jurisdiction_context.require_determined()
+        except JurisdictionContextError as exc:
+            raise FinanceTransitionError("Cross-border jurisdiction review must be completed before finance approval") from exc
         if approval_request_id != record.approval_request_id:
             raise FinanceTransitionError("Approval reference does not match the submitted request")
         if not isinstance(actor_id, str) or not actor_id.strip():

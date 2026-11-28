@@ -68,6 +68,7 @@ class OnboardingRecord:
         if self.status==HRLifecycleStatus.COMPLETED and not all((self.completed_at,self.completion_evidence_refs)):
             raise ValueError("Completed onboarding requires evidence and timestamp")
         if self.retention_until < self.created_at[:10]: raise ValueError("Retention deadline cannot predate record creation")
+        if self.retention_until < self.created_at[:10]: raise ValueError("Retention deadline cannot predate record creation")
         if self.version<1: raise ValueError("Version must be positive")
 
 
@@ -102,6 +103,7 @@ class OffboardingRecord:
         if self.status==HRLifecycleStatus.COMPLETED and not all((self.asset_return_evidence_ref,
             self.access_revocation_ref,self.role_revocation_ref,self.session_invalidation_ref,self.completed_at)):
             raise ValueError("Completed offboarding requires all access/asset closure evidence")
+        if self.retention_until < self.created_at[:10]: raise ValueError("Retention deadline cannot predate record creation")
         if self.version<1: raise ValueError("Version must be positive")
 
 
@@ -137,6 +139,7 @@ class TrainingAssignment:
             raise ValueError("Completed training requires evidence and completion time")
         if self.status==TrainingAssignmentStatus.VERIFIED and not self.verified_by:
             raise ValueError("Verified training requires independent verifier")
+        if self.retention_until < self.created_at[:10]: raise ValueError("Retention deadline cannot predate record creation")
         if self.version<1: raise ValueError("Version must be positive")
 
 
@@ -177,4 +180,5 @@ class PerformanceReviewRecord:
             raise ValueError("Reviewed performance requires an independent reviewer")
         if self.status==PerformanceReviewStatus.DISPUTED and not self.employee_response_ref:
             raise ValueError("Disputed review requires employee response evidence")
+        if self.retention_until < self.created_at[:10]: raise ValueError("Retention deadline cannot predate record creation")
         if self.version<1: raise ValueError("Version must be positive")

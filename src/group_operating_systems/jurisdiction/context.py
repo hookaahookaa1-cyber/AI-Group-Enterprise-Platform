@@ -127,6 +127,35 @@ class ActivityJurisdictionContext:
                 "Cross-border legal/tax determination is pending; jurisdiction-sensitive activation is blocked"
             )
 
+    def to_dict(self) -> dict[str, object]:
+        """Return a JSON-safe representation for durable repository storage."""
+        return {
+            "cross_border": self.cross_border,
+            "country_codes": list(self.country_codes),
+            "connection_type": self.connection_type,
+            "evidence_refs": list(self.evidence_refs),
+            "review_status": self.review_status.value,
+            "reviewed_by": self.reviewed_by,
+            "determination_ref": self.determination_ref,
+            "owner_approval_ref": self.owner_approval_ref,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, object] | None) -> "ActivityJurisdictionContext":
+        """Restore a stored context, defaulting legacy records to Egypt."""
+        if data is None:
+            return cls.egypt_default()
+        return cls(
+            cross_border=bool(data.get("cross_border", False)),
+            country_codes=tuple(data.get("country_codes", (DEFAULT_COUNTRY_CODE,))),
+            connection_type=data.get("connection_type"),
+            evidence_refs=tuple(data.get("evidence_refs", ())),
+            review_status=CrossBorderReviewStatus(data.get("review_status", CrossBorderReviewStatus.NOT_APPLICABLE.value)),
+            reviewed_by=data.get("reviewed_by"),
+            determination_ref=data.get("determination_ref"),
+            owner_approval_ref=data.get("owner_approval_ref"),
+        )
+
     def allows_jurisdiction(self, jurisdiction_code: str) -> bool:
         if not isinstance(jurisdiction_code, str) or not re.fullmatch(r"[A-Z]{2}", jurisdiction_code):
             return False

@@ -94,8 +94,13 @@ class ContractRecord:
     signed_at:str|None=None
     execution_recorded_at:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext):
+            raise ValueError("Contract activity jurisdiction context is required")
+        if not self.jurisdiction_context.allows_jurisdiction(self.jurisdiction_code):
+            raise JurisdictionContextError("Contract jurisdiction must be included in its explicit activity context")
         for key in ("contract_id","legal_entity_ref","counterparty_ref","contract_type","jurisdiction_code",
                     "title","source_document_ref","prepared_by","created_at"):
             value=getattr(self,key)

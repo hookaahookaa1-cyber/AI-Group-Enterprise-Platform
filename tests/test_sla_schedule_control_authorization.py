@@ -112,6 +112,7 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.service.set_schedule_enabled(
                 self.request, "", "BUS-1", enabled=True,
+                reason_code="INVALID", idempotency_key="invalid-schedule",
             )
         with self.assertRaises(ValueError):
             self.service.set_schedule_enabled(

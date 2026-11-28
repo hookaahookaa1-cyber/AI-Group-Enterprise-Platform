@@ -15,7 +15,7 @@
     "task_instructions",
     "input_contract_ref",
     "output_contract_ref",
-    "tool_allowlist",
+    "tool_manifest_allowlist",
     "permission_refs",
     "evidence_policy",
     "security_policy",

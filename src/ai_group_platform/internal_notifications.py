@@ -1,6 +1,8 @@
 """Internal, Business-scoped notification inbox and governed acknowledgement."""
 from __future__ import annotations
 
+import hashlib
+import json
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -75,8 +77,16 @@ class SQLiteInternalNotificationInbox:
             reason_code TEXT NOT NULL,
             occurred_at TEXT NOT NULL,
             resulting_version INTEGER NOT NULL,
+            request_digest TEXT,
             UNIQUE(notification_id,idempotency_key)
         )""")
+        action_columns = {row[1] for row in self.db.execute(
+            "PRAGMA table_info(platform_internal_notification_actions)"
+        ).fetchall()}
+        if "request_digest" not in action_columns:
+            self.db.execute(
+                "ALTER TABLE platform_internal_notification_actions ADD COLUMN request_digest TEXT"
+            )
 
     @staticmethod
     def _from_row(row):
@@ -212,6 +222,16 @@ class InternalNotificationService:
         instant=datetime.fromisoformat(self.clock().replace("Z","+00:00"))
         if instant.tzinfo is None or instant.utcoffset() is None:
             raise ValueError("Notification clock must be timezone-aware")
+        request_digest = hashlib.sha256(json.dumps({
+            "notification_id": notification_id,
+            "business_id": scope.business_id,
+            "group_id": scope.group_id,
+            "company_id": scope.company_id,
+            "actor_employee_id": trusted.principal.employee_id,
+            "target": target.value,
+            "expected_version": expected_version,
+            "reason_code": reason_code,
+        }, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         if self.db.in_transaction: raise RuntimeError("Notification transition owns its transaction")
         self.db.execute("BEGIN IMMEDIATE")
         try:
@@ -224,11 +244,23 @@ class InternalNotificationService:
                 allowed=self.role_membership_verifier.is_member(
                     trusted.principal.employee_id,current.recipient_ref,scope)
             if not allowed: raise NotificationError("Actor is not an eligible recipient")
-            prior=self.db.execute("""SELECT resulting_version FROM platform_internal_notification_actions
-                WHERE notification_id=? AND idempotency_key=?""",(notification_id,idempotency_key)).fetchone()
+            prior=self.db.execute("""SELECT actor_employee_id,action,reason_code,
+                    resulting_version,request_digest
+                FROM platform_internal_notification_actions
+                WHERE notification_id=? AND idempotency_key=?""",
+                (notification_id,idempotency_key)).fetchone()
             if prior is not None:
+                same_legacy_request = (
+                    prior[4] is None
+                    and prior[0] == trusted.principal.employee_id
+                    and prior[1] == target.value
+                    and prior[2] == reason_code
+                    and prior[3] == expected_version + 1
+                )
+                if prior[4] != request_digest and not same_legacy_request:
+                    raise NotificationError("Idempotency key was reused with a different request")
                 result=self.inbox.get(notification_id,business_id=scope.business_id)
-                if result.version!=prior[0]: raise NotificationError("Idempotent result has since advanced")
+                if result.version!=prior[3]: raise NotificationError("Idempotent result has since advanced")
                 self.db.commit(); return result
             if current.version!=expected_version:
                 raise NotificationError("Stale notification version")
@@ -247,9 +279,10 @@ class InternalNotificationService:
                 (target.value,instant.astimezone(timezone.utc).isoformat(),acknowledged,resolved,
                  resolution,updated_version,notification_id,current.version))
             self.db.execute("""INSERT INTO platform_internal_notification_actions
-                (notification_id,idempotency_key,actor_employee_id,action,reason_code,occurred_at,resulting_version)
-                VALUES (?,?,?,?,?,?,?)""",(notification_id,idempotency_key,employee,target.value,
-                reason_code,instant.astimezone(timezone.utc).isoformat(),updated_version))
+                (notification_id,idempotency_key,actor_employee_id,action,reason_code,occurred_at,
+                 resulting_version,request_digest)
+                VALUES (?,?,?,?,?,?,?,?)""",(notification_id,idempotency_key,employee,target.value,
+                reason_code,instant.astimezone(timezone.utc).isoformat(),updated_version,request_digest))
             result=self.inbox.get(notification_id,business_id=scope.business_id)
             self.db.commit(); return result
         except Exception:

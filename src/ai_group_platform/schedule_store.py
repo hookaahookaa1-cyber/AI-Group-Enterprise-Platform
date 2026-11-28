@@ -89,7 +89,8 @@ class SQLiteRecurringScheduleStore:
             "misfire_policy,enabled,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (schedule.schedule_id, schedule.business_id, schedule.event_type, payload_json,
              schedule.correlation_id, schedule.schema_version, schedule.interval_seconds,
-             self._iso(schedule.next_run_at), schedule.misfire_policy.value,\n             1 if enabled else 0, self._iso(created_at)),
+             self._iso(schedule.next_run_at), schedule.misfire_policy.value,
+             1 if enabled else 0, self._iso(created_at)),
         )
         self.db.commit()
 

@@ -90,6 +90,7 @@ class TaskExecutionEnvelope:
     priority: str
     input_contract_ref: str
     inputs: Mapping[str, Any]
+    required_competencies: tuple[str, ...]
     required_capabilities: tuple[str, ...]
     required_permission_refs: tuple[str, ...]
     allowed_tool_refs: tuple[str, ...]
@@ -134,7 +135,7 @@ class TaskExecutionEnvelope:
                 raise TypeError("output must be a mapping when provided")
             object.__setattr__(self, "output", _freeze_json(self.output, "output"))
 
-        for field_name in ("required_capabilities", "required_permission_refs", "acceptance_criteria"):
+        for field_name in ("required_competencies", "required_capabilities", "required_permission_refs", "acceptance_criteria"):
             object.__setattr__(self, field_name, _unique_texts(getattr(self, field_name), field_name, allow_empty=False))
 
         for field_name in ("allowed_tool_refs", "evidence_refs", "dependencies"):

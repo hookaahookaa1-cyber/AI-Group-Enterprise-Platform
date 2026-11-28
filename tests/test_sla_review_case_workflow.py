@@ -2,12 +2,20 @@ import sqlite3
 import unittest
 from contextlib import nullcontext
 
-from group_foundation.models import Scope
+from group_foundation.models import (
+    Assignment as FoundationAssignment,
+    AssignmentStatus as FoundationAssignmentStatus,
+    Business, Company, Employee, Group, IdentityStatus, JobRole,
+    PrincipalIdentity, Scope,
+)
+from group_foundation.repository import InMemoryRegistryRepository
+from group_foundation.workforce_identity import FoundationActiveWorkforceAssignmentVerifier
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.tasks.sla_escalation import SQLiteSLAReviewCaseRepository
 from group_operating_systems.tasks.sla_review_workflow import (
     SLAReviewCaseWorkflowService, SQLiteSLAReviewWorkflowRepository,
     SLAReviewWorkflowError, SLAReviewWorkflowConflict,
+    FoundationGatedSLAReviewerVerifier,
 )
 
 
@@ -61,12 +69,33 @@ class SLAReviewCaseWorkflowTests(unittest.TestCase):
         )
         self.authorizer = Authorizer()
         self.reviewer = ReviewerVerifier()
+        self.foundation_registry = InMemoryRegistryRepository()
+        self.foundation_registry.add_group(Group("GROUP-001", "AI Group"))
+        self.foundation_registry.add_company(Company("COMP-001", "GROUP-001", "Operating Company"))
+        self.foundation_registry.add_business(Business("BUS-001", "GROUP-001", "COMP-001", "Operations"))
+        self.foundation_registry.add_employee(Employee("EMP-REVIEWER", "SLA reviewer"))
+        self.foundation_registry.add_role(JobRole("ROLE-OPS-REVIEW", "Operations SLA reviewer", "D01"))
+        self.foundation_registry.add_identity(PrincipalIdentity(
+            "IDENTITY-REVIEWER", "EMP-REVIEWER", "human", IdentityStatus.ACTIVE,
+        ))
+        self.foundation_registry.add_assignment(FoundationAssignment(
+            "ASSIGN-REVIEWER", "EMP-REVIEWER", "ROLE-OPS-REVIEW", self.scope,
+            FoundationAssignmentStatus.ASSIGNED,
+        ))
+        self.foundation_assignment_verifier = FoundationActiveWorkforceAssignmentVerifier(
+            self.foundation_registry,
+        )
+        self.gated_reviewer = FoundationGatedSLAReviewerVerifier(
+            foundation_assignment_verifier=self.foundation_assignment_verifier,
+            independence_verifier=self.reviewer,
+            allowed_role_ids=("ROLE-OPS-REVIEW",),
+        )
         self.evidence = EvidenceVerifier()
         self.audit = Audit()
         self.now = "2026-11-28T10:00:00+00:00"
         self.service = SLAReviewCaseWorkflowService(
             context_verifier=ContextVerifier(), authorizer=self.authorizer,
-            reviewer_verifier=self.reviewer, evidence_verifier=self.evidence,
+            reviewer_verifier=self.gated_reviewer, evidence_verifier=self.evidence,
             case_repository=self.cases, workflow_repository=self.workflows,
             audit_sink=self.audit, transaction_context=lambda: self.db,
             permission_refs={"claim":"operations.sla.review.claim",
@@ -105,6 +134,28 @@ class SLAReviewCaseWorkflowTests(unittest.TestCase):
                                idempotency_key="claim-bad", correlation_id="corr")
         self.assertEqual(self.audit.events, [])
         self.assertEqual(self.authorizer.calls[0][2], self.scope)
+
+
+    def test_suspended_foundation_reviewer_cannot_claim_sla_review_case(self):
+        self.foundation_registry.identities["IDENTITY-REVIEWER"] = PrincipalIdentity(
+            "IDENTITY-REVIEWER", "EMP-REVIEWER", "human", IdentityStatus.SUSPENDED,
+        )
+        with self.assertRaisesRegex(SLAReviewWorkflowError, "not independently eligible"):
+            self.service.claim(actor(), self.case.case_id, expected_version=1,
+                               idempotency_key="claim-suspended", correlation_id="corr")
+        self.assertIsNone(self.workflows.get(self.case.case_id))
+        self.assertEqual(self.audit.events, [])
+
+    def test_reviewer_without_explicit_foundation_role_cannot_claim(self):
+        self.foundation_registry.assignments["ASSIGN-REVIEWER"] = FoundationAssignment(
+            "ASSIGN-REVIEWER", "EMP-REVIEWER", "ROLE-OTHER", self.scope,
+            FoundationAssignmentStatus.ASSIGNED,
+        )
+        with self.assertRaisesRegex(SLAReviewWorkflowError, "not independently eligible"):
+            self.service.claim(actor(), self.case.case_id, expected_version=1,
+                               idempotency_key="claim-wrong-role", correlation_id="corr")
+        self.assertIsNone(self.workflows.get(self.case.case_id))
+        self.assertEqual(self.audit.events, [])
 
     def test_evidence_failure_and_stale_version_do_not_disposition_case(self):
         claimed = self.service.claim(actor(), self.case.case_id, expected_version=1,

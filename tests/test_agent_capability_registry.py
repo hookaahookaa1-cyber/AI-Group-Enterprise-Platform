@@ -394,12 +394,17 @@ class AgentCapabilityRegistryTests(unittest.TestCase):
 
         class KindResolver:
             def resolve_kind(self, principal_ref):
-                return "ai_agent" if principal_ref.startswith("principal:agent") else "human"
+                if principal_ref.startswith("principal:agent"):
+                    return "ai_agent"
+                if principal_ref.startswith("principal:human"):
+                    return "human"
+                return "unknown"
+
+        connection_ref = self.connection
 
         class FakeVerifier:
             def __init__(self):
-                self.connection = self.connection_ref
-            connection_ref = self.connection
+                self.connection = connection_ref
 
             def resolve_eligible_assignee(self, assignee_ref, *, package, scope, task_id):
                 calls.append(("agent" if assignee_ref.startswith("principal:agent") else "human", task_id))

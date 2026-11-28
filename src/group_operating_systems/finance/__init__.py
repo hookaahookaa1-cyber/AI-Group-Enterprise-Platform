@@ -31,3 +31,17 @@ __all__ += [
     "SQLiteAccountingRepository", "AccountingServiceError",
     "SQLiteAccountingApplicationService",
 ]
+
+from .budgeting import (
+    BudgetLine, BudgetPlan, BudgetSnapshot, BudgetStatus, BudgetVarianceLine,
+    build_budget_snapshot,
+)
+from .budget_repository import (
+    BudgetConflict, BudgetNotFound, SQLiteBudgetRepository,
+)
+
+__all__ += [
+    "BudgetLine", "BudgetPlan", "BudgetSnapshot", "BudgetStatus",
+    "BudgetVarianceLine", "build_budget_snapshot", "BudgetConflict",
+    "BudgetNotFound", "SQLiteBudgetRepository",
+]

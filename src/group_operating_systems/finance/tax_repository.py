@@ -42,6 +42,12 @@ class SQLiteTaxEvidenceRepository:
     @staticmethod
     def _deserialize(raw):
         d=json.loads(raw); s=d["scope"]
+        jc=d.get("jurisdiction_context")
+        context=ActivityJurisdictionContext() if jc is None else ActivityJurisdictionContext(
+            cross_border=jc["cross_border"],country_codes=tuple(jc["country_codes"]),
+            connection_type=jc.get("connection_type"),evidence_refs=tuple(jc.get("evidence_refs",())),
+            review_status=CrossBorderReviewStatus(jc["review_status"]),reviewed_by=jc.get("reviewed_by"),
+            determination_ref=jc.get("determination_ref"),owner_approval_ref=jc.get("owner_approval_ref"))
         return TaxRuleEvidence(d["rule_id"],Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id")),
             d["jurisdiction_code"],d["legal_entity_ref"],d["tax_registration_ref"],d["activity_code"],
             d["tax_type"],d["tax_period"],d["rule_reference"],tuple(tuple(x) for x in d["parameters"]),

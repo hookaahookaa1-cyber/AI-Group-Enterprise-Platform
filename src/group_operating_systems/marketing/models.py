@@ -232,8 +232,8 @@ class MarketplaceListing:
         object.__setattr__(self,"status",ListingStatus(self.status))
         if self.status==ListingStatus.READY_FOR_OWNER and not all((self.review_ref,self.owner_approval_ref)):
             raise ValueError("Ready listing requires review and Owner approval")
-        if self.status==ListingStatus.PUBLISHED and not all((self.publication_evidence_ref,self.published_at)):
-            raise ValueError("Published listing requires external publication evidence")
+        if self.status==ListingStatus.PUBLISHED and not all((self.publication_evidence_ref,self.published_at,self.external_listing_ref)):
+            raise ValueError("Published listing requires external publication evidence and listing reference")
         if self.publication_mode!="manual": raise ValueError("Marketplace publication remains manual in this release")
         if self.version<1: raise ValueError("Version must be positive")
 
@@ -267,8 +267,13 @@ class CampaignPerformanceSnapshot:
             raise ValueError("Spend must be a non-negative Decimal")
         if self.clicks>self.impressions or self.leads>self.clicks or self.conversions>self.leads:
             raise ValueError("Campaign funnel metrics cannot exceed the preceding stage")
-        if not isinstance(self.source_evidence_refs,tuple) or not self.source_evidence_refs:
+        if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if len(self.currency)!=3 or not self.currency.isalpha() or self.currency.upper()!=self.currency:
+            raise ValueError("Currency must be three-letter uppercase code")
+        if not isinstance(self.source_evidence_refs,tuple) or not self.source_evidence_refs or any(not isinstance(x,str) or not x.strip() for x in self.source_evidence_refs):
             raise ValueError("Performance metrics require source evidence")
+        if not isinstance(self.snapshot_id,str) or not self.snapshot_id.strip() or self.version<1:
+            raise ValueError("Performance snapshot identity and version are required")
 
 
 class LeadStatus(StrEnum):

@@ -176,8 +176,10 @@ class SQLiteKnowledgeRepository:
 
     def save(self, record: KnowledgeRecord, *, expected_version: int) -> KnowledgeRecord:
         existing = self.get(record.record_id)
-        if existing.scope != record.scope or existing.owner_id != record.owner_id:
-            raise KnowledgeOwnershipChangeRejected("Knowledge scope and owner are immutable")
+        immutable=("scope","owner_id","title","category","summary","source_refs","evidence_refs",
+            "tags","classification","audience_refs","document_refs","retention_until","created_at")
+        if any(getattr(existing,name)!=getattr(record,name) for name in immutable):
+            raise KnowledgeOwnershipChangeRejected("Knowledge scope, owner, content, source and classification are immutable; create a new record for revisions")
         if isinstance(expected_version, bool) or not isinstance(expected_version, int) or expected_version < 1:
             raise ValueError("expected_version must be a positive integer")
         if record.version != expected_version + 1:

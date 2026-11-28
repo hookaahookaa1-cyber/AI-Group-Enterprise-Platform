@@ -80,6 +80,16 @@ class SQLiteFinanceRepository:
             "created_at": record.created_at,
             "version": record.version,
             "cost_center_ref": record.cost_center_ref,
+            "jurisdiction_context": {
+                "cross_border": record.jurisdiction_context.cross_border,
+                "country_codes": list(record.jurisdiction_context.country_codes),
+                "connection_type": record.jurisdiction_context.connection_type,
+                "evidence_refs": list(record.jurisdiction_context.evidence_refs),
+                "review_status": record.jurisdiction_context.review_status.value,
+                "reviewed_by": record.jurisdiction_context.reviewed_by,
+                "determination_ref": record.jurisdiction_context.determination_ref,
+                "owner_approval_ref": record.jurisdiction_context.owner_approval_ref,
+            },
             "history": [
                 {
                     "record_id": item.record_id,

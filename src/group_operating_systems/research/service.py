@@ -114,11 +114,11 @@ class ResearchIntelligenceApplicationService:
         return saved
 
     def activate_project(self,context,project_id,*,approval_ref,correlation_id):
+        trusted=self._trusted(context); project=self.repository.get("project",project_id)
         try:
-            record.jurisdiction_context.require_determined()
+            project.jurisdiction_context.require_determined()
         except ValueError as exc:
             raise ResearchServiceError(str(exc)) from exc
-        trusted=self._trusted(context); project=self.repository.get("project",project_id)
         self._authorize(trusted,"project.activate",project.scope)
         if project.status!=ResearchStatus.DRAFT:
             raise ResearchServiceError("Only Draft research projects may be activated")

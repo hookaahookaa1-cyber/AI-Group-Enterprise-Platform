@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
 class KnowledgeClassification(StrEnum):
@@ -58,8 +59,13 @@ class KnowledgeRecord:
     approval_ref: str | None = None
     published_at: str | None = None
     history: tuple[KnowledgeTransitionRecord, ...] = field(default_factory=tuple)
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self) -> None:
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid knowledge jurisdiction context is required")
+        object.__setattr__(self, "jurisdiction_context", context)
         for name in ("record_id", "title", "category", "owner_id"):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():

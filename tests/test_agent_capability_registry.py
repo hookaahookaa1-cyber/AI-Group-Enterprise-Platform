@@ -493,8 +493,10 @@ class AgentCapabilityRegistryTests(unittest.TestCase):
             clock=lambda: NOW,
         )
 
+        connection_ref = self.connection
+
         class HumanVerifier:
-            connection = self.connection
+            connection = connection_ref
 
             def resolve_eligible_assignee(self, assignee_ref, *, package, scope, task_id):
                 raise AssertionError("AI-agent principal must not use human HR profile")

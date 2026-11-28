@@ -67,8 +67,13 @@ class SLAScanReferenceRuntime:
         }
         if schedule.event_type != SLA_SCAN_EVENT or schedule.business_id != self.scope.business_id:
             raise ValueError("SLA schedule must target this exact Business and event contract")
+        if schedule.interval_seconds < 60:
+            raise ValueError("SLA scan interval must be at least 60 seconds")
         if any(payload.get(key) != value for key, value in expected.items()):
             raise ValueError("SLA schedule payload does not match the runtime scope")
+        service_id = payload.get("service_id")
+        if not isinstance(service_id, str) or not service_id.strip():
+            raise ValueError("SLA schedule requires a non-empty service_id")
         self.scheduler.create(schedule, enabled=False)
 
 

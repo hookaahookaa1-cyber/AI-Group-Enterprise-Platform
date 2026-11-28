@@ -136,7 +136,14 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
             interval_seconds=300, first_run_at=self.now,
             correlation_id="corr-full-path",
         )
-        runtime.scheduler.create(schedule)
+        runtime.register_schedule(schedule)
+        self.assertEqual(runtime.scheduler.tick(now=self.now).events_published, 0)
+        enabled = self.db.execute(
+            "SELECT enabled FROM platform_recurring_schedules WHERE schedule_id=?",
+            (schedule.schedule_id,),
+        ).fetchone()[0]
+        self.assertEqual(enabled, 0)
+        self.assertTrue(runtime.scheduler.set_enabled(schedule.schedule_id, True))
 
         tick = runtime.scheduler.tick(now=self.now)
         self.assertEqual(tick.events_published, 1)
@@ -171,12 +178,15 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
         )
         runtime.sla_repository.create_record(record)
         self.db.commit()
-        runtime.scheduler.create(build_sla_scan_schedule(
+        recovery_schedule = build_sla_scan_schedule(
             schedule_id="sla-scan:BUS-001:RECOVERY",
             scope=self.scope, service_id="OPS-SVC-001",
             interval_seconds=300, first_run_at=self.now,
             correlation_id="corr-sla-recovery",
-        ))
+        )
+        runtime.register_schedule(recovery_schedule)
+        self.assertEqual(runtime.scheduler.tick(now=self.now).events_published, 0)
+        runtime.scheduler.set_enabled(recovery_schedule.schedule_id, True)
         self.assertEqual(runtime.scheduler.tick(now=self.now).events_published, 1)
 
         self.db.execute("""

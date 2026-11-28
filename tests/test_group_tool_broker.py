@@ -69,6 +69,7 @@ def execution_context(tool_ref="ops.task.read@1.0.0", task_type="intake_triage")
         workflow_ref=task_definition.workflow_ref,
         output_contract_ref=task_definition.output_contract_ref,
         acceptance_criteria=task_definition.acceptance_criteria,
+        reviewer_ref=task_definition.reviewer_ref,
         idempotency_key="idem:task-group-tool",
         correlation_id="corr:task-group-tool",
         created_at="2026-11-28T09:00:00+00:00",

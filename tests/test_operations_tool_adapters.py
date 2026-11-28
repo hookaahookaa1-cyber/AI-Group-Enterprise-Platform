@@ -55,12 +55,13 @@ def execution_context():
         input_contract_ref="OPS.Intake.Request@1.0.0",
         inputs={"request": "test"},
         required_competencies=("workflow_triage", "service_ownership", "risk_assessment"),
-        required_capabilities=("task.read", "task.create", "service.catalog.read"),
-        required_permission_refs=("group.task.read", "group.task.create", "group.service_catalog.read"),
-        allowed_tool_refs=("ops.task.read@1.0.0", "ops.task.create_draft@1.0.0", "ops.service_catalog.read@1.0.0"),
+        required_capabilities=TASKS[0].required_capabilities,
+        required_permission_refs=TASKS[0].required_permission_refs,
+        allowed_tool_refs=TASKS[0].allowed_tool_refs,
         workflow_ref="OPS-WF-INTAKE@1.0.0",
         output_contract_ref="OPS.Intake.Triage@1.0.0",
-        acceptance_criteria=("Requester objective is explicit",),
+        acceptance_criteria=TASKS[0].acceptance_criteria,
+        reviewer_ref=TASKS[0].reviewer_ref,
         idempotency_key="idem:parent",
         correlation_id="corr:parent",
         created_at="2026-11-28T09:00:00+00:00",
@@ -295,6 +296,74 @@ class OperationsToolAdapterTests(unittest.TestCase):
                 idempotency_key="idem:output-other",
                 execution_context=current,
             ))
+
+
+    def test_read_only_operations_adapter_executes_through_group_tool_broker(self):
+        import sqlite3
+        from group_operating_systems.catalog.task_binding import TaskEnvelopeCatalogBinder
+        from group_operating_systems.tools.broker import (
+            GroupToolBroker,
+            SQLiteGroupToolInvocationLedger,
+        )
+
+        class ContextVerifier:
+            def verify(inner, context):
+                return context
+
+        class Authorizer:
+            def __init__(inner):
+                inner.calls = []
+
+            def require_scope(inner, actor_id, permission, scope):
+                inner.calls.append((actor_id, permission, scope))
+
+        class Audit:
+            def __init__(inner):
+                inner.events = []
+
+            async def record_attempt(inner, **event):
+                inner.events.append(event)
+
+        connection = sqlite3.connect(":memory:")
+        self.addCleanup(connection.close)
+        authorizer = Authorizer()
+        audit = Audit()
+        adapters = build_operations_tool_adapters(self.catalog, self.services)
+        broker = GroupToolBroker(
+            package_binder=TaskEnvelopeCatalogBinder(self.catalog),
+            context_verifier=ContextVerifier(),
+            authorizer=authorizer,
+            contract_validator=OperationsToolContractValidator(tuple(self.catalog.tools.values())),
+            adapters=adapters,
+            invocation_ledger=SQLiteGroupToolInvocationLedger(connection),
+            audit_sink=audit,
+        )
+
+        current = execution_context()
+        result = asyncio.run(broker.invoke(
+            current,
+            "ops.service_catalog.read@1.0.0",
+            {},
+            idempotency_key="idem:broker-operations-read",
+        ))
+
+        self.assertEqual(result.tool_id, "ops.service_catalog.read")
+        self.assertEqual(result.tool_version, "1.0.0")
+        self.assertEqual(result.payload, {"services": [], "tasks": []})
+        self.assertEqual(len(authorizer.calls), 1)
+        self.assertEqual(authorizer.calls[0][0], "EMP-OPS-AGENT")
+        self.assertEqual(authorizer.calls[0][2], current.task.scope)
+        self.assertEqual([event["outcome"] for event in audit.events], ["started", "completed"])
+
+        replay = asyncio.run(broker.invoke(
+            current,
+            "ops.service_catalog.read@1.0.0",
+            {},
+            idempotency_key="idem:broker-operations-read",
+        ))
+        self.assertEqual(replay, result)
+        self.assertEqual(len(audit.events), 3)
+        self.assertEqual(audit.events[-1]["outcome"], "idempotent_replay")
 
     def test_report_adapter_returns_workload_and_sla_metrics(self):
         result = self.invoke("ops.report.read", {})

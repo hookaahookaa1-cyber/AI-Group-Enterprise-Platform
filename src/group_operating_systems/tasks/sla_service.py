@@ -6,7 +6,7 @@ from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
 from .sla_models import SLAProfile,TaskSLARecord,SLAReport,SLAStatus
-from .sla_repository import SQLiteSLARepository
+from .sla_repository import SQLiteSLARepository,SLARecordNotFound
 
 
 class SLAServiceError(RuntimeError): pass
@@ -56,7 +56,10 @@ class TaskSLAApplicationService:
 
     def start_task(self,context,*,sla_id,task_id,service_id,priority,scope,correlation_id):
         trusted=self._trusted(context); self._authorize(trusted,"sla.task.start",scope)
-        profile=self.repository.get_profile(scope,service_id,priority)
+        try:
+            profile=self.repository.get_profile(scope,service_id,priority)
+        except SLARecordNotFound as exc:
+            raise SLAServiceError("No approved SLA profile exists for this service, priority and scope") from exc
         if not self.task_verifier.verify_active_task(task_id,service_id=service_id,scope=scope):
             raise SLAServiceError("Task is not active in the requested service/scope")
         now=datetime.fromisoformat(self.clock().replace("Z","+00:00"))

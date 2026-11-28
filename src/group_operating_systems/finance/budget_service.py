@@ -67,6 +67,10 @@ class BudgetApplicationService:
             raise BudgetServiceError("Budget preparer cannot approve their own budget")
         if plan.status!=BudgetStatus.PENDING_APPROVAL or plan.version!=expected_version or plan.approval_ref!=approval_request_id:
             raise BudgetServiceError("Budget is not the expected pending approval")
+        try:
+            plan.jurisdiction_context.require_determined()
+        except JurisdictionContextError as exc:
+            raise BudgetServiceError("Cross-border jurisdiction review must be completed before budget approval") from exc
         if not self.approval_verifier.verify_approved_request(approval_request_id,task_id=budget_id,scope=plan.scope):
             raise BudgetServiceError("Foundation approval evidence is not verified")
         approved=replace(plan,status=BudgetStatus.APPROVED,version=plan.version+1)

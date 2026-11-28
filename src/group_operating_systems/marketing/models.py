@@ -238,8 +238,6 @@ class MarketplaceListing:
         if self.status==ListingStatus.PUBLISHED and not all((self.publication_evidence_ref,self.published_at,self.external_listing_ref)):
             raise ValueError("Published listing requires external publication evidence and listing reference")
         if self.publication_mode!="manual": raise ValueError("Marketplace publication remains manual in this release")
-        if self.retention_until < self.captured_at[:10]:
-            raise ValueError("Lead retention deadline cannot predate capture")
 
 
 @dataclass(frozen=True,slots=True)
@@ -314,3 +312,5 @@ class MarketingLeadRecord:
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
         object.__setattr__(self,"status",LeadStatus(self.status))
         if self.version<1: raise ValueError("Version must be positive")
+        if self.retention_until < self.captured_at[:10]:
+            raise ValueError("Lead retention deadline cannot predate capture")

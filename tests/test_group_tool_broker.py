@@ -289,5 +289,41 @@ class GroupToolBrokerTests(unittest.TestCase):
         self.assertEqual(result.payload["status"], "ok")
 
 
+    def test_invalid_write_result_contract_requires_reconciliation_and_blocks_replay(self):
+        write_context = execution_context("ops.task.create_draft@1.0.0")
+        invalid = Adapter(
+            "ops.task.create_draft",
+            output_contract="OPS.Tool.ops.task.read.Output@1.0.0",
+        )
+        broker = GroupToolBroker(
+            package_binder=TaskEnvelopeCatalogBinder(approved_catalog()),
+            context_verifier=ContextVerifier(),
+            authorizer=Authorizer(),
+            contract_validator=Validator(),
+            adapters={"ops.task.create_draft@1.0.0": invalid},
+            invocation_ledger=self.ledger,
+            audit_sink=self.audit,
+        )
+        payload = {
+            "task_type": "intake_triage", "task_type_version": "1.0.0",
+            "title": "Synthetic draft", "objective": "Test output contract binding",
+            "inputs": {"request": "test"}, "priority": "normal",
+        }
+        with self.assertRaisesRegex(GroupToolBrokerError, "output contract"):
+            self.invoke(
+                broker=broker, context=write_context, payload=payload,
+                key="idem:invalid-write-output",
+                tool="ops.task.create_draft@1.0.0",
+            )
+        with self.assertRaises(GroupToolReconciliationRequired):
+            self.invoke(
+                broker=broker, context=write_context, payload=payload,
+                key="idem:invalid-write-output",
+                tool="ops.task.create_draft@1.0.0",
+            )
+        self.assertEqual(len(invalid.calls), 1)
+        self.assertEqual(self.audit.events[-1]["outcome"], "outcome_unknown")
+
+
 if __name__ == "__main__":
     unittest.main()

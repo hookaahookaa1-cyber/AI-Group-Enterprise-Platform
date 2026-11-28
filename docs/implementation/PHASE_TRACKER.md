@@ -1684,3 +1684,11 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Verified the failure rolls back both the review-case write and the consumer inbox marker; the outbox event is retried; after removing the injected fault, retry acknowledges and creates exactly one review case and one inbox marker.
 - Combined D01–D09 acceptance [46195985553](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46195985553): **326 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - SQLite failure-injection evidence only. It does not establish production broker/DB recovery, process supervision, live Foundation integration or production alerting. D01 and Phase 6 remain incomplete; TIA remains paused.
+
+ 
+## D01 SLA scan schedule activation guard — verified increment (2026-11-28)
+- PR #335 merged as `35d67b4ad9af948646896aa833e2a6dab855f2ef`: [disabled-by-default SLA scan registration](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/335).
+- The recurring schedule store/scheduler now accepts an explicit enabled state while preserving the existing generic scheduler default for backward compatibility.
+- `SLAScanReferenceRuntime.register_schedule()` validates the exact Business scope and SLA scan event payload, then persists the schedule disabled. The integrated acceptance proves no scan is emitted until an explicit enable action occurs.
+- Combined D01–D09 acceptance [46196240044](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46196240044): **326 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- Explicit enablement was exercised only in synthetic tests. No production schedule was enabled or activated. Production authorization for schedule activation, scheduler/worker supervision, durable production services and Phase 6 operational acceptance remain outstanding; TIA remains paused.

@@ -347,3 +347,11 @@ D01 is eligible for Owner review only when:
 - End-to-end test verifies initial credential authentication/session creation, actual Foundation AccessController authorization, execution through the real D01 service-catalog adapter, and denial after session revocation before adapter execution or invocation-ledger claim.
 - Combined D01–D09 acceptance [46200888843](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200888843): **390 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Test credential verifier and in-memory Foundation repository only; production OIDC, session persistence and provider deployment remain unconfigured.
+
+
+## Durable metadata-only Group Tool audit — verified increment (2026-11-29)
+- PR #369 merged as `fc86b03a6b75b5a768ce1d02524d8c67349df257`: [Group Tool audit sink](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/369).
+- Added `SQLiteGroupToolAuditSink` with append-only records for principal/employee/task/correlation, exact scope, tool ref, idempotency key, SHA-256 payload digest, outcome, approval reference and UTC timestamp. The schema deliberately excludes raw payloads and credential material.
+- Foundation-authenticated Broker acceptance verifies started/completed audit rows and verifies revoked-session denial creates no new invocation-ledger or audit event.
+- Combined D01–D09 acceptance [46201083450](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201083450): **390 tests passed, 0 failures, 0 errors, 0 skipped**.
+- SQLite reference only; production retention, tamper resistance, durable external archival and approved audit readers remain open.

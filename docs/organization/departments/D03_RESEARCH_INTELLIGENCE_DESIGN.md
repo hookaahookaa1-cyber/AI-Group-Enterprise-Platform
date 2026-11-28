@@ -33,3 +33,13 @@ Web/source retrieval, paid databases, market data, government/company registries
 
 ## Prepared final-batch acceptance
 Source policy review and Owner approval; project source allowlist; evidence provenance/hash/object integrity; independent verification; high-confidence corroboration; finding review; report evidence integrity; Owner approval; exact scope; and audited reads. Tests are prepared but not run until the single final enterprise batch.
+
+
+## Research activity jurisdiction boundary
+The ActivityJurisdictionContext belongs to the research project/activity, not to each source record. The project's descriptive market/geography, a source's publisher country, source URL/domain, publication location, retrieval location, currency, or document-storage region does not independently establish cross-border legal activity.
+
+- Research projects default to Egypt (EG) unless the actual commissioned/relevant activity explicitly involves Egypt and another country.
+- Explicit cross-border activity facts and evidence are recorded on the project and must be determined before activation.
+- Evidence, findings and reports inherit their activity context through the project relationship; their source-country/provenance metadata remains separate.
+- The current D03 implementation persists the project context and blocks activation while cross-border determination is pending. A D03-specific authorized determination operation remains an open implementation gap; do not bypass the block by editing persisted records.
+- No legal/tax obligation, entity registration, source permission or data-transfer compliance is inferred from this context.

@@ -107,6 +107,14 @@ class SQLiteAccountingRepository:
             account=self.get_account(line.account_id)
             if account.scope != journal.scope or not account.active or not account.postable:
                 raise LedgerInvariantError("Journal account is inactive, non-postable or outside exact scope")
+        if journal.reversal_of:
+            original = self.get_journal(journal.reversal_of)
+            if original.status != JournalStatus.POSTED or original.scope != journal.scope or original.currency != journal.currency:
+                raise LedgerInvariantError("A reversal must reference a posted journal in the same scope and currency")
+            expected = tuple(sorted(((line.account_id, line.credit, line.debit, line.description, line.cost_center_ref, line.project_ref) for line in original.lines), key=lambda item: (item[0], str(item[1]), str(item[2]), item[3])))
+            actual = tuple(sorted(((line.account_id, line.debit, line.credit, line.description, line.cost_center_ref, line.project_ref) for line in journal.lines), key=lambda item: (item[0], str(item[1]), str(item[2]), item[3])))
+            if expected != actual:
+                raise LedgerInvariantError("Reversal lines must exactly negate the original journal")
         try:
             self.connection.execute("INSERT INTO group_ledger_journals VALUES (?,?,?,?,?,?,?,?,?)",
                 (journal.journal_id,journal.scope.group_id,journal.scope.company_id,journal.scope.business_id,

@@ -29,7 +29,15 @@ class SQLiteBudgetRepository:
             "lines":[{"line_id":x.line_id,"category":x.category,"cost_center_ref":x.cost_center_ref,
                 "budget_amount":str(x.budget_amount),"remaining_forecast":str(x.remaining_forecast)} for x in plan.lines],
             "created_by":plan.created_by,"created_at":plan.created_at,"idempotency_key":plan.idempotency_key,
-            "status":plan.status.value,"approval_ref":plan.approval_ref,"version":plan.version},
+            "status":plan.status.value,"approval_ref":plan.approval_ref,"version":plan.version,
+            "jurisdiction_context":{"cross_border":plan.jurisdiction_context.cross_border,
+                "country_codes":list(plan.jurisdiction_context.country_codes),
+                "connection_type":plan.jurisdiction_context.connection_type,
+                "evidence_refs":list(plan.jurisdiction_context.evidence_refs),
+                "review_status":plan.jurisdiction_context.review_status.value,
+                "reviewed_by":plan.jurisdiction_context.reviewed_by,
+                "determination_ref":plan.jurisdiction_context.determination_ref,
+                "owner_approval_ref":plan.jurisdiction_context.owner_approval_ref}},
             sort_keys=True,separators=(",",":"))
 
     @staticmethod

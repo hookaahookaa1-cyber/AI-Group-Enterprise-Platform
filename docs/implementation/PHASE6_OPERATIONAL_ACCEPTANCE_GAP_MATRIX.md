@@ -442,3 +442,11 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Broker attempts can now be written to an append-only SQLite audit table with actor, task, correlation, exact scope, tool ref, idempotency key, payload digest, outcome, approval ref and timestamp. No raw tool payload, credential or exception message is persisted.
 - Combined D01–D09 acceptance [46201083450](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201083450): **390/390 passed**.
 - This is a local reference sink, not production immutable audit. Production retention, tamper-evidence, external archival, authorized audit read, monitoring and deployment remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Group Tool audit read — exact-scope reference acceptance (2026-11-29)
+- PR #372 merged: [permission-gated Group Tool audit reader](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/372).
+- The read path revalidates the Foundation session and checks the separate `group.tool.audit.read` permission against the requested exact scope before querying. It returns only bounded metadata, excludes payload/digest/idempotency key, and supports limits of 1–100 plus a timezone-aware cursor.
+- Tests verify Business isolation, Foundation denial outside the assigned scope, bounded pagination and metadata-only output.
+- Combined D01–D09 acceptance [46201428399](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201428399): **393/393 passed**.
+- Production role permission definition/grant, durable audit retention, tamper-evident storage, archival and operational review ownership remain open. Phase 6 remains incomplete; TIA remains paused.

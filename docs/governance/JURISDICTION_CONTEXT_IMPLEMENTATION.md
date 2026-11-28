@@ -19,3 +19,17 @@ This is a reusable domain primitive and test coverage. It is not yet injected in
 ## D04 knowledge and learning coverage
 
 Knowledge records, learning modules and learning paths now carry the shared activity jurisdiction context and default to EG. Publication of knowledge and learning modules/paths is blocked while an explicit cross-border context remains pending review. Country-specific learning content therefore remains associated with the jurisdictions it actually addresses.
+
+
+## Full activity coverage added in the current implementation batch
+
+- D02: TechnologyServiceRecord; service activation gate.
+- D03: ResearchProject; project activation gate.
+- D04: KnowledgeRecord, LearningModule and LearningPath; publication gates.
+- D05: ContractRecord and ComplianceObligation; approval/activation gates.
+- D06: TaxRuleEvidence; tax-rule activation gate.
+- D07: OpportunityRecord; opportunity advancement gate.
+- D08: CampaignPlan and MarketplaceListing; approval gates.
+- D09: OnboardingRecord and OffboardingRecord; Owner approval gates.
+
+D01 remains the orchestration layer; its generic task record is not forced to make a jurisdiction determination for every internal task. The domain-specific activity record carries the relevant context when a task creates country-specific legal, tax, employment, privacy, regulatory or contractual exposure. This avoids treating routine internal work as a legal event.

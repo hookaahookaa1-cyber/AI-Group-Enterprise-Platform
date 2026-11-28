@@ -193,12 +193,17 @@ class TaskHandoffApplicationServiceTests(unittest.TestCase):
         self.assertEqual(self.evidence.calls[0][1], "TASK-SOURCE")
         self.assertEqual(self.audit.events[0]["to_status"], HandoffStatus.PROPOSED)
 
-    def test_source_must_be_completed_and_target_must_be_unassigned_draft(self):
-        pending_source = replace(self.source_task, status=AssignmentStatus.PENDING_REVIEW)
+    def test_source_must_be_completed(self):
+        pending_source = replace(
+            self.source_task,
+            status=AssignmentStatus.PENDING_REVIEW,
+            version=2,
+        )
         self.tasks.save(pending_source, expected_version=self.source_task.version)
         with self.assertRaisesRegex(TaskHandoffApplicationError, "Source task must be completed"):
             self.create()
-        self.tasks.save(self.source_task, expected_version=pending_source.version)
+
+    def test_target_must_be_unassigned_draft(self):
         assigned_target = replace(
             self.target_task,
             status=AssignmentStatus.ASSIGNED,

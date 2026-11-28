@@ -323,3 +323,11 @@ D01 is eligible for Owner review only when:
 - The D01 platform readiness snapshot now includes durable worker heartbeat in addition to outbox and scheduler. No completed worker cycle means `WORKER_NOT_RUN` and readiness is degraded. A recent successful cycle is required before the combined result can be healthy. Heartbeat persistence failure or invalid data fails closed.
 - Combined D01–D09 acceptance [46199688143](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199688143): **388 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Reference SQLite only; no external liveness endpoint, process supervisor, restart manager, alert channel or production runtime. D01/Phase 6 remain incomplete; TIA remains paused.
+
+
+## All 18 D01 Operations adapters through the real Group Tool Broker — verified increment (2026-11-29)
+- PR #361 merged as `734afe0057df024ea7393920f90c0f52ff65000d`: [D01 actual adapter/Broker matrix](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/361).
+- Added a table-driven integration acceptance for all 18 approved exact-version D01 manifests using `build_operations_tool_adapters()`, actual `OperationsToolAdapter` dispatch, `GroupToolBroker`, `OperationsToolContractValidator`, task-definition-derived exact allowlists, SQLite invocation ledger and synthetic authorization/audit boundaries.
+- Covered read, draft creation, task transitions, output submission, handoff read/propose/accept/reject/escalate, service catalogue and workload report. Each invocation verifies exact tool ID/version/output contract, one authorization decision and started/completed audit records.
+- Combined D01–D09 acceptance [46199968756](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199968756): **389 tests passed, 0 failures, 0 errors, 0 skipped**.
+- This is full reference adapter-to-Broker coverage, not production service/provider acceptance. Identity and authorization are synthetic; invocation ledger is SQLite reference. Live Foundation, production persistence/audit, multi-process recovery and deployment remain open.

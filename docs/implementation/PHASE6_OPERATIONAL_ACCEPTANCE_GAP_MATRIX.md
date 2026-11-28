@@ -413,3 +413,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - The combined readiness snapshot now covers outbox, scheduler and durable worker completion heartbeat. Startup without a completed worker cycle is degraded (`WORKER_NOT_RUN`); a recent successful cycle can clear that condition. Failure to read/validate the heartbeat store is unhealthy.
 - Combined D01–D09 acceptance [46199688143](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199688143): **388/388 passed**.
 - This is not external process liveness or production supervision. Independent runtime monitoring, restart/drain, alerts, durable production database and operational recovery remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## D01 real adapter-to-Broker acceptance — reference coverage (2026-11-29)
+- PR #361 merged: [all 18 real Operations adapters through Group Tool Broker](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/361).
+- The acceptance suite now exercises every approved exact-version D01 manifest using the actual Operations adapter builder and Broker, strict Operations input/output contracts, task-derived allowlists, invocation ledger, authorization and audit seams. It verifies all 18 operations return the exact manifest output contract and emit expected authorization/audit evidence.
+- Combined D01–D09 acceptance [46199968756](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199968756): **389/389 passed**.
+- Authorization/audit are synthetic and persistence is SQLite reference. Live Foundation identity, production audit/invocation persistence, deployment and production recovery remain open. Phase 6 remains incomplete; TIA remains paused.

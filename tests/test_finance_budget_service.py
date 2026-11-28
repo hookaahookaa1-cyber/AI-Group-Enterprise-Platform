@@ -82,6 +82,23 @@ class BudgetApplicationAcceptanceTests(unittest.TestCase):
             self.service.approve(_actor("EMP-OWNER","p-owner"),draft.budget_id,
                 approval_request_id="APR-BUD-001",expected_version=pending.version,correlation_id="c3")
 
+    def test_pending_cross_border_budget_cannot_be_approved_and_context_roundtrips(self):
+        pending_context = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "SA"),
+            connection_type="cross-border operating budget",
+            evidence_refs=("budget-scope:BUD-XB",),
+        )
+        plan = replace(self.plan, budget_id="BUD-XB", idempotency_key="BUD-XB-IDEM",
+            jurisdiction_context=pending_context)
+        self.service.create_draft(_actor("EMP-PREPARER", "p1"), plan, correlation_id="xb1")
+        restored = self.budgets.get("BUD-XB")
+        self.assertEqual(restored.jurisdiction_context, pending_context)
+        pending = self.service.submit(_actor("EMP-PREPARER", "p1"), "BUD-XB",
+            approval_request_id="APR-BUD-001", expected_version=1, correlation_id="xb2")
+        with self.assertRaisesRegex(BudgetServiceError, "Cross-border jurisdiction review"):
+            self.service.approve(_actor("EMP-OWNER", "p-owner"), "BUD-XB",
+                approval_request_id="APR-BUD-001", expected_version=pending.version, correlation_id="xb3")
+
 
 if __name__=="__main__":
     unittest.main()

@@ -1,6 +1,7 @@
 import sqlite3
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from group_foundation.models import Scope
@@ -10,6 +11,7 @@ from group_operating_systems.tasks.sqlite_execution_contracts import (
     TaskExecutionContractAlreadyExists,
     TaskExecutionContractNotFound,
     TaskExecutionContractVersionUnsupported,
+    TaskExecutionIdempotencyConflict,
 )
 from group_operating_systems.tasks.sqlite_repository import SQLiteTaskRepository, TaskNotFound
 
@@ -103,6 +105,37 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             second_contracts = SQLiteTaskExecutionContractRepository(second, second_tasks)
             self.assertEqual(second_contracts.get("TASK-DB-001"), envelope())
             second.close()
+
+    def test_idempotency_key_cannot_be_reused_for_another_task(self):
+        self.task_repository.create(self.task)
+        first = envelope()
+        self.contracts.attach(first)
+        second_task = TaskRecord(
+            task_id="TASK-DB-002",
+            scope=self.scope,
+            title="Second market research",
+            created_by="EMP-005",
+        )
+        self.task_repository.create(second_task)
+        second = replace(first, task_id="TASK-DB-002")
+        with self.assertRaises(TaskExecutionIdempotencyConflict):
+            self.contracts.attach(second)
+
+    def test_additive_migration_adds_idempotency_column_to_legacy_contract_table(self):
+        legacy_connection = sqlite3.connect(":memory:")
+        legacy_tasks = SQLiteTaskRepository(legacy_connection)
+        legacy_connection.execute(
+            "CREATE TABLE group_task_execution_contracts "
+            "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, contract_json TEXT NOT NULL)"
+        )
+        SQLiteTaskExecutionContractRepository(legacy_connection, legacy_tasks)
+        columns = {
+            row[1] for row in legacy_connection.execute(
+                "PRAGMA table_info(group_task_execution_contracts)"
+            ).fetchall()
+        }
+        self.assertIn("idempotency_key", columns)
+        legacy_connection.close()
 
     def test_unsupported_schema_version_fails_closed(self):
         self.task_repository.create(self.task)

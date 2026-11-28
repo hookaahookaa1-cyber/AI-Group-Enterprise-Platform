@@ -8,6 +8,7 @@ from .sqlite_execution_contracts import (
     TaskExecutionContractAlreadyExists,
     TaskExecutionContractNotFound,
     TaskExecutionContractVersionUnsupported,
+    TaskExecutionIdempotencyConflict,
 )
 from .sqlite_repository import (
     SQLiteTaskRepository,
@@ -26,6 +27,7 @@ __all__ = [
     "TaskExecutionContractNotFound",
     "TaskExecutionContractVersionUnsupported",
     "TaskExecutionEnvelope",
+    "TaskExecutionIdempotencyConflict",
     "TaskLifecyclePolicy",
     "TaskNotFound",
     "TaskScopeChangeRejected",

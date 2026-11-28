@@ -311,13 +311,6 @@ class OperationsToolAdapterTests(unittest.TestCase):
             def verify(inner, context):
                 return context
 
-        class Authorizer:
-            def __init__(inner):
-                inner.calls = []
-
-            def require_scope(inner, actor_id, permission, scope):
-                inner.calls.append((actor_id, permission, scope))
-
         class Audit:
             def __init__(inner):
                 inner.events = []
@@ -392,9 +385,47 @@ class OperationsToolAdapterTests(unittest.TestCase):
             def __init__(inner): inner.events = []
             async def record_attempt(inner, **event): inner.events.append(event)
 
+        from group_foundation.access_control import AccessController
+        from group_foundation.models import (
+            Assignment, Business, Company, Employee, Group, IdentityStatus,
+            JobRole, PermissionDefinition, PermissionStatus, PrincipalIdentity,
+            RolePermissionGrant,
+        )
+        from group_foundation.repository import InMemoryRegistryRepository, PermissionGrant
+
+        foundation = InMemoryRegistryRepository()
+        foundation.add_group(Group("GRP-1", "Group"))
+        foundation.add_company(Company("CO-1", "GRP-1", "Company 1", "active"))
+        foundation.add_company(Company("CO-2", "GRP-1", "Company 2", "active"))
+        foundation.add_business(Business("BUS-1", "GRP-1", "CO-1", "Business 1", "active"))
+        foundation.add_business(Business("BUS-2", "GRP-1", "CO-2", "Business 2", "active"))
+        foundation.add_employee(Employee("EMP-OPS", "Operations Agent"))
+        foundation.add_role(JobRole("ROLE-OPS", "Operations", None))
+        foundation.add_identity(PrincipalIdentity(
+            "ID-OPS", "EMP-OPS", "human", IdentityStatus.ACTIVE,
+        ))
+        scope = Scope("GRP-1", company_id="CO-1", business_id="BUS-1")
+        foundation.add_assignment(Assignment(
+            "ASN-OPS", "EMP-OPS", "ROLE-OPS", scope, AssignmentStatus.ACCEPTED,
+        ))
+        permissions = sorted({item.required_permission_ref for item in self.catalog.tools.values()})
+        for permission in permissions:
+            foundation.add_permission_definition(PermissionDefinition(
+                permission, "D01 Broker integration test permission", False,
+                PermissionStatus.ACTIVE, "OWNER",
+            ))
+            foundation.add_role_permission(RolePermissionGrant(
+                "RPM-" + permission, "ROLE-OPS", permission,
+                Scope("GRP-1", company_id="CO-1"), "OWNER", True,
+            ))
+            foundation.add_grant(PermissionGrant(
+                "GRANT-" + permission, "EMP-OPS", permission, "BUS-1", "OWNER", True,
+            ))
+        authorizer = AccessController(foundation, owner_id="OWNER")
+
         connection = sqlite3.connect(":memory:")
         self.addCleanup(connection.close)
-        authorizer, audit = Authorizer(), Audit()
+        audit = Audit()
         adapters = build_operations_tool_adapters(self.catalog, self.services)
         broker = GroupToolBroker(
             package_binder=TaskEnvelopeCatalogBinder(self.catalog),
@@ -625,15 +656,22 @@ class OperationsToolAdapterTests(unittest.TestCase):
             "ops.report.read": {},
         }
         self.assertEqual(set(payloads), {manifest.tool_id for manifest in self.catalog.tools.values()})
+        current = execution_context()
+        trusted = replace(
+            current.trusted_context,
+            principal=replace(current.trusted_context.principal, employee_id="EMP-OPS"),
+        )
+        task_record = replace(current.task, scope=scope, assignee_id="EMP-OPS")
+        base_envelope = replace(current.envelope, scope=scope)
+        contexts = {}
         for manifest in self.catalog.tools.values():
             tool_ref = f"{manifest.tool_id}@{manifest.version}"
             definition = next(
                 task for task in TASKS
                 if tool_ref in task.allowed_tool_refs
             )
-            current = execution_context()
             envelope = replace(
-                current.envelope,
+                base_envelope,
                 task_type=definition.task_type,
                 task_type_version=definition.version,
                 accountable_owner_ref=definition.owner_ref,
@@ -648,7 +686,8 @@ class OperationsToolAdapterTests(unittest.TestCase):
                 approval_policy_ref=definition.approval_policy_ref,
                 reviewer_ref=definition.reviewer_ref,
             )
-            context = GroupToolExecutionContext(current.trusted_context, current.task, envelope)
+            context = GroupToolExecutionContext(trusted, task_record, envelope)
+            contexts[manifest.tool_id] = context
             with self.subTest(tool=tool_ref):
                 result = asyncio.run(broker.invoke(
                     context, tool_ref, payloads[manifest.tool_id],
@@ -659,10 +698,39 @@ class OperationsToolAdapterTests(unittest.TestCase):
                 self.assertEqual(result.output_contract_ref, manifest.output_contract_ref)
                 self.assertIsInstance(result.payload, Mapping)
 
-        self.assertEqual(len(authorizer.calls), 18)
+        allowed = [event for event in foundation.audit_events if event.outcome == "allowed"]
+        self.assertEqual(len(allowed), 18)
         self.assertEqual(len(audit.events), 36)
         self.assertEqual([event["outcome"] for event in audit.events].count("started"), 18)
         self.assertEqual([event["outcome"] for event in audit.events].count("completed"), 18)
+
+        # Real Foundation authorization rejects a different Company before adapter execution.
+        service_context = contexts["ops.service_catalog.read"]
+        other_scope = Scope("GRP-1", company_id="CO-2", business_id="BUS-2")
+        cross_company_context = GroupToolExecutionContext(
+            trusted,
+            replace(service_context.task, scope=other_scope),
+            replace(service_context.envelope, scope=other_scope),
+        )
+        prior_catalog_call = self.calls["service_catalog"]
+        from group_operating_systems.tools.broker import GroupToolAccessDenied
+        with self.assertRaises(GroupToolAccessDenied):
+            asyncio.run(broker.invoke(
+                cross_company_context, "ops.service_catalog.read@1.0.0", {},
+                idempotency_key="idem:actual-d01:cross-company-denied",
+            ))
+        self.assertEqual(self.calls["service_catalog"], prior_catalog_call)
+
+        # A suspended Foundation identity is denied before the adapter executes.
+        foundation.update_identity(PrincipalIdentity(
+            "ID-OPS", "EMP-OPS", "human", IdentityStatus.SUSPENDED,
+        ))
+        with self.assertRaises(GroupToolAccessDenied):
+            asyncio.run(broker.invoke(
+                service_context, "ops.service_catalog.read@1.0.0", {},
+                idempotency_key="idem:actual-d01:suspended-denied",
+            ))
+        self.assertEqual(self.calls["service_catalog"], prior_catalog_call)
 
 
 

@@ -73,5 +73,7 @@ class FinanceControlRecord:
             raise ValueError("Evidence references must be non-empty strings")
         if len(set(self.evidence_refs)) != len(self.evidence_refs):
             raise ValueError("Evidence references must be unique")
+        if self.cost_center_ref is not None and (not isinstance(self.cost_center_ref, str) or not self.cost_center_ref.strip()):
+            raise ValueError("cost_center_ref must be non-empty text when provided")
         if self.record_type == FinanceRecordType.COST_RECORD and self.status not in {FinanceStatus.DRAFT, FinanceStatus.RECORDED}:
             raise ValueError("Cost records cannot enter approval or commitment states")

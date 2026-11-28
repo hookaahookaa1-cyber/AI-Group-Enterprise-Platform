@@ -208,11 +208,11 @@ class MarketingApplicationService:
         return saved
 
     def approve_campaign(self,context,campaign_id,*,approval_ref,correlation_id):
+        trusted=self._trusted(context); campaign=self.repository.get("campaign",campaign_id)
         try:
-            record.jurisdiction_context.require_determined()
+            campaign.jurisdiction_context.require_determined()
         except ValueError as exc:
             raise MarketingServiceError(str(exc)) from exc
-        trusted=self._trusted(context); campaign=self.repository.get("campaign",campaign_id)
         self._authorize(trusted,"campaign.approve",campaign.scope)
         if campaign.status!=MarketingStatus.REVIEWED:
             raise MarketingServiceError("Campaign requires Marketing and Finance review")

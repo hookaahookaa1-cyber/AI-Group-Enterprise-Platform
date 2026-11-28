@@ -120,6 +120,42 @@ class SQLiteInternalNotificationInbox:
         return self._from_row(row)
 
 
+class FoundationRoleQueueMembershipAdapter:
+    """Resolve notification queue membership from active Foundation assignments.
+
+    Queue identifiers are mapped explicitly to Foundation role IDs. Unknown queues
+    fail closed; this adapter does not create assignments or infer staffing.
+    """
+
+    def __init__(self, *, assignment_verifier, queue_role_ids: dict[str, str]):
+        if assignment_verifier is None:
+            raise ValueError("An active Foundation assignment verifier is required")
+        if not isinstance(queue_role_ids, dict) or not queue_role_ids:
+            raise ValueError("Explicit queue-to-role mappings are required")
+        normalized = {}
+        for queue, role_id in queue_role_ids.items():
+            if not isinstance(queue, str) or not queue.strip():
+                raise ValueError("Queue identifiers must be non-empty text")
+            if not isinstance(role_id, str) or not role_id.strip():
+                raise ValueError("Foundation role identifiers must be non-empty text")
+            normalized[queue.strip()] = role_id.strip()
+        self.assignment_verifier = assignment_verifier
+        self.queue_role_ids = normalized
+
+    def is_member(self, employee_id: str, role_queue: str, scope) -> bool:
+        if not isinstance(employee_id, str) or not employee_id.strip():
+            return False
+        if not isinstance(role_queue, str) or role_queue not in self.queue_role_ids:
+            return False
+        from group_foundation.models import Scope
+        if not isinstance(scope, Scope) or not scope.business_id:
+            return False
+        role_id = self.queue_role_ids[role_queue]
+        return bool(self.assignment_verifier.has_active_assignment(
+            employee_id, scope=scope, allowed_role_ids=(role_id,),
+        ))
+
+
 class InternalNotificationService:
     PERMISSIONS={"read":"operations.notification.read",
                  "acknowledge":"operations.notification.acknowledge",

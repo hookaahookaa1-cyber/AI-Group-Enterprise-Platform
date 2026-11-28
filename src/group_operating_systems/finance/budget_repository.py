@@ -77,6 +77,10 @@ class SQLiteBudgetRepository:
         if (prior.scope!=plan.scope or prior.created_by!=plan.created_by
                 or prior.idempotency_key!=plan.idempotency_key):
             raise BudgetConflict("Budget ownership and scope are immutable")
+        try:
+            validate_context_transition(prior.jurisdiction_context, plan.jurisdiction_context)
+        except ValueError as exc:
+            raise BudgetConflict("Budget activity jurisdiction context transition is invalid") from exc
         if prior.status in {BudgetStatus.APPROVED,BudgetStatus.CLOSED}:
             raise BudgetConflict("Approved/closed budgets are immutable; create a controlled revision")
         if plan.version!=expected_version+1: raise ValueError("Budget version must increment exactly once")

@@ -89,3 +89,11 @@ D01 is eligible for Owner review only when:
 - The review case records retain source event ID and the exact task/SLA/service/Business references. Review-case writes and inbox deduplication share one transaction.
 - This does not mark an SLA breached, mutate the task, automatically open an incident, pause/resume the SLA clock, assign a reviewer, or send notifications. It records an internal human-review requirement only.
 - Production consumer identity, durable production database/broker, scheduled worker supervisor and operational incident linkage remain open.
+
+
+## SLA scan consumer and internal review acceptance — 2026-11-28
+- PR #292 merged: [idempotent D01 SLA escalation review consumer](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/292), merge commit `ee369a3918c63b34b238b7eab35e0a4a320f55b4`.
+- CI workflow [46166869547](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46166869547) passed **274/274** combined D01–D09 acceptance tests (0 failures, 0 errors, 0 skipped).
+- The worker consumes the scan event through transactional inbox/Unit of Work, validates exact Business scope, reads due SLA records and creates idempotent `TARGET_DUE_REVIEW` or `ESCALATION_DUE_REVIEW` cases. Inbox marker and review case writes share one transaction.
+- Tests verify no SLA status mutation, no false breach declaration, replay deduplication, Business mismatch rejection and configured-scope enforcement.
+- Still open: reviewer assignment and governed case disposition, incident linkage, pause/resume clock policy, production worker supervision/identity/database/broker, notifications and full D01 operational acceptance.

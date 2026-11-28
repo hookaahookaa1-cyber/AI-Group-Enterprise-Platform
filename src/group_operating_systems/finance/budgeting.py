@@ -63,7 +63,7 @@ class BudgetPlan:
         if self.period_end < self.period_start: raise ValueError("Budget period is invalid")
         object.__setattr__(self,"status",BudgetStatus(self.status))
         if self.version < 1: raise ValueError("Budget version must be positive")
-        if self.status == BudgetStatus.APPROVED and not self.approval_ref:
+        if self.status in {BudgetStatus.PENDING_APPROVAL, BudgetStatus.APPROVED} and not self.approval_ref:
             raise ValueError("Approved budgets require a governed approval reference")
 
 

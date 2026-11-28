@@ -228,6 +228,92 @@ class CapacitySnapshot:
 
 
 @dataclass(frozen=True, slots=True)
+class TrainingEvidence:
+    training_ref: str
+    title: str
+    provider: str
+    status: EvidenceStatus
+    evidence_refs: tuple[str, ...] = ()
+    verified_by: str | None = None
+    completed_at: str | None = None
+    expires_at: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("training_ref", "title", "provider"):
+            object.__setattr__(self, name, _text(getattr(self, name), name))
+        object.__setattr__(self, "status", EvidenceStatus(self.status))
+        object.__setattr__(self, "evidence_refs", _refs(self.evidence_refs, "evidence_refs"))
+        if self.verified_by is not None:
+            object.__setattr__(self, "verified_by", _text(self.verified_by, "verified_by"))
+        for name in ("completed_at", "expires_at"):
+            object.__setattr__(self, name, _timestamp(getattr(self, name), name, required=False))
+        if self.status == EvidenceStatus.VERIFIED and (
+            not self.evidence_refs or not self.verified_by or not self.completed_at
+        ):
+            raise ValueError("Verified training requires evidence, verifier and completion time")
+
+    def is_currently_verified(self, *, now: datetime) -> bool:
+        if self.status != EvidenceStatus.VERIFIED:
+            return False
+        if self.expires_at is not None and datetime.fromisoformat(self.expires_at.replace("Z", "+00:00")) <= now:
+            return False
+        return True
+
+
+@dataclass(frozen=True, slots=True)
+class PerformanceEvidence:
+    metric_ref: str
+    period_start: str
+    period_end: str
+    value: float
+    unit: str
+    evidence_refs: tuple[str, ...]
+    reviewed_by: str
+    reviewed_at: str
+    status: EvidenceStatus = EvidenceStatus.VERIFIED
+
+    def __post_init__(self) -> None:
+        for name in ("metric_ref", "unit", "reviewed_by"):
+            object.__setattr__(self, name, _text(getattr(self, name), name))
+        start = _timestamp(self.period_start, "period_start")
+        end = _timestamp(self.period_end, "period_end")
+        object.__setattr__(self, "reviewed_at", _timestamp(self.reviewed_at, "reviewed_at"))
+        if datetime.fromisoformat(end.replace("Z", "+00:00")) <= datetime.fromisoformat(start.replace("Z", "+00:00")):
+            raise ValueError("Performance period end must be after start")
+        if isinstance(self.value, bool) or not isinstance(self.value, (int, float)) or not math.isfinite(self.value):
+            raise ValueError("Performance value must be finite")
+        object.__setattr__(self, "evidence_refs", _refs(self.evidence_refs, "evidence_refs", required=True))
+        object.__setattr__(self, "status", EvidenceStatus(self.status))
+        if self.status == EvidenceStatus.VERIFIED and not self.reviewed_by:
+            raise ValueError("Verified performance evidence requires a reviewer")
+
+
+class DevelopmentGoalStatus(StrEnum):
+    OPEN = "open"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
+@dataclass(frozen=True, slots=True)
+class DevelopmentGoal:
+    goal_ref: str
+    competency_id: str
+    target_level: ProficiencyLevel
+    due_at: str
+    status: DevelopmentGoalStatus
+    learning_refs: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "goal_ref", _text(self.goal_ref, "goal_ref"))
+        object.__setattr__(self, "competency_id", _text(self.competency_id, "competency_id"))
+        object.__setattr__(self, "target_level", ProficiencyLevel(self.target_level))
+        object.__setattr__(self, "due_at", _timestamp(self.due_at, "due_at"))
+        object.__setattr__(self, "status", DevelopmentGoalStatus(self.status))
+        object.__setattr__(self, "learning_refs", _refs(self.learning_refs, "learning_refs"))
+
+
+@dataclass(frozen=True, slots=True)
 class ConflictOfInterest:
     conflict_ref: str
     status: ConflictStatus
@@ -254,6 +340,9 @@ class HumanTalentProfile:
     qualifications: tuple[QualificationEvidence, ...]
     experience: tuple[ExperienceEvidence, ...]
     capacity: CapacitySnapshot
+    training: tuple[TrainingEvidence, ...] = ()
+    performance: tuple[PerformanceEvidence, ...] = ()
+    development_goals: tuple[DevelopmentGoal, ...] = ()
     responsibilities: tuple[str, ...] = ()
     conflicts: tuple[ConflictOfInterest, ...] = ()
     version: int = 1
@@ -269,6 +358,9 @@ class HumanTalentProfile:
             ("qualifications", QualificationEvidence),
             ("experience", ExperienceEvidence),
             ("conflicts", ConflictOfInterest),
+            ("training", TrainingEvidence),
+            ("performance", PerformanceEvidence),
+            ("development_goals", DevelopmentGoal),
         ):
             values = getattr(self, name)
             if not isinstance(values, tuple) or any(not isinstance(item, expected_type) for item in values):

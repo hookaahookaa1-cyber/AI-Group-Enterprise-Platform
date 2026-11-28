@@ -1,5 +1,6 @@
 import asyncio
 import unittest
+from collections.abc import Mapping
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -533,6 +534,136 @@ class OperationsToolAdapterTests(unittest.TestCase):
         self.assertEqual(self.calls["read_handoff"][1], "HANDOFF-READ")
         self.assertEqual(handoff_result.evidence_refs, ("evidence://source",))
         self.assertEqual(handoff_result.payload["handoff"]["handoff_id"], "HANDOFF-READ")
+
+
+    def test_all_18_real_d01_adapters_execute_through_broker_and_validate_contracts(self):
+        import sqlite3
+        from group_operating_systems.catalog.task_binding import TaskEnvelopeCatalogBinder
+        from group_operating_systems.tools.broker import (
+            GroupToolBroker, SQLiteGroupToolInvocationLedger,
+        )
+
+        class ContextVerifier:
+            def verify(inner, context):
+                return context
+
+        class Authorizer:
+            def __init__(inner):
+                inner.calls = []
+
+            def require_scope(inner, actor_id, permission, scope):
+                inner.calls.append((actor_id, permission, scope))
+
+        class Audit:
+            def __init__(inner):
+                inner.events = []
+
+            async def record_attempt(inner, **event):
+                inner.events.append(event)
+
+        connection = sqlite3.connect(":memory:")
+        self.addCleanup(connection.close)
+        authorizer, audit = Authorizer(), Audit()
+        adapters = build_operations_tool_adapters(self.catalog, self.services)
+        broker = GroupToolBroker(
+            package_binder=TaskEnvelopeCatalogBinder(self.catalog),
+            context_verifier=ContextVerifier(),
+            authorizer=authorizer,
+            contract_validator=OperationsToolContractValidator(tuple(self.catalog.tools.values())),
+            adapters=adapters,
+            invocation_ledger=SQLiteGroupToolInvocationLedger(connection),
+            audit_sink=audit,
+        )
+        payloads = {
+            "ops.task.read": {"task_id": "TASK-PARENT"},
+            "ops.task.create_draft": {
+                "task_type": "intake_triage", "task_type_version": "1.0.0",
+                "title": "Broker-created task", "objective": "Exercise actual adapter",
+                "inputs": {"request": "Verify the D01 adapter path"}, "priority": "normal",
+            },
+            "ops.service_catalog.read": {},
+            "ops.task.assign": {
+                "task_id": "TASK-PARENT", "expected_version": 1,
+                "assignee_ref": "principal:worker", "reason": "Verified capability match",
+            },
+            "ops.task.accept": {"task_id": "TASK-PARENT", "expected_version": 1},
+            "ops.task.start": {"task_id": "TASK-PARENT", "expected_version": 1},
+            "ops.task.submit_output": {
+                "task_id": "TASK-PARENT", "expected_task_version": 1,
+                "payload": {"result": "complete"}, "evidence_refs": ["evidence://d01/output"],
+            },
+            "ops.task.submit_review": {"task_id": "TASK-PARENT", "expected_version": 1},
+            "ops.task.complete": {"task_id": "TASK-PARENT", "expected_version": 1},
+            "ops.task.block": {
+                "task_id": "TASK-PARENT", "expected_version": 1, "reason": "Controlled test",
+            },
+            "ops.task.cancel": {
+                "task_id": "TASK-PARENT", "expected_version": 1, "reason": "Controlled test",
+            },
+            "ops.task.request_approval": {
+                "task_id": "TASK-PARENT", "expected_version": 1,
+                "approval_request_id": "APPROVAL-D01-001",
+            },
+            "ops.handoff.read": {"handoff_id": "HANDOFF-READ"},
+            "ops.handoff.propose": {
+                "handoff_id": "HANDOFF-PROPOSE", "source_task_id": "TASK-SOURCE",
+                "target_task_id": "TASK-TARGET", "evidence_refs": ["evidence://handoff/source"],
+                "acceptance_criteria": ["Verify receiving owner"], "sla_due_at": "2026-11-29T12:00:00+00:00",
+            },
+            "ops.handoff.accept": {
+                "handoff_id": "HANDOFF-ACCEPT", "expected_version": 1,
+                "reason": "Receiving owner accepted",
+            },
+            "ops.handoff.reject": {
+                "handoff_id": "HANDOFF-REJECT", "expected_version": 1,
+                "reason": "Evidence insufficient",
+            },
+            "ops.handoff.escalate": {
+                "handoff_id": "HANDOFF-ESCALATE", "expected_version": 1,
+                "reason": "SLA escalation required",
+            },
+            "ops.report.read": {},
+        }
+        self.assertEqual(set(payloads), {manifest.tool_id for manifest in self.catalog.tools.values()})
+        for manifest in self.catalog.tools.values():
+            tool_ref = f"{manifest.tool_id}@{manifest.version}"
+            definition = next(
+                task for task in TASKS
+                if tool_ref in task.allowed_tool_refs
+            )
+            current = execution_context()
+            envelope = replace(
+                current.envelope,
+                task_type=definition.task_type,
+                task_type_version=definition.version,
+                accountable_owner_ref=definition.owner_ref,
+                input_contract_ref=definition.input_contract_ref,
+                required_competencies=definition.required_competencies,
+                required_capabilities=definition.required_capabilities,
+                required_permission_refs=definition.required_permission_refs,
+                allowed_tool_refs=definition.allowed_tool_refs,
+                workflow_ref=definition.workflow_ref,
+                output_contract_ref=definition.output_contract_ref,
+                acceptance_criteria=definition.acceptance_criteria,
+                approval_policy_ref=definition.approval_policy_ref,
+                reviewer_ref=definition.reviewer_ref,
+            )
+            context = GroupToolExecutionContext(current.trusted_context, current.task, envelope)
+            with self.subTest(tool=tool_ref):
+                result = asyncio.run(broker.invoke(
+                    context, tool_ref, payloads[manifest.tool_id],
+                    idempotency_key=f"idem:actual-d01:{manifest.tool_id}",
+                ))
+                self.assertEqual(result.tool_id, manifest.tool_id)
+                self.assertEqual(result.tool_version, manifest.version)
+                self.assertEqual(result.output_contract_ref, manifest.output_contract_ref)
+                self.assertIsInstance(result.payload, Mapping)
+
+        self.assertEqual(len(authorizer.calls), 18)
+        self.assertEqual(len(audit.events), 36)
+        self.assertEqual([event["outcome"] for event in audit.events].count("started"), 18)
+        self.assertEqual([event["outcome"] for event in audit.events].count("completed"), 18)
+
 
 
 if __name__ == "__main__":

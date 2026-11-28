@@ -61,6 +61,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_approval_workflow",
     "tests.test_audit_history",
     "tests.test_foundation",
+    "tests.test_jurisdiction_context",
     "tests.test_phase1_acceptance_scenario",
     "tests.test_phase1_end_to_end_trace",
     "tests.test_phase1_trusted_operational_scenario",

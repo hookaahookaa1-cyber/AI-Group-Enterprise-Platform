@@ -4,7 +4,7 @@ from dataclasses import replace
 from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
-from group_operating_systems.jurisdiction import JurisdictionContextError
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 from .models import (
     StrategicObjective,ObjectiveStatus,OpportunityRecord,OpportunityStage,
     MarketSizingAssessment,AssessmentStatus,BusinessCase,OpportunityRevenueEvidence,
@@ -184,6 +184,28 @@ class StrategyApplicationService:
         with self.transaction_context():
             saved=self.repository.save("business_case",approved,expected_version=case.version)
             self._audit(trusted,saved,"business_case","business_case.approved",correlation_id)
+        return saved
+
+    def determine_opportunity_jurisdiction(self,context,opportunity_id,*,determined_context,approval_ref,correlation_id):
+        trusted=self._trusted(context)
+        opportunity=self.repository.get("opportunity",opportunity_id)
+        self._authorize(trusted,"opportunity.advance",opportunity.scope)
+        if not isinstance(determined_context,ActivityJurisdictionContext):
+            raise StrategyServiceError("A complete activity jurisdiction context is required")
+        if determined_context.reviewed_by!=trusted.principal.employee_id:
+            raise StrategyServiceError("Jurisdiction determination reviewer must match the authenticated employee")
+        if not self.approval_verifier.verify_approved_request(approval_ref,task_id=opportunity_id,scope=opportunity.scope):
+            raise StrategyServiceError("Owner approval evidence for jurisdiction determination is not verified")
+        if determined_context.owner_approval_ref!=approval_ref:
+            raise StrategyServiceError("Determined jurisdiction context must retain the verified Owner approval reference")
+        try:
+            validate_context_transition(opportunity.jurisdiction_context,determined_context)
+        except JurisdictionContextError as exc:
+            raise StrategyServiceError("Opportunity jurisdiction determination transition is invalid") from exc
+        updated=replace(opportunity,jurisdiction_context=determined_context,version=opportunity.version+1)
+        with self.transaction_context():
+            saved=self.repository.save("opportunity",updated,expected_version=opportunity.version)
+            self._audit(trusted,saved,"opportunity","opportunity.jurisdiction_determined",correlation_id)
         return saved
 
     def advance_opportunity(self,context,opportunity_id,*,target_stage,stage_evidence_refs,

@@ -370,3 +370,10 @@ D01 is eligible for Owner review only when:
 - Added previous-event and current-event SHA-256 hashes to metadata-only audit records. Appends use a serialized SQLite transaction; existing rows are migrated and backfilled. Verification tests cover normal append/reopen, row modification, interior deletion and legacy migration.
 - Combined D01–D09 acceptance [46201650105](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201650105): **397 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Hash chaining alone is not immutable/tamper-proof storage: full-chain rewrite or tail deletion requires independent anchoring to detect. Production immutable retention, external archival and anchor custody remain open.
+
+
+## Independent audit-chain anchoring — verified increment (2026-11-29)
+- PR #376 merged as `e1c9c886ed2ca36dbfb7f889ac774910414ec9b7`: [audit anchor coordinator](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/376).
+- Added a provider-neutral external anchor interface with compare-and-set updates, previous-anchor verification, unanchored-event reporting and detection of deletion/divergence behind an existing checkpoint. Both anchor creation and integrity reads require Foundation session revalidation and separate Group-level permissions.
+- Combined D01–D09 acceptance [46201919391](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201919391): **400 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Production anchor provider/storage, retention, independent custody and Owner-approved permission grants remain decisions/gaps; no external provider is activated.

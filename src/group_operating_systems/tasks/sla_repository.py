@@ -28,6 +28,11 @@ class SQLiteSLARepository:
     def _scope(scope): return {"group_id":scope.group_id,"company_id":scope.company_id,"business_id":scope.business_id}
 
     def create_profile(self,profile:SLAProfile):
+        duplicate=self.connection.execute("""SELECT 1 FROM group_sla_profiles WHERE group_id=?
+            AND company_id IS ? AND business_id IS ? AND service_id=? AND priority=? LIMIT 1""",
+            (profile.scope.group_id,profile.scope.company_id,profile.scope.business_id,
+             profile.service_id,profile.priority)).fetchone()
+        if duplicate: raise SLARecordConflict("An SLA profile already exists for this service/priority/scope")
         data=asdict(profile); data["scope"]=self._scope(profile.scope)
         raw=json.dumps(data,sort_keys=True,separators=(",",":"))
         try:

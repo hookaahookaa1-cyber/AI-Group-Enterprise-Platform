@@ -101,6 +101,8 @@ class HumanTalentProfileService:
         purpose: str = "initial_hr_record",
     ) -> HumanTalentProfile:
         trusted = self._trusted(context)
+        if not isinstance(purpose, str) or not purpose.strip():
+            raise ValueError("A documented HR purpose is required")
         if not isinstance(profile, HumanTalentProfile):
             raise TypeError("profile must be a HumanTalentProfile")
         if not self.employee_directory.employee_exists(
@@ -158,6 +160,8 @@ class HumanTalentProfileService:
         purpose: str,
     ) -> HumanTalentProfile:
         trusted = self._trusted(context)
+        if not isinstance(purpose, str) or not purpose.strip():
+            raise ValueError("A documented HR purpose is required")
         scope = self.repository.get_scope(employee_id)
         self._authorize(trusted, self.read_permission_ref, scope=scope)
         with self.transaction_context():

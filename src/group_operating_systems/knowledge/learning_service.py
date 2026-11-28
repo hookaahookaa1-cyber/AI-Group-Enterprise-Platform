@@ -97,6 +97,10 @@ class LearningManagementApplicationService:
 
     def publish_assessment(self,context,assessment_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); assessment=self.repository.get("assessment",assessment_id)
+        try:
+            assessment.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise LearningServiceError(str(exc)) from exc
         self._authorize(trusted,"assessment.publish",assessment.scope)
         if assessment.status!=LearningStatus.REVIEWED:
             raise LearningServiceError("Only independently reviewed assessment can be published")

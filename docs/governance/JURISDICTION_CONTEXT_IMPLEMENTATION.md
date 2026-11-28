@@ -14,3 +14,14 @@ The approved Group policy is implemented by `group_operating_systems.jurisdictio
 ## Boundary
 
 This is a reusable domain primitive and test coverage. It is not yet injected into every D05/D06 or other department application-service record, does not load official Egyptian tax rules, and does not activate a legal entity. Follow-on integration must add the context to each activity record and enforce the gate at legal/tax decision and activation boundaries.
+
+
+## D05/D06 integration status
+
+- Legal contracts and compliance obligations now carry an activity jurisdiction context. If omitted, the context defaults to EG.
+- A contract/obligation jurisdiction outside EG is rejected unless the activity explicitly lists it in a cross-border context.
+- Contract approval and obligation activation require the cross-border context to be determined; pending review blocks the transition.
+- Tax evidence carries the same context, defaults to EG, and rejects a rule jurisdiction outside the activity's declared countries.
+- Tax evidence activation is blocked while a cross-border determination is pending.
+- The registered legal entity's actual jurisdiction remains a verified registry fact and is not overwritten by the Group default.
+- The tax/legal tests are added to the existing combined acceptance runner; no tests were run during this incremental work.

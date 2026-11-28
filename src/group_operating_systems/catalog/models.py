@@ -98,7 +98,7 @@ class DepartmentTaskDefinition:
     required_capabilities: tuple[str, ...]
     required_permission_refs: tuple[str, ...]
     allowed_role_ids: tuple[str, ...]
-    allowed_tool_ids: tuple[str, ...]
+    allowed_tool_refs: tuple[str, ...]
     prompt_package_id: str
     prompt_package_version: str
     evaluation_suite_id: str
@@ -121,7 +121,7 @@ class DepartmentTaskDefinition:
         object.__setattr__(self, "status", CatalogStatus(self.status))
         for name in (
             "required_competencies", "required_capabilities",
-            "required_permission_refs", "allowed_role_ids", "allowed_tool_ids",
+            "required_permission_refs", "allowed_role_ids", "allowed_tool_refs",
         ):
             object.__setattr__(self, name, _unique_refs(getattr(self, name), name))
         object.__setattr__(self, "acceptance_criteria", _unique_refs(self.acceptance_criteria, "acceptance_criteria", allow_empty=False))

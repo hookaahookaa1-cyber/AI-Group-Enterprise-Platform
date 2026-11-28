@@ -350,7 +350,7 @@ class NotificationIdempotencyMigrationTests(unittest.TestCase):
             self.assertIn("request_digest", columns)
             row = db.execute("""SELECT actor_employee_id,action,reason_code,resulting_version,
                 request_digest FROM platform_internal_notification_actions WHERE idempotency_key='key-1'""").fetchone()
-            self.assertEqual(row, ("EMP-OPS","ACKNOWLEDGED","REVIEWED",2,None))
+            self.assertEqual(tuple(row), ("EMP-OPS","ACKNOWLEDGED","REVIEWED",2,None))
         finally:
             db.close()
 

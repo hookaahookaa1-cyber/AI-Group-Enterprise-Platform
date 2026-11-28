@@ -220,5 +220,66 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
         self.assertEqual(self.outputs.list_for_scope(self.scope), ())
 
 
+    def test_output_submission_replay_is_idempotent_and_changed_content_conflicts(self):
+        task_id = "TASK-D01-OUTPUT-REPLAY"
+        draft = self.create_draft(task_id)
+        owner, worker = actor("EMP-OWNER", "principal:owner"), actor("EMP-HUMAN", "principal:human")
+        assigned = self.lifecycle.transition(owner, task_id, target=AssignmentStatus.ASSIGNED,
+            expected_version=draft.version, assignee_ref="principal:human")
+        accepted = self.lifecycle.transition(worker, task_id, target=AssignmentStatus.ACCEPTED, expected_version=assigned.version)
+        started = self.lifecycle.transition(worker, task_id, target=AssignmentStatus.IN_PROGRESS, expected_version=accepted.version)
+        request = dict(expected_task_version=started.version,
+            payload={"triage_summary":"same output","missing_information":[]},
+            evidence_refs=("fixture://verified/"+task_id+"/source",),
+            idempotency_key="idem:stable:"+task_id, correlation_id="corr:"+task_id)
+        first = self.output_service.submit_output(worker, task_id, **request)
+        replay = self.output_service.submit_output(worker, task_id, **request)
+        self.assertEqual(first, replay)
+        changed = dict(request)
+        changed["payload"] = {"triage_summary":"changed output","missing_information":[]}
+        with self.assertRaisesRegex(Exception, "reused with different content"):
+            self.output_service.submit_output(worker, task_id, **changed)
+        self.assertEqual(self.outputs.get(task_id).version, 1)
+
+    def test_self_review_is_denied_and_output_remains_pending(self):
+        task_id = "TASK-D01-SELF-REVIEW"
+        draft = self.create_draft(task_id)
+        owner, worker = actor("EMP-OWNER", "principal:owner"), actor("EMP-HUMAN", "principal:human")
+        assigned = self.lifecycle.transition(owner, task_id, target=AssignmentStatus.ASSIGNED,
+            expected_version=draft.version, assignee_ref="principal:human")
+        accepted = self.lifecycle.transition(worker, task_id, target=AssignmentStatus.ACCEPTED, expected_version=assigned.version)
+        started = self.lifecycle.transition(worker, task_id, target=AssignmentStatus.IN_PROGRESS, expected_version=accepted.version)
+        output = self.output_service.submit_output(worker, task_id, expected_task_version=started.version,
+            payload={"triage_summary":"ready for independent review","missing_information":[]},
+            evidence_refs=("fixture://verified/"+task_id+"/source",),
+            idempotency_key="idem:output:"+task_id, correlation_id="corr:"+task_id)
+        pending = self.lifecycle.transition(worker, task_id, target=AssignmentStatus.PENDING_REVIEW, expected_version=started.version)
+        with self.assertRaisesRegex(Exception, "cannot be reviewed by its submitter"):
+            self.review.review_and_advance(worker, task_id,
+                expected_task_version=pending.version, expected_output_version=output.version,
+                decision="accepted", reason="self review attempt",
+                idempotency_key="idem:self-review:"+task_id, correlation_id="corr:self-review")
+        self.assertEqual(self.tasks.get(task_id).status, AssignmentStatus.PENDING_REVIEW)
+        self.assertEqual(self.outputs.get(task_id).status.value, "submitted")
+
+    def test_pending_review_queue_does_not_leak_across_business_scope(self):
+        task_id = "TASK-D01-SCOPE-ISOLATION"
+        draft = self.create_draft(task_id)
+        owner, worker = actor("EMP-OWNER", "principal:owner"), actor("EMP-HUMAN", "principal:human")
+        assigned = self.lifecycle.transition(owner, task_id, target=AssignmentStatus.ASSIGNED,
+            expected_version=draft.version, assignee_ref="principal:human")
+        accepted = self.lifecycle.transition(worker, task_id, target=AssignmentStatus.ACCEPTED, expected_version=assigned.version)
+        started = self.lifecycle.transition(worker, task_id, target=AssignmentStatus.IN_PROGRESS, expected_version=accepted.version)
+        self.output_service.submit_output(worker, task_id, expected_task_version=started.version,
+            payload={"triage_summary":"scope isolated","missing_information":[]},
+            evidence_refs=("fixture://verified/"+task_id+"/source",),
+            idempotency_key="idem:output:"+task_id, correlation_id="corr:"+task_id)
+        self.lifecycle.transition(worker, task_id, target=AssignmentStatus.PENDING_REVIEW, expected_version=started.version)
+        other_business = Scope("GROUP-001", company_id="COMP-001", business_id="BUS-002")
+        reviewer = actor("EMP-005", "principal:reviewer")
+        self.assertEqual(self.output_service.list_pending_reviews(
+            reviewer, other_business, correlation_id="corr:other-business"), ())
+
+
 if __name__ == "__main__":
     unittest.main()

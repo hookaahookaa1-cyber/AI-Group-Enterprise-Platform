@@ -10,23 +10,7 @@ from datetime import datetime, timezone
 from enum import StrEnum
 
 from group_foundation.models import Scope
-
-
-class ProficiencyLevel(StrEnum):
-    NOVICE = "novice"
-    BASIC = "basic"
-    INTERMEDIATE = "intermediate"
-    ADVANCED = "advanced"
-    EXPERT = "expert"
-
-
-PROFICIENCY_RANK = {
-    ProficiencyLevel.NOVICE: 1,
-    ProficiencyLevel.BASIC: 2,
-    ProficiencyLevel.INTERMEDIATE: 3,
-    ProficiencyLevel.ADVANCED: 4,
-    ProficiencyLevel.EXPERT: 5,
-}
+from group_operating_systems.workforce.competency import ProficiencyLevel
 
 
 class EvidenceSource(StrEnum):

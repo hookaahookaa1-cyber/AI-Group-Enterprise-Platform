@@ -1362,3 +1362,20 @@ Next:
 This is package-level deterministic fixture evidence only. It does not prove live model/tool execution, integrated human/AI workforce operation or D01 operational acceptance. D01 remains Draft-only; TIA remains paused.
 
 Next: implement the integrated D01 reference acceptance harness across the actual task application services, workforce assignment, Group Tool Broker, output evidence, reviewer decision orchestration, handoffs and SLA reporting. Exercise both human and AI-agent paths, plus denial, duplicate, failure and recovery cases. Keep catalogue promotion and Foundation grants as separate explicit Owner decisions.
+
+
+## D01 Group Tool Broker-to-Operations adapter integration — 2026-11-28
+
+- PR #243 merged: added a focused integration test that invokes the approved D01 Operations service-catalog read adapter through the real Group Tool Broker.
+- The test exercises task-package binding against the exact D01 task definition (including reviewer, competencies, capabilities, permissions, allowlists and acceptance criteria), trusted-context verification seam, Foundation scope-authorization seam, strict input/output contract validation, SQLite invocation ledger, audit start/completion and idempotent replay.
+- GitHub Actions run [46112445227](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46112445227) passed on Python 3.12: **862 tests passed, 0 failures, 0 errors**.
+
+Scope boundary:
+- This is one broker-to-adapter integration seam using synthetic context, stubbed authorization/audit ports and fixture-backed query services. It is not the full D01 operating cycle and does not prove real Foundation authentication/grants, workforce assignment, live agent execution, production persistence or deployment.
+- D01 catalogues remain Draft; no package promotion or grants were performed. TIA remains paused.
+
+Next:
+1. Extend the integrated D01 reference harness across actual task creation, human/AI workforce assignment, lifecycle transitions, output/evidence, reviewer decision orchestration, handoff and SLA reporting.
+2. Exercise both worker profiles plus denial, cross-scope isolation, duplicate, adapter failure and checkpoint recovery scenarios from the acceptance matrix.
+3. Preserve per-scenario evidence and do not mark D01 accepted until every required scenario passes.
+4. Keep catalogue promotion, Foundation grants and TIA resumption as separate explicit Owner decisions.

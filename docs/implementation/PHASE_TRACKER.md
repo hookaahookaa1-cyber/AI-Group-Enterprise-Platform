@@ -1518,3 +1518,10 @@ All listed results are GitHub Actions Python 3.12 enterprise acceptance runs wit
 - CI: [workflow 46161710157](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46161710157) — **262 tests passed, 0 failures, 0 errors, 0 skipped**.
 - The D01 integrated acceptance harness now runs a governed human task cycle through accepted evidence-backed output and completion, then creates a cross-department D01→D02 handoff from that same task/output record, verifies source evidence binding and receiving-owner acceptance, and confirms the target task remains Draft pending its own assignment.
 - This closes one integrated reference scenario only. It does not close the complete D01 acceptance matrix, integrate automatic SLA lifecycle scheduling, prove production Foundation/HR registries, or establish operational readiness.
+
+
+## D01 SLA overdue queue increment (2026-11-28)
+- PR #289 merged: [exact-scope SLA overdue queue and reporting](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/289), merge commit `0875e4ce9b3c08fba9fc54f87e7b0a41e12b3348`.
+- CI: [workflow 46162065615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46162065615) — **264 tests passed, 0 failures, 0 errors, 0 skipped**.
+- D01 SLA now exposes an authorized, audited, read-only exact-scope queue for tasks whose target or escalation time has arrived. Reports distinguish evidence-confirmed open breaches from overdue-but-unconfirmed tasks. Queue reads never mutate task/SLA state or self-certify a breach.
+- Still open: automated periodic scheduling, notification/incident delivery, explicit pause/resume semantics, cross-department SLA orchestration and full D01 acceptance matrix. No production scheduler or external notification provider connected.

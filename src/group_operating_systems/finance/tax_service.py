@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
+from group_operating_systems.jurisdiction import JurisdictionContextError
 from .tax import TaxRuleEvidence,TaxRuleStatus
 from .tax_repository import SQLiteTaxEvidenceRepository
 

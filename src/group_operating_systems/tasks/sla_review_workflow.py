@@ -214,11 +214,11 @@ class SLAReviewCaseWorkflowService:
         }, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         with self.transaction_context():
             current = self.workflow_repository.get(case_id)
+            if current is not None and current.last_idempotency_key == idempotency_key and current.request_digest == digest:
+                return current
             if current is None or current.status != "IN_REVIEW":
                 raise SLAReviewWorkflowError("SLA review case must be claimed before disposition")
             if current.version != expected_version:
-                if current.last_idempotency_key == idempotency_key and current.request_digest == digest:
-                    return current
                 raise SLAReviewWorkflowConflict("Review case version is stale")
             if current.reviewer_employee_id != trusted.principal.employee_id:
                 raise SLAReviewWorkflowError("Only the assigned reviewer may disposition this case")

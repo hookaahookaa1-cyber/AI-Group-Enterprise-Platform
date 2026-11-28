@@ -137,8 +137,8 @@ class StrategyApplicationService:
         self._authorize(trusted,"business_case.review",case.scope)
         if case.status!=AssessmentStatus.DRAFT or trusted.principal.employee_id==case.prepared_by:
             raise StrategyServiceError("Business case review requires an independent department reviewer")
-        if department not in {"Finance","Legal","Operations"}:
-            raise StrategyServiceError("Only Finance, Legal and Operations reviews satisfy the business-case gate")
+        if department not in {"Finance","Legal","Operations"} or not isinstance(review_ref,str) or not review_ref.strip():
+            raise StrategyServiceError("A valid Finance, Legal or Operations review reference is required")
         if not self.department_reviewer.is_department_reviewer(trusted.principal.employee_id,
             department=department,scope=case.scope):
             raise StrategyServiceError("Department reviewer assignment is not verified")
@@ -202,8 +202,19 @@ class StrategyApplicationService:
             if sizing.opportunity_id!=opportunity_id or case.opportunity_id!=opportunity_id:
                 raise StrategyServiceError("Linked assessments belong to a different opportunity")
             changes.update(market_sizing_ref=market_sizing_ref,business_case_ref=business_case_ref)
+        if target==OpportunityStage.OWNER_REVIEW:
+            if not opportunity.business_case_ref:
+                raise StrategyServiceError("Owner review requires a linked business case")
+            case=self.repository.get("business_case",opportunity.business_case_ref)
+            if case.status!=AssessmentStatus.REVIEWED:
+                raise StrategyServiceError("Owner review requires all Finance, Legal and Operations sign-offs")
         if target in {OpportunityStage.APPROVED,OpportunityStage.ACTIVE}:
             if target==OpportunityStage.APPROVED:
+                if not opportunity.business_case_ref:
+                    raise StrategyServiceError("Opportunity approval requires a linked business case")
+                case=self.repository.get("business_case",opportunity.business_case_ref)
+                if case.status!=AssessmentStatus.APPROVED:
+                    raise StrategyServiceError("Business case must receive Owner approval before opportunity approval")
                 if not approval_ref or not self.approval_verifier.verify_approved_request(
                     approval_ref,task_id=opportunity_id,scope=opportunity.scope):
                     raise StrategyServiceError("Owner approval is required to approve an opportunity")
@@ -231,6 +242,8 @@ class StrategyApplicationService:
             raise StrategyServiceError("Revenue evidence must match exact opportunity scope and currency")
         if opportunity.stage in {OpportunityStage.LOST,OpportunityStage.REJECTED}:
             raise StrategyServiceError("Closed-lost/rejected opportunities cannot receive revenue evidence")
+        if record.stage==RevenueStage.PIPELINE:
+            raise StrategyServiceError("Pipeline forecasts belong to the opportunity forecast field, not realized revenue evidence")
         if not self.evidence_verifier.verify_revenue_source(record.stage,record.source_record_ref,
             record.evidence_ref,scope=record.scope,opportunity_id=record.opportunity_id):
             raise StrategyServiceError("Revenue source/evidence is not verified")
@@ -239,6 +252,10 @@ class StrategyApplicationService:
         contracted=sum((x.amount for x in related if x.stage==RevenueStage.CONTRACTED),Decimal("0"))
         invoiced=sum((x.amount for x in related if x.stage==RevenueStage.INVOICED),Decimal("0"))
         collected=sum((x.amount for x in related if x.stage==RevenueStage.COLLECTED),Decimal("0"))
+        if any(x.stage==record.stage and x.source_record_ref==record.source_record_ref for x in related):
+            raise StrategyServiceError("The same source record cannot be counted twice at one revenue stage")
+        if record.stage==RevenueStage.CONTRACTED and contracted+record.amount<invoiced:
+            raise StrategyServiceError("Contracted value cannot fall below previously invoiced value")
         if record.stage==RevenueStage.INVOICED and invoiced+record.amount>contracted:
             raise StrategyServiceError("Invoiced value cannot exceed verified contracted value")
         if record.stage==RevenueStage.COLLECTED and collected+record.amount>invoiced:

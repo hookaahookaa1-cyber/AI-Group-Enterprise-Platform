@@ -475,7 +475,20 @@ class HumanTalentRegistryTests(unittest.TestCase):
                 scope=Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001"),
                 task_id="TASK-ASSIGN-RACE",
             )
-        self.assertIn("capacity_reservation_failed", caught.exception.reason_codes)
+        self.assertIn("insufficient_available_capacity", caught.exception.reason_codes)
+
+    def test_matching_rejects_stale_capacity_snapshot(self):
+        stale = replace(
+            self.profile,
+            capacity=replace(
+                self.profile.capacity,
+                updated_at="2026-11-01T00:00:00+00:00",
+            ),
+        )
+        decision = TalentMatchingEngine().evaluate(
+            stale, task_definition(), Scope("GROUP-001"), now=NOW,
+        )
+        self.assertIn("capacity_snapshot_stale_or_future_dated", decision.reason_codes)
 
     def test_human_assignee_verifier_checks_foundation_and_reserves_capacity(self):
         verifier = HumanTalentAssigneeVerifier(

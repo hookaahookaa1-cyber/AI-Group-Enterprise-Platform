@@ -1708,3 +1708,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Tests prove invalid schedules are rejected before persistence.
 - Combined D01–D09 acceptance [46196580066](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46196580066): **327 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - Reference-only validation; no production schedule activation or deployment. D01 and Phase 6 remain incomplete; TIA remains paused.
+
+
+## D01 SLA scan reference operations runbook (2026-11-29)
+- PR #341 merged as `2ee9de5cd607460d519726235e0479a237c9d1f7`: [D01 SLA scan reference operations runbook](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/341).
+- Added an operator-oriented reference procedure covering prerequisites, disabled schedule registration, bounded scheduler/worker cycles, expected invariants, transactional recovery, failure containment, shutdown considerations, monitoring evidence, and production go/no-go criteria.
+- PR #341 acceptance workflow [46197348135](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46197348135) completed successfully.
+- Documentation only; no production schedule, worker, provider, credential, or notification channel was activated. The runbook explicitly records NO-GO for production activation. D01 and Phase 6 remain incomplete; TIA remains paused.

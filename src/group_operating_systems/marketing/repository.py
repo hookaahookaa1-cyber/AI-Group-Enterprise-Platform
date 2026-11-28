@@ -5,6 +5,7 @@ from dataclasses import fields
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from .models import (
     BrandProfile,MarketingStatus,ProductMarketingBrief,CreativeAssetRecord,AssetRightsStatus,
     CampaignPlan,CampaignChannel,MarketplaceListing,ListingStatus,
@@ -47,6 +48,7 @@ class SQLiteMarketingRepository:
             value=getattr(record,f.name)
             if isinstance(value,Scope): value={"group_id":value.group_id,"company_id":value.company_id,"business_id":value.business_id}
             elif isinstance(value,StrEnum): value=value.value
+            elif isinstance(value,ActivityJurisdictionContext): value=value.to_dict()
             elif isinstance(value,Decimal): value=str(value)
             elif isinstance(value,tuple): value=[list(x) if isinstance(x,tuple) else x for x in value]
             data[f.name]=value
@@ -56,6 +58,7 @@ class SQLiteMarketingRepository:
     def _deserialize(cls,record_type,raw):
         d=json.loads(raw); s=d["scope"]
         d["scope"]=Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id"))
+        d["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(d.get("jurisdiction_context"))
         enum_fields={
             "brand":{"status":MarketingStatus},
             "product_brief":{"status":MarketingStatus},

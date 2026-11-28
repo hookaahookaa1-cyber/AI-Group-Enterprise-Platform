@@ -250,6 +250,50 @@ class TaskOutputApplicationServiceTests(unittest.TestCase):
         self.assertEqual(second.version, 3)
         self.assertEqual(second.status, TaskOutputStatus.SUBMITTED)
 
+    def test_review_queue_returns_only_pending_outputs_for_designated_reviewer(self):
+        record = self.submit()
+        self.assertEqual(
+            self.service.list_pending_reviews(
+                actor("EMP-REVIEWER", "principal:reviewer"), self.scope,
+                correlation_id="corr:queue-before-review",
+            ),
+            (),
+        )
+        self.move_task_to_review()
+        queue = self.service.list_pending_reviews(
+            actor("EMP-REVIEWER", "principal:reviewer"), self.scope,
+            correlation_id="corr:queue",
+        )
+        self.assertEqual(queue, (record,))
+        other_reviewer = self.service.list_pending_reviews(
+            actor("EMP-OTHER-REVIEWER", "principal:other-reviewer"), self.scope,
+            correlation_id="corr:queue-other",
+        )
+        self.assertEqual(other_reviewer, ())
+        self.assertEqual(self.audit.events[-1]["action"], "output.review_queue.read")
+
+    def test_review_queue_authorizes_exact_scope_before_listing_outputs(self):
+        denied = TaskOutputApplicationService(
+            context_verifier=ContextVerifier(),
+            authorizer=Authorizer(denied=True),
+            package_binder=PackageBinder(),
+            task_repository=self.tasks,
+            contract_repository=self.contracts,
+            output_repository=self.outputs,
+            contract_validator=self.validator,
+            evidence_source=self.evidence,
+            audit_sink=self.audit,
+            transaction_context=lambda: self.connection,
+            submit_permission_ref="task.output.submit",
+            review_permission_ref="task.output.review",
+            clock=lambda: self.now,
+        )
+        with self.assertRaisesRegex(TaskOutputError, "Foundation denied"):
+            denied.list_pending_reviews(
+                actor("EMP-REVIEWER", "principal:reviewer"), self.scope,
+                correlation_id="corr:queue-denied",
+            )
+
     def test_naive_timestamps_and_empty_evidence_are_rejected(self):
         with self.assertRaises(TaskOutputError):
             self.submit(evidence_refs=())

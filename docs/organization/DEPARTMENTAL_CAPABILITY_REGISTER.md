@@ -233,3 +233,22 @@ This dependency map is a starting hypothesis and must be validated against the d
 ## 4. Status rules
 
 No department capability in this register is considered implemented or operational solely because it appears here. Each item must be decomposed into a Department Operating Specification and linked to repository implementation, tests, integration evidence and operational acceptance.
+
+
+## 5. Department Operating Specification progress
+
+The following first-pass DOS documents have been created on the audit branch. They are drafts for source traceability and review, not approval or operational-readiness claims.
+
+| Department | DOS document | Status |
+|---|---|---|
+| D01 Operations & Organizational Management | `departments/D01_OPERATIONS_ORGANIZATIONAL_MANAGEMENT_DOS.md` | Draft; repository evidence and gap assessment appended |
+| D02 Technology & AI Systems | `departments/D02_TECHNOLOGY_AI_SYSTEMS_DOS.md` | Draft; repository evidence review included |
+| D03 AI Research, Innovation & Technology Intelligence | `departments/D03_AI_RESEARCH_INNOVATION_TECH_INTELLIGENCE_DOS.md` | Draft; model-research/evaluation evidence reviewed |
+| D04 Learning, Development & Knowledge Management | `departments/D04_LEARNING_DEVELOPMENT_KNOWLEDGE_DOS.md` | Draft; knowledge metadata evidence reviewed |
+| D05 Legal & Governance | `departments/D05_LEGAL_GOVERNANCE_DOS.md` | Draft; Foundation governance evidence reviewed |
+| D06 Finance & Administration | `departments/D06_FINANCE_ADMINISTRATION_DOS.md` | Draft; finance-control evidence reviewed |
+| D07 Strategy & Business Development | `departments/D07_STRATEGY_BUSINESS_DEVELOPMENT_DOS.md` | Draft; dedicated department system not evidenced in inspected tree |
+| D08 Marketing & Communications | `departments/D08_MARKETING_COMMUNICATIONS_DOS.md` | Draft; dedicated department system not evidenced in inspected tree |
+| D09 Human Resources & Talent Management | `departments/D09_HR_TALENT_MANAGEMENT_DOS.md` | Draft; Foundation workforce reference and approved target talent model reviewed |
+
+A DOS draft is not complete until source traceability, schemas, tool choices, prompt packages, evaluation cases, implementation mapping and the applicable review/acceptance gate are completed.

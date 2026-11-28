@@ -1,7 +1,8 @@
 """Scoped budget plans and variance calculations; no payment execution."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope

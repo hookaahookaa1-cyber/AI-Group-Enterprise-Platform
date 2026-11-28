@@ -136,7 +136,7 @@ class InternalNotificationAndIncidentWorkflowTests(unittest.TestCase):
         incident,_=self.incidents.open_or_get(
             business_id="BUS-001",service_id="OPS-SVC-001",
             fingerprint="sla-breach:SLA-002",severity=IncidentSeverity.HIGH,
-            reason_code="SLA_BREACH_CONFIRMED")
+            reason_code="SLA_BREACH_CONFIRMED",occurred_at=datetime(2026,11,28,10,0,tzinfo=timezone.utc))
         self.authorizer.denied=True
         with self.assertRaises(PermissionError):
             self.incident_service.transition(actor(),incident.incident_id,

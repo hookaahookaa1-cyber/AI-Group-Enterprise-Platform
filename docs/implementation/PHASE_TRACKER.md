@@ -1573,3 +1573,11 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Adds a reusable read-only Foundation registry adapter for notification queue membership and workforce task assignment verification.
 - Requires registered employee + exactly one Active identity + active allowed-role assignment + valid exact Business scope; inactive or mismatched records fail closed.
 - No identities, assignments, role mappings or grants are provisioned. In-memory test evidence only; production identity and assignment persistence remain outstanding. D01/Phase 6 remain incomplete; TIA remains paused.
+
+
+### Foundation-gated workforce task assignment (2026-11-28)
+- PR #305 merged as `4c7a680b669df3f0d603777a5e799c144a97d729`: [Foundation-gated human and AI-agent task assignment](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/305).
+- Adds a decorator that resolves trusted employee and allowed-role mappings, then requires the Foundation active-identity and exact-scope active-assignment check before capability matching can reserve human or AI-agent capacity. Human and AI-agent capability verifiers remain separate; Foundation denial occurs before capacity reservation.
+- Tests cover both workforce kinds, missing/denied Foundation mapping, capacity failure/retry and release.
+- Combined D01–D09 acceptance [46174258615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174258615): **306 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- Synthetic adapter acceptance only. Production workforce mapping, identity/assignment persistence, role mapping approval, capability registries and operational worker supervision remain outstanding. D01/Phase 6 remain incomplete; TIA remains paused.

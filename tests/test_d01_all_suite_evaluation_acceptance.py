@@ -111,8 +111,11 @@ class D01AllSuiteEvaluationAcceptanceTests(unittest.TestCase):
         self.assertEqual(len(self.executor.executed), expected_case_count)
         self.assertEqual(len(self.evidence.verified), expected_case_count)
         self.assertEqual(len({(suite, case) for suite, case in self.executor.executed}), expected_case_count)
-        self.assertEqual(len(self.audit.events), 4)
-        self.assertTrue(all(event["action"] == "evaluation.completed" for event in self.audit.events))
+        self.assertEqual(len(self.audit.events), 8)
+        self.assertEqual(
+            [event["action"] for event in self.audit.events],
+            [action for _ in results for action in ("evaluation.started", "evaluation.completed")],
+        )
 
         # Evaluation evidence never promotes Draft packages or grants execution.
         self.assertTrue(all(item.status.value == "draft" for item in self.catalog.services.values()))

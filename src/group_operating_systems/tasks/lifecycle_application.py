@@ -29,6 +29,16 @@ class TaskTransitionApplicationError(RuntimeError):
     """Raised when a governed task transition cannot be completed."""
 
 
+class TaskOutputEvidenceVerifier(Protocol):
+    def verify_submitted_output(self, task_id: str, scope: Scope) -> bool:
+        """Confirm evidence-backed output exists before task enters review."""
+        ...
+
+    def verify_accepted_output(self, task_id: str, scope: Scope) -> bool:
+        """Confirm an authorized reviewer accepted the current output before completion."""
+        ...
+
+
 class TaskApprovalVerifier(Protocol):
     def verify_pending_request(
         self, approval_request_id: str, *, task_id: str, scope: Scope,
@@ -95,6 +105,7 @@ class TaskLifecycleApplicationService:
         audit_sink: TaskTransitionAuditSink,
         transaction_context: Callable[[], AbstractContextManager],
         transition_permission_refs: Mapping[AssignmentStatus | str, str],
+        output_evidence_verifier: TaskOutputEvidenceVerifier | None = None,
         clock: Callable[[], str] | None = None,
     ) -> None:
         if not callable(transaction_context):
@@ -119,6 +130,7 @@ class TaskLifecycleApplicationService:
         self.contract_repository = contract_repository
         self.approval_verifier = approval_verifier
         self.assignee_verifier = assignee_verifier
+        self.output_evidence_verifier = output_evidence_verifier
         self.audit_sink = audit_sink
         self.transaction_context = transaction_context
         self.transition_permission_refs = permissions
@@ -187,6 +199,23 @@ class TaskLifecycleApplicationService:
             if envelope.scope != task.scope:
                 raise TaskTransitionApplicationError("Task execution contract scope mismatch")
             package = self.package_binder.bind(envelope)
+
+            if target_status == AssignmentStatus.PENDING_REVIEW:
+                if (
+                    self.output_evidence_verifier is None
+                    or self.output_evidence_verifier.verify_submitted_output(task.task_id, task.scope) is not True
+                ):
+                    raise TaskTransitionApplicationError(
+                        "Evidence-backed task output must be submitted before review"
+                    )
+            if target_status == AssignmentStatus.COMPLETED:
+                if (
+                    self.output_evidence_verifier is None
+                    or self.output_evidence_verifier.verify_accepted_output(task.task_id, task.scope) is not True
+                ):
+                    raise TaskTransitionApplicationError(
+                        "Task output must be explicitly accepted with verified evidence before completion"
+                    )
 
             resolved_assignee_id = None
             if target_status == AssignmentStatus.ASSIGNED:

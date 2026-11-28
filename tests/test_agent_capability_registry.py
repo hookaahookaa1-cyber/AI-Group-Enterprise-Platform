@@ -519,6 +519,13 @@ class AgentCapabilityRegistryTests(unittest.TestCase):
             def record_task_transition(self, **event):
                 return None
 
+        class OutputEvidenceVerifier:
+            def verify_submitted_output(self, task_id, scope):
+                return True
+
+            def verify_accepted_output(self, task_id, scope):
+                return True
+
         class PackageBinder:
             def bind(self, execution_envelope):
                 return SimpleNamespace(task=task_definition())
@@ -545,6 +552,7 @@ class AgentCapabilityRegistryTests(unittest.TestCase):
                 AssignmentStatus.PENDING_REVIEW: "task.review",
                 AssignmentStatus.COMPLETED: "task.complete",
             },
+            output_evidence_verifier=OutputEvidenceVerifier(),
             clock=lambda: NOW_ISO,
         )
         assigned = service.transition(

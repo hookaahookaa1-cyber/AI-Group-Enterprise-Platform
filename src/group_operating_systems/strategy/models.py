@@ -1,9 +1,10 @@
 """Strategy, market-sizing and opportunity portfolio domain records."""
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 
 
 class ObjectiveStatus(StrEnum):
@@ -59,6 +60,7 @@ class StrategicObjective:
     status:ObjectiveStatus=ObjectiveStatus.DRAFT
     approval_ref:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("objective_id","title","description","owner_employee_ref","period_start","period_end",
@@ -66,6 +68,7 @@ class StrategicObjective:
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         for key in ("baseline_value","target_value"):
             value=getattr(self,key)
             if not isinstance(value,Decimal) or not value.is_finite(): raise ValueError(f"{key} must be finite Decimal")
@@ -102,6 +105,7 @@ class OpportunityRecord:
     stage_updated_by:str|None=None
     stage_updated_at:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("opportunity_id","title","market","geography","customer_problem",
@@ -109,6 +113,7 @@ class OpportunityRecord:
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         for key in ("source_refs","evidence_refs"):
             values=getattr(self,key)
             if not isinstance(values,tuple) or any(not isinstance(x,str) or not x.strip() for x in values):
@@ -150,12 +155,14 @@ class MarketSizingAssessment:
     reviewed_by:str|None=None
     reviewed_at:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("assessment_id","opportunity_id","methodology","currency","prepared_by","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         if len(self.currency)!=3 or not self.currency.isalpha() or self.currency.upper()!=self.currency:
             raise ValueError("Currency must be three-letter uppercase code")
         for key in ("tam","sam","som"):
@@ -196,12 +203,14 @@ class BusinessCase:
     status:AssessmentStatus=AssessmentStatus.DRAFT
     owner_approval_ref:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("case_id","opportunity_id","revenue_model","currency","prepared_by","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         for key in ("forecast_revenue","startup_cost","operating_cost"):
             value=getattr(self,key)
             if not isinstance(value,Decimal) or not value.is_finite() or value<0:
@@ -240,12 +249,14 @@ class OpportunityRevenueEvidence:
     recorded_by:str
     recorded_at:str
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("revenue_record_id","opportunity_id","currency","source_record_ref","evidence_ref","recorded_by","recorded_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         object.__setattr__(self,"stage",RevenueStage(self.stage))
         if not isinstance(self.amount,Decimal) or not self.amount.is_finite() or self.amount<0:
             raise ValueError("Revenue amount must be non-negative Decimal")

@@ -2,12 +2,14 @@
 import sqlite3
 import unittest
 from decimal import Decimal
+from dataclasses import replace
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal,TrustedRequestContext
 from group_operating_systems.strategy import (
     StrategicObjective,ObjectiveStatus,OpportunityRecord,OpportunityStage,
     MarketSizingAssessment,AssessmentStatus,BusinessCase,OpportunityRevenueEvidence,
-    RevenueStage,SQLiteStrategyRepository,StrategyApplicationService,StrategyServiceError,
+    RevenueStage,SQLiteStrategyRepository,StrategyApplicationService,StrategyServiceError,StrategyRecordConflict,
 )
 
 
@@ -190,6 +192,67 @@ class StrategyApplicationAcceptanceTests(unittest.TestCase):
         self.service.advance_opportunity(_actor("EMP-STRATEGY","p-strategy"),"OPP-001",
             target_stage=OpportunityStage.WON,stage_evidence_refs=("evidence://signed-contract/1",),
             correlation_id="won")
+
+
+    def test_opportunity_cross_border_context_persists_blocks_qualification_until_owner_approved_determination(self):
+        pending = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "SA"),
+            connection_type="Egypt-based sourcing with Saudi buyer delivery",
+            evidence_refs=("scope://opportunity/xb-1", "source://cross-border/xb-1"),
+        )
+        record = OpportunityRecord(
+            "OPP-XB-1", self.scope, "Cross-border buyer opportunity", "Industrial inputs",
+            "Egypt and Saudi Arabia", "Buyer requires verified regional supply",
+            "Saudi industrial distributors", "Evidence-led sourcing and fulfilment",
+            ("source://buyer/xb-1",), ("evidence://buyer/xb-1",),
+            Decimal("125000"), "USD", "EMP-STRATEGY", "2026-11-28T09:00:00Z",
+            jurisdiction_context=pending,
+        )
+        self.service.create_opportunity(_actor("EMP-STRATEGY", "p-strategy"), record, correlation_id="xb-create")
+        restored = self.repo.get("opportunity", "OPP-XB-1")
+        self.assertEqual(restored.jurisdiction_context, pending)
+        self.service.advance_opportunity(
+            _actor("EMP-STRATEGY", "p-strategy"), "OPP-XB-1",
+            target_stage=OpportunityStage.RESEARCH,
+            stage_evidence_refs=("evidence://research/xb-1",), correlation_id="xb-research",
+        )
+        with self.assertRaisesRegex(StrategyServiceError, "must be determined"):
+            self.service.advance_opportunity(
+                _actor("EMP-STRATEGY", "p-strategy"), "OPP-XB-1",
+                target_stage=OpportunityStage.QUALIFIED,
+                stage_evidence_refs=("evidence://qualification/xb-1",), correlation_id="xb-block",
+            )
+        determined = ActivityJurisdictionContext.cross_border_determined(
+            country_codes=("EG", "SA"),
+            connection_type="Egypt-based sourcing with Saudi buyer delivery",
+            evidence_refs=("scope://opportunity/xb-1", "source://cross-border/xb-1"),
+            reviewed_by="EMP-LEGAL", determination_ref="DET-OPP-XB-1",
+            owner_approval_ref="APR-OWNER-OPP-XB-1",
+        )
+        self.service.determine_opportunity_jurisdiction(
+            _actor("EMP-LEGAL", "p-legal"), "OPP-XB-1",
+            determined_context=determined, approval_ref="APR-OWNER-OPP-XB-1",
+            correlation_id="xb-determined",
+        )
+        qualified = self.service.advance_opportunity(
+            _actor("EMP-STRATEGY", "p-strategy"), "OPP-XB-1",
+            target_stage=OpportunityStage.QUALIFIED,
+            stage_evidence_refs=("evidence://qualification/xb-1",), correlation_id="xb-qualified",
+        )
+        self.assertEqual(qualified.stage, OpportunityStage.QUALIFIED)
+        self.assertEqual(qualified.jurisdiction_context, determined)
+
+    def test_strategy_context_rejects_implicit_foreign_country_or_mutated_activity_facts(self):
+        with self.assertRaises(JurisdictionContextError):
+            ActivityJurisdictionContext(country_codes=("SA",))
+        pending = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "SA"), connection_type="regional supply",
+            evidence_refs=("scope://1",),
+        )
+        self.create_opportunity()
+        current = self.repo.get("opportunity", "OPP-001")
+        with self.assertRaises(StrategyRecordConflict):
+            self.repo.save("opportunity", replace(current, jurisdiction_context=pending, version=2), expected_version=1)
 
     def test_market_sizing_rejects_invalid_tam_sam_som_order(self):
         with self.assertRaisesRegex(ValueError,"TAM must be"):

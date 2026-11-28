@@ -73,7 +73,9 @@ class HRLifecycleApplicationService:
         trusted=self._trusted(context); self._authorize(trusted,"onboarding.create",record.scope)
         if record.created_by!=trusted.principal.employee_id or record.status!=HRLifecycleStatus.DRAFT:
             raise HRLifecycleServiceError("Only the authenticated HR preparer may create Draft onboarding")
-        self._employee_profile(record.employee_id,record.scope)
+        profile=self._employee_profile(record.employee_id,record.scope)
+        if profile.employment_status!=EmploymentStatus.INACTIVE:
+            raise HRLifecycleServiceError("Onboarding requires an inactive/unprovisioned employee profile")
         if not self.role_assignment_verifier.verify_proposed_assignment(
             record.employee_id,record.role_assignment_ref,scope=record.scope):
             raise HRLifecycleServiceError("Proposed role assignment is not verified")
@@ -257,6 +259,10 @@ class HRLifecycleApplicationService:
         if not self.training_assessor.is_qualified_assessor(trusted.principal.employee_id,
             competency_id=record.competency_id,scope=record.scope):
             raise HRLifecycleServiceError("Training assessor qualification is not verified")
+        if expires_at is not None and not self.evidence_verifier.verify_training_expiry(
+            expires_at,completion_evidence_refs=record.completion_evidence_refs,scope=record.scope
+        ):
+            raise HRLifecycleServiceError("Training expiry date is not supported by the verified credential")
         if not self.evidence_verifier.verify_training_assessment(record.completion_evidence_refs,
             employee_id=record.employee_id,competency_id=record.competency_id,scope=record.scope):
             raise HRLifecycleServiceError("Training assessment evidence is not verified")
@@ -312,6 +318,10 @@ class HRLifecycleApplicationService:
         if not self.evidence_verifier.verify_performance_evidence(record.metric_evidence_refs,
             employee_id=record.employee_id,scope=record.scope):
             raise HRLifecycleServiceError("Performance evidence could not be revalidated")
+        if not self.evidence_verifier.verify_performance_review_artifacts(
+            record.findings_summary_ref,record.development_plan_ref,scope=record.scope,employee_id=record.employee_id
+        ):
+            raise HRLifecycleServiceError("Performance review artifacts could not be revalidated")
         reviewed=replace(record,status=PerformanceReviewStatus.REVIEWED,
             reviewer_ref=trusted.principal.employee_id,reviewed_at=self.clock(),version=record.version+1)
         with self.transaction_context():

@@ -1646,3 +1646,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Added failure injection where an internal-write adapter is invoked but returns a result bound to the wrong output contract. The broker records an unknown outcome and refuses blind replay, preventing duplicate execution pending reconciliation.
 - Combined D01–D09 acceptance [46178227431](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46178227431): **318 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - Synthetic adapters and SQLite reference only. Production Broker/provider deployment, persistent invocation ledger, supervised recovery and operator reconciliation remain unconfigured; D01/Phase 6 remain incomplete; TIA remains paused.
+
+
+## D01 handoff acceptance atomic recovery — verified increment (2026-11-28)
+- PR #325 merged as `832bd3c926c9efc31eb1f9f7efd55c00a9ff444c`: [atomic handoff acceptance recovery](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/325).
+- Added failure injection at receiving-owner handoff acceptance: audit failure rolls back the handoff transition; the target task remains unchanged; retry after recovery records one Accepted transition, history entry and audit event.
+- Combined D01–D09 acceptance [46178369893](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46178369893): **319 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- SQLite and synthetic identity/audit only. Production persistence, Foundation, Broker, scheduler/worker supervision and complete operational recovery remain open; D01/Phase 6 incomplete; TIA paused.

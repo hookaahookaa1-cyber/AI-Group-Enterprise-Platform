@@ -1430,3 +1430,8 @@ This section supersedes earlier forward-looking notes that said the remaining ei
 3. Reconcile the authoritative department acceptance matrices and required evidence outputs.
 4. Merge the final runner/manifest PR, then run the one-shot batch exactly once and produce the complete report requested by the Owner.
 5. Keep production grants, catalogue promotion, paid providers, cloud deployment, external communications, payments, legal execution and TIA resumption as separate explicit Owner decisions.
+
+
+## Final D01-D09 acceptance execution — 2026-11-28
+
+The one-shot runner and pull-request workflow are now on main. The final acceptance PR triggers the single combined D01-D09 run; the run result and any remaining defects will be recorded here after completion. The earlier first attempt ran 232 tests and exposed fixture/schema/audit/import defects; the corrective PR #264 is merged. No production deployment or TIA resumption is implied.

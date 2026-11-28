@@ -43,7 +43,7 @@ The following is the target logical contract. Field names and serialization must
 | evidence_refs | Conditional | Source/document/evidence references |
 | required_capabilities | Required | Professional capabilities needed |
 | required_permissions | Required | Permission identifiers checked by Foundation |
-| allowed_tool_ids | Required | Composition-registered tool allowlist |
+| allowed_tool_refs (exact tool_id@version references) | Required | Composition-registered tool allowlist |
 | workflow_id/version | Required | Approved playbook/process version |
 | dependencies | Optional | Predecessor tasks/services |
 | acceptance_criteria | Required | Observable completion conditions |

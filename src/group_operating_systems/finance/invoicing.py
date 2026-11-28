@@ -1,6 +1,6 @@
 """Accounts payable/receivable invoice and settlement evidence records."""
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope

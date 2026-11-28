@@ -1,5 +1,6 @@
 """Process-local worker heartbeat health; external supervision remains required."""
 from dataclasses import dataclass
+import sqlite3
 from datetime import datetime, timezone
 import math
 from .health import HealthRegistry, HealthSnapshot, HealthState, MetricRegistry
@@ -36,7 +37,16 @@ class WorkerHeartbeatHealthProbe:
         if instant.tzinfo is None or instant.utcoffset() is None:
             raise ValueError("now must be timezone-aware")
         instant = instant.astimezone(timezone.utc)
-        state = self.heartbeat.snapshot()
+        try:
+            state = self.heartbeat.snapshot()
+        except sqlite3.Error:
+            self.health.record(self.service_id, HealthState.UNHEALTHY, critical=True,
+                               checked_at=instant, reason_code="WORKER_HEARTBEAT_UNAVAILABLE")
+            return WorkerHealthResult(self.health.snapshot(now=instant), 0, None, None)
+        except (TypeError, ValueError, KeyError):
+            self.health.record(self.service_id, HealthState.UNHEALTHY, critical=True,
+                               checked_at=instant, reason_code="WORKER_HEARTBEAT_INVALID")
+            return WorkerHealthResult(self.health.snapshot(now=instant), 0, None, None)
         age = None if state.last_completed_at is None else max(
             0.0, (instant - state.last_completed_at).total_seconds(),
         )
@@ -46,7 +56,7 @@ class WorkerHeartbeatHealthProbe:
             health_state, reason = HealthState.UNHEALTHY, "WORKER_HEARTBEAT_STALE"
         else:
             health_state, reason = HealthState.HEALTHY, None
-        self.health.record(self.service_id, health_state, critical=True, reason_code=reason)
+        self.health.record(self.service_id, health_state, critical=True, checked_at=instant, reason_code=reason)
         if self.metrics is not None:
             self.metrics.set_gauge("event_worker.completed_runs", state.completed_runs,
                                    labels={"service": self.service_id})
@@ -56,5 +66,5 @@ class WorkerHeartbeatHealthProbe:
                                    labels={"service": self.service_id})
             self.metrics.set_gauge("event_worker.last_retried", state.last_retried,
                                    labels={"service": self.service_id})
-        return WorkerHealthResult(self.health.snapshot(), state.completed_runs,
+        return WorkerHealthResult(self.health.snapshot(now=instant), state.completed_runs,
                                   state.last_completed_at, age)

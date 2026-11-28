@@ -115,6 +115,21 @@ The current repository tree was reviewed for dedicated strategy/market/opportuni
 
 **Gaps:** strategic objective register, market sizing/competitive research workflow, opportunity qualification framework, business-case assembly, partnership assessment and portfolio dashboard are not evidenced as a dedicated operational department system. Reusable TIA records do not automatically provide a complete group-level strategy system.
 
+## 8.1 Reference implementation increment — objectives, market sizing and opportunity portfolio
+
+A D07 provider-neutral reference operating system is being prepared on branch feature/d07-strategy-business-development-os:
+
+- **Strategic objective register:** scoped objectives with accountable owner, period, baseline, target, unit and separate Owner approval.
+- **Opportunity register and stage gates:** Discovered → Research → Qualified → Business Case → Owner Review → Approved → Active → Won/Lost, with rejection paths, exact-scope evidence and accountable transition metadata.
+- **Reproducible market sizing:** explicit methodology, currency, TAM/SAM/SOM, assumptions and source evidence; invalid TAM/SAM/SOM ordering is rejected.
+- **Business case review:** Finance, Legal and Operations each provide a distinct review reference from three distinct authorized reviewers before the case is marked Reviewed; Owner approval is separate.
+- **Revenue-stage evidence:** pipeline forecast is kept separate from contracted, invoiced and collected values. Contract/invoice/collection source evidence is verified; duplicate source records and invoices/collections above the prior stage are denied.
+- **Portfolio snapshot:** reports open pipeline forecast, contracted value, invoiced value and collected value separately, without treating forecasts as realized revenue.
+
+**Prepared but not executed:** final-batch tests cover objective approval, source-backed sizing, three-department separation of duties, business-case approval, stage-gate enforcement, exact-scope isolation and revenue-stage reconciliation. No tests are run during the build programme.
+
+**Limits:** this is a local SQLite/reference application system. No market-data subscription, CRM, partnership database, source crawler or live commercial provider is connected. The evidence-verification and departmental-review adapters are ports/test fixtures. It does not create a company, approve an investment or commit the Group to a partnership; those decisions remain Owner-reserved. TIA remains paused.
+
 ## 9. Quality and evaluation
 
 Measures:

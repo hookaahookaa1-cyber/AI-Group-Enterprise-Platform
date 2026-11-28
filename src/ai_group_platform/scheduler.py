@@ -118,6 +118,10 @@ class RecurringScheduler:
             occurred_at=occurred_at,
         )
 
+    def list_control_actions(self, schedule_id: str, business_id: str, *, limit: int = 50):
+        """Return bounded schedule-control metadata for one exact Business."""
+        return self.store.list_control_actions(schedule_id, business_id, limit=limit)
+
     def tick(
         self, *, now: datetime | None = None, limit: int = 100,
         max_catch_up_per_schedule: int = 10,

@@ -1247,3 +1247,22 @@ The D01 adapter builder activates only Approved manifests. All current D01 catal
 4. Demonstrate the D01 end-to-end workflow with human and AI-agent assignees, permission denial, duplicates, tool failure and recovery.
 5. Present D01 package evidence for Owner approval; never self-promote Draft packages or create grants.
 6. Resume other departmental systems and TIA only after the enterprise acceptance gates are evidenced.
+
+
+## Evidence-backed task output and review gates — 2026-11-28
+
+- PR #231 merged: immutable, versioned task output storage with content digests, exact-scope evidence references, idempotency and separate reviewer acceptance/rejection.
+- Task lifecycle now fails closed unless evidence-backed output exists before Pending Review and has been accepted before Completed.
+- Full Python 3.12 suite: 838 tests passed, 0 failures, 0 errors.
+
+Reference-only boundary:
+- SQLite output storage, contract/evidence verifier, Foundation permissions and audit adapters are injected/reference implementations.
+- No production evidence provider, durable encrypted output store, reviewer UI or notification channel is configured.
+- Department catalogues remain Draft and no package is executable.
+
+Next:
+1. Add D01 task-output submission to approved tool contracts/allowlists and compose its adapter.
+2. Implement persisted deterministic evaluation runs/case evidence.
+3. Build authorized review interaction and full D01 end-to-end acceptance.
+4. Obtain explicit Owner approval before any D01 package promotion or Foundation grant.
+5. Keep TIA feature work paused until enterprise acceptance is demonstrated.

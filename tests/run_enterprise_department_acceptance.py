@@ -31,6 +31,9 @@ DEPARTMENT_TEST_MODULES = (
     # D04 — Learning, Development & Knowledge
     "tests.test_group_knowledge",
     "tests.test_knowledge_learning_management",
+    # Group jurisdiction policy and cross-department activity records
+    "tests.test_group_jurisdiction_context",
+    "tests.test_department_activity_jurisdiction_context",
     # D05 — Legal & Governance
     "tests.test_legal_governance_workflows",
     # D06 — Finance & Administration

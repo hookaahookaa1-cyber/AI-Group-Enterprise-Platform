@@ -324,6 +324,8 @@ class MarketingApplicationService:
         campaign=self.repository.get("campaign",snapshot.campaign_id)
         if campaign.scope!=snapshot.scope or campaign.status not in {MarketingStatus.APPROVED,MarketingStatus.ACTIVE,MarketingStatus.COMPLETED}:
             raise MarketingServiceError("Performance metrics require an approved campaign in exact scope")
+        if campaign.currency!=snapshot.currency:
+            raise MarketingServiceError("Performance currency must match the approved campaign currency")
         existing=self.repository.list_for_scope("performance",snapshot.scope,limit=500)
         related=[x for x in existing if x.campaign_id==snapshot.campaign_id]
         if len(existing)>=500:

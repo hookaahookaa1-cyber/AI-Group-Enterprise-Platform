@@ -35,3 +35,11 @@ __all__ += [
     "VoiceCommandReview", "VoiceInputError", "VoiceReviewStatus", "VoiceTranscription",
     "VoiceTranscriptionPort",
 ]
+
+from .voice_and_calls import (
+    SpeechSynthesisPort, VoiceIdentityDirectoryPort, VoiceIdentityProfile,
+)
+
+__all__ += [
+    "SpeechSynthesisPort", "VoiceIdentityDirectoryPort", "VoiceIdentityProfile",
+]

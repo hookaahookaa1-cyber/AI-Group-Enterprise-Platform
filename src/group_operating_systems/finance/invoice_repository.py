@@ -5,6 +5,7 @@ from dataclasses import fields
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from .invoicing import InvoiceRecord,InvoiceLine,InvoiceKind,InvoiceStatus,SettlementRecord,SettlementStatus
 
 
@@ -38,6 +39,7 @@ class SQLiteInvoiceRepository:
             value=getattr(record,f.name)
             if isinstance(value,Scope): value=cls._scope(value)
             elif isinstance(value,StrEnum): value=value.value
+            elif isinstance(value,ActivityJurisdictionContext): value=value.to_dict()
             elif isinstance(value,Decimal): value=str(value)
             elif isinstance(value,tuple): value=[{k:(str(getattr(x,k)) if isinstance(getattr(x,k),Decimal) else getattr(x,k)) for k in ("line_id","description","quantity","unit_price","revenue_expense_account_ref","tax_code")} for x in value]
             d[f.name]=value
@@ -62,6 +64,7 @@ class SQLiteInvoiceRepository:
     def _invoice_from(cls,raw):
         d=json.loads(raw); d["scope"]=cls._scope_from(d["scope"])
         d["kind"]=InvoiceKind(d["kind"]); d["status"]=InvoiceStatus(d["status"])
+        d["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(d.get("jurisdiction_context"))
         d["lines"]=tuple(InvoiceLine(**{**x,"quantity":Decimal(x["quantity"]),"unit_price":Decimal(x["unit_price"])}) for x in d["lines"])
         for key in ("tax_amount","settled_amount"):
             if d.get(key) is not None: d[key]=Decimal(d[key])

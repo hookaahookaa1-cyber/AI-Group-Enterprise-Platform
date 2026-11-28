@@ -23,8 +23,8 @@ class SQLiteStrategyRepository:
         "revenue":OpportunityRevenueEvidence}
     _KEYS={"objective":"objective_id","opportunity":"opportunity_id",
         "market_sizing":"assessment_id","business_case":"case_id","revenue":"revenue_record_id"}
-    _ENUMS={"objective":("status",ObjectiveStatus),"opportunity":("stage",OpportunityStage,"jurisdiction_context","jurisdiction_context"),
-        "market_sizing":("status",AssessmentStatus),"business_case":("status",AssessmentStatus,"jurisdiction_context","jurisdiction_context"),
+    _ENUMS={"objective":("status",ObjectiveStatus),"opportunity":("stage",OpportunityStage),
+        "market_sizing":("status",AssessmentStatus),"business_case":("status",AssessmentStatus),
         "revenue":("stage",RevenueStage)}
     _DECIMALS={"objective":("baseline_value","target_value"),"opportunity":("forecast_value",),
         "market_sizing":("tam","sam","som"),"business_case":("forecast_revenue","startup_cost","operating_cost"),

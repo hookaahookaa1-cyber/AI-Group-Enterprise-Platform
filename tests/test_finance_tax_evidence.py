@@ -4,6 +4,7 @@ import unittest
 from dataclasses import replace
 from group_foundation.models import Scope
 from group_operating_systems.finance.tax import TaxRuleEvidence, TaxRuleStatus
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from group_operating_systems.finance.tax_repository import SQLiteTaxEvidenceRepository, TaxEvidenceConflict
 
 
@@ -21,6 +22,11 @@ class TaxEvidenceAcceptanceTests(unittest.TestCase):
             "EMP-003","2026-11-28T10:00:00Z")
 
     def tearDown(self): self.db.close()
+
+    def test_tax_rule_defaults_to_egypt_and_rejects_foreign_context_without_exception(self):
+        self.assertEqual(self.record.jurisdiction_context.country_codes,("EG",))
+        with self.assertRaisesRegex(ValueError,"outside the activity jurisdiction"):
+            replace(self.record,jurisdiction_code="GB")
 
     def test_tax_rule_requires_exact_jurisdiction_entity_and_period(self):
         self.repo.create(self.record)
@@ -129,6 +135,17 @@ class TaxEvidenceServiceAcceptanceTests(unittest.TestCase):
         self.assertEqual(active.status,TaxRuleStatus.ACTIVE)
         self.assertEqual(active.approval_ref,"APR-OWNER-001")
         self.assertEqual(len(self.audit.events),3)
+
+    def test_pending_cross_border_tax_context_blocks_activation(self):
+        context=ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG","AE"),connection_type="service_delivery",
+            evidence_refs=("contract:cross-border-1",))
+        record=replace(self.draft(),jurisdiction_code="AE",jurisdiction_context=context)
+        draft=self.service.create_draft(trusted("EMP-PREPARER","p-preparer"),record,correlation_id="c1")
+        self.service.review(trusted("EMP-ACCOUNTANT","p-accountant"),draft.rule_id,correlation_id="c2")
+        with self.assertRaisesRegex(TaxEvidenceServiceError,"pending"):
+            self.service.activate(trusted("EMP-OWNER","p-owner"),draft.rule_id,
+                approval_ref="APR-OWNER-001",correlation_id="c3")
 
     def test_tax_activation_without_owner_approval_is_denied(self):
         draft=self.service.create_draft(trusted("EMP-PREPARER","p-preparer"),self.draft(),correlation_id="c1")

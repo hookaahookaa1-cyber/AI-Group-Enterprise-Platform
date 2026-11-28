@@ -8,8 +8,6 @@ import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
-from types import MappingProxyType
-from typing import Mapping
 
 from group_foundation.models import Scope
 

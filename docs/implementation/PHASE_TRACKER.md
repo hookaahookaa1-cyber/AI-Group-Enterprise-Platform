@@ -1639,3 +1639,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Added Foundation-denial test proving denial occurs before the adapter executes and before an invocation-ledger claim is persisted.
 - Combined D01–D09 acceptance [46178080823](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46178080823): **317 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - These are synthetic identity/authorization and SQLite reference tests. They do not establish production Foundation connectivity, production database/broker, full 18-tool production coverage, deployment or worker supervision. D01/Phase 6 remain incomplete; TIA remains paused.
+
+
+## D01 Broker invalid write-result recovery — verified increment (2026-11-28)
+- PR #323 merged as `ca9898348bd59ac2c5009272b41fcadd89c71ccf`: [broker invalid write-result reconciliation](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/323).
+- Added failure injection where an internal-write adapter is invoked but returns a result bound to the wrong output contract. The broker records an unknown outcome and refuses blind replay, preventing duplicate execution pending reconciliation.
+- Combined D01–D09 acceptance [46178227431](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46178227431): **318 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- Synthetic adapters and SQLite reference only. Production Broker/provider deployment, persistent invocation ledger, supervised recovery and operator reconciliation remain unconfigured; D01/Phase 6 remain incomplete; TIA remains paused.

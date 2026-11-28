@@ -1,6 +1,7 @@
 """SQLite repository for scoped legal entity, contract and obligation records."""
 from __future__ import annotations
 import json,sqlite3
+from enum import StrEnum
 from dataclasses import fields
 from group_foundation.models import Scope
 from .models import (
@@ -60,7 +61,8 @@ class SQLiteLegalRepository:
     def create(self,record_type:str,record):
         if record_type not in self._TYPES or not isinstance(record,self._TYPES[record_type]):
             raise TypeError("Record type and model do not match")
-        if record.version!=1: raise ValueError("New legal records start at version 1")
+        if record.version!=1 or record.status.value!="draft":
+            raise ValueError("New legal records must start as Draft version 1")
         key={"entity":record.entity_ref,"contract":record.contract_id,"obligation":record.obligation_id}[record_type]
         try:
             self.connection.execute("INSERT INTO group_legal_records VALUES (?,?,?,?,?,?,?,?)",
@@ -90,7 +92,8 @@ class SQLiteLegalRepository:
     def list_for_scope(self,record_type,scope:Scope,*,limit=250):
         if record_type not in self._TYPES: raise ValueError("Unknown legal record type")
         if not isinstance(scope,Scope): raise TypeError("Foundation scope required")
-        if not 1<=limit<=500: raise ValueError("limit must be between 1 and 500")
+        if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=500:
+            raise ValueError("limit must be an integer between 1 and 500")
         rows=self.connection.execute("""SELECT record_json FROM group_legal_records
             WHERE record_type=? AND group_id=? AND company_id IS ? AND business_id IS ?
             ORDER BY record_id LIMIT ?""",(record_type,scope.group_id,scope.company_id,scope.business_id,limit)).fetchall()

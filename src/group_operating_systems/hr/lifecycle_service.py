@@ -108,6 +108,10 @@ class HRLifecycleApplicationService:
 
     def approve_onboarding(self,context,onboarding_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); record=self.records.get("onboarding",onboarding_id)
+        try:
+            record.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise HRLifecycleServiceError(str(exc)) from exc
         self._authorize(trusted,"onboarding.approve",record.scope)
         if record.status!=HRLifecycleStatus.PENDING_APPROVAL or trusted.principal.employee_id==record.created_by:
             raise HRLifecycleServiceError("Onboarding requires independent Owner approval")
@@ -177,6 +181,10 @@ class HRLifecycleApplicationService:
 
     def approve_offboarding(self,context,offboarding_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); record=self.records.get("offboarding",offboarding_id)
+        try:
+            record.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise HRLifecycleServiceError(str(exc)) from exc
         self._authorize(trusted,"offboarding.approve",record.scope)
         if record.status!=HRLifecycleStatus.PENDING_APPROVAL or trusted.principal.employee_id==record.initiated_by:
             raise HRLifecycleServiceError("Offboarding requires independent Owner approval")

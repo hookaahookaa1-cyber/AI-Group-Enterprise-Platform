@@ -339,3 +339,11 @@ D01 is eligible for Owner review only when:
 - Cross-Company and suspended-identity denials are verified to happen before the adapter and before invocation-ledger claim. Existing read-only and draft Broker tests are retained with their original fixtures.
 - Combined D01–D09 acceptance [46200627612](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200627612): **389 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Reference acceptance only: in-memory Foundation registry, synthetic trusted-context verifier, test application services and SQLite ledger. Live OIDC/session verification, production grants/permissions, durable audit and production deployment remain open.
+
+
+## Foundation session revalidation at the D01 Broker boundary — verified increment (2026-11-29)
+- PR #367 merged as `2cd680cef288ea3074fd4b459a13351b0754dd60`: [Foundation session revalidation](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/367).
+- Added `FoundationGroupToolContextVerifier`, which resolves the presented session ID through `FoundationApplication.resume_session()` on every Broker call and rejects missing, expired, revoked, identity-unbound, inactive-workforce or principal-mismatched sessions.
+- End-to-end test verifies initial credential authentication/session creation, actual Foundation AccessController authorization, execution through the real D01 service-catalog adapter, and denial after session revocation before adapter execution or invocation-ledger claim.
+- Combined D01–D09 acceptance [46200888843](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200888843): **390 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Test credential verifier and in-memory Foundation repository only; production OIDC, session persistence and provider deployment remain unconfigured.

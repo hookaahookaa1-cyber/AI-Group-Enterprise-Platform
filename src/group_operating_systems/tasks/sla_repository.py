@@ -81,6 +81,6 @@ class SQLiteSLARepository:
     def list_for_service(self,scope,service_id,*,period_start,period_end,limit=500):
         rows=self.connection.execute("""SELECT record_json FROM group_task_sla_records
             WHERE group_id=? AND company_id IS ? AND business_id IS ? AND service_id=?
-            ORDER BY started_at LIMIT ?""",(scope.group_id,scope.company_id,scope.business_id,service_id,limit)).fetchall()
+            ORDER BY sla_id LIMIT ?""",(scope.group_id,scope.company_id,scope.business_id,service_id,limit)).fetchall()
         records=tuple(self._record_from(x[0]) for x in rows)
         return tuple(x for x in records if period_start<=x.started_at[:10]<=period_end)

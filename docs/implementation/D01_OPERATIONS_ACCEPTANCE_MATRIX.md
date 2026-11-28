@@ -277,3 +277,11 @@ D01 is eligible for Owner review only when:
 - Corrected the scheduler to set `EventEnvelope.occurred_at` to the scheduled occurrence timestamp. Previously, `available_at` reflected the scheduled time while `occurred_at` defaulted to wall-clock creation time; this could cause time-sensitive SLA review classification to use the wrong instant.
 - Combined D01–D09 acceptance [46195822088](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46195822088): **325 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - Boundary: SQLite/reference composition only. Construction starts no background services; caller explicitly invokes scheduler/worker methods. No production scheduler/worker supervision, production database/broker, live Foundation adapter, notification delivery, or deployment is established. D01 and Phase 6 remain incomplete; TIA remains paused.
+
+ 
+## D01 composed SLA scan transactional recovery — verified increment (2026-11-28)
+- PR #333 merged as `aeb5ef7a0affc39255fdf728dc12090697431a2f`: [composed SLA scan failure/recovery acceptance](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/333).
+- Added failure injection after the scan event is delivered, at the internal review-case persistence boundary.
+- Verified the failure rolls back both the review-case write and the consumer inbox marker; the outbox event is retried; after removing the injected fault, retry acknowledges and creates exactly one review case and one inbox marker.
+- Combined D01–D09 acceptance [46195985553](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46195985553): **326 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- SQLite failure-injection evidence only. It does not establish production broker/DB recovery, process supervision, live Foundation integration or production alerting. D01 and Phase 6 remain incomplete; TIA remains paused.

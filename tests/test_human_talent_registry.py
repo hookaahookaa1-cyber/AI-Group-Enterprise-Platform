@@ -33,6 +33,7 @@ from group_operating_systems.hr.repository import (
     TalentProfileAlreadyExists,
     TalentProfileConcurrencyConflict,
     TalentProfileNotFound,
+    TalentProfileCapacityConflict,
 )
 from group_operating_systems.hr.service import (
     HumanTalentProfileService,
@@ -257,6 +258,20 @@ class HumanTalentRegistryTests(unittest.TestCase):
         self.repository.save(updated, expected_version=1)
         with self.assertRaises(TalentProfileConcurrencyConflict):
             self.repository.save(replace(updated, version=2), expected_version=1)
+
+    def test_profile_capacity_cannot_be_reduced_below_active_task_reservations(self):
+        self.repository.reserve_capacity(
+            employee_id="EMP-101", task_id="TASK-RESERVED",
+            scope=Scope("GROUP-001"), effort_hours=10, updated_at=NOW_ISO,
+        )
+        reduced = replace(
+            self.profile,
+            version=2,
+            capacity=replace(self.profile.capacity, available_hours=15),
+            updated_at="2026-11-28T11:00:00+00:00",
+        )
+        with self.assertRaises(TalentProfileCapacityConflict):
+            self.repository.save(reduced, expected_version=1)
 
     def test_profile_contains_no_direct_personal_contact_or_demographic_fields(self):
         fields = set(HumanTalentProfile.__dataclass_fields__)

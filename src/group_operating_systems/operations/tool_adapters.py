@@ -16,6 +16,7 @@ from group_operating_systems.tasks.handoffs import (
 )
 from group_operating_systems.tasks.lifecycle_application import TaskLifecycleApplicationService
 from group_operating_systems.tasks.models import TaskRecord
+from group_operating_systems.tasks.outputs import TaskOutputApplicationService
 from group_operating_systems.tools.broker import (
     GroupToolCallResult,
     GroupToolExecutionContext,
@@ -41,6 +42,11 @@ _INPUT_SHAPES = {
     ),
     "ops.task.accept": _ContractShape({"task_id": str, "expected_version": int}, {"reason": str}),
     "ops.task.start": _ContractShape({"task_id": str, "expected_version": int}, {"reason": str}),
+    "ops.task.submit_output": _ContractShape(
+        {"task_id": str, "expected_task_version": int, "payload": Mapping,
+         "evidence_refs": (list, tuple)},
+        {},
+    ),
     "ops.task.submit_review": _ContractShape({"task_id": str, "expected_version": int}, {"reason": str}),
     "ops.task.complete": _ContractShape({"task_id": str, "expected_version": int}, {"reason": str}),
     "ops.task.block": _ContractShape({"task_id": str, "expected_version": int, "reason": str}, {}),
@@ -73,6 +79,10 @@ _OUTPUT_SHAPES = {
     "ops.task.assign": _ContractShape({"task_id": str, "status": str, "version": int}, {}),
     "ops.task.accept": _ContractShape({"task_id": str, "status": str, "version": int}, {}),
     "ops.task.start": _ContractShape({"task_id": str, "status": str, "version": int}, {}),
+    "ops.task.submit_output": _ContractShape(
+        {"task_id": str, "status": str, "output_version": int, "content_digest": str, "evidence_count": int},
+        {},
+    ),
     "ops.task.submit_review": _ContractShape({"task_id": str, "status": str, "version": int}, {}),
     "ops.task.complete": _ContractShape({"task_id": str, "status": str, "version": int}, {}),
     "ops.task.block": _ContractShape({"task_id": str, "status": str, "version": int}, {}),
@@ -134,6 +144,7 @@ class OperationsToolServices:
     catalog: DepartmentCapabilityCatalog
     task_creation: TaskCreationApplicationService
     task_lifecycle: TaskLifecycleApplicationService
+    outputs: TaskOutputApplicationService
     handoffs: TaskHandoffApplicationService
     queries: object
     id_factory: object
@@ -294,6 +305,26 @@ class OperationsToolAdapter:
                 "version": created.version,
                 "task_type": definition.task_type,
             }
+        elif tool_id == "ops.task.submit_output":
+            if payload["task_id"] != execution_context.task.task_id:
+                raise ValueError("An agent may submit output only for its currently assigned task")
+            record = self.services.outputs.submit_output(
+                actor,
+                payload["task_id"],
+                expected_task_version=payload["expected_task_version"],
+                payload=payload["payload"],
+                evidence_refs=tuple(payload["evidence_refs"]),
+                idempotency_key=idempotency_key,
+                correlation_id=correlation_id,
+            )
+            output = {
+                "task_id": record.task_id,
+                "status": record.status.value,
+                "output_version": record.version,
+                "content_digest": record.content_digest,
+                "evidence_count": len(record.evidence_refs),
+            }
+            evidence = record.evidence_refs
         elif tool_id in self._TASK_TRANSITIONS:
             kwargs = {
                 "reason": payload.get("reason", ""),

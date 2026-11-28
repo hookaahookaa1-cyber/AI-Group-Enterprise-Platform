@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from datetime import datetime, timezone
 from typing import Callable, Protocol
 
@@ -134,8 +135,13 @@ class TalentMatchingEngine:
         capacity = profile.capacity
         period_start = datetime.fromisoformat(capacity.period_start.replace("Z", "+00:00"))
         period_end = datetime.fromisoformat(capacity.period_end.replace("Z", "+00:00"))
-        if isinstance(additional_reserved_hours, bool) or not isinstance(additional_reserved_hours, (int, float)) or additional_reserved_hours < 0:
-            raise ValueError("additional_reserved_hours must be non-negative")
+        if (
+            isinstance(additional_reserved_hours, bool)
+            or not isinstance(additional_reserved_hours, (int, float))
+            or not math.isfinite(additional_reserved_hours)
+            or additional_reserved_hours < 0
+        ):
+            raise ValueError("additional_reserved_hours must be finite and non-negative")
         remaining = capacity.remaining_hours - additional_reserved_hours
         snapshot_updated = datetime.fromisoformat(capacity.updated_at.replace("Z", "+00:00"))
         if not period_start <= current_time < period_end:
@@ -223,6 +229,12 @@ class HumanTalentAssigneeVerifier:
         audit_sink: TalentMatchAuditSink,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
+        dependencies = (
+            principal_resolver, assignment_verifier, profile_repository,
+            profile_access_authorizer, matching_engine, audit_sink,
+        )
+        if any(item is None for item in dependencies):
+            raise ValueError("All human talent eligibility dependencies are mandatory")
         self.principal_resolver = principal_resolver
         self.assignment_verifier = assignment_verifier
         self.profile_repository = profile_repository

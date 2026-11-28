@@ -149,3 +149,17 @@ These are tested reference components, not proof that all nine department catalo
 8. No approved per-department task, service, prompt, tool or evaluation catalogues are populated yet.
 
 The correct next sequence is: governed assignment and lifecycle; explicit handoff workflow; runtime/tool execution boundary; evidence-backed completion and evaluation; then populate and acceptance-test department service packages. Do not resume TIA feature expansion until the required departmental dependencies and cross-department acceptance path are demonstrated.
+
+
+## 14. Governed task lifecycle and cross-department handoff — 2026-11-28
+
+- PR #219 merged: task lifecycle application service revalidates trusted context, authorizes each transition through Foundation, checks expected versions, requires an assignee eligibility verifier before assignment, verifies submitted approval requests and rechecks final approval before completion. Task transition and payload-free audit share one transaction. CI: 746 tests passed.
+- PR #220 merged: evidence-backed cross-department handoffs link a completed source task to an unassigned Draft task in a different department. Department/service/receiving owner are derived from approved packages; exact scope, verified evidence, explicit receiving-owner acceptance/rejection, sender cancellation, SLA escalation, idempotency and append-only history are enforced. CI: 760 tests passed.
+
+### Remaining gaps after this increment
+
+- The lifecycle service currently relies on injected trusted-context, Foundation authorization, assignee eligibility, approval and audit adapters. These production compositions are not configured.
+- No HR talent profile registry or verified competency/capacity resolver is connected; assignment fails closed unless an eligibility verifier is provided.
+- Handoff evidence verifier and SLA scheduler are injected/reference only; no production evidence source or scheduler is connected.
+- Acceptance of a handoff does not automatically assign or start the receiving task.
+- Department catalogues remain draft/unpopulated; no complete approved task/prompt/tool/evaluation package is ready for live execution.

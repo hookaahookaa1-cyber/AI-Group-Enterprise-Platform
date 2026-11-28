@@ -1456,3 +1456,10 @@ The earlier attempts were diagnostic runs that exposed defects; only run `461177
 ## Owner policy decision — Egypt default country context (2026-11-28)
 
 The Owner has explicitly established Egypt (ISO code `EG`) as the default country for all AI Group activities unless an activity explicitly records cross-border involvement between Egypt and another country. This is a Group-wide jurisdictional defaulting policy, not proof of an incorporated Egyptian legal entity, tax registration, tax residency, licence or statutory liability. Cross-border involvement must be recorded with the countries, transaction facts and evidence, then reviewed for the actual legal/tax consequences. Do not infer tax rates, currency, governing law or place of supply from the default. See `docs/governance/EGYPT_DEFAULT_COUNTRY_AND_JURISDICTION_POLICY.md`.
+
+
+## Egypt default jurisdiction — D04 knowledge and learning (2026-11-28)
+
+- Knowledge records, learning modules and learning paths carry the shared context and default to EG.
+- Publication of knowledge and learning modules/paths blocks pending cross-border determinations.
+- Added focused D04 acceptance cases and included them in the combined one-shot runner. No tests were executed during incremental implementation.

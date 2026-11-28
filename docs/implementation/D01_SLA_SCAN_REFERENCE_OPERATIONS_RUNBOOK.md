@@ -34,7 +34,7 @@ If any precondition is not met, stop the test and correct the fixture or configu
 2. Create the schedule through the SLA scan schedule factory, using a stable schedule ID, service ID, correlation ID, and timezone-aware first-run timestamp.
 3. Register the schedule through `SLAScanReferenceRuntime.register_schedule()`. The registration boundary revalidates event type, Business scope, payload scope, service ID, and the 60-second minimum interval; it persists the schedule disabled.
 4. Confirm the persisted enabled flag is false and that a scheduler tick publishes zero events.
-5. In a synthetic test only, explicitly enable the schedule using the test harness's scheduler control.
+5. In a synthetic test only, enable the schedule through the authorized schedule-control command. The command must receive a verified request context, an active `platform.schedule.manage` permission for the exact Business, a non-empty reason code and a unique idempotency key. The action ledger records the trusted employee, Business, target state, reason, timestamp and request digest atomically with the state change. Use a different idempotency key for the later disable action.
 6. Invoke one bounded `run_cycle()`. Review scheduler and worker results separately:
    - schedules examined;
    - events published or skipped;
@@ -53,6 +53,8 @@ The scheduler tick and worker batch are bounded operations. A successful `run_cy
 - The service identifier must be non-empty.
 - Schedule registration must reject an interval below 60 seconds before persistence.
 - Schedule registration is disabled by default; registration alone must not publish a scan.
+- Enable/disable requires trusted identity, exact Business authorization, reason code and idempotency key. The schedule update and SQLite action-ledger write are atomic; failed audit persistence rolls back the state update.
+- Exact idempotent replay returns the prior result; reusing a key for a different state/reason/actor/Business request is rejected.
 - The scheduler advances a due schedule and publishes its event through the configured transaction boundary.
 - The worker uses the transactional inbox and unit-of-work composition. A failed review-case write must not leave a successful inbox marker.
 - Retry after a transient persistence failure must produce one review case and one inbox marker, not duplicates.
@@ -109,9 +111,11 @@ The repository records the following reference increments:
 - PR #337: bounded scheduler/worker cycle runner.
 - PR #339: runtime-boundary enforcement of the minimum interval and non-empty service ID.
 - PR #340: documentation of the registration hardening.
-- Combined D01–D09 workflow #46196660978: 327 tests passed, zero failures, zero errors, zero skipped.
+- PR #343: trusted, exact-Business schedule enable/disable authorization.
+- PR #345: reason-bound, idempotent and atomic schedule-control action ledger.
+- Combined D01–D09 workflow #46198121587: 335 tests passed, zero failures, zero errors, zero skipped.
 
-These tests use synthetic identities/providers and SQLite reference components. They do not prove production integration, continuous supervision, notification delivery, or launch readiness.
+These tests use synthetic identities/providers and SQLite reference components. The reference action ledger is not a production-grade immutable audit service. They do not prove production integration, continuous supervision, notification delivery, or launch readiness.
 
 ## 9. Go/no-go rule
 

@@ -207,6 +207,20 @@ class SQLiteTaskOutputRepository:
             raise TaskOutputConflict("Task output or idempotency key already exists") from exc
         return record
 
+    def list_for_scope(self, scope: Scope, *, limit: int = 100) -> tuple[TaskOutputRecord, ...]:
+        if not isinstance(scope, Scope):
+            raise TypeError("scope must be a Foundation Scope")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
+        rows = self.connection.execute(
+            """SELECT record_json FROM group_task_outputs
+               WHERE group_id = ? AND company_id IS ? AND business_id = ?
+                 AND status = 'submitted'
+               ORDER BY submitted_at, task_id LIMIT ?""",
+            (scope.group_id, scope.company_id, scope.business_id, limit),
+        ).fetchall()
+        return tuple(self._deserialize(row[0]) for row in rows)
+
     def save(self, record: TaskOutputRecord, *, expected_version: int) -> TaskOutputRecord:
         if not isinstance(record, TaskOutputRecord) or record.version != expected_version + 1:
             raise ValueError("Updated task output version must be exactly expected_version + 1")
@@ -422,6 +436,45 @@ class TaskOutputApplicationService:
                 content_digest=digest, evidence_count=len(evidence_refs),
             )
             return record
+
+    def list_pending_reviews(
+        self,
+        context: TrustedRequestContext,
+        scope: Scope,
+        *,
+        correlation_id: str,
+        limit: int = 100,
+    ) -> tuple[TaskOutputRecord, ...]:
+        """Return only submitted outputs whose tasks are awaiting this reviewer's decision."""
+        trusted = self._trusted(context)
+        self._authorize(trusted, self.review_permission_ref, scope)
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
+        with self.transaction_context():
+            candidates = self.output_repository.list_for_scope(scope, limit=limit)
+            pending = []
+            for record in candidates:
+                task = self.task_repository.get(record.task_id)
+                if task.scope != scope or task.status != AssignmentStatus.PENDING_REVIEW:
+                    continue
+                envelope = self.contract_repository.get(record.task_id)
+                if envelope.reviewer_ref and envelope.reviewer_ref not in {
+                    trusted.principal.employee_id, trusted.principal.principal_id,
+                }:
+                    continue
+                pending.append(record)
+            self.audit_sink.record_task_output_event(
+                principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,
+                task_id="review-queue",
+                scope=scope,
+                correlation_id=correlation_id,
+                output_version=0,
+                action="output.review_queue.read",
+                content_digest="",
+                evidence_count=sum(len(item.evidence_refs) for item in pending),
+            )
+            return tuple(pending)
 
     def review_output(
         self,

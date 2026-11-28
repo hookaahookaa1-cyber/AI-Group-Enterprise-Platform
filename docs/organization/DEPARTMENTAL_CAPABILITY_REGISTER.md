@@ -291,3 +291,9 @@ Draft JSON Schema contracts are under `docs/schemas/proposed/`:
 - `evaluation_suite.schema.json` — task evaluation and regression suite.
 
 These files passed JSON parsing validation in the authoring environment. They are **proposed contracts only**: no runtime schema registry, Pydantic models, migration or production validation is implemented. A full JSON Schema validator, compatibility review and Owner approval are required before code adoption.
+
+
+## 9. Cross-department validation and roadmap
+
+- `CROSS_DEPARTMENT_ACCEPTANCE_SCENARIOS.md` defines six representative enterprise scenarios, including tool adoption, country entry, the TIA commercial cycle, marketplace listing with human publication, tax/entity readiness and skills-based assignment/agent presentation changes.
+- `ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md` defines dependency-ordered implementation workstreams and the TIA resumption gate.

@@ -209,6 +209,10 @@ class MarketingApplicationService:
 
     def approve_campaign(self,context,campaign_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); campaign=self.repository.get("campaign",campaign_id)
+        try:
+            campaign.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise MarketingServiceError(str(exc)) from exc
         self._authorize(trusted,"campaign.approve",campaign.scope)
         if campaign.status!=MarketingStatus.REVIEWED:
             raise MarketingServiceError("Campaign requires Marketing and Finance review")
@@ -274,6 +278,10 @@ class MarketingApplicationService:
 
     def approve_listing(self,context,listing_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); listing=self.repository.get("listing",listing_id)
+        try:
+            listing.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise MarketingServiceError(str(exc)) from exc
         self._authorize(trusted,"listing.approve",listing.scope)
         if listing.status!=ListingStatus.REVIEWED:
             raise MarketingServiceError("Only reviewed marketplace listings may be approved")

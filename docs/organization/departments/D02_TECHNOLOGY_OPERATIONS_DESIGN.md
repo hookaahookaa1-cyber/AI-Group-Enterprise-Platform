@@ -48,3 +48,12 @@ Technology records describe technical services, assets, environments, providers,
 - If a technology change or service arrangement itself creates an evidenced activity involving Egypt and another country, capture an explicit activity-level jurisdiction context and route it through the shared legal review/Owner approval lifecycle.
 - Do not infer tax, privacy, transfer, localization or regulatory obligations from infrastructure geography. Require current authoritative evidence, applicability review and qualified legal assessment.
 - No production hosting region, provider, data residency setting or cross-border transfer is selected or activated by this design.
+
+
+## Worker runtime heartbeat — reference capability and production boundary
+
+- The D02 reference worker can emit a thread-safe process-local completion heartbeat for each successful bounded `run_once` invocation, including empty polls. A health probe classifies the worker as not-yet-run, fresh, or stale against an explicitly configured freshness interval.
+- The signal is distinct from event outcome metrics: a completed poll can still include retries or dead-letter outcomes. Those counts remain separately observable.
+- The tracker is volatile process memory and is not an external liveness endpoint. It cannot detect a dead worker from another process, persist through restart, supervise/restart/drain workers, or deliver alerts.
+- Production acceptance still requires an independently supervised runtime, durable heartbeat/metrics/logs/traces, alert delivery, controlled restart/drain, multi-process concurrency and recovery tests, and approved operations ownership/runbooks.
+- PR #353 acceptance: combined D01–D09 workflow #46199007796, 349 passed, 0 failures, 0 errors, 0 skipped. Reference tests only; no production runtime activated.

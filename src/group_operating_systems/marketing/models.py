@@ -1,9 +1,10 @@
 """Marketing, creative, campaign and marketplace listing domain records."""
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 
 
 class MarketingStatus(StrEnum):
@@ -60,12 +61,14 @@ class BrandProfile:
     status:MarketingStatus=MarketingStatus.DRAFT
     approval_ref:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("brand_id","name","positioning","target_audience","tone_of_voice","brand_guideline_ref","created_by","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         if not isinstance(self.approved_claims,tuple) or any(not isinstance(x,str) or not x.strip() for x in self.approved_claims):
             raise ValueError("Approved claims must be a tuple of non-empty text")
         object.__setattr__(self,"status",MarketingStatus(self.status))
@@ -92,12 +95,14 @@ class ProductMarketingBrief:
     reviewed_by:str|None=None
     reviewed_at:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("product_brief_id","brand_id","product_ref","product_name","category","description","prepared_by","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         if not isinstance(self.attributes,tuple) or not self.attributes:
             raise ValueError("Product attributes are required")
         if any(not isinstance(k,str) or not k.strip() or not isinstance(v,str) or not v.strip() for k,v in self.attributes):
@@ -131,12 +136,14 @@ class CreativeAssetRecord:
     reviewed_at:str|None=None
     status:MarketingStatus=MarketingStatus.DRAFT
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("asset_id","brand_id","product_brief_id","asset_type","creative_prompt","created_by","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         for key in ("source_refs","rights_evidence_refs"):
             values=getattr(self,key)
             if not isinstance(values,tuple) or not values or any(not isinstance(x,str) or not x.strip() for x in values):
@@ -172,12 +179,14 @@ class CampaignPlan:
     finance_review_ref:str|None=None
     owner_approval_ref:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("campaign_id","brand_id","objective","audience","planned_start","planned_end","currency","approved_budget_ref","created_by","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         object.__setattr__(self,"channel",CampaignChannel(self.channel))
         object.__setattr__(self,"status",MarketingStatus(self.status))
         if not isinstance(self.budget_amount,Decimal) or not self.budget_amount.is_finite() or self.budget_amount<0:
@@ -216,12 +225,14 @@ class MarketplaceListing:
     published_at:str|None=None
     publication_mode:str="manual"
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("listing_id","platform","brand_id","product_brief_id","title","description","category","currency","prepared_by","created_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         if not isinstance(self.price,Decimal) or not self.price.is_finite() or self.price<0:
             raise ValueError("Listing price must be a non-negative Decimal")
         if len(self.currency)!=3 or not self.currency.isalpha() or self.currency.upper()!=self.currency:
@@ -256,6 +267,7 @@ class CampaignPerformanceSnapshot:
     recorded_at:str
     snapshot_id:str=""
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("campaign_id","period_start","period_end","currency","recorded_at"):
@@ -272,6 +284,7 @@ class CampaignPerformanceSnapshot:
         if self.clicks>self.impressions or self.leads>self.clicks or self.conversions>self.leads:
             raise ValueError("Campaign funnel metrics cannot exceed the preceding stage")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         if len(self.currency)!=3 or not self.currency.isalpha() or self.currency.upper()!=self.currency:
             raise ValueError("Currency must be three-letter uppercase code")
         if not isinstance(self.source_evidence_refs,tuple) or not self.source_evidence_refs or any(not isinstance(x,str) or not x.strip() for x in self.source_evidence_refs):
@@ -303,6 +316,7 @@ class MarketingLeadRecord:
     retention_until:str
     status:LeadStatus=LeadStatus.NEW
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("lead_id","source_channel","source_ref","contact_ref","consent_basis",
@@ -310,6 +324,7 @@ class MarketingLeadRecord:
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise JurisdictionContextError("Activity jurisdiction context is required")
         object.__setattr__(self,"status",LeadStatus(self.status))
         if self.version<1: raise ValueError("Version must be positive")
         if self.retention_until < self.captured_at[:10]:

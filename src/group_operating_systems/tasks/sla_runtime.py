@@ -14,9 +14,9 @@ from ai_group_platform.contracts import EventContractRegistry
 from ai_group_platform.events import SQLiteEventOutbox
 from ai_group_platform.inbox import SQLiteConsumerInbox
 from ai_group_platform.publisher import ContractAwarePublisher
-from ai_group_platform.scheduler import RecurringScheduler
+from ai_group_platform.scheduler import RecurringScheduler, ScheduleTickResult
 from ai_group_platform.schedule_store import RecurringSchedule
-from ai_group_platform.worker import EventWorker
+from ai_group_platform.worker import EventWorker, WorkerRun
 from group_foundation.models import Scope
 
 from .sla_events import SLA_SCAN_EVENT, register_sla_scan_contract
@@ -25,6 +25,12 @@ from .sla_escalation import (
     SQLiteSLAReviewCaseRepository,
 )
 from .sla_repository import SQLiteSLARepository
+
+
+@dataclass(frozen=True, slots=True)
+class SLAScanCycleResult:
+    schedule: ScheduleTickResult
+    worker: WorkerRun
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +45,15 @@ class SLAScanReferenceRuntime:
     inbox: SQLiteConsumerInbox
     publisher: ContractAwarePublisher
     scope: Scope
+
+    def run_cycle(
+        self, *, now: datetime | None = None,
+        schedule_limit: int = 100, worker_limit: int = 100,
+    ) -> SLAScanCycleResult:
+        """Run one bounded scheduler-then-worker cycle; no repetition or thread."""
+        schedule_result = self.scheduler.tick(now=now, limit=schedule_limit)
+        worker_result = self.worker.run_once(limit=worker_limit, now=now)
+        return SLAScanCycleResult(schedule_result, worker_result)
 
     def register_schedule(self, schedule: RecurringSchedule) -> None:
         """Persist a matching SLA scan schedule disabled pending explicit activation."""
@@ -65,8 +80,8 @@ def build_sla_scan_reference_runtime(
 ) -> SLAScanReferenceRuntime:
     """Wire schedule → outbox → worker → transactional inbox → review cases.
 
-    The caller must explicitly create schedules and call scheduler.tick() and
-    worker.run_once(). No background execution or schedule activation occurs
+    The caller must explicitly register and enable schedules, then call run_cycle().
+    No background execution or schedule activation occurs
     during construction.
     """
     if not isinstance(connection, sqlite3.Connection):

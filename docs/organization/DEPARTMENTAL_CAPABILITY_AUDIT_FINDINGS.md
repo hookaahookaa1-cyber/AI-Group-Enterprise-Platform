@@ -1,0 +1,102 @@
+# Departmental Capability Audit — Initial Repository Findings
+
+**As-of:** 28 November 2026  
+**Status:** Preliminary evidence report from current-main repository inspection and source documents  
+**Companion documents:** Departmental Capability Audit, Capability Register, D01–D09 DOS.
+
+## 1. Executive finding
+
+AI Group is not starting from zero. The repository contains meaningful provider-neutral reference components for Foundation identity/authorization, tasks, meetings, reports, performance, knowledge metadata, finance controls, model research/evaluation, event processing, usage controls, backup, health, incidents and TIA tool authorization.
+
+However, the current repository does not demonstrate that all nine departments have complete professional operating systems. The clearest gap is the distance between **generic reference components** and **department-specific executable workflows with professional data, tools, knowledge, prompts, evaluation, integration and operational evidence**.
+
+The audit therefore supports the Owner's sequencing decision: preserve existing TIA work, pause feature expansion and complete the enterprise capability specifications/readiness evidence before resuming TIA development.
+
+## 2. Evidence-state summary
+
+| Department | Source responsibilities | Repository evidence inspected | Main missing professional system | Preliminary maturity conclusion |
+|---|---|---|---|---|
+| Operations | Defined in Manual §11 | Tasks, meetings, reports, performance, dashboard reference modules and tests | Service catalogue, full task contract, handoff acceptance, capacity, bottleneck/escalation workflow, live integration | Reference components implemented; DOS draft |
+| Technology & AI Systems | Defined in Manual §15 | Tool Broker, runtime composition, event/queue, usage, backup, health, incidents, secrets, identity and API components | Production identity/runtime/providers, full SDLC/security controls, deployment/observability/DR acceptance | Advanced reference platform; not production operational |
+| AI Research & Innovation | Defined in Manual §14, §§32–33 | Official model-source registry/fetcher, one-shot runner, model evaluation/report store | Broad market/sector research, innovation portfolio, experiments/benefits and enterprise source coverage | Narrow research reference capability; not full department |
+| Learning & Knowledge | Defined in Manual §13 | Scoped Knowledge metadata, review/evidence lifecycle and repository tests | Document content pipeline, permission-aware retrieval, SOP/prompt registry, LMS, assessments and learning metrics | Metadata reference only; not full knowledge/learning operation |
+| Legal & Governance | Defined in Manual §16, §§29–31 | Foundation decision, policy, permission and approval controls | Jurisdictional legal research, contract lifecycle, obligation tracking, compliance calendar, counsel workflow | Governance foundation exists; specialist legal OS not evidenced |
+| Finance & Administration | Defined in Manual §9 | Finance-control records for commitments/costs and approval/evidence lifecycle | GL, chart of accounts, double-entry, AP/AR, reconciliation, budgets/forecast, tax profiles and calendar | Finance controls only; no full accounting/tax OS evidenced |
+| Strategy & Business Development | Defined in Manual §8 | TIA commercial/opportunity capabilities and generic research components | Strategic objectives, market sizing, competitor intelligence, business case, partnership and portfolio systems | Dedicated department OS not identified in inspected tree |
+| Marketing & Communications | Defined in Manual §10 | Generic platform and TIA records only | Audience research, creative/brand studio, campaigns, marketplace listing, lead/CRM and analytics | Dedicated department OS not identified in inspected tree |
+| HR & Talent Management | Defined in Manual §12; DEC-ORG-002 and talent profile approved | Foundation workforce/identity/assignment references; human talent target doc | HRIS, verified competency engine, skills/capacity matching, performance/development and agent presentation editor | Foundation and target design exist; HR OS not operational |
+
+“Not identified in inspected tree” is not proof that no relevant code exists anywhere; it means no dedicated departmental system was identified in the paths reviewed for this audit. Complete repository traceability is still required.
+
+## 3. Cross-cutting systems already present (reference level)
+
+- Group Foundation: organization, identity, workforce, role/permission and approval reference components.
+- Group Operating Systems: task, meeting, report, performance, knowledge metadata, finance controls and mobile read models.
+- Shared platform: event/outbox/inbox, scheduler, provider usage guard, model registry/evaluation, research source registry, health, incident and backup utilities.
+- TIA: specialized request, discovery, verification, outreach and commercial analysis reference systems.
+- Security: workload identity, per-call authorization, Tool Broker and JIT secret gateway reference boundaries.
+
+These components should be reused and completed; the audit should not create duplicate department-specific task, identity, audit, event, approval or document platforms.
+
+## 4. Critical enterprise-wide gaps
+
+1. **Department service catalogues:** no complete enterprise catalogue mapping every service to owner, requester, input, output, SLA, permission and escalation.
+2. **Task contracts:** current Group TaskRecord is materially smaller than a full professional task envelope; TIA task contracts are separate and require reconciliation.
+3. **Agent prompt/tool packages:** no complete enterprise registry binding prompts, task schemas, tools, permission requirements, evaluation datasets and release history for all departments.
+4. **Domain data systems:** Finance, Legal, Marketing, Strategy and HR lack dedicated professional data models/workflows at the level required for full operations.
+5. **Knowledge and evidence lifecycle:** metadata records exist, but end-to-end content intake, scanning, access-filtered retrieval, retention and publication are not established.
+6. **Cross-department handoffs:** references can link tasks/decisions, but explicit handoff acceptance/rejection and service-level ownership require specification and tests.
+7. **Skills/capacity allocation:** task assignment exists, but explainable matching against verified competencies, permissions and capacity is not evidenced end-to-end.
+8. **Tool selection and provider approval:** candidate categories exist; systematic tool scorecards, terms/privacy review, quotas, costs and fallback must be completed.
+9. **Evaluation and learning:** model evaluation exists in a narrow scope; department task-level evaluation and controlled prompt/playbook improvement remain incomplete.
+10. **Operational readiness:** reference/local SQLite adapters and unit tests do not prove production identity, hosting, integrations, monitoring, encrypted backup, recovery or live operations.
+
+## 5. Priority dependencies for the enterprise
+
+| Priority | Enterprise capability | Why it precedes department automation |
+|---|---|---|
+| P0 | Canonical task envelope and service catalogue | Without it, tasks are ambiguous and handoffs cannot be measured |
+| P0 | Trusted identity, scope, permissions and approvals | Without it, agents cannot safely operate within bounded authority |
+| P0 | Evidence/document/knowledge contracts | Without provenance and access controls, outputs cannot be trusted or learned from |
+| P0 | Agent role, prompt, tool and evaluation package standard | Without it, agent behavior is not reproducible or testable |
+| P0 | Cross-department handoff and acceptance | Without it, departments remain isolated assistants rather than one company |
+| P1 | Department domain systems: Finance, Legal, Marketing, Strategy, HR | These supply professional capabilities TIA depends on |
+| P1 | Reporting, quality and cost/usage controls | Needed to measure performance and economic value |
+| P1 | Integration and recovery acceptance | Needed before live operational work |
+| P2 | External collaboration SaaS and advanced automation | Useful only after native workflow and records are sound |
+
+## 6. TIA dependency view
+
+TIA's stages depend on the central enterprise in the following way:
+
+- Request intake/qualification: Operations task contract, Strategy qualification, Knowledge and Technology.
+- Demand/market discovery: Strategy and AI Research; Technology search/browser tools; Legal source/terms controls.
+- Company/website intelligence: AI Research evidence methods, Technology runtime, Legal risk boundaries, Operations handoffs.
+- Verification: Legal/regulatory source interpretation, Strategy/counterparty context, Knowledge evidence records.
+- Outreach/RFQ: Marketing/Communications content, Legal review, Operations approvals and Technology delivery controls.
+- Offer/landed-cost/margin: Finance accounting/cost/tax/FX sources, Strategy business case, Legal trade/contract conditions.
+- Follow-up/lead generation/listings: Marketing campaign/lead systems and Operations workflow.
+- Learning and improvement: Knowledge, AI Research, Technology evaluation and Operations process improvement.
+
+TIA cannot be considered enterprise-ready while these dependencies are only assumed or simulated.
+
+## 7. Immediate next work order
+
+1. Complete source-to-capability traceability for all nine DOS drafts.
+2. Reconcile Group TaskRecord, TIA AgentTaskEnvelope and event contracts into a versioned task contract.
+3. Define the service catalogue and handoff contract.
+4. Define the prompt/tool/evaluation package registry standard.
+5. Complete D01 Operations and D02 Technology implementation mapping with exact code/test/CI evidence.
+6. Complete D03–D09 domain data dictionaries and process acceptance scenarios.
+7. Produce a dependency-ordered implementation roadmap with no duplicate platform services.
+8. Run cross-department representative scenarios and collect evidence.
+9. Present enterprise readiness report to Owner for explicit acceptance.
+10. Only then resume the paused TIA roadmap.
+
+## 8. Evidence limitations
+
+- This report is based on inspected source documents and current-main repository paths. It is not a full line-by-line audit of every source file, every CI run, provider terms or external platform.
+- Test files being present does not establish that the current branch's latest tests passed. CI run IDs/results must be verified before Tested status is assigned.
+- No live provider, production database/queue/object store/secrets vault, external marketing channel, accounting provider, legal research subscription, HRIS or production deployment is inferred.
+- No external source/website/platform terms or current tax/legal rates were researched as part of this internal repository audit.
+- Any gap conclusion must be updated if later repository inspection finds additional implementation evidence.

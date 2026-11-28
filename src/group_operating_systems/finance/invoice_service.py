@@ -62,6 +62,10 @@ class InvoiceApplicationService:
 
     def calculate_tax(self,context,invoice_id,*,tax_rule_ref,correlation_id):
         trusted=self._trusted(context); invoice=self.repository.get_invoice(invoice_id)
+        try:
+            invoice.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise InvoiceServiceError(str(exc)) from exc
         self._authorize(trusted,"invoice.tax.calculate",invoice.scope)
         if invoice.status!=InvoiceStatus.DRAFT:
             raise InvoiceServiceError("Tax may be calculated only for a Draft invoice")
@@ -101,6 +105,10 @@ class InvoiceApplicationService:
 
     def approve(self,context,invoice_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); invoice=self.repository.get_invoice(invoice_id)
+        try:
+            invoice.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise InvoiceServiceError(str(exc)) from exc
         self._authorize(trusted,"invoice.approve",invoice.scope)
         if invoice.status!=InvoiceStatus.REVIEWED:
             raise InvoiceServiceError("Only independently reviewed invoices may be approved")

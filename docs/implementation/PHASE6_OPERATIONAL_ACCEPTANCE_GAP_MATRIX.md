@@ -450,3 +450,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Tests verify Business isolation, Foundation denial outside the assigned scope, bounded pagination and metadata-only output.
 - Combined D01–D09 acceptance [46201428399](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201428399): **393/393 passed**.
 - Production role permission definition/grant, durable audit retention, tamper-evident storage, archival and operational review ownership remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Group Tool audit hash chain — reference integrity acceptance (2026-11-29)
+- PR #374 merged: [SHA-256 audit chain](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/374).
+- Each metadata event links to the previous event hash; appends are serialized, and legacy audit rows are backfilled. Verification detects modified rows and interior deletion.
+- Combined D01–D09 acceptance [46201650105](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201650105): **397/397 passed**.
+- The local chain cannot prevent full-chain rewrite or undetected tail deletion without an independent external anchor. Immutable production storage, retention, archival, key/anchor ownership and monitoring remain open. Phase 6 remains incomplete; TIA remains paused.

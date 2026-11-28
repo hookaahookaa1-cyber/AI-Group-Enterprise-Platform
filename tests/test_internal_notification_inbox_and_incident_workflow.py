@@ -8,7 +8,7 @@ from ai_group_platform.incidents import (
 )
 from ai_group_platform.incident_workflow import IncidentApplicationService
 from ai_group_platform.internal_notifications import (
-    InternalNotificationService, NotificationStatus, SQLiteInternalNotificationInbox,
+    FoundationRoleQueueMembershipAdapter, InternalNotificationService, NotificationStatus, SQLiteInternalNotificationInbox,
 )
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
@@ -152,6 +152,53 @@ class InternalNotificationAndIncidentWorkflowTests(unittest.TestCase):
         self.assertEqual(resolved.status,IncidentStatus.RESOLVED)
         history=self.incidents.history(incident.incident_id,business_id="BUS-001")
         self.assertEqual([e.action for e in history],["OPENED","ACKNOWLEDGED","RESOLVED"])
+
+
+class ActiveAssignmentVerifier:
+    def __init__(self, assignments):
+        self.assignments = assignments
+        self.calls = []
+
+    def has_active_assignment(self, employee_id, *, scope, allowed_role_ids):
+        self.calls.append((employee_id, scope, allowed_role_ids))
+        return (employee_id, scope.group_id, scope.company_id, scope.business_id,
+                allowed_role_ids[0]) in self.assignments
+
+
+class FoundationRoleQueueMembershipAdapterTests(unittest.TestCase):
+    def test_queue_membership_uses_exact_active_foundation_role_assignment(self):
+        scope = Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001")
+        verifier = ActiveAssignmentVerifier({
+            ("EMP-OPS", "GROUP-001", "COMP-001", "BUS-001", "ROLE-OPS-REVIEW"),
+        })
+        adapter = FoundationRoleQueueMembershipAdapter(
+            assignment_verifier=verifier,
+            queue_role_ids={"D01_OPERATIONS_REVIEW": "ROLE-OPS-REVIEW"},
+        )
+        self.assertTrue(adapter.is_member("EMP-OPS", "D01_OPERATIONS_REVIEW", scope))
+        self.assertFalse(adapter.is_member("EMP-OTHER", "D01_OPERATIONS_REVIEW", scope))
+        self.assertFalse(adapter.is_member("EMP-OPS", "UNKNOWN_QUEUE", scope))
+        self.assertEqual(verifier.calls[0][2], ("ROLE-OPS-REVIEW",))
+
+    def test_queue_membership_does_not_cross_business_or_company_scope(self):
+        scope = Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001")
+        verifier = ActiveAssignmentVerifier({
+            ("EMP-OPS", "GROUP-001", "COMP-001", "BUS-OTHER", "ROLE-OPS-REVIEW"),
+            ("EMP-OPS", "GROUP-001", "COMP-OTHER", "BUS-001", "ROLE-OPS-REVIEW"),
+        })
+        adapter = FoundationRoleQueueMembershipAdapter(
+            assignment_verifier=verifier,
+            queue_role_ids={"D01_OPERATIONS_REVIEW": "ROLE-OPS-REVIEW"},
+        )
+        self.assertFalse(adapter.is_member("EMP-OPS", "D01_OPERATIONS_REVIEW", scope))
+
+    def test_adapter_requires_explicit_mapping_and_assignment_source(self):
+        with self.assertRaises(ValueError):
+            FoundationRoleQueueMembershipAdapter(assignment_verifier=None,
+                queue_role_ids={"D01_OPERATIONS_REVIEW": "ROLE-OPS-REVIEW"})
+        with self.assertRaises(ValueError):
+            FoundationRoleQueueMembershipAdapter(assignment_verifier=ActiveAssignmentVerifier(set()),
+                queue_role_ids={})
 
 
 if __name__=="__main__": unittest.main()

@@ -1818,3 +1818,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Returned records expose actor, task, correlation, scope, tool ref, outcome, approval reference and timestamp only. Payload, payload digest and idempotency key are excluded from the read model.
 - Combined D01–D09 acceptance [46201428399](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201428399): **393 tests passed, 0 failures, 0 errors, 0 skipped**.
 - SQLite reference reader only. The production permission must be separately defined, Owner-approved and granted through Foundation; production audit retention, tamper resistance and archival remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Group Tool audit hash-chain integrity — verified increment (2026-11-29)
+- PR #374 merged as `7a8c816941b2bebe7379687f8ea957173a099542`: [audit hash-chain integrity](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/374).
+- SQLite audit records now carry a SHA-256 link to the previous event. Appends serialize under `BEGIN IMMEDIATE`; existing pre-chain records are migrated/backfilled. The verifier detects altered records and deletion of interior events.
+- Combined D01–D09 acceptance [46201650105](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201650105): **397 tests passed, 0 failures, 0 errors, 0 skipped**.
+- This is tamper-evident reference integrity, not immutable storage: a privileged actor could rewrite the full chain or delete its tail. Production needs an independently controlled external anchor, immutable retention and archival. No production audit store is active; TIA remains paused.

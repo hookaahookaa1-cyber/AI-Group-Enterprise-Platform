@@ -166,7 +166,7 @@ class PromptPackageDefinition:
             object.__setattr__(self, name, _required_text(getattr(self, name), name, maximum=20_000))
         object.__setattr__(self, "status", CatalogStatus(self.status))
         for name in ("tool_allowlist", "permission_refs", "quality_checklist", "domain_knowledge_refs"):
-            object.__setattr__(self, name, _unique_refs(getattr(self, name), name, allow_empty=name in {"tool_allowlist", "domain_knowledge_refs"}))
+            object.__setattr__(self, name, _unique_refs(getattr(self, name), name, allow_empty=name in {"tool_allowlist", "permission_refs", "domain_knowledge_refs"}))
         if not self.quality_checklist:
             raise ValueError("quality_checklist must not be empty")
 

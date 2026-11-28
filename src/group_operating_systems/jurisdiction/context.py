@@ -52,6 +52,8 @@ class ActivityJurisdictionContext:
             raise JurisdictionContextError("Country codes must be unique")
         if not isinstance(self.evidence_refs, tuple) or any(not isinstance(ref, str) or not ref.strip() for ref in self.evidence_refs):
             raise JurisdictionContextError("Evidence references must be non-empty strings")
+        if len(set(self.evidence_refs)) != len(self.evidence_refs):
+            raise JurisdictionContextError("Evidence references must be unique")
 
         if not self.cross_border:
             if self.country_codes != (DEFAULT_COUNTRY_CODE,):

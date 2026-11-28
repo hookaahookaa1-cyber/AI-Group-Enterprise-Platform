@@ -76,3 +76,8 @@ D01 is eligible for Owner review only when:
 - The event contract requires Group, Company, Business and service identifiers. The factory rejects Group-wide/Company-wide schedules, naive timestamps and intervals below 60 seconds. The scheduler uses the existing atomic schedule/outbox reference implementation and COALESCE misfire policy.
 - Synthetic acceptance covers schedule shape, event-contract validation, one-time/idempotent publication and disabled-schedule behavior.
 - This increment does **not** implement an event consumer, invoke the SLA due queue, create escalation cases/incidents, pause/resume active SLA clocks, or send notifications. No production schedule, worker or provider is configured. Full D01 acceptance remains open.
+
+- PR #291 merged: [business-scoped recurring SLA scan event contract](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/291), merge commit `f1432ac2af317b22fe5de615e6f2f4eeb473fff2`.
+- CI workflow [46162692711](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46162692711) passed **269/269** combined enterprise tests (0 failures, 0 errors, 0 skipped).
+- The added test proves contract-validated recurring schedule → outbox publication for an exact Business/service scope, idempotent single publication, and disabled-schedule behavior. The factory itself only returns a schedule definition; it does not persist or enable it.
+- Remaining: no event consumer/worker invokes `due_queue`; no internal escalation-review case or incident linkage; no pause/resume clock policy; no notifications; no production schedule/worker/provider. This increment is not D01 operational acceptance.

@@ -19,3 +19,27 @@ __all__ = [
     "TelegramPairingPort", "TelegramPrincipal", "TelegramWebhookAuthenticator",
     "TelegramWebhookDenied",
 ]
+
+from .voice_and_calls import (
+    CallAuthorizationDenied, CallRequest, CallStatus, DirectoryPerson,
+    EmployeeDirectoryPort, InAppCallSignalingPort, OwnerCallPolicy,
+    VoiceAddressingDraft, VoiceAddressingInterpreterPort, VoiceCommandDraftService,
+    VoiceCommandReview, VoiceInputError, VoiceReviewStatus, VoiceTranscription,
+    VoiceTranscriptionPort,
+)
+
+__all__ += [
+    "CallAuthorizationDenied", "CallRequest", "CallStatus", "DirectoryPerson",
+    "EmployeeDirectoryPort", "InAppCallSignalingPort", "OwnerCallPolicy",
+    "VoiceAddressingDraft", "VoiceAddressingInterpreterPort", "VoiceCommandDraftService",
+    "VoiceCommandReview", "VoiceInputError", "VoiceReviewStatus", "VoiceTranscription",
+    "VoiceTranscriptionPort",
+]
+
+from .voice_and_calls import (
+    SpeechSynthesisPort, VoiceIdentityDirectoryPort, VoiceIdentityProfile,
+)
+
+__all__ += [
+    "SpeechSynthesisPort", "VoiceIdentityDirectoryPort", "VoiceIdentityProfile",
+]

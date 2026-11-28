@@ -113,6 +113,8 @@ class GroupToolAuditAnchorTests(unittest.TestCase):
         pending = self.coordinator.verify(self.context)
         self.assertTrue(pending.valid)
         self.assertEqual(pending.unanchored_events, 1)
+        advanced_anchor = self.coordinator.anchor_current(self.context)
+        self.assertEqual(advanced_anchor.sequence, 3)
 
         last_id = self.db.execute(
             "SELECT event_id FROM group_tool_audit_events ORDER BY rowid DESC LIMIT 1"

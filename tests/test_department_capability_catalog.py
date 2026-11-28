@@ -198,6 +198,28 @@ class DepartmentCapabilityCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(CatalogReferenceError, "unknown task definition version"):
             catalog.get_task("OPS-TASK-001", "2.0.0")
 
+    def test_prompt_role_must_be_allowed_by_task(self):
+        invalid_prompt = replace(prompt(), role_id="group.agent.legal")
+        with self.assertRaisesRegex(CatalogReferenceError, "prompt role is not allowed"):
+            self.build(prompt_definition=invalid_prompt)
+
+    def test_task_must_declare_tool_capability(self):
+        invalid_tool = replace(tool(), capability="task.write")
+        with self.assertRaisesRegex(CatalogReferenceError, "does not declare the capability"):
+            self.build(tool_definition=invalid_tool)
+
+    def test_task_approval_policy_must_match_tool_policy(self):
+        approval_tool = tool(effect=ToolEffect.EXTERNAL_SIDE_EFFECT, approval=True, approval_policy="OWNER-APPROVAL")
+        mismatched_task = task(approval_policy="OTHER-APPROVAL")
+        with self.assertRaisesRegex(CatalogReferenceError, "does not match tool policy"):
+            self.build(task_definition=mismatched_task, tool_definition=approval_tool)
+
+    def test_catalog_mapping_attributes_are_immutable(self):
+        from dataclasses import FrozenInstanceError
+        catalog = self.build()
+        with self.assertRaises(FrozenInstanceError):
+            catalog.services = {}
+
     def test_approved_task_requires_approved_service_prompt_tools_and_evaluation(self):
         approved_task = replace(task(), status=CatalogStatus.APPROVED)
         with self.assertRaisesRegex(CatalogReferenceError, "approved task requires an approved service"):

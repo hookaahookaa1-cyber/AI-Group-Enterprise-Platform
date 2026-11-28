@@ -62,3 +62,10 @@ D01 is eligible for Owner review only when:
 - The test verifies approved-package-derived department/service/recipient boundaries, exact-scope continuity, receiving-owner acceptance, audit event and that the target remains an unassigned Draft for a separate assignment lifecycle.
 - CI workflow [46161710157](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46161710157) passed **262/262** combined enterprise tests.
 - Remaining D01 scenarios (full Broker coverage, AI-agent path through the handoff, SLA automation, full failure/recovery/isolation matrix and complete evidence package) remain open; this is not D01 operational acceptance.
+
+
+## SLA due-queue evidence — 2026-11-28
+- PR #289 adds a trusted `due_queue` read path with exact Group/Company/Business scope authorization, audit event and repository query for open records whose target or escalation time has arrived.
+- SLA reports now separately count overdue-but-unconfirmed ON_TRACK records (`overdue_unconfirmed`) and evidence-confirmed open breaches. An elapsed timestamp alone does not create a breach; a separately authorized action and verified evidence remain required.
+- Tests cover due queue, no automatic mutation, reporting distinction and cross-Business isolation. CI workflow [46162065615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46162065615) passed **264/264** combined enterprise tests.
+- Remaining: periodic scheduler/worker integration, notifications/incident linkage, pause/resume policy, end-to-end escalation handling and all other D01 acceptance scenarios.

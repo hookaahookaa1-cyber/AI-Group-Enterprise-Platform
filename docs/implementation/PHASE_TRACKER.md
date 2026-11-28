@@ -1802,3 +1802,11 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Added end-to-end Broker acceptance using Foundation credential authentication, session issuance, actual AccessController, real D01 service-catalog adapter and SQLite invocation ledger. A revoked session is denied before adapter execution and before a new ledger claim.
 - Combined D01–D09 acceptance [46200888843](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200888843): **390 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Credential verifier and Foundation in-memory registry are synthetic test fixtures; this does not configure a production OIDC provider, production session store or production grants. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Durable metadata-only Group Tool audit — verified increment (2026-11-29)
+- PR #369 merged as `fc86b03a6b75b5a768ce1d02524d8c67349df257`: [SQLite Group Tool audit sink](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/369).
+- Added `SQLiteGroupToolAuditSink` for append-only Broker audit events, storing principal/employee/task/correlation, exact Group/Company/Business scope, exact tool version reference, idempotency key, SHA-256 payload digest, outcome, approval reference and timestamp. It does not store tool payloads, credentials or exception text; identifiers, digest, outcomes and clock are validated.
+- Integrated with the Foundation-authenticated Broker path. Acceptance verifies started/completed audit events, metadata-only schema, and no additional ledger/audit record after a revoked-session denial.
+- Combined D01–D09 acceptance [46201083450](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201083450): **390 tests passed, 0 failures, 0 errors, 0 skipped**.
+- SQLite reference sink only. Production audit retention, tamper resistance, immutable external storage, alerting and production database deployment remain open. Phase 6 remains incomplete; TIA remains paused.

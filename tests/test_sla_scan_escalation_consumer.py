@@ -52,6 +52,7 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
             status=status,
         )
         self.sla.create_record(record)
+        self.db.commit()
 
     def publish_scan(self, *, business_id="BUS-001", payload_business="BUS-001",
                      event_id="scan-event-1", occurred_at=None):

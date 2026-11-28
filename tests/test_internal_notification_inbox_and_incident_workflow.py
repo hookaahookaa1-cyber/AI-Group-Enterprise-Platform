@@ -8,7 +8,8 @@ from ai_group_platform.incidents import (
 )
 from ai_group_platform.incident_workflow import IncidentApplicationService
 from ai_group_platform.internal_notifications import (
-    FoundationRoleQueueMembershipAdapter, InternalNotificationService, NotificationStatus, SQLiteInternalNotificationInbox,
+    FoundationRoleQueueMembershipAdapter, InternalNotificationService, NotificationError,
+    NotificationStatus, SQLiteInternalNotificationInbox,
 )
 from group_foundation.models import (Assignment, AssignmentStatus, Business, Company, Employee, Group, IdentityStatus, JobRole, PrincipalIdentity, Scope)
 from group_foundation.repository import InMemoryRegistryRepository
@@ -105,6 +106,16 @@ class InternalNotificationAndIncidentWorkflowTests(unittest.TestCase):
             target=NotificationStatus.ACKNOWLEDGED,expected_version=1,
             reason_code="REVIEW_ACCEPTED",idempotency_key="ack-001")
         self.assertEqual(replay.version,2)
+        with self.assertRaisesRegex(NotificationError, "reused with a different request"):
+            self.notification_service.transition(
+                actor(),notification.notification_id,scope=self.scope,
+                target=NotificationStatus.RESOLVED,expected_version=1,
+                reason_code="DIFFERENT_ACTION",idempotency_key="ack-001")
+        with self.assertRaisesRegex(NotificationError, "reused with a different request"):
+            self.notification_service.transition(
+                actor(),notification.notification_id,scope=self.scope,
+                target=NotificationStatus.ACKNOWLEDGED,expected_version=1,
+                reason_code="DIFFERENT_REASON",idempotency_key="ack-001")
         resolved=self.notification_service.transition(
             actor(),notification.notification_id,scope=self.scope,
             target=NotificationStatus.RESOLVED,expected_version=2,

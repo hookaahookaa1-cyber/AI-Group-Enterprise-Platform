@@ -255,6 +255,10 @@ class MarketingApplicationService:
             raise MarketingServiceError("Marketplace listing requires independent review")
         if not self.content_reviewer.is_marketing_reviewer(trusted.principal.employee_id,scope=listing.scope):
             raise MarketingServiceError("Marketing reviewer assignment is not verified")
+        if not isinstance(review_ref,str) or not review_ref.strip() or not self.content_reviewer.verify_listing_review_record(
+            review_ref,listing_id=listing_id,reviewer_ref=trusted.principal.employee_id,scope=listing.scope
+        ):
+            raise MarketingServiceError("Marketplace listing review evidence is not verified")
         if not self.platform_policy_verifier.verify_listing_compliance(listing.platform,
             category=listing.category,title=listing.title,description=listing.description,
             asset_refs=listing.asset_refs,claim_evidence_refs=listing.claim_evidence_refs,scope=listing.scope):
@@ -301,6 +305,8 @@ class MarketingApplicationService:
 
     def create_lead(self,context,lead:MarketingLeadRecord,*,correlation_id):
         trusted=self._trusted(context); self._authorize(trusted,"lead.create",lead.scope)
+        if lead.captured_by!=trusted.principal.employee_id:
+            raise MarketingServiceError("Lead capture actor must match authenticated employee")
         if not self.consent_verifier.verify_consent(lead.consent_basis,lead.consent_evidence_ref,
             source_ref=lead.source_ref,scope=lead.scope):
             raise MarketingServiceError("Lead consent/provenance is not verified")
@@ -316,8 +322,14 @@ class MarketingApplicationService:
         campaign=self.repository.get("campaign",snapshot.campaign_id)
         if campaign.scope!=snapshot.scope or campaign.status not in {MarketingStatus.APPROVED,MarketingStatus.ACTIVE,MarketingStatus.COMPLETED}:
             raise MarketingServiceError("Performance metrics require an approved campaign in exact scope")
-        if snapshot.spend>campaign.budget_amount:
-            raise MarketingServiceError("Reported campaign spend exceeds approved budget")
+        existing=self.repository.list_for_scope("performance",snapshot.scope,limit=500)
+        related=[x for x in existing if x.campaign_id==snapshot.campaign_id]
+        if len(existing)>=500:
+            raise MarketingServiceError("Performance history limit reached; complete pagination is required")
+        if any(not (snapshot.period_end < x.period_start or snapshot.period_start > x.period_end) for x in related):
+            raise MarketingServiceError("Campaign performance periods cannot overlap")
+        if sum((x.spend for x in related),Decimal("0"))+snapshot.spend>campaign.budget_amount:
+            raise MarketingServiceError("Cumulative reported campaign spend exceeds approved budget")
         if not self.performance_verifier.verify_performance_sources(snapshot.source_evidence_refs,
             campaign_id=snapshot.campaign_id,scope=snapshot.scope,period_start=snapshot.period_start,
             period_end=snapshot.period_end):

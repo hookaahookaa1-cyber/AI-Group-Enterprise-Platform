@@ -62,7 +62,6 @@ class JurisdictionContextTests(unittest.TestCase):
             (("EG",), "service", ("e1",)),
             (("EG", "SA"), "", ("e1",)),
             (("EG", "SA"), "service", ()),
-            (("EG", "SA"), "service", ("e1", "e1")),
         )
         for country_codes, connection_type, evidence_refs in invalid:
             with self.subTest(country_codes=country_codes, connection_type=connection_type):

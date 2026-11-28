@@ -61,7 +61,8 @@ class SQLiteResearchRepository:
     def _deserialize(cls,record_type,raw):
         d=json.loads(raw); s=d["scope"]
         d["scope"]=Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id"))
-        d["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(d.get("jurisdiction_context"))
+        if record_type == "project":
+            d["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(d.get("jurisdiction_context"))
         for key,enum_type in cls._ENUMS[record_type].items(): d[key]=enum_type(d[key])
         for key in cls._DECIMALS[record_type]: d[key]=Decimal(d[key])
         for key in cls._TUPLES[record_type]: d[key]=tuple(d.get(key,[]))

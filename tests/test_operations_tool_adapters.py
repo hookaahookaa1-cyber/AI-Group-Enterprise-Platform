@@ -61,6 +61,7 @@ def execution_context():
         workflow_ref="OPS-WF-INTAKE@1.0.0",
         output_contract_ref="OPS.Intake.Triage@1.0.0",
         acceptance_criteria=TASKS[0].acceptance_criteria,
+        reviewer_ref=TASKS[0].reviewer_ref,
         idempotency_key="idem:parent",
         correlation_id="corr:parent",
         created_at="2026-11-28T09:00:00+00:00",

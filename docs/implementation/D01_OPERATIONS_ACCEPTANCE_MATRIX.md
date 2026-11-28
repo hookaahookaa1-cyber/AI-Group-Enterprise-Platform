@@ -54,3 +54,11 @@ D01 is eligible for Owner review only when:
 6. Evidence is reproducible from a documented commit and CI run.
 
 **Owner decision remains separate:** passing this matrix is evidence for review, not automatic catalogue approval, permission activation, deployment, or launch.
+
+
+## Integrated cross-department handoff evidence — 2026-11-28
+- PR #287 adds an integrated scenario using the same shared task, execution-contract, output and handoff SQLite repositories.
+- A synthetic human assignee completes the governed D01 task cycle with an accepted output; the exact accepted output evidence is then bound to a D01→D02 handoff.
+- The test verifies approved-package-derived department/service/recipient boundaries, exact-scope continuity, receiving-owner acceptance, audit event and that the target remains an unassigned Draft for a separate assignment lifecycle.
+- CI workflow [46161710157](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46161710157) passed **262/262** combined enterprise tests.
+- Remaining D01 scenarios (full Broker coverage, AI-agent path through the handoff, SLA automation, full failure/recovery/isolation matrix and complete evidence package) remain open; this is not D01 operational acceptance.

@@ -14,3 +14,8 @@ The approved Group policy is implemented by `group_operating_systems.jurisdictio
 ## Boundary
 
 This is a reusable domain primitive and test coverage. It is not yet injected into every D05/D06 or other department application-service record, does not load official Egyptian tax rules, and does not activate a legal entity. Follow-on integration must add the context to each activity record and enforce the gate at legal/tax decision and activation boundaries.
+
+
+## D04 knowledge and learning coverage
+
+Knowledge records, learning modules and learning paths now carry the shared activity jurisdiction context and default to EG. Publication of knowledge and learning modules/paths is blocked while an explicit cross-border context remains pending review. Country-specific learning content therefore remains associated with the jurisdictions it actually addresses.

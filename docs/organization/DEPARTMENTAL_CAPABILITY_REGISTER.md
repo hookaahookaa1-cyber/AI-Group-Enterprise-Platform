@@ -258,3 +258,22 @@ A DOS draft is not complete until source traceability, schemas, tool choices, pr
 - `DEPARTMENT_TASK_AGENT_TOOL_PACKAGE_STANDARD.md`: common task definition, agent role, prompt, tool manifest and evaluation package requirements.
 - `ENTERPRISE_TASK_CONTRACT_RECONCILIATION.md`: reconciles Group Work Item, TIA Agent Execution, Event and Workforce Assignment as separate linked concepts.
 - `DEPARTMENTAL_CAPABILITY_AUDIT_FINDINGS.md`: initial repository evidence, cross-enterprise gaps and TIA dependency assessment.
+
+
+## 7. Initial department task and prompt catalogues
+
+Each department now has an initial task-type catalogue with required inputs, output expectations, prompt boundaries, tool categories and acceptance scenarios. These remain draft definitions; they are not yet registered runtime task types, JSON Schemas or enabled prompts.
+
+| Department | Task/prompt catalogue |
+|---|---|
+| D01 Operations | `departments/D01_OPERATIONS_TASK_PROMPT_CATALOG.md` |
+| D02 Technology | `departments/D02_TECHNOLOGY_TASK_PROMPT_CATALOG.md` |
+| D03 AI Research | `departments/D03_RESEARCH_TASK_PROMPT_CATALOG.md` |
+| D04 Learning/Knowledge | `departments/D04_KNOWLEDGE_TASK_PROMPT_CATALOG.md` |
+| D05 Legal/Governance | `departments/D05_LEGAL_TASK_PROMPT_CATALOG.md` |
+| D06 Finance | `departments/D06_FINANCE_TASK_PROMPT_CATALOG.md` |
+| D07 Strategy | `departments/D07_STRATEGY_TASK_PROMPT_CATALOG.md` |
+| D08 Marketing | `departments/D08_MARKETING_TASK_PROMPT_CATALOG.md` |
+| D09 HR/Talent | `departments/D09_HR_TASK_PROMPT_CATALOG.md` |
+
+Next required step: reconcile each task's logical inputs/outputs with versioned schemas, current runtime tool IDs, active Foundation permission definitions and integration tests before enabling any task type.

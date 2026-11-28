@@ -3,7 +3,7 @@ import unittest
 from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from group_operating_systems.knowledge.models import KnowledgeRecord
-from group_operating_systems.knowledge.learning_models import LearningModule, LearningPath
+from group_operating_systems.knowledge.learning_models import LearningAssessment, LearningModule, LearningPath
 
 
 class KnowledgeJurisdictionContextTests(unittest.TestCase):
@@ -22,6 +22,14 @@ class KnowledgeJurisdictionContextTests(unittest.TestCase):
             "EMP-HR","2026-11-28T10:00:00Z")
         self.assertEqual(module.jurisdiction_context.country_codes,("EG",))
         self.assertEqual(path.jurisdiction_context.country_codes,("EG",))
+
+
+    def test_learning_assessment_defaults_to_egypt(self):
+        from decimal import Decimal
+        assessment=LearningAssessment("LA-001","LM-001",self.scope,"RUBRIC-001",
+            "SUITE-001","1.0",Decimal("80"),3,"ASSESSOR-POLICY","EMP-HR",
+            "2026-11-28T10:00:00Z")
+        self.assertEqual(assessment.jurisdiction_context.country_codes,("EG",))
 
     def test_cross_border_knowledge_context_is_preserved(self):
         context=ActivityJurisdictionContext.cross_border_pending(

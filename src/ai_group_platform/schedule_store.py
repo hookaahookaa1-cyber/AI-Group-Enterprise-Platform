@@ -71,6 +71,13 @@ class SQLiteRecurringScheduleStore:
             "CREATE INDEX IF NOT EXISTS idx_recurring_schedules_due "
             "ON platform_recurring_schedules(enabled,next_run_at)"
         )
+        self.db.execute(
+            "CREATE TABLE IF NOT EXISTS platform_schedule_control_actions ("
+            "action_id INTEGER PRIMARY KEY AUTOINCREMENT, schedule_id TEXT NOT NULL,"
+            "business_id TEXT NOT NULL, actor_id TEXT NOT NULL, enabled INTEGER NOT NULL,"
+            "reason_code TEXT NOT NULL, idempotency_key TEXT NOT NULL, occurred_at TEXT NOT NULL,"
+            "request_digest TEXT NOT NULL, UNIQUE(schedule_id,idempotency_key))"
+        )
         self.db.commit()
 
     @staticmethod
@@ -120,13 +127,6 @@ class SQLiteRecurringScheduleStore:
             "schedule_id": schedule_id, "business_id": business_id,
             "enabled": enabled, "actor_id": actor_id, "reason_code": reason_code,
         }, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
-        self.db.execute(
-            "CREATE TABLE IF NOT EXISTS platform_schedule_control_actions ("
-            "action_id INTEGER PRIMARY KEY AUTOINCREMENT, schedule_id TEXT NOT NULL,"
-            "business_id TEXT NOT NULL, actor_id TEXT NOT NULL, enabled INTEGER NOT NULL,"
-            "reason_code TEXT NOT NULL, idempotency_key TEXT NOT NULL, occurred_at TEXT NOT NULL,"
-            "request_digest TEXT NOT NULL, UNIQUE(schedule_id,idempotency_key))"
-        )
         with self.db:
             previous = self.db.execute(
                 "SELECT request_digest,enabled FROM platform_schedule_control_actions "

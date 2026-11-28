@@ -96,6 +96,8 @@ class BudgetSnapshot:
 
 def build_budget_snapshot(plan: BudgetPlan, records: tuple[FinanceControlRecord,...]) -> BudgetSnapshot:
     if not isinstance(plan,BudgetPlan): raise TypeError("plan must be a BudgetPlan")
+    if plan.status != BudgetStatus.APPROVED:
+        raise ValueError("Budget variance reporting requires an approved budget")
     totals={}
     for line in plan.lines:
         totals[(line.category,line.cost_center_ref)]=[Decimal("0"),Decimal("0")]

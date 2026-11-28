@@ -377,3 +377,10 @@ D01 is eligible for Owner review only when:
 - Added a provider-neutral external anchor interface with compare-and-set updates, previous-anchor verification, unanchored-event reporting and detection of deletion/divergence behind an existing checkpoint. Both anchor creation and integrity reads require Foundation session revalidation and separate Group-level permissions.
 - Combined D01–D09 acceptance [46201919391](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201919391): **400 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Production anchor provider/storage, retention, independent custody and Owner-approved permission grants remain decisions/gaps; no external provider is activated.
+
+
+## Audit reader fails closed on chain corruption — verified increment (2026-11-29)
+- PR #378 merged as `ebbccd61ac9c40125d037fedc421c0df6cc5249b`: [audit reader integrity gate](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/378).
+- Every authorized read now validates the local SHA-256 chain before returning any metadata. A modified record triggers `AuditIntegrityError`; no corrupted audit evidence is exposed through the reader.
+- Combined D01–D09 acceptance [46202115305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46202115305): **401 tests passed, 0 failures, 0 errors, 0 skipped**.
+- External anchor verification, independent immutable storage and production retention remain separate open requirements.

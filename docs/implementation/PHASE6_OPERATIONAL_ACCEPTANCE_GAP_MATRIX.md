@@ -465,3 +465,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Acceptance proves that deletion of previously anchored tail records is detected and that compare-and-set conflicts fail explicitly.
 - Combined D01–D09 acceptance [46201919391](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201919391): **400/400 passed**.
 - No production anchor provider/store is selected. Before production use, Owner must choose the independent provider/storage, retention policy and anchor/key custody. Permission definitions/grants, external archival and monitoring remain unprovisioned. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Audit reader integrity gate — reference acceptance (2026-11-29)
+- PR #378 merged: [fail-closed Group Tool audit reader](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/378).
+- Before returning exact-scope metadata, the reader now verifies the complete local SHA-256 audit chain and fails closed if any record is altered or the chain is otherwise invalid.
+- Combined D01–D09 acceptance [46202115305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46202115305): **401/401 passed**.
+- The reader does not itself verify an independent external anchor. Production external anchor provider, immutable retention and archival remain open. Phase 6 remains incomplete; TIA remains paused.

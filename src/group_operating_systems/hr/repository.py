@@ -127,6 +127,8 @@ class SQLiteHumanTalentProfileRepository:
                     "evidence_refs": list(item.evidence_refs),
                     "verified_by": item.verified_by,
                     "verified_at": item.verified_at,
+                    "review_at": item.review_at,
+                    "expires_at": item.expires_at,
                 }
                 for item in profile.experience
             ],
@@ -198,6 +200,8 @@ class SQLiteHumanTalentProfileRepository:
                     evidence_refs=tuple(item.get("evidence_refs", ())),
                     verified_by=item.get("verified_by"),
                     verified_at=item.get("verified_at"),
+                    review_at=item.get("review_at"),
+                    expires_at=item.get("expires_at"),
                 )
                 for item in data["experience"]
             ),

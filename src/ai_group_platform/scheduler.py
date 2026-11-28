@@ -65,7 +65,9 @@ class RecurringScheduler:
         if isinstance(self.store, SQLiteRecurringScheduleStore) and self.store.db is not publisher.outbox.db:
             raise ValueError("SQLite schedule store must share the outbox connection")
 
-    def create(self, schedule: RecurringSchedule):
+    def create(self, schedule: RecurringSchedule, *, enabled: bool = True):
+        if not isinstance(enabled, bool):
+            raise ValueError("enabled must be boolean")
         if not schedule.schedule_id or len(schedule.schedule_id) > 128:
             raise ValueError("invalid schedule_id")
         if not schedule.business_id or not schedule.event_type or not schedule.correlation_id:
@@ -92,7 +94,7 @@ class RecurringScheduler:
             dict(schedule.payload), schedule.correlation_id, schedule.interval_seconds,
             next_run, schedule.schema_version, schedule.misfire_policy,
         )
-        self.store.create(normalized, created_at=datetime.now(timezone.utc))
+        self.store.create(normalized, created_at=datetime.now(timezone.utc), enabled=enabled)
 
     def set_enabled(self, schedule_id: str, enabled: bool):
         if not isinstance(enabled, bool):

@@ -29,7 +29,8 @@ class SQLiteTaxEvidenceRepository:
             "source_published_at":x.source_published_at,"source_retrieved_at":x.source_retrieved_at,
             "effective_from":x.effective_from,"effective_to":x.effective_to,"created_by":x.created_by,
             "created_at":x.created_at,"status":x.status.value,"reviewed_by":x.reviewed_by,
-            "reviewed_at":x.reviewed_at,"version":x.version,"approval_ref":x.approval_ref},sort_keys=True,separators=(",",":"))
+            "reviewed_at":x.reviewed_at,"version":x.version,"approval_ref":x.approval_ref,
+            "jurisdiction_context":x.jurisdiction_context.to_dict()},sort_keys=True,separators=(",",":"))
 
     @staticmethod
     def _deserialize(raw):

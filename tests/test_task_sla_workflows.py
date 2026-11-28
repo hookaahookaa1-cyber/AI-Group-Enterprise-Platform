@@ -1,6 +1,7 @@
 """Prepared final-batch acceptance tests for D01 task SLA controls."""
 import sqlite3
 import unittest
+from decimal import Decimal
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal,TrustedRequestContext
 from group_operating_systems.tasks.sla_models import SLAProfile,SLAStatus
@@ -98,5 +99,4 @@ class SLAOperatingAcceptanceTests(unittest.TestCase):
 
 
 if __name__=="__main__":
-    from decimal import Decimal
     unittest.main()

@@ -392,47 +392,9 @@ class OperationsToolAdapterTests(unittest.TestCase):
             def __init__(inner): inner.events = []
             async def record_attempt(inner, **event): inner.events.append(event)
 
-        from group_foundation.access_control import AccessController
-        from group_foundation.models import (
-            Assignment, Business, Company, Employee, Group, IdentityStatus,
-            JobRole, PermissionDefinition, PermissionStatus, PrincipalIdentity,
-            RolePermissionGrant,
-        )
-        from group_foundation.repository import InMemoryRegistryRepository, PermissionGrant
-
-        foundation = InMemoryRegistryRepository()
-        foundation.add_group(Group("GRP-1", "Group"))
-        foundation.add_company(Company("CO-1", "GRP-1", "Company 1", "active"))
-        foundation.add_company(Company("CO-2", "GRP-1", "Company 2", "active"))
-        foundation.add_business(Business("BUS-1", "GRP-1", "CO-1", "Business 1", "active"))
-        foundation.add_business(Business("BUS-2", "GRP-1", "CO-2", "Business 2", "active"))
-        foundation.add_employee(Employee("EMP-OPS", "Operations Agent"))
-        foundation.add_role(JobRole("ROLE-OPS", "Operations", None))
-        foundation.add_identity(PrincipalIdentity(
-            "ID-OPS", "EMP-OPS", "human", IdentityStatus.ACTIVE,
-        ))
-        scope = Scope("GRP-1", company_id="CO-1", business_id="BUS-1")
-        foundation.add_assignment(Assignment(
-            "ASN-OPS", "EMP-OPS", "ROLE-OPS", scope, AssignmentStatus.ACCEPTED,
-        ))
-        permissions = sorted({item.required_permission_ref for item in self.catalog.tools.values()})
-        for permission in permissions:
-            foundation.add_permission_definition(PermissionDefinition(
-                permission, "D01 Broker integration test permission", False,
-                PermissionStatus.ACTIVE, "OWNER",
-            ))
-            foundation.add_role_permission(RolePermissionGrant(
-                "RPM-" + permission, "ROLE-OPS", permission,
-                Scope("GRP-1", company_id="CO-1"), "OWNER", True,
-            ))
-            foundation.add_grant(PermissionGrant(
-                "GRANT-" + permission, "EMP-OPS", permission, "BUS-1", "OWNER", True,
-            ))
-        authorizer = AccessController(foundation, owner_id="OWNER")
-
         connection = sqlite3.connect(":memory:")
         self.addCleanup(connection.close)
-        audit = Audit()
+        authorizer, audit = Authorizer(), Audit()
         adapters = build_operations_tool_adapters(self.catalog, self.services)
         broker = GroupToolBroker(
             package_binder=TaskEnvelopeCatalogBinder(self.catalog),

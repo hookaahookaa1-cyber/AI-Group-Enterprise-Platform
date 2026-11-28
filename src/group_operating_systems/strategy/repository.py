@@ -32,7 +32,7 @@ class SQLiteStrategyRepository:
         "market_sizing":("assumptions","evidence_refs"),"business_case":("assumptions","evidence_refs"),"revenue":()}
     _IMMUTABLE={
         "objective":("scope","title","description","owner_employee_ref","period_start","period_end","metric_name","baseline_value","target_value","unit","created_by","created_at"),
-        "opportunity":("scope","title","market","geography","customer_problem","target_buyer_segment","proposed_solution","source_refs","forecast_value","currency","created_by","created_at","linked_objective_ref"),
+        "opportunity":("scope","title","market","geography","customer_problem","target_buyer_segment","proposed_solution","source_refs","evidence_refs","forecast_value","currency","created_by","created_at","linked_objective_ref"),
         "market_sizing":("scope","opportunity_id","methodology","currency","tam","sam","som","assumptions","evidence_refs","prepared_by","created_at"),
         "business_case":("scope","opportunity_id","revenue_model","forecast_revenue","startup_cost","operating_cost","currency","assumptions","evidence_refs","prepared_by","created_at"),
         "revenue":(),

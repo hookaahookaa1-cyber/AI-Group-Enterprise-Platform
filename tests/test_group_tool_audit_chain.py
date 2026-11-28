@@ -19,7 +19,8 @@ class GroupToolAuditHashChainTests(unittest.TestCase):
             self.tick += 1
             return self.base + timedelta(seconds=self.tick)
 
-        self.sink = SQLiteGroupToolAuditSink(self.db, clock=clock)
+        self.clock = clock
+        self.sink = SQLiteGroupToolAuditSink(self.db, clock=self.clock)
 
     def append(self, task_id):
         asyncio.run(self.sink.record_attempt(
@@ -33,7 +34,7 @@ class GroupToolAuditHashChainTests(unittest.TestCase):
     def test_hash_chain_validates_after_multiple_appends_and_sink_reopen(self):
         self.append("TASK-1")
         self.append("TASK-2")
-        reopened = SQLiteGroupToolAuditSink(self.db)
+        reopened = SQLiteGroupToolAuditSink(self.db, clock=self.clock)
         self.assertTrue(reopened.verify_chain().valid)
         self.assertEqual(reopened.verify_chain().event_count, 2)
         self.sink = reopened

@@ -124,6 +124,15 @@ class OperationsToolAdapterTests(unittest.TestCase):
                 self.calls["lifecycle"] = (context, task_id, kwargs)
                 return SimpleNamespace(task_id=task_id, status=kwargs["target"], version=kwargs["expected_version"] + 1)
 
+        class Outputs:
+            def submit_output(inner, context, task_id, **kwargs):
+                self.calls["output_submit"] = (context, task_id, kwargs)
+                return SimpleNamespace(
+                    task_id=task_id, status=SimpleNamespace(value="submitted"),
+                    version=2, content_digest="sha256:abc",
+                    evidence_refs=kwargs["evidence_refs"],
+                )
+
         class Handoffs:
             def create_handoff(inner, context, **kwargs):
                 self.calls["handoff_create"] = (context, kwargs)
@@ -178,6 +187,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
             catalog=self.catalog,
             task_creation=TaskCreation(),
             task_lifecycle=Lifecycle(),
+            outputs=Outputs(),
             handoffs=Handoffs(),
             queries=Queries(),
             id_factory=lambda: "TASK-CHILD-001",
@@ -197,7 +207,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
 
     def test_builder_registers_only_approved_d01_manifests(self):
         adapters = build_operations_tool_adapters(self.catalog, self.services)
-        self.assertEqual(len(adapters), 17)
+        self.assertEqual(len(adapters), 18)
         draft = build_operations_tool_adapters(
             DepartmentCapabilityCatalog(
                 services=SERVICES, tasks=TASKS, prompts=PROMPTS,
@@ -248,6 +258,43 @@ class OperationsToolAdapterTests(unittest.TestCase):
         self.assertEqual(kwargs["idempotency_key"], "idem:adapter")
         self.assertEqual(kwargs["evidence_refs"], ("evidence://verified/source",))
         self.assertEqual(result.evidence_refs, ("evidence://verified/source",))
+
+    def test_output_submission_adapter_uses_evidence_service_and_current_task_binding(self):
+        current = execution_context()
+        result = asyncio.run(self.adapter("ops.task.submit_output").invoke(
+            {
+                "task_id": current.task.task_id,
+                "expected_task_version": 4,
+                "payload": {"triage": "complete"},
+                "evidence_refs": ["evidence://verified/intake"],
+            },
+            scope=current.task.scope,
+            correlation_id="corr:output",
+            idempotency_key="idem:output",
+            execution_context=current,
+        ))
+        _, task_id, kwargs = self.calls["output_submit"]
+        self.assertEqual(task_id, current.task.task_id)
+        self.assertEqual(kwargs["expected_task_version"], 4)
+        self.assertEqual(kwargs["evidence_refs"], ("evidence://verified/intake",))
+        self.assertEqual(result.payload["status"], "submitted")
+        self.assertEqual(result.evidence_refs, ("evidence://verified/intake",))
+
+    def test_output_submission_cannot_target_another_task(self):
+        current = execution_context()
+        with self.assertRaisesRegex(ValueError, "currently assigned task"):
+            asyncio.run(self.adapter("ops.task.submit_output").invoke(
+                {
+                    "task_id": "TASK-OTHER",
+                    "expected_task_version": 4,
+                    "payload": {"triage": "complete"},
+                    "evidence_refs": ["evidence://verified/intake"],
+                },
+                scope=current.task.scope,
+                correlation_id="corr:output",
+                idempotency_key="idem:output-other",
+                execution_context=current,
+            ))
 
     def test_report_adapter_returns_workload_and_sla_metrics(self):
         result = self.invoke("ops.report.read", {})

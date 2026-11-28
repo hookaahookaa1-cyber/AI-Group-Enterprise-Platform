@@ -206,7 +206,7 @@ class StrategyApplicationService:
             if not opportunity.business_case_ref:
                 raise StrategyServiceError("Owner review requires a linked business case")
             case=self.repository.get("business_case",opportunity.business_case_ref)
-            if case.status!=AssessmentStatus.REVIEWED:
+            if case.status not in {AssessmentStatus.REVIEWED,AssessmentStatus.APPROVED}:
                 raise StrategyServiceError("Owner review requires all Finance, Legal and Operations sign-offs")
         if target in {OpportunityStage.APPROVED,OpportunityStage.ACTIVE}:
             if target==OpportunityStage.APPROVED:
@@ -242,6 +242,10 @@ class StrategyApplicationService:
             raise StrategyServiceError("Revenue evidence must match exact opportunity scope and currency")
         if opportunity.stage in {OpportunityStage.LOST,OpportunityStage.REJECTED}:
             raise StrategyServiceError("Closed-lost/rejected opportunities cannot receive revenue evidence")
+        if record.stage==RevenueStage.CONTRACTED and opportunity.stage not in {OpportunityStage.APPROVED,OpportunityStage.ACTIVE,OpportunityStage.WON}:
+            raise StrategyServiceError("Contracted value requires an Owner-approved opportunity")
+        if record.stage in {RevenueStage.INVOICED,RevenueStage.COLLECTED} and opportunity.stage not in {OpportunityStage.ACTIVE,OpportunityStage.WON}:
+            raise StrategyServiceError("Invoice/collection evidence requires an active or won opportunity")
         if record.stage==RevenueStage.PIPELINE:
             raise StrategyServiceError("Pipeline forecasts belong to the opportunity forecast field, not realized revenue evidence")
         if not self.evidence_verifier.verify_revenue_source(record.stage,record.source_record_ref,

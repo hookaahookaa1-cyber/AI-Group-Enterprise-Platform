@@ -29,7 +29,7 @@ class SQLiteMarketingRepository:
         "campaign":("scope","brand_id","objective","audience","channel","planned_start","planned_end","budget_amount","currency","approved_budget_ref","content_asset_refs","created_by","created_at"),
         "listing":("scope","platform","brand_id","product_brief_id","title","description","category","price","currency","asset_refs","claim_evidence_refs","prepared_by","created_at","publication_mode"),
         "performance":("scope","campaign_id","period_start","period_end","impressions","clicks","leads","conversions","spend","currency","source_evidence_refs","recorded_at","snapshot_id"),
-        "lead":("scope","source_channel","source_ref","contact_ref","consent_basis","consent_evidence_ref","product_interest_ref","assigned_owner_ref","captured_at"),
+        "lead":("scope","source_channel","source_ref","contact_ref","consent_basis","consent_evidence_ref","product_interest_ref","assigned_owner_ref","captured_by","captured_at","retention_until"),
     }
 
     def __init__(self,connection:sqlite3.Connection):

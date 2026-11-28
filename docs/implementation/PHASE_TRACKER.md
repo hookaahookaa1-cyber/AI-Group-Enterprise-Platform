@@ -1764,3 +1764,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - The SQLite outbox health probe now reports the age of the oldest PENDING event from its persisted `created_at` timestamp using an injectable timezone-aware clock. IN_FLIGHT and terminal events are excluded; malformed/naive stored timestamps fail closed. Only an aggregate gauge is exposed; event IDs, Business IDs and payloads remain hidden.
 - Combined D01–D09 acceptance [46199190568](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199190568): **374 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Reference SQLite only. No production broker, durable monitoring, alert delivery or operational thresholds are selected. No production service activated; TIA remains paused.
+
+
+## Durable worker heartbeat — verified increment (2026-11-29)
+- PR #357 merged as `a498cf41cd38eb453fe22a32bbe4c3d4caf46b7a`: [durable worker completion heartbeat](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/357).
+- `PlatformRuntime` now stores per-worker completion metadata in `platform_worker_heartbeats` within the caller-supplied SQLite database. The stable consumer/worker ID scopes the record; atomic upsert preserves completed-run count and aggregate outcome counts. Runtime reconfiguration retains the same store, and a separate freshness probe can inspect the record after database close/reopen.
+- Combined D01–D09 acceptance [46199508911](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199508911): **388 tests passed, 0 failures, 0 errors, 0 skipped**.
+- This records completed `run_once` cycles only. A crash before completion leaves the prior timestamp to age into stale status. It is not a supervisor, distributed lease, process liveness endpoint, restart manager or alert channel. Production database, independent monitoring and supervision remain open; no service activated; TIA remains paused.

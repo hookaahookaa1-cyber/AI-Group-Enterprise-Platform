@@ -326,5 +326,50 @@ class GroupToolBrokerTests(unittest.TestCase):
         self.assertEqual(self.audit.events[-1]["outcome"], "outcome_unknown")
 
 
+    def test_every_d01_manifest_is_executable_only_through_its_exact_task_allowlist(self):
+        catalog = approved_catalog()
+        task_by_tool = {
+            tool_ref: task.task_type
+            for task in TASKS
+            for tool_ref in task.allowed_tool_refs
+        }
+        adapters = {
+            f"{manifest.tool_id}@{manifest.version}": Adapter(
+                manifest.tool_id,
+                version=manifest.version,
+                output_contract=manifest.output_contract_ref,
+            )
+            for manifest in catalog.tools.values()
+        }
+        broker = GroupToolBroker(
+            package_binder=TaskEnvelopeCatalogBinder(catalog),
+            context_verifier=ContextVerifier(),
+            authorizer=self.authorizer,
+            contract_validator=self.validator,
+            adapters=adapters,
+            invocation_ledger=self.ledger,
+            audit_sink=self.audit,
+        )
+        self.assertEqual(len(adapters), 18)
+        for manifest in catalog.tools.values():
+            tool_ref = f"{manifest.tool_id}@{manifest.version}"
+            with self.subTest(tool=tool_ref):
+                task_type = task_by_tool[tool_ref]
+                current = execution_context(tool_ref, task_type)
+                result = self.invoke(
+                    broker=broker,
+                    context=current,
+                    payload={},
+                    key="idem:manifest:" + manifest.tool_id,
+                    tool=tool_ref,
+                )
+                self.assertEqual(result.tool_id, manifest.tool_id)
+                self.assertEqual(result.tool_version, manifest.version)
+                self.assertEqual(result.output_contract_ref, manifest.output_contract_ref)
+                self.assertEqual(result.payload["status"], "ok")
+        self.assertEqual(len(self.authorizer.calls), 18)
+        self.assertEqual(len(self.audit.events), 36)
+
+
 if __name__ == "__main__":
     unittest.main()

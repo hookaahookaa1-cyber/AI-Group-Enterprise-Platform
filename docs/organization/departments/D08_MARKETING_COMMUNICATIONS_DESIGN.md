@@ -34,3 +34,7 @@ Image generation, CRM, analytics, ad platforms, marketplace APIs, product catalo
 
 ## Prepared final-batch acceptance
 Brand Owner approval; source-backed product facts; asset output and rights; independent review; budget/Finance/Owner campaign gates; listing policy/manual publication evidence; lead consent/retention/scope; performance source and cumulative spend; and exact Business isolation. Tests are prepared but not run until the single final enterprise batch.
+
+
+## Jurisdiction context
+Campaign plans and marketplace listings default to Egypt (EG). Cross-border campaign/listing approval requires explicit country scope, connection type, evidence, independent determination and Owner approval. This does not infer currency, governing law or place of supply.

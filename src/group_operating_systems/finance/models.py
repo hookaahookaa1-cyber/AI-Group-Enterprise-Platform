@@ -54,6 +54,7 @@ class FinanceControlRecord:
     created_at: str = ""
     version: int = 1
     history: tuple[FinanceTransitionRecord, ...] = field(default_factory=tuple)
+    cost_center_ref: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("record_id", "description", "created_by", "category", "currency"):

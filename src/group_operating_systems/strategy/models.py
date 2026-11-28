@@ -95,6 +95,10 @@ class OpportunityRecord:
     stage:OpportunityStage=OpportunityStage.DISCOVERED
     owner_approval_ref:str|None=None
     linked_objective_ref:str|None=None
+    stage_evidence_refs:tuple[str,...]=()
+    stage_reason:str=""
+    stage_updated_by:str|None=None
+    stage_updated_at:str|None=None
     version:int=1
 
     def __post_init__(self):

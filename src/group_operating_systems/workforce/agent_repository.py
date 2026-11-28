@@ -253,6 +253,11 @@ class SQLiteAgentCapabilityRepository:
         current = self.get(profile.employee_id)
         if profile.scope != current.scope or profile.principal_ref != current.principal_ref:
             raise AgentCapabilityRepositoryError("Agent identity and Group scope are immutable")
+        active_slots = self.active_task_count(profile.employee_id, profile.scope)
+        if active_slots and profile.status != AgentCapabilityStatus.ACTIVE:
+            raise AgentCapabilityRepositoryError("Cannot suspend or retire an agent with active task slots")
+        if active_slots > profile.max_concurrent_tasks:
+            raise AgentCapabilityRepositoryError("Cannot reduce concurrency below active task reservations")
         cursor = self._connection.execute(
             """
             UPDATE group_agent_capability_profiles

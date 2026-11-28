@@ -32,6 +32,10 @@ class TaskExecutionContractVersionUnsupported(TaskExecutionContractRepositoryErr
     pass
 
 
+class TaskExecutionIdempotencyConflict(TaskExecutionContractRepositoryError):
+    pass
+
+
 def _thaw_json(value: Any) -> Any:
     if isinstance(value, Mapping):
         return {key: _thaw_json(item) for key, item in value.items()}
@@ -59,9 +63,23 @@ class SQLiteTaskExecutionContractRepository:
             CREATE TABLE IF NOT EXISTS group_task_execution_contracts (
                 task_id TEXT PRIMARY KEY,
                 schema_version INTEGER NOT NULL,
+                idempotency_key TEXT,
                 contract_json TEXT NOT NULL
             )
             """
+        )
+        columns = {
+            row[1] for row in self._connection.execute(
+                "PRAGMA table_info(group_task_execution_contracts)"
+            ).fetchall()
+        }
+        if "idempotency_key" not in columns:
+            self._connection.execute(
+                "ALTER TABLE group_task_execution_contracts ADD COLUMN idempotency_key TEXT"
+            )
+        self._connection.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_task_execution_contract_idempotency "
+            "ON group_task_execution_contracts(idempotency_key)"
         )
 
     @staticmethod
@@ -156,12 +174,23 @@ class SQLiteTaskExecutionContractRepository:
             self._connection.execute(
                 """
                 INSERT INTO group_task_execution_contracts
-                    (task_id, schema_version, contract_json)
-                VALUES (?, ?, ?)
+                    (task_id, schema_version, idempotency_key, contract_json)
+                VALUES (?, ?, ?, ?)
                 """,
-                (envelope.task_id, self.SCHEMA_VERSION, self._serialize(envelope)),
+                (
+                    envelope.task_id,
+                    self.SCHEMA_VERSION,
+                    envelope.idempotency_key,
+                    self._serialize(envelope),
+                ),
             )
         except sqlite3.IntegrityError as exc:
+            duplicate_key = self._connection.execute(
+                "SELECT task_id FROM group_task_execution_contracts WHERE idempotency_key = ?",
+                (envelope.idempotency_key,),
+            ).fetchone()
+            if duplicate_key is not None and duplicate_key[0] != envelope.task_id:
+                raise TaskExecutionIdempotencyConflict(envelope.idempotency_key) from exc
             raise TaskExecutionContractAlreadyExists(envelope.task_id) from exc
         return envelope
 

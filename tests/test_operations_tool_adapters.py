@@ -719,6 +719,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
                 idempotency_key="idem:actual-d01:cross-company-denied",
             ))
         self.assertEqual(self.calls["service_catalog"], prior_catalog_call)
+        self.assertEqual(connection.execute("SELECT COUNT(*) FROM group_tool_invocations").fetchone()[0], 18)
 
         foundation.update_identity(PrincipalIdentity(
             "ID-OPS", "EMP-OPS", "human", IdentityStatus.SUSPENDED,
@@ -729,7 +730,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
                 idempotency_key="idem:actual-d01:suspended-denied",
             ))
         self.assertEqual(self.calls["service_catalog"], prior_catalog_call)
-
+        self.assertEqual(connection.execute("SELECT COUNT(*) FROM group_tool_invocations").fetchone()[0], 18)
 
 
 if __name__ == "__main__":

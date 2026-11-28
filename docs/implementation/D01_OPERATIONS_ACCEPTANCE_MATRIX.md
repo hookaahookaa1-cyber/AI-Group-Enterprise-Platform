@@ -97,3 +97,12 @@ D01 is eligible for Owner review only when:
 - The worker consumes the scan event through transactional inbox/Unit of Work, validates exact Business scope, reads due SLA records and creates idempotent `TARGET_DUE_REVIEW` or `ESCALATION_DUE_REVIEW` cases. Inbox marker and review case writes share one transaction.
 - Tests verify no SLA status mutation, no false breach declaration, replay deduplication, Business mismatch rejection and configured-scope enforcement.
 - Still open: reviewer assignment and governed case disposition, incident linkage, pause/resume clock policy, production worker supervision/identity/database/broker, notifications and full D01 operational acceptance.
+
+## SLA review case governance — implementation increment
+
+- Adds an optimistic-version workflow ledger for internal SLA review cases, separate from the source SLA record.
+- A reviewer can claim a case only after trusted-context validation, exact-scope Foundation authorization and an independent-reviewer eligibility check bound to the task and scope.
+- The assigned reviewer can record one of four explicit dispositions: `BREACH_CONFIRMED`, `NO_BREACH_CONFIRMED`, `MORE_EVIDENCE_REQUIRED`, or `OWNER_APPROVAL_REQUIRED`. Every disposition requires a reason and evidence references verified against the exact case, task and scope.
+- Claim and decision writes are version-checked, idempotency-key bound and audited. Stale writes and unauthorized/cross-scope actions fail closed.
+- **Boundary:** this workflow records a review decision only. It does not mutate the underlying SLA status, create an incident, pause/resume the clock, assign Owner approval, or send notifications. A confirmed review is not itself an SLA status transition; the separate SLA breach service remains the only path that can change that status after its own permission/evidence checks.
+- Acceptance is synthetic and does not establish production reviewer identities, grants, persistence, worker supervision or notification delivery.

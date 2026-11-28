@@ -9,7 +9,7 @@ from .models import (
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
 )
 from .repository import SQLiteResearchRepository
-from group_operating_systems.jurisdiction import JurisdictionContextError
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 
 
 class ResearchServiceError(RuntimeError): pass
@@ -129,6 +129,32 @@ class ResearchIntelligenceApplicationService:
         with self.transaction_context():
             saved=self.repository.save("project",active,expected_version=project.version)
             self._audit(trusted,saved,"project","project.activated",correlation_id)
+        return saved
+
+    def determine_project_jurisdiction(self,context,project_id,*,determined_context,approval_ref,correlation_id):
+        trusted=self._trusted(context)
+        project=self.repository.get("project",project_id)
+        self._authorize(trusted,"project.activate",project.scope)
+        if not isinstance(determined_context,ActivityJurisdictionContext):
+            raise ResearchServiceError("A complete activity jurisdiction context is required")
+        if determined_context.reviewed_by!=trusted.principal.employee_id:
+            raise ResearchServiceError("Jurisdiction reviewer must match the authenticated employee")
+        if not self.qualified_reviewer.is_qualified_reviewer(
+            trusted.principal.employee_id,review_type="jurisdiction_determination",scope=project.scope):
+            raise ResearchServiceError("Qualified jurisdiction reviewer assignment is not verified")
+        if not self.approval_verifier.verify_approved_request(
+            approval_ref,task_id=project_id,scope=project.scope):
+            raise ResearchServiceError("Owner approval evidence for jurisdiction determination is not verified")
+        if determined_context.owner_approval_ref!=approval_ref:
+            raise ResearchServiceError("Determined context must retain the verified Owner approval reference")
+        try:
+            validate_context_transition(project.jurisdiction_context,determined_context)
+        except JurisdictionContextError as exc:
+            raise ResearchServiceError("Research jurisdiction determination transition is invalid") from exc
+        updated=replace(project,jurisdiction_context=determined_context,version=project.version+1)
+        with self.transaction_context():
+            saved=self.repository.save("project",updated,expected_version=project.version)
+            self._audit(trusted,saved,"project","research.jurisdiction_determined",correlation_id)
         return saved
 
     def capture_evidence(self,context,evidence:ResearchEvidence,*,correlation_id):

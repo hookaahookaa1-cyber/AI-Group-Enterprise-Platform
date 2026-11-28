@@ -57,3 +57,7 @@ __all__ += [
 from .tax_service import TaxEvidenceApplicationService, TaxEvidenceServiceError
 
 __all__ += ["TaxEvidenceApplicationService", "TaxEvidenceServiceError"]
+
+from .budget_service import BudgetApplicationService, BudgetServiceError
+
+__all__ += ["BudgetApplicationService", "BudgetServiceError"]

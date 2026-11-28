@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-group.invalid/schemas/prompt-package.schema.json",
+  "title": "Agent Prompt Package Manifest",
+  "description": "Proposed versioned manifest binding role, task, prompt modules and evaluation suite. Not runtime-enabled.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "prompt_package_id",
+    "version",
+    "department_id",
+    "role_id",
+    "task_definition_id",
+    "system_role",
+    "task_instructions",
+    "input_contract_ref",
+    "output_contract_ref",
+    "tool_allowlist",
+    "permission_refs",
+    "evidence_policy",
+    "security_policy",
+    "escalation_policy",
+    "evaluation_suite_ref",
+    "owner_ref",
+    "status"
+  ],
+  "properties": {
+    "prompt_package_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "department_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "role_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_definition_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "system_role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_instructions": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain_knowledge_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "input_contract_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_contract_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tool_allowlist": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "permission_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true,
+      "description": "References only; runtime authorization remains Foundation-controlled."
+    },
+    "decision_policy_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "security_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "escalation_policy": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quality_checklist": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "examples_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "evaluation_suite_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in_review",
+        "approved",
+        "retired"
+      ]
+    },
+    "effective_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "change_reason": {
+      "type": "string"
+    }
+  }
+}

@@ -7,7 +7,7 @@ import sqlite3
 from decimal import Decimal
 
 from group_foundation.models import Scope
-from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus, validate_context_transition
 
 from .models import (
     FinanceControlRecord, FinanceRecordType, FinanceStatus, FinanceTransitionRecord,
@@ -196,10 +196,13 @@ class SQLiteFinanceRepository:
             and existing.created_by == record.created_by
             and existing.category == record.category
             and existing.cost_center_ref == record.cost_center_ref
-            and existing.jurisdiction_context == record.jurisdiction_context
         )
         if not immutable:
             raise FinanceOwnershipChangeRejected("Finance scope and original financial terms are immutable")
+        try:
+            validate_context_transition(existing.jurisdiction_context, record.jurisdiction_context)
+        except ValueError as exc:
+            raise FinanceOwnershipChangeRejected("Finance activity jurisdiction context transition is invalid") from exc
         if isinstance(expected_version, bool) or not isinstance(expected_version, int) or expected_version < 1:
             raise ValueError("expected_version must be a positive integer")
         if record.version != expected_version + 1:

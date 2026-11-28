@@ -4,7 +4,7 @@ import json,sqlite3
 from enum import StrEnum
 from dataclasses import fields
 from group_foundation.models import Scope
-from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus, validate_context_transition
 from .models import (
     ContractRecord,ContractStatus,LegalEntityRecord,LegalEntityStatus,
     ComplianceObligation,ObligationStatus,
@@ -20,8 +20,8 @@ class SQLiteLegalRepository:
     _TYPES={"entity":LegalEntityRecord,"contract":ContractRecord,"obligation":ComplianceObligation}
     _IMMUTABLE={
         "entity":("scope","legal_name","jurisdiction_code","legal_form","registration_number","tax_registration_ref","official_registry_source_ref","created_by","created_at"),
-        "contract":("scope","legal_entity_ref","counterparty_ref","contract_type","jurisdiction_code","jurisdiction_context","title","source_document_ref","clause_evidence_refs","prepared_by","created_at","effective_date","expiry_date","value_amount","currency"),
-        "obligation":("scope","legal_entity_ref","jurisdiction_code","jurisdiction_context","obligation_type","description","competent_authority","official_source_ref","source_published_at","effective_from","due_at","responsible_employee_ref","created_by","created_at"),
+        "contract":("scope","legal_entity_ref","counterparty_ref","contract_type","jurisdiction_code","title","source_document_ref","clause_evidence_refs","prepared_by","created_at","effective_date","expiry_date","value_amount","currency"),
+        "obligation":("scope","legal_entity_ref","jurisdiction_code","obligation_type","description","competent_authority","official_source_ref","source_published_at","effective_from","due_at","responsible_employee_ref","created_by","created_at"),
     }
 
     def __init__(self,connection:sqlite3.Connection):
@@ -110,6 +110,11 @@ class SQLiteLegalRepository:
         prior=self.get(record_type,key)
         if any(getattr(prior,k)!=getattr(record,k) for k in self._IMMUTABLE[record_type]):
             raise LegalRecordConflict("Legal record identity, scope, source and original terms are immutable")
+        if record_type in {"contract", "obligation"}:
+            try:
+                validate_context_transition(prior.jurisdiction_context, record.jurisdiction_context)
+            except ValueError as exc:
+                raise LegalRecordConflict("Legal activity jurisdiction context transition is invalid") from exc
         if record.version!=expected_version+1: raise ValueError("Version must increment exactly once")
         key=self._record_key(record_type,record)
         cur=self.connection.execute("""UPDATE group_legal_records SET status=?,version=?,record_json=?

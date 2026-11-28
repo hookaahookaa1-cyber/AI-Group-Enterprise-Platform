@@ -98,6 +98,28 @@ class JurisdictionContextTests(unittest.TestCase):
                         evidence_refs=("e1",),
                     )
 
+    def test_pending_context_can_only_transition_to_determined_without_changing_facts(self):
+        from group_operating_systems.jurisdiction import validate_context_transition
+        pending = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "SA"), connection_type="service delivery",
+            evidence_refs=("contract:1", "scope:1"),
+        )
+        determined = ActivityJurisdictionContext.cross_border_determined(
+            country_codes=("EG", "SA"), connection_type="service delivery",
+            evidence_refs=("contract:1", "scope:1"), reviewed_by="EMP-LEGAL",
+            determination_ref="DET-1", owner_approval_ref="APR-1",
+        )
+        validate_context_transition(pending, determined)
+        changed_facts = ActivityJurisdictionContext.cross_border_determined(
+            country_codes=("EG", "AE"), connection_type="service delivery",
+            evidence_refs=("contract:1", "scope:1"), reviewed_by="EMP-LEGAL",
+            determination_ref="DET-1", owner_approval_ref="APR-1",
+        )
+        with self.assertRaises(JurisdictionContextError):
+            validate_context_transition(pending, changed_facts)
+        with self.assertRaises(JurisdictionContextError):
+            validate_context_transition(determined, pending)
+
     def test_currency_governing_law_and_tax_rate_are_not_inferred(self):
         context = ActivityJurisdictionContext.egypt_default()
         self.assertFalse(hasattr(context, "currency"))

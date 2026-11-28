@@ -3,7 +3,7 @@ from __future__ import annotations
 import json, sqlite3
 from decimal import Decimal
 from group_foundation.models import Scope
-from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus, validate_context_transition
 from .budgeting import BudgetLine, BudgetPlan, BudgetStatus
 
 
@@ -75,9 +75,12 @@ class SQLiteBudgetRepository:
     def save(self,plan:BudgetPlan,*,expected_version:int):
         prior=self.get(plan.budget_id)
         if (prior.scope!=plan.scope or prior.created_by!=plan.created_by
-                or prior.idempotency_key!=plan.idempotency_key
-                or prior.jurisdiction_context!=plan.jurisdiction_context):
+                or prior.idempotency_key!=plan.idempotency_key):
             raise BudgetConflict("Budget ownership and scope are immutable")
+        try:
+            validate_context_transition(prior.jurisdiction_context, plan.jurisdiction_context)
+        except ValueError as exc:
+            raise BudgetConflict("Budget activity jurisdiction context transition is invalid") from exc
         if prior.status in {BudgetStatus.APPROVED,BudgetStatus.CLOSED}:
             raise BudgetConflict("Approved/closed budgets are immutable; create a controlled revision")
         if plan.version!=expected_version+1: raise ValueError("Budget version must increment exactly once")

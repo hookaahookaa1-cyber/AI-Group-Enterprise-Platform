@@ -188,8 +188,9 @@ class FinanceInvoiceAcceptanceTests(unittest.TestCase):
         )
         from dataclasses import replace
         changed = replace(restored, jurisdiction_context=determined, version=2)
-        with self.assertRaises(InvoiceRecordConflict):
-            self.repo.save_invoice(changed, expected_version=1)
+        saved = self.repo.save_invoice(changed, expected_version=1)
+        self.assertEqual(saved.jurisdiction_context, determined)
+        self.assertEqual(self.repo.get_invoice("INV-XB-2").jurisdiction_context, determined)
 
     def test_invoice_country_must_be_in_activity_context(self):
         with self.assertRaises(JurisdictionContextError):

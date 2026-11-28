@@ -2,7 +2,7 @@
 from __future__ import annotations
 import json,sqlite3
 from group_foundation.models import Scope
-from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus, validate_context_transition
 from .tax import TaxRuleEvidence,TaxRuleStatus
 
 
@@ -74,9 +74,13 @@ class SQLiteTaxEvidenceRepository:
         prior=self.get(record.rule_id)
         immutable=("scope","jurisdiction_code","legal_entity_ref","tax_registration_ref","activity_code",
             "tax_type","tax_period","rule_reference","parameters","official_source_ref","source_publisher",
-            "source_published_at","source_retrieved_at","effective_from","effective_to","created_by","created_at","jurisdiction_context")
+            "source_published_at","source_retrieved_at","effective_from","effective_to","created_by","created_at")
         if any(getattr(prior,k)!=getattr(record,k) for k in immutable):
             raise TaxEvidenceConflict("Tax evidence provenance and applicability scope are immutable")
+        try:
+            validate_context_transition(prior.jurisdiction_context, record.jurisdiction_context)
+        except ValueError as exc:
+            raise TaxEvidenceConflict("Tax evidence jurisdiction context transition is invalid") from exc
         if prior.status in {TaxRuleStatus.ACTIVE,TaxRuleStatus.SUPERSEDED}:
             raise TaxEvidenceConflict("Active/superseded tax evidence requires a new versioned record")
         if record.version!=expected_version+1: raise ValueError("Tax evidence version must increment exactly once")

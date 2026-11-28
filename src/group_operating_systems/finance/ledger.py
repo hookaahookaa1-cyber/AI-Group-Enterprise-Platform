@@ -44,6 +44,7 @@ class LedgerAccount:
     active: bool = True
     postable: bool = True
     version: int = 1
+    is_contra: bool = False
 
     def __post_init__(self):
         for key in ("account_id", "code", "name", "created_by", "created_at"):
@@ -60,13 +61,17 @@ class LedgerAccount:
             raise ValueError("An account cannot be its own parent")
         if not isinstance(self.active, bool) or not isinstance(self.postable, bool):
             raise ValueError("Account state flags must be boolean")
+        if not isinstance(self.is_contra, bool):
+            raise ValueError("is_contra must be boolean")
         expected = (
             AccountNormalSide.DEBIT
             if self.account_class in {AccountClass.ASSET, AccountClass.EXPENSE}
             else AccountNormalSide.CREDIT
         )
+        if self.is_contra:
+            expected = AccountNormalSide.CREDIT if expected == AccountNormalSide.DEBIT else AccountNormalSide.DEBIT
         if self.normal_side != expected:
-            raise ValueError("Normal side conflicts with the account class")
+            raise ValueError("Normal side conflicts with the account class/contra designation")
 
 
 @dataclass(frozen=True, slots=True)

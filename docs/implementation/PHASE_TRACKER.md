@@ -1736,3 +1736,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Added a bounded, read-only schedule action-history query constrained by schedule ID and exact Business ID. The command derives the actor from a verified request and requires the separate `platform.schedule.audit.read` permission. Returned fields are metadata only: actor, target state, reason and timestamp; request digests/idempotency keys are not exposed.
 - Combined D01–D09 acceptance [46198298446](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198298446): **337 tests passed, 0 failures, 0 errors, 0 skipped**.
 - SQLite/reference only. The new read permission has not been provisioned in Foundation; production audit storage/retention and live identity integration remain open. No schedule was enabled; TIA remains paused.
+
+
+## Exact-Business SLA schedule status inspection — verified increment (2026-11-29)
+- PR #349 merged as `e5e97c32fda07d4f2fb4f9fd2a58effc8b7a5efe`: [scoped schedule status inspection](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/349).
+- Added a read-only schedule status query returning only schedule ID, Business, event type, interval, next-run timestamp, enabled state and misfire policy. It requires trusted identity and the distinct `platform.schedule.audit.read` permission; lookup is constrained by schedule ID and exact Business ID and omits payload data.
+- Combined D01–D09 acceptance [46198447291](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198447291): **339 tests passed, 0 failures, 0 errors, 0 skipped**.
+- SQLite/reference only. Foundation read-permission provisioning, production identity/database, audit retention, scheduler/worker supervision and alerting remain open. No schedule was enabled; TIA remains paused.

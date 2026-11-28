@@ -311,6 +311,13 @@ class OperationsToolAdapterTests(unittest.TestCase):
             def verify(inner, context):
                 return context
 
+        class Authorizer:
+            def __init__(inner):
+                inner.calls = []
+
+            def require_scope(inner, actor_id, permission, scope):
+                inner.calls.append((actor_id, permission, scope))
+
         class Audit:
             def __init__(inner):
                 inner.events = []

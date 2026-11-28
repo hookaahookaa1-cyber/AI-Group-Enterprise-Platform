@@ -12,8 +12,6 @@ from group_foundation.trusted_identity import TrustedRequestContext
 from group_foundation.models import AssignmentStatus
 from group_operating_systems.catalog.task_binding import TaskEnvelopeCatalogBinder
 from .application import ScopedTaskAuthorizer, TrustedRequestContextVerifier
-from .contracts import TaskExecutionEnvelope
-from .models import TaskRecord
 from .sqlite_execution_contracts import SQLiteTaskExecutionContractRepository
 from .sqlite_repository import SQLiteTaskRepository
 
@@ -91,11 +89,14 @@ class HandoffRecord:
                 raise ValueError(f"{name} must contain unique non-empty text values")
             object.__setattr__(self, name, cleaned)
         try:
-            datetime.fromisoformat(self.sla_due_at.replace("Z", "+00:00"))
-            datetime.fromisoformat(self.created_at.replace("Z", "+00:00"))
+            due = datetime.fromisoformat(self.sla_due_at.replace("Z", "+00:00"))
+            created = datetime.fromisoformat(self.created_at.replace("Z", "+00:00"))
+            datetime.fromisoformat(self.updated_at.replace("Z", "+00:00"))
             object.__setattr__(self, "status", HandoffStatus(self.status))
         except (TypeError, ValueError) as exc:
             raise ValueError("Handoff timestamps or status are invalid") from exc
+        if due.tzinfo is None or created.tzinfo is None or due <= created:
+            raise ValueError("SLA due time must be timezone-aware and later than creation")
         if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
             raise ValueError("Handoff version must be a positive integer")
         if self.status in {HandoffStatus.ACCEPTED, HandoffStatus.REJECTED}:

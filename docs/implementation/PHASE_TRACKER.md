@@ -1266,3 +1266,17 @@ Next:
 3. Build authorized review interaction and full D01 end-to-end acceptance.
 4. Obtain explicit Owner approval before any D01 package promotion or Foundation grant.
 5. Keep TIA feature work paused until enterprise acceptance is demonstrated.
+
+
+## D01 evidence-backed output submission — 2026-11-28
+
+- PR #233 merged: all four D01 task packages now include an exact-version output submission tool, dedicated permission/capability and reviewer ownership. The adapter delegates to the evidence-backed TaskOutputApplicationService and is bound to the current assigned task.
+- Full Python 3.12 suite: 841 tests passed, 0 failures, 0 errors.
+
+D01 remains Draft-only. The tool cannot execute until its package is Owner-approved and Foundation grants/runtime are configured. Reviewer UI, evaluation runner and production evidence storage remain open.
+
+Next:
+1. Implement persisted deterministic evaluation runs/case evidence.
+2. Build authorized reviewer interaction and complete/rework workflow.
+3. Demonstrate full D01 end-to-end acceptance with human and AI workforce.
+4. Obtain explicit Owner approval before any catalogue promotion or permission grants.

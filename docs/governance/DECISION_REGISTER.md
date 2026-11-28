@@ -38,3 +38,6 @@
 ## Change Record
 
 Add new decisions with rationale, owner, date, affected requirements/architectures, dependencies, approval evidence, and superseded decision where applicable. Never overwrite decision history.
+
+
+| DEC-ORG-002 | For AI employees, display name, preferred address, language/dialect, communication persona and synthetic voice are configurable presentation attributes of the same stable agent identity. Such changes do not replace the agent, reset its history, alter its role assignment, capabilities or permissions. Human employees require a separate HR/talent competency profile covering verified qualifications, skills, experience, training, performance, responsibilities, availability and workload. | Approved | Owner clarification, 28 November 2026; presentation changes are distinct from appointing a different agent to a role; human talent records must be proportionate, evidence-based, privacy-controlled and lawful; implementation remains future work |

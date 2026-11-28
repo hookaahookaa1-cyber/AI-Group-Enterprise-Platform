@@ -29,6 +29,7 @@ DEPARTMENT_TEST_MODULES = (
     # D03 — AI Research & Technology Intelligence
     "tests.test_research_intelligence_workflows",
     # D04 — Learning, Development & Knowledge
+    "tests.test_knowledge_jurisdiction_context",
     "tests.test_group_knowledge",
     "tests.test_knowledge_learning_management",
     # D05 — Legal & Governance

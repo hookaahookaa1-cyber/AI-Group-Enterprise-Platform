@@ -89,6 +89,26 @@ class ToolAdapter(Protocol):
         ...
 
 
+class SecretAwareToolAdapter(Protocol):
+    async def invoke_with_secret(
+        self,
+        payload: Mapping[str, object],
+        *,
+        secret: SecretMaterial,
+        scope: Scope,
+        correlation_id: str,
+        idempotency_key: str,
+    ) -> ToolCallResult:
+        """Use JIT material inside a trusted adapter; never return or persist it."""
+        ...
+
+
+class TIASecretGateway(Protocol):
+    async def retrieve_for_adapter(self, context: AgentExecutionContext, alias: str) -> SecretMaterial:
+        """Retrieve an allowlisted secret for the exact task Business."""
+        ...
+
+
 class ToolApprovalVerifier(Protocol):
     async def verify(
         self,

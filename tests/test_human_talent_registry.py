@@ -39,6 +39,10 @@ from group_operating_systems.hr.service import (
     HumanTalentProfileService,
     TalentProfileServiceError,
 )
+from group_operating_systems.tasks import TaskExecutionEnvelope, TaskRecord
+from group_operating_systems.tasks.lifecycle_application import TaskLifecycleApplicationService
+from group_operating_systems.tasks.sqlite_execution_contracts import SQLiteTaskExecutionContractRepository
+from group_operating_systems.tasks.sqlite_repository import SQLiteTaskRepository
 
 
 NOW = datetime(2026, 11, 28, 10, 0, tzinfo=timezone.utc)

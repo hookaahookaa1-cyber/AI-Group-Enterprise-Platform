@@ -73,6 +73,8 @@ class TaskEnvelopeCatalogBinder:
         )
         if service.status != CatalogStatus.APPROVED:
             raise TaskPackageBindingError("Task service is not approved")
+        if service.scope_policy != task.scope_policy:
+            raise TaskPackageBindingError("Task scope policy does not match its service")
         if prompt.status != CatalogStatus.APPROVED:
             raise TaskPackageBindingError("Task prompt package is not approved")
         if evaluation.status != CatalogStatus.APPROVED:
@@ -86,6 +88,8 @@ class TaskEnvelopeCatalogBinder:
             raise TaskPackageBindingError("Execution workflow does not match task definition")
         if envelope.accountable_owner_ref != task.owner_ref:
             raise TaskPackageBindingError("Accountable owner does not match task definition")
+        if tuple(envelope.required_competencies) != tuple(task.required_competencies):
+            raise TaskPackageBindingError("Execution competencies do not exactly match task requirements")
         if tuple(envelope.required_capabilities) != tuple(task.required_capabilities):
             raise TaskPackageBindingError("Execution capabilities do not exactly match task requirements")
         if tuple(envelope.required_permission_refs) != tuple(task.required_permission_refs):

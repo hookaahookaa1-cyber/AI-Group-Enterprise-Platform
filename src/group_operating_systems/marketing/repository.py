@@ -58,7 +58,8 @@ class SQLiteMarketingRepository:
     def _deserialize(cls,record_type,raw):
         d=json.loads(raw); s=d["scope"]
         d["scope"]=Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id"))
-        d["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(d.get("jurisdiction_context"))
+        if record_type in {"campaign", "listing"}:
+            d["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(d.get("jurisdiction_context"))
         enum_fields={
             "brand":{"status":MarketingStatus},
             "product_brief":{"status":MarketingStatus},

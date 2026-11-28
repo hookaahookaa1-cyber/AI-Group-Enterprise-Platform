@@ -65,3 +65,11 @@ Technology records describe technical services, assets, environments, providers,
 - The metric is aggregate-only and low-cardinality; it does not expose event identifiers, Business identifiers or commercial payloads. It is a diagnostic signal, not an approved business SLA or automatic escalation threshold.
 - PR #355 acceptance: combined D01–D09 workflow #46199190568, 374 passed, 0 failures, 0 errors, 0 skipped.
 - Production broker monitoring, durable telemetry, alert delivery, operational threshold approval and on-call ownership remain open.
+
+
+## Durable worker completion heartbeat — reference capability
+
+- `PlatformRuntime` persists per-worker completion metadata in the shared SQLite database using the stable consumer/worker ID. The store uses an atomic upsert and exposes metadata-only snapshots; the freshness probe remains readable after a database connection is closed and reopened.
+- The heartbeat records successful bounded `run_once` completions, including empty polls. It retains cumulative completed-run count and latest-cycle claimed/acknowledged/retried/dead-letter counts. Runtime worker reconfiguration reuses the same store.
+- PR #357 acceptance: combined D01–D09 workflow #46199508911, 388 passed, 0 failures, 0 errors, 0 skipped.
+- This does not provide an external process liveness endpoint, distributed lease, automatic restart, alert delivery or supervisor. Production database HA, independent monitoring, process supervision and operational recovery remain open.

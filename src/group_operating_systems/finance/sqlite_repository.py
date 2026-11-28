@@ -200,6 +200,10 @@ class SQLiteFinanceRepository:
         )
         if not immutable:
             raise FinanceOwnershipChangeRejected("Finance scope and original financial terms are immutable")
+        try:
+            validate_context_transition(existing.jurisdiction_context, record.jurisdiction_context)
+        except ValueError as exc:
+            raise FinanceOwnershipChangeRejected("Finance activity jurisdiction context transition is invalid") from exc
         if isinstance(expected_version, bool) or not isinstance(expected_version, int) or expected_version < 1:
             raise ValueError("expected_version must be a positive integer")
         if record.version != expected_version + 1:

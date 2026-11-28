@@ -84,16 +84,17 @@ class SLAReport:
     average_resolution_minutes:Decimal
     source_sla_ids:tuple[str,...]
     generated_at:str
+    overdue_unconfirmed:int=0
 
     def __post_init__(self):
         for key in ("report_id","service_id","period_start","period_end","generated_at"):
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
-        for key in ("total_tasks","completed_on_time","completed_late","open_breaches"):
+        for key in ("total_tasks","completed_on_time","completed_late","open_breaches","overdue_unconfirmed"):
             value=getattr(self,key)
             if isinstance(value,bool) or not isinstance(value,int) or value<0: raise ValueError(f"{key} must be non-negative integer")
-        if self.completed_on_time+self.completed_late+self.open_breaches>self.total_tasks:
+        if self.completed_on_time+self.completed_late+self.open_breaches+self.overdue_unconfirmed>self.total_tasks:
             raise ValueError("SLA report counts exceed total tasks")
         if not isinstance(self.average_resolution_minutes,Decimal) or not self.average_resolution_minutes.is_finite() or self.average_resolution_minutes<0:
             raise ValueError("Average resolution must be a non-negative Decimal")

@@ -217,7 +217,7 @@ class LegalGovernanceApplicationService:
         ):
             raise LegalServiceError("Verified signed-document metadata is required")
         signatory = signed["signatory_employee_ref"]
-        if not self.signatory_verifier.is_authorized_signatory(
+        if not self.signatory_verifier.is_human_authorized_signatory(
             signatory, legal_entity_ref=record.legal_entity_ref,
             contract_type=record.contract_type,
         ):

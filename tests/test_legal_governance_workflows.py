@@ -131,6 +131,24 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
         self.assertEqual(active.status,LegalEntityStatus.ACTIVE)
         self.assertEqual(active.owner_approval_ref,"APR-OWNER-LE-001")
 
+
+    def test_pending_cross_border_contract_context_survives_repository_and_blocks_approval(self):
+        self.create_active_entity()
+        context=ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG","GB"),connection_type="contracting_party",
+            evidence_refs=("contract:cross-border",))
+        contract=ContractRecord("CTR-XB",self.scope,"LE-001","COUNTERPARTY-001",
+            "supplier_agreement","EG","Cross-border supplier agreement","fixture://contract/source",
+            ("page:1:parties",),"EMP-LEGAL","2026-11-28T10:00:00Z",
+            jurisdiction_context=context)
+        self.service.create_contract_draft(_legal_actor("EMP-LEGAL","p-legal"),contract,correlation_id="xb1")
+        self.service.submit_contract(_legal_actor("EMP-LEGAL","p-legal"),"CTR-XB",
+            expected_version=1,correlation_id="xb2")
+        self.service.review_contract(_legal_actor("EMP-COUNSEL","p-counsel"),"CTR-XB",correlation_id="xb3")
+        with self.assertRaisesRegex(LegalServiceError,"pending"):
+            self.service.approve_contract(_legal_actor("EMP-OWNER","p-owner"),"CTR-XB",
+                approval_ref="APR-OWNER-CTR-XB",correlation_id="xb4")
+
     def test_contract_review_approval_and_execution_are_separate_from_signing(self):
         self.create_active_entity()
         contract=ContractRecord("CTR-001",self.scope,"LE-001","COUNTERPARTY-001",

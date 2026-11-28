@@ -78,6 +78,7 @@ class SQLiteFinanceRepository:
             "evidence_refs": list(record.evidence_refs),
             "created_at": record.created_at,
             "version": record.version,
+            "cost_center_ref": record.cost_center_ref,
             "history": [
                 {
                     "record_id": item.record_id,
@@ -131,6 +132,7 @@ class SQLiteFinanceRepository:
             created_at=data.get("created_at", ""),
             version=data["version"],
             history=history,
+            cost_center_ref=data.get("cost_center_ref"),
         )
 
     def create(self, record: FinanceControlRecord) -> FinanceControlRecord:
@@ -174,6 +176,7 @@ class SQLiteFinanceRepository:
             and existing.currency == record.currency
             and existing.created_by == record.created_by
             and existing.category == record.category
+            and existing.cost_center_ref == record.cost_center_ref
         )
         if not immutable:
             raise FinanceOwnershipChangeRejected("Finance scope and original financial terms are immutable")

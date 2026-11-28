@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
+from group_operating_systems.jurisdiction import JurisdictionContextError
 from .budgeting import BudgetPlan,BudgetStatus,build_budget_snapshot
 from .budget_repository import SQLiteBudgetRepository
 from .sqlite_repository import SQLiteFinanceRepository

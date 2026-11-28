@@ -72,18 +72,23 @@ class PlatformRuntimeTests(unittest.TestCase):
     def test_runtime_rejects_invalid_scheduler_health_thresholds(self):
         with self.assertRaises(ValueError): RuntimeOptions(scheduler_warning_overdue=5,scheduler_critical_overdue=5)
 
-    def test_runtime_combines_outbox_and_scheduler_readiness(self):
-        snapshot=self.runtime.check_all_health(max_age_seconds=30)
-        self.assertTrue(snapshot.ready)
-        self.assertEqual(len(snapshot.checks),2)
-        self.assertEqual(snapshot.state.value,'HEALTHY')
+    def test_runtime_combines_outbox_scheduler_and_worker_readiness(self):
+        snapshot=self.runtime.check_all_health(max_age_seconds=30,now=self.now)
+        self.assertFalse(snapshot.ready)
+        self.assertEqual(len(snapshot.checks),3)
+        self.assertEqual(snapshot.state.value,'DEGRADED')
+        self.assertIn("WORKER_NOT_RUN",{check.reason_code for check in snapshot.checks})
+        self.runtime.run_worker_once(now=self.now)
+        ready=self.runtime.check_all_health(max_age_seconds=30,now=self.now)
+        self.assertTrue(ready.ready)
+        self.assertEqual(ready.state.value,'HEALTHY')
 
     def test_unified_readiness_fails_closed_when_database_is_unavailable(self):
         self.db.close()
         snapshot=self.runtime.check_all_health(max_age_seconds=30)
         self.assertFalse(snapshot.ready)
         self.assertEqual(snapshot.state.value,'UNHEALTHY')
-        self.assertEqual({check.reason_code for check in snapshot.checks},{'OUTBOX_UNAVAILABLE','SCHEDULER_UNAVAILABLE'})
+        self.assertEqual({check.reason_code for check in snapshot.checks},{'OUTBOX_UNAVAILABLE','SCHEDULER_UNAVAILABLE','WORKER_HEARTBEAT_UNAVAILABLE'})
 
     def test_runtime_components_share_the_supplied_connection(self):
         self.assertIs(self.runtime.outbox.db,self.db)
@@ -145,6 +150,7 @@ class PlatformRuntimeTests(unittest.TestCase):
             self.assertEqual(reopened.execute("SELECT COUNT(*) FROM handled").fetchone()[0],1)
             self.assertTrue(reopened_runtime.check_health().snapshot.ready)
             self.assertEqual(reopened_runtime.worker_heartbeat.snapshot().completed_runs,1)
+            self.assertTrue(reopened_runtime.check_all_health(now=self.now).ready)
             reopened.close()
 
 if __name__=="__main__": unittest.main()

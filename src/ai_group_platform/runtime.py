@@ -218,8 +218,13 @@ class PlatformRuntime:
         snapshot = self.check_all_health(max_age_seconds=max_age_seconds)
         return self.health_incidents.record_snapshot(business_id, snapshot)
 
-    def check_all_health(self,*,max_age_seconds=None):
-        """Run local probes and return one freshness-aware readiness snapshot."""
-        self.outbox_health.check()
-        self.scheduler_health.check()
-        return self.health.snapshot(max_age_seconds=max_age_seconds)
+    def check_all_health(self,*,max_age_seconds=None,now=None):
+        """Run outbox, scheduler and durable worker probes in one readiness snapshot."""
+        self.outbox_health.check(now=now)
+        self.scheduler_health.check(now=now)
+        if max_age_seconds is not None:
+            if isinstance(max_age_seconds,bool) or not isinstance(max_age_seconds,(int,float)) or not math.isfinite(max_age_seconds) or max_age_seconds<=0:
+                raise ValueError("max_age_seconds must be a positive finite number")
+            self.worker_health.max_age_seconds=float(max_age_seconds)
+        self.worker_health.check(now=now)
+        return self.health.snapshot(max_age_seconds=max_age_seconds,now=now)

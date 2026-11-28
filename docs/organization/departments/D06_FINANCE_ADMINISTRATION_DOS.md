@@ -189,6 +189,21 @@ The existing Finance module is explicitly a finance-control reference lifecycle,
 
 **Gaps:** no inspected General Ledger, chart of accounts, double-entry journals, AP/AR, bank reconciliation, invoice workflow, period close, statutory financial statements, budget/forecast engine, cost allocation engine, tax-country profiles, tax brackets/rates source registry, tax calendar, FX data integration, payroll or procurement lifecycle. Production accounting and tax operation are not evidenced.
 
+## 9.1 Reference implementation increment — double-entry, budgets and tax evidence
+
+A new D06 implementation increment is being prepared on branch `feature/d06-accounting-double-entry-core`. It adds the following provider-neutral reference components:
+
+- **Configurable chart of accounts:** scoped account records, account classes and normal sides, contra-account support, non-postable parent accounts, and exact-scope validation.
+- **Double-entry journal ledger:** Decimal-only balanced journal lines, evidence references, idempotent draft creation, explicit approval-gated posting, immutable posted journals, and separately recorded exact reversals.
+- **Trial-balance read model:** scoped, currency-specific period totals derived only from posted journal entries.
+- **Budget planning:** versioned budget plans, cost-center/category lines, preparer submission, independent approval with Foundation approval evidence, and variance output that separates actual, approved commitments and remaining forecast.
+- **Tax-rule evidence register:** jurisdiction, verified legal-entity/tax-registration references, activity, tax type, period, source provenance, publication/retrieval dates and effective dates. Draft evidence requires an independent qualified reviewer; activation requires explicit Owner approval.
+- **Finance cost-center attribution:** optional cost-center reference is now preserved in finance-control record persistence to support budget variance mapping.
+
+**Prepared but not executed:** batch acceptance cases are being added for ledger balancing, exact-scope account access, journal idempotency, immutable posting, reversal integrity, budget lifecycle/variance, and tax-source/reviewer/Owner-approval controls. In accordance with the Owner's batch-testing instruction, no tests are run during the department build programme.
+
+**Important limits:** these are reference application and SQLite components, not a deployed statutory accounting system. No chart of accounts, accounting basis, legal entity, country tax rates, tax bands or tax obligations have been seeded. No tax calculation, filing, payment, bank connection, AP/AR, invoice OCR, payroll or bank reconciliation is claimed. Country-specific tax configuration remains blocked until the Owner confirms the relevant legal entity and jurisdiction and qualified accounting/tax review is available. No financial transaction, payment or filing is executed by these components.
+
 ## 10. Quality and evaluation
 
 Measures:

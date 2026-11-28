@@ -1,0 +1,85 @@
+"""Prepared final-batch acceptance tests for the D06 budget application lifecycle."""
+import sqlite3
+import unittest
+from decimal import Decimal
+from group_foundation.models import Scope
+from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+from group_operating_systems.finance.budgeting import BudgetLine, BudgetPlan, BudgetStatus
+from group_operating_systems.finance.budget_repository import SQLiteBudgetRepository
+from group_operating_systems.finance.budget_service import BudgetApplicationService, BudgetServiceError
+from group_operating_systems.finance.sqlite_repository import SQLiteFinanceRepository
+
+
+def _actor(employee, principal):
+    return TrustedRequestContext(
+        principal=TrustedPrincipal(principal_id=principal,employee_id=employee,
+            issuer="https://synthetic.invalid",subject=principal),
+        authenticated_at="2026-11-28T10:00:00+00:00",
+        authentication_method="synthetic_test_fixture",expires_at=1795860000,
+        session_id="session:"+employee)
+
+
+class _Context:
+    def verify(self,context): return context
+
+
+class _Authorizer:
+    def require_scope(self,employee,permission,scope):
+        if not employee or not permission or not isinstance(scope,Scope): raise PermissionError("denied")
+
+
+class _Approval:
+    def __init__(self,approved=True): self.approved=approved
+    def verify_approved_request(self,ref,*,task_id,scope): return self.approved and ref=="APR-BUD-001"
+
+
+class _Audit:
+    def __init__(self): self.events=[]
+    def record_budget_event(self,**event): self.events.append(event)
+    def record_budget_read(self,**event): self.events.append(event)
+
+
+class BudgetApplicationAcceptanceTests(unittest.TestCase):
+    def setUp(self):
+        self.db=sqlite3.connect(":memory:")
+        self.scope=Scope("GRP-001",company_id="CO-001",business_id="BUS-001")
+        self.budgets=SQLiteBudgetRepository(self.db)
+        self.finance=SQLiteFinanceRepository(self.db)
+        self.audit=_Audit()
+        self.service=BudgetApplicationService(
+            context_verifier=_Context(),authorizer=_Authorizer(),approval_verifier=_Approval(),
+            budget_repository=self.budgets,finance_repository=self.finance,audit_sink=self.audit,
+            transaction_context=lambda:self.db,
+            permission_refs={"budget.create":"p.create","budget.submit":"p.submit",
+                "budget.approve":"p.approve","budget.read":"p.read"},
+            clock=lambda:"2026-11-28T10:00:00Z")
+        self.plan=BudgetPlan("BUD-SVC-001",self.scope,"2026-11-01","2026-11-30","USD",
+            (BudgetLine("BL-001","hosting","CC-TECH",Decimal("100")),),
+            "EMP-PREPARER","2026-11-01T00:00:00Z","BUD-SVC-IDEM")
+
+    def tearDown(self): self.db.close()
+
+    def test_budget_requires_preparer_submission_and_independent_approval(self):
+        draft=self.service.create_draft(_actor("EMP-PREPARER","p1"),self.plan,correlation_id="c1")
+        pending=self.service.submit(_actor("EMP-PREPARER","p1"),draft.budget_id,
+            approval_request_id="APR-BUD-001",expected_version=draft.version,correlation_id="c2")
+        with self.assertRaises(BudgetServiceError):
+            self.service.approve(_actor("EMP-PREPARER","p1"),draft.budget_id,
+                approval_request_id="APR-BUD-001",expected_version=pending.version,correlation_id="c3")
+        approved=self.service.approve(_actor("EMP-OWNER","p-owner"),draft.budget_id,
+            approval_request_id="APR-BUD-001",expected_version=pending.version,correlation_id="c4")
+        self.assertEqual(approved.status,BudgetStatus.APPROVED)
+        self.assertEqual(len(self.audit.events),3)
+
+    def test_budget_approval_requires_foundation_approval_evidence(self):
+        self.service.approval_verifier.approved=False
+        draft=self.service.create_draft(_actor("EMP-PREPARER","p1"),self.plan,correlation_id="c1")
+        pending=self.service.submit(_actor("EMP-PREPARER","p1"),draft.budget_id,
+            approval_request_id="APR-BUD-001",expected_version=draft.version,correlation_id="c2")
+        with self.assertRaises(BudgetServiceError):
+            self.service.approve(_actor("EMP-OWNER","p-owner"),draft.budget_id,
+                approval_request_id="APR-BUD-001",expected_version=pending.version,correlation_id="c3")
+
+
+if __name__=="__main__":
+    unittest.main()

@@ -45,7 +45,7 @@ def _thaw_json(value: Any) -> Any:
 
 
 class SQLiteTaskExecutionContractRepository:
-    """Persist one immutable version-1 contract snapshot per existing task."""
+    """Persist one immutable versioned contract snapshot per existing task."""
 
     SCHEMA_VERSION = 2
 
@@ -77,6 +77,17 @@ class SQLiteTaskExecutionContractRepository:
             self._connection.execute(
                 "ALTER TABLE group_task_execution_contracts ADD COLUMN idempotency_key TEXT"
             )
+        legacy_rows = self._connection.execute(
+            "SELECT task_id, contract_json FROM group_task_execution_contracts WHERE idempotency_key IS NULL"
+        ).fetchall()
+        for legacy_task_id, raw in legacy_rows:
+            legacy_record = json.loads(raw)
+            legacy_key = legacy_record.get("idempotency_key")
+            if legacy_key:
+                self._connection.execute(
+                    "UPDATE group_task_execution_contracts SET idempotency_key = ? WHERE task_id = ?",
+                    (legacy_key, legacy_task_id),
+                )
         self._connection.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_task_execution_contract_idempotency "
             "ON group_task_execution_contracts(idempotency_key)"

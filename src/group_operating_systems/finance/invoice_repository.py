@@ -110,7 +110,7 @@ class SQLiteInvoiceRepository:
 
     def save_invoice(self,record,*,expected_version):
         prior=self.get_invoice(record.invoice_id)
-        immutable=("scope","legal_entity_ref","jurisdiction_code","counterparty_ref","invoice_number","kind",
+        immutable=("scope","legal_entity_ref","jurisdiction_code","jurisdiction_context","counterparty_ref","invoice_number","kind",
             "issue_date","due_date","currency","lines","source_document_ref","prepared_by","created_at")
         if any(getattr(prior,k)!=getattr(record,k) for k in immutable):
             raise InvoiceRecordConflict("Invoice identity, scope, source and original lines are immutable")

@@ -90,10 +90,10 @@ class InvoiceRecord:
         if not isinstance(self.lines,tuple) or not self.lines or any(not isinstance(x,InvoiceLine) for x in self.lines):
             raise ValueError("Invoice requires structured line items")
         if len({x.line_id for x in self.lines})!=len(self.lines): raise ValueError("Invoice line IDs must be unique")
-        for key in ("tax_amount","settled_amount"):
-            value=getattr(self,key)
-            if value is not None and (not isinstance(value,Decimal) or not value.is_finite() or value<0):
-                raise ValueError(f"{key} must be a non-negative Decimal")
+        if not isinstance(self.settled_amount,Decimal) or not self.settled_amount.is_finite() or self.settled_amount<0:
+            raise ValueError("settled_amount must be a non-negative Decimal")
+        if self.tax_amount is not None and (not isinstance(self.tax_amount,Decimal) or not self.tax_amount.is_finite() or self.tax_amount<0):
+            raise ValueError("tax_amount must be a non-negative Decimal")
         if self.tax_amount is not None and not all((self.tax_rule_ref,self.tax_calculation_ref)):
             raise ValueError("Calculated tax requires active rule and calculation evidence")
         if self.status in {InvoiceStatus.TAX_READY,InvoiceStatus.REVIEWED,InvoiceStatus.APPROVED,

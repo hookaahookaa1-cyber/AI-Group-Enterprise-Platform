@@ -139,3 +139,12 @@ D01 is eligible for Owner review only when:
 - Replay requires a reason and correlation ID, accepts only the evidence-bearing `operations.sla.breach.confirmed` v1 contract with matching scope, preserves the original event ID, and is capped at two operator replays per event. The operator action ledger records actor, reason, timestamp and replay count in the same transaction as the outbox state change.
 - Combined acceptance workflow [46170440876](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46170440876): **291 tests passed, 0 failures, 0 errors, 0 skipped** across 52 modules.
 - This is SQLite/reference acceptance only. No automatic replay, production operator UI, alerting, production broker/worker or external notification is enabled. D01 and Phase 6 remain incomplete.
+
+
+## Internal incident notification inbox and lifecycle — 2026-11-28
+- PR #299 merged: [D01 internal incident notification inbox and lifecycle controls](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/299), merge commit `34e198720281bbb602de0623ae933b99d04fd658`.
+- Confirmed SLA breach → incident handling can now create an internal notification for the `D01_OPERATIONS_REVIEW` role queue in the same transaction as incident creation and the incident inbox marker. Event replay remains idempotent.
+- Notification inbox is Business-scoped and supports role-queue and employee recipients. Role queue reads require verified membership; personal inbox reads are restricted to the authenticated employee. Reads are bounded and filtered by exact Group/Company/Business.
+- Notification lifecycle supports NEW → ACKNOWLEDGED → RESOLVED with trusted identity, exact-scope permissions, reason codes, optimistic versions, idempotency keys and an immutable action ledger. Incident lifecycle application service adds trusted, permission-gated read/acknowledge/mitigate/resolve/close operations; incident registry history records transitions.
+- Combined workflow [46172888701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46172888701): **295 tests passed, 0 failures, 0 errors, 0 skipped** across 53 modules.
+- Reference SQLite only. Role queue has no live staffing/membership source, employee notification delivery is not configured, and no email/Telegram/SMS/push/provider or production worker is enabled. No automatic assignment. D01/Phase 6 operational acceptance remains open.

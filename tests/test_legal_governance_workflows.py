@@ -2,6 +2,7 @@
 import sqlite3
 import unittest
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.legal import (
     ContractRecord, ContractStatus, LegalEntityRecord, LegalEntityStatus,
@@ -96,7 +97,7 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
     def tearDown(self): self.db.close()
 
     def create_active_entity(self):
-        draft=LegalEntityRecord("LE-001",self.scope,"Synthetic Legal Entity","XX",
+        draft=LegalEntityRecord("LE-001",self.scope,"Synthetic Legal Entity","EG",
             "limited_company","REG-001","TAX-REG-001","https://registry.example.invalid/entity/1",
             "EMP-LEGAL","2026-11-28T09:00:00Z")
         self.service.create_entity_draft(_legal_actor("EMP-LEGAL","p-legal"),draft,correlation_id="c1")
@@ -115,7 +116,7 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
     def test_contract_review_approval_and_execution_are_separate_from_signing(self):
         self.create_active_entity()
         contract=ContractRecord("CTR-001",self.scope,"LE-001","COUNTERPARTY-001",
-            "supplier_agreement","XX","Synthetic supplier agreement","fixture://contract/source",
+            "supplier_agreement","EG","Synthetic supplier agreement","fixture://contract/source",
             ("page:1:parties","page:4:payment_terms"),"EMP-LEGAL","2026-11-28T10:00:00Z")
         self.service.create_contract_draft(_legal_actor("EMP-LEGAL","p-legal"),contract,correlation_id="c5")
         pending=self.service.submit_contract(_legal_actor("EMP-LEGAL","p-legal"),"CTR-001",
@@ -135,7 +136,7 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
 
     def test_compliance_obligation_requires_official_source_review_and_owner_approval(self):
         self.create_active_entity()
-        obligation=ComplianceObligation("OBL-001",self.scope,"LE-001","XX",
+        obligation=ComplianceObligation("OBL-001",self.scope,"LE-001","EG",
             "annual_registry_return","Annual registry filing","Official registry",
             "https://official.example.invalid/rule","2026-01-01","2026-01-01",
             "2026-12-31T23:59:00Z","EMP-LEGAL","EMP-LEGAL","2026-11-28T10:00:00Z")
@@ -156,6 +157,64 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
         self.create_active_entity()
         other=Scope("GRP-001",company_id="CO-001",business_id="BUS-002")
         self.assertEqual(self.repo.list_for_scope("entity",other),())
+
+    def test_pending_cross_border_contract_cannot_be_approved_and_context_roundtrips(self):
+        self.create_active_entity()
+        pending = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "SA"),
+            connection_type="cross-border contracting",
+            evidence_refs=("contract:CTR-XB",),
+        )
+        contract = ContractRecord(
+            "CTR-XB", self.scope, "LE-001", "COUNTERPARTY-001",
+            "supplier_agreement", "EG", "Cross-border supplier agreement",
+            "fixture://contract/xb", ("page:1:parties",), "EMP-LEGAL",
+            "2026-11-28T10:00:00Z", jurisdiction_context=pending,
+        )
+        self.service.create_contract_draft(_legal_actor("EMP-LEGAL", "p-legal"), contract, correlation_id="xb1")
+        self.service.submit_contract(_legal_actor("EMP-LEGAL", "p-legal"), "CTR-XB",
+            expected_version=1, correlation_id="xb2")
+        reviewed = self.service.review_contract(_legal_actor("EMP-COUNSEL", "p-counsel"),
+            "CTR-XB", correlation_id="xb3")
+        self.assertEqual(reviewed.jurisdiction_context, pending)
+        restored = self.repo.get("contract", "CTR-XB")
+        self.assertEqual(restored.jurisdiction_context, pending)
+        with self.assertRaisesRegex(LegalServiceError, "Cross-border jurisdiction review"):
+            self.service.approve_contract(_legal_actor("EMP-OWNER", "p-owner"), "CTR-XB",
+                approval_ref="APR-OWNER-CTR-XB", correlation_id="xb4")
+
+    def test_pending_cross_border_obligation_cannot_be_activated(self):
+        self.create_active_entity()
+        pending = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "AE"),
+            connection_type="cross-border regulatory activity",
+            evidence_refs=("official-source:OBL-XB",),
+        )
+        obligation = ComplianceObligation(
+            "OBL-XB", self.scope, "LE-001", "EG", "cross_border_reporting",
+            "Cross-border reporting review", "Official registry",
+            "https://official.example.invalid/cross-border", "2026-01-01",
+            "2026-01-01", "2026-12-31T23:59:00Z", "EMP-LEGAL", "EMP-LEGAL",
+            "2026-11-28T10:00:00Z", jurisdiction_context=pending,
+        )
+        self.service.create_obligation_draft(_legal_actor("EMP-LEGAL", "p-legal"),
+            obligation, correlation_id="xb5")
+        self.service.review_obligation(_legal_actor("EMP-COUNSEL", "p-counsel"),
+            "OBL-XB", correlation_id="xb6")
+        restored = self.repo.get("obligation", "OBL-XB")
+        self.assertEqual(restored.jurisdiction_context, pending)
+        with self.assertRaisesRegex(LegalServiceError, "Cross-border jurisdiction review"):
+            self.service.activate_obligation(_legal_actor("EMP-OWNER", "p-owner"), "OBL-XB",
+                approval_ref="APR-OWNER-OBL-XB", correlation_id="xb7")
+
+    def test_legal_activity_country_must_be_explicit_in_context(self):
+        with self.assertRaises(JurisdictionContextError):
+            ContractRecord(
+                "CTR-INVALID", self.scope, "LE-001", "COUNTERPARTY-001",
+                "supplier_agreement", "SA", "Invalid implicit foreign contract",
+                "fixture://contract/invalid", ("page:1",), "EMP-LEGAL",
+                "2026-11-28T10:00:00Z",
+            )
 
 
 if __name__=="__main__":

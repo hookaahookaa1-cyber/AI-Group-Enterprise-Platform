@@ -34,7 +34,7 @@ class SQLiteHRLifecycleRepository:
         self.connection=connection
         connection.execute("""CREATE TABLE IF NOT EXISTS group_hr_lifecycle_records (
             record_type TEXT NOT NULL, record_id TEXT NOT NULL, employee_id TEXT NOT NULL, group_id TEXT NOT NULL,
-            status TEXT NOT NULL, version INTEGER NOT NULL, record_json TEXT NOT NULL,
+            company_id TEXT, business_id TEXT, status TEXT NOT NULL, version INTEGER NOT NULL, record_json TEXT NOT NULL,
             PRIMARY KEY(record_type,record_id))""")
 
     @classmethod
@@ -42,7 +42,7 @@ class SQLiteHRLifecycleRepository:
         data={}
         for f in fields(record):
             value=getattr(record,f.name)
-            if isinstance(value,Scope): value={"group_id":value.group_id}
+            if isinstance(value,Scope): value={"group_id":value.group_id,"company_id":value.company_id,"business_id":value.business_id}
             elif isinstance(value,StrEnum): value=value.value
             elif isinstance(value,tuple): value=list(value)
             data[f.name]=value
@@ -50,7 +50,7 @@ class SQLiteHRLifecycleRepository:
 
     @classmethod
     def _deserialize(cls,record_type,raw):
-        data=json.loads(raw); data["scope"]=Scope(data["scope"]["group_id"])
+        data=json.loads(raw); data["scope"]=Scope(data["scope"]["group_id"],company_id=data["scope"].get("company_id"),business_id=data["scope"].get("business_id"))
         data["status"]=cls._STATUSES[record_type](data["status"])
         for key,value in tuple(data.items()):
             if isinstance(value,list): data[key]=tuple(value)
@@ -64,8 +64,8 @@ class SQLiteHRLifecycleRepository:
         if record.status.value!=expected: raise ValueError("New HR lifecycle records must start in initial state")
         key=getattr(record,self._KEYS[record_type])
         try:
-            self.connection.execute("INSERT INTO group_hr_lifecycle_records VALUES (?,?,?,?,?,?,?)",
-                (record_type,key,record.employee_id,record.scope.group_id,record.status.value,record.version,self._serialize(record)))
+            self.connection.execute("INSERT INTO group_hr_lifecycle_records VALUES (?,?,?,?,?,?,?,?,?)",
+                (record_type,key,record.employee_id,record.scope.group_id,record.scope.company_id,record.scope.business_id,record.status.value,record.version,self._serialize(record)))
         except sqlite3.IntegrityError as exc: raise HRLifecycleConflict(key) from exc
         return record
 
@@ -91,6 +91,6 @@ class SQLiteHRLifecycleRepository:
         if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=500:
             raise ValueError("limit must be an integer between 1 and 500")
         rows=self.connection.execute("""SELECT record_json FROM group_hr_lifecycle_records
-            WHERE record_type=? AND employee_id=? AND group_id=? ORDER BY record_id LIMIT ?""",
-            (record_type,employee_id,scope.group_id,limit)).fetchall()
+            WHERE record_type=? AND employee_id=? AND group_id=? AND company_id IS ? AND business_id IS ? ORDER BY record_id LIMIT ?""",
+            (record_type,employee_id,scope.group_id,scope.company_id,scope.business_id,limit)).fetchall()
         return tuple(self._deserialize(record_type,x[0]) for x in rows)

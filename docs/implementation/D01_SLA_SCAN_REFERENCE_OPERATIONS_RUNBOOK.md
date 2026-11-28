@@ -130,3 +130,17 @@ These tests use synthetic identities/providers and SQLite reference components. 
 - Combined D01–D09 workflow #46198634522: 342 tests passed, zero failures, zero errors, zero skipped.
 
 The Foundation integration test uses a synthetic in-memory Foundation registry; it is not live OIDC-to-Foundation authentication or production grant provisioning. Production identity, durable audit and infrastructure remain open.
+
+
+## Worker heartbeat inspection (reference only)
+
+- Attach a `WorkerHeartbeatTracker` to the worker and inspect it through `WorkerHeartbeatHealthProbe` using an explicitly configured `max_age_seconds` and timezone-aware `now`.
+- Before the first completed `run_once`, the probe reports `WORKER_NOT_RUN` and readiness is degraded. A completion within the configured freshness window reports healthy; an older completion reports `WORKER_HEARTBEAT_STALE` and unhealthy.
+- A successful poll with zero deliveries still records a heartbeat. A failure before the run completes does not refresh it. Review aggregate claimed/retried/dead-letter counts separately; heartbeat freshness does not mean all messages succeeded.
+- The tracker is process-local and resets on restart. It cannot report a dead process from outside that process, start/restart a worker, deliver alerts, or prove continuous supervision. Use an independently supervised runtime and durable monitoring before production activation.
+
+## 10. Additional acceptance evidence
+
+- PR #353: [process-local worker heartbeat health probe](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/353).
+- Combined D01–D09 workflow #46199007796: **349 tests passed, zero failures, zero errors, zero skipped**.
+- This acceptance proves only the in-process reference signal. Production worker supervision, durable heartbeat, alerting and restart/recovery remain open.

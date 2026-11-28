@@ -47,6 +47,10 @@ class TalentProfileSchemaUnsupported(TalentProfileRepositoryError):
     pass
 
 
+class TalentProfileCapacityConflict(TalentProfileRepositoryError):
+    pass
+
+
 class SQLiteHumanTalentProfileRepository:
     SCHEMA_VERSION = 1
 
@@ -373,6 +377,22 @@ class SQLiteHumanTalentProfileRepository:
         current = self.get(profile.employee_id)
         if current.scope != profile.scope:
             raise TalentProfileRepositoryError("Talent profile Group scope is immutable")
+        active_reserved = self.active_reserved_hours(profile.employee_id, current)
+        if active_reserved:
+            if (
+                current.capacity.period_start != profile.capacity.period_start
+                or current.capacity.period_end != profile.capacity.period_end
+            ):
+                raise TalentProfileCapacityConflict("Cannot change capacity period while active task reservations exist")
+            if profile.employment_status != EmploymentStatus.ACTIVE:
+                raise TalentProfileCapacityConflict("Cannot deactivate an employee with active task capacity reservations")
+            if (
+                profile.capacity.allocated_hours
+                + profile.capacity.reserved_hours
+                + active_reserved
+                > profile.capacity.available_hours
+            ):
+                raise TalentProfileCapacityConflict("Updated capacity would invalidate active task reservations")
         cursor = self._connection.execute(
             """
             UPDATE group_hr_talent_profiles

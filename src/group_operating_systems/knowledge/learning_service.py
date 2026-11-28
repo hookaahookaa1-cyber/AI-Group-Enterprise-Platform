@@ -78,11 +78,25 @@ class LearningManagementApplicationService:
             self._audit(trusted,saved,"assessment","assessment.created",correlation_id)
         return saved
 
+    def review_assessment(self,context,assessment_id,*,correlation_id):
+        trusted=self._trusted(context); assessment=self.repository.get("assessment",assessment_id)
+        self._authorize(trusted,"assessment.publish",assessment.scope)
+        if assessment.status!=LearningStatus.DRAFT or trusted.principal.employee_id==assessment.created_by:
+            raise LearningServiceError("Assessment requires independent review")
+        if not self.content_reviewer.is_learning_reviewer(trusted.principal.employee_id,scope=assessment.scope):
+            raise LearningServiceError("Assessment reviewer assignment is not verified")
+        reviewed=replace(assessment,status=LearningStatus.REVIEWED,
+            reviewed_by=trusted.principal.employee_id,reviewed_at=self.clock(),version=assessment.version+1)
+        with self.transaction_context():
+            saved=self.repository.save("assessment",reviewed,expected_version=assessment.version)
+            self._audit(trusted,saved,"assessment","assessment.reviewed",correlation_id)
+        return saved
+
     def publish_assessment(self,context,assessment_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); assessment=self.repository.get("assessment",assessment_id)
         self._authorize(trusted,"assessment.publish",assessment.scope)
-        if assessment.status!=LearningStatus.DRAFT:
-            raise LearningServiceError("Only Draft assessment can be published")
+        if assessment.status!=LearningStatus.REVIEWED:
+            raise LearningServiceError("Only independently reviewed assessment can be published")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=assessment_id,scope=assessment.scope):
             raise LearningServiceError("Owner approval evidence is not verified for assessment publication")
         published=replace(assessment,status=LearningStatus.PUBLISHED,approval_ref=approval_ref,
@@ -257,7 +271,7 @@ class LearningManagementApplicationService:
     def verify_assignment(self,context,assignment_id,*,correlation_id):
         trusted=self._trusted(context); assignment=self.repository.get("assignment",assignment_id)
         self._authorize(trusted,"assignment.verify",assignment.scope)
-        if assignment.status!=LearningAssignmentStatus.COMPLETED or trusted.principal.employee_id==assignment.learner_ref:
+        if assignment.status!=LearningAssignmentStatus.COMPLETED or trusted.principal.employee_id in {assignment.learner_ref,assignment.assigned_by}:
             raise LearningServiceError("Learning completion requires independent reviewer")
         if not self.assignment_reviewer.is_qualified_reviewer(trusted.principal.employee_id,scope=assignment.scope):
             raise LearningServiceError("Learning completion reviewer is not qualified")
@@ -273,7 +287,7 @@ class LearningManagementApplicationService:
     def list_assignments(self,context,learner_ref,scope,*,purpose,correlation_id):
         trusted=self._trusted(context); self._authorize(trusted,"learning.read",scope)
         if not isinstance(purpose,str) or not purpose.strip(): raise ValueError("Learning access purpose is required")
-        if not self.learner_directory.is_active_learner(learner_ref,learner_type=None,scope=scope):
+        if not self.learner_directory.is_known_learner(learner_ref,scope=scope):
             raise LearningServiceError("Learner identity is not verified for this scope")
         with self.transaction_context():
             records=self.repository.list_for_learner(learner_ref,scope,limit=500)

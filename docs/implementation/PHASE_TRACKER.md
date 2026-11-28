@@ -1610,3 +1610,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - The capability verifier's resolved employee must exactly match the employee mapped and authorized by Foundation. Substitution triggers reservation release and fail-closed rejection.
 - Combined acceptance [46174939331](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174939331): **308 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - Synthetic acceptance only; production identity and capability integrations remain outstanding. D01/Phase 6 incomplete; TIA paused.
+
+
+### Foundation-gated SLA reviewer eligibility (2026-11-28)
+- PR #315 merged as `52f1f933b24c70db41a51a91590287f992936933`: [SLA review claims require active Foundation workforce assignment](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/315).
+- SLA review claim eligibility now supports active Foundation identity and explicit role assignment in exact Group/Company/Business scope before independent reviewer verification. Suspended identities and wrong roles are rejected without claim state or audit writes.
+- Combined D01–D09 acceptance [46176389122](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176389122): **310 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- Synthetic in-memory test evidence only; production identity and reviewer mappings remain open. D01/Phase 6 incomplete; TIA paused.

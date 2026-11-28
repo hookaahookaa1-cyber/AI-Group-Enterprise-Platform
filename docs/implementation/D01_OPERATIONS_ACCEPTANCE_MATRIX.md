@@ -208,3 +208,11 @@ D01 is eligible for Owner review only when:
 - After Foundation active identity, allowed role and exact-scope checks pass, the capability verifier must return the same employee ID. If it attempts to return another employee, the adapter releases its capacity reservation and fails closed.
 - Combined workflow [46174939331](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174939331): **308 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - Synthetic tests only; live workforce identity and capability providers remain unconfigured.
+
+
+## Foundation-gated SLA review eligibility — verified increment (2026-11-28)
+- PR #315 merged: [gate SLA review claims on active Foundation workforce assignments](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/315), merge commit `52f1f933b24c70db41a51a91590287f992936933`.
+- SLA review claims now support a Foundation-gated reviewer verifier: active identity and explicit active role assignment in the exact Group/Company/Business scope are checked before the independent-reviewer eligibility check.
+- Regression tests verify suspended identities and wrong/missing Foundation roles cannot claim a review case or create audit entries.
+- Combined workflow [46176389122](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176389122): **310 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- The gate is an adapter contract with synthetic test identities/assignments; production reviewer mapping and durable identity source remain unconfigured.

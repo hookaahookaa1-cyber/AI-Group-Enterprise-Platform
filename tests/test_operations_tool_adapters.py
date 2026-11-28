@@ -730,5 +730,121 @@ class OperationsToolAdapterTests(unittest.TestCase):
 
 
 
+    def test_group_tool_broker_revalidates_foundation_session_before_each_call(self):
+        import sqlite3
+        import time
+        from group_foundation.application import FoundationApplication
+        from group_foundation.trusted_identity import (
+            ExternalIdentityBinding, VerifiedIdentityClaims, AuthenticationError,
+        )
+        from group_foundation.models import (
+            AssignmentStatus, PermissionDefinition, PermissionStatus, RolePermissionGrant,
+        )
+        from group_foundation.repository import InMemoryRegistryRepository, PermissionGrant
+        from group_operating_systems.catalog.task_binding import TaskEnvelopeCatalogBinder
+        from group_operating_systems.tools.broker import (
+            GroupToolAccessDenied, GroupToolBroker, SQLiteGroupToolInvocationLedger,
+        )
+        from group_operating_systems.tools.foundation_context import FoundationGroupToolContextVerifier
+
+        class CredentialVerifier:
+            def verify(inner, credential):
+                if credential != "valid-credential":
+                    raise ValueError("invalid test credential")
+                now = int(time.time())
+                return VerifiedIdentityClaims(
+                    "https://issuer.example", "ops-subject", "group-tool-api",
+                    now - 60, now + 3600, now - 30,
+                )
+
+        class Audit:
+            def __init__(inner):
+                inner.events = []
+
+            async def record_attempt(inner, **event):
+                inner.events.append(event)
+
+        foundation = FoundationApplication(
+            InMemoryRegistryRepository(),
+            credential_verifier=CredentialVerifier(),
+            expected_issuer="https://issuer.example",
+            expected_audience="group-tool-api",
+        )
+        foundation.create_group("GRP-CTX", "Context Test Group")
+        foundation.create_company("CO-CTX", "GRP-CTX", "Context Test Company", "active")
+        foundation.create_business("BUS-CTX", "GRP-CTX", "CO-CTX", "Context Test Business", "active")
+        foundation.create_employee("EMP-CTX", "Operations Agent")
+        foundation.create_role("ROLE-CTX", "Operations")
+        scope = Scope("GRP-CTX", company_id="CO-CTX", business_id="BUS-CTX")
+        foundation.create_assignment(
+            "ASN-CTX", "EMP-CTX", "ROLE-CTX", scope, AssignmentStatus.ACCEPTED,
+        )
+        foundation.create_identity(
+            "PRINCIPAL-CTX", "EMP-CTX", principal_type="human", status="active",
+        )
+        foundation.identity_bindings.add(ExternalIdentityBinding(
+            "https://issuer.example", "ops-subject", "PRINCIPAL-CTX", "EMP-CTX",
+        ))
+        permission = "group.service_catalog.read"
+        foundation.repository.add_permission_definition(PermissionDefinition(
+            permission, "Read the Operations service catalogue", False,
+            PermissionStatus.ACTIVE, "OWNER",
+        ))
+        foundation.repository.add_role_permission(RolePermissionGrant(
+            "RPM-CTX", "ROLE-CTX", permission,
+            Scope("GRP-CTX", company_id="CO-CTX"), "OWNER", True,
+        ))
+        foundation.repository.add_grant(PermissionGrant(
+            "GRANT-CTX", "EMP-CTX", permission, "BUS-CTX", "OWNER", True,
+        ))
+
+        trusted = foundation.authenticate("valid-credential")
+        verifier = FoundationGroupToolContextVerifier(foundation)
+        refreshed = verifier.verify(trusted)
+        self.assertEqual(refreshed.principal, trusted.principal)
+        self.assertEqual(refreshed.session_id, trusted.session_id)
+        self.assertEqual(refreshed.authentication_method, "secure_session_cookie")
+
+        tampered = replace(
+            trusted,
+            principal=replace(trusted.principal, employee_id="EMP-FORGED"),
+        )
+        with self.assertRaises(AuthenticationError):
+            verifier.verify(tampered)
+
+        current = execution_context()
+        task = replace(current.task, scope=scope, assignee_id="EMP-CTX")
+        envelope = replace(current.envelope, scope=scope)
+        context = GroupToolExecutionContext(trusted, task, envelope)
+        connection = sqlite3.connect(":memory:")
+        self.addCleanup(connection.close)
+        audit = Audit()
+        broker = GroupToolBroker(
+            package_binder=TaskEnvelopeCatalogBinder(self.catalog),
+            context_verifier=verifier,
+            authorizer=foundation.access,
+            contract_validator=OperationsToolContractValidator(tuple(self.catalog.tools.values())),
+            adapters=build_operations_tool_adapters(self.catalog, self.services),
+            invocation_ledger=SQLiteGroupToolInvocationLedger(connection),
+            audit_sink=audit,
+        )
+        result = asyncio.run(broker.invoke(
+            context, "ops.service_catalog.read@1.0.0", {},
+            idempotency_key="idem:foundation-session:allowed",
+        ))
+        self.assertEqual(result.tool_id, "ops.service_catalog.read")
+        prior_catalog_call = self.calls["service_catalog"]
+
+        foundation.sessions.revoke(trusted.session_id, reason="test_session_revocation")
+        with self.assertRaises(GroupToolAccessDenied):
+            asyncio.run(broker.invoke(
+                context, "ops.service_catalog.read@1.0.0", {},
+                idempotency_key="idem:foundation-session:revoked",
+            ))
+        self.assertEqual(self.calls["service_catalog"], prior_catalog_call)
+        self.assertEqual(connection.execute("SELECT COUNT(*) FROM group_tool_invocations").fetchone()[0], 1)
+
+
+
 if __name__ == "__main__":
     unittest.main()

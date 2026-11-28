@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from typing import Callable, Protocol
 
 from group_foundation.models import Scope
+from group_operating_systems.workforce.competency import PROFICIENCY_RANK
 from group_operating_systems.catalog.task_binding import BoundDepartmentTaskPackage
 
 from .models import (
@@ -14,9 +15,9 @@ from .models import (
     EmploymentStatus,
     EvidenceStatus,
     HumanTalentProfile,
-    PROFICIENCY_RANK,
 )
 from .repository import SQLiteHumanTalentProfileRepository
+from group_operating_systems.workforce.competency import PROFICIENCY_RANK
 
 
 class AssigneeIneligible(PermissionError):

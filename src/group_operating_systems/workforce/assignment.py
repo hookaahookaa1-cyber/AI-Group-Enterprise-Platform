@@ -91,9 +91,17 @@ class FoundationGatedWorkforceAssigneeVerifier:
                 "Assignee lacks an active Foundation identity and exact-scope role assignment"
             )
         # Capacity is considered only after Foundation eligibility is established.
-        return self.capability_verifier.resolve_eligible_assignee(
+        resolved_employee_id = self.capability_verifier.resolve_eligible_assignee(
             assignee_ref, package=package, scope=scope, task_id=task_id,
         )
+        if resolved_employee_id != employee_id:
+            # A capability source must not substitute another employee after Foundation
+            # has authorized the requested principal. Release any reservation it made.
+            self.capability_verifier.release_capacity(task_id)
+            raise WorkforceAssigneeRoutingError(
+                "Capability verifier resolved an employee different from the Foundation identity mapping"
+            )
+        return resolved_employee_id
 
     def release_capacity(self, task_id: str) -> None:
         self.capability_verifier.release_capacity(task_id)

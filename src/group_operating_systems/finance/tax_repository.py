@@ -28,7 +28,7 @@ class SQLiteTaxEvidenceRepository:
             "source_published_at":x.source_published_at,"source_retrieved_at":x.source_retrieved_at,
             "effective_from":x.effective_from,"effective_to":x.effective_to,"created_by":x.created_by,
             "created_at":x.created_at,"status":x.status.value,"reviewed_by":x.reviewed_by,
-            "reviewed_at":x.reviewed_at,"version":x.version},sort_keys=True,separators=(",",":"))
+            "reviewed_at":x.reviewed_at,"version":x.version,"approval_ref":x.approval_ref},sort_keys=True,separators=(",",":"))
 
     @staticmethod
     def _deserialize(raw):
@@ -38,7 +38,7 @@ class SQLiteTaxEvidenceRepository:
             d["tax_type"],d["tax_period"],d["rule_reference"],tuple(tuple(x) for x in d["parameters"]),
             d["official_source_ref"],d["source_publisher"],d.get("source_published_at",""),
             d["source_retrieved_at"],d["effective_from"],d.get("effective_to"),d["created_by"],d["created_at"],
-            TaxRuleStatus(d["status"]),d.get("reviewed_by"),d.get("reviewed_at"),d["version"])
+            TaxRuleStatus(d["status"]),d.get("reviewed_by"),d.get("reviewed_at"),d["version"],d.get("approval_ref"))
 
     def create(self,record:TaxRuleEvidence):
         if not isinstance(record,TaxRuleEvidence) or record.version!=1 or record.status!=TaxRuleStatus.DRAFT:

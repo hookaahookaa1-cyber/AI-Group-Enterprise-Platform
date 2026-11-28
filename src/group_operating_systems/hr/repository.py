@@ -91,7 +91,6 @@ class SQLiteHumanTalentProfileRepository:
             "employee_id": profile.employee_id,
             "scope": {"group_id": profile.scope.group_id},
             "employment_status": profile.employment_status.value,
-            "role_ids": list(profile.role_ids),
             "competencies": [
                 {
                     "competency_id": item.competency_id,
@@ -163,7 +162,6 @@ class SQLiteHumanTalentProfileRepository:
             employee_id=data["employee_id"],
             scope=Scope(data["scope"]["group_id"]),
             employment_status=EmploymentStatus(data["employment_status"]),
-            role_ids=tuple(data["role_ids"]),
             competencies=tuple(
                 CompetencyEvidence(
                     competency_id=item["competency_id"],

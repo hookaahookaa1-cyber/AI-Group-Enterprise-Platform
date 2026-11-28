@@ -1,0 +1,144 @@
+# Enterprise Task Contract Reconciliation — Group Work Items and Agent Execution
+
+**Status:** Design reconciliation draft; no code/schema migration authorized by this document alone  
+**Reviewed sources:** `src/group_operating_systems/tasks/models.py`, `src/tia/agents/contracts.py`, `src/group_foundation/models.py`, `src/ai_group_platform/contracts.py`, related task/result/event tests.
+
+## 1. Finding
+
+The repository currently has distinct concepts that should remain distinct:
+
+1. **Group Work Item / Task:** the enterprise-level assignment, accountable owner, business objective, due date, review/approval lifecycle and final accepted outcome.
+2. **Agent Execution Envelope:** a bounded execution request for a specific Agent role, with typed input/output contracts, exact Business scope, correlation/idempotency, deadline, attempt limit and requested capabilities.
+3. **Event Envelope:** a transport/delivery contract for notifying platform consumers about state changes; it is not itself a task or agent identity.
+4. **Assignment:** a workforce relationship between an employee identity, role and scope; it is not the task itself.
+
+The existing models are not duplicates. The Group Task is the organizational work record; the TIA AgentTaskEnvelope is the execution contract. The missing part is a governed link and lifecycle between them.
+
+## 2. Current schema comparison
+
+| Concern | Group TaskRecord | TIA AgentTaskEnvelope | Reconciliation |
+|---|---|---|---|
+| Identifier | `task_id` | `task_id` | Define stable parent Work Item ID and separate execution ID/attempt ID; avoid accidental ID collision |
+| Scope | Foundation Scope; Group required, Company/Business optional | Exact Group, Company and Business required | Common scope type, with policy defining minimum scope per task type |
+| Requester | `created_by` | `request_id`; requester identity is not part of envelope | Add trusted requester reference to canonical Work Item; keep request ID as source/business request link |
+| Assignee | `assignee_id` | `role_id` | Parent task records accountable assignee; execution envelope records assigned Agent role/principal |
+| Objective | `title`, `description` | Role/input contract and input payload | Parent holds objective; child envelope holds machine-validated task-specific inputs |
+| Input contract | Not explicit | `input_contract`, `input_payload` | Add versioned task-definition/input contract to parent; execution uses role-compatible schema |
+| Output contract | Not explicit | `expected_output_contract` | Parent stores expected business output/acceptance contract; execution returns typed result |
+| Idempotency | Not explicit in Group TaskRecord | `idempotency_key` required | Keep event/task idempotency at intake and execution boundaries; define stable keys and dedupe scope |
+| Correlation | Not explicit in Group TaskRecord | `correlation_id` required | Correlation ID spans parent, child executions, events, tools and reports |
+| Timing | `due_at`, created/updated strings | timezone-aware created/deadline datetimes | Standardize UTC timezone-aware timestamps and distinguish due date from execution deadline |
+| Retry | Not explicit | `attempt_limit` 1–10 | Execution attempt/retry metadata belongs to child execution, not parent business task state |
+| Capabilities | Not explicit | `requested_capabilities` validated against role catalogue | Parent declares required competencies/capabilities; Foundation and role policy decide authorization |
+| Permission | Not in TaskRecord | Not a grant in envelope; Tool Broker checks Foundation | Permissions remain external governed records; never trust envelope or prompt as grant |
+| Approval | `approval_request_id`, pending approval status | Approval occurs at tool/effect boundary via verifier | Parent approval lifecycle and action-specific tool approval are linked but not conflated |
+| Lifecycle status | AssignmentStatus workflow | succeeded/failed/needs_review/blocked result status | Keep business work-item lifecycle separate from each execution result lifecycle |
+| Evidence | Not explicit in TaskRecord | Result carries evidence IDs and warnings | Parent links accepted evidence/output artifacts; child result reports execution evidence |
+| Versioning | Task record version/history | Contract version via named schemas, no task definition version field | Add task-definition/prompt/tool schema versions and keep record optimistic version distinct |
+
+## 3. Existing code evidence
+
+### Group Task
+- `TaskRecord` stores task ID, scope, title, creator, description, assignee, status, due date, approval reference, record version, timestamps and transition history.
+- `TaskLifecyclePolicy` enforces deterministic transitions and requires reasons for blocked/cancelled states and a verified approval outcome for completion from pending approval.
+- `SQLiteTaskRepository` provides local/reference persistence, exact-scope listing, immutable scope/creator and optimistic concurrency.
+- Its own module documentation says authorization must be enforced by the caller before the pure lifecycle policy is invoked.
+
+### TIA Agent execution
+- `AgentTaskEnvelope` requires exact Group/Company/Business scope, correlation and idempotency keys, role ID, typed input/output contracts, deadline and bounded attempt limit.
+- The envelope validates role membership, allowed input/output contracts and requested capabilities against the TIA role catalogue.
+- `AgentTaskResult` validates role/output contract, exact scope, correlation, timestamps, evidence IDs and warnings.
+- `validate_result_for_task` rejects task, role, scope, correlation or output-contract mismatch.
+- This contract explicitly does not execute a model, authorize a principal, grant a tool or dispatch a message.
+
+### Event
+- `EventContractRegistry` validates exact event type/schema versions, allowed fields, JSON types and payload size.
+- Event delivery/idempotency is a platform concern; it must not be substituted for task-level acceptance or tool-effect authorization.
+
+## 4. Target logical model
+
+Keep the following entities separate:
+
+- **TaskDefinition:** registered department/service task type, version, input/output schemas, workflow, capabilities, tool allowlist, permissions, acceptance tests and owner.
+- **WorkItem:** canonical enterprise task assigned to a person/Agent; objective, requester, accountable owner, scope, priority, due date, status, dependencies, acceptance criteria and final outcome.
+- **ExecutionRun:** one bounded Agent/human execution of a WorkItem; assigned principal/role, prompt/model/tool versions, input/output contract, deadline, attempt, correlation/idempotency and status.
+- **ExecutionResult:** structured output, evidence, warnings, validation results, usage and completion timestamp.
+- **Review/Approval:** independent review and reserved approval records with authority, scope, decision and evidence.
+- **Handoff:** receiving service, artifact package, explicit accept/reject/clarification outcome and timestamps.
+- **EventEnvelope:** transport notification of a state change; never the system of record for business outcome.
+
+A WorkItem may have multiple ExecutionRuns for rework, retry or delegation. Each run must be linked to the same parent WorkItem and must not duplicate external side effects.
+
+## 5. Target lifecycle separation
+
+### WorkItem lifecycle
+Use the existing Group lifecycle as the starting point: Draft → Assigned → Accepted → In Progress → Pending Review / Pending Approval / Blocked → Completed or Cancelled. Any additions such as Clarification Required or Rejected/Rework require explicit transition rules and migration compatibility.
+
+### ExecutionRun lifecycle
+Proposed: Created → Queued → Claimed → Running → Succeeded / Failed / Needs Review / Blocked / Cancelled / Expired. Retries create or increment a bounded execution attempt with a stable parent reference and idempotency policy.
+
+### Review/approval lifecycle
+Keep Foundation approval workflow authoritative. A review outcome is not automatically a formal approval; an approval request must bind the exact action, task, scope and relevant payload/evidence.
+
+## 6. Required common fields and extensions
+
+The common envelope should include:
+- `work_item_id` (canonical parent).
+- `execution_id` and `attempt_number` (child run).
+- `task_definition_id` and `task_definition_version`.
+- `department_id`, `service_id`, `task_type`.
+- trusted requester, accountable owner, assignee and execution principal references.
+- exact scope with policy-defined minimum level.
+- objective, priority, due timestamp and execution deadline.
+- input/output schema IDs and versions.
+- evidence references and data classification.
+- required competency/capability IDs.
+- tool allowlist and permission references (not grants).
+- approval policy reference.
+- workflow/playbook version.
+- idempotency and correlation IDs.
+- event lineage and timestamps.
+- acceptance criteria and reviewer.
+- prompt/model/tool versions and evaluation profile.
+
+This is a target extension list, not an instruction to add all fields to the current Group TaskRecord immediately. First produce a compatibility matrix and migration plan.
+
+## 7. Security and authority rules
+
+- Scope and actor identity are derived from trusted authenticated context, never from free-form task payload.
+- Role capability ceilings do not create Foundation permissions.
+- Foundation permission catalogue, active role mapping, scoped individual grant and Owner-reserved approval remain authoritative.
+- Tool Broker reauthorizes every invocation.
+- External side effects require action-specific approval and idempotency.
+- A prompt may not authorize itself, grant a tool or override an approval.
+- Human HR/competency data is accessed only by authorized workforce workflows; it is not copied into generic task context.
+- Secrets are composition-bound aliases and JIT adapter inputs only.
+
+## 8. Required migration and acceptance work
+
+1. Freeze a snapshot of current Group TaskRecord, TIA AgentTaskEnvelope/Result and EventEnvelope contracts.
+2. Define canonical entity relationships and identifier strategy.
+3. Define scope rules for Group-only, Company and Business tasks.
+4. Define task definition and service catalogue registries.
+5. Define WorkItem-to-ExecutionRun link and result persistence.
+6. Define lifecycle mapping without conflating business completion with execution success.
+7. Define retry, deduplication and external-effect idempotency.
+8. Define review/approval/handoff contracts and authority checks.
+9. Add schema compatibility and migration tests.
+10. Add end-to-end scenarios for task creation → assignment → Agent execution → evidence result → review/approval → accepted completion → report.
+11. Test cross-scope denial, revocation, duplicate delivery, worker crash/retry and tool approval.
+12. Verify latest CI for the full integrated batch before marking Tested.
+
+## 9. Explicit non-decisions
+
+This document does not:
+- Choose a production database, broker or workflow vendor.
+- Replace existing task or agent contracts.
+- Decide that every task must have a Company and Business scope; scope minimum depends on the task definition.
+- Change the approved organizational structure or employee count.
+- Grant permissions or approve external actions.
+- Authorize production deployment or resumption of TIA feature work.
+
+## 10. Acceptance gate
+
+The reconciliation is complete when WorkItem, ExecutionRun, TaskDefinition, Result, Review/Approval, Handoff and Event are separately modeled; current schemas have a backward-compatible migration plan; role and Foundation authorization remain authoritative; representative cross-department execution tests pass; and Owner accepts the resulting enterprise task contract.

@@ -71,6 +71,17 @@ class OperationsDepartmentCatalogTests(unittest.TestCase):
                 evaluations=EVALUATIONS,
             )
 
+    def test_all_execution_contract_references_are_explicitly_versioned(self):
+        for service in SERVICES:
+            for ref in (*service.input_contract_refs, *service.output_contract_refs):
+                self.assertIn("@", ref)
+        for task in TASKS:
+            for ref in (task.input_contract_ref, task.output_contract_ref, task.workflow_ref):
+                self.assertIn("@", ref)
+        for tool in TOOLS:
+            self.assertIn("@", tool.input_contract_ref)
+            self.assertIn("@", tool.output_contract_ref)
+
     def test_operations_roles_are_proposals_not_implicit_foundation_grants(self):
         self.assertIn("group.agent.operations", OPERATIONS_ROLE_IDS)
         self.assertIn("group.human.operations_manager", OPERATIONS_ROLE_IDS)

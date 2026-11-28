@@ -1,5 +1,6 @@
 import asyncio
 import unittest
+from collections.abc import Mapping
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -656,7 +657,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
                 self.assertEqual(result.tool_id, manifest.tool_id)
                 self.assertEqual(result.tool_version, manifest.version)
                 self.assertEqual(result.output_contract_ref, manifest.output_contract_ref)
-                self.assertIsInstance(result.payload, dict)
+                self.assertIsInstance(result.payload, Mapping)
 
         self.assertEqual(len(authorizer.calls), 18)
         self.assertEqual(len(audit.events), 36)

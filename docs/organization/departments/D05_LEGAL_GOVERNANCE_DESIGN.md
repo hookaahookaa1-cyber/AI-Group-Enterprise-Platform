@@ -41,3 +41,8 @@ Entity verification and Owner activation; counterparty gate; independent contrac
 ## Group jurisdiction default enforcement
 
 Legal contract and compliance-obligation records use the shared ActivityJurisdictionContext. The default is Egypt (EG). A foreign jurisdiction must be explicitly recorded as an activity-specific cross-border country with evidence. Contract approval and obligation activation remain blocked until the cross-border determination has independent review and Owner approval evidence. Actual legal-entity incorporation jurisdiction remains an independently verified fact.
+
+
+## Egyptian legislation source baseline
+
+Use `docs/governance/EGYPT_LEGAL_TAX_SOURCE_REGISTER_2026-11-28.md` as the official source inventory. It includes Companies Law 159/1981, Investment Law 72/2017, GAFI's 2026 procedural guide (translation only), and the official current legal-form service pages. The actual legal form must be chosen from verified ownership/activity facts and approved separately.

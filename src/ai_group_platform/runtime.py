@@ -146,7 +146,8 @@ class PlatformRuntime:
         handlers=dict(self.worker.handlers)
         handlers[MODEL_RESEARCH_SOURCE_CHECK_EVENT]=handler
         self.worker=EventWorker(
-            self.worker.consumer_name,self.outbox,self.inbox,handlers,metrics=self.metrics
+            self.worker.consumer_name,self.outbox,self.inbox,handlers,metrics=self.metrics,
+            heartbeat=self.worker_heartbeat
         )
         self._model_research_handler=handler
         return handler

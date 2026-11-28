@@ -1,0 +1,420 @@
+import sqlite3
+import unittest
+from dataclasses import replace
+from datetime import datetime, timezone
+from types import SimpleNamespace
+
+from group_foundation.models import Scope
+from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+from group_operating_systems.hr.models import (
+    CapacitySnapshot,
+    CompetencyEvidence,
+    ConflictOfInterest,
+    ConflictStatus,
+    EmploymentStatus,
+    EvidenceSource,
+    EvidenceStatus,
+    ExperienceEvidence,
+    HumanTalentProfile,
+    ProficiencyLevel,
+    QualificationEvidence,
+)
+from group_operating_systems.hr.matching import (
+    AssigneeIneligible,
+    HumanTalentAssigneeVerifier,
+    TalentMatchingEngine,
+)
+from group_operating_systems.hr.repository import (
+    SQLiteHumanTalentProfileRepository,
+    TalentProfileAlreadyExists,
+    TalentProfileConcurrencyConflict,
+    TalentProfileNotFound,
+)
+from group_operating_systems.hr.service import (
+    HumanTalentProfileService,
+    TalentProfileServiceError,
+)
+
+
+NOW = datetime(2026, 11, 28, 10, 0, tzinfo=timezone.utc)
+NOW_ISO = "2026-11-28T10:00:00+00:00"
+
+
+def profile(*, employee_id="EMP-101", available_hours=40, allocated_hours=8, competencies=None, conflicts=()):
+    return HumanTalentProfile(
+        employee_id=employee_id,
+        scope=Scope("GROUP-001"),
+        employment_status=EmploymentStatus.ACTIVE,
+        competencies=competencies or (
+            CompetencyEvidence(
+                competency_id="market_analysis",
+                proficiency=ProficiencyLevel.ADVANCED,
+                source=EvidenceSource.ASSESSMENT,
+                status=EvidenceStatus.VERIFIED,
+                evidence_refs=("evidence://assessment/market-analysis",),
+                assessor_ref="EMP-HR-001",
+                verified_at="2026-10-01T00:00:00+00:00",
+                review_at="2027-01-01T00:00:00+00:00",
+            ),
+        ),
+        qualifications=(
+            QualificationEvidence(
+                qualification_ref="cert:market-analysis@1.0.0",
+                title="Market Analysis Certificate",
+                issuer="Approved Institute",
+                status=EvidenceStatus.VERIFIED,
+                evidence_refs=("evidence://qualification/market-analysis",),
+                verified_by="EMP-HR-001",
+                verified_at="2026-10-01T00:00:00+00:00",
+                expires_at="2027-10-01T00:00:00+00:00",
+            ),
+        ),
+        experience=(
+            ExperienceEvidence(
+                domain_id="industrial_market",
+                months=36,
+                status=EvidenceStatus.VERIFIED,
+                evidence_refs=("evidence://experience/industrial-market",),
+                verified_by="EMP-HR-001",
+                verified_at="2026-10-01T00:00:00+00:00",
+            ),
+        ),
+        capacity=CapacitySnapshot(
+            period_start="2026-11-28T00:00:00+00:00",
+            period_end="2026-12-05T00:00:00+00:00",
+            available_hours=available_hours,
+            allocated_hours=allocated_hours,
+            reserved_hours=0,
+            updated_at=NOW_ISO,
+        ),
+        responsibilities=("Market research and analysis",),
+        conflicts=conflicts,
+        version=1,
+        updated_at=NOW_ISO,
+    )
+
+
+def task_definition(**overrides):
+    values = {
+        "task_definition_id": "STR-TASK-001",
+        "version": "1.0.0",
+        "task_type": "market_research",
+        "department_id": "D07",
+        "allowed_role_ids": ("group.agent.strategy", "group.human.strategy_analyst"),
+        "required_competencies": ("market_analysis",),
+        "required_competency_levels": {"market_analysis": ProficiencyLevel.INTERMEDIATE},
+        "required_qualification_refs": ("cert:market-analysis@1.0.0",),
+        "required_experience_months": {"industrial_market": 24},
+        "estimated_effort_hours": 5.0,
+    }
+    values.update(overrides)
+    return SimpleNamespace(**values)
+
+
+def trusted_context():
+    return TrustedRequestContext(
+        principal=TrustedPrincipal(
+            principal_id="principal:hr-manager",
+            employee_id="EMP-HR-MANAGER",
+            issuer="https://identity.example",
+            subject="hr-manager",
+        ),
+        authenticated_at=NOW_ISO,
+        authentication_method="verified_external_credential",
+        expires_at=1795860000,
+        session_id="session-hr",
+    )
+
+
+class ContextVerifier:
+    def verify(self, context):
+        return context
+
+
+class Authorizer:
+    def __init__(self, error=None):
+        self.error = error
+        self.calls = []
+
+    def require_scope(self, actor_id, permission, scope):
+        self.calls.append((actor_id, permission, scope))
+        if self.error:
+            raise self.error
+
+
+class EmployeeDirectory:
+    def employee_exists(self, employee_id, *, group_id):
+        return employee_id == "EMP-101" and group_id == "GROUP-001"
+
+
+class ProfileAudit:
+    def __init__(self):
+        self.events = []
+
+    def record_profile_event(self, **event):
+        self.events.append(event)
+
+
+class PrincipalResolver:
+    def resolve_employee_id(self, principal_ref):
+        return {"principal:employee-101": "EMP-101"}.get(principal_ref)
+
+
+class ActiveAssignmentVerifier:
+    def __init__(self, active=True):
+        self.active = active
+        self.calls = []
+
+    def has_active_assignment(self, employee_id, *, scope, allowed_role_ids):
+        self.calls.append((employee_id, scope, allowed_role_ids))
+        return self.active
+
+
+class MatchAccessAuthorizer:
+    def __init__(self, allowed=True):
+        self.allowed = allowed
+        self.calls = []
+
+    def require_match_access(self, scope):
+        self.calls.append(scope)
+        if not self.allowed:
+            raise PermissionError("HR match access denied")
+
+
+class MatchAudit:
+    def __init__(self):
+        self.events = []
+
+    def record_talent_match(self, **event):
+        self.events.append(event)
+
+
+class HumanTalentRegistryTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:")
+        self.repository = SQLiteHumanTalentProfileRepository(self.connection)
+        self.profile = profile()
+        self.repository.create(self.profile)
+        self.connection.commit()
+
+    def tearDown(self):
+        self.connection.close()
+
+    def test_profile_round_trip_and_version_history(self):
+        self.assertEqual(self.repository.get("EMP-101"), self.profile)
+        updated = replace(
+            self.profile,
+            version=2,
+            responsibilities=("Market research", "Supplier intelligence"),
+            updated_at="2026-11-28T11:00:00+00:00",
+        )
+        self.repository.save(updated, expected_version=1)
+        self.assertEqual(self.repository.get("EMP-101"), updated)
+        self.assertEqual(self.repository.get_version("EMP-101", 1), self.profile)
+        self.assertEqual(self.repository.get_version("EMP-101", 2), updated)
+
+    def test_duplicate_and_stale_profile_updates_are_rejected(self):
+        with self.assertRaises(TalentProfileAlreadyExists):
+            self.repository.create(self.profile)
+        updated = replace(self.profile, version=2, updated_at="2026-11-28T11:00:00+00:00")
+        self.repository.save(updated, expected_version=1)
+        with self.assertRaises(TalentProfileConcurrencyConflict):
+            self.repository.save(replace(updated, version=2), expected_version=1)
+
+    def test_profile_contains_no_direct_personal_contact_or_demographic_fields(self):
+        fields = set(HumanTalentProfile.__dataclass_fields__)
+        self.assertFalse({"name", "email", "phone", "date_of_birth", "address"} & fields)
+
+    def test_verified_evidence_requires_auditable_sources(self):
+        with self.assertRaisesRegex(ValueError, "requires source refs"):
+            CompetencyEvidence(
+                competency_id="finance_analysis",
+                proficiency=ProficiencyLevel.ADVANCED,
+                source=EvidenceSource.ASSESSMENT,
+                status=EvidenceStatus.VERIFIED,
+            )
+        with self.assertRaisesRegex(ValueError, "Self-reported"):
+            CompetencyEvidence(
+                competency_id="finance_analysis",
+                proficiency=ProficiencyLevel.ADVANCED,
+                source=EvidenceSource.SELF_REPORTED,
+                status=EvidenceStatus.VERIFIED,
+                evidence_refs=("evidence://self",),
+                assessor_ref="EMP-HR-001",
+                verified_at=NOW_ISO,
+            )
+
+    def test_group_scope_is_mandatory_for_human_talent_profiles(self):
+        with self.assertRaisesRegex(ValueError, "Group scope"):
+            replace(self.profile, scope=Scope("GROUP-001", company_id="COMP-001"))
+
+    def test_capacity_reservations_are_atomic_and_releasable(self):
+        self.assertTrue(self.repository.reserve_capacity(
+            employee_id="EMP-101", task_id="TASK-1", scope=Scope("GROUP-001"),
+            effort_hours=5, updated_at=NOW_ISO,
+        ))
+        self.assertTrue(self.repository.reserve_capacity(
+            employee_id="EMP-101", task_id="TASK-1", scope=Scope("GROUP-001"),
+            effort_hours=5, updated_at=NOW_ISO,
+        ))
+        self.assertTrue(self.repository.reserve_capacity(
+            employee_id="EMP-101", task_id="TASK-2", scope=Scope("GROUP-001"),
+            effort_hours=20, updated_at=NOW_ISO,
+        ))
+        self.assertFalse(self.repository.reserve_capacity(
+            employee_id="EMP-101", task_id="TASK-3", scope=Scope("GROUP-001"),
+            effort_hours=3, updated_at=NOW_ISO,
+        ))
+        self.repository.release_capacity("TASK-1", updated_at=NOW_ISO)
+        self.assertTrue(self.repository.reserve_capacity(
+            employee_id="EMP-101", task_id="TASK-3", scope=Scope("GROUP-001"),
+            effort_hours=3, updated_at=NOW_ISO,
+        ))
+
+    def test_capacity_reservation_is_group_scoped_and_requires_active_profile(self):
+        self.assertFalse(self.repository.reserve_capacity(
+            employee_id="EMP-101", task_id="TASK-1", scope=Scope("GROUP-OTHER"),
+            effort_hours=1, updated_at=NOW_ISO,
+        ))
+        inactive = replace(self.profile, employment_status=EmploymentStatus.LEAVE, version=2)
+        self.repository.save(inactive, expected_version=1)
+        self.assertFalse(self.repository.reserve_capacity(
+            employee_id="EMP-101", task_id="TASK-2", scope=Scope("GROUP-001"),
+            effort_hours=1, updated_at=NOW_ISO,
+        ))
+
+    def test_profile_service_enforces_foundation_hr_permissions_and_audits(self):
+        authorizer = Authorizer()
+        audit = ProfileAudit()
+        service = HumanTalentProfileService(
+            context_verifier=ContextVerifier(),
+            authorizer=authorizer,
+            employee_directory=EmployeeDirectory(),
+            repository=SQLiteHumanTalentProfileRepository(self.connection),
+            audit_sink=audit,
+            transaction_context=lambda: self.connection,
+            read_permission_ref="hr.profile.read",
+            write_permission_ref="hr.profile.write",
+        )
+        retrieved = service.get_profile(trusted_context(), "EMP-101", purpose="workforce_planning")
+        self.assertEqual(retrieved, self.profile)
+        self.assertEqual(authorizer.calls[0][1], "hr.profile.read")
+        self.assertEqual(audit.events[0]["action"], "profile_read")
+        self.assertNotIn("competencies", audit.events[0])
+
+    def test_profile_service_denial_prevents_profile_disclosure(self):
+        service = HumanTalentProfileService(
+            context_verifier=ContextVerifier(),
+            authorizer=Authorizer(error=PermissionError("denied")),
+            employee_directory=EmployeeDirectory(),
+            repository=self.repository,
+            audit_sink=ProfileAudit(),
+            transaction_context=lambda: self.connection,
+            read_permission_ref="hr.profile.read",
+            write_permission_ref="hr.profile.write",
+        )
+        with self.assertRaisesRegex(TalentProfileServiceError, "Foundation denied"):
+            service.get_profile(trusted_context(), "EMP-101", purpose="workforce_planning")
+
+    def test_matching_requires_verified_competencies_qualifications_experience_and_capacity(self):
+        engine = TalentMatchingEngine()
+        decision = engine.evaluate(
+            self.profile,
+            task_definition(),
+            Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001"),
+            task_id="TASK-1",
+            now=NOW,
+        )
+        self.assertTrue(decision.eligible)
+        self.assertEqual(decision.matched_competencies, ("market_analysis",))
+        self.assertEqual(decision.remaining_capacity_hours, 32)
+
+    def test_matching_rejects_self_reported_expired_or_insufficient_evidence(self):
+        weak = profile(competencies=(
+            CompetencyEvidence(
+                competency_id="market_analysis",
+                proficiency=ProficiencyLevel.BASIC,
+                source=EvidenceSource.SELF_REPORTED,
+                status=EvidenceStatus.SELF_REPORTED,
+            ),
+        ))
+        decision = TalentMatchingEngine().evaluate(
+            weak, task_definition(), Scope("GROUP-001"), now=NOW,
+        )
+        self.assertFalse(decision.eligible)
+        self.assertIn("competency_proficiency_gap", decision.reason_codes)
+        self.assertIn("required_qualification_missing_or_expired", decision.reason_codes)
+
+    def test_matching_rejects_conflicts_and_insufficient_capacity(self):
+        conflicted = profile(conflicts=(
+            ConflictOfInterest(
+                conflict_ref="COI-001",
+                status=ConflictStatus.ACTIVE,
+                department_id="D07",
+            ),
+        ))
+        decision = TalentMatchingEngine().evaluate(
+            conflicted, task_definition(), Scope("GROUP-001"), now=NOW,
+        )
+        self.assertFalse(decision.eligible)
+        self.assertIn("active_conflict_of_interest", decision.reason_codes)
+        low_capacity = profile(available_hours=10, allocated_hours=8)
+        decision = TalentMatchingEngine().evaluate(
+            low_capacity, task_definition(), Scope("GROUP-001"), now=NOW,
+        )
+        self.assertIn("insufficient_available_capacity", decision.reason_codes)
+
+    def test_human_assignee_verifier_checks_foundation_and_reserves_capacity(self):
+        verifier = HumanTalentAssigneeVerifier(
+            principal_resolver=PrincipalResolver(),
+            assignment_verifier=ActiveAssignmentVerifier(),
+            profile_repository=self.repository,
+            profile_access_authorizer=MatchAccessAuthorizer(),
+            matching_engine=TalentMatchingEngine(),
+            audit_sink=MatchAudit(),
+            clock=lambda: NOW,
+        )
+        package = SimpleNamespace(task=task_definition())
+        employee_id = verifier.resolve_eligible_assignee(
+            "principal:employee-101",
+            package=package,
+            scope=Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001"),
+            task_id="TASK-ASSIGN-1",
+        )
+        self.assertEqual(employee_id, "EMP-101")
+        self.assertTrue(self.repository.reserve_capacity(
+            employee_id="EMP-101", task_id="TASK-ASSIGN-1",
+            scope=Scope("GROUP-001"), effort_hours=5, updated_at=NOW_ISO,
+        ))
+        verifier.release_capacity("TASK-ASSIGN-1")
+
+    def test_human_assignee_verifier_fails_closed_on_missing_foundation_or_hr_access(self):
+        verifier = HumanTalentAssigneeVerifier(
+            principal_resolver=PrincipalResolver(),
+            assignment_verifier=ActiveAssignmentVerifier(active=False),
+            profile_repository=self.repository,
+            profile_access_authorizer=MatchAccessAuthorizer(),
+            matching_engine=TalentMatchingEngine(),
+            audit_sink=MatchAudit(),
+            clock=lambda: NOW,
+        )
+        with self.assertRaises(AssigneeIneligible):
+            verifier.resolve_eligible_assignee(
+                "principal:employee-101",
+                package=SimpleNamespace(task=task_definition()),
+                scope=Scope("GROUP-001"),
+                task_id="TASK-ASSIGN-2",
+            )
+        verifier.assignment_verifier = ActiveAssignmentVerifier()
+        verifier.profile_access_authorizer = MatchAccessAuthorizer(allowed=False)
+        with self.assertRaises(PermissionError):
+            verifier.resolve_eligible_assignee(
+                "principal:employee-101",
+                package=SimpleNamespace(task=task_definition()),
+                scope=Scope("GROUP-001"),
+                task_id="TASK-ASSIGN-3",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

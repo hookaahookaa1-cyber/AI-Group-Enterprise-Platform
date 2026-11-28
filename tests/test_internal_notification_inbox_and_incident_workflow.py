@@ -223,7 +223,7 @@ class InternalNotificationAtomicRecoveryTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(RuntimeError, "synthetic notification persistence failure"):
                 failing_handler.handle(self._event())
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM operations_incidents").fetchone()[0], 0)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM platform_incidents").fetchone()[0], 0)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM operations_sla_incident_inbox").fetchone()[0], 0)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM platform_internal_notifications").fetchone()[0], 0)
 
@@ -234,7 +234,7 @@ class InternalNotificationAtomicRecoveryTests(unittest.TestCase):
             )
             incident_id = recovered.handle(self._event())
             self.assertEqual(incident_id, "INC-SLA-SLA-001")
-            self.assertEqual(db.execute("SELECT COUNT(*) FROM operations_incidents").fetchone()[0], 1)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM platform_incidents").fetchone()[0], 1)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM operations_sla_incident_inbox").fetchone()[0], 1)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM platform_internal_notifications").fetchone()[0], 1)
         finally:

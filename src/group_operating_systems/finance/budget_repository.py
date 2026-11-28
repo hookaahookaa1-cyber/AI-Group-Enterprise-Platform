@@ -43,6 +43,12 @@ class SQLiteBudgetRepository:
     @staticmethod
     def _deserialize(raw):
         d=json.loads(raw); s=d["scope"]
+        jc=d.get("jurisdiction_context")
+        context=ActivityJurisdictionContext() if jc is None else ActivityJurisdictionContext(
+            cross_border=jc["cross_border"],country_codes=tuple(jc["country_codes"]),
+            connection_type=jc.get("connection_type"),evidence_refs=tuple(jc.get("evidence_refs",())),
+            review_status=CrossBorderReviewStatus(jc["review_status"]),reviewed_by=jc.get("reviewed_by"),
+            determination_ref=jc.get("determination_ref"),owner_approval_ref=jc.get("owner_approval_ref"))
         return BudgetPlan(d["budget_id"],Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id")),
             d["period_start"],d["period_end"],d["currency"],
             tuple(BudgetLine(x["line_id"],x["category"],x["cost_center_ref"],Decimal(x["budget_amount"]),Decimal(x["remaining_forecast"])) for x in d["lines"]),

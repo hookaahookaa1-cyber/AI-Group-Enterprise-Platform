@@ -327,3 +327,11 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - `SLAScanReferenceRuntime.register_schedule()` validates the exact Business scope and SLA scan event payload, then persists the schedule disabled. The integrated acceptance proves no scan is emitted until an explicit enable action occurs.
 - Combined D01–D09 acceptance [46196240044](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46196240044): **326 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - Explicit enablement was exercised only in synthetic tests. No production schedule was enabled or activated. Production authorization for schedule activation, scheduler/worker supervision, durable production services and Phase 6 operational acceptance remain outstanding; TIA remains paused.
+
+ 
+## D01 bounded SLA scheduler/worker cycle — verified increment (2026-11-28)
+- PR #337 merged as `2b2c6e13df616da8294714048f3b089a2cac0cf8`: [bounded SLA scan cycle runner](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/337).
+- Added `SLAScanReferenceRuntime.run_cycle()`, which performs one bounded scheduler tick followed by one bounded worker batch and returns their results separately.
+- The full-path and failure/recovery acceptance now exercise this single explicit cycle boundary.
+- Combined D01–D09 acceptance [46196429734](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46196429734): **326 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
+- This is an explicitly invoked reference cycle, not a supervisor: no timer, background thread, process manager, deployment or production worker was added. Production scheduling, supervision, alerting and operational acceptance remain open; TIA remains paused.

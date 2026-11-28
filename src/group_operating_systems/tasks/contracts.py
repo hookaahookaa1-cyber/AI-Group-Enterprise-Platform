@@ -17,7 +17,7 @@ from group_foundation.models import AssignmentStatus, Scope
 
 
 _VERSIONED_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]*@[A-Za-z0-9][A-Za-z0-9.+-]*$")
-_SEMVER = re.compile(r"^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$")
+_SEMVER = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 
 
 def _required_text(value: str, field_name: str) -> str:

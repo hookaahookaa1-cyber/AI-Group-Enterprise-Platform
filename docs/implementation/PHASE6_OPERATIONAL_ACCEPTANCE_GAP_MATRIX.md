@@ -427,3 +427,11 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - All 18 actual D01 Operations adapters now run through GroupToolBroker with the real Foundation AccessController and an in-memory registry seeded with exact permissions, role mappings, active assignment/identity and Business grants. Tests confirm allowed audit events for every manifest, cross-Company denial, suspended-identity denial, and no adapter or invocation-ledger execution after denial.
 - Combined D01–D09 acceptance [46200627612](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200627612): **389/389 passed**.
 - Trusted-context verifier, Foundation registry, service fixtures and SQLite ledger are synthetic/reference. Live credential verification, production Foundation persistence, approved production grants, production audit and runtime deployment remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Foundation session verification at the D01 Broker boundary — reference acceptance (2026-11-29)
+- PR #367 merged: [Foundation-backed Group Tool context verifier](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/367).
+- Group Tool Broker can now use a Foundation adapter that re-resolves each incoming trusted context through the Foundation session boundary before per-call authorization. It checks active session, expiry, revocation, external identity binding, active workforce identity and principal continuity.
+- End-to-end acceptance proves a valid Foundation-authenticated session can call the actual D01 service-catalog adapter and a subsequently revoked session is denied before adapter/ledger execution.
+- Combined D01–D09 acceptance [46200888843](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200888843): **390/390 passed**.
+- Test credential verifier and in-memory registry only. Production OIDC configuration, session-store deployment, approved permissions/grants, durable production audit and live identity operations remain open. Phase 6 remains incomplete; TIA remains paused.

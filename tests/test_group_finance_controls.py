@@ -3,6 +3,7 @@
 import sqlite3
 import unittest
 from decimal import Decimal
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 from group_foundation.models import Scope
 from group_operating_systems.finance import (

@@ -121,6 +121,13 @@ class SQLiteFinanceRepository:
             )
             for item in data.get("history", [])
         )
+        jc = data.get("jurisdiction_context")
+        jurisdiction_context = ActivityJurisdictionContext() if jc is None else ActivityJurisdictionContext(
+            cross_border=jc["cross_border"], country_codes=tuple(jc["country_codes"]),
+            connection_type=jc.get("connection_type"), evidence_refs=tuple(jc.get("evidence_refs", ())),
+            review_status=CrossBorderReviewStatus(jc["review_status"]), reviewed_by=jc.get("reviewed_by"),
+            determination_ref=jc.get("determination_ref"), owner_approval_ref=jc.get("owner_approval_ref"),
+        )
         return FinanceControlRecord(
             record_id=data["record_id"],
             scope=Scope(

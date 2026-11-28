@@ -249,3 +249,41 @@ class InAppCallSignalingPort(Protocol):
 
     def end(self, *, session_ref: str, principal_ref: str) -> None:
         ...
+
+
+@dataclass(frozen=True, slots=True)
+class VoiceIdentityProfile:
+    """Stable synthetic voice assignment for one internal principal.
+
+    provider_voice_key is an opaque catalog voice ID, not a person's biometric
+    voiceprint or a cloned recording. The same principal keeps the same profile
+    across supported languages and sessions.
+    """
+
+    principal_ref: str
+    provider_voice_key: str
+    locale: str
+    speaking_style: str = "natural"
+    speaking_rate: float = 1.0
+
+    def __post_init__(self) -> None:
+        if not self.principal_ref.strip() or not self.provider_voice_key.strip() or not self.locale.strip():
+            raise ValueError("principal_ref, provider_voice_key and locale are required")
+        if isinstance(self.speaking_rate, bool) or not isinstance(self.speaking_rate, (int, float)) or not 0.75 <= self.speaking_rate <= 1.25:
+            raise ValueError("speaking_rate must be between 0.75 and 1.25")
+        if not self.speaking_style.strip():
+            raise ValueError("speaking_style cannot be blank")
+
+
+class VoiceIdentityDirectoryPort(Protocol):
+    def get_voice_profile(self, *, principal_ref: str) -> VoiceIdentityProfile:
+        """Return the approved, stable voice profile for this authenticated principal."""
+        ...
+
+
+class SpeechSynthesisPort(Protocol):
+    def synthesize(
+        self, *, text: str, voice_profile: VoiceIdentityProfile, language: str
+    ) -> bytes:
+        """Synthesize speech using an approved catalog voice; never clone a real person's voice."""
+        ...

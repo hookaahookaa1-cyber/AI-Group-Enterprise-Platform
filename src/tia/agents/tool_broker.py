@@ -259,14 +259,40 @@ class ToolBroker:
             )
 
         try:
-            result = await adapter.invoke(
-                safe_payload,
-                scope=context.task.scope,
-                correlation_id=context.task.correlation_id,
-                idempotency_key=idempotency_key,
-            )
+            if spec.secret_alias is not None:
+                # The alias is fixed in trusted ToolSpec registration, not payload.
+                material = await self.secret_gateway.retrieve_for_adapter(context, spec.secret_alias)
+                secret_bytes = material.value
+                try:
+                    result = await adapter.invoke_with_secret(
+                        safe_payload,
+                        secret=material,
+                        scope=context.task.scope,
+                        correlation_id=context.task.correlation_id,
+                        idempotency_key=idempotency_key,
+                    )
+                finally:
+                    # Python bytes cannot be reliably zeroized.
+                    material = None
+            else:
+                secret_bytes = None
+                result = await adapter.invoke(
+                    safe_payload,
+                    scope=context.task.scope,
+                    correlation_id=context.task.correlation_id,
+                    idempotency_key=idempotency_key,
+                )
             if not isinstance(result, ToolCallResult):
                 raise ToolBrokerError("Tool adapter returned an invalid result record")
+            if secret_bytes:
+                serialized = json.dumps(
+                    {"payload": dict(result.payload), "evidence_ids": result.evidence_ids,
+                     "warnings": result.warnings},
+                    ensure_ascii=False, allow_nan=False,
+                ).encode("utf-8")
+                if secret_bytes in serialized:
+                    raise ToolBrokerError("Adapter output contained secret material")
+                secret_bytes = None
             if result.tool_id != spec.tool_id or result.output_contract != spec.output_contract:
                 raise ToolBrokerError("Tool adapter result does not match the declared output contract")
         except Exception:

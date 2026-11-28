@@ -63,7 +63,7 @@ class SQLiteAccountingApplicationService:
         if journal.status != JournalStatus.DRAFT or journal.version != expected_version:
             raise AccountingServiceError("Journal is not the expected draft version")
         if not self.approval_verifier.verify_approved_request(
-            approval_ref,resource_id=journal_id,scope=journal.scope,action="accounting.journal.post"):
+            approval_ref,task_id=journal_id,scope=journal.scope):
             raise AccountingServiceError("A separately verified approval is required to post a journal")
         posted=replace(journal,status=JournalStatus.POSTED,posted_by=trusted.principal.employee_id,
             posted_at=self.clock(),approval_ref=approval_ref,version=journal.version+1)

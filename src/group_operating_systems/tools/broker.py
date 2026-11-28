@@ -93,8 +93,9 @@ class GroupToolAdapter(Protocol):
         scope: Scope,
         correlation_id: str,
         idempotency_key: str,
+        execution_context: GroupToolExecutionContext,
     ) -> GroupToolCallResult:
-        """Execute one exact-version internal tool adapter."""
+        """Execute one exact-version internal tool adapter with verified task context."""
         ...
 
 
@@ -416,6 +417,7 @@ class GroupToolBroker:
                 scope=task.scope,
                 correlation_id=envelope.correlation_id,
                 idempotency_key=idempotency_key,
+                execution_context=context,
             )
             if not isinstance(result, GroupToolCallResult):
                 raise GroupToolBrokerError("Adapter returned an invalid result record")

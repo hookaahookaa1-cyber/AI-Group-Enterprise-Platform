@@ -1,5 +1,7 @@
 import sqlite3
 import unittest
+import os
+import tempfile
 from datetime import datetime, timezone, timedelta
 
 from ai_group_platform.consumer_uow import SQLiteConsumerUnitOfWorkFactory
@@ -7,7 +9,7 @@ from ai_group_platform.events import EventEnvelope, SQLiteEventOutbox, EventStat
 from ai_group_platform.inbox import SQLiteConsumerInbox
 from ai_group_platform.worker import EventWorker
 from ai_group_platform.health import HealthRegistry, HealthState, MetricRegistry
-from ai_group_platform.worker import WorkerHeartbeatTracker
+from ai_group_platform.worker import WorkerHeartbeatTracker, SQLiteWorkerHeartbeatStore, WorkerRun
 from ai_group_platform.worker_probe import WorkerHeartbeatHealthProbe
 
 
@@ -65,6 +67,27 @@ class EventWorkerTests(unittest.TestCase):
         stale = probe.check(now=self.now + timedelta(seconds=31))
         self.assertEqual(stale.snapshot.state, HealthState.UNHEALTHY)
         self.assertEqual(stale.snapshot.checks[0].reason_code, "WORKER_HEARTBEAT_STALE")
+
+    def test_sqlite_heartbeat_survives_connection_reopen(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "heartbeat.sqlite")
+            first_db = sqlite3.connect(path)
+            first = SQLiteWorkerHeartbeatStore(first_db, "worker-a")
+            first.record(self.now, WorkerRun(0, 0, 0, 0, 0, 0))
+            self.assertEqual(first.snapshot().completed_runs, 1)
+            first_db.close()
+            second_db = sqlite3.connect(path)
+            second = SQLiteWorkerHeartbeatStore(second_db, "worker-a")
+            snapshot = second.snapshot()
+            self.assertEqual(snapshot.completed_runs, 1)
+            self.assertEqual(snapshot.last_completed_at, self.now)
+            self.assertEqual(snapshot.last_claimed, 0)
+            second_db.close()
+
+    def test_sqlite_heartbeat_isolated_by_worker_id(self):
+        store = SQLiteWorkerHeartbeatStore(self.db, "worker-a")
+        self.assertIsNone(store.snapshot().last_completed_at)
+        self.assertEqual(SQLiteWorkerHeartbeatStore(self.db, "worker-b").snapshot().completed_runs, 0)
 
     def test_worker_heartbeat_records_empty_successful_poll(self):
         db = sqlite3.connect(":memory:")

@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from threading import RLock
+import sqlite3
 from typing import Callable, Mapping
 
 from .consumer_uow import ConsumerUnitOfWorkPort
@@ -43,6 +44,73 @@ class WorkerHeartbeatTracker:
     def snapshot(self) -> WorkerHeartbeat:
         with self._lock:
             return self._heartbeat
+
+
+
+class SQLiteWorkerHeartbeatStore:
+    """Durable, metadata-only completion heartbeat for one stable worker ID."""
+    def __init__(self, db: sqlite3.Connection, worker_id: str):
+        if db is None:
+            raise ValueError("database connection is required")
+        if not isinstance(worker_id, str) or not worker_id.strip() or len(worker_id) > 128:
+            raise ValueError("worker_id is required and must be <=128 characters")
+        self.db = db
+        self.worker_id = worker_id
+        self.db.row_factory = sqlite3.Row
+        self.db.execute("""
+            CREATE TABLE IF NOT EXISTS platform_worker_heartbeats (
+                worker_id TEXT PRIMARY KEY,
+                last_completed_at TEXT NOT NULL,
+                completed_runs INTEGER NOT NULL CHECK(completed_runs >= 1),
+                last_claimed INTEGER NOT NULL CHECK(last_claimed >= 0),
+                last_acknowledged INTEGER NOT NULL CHECK(last_acknowledged >= 0),
+                last_retried INTEGER NOT NULL CHECK(last_retried >= 0),
+                last_dead_lettered INTEGER NOT NULL CHECK(last_dead_lettered >= 0)
+            )
+        """)
+        self.db.commit()
+
+    def record(self, completed_at: datetime, result: "WorkerRun") -> WorkerHeartbeat:
+        if completed_at.tzinfo is None or completed_at.utcoffset() is None:
+            raise ValueError("completed_at must be timezone-aware")
+        timestamp = completed_at.astimezone(timezone.utc).isoformat(timespec="microseconds")
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            self.db.execute("""
+                INSERT INTO platform_worker_heartbeats (
+                    worker_id, last_completed_at, completed_runs, last_claimed,
+                    last_acknowledged, last_retried, last_dead_lettered
+                ) VALUES (?, ?, 1, ?, ?, ?, ?)
+                ON CONFLICT(worker_id) DO UPDATE SET
+                    last_completed_at=excluded.last_completed_at,
+                    completed_runs=platform_worker_heartbeats.completed_runs + 1,
+                    last_claimed=excluded.last_claimed,
+                    last_acknowledged=excluded.last_acknowledged,
+                    last_retried=excluded.last_retried,
+                    last_dead_lettered=excluded.last_dead_lettered
+            """, (self.worker_id, timestamp, result.claimed, result.acknowledged,
+                  result.retried, result.dead_lettered))
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
+        return self.snapshot()
+
+    def snapshot(self) -> WorkerHeartbeat:
+        row = self.db.execute(
+            "SELECT last_completed_at, completed_runs, last_claimed, "
+            "last_acknowledged, last_retried, last_dead_lettered "
+            "FROM platform_worker_heartbeats WHERE worker_id=?",
+            (self.worker_id,),
+        ).fetchone()
+        if row is None:
+            return WorkerHeartbeat(None, 0, 0, 0, 0, 0)
+        return WorkerHeartbeat(
+            datetime.fromisoformat(row["last_completed_at"]),
+            int(row["completed_runs"]), int(row["last_claimed"]),
+            int(row["last_acknowledged"]), int(row["last_retried"]),
+            int(row["last_dead_lettered"]),
+        )
 
 
 @dataclass(frozen=True, slots=True)

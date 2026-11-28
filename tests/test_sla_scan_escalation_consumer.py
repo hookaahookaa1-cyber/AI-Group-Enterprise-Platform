@@ -156,6 +156,57 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
         self.assertEqual(second_batch.acknowledged, 1)
         self.assertEqual(len(runtime.review_repository.list_open(business_id="BUS-001")), 1)
 
+
+    def test_composed_runtime_rolls_back_review_and_inbox_then_recovers(self):
+        runtime = build_sla_scan_reference_runtime(
+            connection=self.db, scope=self.scope,
+        )
+        record = TaskSLARecord(
+            sla_id="SLA-RECOVERY", task_id="TASK-RECOVERY",
+            scope=self.scope, service_id="OPS-SVC-001", priority="HIGH",
+            started_at="2026-11-28T10:00:00+00:00",
+            due_at="2026-11-28T15:00:00+00:00",
+            escalation_at="2026-11-28T17:00:00+00:00",
+            status="on_track",
+        )
+        runtime.sla_repository.create_record(record)
+        self.db.commit()
+        runtime.scheduler.create(build_sla_scan_schedule(
+            schedule_id="sla-scan:BUS-001:RECOVERY",
+            scope=self.scope, service_id="OPS-SVC-001",
+            interval_seconds=300, first_run_at=self.now,
+            correlation_id="corr-sla-recovery",
+        ))
+        self.assertEqual(runtime.scheduler.tick(now=self.now).events_published, 1)
+
+        self.db.execute("""
+            CREATE TRIGGER fail_sla_review_insert
+            BEFORE INSERT ON operations_sla_review_cases
+            BEGIN
+                SELECT RAISE(ABORT, 'synthetic review persistence failure');
+            END
+        """)
+        self.db.commit()
+        failed = runtime.worker.run_once(now=self.now)
+        self.assertEqual((failed.retried, failed.acknowledged), (1, 0))
+        self.assertEqual(runtime.review_repository.list_open(business_id="BUS-001"), ())
+        inbox_count = self.db.execute(
+            "SELECT COUNT(*) FROM platform_consumer_inbox"
+        ).fetchone()[0]
+        self.assertEqual(inbox_count, 0)
+
+        self.db.execute("DROP TRIGGER fail_sla_review_insert")
+        self.db.commit()
+        recovered = runtime.worker.run_once(now=self.now.replace(second=3))
+        self.assertEqual((recovered.acknowledged, recovered.retried), (1, 0))
+        cases = runtime.review_repository.list_open(business_id="BUS-001")
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0].sla_id, "SLA-RECOVERY")
+        inbox_count_after = self.db.execute(
+            "SELECT COUNT(*) FROM platform_consumer_inbox"
+        ).fetchone()[0]
+        self.assertEqual(inbox_count_after, 1)
+
     def test_reference_runtime_rejects_non_business_scope(self):
         with self.assertRaises(ValueError):
             build_sla_scan_reference_runtime(

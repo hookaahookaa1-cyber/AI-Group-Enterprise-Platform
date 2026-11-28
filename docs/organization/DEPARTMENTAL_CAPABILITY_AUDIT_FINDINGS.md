@@ -123,3 +123,29 @@ Six integrated scenarios have been specified in `CROSS_DEPARTMENT_ACCEPTANCE_SCE
 - The composition catalog validates service/task scope and contract compatibility, prompt role/tool/permission ceilings, exact tool manifest version, tool capability/permission declarations, approval-policy matching and approved dependency states.
 - Full repository unit-test workflow passed on the isolated code PR: 700 tests passed.
 - This remains an in-memory declarative reference catalog. It has no persistence, API, Foundation authorization adapter, governed approval workflow, prompt execution, tool invocation, department seed data or production integration. It does not make any department operational.
+
+
+## 13. Shared task execution foundation progress — 2026-11-28
+
+The following increments are now merged and covered by the repository test suite:
+
+- PR #212: immutable Department Capability Catalog reference models for services, task definitions, prompt packages, exact-version tool manifests and evaluation suites; cross-reference and approval-state validation. CI: 700 tests passed.
+- PR #214: canonical immutable TaskExecutionEnvelope, including task type/version, scope, requester, accountable owner, required competencies, capabilities, permissions, exact tool references, input/output contracts, workflow, acceptance criteria, idempotency/correlation and lifecycle metadata. CI: 710 tests passed.
+- PR #215: additive schema-versioned SQLite persistence for immutable execution-contract snapshots, exact task scope matching and legacy-row compatibility. CI: 717 tests passed.
+- PR #216: approved package binder validates execution envelopes against approved department service/task/prompt/tool/evaluation definitions, including competence/capability/permission boundaries, contract versions, scope and acceptance criteria. CI: 725 tests passed.
+- PR #217: governed draft-task creation application service composes revalidated trusted request context, approved package binding, Foundation scope authorization, one shared transaction and payload-free audit; idempotency keys are unique and duplicate submissions roll back. CI: 737 tests passed.
+
+These are tested reference components, not proof that all nine department catalogues have been populated, approved, integrated with live agent runtimes or made operational.
+
+### Remaining critical gaps
+
+1. Production-grade trusted-context verifier and session/revocation integration must be composed at the application boundary.
+2. Foundation permission definitions, role mappings and individual scoped grants for task creation must be explicitly seeded and Owner-approved; no permission is inferred by the new service.
+3. A production durable database, transaction manager and audit sink are not selected or deployed.
+4. Task assignment must resolve real AI-agent roles or verified human competencies, active scope and capacity before assignment.
+5. Task lifecycle transitions need a governed application service with per-operation Foundation checks and approval verification.
+6. Cross-department handoff acceptance/rejection, SLA ownership, dependencies and escalation are not implemented.
+7. Prompt/model execution, tool invocation, result validation, evidence persistence and evaluation execution are not connected to this task-creation path.
+8. No approved per-department task, service, prompt, tool or evaluation catalogues are populated yet.
+
+The correct next sequence is: governed assignment and lifecycle; explicit handoff workflow; runtime/tool execution boundary; evidence-backed completion and evaluation; then populate and acceptance-test department service packages. Do not resume TIA feature expansion until the required departmental dependencies and cross-department acceptance path are demonstrated.

@@ -329,6 +329,7 @@ TASKS = (
             "Forecast and actual completion states are not conflated",
         ),
         owner_ref=OWNER_REF,
+        reviewer_ref=OWNER_REF,
         required_experience_months={"service_operations": 12},
         estimated_effort_hours=0.5,
         status=CatalogStatus.DRAFT,

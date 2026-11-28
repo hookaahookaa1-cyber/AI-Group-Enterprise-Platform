@@ -106,7 +106,8 @@ def build_budget_snapshot(plan: BudgetPlan, records: tuple[FinanceControlRecord,
     for line in plan.lines:
         totals[(line.category,line.cost_center_ref)]=[Decimal("0"),Decimal("0")]
     for record in records:
-        if record.scope != plan.scope or record.currency != plan.currency: continue
+        if (record.scope != plan.scope or record.currency != plan.currency
+                or record.jurisdiction_context != plan.jurisdiction_context): continue
         record_start = record.period_start or (record.created_at[:10] if record.created_at else "")
         record_end = record.period_end or record_start
         if not record_start or record_end < plan.period_start or record_start > plan.period_end:

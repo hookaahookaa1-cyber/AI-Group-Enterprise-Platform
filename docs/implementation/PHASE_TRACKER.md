@@ -1603,3 +1603,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Full human and agent task cycles, AI-agent-originated cross-department handoff and suspended-agent denial before capacity reservation pass.
 - Combined acceptance [46174769331](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174769331): **307 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - Synthetic in-memory acceptance only. Live staffing, Foundation identity/assignment providers and agent runtime remain outstanding. D01/Phase 6 incomplete; TIA paused.
+
+
+### Foundation/capability employee identity binding (2026-11-28)
+- PR #313 merged as `711fc6d35c1e00051be5ba24161c317c24465bd2`: [bind capability assignments to verified Foundation employee identity](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/313).
+- The capability verifier's resolved employee must exactly match the employee mapped and authorized by Foundation. Substitution triggers reservation release and fail-closed rejection.
+- Combined acceptance [46174939331](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174939331): **308 passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- Synthetic acceptance only; production identity and capability integrations remain outstanding. D01/Phase 6 incomplete; TIA paused.

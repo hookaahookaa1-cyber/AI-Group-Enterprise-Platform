@@ -201,3 +201,10 @@ D01 is eligible for Owner review only when:
 - The combined acceptance includes human and agent task cycles, AI-agent-originated D01→D02 handoff, and suspended-agent denial before capacity reservation.
 - Workflow [46174769331](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174769331): **307 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - Synthetic in-memory acceptance only; no production workforce, identity or agent runtime integrations. D01/Phase 6 remain incomplete.
+
+
+## Foundation-to-capability employee identity binding — verified increment (2026-11-28)
+- PR #313 merged: [bind capability assignments to verified Foundation employee identity](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/313), merge commit `711fc6d35c1e00051be5ba24161c317c24465bd2`.
+- After Foundation active identity, allowed role and exact-scope checks pass, the capability verifier must return the same employee ID. If it attempts to return another employee, the adapter releases its capacity reservation and fails closed.
+- Combined workflow [46174939331](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174939331): **308 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- Synthetic tests only; live workforce identity and capability providers remain unconfigured.

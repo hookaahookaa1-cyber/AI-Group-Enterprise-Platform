@@ -237,3 +237,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Human/agent full task cycles, AI-agent-originated handoff and suspended identity denial are covered.
 - Workflow [46174769331](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174769331): **307/307 pass**, 0 failures/errors/skips.
 - Production registries, identity/role mappings, agent runtime and operational scheduling remain open. D01/Phase 6 remain incomplete; TIA remains paused.
+
+
+## Prevent capability employee substitution after Foundation authorization — verified increment (2026-11-28)
+- PR #313 merged: [bind capability assignments to verified Foundation employee identity](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/313), merge commit `711fc6d35c1e00051be5ba24161c317c24465bd2`.
+- Capability matching must resolve the exact employee ID already authorized by Foundation. A mismatched employee is rejected and any resulting capacity reservation is released.
+- Combined workflow [46174939331](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174939331): **308/308 pass**, 0 failures/errors/skips.
+- Production identity/capability integrations remain open; D01/Phase 6 incomplete and TIA paused.

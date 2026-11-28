@@ -69,3 +69,10 @@ D01 is eligible for Owner review only when:
 - SLA reports now separately count overdue-but-unconfirmed ON_TRACK records (`overdue_unconfirmed`) and evidence-confirmed open breaches. An elapsed timestamp alone does not create a breach; a separately authorized action and verified evidence remain required.
 - Tests cover due queue, no automatic mutation, reporting distinction and cross-Business isolation. CI workflow [46162065615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46162065615) passed **264/264** combined enterprise tests.
 - Remaining: periodic scheduler/worker integration, notifications/incident linkage, pause/resume policy, end-to-end escalation handling and all other D01 acceptance scenarios.
+
+
+## Recurring SLA scan scheduling boundary — 2026-11-28
+- Adds a versioned `operations.sla.scan.requested` event contract and a factory for exact-Business recurring schedules. A schedule is built as data only; no schedule is persisted, enabled or activated by the factory.
+- The event contract requires Group, Company, Business and service identifiers. The factory rejects Group-wide/Company-wide schedules, naive timestamps and intervals below 60 seconds. The scheduler uses the existing atomic schedule/outbox reference implementation and COALESCE misfire policy.
+- Synthetic acceptance covers schedule shape, event-contract validation, one-time/idempotent publication and disabled-schedule behavior.
+- This increment does **not** implement an event consumer, invoke the SLA due queue, create escalation cases/incidents, pause/resume active SLA clocks, or send notifications. No production schedule, worker or provider is configured. Full D01 acceptance remains open.

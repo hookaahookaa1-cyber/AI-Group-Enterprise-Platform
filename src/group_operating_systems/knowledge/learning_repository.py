@@ -5,6 +5,7 @@ from dataclasses import fields
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 from .learning_models import (
     LearningModule,LearningAssessment,LearningPath,LearningAssignment,LearningResult,
     LearningStatus,LearningAssignmentStatus,LearnerType,
@@ -51,6 +52,7 @@ class SQLiteLearningRepository:
             value=getattr(record,f.name)
             if isinstance(value,Scope): value={"group_id":value.group_id}
             elif isinstance(value,StrEnum): value=value.value
+            elif isinstance(value,ActivityJurisdictionContext): value=value.to_dict()
             elif isinstance(value,Decimal): value=str(value)
             elif isinstance(value,tuple): value=[list(x) if isinstance(x,tuple) else x for x in value]
             data[f.name]=value
@@ -59,6 +61,8 @@ class SQLiteLearningRepository:
     @classmethod
     def _deserialize(cls,record_type,raw):
         d=json.loads(raw); d["scope"]=Scope(d["scope"]["group_id"])
+        if record_type in {"module", "assessment", "path"}:
+            d["jurisdiction_context"]=ActivityJurisdictionContext.from_dict(d.get("jurisdiction_context"))
         for key,enum_type in cls._ENUMS[record_type].items(): d[key]=enum_type(d[key])
         for key in cls._DECIMALS[record_type]: d[key]=Decimal(d[key])
         for key in cls._TUPLES[record_type]:

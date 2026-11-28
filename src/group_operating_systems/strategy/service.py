@@ -185,6 +185,10 @@ class StrategyApplicationService:
                             reason="",approval_ref=None,market_sizing_ref=None,business_case_ref=None,
                             correlation_id):
         trusted=self._trusted(context); opportunity=self.repository.get("opportunity",opportunity_id)
+        try:
+            opportunity.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise StrategyServiceError(str(exc)) from exc
         self._authorize(trusted,"opportunity.advance",opportunity.scope)
         target=OpportunityStage(target_stage)
         allowed={

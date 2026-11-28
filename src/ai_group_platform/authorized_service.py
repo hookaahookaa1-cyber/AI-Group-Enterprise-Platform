@@ -37,6 +37,27 @@ class AuthorizedPlatformCommandService:
             self.access.require(actor_id,self.SCHEDULE_MANAGE_PERMISSION,schedule.business_id)
             return self.runtime.scheduler.create(schedule)
 
+    def set_schedule_enabled(self, request, schedule_id: str, business_id: str, *, enabled: bool):
+        """Enable or disable one schedule after trusted, exact-Business authorization.
+
+        The store update includes both schedule_id and business_id in the same
+        statement, so a caller cannot authorize against one Business and mutate
+        a schedule belonging to another. The access controller records the
+        authorization decision; the transport must supply a verified request.
+        """
+        if not isinstance(schedule_id, str) or not schedule_id.strip():
+            raise ValueError("schedule_id is required")
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        if not isinstance(enabled, bool):
+            raise ValueError("enabled must be boolean")
+        with self.request_guard.bind(request) as context:
+            actor_id=context.principal.employee_id
+            self.access.require(actor_id,self.SCHEDULE_MANAGE_PERMISSION,business_id)
+            return self.runtime.scheduler.set_enabled_for_business(
+                schedule_id, business_id, enabled,
+            )
+
     def list_dead_letters(self, request, business_id: str, *, limit: int = 100):
         """Read dead-letter metadata only within the caller's authorized business."""
         if not isinstance(business_id,str) or not business_id.strip():

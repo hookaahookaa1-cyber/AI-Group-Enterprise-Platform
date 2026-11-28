@@ -48,6 +48,7 @@ class RecurringScheduleStorePort(Protocol):
 
     def create(self, schedule: RecurringSchedule, *, created_at: datetime, enabled: bool = True) -> None: ...
     def set_enabled(self, schedule_id: str, enabled: bool) -> bool: ...
+    def set_enabled_for_business(self, schedule_id: str, business_id: str, enabled: bool) -> bool: ...
     def list_due(self, *, now: datetime, limit: int) -> list[DueSchedule]: ...
     def update_next_run(self, schedule_id: str, next_run_at: datetime) -> None: ...
 
@@ -98,6 +99,16 @@ class SQLiteRecurringScheduleStore:
         cur = self.db.execute(
             "UPDATE platform_recurring_schedules SET enabled=? WHERE schedule_id=?",
             (1 if enabled else 0, schedule_id),
+        )
+        self.db.commit()
+        return cur.rowcount == 1
+
+    def set_enabled_for_business(self, schedule_id: str, business_id: str, enabled: bool) -> bool:
+        if not isinstance(enabled, bool):
+            raise ValueError("enabled must be boolean")
+        cur = self.db.execute(
+            "UPDATE platform_recurring_schedules SET enabled=? WHERE schedule_id=? AND business_id=?",
+            (1 if enabled else 0, schedule_id, business_id),
         )
         self.db.commit()
         return cur.rowcount == 1

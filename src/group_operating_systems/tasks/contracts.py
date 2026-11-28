@@ -17,6 +17,7 @@ from group_foundation.models import AssignmentStatus, Scope
 
 
 _VERSIONED_REF = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]*@[A-Za-z0-9][A-Za-z0-9.+-]*$")
+_SEMVER = re.compile(r"^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$")
 
 
 def _required_text(value: str, field_name: str) -> str:
@@ -33,6 +34,13 @@ def _unique_texts(values: tuple[str, ...], field_name: str, *, allow_empty: bool
         raise ValueError(f"{field_name} cannot be empty")
     if len(set(normalized)) != len(normalized):
         raise ValueError(f"{field_name} must not contain duplicates")
+    return normalized
+
+
+def _semantic_version(value: str, field_name: str) -> str:
+    normalized = _required_text(value, field_name)
+    if not _SEMVER.fullmatch(normalized):
+        raise ValueError(f"{field_name} must be a semantic version")
     return normalized
 
 
@@ -113,7 +121,8 @@ class TaskExecutionEnvelope:
         if not isinstance(self.scope, Scope) or not self.scope.group_id.strip():
             raise ValueError("A valid Foundation Scope is required")
 
-        for field_name in ("task_type_version", "input_contract_ref", "workflow_ref", "output_contract_ref"):
+        object.__setattr__(self, "task_type_version", _semantic_version(self.task_type_version, "task_type_version"))
+        for field_name in ("input_contract_ref", "workflow_ref", "output_contract_ref"):
             object.__setattr__(self, field_name, _versioned_ref(getattr(self, field_name), field_name))
 
         if not isinstance(self.inputs, Mapping):

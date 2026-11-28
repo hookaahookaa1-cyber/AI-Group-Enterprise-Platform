@@ -42,3 +42,8 @@ AP/AR, invoice capture/OCR, vendor/customer subledgers, cash/bank feeds, reconci
 ## Test preparation
 
 The batch suite includes journal balance, Decimal-only amounts, exact-scope accounts, idempotency conflict, immutable posting, reversal validation, budget period/category/cost-center variance, tax evidence provenance, independent qualified review and Owner activation. Tests are deliberately deferred to the single final enterprise test run.
+
+
+## Group jurisdiction default enforcement
+
+TaxRuleEvidence uses the shared ActivityJurisdictionContext and defaults to Egypt (EG). A tax rule for another country is accepted only where that country is explicitly recorded in the activity's cross-border context. Activation is blocked while the cross-border determination remains pending. This does not seed rates, tax bands or statutory deadlines; current official Egyptian sources, verified entity/tax registration, qualified review and Owner approval remain mandatory.

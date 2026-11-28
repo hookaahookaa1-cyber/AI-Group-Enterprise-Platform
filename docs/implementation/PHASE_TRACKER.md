@@ -1398,3 +1398,35 @@ Next:
 3. Add second-Business isolation, wrong reviewer/self-review, stale version, evidence failure, duplicate mutation and failure/checkpoint recovery scenarios.
 4. Generate a reproducible per-scenario evidence package against the authoritative D01 acceptance matrix; do not declare D01 accepted until every required scenario passes.
 5. Keep catalogue promotion, Foundation grants and TIA resumption as separate explicit Owner decisions.
+
+
+## Enterprise department operating systems — implementation consolidation — 2026-11-28
+
+This section supersedes earlier forward-looking notes that said the remaining eight departments had not yet been built. It records the current implementation state; it does **not** claim production activation or final acceptance.
+
+| Department | Current reference implementation | Important boundary |
+|---|---|---|
+| D01 Operations & Organizational Management | Capability catalogue and Draft service/task/prompt/tool/evaluation seeds; governed task creation/lifecycle/output/review; human/AI reference cycle; Broker-to-Operations adapter seam; cross-department handoff workflow; Owner-approved SLA profiles, breach tracking and reporting. PR #247 and PR #258 merged. | D01 catalogues remain Draft; the SLA service is not yet automatically wired into every lifecycle transition/scheduler; complete acceptance matrix not yet passed. |
+| D02 Technology & AI Systems | PR #256 merged: service register, Owner activation, controlled change/release evidence, incident lifecycle, backup/restore evidence, security finding/remediation and SLO records. | Provider-neutral local/reference records only; no cloud, deployment, monitoring, backup, key management or vulnerability scanner connected. |
+| D03 Research & Technology Intelligence | PR #255 merged: source registry and policy gates, Owner-approved projects, provenance/hash/object evidence, independent verification, claim corroboration, reviewed reports and Owner approval. | No live crawler, paid database, market-data provider or external retrieval integration. |
+| D04 Learning, Development & Knowledge | PR #254 merged: classified knowledge lifecycle and access, document object references, retention, Owner publication, learning modules/assessments/paths, human/AI assignments, bounded evaluation attempts and independent completion verification. | No object storage/scanner/LMS/evaluation runner connected; no automatic competency or AI capability promotion. |
+| D05 Legal & Governance | Existing legal entity register, official-source verification, independent review and Owner activation; contract review/approval and signed-execution evidence; jurisdiction-scoped compliance obligations and due reporting. | No live registry/counsel/e-signature integration, no legal filings, and no jurisdiction-specific legal rules seeded. |
+| D06 Finance & Administration | Existing double-entry ledger, budget planning/variance and official tax-rule evidence register; PR #257 adds AP/AR invoices, jurisdiction-gated tax calculation, review/Owner approval, posted-journal linkage and verified settlement evidence. | No country tax rules seeded; no selected legal entity/jurisdiction; no bank, payment, ERP, payroll or e-invoicing integration. |
+| D07 Strategy & Business Development | Existing strategy and business-development workflows with source/evidence-backed decision support. | No automatic investment, contract or commercial commitment. |
+| D08 Marketing & Communications | Existing campaign/content/communications workflow catalogue and evidence-backed marketing planning. | No live campaign execution, paid media or automatic marketplace publishing. Owner remains publisher where platform action is manual. |
+| D09 HR & Talent Management | Existing evidence-based human talent and AI capability registries; PR #253 adds onboarding/offboarding, verified training lifecycle and independent performance review. | Identity/access revocation and HRIS/LMS/payroll are adapter ports; no employment action or adverse decision is automated. |
+
+### Final one-shot acceptance batch
+
+- PR #247 and PR #258 are merged; their tests are included in the final suite.
+- A one-shot runner and manifest are prepared in branch `test/final-enterprise-department-acceptance-batch` (PR to follow): `python -m tests.run_enterprise_department_acceptance`.
+- The runner selects D01–D09 and shared enterprise identity/permission/audit/architecture/task-broker acceptance modules. TIA-specific test modules are deliberately excluded while the Owner pause remains active.
+- **Final batch status: NOT RUN.** No final pass/fail result, department acceptance or production readiness is claimed. The user requested one combined execution after all department implementation is complete; do not run partial test suites during the remaining review/finalization work.
+
+### Remaining pre-run checks
+
+1. Finish static/source review of the newly added D02/D03/D04/D06/D09 and D01 SLA workflows; correct any defects without running tests.
+2. Verify the final runner module list against the repository tree and add any missing D01–D09 acceptance modules.
+3. Reconcile the authoritative department acceptance matrices and required evidence outputs.
+4. Merge the final runner/manifest PR, then run the one-shot batch exactly once and produce the complete report requested by the Owner.
+5. Keep production grants, catalogue promotion, paid providers, cloud deployment, external communications, payments, legal execution and TIA resumption as separate explicit Owner decisions.

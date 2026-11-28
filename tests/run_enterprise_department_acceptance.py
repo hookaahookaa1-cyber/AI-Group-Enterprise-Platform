@@ -1,0 +1,92 @@
+"""One-shot final acceptance runner for the nine Group departments.
+
+This file intentionally does not execute tests on import. Run it once after all
+department implementation work and PRs are merged:
+    python -m tests.run_enterprise_department_acceptance
+
+TIA tests are deliberately excluded while the Owner pause remains active.
+"""
+from __future__ import annotations
+import sys
+import unittest
+
+DEPARTMENT_TEST_MODULES = (
+    # D01 — Operations & Organizational Management
+    "tests.test_organization_baseline",
+    "tests.test_operations_department_catalog",
+    "tests.test_operations_tool_adapters",
+    "tests.test_operations_query_service",
+    "tests.test_d01_all_suite_evaluation_acceptance",
+    "tests.test_d01_integrated_task_cycle",
+    "tests.test_task_creation_application_service",
+    "tests.test_task_lifecycle_application_service",
+    "tests.test_task_output_application_service",
+    "tests.test_task_review_workflow",
+    "tests.test_task_handoff_workflow",
+    "tests.test_task_sla_workflows",
+    # D02 — Technology & AI Systems
+    "tests.test_technology_operations_workflows",
+    # D03 — AI Research & Technology Intelligence
+    "tests.test_research_intelligence_workflows",
+    # D04 — Learning, Development & Knowledge
+    "tests.test_group_knowledge",
+    "tests.test_knowledge_learning_management",
+    # D05 — Legal & Governance
+    "tests.test_legal_governance_workflows",
+    # D06 — Finance & Administration
+    "tests.test_finance_budget_planning",
+    "tests.test_finance_budget_service",
+    "tests.test_finance_double_entry_ledger",
+    "tests.test_finance_tax_evidence",
+    "tests.test_finance_invoice_lifecycle",
+    "tests.test_group_finance_controls",
+    # D07 — Strategy & Business Development
+    "tests.test_strategy_business_development_workflows",
+    # D08 — Marketing & Communications
+    "tests.test_marketing_communications_workflows",
+    # D09 — HR & Talent Management
+    "tests.test_human_talent_registry",
+    "tests.test_hr_lifecycle_workflows",
+    # Shared enterprise acceptance, identity, audit, security and boundaries
+    "tests.test_department_capability_catalog",
+    "tests.test_department_evaluation_runner",
+    "tests.test_group_operating_systems_architecture",
+    "tests.test_group_operating_systems_integration",
+    "tests.test_group_operational_reports",
+    "tests.test_group_task_performance",
+    "tests.test_group_tool_broker",
+    "tests.test_owner_separation_of_duties",
+    "tests.test_access_control_module_boundary",
+    "tests.test_architecture_boundaries",
+    "tests.test_approval_workflow",
+    "tests.test_audit_history",
+    "tests.test_foundation",
+    "tests.test_phase1_acceptance_scenario",
+    "tests.test_phase1_end_to_end_trace",
+    "tests.test_phase1_trusted_operational_scenario",
+)
+
+
+def build_suite() -> unittest.TestSuite:
+    loader = unittest.TestLoader()
+    suite = unittest.TestSuite()
+    for module_name in DEPARTMENT_TEST_MODULES:
+        suite.addTests(loader.loadTestsFromName(module_name))
+    return suite
+
+
+def main() -> int:
+    print("TIA tests are excluded. This batch validates D01-D09 and shared enterprise foundations.")
+    print(f"Acceptance modules: {len(DEPARTMENT_TEST_MODULES)}")
+    result = unittest.TextTestRunner(verbosity=2).run(build_suite())
+    print(
+        "FINAL ENTERPRISE ACCEPTANCE: "
+        + ("PASS" if result.wasSuccessful() else "FAIL")
+        + f" | tests={result.testsRun} | failures={len(result.failures)}"
+        + f" | errors={len(result.errors)} | skipped={len(result.skipped)}"
+    )
+    return 0 if result.wasSuccessful() else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

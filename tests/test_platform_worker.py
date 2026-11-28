@@ -67,12 +67,16 @@ class EventWorkerTests(unittest.TestCase):
         self.assertEqual(stale.snapshot.checks[0].reason_code, "WORKER_HEARTBEAT_STALE")
 
     def test_worker_heartbeat_records_empty_successful_poll(self):
+        db = sqlite3.connect(":memory:")
+        outbox = SQLiteEventOutbox(db)
+        inbox = SQLiteConsumerInbox(db)
         heartbeat = WorkerHeartbeatTracker()
-        worker = EventWorker("scoring", self.outbox, self.inbox, {}, heartbeat=heartbeat)
+        worker = EventWorker("scoring", outbox, inbox, {}, heartbeat=heartbeat)
         worker.run_once(now=self.now)
         worker.run_once(now=self.now + timedelta(seconds=1))
         self.assertEqual(heartbeat.snapshot().completed_runs, 2)
         self.assertEqual(heartbeat.snapshot().last_claimed, 0)
+        db.close()
 
     def test_worker_processes_and_acknowledges_one_batch(self):
         metrics = MetricRegistry()

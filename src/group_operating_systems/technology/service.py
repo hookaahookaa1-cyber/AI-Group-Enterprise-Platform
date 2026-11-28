@@ -70,6 +70,10 @@ class TechnologyOperationsApplicationService:
 
     def activate_service(self,context,service_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); service=self.repository.get("service",service_id)
+        try:
+            service.jurisdiction_context.require_determined()
+        except ValueError as exc:
+            raise TechnologyServiceError(str(exc)) from exc
         self._authorize(trusted,"service.activate",service.scope)
         if service.status!=TechStatus.DRAFT or not self.approval_verifier.verify_approved_request(
             approval_ref,task_id=service_id,scope=service.scope):

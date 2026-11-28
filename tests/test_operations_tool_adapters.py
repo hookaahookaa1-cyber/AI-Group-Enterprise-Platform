@@ -464,5 +464,76 @@ class OperationsToolAdapterTests(unittest.TestCase):
         self.assertEqual(connection.execute("SELECT COUNT(*) FROM group_tool_invocations").fetchone()[0], 0)
 
 
+    def test_every_task_lifecycle_adapter_dispatches_to_its_governed_transition(self):
+        expected = {
+            "ops.task.assign": AssignmentStatus.ASSIGNED,
+            "ops.task.accept": AssignmentStatus.ACCEPTED,
+            "ops.task.start": AssignmentStatus.IN_PROGRESS,
+            "ops.task.submit_review": AssignmentStatus.PENDING_REVIEW,
+            "ops.task.complete": AssignmentStatus.COMPLETED,
+            "ops.task.block": AssignmentStatus.BLOCKED,
+            "ops.task.cancel": AssignmentStatus.CANCELLED,
+            "ops.task.request_approval": AssignmentStatus.PENDING_APPROVAL,
+        }
+        for tool_id, target in expected.items():
+            with self.subTest(tool=tool_id):
+                payload = {"task_id": "TASK-TRANSITION", "expected_version": 7}
+                if tool_id == "ops.task.assign":
+                    payload.update(assignee_ref="principal:worker", reason="Eligible assignee")
+                elif tool_id == "ops.task.request_approval":
+                    payload.update(approval_request_id="APPROVAL-001", reason="Owner review required")
+                elif tool_id in {"ops.task.block", "ops.task.cancel"}:
+                    payload["reason"] = "Controlled lifecycle transition"
+                else:
+                    payload["reason"] = "Lifecycle progression"
+                result = self.invoke(tool_id, payload)
+                _, task_id, kwargs = self.calls["lifecycle"]
+                self.assertEqual(task_id, "TASK-TRANSITION")
+                self.assertEqual(kwargs["target"], target)
+                self.assertEqual(kwargs["expected_version"], 7)
+                self.assertEqual(result.payload["status"], target.value)
+
+    def test_handoff_decision_and_escalation_adapters_delegate_exact_transitions(self):
+        accepted = self.invoke("ops.handoff.accept", {
+            "handoff_id": "HANDOFF-ACCEPT", "expected_version": 3,
+            "reason": "Receiving owner accepted",
+        })
+        _, handoff_id, kwargs = self.calls["handoff_respond"]
+        self.assertEqual(handoff_id, "HANDOFF-ACCEPT")
+        self.assertEqual(kwargs["decision"], HandoffStatus.ACCEPTED)
+        self.assertEqual(accepted.payload["status"], HandoffStatus.ACCEPTED.value)
+
+        rejected = self.invoke("ops.handoff.reject", {
+            "handoff_id": "HANDOFF-REJECT", "expected_version": 4,
+            "reason": "Evidence is insufficient",
+        })
+        _, handoff_id, kwargs = self.calls["handoff_respond"]
+        self.assertEqual(handoff_id, "HANDOFF-REJECT")
+        self.assertEqual(kwargs["decision"], HandoffStatus.REJECTED)
+        self.assertEqual(kwargs["reason"], "Evidence is insufficient")
+        self.assertEqual(rejected.payload["status"], HandoffStatus.REJECTED.value)
+
+        escalated = self.invoke("ops.handoff.escalate", {
+            "handoff_id": "HANDOFF-ESCALATE", "expected_version": 5,
+            "reason": "SLA breach confirmed",
+        })
+        _, handoff_id, kwargs = self.calls["handoff_escalate"]
+        self.assertEqual(handoff_id, "HANDOFF-ESCALATE")
+        self.assertEqual(kwargs["expected_version"], 5)
+        self.assertEqual(kwargs["reason"], "SLA breach confirmed")
+        self.assertEqual(escalated.payload["status"], HandoffStatus.ESCALATED.value)
+
+    def test_task_and_handoff_read_adapters_preserve_source_evidence(self):
+        task_result = self.invoke("ops.task.read", {"task_id": "TASK-READ"})
+        self.assertEqual(self.calls["read_task"][1], "TASK-READ")
+        self.assertIn("task", task_result.payload)
+        self.assertIn("execution_contract", task_result.payload)
+
+        handoff_result = self.invoke("ops.handoff.read", {"handoff_id": "HANDOFF-READ"})
+        self.assertEqual(self.calls["read_handoff"][1], "HANDOFF-READ")
+        self.assertEqual(handoff_result.evidence_refs, ("evidence://source",))
+        self.assertEqual(handoff_result.payload["handoff"]["handoff_id"], "HANDOFF-READ")
+
+
 if __name__ == "__main__":
     unittest.main()

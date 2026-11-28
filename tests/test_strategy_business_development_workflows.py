@@ -160,6 +160,16 @@ class StrategyApplicationAcceptanceTests(unittest.TestCase):
             OpportunityRevenueEvidence("REV-I-001","OPP-001",self.scope,RevenueStage.INVOICED,
                 Decimal("80000"),"USD","source://invoice/1","evidence://revenue/invoice/1","EMP-FIN","2026-11-28T12:10:00Z"),
             correlation_id="invoiced")
+        with self.assertRaises(StrategyServiceError):
+            self.service.record_revenue_evidence(_actor("EMP-FIN","p-fin"),
+                OpportunityRevenueEvidence("REV-I-DUP","OPP-001",self.scope,RevenueStage.INVOICED,
+                    Decimal("1000"),"USD","source://invoice/1","evidence://revenue/invoice/dup","EMP-FIN","2026-11-28T12:11:00Z"),
+                correlation_id="duplicate-invoice")
+        with self.assertRaises(StrategyServiceError):
+            self.service.record_revenue_evidence(_actor("EMP-FIN","p-fin"),
+                OpportunityRevenueEvidence("REV-I-OVER","OPP-001",self.scope,RevenueStage.INVOICED,
+                    Decimal("30000"),"USD","source://invoice/2","evidence://revenue/invoice/2","EMP-FIN","2026-11-28T12:12:00Z"),
+                correlation_id="over-invoiced")
         self.service.record_revenue_evidence(_actor("EMP-FIN","p-fin"),
             OpportunityRevenueEvidence("REV-R-001","OPP-001",self.scope,RevenueStage.COLLECTED,
                 Decimal("60000"),"USD","source://receipt/1","evidence://revenue/receipt/1","EMP-FIN","2026-11-28T12:20:00Z"),

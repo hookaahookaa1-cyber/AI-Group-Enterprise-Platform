@@ -16,6 +16,7 @@ class TechStatus(StrEnum):
 class ChangeStatus(StrEnum):
     DRAFT="draft"
     UNDER_REVIEW="under_review"
+    REVIEWED="reviewed"
     APPROVED="approved"
     IMPLEMENTED="implemented"
     VERIFIED="verified"
@@ -77,6 +78,7 @@ class TechnologyServiceRecord:
     created_by:str
     created_at:str
     status:TechStatus=TechStatus.DRAFT
+    approval_ref:str|None=None
     version:int=1
 
     def __post_init__(self):
@@ -90,6 +92,8 @@ class TechnologyServiceRecord:
             value=getattr(self,key)
             if isinstance(value,bool) or not isinstance(value,int) or value<0: raise ValueError(f"{key} must be non-negative integer")
         object.__setattr__(self,"status",TechStatus(self.status))
+        if self.status==TechStatus.ACTIVE and not self.approval_ref:
+            raise ValueError("Active technology service requires Owner approval")
         if self.version<1: raise ValueError("Version must be positive")
 
 
@@ -107,6 +111,8 @@ class ChangeRequestRecord:
     requested_by:str
     created_at:str
     status:ChangeStatus=ChangeStatus.DRAFT
+    reviewed_by:str|None=None
+    reviewed_at:str|None=None
     owner_approval_ref:str|None=None
     implementation_evidence_ref:str|None=None
     verification_evidence_ref:str|None=None
@@ -121,6 +127,8 @@ class ChangeRequestRecord:
         if not isinstance(self.test_evidence_refs,tuple) or not self.test_evidence_refs or any(not isinstance(x,str) or not x.strip() for x in self.test_evidence_refs):
             raise ValueError("Change requires test evidence references")
         object.__setattr__(self,"status",ChangeStatus(self.status))
+        if self.status in {ChangeStatus.REVIEWED,ChangeStatus.APPROVED,ChangeStatus.IMPLEMENTED,ChangeStatus.VERIFIED} and not all((self.reviewed_by,self.reviewed_at)):
+            raise ValueError("Change requires independent review")
         if self.status in {ChangeStatus.APPROVED,ChangeStatus.IMPLEMENTED,ChangeStatus.VERIFIED} and not self.owner_approval_ref:
             raise ValueError("Change implementation requires Owner approval")
         if self.status in {ChangeStatus.IMPLEMENTED,ChangeStatus.VERIFIED} and not self.implementation_evidence_ref:

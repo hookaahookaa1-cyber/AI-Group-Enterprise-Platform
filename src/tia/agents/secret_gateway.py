@@ -90,7 +90,10 @@ class TIAFoundationSecretGateway:
             raise TIASecretAccessDenied("Secret alias is not registered for the task Business")
 
         # Fresh credential + Foundation identity/assignment/permission check.
-        await self._authorizer.authorize_tool(context, self._capability)
+        try:
+            await self._authorizer.authorize_tool(context, self._capability)
+        except Exception as exc:
+            raise TIASecretAccessDenied("Foundation denied secret retrieval") from exc
 
         # This second policy gate must have an explicit grant for role, secret,
         # exact Business and action. It cannot override a Foundation denial.

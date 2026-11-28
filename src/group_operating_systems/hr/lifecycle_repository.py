@@ -33,7 +33,7 @@ class SQLiteHRLifecycleRepository:
         if not isinstance(connection,sqlite3.Connection): raise TypeError("SQLite connection required")
         self.connection=connection
         connection.execute("""CREATE TABLE IF NOT EXISTS group_hr_lifecycle_records (
-            record_type TEXT NOT NULL, record_id TEXT NOT NULL, group_id TEXT NOT NULL,
+            record_type TEXT NOT NULL, record_id TEXT NOT NULL, employee_id TEXT NOT NULL, group_id TEXT NOT NULL,
             status TEXT NOT NULL, version INTEGER NOT NULL, record_json TEXT NOT NULL,
             PRIMARY KEY(record_type,record_id))""")
 
@@ -64,8 +64,8 @@ class SQLiteHRLifecycleRepository:
         if record.status.value!=expected: raise ValueError("New HR lifecycle records must start in initial state")
         key=getattr(record,self._KEYS[record_type])
         try:
-            self.connection.execute("INSERT INTO group_hr_lifecycle_records VALUES (?,?,?,?,?,?)",
-                (record_type,key,record.scope.group_id,record.status.value,record.version,self._serialize(record)))
+            self.connection.execute("INSERT INTO group_hr_lifecycle_records VALUES (?,?,?,?,?,?,?)",
+                (record_type,key,record.employee_id,record.scope.group_id,record.status.value,record.version,self._serialize(record)))
         except sqlite3.IntegrityError as exc: raise HRLifecycleConflict(key) from exc
         return record
 

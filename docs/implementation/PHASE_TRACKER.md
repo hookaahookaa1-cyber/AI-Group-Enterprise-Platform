@@ -1561,3 +1561,9 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Adds an explicit notification queue ID to Foundation role ID mapping adapter backed by the active workforce assignment verifier.
 - Membership is checked against the exact Group, Company and Business scope. Unknown queues and missing mappings fail closed. Synthetic tests cover active membership and scope isolation.
 - No role assignments or grants are created. Production identity and assignment persistence, approved queue mappings, and notification delivery remain outstanding. D01 and Phase 6 remain incomplete; TIA remains paused.
+
+
+### D01 incident-notification atomic recovery (2026-11-28)
+- PR #302 merged: failure injection proves notification persistence failure rolls back the incident and transactional inbox marker, and a subsequent retry creates one consistent incident/marker/notification set.
+- Combined D01-D09 acceptance [46173420318](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46173420318): **299 passed, 0 failures, 0 errors, 0 skipped**.
+- Synthetic SQLite evidence only. Production persistence, broker/worker supervision, identity/role assignment and notification delivery remain outstanding. D01/Phase 6 remain incomplete; TIA remains paused.

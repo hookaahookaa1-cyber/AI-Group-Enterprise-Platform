@@ -1,6 +1,7 @@
 """Business-scoped command facade for provider-neutral platform operations."""
 from .events import EventEnvelope
 from .scheduler import RecurringSchedule
+from datetime import datetime, timezone
 
 class AuthorizedPlatformCommandService:
     """Requires a verified request context and active business permission per command.
@@ -14,12 +15,13 @@ class AuthorizedPlatformCommandService:
     SCHEDULE_MANAGE_PERMISSION = "platform.schedule.manage"
     DEAD_LETTER_READ_PERMISSION = "platform.dead_letter.read"
 
-    def __init__(self, runtime, request_guard, access_controller):
+    def __init__(self, runtime, request_guard, access_controller, *, clock=None):
         if runtime is None or request_guard is None or access_controller is None:
             raise ValueError("runtime, request guard and access controller are required")
         self.runtime=runtime
         self.request_guard=request_guard
         self.access=access_controller
+        self.clock=clock or (lambda: datetime.now(timezone.utc))
 
     def publish_event(self, request, envelope: EventEnvelope, *, idempotency_key: str, available_at=None):
         if not isinstance(envelope,EventEnvelope):
@@ -37,7 +39,7 @@ class AuthorizedPlatformCommandService:
             self.access.require(actor_id,self.SCHEDULE_MANAGE_PERMISSION,schedule.business_id)
             return self.runtime.scheduler.create(schedule)
 
-    def set_schedule_enabled(self, request, schedule_id: str, business_id: str, *, enabled: bool):
+    def set_schedule_enabled(self, request, schedule_id: str, business_id: str, *, enabled: bool, reason_code: str, idempotency_key: str):
         """Enable or disable one schedule after trusted, exact-Business authorization.
 
         The store update includes both schedule_id and business_id in the same
@@ -51,11 +53,17 @@ class AuthorizedPlatformCommandService:
             raise ValueError("business_id is required")
         if not isinstance(enabled, bool):
             raise ValueError("enabled must be boolean")
+        if not isinstance(reason_code, str) or not reason_code.strip():
+            raise ValueError("reason_code is required")
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
+            raise ValueError("idempotency_key is required")
         with self.request_guard.bind(request) as context:
             actor_id=context.principal.employee_id
             self.access.require(actor_id,self.SCHEDULE_MANAGE_PERMISSION,business_id)
             return self.runtime.scheduler.set_enabled_for_business(
-                schedule_id, business_id, enabled,
+                schedule_id, business_id, enabled, actor_id=actor_id,
+                reason_code=reason_code, idempotency_key=idempotency_key,
+                occurred_at=self.clock(),
             )
 
     def list_dead_letters(self, request, business_id: str, *, limit: int = 100):

@@ -77,6 +77,10 @@ class SQLiteTaxEvidenceRepository:
             "source_published_at","source_retrieved_at","effective_from","effective_to","created_by","created_at")
         if any(getattr(prior,k)!=getattr(record,k) for k in immutable):
             raise TaxEvidenceConflict("Tax evidence provenance and applicability scope are immutable")
+        try:
+            validate_context_transition(prior.jurisdiction_context, record.jurisdiction_context)
+        except ValueError as exc:
+            raise TaxEvidenceConflict("Tax evidence jurisdiction context transition is invalid") from exc
         if prior.status in {TaxRuleStatus.ACTIVE,TaxRuleStatus.SUPERSEDED}:
             raise TaxEvidenceConflict("Active/superseded tax evidence requires a new versioned record")
         if record.version!=expected_version+1: raise ValueError("Tax evidence version must increment exactly once")

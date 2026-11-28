@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hmac
-import re
 import sqlite3
 from typing import Protocol
 
@@ -123,9 +122,6 @@ _ALLOWED_COMMANDS = frozenset({
     "new_request", "file", "ceo", "legal", "marketing", "commercial",
     "technical", "to", "help",
 })
-_SAFE_WORD = re.compile(r"^[a-z][a-z0-9_]{0,39}$", re.IGNORECASE)
-
-
 def _route_command(command: MobileCommand) -> tuple[str, tuple[str, ...], str | None]:
     """Return normalized action, arguments and optional department target."""
     name, args = command.command_name, command.arguments
@@ -230,6 +226,7 @@ class TelegramOwnerCommandGateway:
             "document_ref": document_ref,
             "source": "telegram",
             "source_update_id": update.update_id,
+            "requires_confirmation": action in {"pause", "resume"},
         }
         envelope = EventEnvelope(
             event_type="mobile.telegram.owner_command.accepted",
@@ -245,11 +242,13 @@ class TelegramOwnerCommandGateway:
                 (update.update_id, principal.actor_ref, principal.scope.business_id,
                  normalized.command_id, envelope.event_id, update.received_at),
             )
-            self.outbox.publish(
+            published = self.outbox.publish(
                 envelope,
                 idempotency_key=f"telegram:update:{update.update_id}",
                 commit=False,
             )
+            if not published:
+                raise TelegramDuplicateUpdate("This Telegram update already has an outbox event")
             self.db.commit()
         except sqlite3.IntegrityError as exc:
             if self.db.in_transaction:

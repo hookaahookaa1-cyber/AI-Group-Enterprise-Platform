@@ -700,6 +700,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
 
         allowed = [event for event in foundation.audit_events if event.outcome == "allowed"]
         self.assertEqual(len(allowed), 18)
+        self.assertEqual({event.action for event in allowed}, set(permissions))
         self.assertEqual(len(audit.events), 36)
         self.assertEqual([event["outcome"] for event in audit.events].count("started"), 18)
         self.assertEqual([event["outcome"] for event in audit.events].count("completed"), 18)

@@ -7,6 +7,7 @@ from ai_group_platform.consumer_uow import SQLiteConsumerUnitOfWorkFactory
 from ai_group_platform.events import EventEnvelope, SQLiteEventOutbox
 from ai_group_platform.inbox import SQLiteConsumerInbox
 from ai_group_platform.worker import EventWorker
+from ai_group_platform.schedule_store import RecurringSchedule
 from group_foundation.models import Scope
 from group_operating_systems.tasks.sla_models import TaskSLARecord
 from group_operating_systems.tasks.sla_repository import SQLiteSLARepository
@@ -215,6 +216,34 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
             "SELECT COUNT(*) FROM platform_consumer_inbox"
         ).fetchone()[0]
         self.assertEqual(inbox_count_after, 1)
+
+    def test_schedule_registration_rejects_short_interval_and_missing_service(self):
+        runtime = build_sla_scan_reference_runtime(
+            connection=self.db, scope=self.scope,
+        )
+        base_payload = {
+            "group_id": "GROUP-001",
+            "company_id": "COMP-001",
+            "business_id": "BUS-001",
+            "service_id": "OPS-SVC-001",
+        }
+        too_fast = RecurringSchedule(
+            "too-fast", "BUS-001", SLA_SCAN_EVENT, base_payload,
+            "corr-too-fast", 30, self.now,
+        )
+        with self.assertRaisesRegex(ValueError, "at least 60 seconds"):
+            runtime.register_schedule(too_fast)
+        no_service = RecurringSchedule(
+            "no-service", "BUS-001", SLA_SCAN_EVENT,
+            {**base_payload, "service_id": ""},
+            "corr-no-service", 300, self.now,
+        )
+        with self.assertRaisesRegex(ValueError, "service_id"):
+            runtime.register_schedule(no_service)
+        count = self.db.execute(
+            "SELECT COUNT(*) FROM platform_recurring_schedules"
+        ).fetchone()[0]
+        self.assertEqual(count, 0)
 
     def test_reference_runtime_rejects_non_business_scope(self):
         with self.assertRaises(ValueError):

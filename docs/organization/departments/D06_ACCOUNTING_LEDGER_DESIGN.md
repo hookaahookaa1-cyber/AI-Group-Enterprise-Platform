@@ -47,3 +47,8 @@ The batch suite includes journal balance, Decimal-only amounts, exact-scope acco
 ## Group jurisdiction default enforcement
 
 TaxRuleEvidence uses the shared ActivityJurisdictionContext and defaults to Egypt (EG). A tax rule for another country is accepted only where that country is explicitly recorded in the activity's cross-border context. Activation is blocked while the cross-border determination remains pending. This does not seed rates, tax bands or statutory deadlines; current official Egyptian sources, verified entity/tax registration, qualified review and Owner approval remain mandatory.
+
+
+## Egyptian tax source baseline
+
+Use `docs/governance/EGYPT_LEGAL_TAX_SOURCE_REGISTER_2026-11-28.md` for the current ETA source set, including Laws 149/2026 (VAT), 150/2026 (unified tax procedures), 151/2026 (income tax), and the official correction notice. All source records remain pending qualified review and Owner approval; no rates, bands, exemptions or deadlines are active.

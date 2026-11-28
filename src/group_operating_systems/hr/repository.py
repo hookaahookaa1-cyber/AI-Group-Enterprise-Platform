@@ -20,6 +20,10 @@ from .models import (
     HumanTalentProfile,
     ProficiencyLevel,
     QualificationEvidence,
+    TrainingEvidence,
+    PerformanceEvidence,
+    DevelopmentGoal,
+    DevelopmentGoalStatus,
 )
 
 
@@ -141,6 +145,44 @@ class SQLiteHumanTalentProfileRepository:
                 "reserved_hours": profile.capacity.reserved_hours,
                 "updated_at": profile.capacity.updated_at,
             },
+            "training": [
+                {
+                    "training_ref": item.training_ref,
+                    "title": item.title,
+                    "provider": item.provider,
+                    "status": item.status.value,
+                    "evidence_refs": list(item.evidence_refs),
+                    "verified_by": item.verified_by,
+                    "completed_at": item.completed_at,
+                    "expires_at": item.expires_at,
+                }
+                for item in profile.training
+            ],
+            "performance": [
+                {
+                    "metric_ref": item.metric_ref,
+                    "period_start": item.period_start,
+                    "period_end": item.period_end,
+                    "value": item.value,
+                    "unit": item.unit,
+                    "evidence_refs": list(item.evidence_refs),
+                    "reviewed_by": item.reviewed_by,
+                    "reviewed_at": item.reviewed_at,
+                    "status": item.status.value,
+                }
+                for item in profile.performance
+            ],
+            "development_goals": [
+                {
+                    "goal_ref": item.goal_ref,
+                    "competency_id": item.competency_id,
+                    "target_level": item.target_level.value,
+                    "due_at": item.due_at,
+                    "status": item.status.value,
+                    "learning_refs": list(item.learning_refs),
+                }
+                for item in profile.development_goals
+            ],
             "responsibilities": list(profile.responsibilities),
             "conflicts": [
                 {
@@ -213,6 +255,44 @@ class SQLiteHumanTalentProfileRepository:
                 allocated_hours=capacity["allocated_hours"],
                 reserved_hours=capacity["reserved_hours"],
                 updated_at=capacity["updated_at"],
+            ),
+            training=tuple(
+                TrainingEvidence(
+                    training_ref=item["training_ref"],
+                    title=item["title"],
+                    provider=item["provider"],
+                    status=EvidenceStatus(item["status"]),
+                    evidence_refs=tuple(item.get("evidence_refs", ())),
+                    verified_by=item.get("verified_by"),
+                    completed_at=item.get("completed_at"),
+                    expires_at=item.get("expires_at"),
+                )
+                for item in data.get("training", [])
+            ),
+            performance=tuple(
+                PerformanceEvidence(
+                    metric_ref=item["metric_ref"],
+                    period_start=item["period_start"],
+                    period_end=item["period_end"],
+                    value=item["value"],
+                    unit=item["unit"],
+                    evidence_refs=tuple(item["evidence_refs"]),
+                    reviewed_by=item["reviewed_by"],
+                    reviewed_at=item["reviewed_at"],
+                    status=EvidenceStatus(item["status"]),
+                )
+                for item in data.get("performance", [])
+            ),
+            development_goals=tuple(
+                DevelopmentGoal(
+                    goal_ref=item["goal_ref"],
+                    competency_id=item["competency_id"],
+                    target_level=ProficiencyLevel(item["target_level"]),
+                    due_at=item["due_at"],
+                    status=DevelopmentGoalStatus(item["status"]),
+                    learning_refs=tuple(item.get("learning_refs", ())),
+                )
+                for item in data.get("development_goals", [])
             ),
             responsibilities=tuple(data.get("responsibilities", ())),
             conflicts=tuple(

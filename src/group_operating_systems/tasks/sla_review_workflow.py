@@ -97,6 +97,30 @@ class SQLiteSLAReviewWorkflowRepository:
         return item
 
 
+class FoundationGatedSLAReviewerVerifier:
+    """Require an active Foundation identity/role assignment before independence checks."""
+
+    def __init__(self, *, foundation_assignment_verifier, independence_verifier,
+                 allowed_role_ids: tuple[str, ...]):
+        if foundation_assignment_verifier is None or independence_verifier is None:
+            raise ValueError("Foundation assignment and independence verifiers are required")
+        if (not isinstance(allowed_role_ids, tuple) or not allowed_role_ids
+                or any(not isinstance(role, str) or not role.strip() for role in allowed_role_ids)):
+            raise ValueError("Explicit Foundation reviewer role IDs are required")
+        self.foundation_assignment_verifier = foundation_assignment_verifier
+        self.independence_verifier = independence_verifier
+        self.allowed_role_ids = tuple(dict.fromkeys(role.strip() for role in allowed_role_ids))
+
+    def verify_independent_reviewer(self, employee, *, task_id, scope):
+        if self.foundation_assignment_verifier.has_active_assignment(
+            employee, scope=scope, allowed_role_ids=self.allowed_role_ids,
+        ) is not True:
+            return False
+        return self.independence_verifier.verify_independent_reviewer(
+            employee, task_id=task_id, scope=scope,
+        ) is True
+
+
 class SLAReviewCaseWorkflowService:
     """Claim and disposition SLA review cases using trusted identity and exact scope."""
     TERMINAL = {"BREACH_CONFIRMED", "NO_BREACH_CONFIRMED"}

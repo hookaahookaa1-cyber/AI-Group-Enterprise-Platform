@@ -21,7 +21,7 @@ class SLAIncidentOutboxWorkerTests(unittest.TestCase):
             clock=lambda:datetime.now(timezone.utc).isoformat())
         self.now=datetime.now(timezone.utc)
         self.worker=SLAIncidentOutboxWorker(
-            outbox=self.outbox,handler=self.handler,clock=lambda:self.now.isoformat())
+            outbox=self.outbox,handler=self.handler,clock=lambda:datetime.now(timezone.utc).isoformat())
 
     def tearDown(self): self.db.close()
 

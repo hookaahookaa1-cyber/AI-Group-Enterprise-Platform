@@ -530,8 +530,6 @@ class TaskHandoffApplicationService:
             target_package = self.package_binder.bind(target_envelope)
             if source_package.task.department_id == target_package.task.department_id:
                 raise TaskHandoffApplicationError("Handoff must cross department boundaries")
-            if target_package.task.owner_ref == trusted.principal.employee_id:
-                raise TaskHandoffApplicationError("A department cannot hand work to itself")
             if not self.evidence_verifier.verify_evidence_refs(
                 evidence_refs, source_task_id=source_task_id, scope=source_scope,
             ):

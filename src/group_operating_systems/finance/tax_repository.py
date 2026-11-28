@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json,sqlite3
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
 from .tax import TaxRuleEvidence,TaxRuleStatus
 
 

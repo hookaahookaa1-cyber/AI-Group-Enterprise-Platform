@@ -14,6 +14,7 @@ class AuthorizedPlatformCommandService:
     EVENT_PUBLISH_PERMISSION = "platform.event.publish"
     SCHEDULE_MANAGE_PERMISSION = "platform.schedule.manage"
     DEAD_LETTER_READ_PERMISSION = "platform.dead_letter.read"
+    SCHEDULE_AUDIT_READ_PERMISSION = "platform.schedule.audit.read"
 
     def __init__(self, runtime, request_guard, access_controller, *, clock=None):
         if runtime is None or request_guard is None or access_controller is None:
@@ -64,6 +65,21 @@ class AuthorizedPlatformCommandService:
                 schedule_id, business_id, enabled, actor_id=actor_id,
                 reason_code=reason_code, idempotency_key=idempotency_key,
                 occurred_at=self.clock(),
+            )
+
+    def list_schedule_control_history(self, request, schedule_id: str, business_id: str, *, limit: int = 50):
+        """Read bounded schedule-control metadata after exact-Business authorization."""
+        if not isinstance(schedule_id, str) or not schedule_id.strip():
+            raise ValueError("schedule_id is required")
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 100:
+            raise ValueError("schedule control history limit must be between 1 and 100")
+        with self.request_guard.bind(request) as context:
+            actor_id=context.principal.employee_id
+            self.access.require(actor_id,self.SCHEDULE_AUDIT_READ_PERMISSION,business_id)
+            return self.runtime.scheduler.list_control_actions(
+                schedule_id, business_id, limit=limit,
             )
 
     def list_dead_letters(self, request, business_id: str, *, limit: int = 100):

@@ -122,17 +122,20 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             self.contracts.attach(second)
 
     def test_additive_migration_adds_idempotency_column_to_legacy_contract_table(self):
-        self.connection.execute(
+        legacy_connection = sqlite3.connect(":memory:")
+        legacy_tasks = SQLiteTaskRepository(legacy_connection)
+        legacy_connection.execute(
             "CREATE TABLE group_task_execution_contracts "
             "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, contract_json TEXT NOT NULL)"
         )
-        SQLiteTaskExecutionContractRepository(self.connection, self.task_repository)
+        SQLiteTaskExecutionContractRepository(legacy_connection, legacy_tasks)
         columns = {
-            row[1] for row in self.connection.execute(
+            row[1] for row in legacy_connection.execute(
                 "PRAGMA table_info(group_task_execution_contracts)"
             ).fetchall()
         }
         self.assertIn("idempotency_key", columns)
+        legacy_connection.close()
 
     def test_unsupported_schema_version_fails_closed(self):
         self.task_repository.create(self.task)

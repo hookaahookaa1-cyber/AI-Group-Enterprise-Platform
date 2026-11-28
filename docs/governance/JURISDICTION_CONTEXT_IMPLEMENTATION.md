@@ -41,3 +41,8 @@ The current source inventory is maintained in `docs/governance/EGYPT_LEGAL_TAX_S
 
 
 D06 invoice records also carry the context and default to EG; invoice tax calculation and Owner approval are gated on completed cross-border determination. The tax evidence and invoice record must agree on jurisdiction, entity and effective date.
+
+
+## Durable persistence requirement
+
+The shared context is stored as a versioned JSON-safe object in the SQLite reference repositories for each covered domain. Legacy records without the field are read as Egypt-default context. Repository deserialization restores the full country list, cross-border connection, evidence, review state and Owner approval references; pending status must not be lost on read/retry.

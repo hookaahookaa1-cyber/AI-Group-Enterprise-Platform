@@ -196,6 +196,7 @@ class SQLiteFinanceRepository:
             and existing.created_by == record.created_by
             and existing.category == record.category
             and existing.cost_center_ref == record.cost_center_ref
+            and existing.jurisdiction_context == record.jurisdiction_context
         )
         if not immutable:
             raise FinanceOwnershipChangeRejected("Finance scope and original financial terms are immutable")

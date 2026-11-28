@@ -1089,3 +1089,11 @@ Latest mobile communications increment: secure Telegram Owner command gateway me
 - Audit work must reconcile source responsibilities, the shared platform and AD-001..AD-073 with actual repository code/tests. Do not treat reference delivery or design approval as production operation.
 - Phase 6 / TIA resumption work is paused except for security, data-integrity, auditability, build/test reliability and audit-traceability corrections.
 - Resume requires the explicit enterprise readiness gate in the audit document and Owner acceptance. No automatic phase transition is implied.
+
+
+## Departmental operating specification progress — 2026-11-28
+
+- First-pass Department Operating Specifications have been drafted for all nine central departments under `docs/organization/departments/` (D01–D09). They preserve the approved organizational structure and distinguish department responsibilities from actual technical implementation.
+- Repository evidence reviews were included for D01 Operations, D02 Technology, D03 AI Research, D04 Knowledge, D05 Legal/Governance, D06 Finance and D09 HR. D07 Strategy and D08 Marketing were checked against the current repository tree; no dedicated department operating modules were identified in the inspected paths.
+- These documents are draft specifications only. They do not close Group Operating Systems, Phase 6 or the enterprise readiness gate. Current CI evidence and operational integration must be verified separately.
+- TIA feature expansion and Phase 6 resumption remain paused under the Owner-directed enterprise capability audit hold.

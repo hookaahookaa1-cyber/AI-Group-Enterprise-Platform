@@ -140,8 +140,8 @@ class Adapter:
         self.error = error
         self.calls = []
 
-    async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
-        self.calls.append((dict(payload), scope, correlation_id, idempotency_key))
+    async def invoke(self, payload, *, scope, correlation_id, idempotency_key, execution_context):
+        self.calls.append((dict(payload), scope, correlation_id, idempotency_key, execution_context))
         if self.error:
             raise self.error
         return GroupToolCallResult(

@@ -175,6 +175,7 @@ class ToolBroker:
         capability_authorizer: ToolCapabilityAuthorizer | None = None,
         approval_verifier: ToolApprovalVerifier | None = None,
         audit_sink: ToolAuditSink | None = None,
+        secret_gateway: TIASecretGateway | None = None,
     ) -> None:
         if capability_authorizer is None:
             raise ValueError("A per-call Foundation capability authorizer is required")
@@ -185,6 +186,14 @@ class ToolBroker:
         self.capability_authorizer = capability_authorizer
         self.approval_verifier = approval_verifier
         self.audit_sink = audit_sink
+        self.secret_gateway = secret_gateway
+        for registered_tool_id, registered_spec in registry._specs.items():
+            if registered_spec.secret_alias is not None:
+                registered_adapter = self.adapters.get(registered_tool_id)
+                if registered_adapter is None or not callable(getattr(registered_adapter, "invoke_with_secret", None)):
+                    raise ValueError("Secret-aware tools require a dedicated trusted adapter")
+                if secret_gateway is None:
+                    raise ValueError("Secret-aware tools require a Foundation-gated secret gateway")
 
     async def invoke(
         self,

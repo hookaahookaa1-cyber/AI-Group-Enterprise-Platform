@@ -4,7 +4,7 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-from group_foundation.models import Scope
+from group_foundation.models import AssignmentStatus, Scope
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.workforce.agent_models import (
@@ -30,6 +30,10 @@ from group_operating_systems.workforce.agent_service import (
     AgentCapabilityProfileService,
     AgentCapabilityProfileServiceError,
 )
+from group_operating_systems.tasks import TaskExecutionEnvelope, TaskRecord
+from group_operating_systems.tasks.lifecycle_application import TaskLifecycleApplicationService
+from group_operating_systems.tasks.sqlite_execution_contracts import SQLiteTaskExecutionContractRepository
+from group_operating_systems.tasks.sqlite_repository import SQLiteTaskRepository
 from group_operating_systems.workforce.assignment import (
     CompositeWorkforceAssigneeVerifier,
     WorkforceAssigneeRoutingError,
@@ -441,6 +445,119 @@ class AgentCapabilityRegistryTests(unittest.TestCase):
             service.get_profile(
                 trusted_context(), "EMP-AGENT-007", purpose="capability_review",
             )
+
+    def test_agent_capability_resolver_integrates_with_task_lifecycle_transaction(self):
+        task_repository = SQLiteTaskRepository(self.connection)
+        contract_repository = SQLiteTaskExecutionContractRepository(self.connection, task_repository)
+        scope = Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001")
+        task_record = TaskRecord(
+            task_id="TASK-AGENT-LIFECYCLE",
+            scope=scope,
+            title="Market research",
+            created_by="EMP-OWNER",
+        )
+        envelope = TaskExecutionEnvelope(
+            task_id="TASK-AGENT-LIFECYCLE",
+            task_type="market_research",
+            task_type_version="1.0.0",
+            scope=scope,
+            requester_ref="principal:owner",
+            accountable_owner_ref="EMP-AGENT-007",
+            objective="Prepare a market overview",
+            priority="normal",
+            input_contract_ref="Market.Input@1.0.0",
+            inputs={"market": "Egypt"},
+            required_competencies=("market_analysis",),
+            required_capabilities=("market_research",),
+            required_permission_refs=("task.create",),
+            allowed_tool_refs=("research.search@1.0.0",),
+            workflow_ref="market-research@1.0.0",
+            output_contract_ref="Market.Output@1.0.0",
+            acceptance_criteria=("Cite primary sources",),
+            idempotency_key="idem:TASK-AGENT-LIFECYCLE",
+            correlation_id="corr:TASK-AGENT-LIFECYCLE",
+            created_at=NOW_ISO,
+            updated_at=NOW_ISO,
+        )
+        task_repository.create(task_record)
+        contract_repository.attach(envelope)
+        self.connection.commit()
+
+        agent_verifier = AgentCapabilityAssigneeVerifier(
+            principal_resolver=PrincipalResolver(),
+            assignment_verifier=ActiveAssignmentVerifier(),
+            profile_repository=self.repository,
+            profile_access_authorizer=MatchAccessAuthorizer(),
+            matching_engine=AgentCapabilityMatchingEngine(),
+            audit_sink=MatchAudit(),
+            clock=lambda: NOW,
+        )
+
+        class HumanVerifier:
+            connection = self.connection
+
+            def resolve_eligible_assignee(self, assignee_ref, *, package, scope, task_id):
+                raise AssertionError("AI-agent principal must not use human HR profile")
+
+            def release_capacity(self, task_id):
+                return None
+
+        class KindResolver:
+            def resolve_kind(self, principal_ref):
+                return "ai_agent" if principal_ref == "principal:agent-007" else "human"
+
+        class ApprovalVerifier:
+            def verify_pending_request(self, approval_request_id, *, task_id, scope):
+                return True
+
+            def verify_approved_request(self, approval_request_id, *, task_id, scope):
+                return True
+
+        class TaskAudit:
+            def record_task_transition(self, **event):
+                return None
+
+        class PackageBinder:
+            def bind(self, execution_envelope):
+                return SimpleNamespace(task=task_definition())
+
+        router = CompositeWorkforceAssigneeVerifier(
+            principal_kind_resolver=KindResolver(),
+            human_verifier=HumanVerifier(),
+            agent_verifier=agent_verifier,
+        )
+        service = TaskLifecycleApplicationService(
+            context_verifier=ContextVerifier(),
+            authorizer=Authorizer(),
+            package_binder=PackageBinder(),
+            task_repository=task_repository,
+            contract_repository=contract_repository,
+            approval_verifier=ApprovalVerifier(),
+            assignee_verifier=router,
+            audit_sink=TaskAudit(),
+            transaction_context=lambda: self.connection,
+            transition_permission_refs={
+                AssignmentStatus.ASSIGNED: "task.assign",
+                AssignmentStatus.ACCEPTED: "task.accept",
+                AssignmentStatus.IN_PROGRESS: "task.start",
+                AssignmentStatus.PENDING_REVIEW: "task.review",
+                AssignmentStatus.COMPLETED: "task.complete",
+            },
+            clock=lambda: NOW_ISO,
+        )
+        assigned = service.transition(
+            trusted_context(), task_record.task_id,
+            target=AssignmentStatus.ASSIGNED, expected_version=1,
+            assignee_ref="principal:agent-007",
+        )
+        self.assertEqual(assigned.assignee_id, "EMP-AGENT-007")
+        self.assertEqual(self.repository.active_task_count("EMP-AGENT-007", Scope("GROUP-001")), 1)
+        service.transition(trusted_context(), task_record.task_id, target=AssignmentStatus.ACCEPTED, expected_version=2)
+        service.transition(trusted_context(), task_record.task_id, target=AssignmentStatus.IN_PROGRESS, expected_version=3)
+        service.transition(trusted_context(), task_record.task_id, target=AssignmentStatus.PENDING_REVIEW, expected_version=4)
+        completed = service.transition(trusted_context(), task_record.task_id, target=AssignmentStatus.COMPLETED, expected_version=5)
+        self.assertEqual(completed.status, AssignmentStatus.COMPLETED)
+        self.assertEqual(self.repository.active_task_count("EMP-AGENT-007", Scope("GROUP-001")), 0)
 
     def test_composite_assignee_router_uses_foundation_principal_kind(self):
         calls = []

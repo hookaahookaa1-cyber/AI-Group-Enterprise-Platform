@@ -122,20 +122,41 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
         with self.assertRaises(TaskExecutionIdempotencyConflict):
             self.contracts.attach(second)
 
-    def test_additive_migration_adds_idempotency_column_to_legacy_contract_table(self):
+    def test_additive_migration_adds_and_backfills_idempotency_column(self):
         legacy_connection = sqlite3.connect(":memory:")
         legacy_tasks = SQLiteTaskRepository(legacy_connection)
         legacy_connection.execute(
             "CREATE TABLE group_task_execution_contracts "
             "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, contract_json TEXT NOT NULL)"
         )
-        SQLiteTaskExecutionContractRepository(legacy_connection, legacy_tasks)
+        legacy_record = json.loads(self.contracts._serialize(envelope()))
+        legacy_connection.execute(
+            "INSERT INTO group_task_execution_contracts (task_id, schema_version, contract_json) "
+            "VALUES (?, 1, ?)",
+            ("TASK-DB-001", json.dumps(legacy_record)),
+        )
+        legacy_contracts = SQLiteTaskExecutionContractRepository(legacy_connection, legacy_tasks)
         columns = {
             row[1] for row in legacy_connection.execute(
                 "PRAGMA table_info(group_task_execution_contracts)"
             ).fetchall()
         }
         self.assertIn("idempotency_key", columns)
+        migrated_key = legacy_connection.execute(
+            "SELECT idempotency_key FROM group_task_execution_contracts WHERE task_id = ?",
+            ("TASK-DB-001",),
+        ).fetchone()[0]
+        self.assertEqual(migrated_key, "idem:TASK-DB-001")
+
+        second_task = TaskRecord(
+            task_id="TASK-DB-002",
+            scope=self.scope,
+            title="Duplicate idempotency",
+            created_by="EMP-005",
+        )
+        legacy_tasks.create(second_task)
+        with self.assertRaises(TaskExecutionIdempotencyConflict):
+            legacy_contracts.attach(replace(envelope(), task_id="TASK-DB-002"))
         legacy_connection.close()
 
     def test_schema_v1_contracts_without_competencies_remain_readable(self):

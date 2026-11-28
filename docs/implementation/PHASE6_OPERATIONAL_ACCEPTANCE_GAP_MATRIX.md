@@ -435,3 +435,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - End-to-end acceptance proves a valid Foundation-authenticated session can call the actual D01 service-catalog adapter and a subsequently revoked session is denied before adapter/ledger execution.
 - Combined D01–D09 acceptance [46200888843](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46200888843): **390/390 passed**.
 - Test credential verifier and in-memory registry only. Production OIDC configuration, session-store deployment, approved permissions/grants, durable production audit and live identity operations remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Group Tool audit persistence — reference acceptance (2026-11-29)
+- PR #369 merged: [metadata-only SQLite Group Tool audit sink](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/369).
+- Broker attempts can now be written to an append-only SQLite audit table with actor, task, correlation, exact scope, tool ref, idempotency key, payload digest, outcome, approval ref and timestamp. No raw tool payload, credential or exception message is persisted.
+- Combined D01–D09 acceptance [46201083450](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201083450): **390/390 passed**.
+- This is a local reference sink, not production immutable audit. Production retention, tamper-evidence, external archival, authorized audit read, monitoring and deployment remain open. Phase 6 remains incomplete; TIA remains paused.

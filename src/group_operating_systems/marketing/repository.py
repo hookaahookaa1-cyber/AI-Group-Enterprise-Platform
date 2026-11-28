@@ -8,6 +8,7 @@ from group_foundation.models import Scope
 from .models import (
     BrandProfile,MarketingStatus,ProductMarketingBrief,CreativeAssetRecord,AssetRightsStatus,
     CampaignPlan,CampaignChannel,MarketplaceListing,ListingStatus,
+    CampaignPerformanceSnapshot,MarketingLeadRecord,LeadStatus,
 )
 
 
@@ -18,15 +19,17 @@ class MarketingRecordConflict(MarketingRepositoryError): pass
 
 class SQLiteMarketingRepository:
     _MODELS={"brand":BrandProfile,"product_brief":ProductMarketingBrief,"asset":CreativeAssetRecord,
-        "campaign":CampaignPlan,"listing":MarketplaceListing}
+        "campaign":CampaignPlan,"listing":MarketplaceListing,"performance":CampaignPerformanceSnapshot,"lead":MarketingLeadRecord}
     _KEYS={"brand":"brand_id","product_brief":"product_brief_id","asset":"asset_id",
-        "campaign":"campaign_id","listing":"listing_id"}
+        "campaign":"campaign_id","listing":"listing_id","performance":"snapshot_id","lead":"lead_id"}
     _IMMUTABLE={
         "brand":("scope","name","positioning","target_audience","tone_of_voice","approved_claims","brand_guideline_ref","created_by","created_at"),
         "product_brief":("scope","brand_id","product_ref","product_name","category","description","attributes","claim_evidence_refs","source_refs","prepared_by","created_at"),
         "asset":("scope","brand_id","product_brief_id","asset_type","creative_prompt","source_refs","rights_evidence_refs","created_by","created_at"),
         "campaign":("scope","brand_id","objective","audience","channel","planned_start","planned_end","budget_amount","currency","approved_budget_ref","content_asset_refs","created_by","created_at"),
         "listing":("scope","platform","brand_id","product_brief_id","title","description","category","price","currency","asset_refs","claim_evidence_refs","prepared_by","created_at","publication_mode"),
+        "performance":("scope","campaign_id","period_start","period_end","impressions","clicks","leads","conversions","spend","currency","source_evidence_refs","recorded_at","snapshot_id"),
+        "lead":("scope","source_channel","source_ref","contact_ref","consent_basis","consent_evidence_ref","product_interest_ref","assigned_owner_ref","captured_at"),
     }
 
     def __init__(self,connection:sqlite3.Connection):
@@ -59,14 +62,15 @@ class SQLiteMarketingRepository:
             "asset":{"status":MarketingStatus,"rights_status":AssetRightsStatus},
             "campaign":{"status":MarketingStatus,"channel":CampaignChannel},
             "listing":{"status":ListingStatus},
+            "performance":{}, "lead":{"status":LeadStatus},
         }[record_type]
         for key,enum_type in enum_fields.items(): d[key]=enum_type(d[key])
         decimal_fields={"brand":(),"product_brief":(),"asset":(),"campaign":("budget_amount",),
-            "listing":("price",)}[record_type]
+            "listing":("price",),"performance":("spend",),"lead":()}[record_type]
         for key in decimal_fields: d[key]=Decimal(d[key])
         tuple_fields={"brand":("approved_claims",),"product_brief":("attributes","claim_evidence_refs","source_refs"),
             "asset":("source_refs","rights_evidence_refs"),"campaign":("content_asset_refs",),
-            "listing":("asset_refs","claim_evidence_refs")}[record_type]
+            "listing":("asset_refs","claim_evidence_refs"),"performance":("source_evidence_refs",),"lead":()}[record_type]
         for key in tuple_fields:
             d[key]=tuple(tuple(x) if isinstance(x,list) else x for x in d.get(key,[]))
         return cls._MODELS[record_type](**d)
@@ -77,13 +81,17 @@ class SQLiteMarketingRepository:
         if record.version!=1: raise ValueError("New Marketing records start at version 1")
         if record_type=="listing":
             if record.status!=ListingStatus.DRAFT: raise ValueError("New listings must start as Draft")
+        elif record_type=="performance":
+            if record.version!=1: raise ValueError("New performance snapshots start at version 1")
+        elif record_type=="lead":
+            if record.status!=LeadStatus.NEW: raise ValueError("New leads must start as New")
         elif record.status!=MarketingStatus.DRAFT:
             raise ValueError("New Marketing records must start as Draft")
         key=getattr(record,self._KEYS[record_type])
         try:
             self.connection.execute("INSERT INTO group_marketing_records VALUES (?,?,?,?,?,?,?,?)",
                 (record_type,key,record.scope.group_id,record.scope.company_id,record.scope.business_id,
-                 record.status.value,record.version,self._serialize(record)))
+                 (record.status.value if record_type!="performance" else "recorded"),record.version,self._serialize(record)))
         except sqlite3.IntegrityError as exc: raise MarketingRecordConflict(key) from exc
         return record
 

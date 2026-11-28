@@ -144,6 +144,7 @@ class PlatformRuntimeTests(unittest.TestCase):
             self.assertTrue(reopened_runtime.inbox.was_processed("recovery-test",event.event_id))
             self.assertEqual(reopened.execute("SELECT COUNT(*) FROM handled").fetchone()[0],1)
             self.assertTrue(reopened_runtime.check_health().snapshot.ready)
+            self.assertEqual(reopened_runtime.worker_heartbeat.snapshot().completed_runs,1)
             reopened.close()
 
 if __name__=="__main__": unittest.main()

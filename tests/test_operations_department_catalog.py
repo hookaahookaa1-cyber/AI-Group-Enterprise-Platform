@@ -22,7 +22,7 @@ class OperationsDepartmentCatalogTests(unittest.TestCase):
         self.assertEqual(len(TASKS), 4)
         self.assertEqual(len(PROMPTS), 4)
         self.assertEqual(len(EVALUATIONS), 4)
-        self.assertEqual(len(TOOLS), 17)
+        self.assertEqual(len(TOOLS), 18)
         self.assertEqual(catalog.get_task("OPS-TASK-001", "1.0.0").department_id, DEPARTMENT_ID)
         self.assertEqual(catalog.get_task("OPS-TASK-004", "1.0.0").task_type, "sla_monitoring_and_escalation")
 
@@ -70,6 +70,14 @@ class OperationsDepartmentCatalogTests(unittest.TestCase):
                 tools=TOOLS,
                 evaluations=EVALUATIONS,
             )
+
+    def test_every_operations_task_can_submit_evidence_backed_output(self):
+        output_tool = "ops.task.submit_output@1.0.0"
+        for task in TASKS:
+            self.assertIn("task.output.submit", task.required_capabilities)
+            self.assertIn("group.task.output.submit", task.required_permission_refs)
+            self.assertIn(output_tool, task.allowed_tool_refs)
+            self.assertEqual(task.reviewer_ref, task.owner_ref)
 
     def test_all_execution_contract_references_are_explicitly_versioned(self):
         for service in SERVICES:

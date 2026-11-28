@@ -15,6 +15,7 @@ from ai_group_platform.events import SQLiteEventOutbox
 from ai_group_platform.inbox import SQLiteConsumerInbox
 from ai_group_platform.publisher import ContractAwarePublisher
 from ai_group_platform.scheduler import RecurringScheduler
+from ai_group_platform.schedule_store import RecurringSchedule
 from ai_group_platform.worker import EventWorker
 from group_foundation.models import Scope
 
@@ -38,6 +39,22 @@ class SLAScanReferenceRuntime:
     inbox: SQLiteConsumerInbox
     publisher: ContractAwarePublisher
     scope: Scope
+
+    def register_schedule(self, schedule: RecurringSchedule) -> None:
+        """Persist a matching SLA scan schedule disabled pending explicit activation."""
+        if not isinstance(schedule, RecurringSchedule):
+            raise TypeError("RecurringSchedule is required")
+        payload = dict(schedule.payload)
+        expected = {
+            "group_id": self.scope.group_id,
+            "company_id": self.scope.company_id or "",
+            "business_id": self.scope.business_id,
+        }
+        if schedule.event_type != SLA_SCAN_EVENT or schedule.business_id != self.scope.business_id:
+            raise ValueError("SLA schedule must target this exact Business and event contract")
+        if any(payload.get(key) != value for key, value in expected.items()):
+            raise ValueError("SLA schedule payload does not match the runtime scope")
+        self.scheduler.create(schedule, enabled=False)
 
 
 def build_sla_scan_reference_runtime(

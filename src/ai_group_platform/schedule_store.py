@@ -46,7 +46,7 @@ class DueSchedule:
 class RecurringScheduleStorePort(Protocol):
     """Schedule repository contract; transaction coordination is external."""
 
-    def create(self, schedule: RecurringSchedule, *, created_at: datetime) -> None: ...
+    def create(self, schedule: RecurringSchedule, *, created_at: datetime, enabled: bool = True) -> None: ...
     def set_enabled(self, schedule_id: str, enabled: bool) -> bool: ...
     def list_due(self, *, now: datetime, limit: int) -> list[DueSchedule]: ...
     def update_next_run(self, schedule_id: str, next_run_at: datetime) -> None: ...
@@ -77,17 +77,20 @@ class SQLiteRecurringScheduleStore:
             raise ValueError("schedule timestamps must be timezone-aware")
         return value.astimezone(timezone.utc).isoformat(timespec="microseconds")
 
-    def create(self, schedule: RecurringSchedule, *, created_at: datetime) -> None:
+    def create(self, schedule: RecurringSchedule, *, created_at: datetime, enabled: bool = True) -> None:
+        if not isinstance(enabled, bool):
+            raise ValueError("enabled must be boolean")
         payload_json = json.dumps(
             dict(schedule.payload), sort_keys=True, separators=(",", ":"), allow_nan=False
         )
         self.db.execute(
             "INSERT INTO platform_recurring_schedules(schedule_id,business_id,event_type,"
             "payload_json,correlation_id,schema_version,interval_seconds,next_run_at,"
-            "misfire_policy,enabled,created_at) VALUES(?,?,?,?,?,?,?,?,?,1,?)",
+            "misfire_policy,enabled,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
             (schedule.schedule_id, schedule.business_id, schedule.event_type, payload_json,
              schedule.correlation_id, schedule.schema_version, schedule.interval_seconds,
-             self._iso(schedule.next_run_at), schedule.misfire_policy.value, self._iso(created_at)),
+             self._iso(schedule.next_run_at), schedule.misfire_policy.value,
+             1 if enabled else 0, self._iso(created_at)),
         )
         self.db.commit()
 

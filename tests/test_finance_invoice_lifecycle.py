@@ -9,6 +9,7 @@ from group_operating_systems.finance.invoicing import (
 )
 from group_operating_systems.finance.invoice_repository import SQLiteInvoiceRepository,InvoiceRecordConflict
 from group_operating_systems.finance.invoice_service import InvoiceApplicationService,InvoiceServiceError
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 
 
 def _actor(employee,principal):
@@ -136,13 +137,69 @@ class FinanceInvoiceAcceptanceTests(unittest.TestCase):
         self.assertEqual(self.repo.get_invoice("INV-001").status,InvoiceStatus.SETTLED)
 
     def test_invoice_requires_verified_legal_entity_and_active_jurisdiction_rule(self):
-        invalid=InvoiceRecord("INV-002",self.scope,"ENTITY-UNKNOWN","UNSET","CUSTOMER-001",
+        invalid=InvoiceRecord("INV-002",self.scope,"ENTITY-UNKNOWN","EG","CUSTOMER-001",
             "AR-2026-002",InvoiceKind.RECEIVABLE,"2026-11-28","2026-12-28","USD",
             (InvoiceLine("LINE-1","Service",Decimal("1"),Decimal("50"),
                 "ACCOUNT-REVENUE","UNKNOWN"),),
             "fixture://invoice/source/002","EMP-FIN","2026-11-28T10:00:00Z")
         with self.assertRaises(InvoiceServiceError):
             self.service.create_draft(_actor("EMP-FIN","p-fin"),invalid,correlation_id="i15")
+
+    def test_pending_cross_border_context_blocks_tax_calculation(self):
+        pending = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "SA"),
+            connection_type="cross-border service delivery",
+            evidence_refs=("contract:CTR-XB",),
+        )
+        invoice = InvoiceRecord(
+            "INV-XB", self.scope, "ENTITY-001", "EG", "CUSTOMER-001", "AR-XB-001",
+            InvoiceKind.RECEIVABLE, "2026-11-28", "2026-12-28", "EGP",
+            (InvoiceLine("LINE-XB", "Service", Decimal("1"), Decimal("100"),
+                "ACCOUNT-REVENUE", "STANDARD"),),
+            "fixture://invoice/source/xb", "EMP-FIN", "2026-11-28T10:00:00Z",
+            jurisdiction_context=pending,
+        )
+        self.service.create_draft(_actor("EMP-FIN", "p-fin"), invoice, correlation_id="xb1")
+        with self.assertRaisesRegex(InvoiceServiceError, "Cross-border jurisdiction review"):
+            self.service.calculate_tax(_actor("EMP-FIN", "p-fin"), "INV-XB",
+                tax_rule_ref="TAX-RULE-ACTIVE", correlation_id="xb2")
+
+    def test_invoice_context_is_persisted_and_immutable(self):
+        pending = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "AE"),
+            connection_type="goods movement",
+            evidence_refs=("shipping:SHIP-1",),
+        )
+        invoice = InvoiceRecord(
+            "INV-XB-2", self.scope, "ENTITY-001", "AE", "CUSTOMER-001", "AR-XB-002",
+            InvoiceKind.RECEIVABLE, "2026-11-28", "2026-12-28", "AED",
+            (InvoiceLine("LINE-XB-2", "Goods", Decimal("1"), Decimal("100"),
+                "ACCOUNT-REVENUE", "STANDARD"),),
+            "fixture://invoice/source/xb2", "EMP-FIN", "2026-11-28T10:00:00Z",
+            jurisdiction_context=pending,
+        )
+        self.repo.create_invoice(invoice)
+        restored = self.repo.get_invoice("INV-XB-2")
+        self.assertEqual(restored.jurisdiction_context, pending)
+        determined = ActivityJurisdictionContext.cross_border_determined(
+            country_codes=("EG", "AE"), connection_type="goods movement",
+            evidence_refs=("shipping:SHIP-1",), reviewed_by="EMP-LEGAL",
+            determination_ref="DET-XB-2", owner_approval_ref="APR-XB-2",
+        )
+        from dataclasses import replace
+        changed = replace(restored, jurisdiction_context=determined, version=2)
+        with self.assertRaises(InvoiceRecordConflict):
+            self.repo.save_invoice(changed, expected_version=1)
+
+    def test_invoice_country_must_be_in_activity_context(self):
+        with self.assertRaises(JurisdictionContextError):
+            self.draft().__class__(
+                "INV-INVALID", self.scope, "ENTITY-001", "SA", "CUSTOMER-001", "AR-INVALID",
+                InvoiceKind.RECEIVABLE, "2026-11-28", "2026-12-28", "SAR",
+                (InvoiceLine("LINE-INVALID", "Service", Decimal("1"), Decimal("50"),
+                    "ACCOUNT-REVENUE", "STANDARD"),),
+                "fixture://invoice/source/invalid", "EMP-FIN", "2026-11-28T10:00:00Z",
+            )
 
 
 if __name__=="__main__":

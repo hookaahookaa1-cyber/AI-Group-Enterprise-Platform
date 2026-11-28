@@ -4,6 +4,7 @@ from dataclasses import replace
 from decimal import Decimal
 from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
+from group_operating_systems.jurisdiction import JurisdictionContextError
 from .invoicing import InvoiceRecord,InvoiceStatus,SettlementRecord,SettlementStatus
 from .invoice_repository import SQLiteInvoiceRepository
 
@@ -65,6 +66,10 @@ class InvoiceApplicationService:
         self._authorize(trusted,"invoice.tax.calculate",invoice.scope)
         if invoice.status!=InvoiceStatus.DRAFT:
             raise InvoiceServiceError("Tax may be calculated only for a Draft invoice")
+        try:
+            invoice.jurisdiction_context.require_determined()
+        except JurisdictionContextError as exc:
+            raise InvoiceServiceError("Cross-border jurisdiction review must be completed before tax calculation") from exc
         if not self.tax_rule_verifier.is_active_rule(tax_rule_ref,
             jurisdiction_code=invoice.jurisdiction_code,legal_entity_ref=invoice.legal_entity_ref,
             tax_date=invoice.issue_date,scope=invoice.scope):

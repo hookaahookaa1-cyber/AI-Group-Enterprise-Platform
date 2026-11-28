@@ -1,9 +1,10 @@
 """Accounts payable/receivable invoice and settlement evidence records."""
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 
 
 class InvoiceKind(StrEnum):
@@ -75,6 +76,7 @@ class InvoiceRecord:
     journal_ref:str|None=None
     settled_amount:Decimal=Decimal("0")
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("invoice_id","legal_entity_ref","jurisdiction_code","counterparty_ref",
@@ -82,6 +84,10 @@ class InvoiceRecord:
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext):
+            raise ValueError("Invoice activity jurisdiction context is required")
+        if not self.jurisdiction_context.allows_jurisdiction(self.jurisdiction_code):
+            raise JurisdictionContextError("Invoice jurisdiction must be included in its explicit activity context")
         object.__setattr__(self,"kind",InvoiceKind(self.kind))
         object.__setattr__(self,"status",InvoiceStatus(self.status))
         if len(self.currency)!=3 or self.currency.upper()!=self.currency or not self.currency.isalpha():

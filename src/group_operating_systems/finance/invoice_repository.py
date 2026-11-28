@@ -6,6 +6,7 @@ from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
 from .invoicing import InvoiceRecord,InvoiceLine,InvoiceKind,InvoiceStatus,SettlementRecord,SettlementStatus
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
 
 
 class InvoiceRepositoryError(RuntimeError): pass
@@ -39,6 +40,11 @@ class SQLiteInvoiceRepository:
             if isinstance(value,Scope): value=cls._scope(value)
             elif isinstance(value,StrEnum): value=value.value
             elif isinstance(value,Decimal): value=str(value)
+            elif isinstance(value,ActivityJurisdictionContext):
+                value={"cross_border":value.cross_border,"country_codes":list(value.country_codes),
+                    "connection_type":value.connection_type,"evidence_refs":list(value.evidence_refs),
+                    "review_status":value.review_status.value,"reviewed_by":value.reviewed_by,
+                    "determination_ref":value.determination_ref,"owner_approval_ref":value.owner_approval_ref}
             elif isinstance(value,tuple): value=[{k:(str(getattr(x,k)) if isinstance(getattr(x,k),Decimal) else getattr(x,k)) for k in ("line_id","description","quantity","unit_price","revenue_expense_account_ref","tax_code")} for x in value]
             d[f.name]=value
         return json.dumps(d,sort_keys=True,separators=(",",":"))
@@ -62,6 +68,13 @@ class SQLiteInvoiceRepository:
     def _invoice_from(cls,raw):
         d=json.loads(raw); d["scope"]=cls._scope_from(d["scope"])
         d["kind"]=InvoiceKind(d["kind"]); d["status"]=InvoiceStatus(d["status"])
+        if "jurisdiction_context" in d:
+            jc=d["jurisdiction_context"]
+            d["jurisdiction_context"]=ActivityJurisdictionContext(
+                cross_border=jc["cross_border"],country_codes=tuple(jc["country_codes"]),
+                connection_type=jc.get("connection_type"),evidence_refs=tuple(jc.get("evidence_refs",())),
+                review_status=CrossBorderReviewStatus(jc["review_status"]),reviewed_by=jc.get("reviewed_by"),
+                determination_ref=jc.get("determination_ref"),owner_approval_ref=jc.get("owner_approval_ref"))
         d["lines"]=tuple(InvoiceLine(**{**x,"quantity":Decimal(x["quantity"]),"unit_price":Decimal(x["unit_price"])}) for x in d["lines"])
         for key in ("tax_amount","settled_amount"):
             if d.get(key) is not None: d[key]=Decimal(d[key])
@@ -97,7 +110,7 @@ class SQLiteInvoiceRepository:
 
     def save_invoice(self,record,*,expected_version):
         prior=self.get_invoice(record.invoice_id)
-        immutable=("scope","legal_entity_ref","jurisdiction_code","counterparty_ref","invoice_number","kind",
+        immutable=("scope","legal_entity_ref","jurisdiction_code","jurisdiction_context","counterparty_ref","invoice_number","kind",
             "issue_date","due_date","currency","lines","source_document_ref","prepared_by","created_at")
         if any(getattr(prior,k)!=getattr(record,k) for k in immutable):
             raise InvoiceRecordConflict("Invoice identity, scope, source and original lines are immutable")

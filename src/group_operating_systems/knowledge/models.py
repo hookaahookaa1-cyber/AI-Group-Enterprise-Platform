@@ -8,9 +8,17 @@ from enum import StrEnum
 from group_foundation.models import Scope
 
 
+class KnowledgeClassification(StrEnum):
+    PUBLIC = "public"
+    INTERNAL = "internal"
+    CONFIDENTIAL = "confidential"
+    RESTRICTED = "restricted"
+
+
 class KnowledgeStatus(StrEnum):
     DRAFT = "draft"
     REVIEWED = "reviewed"
+    PUBLISHED = "published"
     SUPERSEDED = "superseded"
     ARCHIVED = "archived"
 
@@ -43,6 +51,12 @@ class KnowledgeRecord:
     reviewed_by: str | None = None
     reviewed_at: str | None = None
     replacement_record_id: str | None = None
+    classification: KnowledgeClassification = KnowledgeClassification.INTERNAL
+    audience_refs: tuple[str, ...] = field(default_factory=tuple)
+    document_refs: tuple[str, ...] = field(default_factory=tuple)
+    retention_until: str | None = None
+    approval_ref: str | None = None
+    published_at: str | None = None
     history: tuple[KnowledgeTransitionRecord, ...] = field(default_factory=tuple)
 
     def __post_init__(self) -> None:
@@ -62,3 +76,14 @@ class KnowledgeRecord:
             raise ValueError("Evidence references must be unique")
         if len(set(self.source_refs)) != len(self.source_refs):
             raise ValueError("Source references must be unique")
+        for name in ("audience_refs", "document_refs"):
+            values=getattr(self,name)
+            if not isinstance(values,tuple) or any(not isinstance(v,str) or not v.strip() for v in values):
+                raise ValueError(f"{name} must be a tuple of non-empty strings")
+        object.__setattr__(self,"classification",KnowledgeClassification(self.classification))
+        if self.retention_until is not None and (not isinstance(self.retention_until,str) or not self.retention_until.strip()):
+            raise ValueError("retention_until must be non-empty when provided")
+        if self.status == KnowledgeStatus.PUBLISHED and not all((
+            self.reviewed_by,self.reviewed_at,self.approval_ref,self.published_at
+        )):
+            raise ValueError("Published knowledge requires independent review and Owner approval evidence")

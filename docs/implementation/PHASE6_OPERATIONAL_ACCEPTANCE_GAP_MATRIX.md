@@ -371,3 +371,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - A read-only history command requires the separate `platform.schedule.audit.read` permission and filters by both schedule ID and Business ID. Results are bounded and omit request digests/idempotency keys.
 - Combined D01–D09 acceptance [46198298446](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198298446): **337/337 passed**.
 - Remaining: Foundation permission catalogue/role/grant approval and live integration; production-grade audit storage, retention and tamper-resistance; external monitoring/alerting and production operations. Reference implementation only; TIA remains paused.
+
+
+## Exact-Business SLA schedule status inspection (2026-11-29)
+- PR #349 merged: [scoped schedule status inspection](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/349).
+- Added a metadata-only schedule status query protected by `platform.schedule.audit.read` and exact Business filtering. The result excludes event payload and is read-only.
+- Combined D01–D09 acceptance [46198447291](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46198447291): **339/339 passed**.
+- Remaining: provision and approve the read permission through Foundation; connect live identity and production persistence; complete supervisor/worker lifecycle, durable audit, monitoring and production recovery tests. No production schedule active; TIA remains paused.

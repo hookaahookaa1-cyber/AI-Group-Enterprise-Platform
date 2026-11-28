@@ -369,8 +369,22 @@ class SQLiteHandoffRepository:
         if record.version != expected_version + 1:
             raise ValueError("Updated handoff version must be exactly expected_version + 1")
         current = self.get(record.handoff_id)
-        if current.scope != record.scope or current.idempotency_key != record.idempotency_key:
-            raise HandoffRepositoryError("Handoff scope and idempotency key are immutable")
+        immutable_fields = (
+            "scope", "source_task_id", "target_task_id", "source_department_id",
+            "target_department_id", "target_service_id", "sender_principal_ref",
+            "sender_employee_id", "recipient_owner_ref", "evidence_refs",
+            "acceptance_criteria", "sla_due_at", "idempotency_key",
+            "correlation_id", "created_at",
+        )
+        if any(getattr(current, field) != getattr(record, field) for field in immutable_fields):
+            raise HandoffRepositoryError("Handoff identity, scope, ownership and evidence fields are immutable")
+        if (
+            len(record.history) != len(current.history) + 1
+            or record.history[:-1] != current.history
+            or record.history[-1].from_status != current.status
+            or record.history[-1].to_status != record.status
+        ):
+            raise HandoffRepositoryError("Handoff update must append exactly one valid transition")
         cursor = self._connection.execute(
             """
             UPDATE group_task_handoffs

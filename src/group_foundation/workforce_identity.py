@@ -10,7 +10,7 @@ from uuid import uuid4
 from typing import Callable
 
 from .errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
-from .models import IdentityStatus, PrincipalIdentity
+from .models import (AssignmentStatus, IdentityStatus, PrincipalIdentity, Scope)
 from .repository import AuditEvent, RegistryRepository
 
 
@@ -70,3 +70,75 @@ class IdentityLifecycleService:
                 reason=reason,
             ))
         return updated
+
+
+class FoundationActiveWorkforceAssignmentVerifier:
+    """Read-only active identity and role-assignment verifier over the Foundation registry.
+
+    This adapter is suitable for composition with workforce matching and role-queue
+    membership ports. It never provisions identities, assignments or permissions.
+    """
+
+    ACTIVE_ASSIGNMENT_STATUSES = frozenset({
+        AssignmentStatus.ASSIGNED,
+        AssignmentStatus.ACCEPTED,
+        AssignmentStatus.IN_PROGRESS,
+        AssignmentStatus.PENDING_REVIEW,
+        AssignmentStatus.PENDING_APPROVAL,
+    })
+
+    def __init__(self, repository) -> None:
+        if repository is None or not all(hasattr(repository, name) for name in (
+            "employees", "identities", "assignments", "roles", "groups",
+            "companies", "businesses",
+        )):
+            raise TypeError("A Foundation RegistryRepository is required")
+        self.repository = repository
+
+    @staticmethod
+    def _assignment_covers(assignment_scope: Scope, requested_scope: Scope) -> bool:
+        if assignment_scope.group_id != requested_scope.group_id:
+            return False
+        if assignment_scope.company_id is not None and assignment_scope.company_id != requested_scope.company_id:
+            return False
+        if assignment_scope.business_id is not None and assignment_scope.business_id != requested_scope.business_id:
+            return False
+        return True
+
+    def has_active_assignment(
+        self, employee_id: str, *, scope: Scope, allowed_role_ids: tuple[str, ...],
+    ) -> bool:
+        if not isinstance(employee_id, str) or not employee_id.strip():
+            return False
+        if not isinstance(scope, Scope) or not scope.group_id.strip() or not scope.business_id:
+            return False
+        if not isinstance(allowed_role_ids, tuple) or not allowed_role_ids:
+            return False
+        if any(not isinstance(role_id, str) or not role_id.strip() for role_id in allowed_role_ids):
+            return False
+        repository = self.repository
+        if employee_id not in repository.employees or scope.group_id not in repository.groups:
+            return False
+        if scope.company_id is not None:
+            company = repository.companies.get(scope.company_id)
+            if company is None or company.group_id != scope.group_id:
+                return False
+        business = repository.businesses.get(scope.business_id)
+        if business is None or business.group_id != scope.group_id:
+            return False
+        if scope.company_id is not None and business.company_id != scope.company_id:
+            return False
+        identities = [item for item in repository.identities.values()
+                      if item.employee_id == employee_id]
+        if len(identities) != 1 or IdentityStatus(identities[0].status) != IdentityStatus.ACTIVE:
+            return False
+        for assignment in repository.assignments.values():
+            if assignment.employee_id != employee_id:
+                continue
+            if AssignmentStatus(assignment.status) not in self.ACTIVE_ASSIGNMENT_STATUSES:
+                continue
+            if assignment.role_id not in allowed_role_ids or assignment.role_id not in repository.roles:
+                continue
+            if self._assignment_covers(assignment.scope, scope):
+                return True
+        return False

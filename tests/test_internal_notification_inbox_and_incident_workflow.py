@@ -10,7 +10,9 @@ from ai_group_platform.incident_workflow import IncidentApplicationService
 from ai_group_platform.internal_notifications import (
     FoundationRoleQueueMembershipAdapter, InternalNotificationService, NotificationStatus, SQLiteInternalNotificationInbox,
 )
-from group_foundation.models import Scope
+from group_foundation.models import (Assignment, AssignmentStatus, Business, Company, Employee, Group, IdentityStatus, JobRole, PrincipalIdentity, Scope)
+from group_foundation.repository import InMemoryRegistryRepository
+from group_foundation.workforce_identity import FoundationActiveWorkforceAssignmentVerifier
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.tasks.sla_incident_linkage import (
     SQLiteSLABreachIncidentInbox, SLABreachIncidentEventHandler,
@@ -250,6 +252,64 @@ class InternalNotificationAtomicRecoveryTests(unittest.TestCase):
                 "company_id":"COMP-001","business_id":"BUS-001","service_id":"OPS-SVC-001",
                 "priority":"high","evidence_refs":["evidence://verified/001"],"sla_version":2},
         )
+
+
+class FoundationActiveWorkforceAssignmentVerifierTests(unittest.TestCase):
+    def setUp(self):
+        self.repository = InMemoryRegistryRepository()
+        self.repository.add_group(Group("GROUP-001", "AI Group"))
+        self.repository.add_company(Company("COMP-001", "GROUP-001", "Operating Company"))
+        self.repository.add_business(Business("BUS-001", "GROUP-001", "COMP-001", "Operations"))
+        self.repository.add_employee(Employee("EMP-OPS", "Operations reviewer"))
+        self.repository.add_role(JobRole("ROLE-OPS-REVIEW", "Operations reviewer", None))
+        self.repository.add_identity(PrincipalIdentity(
+            "IDENTITY-OPS", "EMP-OPS", "human", IdentityStatus.ACTIVE,
+        ))
+        self.repository.add_assignment(Assignment(
+            "ASSIGN-OPS", "EMP-OPS", "ROLE-OPS-REVIEW",
+            Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001"),
+            AssignmentStatus.ASSIGNED,
+        ))
+        self.verifier = FoundationActiveWorkforceAssignmentVerifier(self.repository)
+        self.scope = Scope("GROUP-001", company_id="COMP-001", business_id="BUS-001")
+
+    def test_active_identity_and_exact_role_assignment_authorize_queue_membership(self):
+        self.assertTrue(self.verifier.has_active_assignment(
+            "EMP-OPS", scope=self.scope, allowed_role_ids=("ROLE-OPS-REVIEW",),
+        ))
+        self.assertFalse(self.verifier.has_active_assignment(
+            "EMP-OPS", scope=self.scope, allowed_role_ids=("ROLE-FINANCE",),
+        ))
+
+    def test_inactive_identity_and_nonactive_assignment_fail_closed(self):
+        self.repository.identities["IDENTITY-OPS"] = PrincipalIdentity(
+            "IDENTITY-OPS", "EMP-OPS", "human", IdentityStatus.SUSPENDED,
+        )
+        self.assertFalse(self.verifier.has_active_assignment(
+            "EMP-OPS", scope=self.scope, allowed_role_ids=("ROLE-OPS-REVIEW",),
+        ))
+        self.repository.identities["IDENTITY-OPS"] = PrincipalIdentity(
+            "IDENTITY-OPS", "EMP-OPS", "human", IdentityStatus.ACTIVE,
+        )
+        self.repository.assignments["ASSIGN-OPS"] = Assignment(
+            "ASSIGN-OPS", "EMP-OPS", "ROLE-OPS-REVIEW",
+            self.scope, AssignmentStatus.DRAFT,
+        )
+        self.assertFalse(self.verifier.has_active_assignment(
+            "EMP-OPS", scope=self.scope, allowed_role_ids=("ROLE-OPS-REVIEW",),
+        ))
+
+    def test_company_business_and_group_isolation_are_enforced(self):
+        other_scope = Scope("GROUP-001", company_id="COMP-OTHER", business_id="BUS-OTHER")
+        self.assertFalse(self.verifier.has_active_assignment(
+            "EMP-OPS", scope=other_scope, allowed_role_ids=("ROLE-OPS-REVIEW",),
+        ))
+        self.assertFalse(self.verifier.has_active_assignment(
+            "EMP-UNKNOWN", scope=self.scope, allowed_role_ids=("ROLE-OPS-REVIEW",),
+        ))
+        self.assertFalse(self.verifier.has_active_assignment(
+            "EMP-OPS", scope=self.scope, allowed_role_ids=(),
+        ))
 
 
 if __name__=="__main__": unittest.main()

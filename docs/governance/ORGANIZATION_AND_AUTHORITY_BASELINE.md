@@ -81,3 +81,31 @@ The workforce table above records the initial approved appointment plan. It does
 - All old decisions, tasks, messages and calls remain attributed to the principal who actually performed them. Current and historical assignment records must both be queryable.
 
 See `EMPLOYEE_IDENTITY_ROLE_ASSIGNMENT_AND_EXECUTIVE_SUCCESSION.md` for the detailed lifecycle and acceptance requirements.
+
+
+## 8. AI Agent Presentation & Human Talent Management
+
+The workforce model distinguishes AI agents from human employees. Both have stable identity records, but their profiles and management requirements are not identical.
+
+### 8.1 AI agents — stable agent, configurable presentation
+
+- An AI agent is selected and assigned to an organizational role as the same continuing agent. Its internal principal/agent identity, approved capabilities, memory/work history, task attribution and audit history remain stable when its presentation changes.
+- The Owner may configure the agent's display name, preferred form of address, synthetic voice, language, dialect, speaking style and professional communication persona without creating a replacement agent.
+- Presentation changes do not change the underlying model, tools, technical capabilities, permissions, organizational assignment or approval authority.
+- Voice profiles belong to the agent identity, not to the job title. No voice cloning or voice-based authentication is implied.
+- Changing which agent holds a position is a separate organizational assignment decision; it is not required merely to rename or change the voice/persona of the existing agent.
+
+### 8.2 Human employees — competency and talent records
+
+Human workforce management requires a richer HR/talent profile, including:
+- Qualifications, education, certifications and verified credentials.
+- Work history, domain experience, specialist knowledge and demonstrated skills.
+- Competency levels, evidence of proficiency and assessment dates.
+- Training history, development needs and learning plans.
+- Performance goals, reviews, achievements and relevant feedback.
+- Current responsibilities, workload/capacity, availability and location/work arrangement where lawfully needed.
+- Languages and communication preferences, where relevant and voluntarily/appropriately recorded.
+
+Task allocation and team formation should consider demonstrated competencies, experience, availability, workload, conflicts of interest and required approvals—not job title alone. Sensitive personal data must be minimized, access-controlled and handled under applicable law and retention policy.
+
+This section extends the organizational baseline; it does not claim that a full HRIS, skills assessment engine or human employee portal is implemented.

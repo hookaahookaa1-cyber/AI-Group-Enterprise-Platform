@@ -112,3 +112,17 @@ CEO appointment is an organizational role assignment, not a rename or transfer o
 - The reference policy in `mobile.voice_and_calls.OwnerCallPolicy` currently takes configured Owner/CEO references. This is not yet a production dynamic role resolver; do not claim that CEO succession is operational until the registry resolver and per-call Foundation checks are implemented and tested.
 
 The employee/role/presentation separation is specified in `../governance/EMPLOYEE_IDENTITY_ROLE_ASSIGNMENT_AND_EXECUTIVE_SUCCESSION.md`.
+
+
+## 9. Stable AI Agent Identity and Configurable Presentation
+
+The AI employee selected for a position remains the same agent when the Owner changes how it is presented.
+
+- Display name, preferred form of address, approved synthetic voice, dialect/language and communication style are configurable attributes of the same stable agent identity.
+- A presentation update must not create a new principal, reset agent memory/history, alter task attribution or silently change organizational assignment.
+- Presentation changes do not change model selection, tools, technical capabilities, Foundation permissions or reserved approvals.
+- Each agent keeps its own voice profile. The voice is not inherited from or assigned by the office/title it occupies.
+- If the Owner actually chooses a different agent to occupy a position, that is a separate role-assignment change with its own authorization and audit trail.
+- Human employees are not represented by synthetic voice profiles by default; their HR/talent records instead capture verified qualifications, skills, experience, competency evidence, training, performance, responsibilities, availability and workload as appropriate.
+
+The current voice/profile code is a reference design. A production Owner-facing presentation editor, profile persistence/versioning and TTS catalog integration remain unimplemented.

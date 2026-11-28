@@ -242,7 +242,7 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
 
     def test_completed_task_handoff_is_integrated_with_real_task_and_output_records(self):
         source_id="TASK-D01-HANDOFF-SOURCE"
-        result,replay=self.cycle("principal:human","EMP-HUMAN",source_id)
+        result,replay=self.cycle("principal:agent","EMP-AGENT",source_id)
         self.assertEqual(result.task.status,AssignmentStatus.COMPLETED)
         target_id="TASK-D02-HANDOFF-TARGET"
         target=TaskRecord(task_id=target_id,scope=self.scope,title="Technology follow-up",

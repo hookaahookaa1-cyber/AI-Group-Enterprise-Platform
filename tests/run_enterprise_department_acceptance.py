@@ -24,6 +24,9 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_task_review_workflow",
     "tests.test_task_handoff_workflow",
     "tests.test_task_sla_workflows",
+    # Group jurisdiction policy and cross-department activity records
+    "tests.test_group_jurisdiction_context",
+    "tests.test_department_activity_jurisdiction_context",
     # D02 — Technology & AI Systems
     "tests.test_technology_operations_workflows",
     # D03 — AI Research & Technology Intelligence

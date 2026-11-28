@@ -28,7 +28,6 @@ class AccountNormalSide(StrEnum):
 class JournalStatus(StrEnum):
     DRAFT = "draft"
     POSTED = "posted"
-    REVERSED = "reversed"
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,8 +142,6 @@ class JournalEntry:
             raise ValueError("Journal version must be positive")
         if self.status == JournalStatus.POSTED and not all((self.posted_by, self.posted_at, self.approval_ref)):
             raise ValueError("Posted journals require poster, timestamp and approval evidence")
-        if self.status == JournalStatus.REVERSED and not self.reversal_of:
-            raise ValueError("Reversed journal must reference its reversal")
 
 
 @dataclass(frozen=True, slots=True)

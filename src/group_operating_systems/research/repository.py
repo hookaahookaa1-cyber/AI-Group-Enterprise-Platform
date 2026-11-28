@@ -5,7 +5,7 @@ from dataclasses import fields
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
-from group_operating_systems.jurisdiction import ActivityJurisdictionContext
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 from .models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,ResearchFindingStatus,
@@ -102,7 +102,14 @@ class SQLiteResearchRepository:
 
     def save(self,record_type,record,*,expected_version):
         key=getattr(record,self._KEYS[record_type]); prior=self.get(record_type,key)
-        if any(getattr(prior,k)!=getattr(record,k) for k in self._IMMUTABLE[record_type]):
+        immutable=self._IMMUTABLE[record_type]
+        if record_type=="project":
+            immutable=tuple(key for key in immutable if key!="jurisdiction_context")
+            try:
+                validate_context_transition(prior.jurisdiction_context,record.jurisdiction_context)
+            except JurisdictionContextError as exc:
+                raise ResearchRecordConflict("Research activity jurisdiction transition is invalid") from exc
+        if any(getattr(prior,k)!=getattr(record,k) for k in immutable):
             raise ResearchRecordConflict("Research source, scope, claim and original content are immutable")
         if record.version!=expected_version+1: raise ValueError("Version must increment exactly once")
         cur=self.connection.execute("""UPDATE group_research_records SET status=?,version=?,record_json=?

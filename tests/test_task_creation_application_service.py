@@ -227,6 +227,22 @@ class TaskCreationApplicationServiceTests(unittest.TestCase):
         with self.assertRaises(TaskExecutionContractNotFound):
             self.contracts.get(task.task_id)
 
+    def test_idempotency_conflict_rolls_back_second_task(self):
+        first_task, first_envelope = task_and_envelope()
+        self.service.create_task(trusted_context(), first_task, first_envelope)
+        second_task = TaskRecord(
+            task_id="TASK-APP-002",
+            scope=first_task.scope,
+            title="Duplicate submission",
+            created_by="EMP-OWNER",
+        )
+        second_envelope = replace(first_envelope, task_id="TASK-APP-002")
+        with self.assertRaises(Exception):
+            self.service.create_task(trusted_context(), second_task, second_envelope)
+        with self.assertRaises(TaskNotFound):
+            self.tasks.get("TASK-APP-002")
+        self.assertEqual(self.tasks.get("TASK-APP-001"), first_task)
+
     def test_repositories_must_share_the_same_connection(self):
         other = sqlite3.connect(":memory:")
         other_tasks = SQLiteTaskRepository(other)

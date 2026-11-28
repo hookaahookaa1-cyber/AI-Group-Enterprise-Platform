@@ -63,7 +63,7 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
             "corr-sla-scan", event_id=event_id,
             occurred_at=occurred_at or self.now,
         )
-        self.outbox.publish(event, idempotency_key="scan:" + event_id)
+        self.outbox.publish(event, idempotency_key="scan:" + event_id, available_at=event.occurred_at)
 
     def test_worker_creates_internal_target_review_without_declaring_breach(self):
         self.add_sla("SLA-001", due="2026-11-28T15:00:00+00:00",

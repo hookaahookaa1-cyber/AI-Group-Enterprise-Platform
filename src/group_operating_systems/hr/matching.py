@@ -178,6 +178,12 @@ class ActiveWorkforceAssignmentVerifier(Protocol):
         ...
 
 
+class TalentProfileMatchAccessAuthorizer(Protocol):
+    def require_match_access(self, scope: Scope) -> None:
+        """Authorize the dedicated matching service to read HR data at Group scope."""
+        ...
+
+
 class TalentMatchAuditSink(Protocol):
     def record_talent_match(
         self,
@@ -205,6 +211,7 @@ class HumanTalentAssigneeVerifier:
         principal_resolver: PrincipalEmployeeResolver,
         assignment_verifier: ActiveWorkforceAssignmentVerifier,
         profile_repository: SQLiteHumanTalentProfileRepository,
+        profile_access_authorizer: TalentProfileMatchAccessAuthorizer,
         matching_engine: TalentMatchingEngine,
         audit_sink: TalentMatchAuditSink,
         clock: Callable[[], datetime] | None = None,
@@ -212,6 +219,7 @@ class HumanTalentAssigneeVerifier:
         self.principal_resolver = principal_resolver
         self.assignment_verifier = assignment_verifier
         self.profile_repository = profile_repository
+        self.profile_access_authorizer = profile_access_authorizer
         self.matching_engine = matching_engine
         self.audit_sink = audit_sink
         self.clock = clock or (lambda: datetime.now(timezone.utc))
@@ -238,6 +246,7 @@ class HumanTalentAssigneeVerifier:
             allowed_role_ids=task.allowed_role_ids,
         ):
             raise AssigneeIneligible(employee_id, ("no_active_in_scope_role_assignment",))
+        self.profile_access_authorizer.require_match_access(scope)
         profile = self.profile_repository.get(employee_id)
         now = self.clock()
         decision = self.matching_engine.evaluate(

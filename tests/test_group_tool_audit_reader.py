@@ -10,7 +10,7 @@ from group_foundation.models import (
 )
 from group_foundation.repository import InMemoryRegistryRepository, PermissionGrant
 from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
-from group_operating_systems.tools.audit import SQLiteGroupToolAuditReader, SQLiteGroupToolAuditSink
+from group_operating_systems.tools.audit import AuditIntegrityError, SQLiteGroupToolAuditReader, SQLiteGroupToolAuditSink
 from group_operating_systems.tools.foundation_context import FoundationGroupToolContextVerifier
 
 
@@ -92,6 +92,18 @@ class GroupToolAuditReaderTests(unittest.TestCase):
         self.assertFalse(hasattr(records[0], "payload_digest"))
         self.assertFalse(hasattr(records[0], "idempotency_key"))
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM group_tool_audit_events").fetchone()[0], 3)
+
+    def test_reader_fails_closed_when_audit_chain_is_modified(self):
+        event_id = self.db.execute(
+            "SELECT event_id FROM group_tool_audit_events ORDER BY rowid LIMIT 1"
+        ).fetchone()[0]
+        self.db.execute(
+            "UPDATE group_tool_audit_events SET outcome='failed' WHERE event_id=?",
+            (event_id,),
+        )
+        self.db.commit()
+        with self.assertRaises(AuditIntegrityError):
+            self.reader.list_events(self.context, scope=self.scope1, limit=10)
 
     def test_foundation_denies_other_business_scope(self):
         from group_foundation.errors import AccessDeniedError

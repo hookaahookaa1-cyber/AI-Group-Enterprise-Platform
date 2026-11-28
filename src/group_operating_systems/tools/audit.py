@@ -18,6 +18,10 @@ _ALLOWED_OUTCOMES = frozenset({
 })
 
 
+class AuditIntegrityError(RuntimeError):
+    pass
+
+
 class SQLiteGroupToolAuditSink:
     """Append-only SQLite reference audit sink; stores no tool payload or secret."""
 
@@ -226,6 +230,7 @@ class SQLiteGroupToolAuditReader:
         if authorizer is None or not callable(getattr(authorizer, "require_scope", None)):
             raise ValueError("A Foundation scope authorizer is required")
         self.connection = connection
+        self.audit_sink = SQLiteGroupToolAuditSink(connection)
         self.context_verifier = context_verifier
         self.authorizer = authorizer
         self.permission_ref = SQLiteGroupToolAuditSink._required_text(
@@ -250,6 +255,9 @@ class SQLiteGroupToolAuditReader:
         self.authorizer.require_scope(
             trusted.principal.employee_id, self.permission_ref, scope,
         )
+        integrity = self.audit_sink.verify_chain()
+        if not integrity.valid:
+            raise AuditIntegrityError("Group Tool audit chain integrity verification failed")
         query = (
             "SELECT event_id, principal_id, employee_id, task_id, correlation_id, "
             "group_id, company_id, business_id, tool_ref, outcome, approval_ref, occurred_at "

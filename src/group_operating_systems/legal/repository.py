@@ -58,12 +58,19 @@ class SQLiteLegalRepository:
         else: data["status"]=ObligationStatus(data["status"])
         return model(**data)
 
+    @staticmethod
+    def _record_key(record_type,record):
+        if record_type=="entity": return record.entity_ref
+        if record_type=="contract": return record.contract_id
+        if record_type=="obligation": return record.obligation_id
+        raise ValueError("Unknown legal record type")
+
     def create(self,record_type:str,record):
         if record_type not in self._TYPES or not isinstance(record,self._TYPES[record_type]):
             raise TypeError("Record type and model do not match")
         if record.version!=1 or record.status.value!="draft":
             raise ValueError("New legal records must start as Draft version 1")
-        key={"entity":record.entity_ref,"contract":record.contract_id,"obligation":record.obligation_id}[record_type]
+        key=self._record_key(record_type,record)
         try:
             self.connection.execute("INSERT INTO group_legal_records VALUES (?,?,?,?,?,?,?,?)",
                 (record_type,key,record.scope.group_id,record.scope.company_id,record.scope.business_id,
@@ -78,11 +85,12 @@ class SQLiteLegalRepository:
         return self._deserialize(record_type,row[0])
 
     def save(self,record_type,record,*,expected_version:int):
-        prior=self.get(record_type,{"entity":record.entity_ref,"contract":record.contract_id,"obligation":record.obligation_id}[record_type])
+        key=self._record_key(record_type,record)
+        prior=self.get(record_type,key)
         if any(getattr(prior,k)!=getattr(record,k) for k in self._IMMUTABLE[record_type]):
             raise LegalRecordConflict("Legal record identity, scope, source and original terms are immutable")
         if record.version!=expected_version+1: raise ValueError("Version must increment exactly once")
-        key={"entity":record.entity_ref,"contract":record.contract_id,"obligation":record.obligation_id}[record_type]
+        key=self._record_key(record_type,record)
         cur=self.connection.execute("""UPDATE group_legal_records SET status=?,version=?,record_json=?
             WHERE record_type=? AND record_id=? AND version=?""",
             (record.status.value,record.version,self._serialize(record),record_type,key,expected_version))

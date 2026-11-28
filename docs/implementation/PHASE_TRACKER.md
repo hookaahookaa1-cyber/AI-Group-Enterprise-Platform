@@ -1192,3 +1192,32 @@ Neither registry is production populated or connected to live identity/evaluatio
 3. Validate the full Operations flow: create task → bind approved package → match/assign human or AI agent → execute authorized internal operation → handoff → accept/reject → evidence-backed completion and audit.
 4. Only after Operations acceptance, proceed to the remaining departmental catalogues and specialized systems.
 5. Reassess TIA prerequisites after the enterprise workflow is demonstrated end-to-end.
+
+
+## D01 Operations catalogue and authorized query services — 2026-11-28
+
+Merged and tested:
+- PR #225 — D01 Operations catalogue: 4 services, 4 task definitions, 4 prompts, 17 tool manifests and 4 evaluation suites; all entries Draft; 806 tests passed.
+- PR #226 — exact-scope, Foundation-authorized task/handoff/service-catalog queries and timezone-aware workload/SLA reporting; 811 tests passed.
+
+The read application service is a reference implementation. It requires injected trusted-context, Foundation authorization, transaction and audit adapters. No production composition or permission grants exist.
+
+### Current D01 status
+
+- Catalogue: populated but entirely Draft.
+- Task creation, lifecycle, workforce assignment and handoff: reference application services exist.
+- Read/query/report: reference application service exists and is tested.
+- Tool adapters: not implemented.
+- Group Tool Broker: not implemented.
+- Evidence-backed result store and evaluation runner: not implemented.
+- End-to-end Operations acceptance: not yet demonstrated.
+- Production identity, database, audit, scheduler, UI, model/runtime and provider integrations: not configured.
+
+### Next implementation sequence
+
+1. Implement the provider-neutral Group Tool Broker with manifest/version, task allowlist, scope, Foundation authorization, idempotency, contract validation and audit enforcement.
+2. Implement D01 internal tool adapters through governed application services only.
+3. Add evidence-backed output persistence and evaluation execution.
+4. Define proposed Foundation role/permission mappings; no grants until Owner approval.
+5. Execute the full D01 Operations acceptance matrix for human and AI-agent assignees.
+6. Continue remaining departments only after D01 acceptance; keep TIA feature work paused.

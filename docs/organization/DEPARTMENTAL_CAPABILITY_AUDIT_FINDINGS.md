@@ -178,3 +178,26 @@ The correct next sequence is: governed assignment and lifecycle; explicit handof
 - Foundation principal-kind, identity and active role assignment adapters are still required in production.
 - Agent capability evaluation runner and scheduled re-evaluation are not implemented.
 - Department catalogues remain draft/unpopulated. There are still no complete approved service/task/prompt/tool/evaluation packages for live work.
+
+
+## 16. D01 Operations catalogue and authorized query services — 2026-11-28
+
+- PR #225 merged: D01 Operations draft catalogue now contains four services, four task definitions, four prompt packages, 17 versioned tool manifests and four evaluation suites. Evaluation cases cover normal, incomplete, ambiguous, conflicting evidence, adversarial input, permission denial, cross-scope access, tool failure, duplicate requests and recovery. CI: 806 tests passed.
+- PR #226 merged: Foundation-authorized Operations query service supports exact-scope task and handoff reads/lists, approved service-catalog reads and workload/SLA reports. Read authorization precedes data access; payload-free read audit events are written within the caller-supplied transaction. SLA comparison is timezone-aware. CI: 811 tests passed.
+
+### Current boundary and remaining gaps
+
+- All D01 catalogue entries remain Draft. They cannot bind to executable task envelopes or be used as live tools.
+- The 17 tool manifest adapter references are declarations only; actual tool adapters and a generic Group Tool Broker are not implemented.
+- The query service is a reference application boundary with injected context verifier, Foundation authorizer, audit sink and transaction manager; no production composition or permission grants exist.
+- Task creation/lifecycle/handoff services exist as reference implementations, but the D01 package is not approved and the end-to-end flow has not yet been accepted.
+- No production scheduler, durable database, evidence store, UI or agent runtime is connected.
+
+### Next acceptance sequence
+
+1. Implement a provider-neutral Group Tool Broker that validates exact versioned manifests, task allowlists, scope, input/output contracts, Foundation authority, idempotency and audit for every call.
+2. Implement D01 internal adapters for task creation/lifecycle/handoff/read/report, composed only from existing governed application services; no direct repository mutation from agents.
+3. Add evidence-backed output storage and evaluation execution with fail-closed acceptance.
+4. Seed Foundation role/permission definitions as proposals, then obtain Owner approval before grants.
+5. Run an end-to-end D01 Operations acceptance scenario with both AI-agent and human assignees, including denial, duplicate, tool failure and recovery.
+6. Only after Operations passes, proceed to specialized department catalogues and systems. TIA remains paused.

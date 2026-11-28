@@ -5,6 +5,7 @@ from dataclasses import replace
 from group_foundation.models import Scope
 from group_operating_systems.finance.tax import TaxRuleEvidence, TaxRuleStatus
 from group_operating_systems.finance.tax_repository import SQLiteTaxEvidenceRepository, TaxEvidenceConflict
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 
 
 class TaxEvidenceAcceptanceTests(unittest.TestCase):
@@ -136,6 +137,33 @@ class TaxEvidenceServiceAcceptanceTests(unittest.TestCase):
         with self.assertRaises(TaxEvidenceServiceError):
             self.service.activate(trusted("EMP-OWNER","p-owner"),draft.rule_id,
                 approval_ref="wrong-approval",correlation_id="c3")
+
+    def test_tax_evidence_preserves_pending_cross_border_context_and_blocks_activation(self):
+        pending = ActivityJurisdictionContext.cross_border_pending(
+            country_codes=("EG", "SA"),
+            connection_type="cross-border taxable activity",
+            evidence_refs=("activity:ACT-XB", "official-source:SRC-XB"),
+        )
+        from dataclasses import replace
+        record = replace(self.draft(), jurisdiction_context=pending)
+        created = self.service.create_draft(
+            trusted("EMP-PREPARER", "p-preparer"), record, correlation_id="xb1"
+        )
+        restored = self.repo.get(created.rule_id)
+        self.assertEqual(restored.jurisdiction_context, pending)
+        self.service.review(
+            trusted("EMP-ACCOUNTANT", "p-accountant"), created.rule_id, correlation_id="xb2"
+        )
+        with self.assertRaisesRegex(TaxEvidenceServiceError, "Cross-border jurisdiction review"):
+            self.service.activate(
+                trusted("EMP-OWNER", "p-owner"), created.rule_id,
+                approval_ref="APR-OWNER-001", correlation_id="xb3"
+            )
+
+    def test_tax_rule_cannot_claim_foreign_jurisdiction_without_activity_context(self):
+        from dataclasses import replace
+        with self.assertRaises(JurisdictionContextError):
+            replace(self.draft(), jurisdiction_code="SA")
 
 
 if __name__=="__main__":

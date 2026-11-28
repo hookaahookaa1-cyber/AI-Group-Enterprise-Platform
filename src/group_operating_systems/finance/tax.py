@@ -4,7 +4,8 @@ No country defaults or rates are seeded. Records are research evidence, not
 automated tax determinations or filing instructions.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 from enum import StrEnum
 from group_foundation.models import Scope
 
@@ -41,8 +42,13 @@ class TaxRuleEvidence:
     reviewed_at: str | None = None
     version: int = 1
     approval_ref: str | None = None
+    jurisdiction_context: ActivityJurisdictionContext = field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
+        if not isinstance(self.jurisdiction_context, ActivityJurisdictionContext):
+            raise ValueError("Tax evidence activity jurisdiction context is required")
+        if not self.jurisdiction_context.allows_jurisdiction(self.jurisdiction_code):
+            raise JurisdictionContextError("Tax rule jurisdiction must be included in its explicit activity context")
         required=("rule_id","jurisdiction_code","legal_entity_ref","tax_registration_ref",
             "activity_code","tax_type","tax_period","rule_reference","official_source_ref",
             "source_publisher","source_retrieved_at","effective_from","created_by","created_at")

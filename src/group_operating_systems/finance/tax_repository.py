@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json,sqlite3
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
 from .tax import TaxRuleEvidence,TaxRuleStatus
 
 
@@ -28,17 +29,31 @@ class SQLiteTaxEvidenceRepository:
             "source_published_at":x.source_published_at,"source_retrieved_at":x.source_retrieved_at,
             "effective_from":x.effective_from,"effective_to":x.effective_to,"created_by":x.created_by,
             "created_at":x.created_at,"status":x.status.value,"reviewed_by":x.reviewed_by,
-            "reviewed_at":x.reviewed_at,"version":x.version,"approval_ref":x.approval_ref},sort_keys=True,separators=(",",":"))
+            "reviewed_at":x.reviewed_at,"version":x.version,"approval_ref":x.approval_ref,
+            "jurisdiction_context":{"cross_border":x.jurisdiction_context.cross_border,
+                "country_codes":list(x.jurisdiction_context.country_codes),
+                "connection_type":x.jurisdiction_context.connection_type,
+                "evidence_refs":list(x.jurisdiction_context.evidence_refs),
+                "review_status":x.jurisdiction_context.review_status.value,
+                "reviewed_by":x.jurisdiction_context.reviewed_by,
+                "determination_ref":x.jurisdiction_context.determination_ref,
+                "owner_approval_ref":x.jurisdiction_context.owner_approval_ref}},sort_keys=True,separators=(",",":"))
 
     @staticmethod
     def _deserialize(raw):
         d=json.loads(raw); s=d["scope"]
+        jc=d.get("jurisdiction_context")
+        context=ActivityJurisdictionContext() if jc is None else ActivityJurisdictionContext(
+            cross_border=jc["cross_border"],country_codes=tuple(jc["country_codes"]),
+            connection_type=jc.get("connection_type"),evidence_refs=tuple(jc.get("evidence_refs",())),
+            review_status=CrossBorderReviewStatus(jc["review_status"]),reviewed_by=jc.get("reviewed_by"),
+            determination_ref=jc.get("determination_ref"),owner_approval_ref=jc.get("owner_approval_ref"))
         return TaxRuleEvidence(d["rule_id"],Scope(s["group_id"],company_id=s.get("company_id"),business_id=s.get("business_id")),
             d["jurisdiction_code"],d["legal_entity_ref"],d["tax_registration_ref"],d["activity_code"],
             d["tax_type"],d["tax_period"],d["rule_reference"],tuple(tuple(x) for x in d["parameters"]),
             d["official_source_ref"],d["source_publisher"],d.get("source_published_at",""),
             d["source_retrieved_at"],d["effective_from"],d.get("effective_to"),d["created_by"],d["created_at"],
-            TaxRuleStatus(d["status"]),d.get("reviewed_by"),d.get("reviewed_at"),d["version"],d.get("approval_ref"))
+            TaxRuleStatus(d["status"]),d.get("reviewed_by"),d.get("reviewed_at"),d["version"],d.get("approval_ref"),context)
 
     def create(self,record:TaxRuleEvidence):
         if not isinstance(record,TaxRuleEvidence) or record.version!=1 or record.status!=TaxRuleStatus.DRAFT:
@@ -59,7 +74,7 @@ class SQLiteTaxEvidenceRepository:
         prior=self.get(record.rule_id)
         immutable=("scope","jurisdiction_code","legal_entity_ref","tax_registration_ref","activity_code",
             "tax_type","tax_period","rule_reference","parameters","official_source_ref","source_publisher",
-            "source_published_at","source_retrieved_at","effective_from","effective_to","created_by","created_at")
+            "source_published_at","source_retrieved_at","effective_from","effective_to","created_by","created_at","jurisdiction_context")
         if any(getattr(prior,k)!=getattr(record,k) for k in immutable):
             raise TaxEvidenceConflict("Tax evidence provenance and applicability scope are immutable")
         if prior.status in {TaxRuleStatus.ACTIVE,TaxRuleStatus.SUPERSEDED}:

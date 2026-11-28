@@ -1833,3 +1833,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Anchor and integrity operations require Foundation session revalidation and distinct Group-scoped permissions: `group.tool.audit.anchor` and `group.tool.audit.integrity.read`.
 - Combined D01–D09 acceptance [46201919391](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201919391): **400 tests passed, 0 failures, 0 errors, 0 skipped**.
 - No external anchor provider is implemented or activated; tests use an in-memory store. A material Owner decision is now needed before production anchoring: independent storage/provider, retention and custody/ownership of the anchor. Production permissions/grants must also be approved. TIA remains paused.
+
+
+## Audit reader integrity gate — verified increment (2026-11-29)
+- PR #378 merged as `ebbccd61ac9c40125d037fedc421c0df6cc5249b`: [fail-closed audit reader](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/378).
+- The exact-scope audit reader now verifies the local SHA-256 chain before returning records and raises a bounded integrity error if the chain is invalid. Modified audit records are not returned as trusted evidence.
+- Combined D01–D09 acceptance [46202115305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46202115305): **401 tests passed, 0 failures, 0 errors, 0 skipped**.
+- This validates the local chain only; the external anchor coordinator remains a separate capability, and no production external anchor provider or immutable audit store is active. TIA remains paused.

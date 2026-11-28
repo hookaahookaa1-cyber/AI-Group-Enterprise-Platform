@@ -54,10 +54,10 @@ class BudgetPlanningAcceptanceTests(unittest.TestCase):
         records=(
             FinanceControlRecord("COST-001",self.scope,FinanceRecordType.COST_RECORD,
                 "Hosting invoice",Decimal("30"),"USD","EMP-003","hosting",
-                FinanceStatus.RECORDED,cost_center_ref="CC-TECH"),
+                FinanceStatus.RECORDED,created_at="2026-11-15T00:00:00Z",cost_center_ref="CC-TECH"),
             FinanceControlRecord("COM-001",self.scope,FinanceRecordType.COMMITMENT_REQUEST,
                 "Hosting renewal",Decimal("20"),"USD","EMP-003","hosting",
-                FinanceStatus.APPROVED,cost_center_ref="CC-TECH"),
+                FinanceStatus.APPROVED,created_at="2026-11-16T00:00:00Z",cost_center_ref="CC-TECH"),
         )
         snapshot=build_budget_snapshot(self.plan,records)
         hosting=snapshot.lines[0]

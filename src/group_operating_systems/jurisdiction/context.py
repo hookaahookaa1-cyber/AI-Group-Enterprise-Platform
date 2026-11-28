@@ -129,3 +129,27 @@ class ActivityJurisdictionContext:
         if not isinstance(jurisdiction_code, str) or not re.fullmatch(r"[A-Z]{2}", jurisdiction_code):
             return False
         return jurisdiction_code in self.country_codes
+
+def validate_context_transition(
+    prior: ActivityJurisdictionContext,
+    updated: ActivityJurisdictionContext,
+) -> None:
+    """Allow only a one-way, evidence-preserving pending-to-determined transition.
+
+    The activity facts (countries, connection type and evidence references)
+    remain immutable. Only the review decision metadata may be completed.
+    """
+    if not isinstance(prior, ActivityJurisdictionContext) or not isinstance(updated, ActivityJurisdictionContext):
+        raise JurisdictionContextError("Both prior and updated jurisdiction contexts are required")
+    if prior == updated:
+        return
+    if not prior.cross_border:
+        raise JurisdictionContextError("Default-country context cannot be changed after activity creation")
+    if prior.review_status != CrossBorderReviewStatus.PENDING_REVIEW:
+        raise JurisdictionContextError("Only a pending cross-border context may be determined")
+    if not updated.cross_border or updated.review_status != CrossBorderReviewStatus.DETERMINED:
+        raise JurisdictionContextError("Cross-border context may only transition from pending to determined")
+    immutable_facts = ("country_codes", "connection_type", "evidence_refs")
+    if any(getattr(prior, key) != getattr(updated, key) for key in immutable_facts):
+        raise JurisdictionContextError("Cross-border countries, connection facts and evidence are immutable")
+    updated.require_determined()

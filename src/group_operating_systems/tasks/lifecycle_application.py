@@ -102,10 +102,10 @@ class TaskLifecycleApplicationService:
         contract_repository: SQLiteTaskExecutionContractRepository,
         approval_verifier: TaskApprovalVerifier,
         assignee_verifier: AssigneeEligibilityVerifier,
-        output_evidence_verifier: TaskOutputEvidenceVerifier | None = None,
         audit_sink: TaskTransitionAuditSink,
         transaction_context: Callable[[], AbstractContextManager],
         transition_permission_refs: Mapping[AssignmentStatus | str, str],
+        output_evidence_verifier: TaskOutputEvidenceVerifier | None = None,
         clock: Callable[[], str] | None = None,
     ) -> None:
         if not callable(transaction_context):

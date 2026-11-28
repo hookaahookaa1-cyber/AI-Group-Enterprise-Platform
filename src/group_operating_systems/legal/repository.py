@@ -4,6 +4,7 @@ import json,sqlite3
 from enum import StrEnum
 from dataclasses import fields
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
 from .models import (
     ContractRecord,ContractStatus,LegalEntityRecord,LegalEntityStatus,
     ComplianceObligation,ObligationStatus,

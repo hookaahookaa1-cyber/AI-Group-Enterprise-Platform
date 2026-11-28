@@ -134,8 +134,11 @@ class TalentMatchingEngine:
         period_start = datetime.fromisoformat(capacity.period_start.replace("Z", "+00:00"))
         period_end = datetime.fromisoformat(capacity.period_end.replace("Z", "+00:00"))
         remaining = capacity.remaining_hours
+        snapshot_updated = datetime.fromisoformat(capacity.updated_at.replace("Z", "+00:00"))
         if not period_start <= current_time < period_end:
             reasons.append("capacity_snapshot_outside_current_period")
+        if snapshot_updated < period_start or snapshot_updated > current_time:
+            reasons.append("capacity_snapshot_stale_or_future_dated")
         effort = task_definition.estimated_effort_hours
         if effort is None:
             reasons.append("task_effort_estimate_missing")

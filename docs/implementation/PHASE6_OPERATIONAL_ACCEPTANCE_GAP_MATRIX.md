@@ -399,3 +399,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Probe now reports pending count and oldest pending event age based on persisted creation time; in-flight and terminal states are not counted as pending. Timestamp corruption/naive timestamp fails closed. Only low-cardinality aggregate telemetry is emitted.
 - Combined D01–D09 acceptance [46199190568](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199190568): **374/374 passed**.
 - This is SQLite reference telemetry, not production queue monitoring. Broker integration, durable metrics, alert delivery, approved thresholds, queue ownership and recovery remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Durable worker heartbeat — reference acceptance (2026-11-29)
+- PR #357 merged: [durable worker completion heartbeat](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/357).
+- The platform runtime now persists per-worker successful-cycle heartbeat metadata in its caller-supplied SQLite database, keyed by stable worker ID. The dedicated health probe reads the last completion and freshness after database reopen. Aggregate counters only; no task payloads or customer data.
+- Combined D01–D09 acceptance [46199508911](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46199508911): **388/388 passed**.
+- This does not prove a process is currently alive: a process that dies retains its previous completion timestamp, which becomes stale. External supervision, independent liveness, production database HA, alert delivery, restart/drain and recovery exercises remain open. Phase 6 remains incomplete; TIA remains paused.

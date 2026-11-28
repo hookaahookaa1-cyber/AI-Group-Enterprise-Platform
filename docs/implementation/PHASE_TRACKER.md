@@ -1430,3 +1430,23 @@ This section supersedes earlier forward-looking notes that said the remaining ei
 3. Reconcile the authoritative department acceptance matrices and required evidence outputs.
 4. Merge the final runner/manifest PR, then run the one-shot batch exactly once and produce the complete report requested by the Owner.
 5. Keep production grants, catalogue promotion, paid providers, cloud deployment, external communications, payments, legal execution and TIA resumption as separate explicit Owner decisions.
+
+
+## Final D01-D09 one-shot acceptance result — 2026-11-28
+
+<badge>PASS</badge> **The final combined department acceptance batch passed.**
+
+- Workflow: [Final Enterprise Batch Acceptance Tests](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46117785481)
+- Commit under test: `53fc1d0c3240f671f309eee2c683c665dc5ce550`
+- Acceptance modules: **43**
+- Tests executed: **233**
+- Passed: **233**
+- Failures: **0**
+- Errors: **0**
+- Skipped: **0**
+- Runtime: **1.039 seconds**
+- Runtime: Python 3.12
+
+The earlier attempts were diagnostic runs that exposed defects; only run `46117785481` is the final acceptance result. The final report is `docs/implementation/ENTERPRISE_DEPARTMENT_ACCEPTANCE_REPORT_2026-11-28.md`.
+
+**Acceptance boundary:** this is a passing automated reference/integration acceptance suite, not production operational acceptance. The department catalogue entries remain Draft unless explicitly approved elsewhere; test fixtures and adapters are synthetic; no production cloud/provider, identity grant, bank, tax filing, external campaign, contract signature or TIA workflow was activated. TIA remains paused.

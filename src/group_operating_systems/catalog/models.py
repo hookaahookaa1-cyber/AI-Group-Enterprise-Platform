@@ -10,7 +10,7 @@ from enum import StrEnum
 from types import MappingProxyType
 from typing import Mapping
 
-from group_operating_systems.hr.models import ProficiencyLevel
+from group_operating_systems.workforce.competency import ProficiencyLevel
 
 
 class CatalogStatus(StrEnum):

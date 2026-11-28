@@ -15,7 +15,6 @@ from group_operating_systems.catalog.task_binding import (
 from .application import (
     ScopedTaskAuthorizer,
     TrustedRequestContextVerifier,
-    TaskCreationError,
 )
 from .lifecycle import TaskLifecyclePolicy, TaskTransitionError
 from .models import TaskRecord
@@ -167,8 +166,8 @@ class TaskLifecycleApplicationService:
         if target_status == AssignmentStatus.PENDING_APPROVAL:
             if not isinstance(approval_request_id, str) or not approval_request_id.strip():
                 raise TaskTransitionApplicationError("A governed approval request reference is required")
-        elif approval_request_id is not None and target_status != AssignmentStatus.COMPLETED:
-            raise TaskTransitionApplicationError("approval_request_id is not accepted for this transition")
+        elif approval_request_id is not None:
+            raise TaskTransitionApplicationError("approval_request_id is accepted only when requesting approval")
 
         with self.transaction_context():
             task = self.task_repository.get(task_id)

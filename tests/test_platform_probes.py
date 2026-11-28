@@ -1,5 +1,6 @@
 import sqlite3
 import unittest
+from datetime import datetime, timezone, timedelta
 from ai_group_platform.events import EventEnvelope,SQLiteEventOutbox
 from ai_group_platform.health import HealthRegistry,HealthState,MetricRegistry
 from ai_group_platform.probes import SQLiteOutboxHealthProbe
@@ -32,6 +33,34 @@ class SQLiteOutboxHealthProbeTests(unittest.TestCase):
         result=probe.check()
         self.assertEqual(result.snapshot.state,HealthState.UNHEALTHY)
         self.assertFalse(result.snapshot.ready)
+    def test_oldest_pending_age_uses_created_timestamp_and_excludes_claimed_events(self):
+        self.publish("old-pending")
+        self.publish("claimed")
+        now = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
+        self.db.execute(
+            "UPDATE platform_event_outbox SET created_at=? WHERE idempotency_key=?",
+            ((now - timedelta(seconds=120)).isoformat(), "old-pending"),
+        )
+        self.db.execute(
+            "UPDATE platform_event_outbox SET created_at=? WHERE idempotency_key=?",
+            ((now - timedelta(seconds=300)).isoformat(), "claimed"),
+        )
+        self.db.commit()
+        delivery = self.outbox.claim(limit=1, now=now)
+        self.assertEqual(len(delivery), 1)
+        result = SQLiteOutboxHealthProbe(self.outbox, self.health, metrics=self.metrics).check(now=now)
+        self.assertEqual(result.pending, 1)
+        self.assertAlmostEqual(result.oldest_pending_age_seconds, 120.0)
+        self.assertEqual(
+            self.metrics.snapshot()["gauges"][(
+                "event_outbox.oldest_pending_age_seconds", (("service", "event-outbox"),)
+            )], 120.0,
+        )
+
+    def test_naive_probe_time_is_rejected(self):
+        with self.assertRaises(ValueError):
+            SQLiteOutboxHealthProbe(self.outbox, self.health).check(now=datetime(2026, 11, 29, 12))
+
     def test_closed_database_fails_closed_without_leaking_exception(self):
         self.db.close()
         result=SQLiteOutboxHealthProbe(self.outbox,self.health).check()

@@ -59,6 +59,13 @@ class SQLiteLegalRepository:
         model=cls._TYPES[record_type]
         if record_type=="entity": data["status"]=LegalEntityStatus(data["status"])
         elif record_type=="contract":
+            if "jurisdiction_context" in data:
+                jc=data["jurisdiction_context"]
+                data["jurisdiction_context"]=ActivityJurisdictionContext(
+                    cross_border=jc["cross_border"],country_codes=tuple(jc["country_codes"]),
+                    connection_type=jc.get("connection_type"),evidence_refs=tuple(jc.get("evidence_refs",())),
+                    review_status=CrossBorderReviewStatus(jc["review_status"]),reviewed_by=jc.get("reviewed_by"),
+                    determination_ref=jc.get("determination_ref"),owner_approval_ref=jc.get("owner_approval_ref"))
             data["status"]=ContractStatus(data["status"])
             data["clause_evidence_refs"]=tuple(data["clause_evidence_refs"])
         else: data["status"]=ObligationStatus(data["status"])

@@ -207,3 +207,11 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Adds a reusable, read-only Foundation RegistryRepository adapter implementing active workforce assignment checks for role-queue membership and human/AI-agent task assignment ports.
 - It requires an existing employee, exactly one Active identity, an allowed role, an active assignment status and a valid exact Business scope. Unknown/inactive/mismatched records fail closed.
 - Synthetic in-memory tests only. Production identity/assignment persistence, Owner-authorized workforce provisioning, approved role mappings and operational authorization acceptance remain open.
+
+
+## D01 Foundation-gated workforce task assignment — verified increment (2026-11-28)
+- PR #305 merged: [Foundation-gated human and AI-agent task assignment](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/305), merge commit `4c7a680b669df3f0d603777a5e799c144a97d729`.
+- Foundation active identity + explicit allowed role + exact-scope active assignment are now a gate before human/AI-agent capability matching can reserve capacity. The two capability paths remain distinct; no cross-type fallback is introduced.
+- Synthetic tests cover both principal kinds, fail-closed Foundation denial, missing mappings, capacity failure/retry and release.
+- Combined workflow [46174258615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174258615): **306/306 pass**, 0 failures/errors/skips.
+- Remaining: wire trusted production employee/agent-to-Foundation mappings and approved role mappings; connect durable Foundation identity/assignment and actual human/agent capability registries; complete full task assignment/handoff/recovery/isolation acceptance; deploy/supervise operational workers only after approval. Synthetic CI does not establish live staffing or production readiness. TIA remains paused.

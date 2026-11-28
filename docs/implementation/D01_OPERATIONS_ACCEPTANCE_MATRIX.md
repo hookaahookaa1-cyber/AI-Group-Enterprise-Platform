@@ -169,3 +169,11 @@ D01 is eligible for Owner review only when:
 - Adds a read-only adapter over the Foundation registry for exact role membership checks used by notification queues and workforce matching.
 - A positive result requires a registered employee, exactly one Active workforce identity, an active assignment in an allowed role, and a valid exact Group/Company/Business scope. Unknown roles, inactive identities, inactive assignments and scope mismatches fail closed.
 - The adapter creates no identity, assignment, permission grant or role mapping. Tests use an in-memory Foundation registry; this does not establish a live production identity source.
+
+
+## Foundation-gated human and AI-agent task assignment — verified increment (2026-11-28)
+- PR #305 merged: [Foundation-gated human and AI-agent task assignment](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/305), merge commit `4c7a680b669df3f0d603777a5e799c144a97d729`.
+- Adds `FoundationGatedWorkforceAssigneeVerifier`: trusted workforce mapping and explicit allowed role IDs are resolved first; the Foundation verifier must confirm one active identity and an active role assignment covering the exact Group/Company/Business scope before the human or AI-agent capability verifier can perform matching/capacity reservation.
+- The adapter decorates either workforce capability verifier; the composite router continues to keep human HR and AI-agent capability records separate. Failed Foundation checks never call the capacity verifier. Capacity errors remain retryable and release is delegated to the same capability verifier.
+- Combined D01–D09 workflow [46174258615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174258615): **306 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- This proves adapter behavior with synthetic tests only. Production workforce mapping callbacks, live identity/assignment persistence, role mapping approval and actual capability registries remain unconnected. No workforce records or grants were provisioned; D01/Phase 6 remain incomplete.

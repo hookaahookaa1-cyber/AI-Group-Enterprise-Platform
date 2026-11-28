@@ -95,6 +95,8 @@ class OpportunityRecord:
     stage:OpportunityStage=OpportunityStage.DISCOVERED
     owner_approval_ref:str|None=None
     linked_objective_ref:str|None=None
+    market_sizing_ref:str|None=None
+    business_case_ref:str|None=None
     stage_evidence_refs:tuple[str,...]=()
     stage_reason:str=""
     stage_updated_by:str|None=None
@@ -240,3 +242,23 @@ class OpportunityRevenueEvidence:
         if len(self.currency)!=3 or not self.currency.isalpha() or self.currency.upper()!=self.currency:
             raise ValueError("Currency must be three-letter uppercase code")
         if self.version<1: raise ValueError("Version must be positive")
+
+
+@dataclass(frozen=True,slots=True)
+class OpportunityPortfolioSnapshot:
+    scope:Scope
+    generated_at:str
+    open_pipeline_forecast:Decimal
+    contracted_value:Decimal
+    invoiced_value:Decimal
+    collected_value:Decimal
+    opportunity_count:int
+    source_record_refs:tuple[str,...]
+
+    def __post_init__(self):
+        for key in ("open_pipeline_forecast","contracted_value","invoiced_value","collected_value"):
+            value=getattr(self,key)
+            if not isinstance(value,Decimal) or not value.is_finite() or value<0:
+                raise ValueError(f"{key} must be a non-negative Decimal")
+        if self.collected_value>self.invoiced_value or self.invoiced_value>self.contracted_value:
+            raise ValueError("Collected <= invoiced <= contracted must hold")

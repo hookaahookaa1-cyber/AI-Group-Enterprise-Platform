@@ -234,9 +234,10 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
                     return SimpleNamespace(task=SimpleNamespace(
                         department_id="D02",service_id="TECH-SVC-001",owner_ref="EMP-TECH"))
                 raise PermissionError("unknown synthetic package")
+        output_repo=self.outputs
         class HandoffEvidence:
             def verify_evidence_refs(self,refs,*,source_task_id,scope):
-                stored=self.outputs.get(source_task_id)
+                stored=output_repo.get(source_task_id)
                 return (scope==self_scope and tuple(refs)==stored.evidence_refs
                     and stored.status.value=="accepted")
         self_scope=self.scope

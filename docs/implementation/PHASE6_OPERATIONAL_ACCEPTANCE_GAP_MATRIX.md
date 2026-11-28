@@ -251,3 +251,11 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Review claims can require Foundation active identity, explicit role and exact Group/Company/Business assignment before independent-reviewer eligibility. Suspended identities and wrong roles fail closed before claim persistence or audit.
 - Combined acceptance [46176389122](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176389122): **310/310 passed**, 0 failures/errors/skips.
 - Synthetic test registries only. Production identity/role mapping and reviewer provisioning remain outstanding; D01/Phase 6 incomplete; TIA paused.
+
+
+## Internal notification idempotency request binding — verified increment (2026-11-28)
+- PR #317 merged: [bind notification idempotency keys to exact transition requests](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/317), merge commit `e7217c445e42f45631a162b3ef6cb71070d6b259`.
+- Action ledger records a digest binding notification idempotency keys to actor, exact scope, transition target, expected version and reason; mismatched reuse fails closed.
+- Existing SQLite action tables are migrated additively without discarding prior audit history.
+- Combined acceptance [46176633827](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176633827): **311/311 pass**, 0 failures/errors/skips.
+- This is local SQLite reference behavior only. Production database migration, delivery and supervision remain outstanding; D01/Phase 6 incomplete; TIA paused.

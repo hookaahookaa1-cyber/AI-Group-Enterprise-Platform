@@ -32,6 +32,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_sla_incident_outbox_worker",
     "tests.test_sla_dead_letter_governance",
     "tests.test_internal_notification_inbox_and_incident_workflow",
+    "tests.test_foundation_gated_workforce_assignment",
     # D02 — Technology & AI Systems
     "tests.test_technology_operations_workflows",
     # D03 — AI Research & Technology Intelligence

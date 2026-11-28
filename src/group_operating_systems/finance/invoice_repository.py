@@ -40,6 +40,11 @@ class SQLiteInvoiceRepository:
             if isinstance(value,Scope): value=cls._scope(value)
             elif isinstance(value,StrEnum): value=value.value
             elif isinstance(value,Decimal): value=str(value)
+            elif isinstance(value,ActivityJurisdictionContext):
+                value={"cross_border":value.cross_border,"country_codes":list(value.country_codes),
+                    "connection_type":value.connection_type,"evidence_refs":list(value.evidence_refs),
+                    "review_status":value.review_status.value,"reviewed_by":value.reviewed_by,
+                    "determination_ref":value.determination_ref,"owner_approval_ref":value.owner_approval_ref}
             elif isinstance(value,tuple): value=[{k:(str(getattr(x,k)) if isinstance(getattr(x,k),Decimal) else getattr(x,k)) for k in ("line_id","description","quantity","unit_price","revenue_expense_account_ref","tax_code")} for x in value]
             d[f.name]=value
         return json.dumps(d,sort_keys=True,separators=(",",":"))

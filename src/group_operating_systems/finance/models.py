@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 from decimal import Decimal
 from enum import StrEnum
 

@@ -193,3 +193,11 @@ D01 is eligible for Owner review only when:
 - The receiving Technology task remains Draft after acceptance; no automatic assignment or execution occurs.
 - Combined workflow [46174600001](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174600001): **307 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
 - Synthetic in-memory acceptance only. Live agent identity/runtime and production workforce/capability providers remain unconfigured; D01/Phase 6 remain incomplete.
+
+
+## Separate human/AI-agent capability routing in integrated task lifecycle — verified increment (2026-11-28)
+- PR #311 merged: [separate human and AI-agent capability routing end to end](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/311), merge commit `7a85baf5a94da4c3ac697ee72ff62703eda26439`.
+- The integrated D01 lifecycle now uses `CompositeWorkforceAssigneeVerifier` with separate human and AI-agent capability verifiers. Each path is independently wrapped by the Foundation active identity, explicit role and exact-scope assignment gate; both capacity verifiers share the task transaction connection.
+- The combined acceptance includes human and agent task cycles, AI-agent-originated D01→D02 handoff, and suspended-agent denial before capacity reservation.
+- Workflow [46174769331](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46174769331): **307 tests passed, 0 failures, 0 errors, 0 skipped** across 54 modules.
+- Synthetic in-memory acceptance only; no production workforce, identity or agent runtime integrations. D01/Phase 6 remain incomplete.

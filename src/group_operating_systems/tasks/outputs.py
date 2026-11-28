@@ -216,7 +216,7 @@ class SQLiteTaskOutputRepository:
             """SELECT record_json FROM group_task_outputs
                WHERE group_id = ? AND company_id IS ? AND business_id = ?
                  AND status = 'submitted'
-               ORDER BY submitted_at, task_id LIMIT ?""",
+               ORDER BY task_id LIMIT ?""",
             (scope.group_id, scope.company_id, scope.business_id, limit),
         ).fetchall()
         return tuple(self._deserialize(row[0]) for row in rows)

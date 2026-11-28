@@ -86,3 +86,15 @@ Not implemented/configured:
 - Production secrets, paid services, deployment or live calling.
 
 Passing unit tests for these reference contracts do not mean voice notes or live calls are operational. Production activation requires a separate Owner-approved provider, privacy/retention configuration, security review and deployment decision.
+
+
+## 7. Stable voice identity for each person
+
+Every employee/agent who is allowed to speak through TTS or an in-app voice interface receives an approved, stable synthetic voice profile:
+- A unique catalog voice assignment per principal (for example, a distinct masculine voice for the CEO and a distinct feminine voice for Norhan).
+- Locale and language support (initial preference: Egyptian Arabic / `ar-EG`, with English where supported).
+- A restrained speaking-style profile and bounded speaking rate; identity should remain recognizable across sessions and channels.
+- The authenticated principal determines the profile. A client cannot select another person's voice profile or change speaker identity in a message.
+- The same approved voice profile is reused for spoken notifications, synthesized replies and future call-side AI speech where supported.
+
+The initial design uses licensed/provider catalog voices, not cloning a real employee's voice or using a voiceprint as authentication. Actual voice selection is a later catalog/provider configuration step; names and sample styles in product discussions are illustrative until the Owner approves the available voices. The transcription/synthesis vendor is not selected, and no TTS output is live yet.

@@ -322,3 +322,45 @@ D01 is complete only when:
 - Which operational reports are Owner-facing by default versus restricted to department/CEO access?
 
 These questions are resolved through repository evidence, policy decisions or explicit Owner approval—not guessed in prompt text.
+
+
+## 17. Repository evidence review — 2026-11-28
+
+The following files were inspected on the current `main` branch. This is a source inspection, not a claim that the latest CI has rerun these tests or that the capability is production-operational.
+
+| Area | Implementation evidence | Test evidence | Current conclusion |
+|---|---|---|---|
+| Task record | `src/group_operating_systems/tasks/models.py` | `tests/test_group_task_lifecycle.py` | Immutable task record includes task ID, scope, title, creator, description, assignee, status, due date, approval reference, version and transition history. It does not yet represent the full task contract in §4 (for example task type, priority, structured input/output artifacts, dependencies, service ID, idempotency key and explicit reviewer). |
+| Task lifecycle | `src/group_operating_systems/tasks/lifecycle.py` | `tests/test_group_task_lifecycle.py` | Deterministic state policy supports draft, assigned, accepted, in progress, pending review, pending approval, blocked, completed and cancelled. It requires trusted actor text and verified approval outcome as inputs, but authentication/authorization must be enforced by callers before the pure policy is invoked. |
+| Task persistence | `src/group_operating_systems/tasks/sqlite_repository.py` | `tests/test_group_task_sqlite_repository.py` | SQLite reference adapter provides duplicate protection, exact-scope listing, immutable scope/creator, optimistic concurrency and reopen persistence. The module explicitly states it is a local/reference adapter and that caller-side authorization is required. |
+| Meetings | `src/group_operating_systems/meetings/models.py`, `lifecycle.py`, `sqlite_repository.py` | `tests/test_group_meetings.py` | Meeting record/lifecycle/persistence support participants, agenda, minutes, task references and decision references. This does not by itself prove live calendar, conferencing, notification or attendance integrations. |
+| Operational reports | `src/group_operating_systems/reports/models.py`, `builder.py`, `lifecycle.py`, `sqlite_repository.py` | `tests/test_group_operational_reports.py` | Report snapshots preserve source references and quality notes, with draft/review/archive lifecycle. Report review is not equivalent to a formal Owner approval. |
+| Performance | `src/group_operating_systems/performance/task_metrics.py` | `tests/test_group_task_performance.py` | Metrics are calculated from task records/history and exact scope; targets are not invented. Current metrics are a limited task-performance subset, not the complete operational KPI suite in this DOS. |
+| Mobile/dashboard | `src/group_operating_systems/mobile/contracts.py`, `dashboard.py` | `tests/test_group_mobile_dashboard.py` | Transport-neutral command and dashboard contracts/read model exist. Dashboard builder consumes already-authorized source snapshots; it is not the authorization boundary or a finished live Owner UI. |
+| Cross-module composition | Test composition in `tests/test_group_operating_systems_integration.py` | Same test module | Test docstring explicitly limits the scenario to domain/persistence composition; production authorization, identity transport and service hosting are separate work. |
+
+### Confirmed strengths
+- The repository contains real reference-domain components for tasks, meetings, reports, task performance and mobile dashboard projections; the department is not starting from zero.
+- Task, meeting and report records are scoped, versioned and have explicit lifecycle/history controls.
+- The current design distinguishes pure domain policy from authentication/authorization boundaries.
+- The integration scenario links task completion to performance reporting, meeting outcomes, knowledge, finance controls and mobile projections without making the mobile adapter the system of record.
+
+### Confirmed gaps against this DOS
+1. **Task contract gap:** task records do not yet contain the full structured task definition, priority, service type, input/output contract, dependencies, explicit acceptance criteria or idempotency metadata.
+2. **Service catalogue gap:** no inspected source above demonstrates a governed enterprise service catalogue with department owner, required inputs, outputs, eligibility and service-level policy.
+3. **Handoff gap:** meeting/task references exist, but no inspected source demonstrates an explicit receiving-department handoff acceptance/rejection workflow and receipt.
+4. **Assignment/capacity gap:** task assignee is represented, but no inspected source demonstrates skills-based eligibility, capacity planning, conflict checking or explainable assignment recommendation.
+5. **Operational coordination gap:** no inspected source demonstrates full blocked/overdue root-cause workflow, dependency aging, escalation policy or process bottleneck management.
+6. **Reporting gap:** task performance and report snapshots exist, but the full operational dashboard/KPI catalogue, service-level measurements and report distribution/access workflow are not evidenced here.
+7. **Communication gap:** Telegram command ingress exists elsewhere as a reference gateway, but no live messaging/announcement integration is evidenced; external chat must remain a transport surface, not the canonical task/decision store.
+8. **Runtime/integration gap:** the cross-module integration test explicitly does not establish production authorization, identity transport or service hosting. No live operational deployment is claimed.
+
+### D01 status at this audit checkpoint
+
+- Department responsibilities: **Designed** in the Organizational Manual.
+- Task/meeting/report/performance domain components: **Implemented as reference components**.
+- Relevant unit/integration test definitions: **Present**; latest test execution evidence must be verified before assigning Tested status.
+- Production integration and operating service: **Not evidenced / not operationally accepted**.
+- D01 Department Operating Specification: **Draft; requires Owner/CEO review and reconciliation with actual Foundation application services and phase acceptance evidence**.
+
+This section must be updated when exact runtime composition, authorization facades, event integration, CI evidence and service-level policy are inspected.

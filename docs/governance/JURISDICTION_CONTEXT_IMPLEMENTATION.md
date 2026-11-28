@@ -25,7 +25,7 @@ Knowledge records, learning modules and learning paths now carry the shared acti
 
 - D02: TechnologyServiceRecord; service activation gate.
 - D03: ResearchProject; project activation gate.
-- D04: KnowledgeRecord, LearningModule and LearningPath; publication gates.
+- D04: KnowledgeRecord, LearningModule, LearningAssessment and LearningPath; publication gates.
 - D05: ContractRecord and ComplianceObligation; approval/activation gates.
 - D06: TaxRuleEvidence; tax-rule activation gate.
 - D07: OpportunityRecord; opportunity advancement gate.

@@ -4,7 +4,8 @@ These are governance records and workflow controls, not legal advice or a
 substitute for qualified counsel, registry verification or authorized signing.
 """
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from group_foundation.models import Scope

@@ -46,6 +46,8 @@ class InvoiceApplicationService:
         trusted=self._trusted(context); self._authorize(trusted,"invoice.create",invoice.scope)
         if invoice.prepared_by!=trusted.principal.employee_id or invoice.status!=InvoiceStatus.DRAFT:
             raise InvoiceServiceError("Invoice preparer must match authenticated employee")
+        if invoice.tax_amount is not None or invoice.tax_rule_ref is not None or invoice.tax_calculation_ref is not None or invoice.settled_amount!=Decimal("0"):
+            raise InvoiceServiceError("Draft invoice cannot contain precomputed tax or settlement values")
         if not self.legal_entity_verifier.verify_active_legal_entity(
             invoice.legal_entity_ref,jurisdiction_code=invoice.jurisdiction_code,scope=invoice.scope):
             raise InvoiceServiceError("An active verified legal entity and jurisdiction are required")
@@ -154,10 +156,8 @@ class InvoiceApplicationService:
             settled_at=settlement.settled_at,scope=settlement.scope):
             raise InvoiceServiceError("Settlement evidence failed revalidation")
         invoice=self.repository.get_invoice(settlement.invoice_id)
-        existing=self.repository.list_settlements(invoice.invoice_id)
-        verified_total=sum((x.amount for x in existing if x.status==SettlementStatus.VERIFIED),Decimal("0"))+settlement.amount
-        if verified_total>invoice.outstanding_amount:
-            raise InvoiceServiceError("Verified settlements would exceed invoice outstanding balance")
+        if invoice.status not in {InvoiceStatus.POSTED,InvoiceStatus.PARTIALLY_SETTLED} or settlement.amount>invoice.outstanding_amount:
+            raise InvoiceServiceError("Settlement would exceed the current outstanding invoice balance")
         verified=replace(settlement,status=SettlementStatus.VERIFIED,
             verified_by=trusted.principal.employee_id,verified_at=self.clock(),version=settlement.version+1)
         new_amount=invoice.settled_amount+settlement.amount

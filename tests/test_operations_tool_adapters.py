@@ -60,7 +60,7 @@ def execution_context():
         allowed_tool_refs=TASKS[0].allowed_tool_refs,
         workflow_ref="OPS-WF-INTAKE@1.0.0",
         output_contract_ref="OPS.Intake.Triage@1.0.0",
-        acceptance_criteria=("Requester objective is explicit",),
+        acceptance_criteria=TASKS[0].acceptance_criteria,
         idempotency_key="idem:parent",
         correlation_id="corr:parent",
         created_at="2026-11-28T09:00:00+00:00",

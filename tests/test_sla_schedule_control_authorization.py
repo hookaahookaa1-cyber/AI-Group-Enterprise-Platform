@@ -77,10 +77,12 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
     def test_enable_and_disable_require_trusted_actor_and_exact_business_scope(self):
         self.assertTrue(self.service.set_schedule_enabled(
             self.request, "SCH-1", "BUS-1", enabled=True,
+            reason_code="OWNER_APPROVED_TEST", idempotency_key="enable-1",
         ))
         self.assertEqual(self.enabled("SCH-1"), 1)
         self.assertTrue(self.service.set_schedule_enabled(
             self.request, "SCH-1", "BUS-1", enabled=False,
+            reason_code="TEST_COMPLETE", idempotency_key="disable-1",
         ))
         self.assertEqual(self.enabled("SCH-1"), 0)
         self.assertEqual(self.access.calls, [
@@ -92,6 +94,7 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
     def test_schedule_from_another_business_cannot_be_mutated(self):
         self.assertFalse(self.service.set_schedule_enabled(
             self.request, "SCH-1", "BUS-2", enabled=True,
+            reason_code="WRONG_SCOPE", idempotency_key="wrong-scope",
         ))
         self.assertEqual(self.enabled("SCH-1"), 0)
         self.assertEqual(self.enabled("SCH-2"), 0)
@@ -101,6 +104,7 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
         with self.assertRaises(AccessDeniedError):
             self.service.set_schedule_enabled(
                 self.request, "SCH-1", "BUS-1", enabled=True,
+                reason_code="DENIED", idempotency_key="denied",
             )
         self.assertEqual(self.enabled("SCH-1"), 0)
 
@@ -108,13 +112,76 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.service.set_schedule_enabled(
                 self.request, "", "BUS-1", enabled=True,
+                reason_code="INVALID", idempotency_key="invalid-schedule",
             )
         with self.assertRaises(ValueError):
             self.service.set_schedule_enabled(
                 self.request, "SCH-1", "BUS-1", enabled=1,
+                reason_code="INVALID", idempotency_key="invalid",
             )
         self.assertEqual(self.guard.calls, 0)
         self.assertEqual(self.access.calls, [])
+
+    def test_control_action_is_audited_and_idempotent(self):
+        kwargs = dict(
+            enabled=True, reason_code="SCHEDULE_APPROVED",
+            idempotency_key="stable-enable-key",
+        )
+        self.assertTrue(self.service.set_schedule_enabled(
+            self.request, "SCH-1", "BUS-1", **kwargs,
+        ))
+        self.assertTrue(self.service.set_schedule_enabled(
+            self.request, "SCH-1", "BUS-1", **kwargs,
+        ))
+        rows = self.db.execute(
+            "SELECT actor_id,business_id,enabled,reason_code,idempotency_key "
+            "FROM platform_schedule_control_actions WHERE schedule_id='SCH-1'"
+        ).fetchall()
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(tuple(rows[0]), (
+            "EMP-TRUSTED", "BUS-1", 1, "SCHEDULE_APPROVED", "stable-enable-key",
+        ))
+
+    def test_idempotency_key_cannot_be_reused_for_a_different_control_request(self):
+        self.service.set_schedule_enabled(
+            self.request, "SCH-1", "BUS-1", enabled=True,
+            reason_code="FIRST", idempotency_key="one-key",
+        )
+        with self.assertRaises(ValueError):
+            self.service.set_schedule_enabled(
+                self.request, "SCH-1", "BUS-1", enabled=False,
+                reason_code="SECOND", idempotency_key="one-key",
+            )
+        self.assertEqual(self.enabled("SCH-1"), 1)
+        self.assertEqual(self.db.execute(
+            "SELECT COUNT(*) FROM platform_schedule_control_actions WHERE schedule_id='SCH-1'"
+        ).fetchone()[0], 1)
+
+    def test_schedule_update_rolls_back_when_audit_insert_fails(self):
+        self.db.execute("""
+            CREATE TRIGGER reject_schedule_audit BEFORE INSERT
+            ON platform_schedule_control_actions
+            BEGIN SELECT RAISE(ABORT, 'audit unavailable'); END
+        """)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.service.set_schedule_enabled(
+                self.request, "SCH-1", "BUS-1", enabled=True,
+                reason_code="FAILURE_TEST", idempotency_key="rollback-key",
+            )
+        self.assertEqual(self.enabled("SCH-1"), 0)
+
+    def test_reason_and_idempotency_are_required_before_authentication(self):
+        with self.assertRaises(ValueError):
+            self.service.set_schedule_enabled(
+                self.request, "SCH-1", "BUS-1", enabled=True,
+                reason_code="", idempotency_key="key",
+            )
+        with self.assertRaises(ValueError):
+            self.service.set_schedule_enabled(
+                self.request, "SCH-1", "BUS-1", enabled=True,
+                reason_code="VALID", idempotency_key="",
+            )
+        self.assertEqual(self.guard.calls, 0)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
 import json
+import hashlib
 import sqlite3
 from typing import Any, Mapping, Protocol, runtime_checkable
 
@@ -48,7 +49,7 @@ class RecurringScheduleStorePort(Protocol):
 
     def create(self, schedule: RecurringSchedule, *, created_at: datetime, enabled: bool = True) -> None: ...
     def set_enabled(self, schedule_id: str, enabled: bool) -> bool: ...
-    def set_enabled_for_business(self, schedule_id: str, business_id: str, enabled: bool) -> bool: ...
+    def set_enabled_for_business(self, schedule_id: str, business_id: str, enabled: bool, *, actor_id: str, reason_code: str, idempotency_key: str, occurred_at: datetime) -> bool: ...
     def list_due(self, *, now: datetime, limit: int) -> list[DueSchedule]: ...
     def update_next_run(self, schedule_id: str, next_run_at: datetime) -> None: ...
 
@@ -69,6 +70,13 @@ class SQLiteRecurringScheduleStore:
         self.db.execute(
             "CREATE INDEX IF NOT EXISTS idx_recurring_schedules_due "
             "ON platform_recurring_schedules(enabled,next_run_at)"
+        )
+        self.db.execute(
+            "CREATE TABLE IF NOT EXISTS platform_schedule_control_actions ("
+            "action_id INTEGER PRIMARY KEY AUTOINCREMENT, schedule_id TEXT NOT NULL,"
+            "business_id TEXT NOT NULL, actor_id TEXT NOT NULL, enabled INTEGER NOT NULL,"
+            "reason_code TEXT NOT NULL, idempotency_key TEXT NOT NULL, occurred_at TEXT NOT NULL,"
+            "request_digest TEXT NOT NULL, UNIQUE(schedule_id,idempotency_key))"
         )
         self.db.commit()
 
@@ -103,15 +111,47 @@ class SQLiteRecurringScheduleStore:
         self.db.commit()
         return cur.rowcount == 1
 
-    def set_enabled_for_business(self, schedule_id: str, business_id: str, enabled: bool) -> bool:
+    def set_enabled_for_business(
+        self, schedule_id: str, business_id: str, enabled: bool, *,
+        actor_id: str, reason_code: str, idempotency_key: str, occurred_at: datetime,
+    ) -> bool:
         if not isinstance(enabled, bool):
             raise ValueError("enabled must be boolean")
-        cur = self.db.execute(
-            "UPDATE platform_recurring_schedules SET enabled=? WHERE schedule_id=? AND business_id=?",
-            (1 if enabled else 0, schedule_id, business_id),
-        )
-        self.db.commit()
-        return cur.rowcount == 1
+        for name, value in (("schedule_id", schedule_id), ("business_id", business_id),
+                            ("actor_id", actor_id), ("reason_code", reason_code),
+                            ("idempotency_key", idempotency_key)):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        occurred = self._iso(occurred_at)
+        request_digest = hashlib.sha256(json.dumps({
+            "schedule_id": schedule_id, "business_id": business_id,
+            "enabled": enabled, "actor_id": actor_id, "reason_code": reason_code,
+        }, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        with self.db:
+            previous = self.db.execute(
+                "SELECT request_digest,enabled FROM platform_schedule_control_actions "
+                "WHERE schedule_id=? AND idempotency_key=?",
+                (schedule_id, idempotency_key),
+            ).fetchone()
+            if previous is not None:
+                if previous["request_digest"] != request_digest:
+                    raise ValueError("schedule control idempotency key was reused for a different request")
+                return bool(previous["enabled"]) == enabled
+            cur = self.db.execute(
+                "UPDATE platform_recurring_schedules SET enabled=? "
+                "WHERE schedule_id=? AND business_id=?",
+                (1 if enabled else 0, schedule_id, business_id),
+            )
+            if cur.rowcount != 1:
+                return False
+            self.db.execute(
+                "INSERT INTO platform_schedule_control_actions "
+                "(schedule_id,business_id,actor_id,enabled,reason_code,idempotency_key,occurred_at,request_digest) "
+                "VALUES (?,?,?,?,?,?,?,?)",
+                (schedule_id,business_id,actor_id,int(enabled),reason_code,idempotency_key,
+                 occurred,request_digest),
+            )
+        return True
 
     def list_due(self, *, now: datetime, limit: int) -> list[DueSchedule]:
         rows = self.db.execute(

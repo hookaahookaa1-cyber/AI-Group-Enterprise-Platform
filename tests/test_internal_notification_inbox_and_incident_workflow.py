@@ -8,7 +8,8 @@ from ai_group_platform.incidents import (
 )
 from ai_group_platform.incident_workflow import IncidentApplicationService
 from ai_group_platform.internal_notifications import (
-    FoundationRoleQueueMembershipAdapter, InternalNotificationService, NotificationStatus, SQLiteInternalNotificationInbox,
+    FoundationRoleQueueMembershipAdapter, InternalNotificationService, NotificationError,
+    NotificationStatus, SQLiteInternalNotificationInbox,
 )
 from group_foundation.models import (Assignment, AssignmentStatus, Business, Company, Employee, Group, IdentityStatus, JobRole, PrincipalIdentity, Scope)
 from group_foundation.repository import InMemoryRegistryRepository
@@ -105,6 +106,16 @@ class InternalNotificationAndIncidentWorkflowTests(unittest.TestCase):
             target=NotificationStatus.ACKNOWLEDGED,expected_version=1,
             reason_code="REVIEW_ACCEPTED",idempotency_key="ack-001")
         self.assertEqual(replay.version,2)
+        with self.assertRaisesRegex(NotificationError, "reused with a different request"):
+            self.notification_service.transition(
+                actor(),notification.notification_id,scope=self.scope,
+                target=NotificationStatus.RESOLVED,expected_version=1,
+                reason_code="DIFFERENT_ACTION",idempotency_key="ack-001")
+        with self.assertRaisesRegex(NotificationError, "reused with a different request"):
+            self.notification_service.transition(
+                actor(),notification.notification_id,scope=self.scope,
+                target=NotificationStatus.ACKNOWLEDGED,expected_version=1,
+                reason_code="DIFFERENT_REASON",idempotency_key="ack-001")
         resolved=self.notification_service.transition(
             actor(),notification.notification_id,scope=self.scope,
             target=NotificationStatus.RESOLVED,expected_version=2,
@@ -310,6 +321,38 @@ class FoundationActiveWorkforceAssignmentVerifierTests(unittest.TestCase):
         self.assertFalse(self.verifier.has_active_assignment(
             "EMP-OPS", scope=self.scope, allowed_role_ids=(),
         ))
+
+
+
+class NotificationIdempotencyMigrationTests(unittest.TestCase):
+    def test_existing_action_ledger_is_migrated_without_losing_history(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            db.execute("""CREATE TABLE platform_internal_notification_actions (
+                action_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                notification_id TEXT NOT NULL,
+                idempotency_key TEXT NOT NULL,
+                actor_employee_id TEXT NOT NULL,
+                action TEXT NOT NULL,
+                reason_code TEXT NOT NULL,
+                occurred_at TEXT NOT NULL,
+                resulting_version INTEGER NOT NULL,
+                UNIQUE(notification_id,idempotency_key)
+            )""")
+            db.execute("""INSERT INTO platform_internal_notification_actions
+                (notification_id,idempotency_key,actor_employee_id,action,reason_code,occurred_at,resulting_version)
+                VALUES ('NTF-1','key-1','EMP-OPS','ACKNOWLEDGED','REVIEWED',
+                        '2026-11-28T10:00:00+00:00',2)""")
+            SQLiteInternalNotificationInbox(db)
+            columns = {row[1] for row in db.execute(
+                "PRAGMA table_info(platform_internal_notification_actions)"
+            ).fetchall()}
+            self.assertIn("request_digest", columns)
+            row = db.execute("""SELECT actor_employee_id,action,reason_code,resulting_version,
+                request_digest FROM platform_internal_notification_actions WHERE idempotency_key='key-1'""").fetchone()
+            self.assertEqual(tuple(row), ("EMP-OPS","ACKNOWLEDGED","REVIEWED",2,None))
+        finally:
+            db.close()
 
 
 if __name__=="__main__": unittest.main()

@@ -77,6 +77,10 @@ class SQLiteAccountingRepository:
 
     def create_account(self, account: LedgerAccount):
         if not isinstance(account, LedgerAccount): raise TypeError("account must be LedgerAccount")
+        if account.parent_account_id:
+            parent = self.get_account(account.parent_account_id)
+            if parent.scope != account.scope or parent.postable:
+                raise LedgerInvariantError("Parent account must be in the same scope and non-postable")
         try:
             self.connection.execute("INSERT INTO group_ledger_accounts VALUES (?,?,?,?,?,?,?)",
                 (account.account_id,account.scope.group_id,account.scope.company_id,account.scope.business_id,
@@ -115,6 +119,14 @@ class SQLiteAccountingRepository:
             actual = tuple(sorted(((line.account_id, line.debit, line.credit, line.description, line.cost_center_ref, line.project_ref) for line in journal.lines), key=lambda item: (item[0], str(item[1]), str(item[2]), item[3])))
             if expected != actual:
                 raise LedgerInvariantError("Reversal lines must exactly negate the original journal")
+            if journal.entry_date < original.entry_date:
+                raise LedgerInvariantError("A reversal cannot predate its original journal")
+            existing_rows = self.connection.execute(
+                "SELECT journal_json FROM group_ledger_journals WHERE group_id=? AND company_id IS ? AND business_id=?",
+                (journal.scope.group_id, journal.scope.company_id, journal.scope.business_id),
+            ).fetchall()
+            if any(self._journal_from(row[0]).reversal_of == original.journal_id for row in existing_rows):
+                raise LedgerInvariantError("An original journal can have only one direct reversal")
         try:
             self.connection.execute("INSERT INTO group_ledger_journals VALUES (?,?,?,?,?,?,?,?,?)",
                 (journal.journal_id,journal.scope.group_id,journal.scope.company_id,journal.scope.business_id,

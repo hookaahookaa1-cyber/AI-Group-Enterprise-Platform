@@ -37,6 +37,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_internal_notification_inbox_and_incident_workflow",
     "tests.test_foundation_gated_workforce_assignment",
     "tests.test_platform_worker",
+    "tests.test_platform_runtime",
     "tests.test_platform_probes",
     "tests.test_platform_scheduler_probe",
     "tests.test_platform_health",

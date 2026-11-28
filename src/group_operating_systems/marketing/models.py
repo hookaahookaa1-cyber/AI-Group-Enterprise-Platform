@@ -211,6 +211,7 @@ class MarketplaceListing:
     review_ref:str|None=None
     owner_approval_ref:str|None=None
     publication_evidence_ref:str|None=None
+    external_listing_ref:str|None=None
     published_at:str|None=None
     publication_mode:str="manual"
     version:int=1
@@ -251,6 +252,8 @@ class CampaignPerformanceSnapshot:
     currency:str
     source_evidence_refs:tuple[str,...]
     recorded_at:str
+    snapshot_id:str=""
+    version:int=1
 
     def __post_init__(self):
         for key in ("campaign_id","period_start","period_end","currency","recorded_at"):
@@ -266,3 +269,35 @@ class CampaignPerformanceSnapshot:
             raise ValueError("Campaign funnel metrics cannot exceed the preceding stage")
         if not isinstance(self.source_evidence_refs,tuple) or not self.source_evidence_refs:
             raise ValueError("Performance metrics require source evidence")
+
+
+class LeadStatus(StrEnum):
+    NEW="new"
+    QUALIFIED="qualified"
+    CONTACTED="contacted"
+    DISQUALIFIED="disqualified"
+
+
+@dataclass(frozen=True,slots=True)
+class MarketingLeadRecord:
+    lead_id:str
+    scope:Scope
+    source_channel:str
+    source_ref:str
+    contact_ref:str
+    consent_basis:str
+    consent_evidence_ref:str
+    product_interest_ref:str
+    assigned_owner_ref:str
+    captured_at:str
+    status:LeadStatus=LeadStatus.NEW
+    version:int=1
+
+    def __post_init__(self):
+        for key in ("lead_id","source_channel","source_ref","contact_ref","consent_basis",
+                    "consent_evidence_ref","product_interest_ref","assigned_owner_ref","captured_at"):
+            value=getattr(self,key)
+            if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
+        if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        object.__setattr__(self,"status",LeadStatus(self.status))
+        if self.version<1: raise ValueError("Version must be positive")

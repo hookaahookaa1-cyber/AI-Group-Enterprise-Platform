@@ -110,3 +110,8 @@ The current repository intentionally contains separate contracts: Group `TaskRec
 ## 10. Proposed contract artifacts
 
 Seven draft JSON Schema files now define the target Work Item, Execution Run, Execution Result, Task Definition, Prompt Package, Tool Manifest and Evaluation Suite. All parse as valid JSON. They are not yet registered with a JSON Schema validator or runtime, and they do not alter current Group/TIA contracts. Full schema meta-validation, compatibility design and migration tests remain open.
+
+
+## 11. Cross-department proof requirements
+
+Six integrated scenarios have been specified in `CROSS_DEPARTMENT_ACCEPTANCE_SCENARIOS.md`. The dependency-ordered roadmap is in `ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md`. These scenarios are test designs only; they have not been executed. Passing local synthetic scenarios will not be treated as production readiness.

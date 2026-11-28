@@ -143,3 +143,7 @@ The original cross-cutting matrix above predates the following implementation in
 
 ## D01 integrated handoff progress — 2026-11-28
 PR #287 and CI workflow [46161710157](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46161710157) add one integrated reference path from completed D01 task/output to D01→D02 handoff proposal and receiving-owner acceptance. The path uses synthetic identities, approved test catalogue fixtures and local SQLite. It improves evidence for cross-department handoff but does not close D01's complete acceptance matrix, automatic SLA scheduling, production workforce/identity integration or Phase 6 operational acceptance.
+
+
+## D01 SLA queue progress — 2026-11-28
+PR #289 and CI workflow [46162065615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46162065615) add an audited, exact-scope read-only SLA due queue and a report distinction between overdue-unconfirmed work and evidence-confirmed breaches. This is local SQLite/reference behavior; periodic scheduler, notification/incident provider and production persistence remain unconnected. Phase 6 remains in progress.

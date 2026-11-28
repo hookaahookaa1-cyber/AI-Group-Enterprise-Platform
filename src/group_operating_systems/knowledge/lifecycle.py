@@ -97,3 +97,29 @@ class KnowledgeLifecyclePolicy:
             record, status=KnowledgeStatus.ARCHIVED,
             version=record.version + 1, history=record.history + (entry,),
         )
+
+    @staticmethod
+    def publish(
+        record: KnowledgeRecord, *, actor_id: str, occurred_at: str, approval_ref: str,
+    ) -> KnowledgeRecord:
+        if record.status != KnowledgeStatus.REVIEWED:
+            raise KnowledgeTransitionError("Only independently reviewed knowledge can be published")
+        if not isinstance(actor_id, str) or not actor_id.strip():
+            raise KnowledgeTransitionError("An actor identity is required")
+        if not isinstance(occurred_at, str) or not occurred_at.strip():
+            raise KnowledgeTransitionError("A publication timestamp is required")
+        if not isinstance(approval_ref, str) or not approval_ref.strip():
+            raise KnowledgeTransitionError("Owner approval evidence is required")
+        entry = KnowledgeTransitionRecord(
+            record_id=record.record_id,
+            from_status=record.status,
+            to_status=KnowledgeStatus.PUBLISHED,
+            actor_id=actor_id,
+            occurred_at=occurred_at,
+            evidence_refs=(approval_ref,),
+        )
+        return replace(
+            record, status=KnowledgeStatus.PUBLISHED, approval_ref=approval_ref,
+            published_at=occurred_at, version=record.version + 1,
+            history=record.history + (entry,),
+        )

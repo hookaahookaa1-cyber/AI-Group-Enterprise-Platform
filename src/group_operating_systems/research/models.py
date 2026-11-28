@@ -1,9 +1,10 @@
 """Evidence-first research and intelligence records."""
 from __future__ import annotations
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
 class ResearchStatus(StrEnum):
@@ -106,6 +107,7 @@ class ResearchProject:
     status:ResearchStatus=ResearchStatus.DRAFT
     approval_ref:str|None=None
     version:int=1
+    jurisdiction_context:ActivityJurisdictionContext=field(default_factory=ActivityJurisdictionContext.egypt_default)
 
     def __post_init__(self):
         for key in ("project_id","title","research_question","decision_context","market","geography",
@@ -113,6 +115,7 @@ class ResearchProject:
             value=getattr(self,key)
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
+        if not isinstance(self.jurisdiction_context,ActivityJurisdictionContext): raise ValueError("Research activity jurisdiction context required")
         if not isinstance(self.source_ids,tuple) or not self.source_ids or any(not isinstance(x,str) or not x.strip() for x in self.source_ids):
             raise ValueError("Research project requires approved source IDs")
         if len(set(self.source_ids))!=len(self.source_ids): raise ValueError("Research source IDs must be unique")

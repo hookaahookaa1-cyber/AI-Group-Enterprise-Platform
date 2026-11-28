@@ -1810,3 +1810,11 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Integrated with the Foundation-authenticated Broker path. Acceptance verifies started/completed audit events, metadata-only schema, and no additional ledger/audit record after a revoked-session denial.
 - Combined D01–D09 acceptance [46201083450](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201083450): **390 tests passed, 0 failures, 0 errors, 0 skipped**.
 - SQLite reference sink only. Production audit retention, tamper resistance, immutable external storage, alerting and production database deployment remain open. Phase 6 remains incomplete; TIA remains paused.
+
+
+## Exact-scope Group Tool audit reader — verified increment (2026-11-29)
+- PR #372 merged as `3b1f059b99b740684fb250c6ea6ef8a3d88df816`: [permission-gated audit reader](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/372).
+- Added `SQLiteGroupToolAuditReader`, which revalidates the Foundation session and requires the distinct `group.tool.audit.read` permission for each exact Group/Company/Business scope. Reads are bounded to 1–100 rows and support timezone-aware pagination.
+- Returned records expose actor, task, correlation, scope, tool ref, outcome, approval reference and timestamp only. Payload, payload digest and idempotency key are excluded from the read model.
+- Combined D01–D09 acceptance [46201428399](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201428399): **393 tests passed, 0 failures, 0 errors, 0 skipped**.
+- SQLite reference reader only. The production permission must be separately defined, Owner-approved and granted through Foundation; production audit retention, tamper resistance and archival remain open. Phase 6 remains incomplete; TIA remains paused.

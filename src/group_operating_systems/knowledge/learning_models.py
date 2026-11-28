@@ -89,8 +89,13 @@ class LearningAssessment:
     reviewed_at:str|None=None
     approval_ref:str|None=None
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid assessment jurisdiction context is required")
+        object.__setattr__(self, "jurisdiction_context", context)
         for key in ("assessment_id","module_id","rubric_ref","evaluation_suite_ref","evaluation_suite_version",
                     "assessor_policy_ref","created_by","created_at"):
             value=getattr(self,key)

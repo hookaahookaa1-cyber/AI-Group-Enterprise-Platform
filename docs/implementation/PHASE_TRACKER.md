@@ -1351,3 +1351,14 @@ Next:
 2. Record per-scenario evidence, evaluation results, audit correlation and defects; do not mark the gate accepted until every required scenario passes.
 3. Review the resulting package evidence with the Owner. Catalogue promotion and Foundation grants remain separate explicit Owner decisions.
 4. Only after D01 acceptance, continue the remaining eight department capability builds. Keep TIA feature work paused until the enterprise audit and implementation programme are complete.
+
+## D01 all-suite evaluation acceptance — 2026-11-28
+
+- PR #241 merged: added a package-level acceptance test that runs all four seeded D01 evaluation suites in one isolated batch.
+- The test verifies each declared case executes exactly once, expected checks pass, synthetic evidence is verified, output digests and run records persist, and audit start/completion events are emitted.
+- It explicitly verifies that evaluation does not promote any Draft service, task, prompt, tool or suite.
+- GitHub Actions run [46111666634](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46111666634) passed on Python 3.12. The workflow ran the full unittest discovery command; no test-count claim is added here because the run summary available to this record does not expose the final count.
+
+This is package-level deterministic fixture evidence only. It does not prove live model/tool execution, integrated human/AI workforce operation or D01 operational acceptance. D01 remains Draft-only; TIA remains paused.
+
+Next: implement the integrated D01 reference acceptance harness across the actual task application services, workforce assignment, Group Tool Broker, output evidence, reviewer decision orchestration, handoffs and SLA reporting. Exercise both human and AI-agent paths, plus denial, duplicate, failure and recovery cases. Keep catalogue promotion and Foundation grants as separate explicit Owner decisions.

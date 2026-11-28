@@ -7,6 +7,7 @@ from typing import Callable
 from group_foundation.trusted_identity import TrustedRequestContext
 from .sla_models import SLAProfile,TaskSLARecord,SLAReport,SLAStatus
 from .sla_repository import SQLiteSLARepository,SLARecordNotFound
+from ai_group_platform.events import EventEnvelope, SQLiteEventOutbox
 
 
 class SLAServiceError(RuntimeError): pass
@@ -15,13 +16,17 @@ class SLAServiceError(RuntimeError): pass
 class TaskSLAApplicationService:
     def __init__(self,*,context_verifier,authorizer,approval_verifier,task_verifier,evidence_verifier,
                  repository:SQLiteSLARepository,audit_sink,transaction_context:Callable[[],object],
-                 permission_refs:dict[str,str],clock:Callable[[],str]):
+                 permission_refs:dict[str,str],clock:Callable[[],str],
+                 event_outbox:SQLiteEventOutbox|None=None):
         required={"sla.profile.create","sla.task.start","sla.task.breach","sla.task.complete","sla.report.read"}
         if not isinstance(permission_refs,dict) or set(permission_refs)!=required:
             raise ValueError("Exact SLA permission references are required")
         self.context_verifier=context_verifier; self.authorizer=authorizer
         self.approval_verifier=approval_verifier; self.task_verifier=task_verifier; self.evidence_verifier=evidence_verifier
         self.repository=repository; self.audit_sink=audit_sink
+        if event_outbox is not None and event_outbox.db is not repository.connection:
+            raise ValueError("SLA repository and event outbox must share one connection")
+        self.event_outbox=event_outbox
         self.transaction_context=transaction_context; self.permission_refs=dict(permission_refs); self.clock=clock
 
     def _trusted(self,context):
@@ -86,6 +91,24 @@ class TaskSLAApplicationService:
         with self.transaction_context():
             saved=self.repository.save_record(updated,expected_version=record.version)
             self._audit(trusted,saved,"sla.breached",correlation_id)
+            if self.event_outbox is not None:
+                envelope=EventEnvelope(
+                    event_type="operations.sla.breach.confirmed",
+                    business_id=record.scope.business_id,
+                    correlation_id=correlation_id,
+                    schema_version=1,
+                    payload={
+                        "sla_id":saved.sla_id,"task_id":saved.task_id,
+                        "group_id":saved.scope.group_id,
+                        "company_id":saved.scope.company_id or "",
+                        "business_id":saved.scope.business_id,
+                        "service_id":saved.service_id,"priority":saved.priority,
+                        "evidence_refs":list(saved.evidence_refs),
+                        "sla_version":saved.version,
+                    })
+                self.event_outbox.publish(envelope,
+                    idempotency_key="sla-breach:"+saved.sla_id+":"+str(saved.version),
+                    commit=False)
         return saved
 
     def complete_task(self,context,sla_id,*,completion_evidence_ref,correlation_id):

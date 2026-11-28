@@ -115,3 +115,11 @@ D01 is eligible for Owner review only when:
 - Due-queue queries, breach eligibility, completion-on-time calculation and resolution-time reporting account for accumulated pause minutes.
 - Both actions require trusted identity, exact-scope Foundation permission, timezone-aware clock values, reason, optimistic SLA version checks and audit. Pause/resume intervals remain as historical records.
 - **Boundary:** only the reference SQLite service is implemented. No automatic pause policy, incident-triggered pause, scheduler, production persistence or live worker is enabled. Existing SLA records are not automatically paused.
+
+## Confirmed SLA breach → internal incident linkage — implementation increment
+
+- The authorized, evidence-verified SLA breach transition now publishes `operations.sla.breach.confirmed` schema v1 to the platform outbox in the same SQLite transaction as the SLA status update and audit event. If publication fails, the breach write and audit roll back.
+- Event payload binds the SLA/task, Group/Company/Business scope, service, priority, evidence references and source SLA version. Exact Business consistency and payload shape are validated by the consumer.
+- The internal incident handler uses a transactional inbox and deterministic SLA fingerprint/incident ID. Incident creation and inbox marker share one transaction; replay returns the same incident and cannot create duplicates.
+- Incident severity is mapped from the recorded SLA priority; incidents are opened as internal records only. No external notification is sent.
+- **Boundary:** this is an SQLite reference event-to-incident path. The outbox consumer is not deployed or supervised in production. Dead-letter operations, operator replay, notification/incident response workflow and full failure/recovery acceptance remain open.

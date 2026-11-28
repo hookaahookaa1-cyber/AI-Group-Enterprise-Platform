@@ -5,6 +5,7 @@ from .context import (
     CrossBorderReviewStatus,
     JurisdictionContextError,
     DEFAULT_COUNTRY_CODE,
+    validate_context_transition,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     "CrossBorderReviewStatus",
     "JurisdictionContextError",
     "DEFAULT_COUNTRY_CODE",
+    "validate_context_transition",
 ]

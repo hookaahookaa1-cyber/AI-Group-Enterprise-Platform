@@ -138,6 +138,7 @@ class TaskLifecycleApplicationServiceTests(unittest.TestCase):
         self.task, self.envelope = task_and_envelope()
         self.tasks.create(self.task)
         self.contracts.attach(self.envelope)
+        self.connection.commit()
         self.context_verifier = ContextVerifier()
         self.authorizer = Authorizer()
         self.binder = PackageBinder()

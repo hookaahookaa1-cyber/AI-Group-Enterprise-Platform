@@ -189,3 +189,9 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Internal role-queue notification is created atomically with the SLA incident and event inbox marker; replay deduplicates. Notification access is exact-scope and role-membership checked; employee inbox access is self-only. Notification NEW → ACKNOWLEDGED → RESOLVED actions are permission-gated, versioned, idempotent and reason-coded. Incident lifecycle application service adds trusted scoped transitions and retains incident event history.
 - Combined workflow [46172888701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46172888701): 295/295 pass, 0 failures/errors/skips.
 - Open: production identity/role membership source, persistent production database/broker, operator UI, worker supervision, delivery channels/provider, notification retry/expiry policy, service-level monitoring and full D01 failure/recovery evidence. No external delivery or production activation.
+
+
+## D01 Foundation role-queue membership adapter (2026-11-28)
+- Adds explicit queue ID to Foundation role ID mapping backed by the active workforce assignment verifier. Membership requires the exact Group, Company and Business scope; unknown queues fail closed.
+- Synthetic tests cover positive membership, absent assignment and scope isolation. No assignments or grants are provisioned.
+- Production identity/assignment persistence, approved queue mappings, operator UI and notification delivery remain open. This is not live staffing or production readiness.

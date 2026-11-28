@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
 class ObjectiveStatus(StrEnum):
@@ -102,8 +103,13 @@ class OpportunityRecord:
     stage_updated_by:str|None=None
     stage_updated_at:str|None=None
     version:int=1
+    jurisdiction_context: ActivityJurisdictionContext | None = None
 
     def __post_init__(self):
+        context = self.jurisdiction_context or ActivityJurisdictionContext.egypt_default()
+        if not isinstance(context, ActivityJurisdictionContext):
+            raise ValueError("A valid activity jurisdiction context is required")
+        object.__setattr__(self, "jurisdiction_context", context)
         for key in ("opportunity_id","title","market","geography","customer_problem",
                     "target_buyer_segment","proposed_solution","currency","created_by","created_at"):
             value=getattr(self,key)

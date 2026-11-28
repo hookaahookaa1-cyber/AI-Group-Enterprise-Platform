@@ -18,6 +18,10 @@ from group_operating_systems.hr.models import (
     HumanTalentProfile,
     ProficiencyLevel,
     QualificationEvidence,
+    TrainingEvidence,
+    PerformanceEvidence,
+    DevelopmentGoal,
+    DevelopmentGoalStatus,
 )
 from group_operating_systems.hr.matching import (
     AssigneeIneligible,
@@ -86,6 +90,39 @@ def profile(*, employee_id="EMP-101", available_hours=40, allocated_hours=8, com
             allocated_hours=allocated_hours,
             reserved_hours=0,
             updated_at=NOW_ISO,
+        ),
+        training=(
+            TrainingEvidence(
+                training_ref="training:market-research@1.0.0",
+                title="Advanced Market Research",
+                provider="Approved Training Provider",
+                status=EvidenceStatus.VERIFIED,
+                evidence_refs=("evidence://training/market-research",),
+                verified_by="EMP-HR-001",
+                completed_at="2026-09-01T00:00:00+00:00",
+            ),
+        ),
+        performance=(
+            PerformanceEvidence(
+                metric_ref="metric:research-quality",
+                period_start="2026-10-01T00:00:00+00:00",
+                period_end="2026-10-31T23:59:00+00:00",
+                value=0.94,
+                unit="score",
+                evidence_refs=("evidence://performance/research-quality",),
+                reviewed_by="EMP-HR-001",
+                reviewed_at="2026-11-01T00:00:00+00:00",
+            ),
+        ),
+        development_goals=(
+            DevelopmentGoal(
+                goal_ref="goal:advanced-financial-modelling",
+                competency_id="financial_modelling",
+                target_level=ProficiencyLevel.ADVANCED,
+                due_at="2027-03-01T00:00:00+00:00",
+                status=DevelopmentGoalStatus.IN_PROGRESS,
+                learning_refs=("training:financial-modelling@1.0.0",),
+            ),
         ),
         responsibilities=("Market research and analysis",),
         conflicts=conflicts,

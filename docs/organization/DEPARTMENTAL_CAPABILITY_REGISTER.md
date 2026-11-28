@@ -252,3 +252,9 @@ The following first-pass DOS documents have been created on the audit branch. Th
 | D09 Human Resources & Talent Management | `departments/D09_HR_TALENT_MANAGEMENT_DOS.md` | Draft; Foundation workforce reference and approved target talent model reviewed |
 
 A DOS draft is not complete until source traceability, schemas, tool choices, prompt packages, evaluation cases, implementation mapping and the applicable review/acceptance gate are completed.
+## 6. Cross-cutting design artifacts
+
+- `DEPARTMENT_ARCHITECTURE_TRACEABILITY.md`: initial department-to-AD-001..AD-073 mapping; architecture association does not imply implementation.
+- `DEPARTMENT_TASK_AGENT_TOOL_PACKAGE_STANDARD.md`: common task definition, agent role, prompt, tool manifest and evaluation package requirements.
+- `ENTERPRISE_TASK_CONTRACT_RECONCILIATION.md`: reconciles Group Work Item, TIA Agent Execution, Event and Workforce Assignment as separate linked concepts.
+- `DEPARTMENTAL_CAPABILITY_AUDIT_FINDINGS.md`: initial repository evidence, cross-enterprise gaps and TIA dependency assessment.

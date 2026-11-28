@@ -162,6 +162,8 @@ class MarketingApplicationService:
         self._authorize(trusted,"asset.approve",asset.scope)
         if asset.status!=MarketingStatus.REVIEWED or asset.rights_status!=AssetRightsStatus.VERIFIED or not asset.rendered_asset_ref:
             raise MarketingServiceError("Only reviewed assets with verified rights/output can be approved")
+        if trusted.principal.employee_id==asset.reviewed_by:
+            raise MarketingServiceError("Creative asset reviewer cannot approve their own review")
         approved=replace(asset,status=MarketingStatus.APPROVED,version=asset.version+1)
         with self.transaction_context():
             saved=self.repository.save("asset",approved,expected_version=asset.version)

@@ -268,3 +268,27 @@ The correct next sequence is: governed assignment and lifecycle; explicit handof
 2. Build the reviewer interaction/workflow and verify accepted/rejected outputs can drive complete/rework transitions.
 3. Run a full D01 scenario from task creation through evidence submission, review and completion with human and AI-agent assignees.
 4. Prepare the D01 package for Owner review; do not approve manifests or issue Foundation grants autonomously.
+
+
+## 20. Deterministic department evaluation runner — 2026-11-28
+
+- PR #235 merged: a deterministic evaluation runner resolves each suite's task, prompt and exact-version tool metadata, executes isolated fixture cases, checks all expected assertions, validates SHA-256 output digests and independently verifies evidence references.
+- Release metrics and percentage thresholds are computed from case checks; missing metrics/checks fail closed.
+- Immutable suite/run/case results, checks, evidence references, digests, warnings and failure reasons are persisted with idempotency and payload-free audit events.
+- Draft suites may be evaluated to generate pre-approval evidence. The runner never changes catalogue status or grants permissions.
+- CI: 850 tests passed.
+
+### Remaining gaps
+
+- Case executor and evidence verifier are injected ports. No production sandbox, AI model evaluator, evidence provider or runtime integration is configured.
+- SQLite evaluation persistence is a local/reference adapter, not a production store.
+- Passing evaluation does not approve the package. Owner review and Foundation permission grants remain separate.
+- Reviewer queue/UI and end-to-end D01 acceptance remain open.
+
+### Next sequence
+
+1. Add an authorized reviewer queue for submitted outputs, scoped by business and designated reviewer.
+2. Connect review decisions to the task lifecycle: accepted output permits completion (subject to Owner approval where required); rejected output returns to work with a reason.
+3. Compose the D01 evaluation runner with isolated fixtures and retain run evidence against each package version.
+4. Execute the full D01 acceptance scenario with both human and AI-agent assignees, including failure, denial, duplicate and recovery paths.
+5. Present all evidence for Owner review. No catalogue promotion, production grants or TIA resumption without the required gates.

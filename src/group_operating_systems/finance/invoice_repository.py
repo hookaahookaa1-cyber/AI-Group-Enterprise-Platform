@@ -68,6 +68,13 @@ class SQLiteInvoiceRepository:
     def _invoice_from(cls,raw):
         d=json.loads(raw); d["scope"]=cls._scope_from(d["scope"])
         d["kind"]=InvoiceKind(d["kind"]); d["status"]=InvoiceStatus(d["status"])
+        if "jurisdiction_context" in d:
+            jc=d["jurisdiction_context"]
+            d["jurisdiction_context"]=ActivityJurisdictionContext(
+                cross_border=jc["cross_border"],country_codes=tuple(jc["country_codes"]),
+                connection_type=jc.get("connection_type"),evidence_refs=tuple(jc.get("evidence_refs",())),
+                review_status=CrossBorderReviewStatus(jc["review_status"]),reviewed_by=jc.get("reviewed_by"),
+                determination_ref=jc.get("determination_ref"),owner_approval_ref=jc.get("owner_approval_ref"))
         d["lines"]=tuple(InvoiceLine(**{**x,"quantity":Decimal(x["quantity"]),"unit_price":Decimal(x["unit_price"])}) for x in d["lines"])
         for key in ("tax_amount","settled_amount"):
             if d.get(key) is not None: d[key]=Decimal(d[key])

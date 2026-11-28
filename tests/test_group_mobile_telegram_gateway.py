@@ -155,6 +155,19 @@ class TelegramOwnerGatewayTests(unittest.TestCase):
         self.assertNotIn("telegram-file-secret", self.outbox.get(event_id).envelope.encode())
         self.assertEqual(self.documents.calls, [(100, "principal:owner-1")])
 
+
+    def test_pause_and_resume_are_marked_for_confirmation(self):
+        event_id = self.gateway.receive(
+            self.update(text="/pause"), webhook_secret=SECRET
+        )
+        payload = self.outbox.get(event_id).envelope.payload
+        self.assertTrue(payload["requires_confirmation"])
+        event_id = self.gateway.receive(
+            self.update(update_id=101, text="/resume"), webhook_secret=SECRET
+        )
+        payload = self.outbox.get(event_id).envelope.payload
+        self.assertTrue(payload["requires_confirmation"])
+
     def test_document_requires_secure_intake_port(self):
         self.gateway.document_intake = None
         with self.assertRaises(TelegramCommandDenied):

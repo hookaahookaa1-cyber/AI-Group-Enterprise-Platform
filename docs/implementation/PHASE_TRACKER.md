@@ -1567,3 +1567,9 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - PR #302 merged: failure injection proves notification persistence failure rolls back the incident and transactional inbox marker, and a subsequent retry creates one consistent incident/marker/notification set.
 - Combined D01-D09 acceptance [46173420318](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46173420318): **299 passed, 0 failures, 0 errors, 0 skipped**.
 - Synthetic SQLite evidence only. Production persistence, broker/worker supervision, identity/role assignment and notification delivery remain outstanding. D01/Phase 6 remain incomplete; TIA remains paused.
+
+
+### Foundation active workforce assignment verifier (2026-11-28)
+- Adds a reusable read-only Foundation registry adapter for notification queue membership and workforce task assignment verification.
+- Requires registered employee + exactly one Active identity + active allowed-role assignment + valid exact Business scope; inactive or mismatched records fail closed.
+- No identities, assignments, role mappings or grants are provisioned. In-memory test evidence only; production identity and assignment persistence remain outstanding. D01/Phase 6 remain incomplete; TIA remains paused.

@@ -121,10 +121,12 @@ class OpportunityRecord:
             raise ValueError("Approved/active/won opportunity requires Owner approval evidence")
         if not isinstance(self.stage_evidence_refs,tuple) or any(not isinstance(x,str) or not x.strip() for x in self.stage_evidence_refs):
             raise ValueError("Stage evidence references must be non-empty text")
+        if len(set(self.stage_evidence_refs))!=len(self.stage_evidence_refs):
+            raise ValueError("Stage evidence references must be unique")
+        if self.stage != OpportunityStage.DISCOVERED and not all((self.stage_updated_by,self.stage_updated_at)):
+            raise ValueError("Advanced opportunity stage requires accountable actor and timestamp")
         if self.stage in {OpportunityStage.LOST,OpportunityStage.REJECTED} and not self.stage_reason.strip():
             raise ValueError("Lost/rejected opportunities require a reason")
-        if self.stage in {OpportunityStage.APPROVED,OpportunityStage.ACTIVE,OpportunityStage.WON} and not self.stage_updated_by:
-            raise ValueError("Approved opportunity stage requires an accountable actor")
         if self.version<1: raise ValueError("Version must be positive")
 
 

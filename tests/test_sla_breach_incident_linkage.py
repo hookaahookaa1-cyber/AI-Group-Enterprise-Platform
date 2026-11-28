@@ -103,7 +103,7 @@ class SLABreachIncidentLinkageTests(unittest.TestCase):
     def test_wrong_business_or_missing_evidence_is_rejected(self):
         self.service.mark_breached(actor("EMP-OPS","ops"),"SLA-INC-001",
             evidence_ref="fixture://breach/002",correlation_id="breach-correlation")
-        delivery=self.outbox.claim(now=datetime(2026,11,28,10,32,tzinfo=timezone.utc))[0]
+        delivery=self.outbox.claim(now=datetime.now(timezone.utc))[0]
         handler,_=self.handler()
         from dataclasses import replace
         wrong=replace(delivery.envelope,business_id="BUS-OTHER")

@@ -149,6 +149,22 @@ Inspected current-main files:
 
 **Gaps:** no inspected evidence of production document-content ingestion/storage/retrieval, malware scanning/quarantine integration, permission-filtered semantic search, controlled SOP approval workflow, prompt registry/evaluation lifecycle, LMS/learning path engine, assessments, onboarding automation, knowledge freshness scheduler across all domains or learning-effectiveness measurement. No production LMS or knowledge operation is claimed.
 
+## 8.1 Reference implementation increment — classified knowledge and learning management
+
+A D04 reference operating system is being prepared on branch feature/d04-knowledge-learning-management-os:
+
+- **Knowledge classification and lifecycle:** Public/Internal/Confidential/Restricted classification, audience references, scanned document references, retention deadlines, independent review, separate Owner approval before publication, supersession and archive history.
+- **Document boundary:** knowledge repository stores metadata and object references only; document bytes remain in a separately controlled object-storage adapter. Source/document verification ports must confirm provenance, malware scan and classification.
+- **Access governance:** only Published knowledge is available through the read service; exact Group/Company/Business scope, classification/audience authorization and documented read purpose are checked and audited.
+- **Learning content:** modules reference Published knowledge records and competency targets; assessments carry exact evaluation-suite/version, rubric, passing threshold and maximum attempts.
+- **Learning paths:** published modules are assembled into role/competency-targeted paths; independent review and Owner approval precede publication.
+- **Human/AI assignment:** paths can be assigned to verified active human employees or AI agents; the assigned learner starts the path; evaluation-run evidence produces results; retries are bounded; completion requires passing all modules and independent verification.
+- **Version and evidence discipline:** source/evidence references, reviewer, evaluation run, score and result are preserved; a failed learner is not represented as competent.
+
+**Prepared but not executed:** final-batch tests cover knowledge classification/publication/access, document scan references, learning module/assessment/path gates, Owner approvals, human and AI learner assignment, evaluation retries, failure at max attempts and independent completion verification. No tests are run during the build programme.
+
+**Limits:** no live object-storage provider, malware scanner, enterprise search/vector index, LMS, course provider, evaluation runner or learning analytics integration is connected. The current components are local/reference SQLite workflows; they do not store document bytes or automatically promote workforce competencies.
+
 ## 9. Interfaces and handoffs
 
 - Every department: domain ownership and review of its professional knowledge.

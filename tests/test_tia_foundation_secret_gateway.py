@@ -65,7 +65,7 @@ class TIAFoundationSecretGatewayTests(unittest.TestCase):
         with self.assertRaises(TIASecretAccessDenied):
             asyncio.run(self.gateway.retrieve_for_adapter(self.context, "mail-provider"))
         self.assertEqual([], self.audit.events)
-        self.assertEqual([], self.authorizer.calls[1:])
+        self.assertEqual(1, len(self.authorizer.calls))
 
     def test_unknown_alias_is_rejected_without_provider_access(self):
         with self.assertRaises(TIASecretAccessDenied):

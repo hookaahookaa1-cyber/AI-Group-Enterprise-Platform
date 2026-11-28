@@ -201,4 +201,55 @@ class FoundationRoleQueueMembershipAdapterTests(unittest.TestCase):
                 queue_role_ids={})
 
 
+class FailingNotificationInbox:
+    def __init__(self, db):
+        self.db = db
+
+    def create_incident_notification(self, **kwargs):
+        raise RuntimeError("synthetic notification persistence failure")
+
+
+class InternalNotificationAtomicRecoveryTests(unittest.TestCase):
+    def test_notification_failure_rolls_back_incident_and_inbox_then_replay_recovers(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            incidents = SQLiteIncidentRegistry(db)
+            incident_inbox = SQLiteSLABreachIncidentInbox(db)
+            notifications = SQLiteInternalNotificationInbox(db)
+            failing_handler = SLABreachIncidentEventHandler(
+                incidents=incidents, inbox=incident_inbox, connection=db,
+                clock=lambda: "2026-11-28T10:00:00+00:00",
+                notifications=FailingNotificationInbox(db),
+            )
+            with self.assertRaisesRegex(RuntimeError, "synthetic notification persistence failure"):
+                failing_handler.handle(self._event())
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM operations_incidents").fetchone()[0], 0)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM operations_sla_incident_inbox").fetchone()[0], 0)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM platform_internal_notifications").fetchone()[0], 0)
+
+            recovered = SLABreachIncidentEventHandler(
+                incidents=incidents, inbox=incident_inbox, connection=db,
+                clock=lambda: "2026-11-28T10:01:00+00:00",
+                notifications=notifications,
+            )
+            incident_id = recovered.handle(self._event())
+            self.assertEqual(incident_id, "INC-SLA-SLA-001")
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM operations_incidents").fetchone()[0], 1)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM operations_sla_incident_inbox").fetchone()[0], 1)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM platform_internal_notifications").fetchone()[0], 1)
+        finally:
+            db.close()
+
+    @staticmethod
+    def _event():
+        return EventEnvelope(
+            event_id="evt-sla-recovery-001", event_type="operations.sla.breach.confirmed",
+            business_id="BUS-001", correlation_id="corr-recovery-001", schema_version=1,
+            occurred_at=datetime(2026, 11, 28, 10, 0, tzinfo=timezone.utc),
+            payload={"sla_id":"SLA-001","task_id":"TASK-001","group_id":"GROUP-001",
+                "company_id":"COMP-001","business_id":"BUS-001","service_id":"OPS-SVC-001",
+                "priority":"high","evidence_refs":["evidence://verified/001"],"sla_version":2},
+        )
+
+
 if __name__=="__main__": unittest.main()

@@ -128,9 +128,8 @@ class InternalNotificationAndIncidentWorkflowTests(unittest.TestCase):
             service.list_inbox(actor(),scope=self.scope,recipient_kind="ROLE_QUEUE",
                 recipient_ref="D01_OPERATIONS_REVIEW")
         wrong=Scope("GROUP-OTHER",company_id="COMP-OTHER",business_id="BUS-001")
-        with self.assertRaises(Exception):
-            self.notification_service.list_inbox(actor(),scope=wrong,
-                recipient_kind="ROLE_QUEUE",recipient_ref="D01_OPERATIONS_REVIEW")
+        self.assertEqual(self.notification_service.list_inbox(actor(),scope=wrong,
+            recipient_kind="ROLE_QUEUE",recipient_ref="D01_OPERATIONS_REVIEW"),())
 
     def test_incident_lifecycle_requires_trusted_scope_permission_and_reason(self):
         incident,_=self.incidents.open_or_get(

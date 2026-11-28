@@ -343,3 +343,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Tests prove invalid schedules are rejected before persistence.
 - Combined D01–D09 acceptance [46196580066](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46196580066): **327 tests passed, 0 failures, 0 errors, 0 skipped** across 55 modules.
 - Reference-only validation; no production schedule activation or deployment. D01 and Phase 6 remain incomplete; TIA remains paused.
+
+
+## D01 SLA scan reference operations procedure (2026-11-29)
+- PR #341 merged: [reference operations runbook](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/341).
+- The runbook documents the current SQLite reference sequence, safe failure/retry handling, shutdown/containment considerations, and evidence required before any production operation.
+- CI workflow [46197348135](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46197348135) passed the one-shot D01–D09 acceptance job.
+- This is operational documentation, not a production integration. Scheduler/worker supervision, production identity authorization, durable broker/database, monitoring/alert delivery, and production recovery acceptance remain open. No schedule was enabled and TIA remains paused.

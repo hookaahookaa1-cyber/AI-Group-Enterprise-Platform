@@ -150,6 +150,18 @@ class SQLiteTaskRepository:
             raise TaskAlreadyExists(task.task_id) from exc
         return task
 
+    def get_scope(self, task_id: str) -> Scope:
+        """Return only the minimum scope metadata needed for pre-read authorization."""
+        if not isinstance(task_id, str) or not task_id.strip():
+            raise ValueError("task_id is required")
+        row = self._connection.execute(
+            "SELECT group_id, company_id, business_id FROM group_task_records WHERE task_id = ?",
+            (task_id,),
+        ).fetchone()
+        if row is None:
+            raise TaskNotFound(task_id)
+        return Scope(row[0], company_id=row[1], business_id=row[2])
+
     def get(self, task_id: str) -> TaskRecord:
         row = self._connection.execute(
             "SELECT record_json FROM group_task_records WHERE task_id = ?",

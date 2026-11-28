@@ -96,7 +96,7 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
     def tearDown(self): self.db.close()
 
     def create_active_entity(self):
-        draft=LegalEntityRecord("LE-001",self.scope,"Synthetic Legal Entity","XX",
+        draft=LegalEntityRecord("LE-001",self.scope,"Synthetic Legal Entity","EG",
             "limited_company","REG-001","TAX-REG-001","https://registry.example.invalid/entity/1",
             "EMP-LEGAL","2026-11-28T09:00:00Z")
         self.service.create_entity_draft(_legal_actor("EMP-LEGAL","p-legal"),draft,correlation_id="c1")
@@ -107,6 +107,25 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
         return self.service.activate_entity(_legal_actor("EMP-OWNER","p-owner"),"LE-001",
             approval_ref="APR-OWNER-LE-001",correlation_id="c4")
 
+    def test_contract_and_obligation_default_to_egypt_jurisdiction(self):
+        from group_operating_systems.jurisdiction import ActivityJurisdictionContext
+        self.create_active_entity()
+        contract=ContractRecord("CTR-EG",self.scope,"LE-001","COUNTERPARTY-001",
+            "supplier_agreement","EG","Egypt domestic agreement","fixture://contract/source",
+            ("page:1:parties",),"EMP-LEGAL","2026-11-28T10:00:00Z")
+        self.assertEqual(contract.jurisdiction_context.country_codes,("EG",))
+        obligation=ComplianceObligation("OBL-EG",self.scope,"LE-001","EG",
+            "tax_registration","Egypt domestic compliance item","Egyptian authority",
+            "https://official.example.invalid/obligation","2026-01-01","2026-01-01",
+            "2026-12-31","EMP-LEGAL","EMP-LEGAL","2026-11-28T10:00:00Z")
+        self.assertEqual(obligation.jurisdiction_context.country_codes,("EG",))
+
+    def test_contract_rejects_foreign_jurisdiction_without_explicit_cross_border_context(self):
+        with self.assertRaisesRegex(ValueError,"explicitly covered"):
+            ContractRecord("CTR-FOREIGN",self.scope,"LE-001","COUNTERPARTY-001",
+                "supplier_agreement","GB","Foreign-law agreement","fixture://contract/source",
+                ("page:1:parties",),"EMP-LEGAL","2026-11-28T10:00:00Z")
+
     def test_entity_registry_requires_independent_verification_and_owner_activation(self):
         active=self.create_active_entity()
         self.assertEqual(active.status,LegalEntityStatus.ACTIVE)
@@ -115,7 +134,7 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
     def test_contract_review_approval_and_execution_are_separate_from_signing(self):
         self.create_active_entity()
         contract=ContractRecord("CTR-001",self.scope,"LE-001","COUNTERPARTY-001",
-            "supplier_agreement","XX","Synthetic supplier agreement","fixture://contract/source",
+            "supplier_agreement","EG","Synthetic supplier agreement","fixture://contract/source",
             ("page:1:parties","page:4:payment_terms"),"EMP-LEGAL","2026-11-28T10:00:00Z")
         self.service.create_contract_draft(_legal_actor("EMP-LEGAL","p-legal"),contract,correlation_id="c5")
         pending=self.service.submit_contract(_legal_actor("EMP-LEGAL","p-legal"),"CTR-001",
@@ -135,7 +154,7 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
 
     def test_compliance_obligation_requires_official_source_review_and_owner_approval(self):
         self.create_active_entity()
-        obligation=ComplianceObligation("OBL-001",self.scope,"LE-001","XX",
+        obligation=ComplianceObligation("OBL-001",self.scope,"LE-001","EG",
             "annual_registry_return","Annual registry filing","Official registry",
             "https://official.example.invalid/rule","2026-01-01","2026-01-01",
             "2026-12-31T23:59:00Z","EMP-LEGAL","EMP-LEGAL","2026-11-28T10:00:00Z")

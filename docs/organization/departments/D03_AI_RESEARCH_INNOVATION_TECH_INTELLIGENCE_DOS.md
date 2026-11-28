@@ -190,6 +190,21 @@ Inspected current-main files:
 
 **Gaps:** this does not yet constitute broad corporate/market research, competitive intelligence, market sizing, economic/sector data acquisition, a complete innovation portfolio, experiment approval and benefits tracking, or an end-to-end department service. Research-source coverage and current CI evidence must be verified. No autonomous continuous research service or live external provider operation is claimed.
 
+## 10.1 Reference implementation increment — source governance and evidence-first research
+
+A D03 research intelligence reference system is being prepared on branch feature/d03-research-intelligence-operating-system:
+
+- **Research source registry:** source type, trust tier, source locator, permitted use, terms, license, access and robots policy, retrieval mode and rate limit. Independent policy review and Owner approval precede use.
+- **Research project control:** explicit research question, decision context, market/geography, period, methodology and exact approved source allowlist; Owner approval precedes activation.
+- **Evidence capture:** preserves source URL, publisher/title, publication/retrieval dates, source version, extraction method, content hash and scanned object reference. Evidence must be independently verified before use.
+- **Finding verification:** claims are linked to verified evidence, confidence rationale and limitations. High-confidence claims require two independent sources or one Tier-1 primary source.
+- **Research reports:** only reviewed findings may be included; methodology, assumptions, limitations and recommendations are mandatory; independent review and Owner approval precede publication.
+- **Audit and scope:** source, project, evidence, finding and report records use exact Group/Company/Business scope and versioned persistence.
+
+**Prepared but not executed:** final-batch tests cover source policy gates, Owner activation, provenance/integrity, independent evidence verification, high-confidence corroboration, reviewed findings, report review and Owner approval. No tests are run during the build programme.
+
+**Limits:** source access, retrieval, document storage/scanning and report integrity are adapter ports/test fixtures. No web crawler, paid research database, market-data provider or live external source is connected. This increment does not restart TIA or perform live company inspection.
+
 ## 11. Implementation backlog
 
 | ID | Work item | Priority |

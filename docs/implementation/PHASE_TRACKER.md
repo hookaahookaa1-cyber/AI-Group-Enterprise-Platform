@@ -1111,3 +1111,11 @@ Latest mobile communications increment: secure Telegram Owner command gateway me
 - Added proposed machine-readable schemas for Work Item, Agent Execution Run/Result, Task Definition, Prompt Package, Tool Manifest and Evaluation Suite under `docs/schemas/proposed/`; JSON parsing validation passed, but full schema meta-validation and runtime integration remain open.
 - Added initial task/prompt catalogues for all nine departments, a department-to-architecture traceability matrix, six cross-department acceptance scenario designs and a dependency-ordered enterprise capability roadmap.
 - No schema migrations, runtime task registries, prompt deployments, tool registrations, permission grants, production provider activation or external workflows were implemented in this documentation batch.
+
+
+## Shared department capability catalog reference — 2026-11-28
+
+- PR #212 merged at `3989a27d598094a5de08ea38c07c9fa7232bd8b8`.
+- Added `src/group_operating_systems/catalog/` reference models and composition validation for service/task/prompt/tool/evaluation definitions.
+- GitHub Actions unit-tests passed on the isolated PR commit: 700 tests. This confirms the repository test suite for that commit; it does not establish production integration or department operational readiness.
+- Remaining work: governed catalog application service/persistence, Foundation authorization and approval integration, registered department seed data, exact tool/permission bindings, prompt/evaluation runtime integration and cross-department workflow acceptance.

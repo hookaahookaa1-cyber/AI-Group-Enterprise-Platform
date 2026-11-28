@@ -57,6 +57,19 @@ class SQLiteOutboxHealthProbeTests(unittest.TestCase):
             )], 120.0,
         )
 
+    def test_malformed_pending_timestamp_fails_closed(self):
+        self.publish("corrupt")
+        self.db.execute(
+            "UPDATE platform_event_outbox SET created_at=? WHERE idempotency_key=?",
+            ("not-a-timestamp", "corrupt"),
+        )
+        self.db.commit()
+        result = SQLiteOutboxHealthProbe(self.outbox, self.health).check(
+            now=datetime(2026, 11, 29, 12, tzinfo=timezone.utc),
+        )
+        self.assertEqual(result.snapshot.state, HealthState.UNHEALTHY)
+        self.assertEqual(result.snapshot.checks[0].reason_code, "OUTBOX_STATE_INVALID")
+
     def test_naive_probe_time_is_rejected(self):
         with self.assertRaises(ValueError):
             SQLiteOutboxHealthProbe(self.outbox, self.health).check(now=datetime(2026, 11, 29, 12))

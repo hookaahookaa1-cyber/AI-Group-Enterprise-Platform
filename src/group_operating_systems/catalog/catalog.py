@@ -106,6 +106,8 @@ class DepartmentCapabilityCatalog:
                     raise CatalogReferenceError(f"task does not declare the permission required by tool: {tool_ref}")
                 if tool.capability not in task.required_capabilities:
                     raise CatalogReferenceError(f"task does not declare the capability required by tool: {tool_ref}")
+                if tool.requires_human_approval and task.approval_policy_ref is None:
+                    raise CatalogReferenceError(f"approval-gated tool requires task approval policy: {tool_ref}")
                 if tool.requires_human_approval and task.approval_policy_ref != tool.approval_policy_ref:
                     raise CatalogReferenceError(f"task approval policy does not match tool policy: {tool_ref}")
 

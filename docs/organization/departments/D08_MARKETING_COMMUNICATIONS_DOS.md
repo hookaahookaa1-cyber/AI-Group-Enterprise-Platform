@@ -161,6 +161,22 @@ The current repository tree was reviewed for dedicated marketing, campaign, crea
 
 **Gaps:** audience research and surveys, brand asset governance, creative studio, campaign lifecycle, marketplace listing workflow, publishing approval, lead attribution/CRM and marketing analytics are not evidenced as operational systems. No live image-generation provider, marketplace account or campaign integration is configured by this audit.
 
+## 8.1 Reference implementation increment — product content, campaigns and marketplace packs
+
+A D08 provider-neutral reference operating system is being prepared on branch feature/d08-marketing-communications-os:
+
+- **Brand profile:** positioning, audience, voice, guideline reference and approved claims; Owner approval is separate.
+- **Product marketing brief:** structured product facts and attributes linked to source and claim evidence; unsupported claims are rejected by the evidence-verification port.
+- **Creative asset workflow:** prepare an image/content prompt, record rendered output, verify usage rights, obtain independent review and approve the asset. The system does not yet connect a live image-generation provider.
+- **Campaign planning:** approved brand and creative assets, Finance-verified budget reference, Marketing review, Finance review and Owner approval. No paid campaign is launched or activated automatically.
+- **Marketplace listing pack:** platform-specific title, description, category, price, approved assets and claim evidence; platform-policy review and Owner approval; publication remains manual. The service only records publication after the Owner has published externally and supplied verifiable evidence.
+- **Lead intake:** stores secure contact references rather than raw personal data, requires consent/provenance evidence, Business scope and an authorized owner; retention deadline is recorded.
+- **Performance reporting:** evidence-backed impressions, clicks, leads, conversions and spend; funnel invariants and cumulative approved-budget caps apply. Marketing conversions are not treated as contracted/invoiced/collected revenue.
+
+**Prepared but not executed:** final-batch tests cover product claims, rights, campaign budgets/approval, manual OpenSooq publication evidence, lead consent/scope and cumulative campaign spend. No tests are run during the build programme.
+
+**Limits:** no image-generation provider, CRM, analytics platform, ad account, marketplace API or live publishing integration is connected. OpenSooq/marketplace publication is manual; no listing is posted by this service. No paid campaign is activated and no spend is initiated. Product claims remain limited to verified source facts.
+
 ## 9. Quality and evaluation
 
 Measures:

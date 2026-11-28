@@ -6,6 +6,7 @@ from decimal import Decimal
 from enum import StrEnum
 from group_foundation.models import Scope
 from .invoicing import InvoiceRecord,InvoiceLine,InvoiceKind,InvoiceStatus,SettlementRecord,SettlementStatus
+from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus
 
 
 class InvoiceRepositoryError(RuntimeError): pass

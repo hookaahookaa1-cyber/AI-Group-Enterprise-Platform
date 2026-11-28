@@ -104,6 +104,7 @@ class ResearchProject:
     created_by:str
     created_at:str
     status:ResearchStatus=ResearchStatus.DRAFT
+    approval_ref:str|None=None
     version:int=1
 
     def __post_init__(self):
@@ -117,6 +118,8 @@ class ResearchProject:
         if len(set(self.source_ids))!=len(self.source_ids): raise ValueError("Research source IDs must be unique")
         if self.period_end<self.period_start: raise ValueError("Research period is invalid")
         object.__setattr__(self,"status",ResearchStatus(self.status))
+        if self.status==ResearchStatus.ACTIVE and not self.approval_ref:
+            raise ValueError("Active research project requires Owner approval")
         if self.version<1: raise ValueError("Version must be positive")
 
 

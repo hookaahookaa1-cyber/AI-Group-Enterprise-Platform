@@ -35,7 +35,7 @@ class Authorizer:
 
 
 class Membership:
-    def __init__(self,members=None): self.members=set(members or {"EMP-OPS"})
+    def __init__(self,members=None): self.members=set({"EMP-OPS"} if members is None else members)
     def is_member(self,employee,role,scope):
         return employee in self.members and role=="D01_OPERATIONS_REVIEW"
 

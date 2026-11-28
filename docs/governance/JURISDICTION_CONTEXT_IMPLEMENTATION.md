@@ -38,3 +38,6 @@ D01 remains the orchestration layer; its generic task record is not forced to ma
 ## Official Egyptian source register
 
 The current source inventory is maintained in `docs/governance/EGYPT_LEGAL_TAX_SOURCE_REGISTER_2026-11-28.md`. It records the official ETA/GAFI/PDPC sources, including the 2026 amendments to income tax (Law 151/2026), VAT (Law 149/2026), unified tax procedures (Law 150/2026), and the official erratum. These sources remain Captured/Pending Legal Review; no tax parameters are active.
+
+
+D06 invoice records also carry the context and default to EG; invoice tax calculation and Owner approval are gated on completed cross-border determination. The tax evidence and invoice record must agree on jurisdiction, entity and effective date.

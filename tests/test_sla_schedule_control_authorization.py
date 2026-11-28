@@ -184,5 +184,43 @@ class AuthorizedScheduleControlAcceptanceTests(unittest.TestCase):
         self.assertEqual(self.guard.calls, 0)
 
 
+    def test_schedule_control_history_is_authorized_bounded_and_business_scoped(self):
+        self.service.set_schedule_enabled(
+            self.request, "SCH-1", "BUS-1", enabled=True,
+            reason_code="AUDIT_READ_TEST", idempotency_key="audit-read-1",
+        )
+        history = self.service.list_schedule_control_history(
+            self.request, "SCH-1", "BUS-1", limit=10,
+        )
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0].actor_id, "EMP-TRUSTED")
+        self.assertEqual(history[0].reason_code, "AUDIT_READ_TEST")
+        self.assertTrue(history[0].enabled)
+        self.assertEqual(
+            self.service.list_schedule_control_history(
+                self.request, "SCH-1", "BUS-2", limit=10,
+            ),
+            (),
+        )
+        self.assertEqual(self.access.calls[-2:], [
+            ("EMP-TRUSTED", "platform.schedule.audit.read", "BUS-1"),
+            ("EMP-TRUSTED", "platform.schedule.audit.read", "BUS-2"),
+        ])
+
+    def test_schedule_control_history_denial_and_invalid_limit_fail_closed(self):
+        self.access.deny = True
+        with self.assertRaises(AccessDeniedError):
+            self.service.list_schedule_control_history(
+                self.request, "SCH-1", "BUS-1", limit=10,
+            )
+        self.access.deny = False
+        calls_before = len(self.access.calls)
+        with self.assertRaises(ValueError):
+            self.service.list_schedule_control_history(
+                self.request, "SCH-1", "BUS-1", limit=101,
+            )
+        self.assertEqual(len(self.access.calls), calls_before)
+
+
 if __name__ == "__main__":
     unittest.main()

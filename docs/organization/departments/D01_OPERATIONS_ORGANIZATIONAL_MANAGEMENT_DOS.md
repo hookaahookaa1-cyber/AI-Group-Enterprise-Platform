@@ -364,3 +364,17 @@ The following files were inspected on the current `main` branch. This is a sourc
 - D01 Department Operating Specification: **Draft; requires Owner/CEO review and reconciliation with actual Foundation application services and phase acceptance evidence**.
 
 This section must be updated when exact runtime composition, authorization facades, event integration, CI evidence and service-level policy are inspected.
+
+
+## 17.1 SLA operating controls — reference implementation
+
+The D01 operating system now has a prepared reference SLA layer on branch feature/d01-sla-and-handoff-operating-controls:
+
+- Owner-approved SLA profiles by service and priority, with target and escalation thresholds.
+- Task SLA records tied to an active task, exact service and exact Group/Company/Business scope.
+- Evidence-backed breach marking and completion classification (on-time/late).
+- Service-period SLA reports with total tasks, on-time/late completions, open breaches and average resolution time; reads are audited.
+
+**Prepared but not executed:** tests cover Owner-approved targets, active-task identity/scope, breach timing, late completion and service reporting. No tests are run during the build programme.
+
+**Limits:** SLA lifecycle events are exposed as an application service but are not yet wired automatically into every task lifecycle transition, scheduler or escalation notification provider. Pause windows require a separately approved pause workflow and are not silently deducted from SLA time. This is not proof of live SLA monitoring.

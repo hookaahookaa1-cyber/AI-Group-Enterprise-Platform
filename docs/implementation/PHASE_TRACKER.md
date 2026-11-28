@@ -1221,3 +1221,29 @@ The read application service is a reference implementation. It requires injected
 4. Define proposed Foundation role/permission mappings; no grants until Owner approval.
 5. Execute the full D01 Operations acceptance matrix for human and AI-agent assignees.
 6. Continue remaining departments only after D01 acceptance; keep TIA feature work paused.
+
+
+## Group Tool Broker and D01 Operations adapters — 2026-11-28
+
+Merged and tested:
+- PR #228 — provider-neutral Group Tool Broker with per-call identity/task/scope/permission checks, exact versioned manifest and prompt allowlists, input/output contract validation, approval verification, audit and fail-closed idempotency; 820 tests passed.
+- PR #229 — all 17 D01 Operations internal adapters plus strict versioned input/output contracts; mutations delegate to governed application services and reads to the authorized query service; 829 tests passed.
+
+The D01 adapter builder activates only Approved manifests. All current D01 catalogue entries remain Draft, so no adapter is currently active or executable.
+
+### Remaining implementation gates
+
+- Production Foundation identity, permission, audit and approval adapters are not composed; no role grants exist.
+- The Group Tool Broker uses a reference SQLite idempotency ledger, not a selected production store.
+- Task output/evidence persistence and evaluation execution are not implemented.
+- D01 end-to-end operational acceptance is not complete.
+- No deployment, live providers, production agent runtime, or external communication has been activated.
+
+### Next implementation sequence
+
+1. Build immutable, exact-scope task output/evidence storage and contract validation.
+2. Gate task review/completion on required output evidence and acceptance criteria.
+3. Implement the deterministic D01 evaluation runner and persist case/run results.
+4. Demonstrate the D01 end-to-end workflow with human and AI-agent assignees, permission denial, duplicates, tool failure and recovery.
+5. Present D01 package evidence for Owner approval; never self-promote Draft packages or create grants.
+6. Resume other departmental systems and TIA only after the enterprise acceptance gates are evidenced.

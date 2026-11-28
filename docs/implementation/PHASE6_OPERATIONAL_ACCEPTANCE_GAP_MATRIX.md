@@ -259,3 +259,10 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Existing SQLite action tables are migrated additively without discarding prior audit history.
 - Combined acceptance [46176633827](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46176633827): **311/311 pass**, 0 failures/errors/skips.
 - This is local SQLite reference behavior only. Production database migration, delivery and supervision remain outstanding; D01/Phase 6 incomplete; TIA paused.
+
+
+## D01 SLA review operational reporting — verified increment (2026-11-28)
+- PR #319 merged: [scoped SLA review operational reporting](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/319), merge commit `e06cecacd27ae687984fac55d86c67c768e781d9`.
+- Read-only reporting is permission-gated and exact-scope; it reports status counts, reviewer assignment, age from recorded first-seen time, and overdue only where the exact-scope SLA record and matching SLAProfile exist. No inferred deadlines and no state mutation.
+- Combined acceptance [46177211407](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46177211407): **315/315 pass**, 0 failures/errors/skips, 55 modules.
+- Remaining: production identity/permission integration, durable production database, report scheduling and delivery, worker supervision, production-scale isolation/performance/recovery evidence. This remains synthetic SQLite acceptance; D01/Phase 6 incomplete; TIA paused.

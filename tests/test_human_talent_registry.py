@@ -40,7 +40,7 @@ NOW = datetime(2026, 11, 28, 10, 0, tzinfo=timezone.utc)
 NOW_ISO = "2026-11-28T10:00:00+00:00"
 
 
-def profile(*, employee_id="EMP-101", available_hours=40, allocated_hours=8, competencies=None, conflicts=()):
+def profile(*, employee_id="EMP-101", available_hours=40, allocated_hours=8, competencies=None, qualifications=None, conflicts=()):
     return HumanTalentProfile(
         employee_id=employee_id,
         scope=Scope("GROUP-001"),
@@ -57,7 +57,7 @@ def profile(*, employee_id="EMP-101", available_hours=40, allocated_hours=8, com
                 review_at="2027-01-01T00:00:00+00:00",
             ),
         ),
-        qualifications=(
+        qualifications=qualifications if qualifications is not None else (
             QualificationEvidence(
                 qualification_ref="cert:market-analysis@1.0.0",
                 title="Market Analysis Certificate",
@@ -263,12 +263,12 @@ class HumanTalentRegistryTests(unittest.TestCase):
         ))
         self.assertFalse(self.repository.reserve_capacity(
             employee_id="EMP-101", task_id="TASK-3", scope=Scope("GROUP-001"),
-            effort_hours=3, updated_at=NOW_ISO,
+            effort_hours=8, updated_at=NOW_ISO,
         ))
         self.repository.release_capacity("TASK-1", updated_at=NOW_ISO)
         self.assertTrue(self.repository.reserve_capacity(
             employee_id="EMP-101", task_id="TASK-3", scope=Scope("GROUP-001"),
-            effort_hours=3, updated_at=NOW_ISO,
+            effort_hours=8, updated_at=NOW_ISO,
         ))
 
     def test_capacity_reservation_is_group_scoped_and_requires_active_profile(self):
@@ -337,7 +337,7 @@ class HumanTalentRegistryTests(unittest.TestCase):
                 source=EvidenceSource.SELF_REPORTED,
                 status=EvidenceStatus.SELF_REPORTED,
             ),
-        ))
+        ), qualifications=())
         decision = TalentMatchingEngine().evaluate(
             weak, task_definition(), Scope("GROUP-001"), now=NOW,
         )

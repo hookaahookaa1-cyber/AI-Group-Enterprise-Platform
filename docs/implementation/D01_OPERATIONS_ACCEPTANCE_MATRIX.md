@@ -363,3 +363,10 @@ D01 is eligible for Owner review only when:
 - The typed read model excludes payload, payload digest and idempotency key; only actor/task/correlation/scope/tool/outcome/approval/time metadata is exposed.
 - Combined D01–D09 acceptance [46201428399](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201428399): **393 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Production permission definition and grant require separate Owner governance; production audit storage, retention, tamper resistance and archival remain open.
+
+
+## Group Tool audit hash-chain integrity — verified increment (2026-11-29)
+- PR #374 merged as `7a8c816941b2bebe7379687f8ea957173a099542`: [audit hash-chain integrity](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/374).
+- Added previous-event and current-event SHA-256 hashes to metadata-only audit records. Appends use a serialized SQLite transaction; existing rows are migrated and backfilled. Verification tests cover normal append/reopen, row modification, interior deletion and legacy migration.
+- Combined D01–D09 acceptance [46201650105](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46201650105): **397 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Hash chaining alone is not immutable/tamper-proof storage: full-chain rewrite or tail deletion requires independent anchoring to detect. Production immutable retention, external archival and anchor custody remain open.

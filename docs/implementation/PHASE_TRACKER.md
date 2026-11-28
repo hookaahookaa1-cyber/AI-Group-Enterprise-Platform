@@ -1490,3 +1490,16 @@ All listed results are GitHub Actions Python 3.12 enterprise acceptance runs wit
 4. Update the department capability/evaluation acceptance matrix and run the next consolidated acceptance batch after the implementation set is complete.
 5. Complete remaining Phase 6 operational integration and security gates; do not infer production readiness from these passing tests.
 6. TIA resumption remains conditional on the enterprise readiness review and a separate explicit Owner go-ahead for the TIA workstream. Production activation and external outreach remain separately approval-gated.
+
+
+## Latest enterprise department acceptance — D03 jurisdiction increment (2026-11-28)
+- PR #281 merged: [D03 research activity jurisdiction controls](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/281), merge commit `8bc6444cbd1244ad00fee8e05e513d9aa965d4df`.
+- CI: [workflow 46161013791](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46161013791) — **259 tests passed, 0 failures, 0 errors, 0 skipped**.
+- D03 research projects now carry an Egypt-default activity jurisdiction context, persisted as immutable project metadata. Activation blocks if explicit cross-border review remains pending.
+- D03 source geography/provenance and research market/geography are not legal jurisdiction; evidence/findings/reports inherit the project context by relationship.
+- Open D03 gap: an authorized cross-border determination operation is not yet implemented; pending projects remain blocked. No production integration or TIA resumption is implied.
+
+## D02 technology jurisdiction boundary assessment (2026-11-28)
+- Technology service/change/release/incident/backup/security/SLO records primarily describe technical assets and operations. Hosting region, provider domicile, data residency, CDN/backup location and telemetry destinations must remain separate technical/location attributes.
+- These technical locations do not independently prove an activity-level cross-border legal relationship. Where a specific technology arrangement itself creates an evidenced cross-border activity, it must use the shared activity jurisdiction review lifecycle.
+- No D02 production provider, cloud region, data residency setting or cross-border transfer has been selected or activated.

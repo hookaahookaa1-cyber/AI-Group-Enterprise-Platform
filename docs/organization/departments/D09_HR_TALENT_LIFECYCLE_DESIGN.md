@@ -38,3 +38,14 @@ Production HRIS, LMS, payroll, identity provider, access/session revocation, leg
 
 ## Prepared final-batch acceptance
 Training independent assessment and profile update; onboarding role/access/training gates; Owner approval; offboarding legal-hold/access/session/asset evidence; workload handoff; performance reviewer independence; employee acknowledgement/dispute; retention metadata; and purpose-audited access. Tests are prepared but not run until the single final enterprise batch.
+
+
+## Employment location and jurisdiction boundary
+The current human talent profile and HR lifecycle records are Group-scoped capability/workflow records. They are not an employment contract, legal-employer record, tax-residency determination or payroll registration.
+
+- Do not assign Egypt or another country to a person's generic talent profile as a substitute for an employment relationship decision.
+- When an actual employment relationship is established, record its legal employer/entity, employment location/work location, applicable contract evidence, effective dates and any cross-border facts as separate attributes on that relationship.
+- A person's residence, citizenship, temporary travel, manager location or remote-work label alone does not establish the legal employer, tax residency, payroll jurisdiction or statutory obligations.
+- Where an employment arrangement explicitly involves Egypt and another country, require an activity/relationship-specific legal review and Owner approval using the shared jurisdiction lifecycle before jurisdiction-sensitive onboarding or payroll integration is activated.
+- The Group default remains Egypt for Group activities; this does not prove an Egyptian incorporated employer or tax registration. No legal entity, payroll country, employment contract or statutory obligation is inferred by this design.
+- Production HRIS, payroll and employment-law integrations remain unselected and unconnected.

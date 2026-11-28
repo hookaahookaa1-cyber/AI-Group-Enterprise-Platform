@@ -152,8 +152,8 @@ class FinanceInvoiceAcceptanceTests(unittest.TestCase):
             evidence_refs=("contract:CTR-XB",),
         )
         invoice = InvoiceRecord(
-            "INV-XB", self.scope, "ENTITY-001", "SA", "CUSTOMER-001", "AR-XB-001",
-            InvoiceKind.RECEIVABLE, "2026-11-28", "2026-12-28", "SAR",
+            "INV-XB", self.scope, "ENTITY-001", "EG", "CUSTOMER-001", "AR-XB-001",
+            InvoiceKind.RECEIVABLE, "2026-11-28", "2026-12-28", "EGP",
             (InvoiceLine("LINE-XB", "Service", Decimal("1"), Decimal("100"),
                 "ACCOUNT-REVENUE", "STANDARD"),),
             "fixture://invoice/source/xb", "EMP-FIN", "2026-11-28T10:00:00Z",

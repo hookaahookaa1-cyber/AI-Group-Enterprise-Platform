@@ -194,6 +194,26 @@ class DepartmentCapabilityCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(CatalogReferenceError, "prompt permission references exceed"):
             self.build(prompt_definition=invalid_prompt)
 
+    def test_approved_task_requires_minimum_proficiency_and_effort_estimate(self):
+        with self.assertRaisesRegex(ValueError, "minimum proficiency"):
+            replace(task(), status=CatalogStatus.APPROVED)
+        with self.assertRaisesRegex(ValueError, "estimated effort"):
+            replace(
+                task(),
+                status=CatalogStatus.APPROVED,
+                required_competency_levels={"workflow_triage": "intermediate"},
+            )
+
+    def test_task_competency_thresholds_are_immutable_and_must_be_required(self):
+        valid = replace(
+            task(),
+            required_competency_levels={"workflow_triage": "advanced"},
+        )
+        with self.assertRaises(TypeError):
+            valid.required_competency_levels["workflow_triage"] = "expert"
+        with self.assertRaisesRegex(ValueError, "only for required competencies"):
+            replace(task(), required_competency_levels={"legal_review": "basic"})
+
     def test_retrieval_of_unknown_version_is_rejected(self):
         catalog = self.build()
         with self.assertRaisesRegex(CatalogReferenceError, "unknown task definition version"):
@@ -222,7 +242,12 @@ class DepartmentCapabilityCatalogTests(unittest.TestCase):
             catalog.services = {}
 
     def test_approved_task_requires_approved_service_prompt_tools_and_evaluation(self):
-        approved_task = replace(task(), status=CatalogStatus.APPROVED)
+        approved_task = replace(
+            task(),
+            status=CatalogStatus.APPROVED,
+            required_competency_levels={"workflow_triage": "intermediate"},
+            estimated_effort_hours=1.5,
+        )
         with self.assertRaisesRegex(CatalogReferenceError, "approved task requires an approved service"):
             self.build(task_definition=approved_task)
 

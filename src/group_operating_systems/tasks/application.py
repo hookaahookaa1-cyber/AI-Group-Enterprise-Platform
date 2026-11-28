@@ -114,6 +114,7 @@ class TaskCreationApplicationService:
             or task.version != 1
             or task.history
             or task.assignee_id is not None
+            or envelope.assignee_ref is not None
         ):
             raise TaskCreationError("New tasks must be unassigned Draft records at version 1")
 

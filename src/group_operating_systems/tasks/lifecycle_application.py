@@ -50,8 +50,13 @@ class AssigneeEligibilityVerifier(Protocol):
         *,
         package: BoundDepartmentTaskPackage,
         scope: Scope,
+        task_id: str,
     ) -> str:
-        """Resolve an active principal to an eligible employee with skills and capacity."""
+        """Resolve an active principal and reserve eligible skills/capacity for this task."""
+        ...
+
+    def release_capacity(self, task_id: str) -> None:
+        """Release an existing reservation when the task is completed or cancelled."""
         ...
 
 
@@ -96,6 +101,9 @@ class TaskLifecycleApplicationService:
             raise TypeError("A shared transaction context factory is required")
         if getattr(task_repository, "_connection", None) is not getattr(contract_repository, "_connection", None):
             raise ValueError("Task and execution contract repositories must share one database connection")
+        assignee_connection = getattr(assignee_verifier, "connection", None)
+        if assignee_connection is not None and assignee_connection is not getattr(task_repository, "_connection", None):
+            raise ValueError("Capacity reservations must share the task transaction connection")
         permissions = {}
         for status, permission in transition_permission_refs.items():
             target = AssignmentStatus(status)
@@ -182,10 +190,13 @@ class TaskLifecycleApplicationService:
 
             resolved_assignee_id = None
             if target_status == AssignmentStatus.ASSIGNED:
+                if task.assignee_id is not None:
+                    self.assignee_verifier.release_capacity(task.task_id)
                 resolved_assignee_id = self.assignee_verifier.resolve_eligible_assignee(
                     assignee_ref.strip(),
                     package=package,
                     scope=task.scope,
+                    task_id=task.task_id,
                 )
                 if not isinstance(resolved_assignee_id, str) or not resolved_assignee_id.strip():
                     raise TaskTransitionApplicationError("Assignee eligibility resolver returned no employee")
@@ -229,6 +240,8 @@ class TaskLifecycleApplicationService:
             except TaskTransitionError:
                 raise
 
+            if target_status in {AssignmentStatus.COMPLETED, AssignmentStatus.CANCELLED}:
+                self.assignee_verifier.release_capacity(task.task_id)
             self.task_repository.save(updated, expected_version=task.version)
             self.audit_sink.record_task_transition(
                 principal_id=principal.principal_id,

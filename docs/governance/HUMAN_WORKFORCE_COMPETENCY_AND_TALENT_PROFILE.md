@@ -75,3 +75,19 @@ A job title is not proof that an employee has every competency associated with t
 8. Keep performance assessment and consequential employment decisions subject to human oversight.
 
 This document defines the target capability only. It does not authorize collection of real employee data or deployment of an HR system.
+
+
+## Reference implementation update — 2026-11-28
+
+A reference HR subsystem now exists under `src/group_operating_systems/hr/`:
+- Evidence-based competency, qualification and experience records with verification, review and expiry.
+- Training evidence, objective performance metrics and development goals.
+- Group-scoped human talent profiles with no direct contact/demographic PII.
+- Version-preserving SQLite profile repository and atomic task-capacity reservations.
+- HR read/write service with separate Foundation permission references, documented purpose and payload-minimized audit.
+- Explainable matching for competency proficiency, qualifications, verified experience, current capacity and conflicts of interest.
+- Human assignee resolver that separately checks Foundation principal mapping, active scoped role assignment and dedicated HR match access.
+
+Approved task definitions now require a minimum proficiency for every required competency and an estimated effort in hours. Required qualification and experience thresholds can also be specified.
+
+The resolver returns only the employee ID and reserves capacity in the same transaction as task assignment. The lifecycle service releases capacity on completion/cancellation. Production HRIS, identity/credential verification, HR permission seed/grants and database deployment remain unconfigured.

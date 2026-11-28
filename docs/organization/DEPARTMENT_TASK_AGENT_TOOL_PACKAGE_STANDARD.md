@@ -238,3 +238,15 @@ Initial implementation work:
 ## 12. Completion gate
 
 This standard is ready for implementation when the canonical task envelope, department task definitions, role packages, prompt manifests, tool manifests and evaluation report formats have been reconciled with existing code, approved by the responsible owners and tested for authorization, scope isolation, reproducibility and safe failure.
+
+
+## Competency and capacity requirements
+
+Every task definition must distinguish:
+- **Required competencies:** the professional skills needed to perform the work.
+- **Minimum proficiency:** the minimum evidence-backed proficiency level for each required competency (novice, basic, intermediate, advanced or expert). Approved tasks must define a threshold for every required competency; no implicit default is permitted.
+- **Required qualifications:** exact qualification references where the work is regulated or requires a credential.
+- **Required experience:** minimum verified months in relevant domains where material.
+- **Estimated effort:** positive estimated hours used by capacity planning and reservations. Approved tasks cannot omit this estimate.
+
+Role assignment remains authoritative in Group Foundation. HR talent profiles provide verified competencies, qualifications, experience, capacity and conflict information; they do not create or replace role permissions.

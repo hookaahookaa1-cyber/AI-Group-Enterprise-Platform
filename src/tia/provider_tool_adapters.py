@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Mapping
 
 from ai_group_platform.provider_execution import (
-    GovernedProviderExecutor, ProviderOperationFailed, ProviderUsageReceipt,
+    GovernedProviderExecutor, ProviderAccountingFailed, ProviderOperationFailed, ProviderUsageReceipt,
 )
 
 from typing import TYPE_CHECKING
@@ -222,7 +222,7 @@ class _ProviderUsageAdapter:
         the task contributes only its authenticated execution context and
         invocation key. The SQLite store independently verifies both ledgers.
         """
-        if not isinstance(error, ProviderOperationFailed):
+        if not isinstance(error, (ProviderOperationFailed, ProviderAccountingFailed)):
             return
         if self.reconciliation_case_store is None:
             return
@@ -233,6 +233,17 @@ class _ProviderUsageAdapter:
             raise GovernedProviderAdapterError(
                 "Ambiguous provider exception does not match the registered usage reservation"
             )
+        # A settlement/audit persistence error may occur after the provider
+        # returned. Only create a usage-reconciliation case if the exact
+        # reservation is still RESERVED; a committed SETTLED reservation is
+        # accounted for by its transactional usage-audit outbox, not by a
+        # second settlement workflow.
+        guard = getattr(self.usage_executor, "_usage_guard", None)
+        get_reservation = getattr(guard, "get_reservation", None)
+        if callable(get_reservation):
+            current = get_reservation(expected_reservation_id, business_id=context.task.scope.business_id)
+            if current.status.value != "RESERVED":
+                return
         from tia.agents.reconciliation import ReconciliationCase
         case_digest = hashlib.sha256(
             f"{context.task.task_id}|{tool_ref}|{idempotency_key}".encode()

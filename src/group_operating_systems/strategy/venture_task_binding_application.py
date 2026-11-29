@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from typing import Callable, Mapping, Protocol
 from uuid import uuid4
 
+from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from group_foundation.repository import AuditEvent
 from group_foundation.trusted_identity import TrustedRequestContext
@@ -253,7 +254,7 @@ class VentureTaskPackageBindingApplicationService:
             self.foundation.check_scope_access_as(
                 context, permission=self.permission_refs[action], scope=scope,
             )
-        except Exception as exc:
+        except (AccessDeniedError, PermissionError) as exc:
             raise VentureTaskBindingPermissionDenied("Foundation denied binding access for this scope") from exc
         return context.principal.principal_id
 
@@ -366,10 +367,7 @@ class VentureTaskPackageBindingApplicationService:
         if actor != expected_reviewer:
             raise VentureTaskBindingPermissionDenied("Actor is not the resolved independent binding reviewer")
 
-        preview = build_venture_task_draft_preview(plan)
         catalogs, resolvers = self._catalog_bundles(plan)
-        readiness = assess_venture_task_catalog_readiness(preview, catalogs)
-        del readiness  # Recomputed to ensure plan/catalog composition is current; review policy checks exact packages.
         dependency_proposals = {}
         dependency_reviews = {}
         for _, dependency_ref in proposal.dependency_binding_refs:
@@ -410,7 +408,7 @@ class VentureTaskPackageBindingApplicationService:
         self, context: TrustedRequestContext, binding_id: str,
     ) -> tuple[VentureTaskPackageBindingProposal, VentureTaskPackageBindingReview | None]:
         proposal = self.repository.get_proposal(binding_id)
-        actor = self._authorize(context, "read", proposal.scope)
+        self._authorize(context, "read", proposal.scope)
         with self.foundation.repository.transaction():
             self.foundation.repository.append_audit(AuditEvent(
                 event_id="audit:venture-task-binding:read:" + uuid4().hex,

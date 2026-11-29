@@ -7,6 +7,7 @@ from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskSt
 from tia.agents.task_store import (
     AgentTaskConflict, AgentTaskLeaseError, SQLiteAgentTaskStore, StoredTaskState,
 )
+from tia.agents.recovery import AgentExecutionPolicy
 
 
 class SQLiteAgentTaskStoreTests(unittest.TestCase):
@@ -102,6 +103,40 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         self.assertNotEqual(first.claim_token, second.claim_token)
         with self.assertRaises(AgentTaskLeaseError):
             self.store.complete(self.task.task_id, first.claim_token, self._result(), now=self.now + timedelta(seconds=12))
+
+    def test_policy_bound_claim_requires_primary_identity_and_retries_same_worker(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1",
+            primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=("tia.agent.discovery",),
+            max_same_worker_retries=1,
+            max_failovers=1,
+        )
+        governed_task = AgentTaskEnvelope(
+            task_id=self.task.task_id, role_id=self.task.role_id, scope=self.task.scope,
+            correlation_id=self.task.correlation_id, request_id=self.task.request_id,
+            input_contract=self.task.input_contract, input_payload=dict(self.task.input_payload),
+            expected_output_contract=self.task.expected_output_contract,
+            idempotency_key=self.task.idempotency_key, created_at=self.task.created_at,
+            deadline_at=self.task.deadline_at,
+            requested_capabilities=self.task.requested_capabilities,
+            execution_policy=policy,
+        )
+        self.store.enqueue(governed_task, now=self.now)
+        self.assertEqual(self.store.claim(now=self.now), ())
+        self.assertEqual(self.store.claim(now=self.now, worker_id="EMP-ALTERNATE"), ())
+
+        first = self.store.claim(now=self.now, worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(first.worker_id, "EMP-PRIMARY")
+        self.assertEqual(self.store.get(self.task.task_id).task.execution_policy, policy)
+
+        second = self.store.claim(now=self.now + timedelta(seconds=11), worker_id="EMP-ALTERNATE")
+        self.assertEqual(second, ())
+        retry = self.store.claim(now=self.now + timedelta(seconds=11), worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(retry.worker_id, "EMP-PRIMARY")
+        attempts = self.store.get_attempts(self.task.task_id)
+        self.assertEqual([item.worker_id for item in attempts], ["EMP-PRIMARY", "EMP-PRIMARY"])
 
     def test_fencing_generation_increments_and_attempt_history_is_durable(self):
         self.store.enqueue(self.task, now=self.now)

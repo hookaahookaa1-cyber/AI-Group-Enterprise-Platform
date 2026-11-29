@@ -51,6 +51,10 @@ def build_provider_tool_bindings(
     adapters: dict[str, ToolAdapter] = {}
     for registration in registry.list_registrations():
         tool_id = provider_tool_id(registration)
+        if getattr(registration.adapter, "provider_id", None) != registration.provider_id:
+            raise ValueError("Provider adapter identity does not match its registry provider_id")
+        if getattr(registration.adapter, "contract_version", None) != registration.contract.contract_version:
+            raise ValueError("Provider adapter contract version does not match its registry registration")
         if registration.contract.kind == ProviderKind.DISCOVERY:
             if not callable(getattr(registration.adapter, "discover", None)):
                 raise ValueError("Discovery provider does not implement discover(request)")
@@ -172,11 +176,27 @@ def serialize_counterparty(counterparty: CounterpartyProfile) -> dict[str, objec
     }
 
 
+def _assert_provider_eligible(registration: ProviderRegistration, required_capability: str) -> None:
+    if not registration.enabled or not registration.ready or registration.health != "healthy":
+        raise GovernedProviderAdapterError("Provider is not enabled, ready and healthy")
+    if not registration.conformance_passed:
+        raise GovernedProviderAdapterError("Provider has not passed contract conformance")
+    if required_capability not in registration.contract.capabilities:
+        raise GovernedProviderAdapterError("Provider registration lacks the required capability")
+    if "public" not in registration.contract.accepted_data_classifications:
+        raise GovernedProviderAdapterError("Provider is not approved for public-only TIA inputs")
+    if getattr(registration.adapter, "provider_id", None) != registration.provider_id:
+        raise GovernedProviderAdapterError("Provider adapter identity does not match its registration")
+    if getattr(registration.adapter, "contract_version", None) != registration.contract.contract_version:
+        raise GovernedProviderAdapterError("Provider adapter contract version does not match its registration")
+
+
 class _DiscoveryToolAdapter:
     def __init__(self, registration: ProviderRegistration, spec: ToolSpec) -> None:
         self.registration, self.spec = registration, spec
 
     async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
+        _assert_provider_eligible(self.registration, "company_search")
         request = _request_from_payload(payload, scope)
         seeds = await asyncio.to_thread(lambda: tuple(self.registration.adapter.discover(request)))
         if any(not isinstance(seed, CandidateSeed) for seed in seeds):
@@ -201,6 +221,7 @@ class _WebsiteInspectionToolAdapter:
         self.registration, self.spec = registration, spec
 
     async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
+        _assert_provider_eligible(self.registration, "public_website_inspection")
         counterparty = _counterparty_from_payload(payload, scope)
         result = await asyncio.to_thread(
             self.registration.adapter.inspect, counterparty.website_url,

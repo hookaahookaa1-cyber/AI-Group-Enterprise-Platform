@@ -209,3 +209,32 @@ Implement the catalog approval application service and durable repository around
 ---
 
 **Continuity rule:** This file records the last known checkpoint. Always verify GitHub before acting; if live repository state differs, live merged code and explicit newer Owner decisions take precedence.
+
+
+## 10. Catalog approval application delivery — PR #406 (29 Nov 2026)
+
+PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/406
+
+Branch: `feat/catalog-approval-application-persistence`
+
+Current head: `d474d876b12db1f896530ab92d39aa2c50919aec`
+
+Added in the PR:
+- `catalog/approval_application.py`: Foundation-authorized application service around the pure state machine.
+- `DepartmentCatalogPackageSnapshotResolver`: server-side canonical snapshot and SHA-256 fingerprint over the exact task, service, prompt, evaluation and tool graph, scoped to the requested Foundation scope.
+- `FoundationCatalogAuthorityResolver`: active, scoped preparer, independent reviewer, CEO and Department Director resolution using explicit configured role IDs; reviewer candidates exclude the preparer, CEO and Department Director.
+- `SQLiteCatalogApprovalRepository`: case versioning with optimistic concurrency and append-only full-state transition events.
+- Foundation and catalog writes require the same SQLite connection so case transitions and Foundation audit events share one transaction.
+- `ai_group_api/catalog_approvals.py` and optional `catalog_approval_service` injection in the API factory expose create/read/history/submit/review/CEO approval/Department Director approval/withdraw routes.
+- Focused persistence, stale-version and rollback tests in `tests/test_catalog_approval_application.py`, included in the enterprise acceptance runner.
+
+Boundaries retained:
+- No Foundation grants are created or inferred. The permission references (`catalog.approval.create/read/submit/review/ceo/department/withdraw`) must be registered and explicitly granted by composition before use.
+- CEO and Department Director role IDs must be supplied explicitly at composition time.
+- Missing role candidates, ambiguous assignments, missing scoped grants, unavailable SQLite transaction boundary, or changed package snapshots fail closed.
+- Approval does not activate catalog entries, create tasks, assign agents, dispatch work, spend funds, or make external commitments.
+
+Validation status at checkpoint:
+- PR #406 is open and mergeable; it has not been merged.
+- GitHub Actions workflow runs and commit status checks were empty when checked. No test pass is claimed. The focused test module is included in the one-shot enterprise acceptance runner, but the runner has not been executed in this session.
+- Next step: obtain an actual CI/acceptance run, review and fix any failures, then merge only after validated acceptance. Do not start catalog activation until the application, explicit Foundation grants, role composition and acceptance evidence are complete.

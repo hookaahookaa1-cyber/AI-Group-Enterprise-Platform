@@ -19,7 +19,24 @@ from .task_binding import (
     TaskPackageBindingError,
 )
 
+from .approval_application import (
+    CatalogApprovalApplicationError, CatalogApprovalConcurrencyConflict,
+    CatalogApprovalNotFound, CatalogApprovalPermissionDenied,
+    CatalogApprovalApplicationService, CatalogPackageSnapshot,
+    DepartmentCatalogPackageSnapshotResolver, FoundationCatalogAuthorityResolver,
+    SQLiteCatalogApprovalRepository,
+)
+
 __all__ = [
+    "CatalogApprovalApplicationError",
+    "CatalogApprovalConcurrencyConflict",
+    "CatalogApprovalNotFound",
+    "CatalogApprovalPermissionDenied",
+    "CatalogApprovalApplicationService",
+    "CatalogPackageSnapshot",
+    "DepartmentCatalogPackageSnapshotResolver",
+    "FoundationCatalogAuthorityResolver",
+    "SQLiteCatalogApprovalRepository",
     "BoundDepartmentTaskPackage",
     "CatalogReferenceError",
     "CatalogStatus",

@@ -17,7 +17,8 @@ from .execution import (
     AgentExecutor,
 )
 from .recovery import (
-    AgentFailureClass, AgentWorkerCandidate, RecoveryAction, recovery_action_for_failure,
+    AgentEffectClass, AgentFailureClass, AgentWorkerCandidate, RecoveryAction,
+    recovery_action_for_failure,
 )
 from .contracts import AgentTaskEnvelope
 from .task_store import (
@@ -37,6 +38,7 @@ class AgentTaskWorkerRun:
     dead_lettered: int
     lease_lost: int = 0
     failed_over: int = 0
+    needs_review: int = 0
 
 
 class TIAAgentTaskWorker:
@@ -92,7 +94,7 @@ class TIAAgentTaskWorker:
         leases = self.store.claim(
             limit=limit, now=claim_time, worker_id=worker_id,
         )
-        succeeded = completed_other = retried = dead_lettered = lease_lost = failed_over = 0
+        succeeded = completed_other = retried = dead_lettered = lease_lost = failed_over = needs_review = 0
         for lease in leases:
             try:
                 result = await self._execute_with_lease(lease)
@@ -115,42 +117,71 @@ class TIAAgentTaskWorker:
                     backoff[min(max(0, lease.attempts - 1), len(backoff) - 1)]
                     if backoff else retry_delay_seconds
                 )
-                if (
-                    lease.worker_id is not None
-                    and self.failure_classifier is not None
-                    and self.alternate_candidate_resolver is not None
-                ):
+                failure_class = None
+                action = None
+                candidate = None
+                if lease.worker_id is not None and self.failure_classifier is not None:
                     try:
                         failure_class = AgentFailureClass(self.failure_classifier(exc))
                         action = recovery_action_for_failure(failure_class)
-                        candidate = (
-                            self.alternate_candidate_resolver(lease.task, lease.worker_id)
-                            if action == RecoveryAction.FAILOVER else None
-                        )
+                        if action == RecoveryAction.FAILOVER and self.alternate_candidate_resolver is not None:
+                            candidate = self.alternate_candidate_resolver(lease.task, lease.worker_id)
                     except Exception:
                         failure_class = None
+                        action = None
                         candidate = None
-                    if candidate is not None and failure_class is not None:
+                if (
+                    lease.task.execution_policy is not None
+                    and lease.task.execution_policy.effect_class == AgentEffectClass.EXTERNAL_NON_IDEMPOTENT
+                ):
+                    action = RecoveryAction.RECONCILE_EFFECT
+                if action in {RecoveryAction.RECONCILE_EFFECT, RecoveryAction.REQUIRE_REVIEW}:
+                    try:
+                        self.store.mark_needs_review(
+                            lease.task.task_id, lease.claim_token,
+                            error_code=(
+                                "EXTERNAL_EFFECT_RECONCILIATION_REQUIRED"
+                                if action == RecoveryAction.RECONCILE_EFFECT
+                                else "EXECUTION_REQUIRES_REVIEW"
+                            ),
+                            now=self.clock(), fencing_generation=lease.fencing_generation,
+                        )
+                        needs_review += 1
+                    except AgentTaskLeaseError:
+                        lease_lost += 1
+                    continue
+                if action == RecoveryAction.TERMINAL_DENIAL:
+                    try:
+                        self.store.fail_permanently(
+                            lease.task.task_id, lease.claim_token,
+                            error_code="RECOVERY_POLICY_DENIED", now=self.clock(),
+                            fencing_generation=lease.fencing_generation,
+                        )
+                        dead_lettered += 1
+                    except AgentTaskLeaseError:
+                        lease_lost += 1
+                    continue
+                if candidate is not None and failure_class is not None:
+                    try:
+                        self.store.failover(
+                            lease.task.task_id, lease.claim_token, candidate,
+                            failure_class=failure_class, now=self.clock(),
+                            fencing_generation=lease.fencing_generation,
+                            delay_seconds=policy_delay,
+                        )
+                    except AgentTaskLeaseError:
                         try:
-                            self.store.failover(
-                                lease.task.task_id, lease.claim_token, candidate,
-                                failure_class=failure_class, now=self.clock(),
+                            self.store.mark_needs_review(
+                                lease.task.task_id, lease.claim_token,
+                                error_code="FAILOVER_POLICY_DENIED", now=self.clock(),
                                 fencing_generation=lease.fencing_generation,
-                                delay_seconds=policy_delay,
                             )
+                            needs_review += 1
                         except AgentTaskLeaseError:
-                            try:
-                                self.store.fail_permanently(
-                                    lease.task.task_id, lease.claim_token,
-                                    error_code="FAILOVER_POLICY_DENIED", now=self.clock(),
-                                    fencing_generation=lease.fencing_generation,
-                                )
-                                dead_lettered += 1
-                            except AgentTaskLeaseError:
-                                lease_lost += 1
-                        else:
-                            failed_over += 1
-                        continue
+                            lease_lost += 1
+                    else:
+                        failed_over += 1
+                    continue
                 try:
                     state = self.store.retry(
                         lease.task.task_id, lease.claim_token,
@@ -181,7 +212,7 @@ class TIAAgentTaskWorker:
             claimed=len(leases), succeeded=succeeded,
             completed_other=completed_other, retried=retried,
             dead_lettered=dead_lettered, lease_lost=lease_lost,
-            failed_over=failed_over,
+            failed_over=failed_over, needs_review=needs_review,
         )
 
     async def _execute_with_lease(self, lease: AgentTaskLease):

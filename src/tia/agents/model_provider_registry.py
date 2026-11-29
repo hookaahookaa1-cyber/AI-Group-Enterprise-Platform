@@ -277,6 +277,9 @@ class RoutedLLMRoleExecutor(AgentExecutor):
                 if policy.provider_id != target.provider_id or policy.service_id != binding.service_id or policy.currency != binding.currency:
                     continue
                 if target.tier == ModelTier.PAID:
+                    configured_route = self.router.get_route(context.role.role_id)
+                    if target.target_id != configured_route.primary_target_id:
+                        continue
                     if not policy.paid_usage_approved or binding.reserved_cost <= 0:
                         continue
                     if self.usage_guard.is_policy_approved(binding.policy_id, business_id=context.task.scope.business_id) is not True:
@@ -299,7 +302,7 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             bound_adapter = _TargetBoundAdapter(registration, selection.target)
         else:
             binding = self.usage_bindings[selection.target.target_id]
-            key = context.task.idempotency_key + ":model:" + selection.target.target_id
+            key = context.task.idempotency_key + ":model"
             bound_adapter = _GovernedTargetBoundAdapter(
                 registration=registration, target=selection.target,
                 provider_executor=self.provider_executor, binding=binding,

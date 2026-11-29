@@ -204,7 +204,7 @@ At the start of a new conversation:
 
 ## 9. Immediate next action
 
-Implement the catalog approval application service and durable repository around `catalog/approval_policy.py`. It must revalidate trusted request contexts, resolve active role assignments from Foundation, enforce composition-configured scoped permissions, recompute exact package fingerprints, persist immutable case transitions and audit atomically, and fail closed when any dependency is absent. Keep task creation, assignment, dispatch, spend, external commitments and legal signatures outside this lifecycle.
+The catalog approval application and persistence layer is now merged in PR #406. The next increment is to strengthen direct application-service acceptance coverage (explicit scoped authorization, preparer/reviewer/CEO/director separation, package freshness, optimistic concurrency, and atomic audit rollback). After that, implement explicit, reviewable bindings between venture work packages and approved department task definitions. Do not infer semantic equivalence or let an Owner venture decision create, assign or dispatch tasks. Any task creation remains a separate Foundation-authorized operation that creates only an unassigned Draft task.
 
 ---
 

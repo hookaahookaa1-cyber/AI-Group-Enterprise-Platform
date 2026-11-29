@@ -164,7 +164,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeDiscoveryProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
-        broker, audit, _ = broker_for(registry)
+        broker, audit, reconciliation_store = broker_for(registry)
         connection = sqlite3.connect(":memory:")
         service = DiscoveryIngestionService(SQLiteDiscoveryRepository(connection))
         ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
@@ -185,8 +185,13 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(
             [event["outcome"] for event in audit.events if event["outcome"].startswith("usage_")],
-            ["usage_reserved", "usage_settled"],
+            ["usage_reserved"],
         )
+        usage_outbox = reconciliation_store.connection.execute(
+            "SELECT outcome,reservation_id FROM provider_usage_audit_outbox"
+        ).fetchall()
+        self.assertEqual(len(usage_outbox), 1)
+        self.assertEqual(usage_outbox[0]["outcome"], "usage_settled")
         connection.close()
 
     def test_foundation_denial_prevents_discovery_provider_call(self):
@@ -250,7 +255,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeWebsiteProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-browser", provider, "public_website_inspection")
-        broker, audit, _ = broker_for(registry)
+        broker, audit, reconciliation_store = broker_for(registry)
         connection = sqlite3.connect(":memory:")
         service = WebsiteInspectionService(SQLiteTIAEvidenceRepository(connection))
         ctx = context(
@@ -273,7 +278,12 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             "tia.provider.website_inspection:fake-browser@1.0",
         )
         self.assertIn("usage_reserved", [event["outcome"] for event in audit.events])
-        self.assertIn("usage_settled", [event["outcome"] for event in audit.events])
+        self.assertNotIn("usage_settled", [event["outcome"] for event in audit.events])
+        usage_outbox = reconciliation_store.connection.execute(
+            "SELECT outcome FROM provider_usage_audit_outbox"
+        ).fetchall()
+        self.assertEqual(len(usage_outbox), 1)
+        self.assertEqual(usage_outbox[0]["outcome"], "usage_settled")
         self.assertEqual(audit.events[-1]["outcome"], "idempotent_replay")
         connection.close()
 

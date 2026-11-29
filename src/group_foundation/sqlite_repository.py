@@ -333,6 +333,15 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         raise error
 
     def _load_records(self) -> None:
+        for name in (
+            "groups", "companies", "businesses", "legal_entities", "departments",
+            "employees", "roles", "assignments", "identities", "reporting_relationships",
+            "grants", "scoped_grants", "role_permissions", "permission_catalog",
+            "authority_rules", "approvals", "approval_requests",
+            "provider_usage_overrun_approvals", "evidence_records", "decisions", "policies",
+        ):
+            getattr(self, name).clear()
+        self.audit_events.clear()
         for row in self._connection.execute("SELECT * FROM groups"):
             self.groups[row["group_id"]] = Group(row["group_id"], row["name"])
         for row in self._connection.execute("SELECT * FROM companies"):
@@ -816,6 +825,10 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             row["resource_id"], row["scope_key"], row["outcome"], row["reason"],
             row["occurred_at"] or "", row["correlation_id"],
         ) for row in rows)
+
+    def refresh(self) -> None:
+        """Reload the in-memory read model from the latest committed SQLite state."""
+        self._load_records()
 
     def close(self) -> None:
         self._connection.close()

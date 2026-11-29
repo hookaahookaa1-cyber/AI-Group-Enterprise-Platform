@@ -1,4 +1,7 @@
-"""Acceptance tests for the pre-evidence D07 venture intake increment."""
+"""Acceptance tests for the pre-evidence D07 venture intake increment.
+
+All identities, permissions and evidence are synthetic; no external action is performed.
+"""
 import sqlite3
 import unittest
 

@@ -10,6 +10,7 @@ from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError,
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceStatus)
 from .repository import ApprovalRecord, ApprovalRequest, AuditEvent, PermissionGrant, RegistryRepository
 from .workforce_identity import IdentityLifecycleService
+from .usage_overrun_approval import (ProviderUsageOverrunApproval, UsageOverrunApprovalState, USAGE_OVERRUN_APPROVAL_ACTION)
 from .registry_service import RegistryService
 
 OWNER_RESERVED_ACTIONS = frozenset({
@@ -45,6 +46,46 @@ class ApprovalWorkflowMixin:
         if request is None:
             raise RecordNotFoundError(f"Approval request not found: {request_id}")
         return request
+
+    def _provider_usage_overrun_artifact_for_request(
+        self, request_id: str,
+    ) -> ProviderUsageOverrunApproval | None:
+        matches = [
+            item for item in self.repository.provider_usage_overrun_approvals.values()
+            if item.approval_request_id == request_id
+        ]
+        if len(matches) > 1:
+            raise InvalidRecordError("An approval request cannot bind multiple usage-overrun artifacts")
+        return matches[0] if matches else None
+
+    def create_provider_usage_overrun_approval_request(
+        self, *, request_id: str, artifact: ProviderUsageOverrunApproval,
+        requester_id: str, preparer_id: str,
+    ) -> tuple[ApprovalRequest, ProviderUsageOverrunApproval]:
+        """Create a Draft Owner workflow request and its immutable case artifact atomically."""
+        if artifact.approval_request_id != request_id:
+            raise InvalidRecordError("Artifact must bind the exact Foundation approval request ID")
+        if artifact.state != UsageOverrunApprovalState.PENDING:
+            raise InvalidRecordError("New usage-overrun artifact must be Pending")
+        from dataclasses import replace
+        generated = replace(
+            artifact, artifact_id=f"foundation-usage-overrun:{uuid4()}",
+        )
+        with self.repository.transaction():
+            request = self.create_approval_request(
+                request_id=request_id, action=USAGE_OVERRUN_APPROVAL_ACTION,
+                business_id=generated.business_id, requester_id=requester_id,
+                preparer_id=preparer_id,
+            )
+            self.repository.add_provider_usage_overrun_approval(generated)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:usage-overrun-artifact:create:{generated.artifact_id}",
+                actor_id=requester_id, action="provider_usage_overrun_artifact.create",
+                resource_type="provider_usage_overrun_approval",
+                resource_id=generated.artifact_id, scope_key=request.scope_key,
+                outcome="pending",
+            ))
+        return request, generated
 
     def create_approval_request(
         self, *, request_id: str, action: str, business_id: str,
@@ -148,6 +189,10 @@ class ApprovalWorkflowMixin:
         if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.DRAFT:
             raise InvalidRecordError("Only Draft approval requests may be submitted")
         self._active_authority_rule(request.action, request.scope_key)
+        if request.action == USAGE_OVERRUN_APPROVAL_ACTION:
+            artifact = self._provider_usage_overrun_artifact_for_request(request_id)
+            if artifact is None or artifact.state != UsageOverrunApprovalState.PENDING:
+                raise AccessDeniedError("A Pending exact-case usage-overrun artifact is required before submission")
         self._validate_registered_evidence_refs(request)
         from dataclasses import replace
         updated = replace(request, status=ApprovalRequestStatus.SUBMITTED,
@@ -230,6 +275,20 @@ class ApprovalWorkflowMixin:
                     approver_id, True, request.preparer_id, request.reviewer_id,
                 ))
             self.repository.update_approval_request(updated)
+            if approved and request.action == USAGE_OVERRUN_APPROVAL_ACTION:
+                artifact = self._provider_usage_overrun_artifact_for_request(request_id)
+                if artifact is None or artifact.state != UsageOverrunApprovalState.PENDING:
+                    raise AccessDeniedError("Owner approval requires one Pending exact-case usage-overrun artifact")
+                from dataclasses import replace
+                activated = replace(artifact, state=UsageOverrunApprovalState.APPROVED)
+                self.repository.update_provider_usage_overrun_approval(activated)
+                self.repository.append_audit(AuditEvent(
+                    event_id=f"audit:usage-overrun-artifact:approve:{artifact.artifact_id}",
+                    actor_id=approver_id, action="provider_usage_overrun_artifact.approve",
+                    resource_type="provider_usage_overrun_approval",
+                    resource_id=artifact.artifact_id, scope_key=request.scope_key,
+                    outcome="approved",
+                ))
             self.repository.append_audit(AuditEvent(
                 event_id=f"audit:approval-request:decision:{request_id}",
                 actor_id=approver_id, action="approval_request.final_decision",
@@ -259,6 +318,38 @@ class ApprovalWorkflowMixin:
                 scope_key=request.scope_key, outcome="withdrawn", reason=reason,
             ))
         return updated
+
+    def revoke_provider_usage_overrun_approval(
+        self, artifact_id: str, *, actor_id: str, reason: str,
+    ) -> ProviderUsageOverrunApproval:
+        if actor_id != self.owner_id:
+            raise AccessDeniedError("Only the configured Owner may revoke a usage-overrun approval")
+        if not reason.strip():
+            raise InvalidRecordError("Usage-overrun approval revocation requires a reason")
+        artifact = self.repository.provider_usage_overrun_approvals.get(artifact_id)
+        if artifact is None:
+            raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact_id}")
+        request = self._approval_request(artifact.approval_request_id)
+        if request.action != USAGE_OVERRUN_APPROVAL_ACTION or ApprovalRequestStatus(request.status) != ApprovalRequestStatus.APPROVED:
+            raise AccessDeniedError("Only an Owner-approved exact usage-overrun request may be revoked")
+        if artifact.state != UsageOverrunApprovalState.APPROVED:
+            raise InvalidRecordError("Only an active approved artifact may be revoked")
+        from dataclasses import replace
+        revoked = replace(
+            artifact, state=UsageOverrunApprovalState.REVOKED,
+            revoked_at=datetime.now(timezone.utc).isoformat(),
+            revocation_reason=reason,
+        )
+        with self.repository.transaction():
+            self.repository.update_provider_usage_overrun_approval(revoked)
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:usage-overrun-artifact:revoke:{artifact_id}",
+                actor_id=actor_id, action="provider_usage_overrun_artifact.revoke",
+                resource_type="provider_usage_overrun_approval",
+                resource_id=artifact_id, scope_key=request.scope_key,
+                outcome="revoked", reason=reason,
+            ))
+        return revoked
 
     def record_owner_approval(self, approval: ApprovalRecord) -> None:
         raise AccessDeniedError("Owner approvals must be completed through the approval request workflow")

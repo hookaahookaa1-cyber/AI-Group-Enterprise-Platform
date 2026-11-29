@@ -20,6 +20,8 @@ A random claim token may remain as an unguessable lease secret, but it is not a 
 
 ## 3. Candidate eligibility
 
+The reference task envelope now persists the immutable execution policy. Identity-aware claims require the exact worker ID; the first attempt is primary-only, and ordinary retries remain pinned to the selected worker. The reference worker accepts an injected trusted candidate resolver for live failover and expired-lease recovery. Each alternate is claimed under its own worker ID and receives a worker-specific credential through the authorizer contract; Foundation authentication must resolve to the same employee ID as the claimed worker.
+
 An alternate is eligible only when all checks pass:
 
 1. It is in the task's approved worker/role candidate policy; a resolver may narrow, never widen, the task package's approved role allowlist.
@@ -45,7 +47,7 @@ Same-worker retry and alternate-worker failover are distinct policy decisions an
 
 ## 5. Side-effect safety
 
-The reference runtime now composes a SQLite-backed `SQLiteToolEffectJournal` into the ToolBroker audit path. It records payload digests and operation identifiers (not payloads or secrets), tracks `STARTED`, `COMPLETED`, and `OUTCOME_UNKNOWN`, and blocks reuse of an existing task/tool/idempotency key. An uncertain operation can be reconciled only with an explicit actor reference and evidence reference; reconciliation records `RECONCILED_APPLIED` or `RECONCILED_NOT_APPLIED` and does not itself trigger another effect. An explicitly confirmed-not-applied operation still requires a fresh idempotency key for any later attempt.
+The reference runtime now composes a SQLite-backed `SQLiteToolEffectJournal` into the ToolBroker audit path. It records payload digests and operation identifiers (not payloads or secrets), tracks `STARTED`, `COMPLETED`, and `OUTCOME_UNKNOWN`, and blocks reuse of an existing task/tool/idempotency key. An uncertain operation can be reconciled only when an injected authorization adapter approves the exact actor, Business, task, tool, idempotency key, resolution and evidence references; the journal itself fails closed when no reconciliation authorizer is configured. Reconciliation records `RECONCILED_APPLIED` or `RECONCILED_NOT_APPLIED` and does not itself trigger another effect. An explicitly confirmed-not-applied operation still requires a fresh idempotency key for any later attempt.
 
 Task/effect policy must distinguish read-only work, idempotent writes, and externally side-effecting or non-idempotent actions. Side-effecting operations require a stable idempotency key and durable effect journal/outbox or equivalent reconciliation evidence. If a worker disconnects after issuing an external operation and its outcome is unknown, the task enters a reconciliation-required state; the system must not blindly repeat the operation.
 
@@ -70,11 +72,11 @@ Append-only audit records must capture task and attempt IDs, prior/new owner, ro
 
 ## 8. Delivery sequence
 
-1. **Domain contracts:** failure/effect classifications, immutable execution policy, attempt records, candidate decision records.
-2. **Durable lease/fencing core:** schema migration, atomic generation advancement, compare-and-swap renew/complete/fail, attempt history.
-3. **Identity-aware worker composition:** authenticated worker identity passed to execution authorization; approved candidate resolver; exact Foundation revalidation per attempt.
-4. **Recovery orchestration:** distinguish retry, failover, terminal denial, review, and reconciliation-required outcomes.
-5. **Effect journal and reconciliation:** implemented as a SQLite reference journal wired into the reference runtime; production-grade durable storage, immutable audit anchoring, and operator workflow remain open.
+1. **Domain contracts:** implemented for failure/effect classifications, immutable task execution policy, attempt records, and candidate decision records.
+2. **Durable lease/fencing core:** implemented in the SQLite reference store with schema migrations, monotonic generation, compare-and-swap transitions, and attempt history.
+3. **Identity-aware worker composition:** implemented as a reference contract: policy-bound primary claims, same-worker retry, worker-specific credential lookup, Foundation employee identity matching, and per-tool reauthentication. A production credential provider and workforce candidate resolver remain to be integrated.
+4. **Recovery orchestration:** implemented for bounded same-worker retry, injected failure classification, eligibility-checked live failover, and expired-lease recovery. Quality failures enter review; uncertain non-idempotent effects enter reconciliation-required; Foundation denials remain terminal.
+5. **Effect journal and reconciliation:** implemented as a SQLite reference journal wired into the reference runtime; production-grade durable storage, immutable audit anchoring, and an authorized operator workflow remain open.
 6. **Adversarial acceptance:** race tests, late worker return, worker/model outage, permission revocation, candidate escalation, uncertain side effect, restart/recovery.
 
 Each increment is delivered behind tests and review. The SQLite adapter remains a reference/development adapter until production storage, monitoring, backup/restore, identity, grants, and operational acceptance are established.

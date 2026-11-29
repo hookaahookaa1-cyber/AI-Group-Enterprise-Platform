@@ -8,7 +8,7 @@ from collections.abc import Mapping
 
 from tia.companies.models import CounterpartyProfile
 from tia.evidence.models import EvidenceItem, EvidencePolarity
-from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
+from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository, EvidenceAlreadyExists
 from .ports import WebsiteInspectionAdapter
 from .models import ExtractedWebsiteFact, WebsiteInspectionResult
 from tia.provider_registry import ProviderKind, TIAProviderRegistry
@@ -88,10 +88,14 @@ class WebsiteInspectionService:
         class _ValidatedInspection:
             def inspect(self, _url):
                 return inspection
-        return self.inspect(counterparty, _ValidatedInspection())
+        return self.inspect(
+            counterparty, _ValidatedInspection(),
+            evidence_id_namespace=f"{context.task.idempotency_key}:{provider_id}:{contract_version}",
+        )
 
     def inspect(
         self, counterparty: CounterpartyProfile, adapter: WebsiteInspectionAdapter,
+        *, evidence_id_namespace: str | None = None,
     ) -> tuple[EvidenceItem, ...]:
         if not isinstance(counterparty, CounterpartyProfile):
             raise TypeError("counterparty must be a CounterpartyProfile")
@@ -103,7 +107,10 @@ class WebsiteInspectionService:
         evidence: list[EvidenceItem] = []
         for fact in result.facts:
             item = EvidenceItem(
-                evidence_id=f"WEB-{uuid4().hex}",
+                evidence_id=(
+                    f"WEB-{hashlib.sha256((evidence_id_namespace + '|' + fact.claim_key + '|' + result.final_url + '|' + result.inspected_at).encode()).hexdigest()[:32]}"
+                    if evidence_id_namespace is not None else f"WEB-{uuid4().hex}"
+                ),
                 scope=counterparty.scope,
                 subject_type="counterparty",
                 subject_id=counterparty.counterparty_id,
@@ -115,6 +122,16 @@ class WebsiteInspectionService:
                 polarity=fact.polarity,
                 source_context=fact.context,
             )
-            self.evidence_repository.add_evidence(item)
+            try:
+                self.evidence_repository.add_evidence(item)
+            except EvidenceAlreadyExists:
+                if evidence_id_namespace is None:
+                    raise
+                existing = self.evidence_repository.get_evidence(
+                    item.evidence_id, business_id=counterparty.scope.business_id,
+                )
+                if existing != item:
+                    raise WebsiteInspectionError("Idempotent evidence identity conflicts with stored content")
+                item = existing
             evidence.append(item)
         return tuple(evidence)

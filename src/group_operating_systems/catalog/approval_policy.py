@@ -62,6 +62,7 @@ class CatalogApprovalCase:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise CatalogApprovalError(f"{name} is required")
+            object.__setattr__(self, name, value.strip())
         if not isinstance(self.scope, Scope):
             raise CatalogApprovalError("A Foundation scope is required")
         if not isinstance(self.package_fingerprint, str) or not re.fullmatch(

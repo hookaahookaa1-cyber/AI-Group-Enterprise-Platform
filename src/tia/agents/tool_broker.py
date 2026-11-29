@@ -286,6 +286,8 @@ class ToolBroker:
                 material = await self.secret_gateway.retrieve_for_adapter(context, spec.secret_alias)
                 secret_bytes = material.value
                 try:
+                    self._assert_current_lease(context)
+                    await self.capability_authorizer.authorize_tool(context, spec.capability)
                     result = await adapter.invoke_with_secret(
                         safe_payload,
                         secret=material,

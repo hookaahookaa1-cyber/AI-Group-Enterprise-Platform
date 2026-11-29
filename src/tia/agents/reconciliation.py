@@ -258,11 +258,11 @@ class TIAReconciliationService:
         try:
             if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT:
                 outcome = await self.transaction_port.settle_both(case, verified, actor_role_id=actor_role_id)
-                expected = ("completed", "SETTLED")
+                expected = ("completed", "SETTLED", ReconciliationStatus.RESOLVED_SETTLED.value)
                 final_action = ReconciliationStatus.RESOLVED_SETTLED
             else:
                 outcome = await self.transaction_port.release_both(case, verified, actor_role_id=actor_role_id)
-                expected = ("not_executed", "RELEASED")
+                expected = ("not_executed", "RELEASED", ReconciliationStatus.RESOLVED_NOT_EXECUTED.value)
                 final_action = ReconciliationStatus.RESOLVED_NOT_EXECUTED
         except Exception as exc:
             await self.audit_sink.record(
@@ -273,7 +273,7 @@ class TIAReconciliationService:
             )
             raise ReconciliationPartialFailure("Both ledgers remain subject to operator reconciliation") from exc
 
-        if (outcome.invocation_status, outcome.usage_status) != expected or outcome.reservation_id != case.usage_reservation_id:
+        if (outcome.case_status, outcome.invocation_status, outcome.usage_status) != (expected[2], expected[0], expected[1]) or outcome.reservation_id != case.usage_reservation_id:
             await self.audit_sink.record(
                 actor_role_id=actor_role_id, reviewer_role_id=actor_role_id,
                 scope=scope, case_id=case.case_id, action=action.value,

@@ -3,11 +3,18 @@
 from __future__ import annotations
 
 from uuid import uuid4
+import hashlib
+from collections.abc import Mapping
 
 from tia.companies.models import CounterpartyProfile
-from tia.evidence.models import EvidenceItem
+from tia.evidence.models import EvidenceItem, EvidencePolarity
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from .ports import WebsiteInspectionAdapter
+from .models import ExtractedWebsiteFact, WebsiteInspectionResult
+from tia.provider_registry import ProviderKind, TIAProviderRegistry
+from tia.agents.execution import AgentExecutionContext
+from tia.agents.tool_broker import ToolBroker
+from tia.provider_tool_adapters import provider_tool_id, serialize_counterparty
 
 
 class WebsiteInspectionError(ValueError):
@@ -19,6 +26,69 @@ class WebsiteInspectionService:
 
     def __init__(self, evidence_repository: SQLiteTIAEvidenceRepository) -> None:
         self.evidence_repository = evidence_repository
+
+    async def inspect_with_provider(
+        self, counterparty: CounterpartyProfile, registry: TIAProviderRegistry, *,
+        provider_id: str, contract_version: str,
+        broker: ToolBroker, context: AgentExecutionContext,
+        required_capabilities: frozenset[str] = frozenset({"public_website_inspection"}),
+        data_classification: str = "public",
+    ) -> tuple[EvidenceItem, ...]:
+        """Resolve and invoke a registered website provider exclusively through ToolBroker."""
+        if not isinstance(counterparty, CounterpartyProfile):
+            raise TypeError("counterparty must be a CounterpartyProfile")
+        if not counterparty.website_url:
+            raise WebsiteInspectionError("Counterparty has no registered website URL")
+        if not isinstance(context, AgentExecutionContext):
+            raise TypeError("A Foundation-authorized AgentExecutionContext is required")
+        if context.role.role_id != "tia.agent.website_intelligence":
+            raise WebsiteInspectionError("Only the TIA website-intelligence role may inspect providers")
+        if context.task.scope != counterparty.scope:
+            raise WebsiteInspectionError("Task scope must exactly match the counterparty Business scope")
+        declared_counterparty = context.task.input_payload.get("counterparty_id")
+        if declared_counterparty is not None and declared_counterparty != counterparty.counterparty_id:
+            raise WebsiteInspectionError("Task counterparty identity does not match the inspection target")
+        registration = registry.resolve(
+            kind=ProviderKind.WEBSITE_INSPECTION, provider_id=provider_id,
+            contract_version=contract_version, required_capabilities=required_capabilities,
+            data_classification=data_classification,
+        )
+        tool_id = provider_tool_id(registration)
+        suffix = hashlib.sha256(
+            f"{provider_id}|{contract_version}|{counterparty.counterparty_id}|{counterparty.website_url}".encode()
+        ).hexdigest()[:24]
+        result = await broker.invoke(
+            context, tool_id, serialize_counterparty(counterparty),
+            idempotency_key=f"{context.task.idempotency_key}:website:{suffix}",
+        )
+        if result.tool_id != tool_id or result.output_contract != "TIA.WebsiteInspectionResult.v1":
+            raise WebsiteInspectionError("Governed provider result does not match the selected tool contract")
+        if result.payload.get("provider_id") != provider_id or result.payload.get("contract_version") != contract_version:
+            raise WebsiteInspectionError("Provider identity/version does not match the selected registration")
+        try:
+            facts_raw = result.payload["facts"]
+            if not isinstance(facts_raw, (list, tuple)):
+                raise TypeError
+            facts = tuple(ExtractedWebsiteFact(
+                claim_key=item["claim_key"], observation=item["observation"],
+                polarity=EvidencePolarity(item["polarity"]), context=item.get("context", ""),
+            ) for item in facts_raw if isinstance(item, Mapping))
+            if len(facts) != len(facts_raw):
+                raise TypeError
+            inspection = WebsiteInspectionResult(
+                requested_url=result.payload["requested_url"],
+                final_url=result.payload["final_url"],
+                page_title=result.payload["page_title"],
+                inspected_at=result.payload["inspected_at"],
+                facts=facts,
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise WebsiteInspectionError("Governed provider returned invalid website evidence") from exc
+
+        class _ValidatedInspection:
+            def inspect(self, _url):
+                return inspection
+        return self.inspect(counterparty, _ValidatedInspection())
 
     def inspect(
         self, counterparty: CounterpartyProfile, adapter: WebsiteInspectionAdapter,

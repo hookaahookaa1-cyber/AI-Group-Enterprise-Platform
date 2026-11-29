@@ -81,8 +81,13 @@ class ReconciliationCase:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
-        if not isinstance(self.scope, Scope) or not self.scope.business_id:
-            raise ValueError("reconciliation requires an exact Business scope")
+        if (
+            not isinstance(self.scope, Scope)
+            or not self.scope.group_id
+            or not self.scope.company_id
+            or not self.scope.business_id
+        ):
+            raise ValueError("reconciliation requires exact Group, Company and Business scope")
         if isinstance(self.reserved_units, bool) or not isinstance(self.reserved_units, int) or self.reserved_units < 1:
             raise ValueError("reserved_units must be a positive integer")
         cost = self.reserved_cost if isinstance(self.reserved_cost, Decimal) else Decimal(str(self.reserved_cost))
@@ -176,12 +181,24 @@ class ReconciliationTransactionPort(Protocol):
         self, case: ReconciliationCase, evidence: VerifiedEvidence,
         *, actor_role_id: str,
     ) -> CoordinatedResolution:
-        """Atomically settle usage and close the matching invocation ledger entry."""
+        """Atomically compare-and-set OPEN and settle usage + invocation exactly once.
+
+        Implementations must use one transaction boundary or a durable
+        transactional outbox/saga with explicit recovery. Repeated calls for
+        the same case/action/evidence digest must return the committed outcome;
+        conflicting digests must fail closed.
+        """
     async def release_both(
         self, case: ReconciliationCase, evidence: VerifiedEvidence,
         *, actor_role_id: str,
     ) -> CoordinatedResolution:
-        """Atomically release usage and close the matching invocation ledger entry."""
+        """Atomically compare-and-set OPEN and release usage + invocation exactly once.
+
+        Implementations must use one transaction boundary or a durable
+        transactional outbox/saga with explicit recovery. Repeated calls for
+        the same case/action/evidence digest must return the committed outcome;
+        conflicting digests must fail closed.
+        """
 
 
 class TIAReconciliationService:
@@ -204,8 +221,13 @@ class TIAReconciliationService:
         self.audit_sink = audit_sink
 
     async def inspect(self, *, actor_role_id: str, scope: Scope, correlation_id: str):
-        if not isinstance(scope, Scope) or not scope.business_id:
-            raise ReconciliationDenied("An exact Business scope is required")
+        if (
+            not isinstance(scope, Scope)
+            or not scope.group_id
+            or not scope.company_id
+            or not scope.business_id
+        ):
+            raise ReconciliationDenied("Exact Group, Company and Business scope is required")
         await self.authorizer.authorize(
             actor_role_id=actor_role_id, scope=scope, capability=self.INSPECT_CAPABILITY,
         )
@@ -223,6 +245,17 @@ class TIAReconciliationService:
         action: ReconciliationAction, evidence: ProviderResultEvidence | NoExecutionEvidence,
         correlation_id: str,
     ) -> CoordinatedResolution:
+        if (
+            not isinstance(scope, Scope)
+            or not scope.group_id
+            or not scope.company_id
+            or not scope.business_id
+        ):
+            raise ReconciliationDenied("Exact Group, Company and Business scope is required")
+        if not isinstance(actor_role_id, str) or not actor_role_id.strip():
+            raise ReconciliationDenied("An authenticated actor role is required")
+        if not isinstance(correlation_id, str) or not correlation_id.strip():
+            raise ReconciliationDenied("A correlation ID is required")
         action = ReconciliationAction(action)
         await self.authorizer.authorize(
             actor_role_id=actor_role_id, scope=scope, capability=self.RESOLVE_CAPABILITY,
@@ -249,6 +282,10 @@ class TIAReconciliationService:
             verified = await self.evidence_verifier.verify_no_execution(case, evidence)
 
         self._validate_verified(case, action, verified)
+        if verified.submitted_by != evidence.submitted_by:
+            raise ReconciliationEvidenceRejected(
+                "Verified evidence submitter does not match the submitted evidence envelope"
+            )
         digest = verified.evidence_digest
         await self.audit_sink.record(
             actor_role_id=actor_role_id, reviewer_role_id=actor_role_id,
@@ -283,12 +320,19 @@ class TIAReconciliationService:
             )
             raise ReconciliationPartialFailure("Invocation and usage states were not proven consistent")
 
-        await self.audit_sink.record(
-            actor_role_id=actor_role_id, reviewer_role_id=actor_role_id,
-            scope=scope, case_id=case.case_id, action=action.value,
-            outcome=final_action.value, correlation_id=correlation_id,
-            evidence_digest=digest,
-        )
+        try:
+            await self.audit_sink.record(
+                actor_role_id=actor_role_id, reviewer_role_id=actor_role_id,
+                scope=scope, case_id=case.case_id, action=action.value,
+                outcome=final_action.value, correlation_id=correlation_id,
+                evidence_digest=digest,
+            )
+        except Exception as exc:
+            # The transaction may already be committed. Never invite a retry
+            # that could perform a second settlement/release.
+            raise ReconciliationPartialFailure(
+                "Ledgers report a resolved state but final audit confirmation failed; inspect before retrying"
+            ) from exc
         return outcome
 
     @staticmethod
@@ -306,11 +350,21 @@ class TIAReconciliationService:
             or not evidence.submitted_by
         ):
             raise ReconciliationEvidenceRejected("Verified evidence does not match the original provider attempt")
+        if not isinstance(evidence.request_or_attempt_ref, str) or not evidence.request_or_attempt_ref.strip():
+            raise ReconciliationEvidenceRejected("Verified evidence must bind a provider request or attempt reference")
         if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT:
-            if evidence.units is None or evidence.actual_cost is None:
-                raise ReconciliationEvidenceRejected("Verified result must include metered units and cost")
-            cost = evidence.actual_cost if isinstance(evidence.actual_cost, Decimal) else Decimal(str(evidence.actual_cost))
-            if not cost.is_finite() or cost < 0 or evidence.units < 0:
+            if (
+                isinstance(evidence.units, bool)
+                or not isinstance(evidence.units, int)
+                or evidence.units < 0
+                or evidence.actual_cost is None
+            ):
+                raise ReconciliationEvidenceRejected("Verified result must include valid metered units and cost")
+            try:
+                cost = evidence.actual_cost if isinstance(evidence.actual_cost, Decimal) else Decimal(str(evidence.actual_cost))
+            except Exception as exc:
+                raise ReconciliationEvidenceRejected("Verified metering cost is invalid") from exc
+            if not cost.is_finite() or cost < 0:
                 raise ReconciliationEvidenceRejected("Verified metering is invalid")
             if evidence.units > case.reserved_units or cost > case.reserved_cost:
                 raise ReconciliationEvidenceRejected("Verified usage exceeds the original reservation ceiling")

@@ -17,4 +17,7 @@ __all__=[
     "MarketSizingAssessment","AssessmentStatus","BusinessCase","OpportunityRevenueEvidence",
     "RevenueStage","OpportunityPortfolioSnapshot","SQLiteStrategyRepository",
     "StrategyRecordConflict","StrategyRecordNotFound","StrategyApplicationService","StrategyServiceError",
+    "VentureIntakeStatus","VentureIntakeBrief","VentureIntakeError",
+    "VentureIntakeNotFound","VentureIntakeConflict","SQLiteVentureIntakeRepository",
+    "VentureIntakeApplicationService",
 ]

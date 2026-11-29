@@ -102,9 +102,11 @@ class CatalogApprovalCase:
                 raise CatalogApprovalError("Withdrawn cases require an actor and reason")
         if self.reviewer_principal_id == self.preparer_principal_id:
             raise CatalogApprovalError("The independent reviewer must be distinct from the preparer")
-        if self.ceo_principal_id in {self.preparer_principal_id, self.reviewer_principal_id}:
+        if self.ceo_principal_id is not None and self.ceo_principal_id in {
+            self.preparer_principal_id, self.reviewer_principal_id,
+        }:
             raise CatalogApprovalError("The CEO must be distinct from the preparer and independent reviewer")
-        if self.department_director_principal_id in {
+        if self.department_director_principal_id is not None and self.department_director_principal_id in {
             self.reviewer_principal_id, self.ceo_principal_id,
         }:
             raise CatalogApprovalError(

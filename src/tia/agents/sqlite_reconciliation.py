@@ -183,7 +183,11 @@ class SQLiteTIAReconciliationStore:
             (case_id, scope.group_id, scope.company_id, scope.business_id),
         ).fetchone()
         if row is None:
-            return await self._overrun_store.get(case_id, scope=scope)
+            from .usage_overrun import UsageOverrunConflict
+            try:
+                return await self._overrun_store.get(case_id, scope=scope)
+            except UsageOverrunConflict as exc:
+                raise ReconciliationNotFound(case_id) from exc
         return self._case_from_row(row)
 
     async def list_open(self, *, scope: Scope) -> tuple[ReconciliationCase, ...]:

@@ -294,21 +294,12 @@ class ReconciliationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.transactions.calls, [])
 
     async def test_boolean_meter_units_are_rejected(self):
-        service = self.build()
-        service = self.build()
+        self.build()
         with self.assertRaises(ValueError):
             ProviderUsageReceipt(
                 provider_id="SEARCH-01", service_id="company-search",
                 attempt_id="idem-1", provider_request_id="REQ-1", units=True,
                 actual_cost=Decimal("0.20"), currency="USD", provider_receipt_ref="receipt:1",
-            )
-        self.assertEqual(self.transactions.calls, [])
-        return
-        with self.assertRaises(ReconciliationEvidenceRejected):
-            await service.resolve(
-                actor_role_id="tia.agent.compliance", scope=SCOPE, case_id="CASE-1",
-                action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
-                evidence=evidence, correlation_id="corr",
             )
         self.assertEqual(self.transactions.calls, [])
 

@@ -22,7 +22,6 @@ from group_operating_systems.catalog.approval_application import (
 from group_operating_systems.strategy.venture_evaluation import (
     VentureEvaluationError,
     VentureEvaluationPlan,
-    VentureWorkPackage,
 )
 from group_operating_systems.strategy.venture_task_catalog_readiness import (
     VentureTaskCatalogReadinessReport,
@@ -429,6 +428,7 @@ def review_venture_task_package_binding(
             or not isinstance(review, VentureTaskPackageBindingReview)
             or review.binding_id != binding_ref
             or review.proposal_fingerprint != dependency.proposal_fingerprint
+            or review.reviewer_principal_id == dependency.proposed_by_principal_id
             or review.outcome != VentureTaskBindingReviewOutcome.APPROVED
         ):
             raise VentureTaskBindingError("Every dependency binding must have an independent approved review first")

@@ -13,7 +13,7 @@ from typing import Protocol
 
 from .correlation import current_correlation_id
 from .usage_overrun_approval import (ProviderUsageOverrunApproval, UsageOverrunApprovalState, USAGE_OVERRUN_APPROVAL_ACTION)
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, EvidenceRecord, Scope)
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, AuthorityRuleStatus, PermissionStatus, EvidenceRecord, Scope)
 
 
 @dataclass(frozen=True, slots=True)

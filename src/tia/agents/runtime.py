@@ -5,12 +5,15 @@ provider. It does not select a model, start a worker process, or activate tools.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Mapping
 
 from group_foundation.application import FoundationApplication
 
 from .execution import AgentExecutor
+from .contracts import AgentTaskEnvelope
+from .recovery import AgentFailureClass, AgentWorkerCandidate
 from .effect_journal import (
     CompositeToolAuditSink, SQLiteToolEffectJournal,
     ToolEffectReconciliationAuthorizer,
@@ -54,6 +57,8 @@ def build_tia_agent_runtime(
     capability_permissions: Mapping[str, str] | None = None,
     secret_gateway: TIASecretGateway | None = None,
     reconciliation_authorizer: ToolEffectReconciliationAuthorizer | None = None,
+    failure_classifier: Callable[[Exception], AgentFailureClass] | None = None,
+    alternate_candidate_resolver: Callable[[AgentTaskEnvelope, str], AgentWorkerCandidate | None] | None = None,
 ) -> TIAAgentRuntime:
     """Wire task execution and every tool call through the same Foundation gate."""
     if store is None or executor is None or tool_registry is None:
@@ -65,6 +70,8 @@ def build_tia_agent_runtime(
     )
     worker = TIAAgentTaskWorker(
         store, authorizer=authorizer, executor=executor,
+        failure_classifier=failure_classifier,
+        alternate_candidate_resolver=alternate_candidate_resolver,
     )
     effect_journal = SQLiteToolEffectJournal(
         store.db, resolution_authorizer=reconciliation_authorizer,

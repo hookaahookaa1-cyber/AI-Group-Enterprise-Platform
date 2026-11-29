@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
 from tia.agents.recovery import (
-    AgentExecutionPolicy, AgentFailureClass, AgentWorkerCandidate,
+    AgentEffectClass, AgentExecutionPolicy, AgentFailureClass, AgentWorkerCandidate,
 )
 from tia.agents.task_store import SQLiteAgentTaskStore, StoredTaskState
 from tia.agents.worker import TIAAgentTaskWorker
@@ -83,6 +83,49 @@ class TIAAgentWorkerFailoverTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             store.get_attempts(task.task_id)[0].state, "LEASE_EXPIRED",
+        )
+
+    async def test_unknown_non_idempotent_effect_stops_for_reconciliation(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        now = datetime.now(timezone.utc)
+        scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=("tia.agent.discovery",), max_same_worker_retries=1,
+            max_failovers=1, retry_backoff_seconds=(0,),
+            effect_class=AgentEffectClass.EXTERNAL_NON_IDEMPOTENT,
+        )
+        task = AgentTaskEnvelope(
+            task_id="TASK-UNKNOWN-EFFECT", role_id="tia.agent.discovery", scope=scope,
+            correlation_id="CORR-UNKNOWN", request_id="REQ-UNKNOWN",
+            input_contract="DiscoveryProfile", input_payload={"product": "fish oil"},
+            expected_output_contract="SourcedCandidateSet",
+            idempotency_key="discover:UNKNOWN",
+            created_at=now, deadline_at=now + timedelta(minutes=5),
+            requested_capabilities=("approved_source.search",), execution_policy=policy,
+        )
+        store = SQLiteAgentTaskStore(db, lease_seconds=30, max_attempts=3)
+        store.enqueue(task, now=now)
+        alternate = AgentWorkerCandidate(
+            worker_id="EMP-ALTERNATE", role_id=task.role_id, scope=scope,
+            principal_kind="virtual_agent",
+            verified_capabilities=frozenset(task.requested_capabilities),
+            identity_active=True, capability_evidence_current=True,
+            concurrency_available=True,
+        )
+        worker = TIAAgentTaskWorker(
+            store, authorizer=_WorkerBoundAuthorizer(),
+            executor=_PrimaryUnavailableExecutor(),
+            failure_classifier=lambda exc: AgentFailureClass.EXTERNAL_EFFECT_UNKNOWN,
+            alternate_candidate_resolver=lambda queued_task, failed_worker: alternate,
+        )
+        result = await worker.run_once(worker_id="EMP-PRIMARY")
+        self.assertEqual(result.needs_review, 1)
+        self.assertEqual(result.failed_over, 0)
+        self.assertEqual(
+            store.get(task.task_id).state, StoredTaskState.RECONCILIATION_REQUIRED,
         )
 
     async def test_worker_unavailable_fails_over_to_qualified_alternate(self):

@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from .correlation import current_correlation_id
-from .usage_overrun_approval import ProviderUsageOverrunApproval, UsageOverrunApprovalState
+from .usage_overrun_approval import (ProviderUsageOverrunApproval, UsageOverrunApprovalState, USAGE_OVERRUN_APPROVAL_ACTION)
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, EvidenceRecord, Scope)
 
 
@@ -286,8 +286,19 @@ class InMemoryRegistryRepository:
         request = self.approval_requests.get(artifact.approval_request_id)
         if request is None:
             raise RecordNotFoundError("Bound approval request does not exist")
+        if request.action != USAGE_OVERRUN_APPROVAL_ACTION:
+            raise InvalidRecordError("Artifact must bind the exact provider usage-overrun approval action")
+        if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.DRAFT:
+            raise InvalidRecordError("Usage-overrun artifact must be attached to a Draft approval request")
         if request.scope_key != f"business:{artifact.business_id}":
             raise InvalidRecordError("Usage-overrun artifact Business scope differs from approval request")
+        business = self.businesses.get(artifact.business_id)
+        if business is None:
+            raise RecordNotFoundError("Usage-overrun artifact Business does not exist")
+        if business.group_id != artifact.group_id or business.company_id != artifact.company_id:
+            raise InvalidRecordError("Usage-overrun artifact Group/Company hierarchy does not match Business")
+        if artifact.state != UsageOverrunApprovalState.PENDING:
+            raise InvalidRecordError("New usage-overrun artifacts must start Pending")
         self._add(self.provider_usage_overrun_approvals, artifact.artifact_id, artifact)
 
     def update_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None:

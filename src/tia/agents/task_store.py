@@ -321,11 +321,13 @@ class SQLiteAgentTaskStore:
                 )
             rows = self.db.execute(
                 """SELECT * FROM tia_agent_tasks WHERE state=? AND available_at<=?
-                ORDER BY created_at,task_id LIMIT ?""",
-                (StoredTaskState.PENDING.value, instant_text, limit),
+                ORDER BY created_at,task_id""",
+                (StoredTaskState.PENDING.value, instant_text),
             ).fetchall()
             leases = []
             for row in rows:
+                if len(leases) >= limit:
+                    break
                 task = _decode_task(row["task_json"])
                 if task.execution_policy is None:
                     if worker_id is not None:

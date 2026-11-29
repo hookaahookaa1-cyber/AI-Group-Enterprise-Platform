@@ -14,7 +14,7 @@ from .models import ExtractedWebsiteFact, WebsiteInspectionResult
 from tia.provider_registry import ProviderKind, TIAProviderRegistry
 from tia.agents.execution import AgentExecutionContext
 from tia.agents.tool_broker import ToolBroker
-from tia.provider_tool_adapters import provider_tool_id, serialize_counterparty
+from tia.provider_tool_adapters import provider_tool_id, serialize_website_url
 
 
 class WebsiteInspectionError(ValueError):
@@ -43,10 +43,16 @@ class WebsiteInspectionService:
             raise WebsiteInspectionError("Only public website-inspection inputs may be sent to providers")
         if not isinstance(context, AgentExecutionContext):
             raise TypeError("A Foundation-authorized AgentExecutionContext is required")
+        required_export_constraints = {"provider.data_classification:public", "provider.external_transfer:approved"}
+        if not required_export_constraints.issubset(set(context.task.constraints)):
+            raise WebsiteInspectionError("Provider use requires task-approved public data classification and external-transfer constraints")
         if context.role.role_id != "tia.agent.website_intelligence":
             raise WebsiteInspectionError("Only the TIA website-intelligence role may inspect providers")
         if context.task.scope != counterparty.scope:
             raise WebsiteInspectionError("Task scope must exactly match the counterparty Business scope")
+        declared_url = context.task.input_payload.get("public_website_url")
+        if declared_url != counterparty.website_url:
+            raise WebsiteInspectionError("Task must explicitly approve this public website URL for provider inspection")
         declared_counterparty = context.task.input_payload.get("counterparty_id")
         if declared_counterparty is not None and declared_counterparty != counterparty.counterparty_id:
             raise WebsiteInspectionError("Task counterparty identity does not match the inspection target")
@@ -60,7 +66,7 @@ class WebsiteInspectionService:
             f"{provider_id}|{contract_version}|{counterparty.counterparty_id}|{counterparty.website_url}".encode()
         ).hexdigest()[:24]
         result = await broker.invoke(
-            context, tool_id, serialize_counterparty(counterparty),
+            context, tool_id, serialize_website_url(counterparty.website_url),
             idempotency_key=f"{context.task.idempotency_key}:website:{suffix}",
         )
         if result.tool_id != tool_id or result.output_contract != "TIA.WebsiteInspectionResult.v1":

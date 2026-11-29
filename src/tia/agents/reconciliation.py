@@ -263,8 +263,9 @@ class TIAReconciliationService:
         case = await self.cases.get(case_id, scope=scope)
         if case.scope != scope:
             raise ReconciliationNotFound(case_id)
-        if case.status != ReconciliationStatus.OPEN:
-            raise ReconciliationDenied("Reconciliation case is already closed")
+        # The transaction port owns the compare-and-set and exact-repeat
+        # idempotency decision. Do not reject a closed case before it can
+        # distinguish an identical prior resolution from a conflicting one.
         if actor_role_id == case.executor_role_id:
             raise ReconciliationDenied("The original provider executor cannot approve its own reconciliation")
         if not isinstance(evidence, (ProviderResultEvidence, NoExecutionEvidence)):
@@ -296,11 +297,11 @@ class TIAReconciliationService:
         try:
             if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT:
                 outcome = await self.transaction_port.settle_both(case, verified, actor_role_id=actor_role_id)
-                expected = ("completed", "SETTLED", ReconciliationStatus.RESOLVED_SETTLED.value)
+                expected = ("reconciled_result", "SETTLED", ReconciliationStatus.RESOLVED_SETTLED.value)
                 final_action = ReconciliationStatus.RESOLVED_SETTLED
             else:
                 outcome = await self.transaction_port.release_both(case, verified, actor_role_id=actor_role_id)
-                expected = ("not_executed", "RELEASED", ReconciliationStatus.RESOLVED_NOT_EXECUTED.value)
+                expected = ("reconciled_not_executed", "RELEASED", ReconciliationStatus.RESOLVED_NOT_EXECUTED.value)
                 final_action = ReconciliationStatus.RESOLVED_NOT_EXECUTED
         except Exception as exc:
             await self.audit_sink.record(

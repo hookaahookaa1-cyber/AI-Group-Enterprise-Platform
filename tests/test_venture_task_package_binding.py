@@ -159,10 +159,9 @@ class VentureTaskPackageBindingTests(unittest.TestCase):
 
     def test_every_deliverable_must_map_to_exact_output_contract(self):
         deliverables, evidence = self.mappings_for("D01-BASE")
+        bad = tuple((source, "OTHER.CONTRACT@1.0.0") for source, _ in deliverables)
         with self.assertRaises(VentureTaskBindingError):
-            self.propose(
-                deliverable_mappings=((deliverables[0][0], "OTHER.CONTRACT@1.0.0"),),
-            )
+            self.propose(deliverable_mappings=bad)
 
     def test_every_evidence_requirement_must_map_to_registered_acceptance_criteria(self):
         _, evidence = self.mappings_for("D01-BASE")
@@ -182,9 +181,9 @@ class VentureTaskPackageBindingTests(unittest.TestCase):
             self.propose()
 
     def test_plan_preview_and_readiness_must_share_exact_identity_and_scope(self):
-        altered = replace(self.preview, scope=Scope("GRP-OTHER"))
+        altered = replace(self.readiness, scope=Scope("GRP-OTHER"))
         with self.assertRaises(VentureTaskBindingError):
-            self.propose(preview=altered)
+            self.propose(readiness=altered)
 
     def test_preview_cannot_change_source_deliverables_or_dependencies(self):
         altered_item = replace(

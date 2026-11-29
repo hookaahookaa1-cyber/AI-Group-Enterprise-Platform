@@ -92,7 +92,7 @@ def register_venture_intake_routes(app, service) -> None:
         raise ValueError("A Foundation-authorized venture intake service is required")
 
     def translate_error(exc):
-        if isinstance(exc, AccessDeniedError):
+        if isinstance(exc, (AccessDeniedError, PermissionError)):
             raise HTTPException(status_code=403, detail="venture_intake_access_denied") from exc
         if isinstance(exc, VentureIntakeNotFound):
             raise HTTPException(status_code=404, detail="venture_intake_not_found") from exc
@@ -107,27 +107,27 @@ def register_venture_intake_routes(app, service) -> None:
         request: Request,
         context=Depends(require_csrf),
     ):
-        now = datetime.now(timezone.utc).isoformat()
-        brief = VentureIntakeBrief(
-            brief_id="VBI-" + uuid4().hex.upper(),
-            scope=payload.scope.to_scope(),
-            title=payload.title,
-            initial_description=payload.initial_description,
-            created_by=context.principal.employee_id,
-            created_at=now,
-            updated_by=context.principal.employee_id,
-            updated_at=now,
-            problem_hypothesis=payload.problem_hypothesis,
-            target_customer_hypothesis=payload.target_customer_hypothesis,
-            proposed_solution_hypothesis=payload.proposed_solution_hypothesis,
-            geography_hypothesis=payload.geography_hypothesis,
-            revenue_hypothesis=payload.revenue_hypothesis,
-            constraints=tuple(payload.constraints),
-            assumptions=tuple(payload.assumptions),
-            unknowns=tuple(payload.unknowns),
-            unverified_source_refs=tuple(payload.unverified_source_refs),
-        )
         try:
+            now = datetime.now(timezone.utc).isoformat()
+            brief = VentureIntakeBrief(
+                brief_id="VBI-" + uuid4().hex.upper(),
+                scope=payload.scope.to_scope(),
+                title=payload.title,
+                initial_description=payload.initial_description,
+                created_by=context.principal.employee_id,
+                created_at=now,
+                updated_by=context.principal.employee_id,
+                updated_at=now,
+                problem_hypothesis=payload.problem_hypothesis,
+                target_customer_hypothesis=payload.target_customer_hypothesis,
+                proposed_solution_hypothesis=payload.proposed_solution_hypothesis,
+                geography_hypothesis=payload.geography_hypothesis,
+                revenue_hypothesis=payload.revenue_hypothesis,
+                constraints=tuple(payload.constraints),
+                assumptions=tuple(payload.assumptions),
+                unknowns=tuple(payload.unknowns),
+                unverified_source_refs=tuple(payload.unverified_source_refs),
+            )
             result = service.create(
                 context, brief, correlation_id=request.state.correlation_id,
             )
@@ -184,7 +184,7 @@ def register_venture_intake_routes(app, service) -> None:
 
     app.add_api_route(
         "/api/v1/strategy/venture-intakes", create_brief,
-        methods=["POST"], tags=["strategy-venture-intake"],
+        methods=["POST"], status_code=201, tags=["strategy-venture-intake"],
     )
     app.add_api_route(
         "/api/v1/strategy/venture-intakes", list_briefs,

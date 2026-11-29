@@ -32,6 +32,10 @@ class ProviderUsageGuard(Protocol):
         actual_cost: Decimal, settled_at: datetime,
         audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation: ...
+    def release_before_invocation(
+        self, reservation_id: str, *, business_id: str,
+        audit_event: Mapping[str, str],
+    ) -> UsageReservation: ...
 
 
 class ProviderOperationFailed(UsageControlError):
@@ -39,6 +43,15 @@ class ProviderOperationFailed(UsageControlError):
         self.reservation_id = reservation_id
         super().__init__(
             f"provider operation failed or has an unknown outcome; reservation retained: {reservation_id}"
+        )
+
+
+class ProviderInvocationNotStarted(UsageControlError):
+    """The provider adapter was not entered; exact reservation was released."""
+    def __init__(self, reservation_id: str) -> None:
+        self.reservation_id = reservation_id
+        super().__init__(
+            f"provider operation was not started; reservation released: {reservation_id}"
         )
 
 
@@ -151,6 +164,7 @@ class GovernedProviderExecutor:
         usage_receipt: Callable[[T], ProviderUsageReceipt | Awaitable[ProviderUsageReceipt]],
         usage_event: Callable[[str, UsageReservation, ProviderUsageReceipt | None], None | Awaitable[None]] | None = None,
         settlement_audit_event: Callable[[UsageReservation, ProviderUsageReceipt], Mapping[str, str]] | None = None,
+        pre_invocation_release_audit_event: Callable[[UsageReservation], Mapping[str, str]] | None = None,
         settled_at: datetime | None = None,
     ) -> ProviderExecutionReceipt[T]:
         """Reserve, await provider, validate its typed receipt, then settle.
@@ -176,8 +190,20 @@ class GovernedProviderExecutor:
         try:
             await emit_usage_event("usage_reserved", reservation)
         except Exception as exc:
-            # Reservation is committed; do not call the provider if its audit fails.
-            raise ProviderAccountingFailed(reservation.reservation_id) from exc
+            # The provider operation has not been entered. Release only through
+            # an atomic usage+audit operation, then expose a terminal typed state
+            # so ToolBroker cannot misclassify this as a remote unknown outcome.
+            release = getattr(self._usage_guard, "release_before_invocation", None)
+            if not callable(release) or pre_invocation_release_audit_event is None:
+                raise ProviderAccountingFailed(reservation.reservation_id) from exc
+            try:
+                release(
+                    reservation.reservation_id, business_id=business_id,
+                    audit_event=pre_invocation_release_audit_event(reservation),
+                )
+            except Exception as release_error:
+                raise ProviderAccountingFailed(reservation.reservation_id) from release_error
+            raise ProviderInvocationNotStarted(reservation.reservation_id) from exc
 
         try:
             pending = operation()

@@ -87,6 +87,11 @@ class TIAAgentTaskWorker:
                 lease_lost += 1
             except Exception as exc:
                 code = "EXECUTION_TIMEOUT" if isinstance(exc, TimeoutError) else "EXECUTION_ERROR"
+                backoff = lease.task.execution_policy.retry_backoff_seconds if lease.task.execution_policy else ()
+                policy_delay = (
+                    backoff[min(max(0, lease.attempts - 1), len(backoff) - 1)]
+                    if backoff else retry_delay_seconds
+                )
                 if (
                     lease.worker_id is not None
                     and self.failure_classifier is not None
@@ -108,7 +113,7 @@ class TIAAgentTaskWorker:
                                 lease.task.task_id, lease.claim_token, candidate,
                                 failure_class=failure_class, now=self.clock(),
                                 fencing_generation=lease.fencing_generation,
-                                delay_seconds=retry_delay_seconds,
+                                delay_seconds=policy_delay,
                             )
                         except AgentTaskLeaseError:
                             try:
@@ -126,7 +131,7 @@ class TIAAgentTaskWorker:
                 try:
                     state = self.store.retry(
                         lease.task.task_id, lease.claim_token,
-                        error_code=code, now=self.clock(), delay_seconds=retry_delay_seconds,
+                        error_code=code, now=self.clock(), delay_seconds=policy_delay,
                         fencing_generation=lease.fencing_generation,
                     )
                 except AgentTaskLeaseError:

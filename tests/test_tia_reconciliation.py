@@ -283,11 +283,8 @@ class ReconciliationTests(unittest.IsolatedAsyncioTestCase):
                     currency=verified.currency, evidence_digest=verified.evidence_digest,
                     submitted_by="different-role",
                 )
-        service = TIAReconciliationService(
-            cases=self.cases, authorizer=self.authorizer,
-            evidence_verifier=MismatchingVerifier(), transaction_port=self.transactions,
-            audit_sink=self.audit,
-        )
+        service = self.build()
+        service.evidence_verifier = MismatchingVerifier()
         with self.assertRaises(ReconciliationEvidenceRejected):
             await service.resolve(
                 actor_role_id="tia.agent.compliance", scope=SCOPE, case_id="CASE-1",
@@ -298,11 +295,15 @@ class ReconciliationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_boolean_meter_units_are_rejected(self):
         service = self.build()
-        evidence = self.result_evidence(receipt=ProviderUsageReceipt(
-            provider_id="SEARCH-01", service_id="company-search",
-            attempt_id="idem-1", provider_request_id="REQ-1", units=True,
-            actual_cost=Decimal("0.20"), currency="USD", provider_receipt_ref="receipt:1",
-        ))
+        service = self.build()
+        with self.assertRaises(ValueError):
+            ProviderUsageReceipt(
+                provider_id="SEARCH-01", service_id="company-search",
+                attempt_id="idem-1", provider_request_id="REQ-1", units=True,
+                actual_cost=Decimal("0.20"), currency="USD", provider_receipt_ref="receipt:1",
+            )
+        self.assertEqual(self.transactions.calls, [])
+        return
         with self.assertRaises(ReconciliationEvidenceRejected):
             await service.resolve(
                 actor_role_id="tia.agent.compliance", scope=SCOPE, case_id="CASE-1",

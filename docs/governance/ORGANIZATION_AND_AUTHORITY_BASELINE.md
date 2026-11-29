@@ -6,10 +6,10 @@
 
 | Level | Role | Authority |
 |---|---|---|
-| L0 | Owner / Chairman | Final authority; reserved strategic, financial, legal and structural decisions |
-| L1 | AI Group CEO | Executive management within approved delegation |
-| L2 | Department Directors | Department management and delegated operational decisions |
-| L3 | Employees / Agents | Execute assigned work within role permissions |
+| L0 | Owner / Chairman (sole human participant) | Final human authority; reserved strategic, financial, legal, structural, material financial and external-commitment decisions |
+| L1 | AI Group CEO (AI agent) | Executive management within approved delegation; joint internal approval with the relevant Department Director for department task-definition/capability packages |
+| L2 | Department Directors (AI agents) | Department management, package ownership and joint internal approval with the active CEO |
+| L3 | Employees / Agents (AI agents in the current virtual model) | Execute assigned work within role permissions |
 | L4 | Reviewer / Approver | Functional review or approval control; not a management rank |
 
 No silent approval is recognized. Approval records must identify the approver, scope, decision, timestamp and supporting evidence.
@@ -109,3 +109,15 @@ Human workforce management requires a richer HR/talent profile, including:
 Task allocation and team formation should consider demonstrated competencies, experience, availability, workload, conflicts of interest and required approvals—not job title alone. Sensitive personal data must be minimized, access-controlled and handled under applicable law and retention policy.
 
 This section extends the organizational baseline; it does not claim that a full HRIS, skills assessment engine or human employee portal is implemented.
+
+
+## 9. Virtual AI-Operated Company Model
+
+- The Owner is the sole human participant in the current operating model. CEO, department directors, specialists, reviewers and assistants are AI agents / virtual personal assistants assigned to defined roles.
+- The organization chart describes functional governance and execution; it does not imply human employees, independent legal personality for agents, or agent authority to sign contracts or represent a legal entity.
+- Routine department task-definition and capability-package approval requires independent review plus joint internal approval by the active AI Group CEO and the relevant Department Director. The Owner is not a routine catalog approver.
+- Owner-reserved legal, structural, material financial, external-commitment and production-launch decisions remain reserved to the Owner. An internal AI approval is not a legally effective human signature.
+- CEO and Department Director approvals must be separate acts by distinct active principals, bound to the exact package version and scope. Where one agent holds both roles, it cannot satisfy both approvals.
+- This policy does not authorize task dispatch, spending, procurement, legal representation, contract signature, incorporation or production launch.
+
+See `VIRTUAL_COMPANY_OPERATING_AND_APPROVAL_MODEL.md` for the complete approved policy and acceptance requirements.

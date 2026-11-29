@@ -20,6 +20,7 @@ from group_operating_systems.strategy.venture_evaluation import (
 from group_operating_systems.strategy.venture_task_binding_application import (
     SQLiteVentureTaskPackageBindingRepository,
     VentureTaskBindingConflict,
+    VentureTaskBindingError,
     VentureTaskBindingPermissionDenied,
     VentureTaskPackageBindingApplicationService,
 )
@@ -98,11 +99,10 @@ class CatalogProvider:
 
     def resolve(self, department_id, scope):
         if department_id != "D01":
-            return DepartmentCapabilityCatalog(
+            empty_catalog = DepartmentCapabilityCatalog(
                 services=(), tasks=(), prompts=(), tools=(), evaluations=(),
-            ), DepartmentCatalogPackageSnapshotResolver(DepartmentCapabilityCatalog(
-                services=(), tasks=(), prompts=(), tools=(), evaluations=(),
-            ))
+            )
+            return empty_catalog, DepartmentCatalogPackageSnapshotResolver(empty_catalog)
         return self.catalog, self.resolver
 
 

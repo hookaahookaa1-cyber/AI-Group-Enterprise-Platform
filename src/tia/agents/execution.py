@@ -27,6 +27,7 @@ class AgentExecutionContext:
     task: AgentTaskEnvelope
     role: AgentRoleSpec
     authorized_capabilities: frozenset[str]
+    worker_id: str | None = None
 
 
 class AgentCapabilityAuthorizer(Protocol):
@@ -58,9 +59,16 @@ class AgentExecutionService:
         *,
         authorizer: AgentCapabilityAuthorizer,
         executor: AgentExecutor,
+        worker_id: str | None = None,
     ) -> AgentTaskResult:
         role = self.catalog.get_role(task.role_id)
-        granted = await authorizer.authorize(task, role)
+        if worker_id is None:
+            granted = await authorizer.authorize(task, role)
+        else:
+            authorize_for_worker = getattr(authorizer, "authorize_for_worker", None)
+            if not callable(authorize_for_worker):
+                raise AgentExecutionDenied("Worker-bound task requires a worker-specific Foundation authorizer")
+            granted = await authorize_for_worker(task, role, worker_id)
         if not isinstance(granted, (set, frozenset)) or any(
             not isinstance(item, str) or not item for item in granted
         ):
@@ -80,6 +88,7 @@ class AgentExecutionService:
             task=task,
             role=role,
             authorized_capabilities=granted,
+            worker_id=worker_id,
         )
         try:
             result = await asyncio.wait_for(executor.run(context), timeout=remaining)

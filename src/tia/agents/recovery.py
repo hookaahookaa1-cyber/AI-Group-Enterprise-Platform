@@ -106,6 +106,27 @@ class AgentWorkerCandidate:
     capability_evidence_current: bool
     concurrency_available: bool
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.worker_id, str) or not self.worker_id.strip():
+            raise ValueError("worker_id is required")
+        if not isinstance(self.role_id, str) or not self.role_id.strip():
+            raise ValueError("role_id is required")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("candidate requires an exact Scope")
+        if not isinstance(self.principal_kind, str) or not self.principal_kind.strip():
+            raise ValueError("principal_kind is required")
+        capabilities = frozenset(self.verified_capabilities)
+        if any(not isinstance(item, str) or not item.strip() for item in capabilities):
+            raise ValueError("verified capabilities must be non-empty strings")
+        for name, value in (
+            ("identity_active", self.identity_active),
+            ("capability_evidence_current", self.capability_evidence_current),
+            ("concurrency_available", self.concurrency_available),
+        ):
+            if not isinstance(value, bool):
+                raise ValueError(f"{name} must be boolean")
+        object.__setattr__(self, "verified_capabilities", capabilities)
+
 
 @dataclass(frozen=True, slots=True)
 class AgentCandidateDecision:

@@ -70,10 +70,14 @@ def context(role_id, scope, request_id, capability, input_payload=None):
         task_id=f"TASK-{role_id}", role_id=role_id, scope=scope,
         correlation_id="corr-governed-provider", request_id=request_id,
         input_contract=role.input_contracts[0],
-        input_payload=input_payload or {},
+        input_payload=(input_payload if input_payload is not None else (
+            {"public_search_terms": "fish oil supplier", "public_target_countries": ["Peru", "Morocco"]}
+            if role_id == "tia.agent.discovery" else {}
+        )),
         expected_output_contract=role.output_contracts[0],
         idempotency_key=f"idem-{role_id}", created_at=now - timedelta(seconds=1),
         deadline_at=now + timedelta(minutes=2), requested_capabilities=(capability,),
+        constraints=("provider.data_classification:public", "provider.external_transfer:approved"),
     )
     return AgentExecutionContext(task, role, frozenset({capability}))
 
@@ -190,7 +194,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         service = WebsiteInspectionService(SQLiteTIAEvidenceRepository(connection))
         ctx = context(
             "tia.agent.website_intelligence", target.scope, "REQ-WEB-1",
-            "public_page.inspect", {"counterparty_id": target.counterparty_id},
+            "public_page.inspect", {"counterparty_id": target.counterparty_id, "public_website_url": target.website_url},
         )
         records = asyncio.run(service.inspect_with_provider(
             target, registry, provider_id="fake-browser", contract_version="1.0",

@@ -323,18 +323,38 @@ class SQLiteAgentTaskStore:
         self.db.execute("BEGIN IMMEDIATE")
         try:
             expired = self.db.execute(
-                """SELECT task_id,attempts,max_attempts,task_json,fencing_generation FROM tia_agent_tasks
+                """SELECT task_id,attempts,max_attempts,task_json,fencing_generation,
+                selected_worker_id,same_worker_retry_count FROM tia_agent_tasks
                 WHERE state=? AND lease_expires_at<=?""",
                 (StoredTaskState.IN_PROGRESS.value, instant_text),
             ).fetchall()
             for row in expired:
                 task = _decode_task(row["task_json"])
-                exhausted = row["attempts"] >= row["max_attempts"] or task.deadline_at <= instant
+                if task.execution_policy is not None:
+                    current_worker = row["selected_worker_id"] or task.execution_policy.primary_worker_id
+                    if worker_id is None or worker_id != current_worker:
+                        continue
+                    if task.execution_policy.effect_class == AgentEffectClass.EXTERNAL_NON_IDEMPOTENT:
+                        continue
+                    retry_exhausted = (
+                        row["same_worker_retry_count"] >= task.execution_policy.max_same_worker_retries
+                    )
+                    exhausted = (
+                        row["attempts"] >= row["max_attempts"]
+                        or task.deadline_at <= instant or retry_exhausted
+                    )
+                else:
+                    if worker_id is not None:
+                        continue
+                    exhausted = row["attempts"] >= row["max_attempts"] or task.deadline_at <= instant
                 self.db.execute(
                     """UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
-                    lease_expires_at=NULL,last_error=?,updated_at=? WHERE task_id=?""",
+                    lease_expires_at=NULL,last_error=?,updated_at=?,
+                    same_worker_retry_count=same_worker_retry_count+?
+                    WHERE task_id=?""",
                     (StoredTaskState.DEAD_LETTER.value if exhausted else StoredTaskState.PENDING.value,
-                     instant_text, "LEASE_EXPIRED", instant_text, row["task_id"]),
+                     instant_text, "LEASE_EXPIRED", instant_text,
+                     0 if exhausted else 1, row["task_id"]),
                 )
                 self.db.execute(
                     "UPDATE tia_agent_task_attempts SET state='LEASE_EXPIRED',finished_at=?,failure_code='LEASE_EXPIRED' "

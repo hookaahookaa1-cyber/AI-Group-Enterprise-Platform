@@ -101,7 +101,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
             "idempotency_key": "attempt-1", "payload_digest": "b" * 64,
             "provider_request_id": "request-1", "provider_receipt_ref": "receipt-1",
-            "outcome": "usage_settled",
+            "currency": "USD", "outcome": "usage_settled",
         }
         settlement = guard.settle(
             "reservation-1", business_id="BUS-TIA", actual_units=1,
@@ -162,7 +162,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
             "idempotency_key": "attempt-3", "payload_digest": "c" * 64,
             "provider_request_id": "request-3", "provider_receipt_ref": "receipt-3",
-            "outcome": "usage_settled",
+            "currency": "USD", "outcome": "usage_settled",
         }
         guard.settle(
             "reservation-3", business_id="BUS-TIA", actual_units=1,

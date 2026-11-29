@@ -24,7 +24,7 @@ from group_operating_systems.strategy.venture_approved_draft_task_creation impor
     VentureApprovedDraftTaskCreationService,
     VentureDraftTaskCreationError,
 )
-from group_operating_systems.tasks.application import TaskCreationApplicationService, TaskCreationError
+from group_operating_systems.tasks.application import TaskCreationApplicationService
 from group_operating_systems.tasks.sqlite_execution_contracts import SQLiteTaskExecutionContractRepository
 from group_operating_systems.tasks.sqlite_repository import SQLiteTaskRepository
 

@@ -1,4 +1,5 @@
 from dataclasses import FrozenInstanceError, replace
+import unittest
 from datetime import datetime, timezone, timedelta
 
 import pytest
@@ -212,3 +213,55 @@ def test_sqlite_compare_and_set_rejects_stale_transition(tmp_path):
             pending, state=UsageOverrunApprovalState.APPROVED,
         ))
     assert stale.provider_usage_overrun_approvals[pending.artifact_id].state == UsageOverrunApprovalState.APPROVED
+
+
+class ProviderUsageOverrunApprovalAcceptanceTests(unittest.TestCase):
+    def test_immutable_exact_binding_and_expiry(self):
+        item = artifact()
+        item.assert_exact_binding({
+            "business_id": "business-1",
+            "case_id": "case-1",
+            "reservation_id": "reservation-1",
+            "provider_contract_version": "v1",
+            "receipt_digest": "b" * 64,
+        })
+        with self.assertRaises(FrozenInstanceError):
+            item.approved_max_cost = "100.00"
+        expired = artifact(expires_at="2026-01-02T00:00:00Z")
+        self.assertFalse(expired.is_usable(now=datetime(2026, 1, 3, tzinfo=timezone.utc)))
+
+    def test_boolean_and_zero_units_are_rejected(self):
+        for invalid in (True, 0):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    artifact(reserved_units=invalid)
+
+    def test_sqlite_reload_and_stale_compare_and_set(self):
+        import tempfile
+        from pathlib import Path
+        from group_foundation.errors import InvalidRecordError
+        from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+        with tempfile.TemporaryDirectory() as folder:
+            database = Path(folder) / "foundation.db"
+            first = SQLiteRegistryRepository(database)
+            _seed_sqlite_foundation(first)
+            pending = artifact(state=UsageOverrunApprovalState.PENDING)
+            first.add_provider_usage_overrun_approval(pending)
+            stale = SQLiteRegistryRepository(database)
+
+            first.update_provider_usage_overrun_approval(replace(
+                pending, state=UsageOverrunApprovalState.APPROVED,
+            ))
+            with self.assertRaises(InvalidRecordError):
+                stale.update_provider_usage_overrun_approval(replace(
+                    pending, state=UsageOverrunApprovalState.APPROVED,
+                ))
+            reloaded = SQLiteRegistryRepository(database)
+            self.assertEqual(
+                UsageOverrunApprovalState.APPROVED,
+                reloaded.provider_usage_overrun_approvals[pending.artifact_id].state,
+            )
+            first.close()
+            stale.close()
+            reloaded.close()

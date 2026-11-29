@@ -111,6 +111,14 @@ The GitHub repository is the source of truth for code and merged implementation 
 - Does not infer semantic equivalence, select a task definition, create an execution envelope, create/persist tasks, assign employees, or dispatch work.
 - GitHub Actions acceptance run: **505 tests passed, 0 failures, 0 errors, 0 skipped**. This was the D01–D09/shared enterprise acceptance suite; TIA-specific tests remain deliberately excluded while the Owner pause is active.
 
+### DEC-ORG-003 — Virtual AI-operated company and catalog approval
+- Owner clarification approved 29 November 2026: the Owner is the sole human participant; CEO, department directors, specialists, reviewers and assistants are AI agents / virtual assistants with stable identities and scoped roles.
+- Routine department task-definition/capability-package approval requires independent review plus joint internal approval by the active AI Group CEO and the relevant Department Director.
+- Owner is removed from routine catalog approval, while retaining reserved human authority for legal, structural, material financial, external-commitment and production-launch matters.
+- AI agent approval is internal governance only. It does not make an agent a legal person or signatory and does not authorize spending, task dispatch, external commitments, incorporation or production launch.
+- Both approver acts must come from distinct active principals and bind the exact package version and scope. If one agent holds both roles, it cannot satisfy both approvals.
+- Policy documented in `docs/governance/VIRTUAL_COMPANY_OPERATING_AND_APPROVAL_MODEL.md` and recorded in `docs/governance/DECISION_REGISTER.md` as DEC-ORG-003.
+
 ## 6. Current D07-to-D01 integration boundary
 
 The existing D01 task creation application service is already present:
@@ -127,13 +135,13 @@ The current D01 service/task/prompt/evaluation/tool seed definitions are Draft. 
 
 The new readiness assessment confirms catalog state but does not establish a semantic work-package mapping. Even an approved task package is only a department candidate until an explicit, reviewable binding exists.
 
-The current catalog model exposes Draft, In Review, Approved, and Retired statuses, but no catalog lifecycle application service or catalog-specific approval permission was found in the current implementation. Foundation permission definitions and role-permission grants are Owner-managed. Do not hardcode a Director/CEO approver, activate a new permission, or grant catalog approval authority without an explicit Owner decision.
+The current catalog model exposes Draft, In Review, Approved, and Retired statuses, but no catalog lifecycle application service or catalog-specific approval permission was found in the current implementation. DEC-ORG-003 now approves the target policy: independent review plus joint active CEO and relevant Department Director approval. This policy does not itself grant Foundation permissions. Implement the lifecycle with composition-configured permission references and fail closed until the required explicit Foundation grants, active assignments, reviewer separation, persistence and audit adapters are configured.
 
 Therefore:
 - Keep PR #398's preview non-persistent.
 - Do not bypass the catalog binder or synthesize task definitions merely to make a preview creatable.
 - Do not assign or dispatch tasks as a side effect of Owner venture approval.
-- The next engineering work should define a governed, testable catalog review/approval lifecycle with pluggable Foundation permission references, independent review, audit, and immutable/versioned records. Keep it non-operational until the required permission and approver authority are explicitly configured.
+- The next engineering work should implement a governed, testable catalog review/approval lifecycle matching DEC-ORG-003: independent review plus two separate approvals (active CEO and relevant Department Director), pluggable Foundation permission references, audit, and immutable/versioned records. Keep it fail-closed until required permissions and active role assignments are explicitly configured.
 - After catalog lifecycle governance exists, add explicit reviewed bindings from venture work packages to department task definitions; only then consider separately authorized Draft task creation.
 - Preserve exact scope, dependency, evidence, audit, idempotency, and least-privilege controls.
 
@@ -170,7 +178,7 @@ At the start of a new conversation:
 
 ## 9. Immediate next action
 
-Design and implement the non-authorizing catalog lifecycle/review foundation. Keep approval authority externalized through composition-configured Foundation permission references, require independent review and audit, and do not activate or grant any new permission. The runtime must fail closed until an Owner-approved permission and approver authority are configured. Do not create task records, assignments, dispatches, spend, or external commitments prematurely.
+Implement the catalog lifecycle/review foundation under DEC-ORG-003: independent review followed by joint CEO + Department Director internal approval. Resolve principals from active Foundation assignments, require distinct approver identities, bind approvals to exact package version/scope, and keep permissions composition-configured with fail-closed behavior. Do not create task records, assignments, dispatches, spend, external commitments, or legal signatures prematurely.
 
 ---
 

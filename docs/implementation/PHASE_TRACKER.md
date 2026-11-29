@@ -1850,3 +1850,13 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - The intake cannot approve a venture, create a legal entity, allocate/spend capital, sign a contract or create an external commitment. The existing Opportunity → Market Sizing → Business Case → Finance/Legal/Operations review → Owner approval path remains the downstream source of truth.
 - GitHub Actions run [46209053375](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46209053375): **407 tests passed, 0 failures, 0 errors, 0 skipped** across 66 D01–D09/shared acceptance modules, including the new venture-intake module.
 - This is local SQLite/reference acceptance only. It does not complete Phase 6, activate production identity/providers, implement cross-department venture orchestration, create a subsidiary, or unpause TIA.
+
+
+## D07 venture intake API — reference increment (2026-11-29)
+
+- PR #383 merged as `f432a32fd7c6902ce6ad5a5b8b9689596978f789`: [Foundation-authenticated venture intake API](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/383).
+- Added opt-in GET/POST/PATCH routes for scoped venture intake. Routes are mounted only when the venture intake service and the same authenticated Foundation application are explicitly injected.
+- Read routes revalidate the Foundation session; mutations require session-bound CSRF. The API derives creator identity from the trusted session and never accepts it from request payloads.
+- The routes expose intake only. They do not approve a venture, create an entity, spend/allocate capital, execute contracts, send external communications or activate providers. No UI or production composition is included.
+- GitHub Actions run [46209593075](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46209593075): **410 tests passed, 0 failures, 0 errors, 0 skipped** across 67 D01–D09/shared acceptance modules, including the API session/CSRF tests.
+- This is an opt-in API reference boundary. Production OIDC/session configuration, database, grants, deployment, UI and live operational acceptance remain open; Phase 6 and TIA pause are unchanged.

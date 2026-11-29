@@ -262,6 +262,11 @@ class _ProviderUsageAdapter:
         usage_key, reservation_id = self._usage_identity(scope, idempotency_key)
 
         async def audit_usage(outcome, reservation, receipt=None):
+            # Successful settlement has its own transactionally persisted
+            # usage outbox event. Do not send it directly or create a second,
+            # non-atomic Foundation event here.
+            if outcome == "usage_settled":
+                return
             metadata = (
                 f"{reservation.reservation_id}|{reservation.policy_id}|{reservation.business_id}|"
                 f"{reservation.units}|{reservation.reserved_cost}|{reservation.actual_units}|"
@@ -287,6 +292,29 @@ class _ProviderUsageAdapter:
             operation=lambda: operation(usage_key),
             usage_receipt=lambda response: response.usage_receipt,
             usage_event=audit_usage,
+            settlement_audit_event=lambda reservation, receipt: {
+                "event_id": f"provider-usage-settled:{reservation.reservation_id}",
+                "group_id": scope.group_id,
+                "company_id": scope.company_id,
+                "business_id": scope.business_id,
+                "actor_id": actor_id,
+                "task_id": task_id,
+                "correlation_id": correlation_id,
+                "provider_id": receipt.provider_id,
+                "service_id": receipt.service_id,
+                "tool_id": f"tia.provider.usage:{self.registration.provider_id}@{binding.service_id}",
+                "idempotency_key": reservation.idempotency_key,
+                "payload_digest": hashlib.sha256(
+                    (
+                        f"{reservation.reservation_id}|{receipt.provider_request_id}|"
+                        f"{receipt.provider_receipt_ref}|{receipt.units}|"
+                        f"{receipt.actual_cost}|{receipt.currency}"
+                    ).encode()
+                ).hexdigest(),
+                "provider_request_id": receipt.provider_request_id,
+                "provider_receipt_ref": receipt.provider_receipt_ref,
+                "outcome": "usage_settled",
+            },
         )
 
 

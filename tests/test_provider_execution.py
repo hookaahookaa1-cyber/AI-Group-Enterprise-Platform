@@ -123,6 +123,25 @@ class GovernedProviderExecutionTests(unittest.TestCase):
         )
         self.assertEqual(reservation.status, UsageReservationStatus.RESERVED)
 
+    def test_async_cancellation_retains_reservation_for_reconciliation(self):
+        async def operation():
+            raise asyncio.CancelledError()
+
+        with self.assertRaises(ProviderOperationFailed) as raised:
+            asyncio.run(self.executor.execute_async(
+                policy_id=self.policy.policy_id, business_id="BUS-001",
+                provider_id="SEARCH-01", service_id="company-search",
+                idempotency_key="async-cancelled", units=1,
+                reserved_cost=Decimal("0.10"), currency="USD",
+                occurred_at=self.now, reservation_id="RSV-ASYNC-CANCEL",
+                operation=operation,
+                usage_meter=lambda result: (1, Decimal("0.10")),
+            ))
+        reservation = self.guard.get_reservation(
+            raised.exception.reservation_id, business_id="BUS-001",
+        )
+        self.assertEqual(reservation.status, UsageReservationStatus.RESERVED)
+
     def test_policy_provider_or_service_mismatch_blocks_before_provider_call(self):
         called = []
         with self.assertRaises(UsageControlError):

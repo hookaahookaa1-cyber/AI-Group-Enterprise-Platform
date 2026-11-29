@@ -88,6 +88,8 @@ class ToolAdapter(Protocol):
         scope: Scope,
         correlation_id: str,
         idempotency_key: str,
+        actor_id: str,
+        task_id: str,
     ) -> ToolCallResult:
         """Invoke one tool operation within the supplied exact Business scope."""
         ...
@@ -309,6 +311,8 @@ class ToolBroker:
                         scope=context.task.scope,
                         correlation_id=context.task.correlation_id,
                         idempotency_key=idempotency_key,
+                        actor_id=context.role.role_id,
+                        task_id=context.task.task_id,
                     )
                 finally:
                     # Python bytes cannot be reliably zeroized.
@@ -319,6 +323,8 @@ class ToolBroker:
                     scope=context.task.scope,
                     correlation_id=context.task.correlation_id,
                     idempotency_key=idempotency_key,
+                    actor_id=context.role.role_id,
+                    task_id=context.task.task_id,
                 )
             if not isinstance(result, ToolCallResult):
                 raise ToolBrokerError("Tool adapter returned an invalid result record")

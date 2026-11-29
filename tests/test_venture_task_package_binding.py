@@ -34,6 +34,7 @@ class MutablePackageResolver:
     def __init__(self):
         self.payload = "approved catalog graph v1"
         self.department_id = "D01"
+        self.catalog = None
         self.package_ref = TASK_REF
         self.scope = SCOPE
 
@@ -89,6 +90,7 @@ class VentureTaskPackageBindingTests(unittest.TestCase):
             self.preview, {"D01": self.catalog},
         )
         self.resolver = MutablePackageResolver()
+        self.resolver.catalog = self.catalog
 
     def mappings_for(self, work_package_id):
         package = next(item for item in self.plan.work_packages if item.package_id == work_package_id)

@@ -154,28 +154,52 @@ class VentureTaskPackageBindingReview:
             raise VentureTaskBindingError("A binding review cannot authorize task lifecycle actions")
 
 
-def _proposal_fingerprint(proposal: VentureTaskPackageBindingProposal) -> str:
+def _proposal_fingerprint_values(
+    *, binding_id, plan_id, venture_brief_id, scope, source_work_package_id,
+    department_id, task_package_ref, package_fingerprint, mapping_rationale,
+    deliverable_mappings, evidence_mappings, dependency_binding_refs,
+    proposed_by_principal_id, proposed_at,
+) -> str:
     payload = {
-        "binding_id": proposal.binding_id,
-        "plan_id": proposal.plan_id,
-        "venture_brief_id": proposal.venture_brief_id,
+        "binding_id": binding_id,
+        "plan_id": plan_id,
+        "venture_brief_id": venture_brief_id,
         "scope": {
-            "group_id": proposal.scope.group_id,
-            "company_id": proposal.scope.company_id,
-            "business_id": proposal.scope.business_id,
+            "group_id": scope.group_id,
+            "company_id": scope.company_id,
+            "business_id": scope.business_id,
         },
-        "source_work_package_id": proposal.source_work_package_id,
-        "department_id": proposal.department_id,
-        "task_package_ref": proposal.task_package_ref,
-        "package_fingerprint": proposal.package_fingerprint,
-        "mapping_rationale": proposal.mapping_rationale,
-        "deliverable_mappings": [list(item) for item in proposal.deliverable_mappings],
-        "evidence_mappings": [[source, list(targets)] for source, targets in proposal.evidence_mappings],
-        "dependency_binding_refs": [list(item) for item in proposal.dependency_binding_refs],
-        "proposed_by_principal_id": proposal.proposed_by_principal_id,
-        "proposed_at": proposal.proposed_at,
+        "source_work_package_id": source_work_package_id,
+        "department_id": department_id,
+        "task_package_ref": task_package_ref,
+        "package_fingerprint": package_fingerprint,
+        "mapping_rationale": mapping_rationale,
+        "deliverable_mappings": [list(item) for item in deliverable_mappings],
+        "evidence_mappings": [[source, list(targets)] for source, targets in evidence_mappings],
+        "dependency_binding_refs": [list(item) for item in dependency_binding_refs],
+        "proposed_by_principal_id": proposed_by_principal_id,
+        "proposed_at": proposed_at,
     }
     return _sha256(payload)
+
+
+def _proposal_fingerprint(proposal: VentureTaskPackageBindingProposal) -> str:
+    return _proposal_fingerprint_values(
+        binding_id=proposal.binding_id,
+        plan_id=proposal.plan_id,
+        venture_brief_id=proposal.venture_brief_id,
+        scope=proposal.scope,
+        source_work_package_id=proposal.source_work_package_id,
+        department_id=proposal.department_id,
+        task_package_ref=proposal.task_package_ref,
+        package_fingerprint=proposal.package_fingerprint,
+        mapping_rationale=proposal.mapping_rationale,
+        deliverable_mappings=proposal.deliverable_mappings,
+        evidence_mappings=proposal.evidence_mappings,
+        dependency_binding_refs=proposal.dependency_binding_refs,
+        proposed_by_principal_id=proposal.proposed_by_principal_id,
+        proposed_at=proposal.proposed_at,
+    )
 
 
 def _package_is_approved(task, catalog: DepartmentCapabilityCatalog) -> bool:
@@ -314,9 +338,8 @@ def propose_venture_task_package_binding(
         ):
             raise VentureTaskBindingError("Dependency binding must reference the same plan's matching work package")
 
-    provisional = VentureTaskPackageBindingProposal.__new__(VentureTaskPackageBindingProposal)
     values = {
-        "binding_id": binding_id,
+        "binding_id": _required_text(binding_id, "binding_id"),
         "plan_id": plan.plan_id,
         "venture_brief_id": plan.venture_brief_id,
         "scope": plan.scope,
@@ -324,16 +347,27 @@ def propose_venture_task_package_binding(
         "department_id": work_package.department_id,
         "task_package_ref": task_package_ref,
         "package_fingerprint": snapshot.fingerprint,
-        "mapping_rationale": mapping_rationale,
-        "deliverable_mappings": tuple(deliverable_mappings),
-        "evidence_mappings": tuple((source, tuple(targets)) for source, targets in evidence_mappings),
-        "dependency_binding_refs": tuple(dependency_binding_refs),
-        "proposed_by_principal_id": proposed_by_principal_id,
-        "proposed_at": proposed_at,
+        "mapping_rationale": _required_text(mapping_rationale, "mapping_rationale"),
+        "deliverable_mappings": tuple(
+            (_required_text(source, "deliverable source"), _required_text(target, "deliverable target"))
+            for source, target in deliverable_mappings
+        ),
+        "evidence_mappings": tuple(
+            (
+                _required_text(source, "evidence source"),
+                tuple(_required_text(target, "evidence target") for target in targets),
+            )
+            for source, targets in evidence_mappings
+        ),
+        "dependency_binding_refs": tuple(
+            (_required_text(package_id, "dependency work-package ID"),
+             _required_text(binding_ref, "dependency binding reference"))
+            for package_id, binding_ref in dependency_binding_refs
+        ),
+        "proposed_by_principal_id": _required_text(proposed_by_principal_id, "proposed_by_principal_id"),
+        "proposed_at": _required_text(proposed_at, "proposed_at"),
     }
-    for name, value in values.items():
-        object.__setattr__(provisional, name, value)
-    fingerprint = _proposal_fingerprint(provisional)
+    fingerprint = _proposal_fingerprint_values(**values)
     return VentureTaskPackageBindingProposal(
         **values,
         proposal_fingerprint=fingerprint,

@@ -166,5 +166,27 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.DEAD_LETTER)
 
 
+    def test_retry_rejects_expired_lease_and_stale_fencing_generation(self):
+        self.store.enqueue(self.task, now=self.now)
+        first = self.store.claim(now=self.now)[0]
+        second = self.store.claim(now=self.now + timedelta(seconds=11))[0]
+
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.retry(
+                self.task.task_id, second.claim_token, error_code="STALE_ATTEMPT",
+                now=self.now + timedelta(seconds=12),
+                fencing_generation=first.fencing_generation,
+            )
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.IN_PROGRESS)
+
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.retry(
+                self.task.task_id, second.claim_token, error_code="LEASE_EXPIRED",
+                now=self.now + timedelta(seconds=22),
+                fencing_generation=second.fencing_generation,
+            )
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.IN_PROGRESS)
+
+
 if __name__ == "__main__":
     unittest.main()

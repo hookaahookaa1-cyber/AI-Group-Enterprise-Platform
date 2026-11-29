@@ -1,6 +1,7 @@
 """Owner-approved provider usage overrun workflow tests (SQLite reference only)."""
 import sqlite3
 import unittest
+from types import SimpleNamespace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -38,6 +39,9 @@ class ApprovalVerifier:
 
 
 class FoundationRevalidator:
+    def __init__(self, connection):
+        self.repository = SimpleNamespace(connection=connection)
+
     def revalidate(self, approval, case):
         return (
             approval.artifact_id == approval.approval_ref
@@ -88,7 +92,7 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
             )
         self.store = SQLiteTIAReconciliationStore(
             self.connection, invocation_ledger=self.ledger, usage_guard=self.guard,
-            foundation_approval_revalidator=FoundationRevalidator(),
+            foundation_approval_revalidator=FoundationRevalidator(self.connection),
         )
         self.case = ProviderUsageOverrunCase(
             case_id="OVR-1", scope=SCOPE, task_id="TASK-1",

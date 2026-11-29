@@ -1,0 +1,146 @@
+"""Typed, immutable identity contract for Owner-approved provider usage overruns.
+
+Persistence and workflow transitions are composed by the Foundation repository and
+ApprovalWorkflow. This module deliberately grants no authority by itself.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+from enum import StrEnum
+import re
+
+
+class UsageOverrunApprovalState(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REVOKED = "revoked"
+
+
+def _required(value: str, field: str) -> str:
+    if not isinstance(value, str) or not value.strip() or len(value) > 256:
+        raise ValueError(f"{field} must be a non-empty string of at most 256 characters")
+    return value.strip()
+
+
+def _units(value: int, field: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(f"{field} must be a non-negative integer")
+    return value
+
+
+def _money(value: str, field: str) -> str:
+    if not isinstance(value, str) or len(value) > 64:
+        raise ValueError(f"{field} must be a decimal string")
+    try:
+        amount = Decimal(value)
+    except (InvalidOperation, ValueError):
+        raise ValueError(f"{field} must be a valid decimal string") from None
+    if not amount.is_finite() or amount < 0:
+        raise ValueError(f"{field} must be finite and non-negative")
+    # Canonical, non-exponent decimal representation.
+    return format(amount, "f")
+
+
+def _timestamp(value: str, field: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be an ISO-8601 timestamp")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError(f"{field} must be an ISO-8601 timestamp") from None
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"{field} must include a timezone")
+    return parsed.astimezone(timezone.utc).isoformat()
+
+
+def _digest(value: str, field: str) -> str:
+    if not isinstance(value, str) or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+        raise ValueError(f"{field} must be a lowercase SHA-256 hex digest")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class ProviderUsageOverrunApproval:
+    """Immutable exact-case approval envelope; it is not an approval decision."""
+
+    artifact_id: str
+    approval_request_id: str
+    group_id: str
+    company_id: str
+    business_id: str
+    case_id: str
+    reservation_id: str
+    task_id: str
+    executor_role_id: str
+    provider_id: str
+    provider_contract_version: str
+    service_id: str
+    tool_id: str
+    tool_contract_version: str
+    idempotency_key: str
+    payload_digest: str
+    receipt_digest: str
+    reserved_units: int
+    reserved_cost: str
+    actual_units: int
+    actual_cost: str
+    approved_max_units: int
+    approved_max_cost: str
+    currency: str
+    created_at: str
+    expires_at: str
+    state: UsageOverrunApprovalState = UsageOverrunApprovalState.PENDING
+    revoked_at: str | None = None
+    revocation_reason: str = ""
+
+    def __post_init__(self) -> None:
+        string_fields = (
+            "artifact_id", "approval_request_id", "group_id", "company_id",
+            "business_id", "case_id", "reservation_id", "task_id",
+            "executor_role_id", "provider_id", "provider_contract_version",
+            "service_id", "tool_id", "tool_contract_version", "idempotency_key",
+        )
+        for field in string_fields:
+            object.__setattr__(self, field, _required(getattr(self, field), field))
+        for field in ("payload_digest", "receipt_digest"):
+            object.__setattr__(self, field, _digest(getattr(self, field), field))
+        for field in ("reserved_units", "actual_units", "approved_max_units"):
+            object.__setattr__(self, field, _units(getattr(self, field), field))
+        for field in ("reserved_cost", "actual_cost", "approved_max_cost"):
+            object.__setattr__(self, field, _money(getattr(self, field), field))
+        if not isinstance(self.currency, str) or re.fullmatch(r"[A-Z]{3}", self.currency) is None:
+            raise ValueError("currency must be a three-letter uppercase code")
+        for field in ("created_at", "expires_at"):
+            object.__setattr__(self, field, _timestamp(getattr(self, field), field))
+        if self.revoked_at is not None:
+            object.__setattr__(self, "revoked_at", _timestamp(self.revoked_at, "revoked_at"))
+        if self.revoked_at is not None and self.state != UsageOverrunApprovalState.REVOKED:
+            raise ValueError("revoked_at requires REVOKED state")
+        if self.state == UsageOverrunApprovalState.REVOKED and (
+            self.revoked_at is None or not self.revocation_reason.strip()
+        ):
+            raise ValueError("revocation requires timestamp and reason")
+        if self.approved_max_units < self.actual_units:
+            raise ValueError("approved_max_units cannot be below actual usage")
+        if Decimal(self.approved_max_cost) < Decimal(self.actual_cost):
+            raise ValueError("approved_max_cost cannot be below actual cost")
+        if self.currency != self.currency.strip():
+            raise ValueError("currency must be canonical")
+
+    def is_usable(self, *, now: datetime | None = None) -> bool:
+        """True only for an approved, unrevoked artifact before its expiry."""
+        if self.state != UsageOverrunApprovalState.APPROVED or self.revoked_at is not None:
+            return False
+        current = now or datetime.now(timezone.utc)
+        if current.tzinfo is None or current.utcoffset() is None:
+            return False
+        expiry = datetime.fromisoformat(self.expires_at)
+        return current.astimezone(timezone.utc) < expiry
+
+    def assert_exact_binding(self, expected: dict[str, object]) -> None:
+        """Fail closed when any caller-supplied trusted identity differs."""
+        for field, value in expected.items():
+            if not hasattr(self, field) or getattr(self, field) != value:
+                raise ValueError(f"usage-overrun approval binding mismatch: {field}")

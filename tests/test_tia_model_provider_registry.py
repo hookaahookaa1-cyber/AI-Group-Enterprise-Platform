@@ -155,7 +155,7 @@ class RoutedProviderRegistryTests(unittest.TestCase):
         registry = ModelProviderAdapterRegistry((
             ModelAdapterRegistration("provider-paid", "1.0.0", self.adapter_a, ("model-paid",)),
         ))
-        with self.assertRaises(Exception):
+        with self.assertRaises(NoEligibleModel):
             asyncio.run(self._executor(only_paid_router, registry).run(self.context))
         self.assertEqual(self.adapter_a.calls, 0)
 

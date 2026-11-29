@@ -69,6 +69,13 @@ class SQLiteToolEffectJournalTests(unittest.IsolatedAsyncioTestCase):
                 evidence_ref="evidence:provider-checked",
             )
 
+    async def test_idempotency_key_is_unique_across_tasks_in_same_business(self):
+        await self.journal.record_attempt(**self.common, outcome="started")
+        second_task = dict(self.common)
+        second_task["task_id"] = "TASK-2"
+        with self.assertRaises(ToolEffectReconciliationRequired):
+            await self.journal.record_attempt(**second_task, outcome="started")
+
     async def test_completed_effect_cannot_be_replayed_with_same_key(self):
         await self.journal.record_attempt(**self.common, outcome="started")
         await self.journal.record_attempt(**self.common, outcome="completed")

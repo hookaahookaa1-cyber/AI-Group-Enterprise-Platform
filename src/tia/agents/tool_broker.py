@@ -104,6 +104,8 @@ class SecretAwareToolAdapter(Protocol):
         scope: Scope,
         correlation_id: str,
         idempotency_key: str,
+        actor_id: str,
+        task_id: str,
     ) -> ToolCallResult:
         """Use JIT material inside a trusted adapter; never return or persist it."""
         ...

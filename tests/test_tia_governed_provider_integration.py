@@ -91,6 +91,8 @@ def broker_for(registry, *, accepted=True):
 
 
 def register(registry, kind, provider_id, adapter, capability):
+    adapter.provider_id = provider_id
+    adapter.contract_version = "1.0"
     registry.register(ProviderRegistration(
         provider_id=provider_id,
         contract=ProviderContract(
@@ -213,6 +215,41 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertEqual(specs[0].tool_id, "tia.provider.discovery:fake-search@1.0")
         self.assertEqual(specs[0].input_contract, "TIA.DiscoveryRequest.v1")
         self.assertEqual(specs[0].output_contract, "TIA.CandidateSeedSet.v1")
+
+
+    def test_provider_adapter_identity_mismatch_is_rejected_at_binding_time(self):
+        registry = TIAProviderRegistry()
+        provider = FakeDiscoveryProvider()
+        provider.provider_id = "different-provider"
+        provider.contract_version = "1.0"
+        registry.register(ProviderRegistration(
+            provider_id="fake-search",
+            contract=ProviderContract(
+                kind=ProviderKind.DISCOVERY, contract_version="1.0",
+                capabilities=frozenset({"company_search"}),
+                accepted_data_classifications=frozenset({"public"}),
+            ),
+            adapter=provider, enabled=True, ready=True, health="healthy",
+            conformance_passed=True,
+        ))
+        with self.assertRaisesRegex(ValueError, "identity does not match"):
+            build_provider_tool_bindings(registry)
+
+    def test_non_public_classification_is_rejected_before_provider_call(self):
+        request = ready_request()
+        provider = FakeDiscoveryProvider()
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
+        broker, _ = broker_for(registry)
+        service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
+        ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
+        with self.assertRaisesRegex(ValueError, "Only public trade-request"):
+            asyncio.run(service.run_with_provider(
+                request, registry, provider_id="fake-search", contract_version="1.0",
+                broker=broker, context=ctx, data_classification="confidential",
+            ))
+        self.assertEqual(provider.calls, [])
+
 
 
 if __name__ == "__main__":

@@ -195,6 +195,31 @@ class SQLiteTIAReconciliationStore:
         if self.connection.in_transaction:
             raise RuntimeError("reconciliation transaction cannot nest inside another transaction")
         now = datetime.now(timezone.utc).isoformat()
+        if evidence.action != action:
+            raise ReconciliationStoreConflict("verified evidence action does not match transaction action")
+        if (
+            evidence.provider_id != case.provider_id
+            or evidence.contract_version != case.provider_contract_version
+            or evidence.service_id != case.service_id
+            or evidence.currency != case.currency
+            or not evidence.evidence_digest
+            or not evidence.submitted_by
+            or not evidence.request_or_attempt_ref
+        ):
+            raise ReconciliationStoreConflict("verified evidence does not match immutable case identity")
+        if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT:
+            if (
+                isinstance(evidence.units, bool)
+                or not isinstance(evidence.units, int)
+                or evidence.units < 0
+                or evidence.actual_cost is None
+            ):
+                raise ReconciliationStoreConflict("settlement evidence has invalid metering")
+            verified_cost = Decimal(str(evidence.actual_cost))
+            if not verified_cost.is_finite() or verified_cost < 0:
+                raise ReconciliationStoreConflict("settlement evidence has invalid cost")
+        elif evidence.units is not None or evidence.actual_cost is not None:
+            raise ReconciliationStoreConflict("no-execution evidence must not contain metered usage")
         target_case = (
             ReconciliationStatus.RESOLVED_SETTLED
             if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT
@@ -269,7 +294,7 @@ class SQLiteTIAReconciliationStore:
             if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT:
                 if evidence.units is None or evidence.actual_cost is None:
                     raise ReconciliationStoreConflict("settlement evidence is missing metering")
-                cost = Decimal(evidence.actual_cost)
+                cost = Decimal(str(evidence.actual_cost))
                 if evidence.units > case.reserved_units or cost > case.reserved_cost:
                     raise ReconciliationStoreConflict("verified usage exceeds the original reservation")
                 updated = self.connection.execute(

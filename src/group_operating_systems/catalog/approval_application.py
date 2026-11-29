@@ -74,7 +74,7 @@ class PackageSnapshotResolver(Protocol):
 class CatalogAuthorityResolver(Protocol):
     def resolve_preparer(self, employee_id: str, scope: Scope, department_id: str) -> str: ...
     def resolve_independent_reviewer(
-        self, employee_id: str, scope: Scope, department_id: str,
+        self, preparer_principal_id: str, scope: Scope, department_id: str,
     ) -> str: ...
     def resolve_ceo(self, scope: Scope) -> str: ...
     def resolve_department_director(self, scope: Scope, department_id: str) -> str: ...
@@ -151,7 +151,7 @@ class FoundationCatalogAuthorityResolver:
         )
         return self._one(matches, "preparer principal")
 
-    def resolve_independent_reviewer(self, employee_id: str, scope: Scope, department_id: str) -> str:
+    def resolve_independent_reviewer(self, preparer_principal_id: str, scope: Scope, department_id: str) -> str:
         role_ids = {
             role.role_id for role in self.foundation.repository.roles.values()
             if role.department_id == department_id and role.role_id != self.director_roles.get(department_id)
@@ -159,7 +159,7 @@ class FoundationCatalogAuthorityResolver:
         candidates = tuple(sorted({
             principal for role_id in role_ids
             for principal in self._principals(role_id, scope, department_id)
-            if principal != self.resolve_preparer(employee_id, scope, department_id)
+            if principal != preparer_principal_id
         }))
         if self.reviewer_selector is not None:
             selected = self.reviewer_selector(candidates)
@@ -234,8 +234,7 @@ class SQLiteCatalogApprovalRepository:
         return CatalogApprovalCase(**data)
 
     def create(self, case: CatalogApprovalCase, actor: str, occurred_at: str) -> CatalogApprovalCase:
-        with self.connection:
-            self.connection.execute(
+        self.connection.execute(
                 """INSERT INTO catalog_approval_cases
                 (case_id, package_ref, package_fingerprint, group_id, company_id,
                  business_id, version, record_json) VALUES (?, ?, ?, ?, ?, ?, 1, ?)""",
@@ -243,7 +242,7 @@ class SQLiteCatalogApprovalRepository:
                  case.scope.group_id, case.scope.company_id, case.scope.business_id,
                  self._serialize(case)),
             )
-            self._append_event(case, 1, "created", actor, occurred_at)
+        self._append_event(case, 1, "created", actor, occurred_at)
         return case
 
     def get(self, case_id: str) -> tuple[CatalogApprovalCase, int]:
@@ -260,18 +259,17 @@ class SQLiteCatalogApprovalRepository:
         event_type: str, actor: str, occurred_at: str,
     ) -> tuple[CatalogApprovalCase, int]:
         next_version = expected_version + 1
-        with self.connection:
-            cursor = self.connection.execute(
+        cursor = self.connection.execute(
                 """UPDATE catalog_approval_cases SET version = ?, record_json = ?
                    WHERE case_id = ? AND version = ? AND package_fingerprint = ?""",
                 (next_version, self._serialize(case), case.case_id,
                  expected_version, case.package_fingerprint),
             )
-            if cursor.rowcount != 1:
-                raise CatalogApprovalConcurrencyConflict(
-                    "Case version changed or package snapshot no longer matches"
-                )
-            self._append_event(case, next_version, event_type, actor, occurred_at)
+        if cursor.rowcount != 1:
+            raise CatalogApprovalConcurrencyConflict(
+                "Case version changed or package snapshot no longer matches"
+            )
+        self._append_event(case, next_version, event_type, actor, occurred_at)
         return case, next_version
 
     def _append_event(self, case, version, event_type, actor, occurred_at) -> None:
@@ -364,8 +362,9 @@ class CatalogApprovalApplicationService:
                approved: bool, reason: str = ""):
         case, version = self.repository.get(case_id)
         actor = self._authorize(context, "catalog.approval.review", case.scope)
+        self._assert_current_snapshot(case)
         reviewer = self.authority.resolve_independent_reviewer(
-            self._employee_for_principal(actor), case.scope, case.department_id,
+            case.preparer_principal_id, case.scope, case.department_id,
         )
         if actor != reviewer:
             raise CatalogApprovalPermissionDenied("Actor is not the resolved independent reviewer")
@@ -414,6 +413,7 @@ class CatalogApprovalApplicationService:
         case, version = self.repository.get(case_id)
         permission = "catalog.approval.ceo" if role == "ceo" else "catalog.approval.department"
         actor = self._authorize(context, permission, case.scope)
+        self._assert_current_snapshot(case)
         expected_actor = (
             self.authority.resolve_ceo(case.scope) if role == "ceo"
             else self.authority.resolve_department_director(case.scope, case.department_id)
@@ -435,6 +435,7 @@ class CatalogApprovalApplicationService:
     def _transition(self, context, case_id, expected_version, permission, event, transition):
         case, version = self.repository.get(case_id)
         actor = self._authorize(context, permission, case.scope)
+        self._assert_current_snapshot(case)
         return self._save_transition(
             context, case, version, expected_version, event,
             lambda current: transition(current, actor, self.clock()),
@@ -446,11 +447,11 @@ class CatalogApprovalApplicationService:
         actor = context.principal.principal_id
         now = self.clock()
         updated = transition(case)
-        updated, new_version = self.repository.transition(
-            updated, expected_version=version, event_type=event,
-            actor=actor, occurred_at=now,
-        )
         with self.foundation.repository.transaction():
+            updated, new_version = self.repository.transition(
+                updated, expected_version=version, event_type=event,
+                actor=actor, occurred_at=now,
+            )
             self.foundation.repository.append_audit(AuditEvent(
                 event_id=f"audit:catalog-approval:{uuid4().hex}",
                 actor_id=context.principal.employee_id,
@@ -459,6 +460,16 @@ class CatalogApprovalApplicationService:
                 scope_key=self._scope_key(case.scope), outcome=updated.status.value,
             ))
         return updated, new_version
+
+    def _assert_current_snapshot(self, case: CatalogApprovalCase) -> None:
+        current = self.package_resolver.resolve(case.package_ref, case.scope)
+        if (not isinstance(current, CatalogPackageSnapshot)
+                or current.package_ref != case.package_ref
+                or current.scope != case.scope
+                or current.fingerprint != case.package_fingerprint):
+            raise CatalogApprovalConcurrencyConflict(
+                "The registered package changed; create a new approval case for its new version"
+            )
 
     def _employee_for_principal(self, principal_id: str) -> str:
         identity = self.foundation.repository.identities.get(principal_id)

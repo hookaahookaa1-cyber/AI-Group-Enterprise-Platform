@@ -1,0 +1,182 @@
+"""Atomic shared-connection SQLite reference tests for TIA reconciliation."""
+import hashlib
+import sqlite3
+import unittest
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+from group_foundation.models import Scope
+from ai_group_platform.usage import (
+    ProviderUsagePolicy, SQLiteProviderUsageGuard, UsageReservationStatus,
+)
+from tia.agents.invocation_ledger import (
+    SQLiteTIAToolInvocationLedger, ToolReconciliationRequired,
+)
+from tia.agents.reconciliation import (
+    ReconciliationAction, ReconciliationCase, ReconciliationNotFound,
+    ReconciliationStatus, VerifiedEvidence,
+)
+from tia.agents.sqlite_reconciliation import (
+    ReconciliationStoreConflict, SQLiteTIAReconciliationStore,
+)
+
+
+SCOPE = Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA")
+TOOL_REF = "tia.provider.discovery:SEARCH-01@1.2|input-v1|output-v1"
+IDEMPOTENCY = "task-1:provider-call-1"
+PAYLOAD_DIGEST = "sha256:payload"
+
+
+class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:")
+        self.ledger = SQLiteTIAToolInvocationLedger(self.connection)
+        self.usage = SQLiteProviderUsageGuard(self.connection)
+        now = datetime.now(timezone.utc)
+        self.usage.add_policy(ProviderUsagePolicy(
+            policy_id="POLICY-1", business_id=SCOPE.business_id,
+            provider_id="SEARCH-01", service_id="company-search",
+            window_start=now - timedelta(days=1),
+            window_end=now + timedelta(days=1),
+            unit_limit=10, spend_limit=Decimal("2.00"), currency="USD",
+        ))
+        self.usage.reserve(
+            policy_id="POLICY-1", business_id=SCOPE.business_id,
+            idempotency_key="usage:" + IDEMPOTENCY, units=3,
+            reserved_cost=Decimal("0.50"), currency="USD",
+            occurred_at=now, reservation_id="RSV-1",
+        )
+        self.ledger.claim(
+            task_id="TASK-1", scope=SCOPE, tool_ref=TOOL_REF,
+            idempotency_key=IDEMPOTENCY, payload_digest=PAYLOAD_DIGEST,
+            allow_completed_replay=False,
+        )
+        self.ledger.mark_unknown(
+            task_id="TASK-1", tool_ref=TOOL_REF, idempotency_key=IDEMPOTENCY,
+        )
+        self.store = SQLiteTIAReconciliationStore(
+            self.connection, invocation_ledger=self.ledger, usage_guard=self.usage,
+        )
+        self.case = ReconciliationCase(
+            case_id="CASE-1", scope=SCOPE, task_id="TASK-1",
+            executor_role_id="tia.agent.discovery", provider_id="SEARCH-01",
+            provider_contract_version="1.2", service_id="company-search",
+            tool_id="tia.provider.discovery:SEARCH-01@1.2",
+            tool_contract_ref=TOOL_REF, invocation_idempotency_key=IDEMPOTENCY,
+            usage_reservation_id="RSV-1", usage_policy_id="POLICY-1",
+            payload_digest=PAYLOAD_DIGEST, reserved_units=3,
+            reserved_cost=Decimal("0.50"), currency="USD",
+        )
+        self.store.create_open(self.case)
+        self.result = VerifiedEvidence(
+            action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
+            provider_id="SEARCH-01", contract_version="1.2",
+            service_id="company-search", request_or_attempt_ref="REQ-1",
+            units=2, actual_cost=Decimal("0.20"), currency="USD",
+            evidence_digest="sha256:verified-result", submitted_by="tia.agent.audit",
+        )
+
+    def tearDown(self):
+        self.connection.close()
+
+    async def test_settlement_updates_case_usage_and_invocation_together(self):
+        result = await self.store.settle_both(
+            self.case, self.result, actor_role_id="tia.agent.compliance",
+        )
+        self.assertEqual(result.invocation_status, "reconciled_result")
+        self.assertEqual(result.usage_status, "SETTLED")
+        self.assertEqual(result.case_status, ReconciliationStatus.RESOLVED_SETTLED.value)
+        self.assertEqual(
+            self.usage.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+            UsageReservationStatus.SETTLED,
+        )
+        row = self.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id='TASK-1'"
+        ).fetchone()
+        self.assertEqual(row["status"], "reconciled_result")
+        self.assertEqual(len(self.store.pending_audit_outbox()), 1)
+
+    async def test_identical_resolution_is_idempotent_and_conflict_is_denied(self):
+        await self.store.settle_both(self.case, self.result, actor_role_id="tia.agent.compliance")
+        closed_case = await self.store.get("CASE-1", scope=SCOPE)
+        repeated = await self.store.settle_both(
+            closed_case, self.result, actor_role_id="tia.agent.compliance",
+        )
+        self.assertEqual(repeated.usage_status, "SETTLED")
+        self.assertEqual(len(self.store.pending_audit_outbox()), 1)
+        conflicting = VerifiedEvidence(
+            action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
+            provider_id="SEARCH-01", contract_version="1.2",
+            service_id="company-search", request_or_attempt_ref="REQ-2",
+            units=2, actual_cost=Decimal("0.20"), currency="USD",
+            evidence_digest="sha256:different-result", submitted_by="tia.agent.audit",
+        )
+        with self.assertRaises(ReconciliationStoreConflict):
+            await self.store.settle_both(
+                closed_case, conflicting, actor_role_id="tia.agent.compliance",
+            )
+
+    async def test_sql_failure_rolls_back_all_three_state_changes(self):
+        self.connection.execute(
+            """CREATE TRIGGER fail_invocation_resolution
+               BEFORE UPDATE OF status ON tia_tool_invocations
+               WHEN NEW.status='reconciled_result'
+               BEGIN SELECT RAISE(ABORT, 'injected failure'); END"""
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            await self.store.settle_both(
+                self.case, self.result, actor_role_id="tia.agent.compliance",
+            )
+        self.assertEqual(
+            self.usage.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+            UsageReservationStatus.RESERVED,
+        )
+        self.assertEqual((await self.store.get("CASE-1", scope=SCOPE)).status, ReconciliationStatus.OPEN)
+        row = self.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id='TASK-1'"
+        ).fetchone()
+        self.assertEqual(row["status"], "outcome_unknown")
+        self.assertEqual(self.store.pending_audit_outbox(), ())
+
+    async def test_authoritative_no_execution_resolution_is_terminal_and_non_replayable(self):
+        proof = VerifiedEvidence(
+            action=ReconciliationAction.RELEASE_CONFIRMED_NOT_EXECUTED,
+            provider_id="SEARCH-01", contract_version="1.2",
+            service_id="company-search",
+            request_or_attempt_ref=hashlib.sha256(IDEMPOTENCY.encode()).hexdigest(),
+            units=None, actual_cost=None, currency="USD",
+            evidence_digest="sha256:no-execution", submitted_by="tia.agent.audit",
+        )
+        result = await self.store.release_both(
+            self.case, proof, actor_role_id="tia.agent.compliance",
+        )
+        self.assertEqual(result.invocation_status, "reconciled_not_executed")
+        self.assertEqual(result.usage_status, "RELEASED")
+        self.assertEqual(
+            self.usage.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+            UsageReservationStatus.RELEASED,
+        )
+        with self.assertRaises(ToolReconciliationRequired):
+            self.ledger.claim(
+                task_id="TASK-1", scope=SCOPE, tool_ref=TOOL_REF,
+                idempotency_key=IDEMPOTENCY, payload_digest=PAYLOAD_DIGEST,
+                allow_completed_replay=False,
+            )
+
+    async def test_store_rejects_split_connections(self):
+        other = sqlite3.connect(":memory:")
+        try:
+            with self.assertRaises(ValueError):
+                SQLiteTIAReconciliationStore(
+                    other, invocation_ledger=self.ledger, usage_guard=self.usage,
+                )
+        finally:
+            other.close()
+
+    async def test_wrong_scope_cannot_read_case(self):
+        with self.assertRaises(ReconciliationNotFound):
+            await self.store.get("CASE-1", scope=Scope("GROUP-1", "COMPANY-OTHER", "BUSINESS-TIA"))
+
+
+if __name__ == "__main__":
+    unittest.main()

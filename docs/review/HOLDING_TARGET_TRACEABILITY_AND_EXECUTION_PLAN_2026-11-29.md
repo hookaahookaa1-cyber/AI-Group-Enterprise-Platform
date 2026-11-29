@@ -260,3 +260,11 @@ A green synthetic suite is reference acceptance only. It must not be described a
 
 
 **Owner decision and implementation update (2026-11-29):** DEC-VENTURE-001 is approved. The default evaluation plan requires D07 coordination, D03 research, D06 finance, D05 legal/compliance and D01 operations. D02, D08, D09 and D04 are selected only when explicit venture-profile tags match the documented capability triggers. An independent reviewer must be distinct from preparers and the Owner decision-maker; this is a control, not a new department. The initial implementation is a deterministic, non-dispatching plan builder linked to a discovery-ready `VentureIntakeBrief`, preserving Foundation scope and a dependency graph. It does not create D01 tasks, assign staff, initiate research, persist a plan, approve spending, incorporate a company or create external commitments. Production execution, authorization and persistence remain separate future increments and are still gated by Phase 6 and Owner authority.
+
+
+**Further venture workflow delivery (2026-11-29):**
+- PR #387 merged: DEC-VENTURE-001 and deterministic conditional department selection with dependency-ordered draft work packages and a mandatory independent-review gate.
+- PR #390 merged: SQLite reference persistence and Foundation exact-scope create/read/list authorization with strategy audit events for evaluation plans. Permission references remain injected; no role grants or default authority were created.
+- PR #391 merged: evidence-traceable 12-section recommendation report matching the Holding Target Operating Model, claim classification (sourced fact, estimate, assumption, recommendation), evidence/assumption references, per-section confidence rationale, source quality/freshness notes, complete selected-department output references, independent review, and five recommendation outcomes.
+- Latest enterprise acceptance on the report increment: 443 tests passed, 0 failures, 0 errors, 0 skipped. This remains reference acceptance only.
+- The report cannot record or substitute for the Owner decision. Critical vetoes require explicit Owner risk acceptance; formation, spend and external commitments remain unauthorized. No D01 task dispatch or live provider execution is wired by these increments.

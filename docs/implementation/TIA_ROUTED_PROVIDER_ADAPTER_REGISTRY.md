@@ -49,7 +49,7 @@ The tests are committed as source but no focused TIA CI run or local test execut
 ## Remaining P0 work
 
 1. Integrate the shared provider usage guard into this model execution path, including trusted metering and reconciliation for ambiguous outcomes.
-2. Replace the SQLite-specific usage guard dependency with a repository/port contract before claiming persistence-provider replaceability.
+2. The provider execution boundary now consumes a persistence-neutral ProviderUsageGuard port; the existing SQLite implementation remains the current adapter. Add a second adapter/contract suite before claiming production persistence-provider portability.
 3. Bind a Foundation-backed per-attempt approval decision to the exact Business, provider, service, task and cost policy.
 4. Add adapter conformance tests for cancellation, timeout, structured-output guarantees, usage receipts, retry/idempotency and data handling.
 5. Run the focused and full acceptance suites, then adversarial review.

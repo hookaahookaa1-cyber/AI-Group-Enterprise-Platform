@@ -259,6 +259,76 @@ class ReconciliationTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(self.transactions.calls, [])
 
+    async def test_exact_group_company_business_scope_required_before_authorization(self):
+        service = self.build()
+        with self.assertRaises(Exception):
+            await service.resolve(
+                actor_role_id="tia.agent.compliance",
+                scope=Scope("GROUP-1", None, "BUSINESS-TIA"), case_id="CASE-1",
+                action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
+                evidence=self.result_evidence(), correlation_id="corr",
+            )
+        self.assertEqual(self.authorizer.calls, [])
+        self.assertEqual(self.transactions.calls, [])
+
+    async def test_verifier_cannot_change_evidence_submitter_identity(self):
+        class MismatchingVerifier(Verifier):
+            async def verify_result(self, case, evidence):
+                verified = await super().verify_result(case, evidence)
+                return VerifiedEvidence(
+                    action=verified.action, provider_id=verified.provider_id,
+                    contract_version=verified.contract_version, service_id=verified.service_id,
+                    request_or_attempt_ref=verified.request_or_attempt_ref,
+                    units=verified.units, actual_cost=verified.actual_cost,
+                    currency=verified.currency, evidence_digest=verified.evidence_digest,
+                    submitted_by="different-role",
+                )
+        service = TIAReconciliationService(
+            cases=self.cases, authorizer=self.authorizer,
+            evidence_verifier=MismatchingVerifier(), transaction_port=self.transactions,
+            audit_sink=self.audit,
+        )
+        with self.assertRaises(ReconciliationEvidenceRejected):
+            await service.resolve(
+                actor_role_id="tia.agent.compliance", scope=SCOPE, case_id="CASE-1",
+                action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
+                evidence=self.result_evidence(), correlation_id="corr",
+            )
+        self.assertEqual(self.transactions.calls, [])
+
+    async def test_boolean_meter_units_are_rejected(self):
+        service = self.build()
+        evidence = self.result_evidence(receipt=ProviderUsageReceipt(
+            provider_id="SEARCH-01", service_id="company-search",
+            attempt_id="idem-1", provider_request_id="REQ-1", units=True,
+            actual_cost=Decimal("0.20"), currency="USD", provider_receipt_ref="receipt:1",
+        ))
+        with self.assertRaises(ReconciliationEvidenceRejected):
+            await service.resolve(
+                actor_role_id="tia.agent.compliance", scope=SCOPE, case_id="CASE-1",
+                action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
+                evidence=evidence, correlation_id="corr",
+            )
+        self.assertEqual(self.transactions.calls, [])
+
+    async def test_final_audit_failure_after_commit_is_reported_as_ambiguous(self):
+        class FailFinalAudit(Audit):
+            async def record(self, **event):
+                if event["outcome"] == ReconciliationStatus.RESOLVED_SETTLED.value:
+                    raise RuntimeError("final audit unavailable")
+                self.events.append(event)
+        audit = FailFinalAudit()
+        service = self.build(audit=audit)
+        from tia.agents.reconciliation import ReconciliationPartialFailure
+        with self.assertRaises(ReconciliationPartialFailure):
+            await service.resolve(
+                actor_role_id="tia.agent.compliance", scope=SCOPE, case_id="CASE-1",
+                action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
+                evidence=self.result_evidence(), correlation_id="corr",
+            )
+        # The coordinated commit occurred; callers must inspect, not blindly retry.
+        self.assertEqual(len(self.transactions.calls), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

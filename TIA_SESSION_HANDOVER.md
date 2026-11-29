@@ -119,6 +119,25 @@ The GitHub repository is the source of truth for code and merged implementation 
 - Both approver acts must come from distinct active principals and bind the exact package version and scope. If one agent holds both roles, it cannot satisfy both approvals.
 - Policy documented in `docs/governance/VIRTUAL_COMPANY_OPERATING_AND_APPROVAL_MODEL.md` and recorded in `docs/governance/DECISION_REGISTER.md` as DEC-ORG-003.
 
+### PR #401 — Virtual AI-operated company governance
+- PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/401
+- Status: merged; merge commit `84f44e84987f82f6f9c41cb8f413f88f6908b78e`.
+- Records DEC-ORG-003: the Owner is the sole human participant; CEO, Department Directors, specialists, reviewers and assistants are AI agents / virtual assistants with stable identities and scoped role assignments.
+- Routine department task-definition/capability-package approval requires independent review plus joint internal approval by the active AI Group CEO and relevant Department Director.
+- Owner is not a routine catalog approver; reserved human authority remains for legal, structural, material financial, external-commitment and production-launch matters.
+- AI approvals are internal governance only, not legal signatures or independent legal authority. No Foundation permission was auto-granted.
+
+### PR #402 — Pure catalog approval state machine
+- PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/402
+- Status: merged; merge commit `ab90c01d66c670ee5f6cb2473523d420ec1f3580`.
+- Adds `src/group_operating_systems/catalog/approval_policy.py` and 12 focused tests.
+- Requires distinct preparer, independent reviewer, CEO and Department Director principals.
+- Requires both CEO and Department Director approvals after successful independent review; either order is supported.
+- Binds each approval case to exact package reference/version, Foundation scope, and SHA-256 package fingerprint.
+- Requires reasons for rejection/withdrawal and rejects invalid/terminal transitions.
+- This is a pure state machine only: no trusted-context verification, Foundation authorization, active-role resolution, persistence, audit adapter, catalog activation, task creation, assignment or dispatch is implemented.
+- GitHub Actions enterprise acceptance: **517 tests passed, 0 failures, 0 errors, 0 skipped**. The first run found one order-dependent final-status bug; it was corrected and the rerun on the final PR head passed.
+
 ## 6. Current D07-to-D01 integration boundary
 
 The existing D01 task creation application service is already present:
@@ -141,7 +160,7 @@ Therefore:
 - Keep PR #398's preview non-persistent.
 - Do not bypass the catalog binder or synthesize task definitions merely to make a preview creatable.
 - Do not assign or dispatch tasks as a side effect of Owner venture approval.
-- The next engineering work should implement a governed, testable catalog review/approval lifecycle matching DEC-ORG-003: independent review plus two separate approvals (active CEO and relevant Department Director), pluggable Foundation permission references, audit, and immutable/versioned records. Keep it fail-closed until required permissions and active role assignments are explicitly configured.
+- The next engineering work should implement the application/persistence layer around the pure state machine: trusted-context revalidation, Foundation scoped permission checks, active CEO and Department Director assignment resolution, distinct independent reviewer resolution, exact package fingerprint recomputation, immutable approval persistence, and atomic audit. Do not activate the catalog until all adapters and explicit Foundation grants are composed and tested.
 - After catalog lifecycle governance exists, add explicit reviewed bindings from venture work packages to department task definitions; only then consider separately authorized Draft task creation.
 - Preserve exact scope, dependency, evidence, audit, idempotency, and least-privilege controls.
 
@@ -178,7 +197,7 @@ At the start of a new conversation:
 
 ## 9. Immediate next action
 
-Implement the catalog lifecycle/review foundation under DEC-ORG-003: independent review followed by joint CEO + Department Director internal approval. Resolve principals from active Foundation assignments, require distinct approver identities, bind approvals to exact package version/scope, and keep permissions composition-configured with fail-closed behavior. Do not create task records, assignments, dispatches, spend, external commitments, or legal signatures prematurely.
+Implement the catalog approval application service and durable repository around `catalog/approval_policy.py`. It must revalidate trusted request contexts, resolve active role assignments from Foundation, enforce composition-configured scoped permissions, recompute exact package fingerprints, persist immutable case transitions and audit atomically, and fail closed when any dependency is absent. Keep task creation, assignment, dispatch, spend, external commitments and legal signatures outside this lifecycle.
 
 ---
 

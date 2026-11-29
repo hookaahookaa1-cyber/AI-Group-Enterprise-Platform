@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import StrEnum
 
+from group_foundation.models import Scope
 from group_operating_systems.catalog import (
     CatalogStatus,
     DepartmentCapabilityCatalog,
@@ -80,7 +81,7 @@ class VentureTaskCatalogReadinessReport:
 
     plan_id: str
     venture_brief_id: str
-    scope: object
+    scope: Scope
     items: tuple[VentureTaskCatalogReadinessItem, ...]
     task_creation_authorized: bool = False
     assignment_authorized: bool = False
@@ -91,6 +92,8 @@ class VentureTaskCatalogReadinessReport:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise VentureEvaluationError(f"{name} is required")
+        if not isinstance(self.scope, Scope):
+            raise VentureEvaluationError("A Foundation scope is required")
         if not isinstance(self.items, tuple) or not self.items:
             raise VentureEvaluationError("At least one catalog-readiness item is required")
         if any(not isinstance(item, VentureTaskCatalogReadinessItem) for item in self.items):

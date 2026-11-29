@@ -87,6 +87,7 @@ def build_tia_agent_runtime(
         approval_verifier=approval_verifier,
         audit_sink=effective_audit_sink,
         secret_gateway=secret_gateway,
+        lease_validator=store.is_current_attempt,
     )
     return TIAAgentRuntime(
         worker=worker, tool_broker=broker, authorizer=authorizer,

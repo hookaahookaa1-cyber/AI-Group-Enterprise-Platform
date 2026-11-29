@@ -198,6 +198,7 @@ class SQLiteTIAReconciliationStore:
             (scope.group_id, scope.company_id, scope.business_id),
         ).fetchall()
         standard = tuple(self._case_from_row(row) for row in rows)
+        # Usage overruns share the same exact-scope operator queue.
         overruns = await self._overrun_store.list_open(scope=scope)
         return standard + overruns
 

@@ -279,6 +279,16 @@ class SQLiteProviderUsageGuard:
             raise UsagePolicyConflict(policy.policy_id) from exc
         return policy
 
+    def is_policy_approved(self, policy_id: str, *, business_id: str) -> bool:
+        """Re-check the current Foundation approval for a paid policy."""
+        policy = self.get_policy(policy_id, business_id=business_id)
+        if not policy.paid_usage_approved or self._approval_verifier is None:
+            return False
+        try:
+            return self._approval_verifier(policy) is True
+        except Exception:
+            return False
+
     def get_policy(self, policy_id: str, *, business_id: str) -> ProviderUsagePolicy:
         row = self._connection.execute(
             "SELECT * FROM provider_usage_policies WHERE policy_id=? AND business_id=?",
@@ -322,7 +332,7 @@ class SQLiteProviderUsageGuard:
                 raise UsageControlError("usage is outside the policy window")
             if currency != policy.currency:
                 raise UsageControlError("usage currency must match the policy currency")
-            if cost > 0:
+            if policy.paid_usage_approved or cost > 0:
                 if not policy.paid_usage_approved:
                     raise PaidUsageNotApproved("paid usage requires explicit approval; automatic paid fallback is disabled")
                 if self._approval_verifier is None:

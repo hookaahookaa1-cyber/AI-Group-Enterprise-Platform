@@ -52,6 +52,10 @@ class VentureDraftTaskCreationError(RuntimeError):
     """Approved venture binding could not be converted into a Draft task."""
 
 
+class VentureDraftTaskCreationPermissionDenied(VentureDraftTaskCreationError):
+    """Foundation denied the dedicated binding or task-creation authority."""
+
+
 class VentureDraftTaskCreatorResolver(Protocol):
     def resolve_creator(
         self, employee_id: str, scope: Scope, department_id: str,
@@ -162,17 +166,17 @@ class VentureApprovedDraftTaskCreationService:
                 proposal.scope,
             )
         except Exception as exc:
-            raise VentureDraftTaskCreationError("Foundation denied Draft-task creation from this binding") from exc
+            raise VentureDraftTaskCreationPermissionDenied("Foundation denied Draft-task creation from this binding") from exc
 
         expected_creator = self.creator_resolver.resolve_creator(
             trusted.principal.employee_id, proposal.scope, proposal.department_id,
         )
         if expected_creator != trusted.principal.principal_id:
-            raise VentureDraftTaskCreationError("Actor is not the resolved active Draft-task creator")
+            raise VentureDraftTaskCreationPermissionDenied("Actor is not the resolved active Draft-task creator")
         if trusted.principal.principal_id in {
             proposal.proposed_by_principal_id, review.reviewer_principal_id,
         }:
-            raise VentureDraftTaskCreationError("Draft-task creator must be independent of proposer and reviewer")
+            raise VentureDraftTaskCreationPermissionDenied("Draft-task creator must be independent of proposer and reviewer")
 
         bundle = self.catalog_provider.resolve(proposal.department_id, proposal.scope)
         if not isinstance(bundle, tuple) or len(bundle) != 2:
@@ -313,19 +317,23 @@ class VentureApprovedDraftTaskCreationService:
             history=(),
         )
 
-        # Stable task identity + idempotency key makes retries safe. The wrapper
-        # still enforces both separate permissions before returning an existing record.
+        # Enforce the existing task.create permission here as well as inside
+        # TaskCreationApplicationService, so retries and new writes share the same gate.
+        try:
+            self.task_creation.authorizer.require_scope(
+                trusted.principal.employee_id,
+                self.task_creation.create_permission_ref,
+                proposal.scope,
+            )
+        except Exception as exc:
+            raise VentureDraftTaskCreationPermissionDenied(
+                "Foundation denied task creation for this actor or scope"
+            ) from exc
+
+        # Stable task identity + idempotency key makes retries safe.
         if existing is not None:
             if existing != task or existing_envelope != envelope:
                 raise VentureDraftTaskCreationError("Binding already produced a different task record")
-            try:
-                self.task_creation.authorizer.require_scope(
-                    trusted.principal.employee_id,
-                    self.task_creation.create_permission_ref,
-                    proposal.scope,
-                )
-            except Exception as exc:
-                raise VentureDraftTaskCreationError("Foundation denied task creation for this actor or scope") from exc
             return existing
 
         try:

@@ -1,6 +1,7 @@
 """Provider-neutral domain foundation for the AI Group platform."""
 
 from .usage_approval import FoundationProviderUsageApprovalVerifier, provider_usage_approval_action
+from .usage_overrun_approval import FoundationProviderUsageOverrunApprovalVerifier, ProviderUsageOverrunApproval, UsageOverrunApprovalState
 from .models import (
     Assignment,
     AssignmentStatus,
@@ -18,4 +19,6 @@ __all__ = [
     "Assignment", "AssignmentStatus", "Business", "Company", "Department",
     "Employee", "Group", "JobRole", "LegalEntity", "Scope",
     "FoundationProviderUsageApprovalVerifier", "provider_usage_approval_action",
+    "FoundationProviderUsageOverrunApprovalVerifier", "ProviderUsageOverrunApproval",
+    "UsageOverrunApprovalState",
 ]

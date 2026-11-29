@@ -244,6 +244,52 @@ class TaskCreationApplicationServiceTests(unittest.TestCase):
             self.tasks.get("TASK-APP-002")
         self.assertEqual(self.tasks.get("TASK-APP-001"), first_task)
 
+    def test_transactional_action_commits_with_task_and_rolls_back_on_failure(self):
+        self.connection.execute(
+            "CREATE TABLE task_creation_links (task_id TEXT PRIMARY KEY, binding_id TEXT NOT NULL)"
+        )
+        task, envelope = task_and_envelope()
+        result = self.service.create_task(
+            trusted_context(), task, envelope,
+            transactional_action=lambda record, contract: self.connection.execute(
+                "INSERT INTO task_creation_links VALUES (?, ?)",
+                (record.task_id, "BIND-001"),
+            ),
+        )
+        self.assertEqual(task, result)
+        self.assertEqual(
+            ("BIND-001",),
+            tuple(row[0] for row in self.connection.execute(
+                "SELECT binding_id FROM task_creation_links WHERE task_id = ?",
+                (task.task_id,),
+            ).fetchall()),
+        )
+
+        failed_task, failed_envelope = task_and_envelope(
+            task_id="TASK-APP-ROLLBACK",
+            idempotency_key="idem:TASK-APP-ROLLBACK",
+            correlation_id="corr:TASK-APP-ROLLBACK",
+        )
+        def fail_after_link(record, contract):
+            self.connection.execute(
+                "INSERT INTO task_creation_links VALUES (?, ?)",
+                (record.task_id, "BIND-ROLLBACK"),
+            )
+            raise RuntimeError("binding link failed")
+        with self.assertRaisesRegex(RuntimeError, "binding link failed"):
+            self.service.create_task(
+                trusted_context(), failed_task, failed_envelope,
+                transactional_action=fail_after_link,
+            )
+        with self.assertRaises(TaskNotFound):
+            self.tasks.get(failed_task.task_id)
+        with self.assertRaises(TaskExecutionContractNotFound):
+            self.contracts.get(failed_task.task_id)
+        self.assertIsNone(self.connection.execute(
+            "SELECT 1 FROM task_creation_links WHERE task_id = ?",
+            (failed_task.task_id,),
+        ).fetchone())
+
     def test_repositories_must_share_the_same_connection(self):
         other = sqlite3.connect(":memory:")
         other_tasks = SQLiteTaskRepository(other)

@@ -117,7 +117,8 @@ class VentureFinancialModel:
                 raise ValueError(f"{name} is required")
         if not isinstance(self.scope, Scope):
             raise ValueError("A Foundation scope is required")
-        if len(self.currency) != 3 or not self.currency.isalpha() or self.currency.upper() != self.currency:
+        if (not isinstance(self.currency, str) or len(self.currency) != 3
+                or not self.currency.isalpha() or self.currency.upper() != self.currency):
             raise ValueError("currency must be a three-letter uppercase code")
         if not isinstance(self.scenarios, tuple) or len(self.scenarios) != 3:
             raise ValueError("Exactly conservative, base and upside scenarios are required")

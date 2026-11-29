@@ -257,7 +257,17 @@ class VentureApprovedDraftTaskCreationService:
         task_definition_id, task_version = proposal.task_package_ref.rsplit("@", 1)
         definition = catalog.get_task(task_definition_id, task_version)
         task_id = self.task_id_for_binding(binding_id)
-        created_at = self.clock()
+        try:
+            existing = self.task_creation.task_repository.get(task_id)
+        except TaskNotFound:
+            existing = None
+        try:
+            existing_envelope = self.task_creation.contract_repository.get(task_id)
+        except TaskExecutionContractNotFound:
+            existing_envelope = None
+        if (existing is None) != (existing_envelope is None):
+            raise VentureDraftTaskCreationError("Task record and immutable execution contract are inconsistent")
+        created_at = existing.created_at if existing is not None else self.clock()
         correlation_id = "venture-binding:" + binding_id
         envelope = TaskExecutionEnvelope(
             task_id=task_id,
@@ -304,17 +314,10 @@ class VentureApprovedDraftTaskCreationService:
         )
 
         # Stable task identity + idempotency key makes retries safe. The wrapper
-        # still enforces the separate binding permission before consulting storage.
-        try:
-            existing = self.task_creation.task_repository.get(task_id)
-            existing_envelope = self.task_creation.contract_repository.get(task_id)
-        except (TaskNotFound, TaskExecutionContractNotFound):
-            existing = None
-            existing_envelope = None
+        # still enforces both separate permissions before returning an existing record.
         if existing is not None:
             if existing != task or existing_envelope != envelope:
                 raise VentureDraftTaskCreationError("Binding already produced a different task record")
-            # Re-run the task-creation authorizer as well as the dedicated binding gate.
             try:
                 self.task_creation.authorizer.require_scope(
                     trusted.principal.employee_id,

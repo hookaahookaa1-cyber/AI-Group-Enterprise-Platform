@@ -3,6 +3,7 @@
 from .inspection import WebsiteInspectionError, WebsiteInspectionService
 from .models import ExtractedWebsiteFact, WebsiteInspectionResult
 from .ports import WebsiteInspectionAdapter
+from .pinned_http import PinnedWebsiteHTTPFetcher, WebsiteFetchError, WebsiteFetchResponse, resolve_public_host
 from .url_policy import UnsafeWebsiteURLError, WebsiteFetchLimits, validate_public_website_url, validate_redirect_chain
 
 __all__ = [
@@ -10,4 +11,5 @@ __all__ = [
     "WebsiteInspectionService", "WebsiteInspectionError",
     "UnsafeWebsiteURLError", "WebsiteFetchLimits",
     "validate_public_website_url", "validate_redirect_chain",
+    "PinnedWebsiteHTTPFetcher", "WebsiteFetchError", "WebsiteFetchResponse", "resolve_public_host",
 ]

@@ -327,6 +327,8 @@ def build_governed_routed_model_executor(
 ) -> RoutedLLMRoleExecutor:
     """Compose TIA with PlatformRuntime.with_foundation's usage guard."""
     usage_guard = getattr(platform_runtime, "usage_guard", None)
+    if getattr(platform_runtime, "foundation_usage_approval_bound", False) is not True:
+        raise ValueError("PlatformRuntime must be composed through PlatformRuntime.with_foundation")
     if usage_guard is None or not callable(getattr(usage_guard, "is_policy_approved", None)):
         raise ValueError("a Foundation-backed PlatformRuntime usage guard is required")
     return RoutedLLMRoleExecutor(

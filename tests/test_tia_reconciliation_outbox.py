@@ -139,6 +139,62 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         )
         connection.close()
 
+    def test_foundation_append_failure_keeps_settled_usage_event_pending(self):
+        connection = sqlite3.connect(":memory:")
+        guard = SQLiteProviderUsageGuard(connection)
+        now = datetime.now(timezone.utc)
+        guard.add_policy(ProviderUsagePolicy(
+            policy_id="POLICY-3", business_id="BUS-TIA", provider_id="search",
+            service_id="company-search", window_start=now - timedelta(minutes=1),
+            window_end=now + timedelta(minutes=5), unit_limit=10,
+            spend_limit=Decimal("0"), currency="USD",
+        ))
+        guard.reserve(
+            policy_id="POLICY-3", business_id="BUS-TIA", idempotency_key="attempt-3",
+            units=1, reserved_cost=Decimal("0"), currency="USD", occurred_at=now,
+            reservation_id="reservation-3", reject_existing=True,
+        )
+        event = {
+            "event_id": "provider-usage-settled:reservation-3",
+            "group_id": "GRP-001", "company_id": "COMP-TIA", "business_id": "BUS-TIA",
+            "actor_id": "tia.agent.discovery", "task_id": "TASK-3",
+            "correlation_id": "corr-3", "provider_id": "search",
+            "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
+            "idempotency_key": "attempt-3", "payload_digest": "c" * 64,
+            "provider_request_id": "request-3", "provider_receipt_ref": "receipt-3",
+            "outcome": "usage_settled",
+        }
+        guard.settle(
+            "reservation-3", business_id="BUS-TIA", actual_units=1,
+            actual_cost=Decimal("0"), settled_at=now, audit_event=event,
+        )
+        class FailsOnce:
+            def __init__(self):
+                self.inner = InMemoryRegistryRepository()
+                self.fail = True
+            def append_audit(self, audit_event):
+                if self.fail:
+                    self.fail = False
+                    raise RuntimeError("Foundation temporarily unavailable")
+                self.inner.append_audit(audit_event)
+            def list_audit_events(self, **filters):
+                return self.inner.list_audit_events(**filters)
+        foundation = FailsOnce()
+        relay = ReconciliationOutboxRelay(
+            outbox_store=MemoryOutbox(), foundation_repository=foundation,
+        )
+        with self.assertRaisesRegex(RuntimeError, "not confirmed"):
+            relay.relay_provider_usage_pending(usage_outbox_store=guard)
+        self.assertEqual(
+            guard.get_reservation("reservation-3", business_id="BUS-TIA").status.value,
+            "SETTLED",
+        )
+        self.assertEqual(len(guard.pending_provider_usage_audit_outbox()), 1)
+        self.assertEqual(relay.relay_provider_usage_pending(usage_outbox_store=guard), 1)
+        self.assertEqual(len(foundation.inner.audit_events), 1)
+        self.assertEqual(guard.pending_provider_usage_audit_outbox(), ())
+        connection.close()
+
     def test_invalid_settlement_audit_event_rolls_back_usage_settlement(self):
         connection = sqlite3.connect(":memory:")
         guard = SQLiteProviderUsageGuard(connection)

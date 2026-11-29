@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import sqlite3
+from dataclasses import replace
 from datetime import datetime, timezone
 from decimal import Decimal
 
@@ -218,6 +219,9 @@ class SQLiteTIAReconciliationStore:
                 stored["group_id"], stored["company_id"], stored["business_id"]
             ) != (case.scope.group_id, case.scope.company_id, case.scope.business_id):
                 raise ReconciliationNotFound(case.case_id)
+            stored_case = self._case_from_row(stored)
+            if replace(case, status=stored_case.status) != stored_case:
+                raise ReconciliationStoreConflict("caller case differs from immutable stored attempt binding")
             if stored["status"] != "OPEN":
                 if (
                     stored["status"] == target_case.value

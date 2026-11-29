@@ -44,5 +44,6 @@ jobs:
           python -m unittest -v \
             tests.test_tia_provider_registry \
             tests.test_tia_website_url_policy \
+            tests.test_tia_pinned_website_http \
             tests.test_tia_discovery \
             tests.test_tia_website_intelligence

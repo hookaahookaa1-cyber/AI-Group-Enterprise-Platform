@@ -72,6 +72,12 @@ class TIAAgentTaskWorker:
         claim_time = now or self.clock()
         if self.alternate_candidate_resolver is not None:
             for expired in self.store.list_expired_leases(now=claim_time):
+                if (
+                    expired.task.execution_policy is not None
+                    and expired.task.execution_policy.effect_class == AgentEffectClass.EXTERNAL_NON_IDEMPOTENT
+                ):
+                    self.store.mark_expired_needs_review(expired.task.task_id, now=claim_time)
+                    continue
                 try:
                     candidate = self.alternate_candidate_resolver(expired.task, expired.worker_id)
                     if candidate is not None:

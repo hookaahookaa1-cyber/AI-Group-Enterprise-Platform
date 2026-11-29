@@ -246,8 +246,8 @@ def propose_venture_task_package_binding(
         raise VentureTaskBindingError("A VentureTaskCatalogReadinessReport is required")
     if not isinstance(department_catalog, DepartmentCapabilityCatalog):
         raise VentureTaskBindingError("An authoritative department catalog is required")
-    if package_resolver is None:
-        raise VentureTaskBindingError("An authoritative package snapshot resolver is required")
+    if package_resolver is None or getattr(package_resolver, "catalog", None) is not department_catalog:
+        raise VentureTaskBindingError("Package resolver must be bound to the exact supplied department catalog")
     if (
         preview.plan_id != plan.plan_id
         or preview.venture_brief_id != plan.venture_brief_id
@@ -393,8 +393,12 @@ def review_venture_task_package_binding(
     """
     if not isinstance(proposal, VentureTaskPackageBindingProposal):
         raise VentureTaskBindingError("A binding proposal is required")
-    if not isinstance(department_catalog, DepartmentCapabilityCatalog) or package_resolver is None:
-        raise VentureTaskBindingError("Current department catalog and package resolver are required")
+    if (
+        not isinstance(department_catalog, DepartmentCapabilityCatalog)
+        or package_resolver is None
+        or getattr(package_resolver, "catalog", None) is not department_catalog
+    ):
+        raise VentureTaskBindingError("Current department catalog and its bound package resolver are required")
     if not isinstance(approved, bool):
         raise VentureTaskBindingError("Review outcome must be an explicit boolean")
     reviewer = _required_text(reviewer_principal_id, "reviewer_principal_id")

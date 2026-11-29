@@ -265,3 +265,18 @@ class SQLiteToolEffectJournal:
             )
             for row in rows
         )
+
+
+class CompositeToolAuditSink:
+    """Write to the durable effect journal and any additional audit sink."""
+
+    def __init__(self, *sinks) -> None:
+        if not sinks or any(sink is None or not callable(getattr(sink, "record_attempt", None)) for sink in sinks):
+            raise ValueError("at least one valid tool audit sink is required")
+        self.sinks = tuple(sinks)
+
+    async def record_attempt(self, **event) -> None:
+        # Preserve order: the durable local journal is written before optional
+        # external audit anchors. Any failure is fail-closed by ToolBroker.
+        for sink in self.sinks:
+            await sink.record_attempt(**event)

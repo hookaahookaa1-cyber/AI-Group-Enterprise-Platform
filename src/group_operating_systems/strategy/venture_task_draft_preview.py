@@ -11,7 +11,6 @@ from group_foundation.models import Scope
 from group_operating_systems.strategy.venture_evaluation import (
     VentureEvaluationError,
     VentureEvaluationPlan,
-    VentureWorkPackage,
 )
 
 
@@ -78,12 +77,17 @@ class VentureTaskDraftPreviewSet:
     dispatch_authorized: bool = False
 
     def __post_init__(self) -> None:
-        if not self.plan_id.strip() or not self.venture_brief_id.strip():
+        if (
+            not isinstance(self.plan_id, str) or not self.plan_id.strip()
+            or not isinstance(self.venture_brief_id, str) or not self.venture_brief_id.strip()
+        ):
             raise VentureEvaluationError("Plan and venture brief references are required")
         if not isinstance(self.scope, Scope):
             raise VentureEvaluationError("A Foundation scope is required")
         if not isinstance(self.proposals, tuple) or not self.proposals:
             raise VentureEvaluationError("At least one work-package preview is required")
+        if any(not isinstance(item, VentureTaskDraftPreview) for item in self.proposals):
+            raise VentureEvaluationError("Every proposal must be a VentureTaskDraftPreview")
         if any(item.plan_id != self.plan_id for item in self.proposals):
             raise VentureEvaluationError("All proposals must belong to the same evaluation plan")
         if any(item.venture_brief_id != self.venture_brief_id for item in self.proposals):
@@ -110,7 +114,9 @@ def build_venture_task_draft_preview(
     if plan.status != "draft" or plan.dispatch_authorized:
         raise VentureEvaluationError("Only non-dispatchable draft evaluation plans can be previewed")
 
-    package_refs = {item.package_id: f"{plan.plan_id}:{item.package_id}" for item in plan.work_packages}
+    package_refs = {
+        item.package_id: f"{plan.plan_id}:{item.package_id}" for item in plan.work_packages
+    }
     proposals = tuple(
         VentureTaskDraftPreview(
             proposal_ref=package_refs[package.package_id],
@@ -122,7 +128,9 @@ def build_venture_task_draft_preview(
             objective=package.purpose,
             deliverable_contracts=package.deliverable_contracts,
             evidence_requirements=package.evidence_requirements,
-            depends_on_proposal_refs=tuple(package_refs[item] for item in package.depends_on),
+            depends_on_proposal_refs=tuple(
+                package_refs[item] for item in package.depends_on
+            ),
             source_work_package_id=package.package_id,
         )
         for package in plan.work_packages

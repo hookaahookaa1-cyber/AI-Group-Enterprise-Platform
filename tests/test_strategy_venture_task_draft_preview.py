@@ -12,8 +12,6 @@ from group_operating_systems.strategy.venture_intake import (
     VentureIntakeStatus,
 )
 from group_operating_systems.strategy.venture_task_draft_preview import (
-    VentureTaskDraftPreview,
-    VentureTaskDraftPreviewSet,
     build_venture_task_draft_preview,
 )
 
@@ -58,9 +56,10 @@ class VentureTaskDraftPreviewTests(unittest.TestCase):
             proposals["D06-WORK"].depends_on_proposal_refs,
             ("VEP-PREVIEW:D03-WORK",),
         )
-        self.assertIn("D07-INTAKE", {
-            ref.split(":", 1)[1] for ref in proposals["D03-WORK"].depends_on_proposal_refs
-        })
+        self.assertEqual(
+            proposals["D03-WORK"].depends_on_proposal_refs,
+            ("VEP-PREVIEW:D07-INTAKE",),
+        )
 
     def test_all_dependencies_resolve_inside_preview(self):
         preview = build_venture_task_draft_preview(self.plan)

@@ -175,6 +175,9 @@ class FoundationProviderUsageOverrunApprovalVerifier:
 
             if not isinstance(expected, ProviderUsageOverrunApproval):
                 return False
+            refresh = getattr(self._repository, "refresh", None)
+            if callable(refresh):
+                refresh()
             artifact = self._repository.provider_usage_overrun_approvals.get(artifact_id)
             if artifact is None or artifact != expected:
                 return False

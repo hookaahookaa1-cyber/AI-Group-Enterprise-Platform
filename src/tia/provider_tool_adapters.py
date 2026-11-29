@@ -10,22 +10,16 @@ import asyncio
 from decimal import Decimal
 from typing import Mapping
 
-from tia.companies.models import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
-from tia.discovery.models import CandidateSeed
-from tia.discovery.ports import DiscoveryAdapter
+from typing import TYPE_CHECKING
+
 from tia.provider_registry import (
     ProviderKind, ProviderRegistration, TIAProviderRegistry,
 )
-from tia.requests.models import (
-    BuyerMode, ProductRequirements, RequestCompleteness, TradeRequest,
-    TradeRequestStatus,
-)
-from tia.website_intelligence.models import (
-    ExtractedWebsiteFact, WebsiteInspectionResult,
-)
-from tia.website_intelligence.ports import WebsiteInspectionAdapter
 
-from tia.agents.tool_broker import ToolAdapter, ToolCallResult, ToolEffect, ToolSpec
+if TYPE_CHECKING:
+    from tia.companies.models import CounterpartyProfile
+    from tia.requests.models import TradeRequest
+    from tia.agents.tool_broker import ToolAdapter
 
 
 class GovernedProviderAdapterError(RuntimeError):
@@ -47,6 +41,8 @@ def build_provider_tool_bindings(
     Registration does not imply readiness: ToolBroker may contain disabled or
     unready bindings, but execution services resolve readiness before invoking.
     """
+    from tia.agents.tool_broker import ToolEffect, ToolSpec
+
     specs: list[ToolSpec] = []
     adapters: dict[str, ToolAdapter] = {}
     for registration in registry.list_registrations():
@@ -84,6 +80,10 @@ def build_provider_tool_bindings(
 
 
 def _request_from_payload(payload: Mapping[str, object], scope) -> TradeRequest:
+    from tia.requests.models import (
+        BuyerMode, ProductRequirements, RequestCompleteness, TradeRequest,
+        TradeRequestStatus,
+    )
     try:
         product_data = payload["product"]
         completeness_data = payload.get("completeness", {})
@@ -152,6 +152,7 @@ def serialize_trade_request(request: TradeRequest) -> dict[str, object]:
 
 
 def _counterparty_from_payload(payload: Mapping[str, object], scope) -> CounterpartyProfile:
+    from tia.companies.models import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
     try:
         return CounterpartyProfile(
             counterparty_id=str(payload["counterparty_id"]), scope=scope,
@@ -196,6 +197,8 @@ class _DiscoveryToolAdapter:
         self.registration, self.spec = registration, spec
 
     async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
+        from tia.discovery.models import CandidateSeed
+        from tia.agents.tool_broker import ToolCallResult
         _assert_provider_eligible(self.registration, "company_search")
         request = _request_from_payload(payload, scope)
         seeds = await asyncio.to_thread(lambda: tuple(self.registration.adapter.discover(request)))
@@ -221,6 +224,8 @@ class _WebsiteInspectionToolAdapter:
         self.registration, self.spec = registration, spec
 
     async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
+        from tia.website_intelligence.models import WebsiteInspectionResult
+        from tia.agents.tool_broker import ToolCallResult
         _assert_provider_eligible(self.registration, "public_website_inspection")
         counterparty = _counterparty_from_payload(payload, scope)
         result = await asyncio.to_thread(

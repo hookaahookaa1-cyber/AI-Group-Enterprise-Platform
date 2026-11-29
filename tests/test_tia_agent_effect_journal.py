@@ -4,17 +4,24 @@ import unittest
 from group_foundation.models import Scope
 from tia.agents.effect_journal import (
     SQLiteToolEffectJournal,
-    ToolEffectReconciliationRequired,
+    ToolEffectJournalError, ToolEffectReconciliationRequired,
 )
 from tia.agents.runtime import build_tia_agent_runtime
 from tia.agents.task_store import SQLiteAgentTaskStore
 from tia.agents.tool_broker import ToolRegistry
 
 
+class _AllowReconciliation:
+    def authorize_reconciliation(self, **decision):
+        return bool(decision.get("actor_ref") and decision.get("evidence_ref"))
+
+
 class SQLiteToolEffectJournalTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
-        self.journal = SQLiteToolEffectJournal(self.db)
+        self.journal = SQLiteToolEffectJournal(
+            self.db, resolution_authorizer=_AllowReconciliation(),
+        )
         self.scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA")
         self.common = dict(
             task_id="TASK-1", correlation_id="CORR-1", scope=self.scope,
@@ -50,6 +57,17 @@ class SQLiteToolEffectJournalTests(unittest.IsolatedAsyncioTestCase):
         # Reconciliation is a terminal record, not permission to replay the same key.
         with self.assertRaises(ToolEffectReconciliationRequired):
             await self.journal.record_attempt(**self.common, outcome="started")
+
+    async def test_reconciliation_is_denied_without_foundation_authorizer(self):
+        await self.journal.record_attempt(**self.common, outcome="started")
+        unconfigured = SQLiteToolEffectJournal(self.db)
+        with self.assertRaises(ToolEffectJournalError):
+            unconfigured.resolve(
+                task_id="TASK-1", tool_id="tia.tool.send_rfq",
+                idempotency_key="send:RFQ-1", expected_state="STARTED",
+                resolution="confirmed_not_applied", actor_ref="owner:review",
+                evidence_ref="evidence:provider-checked",
+            )
 
     async def test_completed_effect_cannot_be_replayed_with_same_key(self):
         await self.journal.record_attempt(**self.common, outcome="started")

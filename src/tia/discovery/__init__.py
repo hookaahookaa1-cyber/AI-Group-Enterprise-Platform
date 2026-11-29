@@ -3,6 +3,7 @@
 from .ingestion import DiscoveryIngestionError, DiscoveryIngestionService, DiscoveryRunResult
 from .models import CandidateSeed, DiscoveryCandidate, DiscoveryCandidateStatus
 from .ports import DiscoveryAdapter
+from tia.provider_registry import ProviderContract, ProviderKind, ProviderRegistration, ProviderRegistryError, TIAProviderRegistry
 from .sqlite_repository import (
     DiscoveryCandidateDuplicate,
     SQLiteDiscoveryRepository,

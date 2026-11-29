@@ -332,10 +332,24 @@ class SQLiteAgentTaskStore:
             for row in expired:
                 task = _decode_task(row["task_json"])
                 if task.execution_policy is not None:
+                    if task.execution_policy.effect_class == AgentEffectClass.EXTERNAL_NON_IDEMPOTENT:
+                        self.db.execute(
+                            """UPDATE tia_agent_tasks SET state=?,claim_token=NULL,lease_expires_at=NULL,
+                            last_error='EXTERNAL_EFFECT_RECONCILIATION_REQUIRED',updated_at=?
+                            WHERE task_id=? AND state=? AND fencing_generation=?""",
+                            (StoredTaskState.RECONCILIATION_REQUIRED.value, instant_text,
+                             row["task_id"], StoredTaskState.IN_PROGRESS.value, row["fencing_generation"]),
+                        )
+                        self.db.execute(
+                            """UPDATE tia_agent_task_attempts SET state=?,finished_at=?,
+                            failure_code='EXTERNAL_EFFECT_RECONCILIATION_REQUIRED'
+                            WHERE task_id=? AND fencing_generation=? AND state='IN_PROGRESS'""",
+                            (StoredTaskState.RECONCILIATION_REQUIRED.value, instant_text,
+                             row["task_id"], row["fencing_generation"]),
+                        )
+                        continue
                     current_worker = row["selected_worker_id"] or task.execution_policy.primary_worker_id
                     if worker_id is None or worker_id != current_worker:
-                        continue
-                    if task.execution_policy.effect_class == AgentEffectClass.EXTERNAL_NON_IDEMPOTENT:
                         continue
                     retry_exhausted = (
                         row["same_worker_retry_count"] >= task.execution_policy.max_same_worker_retries

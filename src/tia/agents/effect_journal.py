@@ -9,8 +9,18 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import sqlite3
+from typing import Protocol
 
 from group_foundation.models import Scope
+
+
+class ToolEffectReconciliationAuthorizer(Protocol):
+    def authorize_reconciliation(
+        self, *, actor_ref: str, business_id: str, task_id: str,
+        tool_id: str, idempotency_key: str, resolution: str, evidence_ref: str,
+    ) -> bool:
+        """Verify the actor's current Foundation authority for this exact resolution."""
+        ...
 
 
 class ToolEffectJournalError(RuntimeError):
@@ -50,11 +60,15 @@ class SQLiteToolEffectJournal:
     credentials, secrets, or adapter output.
     """
 
-    def __init__(self, connection: sqlite3.Connection) -> None:
+    def __init__(
+        self, connection: sqlite3.Connection, *,
+        resolution_authorizer: ToolEffectReconciliationAuthorizer | None = None,
+    ) -> None:
         if connection is None:
             raise ValueError("a SQLite connection is required")
         self.db = connection
         self.db.row_factory = sqlite3.Row
+        self.resolution_authorizer = resolution_authorizer
         self.db.execute("""
             CREATE TABLE IF NOT EXISTS tia_tool_effect_operations (
                 task_id TEXT NOT NULL,
@@ -190,6 +204,18 @@ class SQLiteToolEffectJournal:
         for name, value in (("actor_ref", actor_ref), ("evidence_ref", evidence_ref)):
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
+        if self.resolution_authorizer is None:
+            raise ToolEffectJournalError("A Foundation-backed reconciliation authorizer is required")
+        existing = self.get(task_id, tool_id, idempotency_key)
+        if existing is None or existing.state != expected_state:
+            raise ToolEffectReconciliationRequired("Operation state changed or is not awaiting reconciliation")
+        authorized = self.resolution_authorizer.authorize_reconciliation(
+            actor_ref=actor_ref, business_id=existing.business_id, task_id=task_id,
+            tool_id=tool_id, idempotency_key=idempotency_key,
+            resolution=resolution, evidence_ref=evidence_ref,
+        )
+        if authorized is not True:
+            raise ToolEffectJournalError("Foundation denied this effect reconciliation decision")
         instant = _now_text()
         key = (task_id, tool_id, idempotency_key)
         final_state = "RECONCILED_APPLIED" if resolution == "confirmed_applied" else "RECONCILED_NOT_APPLIED"

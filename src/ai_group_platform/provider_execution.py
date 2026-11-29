@@ -197,6 +197,7 @@ class GovernedProviderExecutor:
                 pass
             raise ProviderOperationFailed(reservation.reservation_id) from exc
 
+        receipt: ProviderUsageReceipt | None = None
         try:
             extracted = usage_receipt(result)
             receipt = await extracted if inspect.isawaitable(extracted) else extracted

@@ -12,7 +12,8 @@
 `ModelAdapterRegistration` binds a provider ID and adapter contract version to:
 - one injected `ModelAdapter`;
 - an explicit list of supported model IDs;
-- an explicit capability list, currently requiring `structured_output`.
+- an explicit capability list, currently requiring `structured_output`;
+- an injected readiness check. Registration alone is not treated as proof that a provider is healthy or ready.
 
 `ModelProviderAdapterRegistry` rejects duplicate provider/version keys, missing adapters, unsupported models, and adapters that do not declare the required capability. It is an immutable registry snapshot; configuration replacement creates a new validated snapshot with `with_registration`.
 
@@ -27,7 +28,7 @@
 6. rejects a response whose provider or model identity differs from the selected target;
 7. records target ID, route position, adapter provider ID and contract version in task usage metadata.
 
-The task contract, role prompt, and business logic remain provider-neutral. Changing the route to another compatible target changes which registered adapter receives the request.
+The task contract, role prompt, and business logic remain provider-neutral. Changing the route to another compatible and ready target changes which registered adapter receives the request. Adapters without a positive readiness signal are excluded; readiness-check errors fail closed.
 
 ### Paid-use safety boundary
 

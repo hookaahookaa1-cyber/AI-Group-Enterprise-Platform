@@ -227,7 +227,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeDiscoveryProvider(fail=True)
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
-        broker, _, _ = broker_for(registry)
+        broker, _, store = broker_for(registry)
         service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
         ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
         call = lambda: asyncio.run(service.run_with_provider(
@@ -250,7 +250,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeWebsiteProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-browser", provider, "public_website_inspection")
-        broker, audit = broker_for(registry)
+        broker, audit, _ = broker_for(registry)
         connection = sqlite3.connect(":memory:")
         service = WebsiteInspectionService(SQLiteTIAEvidenceRepository(connection))
         ctx = context(
@@ -317,7 +317,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeDiscoveryProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
-        broker, _ = broker_for(registry)
+        broker, _, _ = broker_for(registry)
         service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
         ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
         with self.assertRaisesRegex(ValueError, "Only public trade-request"):

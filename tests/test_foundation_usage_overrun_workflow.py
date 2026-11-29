@@ -12,6 +12,7 @@ from group_foundation.usage_overrun_approval import (
     ProviderUsageOverrunApproval,
     UsageOverrunApprovalState,
     USAGE_OVERRUN_APPROVAL_ACTION,
+    FoundationProviderUsageOverrunApprovalVerifier,
 )
 
 
@@ -103,6 +104,14 @@ class FoundationUsageOverrunWorkflowTests(unittest.TestCase):
         active = self.repository.provider_usage_overrun_approvals[artifact.artifact_id]
         self.assertEqual(UsageOverrunApprovalState.APPROVED, active.state)
         self.assertTrue(active.is_usable())
+        verifier = FoundationProviderUsageOverrunApprovalVerifier(
+            self.repository, owner_id="OWNER",
+        )
+        self.assertTrue(verifier.verify(artifact.artifact_id, expected=active))
+        self.assertFalse(verifier.verify(
+            artifact.artifact_id,
+            expected=replace(active, actual_cost="1.99"),
+        ))
 
         with self.assertRaises(AccessDeniedError):
             self.app.revoke_provider_usage_overrun_approval(
@@ -113,6 +122,7 @@ class FoundationUsageOverrunWorkflowTests(unittest.TestCase):
         )
         self.assertEqual(UsageOverrunApprovalState.REVOKED, revoked.state)
         self.assertFalse(revoked.is_usable())
+        self.assertFalse(verifier.verify(artifact.artifact_id, expected=revoked))
 
         self.repository.close()
         self.repository = SQLiteRegistryRepository(self.db_path)

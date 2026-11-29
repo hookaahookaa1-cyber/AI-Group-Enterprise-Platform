@@ -1,5 +1,7 @@
 import tempfile
 import unittest
+from datetime import datetime, timezone
+from dataclasses import FrozenInstanceError
 from pathlib import Path
 from dataclasses import replace
 from unittest.mock import patch
@@ -156,6 +158,43 @@ class FoundationUsageOverrunWorkflowTests(unittest.TestCase):
             UsageOverrunApprovalState.PENDING,
             self.repository.provider_usage_overrun_approvals[artifact.artifact_id].state,
         )
+
+    def test_artifact_rejects_invalid_units_and_preserves_immutability(self):
+        item = self._artifact()
+        with self.assertRaises(FrozenInstanceError):
+            item.approved_max_cost = "100.00"
+        for invalid in (True, 0, -1, 1.5):
+            with self.subTest(invalid=invalid):
+                with self.assertRaises(ValueError):
+                    replace(item, reserved_units=invalid)
+
+    def test_artifact_money_currency_digest_and_expiry_are_strict(self):
+        item = self._artifact()
+        with self.assertRaises(ValueError):
+            replace(item, actual_cost="NaN")
+        with self.assertRaises(ValueError):
+            replace(item, currency="usd")
+        with self.assertRaises(ValueError):
+            replace(item, receipt_digest="bad")
+        expired = replace(item, expires_at="2026-01-02T00:00:00Z")
+        self.assertFalse(expired.is_usable(now=datetime(2026, 1, 3, tzinfo=timezone.utc)))
+
+    def test_stale_sqlite_approval_transition_is_rejected(self):
+        pending = self._artifact()
+        request, artifact = self.app.create_provider_usage_overrun_approval_request(
+            request_id="APR-OVERRUN-1", artifact=pending,
+            requester_id="E-REQUESTER", preparer_id="E-PREPARER",
+        )
+        stale = SQLiteRegistryRepository(self.db_path)
+        current = replace(artifact, state=UsageOverrunApprovalState.APPROVED)
+        self.repository.update_provider_usage_overrun_approval(current)
+        with self.assertRaises(InvalidRecordError):
+            stale.update_provider_usage_overrun_approval(current)
+        self.assertEqual(
+            UsageOverrunApprovalState.APPROVED,
+            stale.provider_usage_overrun_approvals[artifact.artifact_id].state,
+        )
+        stale.close()
 
     def test_wrong_business_hierarchy_is_rejected(self):
         with self.assertRaises(InvalidRecordError):

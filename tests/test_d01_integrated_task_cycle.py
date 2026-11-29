@@ -135,8 +135,8 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
         self.foundation_registry.add_company(Company("COMP-001", "GROUP-001", "Operating Company"))
         self.foundation_registry.add_business(Business("BUS-001", "GROUP-001", "COMP-001", "Operations"))
         for employee_id, label, role_id, principal_type in (
-            ("EMP-HUMAN", "Synthetic human", "ROLE-HUMAN-D01", "human"),
-            ("EMP-AGENT", "Synthetic AI agent", "ROLE-AGENT-D01", "virtual_agent"),
+            ("EMP-HUMAN", "Synthetic human", "group.human.operations_coordinator", "human"),
+            ("EMP-AGENT", "Synthetic AI agent", "group.agent.operations", "virtual_agent"),
         ):
             self.foundation_registry.add_employee(Employee(employee_id, label))
             self.foundation_registry.add_role(JobRole(role_id, label, "D01"))
@@ -155,7 +155,7 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
             foundation_verifier=self.foundation_assignment_verifier,
             employee_id_resolver=lambda ref: self.synthetic_human_assignees.profiles.get(ref, (None, ""))[1],
             allowed_role_ids_resolver=lambda ref, package: (
-                ("ROLE-HUMAN-D01",) if ref == "principal:human" else ()
+                ("group.human.operations_coordinator",) if ref == "principal:human" else ()
             ),
         )
         self.agent_assignee_verifier = FoundationGatedWorkforceAssigneeVerifier(
@@ -163,7 +163,7 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
             foundation_verifier=self.foundation_assignment_verifier,
             employee_id_resolver=lambda ref: self.synthetic_agent_assignees.profiles.get(ref, (None, ""))[1],
             allowed_role_ids_resolver=lambda ref, package: (
-                ("ROLE-AGENT-D01",) if ref == "principal:agent" else ()
+                ("group.agent.operations",) if ref == "principal:agent" else ()
             ),
         )
         self.assignees = CompositeWorkforceAssigneeVerifier(

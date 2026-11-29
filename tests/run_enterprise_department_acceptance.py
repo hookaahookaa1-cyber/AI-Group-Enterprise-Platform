@@ -92,6 +92,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_architecture_boundaries",
     "tests.test_approval_workflow",
     "tests.test_catalog_approval_policy",
+    "tests.test_catalog_approval_application",
     "tests.test_audit_history",
     "tests.test_foundation",
     "tests.test_jurisdiction_context",

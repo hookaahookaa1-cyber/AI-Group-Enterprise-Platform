@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
 from types import MappingProxyType
 from typing import Mapping, Protocol
 
@@ -92,6 +93,47 @@ class ModelRequest:
 
 
 @dataclass(frozen=True, slots=True)
+class ModelUsageReceipt:
+    """Typed usage evidence emitted by the selected provider adapter.
+
+    Free-form ModelResponse.usage_metadata is diagnostic attribution only and
+    must never be used for quota/spend settlement.
+    """
+
+    provider_id: str
+    model_id: str
+    provider_request_id: str
+    input_tokens: int
+    output_tokens: int
+    actual_cost: Decimal
+    currency: str
+    receipt_reference: str
+    issued_at: datetime
+
+    def __post_init__(self) -> None:
+        for name in ("provider_id", "model_id", "provider_request_id", "receipt_reference"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip() or len(value) > 256:
+                raise ValueError(f"{name} must be non-empty text <=256 characters")
+        for name in ("input_tokens", "output_tokens"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"{name} must be a non-negative integer")
+        if not isinstance(self.currency, str) or len(self.currency) != 3 or not self.currency.isalpha() or self.currency.upper() != self.currency:
+            raise ValueError("currency must be a three-letter uppercase code")
+        try:
+            cost = self.actual_cost if isinstance(self.actual_cost, Decimal) else Decimal(str(self.actual_cost))
+        except (InvalidOperation, TypeError, ValueError) as exc:
+            raise ValueError("actual_cost must be a valid Decimal") from exc
+        if isinstance(self.actual_cost, bool) or not cost.is_finite() or cost < 0:
+            raise ValueError("actual_cost must be finite and non-negative")
+        if not isinstance(self.issued_at, datetime) or self.issued_at.tzinfo is None or self.issued_at.utcoffset() is None:
+            raise ValueError("issued_at must be timezone-aware")
+        object.__setattr__(self, "actual_cost", cost)
+        object.__setattr__(self, "issued_at", self.issued_at.astimezone(timezone.utc))
+
+
+@dataclass(frozen=True, slots=True)
 class ModelResponse:
     provider_id: str
     model_id: str
@@ -102,6 +144,7 @@ class ModelResponse:
     latency_ms: int
     usage_metadata: Mapping[str, object]
     warnings: tuple[str, ...] = ()
+    usage_receipt: ModelUsageReceipt | None = None
 
     def __post_init__(self) -> None:
         if not self.provider_id.strip() or not self.model_id.strip() or not self.finish_reason.strip():
@@ -109,6 +152,14 @@ class ModelResponse:
         for name, value in (("input_tokens", self.input_tokens), ("output_tokens", self.output_tokens), ("latency_ms", self.latency_ms)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
                 raise ValueError(f"{name} must be a non-negative integer")
+        if self.usage_receipt is not None:
+            if not isinstance(self.usage_receipt, ModelUsageReceipt):
+                raise ValueError("usage_receipt must be a ModelUsageReceipt")
+            receipt = self.usage_receipt
+            if receipt.provider_id != self.provider_id or receipt.model_id != self.model_id:
+                raise ValueError("usage receipt provider/model identity must match the model response")
+            if receipt.input_tokens != self.input_tokens or receipt.output_tokens != self.output_tokens:
+                raise ValueError("usage receipt token counts must match the model response")
         output = dict(self.output_payload)
         usage = dict(self.usage_metadata)
         json.dumps(output, allow_nan=False)

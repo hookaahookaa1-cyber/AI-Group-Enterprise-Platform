@@ -62,7 +62,7 @@ class Audit:
 
 class VentureIntakeApiTests(unittest.TestCase):
     def setUp(self):
-        self.db = sqlite3.connect(":memory:")
+        self.db = sqlite3.connect(":memory:", check_same_thread=False)
         self.foundation = FakeFoundation()
         self.audit = Audit()
         self.service = VentureIntakeApplicationService(

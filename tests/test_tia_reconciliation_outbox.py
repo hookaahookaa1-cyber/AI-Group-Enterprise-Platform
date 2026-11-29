@@ -4,6 +4,12 @@ import unittest
 from group_foundation.errors import DuplicateRecordError
 from group_foundation.repository import InMemoryRegistryRepository
 from tia.agents.reconciliation_outbox import ReconciliationOutboxRelay
+from ai_group_platform.usage import (
+    ProviderUsagePolicy, SQLiteProviderUsageGuard,
+)
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+import sqlite3
 
 
 class MemoryOutbox:
@@ -71,6 +77,94 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(relay.relay_pending(), 1)
         self.assertEqual(len(foundation.audit_events), 1)
         self.assertEqual(outbox.pending_audit_outbox(), ())
+
+    def test_settlement_and_usage_audit_outbox_are_atomic_and_relayable(self):
+        connection = sqlite3.connect(":memory:")
+        guard = SQLiteProviderUsageGuard(connection)
+        now = datetime.now(timezone.utc)
+        guard.add_policy(ProviderUsagePolicy(
+            policy_id="POLICY-1", business_id="BUS-TIA", provider_id="search",
+            service_id="company-search", window_start=now - timedelta(minutes=1),
+            window_end=now + timedelta(minutes=5), unit_limit=10,
+            spend_limit=Decimal("0"), currency="USD",
+        ))
+        guard.reserve(
+            policy_id="POLICY-1", business_id="BUS-TIA", idempotency_key="attempt-1",
+            units=1, reserved_cost=Decimal("0"), currency="USD", occurred_at=now,
+            reservation_id="reservation-1", reject_existing=True,
+        )
+        audit_event = {
+            "event_id": "provider-usage-settled:reservation-1",
+            "group_id": "GRP-001", "company_id": "COMP-TIA", "business_id": "BUS-TIA",
+            "actor_id": "tia.agent.discovery", "task_id": "TASK-1",
+            "correlation_id": "corr-1", "provider_id": "search",
+            "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
+            "idempotency_key": "attempt-1", "payload_digest": "b" * 64,
+            "provider_request_id": "request-1", "provider_receipt_ref": "receipt-1",
+            "outcome": "usage_settled",
+        }
+        settlement = guard.settle(
+            "reservation-1", business_id="BUS-TIA", actual_units=1,
+            actual_cost=Decimal("0"), settled_at=now, audit_event=audit_event,
+        )
+        self.assertEqual(settlement.status.value, "SETTLED")
+        self.assertEqual(len(guard.pending_provider_usage_audit_outbox()), 1)
+
+        foundation = InMemoryRegistryRepository()
+        relay = ReconciliationOutboxRelay(
+            outbox_store=MemoryOutbox(), foundation_repository=foundation,
+        )
+        class FailAckStore:
+            def __init__(self, wrapped):
+                self.wrapped = wrapped
+                self.fail = True
+            def pending_provider_usage_audit_outbox(self, *, limit=100):
+                return self.wrapped.pending_provider_usage_audit_outbox(limit=limit)
+            def acknowledge_provider_usage_audit_outbox(self, event_id):
+                if self.fail:
+                    self.fail = False
+                    raise RuntimeError("ack interruption")
+                self.wrapped.acknowledge_provider_usage_audit_outbox(event_id)
+        retry_store = FailAckStore(guard)
+        with self.assertRaisesRegex(RuntimeError, "ack interruption"):
+            relay.relay_provider_usage_pending(usage_outbox_store=retry_store)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(len(retry_store.pending_provider_usage_audit_outbox()), 1)
+        self.assertEqual(relay.relay_provider_usage_pending(usage_outbox_store=retry_store), 1)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(retry_store.pending_provider_usage_audit_outbox(), ())
+        self.assertEqual(
+            guard.get_reservation("reservation-1", business_id="BUS-TIA").status.value,
+            "SETTLED",
+        )
+        connection.close()
+
+    def test_invalid_settlement_audit_event_rolls_back_usage_settlement(self):
+        connection = sqlite3.connect(":memory:")
+        guard = SQLiteProviderUsageGuard(connection)
+        now = datetime.now(timezone.utc)
+        guard.add_policy(ProviderUsagePolicy(
+            policy_id="POLICY-2", business_id="BUS-TIA", provider_id="search",
+            service_id="company-search", window_start=now - timedelta(minutes=1),
+            window_end=now + timedelta(minutes=5), unit_limit=10,
+            spend_limit=Decimal("0"), currency="USD",
+        ))
+        guard.reserve(
+            policy_id="POLICY-2", business_id="BUS-TIA", idempotency_key="attempt-2",
+            units=1, reserved_cost=Decimal("0"), currency="USD", occurred_at=now,
+            reservation_id="reservation-2", reject_existing=True,
+        )
+        with self.assertRaisesRegex(ValueError, "missing required immutable metadata"):
+            guard.settle(
+                "reservation-2", business_id="BUS-TIA", actual_units=1,
+                actual_cost=Decimal("0"), settled_at=now, audit_event={"event_id": "bad"},
+            )
+        self.assertEqual(
+            guard.get_reservation("reservation-2", business_id="BUS-TIA").status.value,
+            "RESERVED",
+        )
+        self.assertEqual(guard.pending_provider_usage_audit_outbox(), ())
+        connection.close()
 
     def test_conflicting_existing_event_is_not_acknowledged(self):
         outbox = MemoryOutbox()

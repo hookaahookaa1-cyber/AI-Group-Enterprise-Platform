@@ -149,3 +149,93 @@ class ProviderUsageOverrunApproval:
         for field, value in expected.items():
             if not hasattr(self, field) or getattr(self, field) != value:
                 raise ValueError(f"usage-overrun approval binding mismatch: {field}")
+
+
+class FoundationProviderUsageOverrunApprovalVerifier:
+    """Re-read and verify the exact Owner-approved overrun artifact at use time.
+
+    TIA must supply the expected artifact reconstructed from its trusted
+    reconciliation, invocation, reservation and provider-receipt records.
+    Any missing, stale, mismatched or unreadable Foundation state denies use.
+    """
+
+    def __init__(self, repository, *, owner_id: str) -> None:
+        if not isinstance(owner_id, str) or not owner_id.strip():
+            raise ValueError("owner_id is required")
+        self._repository = repository
+        self._owner_id = owner_id
+
+    def verify(
+        self, artifact_id: str, *, expected: ProviderUsageOverrunApproval,
+        now: datetime | None = None,
+    ) -> bool:
+        try:
+            from decimal import Decimal
+            from .models import ApprovalRequestStatus, AuthorityRuleStatus, PermissionStatus
+
+            if not isinstance(expected, ProviderUsageOverrunApproval):
+                return False
+            artifact = self._repository.provider_usage_overrun_approvals.get(artifact_id)
+            if artifact is None or artifact != expected:
+                return False
+            if not artifact.is_usable(now=now):
+                return False
+
+            request = self._repository.approval_requests.get(artifact.approval_request_id)
+            if request is None:
+                return False
+            approval = self._repository.approvals.get(f"approval:{request.request_id}")
+            if approval is None:
+                return False
+            permission = self._repository.permission_catalog.get(USAGE_OVERRUN_APPROVAL_ACTION)
+            authority_rule = next((
+                rule for rule in self._repository.authority_rules.values()
+                if rule.action == USAGE_OVERRUN_APPROVAL_ACTION
+                and rule.scope_key == request.scope_key
+                and AuthorityRuleStatus(rule.status) == AuthorityRuleStatus.ACTIVE
+            ), None)
+            business = self._repository.businesses.get(artifact.business_id)
+            owner_employee_ids = {
+                identity.employee_id
+                for identity in self._repository.identities.values()
+                if identity.identity_id == self._owner_id
+            }
+            if business is None:
+                return False
+
+            return (
+                request.action == USAGE_OVERRUN_APPROVAL_ACTION
+                and ApprovalRequestStatus(request.status) == ApprovalRequestStatus.APPROVED
+                and request.scope_key == f"business:{artifact.business_id}"
+                and request.approver_id == self._owner_id
+                and request.reviewer_outcome == "approved"
+                and bool(request.reviewer_id)
+                and request.reviewer_id not in {
+                    request.requester_id, request.preparer_id, self._owner_id,
+                }
+                and request.preparer_id != self._owner_id
+                and request.reviewer_id not in owner_employee_ids
+                and request.preparer_id not in owner_employee_ids
+                and approval.action == USAGE_OVERRUN_APPROVAL_ACTION
+                and approval.scope_key == request.scope_key
+                and approval.approver_id == self._owner_id
+                and approval.approved is True
+                and approval.preparer_id == request.preparer_id
+                and approval.reviewer_id == request.reviewer_id
+                and permission is not None
+                and PermissionStatus(permission.status) == PermissionStatus.ACTIVE
+                and permission.owner_reserved is True
+                and authority_rule is not None
+                and authority_rule.approver_type == "OWNER_ONLY"
+                and authority_rule.independent_review_required is True
+                and business.group_id == artifact.group_id
+                and business.company_id == artifact.company_id
+                and artifact.actual_units <= artifact.approved_max_units
+                and Decimal(artifact.actual_cost) <= Decimal(artifact.approved_max_cost)
+            )
+        except Exception:
+            # Repository errors, malformed state and unsupported records all deny.
+            return False
+
+    def __call__(self, artifact_id: str, *, expected: ProviderUsageOverrunApproval) -> bool:
+        return self.verify(artifact_id, expected=expected)

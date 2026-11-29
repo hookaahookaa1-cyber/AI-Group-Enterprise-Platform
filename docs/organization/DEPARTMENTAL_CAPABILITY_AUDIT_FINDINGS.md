@@ -22,7 +22,7 @@ The audit therefore supports the Owner's sequencing decision: preserve existing 
 | Learning & Knowledge | Defined in Manual §13 | Scoped Knowledge metadata, review/evidence lifecycle and repository tests | Document content pipeline, permission-aware retrieval, SOP/prompt registry, LMS, assessments and learning metrics | Metadata reference only; not full knowledge/learning operation |
 | Legal & Governance | Defined in Manual §16, §§29–31 | Foundation decision, policy, permission and approval controls | Jurisdictional legal research, contract lifecycle, obligation tracking, compliance calendar, counsel workflow | Governance foundation exists; specialist legal OS not evidenced |
 | Finance & Administration | Defined in Manual §9 | Finance-control records for commitments/costs and approval/evidence lifecycle | GL, chart of accounts, double-entry, AP/AR, reconciliation, budgets/forecast, tax profiles and calendar | Finance controls only; no full accounting/tax OS evidenced |
-| Strategy & Business Development | Defined in Manual §8 | TIA commercial/opportunity capabilities and generic research components | Strategic objectives, market sizing, competitor intelligence, business case, partnership and portfolio systems | Dedicated department OS not identified in inspected tree |
+| Strategy & Business Development | Defined in Manual §8 | Dedicated D07 reference OS: strategic objectives, evidence-backed opportunities/stage gates, TAM/SAM/SOM market sizing, BusinessCase with distinct Finance/Legal/Operations reviews, Owner approval, revenue evidence and opportunity portfolio snapshot; PR #381 adds pre-evidence venture intake | Live market/competitor providers, full investment scenarios, dynamic cross-department review, venture orchestration, partnership diligence and subsidiary portfolio KPIs | Dedicated reference OS implemented and tested; partial department capability, not production operational |
 | Marketing & Communications | Defined in Manual §10 | Generic platform and TIA records only | Audience research, creative/brand studio, campaigns, marketplace listing, lead/CRM and analytics | Dedicated department OS not identified in inspected tree |
 | HR & Talent Management | Defined in Manual §12; DEC-ORG-002 and talent profile approved | Foundation workforce/identity/assignment references; human talent target doc | HRIS, verified competency engine, skills/capacity matching, performance/development and agent presentation editor | Foundation and target design exist; HR OS not operational |
 
@@ -43,7 +43,7 @@ These components should be reused and completed; the audit should not create dup
 1. **Department service catalogues:** no complete enterprise catalogue mapping every service to owner, requester, input, output, SLA, permission and escalation.
 2. **Task contracts:** current Group TaskRecord is materially smaller than a full professional task envelope; TIA task contracts are separate and require reconciliation.
 3. **Agent prompt/tool packages:** no complete enterprise registry binding prompts, task schemas, tools, permission requirements, evaluation datasets and release history for all departments.
-4. **Domain data systems:** Finance, Legal, Marketing, Strategy and HR lack dedicated professional data models/workflows at the level required for full operations.
+4. **Domain data systems:** D07 Strategy now has dedicated reference models/workflows for objectives, opportunities, market sizing, business cases and commercial pipeline; Finance, Legal, Marketing and HR still lack complete professional data systems, while D07 itself remains incomplete for venture evaluation and subsidiary portfolio management.
 5. **Knowledge and evidence lifecycle:** metadata records exist, but end-to-end content intake, scanning, access-filtered retrieval, retention and publication are not established.
 6. **Cross-department handoffs:** references can link tasks/decisions, but explicit handoff acceptance/rejection and service-level ownership require specification and tests.
 7. **Skills/capacity allocation:** task assignment exists, but explainable matching against verified competencies, permissions and capacity is not evidenced end-to-end.
@@ -312,3 +312,22 @@ The correct next sequence is: governed assignment and lifecycle; explicit handof
 2. Build end-to-end D01 acceptance tests across creation, assignment, execution, evidence submission, reviewer decision, completion/rework and audit.
 3. Validate both human and AI-agent assignees and all denial/recovery paths.
 4. Prepare evidence for Owner approval; catalogue remains Draft and TIA stays paused.
+
+
+## 22. D07 Strategy & Business Development — evidence refresh (2026-11-29)
+
+The earlier initial finding that a dedicated D07 system was not identified is superseded by the current repository evidence. The current main branch contains `src/group_operating_systems/strategy/` and `tests/test_strategy_business_development_workflows.py`, with the following reference workflows:
+
+- Strategic objectives with separate Owner approval.
+- Evidence-backed opportunity lifecycle with guarded stage transitions.
+- TAM/SAM/SOM market-sizing assessments with assumptions, evidence and independent review.
+- Business cases with Finance, Legal and Operations reviews by three distinct reviewers, followed by separate Owner approval.
+- Contracted/invoiced/collected revenue evidence distinct from forecasts.
+- Scoped commercial opportunity/revenue portfolio snapshots.
+- Pre-evidence VentureIntakeBrief for incomplete founder ideas, with versioned clarification, exact-scope persistence, Foundation authorization and audit.
+
+**Acceptance:** PR #381 merged; Actions run [46209053375](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46209053375) passed 407 tests, 0 failures/errors/skips, across 66 D01–D09/shared modules. This includes the venture-intake tests. The suite uses synthetic identity/authorization and local SQLite reference persistence; it is not live or production evidence.
+
+**Still open:** no integrated department-selection/orchestration from venture brief to D01 work packages; no complete holding venture report with confidence per axis and the five target decisions; no full investment cash-flow/unit-economics/sensitivity model; no subsidiary-level portfolio KPI/budget-variance view; no live market/search provider; no production identity/persistence/deployment.
+
+This refresh does not change the Phase 6 gate, the TIA pause, the approved department/headcount baseline, or Owner-reserved decisions.

@@ -292,6 +292,8 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         ).hexdigest()
         case_id = f"tia-usage-overrun:{digest}"
         case = asyncio.run(store.get(case_id, scope=request.scope))
+        queue = asyncio.run(store.list_open(scope=request.scope))
+        self.assertIn(case_id, {item.case_id for item in queue})
         self.assertEqual(case.status, "OPEN")
         self.assertEqual(case.actual_units, 2)
         self.assertEqual(case.reserved_units, 1)

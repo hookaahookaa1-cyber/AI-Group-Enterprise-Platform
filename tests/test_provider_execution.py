@@ -183,13 +183,13 @@ class GovernedProviderExecutionTests(unittest.TestCase):
         async def wrong_provider(result):
             return ProviderUsageReceipt(
                 provider_id="OTHER", service_id="company-search",
-                attempt_id="async-provider-job-1", provider_request_id=result["provider_request_id"],
+                attempt_id="async-provider-job-wrong", provider_request_id=result["provider_request_id"],
                 units=1, actual_cost=Decimal("0.10"), currency="USD",
                 provider_receipt_ref="meter:wrong",
             )
         with self.assertRaises(ProviderAccountingFailed):
             asyncio.run(self.executor.execute_async(**self.async_values(
-                reservation_id="RSV-ASYNC-WRONG", usage_receipt=wrong_provider,
+                reservation_id="RSV-ASYNC-WRONG", idempotency_key="async-provider-job-wrong", usage_receipt=wrong_provider,
             )))
 
     def test_async_receipt_over_reservation_requires_reconciliation(self):

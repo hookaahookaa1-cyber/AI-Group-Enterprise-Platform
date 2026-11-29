@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 from collections.abc import Mapping
 from uuid import uuid4
@@ -59,8 +59,16 @@ class DiscoveryIngestionService:
             raise DiscoveryIngestionError("Provider use requires task-approved public data classification and external-transfer constraints")
         if context.role.role_id != "tia.agent.discovery":
             raise DiscoveryIngestionError("Only the TIA discovery role may invoke discovery providers")
-        if context.task.scope != request.scope or context.task.request_id != request.request_id:
+        task_scope = context.task.scope
+        if (
+            task_scope.group_id != request.scope.group_id
+            or task_scope.business_id != request.scope.business_id
+            or (request.scope.company_id is not None and request.scope.company_id != task_scope.company_id)
+            or context.task.request_id != request.request_id
+        ):
             raise DiscoveryIngestionError("Task scope and request identity must match the discovery request")
+        # Persist candidates under the exact Foundation-authorized scope, including Company.
+        request = replace(request, scope=task_scope)
         registration = registry.resolve(
             kind=ProviderKind.DISCOVERY, provider_id=provider_id,
             contract_version=contract_version, required_capabilities=required_capabilities,

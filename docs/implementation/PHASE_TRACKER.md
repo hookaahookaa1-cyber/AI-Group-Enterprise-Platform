@@ -1860,3 +1860,12 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - The routes expose intake only. They do not approve a venture, create an entity, spend/allocate capital, execute contracts, send external communications or activate providers. No UI or production composition is included.
 - GitHub Actions run [46209593075](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46209593075): **410 tests passed, 0 failures, 0 errors, 0 skipped** across 67 D01–D09/shared acceptance modules, including the API session/CSRF tests.
 - This is an opt-in API reference boundary. Production OIDC/session configuration, database, grants, deployment, UI and live operational acceptance remain open; Phase 6 and TIA pause are unchanged.
+
+
+## D06 venture financial scenario calculator — reference increment (2026-11-29)
+
+- PR #385 merged as `b1a9ed5426e548842987e198184ea8c3962c004f`: [evidence-labelled venture financial scenarios](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/385).
+- Added a pure D06 calculator for conservative/base/upside scenarios using explicit Decimal inputs and periods. Outputs include unit contribution, contribution margin, acquisition cost per unit, operating cash flow, cumulative cash flow, operating break-even units, maximum funding need, payback and undiscounted ROI ratio.
+- Added user-defined sensitivity cases for price, volume, variable cost and fixed cost. Assumptions and evidence references are preserved; missing evidence is flagged.
+- GitHub Actions run [46209952335](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46209952335): **417 tests passed, 0 failures, 0 errors, 0 skipped** across 68 D01–D09/shared modules, including the new D06 model tests.
+- Pure reference calculation only. No persistence, Foundation authorization, market/FX source, tax calculation, financing, discount rate, payments, or D07 BusinessCase linkage. It does not approve an investment or replace qualified Finance review. Phase 6/TIA gates unchanged.

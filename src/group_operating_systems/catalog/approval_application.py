@@ -8,18 +8,18 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 import sqlite3
-from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields, is_dataclass
 from datetime import datetime, timezone
-from typing import Callable, ContextManager, Protocol
+from enum import Enum
+from typing import Callable, Protocol
 from uuid import uuid4
 
 from group_foundation.models import AssignmentStatus, IdentityStatus, Scope
 from group_foundation.repository import AuditEvent
 from group_foundation.trusted_identity import TrustedRequestContext
 
+from .catalog import DepartmentCapabilityCatalog
 from .approval_policy import (
     CatalogApprovalCase,
     CatalogApprovalStatus,
@@ -78,6 +78,63 @@ class CatalogAuthorityResolver(Protocol):
     ) -> str: ...
     def resolve_ceo(self, scope: Scope) -> str: ...
     def resolve_department_director(self, scope: Scope, department_id: str) -> str: ...
+
+
+class DepartmentCatalogPackageSnapshotResolver:
+    """Recompute a canonical digest from the current server-side catalog graph."""
+
+    def __init__(self, catalog: DepartmentCapabilityCatalog) -> None:
+        if not isinstance(catalog, DepartmentCapabilityCatalog):
+            raise TypeError("An authoritative DepartmentCapabilityCatalog is required")
+        self.catalog = catalog
+
+    @classmethod
+    def _normalize(cls, value):
+        if isinstance(value, Enum):
+            return value.value
+        if isinstance(value, Scope):
+            return {
+                "group_id": value.group_id,
+                "company_id": value.company_id,
+                "business_id": value.business_id,
+            }
+        if is_dataclass(value):
+            return {item.name: cls._normalize(getattr(value, item.name)) for item in fields(value)}
+        if isinstance(value, dict) or hasattr(value, "items"):
+            return {str(key): cls._normalize(item) for key, item in sorted(value.items(), key=lambda pair: str(pair[0]))}
+        if isinstance(value, (tuple, list)):
+            return [cls._normalize(item) for item in value]
+        if value is None or isinstance(value, (str, int, float, bool)):
+            return value
+        raise TypeError(f"Unsupported catalog snapshot value: {type(value).__name__}")
+
+    def resolve(self, package_ref: str, scope: Scope) -> CatalogPackageSnapshot:
+        if not isinstance(package_ref, str) or package_ref.count("@") != 1:
+            raise ValueError("Package reference must be task_definition_id@version")
+        task_id, version = package_ref.rsplit("@", 1)
+        task = self.catalog.get_task(task_id, version)
+        service = self.catalog.get_service(task.service_id)
+        prompt = self.catalog.get_prompt(task.prompt_package_id, task.prompt_package_version)
+        evaluation = self.catalog.get_evaluation(task.evaluation_suite_id, task.evaluation_suite_version)
+        tools = tuple(
+            self.catalog.get_tool(*reference.rsplit("@", 1))
+            for reference in task.allowed_tool_refs
+        )
+        payload = {
+            "package_ref": package_ref,
+            "scope": self._normalize(scope),
+            "task": self._normalize(task),
+            "service": self._normalize(service),
+            "prompt": self._normalize(prompt),
+            "evaluation": self._normalize(evaluation),
+            "tools": [self._normalize(tool) for tool in tools],
+        }
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        return CatalogPackageSnapshot(
+            package_ref=package_ref, department_id=task.department_id, scope=scope,
+            canonical_payload=canonical,
+            fingerprint=hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+        )
 
 
 class FoundationCatalogAuthorityResolver:

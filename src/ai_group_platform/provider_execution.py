@@ -7,6 +7,7 @@ under-counting a request that may have reached the provider before timing out.
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -141,9 +142,9 @@ class GovernedProviderExecutor:
         )
         try:
             result = await operation()
+        except asyncio.CancelledError as exc:
+            raise ProviderOperationFailed(reservation.reservation_id) from exc
         except Exception as exc:
-            # Cancellation and timeout can occur after the remote provider has
-            # accepted work. Keep the reservation for explicit reconciliation.
             raise ProviderOperationFailed(reservation.reservation_id) from exc
 
         try:

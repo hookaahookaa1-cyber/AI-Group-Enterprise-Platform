@@ -3,7 +3,7 @@
 **Last updated:** 2026-11-29  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Main commit at latest handover update:** `e0a1e45ce0b7616f886f7dc086f6c55f18addf35`
+**Main commit at latest handover update:** `e285993f367644400ca57420b88614cc1d9d3974`
 
 ## 1. Purpose
 
@@ -204,7 +204,7 @@ At the start of a new conversation:
 
 ## 9. Immediate next action
 
-Implement the catalog approval application service and durable repository around `catalog/approval_policy.py`. It must revalidate trusted request contexts, resolve active role assignments from Foundation, enforce composition-configured scoped permissions, recompute exact package fingerprints, persist immutable case transitions and audit atomically, and fail closed when any dependency is absent. Keep task creation, assignment, dispatch, spend, external commitments and legal signatures outside this lifecycle.
+The catalog approval application and persistence layer is now merged in PR #406. The next increment is to strengthen direct application-service acceptance coverage (explicit scoped authorization, preparer/reviewer/CEO/director separation, package freshness, optimistic concurrency, and atomic audit rollback). After that, implement explicit, reviewable bindings between venture work packages and approved department task definitions. Do not infer semantic equivalence or let an Owner venture decision create, assign or dispatch tasks. Any task creation remains a separate Foundation-authorized operation that creates only an unassigned Draft task.
 
 ---
 
@@ -215,30 +215,36 @@ Implement the catalog approval application service and durable repository around
 
 PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/406
 
-Branch: `feat/catalog-approval-application-persistence`
+**Status: merged** into `main` by squash merge. Merge commit: `0cf232f6e06550f9f345af80a5e44deca2fb9106`.
 
-Current head: `d474d876b12db1f896530ab92d39aa2c50919aec`
+Delivered:
+- Foundation-authorized application service around the pure catalog approval state machine.
+- Server-side canonical SHA-256 package snapshot over the exact task/service/prompt/evaluation/tool graph and Foundation scope.
+- Active, scoped preparer, independent reviewer, CEO and Department Director resolution using explicit role IDs; reviewer candidates exclude preparer, CEO and Department Director.
+- SQLite case versioning with optimistic concurrency and append-only full-state transition events.
+- Shared Foundation/catalog SQLite transaction for state changes and audit.
+- Optional authenticated API routes for create/read/history/submit/review/CEO approval/Department Director approval/withdraw.
+- No automatic grants, catalog activation, task creation, assignment, dispatch, spend or external commitments.
 
-Added in the PR:
-- `catalog/approval_application.py`: Foundation-authorized application service around the pure state machine.
-- `DepartmentCatalogPackageSnapshotResolver`: server-side canonical snapshot and SHA-256 fingerprint over the exact task, service, prompt, evaluation and tool graph, scoped to the requested Foundation scope.
-- `FoundationCatalogAuthorityResolver`: active, scoped preparer, independent reviewer, CEO and Department Director resolution using explicit configured role IDs; reviewer candidates exclude the preparer, CEO and Department Director.
-- `SQLiteCatalogApprovalRepository`: case versioning with optimistic concurrency and append-only full-state transition events.
-- Foundation and catalog writes require the same SQLite connection so case transitions and Foundation audit events share one transaction.
-- `ai_group_api/catalog_approvals.py` and optional `catalog_approval_service` injection in the API factory expose create/read/history/submit/review/CEO approval/Department Director approval/withdraw routes.
-- Focused persistence, stale-version and rollback tests in `tests/test_catalog_approval_application.py`, included in the enterprise acceptance runner.
+**Acceptance evidence:** GitHub Actions run #1214 completed successfully: **521 tests passed, 0 failures, 0 errors, 0 skipped**. The three initial repository persistence tests were included. The application service itself still needs broader direct authorization/lifecycle tests; the next test increment is tracked in PR #409.
 
-Boundaries retained:
-- No Foundation grants are created or inferred. The permission references (`catalog.approval.create/read/submit/review/ceo/department/withdraw`) must be registered and explicitly granted by composition before use.
-- CEO and Department Director role IDs must be supplied explicitly at composition time.
-- Missing role candidates, ambiguous assignments, missing scoped grants, unavailable SQLite transaction boundary, or changed package snapshots fail closed.
-- Approval does not activate catalog entries, create tasks, assign agents, dispatch work, spend funds, or make external commitments.
+`catalog.approval.create/read/submit/review/ceo/department/withdraw` remain permission references only. They must be registered and explicitly granted in Foundation composition before use. CEO and Department Director role IDs must be supplied explicitly. Missing grants, ambiguous/missing role holders, unavailable transaction boundary or stale package snapshots fail closed.
 
-Validation status at checkpoint:
-- PR #406 is open and mergeable; it has not been merged.
-- GitHub Actions workflow runs and commit status checks were empty when checked. No test pass is claimed. The focused test module is included in the one-shot enterprise acceptance runner, but the runner has not been executed in this session.
-- Next step: obtain an actual CI/acceptance run, review and fix any failures, then merge only after validated acceptance. Do not start catalog activation until the application, explicit Foundation grants, role composition and acceptance evidence are complete.
+## 11. Approved strategic direction — DEC-GROUP-001 (29 Nov 2026)
 
+PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/408
+
+**Status: merged** into `main`. Merge commit: `e285993f367644400ca57420b88614cc1d9d3974`.
+
+The decision records the Group's long-term direction: a reusable, modular digital enterprise operating framework, initially staffed by AI agents/virtual assistants and designed to accommodate real human employees later through proportionate human-specific identity, HR, privacy, employment/legal and access-control extensions rather than a rebuild.
+
+Technology strategy is value-first, not free-first or expensive-first. Use the least-cost model/tool that meets measured task requirements; measure quality, reliability, latency, throughput and cost per useful result; upgrade to paid or specialist tools only when evidence demonstrates incremental value and the applicable financial/provider approval exists. Routine chat and ordinary processing should not use an expensive model when a cheaper model is sufficient.
+
+Research, product discovery, evaluation, benchmarking, pilot testing, integration and post-deployment measurement are continuous Group capabilities. The long-term ambition is bounded autonomy: agents can coordinate, learn, diagnose, research, test and implement improvements within explicit permissions, separation of duties, review, audit, rollback, privacy/security, cost and policy controls. Owner remains the human authority for reserved legal, structural, material financial, external-commitment and production-launch decisions.
+
+The framework is scalable but modular and proportionate. Reuse existing systems; add departments, catalogs, agents and controls only where they close a real capability, accountability, risk or scale gap. This decision does not claim all capabilities are implemented or production-ready and does not authorize providers, paid usage, procurement, spending, automatic grants or launch.
+
+Canonical decision: `DEC-GROUP-001`; full document: `docs/strategy/AI_GROUP_VALUE_DRIVEN_AUTONOMOUS_OPERATING_VISION.md`.
 
 ## 10. Approved strategic direction — DEC-GROUP-001 (29 Nov 2026)
 

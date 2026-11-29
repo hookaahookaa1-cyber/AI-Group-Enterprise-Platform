@@ -128,7 +128,7 @@ class ToolBrokerTests(unittest.TestCase):
         material = SecretMaterial(reference, "v1", b"super-secret-sentinel", "2026-11-28T00:00:00Z")
         gateway = FakeSecretGateway(material)
         adapter = FakeSecretAwareAdapter()
-        broker = ToolBroker(
+        broker = build_broker(
             ToolRegistry((spec,)), {spec.tool_id: adapter},
             capability_authorizer=FakeCapabilityAuthorizer(), secret_gateway=gateway,
         )
@@ -145,7 +145,7 @@ class ToolBrokerTests(unittest.TestCase):
         spec = ToolSpec("secret-tool", "secret.read", "ApprovedTradeRequest", "ProviderResult", secret_alias="mail-provider")
         reference = SecretReference("mail/token", "business:BUSINESS-TIA")
         material = SecretMaterial(reference, "v1", b"super-secret-sentinel", "2026-11-28T00:00:00Z")
-        broker = ToolBroker(
+        broker = build_broker(
             ToolRegistry((spec,)), {spec.tool_id: FakeSecretAwareAdapter(leak=True)},
             capability_authorizer=FakeCapabilityAuthorizer(), secret_gateway=FakeSecretGateway(material),
         )
@@ -156,9 +156,9 @@ class ToolBrokerTests(unittest.TestCase):
         spec = ToolSpec("secret-tool", "secret.read", "ApprovedTradeRequest", "ProviderResult", secret_alias="mail-provider")
         registry = ToolRegistry((spec,))
         with self.assertRaisesRegex(ValueError, "Foundation-gated secret gateway"):
-            ToolBroker(registry, {"secret-tool": FakeSecretAwareAdapter()}, capability_authorizer=FakeCapabilityAuthorizer())
+            build_broker(registry, {"secret-tool": FakeSecretAwareAdapter()}, capability_authorizer=FakeCapabilityAuthorizer())
         with self.assertRaisesRegex(ValueError, "dedicated trusted adapter"):
-            ToolBroker(registry, {"secret-tool": FakeToolAdapter("ProviderResult")}, capability_authorizer=FakeCapabilityAuthorizer(), secret_gateway=FakeSecretGateway(None))
+            build_broker(registry, {"secret-tool": FakeToolAdapter("ProviderResult")}, capability_authorizer=FakeCapabilityAuthorizer(), secret_gateway=FakeSecretGateway(None))
 
     def test_secret_alias_cannot_be_declared_on_unrelated_capability(self):
         with self.assertRaisesRegex(ValueError, "secret.read"):
@@ -168,7 +168,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
         adapter = FakeToolAdapter("SourcedCandidateSet")
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer())
+        broker = build_broker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer())
         result = asyncio.run(broker.invoke(context, spec.tool_id, {"query": "fish oil"}, idempotency_key="call-1"))
         self.assertEqual(result.output_contract, "SourcedCandidateSet")
         payload, scope, correlation, idem = adapter.calls[0]
@@ -181,7 +181,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
         spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet")
         adapter = FakeToolAdapter("SourcedCandidateSet")
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer())
+        broker = build_broker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer())
         with self.assertRaises(ToolAccessDenied):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="call-1"))
         self.assertEqual(adapter.calls, [])
@@ -202,7 +202,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
         spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE)
         adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit)
+        broker = build_broker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit)
         asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="write-1"))
         self.assertEqual([event["outcome"] for event in audit.events], ["started", "completed"])
         self.assertTrue(audit.events[0]["payload_digest"])
@@ -211,7 +211,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
         spec = ToolSpec("tool-under-test", "message.send.after_approval", "RFQDraft", "DispatchReceipt", ToolEffect.EXTERNAL_SIDE_EFFECT, True)
         adapter, approver, audit = FakeToolAdapter("DispatchReceipt"), FakeApprover(), FakeAudit()
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), approval_verifier=approver, audit_sink=audit)
+        broker = build_broker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), approval_verifier=approver, audit_sink=audit)
         asyncio.run(broker.invoke(
             context, spec.tool_id, {"recipient": "verified@example.test", "body": "approved text"},
             idempotency_key="dispatch-1", approval_ref="APPROVAL-1",
@@ -229,7 +229,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
         spec = ToolSpec("tool-under-test", "message.send.after_approval", "RFQDraft", "DispatchReceipt", ToolEffect.EXTERNAL_SIDE_EFFECT, True)
         adapter, audit = FakeToolAdapter("DispatchReceipt"), FakeAudit()
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit)
+        broker = build_broker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit)
         with self.assertRaises(ToolAccessDenied):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="dispatch-1", approval_ref="APPROVAL-1"))
         self.assertEqual(adapter.calls, [])
@@ -239,7 +239,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
         spec = ToolSpec("tool-under-test", "message.send.after_approval", "RFQDraft", "DispatchReceipt", ToolEffect.EXTERNAL_SIDE_EFFECT, True)
         adapter, approver, audit = FakeToolAdapter("DispatchReceipt"), FakeApprover(accepted=False), FakeAudit()
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), approval_verifier=approver, audit_sink=audit)
+        broker = build_broker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), approval_verifier=approver, audit_sink=audit)
         with self.assertRaises(ToolAccessDenied):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="dispatch-1", approval_ref="WRONG-APPROVAL"))
         self.assertEqual(adapter.calls, [])
@@ -249,7 +249,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
         spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE)
         adapter, audit = FakeToolAdapter("SourcedCandidateSet", fail=True), FakeAudit()
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit)
+        broker = build_broker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit)
         with self.assertRaises(TimeoutError):
             asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="write-2"))
         self.assertEqual([event["outcome"] for event in audit.events], ["started", "outcome_unknown"])
@@ -258,7 +258,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
         spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE)
         adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit(fail_outcome="completed")
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit)
+        broker = build_broker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit)
         with self.assertRaisesRegex(ToolBrokerError, "reconciliation is required"):
             asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="write-3"))
         self.assertEqual(len(adapter.calls), 1)
@@ -269,7 +269,7 @@ class ToolBrokerTests(unittest.TestCase):
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
         adapter = FakeToolAdapter("SourcedCandidateSet")
         verifier = FakeCapabilityAuthorizer(accepted=False)
-        broker = ToolBroker(
+        broker = build_broker(
             ToolRegistry((spec,)), {spec.tool_id: adapter},
             capability_authorizer=verifier,
         )
@@ -281,7 +281,7 @@ class ToolBrokerTests(unittest.TestCase):
     def test_tool_broker_requires_a_per_call_authorizer(self):
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
         with self.assertRaisesRegex(ValueError, "per-call Foundation"):
-            ToolBroker(ToolRegistry((spec,)), {spec.tool_id: FakeToolAdapter("SourcedCandidateSet")})
+            build_broker(ToolRegistry((spec,)), {spec.tool_id: FakeToolAdapter("SourcedCandidateSet")})
 
     def test_external_tool_must_declare_human_approval(self):
         with self.assertRaisesRegex(ValueError, "must require human approval"):
@@ -291,7 +291,7 @@ class ToolBrokerTests(unittest.TestCase):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
         adapter = FakeToolAdapter("SourcedCandidateSet", wrong_contract=True)
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer())
+        broker = build_broker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer())
         with self.assertRaisesRegex(ToolBrokerError, "output contract"):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="call-1"))
 

@@ -1,4 +1,7 @@
-"""HTTP acceptance tests for the opt-in D07 venture intake routes."""
+"""HTTP acceptance tests for the opt-in D07 venture intake routes.
+
+All authentication and authorization actors are synthetic test fixtures.
+"""
 import sqlite3
 import unittest
 

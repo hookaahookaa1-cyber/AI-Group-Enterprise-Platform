@@ -329,8 +329,9 @@ class VentureIntakeApplicationService:
             raise VentureIntakeError("Closing a venture brief requires a reason")
         if status != VentureIntakeStatus.CLOSED and str(normalized.get("closure_reason", record.closure_reason)).strip():
             raise VentureIntakeError("closure_reason is only valid when closing a brief")
+        normalized["status"] = status
         updated = replace(
-            record, **normalized, status=status,
+            record, **normalized,
             updated_by=trusted.principal.employee_id, updated_at=self.clock(),
             version=record.version + 1,
         )

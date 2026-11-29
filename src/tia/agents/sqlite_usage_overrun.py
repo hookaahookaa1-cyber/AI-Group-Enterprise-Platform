@@ -200,13 +200,6 @@ class SQLiteTIAUsageOverrunStore:
         approval_digest = approval.evidence_digest
         self.connection.execute("BEGIN IMMEDIATE")
         try:
-            if (
-                self.foundation_approval_revalidator is None
-                or self.foundation_approval_revalidator.revalidate(approval, case) is not True
-            ):
-                raise UsageOverrunConflict(
-                    "live Foundation Owner approval could not be revalidated inside the settlement transaction"
-                )
             stored = self.connection.execute(
                 "SELECT * FROM tia_provider_usage_overruns WHERE case_id=?",
                 (case.case_id,),
@@ -225,6 +218,13 @@ class SQLiteTIAUsageOverrunStore:
                 raise UsageOverrunConflict("overrun case already resolved with different approval")
             if stored["status"] != "OPEN":
                 raise UsageOverrunConflict("overrun case is not OPEN")
+            if (
+                self.foundation_approval_revalidator is None
+                or self.foundation_approval_revalidator.revalidate(approval, case) is not True
+            ):
+                raise UsageOverrunConflict(
+                    "live Foundation Owner approval could not be revalidated inside the settlement transaction"
+                )
             approved_cost = Decimal(str(approval.approved_cost))
             if (
                 approval.authority != "OWNER"

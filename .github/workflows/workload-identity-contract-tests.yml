@@ -1,0 +1,26 @@
+name: Workload Identity Contract Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/group_foundation/cloud_run_identity.py"
+      - "src/group_foundation/cloud_run_workload_identity.py"
+      - "src/group_foundation/trusted_identity.py"
+      - "tests/test_cloud_run_workload_credential_contract.py"
+
+permissions:
+  contents: read
+
+jobs:
+  workload-identity-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run end-to-end workload identity contract tests
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v tests.test_cloud_run_workload_credential_contract

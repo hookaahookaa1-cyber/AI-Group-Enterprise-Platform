@@ -19,6 +19,7 @@ from .execution import (
 from .recovery import (
     AgentFailureClass, AgentWorkerCandidate, RecoveryAction, recovery_action_for_failure,
 )
+from .contracts import AgentTaskEnvelope
 from .task_store import (
     AgentTaskLease,
     AgentTaskLeaseError,
@@ -46,7 +47,7 @@ class TIAAgentTaskWorker:
         executor: AgentExecutor, execution_service: AgentExecutionService | None = None,
         clock: Callable[[], datetime] | None = None,
         failure_classifier: Callable[[Exception], AgentFailureClass] | None = None,
-        alternate_candidate_resolver: Callable[[object, str], AgentWorkerCandidate | None] | None = None,
+        alternate_candidate_resolver: Callable[[AgentTaskEnvelope, str], AgentWorkerCandidate | None] | None = None,
     ) -> None:
         if store is None or authorizer is None or executor is None:
             raise ValueError("task store, Foundation-backed authorizer and executor are required")
@@ -66,8 +67,30 @@ class TIAAgentTaskWorker:
             raise ValueError("retry_delay_seconds must be a non-negative integer")
         if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
             raise ValueError("worker_id must be non-empty text when supplied")
+        claim_time = now or self.clock()
+        if self.alternate_candidate_resolver is not None:
+            for expired in self.store.list_expired_leases(now=claim_time):
+                try:
+                    candidate = self.alternate_candidate_resolver(expired.task, expired.worker_id)
+                    if candidate is not None:
+                        policy = expired.task.execution_policy
+                        backoff = policy.retry_backoff_seconds if policy is not None else ()
+                        delay = (
+                            backoff[min(max(0, expired.attempts - 1), len(backoff) - 1)]
+                            if backoff else retry_delay_seconds
+                        )
+                        self.store.failover_expired_lease(
+                            expired.task.task_id, candidate, now=claim_time,
+                            delay_seconds=delay,
+                        )
+                except AgentTaskLeaseError:
+                    # Another worker may have recovered it, or no safe alternate was eligible.
+                    continue
+                except Exception:
+                    # Resolver failures never grant a broader candidate set.
+                    continue
         leases = self.store.claim(
-            limit=limit, now=now or self.clock(), worker_id=worker_id,
+            limit=limit, now=claim_time, worker_id=worker_id,
         )
         succeeded = completed_other = retried = dead_lettered = lease_lost = failed_over = 0
         for lease in leases:

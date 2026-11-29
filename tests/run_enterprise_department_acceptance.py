@@ -84,6 +84,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_group_tool_broker",
     "tests.test_owner_separation_of_duties",
     "tests.test_api_venture_intake",
+    "tests.test_api_venture_evaluation",
     "tests.test_access_control_module_boundary",
     "tests.test_architecture_boundaries",
     "tests.test_approval_workflow",

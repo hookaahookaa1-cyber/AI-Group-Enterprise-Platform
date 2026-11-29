@@ -35,6 +35,12 @@ from .tool_broker import (
     ToolAccessDenied, ToolAdapter, ToolApprovalVerifier, ToolAuditSink,
     ToolBroker, ToolBrokerError, ToolCallResult, ToolEffect, ToolRegistry, ToolSpec,
 )
+from .foundation_authorizer import FoundationProviderUsageOverrunAuthorizer
+from .runtime import TIAAgentRuntime, build_tia_agent_runtime, build_sqlite_tia_usage_overrun_service
+from .usage_overrun import (
+    FoundationOwnerFinancialApprovalVerifier, ProviderUsageOverrunCase,
+    TIAProviderUsageOverrunService, VerifiedOwnerFinancialApproval,
+)
 from .execution import (
     AgentCapabilityAuthorizer, AgentExecutionContext, AgentExecutionDenied,
     AgentExecutionService, AgentExecutionTimeout, AgentExecutor,
@@ -42,6 +48,10 @@ from .execution import (
 
 __all__ = [
     "AgentRoleSpec", "RoleCatalog", "SkillSpec", "TIA_ROLE_CATALOG",
+    "FoundationProviderUsageOverrunAuthorizer", "FoundationOwnerFinancialApprovalVerifier",
+    "ProviderUsageOverrunCase", "TIAProviderUsageOverrunService",
+    "VerifiedOwnerFinancialApproval", "TIAAgentRuntime", "build_tia_agent_runtime",
+    "build_sqlite_tia_usage_overrun_service",
     "AgentTaskContractError", "AgentTaskEnvelope", "AgentTaskResult",
     "AgentTaskStatus", "validate_result_for_task",
     "AgentCapabilityAuthorizer", "AgentExecutionContext", "AgentExecutionDenied",

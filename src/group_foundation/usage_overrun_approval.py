@@ -82,6 +82,7 @@ class ProviderUsageOverrunApproval:
     service_id: str
     tool_id: str
     tool_contract_version: str
+    tool_contract_ref: str
     idempotency_key: str
     payload_digest: str
     receipt_digest: str
@@ -105,7 +106,7 @@ class ProviderUsageOverrunApproval:
             "artifact_id", "approval_request_id", "group_id", "company_id",
             "business_id", "case_id", "reservation_id", "task_id",
             "executor_role_id", "provider_id", "provider_contract_version",
-            "service_id", "tool_id", "tool_contract_version", "idempotency_key",
+            "service_id", "tool_id", "tool_contract_version", "tool_contract_ref", "idempotency_key",
         )
         for field in string_fields:
             object.__setattr__(self, field, _required(getattr(self, field), field))

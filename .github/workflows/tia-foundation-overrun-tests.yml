@@ -1,0 +1,44 @@
+name: TIA Foundation Overrun Approval Tests
+
+on:
+  pull_request:
+    branches:
+      - feat/tia-governed-provider-usage-overruns
+    paths:
+      - "src/group_foundation/**"
+      - "src/tia/agents/usage_overrun.py"
+      - "src/tia/agents/sqlite_usage_overrun.py"
+      - "src/tia/agents/sqlite_reconciliation.py"
+      - "tests/test_foundation_usage_overrun_workflow.py"
+      - "tests/test_tia_usage_overrun.py"
+      - "tests/test_tia_reconciliation.py"
+      - "tests/test_tia_sqlite_reconciliation.py"
+      - "tests/test_tia_reconciliation_outbox.py"
+      - "tests/test_tia_governed_provider_integration.py"
+  push:
+    branches:
+      - feat/tia-governed-provider-usage-overruns
+    paths:
+      - "src/group_foundation/**"
+      - "src/tia/agents/usage_overrun.py"
+      - "src/tia/agents/sqlite_usage_overrun.py"
+      - "src/tia/agents/sqlite_reconciliation.py"
+      - "tests/test_foundation_usage_overrun_workflow.py"
+      - "tests/test_tia_usage_overrun.py"
+      - "tests/test_tia_reconciliation.py"
+      - "tests/test_tia_sqlite_reconciliation.py"
+      - "tests/test_tia_reconciliation_outbox.py"
+      - "tests/test_tia_governed_provider_integration.py"
+
+jobs:
+  overrun-approval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run Foundation and TIA overrun approval tests
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v tests.test_foundation_usage_overrun_workflow tests.test_tia_usage_overrun tests.test_tia_reconciliation tests.test_tia_sqlite_reconciliation tests.test_tia_reconciliation_outbox tests.test_tia_governed_provider_integration

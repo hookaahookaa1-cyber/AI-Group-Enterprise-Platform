@@ -458,11 +458,15 @@ class SQLiteProviderUsageGuard:
                     "idempotency_key", "payload_digest", "provider_request_id",
                     "provider_receipt_ref", "currency", "outcome",
                 )
-                if any(
-                    not isinstance(audit_event.get(key), str) or not audit_event[key].strip()
-                    for key in required
-                ):
-                    raise ValueError("settlement audit event is missing required immutable metadata")
+                missing = tuple(
+                    key for key in required
+                    if not isinstance(audit_event.get(key), str) or not audit_event[key].strip()
+                )
+                if missing:
+                    raise ValueError(
+                        "settlement audit event is missing required immutable metadata: "
+                        + ", ".join(missing)
+                    )
                 if (
                     audit_event["business_id"] != business_id
                     or audit_event["idempotency_key"] != item.idempotency_key

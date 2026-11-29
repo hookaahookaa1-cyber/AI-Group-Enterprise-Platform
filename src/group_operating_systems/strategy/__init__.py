@@ -14,6 +14,11 @@ from .venture_evaluation import (
     VentureWorkPackage, IndependentReviewGate, VentureEvaluationPlan,
     build_venture_evaluation_plan,
 )
+from .venture_owner_decision import (
+    OwnerVentureDecision, VentureOwnerDecisionRecord,
+    SQLiteVentureOwnerDecisionRepository, VentureOwnerDecisionApplicationService,
+    VentureOwnerDecisionError, VentureOwnerDecisionNotFound, VentureOwnerDecisionConflict,
+)
 from .venture_intake_governance import (
     VENTURE_INTAKE_CREATE_PERMISSION, VENTURE_INTAKE_CREATOR_ROLES,
     provision_venture_intake_creator_permissions,
@@ -40,6 +45,9 @@ __all__=[
     "VentureWorkPackage","IndependentReviewGate","VentureEvaluationPlan",
     "build_venture_evaluation_plan","SQLiteVentureEvaluationPlanRepository",
     "VentureEvaluationApplicationService","VentureEvaluationConflict","VentureEvaluationNotFound",
+    "OwnerVentureDecision","VentureOwnerDecisionRecord",
+    "SQLiteVentureOwnerDecisionRepository","VentureOwnerDecisionApplicationService",
+    "VentureOwnerDecisionError","VentureOwnerDecisionNotFound","VentureOwnerDecisionConflict",
     "VENTURE_INTAKE_CREATE_PERMISSION","VENTURE_INTAKE_CREATOR_ROLES",
     "provision_venture_intake_creator_permissions",
     "ClaimClassification","VentureRecommendation","VentureEvaluationClaim",

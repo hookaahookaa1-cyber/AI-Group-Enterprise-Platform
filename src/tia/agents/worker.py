@@ -247,6 +247,8 @@ class TIAAgentTaskWorker:
         execution = asyncio.create_task(self.execution_service.execute(
             lease.task, authorizer=self.authorizer, executor=self.executor,
             worker_id=lease.worker_id,
+            attempt_id=lease.attempt_id,
+            fencing_generation=lease.fencing_generation,
         ))
         pulse = asyncio.create_task(heartbeat())
         try:

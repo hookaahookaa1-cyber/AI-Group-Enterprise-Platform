@@ -251,3 +251,230 @@ def build_venture_evaluation_report(
         critical_vetoes=critical_vetoes,
         pilot_success_criteria=pilot_success_criteria,
     )
+
+
+class VentureEvaluationReportNotFound(VentureReportError):
+    """Requested recommendation report does not exist."""
+
+
+class VentureEvaluationReportConflict(VentureReportError):
+    """A report identifier is already persisted."""
+
+
+class SQLiteVentureEvaluationReportRepository:
+    """Immutable SQLite reference persistence for completed recommendation reports."""
+
+    def __init__(self, connection) -> None:
+        import sqlite3
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("SQLite connection required")
+        self.connection = connection
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS group_venture_evaluation_reports (
+                report_id TEXT PRIMARY KEY,
+                plan_id TEXT NOT NULL,
+                venture_brief_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT,
+                record_json TEXT NOT NULL
+            )"""
+        )
+
+    @staticmethod
+    def _serialize(report: VentureEvaluationReport) -> str:
+        import json
+        from dataclasses import asdict
+        data = asdict(report)
+        data["scope"] = {
+            "group_id": report.scope.group_id,
+            "company_id": report.scope.company_id,
+            "business_id": report.scope.business_id,
+        }
+        data["recommendation"] = report.recommendation.value
+        for section, original in zip(data["sections"], report.sections):
+            section["confidence"] = str(original.confidence)
+        for claim, original in zip(data["claims"], report.claims):
+            claim["classification"] = original.classification.value
+        return json.dumps(data, sort_keys=True, separators=(",", ":"))
+
+    @staticmethod
+    def _deserialize(raw: str) -> VentureEvaluationReport:
+        import json
+        from group_foundation.models import Scope
+        data = json.loads(raw)
+        scope = data["scope"]
+        data["scope"] = Scope(
+            scope["group_id"], company_id=scope.get("company_id"),
+            business_id=scope.get("business_id"),
+        )
+        data["recommendation"] = VentureRecommendation(data["recommendation"])
+        data["sections"] = tuple(
+            VentureReportSection(
+                **{
+                    **item,
+                    "claim_refs": tuple(item["claim_refs"]),
+                    "evidence_refs": tuple(item["evidence_refs"]),
+                    "assumptions": tuple(item["assumptions"]),
+                    "unknowns": tuple(item["unknowns"]),
+                    "confidence": Decimal(item["confidence"]),
+                }
+            )
+            for item in data["sections"]
+        )
+        data["claims"] = tuple(
+            VentureEvaluationClaim(
+                **{
+                    **item,
+                    "classification": ClaimClassification(item["classification"]),
+                    "evidence_refs": tuple(item["evidence_refs"]),
+                    "assumption_refs": tuple(item["assumption_refs"]),
+                }
+            )
+            for item in data["claims"]
+        )
+        data["department_output_refs"] = tuple(
+            (item[0], tuple(item[1])) for item in data["department_output_refs"]
+        )
+        for name in ("preparer_employee_refs", "critical_vetoes", "pilot_success_criteria"):
+            data[name] = tuple(data[name])
+        return VentureEvaluationReport(**data)
+
+    def create(self, report: VentureEvaluationReport) -> VentureEvaluationReport:
+        import sqlite3
+        if not isinstance(report, VentureEvaluationReport):
+            raise TypeError("VentureEvaluationReport required")
+        try:
+            self.connection.execute(
+                "INSERT INTO group_venture_evaluation_reports VALUES (?,?,?,?,?,?,?)",
+                (
+                    report.report_id, report.plan_id, report.venture_brief_id,
+                    report.scope.group_id, report.scope.company_id,
+                    report.scope.business_id, self._serialize(report),
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise VentureEvaluationReportConflict(report.report_id) from exc
+        return report
+
+    def get(self, report_id: str) -> VentureEvaluationReport:
+        row = self.connection.execute(
+            "SELECT record_json FROM group_venture_evaluation_reports WHERE report_id = ?",
+            (report_id,),
+        ).fetchone()
+        if row is None:
+            raise VentureEvaluationReportNotFound(report_id)
+        return self._deserialize(row[0])
+
+    def list_for_scope(self, scope, *, limit: int = 100) -> tuple[VentureEvaluationReport, ...]:
+        from group_foundation.models import Scope
+        if not isinstance(scope, Scope):
+            raise TypeError("Foundation scope required")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ValueError("limit must be between 1 and 500")
+        rows = self.connection.execute(
+            """SELECT record_json FROM group_venture_evaluation_reports
+               WHERE group_id = ? AND company_id IS ? AND business_id IS ?
+               ORDER BY report_id LIMIT ?""",
+            (scope.group_id, scope.company_id, scope.business_id, limit),
+        ).fetchall()
+        return tuple(self._deserialize(row[0]) for row in rows)
+
+
+class VentureEvaluationReportApplicationService:
+    """Foundation-authorized immutable report persistence with independent-review verification."""
+
+    def __init__(
+        self, *, context_verifier, authorizer,
+        repository: SQLiteVentureEvaluationReportRepository,
+        audit_sink, transaction_context, permission_refs,
+        review_verifier, owner_principal_id: str,
+    ) -> None:
+        from collections.abc import Mapping
+        from group_foundation.trusted_identity import TrustedRequestContext
+        required = {"create", "read"}
+        if not isinstance(permission_refs, Mapping) or set(permission_refs) != required:
+            raise ValueError("Exact report permission references are required")
+        if any(not isinstance(value, str) or not value.strip() for value in permission_refs.values()):
+            raise ValueError("Report permission references must be non-empty")
+        if not callable(transaction_context):
+            raise TypeError("Transaction context is required")
+        if not callable(getattr(review_verifier, "verify_independent_review", None)):
+            raise ValueError("An independent-review verifier is mandatory")
+        if not isinstance(owner_principal_id, str) or not owner_principal_id.strip():
+            raise ValueError("The authoritative Owner principal reference is required")
+        self.context_verifier = context_verifier
+        self.authorizer = authorizer
+        self.repository = repository
+        self.audit_sink = audit_sink
+        self.transaction_context = transaction_context
+        self.permission_refs = dict(permission_refs)
+        self.review_verifier = review_verifier
+        self.owner_principal_id = owner_principal_id
+
+    def _trusted(self, context):
+        from group_foundation.trusted_identity import TrustedRequestContext
+        if not isinstance(context, TrustedRequestContext):
+            raise VentureReportError("Trusted context required")
+        trusted = self.context_verifier.verify(context)
+        if not isinstance(trusted, TrustedRequestContext):
+            raise VentureReportError("Invalid trusted context")
+        return trusted
+
+    def _authorize(self, trusted, action: str, scope) -> None:
+        self.authorizer.require_scope(
+            trusted.principal.employee_id, self.permission_refs[action], scope,
+        )
+
+    def create(self, context, report: VentureEvaluationReport, *, correlation_id: str):
+        trusted = self._trusted(context)
+        if not isinstance(report, VentureEvaluationReport):
+            raise VentureReportError("VentureEvaluationReport is required")
+        self._authorize(trusted, "create", report.scope)
+        if report.independent_reviewer_employee_ref in report.preparer_employee_refs:
+            raise VentureReportError("Independent reviewer is part of the preparation team")
+        verified = self.review_verifier.verify_independent_review(
+            review_ref=report.independent_review_ref,
+            reviewer_employee_ref=report.independent_reviewer_employee_ref,
+            preparer_employee_refs=report.preparer_employee_refs,
+            owner_principal_id=self.owner_principal_id,
+            plan_id=report.plan_id,
+            scope=report.scope,
+        )
+        if verified is not True:
+            raise VentureReportError("Independent review was not verified")
+        with self.transaction_context():
+            saved = self.repository.create(report)
+            self.audit_sink.record_strategy_event(
+                principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,
+                scope=report.scope, record_type="venture_evaluation_report",
+                record_id=report.report_id, action="venture_evaluation_report.created",
+                status=report.recommendation.value, version=1,
+                correlation_id=correlation_id,
+            )
+        return saved
+
+    def get(self, context, report_id: str, *, correlation_id: str):
+        trusted = self._trusted(context)
+        report = self.repository.get(report_id)
+        self._authorize(trusted, "read", report.scope)
+        self.audit_sink.record_strategy_read(
+            principal_id=trusted.principal.principal_id,
+            employee_id=trusted.principal.employee_id,
+            scope=report.scope, record_type="venture_evaluation_report",
+            record_id=report.report_id, correlation_id=correlation_id,
+        )
+        return report
+
+    def list_for_scope(self, context, scope, *, correlation_id: str, limit: int = 100):
+        trusted = self._trusted(context)
+        self._authorize(trusted, "read", scope)
+        reports = self.repository.list_for_scope(scope, limit=limit)
+        self.audit_sink.record_strategy_read(
+            principal_id=trusted.principal.principal_id,
+            employee_id=trusted.principal.employee_id,
+            scope=scope, record_type="venture_evaluation_report",
+            record_id=None, correlation_id=correlation_id,
+        )
+        return reports

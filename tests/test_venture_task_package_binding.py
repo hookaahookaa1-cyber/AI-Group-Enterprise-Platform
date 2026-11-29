@@ -149,6 +149,40 @@ class VentureTaskPackageBindingTests(unittest.TestCase):
             (("D01-BASE", "BIND-D01-BASE"),),
             dependent.dependency_binding_refs,
         )
+        base_review = review_venture_task_package_binding(
+            base,
+            review_id="BIND-REV-BASE",
+            reviewer_principal_id="INDEPENDENT-REVIEWER",
+            approved=True,
+            rationale="The base binding is independently accepted.",
+            reviewed_at="2026-11-29T10:05:00Z",
+            department_catalog=self.catalog,
+            package_resolver=self.resolver,
+        )
+        with self.assertRaises(VentureTaskBindingError):
+            review_venture_task_package_binding(
+                dependent,
+                review_id="BIND-REV-DEPENDENT-MISSING",
+                reviewer_principal_id="INDEPENDENT-REVIEWER",
+                approved=True,
+                rationale="The dependent binding is accepted.",
+                reviewed_at="2026-11-29T10:06:00Z",
+                department_catalog=self.catalog,
+                package_resolver=self.resolver,
+            )
+        dependent_review = review_venture_task_package_binding(
+            dependent,
+            review_id="BIND-REV-DEPENDENT",
+            reviewer_principal_id="INDEPENDENT-REVIEWER",
+            approved=True,
+            rationale="The dependent binding follows its approved prerequisite.",
+            reviewed_at="2026-11-29T10:07:00Z",
+            department_catalog=self.catalog,
+            package_resolver=self.resolver,
+            dependency_proposals={base.binding_id: base},
+            dependency_reviews={base.binding_id: base_review},
+        )
+        self.assertEqual(VentureTaskBindingReviewOutcome.APPROVED, dependent_review.outcome)
         with self.assertRaises(VentureTaskBindingError):
             self.propose(
                 "D01-DEPENDENT",

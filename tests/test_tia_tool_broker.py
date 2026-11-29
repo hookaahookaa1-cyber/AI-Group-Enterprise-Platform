@@ -2,6 +2,9 @@ import asyncio
 import hashlib
 import json
 import sqlite3
+import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -372,6 +375,38 @@ class ToolBrokerTests(unittest.TestCase):
         wrong_scope["scope"] = Scope("GROUP-1", "COMPANY-1", "BUSINESS-OTHER")
         with self.assertRaises(ToolIdempotencyConflict):
             ledger.claim(**wrong_scope)
+
+
+
+    def test_concurrent_duplicate_claims_have_exactly_one_winner(self):
+        scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA")
+        with tempfile.TemporaryDirectory() as directory:
+            database = directory + "/tia-ledger.sqlite3"
+            bootstrap = sqlite3.connect(database)
+            SQLiteTIAToolInvocationLedger(bootstrap)
+            bootstrap.close()
+            barrier = threading.Barrier(2)
+
+            def attempt_claim():
+                connection = sqlite3.connect(database, timeout=5)
+                try:
+                    ledger = SQLiteTIAToolInvocationLedger(connection)
+                    barrier.wait(timeout=5)
+                    try:
+                        ledger.claim(
+                            task_id="TASK-CONCURRENT", scope=scope,
+                            tool_ref="search|InputV1|OutputV1", idempotency_key="same-key",
+                            payload_digest="same-digest", allow_completed_replay=True,
+                        )
+                        return "claimed"
+                    except ToolReconciliationRequired:
+                        return "reconciliation_required"
+                finally:
+                    connection.close()
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                outcomes = list(pool.map(lambda _index: attempt_claim(), range(2)))
+        self.assertCountEqual(outcomes, ["claimed", "reconciliation_required"])
 
 
 

@@ -20,7 +20,7 @@ from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
 from tia.agents.sqlite_reconciliation import SQLiteTIAReconciliationStore
 from tia.agents.usage_overrun import (
     ProviderUsageOverrunCase, VerifiedOwnerFinancialApproval,
-    TIAProviderUsageOverrunService, UsageOverrunDenied,
+    TIAProviderUsageOverrunService, UsageOverrunDenied, UsageOverrunConflict,
     FoundationOwnerFinancialApprovalVerifier,
 )
 
@@ -335,7 +335,7 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
             cases=store, authorizer=Authorizer(), approval_verifier=adapter,
             transaction_port=RevokeBeforeSettlement(), audit_sink=Audit(),
         )
-        with self.assertRaises(Exception):
+        with self.assertRaises(UsageOverrunConflict):
             await service.resolve(
                 case_id=self.case.case_id, scope=SCOPE, actor_role_id="tia.agent.finance",
                 approval_ref=artifact.artifact_id, correlation_id="foundation-revoke-race",

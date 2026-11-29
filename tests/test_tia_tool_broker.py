@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import json
+import sqlite3
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -9,6 +10,9 @@ from group_foundation.secrets import SecretMaterial, SecretReference
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionContext
+from tia.agents.invocation_ledger import (
+    SQLiteTIAToolInvocationLedger, ToolIdempotencyConflict, ToolReconciliationRequired,
+)
 from tia.agents.tool_broker import (
     ToolAccessDenied,
     ToolBroker,
@@ -95,6 +99,12 @@ class FakeAudit:
             raise RuntimeError("audit store unavailable")
 
 
+def build_broker(*args, **kwargs):
+    kwargs.setdefault("invocation_ledger", SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:")))
+    kwargs.setdefault("audit_sink", FakeAudit())
+    return ToolBroker(*args, **kwargs)
+
+
 class ToolBrokerTests(unittest.TestCase):
     def _context(self, role_id, input_contract, output_contract, capability):
         now = datetime.now(timezone.utc)
@@ -176,13 +186,16 @@ class ToolBrokerTests(unittest.TestCase):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="call-1"))
         self.assertEqual(adapter.calls, [])
 
-    def test_write_tool_requires_audit_sink_before_adapter_call(self):
-        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
-        spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE)
+    def test_every_tool_requires_an_audit_sink_before_adapter_call(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
         adapter = FakeToolAdapter("SourcedCandidateSet")
-        broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer())
-        with self.assertRaisesRegex(ToolBrokerError, "audit sink"):
-            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="call-1"))
+        with self.assertRaisesRegex(ValueError, "audit sink"):
+            ToolBroker(
+                ToolRegistry((spec,)), {spec.tool_id: adapter},
+                capability_authorizer=FakeCapabilityAuthorizer(),
+                invocation_ledger=SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:")),
+            )
         self.assertEqual(adapter.calls, [])
 
     def test_internal_write_records_start_and_completion(self):
@@ -281,6 +294,67 @@ class ToolBrokerTests(unittest.TestCase):
         broker = ToolBroker(ToolRegistry((spec,)), {spec.tool_id: adapter}, capability_authorizer=FakeCapabilityAuthorizer())
         with self.assertRaisesRegex(ToolBrokerError, "output contract"):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="call-1"))
+
+
+    def test_read_only_call_is_audited_and_completed_result_replays_without_second_call(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        first = asyncio.run(broker.invoke(context, spec.tool_id, {"q": "x"}, idempotency_key="read-1"))
+        second = asyncio.run(broker.invoke(context, spec.tool_id, {"q": "x"}, idempotency_key="read-1"))
+        self.assertEqual(first, second)
+        self.assertEqual(len(adapter.calls), 1)
+        self.assertEqual([x["outcome"] for x in audit.events], ["started", "completed", "idempotent_replay"])
+
+    def test_reusing_invocation_key_with_different_payload_is_rejected(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+        )
+        asyncio.run(broker.invoke(context, spec.tool_id, {"q": "one"}, idempotency_key="read-2"))
+        with self.assertRaises(ToolIdempotencyConflict):
+            asyncio.run(broker.invoke(context, spec.tool_id, {"q": "two"}, idempotency_key="read-2"))
+        self.assertEqual(len(adapter.calls), 1)
+
+    def test_write_completion_is_never_blindly_replayed(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        spec = ToolSpec("tool-under-test", "candidate.create", "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE)
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+        )
+        asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="write-4"))
+        with self.assertRaises(ToolReconciliationRequired):
+            asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="write-4"))
+        self.assertEqual(len(adapter.calls), 1)
+
+    def test_audit_failure_before_adapter_releases_claim(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit(fail_outcome="started")
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        with self.assertRaisesRegex(RuntimeError, "audit store unavailable"):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="read-3"))
+        self.assertEqual(adapter.calls, [])
+        audit.fail_outcome = None
+        asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="read-3"))
+        self.assertEqual(len(adapter.calls), 1)
+
 
 
 if __name__ == "__main__":

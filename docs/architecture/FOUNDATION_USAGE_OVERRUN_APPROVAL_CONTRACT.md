@@ -29,7 +29,7 @@ The typed approval artifact must bind the following immutable identity before th
 | reservation_id | Exact original usage reservation |
 | task_id / executor_role_id | Exact execution identity |
 | provider_id / provider_contract_version | Exact registered provider contract |
-| service_id / tool_id / tool_contract_version | Exact service and governed tool |
+| service_id / tool_id / tool_contract_version and tool_contract_ref | Exact service and governed tool |
 | idempotency_key | Exact provider invocation identity |
 | payload_digest / receipt_digest | SHA-256 digests only; never raw payload or credentials |
 | reserved_units / reserved_cost / currency | Original approved reservation ceiling |

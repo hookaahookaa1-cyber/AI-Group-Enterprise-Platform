@@ -186,10 +186,18 @@ class FoundationUsageOverrunWorkflowTests(unittest.TestCase):
             requester_id="E-REQUESTER", preparer_id="E-PREPARER",
         )
         stale = SQLiteRegistryRepository(self.db_path)
-        current = replace(artifact, state=UsageOverrunApprovalState.APPROVED)
-        self.repository.update_provider_usage_overrun_approval(current)
+        self.app.submit_approval_request("APR-OVERRUN-1", actor_id="E-REQUESTER")
+        self.app.review_approval_request(
+            "APR-OVERRUN-1", reviewer_id="E-REVIEWER", approved=True,
+            reason="Independent review completed",
+        )
+        current = self.app.decide_approval_request(
+            "APR-OVERRUN-1", approver_id="OWNER", approved=True,
+            reason="Owner approved exact case",
+        )
+        approved_artifact = self.repository.provider_usage_overrun_approvals[artifact.artifact_id]
         with self.assertRaises(InvalidRecordError):
-            stale.update_provider_usage_overrun_approval(current)
+            stale.update_provider_usage_overrun_approval(approved_artifact)
         self.assertEqual(
             UsageOverrunApprovalState.APPROVED,
             stale.provider_usage_overrun_approvals[artifact.artifact_id].state,

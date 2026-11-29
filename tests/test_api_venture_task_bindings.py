@@ -155,7 +155,6 @@ class VentureTaskBindingApiTests(unittest.TestCase):
         )
         self.app = create_app(
             foundation_application=self.foundation,
-            venture_evaluation_service=object(),
             venture_task_binding_service=self.service,
         )
         self.client = TestClient(self.app)

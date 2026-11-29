@@ -11,6 +11,7 @@ from typing import Mapping
 from group_foundation.application import FoundationApplication
 
 from .execution import AgentExecutor
+from .effect_journal import CompositeToolAuditSink, SQLiteToolEffectJournal
 from .foundation_authorizer import (
     AgentWorkloadCredentialProvider,
     FoundationAgentCapabilityAuthorizer,
@@ -34,6 +35,7 @@ class TIAAgentRuntime:
     worker: TIAAgentTaskWorker
     tool_broker: ToolBroker
     authorizer: FoundationAgentCapabilityAuthorizer
+    effect_journal: SQLiteToolEffectJournal
 
 
 def build_tia_agent_runtime(
@@ -60,11 +62,19 @@ def build_tia_agent_runtime(
     worker = TIAAgentTaskWorker(
         store, authorizer=authorizer, executor=executor,
     )
+    effect_journal = SQLiteToolEffectJournal(store.db)
+    effective_audit_sink = (
+        CompositeToolAuditSink(effect_journal, audit_sink)
+        if audit_sink is not None else effect_journal
+    )
     broker = ToolBroker(
         tool_registry, tool_adapters,
         capability_authorizer=authorizer,
         approval_verifier=approval_verifier,
-        audit_sink=audit_sink,
+        audit_sink=effective_audit_sink,
         secret_gateway=secret_gateway,
     )
-    return TIAAgentRuntime(worker=worker, tool_broker=broker, authorizer=authorizer)
+    return TIAAgentRuntime(
+        worker=worker, tool_broker=broker, authorizer=authorizer,
+        effect_journal=effect_journal,
+    )

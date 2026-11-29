@@ -69,6 +69,7 @@ def test_immutable_artifact_cannot_be_mutated():
 
 @pytest.mark.parametrize("field,value", [
     ("reserved_units", True),
+    ("reserved_units", 0),
     ("actual_units", 1.5),
     ("approved_max_units", -1),
     ("actual_cost", "NaN"),
@@ -189,3 +190,25 @@ def test_repository_rejects_cross_business_approval_request_binding(tmp_path):
     )
     with pytest.raises(InvalidRecordError, match="Business scope"):
         repo.add_provider_usage_overrun_approval(pending)
+
+
+def test_sqlite_compare_and_set_rejects_stale_transition(tmp_path):
+    from dataclasses import replace
+    from group_foundation.errors import InvalidRecordError
+    from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+    database = tmp_path / "foundation.db"
+    first = SQLiteRegistryRepository(database)
+    _seed_sqlite_foundation(first)
+    pending = artifact(state=UsageOverrunApprovalState.PENDING)
+    first.add_provider_usage_overrun_approval(pending)
+    stale = SQLiteRegistryRepository(database)
+
+    first.update_provider_usage_overrun_approval(replace(
+        pending, state=UsageOverrunApprovalState.APPROVED,
+    ))
+    with pytest.raises(InvalidRecordError, match="Stale"):
+        stale.update_provider_usage_overrun_approval(replace(
+            pending, state=UsageOverrunApprovalState.APPROVED,
+        ))
+    assert stale.provider_usage_overrun_approvals[pending.artifact_id].state == UsageOverrunApprovalState.APPROVED

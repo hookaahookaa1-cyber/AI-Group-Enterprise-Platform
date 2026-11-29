@@ -11,6 +11,7 @@ on:
       - "src/tia/agents/sqlite_reconciliation.py"
       - "tests/test_foundation_usage_overrun_workflow.py"
       - "tests/test_tia_usage_overrun.py"
+      - "tests/test_tia_overrun_foundation_authorizer.py"
       - "tests/test_tia_reconciliation.py"
       - "tests/test_tia_sqlite_reconciliation.py"
       - "tests/test_tia_reconciliation_outbox.py"
@@ -25,6 +26,7 @@ on:
       - "src/tia/agents/sqlite_reconciliation.py"
       - "tests/test_foundation_usage_overrun_workflow.py"
       - "tests/test_tia_usage_overrun.py"
+      - "tests/test_tia_overrun_foundation_authorizer.py"
       - "tests/test_tia_reconciliation.py"
       - "tests/test_tia_sqlite_reconciliation.py"
       - "tests/test_tia_reconciliation_outbox.py"
@@ -41,4 +43,4 @@ jobs:
       - name: Run Foundation and TIA overrun approval tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_foundation_usage_overrun_workflow tests.test_tia_usage_overrun tests.test_tia_reconciliation tests.test_tia_sqlite_reconciliation tests.test_tia_reconciliation_outbox tests.test_tia_governed_provider_integration
+        run: python -m unittest -v tests.test_foundation_usage_overrun_workflow tests.test_tia_overrun_foundation_authorizer tests.test_tia_usage_overrun tests.test_tia_reconciliation tests.test_tia_sqlite_reconciliation tests.test_tia_reconciliation_outbox tests.test_tia_governed_provider_integration

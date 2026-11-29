@@ -26,6 +26,7 @@ def artifact(**overrides):
         service_id="search",
         tool_id="tia.search",
         tool_contract_version="v1",
+        tool_contract_ref="tia.search@v1|input-v1|output-v1",
         idempotency_key="task-1:search:attempt-1",
         payload_digest="a" * 64,
         receipt_digest="b" * 64,

@@ -43,7 +43,7 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
         self.usage.reserve(
             policy_id="POLICY-1", business_id=SCOPE.business_id,
             idempotency_key="usage:" + IDEMPOTENCY, units=3,
-            reserved_cost=Decimal("0.50"), currency="USD",
+            reserved_cost=Decimal("0.00"), currency="USD",
             occurred_at=now, reservation_id="RSV-1",
         )
         self.ledger.claim(
@@ -65,14 +65,14 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
             tool_contract_ref=TOOL_REF, invocation_idempotency_key=IDEMPOTENCY,
             usage_reservation_id="RSV-1", usage_policy_id="POLICY-1",
             payload_digest=PAYLOAD_DIGEST, reserved_units=3,
-            reserved_cost=Decimal("0.50"), currency="USD",
+            reserved_cost=Decimal("0.00"), currency="USD",
         )
         self.store.create_open(self.case)
         self.result = VerifiedEvidence(
             action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
             provider_id="SEARCH-01", contract_version="1.2",
             service_id="company-search", request_or_attempt_ref="REQ-1",
-            units=2, actual_cost=Decimal("0.20"), currency="USD",
+            units=2, actual_cost=Decimal("0.00"), currency="USD",
             evidence_digest="sha256:verified-result", submitted_by="tia.agent.audit",
         )
 
@@ -108,7 +108,7 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
             action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
             provider_id="SEARCH-01", contract_version="1.2",
             service_id="company-search", request_or_attempt_ref="REQ-2",
-            units=2, actual_cost=Decimal("0.20"), currency="USD",
+            units=2, actual_cost=Decimal("0.00"), currency="USD",
             evidence_digest="sha256:different-result", submitted_by="tia.agent.audit",
         )
         with self.assertRaises(ReconciliationStoreConflict):

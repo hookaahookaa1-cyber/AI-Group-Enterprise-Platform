@@ -75,6 +75,7 @@ def build_tia_agent_runtime(
     )
     effect_journal = SQLiteToolEffectJournal(
         store.db, resolution_authorizer=reconciliation_authorizer,
+        lease_validator=store.is_current_attempt,
     )
     effective_audit_sink = (
         CompositeToolAuditSink(effect_journal, audit_sink)

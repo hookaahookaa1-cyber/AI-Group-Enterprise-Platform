@@ -1,4 +1,7 @@
-"""Deterministic acceptance tests for D06 venture financial scenarios."""
+"""Deterministic acceptance tests for D06 venture financial scenarios.
+
+Inputs are explicit synthetic assumptions; no market, tax or FX source is consulted.
+"""
 import unittest
 from decimal import Decimal
 

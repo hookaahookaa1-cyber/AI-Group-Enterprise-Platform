@@ -201,14 +201,7 @@ class TIAProviderUsageOverrunService:
                 correlation_id=correlation_id, evidence_digest=approval.evidence_digest,
             )
             raise UsageOverrunConflict("overrun remains unresolved; inspect ledgers before retrying") from exc
-        try:
-            await self.audit_sink.record(
-                actor_role_id=actor_role_id, scope=scope, case_id=case.case_id,
-                action="OWNER_APPROVED_USAGE_OVERRUN", outcome="RESOLVED_SETTLED",
-                correlation_id=correlation_id, evidence_digest=approval.evidence_digest,
-            )
-        except Exception as exc:
-            raise UsageOverrunConflict(
-                "overrun is committed but final audit confirmation failed; inspect before retrying"
-            ) from exc
+        # The terminal resolution event is already in the same SQLite
+        # transaction as usage, invocation and case state. Foundation delivery
+        # is performed by the durable reconciliation outbox relay.
         return result

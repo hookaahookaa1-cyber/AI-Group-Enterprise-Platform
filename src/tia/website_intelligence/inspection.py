@@ -39,6 +39,8 @@ class WebsiteInspectionService:
             raise TypeError("counterparty must be a CounterpartyProfile")
         if not counterparty.website_url:
             raise WebsiteInspectionError("Counterparty has no registered website URL")
+        if data_classification != "public":
+            raise WebsiteInspectionError("Only public website-inspection inputs may be sent to providers")
         if not isinstance(context, AgentExecutionContext):
             raise TypeError("A Foundation-authorized AgentExecutionContext is required")
         if context.role.role_id != "tia.agent.website_intelligence":

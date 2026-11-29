@@ -473,7 +473,10 @@ class SQLiteProviderUsageGuard:
         self._connection.execute("BEGIN IMMEDIATE")
         try:
             row = self._connection.execute(
-                "SELECT * FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",
+                """SELECT r.*,p.provider_id,p.service_id
+                   FROM provider_usage_reservations r
+                   JOIN provider_usage_policies p ON p.policy_id=r.policy_id
+                   WHERE r.reservation_id=? AND r.business_id=?""",
                 (reservation_id, business_id),
             ).fetchone()
             if row is None:
@@ -601,13 +604,17 @@ class SQLiteProviderUsageGuard:
             if (
                 item.idempotency_key != audit_event["idempotency_key"]
                 or item.currency != audit_event["currency"]
+                or row["provider_id"] != audit_event["provider_id"]
+                or row["service_id"] != audit_event["service_id"]
             ):
                 raise UsageControlError("pre-invocation audit identity differs from the reserved attempt")
-            self._connection.execute(
+            changed = self._connection.execute(
                 """UPDATE provider_usage_reservations SET status='RELEASED'
                    WHERE reservation_id=? AND business_id=? AND status='RESERVED'""",
                 (reservation_id, business_id),
-            )
+            ).rowcount
+            if changed != 1:
+                raise UsageControlError("pre-invocation release compare-and-set failed")
             self._connection.execute(
                 """INSERT INTO provider_usage_audit_outbox
                    (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,

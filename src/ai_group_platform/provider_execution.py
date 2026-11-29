@@ -26,6 +26,7 @@ class ProviderUsageGuard(Protocol):
         self, *, policy_id: str, business_id: str, idempotency_key: str,
         units: int, reserved_cost: Decimal, currency: str,
         occurred_at: datetime, reservation_id: str, reject_existing: bool = False,
+        audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation: ...
     def settle(
         self, reservation_id: str, *, business_id: str, actual_units: int,
@@ -113,6 +114,7 @@ class GovernedProviderExecutor:
         self, *, policy_id: str, business_id: str, provider_id: str, service_id: str,
         idempotency_key: str, units: int, reserved_cost: Decimal, currency: str,
         occurred_at: datetime, reservation_id: str,
+        audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation:
         policy = self._usage_guard.get_policy(policy_id, business_id=business_id)
         if policy.provider_id != provider_id or policy.service_id != service_id:
@@ -163,6 +165,7 @@ class GovernedProviderExecutor:
         operation: Callable[[], Awaitable[T]],
         usage_receipt: Callable[[T], ProviderUsageReceipt | Awaitable[ProviderUsageReceipt]],
         usage_event: Callable[[str, UsageReservation, ProviderUsageReceipt | None], None | Awaitable[None]] | None = None,
+        reservation_audit_event: Callable[[str], Mapping[str, str]] | None = None,
         settlement_audit_event: Callable[[UsageReservation, ProviderUsageReceipt], Mapping[str, str]] | None = None,
         pre_invocation_release_audit_event: Callable[[UsageReservation], Mapping[str, str]] | None = None,
         settled_at: datetime | None = None,
@@ -179,6 +182,10 @@ class GovernedProviderExecutor:
             service_id=service_id, idempotency_key=idempotency_key, units=units,
             reserved_cost=reserved_cost, currency=currency, occurred_at=occurred_at,
             reservation_id=reservation_id,
+            audit_event=(
+                reservation_audit_event(reservation_id)
+                if reservation_audit_event is not None else None
+            ),
         )
         async def emit_usage_event(outcome: str, item: UsageReservation, receipt: ProviderUsageReceipt | None = None) -> None:
             if usage_event is None:

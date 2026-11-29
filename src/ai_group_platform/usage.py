@@ -593,7 +593,10 @@ class SQLiteProviderUsageGuard:
         self._connection.execute("BEGIN IMMEDIATE")
         try:
             row = self._connection.execute(
-                "SELECT * FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",
+                """SELECT r.*,p.provider_id,p.service_id
+                   FROM provider_usage_reservations r
+                   JOIN provider_usage_policies p ON p.policy_id=r.policy_id
+                   WHERE r.reservation_id=? AND r.business_id=?""",
                 (reservation_id, business_id),
             ).fetchone()
             if row is None:

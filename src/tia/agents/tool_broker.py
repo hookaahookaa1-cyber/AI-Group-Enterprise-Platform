@@ -139,6 +139,7 @@ class ToolAuditSink(Protocol):
     async def record_attempt(
         self,
         *,
+        actor_id: str,
         task_id: str,
         correlation_id: str,
         scope: Scope,
@@ -271,6 +272,7 @@ class ToolBroker:
             raise ToolBrokerError("Tool invocation ledger is unavailable; adapter was not called") from exc
 
         audit_event = dict(
+            actor_id=context.role.role_id,
             task_id=context.task.task_id,
             correlation_id=context.task.correlation_id,
             scope=context.task.scope,

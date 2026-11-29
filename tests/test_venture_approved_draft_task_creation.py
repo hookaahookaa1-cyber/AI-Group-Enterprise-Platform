@@ -24,7 +24,7 @@ from group_operating_systems.strategy.venture_approved_draft_task_creation impor
     VentureApprovedDraftTaskCreationService,
     VentureDraftTaskCreationError,
 )
-from group_operating_systems.tasks.application import TaskCreationApplicationService
+from group_operating_systems.tasks.application import TaskCreationApplicationService, TaskCreationError
 from group_operating_systems.tasks.sqlite_execution_contracts import SQLiteTaskExecutionContractRepository
 from group_operating_systems.tasks.sqlite_repository import SQLiteTaskRepository
 
@@ -282,7 +282,7 @@ class VentureApprovedDraftTaskCreationTests(unittest.TestCase):
         unreviewed = self.create_binding("D01-BASE")
         with self.assertRaises(VentureDraftTaskCreationError):
             self.service.create_draft(self.creator_context(), unreviewed.binding_id, inputs={})
-        rejected = self.create_binding("D01-DEPENDENT")
+        rejected = self.create_binding("D01-BASE")
         self.binding_service.review(
             context("REVIEWER", "EMP-REVIEWER"),
             rejected.binding_id,

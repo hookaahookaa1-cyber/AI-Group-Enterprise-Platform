@@ -287,8 +287,12 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             "TIA.DiscoveryRequest.v1|TIA.CandidateSeedSet.v1"
         )
         import hashlib
+        suffix = hashlib.sha256(
+            f"fake-search|1.0|{request.request_id}|{request.version}".encode()
+        ).hexdigest()[:24]
+        provider_idempotency = f"{ctx.task.idempotency_key}:discovery:{suffix}"
         digest = hashlib.sha256(
-            f"{ctx.task.task_id}|{tool_ref}|{ctx.task.idempotency_key}|receipt-1".encode()
+            f"{ctx.task.task_id}|{tool_ref}|{provider_idempotency}|receipt-1".encode()
         ).hexdigest()
         case_id = f"tia-usage-overrun:{digest}"
         case = asyncio.run(store.get(case_id, scope=request.scope))

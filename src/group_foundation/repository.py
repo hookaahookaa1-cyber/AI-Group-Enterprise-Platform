@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from .correlation import current_correlation_id
+from .usage_overrun_approval import ProviderUsageOverrunApproval, UsageOverrunApprovalState
 from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, EvidenceRecord, Scope)
 
 
@@ -98,6 +99,7 @@ class RegistryRepository(Protocol):
     authority_rules: dict[str, ApprovalAuthorityRule]
     approvals: dict[str, ApprovalRecord]
     approval_requests: dict[str, ApprovalRequest]
+    provider_usage_overrun_approvals: dict[str, ProviderUsageOverrunApproval]
     evidence_records: dict[str, EvidenceRecord]
     audit_events: list[AuditEvent]
     decisions: dict
@@ -129,6 +131,8 @@ class RegistryRepository(Protocol):
     def add_approval(self, approval: ApprovalRecord) -> None: ...
     def add_approval_request(self, request: ApprovalRequest) -> None: ...
     def update_approval_request(self, request: ApprovalRequest) -> None: ...
+    def add_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None: ...
+    def update_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None: ...
     def add_evidence_record(self, record: EvidenceRecord) -> None: ...
     def update_evidence_record(self, record: EvidenceRecord) -> None: ...
     def append_audit(self, event: AuditEvent) -> None: ...
@@ -160,6 +164,7 @@ class InMemoryRegistryRepository:
         self.authority_rules: dict[str, ApprovalAuthorityRule] = {}
         self.approvals: dict[str, ApprovalRecord] = {}
         self.approval_requests: dict[str, ApprovalRequest] = {}
+        self.provider_usage_overrun_approvals: dict[str, ProviderUsageOverrunApproval] = {}
         self.evidence_records: dict[str, EvidenceRecord] = {}
         self.audit_events: list[AuditEvent] = []
         self.decisions: dict = {}
@@ -275,6 +280,37 @@ class InMemoryRegistryRepository:
         if request.request_id not in self.approval_requests:
             raise RecordNotFoundError(f"Approval request not found: {request.request_id}")
         self.approval_requests[request.request_id] = request
+
+    def add_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None:
+        from .errors import InvalidRecordError, RecordNotFoundError
+        request = self.approval_requests.get(artifact.approval_request_id)
+        if request is None:
+            raise RecordNotFoundError("Bound approval request does not exist")
+        if request.scope_key != f"business:{artifact.business_id}":
+            raise InvalidRecordError("Usage-overrun artifact Business scope differs from approval request")
+        self._add(self.provider_usage_overrun_approvals, artifact.artifact_id, artifact)
+
+    def update_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None:
+        from .errors import InvalidRecordError, RecordNotFoundError
+        current = self.provider_usage_overrun_approvals.get(artifact.artifact_id)
+        if current is None:
+            raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact.artifact_id}")
+        immutable = tuple(
+            field for field in current.__dataclass_fields__
+            if field not in {"state", "revoked_at", "revocation_reason"}
+        )
+        if any(getattr(current, field) != getattr(artifact, field) for field in immutable):
+            raise InvalidRecordError("Usage-overrun approval binding and financial terms are immutable")
+        allowed = (
+            current.state == UsageOverrunApprovalState.PENDING
+            and artifact.state == UsageOverrunApprovalState.APPROVED
+        ) or (
+            current.state == UsageOverrunApprovalState.APPROVED
+            and artifact.state == UsageOverrunApprovalState.REVOKED
+        )
+        if not allowed:
+            raise InvalidRecordError("Invalid usage-overrun approval state transition")
+        self.provider_usage_overrun_approvals[artifact.artifact_id] = artifact
 
     def add_approval(self, approval: ApprovalRecord) -> None:
         self._add(self.approvals, approval.approval_id, approval)

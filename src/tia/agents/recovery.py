@@ -119,7 +119,6 @@ def evaluate_worker_candidate(
     *,
     required_scope: Scope,
     required_capabilities: frozenset[str],
-    allowed_principal_kinds: frozenset[str] = frozenset({"virtual_agent"}),
 ) -> AgentCandidateDecision:
     """Apply task-policy eligibility only; this is not Foundation authorization."""
     if candidate.worker_id != policy.primary_worker_id and candidate.worker_id not in policy.allowed_alternate_worker_ids:
@@ -128,7 +127,7 @@ def evaluate_worker_candidate(
         return AgentCandidateDecision(False, "ROLE_OUTSIDE_APPROVED_ALLOWLIST")
     if candidate.scope != required_scope:
         return AgentCandidateDecision(False, "TASK_SCOPE_MISMATCH")
-    if candidate.principal_kind not in allowed_principal_kinds:
+    if candidate.principal_kind != "virtual_agent":
         return AgentCandidateDecision(False, "PRINCIPAL_KIND_NOT_ALLOWED")
     if not candidate.identity_active:
         return AgentCandidateDecision(False, "WORKER_IDENTITY_INACTIVE")
@@ -148,12 +147,15 @@ def recovery_action_for_failure(failure: AgentFailureClass) -> RecoveryAction:
         AgentFailureClass.WORKER_UNAVAILABLE,
         AgentFailureClass.MODEL_UNAVAILABLE,
         AgentFailureClass.PROVIDER_UNAVAILABLE,
-        AgentFailureClass.TRANSIENT_TRANSPORT,
-        AgentFailureClass.RATE_LIMITED,
-        AgentFailureClass.EXECUTION_TIMEOUT,
         AgentFailureClass.LEASE_EXPIRED,
     }:
         return RecoveryAction.FAILOVER
+    if failure in {
+        AgentFailureClass.TRANSIENT_TRANSPORT,
+        AgentFailureClass.RATE_LIMITED,
+        AgentFailureClass.EXECUTION_TIMEOUT,
+    }:
+        return RecoveryAction.RETRY_SAME_WORKER
     if failure in {
         AgentFailureClass.FOUNDATION_AUTHENTICATION,
         AgentFailureClass.FOUNDATION_PERMISSION,

@@ -2,13 +2,17 @@ name: TIA Reconciliation Tests
 
 on:
   pull_request:
-    branches: [main, hookaahookaa1-cyber-provider-usage-adapter-composition, hookaahookaa1-cyber-reconcile-pr-437-replacement, hookaahookaa1-cyber-reconcile-pr-439-replacement, hookaahookaa1-cyber-reconcile-pr-440-replacement, hookaahookaa1-cyber-reconcile-pr-441]
+    branches: [main, hookaahookaa1-cyber-provider-usage-adapter-composition, hookaahookaa1-cyber-reconcile-pr-437-replacement, hookaahookaa1-cyber-reconcile-pr-439-replacement, hookaahookaa1-cyber-reconcile-pr-440-replacement, hookaahookaa1-cyber-reconcile-pr-441, hookaahookaa1-cyber-reconcile-pr-442]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/tia/agents/reconciliation.py"
       - "src/tia/agents/sqlite_reconciliation.py"
       - "src/tia/agents/tool_broker.py"
       - "src/tia/provider_tool_adapters.py"
+      - "src/tia/agents/usage_overrun.py"
+      - "src/tia/agents/sqlite_usage_overrun.py"
+      - "src/ai_group_platform/provider_execution.py"
+      - "tests/test_tia_usage_overrun.py"
       - "tests/test_tia_governed_provider_integration.py"
       - "tests/test_tia_reconciliation.py"
       - "tests/test_tia_sqlite_reconciliation.py"
@@ -38,4 +42,4 @@ jobs:
       - name: Run reconciliation tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_tia_reconciliation tests.test_tia_sqlite_reconciliation tests.test_tia_reconciliation_outbox
+        run: python -m unittest -v tests.test_tia_reconciliation tests.test_tia_sqlite_reconciliation tests.test_tia_reconciliation_outbox tests.test_tia_usage_overrun tests.test_tia_governed_provider_integration

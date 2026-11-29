@@ -318,6 +318,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 self.permission_catalog.clear()
                 self.authority_rules.clear()
                 self.approvals.clear()
+                self.approval_requests.clear()
+                self.provider_usage_overrun_approvals.clear()
                 self.audit_events.clear()
                 self.decisions.clear()
                 self.policies.clear()
@@ -698,27 +700,29 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         return json.dumps(payload, sort_keys=True, separators=(",", ":"))
 
     def add_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None:
-        try:
-            self._connection.execute(
-                """INSERT INTO provider_usage_overrun_approvals
-                   (artifact_id, approval_request_id, state, payload_json)
-                   VALUES (?, ?, ?, ?)""",
-                (artifact.artifact_id, artifact.approval_request_id,
-                 artifact.state.value, self._usage_overrun_payload(artifact)),
-            )
-        except sqlite3.IntegrityError as error:
-            self._raise_integrity(error, artifact.artifact_id)
-        super().add_provider_usage_overrun_approval(artifact)
+        with self.transaction():
+            super().add_provider_usage_overrun_approval(artifact)
+            try:
+                self._connection.execute(
+                    """INSERT INTO provider_usage_overrun_approvals
+                       (artifact_id, approval_request_id, state, payload_json)
+                       VALUES (?, ?, ?, ?)""",
+                    (artifact.artifact_id, artifact.approval_request_id,
+                     artifact.state.value, self._usage_overrun_payload(artifact)),
+                )
+            except sqlite3.IntegrityError as error:
+                self._raise_integrity(error, artifact.artifact_id)
 
     def update_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None:
-        cursor = self._connection.execute(
-            """UPDATE provider_usage_overrun_approvals
-               SET state = ?, payload_json = ? WHERE artifact_id = ?""",
-            (artifact.state.value, self._usage_overrun_payload(artifact), artifact.artifact_id),
-        )
-        if cursor.rowcount == 0:
-            raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact.artifact_id}")
-        super().update_provider_usage_overrun_approval(artifact)
+        with self.transaction():
+            super().update_provider_usage_overrun_approval(artifact)
+            cursor = self._connection.execute(
+                """UPDATE provider_usage_overrun_approvals
+                   SET state = ?, payload_json = ? WHERE artifact_id = ?""",
+                (artifact.state.value, self._usage_overrun_payload(artifact), artifact.artifact_id),
+            )
+            if cursor.rowcount == 0:
+                raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact.artifact_id}")
 
     def add_evidence_record(self, record: EvidenceRecord) -> None:
         try:

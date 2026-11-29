@@ -3,9 +3,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
+from collections.abc import Mapping
 from uuid import uuid4
 
 from tia.requests.models import TradeRequest, TradeRequestStatus
+from tia.companies.models import CounterpartyRole
+from tia.provider_registry import ProviderKind, TIAProviderRegistry
+from tia.agents.execution import AgentExecutionContext
+from tia.agents.tool_broker import ToolBroker
+from tia.provider_tool_adapters import provider_tool_id, serialize_trade_request
 
 from .models import CandidateSeed, DiscoveryCandidate
 from .ports import DiscoveryAdapter
@@ -28,6 +35,62 @@ class DiscoveryIngestionService:
 
     def __init__(self, repository: SQLiteDiscoveryRepository) -> None:
         self.repository = repository
+
+    async def run_with_provider(
+        self, request: TradeRequest, registry: TIAProviderRegistry, *,
+        provider_id: str, contract_version: str,
+        broker: ToolBroker, context: AgentExecutionContext,
+        required_capabilities: frozenset[str] = frozenset({"company_search"}),
+        data_classification: str = "public",
+    ) -> DiscoveryRunResult:
+        """Resolve and invoke a registered provider exclusively through ToolBroker."""
+        if not isinstance(request, TradeRequest):
+            raise TypeError("request must be a TradeRequest")
+        if request.status != TradeRequestStatus.IN_DISCOVERY:
+            raise DiscoveryIngestionError("Only an In Discovery request can accept discovery results")
+        if not isinstance(context, AgentExecutionContext):
+            raise TypeError("A Foundation-authorized AgentExecutionContext is required")
+        if context.role.role_id != "tia.agent.discovery":
+            raise DiscoveryIngestionError("Only the TIA discovery role may invoke discovery providers")
+        if context.task.scope != request.scope or context.task.request_id != request.request_id:
+            raise DiscoveryIngestionError("Task scope and request identity must match the discovery request")
+        registration = registry.resolve(
+            kind=ProviderKind.DISCOVERY, provider_id=provider_id,
+            contract_version=contract_version, required_capabilities=required_capabilities,
+            data_classification=data_classification,
+        )
+        tool_id = provider_tool_id(registration)
+        suffix = hashlib.sha256(
+            f"{provider_id}|{contract_version}|{request.request_id}|{request.version}".encode()
+        ).hexdigest()[:24]
+        result = await broker.invoke(
+            context, tool_id, serialize_trade_request(request),
+            idempotency_key=f"{context.task.idempotency_key}:discovery:{suffix}",
+        )
+        if result.tool_id != tool_id or result.output_contract != "TIA.CandidateSeedSet.v1":
+            raise DiscoveryIngestionError("Governed provider result does not match the selected tool contract")
+        if result.payload.get("provider_id") != provider_id or result.payload.get("contract_version") != contract_version:
+            raise DiscoveryIngestionError("Provider identity/version does not match the selected registration")
+        raw_seeds = result.payload.get("seeds")
+        if not isinstance(raw_seeds, (list, tuple)):
+            raise DiscoveryIngestionError("Governed provider returned an invalid candidate collection")
+        seeds: list[CandidateSeed] = []
+        try:
+            for item in raw_seeds:
+                if not isinstance(item, Mapping):
+                    raise TypeError
+                seeds.append(CandidateSeed(
+                    legal_name=item["legal_name"], country=item["country"],
+                    roles=tuple(CounterpartyRole(value) for value in item["roles"]),
+                    source_url=item["source_url"], source_name=item["source_name"],
+                    discovered_at=item["discovered_at"], website_url=item.get("website_url"),
+                ))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise DiscoveryIngestionError("Governed provider returned invalid CandidateSeed data") from exc
+        class _ValidatedSeeds:
+            def discover(self, _request):
+                return iter(seeds)
+        return self.run(request, _ValidatedSeeds())
 
     def run(
         self, request: TradeRequest, adapter: DiscoveryAdapter,

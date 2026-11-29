@@ -111,6 +111,7 @@ class VerifiedOwnerFinancialApproval:
     provider_contract_version: str = ""
     tool_id: str = ""
     tool_contract_version: str = ""
+    tool_contract_ref: str = ""
     idempotency_key: str = ""
     payload_digest: str = ""
     receipt_digest: str = ""
@@ -151,6 +152,7 @@ class FoundationOwnerFinancialApprovalVerifier:
             "service_id": case.service_id,
             "tool_id": case.tool_id,
             "tool_contract_version": case.provider_contract_version,
+            "tool_contract_ref": case.tool_contract_ref,
             "idempotency_key": case.invocation_idempotency_key,
             "payload_digest": case.payload_digest,
             "receipt_digest": case.evidence_digest,
@@ -194,6 +196,7 @@ class FoundationOwnerFinancialApprovalVerifier:
             task_id=artifact.task_id, executor_role_id=artifact.executor_role_id,
             provider_contract_version=artifact.provider_contract_version,
             tool_id=artifact.tool_id, tool_contract_version=artifact.tool_contract_version,
+            tool_contract_ref=artifact.tool_contract_ref,
             idempotency_key=artifact.idempotency_key, payload_digest=artifact.payload_digest,
             receipt_digest=artifact.receipt_digest,
             reserved_units=artifact.reserved_units, reserved_cost=Decimal(artifact.reserved_cost),
@@ -313,6 +316,7 @@ class TIAProviderUsageOverrunService:
             or approval.provider_contract_version != case.provider_contract_version
             or approval.tool_id != case.tool_id
             or approval.tool_contract_version != case.provider_contract_version
+            or approval.tool_contract_ref != case.tool_contract_ref
             or approval.idempotency_key != case.invocation_idempotency_key
             or approval.payload_digest != case.payload_digest
             or approval.receipt_digest != case.evidence_digest

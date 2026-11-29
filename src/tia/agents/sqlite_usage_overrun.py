@@ -16,7 +16,7 @@ from .usage_overrun import (
 class SQLiteTIAUsageOverrunStore:
     """Overrun case repository and transaction port over the shared TIA connection."""
 
-    def __init__(self, connection: sqlite3.Connection, *, invocation_ledger, usage_guard):
+    def __init__(self, connection: sqlite3.Connection, *, invocation_ledger, usage_guard, foundation_approval_revalidator=None):
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("caller-managed sqlite3.Connection is required")
         if getattr(invocation_ledger, "connection", None) is not connection:
@@ -25,6 +25,18 @@ class SQLiteTIAUsageOverrunStore:
             raise ValueError("usage guard must use the exact overrun connection")
         self.connection = connection
         self.usage_guard = usage_guard
+        self.foundation_approval_revalidator = foundation_approval_revalidator
+        foundation_repository = getattr(foundation_approval_revalidator, "repository", None)
+        foundation_connection = getattr(foundation_repository, "connection", None)
+        if foundation_connection is not None:
+            tia_db = self.connection.execute("PRAGMA database_list").fetchone()[2]
+            foundation_db = foundation_connection.execute("PRAGMA database_list").fetchone()[2]
+            if (tia_db and foundation_db and tia_db != foundation_db) or (
+                not tia_db and not foundation_db and foundation_connection is not self.connection
+            ):
+                raise ValueError(
+                    "Foundation approval repository must share the exact SQLite database with TIA settlement"
+                )
         self.connection.row_factory = sqlite3.Row
         self.connection.executescript(
             """
@@ -217,6 +229,13 @@ class SQLiteTIAUsageOverrunStore:
                 raise UsageOverrunConflict("overrun case already resolved with different approval")
             if stored["status"] != "OPEN":
                 raise UsageOverrunConflict("overrun case is not OPEN")
+            if (
+                self.foundation_approval_revalidator is None
+                or self.foundation_approval_revalidator.revalidate(approval, case) is not True
+            ):
+                raise UsageOverrunConflict(
+                    "live Foundation Owner approval could not be revalidated inside the settlement transaction"
+                )
             approved_cost = Decimal(str(approval.approved_cost))
             if (
                 approval.authority != "OWNER"
@@ -235,6 +254,24 @@ class SQLiteTIAUsageOverrunStore:
                 or approved_cost < case.actual_cost
                 or approval.expires_at.tzinfo is None
                 or approval.expires_at.astimezone(timezone.utc) <= now
+                or approval.artifact_id != approval.approval_ref
+                or approval.case_id != case.case_id
+                or approval.group_id != case.scope.group_id
+                or approval.company_id != case.scope.company_id
+                or approval.task_id != case.task_id
+                or approval.executor_role_id != case.executor_role_id
+                or approval.provider_contract_version != case.provider_contract_version
+                or approval.tool_id != case.tool_id
+                or approval.tool_contract_version != case.provider_contract_version
+                or approval.idempotency_key != case.invocation_idempotency_key
+                or approval.payload_digest != case.payload_digest
+                or approval.receipt_digest != case.evidence_digest
+                or approval.reserved_units != case.reserved_units
+                or Decimal(str(approval.reserved_cost)) != case.reserved_cost
+                or approval.actual_units != case.actual_units
+                or Decimal(str(approval.actual_cost)) != case.actual_cost
+                or approval.approved_max_units != approval.approved_units
+                or Decimal(str(approval.approved_max_cost)) != approved_cost
             ):
                 raise UsageOverrunConflict("Owner approval does not cover this exact live overrun")
             invocation = self.connection.execute(

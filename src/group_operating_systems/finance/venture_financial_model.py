@@ -51,7 +51,8 @@ class FinancialScenarioInput:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "name", FinancialScenarioName(self.name))
-        if len(self.currency) != 3 or not self.currency.isalpha() or self.currency.upper() != self.currency:
+        if (not isinstance(self.currency, str) or len(self.currency) != 3
+                or not self.currency.isalpha() or self.currency.upper() != self.currency):
             raise ValueError("currency must be a three-letter uppercase code")
         if not isinstance(self.startup_cost, Decimal) or not self.startup_cost.is_finite() or self.startup_cost < 0:
             raise ValueError("startup_cost must be a finite non-negative Decimal")

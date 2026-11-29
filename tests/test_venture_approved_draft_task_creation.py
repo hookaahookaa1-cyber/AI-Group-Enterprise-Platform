@@ -316,7 +316,11 @@ class VentureApprovedDraftTaskCreationTests(unittest.TestCase):
             "SelfReviewer", (), {"resolve_creator": lambda *_: "REVIEWER"}
         )()
         with self.assertRaisesRegex(VentureDraftTaskCreationError, "independent"):
-            self.service.create_draft(self.creator_context(), proposal.binding_id, inputs={})
+            self.service.create_draft(
+                context("REVIEWER", "EMP-TASK-CREATOR"),
+                proposal.binding_id,
+                inputs={},
+            )
 
     def test_dependent_task_requires_approved_prerequisite_binding_and_created_task(self):
         base = self.create_binding("D01-BASE")

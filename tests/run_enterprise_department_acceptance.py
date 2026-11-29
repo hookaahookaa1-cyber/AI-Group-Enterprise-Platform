@@ -64,7 +64,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_group_finance_controls",
     # D07 — Strategy & Business Development
     "tests.test_strategy_business_development_workflows",
-    "tests.test_strategy_venture_intake",
+    "tests.test_strategy_venture_intake",\n    "tests.test_strategy_venture_evaluation",
     # D08 — Marketing & Communications
     "tests.test_marketing_communications_workflows",
     # D09 — HR & Talent Management

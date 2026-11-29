@@ -104,10 +104,18 @@ class ReconciliationOutboxRelay:
             )
             if any(entry.get(key) is None or str(entry[key]).strip() == "" for key in required):
                 raise ValueError("provider usage audit outbox row is missing immutable metadata")
+            usage_actions = {
+                "usage_settled": "tia.provider_usage.settled",
+                "reservation_recorded": "tia.provider_usage.reservation_recorded",
+                "released_before_invocation": "tia.provider_usage.released_before_invocation",
+            }
+            action = usage_actions.get(entry["outcome"])
+            if action is None:
+                raise ValueError("unsupported provider usage audit outbox outcome")
             event = AuditEvent(
                 event_id=f"tia-provider-usage-outbox:{entry['event_id']}",
                 actor_id=entry["actor_id"],
-                action="tia.provider_usage.settled",
+                action=action,
                 resource_type="tia_provider_usage",
                 resource_id=entry["reservation_id"],
                 scope_key=f"business:{entry['business_id']}",

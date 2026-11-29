@@ -95,6 +95,13 @@ class SQLiteVentureTaskPackageBindingRepository:
             record_json TEXT NOT NULL,
             FOREIGN KEY(binding_id) REFERENCES venture_task_binding_proposals(binding_id)
         );
+        CREATE TABLE IF NOT EXISTS venture_task_binding_task_links (
+            binding_id TEXT PRIMARY KEY,
+            task_id TEXT NOT NULL UNIQUE,
+            proposal_fingerprint TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY(binding_id) REFERENCES venture_task_binding_proposals(binding_id)
+        );
         """)
 
     @staticmethod
@@ -198,6 +205,28 @@ class SQLiteVentureTaskPackageBindingRepository:
             )
         except sqlite3.IntegrityError as exc:
             raise VentureTaskBindingConflict("A review has already been recorded for this binding") from exc
+
+    def attach_task(
+        self, *, binding_id: str, task_id: str,
+        proposal_fingerprint: str, created_at: str,
+    ) -> None:
+        try:
+            self.connection.execute(
+                """INSERT INTO venture_task_binding_task_links
+                   (binding_id, task_id, proposal_fingerprint, created_at)
+                   VALUES (?, ?, ?, ?)""",
+                (binding_id, task_id, proposal_fingerprint, created_at),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise VentureTaskBindingConflict("A task is already linked to this binding or task ID") from exc
+
+    def get_task_link(self, binding_id: str) -> tuple[str, str, str] | None:
+        row = self.connection.execute(
+            """SELECT task_id, proposal_fingerprint, created_at
+               FROM venture_task_binding_task_links WHERE binding_id = ?""",
+            (binding_id,),
+        ).fetchone()
+        return (row[0], row[1], row[2]) if row is not None else None
 
     def list_for_plan(self, plan_id: str) -> tuple[VentureTaskPackageBindingProposal, ...]:
         rows = self.connection.execute(

@@ -9,6 +9,7 @@ on:
       - "src/tia/agents/sqlite_reconciliation.py"
       - "src/tia/agents/tool_broker.py"
       - "src/tia/provider_tool_adapters.py"
+      # Owner-approved provider usage overrun control path
       - "src/tia/agents/usage_overrun.py"
       - "src/tia/agents/sqlite_usage_overrun.py"
       - "src/ai_group_platform/provider_execution.py"

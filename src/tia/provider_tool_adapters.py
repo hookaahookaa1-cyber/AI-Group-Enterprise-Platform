@@ -228,14 +228,10 @@ class _ProviderUsageAdapter:
                 idempotency_key=usage_key, units=binding.reserved_units,
                 reserved_cost=binding.reserved_cost, currency=binding.currency,
                 occurred_at=datetime.now(timezone.utc), reservation_id=reservation_id,
-                operation=operation,
+                operation=lambda: operation(usage_key),
                 usage_receipt=lambda response: response.usage_receipt,
                 usage_event=audit_usage,
             )
-        except Exception as exc:
-            raise GovernedProviderAdapterError(
-                "Governed provider usage execution failed; reservation may require reconciliation"
-            ) from exc
 
 
 class _DiscoveryToolAdapter(_ProviderUsageAdapter):
@@ -245,8 +241,8 @@ class _DiscoveryToolAdapter(_ProviderUsageAdapter):
         _assert_provider_eligible(self.registration, "company_search")
         profile = _public_discovery_profile_from_payload(payload)
         execution = await self._execute(
-            lambda: asyncio.to_thread(
-                self.registration.adapter.discover, profile, idempotency_key=idempotency_key,
+            lambda attempt_key: asyncio.to_thread(
+                self.registration.adapter.discover, profile, idempotency_key=attempt_key,
             ),
             scope=scope, actor_id=actor_id, task_id=task_id,
             correlation_id=correlation_id, idempotency_key=idempotency_key,
@@ -279,8 +275,8 @@ class _WebsiteInspectionToolAdapter(_ProviderUsageAdapter):
         _assert_provider_eligible(self.registration, "public_website_inspection")
         website_url = _website_url_from_payload(payload)
         execution = await self._execute(
-            lambda: asyncio.to_thread(
-                self.registration.adapter.inspect, website_url, idempotency_key=idempotency_key,
+            lambda attempt_key: asyncio.to_thread(
+                self.registration.adapter.inspect, website_url, idempotency_key=attempt_key,
             ),
             scope=scope, actor_id=actor_id, task_id=task_id,
             correlation_id=correlation_id, idempotency_key=idempotency_key,

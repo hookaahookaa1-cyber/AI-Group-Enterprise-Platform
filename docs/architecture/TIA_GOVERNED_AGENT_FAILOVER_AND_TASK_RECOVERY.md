@@ -45,6 +45,8 @@ Same-worker retry and alternate-worker failover are distinct policy decisions an
 
 ## 5. Side-effect safety
 
+The reference runtime now composes a SQLite-backed `SQLiteToolEffectJournal` into the ToolBroker audit path. It records payload digests and operation identifiers (not payloads or secrets), tracks `STARTED`, `COMPLETED`, and `OUTCOME_UNKNOWN`, and blocks reuse of an existing task/tool/idempotency key. An uncertain operation can be reconciled only with an explicit actor reference and evidence reference; reconciliation records `RECONCILED_APPLIED` or `RECONCILED_NOT_APPLIED` and does not itself trigger another effect. An explicitly confirmed-not-applied operation still requires a fresh idempotency key for any later attempt.
+
 Task/effect policy must distinguish read-only work, idempotent writes, and externally side-effecting or non-idempotent actions. Side-effecting operations require a stable idempotency key and durable effect journal/outbox or equivalent reconciliation evidence. If a worker disconnects after issuing an external operation and its outcome is unknown, the task enters a reconciliation-required state; the system must not blindly repeat the operation.
 
 Tool authorization and approval remain separate from worker eligibility. The same task-level effect restrictions apply to every alternate.
@@ -72,7 +74,7 @@ Append-only audit records must capture task and attempt IDs, prior/new owner, ro
 2. **Durable lease/fencing core:** schema migration, atomic generation advancement, compare-and-swap renew/complete/fail, attempt history.
 3. **Identity-aware worker composition:** authenticated worker identity passed to execution authorization; approved candidate resolver; exact Foundation revalidation per attempt.
 4. **Recovery orchestration:** distinguish retry, failover, terminal denial, review, and reconciliation-required outcomes.
-5. **Effect journal and reconciliation:** idempotency and uncertainty handling for side-effecting tools.
+5. **Effect journal and reconciliation:** implemented as a SQLite reference journal wired into the reference runtime; production-grade durable storage, immutable audit anchoring, and operator workflow remain open.
 6. **Adversarial acceptance:** race tests, late worker return, worker/model outage, permission revocation, candidate escalation, uncertain side effect, restart/recovery.
 
 Each increment is delivered behind tests and review. The SQLite adapter remains a reference/development adapter until production storage, monitoring, backup/restore, identity, grants, and operational acceptance are established.

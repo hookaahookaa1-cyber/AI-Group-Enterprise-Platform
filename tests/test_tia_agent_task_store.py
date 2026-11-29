@@ -188,6 +188,43 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         recovered = self.store.claim(now=self.now + timedelta(seconds=2), worker_id="EMP-ALTERNATE")[0]
         self.assertEqual(recovered.worker_id, "EMP-ALTERNATE")
 
+    def test_policy_bounds_same_worker_retries(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=("tia.agent.discovery",),
+            max_same_worker_retries=1, max_failovers=1,
+        )
+        governed_task = AgentTaskEnvelope(
+            task_id=self.task.task_id, role_id=self.task.role_id, scope=self.task.scope,
+            correlation_id=self.task.correlation_id, request_id=self.task.request_id,
+            input_contract=self.task.input_contract, input_payload=dict(self.task.input_payload),
+            expected_output_contract=self.task.expected_output_contract,
+            idempotency_key=self.task.idempotency_key, created_at=self.task.created_at,
+            deadline_at=self.task.deadline_at,
+            requested_capabilities=self.task.requested_capabilities,
+            execution_policy=policy,
+        )
+        self.store.enqueue(governed_task, now=self.now)
+        first = self.store.claim(now=self.now, worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(
+            self.store.retry(
+                self.task.task_id, first.claim_token, error_code="TRANSIENT",
+                now=self.now + timedelta(seconds=1),
+                fencing_generation=first.fencing_generation,
+            ),
+            StoredTaskState.PENDING,
+        )
+        second = self.store.claim(now=self.now + timedelta(seconds=1), worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(
+            self.store.retry(
+                self.task.task_id, second.claim_token, error_code="TRANSIENT",
+                now=self.now + timedelta(seconds=2),
+                fencing_generation=second.fencing_generation,
+            ),
+            StoredTaskState.DEAD_LETTER,
+        )
+
     def test_failover_rejects_ineligible_candidate_and_non_failover_failure(self):
         policy = AgentExecutionPolicy(
             policy_version="v1",

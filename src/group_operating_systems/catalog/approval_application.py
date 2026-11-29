@@ -372,6 +372,12 @@ class CatalogApprovalApplicationService:
     ) -> None:
         if foundation is None or repository is None or package_resolver is None or authority_resolver is None:
             raise ValueError("Foundation, durable repository, package resolver and authority resolver are mandatory")
+        foundation_connection = getattr(foundation.repository, "connection", None)
+        if foundation_connection is None or foundation_connection is not repository.connection:
+            raise ValueError(
+                "Catalog approval persistence must share the Foundation SQLite connection "
+                "so state transitions and audit events commit atomically"
+            )
         self.foundation = foundation
         self.repository = repository
         self.package_resolver = package_resolver

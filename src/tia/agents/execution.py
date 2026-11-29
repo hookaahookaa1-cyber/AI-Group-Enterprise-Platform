@@ -65,6 +65,8 @@ class AgentExecutionService:
         if worker_id is None:
             granted = await authorizer.authorize(task, role)
         else:
+            if task.execution_policy is None:
+                raise AgentExecutionDenied("Worker-bound execution requires a task-bound execution policy")
             authorize_for_worker = getattr(authorizer, "authorize_for_worker", None)
             if not callable(authorize_for_worker):
                 raise AgentExecutionDenied("Worker-bound task requires a worker-specific Foundation authorizer")

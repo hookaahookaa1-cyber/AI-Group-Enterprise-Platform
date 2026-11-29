@@ -303,7 +303,7 @@ class VentureApprovedDraftTaskCreationTests(unittest.TestCase):
             self.service.create_draft(self.creator_context(), proposal.binding_id, inputs={})
         self.authorizer.allowed["venture.binding.create_draft_task"] = {"EMP-TASK-CREATOR"}
         self.authorizer.allowed["task.create"] = set()
-        with self.assertRaisesRegex(VentureDraftTaskCreationError, "Governed Draft-task creation"):
+        with self.assertRaisesRegex(VentureDraftTaskCreationError, "Foundation denied task creation"):
             self.service.create_draft(self.creator_context(), proposal.binding_id, inputs={})
         self.assertEqual(0, self.connection.execute(
             "SELECT COUNT(*) FROM group_task_records"

@@ -60,7 +60,7 @@ class FakeDiscoveryProvider:
             result=(seed(),),
             usage_receipt=ProviderUsageReceipt(
                 provider_id=self.provider_id, service_id="company-search",
-                attempt_id=f"tia.provider.discovery:{self.provider_id}@1.0",
+                attempt_id=idempotency_key,
                 provider_request_id=f"search-{len(self.calls)}", units=1,
                 actual_cost=0, currency="USD", provider_receipt_ref=f"receipt-{len(self.calls)}",
             ),
@@ -76,7 +76,7 @@ class FakeWebsiteProvider:
             result=inspection_result(),
             usage_receipt=ProviderUsageReceipt(
                 provider_id=self.provider_id, service_id="website-inspection",
-                attempt_id=f"tia.provider.website_inspection:{self.provider_id}@1.0",
+                attempt_id=idempotency_key,
                 provider_request_id=f"browser-{len(self.calls)}", units=1,
                 actual_cost=0, currency="USD", provider_receipt_ref=f"receipt-{len(self.calls)}",
             ),

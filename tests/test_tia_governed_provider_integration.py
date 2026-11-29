@@ -1,5 +1,6 @@
 """Integration tests proving registered TIA providers execute only via ToolBroker."""
 import asyncio
+from dataclasses import replace
 import sqlite3
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -111,7 +112,7 @@ def register(registry, kind, provider_id, adapter, capability):
 
 class GovernedProviderIntegrationTests(unittest.TestCase):
     def test_discovery_provider_runs_through_broker_and_replay_does_not_repeat_search(self):
-        request = ready_request()
+        request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
         provider = FakeDiscoveryProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
@@ -156,7 +157,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         broker, _ = broker_for(registry)
         service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
         wrong = context(
-            "tia.agent.discovery", Scope("GRP-001", business_id="BUS-OTHER"),
+            "tia.agent.discovery", Scope("GRP-001", "COMP-TIA", "BUS-OTHER"),
             request.request_id, "approved_source.search",
         )
         with self.assertRaisesRegex(ValueError, "scope and request identity"):
@@ -185,7 +186,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertEqual(len(provider.calls), 1)
 
     def test_website_provider_runs_through_broker_and_persists_typed_evidence(self):
-        target = counterparty()
+        target = replace(counterparty(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
         provider = FakeWebsiteProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-browser", provider, "public_website_inspection")

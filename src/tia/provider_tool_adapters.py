@@ -324,6 +324,7 @@ class _ProviderUsageAdapter:
                 ).hexdigest(),
                 "provider_request_id": receipt.provider_request_id,
                 "provider_receipt_ref": receipt.provider_receipt_ref,
+                "currency": receipt.currency,
                 "outcome": "usage_settled",
             },
         )

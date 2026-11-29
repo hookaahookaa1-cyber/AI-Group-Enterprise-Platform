@@ -26,6 +26,17 @@ class SQLiteTIAUsageOverrunStore:
         self.connection = connection
         self.usage_guard = usage_guard
         self.foundation_approval_revalidator = foundation_approval_revalidator
+        foundation_repository = getattr(foundation_approval_revalidator, "repository", None)
+        foundation_connection = getattr(foundation_repository, "connection", None)
+        if foundation_connection is not None:
+            tia_db = self.connection.execute("PRAGMA database_list").fetchone()[2]
+            foundation_db = foundation_connection.execute("PRAGMA database_list").fetchone()[2]
+            if (tia_db and foundation_db and tia_db != foundation_db) or (
+                not tia_db and not foundation_db and foundation_connection is not self.connection
+            ):
+                raise ValueError(
+                    "Foundation approval repository must share the exact SQLite database with TIA settlement"
+                )
         self.connection.row_factory = sqlite3.Row
         self.connection.executescript(
             """

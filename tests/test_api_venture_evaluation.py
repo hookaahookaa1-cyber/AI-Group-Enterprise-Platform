@@ -197,3 +197,147 @@ class VentureEvaluationApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewVerifier:
+    def __init__(self, accepted=True):
+        self.accepted = accepted
+        self.calls = []
+
+    def verify_independent_review(self, **request):
+        self.calls.append(request)
+        return self.accepted
+
+
+class VentureReportApiTests(VentureEvaluationApiTests):
+    def setUp(self):
+        super().setUp()
+        from group_operating_systems.strategy.venture_evaluation_report import (
+            SQLiteVentureEvaluationReportRepository,
+            VentureEvaluationReportApplicationService,
+        )
+        self.review_verifier = ReviewVerifier()
+        self.report_audit = Audit()
+        self.report_service = VentureEvaluationReportApplicationService(
+            context_verifier=ContextVerifier(), authorizer=Authorizer(),
+            repository=SQLiteVentureEvaluationReportRepository(self.db),
+            audit_sink=self.report_audit, transaction_context=lambda: self.db,
+            permission_refs={
+                "create": "strategy.venture_evaluation_report.create",
+                "read": "strategy.venture_evaluation_report.read",
+            },
+            review_verifier=self.review_verifier,
+            owner_principal_id="principal-owner",
+        )
+        self.client.close()
+        self.app = create_app(
+            foundation_application=self.foundation,
+            venture_intake_service=self.intake,
+            venture_evaluation_service=self.evaluation,
+            venture_evaluation_report_service=self.report_service,
+        )
+        self.client = TestClient(self.app)
+        self.client.cookies.set(SESSION_COOKIE_NAME, "s" * 32)
+        self.client.cookies.set(CSRF_COOKIE_NAME, "c" * 43)
+
+    def _plan_id(self):
+        brief_id = self._ready_brief()
+        response = self.client.post(
+            f"/api/v1/strategy/venture-intakes/{brief_id}/evaluation-plans",
+            headers=self.headers,
+            json={"venture_kind": "General service", "tags": []},
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        return response.json()["plan_id"]
+
+    def _report_payload(self):
+        from group_operating_systems.strategy.venture_evaluation_report import REQUIRED_REPORT_SECTIONS
+        plan = self.evaluation.get(
+            self.foundation.context, self.plan_id, correlation_id="report-test-plan",
+        )
+        return {
+            "recommendation": "more_information",
+            "recommendation_rationale": "Material customer demand evidence remains incomplete.",
+            "sections": [
+                {
+                    "section_key": key,
+                    "narrative": "Assessment for " + key,
+                    "claim_refs": ["CLM-FACT"],
+                    "evidence_refs": ["EV-001"],
+                    "assumptions": ["ASM-001"],
+                    "unknowns": ["Willingness to pay"],
+                    "confidence": "0.55",
+                    "confidence_rationale": "Limited evidence and unresolved demand assumptions.",
+                    "source_quality_notes": "Evidence requires corroboration.",
+                    "source_freshness_notes": "Refresh sources before a decision.",
+                }
+                for key in REQUIRED_REPORT_SECTIONS
+            ],
+            "claims": [
+                {
+                    "claim_id": "CLM-FACT",
+                    "statement": "A sourced market fact",
+                    "classification": "sourced_fact",
+                    "evidence_refs": ["EV-001"],
+                }
+            ],
+            "department_output_refs": [
+                {"department_id": department, "output_refs": ["OUT-" + department]}
+                for department in plan.selected_departments
+            ],
+            "independent_review_ref": "REV-001",
+            "independent_reviewer_employee_ref": "EMP-INDEPENDENT",
+            "preparer_employee_refs": ["EMP-STRATEGY", "EMP-RESEARCH"],
+        }
+
+    def test_api_creates_report_only_after_independent_review_verifier_accepts(self):
+        self.plan_id = self._plan_id()
+        response = self.client.post(
+            f"/api/v1/strategy/venture-evaluation-plans/{self.plan_id}/reports",
+            headers=self.headers,
+            json=self._report_payload(),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        report = response.json()
+        self.assertEqual(report["plan_id"], self.plan_id)
+        self.assertEqual(report["recommendation"], "more_information")
+        self.assertTrue(report["owner_decision_required"])
+        self.assertFalse(report["formation_authorized"])
+        self.assertFalse(report["external_commitments_authorized"])
+        self.assertEqual(len(report["sections"]), 12)
+        self.assertEqual(self.review_verifier.calls[0]["review_ref"], "REV-001")
+        fetched = self.client.get(
+            f"/api/v1/strategy/venture-evaluation-reports/{report['report_id']}"
+        )
+        self.assertEqual(fetched.status_code, 200, fetched.text)
+        self.assertEqual(fetched.json()["report_id"], report["report_id"])
+
+    def test_unverified_independent_review_rejects_report_creation(self):
+        self.plan_id = self._plan_id()
+        self.review_verifier.accepted = False
+        response = self.client.post(
+            f"/api/v1/strategy/venture-evaluation-plans/{self.plan_id}/reports",
+            headers=self.headers,
+            json=self._report_payload(),
+        )
+        self.assertEqual(response.status_code, 422, response.text)
+        self.assertEqual(self.report_service.repository.list_for_scope(
+            self.evaluation.get(self.foundation.context, self.plan_id, correlation_id="p").scope
+        ), ())
+
+    def test_report_mutation_requires_csrf_and_routes_are_opt_in(self):
+        self.plan_id = self._plan_id()
+        payload = self._report_payload()
+        denied = self.client.post(
+            f"/api/v1/strategy/venture-evaluation-plans/{self.plan_id}/reports",
+            json=payload,
+        )
+        self.assertEqual(denied.status_code, 403)
+        paths = {route.path for route in create_app().routes}
+        self.assertNotIn(
+            "/api/v1/strategy/venture-evaluation-plans/{plan_id}/reports", paths,
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

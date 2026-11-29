@@ -44,6 +44,8 @@ class FoundationAgentCapabilityAuthorizer:
     ) -> frozenset[str]:
         if task.role_id != role.role_id:
             raise AgentExecutionDenied("Task role does not match the selected role profile")
+        if task.execution_policy is not None:
+            raise AgentExecutionDenied("Policy-bound tasks require worker-specific Foundation authorization")
         await self._authorize_capabilities(task, role, task.requested_capabilities)
         return frozenset(task.requested_capabilities)
 

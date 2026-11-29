@@ -6,7 +6,7 @@ from .models import (
 )
 from .repository import SQLiteStrategyRepository,StrategyRecordConflict,StrategyRecordNotFound
 from .service import StrategyApplicationService,StrategyServiceError
-from .venture_intake import (
+from .venture_evaluation import (\n    VentureDepartment, VentureEvaluationError, VentureProfile,\n    VentureWorkPackage, IndependentReviewGate, VentureEvaluationPlan,\n    build_venture_evaluation_plan,\n)\nfrom .venture_intake import (
     VentureIntakeStatus, VentureIntakeBrief, VentureIntakeError,
     VentureIntakeNotFound, VentureIntakeConflict, SQLiteVentureIntakeRepository,
     VentureIntakeApplicationService,
@@ -17,7 +17,7 @@ __all__=[
     "MarketSizingAssessment","AssessmentStatus","BusinessCase","OpportunityRevenueEvidence",
     "RevenueStage","OpportunityPortfolioSnapshot","SQLiteStrategyRepository",
     "StrategyRecordConflict","StrategyRecordNotFound","StrategyApplicationService","StrategyServiceError",
-    "VentureIntakeStatus","VentureIntakeBrief","VentureIntakeError",
+    "VentureDepartment","VentureEvaluationError","VentureProfile",\n    "VentureWorkPackage","IndependentReviewGate","VentureEvaluationPlan",\n    "build_venture_evaluation_plan",\n    "VentureIntakeStatus","VentureIntakeBrief","VentureIntakeError",
     "VentureIntakeNotFound","VentureIntakeConflict","SQLiteVentureIntakeRepository",
     "VentureIntakeApplicationService",
 ]

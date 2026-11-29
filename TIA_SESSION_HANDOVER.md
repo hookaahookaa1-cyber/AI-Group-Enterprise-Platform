@@ -1,0 +1,156 @@
+# TIA Session Handover
+
+**Last updated:** 2026-11-29  
+**Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
+**Default branch:** `main`  
+**Main commit at handover creation:** `9b61478ea06268c34693ac966a34615b53c8dd6d`
+
+## 1. Purpose
+
+This file is the operational continuity record for work performed across TIA project conversations. It is a checkpoint, not a replacement for the approved project specifications, architecture register, decision records, or GitHub source of truth.
+
+When a new ChatGPT conversation is opened because the previous conversation reached its context limit, read this file first, then verify the live repository state before changing code.
+
+## 2. Current project state
+
+- The wider AI Group Enterprise Platform is being built before TIA production activation.
+- **Phase 0–2:** accepted according to the project decision history.
+- **Phase 3–5:** accepted as Reference Delivery, not Production.
+- **Phase 6 – Enterprise Integration & Operational Acceptance:** in progress.
+- **Phase 7 – Day-One Launch:** not started.
+- **Phase 8 – Expansion:** not started.
+- TIA production/operational launch remains paused until Phase 6 acceptance evidence and required operational controls are complete.
+- Do not describe the system as production-ready or claim a production deployment unless new evidence proves it.
+
+## 3. Governing source hierarchy
+
+Use the following order when resolving project questions:
+
+1. Explicitly approved Owner decisions and current decision records.
+2. Current project specifications and architecture records.
+3. Relevant project conversation history available in the current ChatGPT Project context.
+4. New engineering inference, which must remain a proposal unless it falls within an already approved implementation boundary.
+
+Primary project documents currently supplied in the ChatGPT Project:
+
+- `01_MASTER_PROJECT_SPEC.md`
+- `Appendix_A_TIA_Expanded_Business_Vision-1.md`
+- `AI Group – Organizational & Leadership Manual.md`
+- `Implementation_Master_Blueprint.md`
+- `Architecture_Master_Register.md`
+
+The GitHub repository is the source of truth for code and merged implementation state. ChatGPT Project documents are the source of approved specifications and decisions. Compare commits before assuming a project document or conversation snapshot reflects the latest code.
+
+## 4. Key approved boundaries and decisions
+
+- TIA is the first operating business of AI Group, not the only future business.
+- AI Group is a digital organizational framework; do not assume it is an already registered legal holding company.
+- Day-One TIA model: **Trade Facilitator & Commercial Intelligence**, not Principal Trading.
+- Telegram is an interaction and notification channel, not the system of record.
+- No paid provider, subscription, spending commitment, or new financial obligation without the required Owner approval.
+- No provider selection is final for hosting, database, AI, Search, or Browser services unless a later approved decision says so.
+- No independent central TIA Business Lead / ninth central employee is to be created.
+- No standalone Contract & Entity Intelligence Agent is to be created; related functions belong in existing systems and architecture boundaries.
+- REQ-0001's 30 meq/kg condition is permanently removed and must not be reintroduced.
+- Architecture register AD-001 through AD-073 remains the approved baseline; do not create AD-074. AD-012-A is a principle and does not increase the core architecture count.
+- The central organization baseline is eight central employees across nine central departments, as recorded in the current decision history.
+- Venture evaluation, Owner decisions, task creation, task assignment, task dispatch, spending, company formation, and external commitments are separate authority gates. Approval at one gate must never be treated as approval at another.
+
+## 5. Recent implementation state
+
+### D07 Venture Intake
+- Accepts an initial, incomplete venture idea and records hypotheses, assumptions, unknowns, constraints, and version history.
+- Ready for Discovery requires the defined core hypotheses.
+- User-provided source references are unverified references, not verified evidence.
+- Intake does not approve a venture, form a company, spend funds, or create external commitments.
+
+### D06 Financial Scenario Model
+- Supports conservative/base/upside scenarios and calculations for revenue, costs, contribution, margins, CAC, cash flow, break-even, funding need, payback, undiscounted ROI, and sensitivity.
+- Does not invent market data or FX rates and does not infer taxes, VAT, customs, financing, interest, inflation, or discounting.
+- It is not a production Finance OS and does not itself authorize investment or payments.
+
+### Venture Evaluation Orchestration
+- Coordinates the intake brief with D07 and mandatory/conditional departmental workstreams.
+- Requires an independent review gate.
+- Produces a planning record; it does not dispatch tasks or authorize spending or commitments.
+
+### Venture Evaluation Report
+- Persists an immutable, structured report with 12 sections, departmental output references, claim classifications, evidence/assumption references, confidence, and source quality/freshness notes.
+- Report creation fails closed unless both artifact verification and independent-review verification succeed.
+- The report is not the Owner's final decision.
+
+### Owner Decision Gate and API
+- One immutable Owner decision per verified report.
+- Supports: approve_proceed, approve_limited_pilot, request_more_information, defer, reject.
+- Enforces override rationale, critical-risk acceptance, and measurable pilot success/stop criteria where applicable.
+- Owner decision does **not** authorize task dispatch, spending, company formation, or external commitments.
+
+### PR #398 — Non-persistent venture task draft previews
+- PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/398
+- Status: merged.
+- Merge commit: `9b61478ea06268c34693ac966a34615b53c8dd6d`.
+- Adds `src/group_operating_systems/strategy/venture_task_draft_preview.py` and six tests.
+- Produces immutable, in-memory proposals from venture evaluation work packages.
+- Preserves Foundation scope, department, purpose, deliverable contracts, evidence requirements, and dependency references.
+- Does not persist tasks, assign employees, bind task IDs or task types, create tasks, or dispatch work.
+- GitHub Actions acceptance run: **500 tests passed, 0 failures, 0 errors, 0 skipped**. This was the D01–D09/shared enterprise acceptance suite; TIA-specific tests remain deliberately excluded while the Owner pause is active.
+
+## 6. Current D07-to-D01 integration boundary
+
+The existing D01 task creation application service is already present:
+
+- `src/group_operating_systems/tasks/application.py`
+- It requires a verified trusted request context, exact Foundation scope authorization, an approved department capability package, atomic task/contract/audit persistence, and creates only unassigned Draft tasks.
+- Its package binder rejects task definitions, services, prompts, evaluations, and tools that are not approved or do not match exactly.
+
+The current D01 seed catalog is under:
+
+- `src/group_operating_systems/catalog/seeds/operations.py`
+
+The current D01 service/task/prompt/evaluation/tool seed definitions are Draft. They are not yet eligible for task creation through the governed task creation service.
+
+Therefore:
+- Keep PR #398's preview non-persistent.
+- Do not bypass the catalog binder or synthesize task definitions merely to make a preview creatable.
+- Do not assign or dispatch tasks as a side effect of Owner venture approval.
+- The next engineering work should establish a governed, testable path from venture work-package proposals to department-owned, approved capability/task definitions and only then to separately authorized Draft task creation.
+- Preserve exact scope, dependency, evidence, audit, idempotency, and least-privilege controls.
+
+## 7. Phase 6 operational acceptance gaps
+
+The implementation blueprint requires evidence for end-to-end workflows, monitoring, capacity, security, recovery, and cost controls. Known production gaps include:
+
+- Production OIDC/session store and real identity/session revalidation.
+- Real Foundation grants and permission enforcement in the deployed environment.
+- Production database/storage, backup, and tested restore.
+- Selected and approved AI/Search/Browser providers and their quotas/terms.
+- External audit anchor and immutable retention controls.
+- Monitoring, workers, deployment, incident handling, and degraded-mode operation.
+- End-to-end acceptance evidence for the complete TIA request-to-report path.
+- Verified cost/quota hard stops and prevention of unapproved paid fallback.
+- Operational acceptance checklist and Owner launch decision.
+
+Do not silently choose a provider, accept paid usage, or invent RTO/RPO/SLO targets. These require live evaluation, evidence, and/or Owner approval as specified by the blueprint.
+
+## 8. Working method for the next conversation
+
+At the start of a new conversation:
+
+1. Read this handover file.
+2. Read the relevant current source files and tests; do not rely on this summary as a substitute for code.
+3. Check current `main`, open PRs, branches, latest commits, CI runs, and review state.
+4. Check whether a prior PR was merged before repeating any work.
+5. Continue from the next incomplete engineering task.
+6. Use a feature branch and PR workflow.
+7. Run focused tests and the relevant acceptance suite; report only results backed by CI or actual execution.
+8. Keep changes within approved authority and architecture boundaries.
+9. Update this handover file at meaningful milestones, especially after merges, test acceptance, scope changes, or a new blocker.
+10. Do not stop for routine status confirmations. Escalate only when a material Owner decision, financial/legal commitment, provider selection, production launch, or unresolved architectural choice is genuinely required.
+
+## 9. Immediate next action
+
+Inspect the current D01 catalog lifecycle and department task-definition readiness. Determine what is missing to move a work-package proposal through department-owned definition, review, approval, and exact catalog binding. Implement the next safe, testable governance step without creating task records, assignments, dispatches, spend, or external commitments prematurely.
+
+---
+
+**Continuity rule:** This file records the last known checkpoint. Always verify GitHub before acting; if live repository state differs, live merged code and explicit newer Owner decisions take precedence.

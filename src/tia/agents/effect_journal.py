@@ -106,6 +106,10 @@ class SQLiteToolEffectJournal:
             CREATE INDEX IF NOT EXISTS idx_tia_tool_effect_state
             ON tia_tool_effect_operations(state, updated_at)
         """)
+        self.db.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS uq_tia_tool_effect_business_key
+            ON tia_tool_effect_operations(business_id, tool_id, idempotency_key)
+        """)
         self.db.commit()
 
     async def record_attempt(
@@ -140,6 +144,15 @@ class SQLiteToolEffectJournal:
                 """SELECT * FROM tia_tool_effect_operations
                 WHERE task_id=? AND tool_id=? AND idempotency_key=?""", key,
             ).fetchone()
+            collision = self.db.execute(
+                """SELECT task_id FROM tia_tool_effect_operations
+                WHERE business_id=? AND tool_id=? AND idempotency_key=? AND task_id<>?""",
+                (scope.business_id, tool_id, idempotency_key, task_id),
+            ).fetchone()
+            if collision is not None:
+                raise ToolEffectReconciliationRequired(
+                    "This Business-level tool idempotency key is already bound to another task"
+                )
             if outcome == "started":
                 if existing is not None:
                     raise ToolEffectReconciliationRequired(

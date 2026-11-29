@@ -61,6 +61,7 @@ class PlatformRuntime:
         if unknown_handlers:
             raise ValueError("every handler must have at least one registered event contract")
         self.connection=connection
+        self.foundation_usage_approval_bound=False
         self.options=options or RuntimeOptions()
         self.metrics=MetricRegistry() if self.options.metrics_enabled else None
         self.health=HealthRegistry()
@@ -127,11 +128,13 @@ class PlatformRuntime:
             raise ValueError("FoundationApplication must expose a configured Owner principal")
         from group_foundation.usage_approval import FoundationProviderUsageApprovalVerifier
         verifier = FoundationProviderUsageApprovalVerifier(repository, owner_id=owner_id)
-        return cls(
+        runtime = cls(
             connection, consumer_name=consumer_name, contracts=contracts,
             handlers=handlers, options=options,
             usage_approval_verifier=verifier,
         )
+        runtime.foundation_usage_approval_bound = True
+        return runtime
 
     def configure_model_research(self, checker):
         """Register the injected official-source checker on this runtime's worker."""

@@ -58,6 +58,26 @@ class SQLiteToolEffectJournalTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ToolEffectReconciliationRequired):
             await self.journal.record_attempt(**self.common, outcome="started")
 
+    async def test_stale_fencing_generation_cannot_append_effect_outcome(self):
+        fenced = SQLiteToolEffectJournal(
+            self.db, lease_validator=lambda task_id, attempt_id, generation:
+                task_id == "TASK-1" and attempt_id == "ATTEMPT-CURRENT" and generation == 7,
+        )
+        event = dict(self.common, attempt_id="ATTEMPT-CURRENT", fencing_generation=7)
+        await fenced.record_attempt(**event, outcome="started")
+        stale = dict(event, attempt_id="ATTEMPT-STALE", fencing_generation=6)
+        with self.assertRaises(ToolEffectJournalError):
+            await fenced.record_attempt(**stale, outcome="completed")
+        self.assertEqual(
+            fenced.get("TASK-1", "tia.tool.send_rfq", "send:RFQ-1").state,
+            "STARTED",
+        )
+        await fenced.record_attempt(**event, outcome="completed")
+        self.assertEqual(
+            fenced.get("TASK-1", "tia.tool.send_rfq", "send:RFQ-1").state,
+            "COMPLETED",
+        )
+
     async def test_reconciliation_is_denied_without_foundation_authorizer(self):
         await self.journal.record_attempt(**self.common, outcome="started")
         unconfigured = SQLiteToolEffectJournal(self.db)

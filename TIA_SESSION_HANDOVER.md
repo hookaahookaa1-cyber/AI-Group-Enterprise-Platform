@@ -138,6 +138,13 @@ The GitHub repository is the source of truth for code and merged implementation 
 - This is a pure state machine only: no trusted-context verification, Foundation authorization, active-role resolution, persistence, audit adapter, catalog activation, task creation, assignment or dispatch is implemented.
 - GitHub Actions enterprise acceptance: **517 tests passed, 0 failures, 0 errors, 0 skipped**. The first run found one order-dependent final-status bug; it was corrected and the rerun on the final PR head passed.
 
+### PR #404 — Catalog approval role-separation refinement
+- PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/404
+- Status: merged; merge commit `a50d6ec659d13b65e78c2832b0a3acd97ea7f6ed`.
+- Clarifies the Department Director is accountable owner and may prepare the package directly or delegate drafting.
+- The independent reviewer must be distinct from the preparer; CEO and Department Director must be distinct from each other and the reviewer. The Director may also be the preparer.
+- GitHub Actions enterprise acceptance: **518 tests passed, 0 failures, 0 errors, 0 skipped**.
+
 ## 6. Current D07-to-D01 integration boundary
 
 The existing D01 task creation application service is already present:

@@ -38,12 +38,12 @@ class SQLiteOutboxHealthProbeTests(unittest.TestCase):
         self.publish("claimed")
         now = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
         self.db.execute(
-            "UPDATE platform_event_outbox SET created_at=? WHERE idempotency_key=?",
-            ((now - timedelta(seconds=120)).isoformat(), "old-pending"),
+            "UPDATE platform_event_outbox SET created_at=?, available_at=? WHERE idempotency_key=?",
+            ((now - timedelta(seconds=120)).isoformat(), (now - timedelta(seconds=120)).isoformat(), "old-pending"),
         )
         self.db.execute(
-            "UPDATE platform_event_outbox SET created_at=? WHERE idempotency_key=?",
-            ((now - timedelta(seconds=300)).isoformat(), "claimed"),
+            "UPDATE platform_event_outbox SET created_at=?, available_at=? WHERE idempotency_key=?",
+            ((now - timedelta(seconds=300)).isoformat(), (now - timedelta(seconds=300)).isoformat(), "claimed"),
         )
         self.db.commit()
         delivery = self.outbox.claim(limit=1, now=now)

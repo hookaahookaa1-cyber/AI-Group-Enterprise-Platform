@@ -7,7 +7,7 @@ typed, scope-bound task inputs and provenance-bearing outputs.
 from __future__ import annotations
 
 import asyncio
-from decimal import Decimal
+from dataclasses import dataclass
 from typing import Mapping
 
 from typing import TYPE_CHECKING
@@ -79,117 +79,48 @@ def build_provider_tool_bindings(
     return tuple(specs), adapters
 
 
-def _request_from_payload(payload: Mapping[str, object], scope) -> TradeRequest:
-    from tia.requests.models import (
-        BuyerMode, ProductRequirements, RequestCompleteness, TradeRequest,
-        TradeRequestStatus,
-    )
+@dataclass(frozen=True, slots=True)
+class PublicDiscoveryProfile:
+    """Minimal explicitly task-approved public search terms; no private request fields."""
+    search_terms: str
+    target_countries: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.search_terms, str) or not self.search_terms.strip() or len(self.search_terms) > 1000:
+            raise ValueError("public search terms must be non-empty and bounded")
+        if len(self.target_countries) > 50 or any(
+            not isinstance(item, str) or not item.strip() or len(item) > 100
+            for item in self.target_countries
+        ):
+            raise ValueError("public target countries must be bounded non-empty strings")
+
+
+def _public_discovery_profile_from_payload(payload: Mapping[str, object]) -> PublicDiscoveryProfile:
     try:
-        product_data = payload["product"]
-        completeness_data = payload.get("completeness", {})
-        if not isinstance(product_data, Mapping) or not isinstance(completeness_data, Mapping):
-            raise TypeError
-        product = ProductRequirements(
-            product_name=str(product_data["product_name"]),
-            grade_or_intended_use=str(product_data["grade_or_intended_use"]),
-            epa_dha_min_pct=Decimal(product_data["epa_dha_min_pct"]) if product_data.get("epa_dha_min_pct") is not None else None,
-            ffa_max_pct=Decimal(product_data["ffa_max_pct"]) if product_data.get("ffa_max_pct") is not None else None,
-            volatile_moisture_max_pct=Decimal(product_data["volatile_moisture_max_pct"]) if product_data.get("volatile_moisture_max_pct") is not None else None,
-            insoluble_impurities_max_pct=Decimal(product_data["insoluble_impurities_max_pct"]) if product_data.get("insoluble_impurities_max_pct") is not None else None,
-            other_requirements=tuple(product_data.get("other_requirements", ())),
-        )
-        completeness = RequestCompleteness(
-            missing_fields=tuple(completeness_data.get("missing_fields", ())),
-            open_questions=tuple(completeness_data.get("open_questions", ())),
-        )
-        return TradeRequest(
-            request_id=str(payload["request_id"]), scope=scope,
-            title=str(payload["title"]), buyer_mode=BuyerMode(payload["buyer_mode"]),
-            product=product, target_countries=tuple(payload["target_countries"]),
-            annual_quantity_tonnes=Decimal(payload["annual_quantity_tonnes"]) if payload.get("annual_quantity_tonnes") is not None else None,
-            trial_lot_min_tonnes=Decimal(payload["trial_lot_min_tonnes"]) if payload.get("trial_lot_min_tonnes") is not None else None,
-            trial_lot_max_tonnes=Decimal(payload["trial_lot_max_tonnes"]) if payload.get("trial_lot_max_tonnes") is not None else None,
-            destination_ports=tuple(payload.get("destination_ports", ())),
-            open_questions=tuple(payload.get("open_questions", ())),
-            status=TradeRequestStatus(payload["status"]),
-            version=int(payload["version"]), created_by=str(payload["created_by"]),
-            created_at=str(payload.get("created_at", "")),
-            updated_at=str(payload.get("updated_at", "")),
-            completeness=completeness,
-        )
-    except (KeyError, TypeError, ValueError, ArithmeticError) as exc:
-        raise GovernedProviderAdapterError("Discovery task payload does not match TIA.DiscoveryRequest.v1") from exc
-
-
-def serialize_trade_request(request: TradeRequest) -> dict[str, object]:
-    product = request.product
-    return {
-        "request_id": request.request_id, "title": request.title,
-        "buyer_mode": request.buyer_mode.value,
-        "product": {
-            "product_name": product.product_name,
-            "grade_or_intended_use": product.grade_or_intended_use,
-            "epa_dha_min_pct": str(product.epa_dha_min_pct) if product.epa_dha_min_pct is not None else None,
-            "ffa_max_pct": str(product.ffa_max_pct) if product.ffa_max_pct is not None else None,
-            "volatile_moisture_max_pct": str(product.volatile_moisture_max_pct) if product.volatile_moisture_max_pct is not None else None,
-            "insoluble_impurities_max_pct": str(product.insoluble_impurities_max_pct) if product.insoluble_impurities_max_pct is not None else None,
-            "other_requirements": list(product.other_requirements),
-        },
-        "target_countries": list(request.target_countries),
-        "annual_quantity_tonnes": str(request.annual_quantity_tonnes) if request.annual_quantity_tonnes is not None else None,
-        "trial_lot_min_tonnes": str(request.trial_lot_min_tonnes) if request.trial_lot_min_tonnes is not None else None,
-        "trial_lot_max_tonnes": str(request.trial_lot_max_tonnes) if request.trial_lot_max_tonnes is not None else None,
-        "destination_ports": list(request.destination_ports),
-        "open_questions": list(request.open_questions),
-        "status": request.status.value, "version": request.version,
-        "created_by": request.created_by, "created_at": request.created_at,
-        "updated_at": request.updated_at,
-        "completeness": {
-            "missing_fields": list(request.completeness.missing_fields),
-            "open_questions": list(request.completeness.open_questions),
-        },
-    }
-
-
-def _counterparty_from_payload(payload: Mapping[str, object], scope) -> CounterpartyProfile:
-    from tia.companies.models import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
-    try:
-        return CounterpartyProfile(
-            counterparty_id=str(payload["counterparty_id"]), scope=scope,
-            legal_name=str(payload["legal_name"]), country=str(payload["country"]),
-            roles=tuple(CounterpartyRole(item) for item in payload["roles"]),
-            source_refs=tuple(payload["source_refs"]),
-            website_url=str(payload["website_url"]),
-            status=CounterpartyStatus(payload["status"]),
+        return PublicDiscoveryProfile(
+            search_terms=payload["search_terms"],
+            target_countries=tuple(payload["target_countries"]),
         )
     except (KeyError, TypeError, ValueError) as exc:
-        raise GovernedProviderAdapterError("Website task payload does not match TIA.WebsiteInspectionRequest.v1") from exc
+        raise GovernedProviderAdapterError("Payload does not match TIA.PublicDiscoveryProfile.v1") from exc
 
 
-def serialize_counterparty(counterparty: CounterpartyProfile) -> dict[str, object]:
+def serialize_public_discovery_profile(profile: PublicDiscoveryProfile) -> dict[str, object]:
     return {
-        "counterparty_id": counterparty.counterparty_id,
-        "legal_name": counterparty.legal_name, "country": counterparty.country,
-        "roles": [role.value for role in counterparty.roles],
-        "source_refs": list(counterparty.source_refs),
-        "website_url": counterparty.website_url,
-        "status": counterparty.status.value,
+        "search_terms": profile.search_terms,
+        "target_countries": list(profile.target_countries),
     }
 
 
-def _assert_provider_eligible(registration: ProviderRegistration, required_capability: str) -> None:
-    if not registration.enabled or not registration.ready or registration.health != "healthy":
-        raise GovernedProviderAdapterError("Provider is not enabled, ready and healthy")
-    if not registration.conformance_passed:
-        raise GovernedProviderAdapterError("Provider has not passed contract conformance")
-    if required_capability not in registration.contract.capabilities:
-        raise GovernedProviderAdapterError("Provider registration lacks the required capability")
-    if "public" not in registration.contract.accepted_data_classifications:
-        raise GovernedProviderAdapterError("Provider is not approved for public-only TIA inputs")
-    if getattr(registration.adapter, "provider_id", None) != registration.provider_id:
-        raise GovernedProviderAdapterError("Provider adapter identity does not match its registration")
-    if getattr(registration.adapter, "contract_version", None) != registration.contract.contract_version:
-        raise GovernedProviderAdapterError("Provider adapter contract version does not match its registration")
+def _website_url_from_payload(payload: Mapping[str, object]) -> str:
+    value = payload.get("website_url")
+    if not isinstance(value, str) or not value.startswith(("https://", "http://")) or len(value) > 2048:
+        raise GovernedProviderAdapterError("Payload must contain one bounded public HTTP(S) website URL")
+    return value
+
+
+def serialize_website_url(url: str) -> dict[str, object]:
+    return {"website_url": url}
 
 
 class _DiscoveryToolAdapter:
@@ -197,11 +128,11 @@ class _DiscoveryToolAdapter:
         self.registration, self.spec = registration, spec
 
     async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
-        from tia.discovery.models import CandidateSeed
         from tia.agents.tool_broker import ToolCallResult
         _assert_provider_eligible(self.registration, "company_search")
-        request = _request_from_payload(payload, scope)
-        seeds = await asyncio.to_thread(lambda: tuple(self.registration.adapter.discover(request)))
+        profile = _public_discovery_profile_from_payload(payload)
+        seeds = await asyncio.to_thread(lambda: tuple(self.registration.adapter.discover(profile)))
+        from tia.discovery.models import CandidateSeed
         if any(not isinstance(seed, CandidateSeed) for seed in seeds):
             raise GovernedProviderAdapterError("Discovery provider returned a non-CandidateSeed result")
         return ToolCallResult(
@@ -227,10 +158,10 @@ class _WebsiteInspectionToolAdapter:
         from tia.website_intelligence.models import WebsiteInspectionResult
         from tia.agents.tool_broker import ToolCallResult
         _assert_provider_eligible(self.registration, "public_website_inspection")
-        counterparty = _counterparty_from_payload(payload, scope)
-        result = await asyncio.to_thread(
-            self.registration.adapter.inspect, counterparty.website_url,
-        )
+        website_url = _website_url_from_payload(payload)
+        result = await asyncio.to_thread(self.registration.adapter.inspect, website_url)
+        if result.requested_url != website_url:
+            raise GovernedProviderAdapterError("Website provider result does not match requested URL")
         if not isinstance(result, WebsiteInspectionResult):
             raise GovernedProviderAdapterError("Website provider returned an invalid WebsiteInspectionResult")
         return ToolCallResult(

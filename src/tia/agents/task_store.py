@@ -72,6 +72,15 @@ class StoredAgentTask:
 
 
 @dataclass(frozen=True, slots=True)
+class ExpiredAgentTaskLease:
+    task: AgentTaskEnvelope
+    worker_id: str
+    fencing_generation: int
+    attempts: int
+    failover_count: int
+
+
+@dataclass(frozen=True, slots=True)
 class StoredAgentTaskAttempt:
     attempt_id: str
     task_id: str
@@ -551,6 +560,101 @@ class SQLiteAgentTaskStore:
         self.db.commit()
         if cursor.rowcount != 1:
             raise AgentTaskLeaseError("task lease is not owned by this worker or has expired")
+
+    def list_expired_leases(self, *, now: datetime | None = None) -> tuple[ExpiredAgentTaskLease, ...]:
+        """Read expired current leases before a worker performs identity-aware recovery."""
+        instant_text = _timestamp(now or datetime.now(timezone.utc))
+        rows = self.db.execute(
+            """SELECT task_json,selected_worker_id,fencing_generation,attempts,failover_count
+            FROM tia_agent_tasks WHERE state=? AND lease_expires_at<=?
+            ORDER BY lease_expires_at,task_id""",
+            (StoredTaskState.IN_PROGRESS.value, instant_text),
+        ).fetchall()
+        expired = []
+        for row in rows:
+            task = _decode_task(row["task_json"])
+            if task.execution_policy is None:
+                continue
+            expired.append(ExpiredAgentTaskLease(
+                task=task,
+                worker_id=row["selected_worker_id"] or task.execution_policy.primary_worker_id,
+                fencing_generation=row["fencing_generation"],
+                attempts=row["attempts"],
+                failover_count=row["failover_count"],
+            ))
+        return tuple(expired)
+
+    def failover_expired_lease(
+        self, task_id: str, candidate: AgentWorkerCandidate, *,
+        now: datetime | None = None, delay_seconds: int = 0,
+    ) -> StoredTaskState:
+        """Recover an expired owner directly to an eligible alternate without reviving its lease."""
+        if isinstance(delay_seconds, bool) or not isinstance(delay_seconds, int) or delay_seconds < 0:
+            raise ValueError("delay_seconds must be a non-negative integer")
+        instant = now or datetime.now(timezone.utc)
+        now_text = _timestamp(instant)
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            row = self.db.execute(
+                """SELECT task_json,attempts,max_attempts,state,lease_expires_at,
+                fencing_generation,selected_worker_id,failover_count
+                FROM tia_agent_tasks WHERE task_id=?""", (task_id,),
+            ).fetchone()
+            if (
+                row is None or row["state"] != StoredTaskState.IN_PROGRESS.value
+                or row["lease_expires_at"] is None or row["lease_expires_at"] > now_text
+            ):
+                raise AgentTaskLeaseError("task does not have an expired active lease")
+            task = _decode_task(row["task_json"])
+            policy = task.execution_policy
+            if policy is None:
+                raise AgentTaskLeaseError("task has no immutable failover policy")
+            current_worker = row["selected_worker_id"] or policy.primary_worker_id
+            if candidate.worker_id == current_worker or candidate.worker_id not in policy.allowed_alternate_worker_ids:
+                raise AgentTaskLeaseError("candidate is not a different approved alternate worker")
+            if candidate.role_id != task.role_id:
+                raise AgentTaskLeaseError("alternate worker must execute the task's immutable role")
+            prior_attempt = self.db.execute(
+                "SELECT 1 FROM tia_agent_task_attempts WHERE task_id=? AND worker_id=? LIMIT 1",
+                (task_id, candidate.worker_id),
+            ).fetchone()
+            if prior_attempt is not None:
+                raise AgentTaskLeaseError("an alternate worker that already attempted this task cannot be selected again")
+            if policy.effect_class == AgentEffectClass.EXTERNAL_NON_IDEMPOTENT:
+                raise AgentTaskLeaseError("non-idempotent external-effect tasks require reconciliation, not automatic failover")
+            decision = evaluate_worker_candidate(
+                policy, candidate, required_scope=task.scope,
+                required_capabilities=frozenset(task.requested_capabilities),
+            )
+            if not decision.eligible:
+                raise AgentTaskLeaseError(f"alternate worker is ineligible: {decision.reason_code}")
+            if row["failover_count"] >= policy.max_failovers:
+                raise AgentTaskLeaseError("task failover budget is exhausted")
+            if row["attempts"] >= row["max_attempts"] or task.deadline_at <= instant:
+                raise AgentTaskLeaseError("task retry or deadline budget is exhausted")
+            cursor = self.db.execute(
+                """UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
+                lease_expires_at=NULL,last_error='LEASE_EXPIRED',updated_at=?,
+                selected_worker_id=?,failover_count=failover_count+1,
+                same_worker_retry_count=0
+                WHERE task_id=? AND state=? AND lease_expires_at<=? AND fencing_generation=?""",
+                (StoredTaskState.PENDING.value,
+                 _timestamp(instant + timedelta(seconds=delay_seconds)), now_text,
+                 candidate.worker_id, task_id, StoredTaskState.IN_PROGRESS.value,
+                 now_text, row["fencing_generation"]),
+            )
+            if cursor.rowcount != 1:
+                raise AgentTaskLeaseError("expired task lease changed before failover")
+            self.db.execute(
+                """UPDATE tia_agent_task_attempts SET state='LEASE_EXPIRED',finished_at=?,
+                failure_code='LEASE_EXPIRED' WHERE task_id=? AND fencing_generation=? AND state='IN_PROGRESS'""",
+                (now_text, task_id, row["fencing_generation"]),
+            )
+            self.db.commit()
+            return StoredTaskState.PENDING
+        except Exception:
+            self.db.rollback()
+            raise
 
     def failover(
         self, task_id: str, claim_token: str, candidate: AgentWorkerCandidate, *,

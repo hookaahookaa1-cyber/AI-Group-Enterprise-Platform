@@ -206,11 +206,13 @@ class _ProviderUsageAdapter:
         binding = self.usage_binding
         usage_key, reservation_id = self._usage_identity(scope, idempotency_key)
 
-        async def audit_usage(outcome, reservation):
+        async def audit_usage(outcome, reservation, receipt=None):
             metadata = (
                 f"{reservation.reservation_id}|{reservation.policy_id}|{reservation.business_id}|"
                 f"{reservation.units}|{reservation.reserved_cost}|{reservation.actual_units}|"
-                f"{reservation.actual_cost}|{reservation.currency}|{reservation.status.value}"
+                f"{reservation.actual_cost}|{reservation.currency}|{reservation.status.value}|"
+                f"{receipt.provider_request_id if receipt else ''}|"
+                f"{receipt.provider_receipt_ref if receipt else ''}"
             )
             await self.usage_audit_sink.record_attempt(
                 actor_id=actor_id, task_id=task_id, correlation_id=correlation_id,

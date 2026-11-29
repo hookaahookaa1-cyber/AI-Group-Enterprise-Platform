@@ -12,6 +12,9 @@ from enum import StrEnum
 import re
 
 
+USAGE_OVERRUN_APPROVAL_ACTION = "provider.usage.overrun"
+
+
 class UsageOverrunApprovalState(StrEnum):
     PENDING = "pending"
     APPROVED = "approved"
@@ -25,8 +28,8 @@ def _required(value: str, field: str) -> str:
 
 
 def _units(value: int, field: str) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-        raise ValueError(f"{field} must be a non-negative integer")
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(f"{field} must be a positive integer")
     return value
 
 
@@ -96,6 +99,8 @@ class ProviderUsageOverrunApproval:
     revocation_reason: str = ""
 
     def __post_init__(self) -> None:
+        if not isinstance(self.state, UsageOverrunApprovalState):
+            raise ValueError("state must be a supported UsageOverrunApprovalState")
         string_fields = (
             "artifact_id", "approval_request_id", "group_id", "company_id",
             "business_id", "case_id", "reservation_id", "task_id",

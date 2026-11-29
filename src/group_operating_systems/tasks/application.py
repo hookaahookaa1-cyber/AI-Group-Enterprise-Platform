@@ -86,11 +86,15 @@ class TaskCreationApplicationService:
         context: TrustedRequestContext,
         task: TaskRecord,
         envelope: TaskExecutionEnvelope,
+        *,
+        transactional_action: Callable[[TaskRecord, TaskExecutionEnvelope], None] | None = None,
     ) -> TaskRecord:
         if not isinstance(context, TrustedRequestContext):
             raise TaskCreationError("A verified trusted request context is required")
         if not isinstance(task, TaskRecord) or not isinstance(envelope, TaskExecutionEnvelope):
             raise TypeError("A TaskRecord and TaskExecutionEnvelope are required")
+        if transactional_action is not None and not callable(transactional_action):
+            raise TypeError("transactional_action must be callable when provided")
 
         try:
             trusted = self.context_verifier.verify(context)
@@ -146,4 +150,8 @@ class TaskCreationApplicationService:
                 task_type=envelope.task_type,
                 task_type_version=envelope.task_type_version,
             )
+            if transactional_action is not None:
+                # Integration records (e.g. source-binding links) must use this
+                # same database unit of work and must not perform external effects.
+                transactional_action(task, envelope)
         return task

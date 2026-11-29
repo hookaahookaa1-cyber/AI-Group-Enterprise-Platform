@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from uuid import uuid4
+from dataclasses import replace
 import hashlib
 from collections.abc import Mapping
 
@@ -48,8 +49,15 @@ class WebsiteInspectionService:
             raise WebsiteInspectionError("Provider use requires task-approved public data classification and external-transfer constraints")
         if context.role.role_id != "tia.agent.website_intelligence":
             raise WebsiteInspectionError("Only the TIA website-intelligence role may inspect providers")
-        if context.task.scope != counterparty.scope:
+        task_scope = context.task.scope
+        if (
+            task_scope.group_id != counterparty.scope.group_id
+            or task_scope.business_id != counterparty.scope.business_id
+            or (counterparty.scope.company_id is not None and counterparty.scope.company_id != task_scope.company_id)
+        ):
             raise WebsiteInspectionError("Task scope must exactly match the counterparty Business scope")
+        # Persist evidence under the exact Foundation-authorized scope, including Company.
+        counterparty = replace(counterparty, scope=task_scope)
         declared_url = context.task.input_payload.get("public_website_url")
         if declared_url != counterparty.website_url:
             raise WebsiteInspectionError("Task must explicitly approve this public website URL for provider inspection")

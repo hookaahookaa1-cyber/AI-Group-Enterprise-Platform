@@ -561,22 +561,27 @@ class SQLiteAgentTaskStore:
         if not isinstance(error_code, str) or not error_code.strip() or len(error_code) > 128:
             raise ValueError("error_code must be non-empty text <=128 characters")
         instant = now or datetime.now(timezone.utc)
+        target_state = (
+            StoredTaskState.RECONCILIATION_REQUIRED
+            if error_code == "EXTERNAL_EFFECT_RECONCILIATION_REQUIRED"
+            else StoredTaskState.NEEDS_REVIEW
+        )
         self.db.execute("BEGIN IMMEDIATE")
         try:
             cursor = self.db.execute(
                 """UPDATE tia_agent_tasks SET state=?,claim_token=NULL,lease_expires_at=NULL,
                 last_error=?,updated_at=? WHERE task_id=? AND state=? AND claim_token=?
                 AND lease_expires_at>? AND (? IS NULL OR fencing_generation=?)""",
-                (StoredTaskState.NEEDS_REVIEW.value, error_code, _timestamp(instant),
+                (target_state.value, error_code, _timestamp(instant),
                  task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant),
                  fencing_generation, fencing_generation),
             )
             if cursor.rowcount != 1:
                 raise AgentTaskLeaseError("task lease is not owned or has expired")
             self.db.execute(
-                """UPDATE tia_agent_task_attempts SET state='NEEDS_REVIEW',finished_at=?,failure_code=?
+                """UPDATE tia_agent_task_attempts SET state=?,finished_at=?,failure_code=?
                 WHERE task_id=? AND fencing_generation=? AND state='IN_PROGRESS'""",
-                (_timestamp(instant), error_code, task_id, fencing_generation if fencing_generation is not None else
+                (target_state.value, _timestamp(instant), error_code, task_id, fencing_generation if fencing_generation is not None else
                  self.db.execute("SELECT fencing_generation FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()["fencing_generation"]),
             )
             self.db.commit()
@@ -635,6 +640,50 @@ class SQLiteAgentTaskStore:
                 failover_count=row["failover_count"],
             ))
         return tuple(expired)
+
+    def mark_expired_needs_review(self, task_id: str, *, now: datetime | None = None) -> bool:
+        """Move an expired non-idempotent task to reconciliation without replay."""
+        instant = now or datetime.now(timezone.utc)
+        now_text = _timestamp(instant)
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            row = self.db.execute(
+                """SELECT task_json,fencing_generation,state,lease_expires_at
+                FROM tia_agent_tasks WHERE task_id=?""", (task_id,),
+            ).fetchone()
+            if row is None or row["state"] != StoredTaskState.IN_PROGRESS.value:
+                self.db.commit()
+                return False
+            task = _decode_task(row["task_json"])
+            if (
+                task.execution_policy is None
+                or task.execution_policy.effect_class != AgentEffectClass.EXTERNAL_NON_IDEMPOTENT
+                or row["lease_expires_at"] is None or row["lease_expires_at"] > now_text
+            ):
+                self.db.commit()
+                return False
+            cursor = self.db.execute(
+                """UPDATE tia_agent_tasks SET state=?,claim_token=NULL,lease_expires_at=NULL,
+                last_error='EXTERNAL_EFFECT_RECONCILIATION_REQUIRED',updated_at=?
+                WHERE task_id=? AND state=? AND fencing_generation=? AND lease_expires_at<=?""",
+                (StoredTaskState.RECONCILIATION_REQUIRED.value, now_text, task_id,
+                 StoredTaskState.IN_PROGRESS.value, row["fencing_generation"], now_text),
+            )
+            if cursor.rowcount != 1:
+                self.db.rollback()
+                return False
+            self.db.execute(
+                """UPDATE tia_agent_task_attempts SET state=?,finished_at=?,
+                failure_code='EXTERNAL_EFFECT_RECONCILIATION_REQUIRED'
+                WHERE task_id=? AND fencing_generation=? AND state='IN_PROGRESS'""",
+                (StoredTaskState.RECONCILIATION_REQUIRED.value, now_text,
+                 task_id, row["fencing_generation"]),
+            )
+            self.db.commit()
+            return True
+        except Exception:
+            self.db.rollback()
+            raise
 
     def failover_expired_lease(
         self, task_id: str, candidate: AgentWorkerCandidate, *,

@@ -244,6 +244,54 @@ class _ProviderUsageAdapter:
             current = get_reservation(expected_reservation_id, business_id=context.task.scope.business_id)
             if current.status.value != "RESERVED":
                 return
+        if current.status.value == "RECONCILIATION_REQUIRED":
+            receipt = getattr(error, "receipt", None)
+            if receipt is None:
+                raise GovernedProviderAdapterError(
+                    "Usage overrun has no typed provider receipt; case cannot be safely created"
+                )
+            usage_key, _ = self._usage_identity(context.task.scope, idempotency_key)
+            if (
+                receipt.provider_id != self.registration.provider_id
+                or receipt.service_id != self.usage_binding.service_id
+                or receipt.attempt_id != usage_key
+                or receipt.currency != self.usage_binding.currency
+                or current.actual_units != receipt.units
+                or current.actual_cost != receipt.actual_cost
+            ):
+                raise GovernedProviderAdapterError(
+                    "Typed receipt does not match the exact Business-scoped overrun reservation"
+                )
+            from tia.agents.usage_overrun import ProviderUsageOverrunCase
+            case_digest = hashlib.sha256(
+                f"{context.task.task_id}|{tool_ref}|{idempotency_key}|{receipt.provider_receipt_ref}".encode()
+            ).hexdigest()
+            evidence_digest = hashlib.sha256(
+                f"{payload_digest}|{receipt.provider_id}|{receipt.service_id}|{receipt.attempt_id}|"
+                f"{receipt.provider_request_id}|{receipt.provider_receipt_ref}|{receipt.units}|"
+                f"{receipt.actual_cost}|{receipt.currency}".encode()
+            ).hexdigest()
+            overrun = ProviderUsageOverrunCase(
+                case_id=f"tia-usage-overrun:{case_digest}",
+                scope=context.task.scope, task_id=context.task.task_id,
+                executor_role_id=context.role.role_id,
+                provider_id=self.registration.provider_id,
+                provider_contract_version=self.registration.contract.contract_version,
+                service_id=self.usage_binding.service_id, tool_id=self.spec.tool_id,
+                tool_contract_ref=tool_ref, invocation_idempotency_key=idempotency_key,
+                payload_digest=payload_digest, reservation_id=expected_reservation_id,
+                policy_id=self.usage_binding.policy_id,
+                reserved_units=self.usage_binding.reserved_units,
+                reserved_cost=self.usage_binding.reserved_cost,
+                actual_units=receipt.units, actual_cost=receipt.actual_cost,
+                currency=receipt.currency, provider_request_id=receipt.provider_request_id,
+                provider_receipt_ref=receipt.provider_receipt_ref,
+                evidence_digest=evidence_digest,
+            )
+            self.reconciliation_case_store.create_open(overrun)
+            return
+        if current.status.value != "RESERVED":
+            return
         from tia.agents.reconciliation import ReconciliationCase
         case_digest = hashlib.sha256(
             f"{context.task.task_id}|{tool_ref}|{idempotency_key}".encode()

@@ -120,15 +120,15 @@ def register_venture_report_routes(app, *, evaluation_service, report_service) -
         raise ValueError("Foundation-authorized evaluation and report services are required")
 
     def translate_error(exc):
-        if isinstance((AccessDeniedError, PermissionError), type(exc)):
+        if isinstance(exc, (AccessDeniedError, PermissionError)):
             raise HTTPException(status_code=403, detail="venture_report_access_denied") from exc
-        if isinstance(VentureEvaluationNotFound, type(exc)):
+        if isinstance(exc, VentureEvaluationNotFound):
             raise HTTPException(status_code=404, detail="venture_evaluation_not_found") from exc
-        if isinstance(VentureEvaluationReportNotFound, type(exc)):
+        if isinstance(exc, VentureEvaluationReportNotFound):
             raise HTTPException(status_code=404, detail="venture_report_not_found") from exc
-        if isinstance(VentureEvaluationReportConflict, type(exc)):
+        if isinstance(exc, VentureEvaluationReportConflict):
             raise HTTPException(status_code=409, detail="venture_report_conflict") from exc
-        if isinstance(VentureReportError, type(exc)) or isinstance(exc, (ValueError, TypeError)):
+        if isinstance(exc, VentureReportError) or isinstance(exc, (ValueError, TypeError)):
             raise HTTPException(status_code=422, detail="invalid_venture_report_request") from exc
         raise exc
 

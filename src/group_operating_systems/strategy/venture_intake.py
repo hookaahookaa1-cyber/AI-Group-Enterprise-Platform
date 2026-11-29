@@ -38,8 +38,7 @@ class VentureIntakeBrief:
     constraints: tuple[str, ...] = ()
     assumptions: tuple[str, ...] = ()
     unknowns: tuple[str, ...] = ()
-    source_refs: tuple[str, ...] = ()
-    evidence_refs: tuple[str, ...] = ()
+    unverified_source_refs: tuple[str, ...] = ()
     status: VentureIntakeStatus = VentureIntakeStatus.DRAFT
     closure_reason: str = ""
     version: int = 1
@@ -59,7 +58,7 @@ class VentureIntakeBrief:
                      "revenue_hypothesis", "closure_reason"):
             if not isinstance(getattr(self, name), str):
                 raise ValueError(f"{name} must be text")
-        for name in ("constraints", "assumptions", "unknowns", "source_refs", "evidence_refs"):
+        for name in ("constraints", "assumptions", "unknowns", "unverified_source_refs"):
             values = getattr(self, name)
             if not isinstance(values, tuple):
                 raise ValueError(f"{name} must be a tuple")
@@ -144,7 +143,7 @@ class SQLiteVentureIntakeRepository:
             company_id=scope.get("company_id"),
             business_id=scope.get("business_id"),
         )
-        for name in ("constraints", "assumptions", "unknowns", "source_refs", "evidence_refs"):
+        for name in ("constraints", "assumptions", "unknowns", "unverified_source_refs"):
             data[name] = tuple(data.get(name, ()))
         data["status"] = VentureIntakeStatus(data["status"])
         return VentureIntakeBrief(**data)
@@ -216,7 +215,7 @@ class VentureIntakeApplicationService:
         "title", "initial_description", "problem_hypothesis",
         "target_customer_hypothesis", "proposed_solution_hypothesis",
         "geography_hypothesis", "revenue_hypothesis", "constraints",
-        "assumptions", "unknowns", "source_refs", "evidence_refs",
+        "assumptions", "unknowns", "unverified_source_refs",
         "status", "closure_reason",
     }
 
@@ -312,7 +311,7 @@ class VentureIntakeApplicationService:
         if isinstance(expected_version, bool) or not isinstance(expected_version, int) or expected_version != record.version:
             raise VentureIntakeConflict("Expected version does not match current venture brief")
         normalized = dict(changes)
-        for name in ("constraints", "assumptions", "unknowns", "source_refs", "evidence_refs"):
+        for name in ("constraints", "assumptions", "unknowns", "unverified_source_refs"):
             if name in normalized:
                 normalized[name] = tuple(normalized[name])
         status = VentureIntakeStatus(normalized.get("status", record.status))

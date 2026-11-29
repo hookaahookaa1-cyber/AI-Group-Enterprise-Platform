@@ -1,8 +1,8 @@
 """Versioned provider-adapter registry and route-bound TIA model execution.
 
 The registry is a replaceable composition boundary. It contains no vendor SDKs
-or credentials. Paid targets are intentionally ineligible until a separate
-Foundation-backed spend authorization and usage-settlement wrapper is wired.
+or credentials. Governed execution requires a Foundation-backed usage guard and
+per-target reservation bindings; paid targets remain unavailable without a live approval.
 """
 from __future__ import annotations
 
@@ -212,7 +212,18 @@ class _GovernedTargetBoundAdapter:
             occurred_at=datetime.now(timezone.utc), reservation_id=reservation_id,
             operation=invoke, usage_meter=meter,
         )
-        return execution.result
+        receipt = execution.result.usage_receipt
+        metadata = dict(execution.result.usage_metadata)
+        metadata.update({
+            "usage_reservation_id": execution.reservation.reservation_id,
+            "usage_status": execution.settlement.status.value,
+            "provider_request_id": receipt.provider_request_id,
+            "provider_receipt_reference": receipt.receipt_reference,
+            "actual_usage_units": execution.settlement.actual_units,
+            "actual_cost": str(execution.settlement.actual_cost),
+            "usage_currency": receipt.currency,
+        })
+        return replace(execution.result, usage_metadata=metadata)
 
 class RoutedLLMRoleExecutor(AgentExecutor):
     """Resolve a route on every task and bind its selected target to one adapter."""

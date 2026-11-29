@@ -1,12 +1,5 @@
 """Departmental operating-system catalogs and reference contracts."""
 
-from .approval_application import (
-    CatalogApprovalApplicationError, CatalogApprovalConcurrencyConflict,
-    CatalogApprovalNotFound, CatalogApprovalPermissionDenied,
-    CatalogApprovalApplicationService, CatalogPackageSnapshot,
-    DepartmentCatalogPackageSnapshotResolver, FoundationCatalogAuthorityResolver,
-    SQLiteCatalogApprovalRepository,
-)
 from .catalog import DepartmentCapabilityCatalog, CatalogReferenceError
 from .models import (
     CatalogStatus,
@@ -24,6 +17,14 @@ from .task_binding import (
     BoundDepartmentTaskPackage,
     TaskEnvelopeCatalogBinder,
     TaskPackageBindingError,
+)
+
+from .approval_application import (
+    CatalogApprovalApplicationError, CatalogApprovalConcurrencyConflict,
+    CatalogApprovalNotFound, CatalogApprovalPermissionDenied,
+    CatalogApprovalApplicationService, CatalogPackageSnapshot,
+    DepartmentCatalogPackageSnapshotResolver, FoundationCatalogAuthorityResolver,
+    SQLiteCatalogApprovalRepository,
 )
 
 __all__ = [

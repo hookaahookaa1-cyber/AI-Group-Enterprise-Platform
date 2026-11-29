@@ -169,6 +169,16 @@ class ReviewVerifier:
         return self.accepted
 
 
+class ArtifactVerifier:
+    def __init__(self, accepted=True):
+        self.accepted = accepted
+        self.calls = []
+
+    def verify_report_artifacts(self, **request):
+        self.calls.append(request)
+        return self.accepted
+
+
 class ReportAuthorizer:
     def __init__(self, deny=False):
         self.deny = deny
@@ -204,6 +214,7 @@ class VentureEvaluationReportPersistenceTests(VentureEvaluationReportTests):
         self.db = sqlite3.connect(":memory:")
         self.repo = SQLiteVentureEvaluationReportRepository(self.db)
         self.review_verifier = ReviewVerifier()
+        self.artifact_verifier = ArtifactVerifier()
         self.report_authorizer = ReportAuthorizer()
         self.report_audit = ReportAudit()
         self.report_service = VentureEvaluationReportApplicationService(
@@ -217,6 +228,7 @@ class VentureEvaluationReportPersistenceTests(VentureEvaluationReportTests):
                 "read": "strategy.venture_evaluation_report.read",
             },
             review_verifier=self.review_verifier,
+            artifact_verifier=self.artifact_verifier,
             owner_principal_id="principal-owner",
         )
         self.report_actor = TrustedRequestContext(
@@ -248,12 +260,21 @@ class VentureEvaluationReportPersistenceTests(VentureEvaluationReportTests):
             self.review_verifier.calls[0]["reviewer_employee_ref"],
             "EMP-INDEPENDENT",
         )
+        self.assertEqual(self.artifact_verifier.calls[0]["plan_id"], report.plan_id)
         self.assertEqual(
             self.report_service.list_for_scope(
                 self.report_actor, report.scope, correlation_id="report-list",
             ),
             (report,),
         )
+
+    def test_unverified_department_evidence_prevents_persistence(self):
+        self.artifact_verifier.accepted = False
+        with self.assertRaises(VentureReportError):
+            self.report_service.create(
+                self.report_actor, self.build(), correlation_id="evidence-denied",
+            )
+        self.assertEqual(self.repo.list_for_scope(self.plan.scope), ())
 
     def test_unverified_independent_review_prevents_persistence(self):
         self.review_verifier.accepted = False

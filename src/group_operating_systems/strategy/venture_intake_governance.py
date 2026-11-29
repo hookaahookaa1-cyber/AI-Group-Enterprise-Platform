@@ -10,7 +10,7 @@ from group_foundation.models import Scope
 
 VENTURE_INTAKE_CREATE_PERMISSION = "strategy.venture_intake.create"
 VENTURE_INTAKE_CREATOR_ROLES = (
-    ("ROLE-EMP-001-EXEC", "AI Group CEO"),
+    ("ROLE-AI-GROUP-CEO", "AI Group CEO"),
     ("ROLE-EMP-002-DEP-001", "D07 Strategy & Business Development Director"),
 )
 

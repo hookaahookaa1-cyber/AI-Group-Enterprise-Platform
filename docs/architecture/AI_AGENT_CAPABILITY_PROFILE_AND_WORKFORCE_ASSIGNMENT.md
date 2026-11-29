@@ -23,7 +23,7 @@ No credentials, secrets, voice keys, display names or persona data are stored he
 
 Before an AI agent can be assigned:
 1. The requested principal is resolved to its stable Foundation employee ID.
-2. Foundation confirms an active role assignment in the exact Group/Company/Business task scope and an allowed task role.
+2. The approved task package defines the maximum allowed role set; the workforce resolver may narrow it for the principal kind but cannot widen it. Foundation confirms an active role assignment in the exact Group/Company/Business task scope for one of those allowed roles.
 3. The dedicated agent-capability matching permission is checked at Group scope.
 4. The profile principal binding and active status are verified.
 5. Required task capabilities, exact tool versions and minimum competency proficiency must have current verified evaluation evidence.

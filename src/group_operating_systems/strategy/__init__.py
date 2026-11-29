@@ -42,6 +42,7 @@ from .venture_task_package_binding import (
 )
 from .venture_approved_draft_task_creation import (
     VentureApprovedDraftTaskCreationService, VentureDraftTaskCreationError,
+    VentureDraftTaskCreationPermissionDenied,
 )
 from .venture_task_binding_application import (
     VentureTaskBindingApplicationError, VentureTaskBindingNotFound,
@@ -79,4 +80,5 @@ __all__=[
     "VentureTaskBindingConflict", "VentureTaskBindingPermissionDenied",
     "SQLiteVentureTaskPackageBindingRepository", "VentureTaskPackageBindingApplicationService",
     "VentureApprovedDraftTaskCreationService", "VentureDraftTaskCreationError",
+    "VentureDraftTaskCreationPermissionDenied",
 ]

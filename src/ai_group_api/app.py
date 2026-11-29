@@ -151,8 +151,8 @@ def create_app(
         register_catalog_approval_routes(app, catalog_approval_service)
     if venture_task_binding_service is not None:
         from .venture_task_bindings import register_venture_task_binding_routes
-        if foundation_application is None or venture_evaluation_service is None:
-            raise ValueError("Venture task binding routes require Foundation and venture evaluation services")
+        if foundation_application is None:
+            raise ValueError("Venture task binding routes require the authenticated Foundation application")
         register_venture_task_binding_routes(app, venture_task_binding_service)
     return app
 

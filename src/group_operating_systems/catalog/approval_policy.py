@@ -191,8 +191,13 @@ def record_ceo_catalog_approval(
             ceo_reason=reason.strip(), rejected_by_principal_id=ceo,
             rejection_reason=reason.strip(), updated_at=occurred_at,
         )
+    status = (
+        CatalogApprovalStatus.APPROVED
+        if case.department_director_outcome == "approved"
+        else CatalogApprovalStatus.AWAITING_APPROVALS
+    )
     return replace(
-        case, ceo_principal_id=ceo, ceo_outcome="approved",
+        case, status=status, ceo_principal_id=ceo, ceo_outcome="approved",
         ceo_reason=reason.strip() if isinstance(reason, str) else "",
         updated_at=occurred_at,
     )

@@ -175,22 +175,24 @@ class RoutedProviderRegistryTests(unittest.TestCase):
         db = sqlite3.connect(":memory:")
         try:
             now = datetime.now(timezone.utc)
-            guard = SQLiteProviderUsageGuard(db)
+            guard = SQLiteProviderUsageGuard(db, approval_verifier=lambda policy: True)
             guard.add_policy(ProviderUsagePolicy(
                 policy_id="POLICY-A", business_id="BUSINESS-TIA",
-                provider_id="provider-a", service_id="model-inference",
+                provider_id="provider-paid", service_id="model-inference",
                 window_start=now - timedelta(minutes=1),
                 window_end=now + timedelta(minutes=5),
                 unit_limit=100, spend_limit=Decimal("1.00"),
+                paid_usage_approved=True, approval_reference="APR-VALID",
             ))
-            adapter = FakeAdapter("provider-a", "model-a", include_receipt=True, cost="0.01")
+            adapter = FakeAdapter("provider-paid", "model-paid", include_receipt=True, cost="0.01")
             registry = ModelProviderAdapterRegistry((
-                ModelAdapterRegistration("provider-a", "1.0.0", adapter, ("model-a",), readiness_check=lambda: True),
+                ModelAdapterRegistration("provider-paid", "1.0.0", adapter, ("model-paid",), readiness_check=lambda: True),
             ))
+            paid_router = ConfiguredModelRouter(targets=self.targets, routes=(ModelRoute("tia.agent.discovery", "target-paid"),))
             executor = RoutedLLMRoleExecutor(
-                router=self.router, registry=registry, validator=Validator(), prompts=self.prompts,
+                router=paid_router, registry=registry, validator=Validator(), prompts=self.prompts,
                 usage_guard=guard,
-                usage_bindings={"target-a": ModelUsageReservationBinding(
+                usage_bindings={"target-paid": ModelUsageReservationBinding(
                     "POLICY-A", "model-inference", 20, Decimal("0.10"), "USD",
                 )},
             )
@@ -206,22 +208,24 @@ class RoutedProviderRegistryTests(unittest.TestCase):
         db = sqlite3.connect(":memory:")
         try:
             now = datetime.now(timezone.utc)
-            guard = SQLiteProviderUsageGuard(db)
+            guard = SQLiteProviderUsageGuard(db, approval_verifier=lambda policy: True)
             guard.add_policy(ProviderUsagePolicy(
                 policy_id="POLICY-A", business_id="BUSINESS-TIA",
-                provider_id="provider-a", service_id="model-inference",
+                provider_id="provider-paid", service_id="model-inference",
                 window_start=now - timedelta(minutes=1),
                 window_end=now + timedelta(minutes=5),
                 unit_limit=100, spend_limit=Decimal("1.00"),
+                paid_usage_approved=True, approval_reference="APR-VALID",
             ))
-            adapter = FakeAdapter("provider-a", "model-a", include_receipt=False)
+            adapter = FakeAdapter("provider-paid", "model-paid", include_receipt=False)
             registry = ModelProviderAdapterRegistry((
-                ModelAdapterRegistration("provider-a", "1.0.0", adapter, ("model-a",), readiness_check=lambda: True),
+                ModelAdapterRegistration("provider-paid", "1.0.0", adapter, ("model-paid",), readiness_check=lambda: True),
             ))
+            paid_router = ConfiguredModelRouter(targets=self.targets, routes=(ModelRoute("tia.agent.discovery", "target-paid"),))
             executor = RoutedLLMRoleExecutor(
-                router=self.router, registry=registry, validator=Validator(), prompts=self.prompts,
+                router=paid_router, registry=registry, validator=Validator(), prompts=self.prompts,
                 usage_guard=guard,
-                usage_bindings={"target-a": ModelUsageReservationBinding(
+                usage_bindings={"target-paid": ModelUsageReservationBinding(
                     "POLICY-A", "model-inference", 20, Decimal("0.10"), "USD",
                 )},
             )

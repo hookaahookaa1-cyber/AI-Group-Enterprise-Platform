@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from .errors import DuplicateRecordError, RecordNotFoundError
+from .errors import DuplicateRecordError, InvalidRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceRecord, EvidenceStatus)
 from .usage_overrun_approval import ProviderUsageOverrunApproval, UsageOverrunApprovalState
@@ -715,14 +715,26 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
 
     def update_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None:
         with self.transaction():
+            current = self.provider_usage_overrun_approvals.get(artifact.artifact_id)
+            if current is None:
+                raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact.artifact_id}")
+            row = self._connection.execute(
+                "SELECT state, payload_json FROM provider_usage_overrun_approvals WHERE artifact_id = ?",
+                (artifact.artifact_id,),
+            ).fetchone()
+            if row is None:
+                raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact.artifact_id}")
+            if row["state"] != current.state.value or row["payload_json"] != self._usage_overrun_payload(current):
+                raise InvalidRecordError("Stale usage-overrun approval state; refresh before transition")
             super().update_provider_usage_overrun_approval(artifact)
             cursor = self._connection.execute(
                 """UPDATE provider_usage_overrun_approvals
-                   SET state = ?, payload_json = ? WHERE artifact_id = ?""",
-                (artifact.state.value, self._usage_overrun_payload(artifact), artifact.artifact_id),
+                   SET state = ?, payload_json = ? WHERE artifact_id = ? AND state = ?""",
+                (artifact.state.value, self._usage_overrun_payload(artifact),
+                 artifact.artifact_id, current.state.value),
             )
-            if cursor.rowcount == 0:
-                raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact.artifact_id}")
+            if cursor.rowcount != 1:
+                raise InvalidRecordError("Concurrent usage-overrun approval transition was rejected")
 
     def add_evidence_record(self, record: EvidenceRecord) -> None:
         try:

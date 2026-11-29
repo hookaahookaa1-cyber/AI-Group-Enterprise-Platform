@@ -98,7 +98,7 @@ class WebsiteInspectionService:
                 return inspection
         return self.inspect(
             counterparty, _ValidatedInspection(),
-            evidence_id_namespace=f"{context.task.idempotency_key}:{provider_id}:{contract_version}",
+            evidence_id_namespace=f"{context.task.idempotency_key}:{provider_id}:{contract_version}:{counterparty.counterparty_id}:{counterparty.website_url}",
         )
 
     def inspect(

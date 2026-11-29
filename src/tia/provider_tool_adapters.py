@@ -242,7 +242,7 @@ class _ProviderUsageAdapter:
         get_reservation = getattr(guard, "get_reservation", None)
         if callable(get_reservation):
             current = get_reservation(expected_reservation_id, business_id=context.task.scope.business_id)
-            if current.status.value != "RESERVED":
+            if current.status.value not in {"RESERVED", "RECONCILIATION_REQUIRED"}:
                 return
         if current.status.value == "RECONCILIATION_REQUIRED":
             receipt = getattr(error, "receipt", None)

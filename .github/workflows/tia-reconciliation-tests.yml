@@ -6,7 +6,9 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/tia/agents/reconciliation.py"
+      - "src/tia/agents/sqlite_reconciliation.py"
       - "tests/test_tia_reconciliation.py"
+      - "tests/test_tia_sqlite_reconciliation.py"
       - ".github/workflows/tia-reconciliation-tests.yml"
   workflow_dispatch:
 
@@ -31,4 +33,4 @@ jobs:
       - name: Run reconciliation tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_tia_reconciliation
+        run: python -m unittest -v tests.test_tia_reconciliation tests.test_tia_sqlite_reconciliation

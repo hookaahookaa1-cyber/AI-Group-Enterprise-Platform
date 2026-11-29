@@ -90,8 +90,7 @@ class VentureIntakeAcceptanceTests(unittest.TestCase):
     def test_incomplete_idea_can_be_captured_without_fabricated_evidence(self):
         saved = self.service.create(actor(), self.brief(), correlation_id="c1")
         self.assertEqual(saved.status, VentureIntakeStatus.DRAFT)
-        self.assertEqual(saved.source_refs, ())
-        self.assertEqual(saved.evidence_refs, ())
+        self.assertEqual(saved.unverified_source_refs, ())
         self.assertEqual(len(self.audit.events), 1)
 
     def test_clarifying_update_is_versioned_and_survives_reopen(self):

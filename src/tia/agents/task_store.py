@@ -706,6 +706,8 @@ class SQLiteAgentTaskStore:
         """Recover an expired owner directly to an eligible alternate without reviving its lease."""
         if isinstance(delay_seconds, bool) or not isinstance(delay_seconds, int) or delay_seconds < 0:
             raise ValueError("delay_seconds must be a non-negative integer")
+        if not isinstance(candidate, AgentWorkerCandidate):
+            raise AgentTaskLeaseError("a trusted worker candidate record is required")
         instant = now or datetime.now(timezone.utc)
         now_text = _timestamp(instant)
         self.db.execute("BEGIN IMMEDIATE")
@@ -777,6 +779,8 @@ class SQLiteAgentTaskStore:
         fencing_generation: int, delay_seconds: int = 0,
     ) -> StoredTaskState:
         """Transfer a live task lease to one independently eligible approved alternate."""
+        if not isinstance(candidate, AgentWorkerCandidate):
+            raise AgentTaskLeaseError("a trusted worker candidate record is required")
         failure = AgentFailureClass(failure_class)
         if recovery_action_for_failure(failure) != RecoveryAction.FAILOVER:
             raise AgentTaskLeaseError("failure class does not permit worker failover")

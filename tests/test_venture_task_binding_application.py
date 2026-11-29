@@ -278,6 +278,22 @@ class VentureTaskBindingApplicationTests(unittest.TestCase):
             "SELECT COUNT(*) FROM binding_test_audit"
         ).fetchone()[0])
 
+        self.foundation.repository.fail_audit = False
+        proposal = self.create()
+        audit_count = self.connection.execute(
+            "SELECT COUNT(*) FROM binding_test_audit"
+        ).fetchone()[0]
+        self.foundation.repository.fail_audit = True
+        with self.assertRaises(RuntimeError):
+            self.service.review(
+                context("REVIEWER"), proposal.binding_id,
+                approved=True, rationale="Audit rollback test.",
+            )
+        self.assertIsNone(self.repository.get_review(proposal.binding_id))
+        self.assertEqual(audit_count, self.connection.execute(
+            "SELECT COUNT(*) FROM binding_test_audit"
+        ).fetchone()[0])
+
     def test_only_one_review_can_be_recorded_per_binding(self):
         proposal = self.create()
         self.service.review(

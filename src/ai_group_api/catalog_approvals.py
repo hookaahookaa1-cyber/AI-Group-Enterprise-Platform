@@ -1,5 +1,6 @@
 """Authenticated HTTP routes for the governed catalog approval workflow."""
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, HTTPException
+from group_foundation.errors import AccessDeniedError
 from pydantic import BaseModel, Field
 
 from group_foundation.models import Scope
@@ -61,7 +62,7 @@ def register_catalog_approval_routes(app, service) -> None:
         raise ValueError("Catalog approval application service is required")
 
     def translate(exc):
-        if isinstance(exc, CatalogApprovalPermissionDenied):
+        if isinstance(exc, (CatalogApprovalPermissionDenied, AccessDeniedError, PermissionError)):
             raise HTTPException(status_code=403, detail="catalog_approval_access_denied") from exc
         if isinstance(exc, CatalogApprovalNotFound):
             raise HTTPException(status_code=404, detail="catalog_approval_not_found") from exc

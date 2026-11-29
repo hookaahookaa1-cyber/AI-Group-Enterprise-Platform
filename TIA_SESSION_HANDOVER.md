@@ -204,7 +204,7 @@ At the start of a new conversation:
 
 ## 9. Immediate next action
 
-The catalog approval application and persistence layer is now merged in PR #406. The next increment is to strengthen direct application-service acceptance coverage (explicit scoped authorization, preparer/reviewer/CEO/director separation, package freshness, optimistic concurrency, and atomic audit rollback). After that, implement explicit, reviewable bindings between venture work packages and approved department task definitions. Do not infer semantic equivalence or let an Owner venture decision create, assign or dispatch tasks. Any task creation remains a separate Foundation-authorized operation that creates only an unassigned Draft task.
+The catalog approval application layer is merged in PR #406, and direct service acceptance coverage is merged in PR #409. The current next increment is the explicit venture work-package-to-approved-task-package binding contract in PR #410. Keep it as a reviewable mapping artifact; it does not create or activate tasks. A later application/persistence layer must define and enforce the approved reviewer/authority workflow before bindings can become operational. Do not infer semantic equivalence or let an Owner venture decision create, assign or dispatch tasks. Any task creation remains a separate Foundation-authorized operation that creates only an unassigned Draft task.
 
 ---
 
@@ -226,7 +226,7 @@ Delivered:
 - Optional authenticated API routes for create/read/history/submit/review/CEO approval/Department Director approval/withdraw.
 - No automatic grants, catalog activation, task creation, assignment, dispatch, spend or external commitments.
 
-**Acceptance evidence:** GitHub Actions run #1214 completed successfully: **521 tests passed, 0 failures, 0 errors, 0 skipped**. The three initial repository persistence tests were included. The application service itself still needs broader direct authorization/lifecycle tests; the next test increment is tracked in PR #409.
+**Acceptance evidence:** GitHub Actions run #1214 completed successfully: **521 tests passed, 0 failures, 0 errors, 0 skipped**. The three initial repository persistence tests were included. Direct application-service authorization/lifecycle tests were added in PR #409 and merged; the expanded enterprise acceptance suite passed 530 tests.
 
 `catalog.approval.create/read/submit/review/ceo/department/withdraw` remain permission references only. They must be registered and explicitly granted in Foundation composition before use. CEO and Department Director role IDs must be supplied explicitly. Missing grants, ambiguous/missing role holders, unavailable transaction boundary or stale package snapshots fail closed.
 
@@ -257,3 +257,15 @@ Research, product discovery, evaluation, benchmarking, pilot testing, integratio
 The framework is intentionally scalable and enterprise-oriented, but must remain modular and proportionate. Reuse existing systems; add departments, catalogs, agents and controls only where they close a real capability, accountability, risk or scale gap. This decision records strategic direction; it does not claim all capabilities are implemented or production-ready and does not authorize providers, paid usage, procurement, spending, automatic grants or launch.
 
 Canonical decision: `DEC-GROUP-001`; full document: `docs/strategy/AI_GROUP_VALUE_DRIVEN_AUTONOMOUS_OPERATING_VISION.md`.
+
+## 12. Catalog approval service acceptance coverage — PR #409 (29 Nov 2026)
+
+PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/409
+
+**Status: merged** into `main`. Merge commit: `f487c8f4f59b8250ce986490b4b79a4a5c4f643f`.
+
+Adds direct application-service tests for explicit Foundation scoped authorization, exact package/scope binding, preparer submission, independent review, CEO and Department Director decisions, reviewer/CEO identity separation, stale package snapshots, optimistic version conflicts, event history, read authorization and atomic rollback when Foundation audit persistence fails.
+
+The enterprise acceptance runner now includes `tests.test_catalog_approval_application_service`. GitHub Actions run #1217 passed: **530 tests, 0 failures, 0 errors, 0 skipped**.
+
+No runtime behavior, Foundation grants, catalog activation, task creation, assignment, dispatch or production authority changed.

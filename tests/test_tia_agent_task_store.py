@@ -7,7 +7,9 @@ from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskSt
 from tia.agents.task_store import (
     AgentTaskConflict, AgentTaskLeaseError, SQLiteAgentTaskStore, StoredTaskState,
 )
-from tia.agents.recovery import AgentExecutionPolicy
+from tia.agents.recovery import (
+    AgentExecutionPolicy, AgentFailureClass, AgentWorkerCandidate,
+)
 
 
 class SQLiteAgentTaskStoreTests(unittest.TestCase):
@@ -137,6 +139,98 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(retry.worker_id, "EMP-PRIMARY")
         attempts = self.store.get_attempts(self.task.task_id)
         self.assertEqual([item.worker_id for item in attempts], ["EMP-PRIMARY", "EMP-PRIMARY"])
+
+    def test_failover_requires_eligible_alternate_and_claims_same_task_as_alternate(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1",
+            primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=("tia.agent.discovery",),
+            max_same_worker_retries=1,
+            max_failovers=1,
+        )
+        governed_task = AgentTaskEnvelope(
+            task_id=self.task.task_id, role_id=self.task.role_id, scope=self.task.scope,
+            correlation_id=self.task.correlation_id, request_id=self.task.request_id,
+            input_contract=self.task.input_contract, input_payload=dict(self.task.input_payload),
+            expected_output_contract=self.task.expected_output_contract,
+            idempotency_key=self.task.idempotency_key, created_at=self.task.created_at,
+            deadline_at=self.task.deadline_at,
+            requested_capabilities=self.task.requested_capabilities,
+            execution_policy=policy,
+        )
+        self.store.enqueue(governed_task, now=self.now)
+        primary = self.store.claim(now=self.now, worker_id="EMP-PRIMARY")[0]
+        alternate = AgentWorkerCandidate(
+            worker_id="EMP-ALTERNATE", role_id=self.task.role_id, scope=self.task.scope,
+            principal_kind="virtual_agent",
+            verified_capabilities=frozenset(self.task.requested_capabilities),
+            identity_active=True, capability_evidence_current=True,
+            concurrency_available=True,
+        )
+        self.assertEqual(
+            self.store.failover(
+                self.task.task_id, primary.claim_token, alternate,
+                failure_class=AgentFailureClass.WORKER_UNAVAILABLE,
+                now=self.now + timedelta(seconds=1),
+                fencing_generation=primary.fencing_generation,
+            ),
+            StoredTaskState.PENDING,
+        )
+        self.assertEqual(self.store.get(self.task.task_id).failover_count, 1)
+        self.assertEqual(
+            self.store.get_attempts(self.task.task_id)[0].state, "FAILED_OVER",
+        )
+        self.assertEqual(
+            self.store.claim(now=self.now + timedelta(seconds=2), worker_id="EMP-PRIMARY"),
+            (),
+        )
+        recovered = self.store.claim(now=self.now + timedelta(seconds=2), worker_id="EMP-ALTERNATE")[0]
+        self.assertEqual(recovered.worker_id, "EMP-ALTERNATE")
+
+    def test_failover_rejects_ineligible_candidate_and_non_failover_failure(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1",
+            primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=("tia.agent.discovery",),
+            max_failovers=1,
+        )
+        governed_task = AgentTaskEnvelope(
+            task_id=self.task.task_id, role_id=self.task.role_id, scope=self.task.scope,
+            correlation_id=self.task.correlation_id, request_id=self.task.request_id,
+            input_contract=self.task.input_contract, input_payload=dict(self.task.input_payload),
+            expected_output_contract=self.task.expected_output_contract,
+            idempotency_key=self.task.idempotency_key, created_at=self.task.created_at,
+            deadline_at=self.task.deadline_at,
+            requested_capabilities=self.task.requested_capabilities,
+            execution_policy=policy,
+        )
+        self.store.enqueue(governed_task, now=self.now)
+        primary = self.store.claim(now=self.now, worker_id="EMP-PRIMARY")[0]
+        invalid = AgentWorkerCandidate(
+            worker_id="EMP-ALTERNATE", role_id=self.task.role_id,
+            scope=Scope("GROUP-OTHER", "COMPANY-1", "BUSINESS-TIA"),
+            principal_kind="virtual_agent",
+            verified_capabilities=frozenset(self.task.requested_capabilities),
+            identity_active=True, capability_evidence_current=True,
+            concurrency_available=True,
+        )
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.failover(
+                self.task.task_id, primary.claim_token, invalid,
+                failure_class=AgentFailureClass.WORKER_UNAVAILABLE,
+                now=self.now + timedelta(seconds=1),
+                fencing_generation=primary.fencing_generation,
+            )
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.failover(
+                self.task.task_id, primary.claim_token, invalid,
+                failure_class=AgentFailureClass.FOUNDATION_PERMISSION,
+                now=self.now + timedelta(seconds=1),
+                fencing_generation=primary.fencing_generation,
+            )
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.IN_PROGRESS)
 
     def test_fencing_generation_increments_and_attempt_history_is_durable(self):
         self.store.enqueue(self.task, now=self.now)

@@ -12,7 +12,9 @@ from tia.companies.models import CounterpartyRole
 from tia.provider_registry import ProviderKind, TIAProviderRegistry
 from tia.agents.execution import AgentExecutionContext
 from tia.agents.tool_broker import ToolBroker
-from tia.provider_tool_adapters import provider_tool_id, serialize_trade_request
+from tia.provider_tool_adapters import (
+    PublicDiscoveryProfile, provider_tool_id, serialize_public_discovery_profile,
+)
 
 from .models import CandidateSeed, DiscoveryCandidate
 from .ports import DiscoveryAdapter
@@ -52,6 +54,9 @@ class DiscoveryIngestionService:
             raise DiscoveryIngestionError("Only public trade-request data may be sent to registered providers")
         if not isinstance(context, AgentExecutionContext):
             raise TypeError("A Foundation-authorized AgentExecutionContext is required")
+        required_export_constraints = {"provider.data_classification:public", "provider.external_transfer:approved"}
+        if not required_export_constraints.issubset(set(context.task.constraints)):
+            raise DiscoveryIngestionError("Provider use requires task-approved public data classification and external-transfer constraints")
         if context.role.role_id != "tia.agent.discovery":
             raise DiscoveryIngestionError("Only the TIA discovery role may invoke discovery providers")
         if context.task.scope != request.scope or context.task.request_id != request.request_id:
@@ -65,8 +70,15 @@ class DiscoveryIngestionService:
         suffix = hashlib.sha256(
             f"{provider_id}|{contract_version}|{request.request_id}|{request.version}".encode()
         ).hexdigest()[:24]
+        try:
+            public_profile = PublicDiscoveryProfile(
+                search_terms=context.task.input_payload["public_search_terms"],
+                target_countries=tuple(context.task.input_payload.get("public_target_countries", ())),
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise DiscoveryIngestionError("Task must contain an approved bounded public discovery profile") from exc
         result = await broker.invoke(
-            context, tool_id, serialize_trade_request(request),
+            context, tool_id, serialize_public_discovery_profile(public_profile),
             idempotency_key=f"{context.task.idempotency_key}:discovery:{suffix}",
         )
         if result.tool_id != tool_id or result.output_contract != "TIA.CandidateSeedSet.v1":

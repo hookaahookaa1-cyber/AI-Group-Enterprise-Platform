@@ -77,21 +77,6 @@ class ToolCallResult:
 
 
 class ToolAdapter(Protocol):
-    def _assert_current_lease(self, context: AgentExecutionContext) -> None:
-        """Reject stale or untracked worker contexts before any tool access/effect."""
-        if context.attempt_id is None and context.fencing_generation is None:
-            return
-        if (
-            not isinstance(context.attempt_id, str) or not context.attempt_id.strip()
-            or isinstance(context.fencing_generation, bool)
-            or not isinstance(context.fencing_generation, int)
-            or self.lease_validator is None
-            or not self.lease_validator(
-                context.task.task_id, context.attempt_id, context.fencing_generation,
-            )
-        ):
-            raise ToolAccessDenied("Task attempt lease is stale or cannot be verified")
-
     async def invoke(
         self,
         payload: Mapping[str, object],
@@ -213,6 +198,21 @@ class ToolBroker:
                     raise ValueError("Secret-aware tools require a dedicated trusted adapter")
                 if secret_gateway is None:
                     raise ValueError("Secret-aware tools require a Foundation-gated secret gateway")
+
+    def _assert_current_lease(self, context: AgentExecutionContext) -> None:
+        """Reject stale or untracked worker contexts before any tool access/effect."""
+        if context.attempt_id is None and context.fencing_generation is None:
+            return
+        if (
+            not isinstance(context.attempt_id, str) or not context.attempt_id.strip()
+            or isinstance(context.fencing_generation, bool)
+            or not isinstance(context.fencing_generation, int)
+            or self.lease_validator is None
+            or not self.lease_validator(
+                context.task.task_id, context.attempt_id, context.fencing_generation,
+            )
+        ):
+            raise ToolAccessDenied("Task attempt lease is stale or cannot be verified")
 
     async def invoke(
         self,

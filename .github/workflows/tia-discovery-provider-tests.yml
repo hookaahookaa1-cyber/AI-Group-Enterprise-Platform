@@ -11,6 +11,7 @@ on:
       - "src/tia/website_intelligence/**"
       - "tests/test_tia_provider_registry.py"
       - "tests/test_tia_website_url_policy.py"
+      - "tests/test_tia_pinned_website_http.py"
       - "tests/test_tia_discovery.py"
       - "tests/test_tia_website_intelligence.py"
       - ".github/workflows/tia-discovery-provider-tests.yml"

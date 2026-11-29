@@ -1,10 +1,11 @@
+import asyncio
 import sqlite3
 import unittest
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from ai_group_platform.provider_execution import (
-    GovernedProviderExecutor, ProviderAccountingFailed, ProviderOperationFailed,
+    GovernedProviderExecutor, ProviderAccountingFailed, ProviderOperationFailed, ProviderUsageReceipt,
 )
 from ai_group_platform.usage import (
     PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard,
@@ -117,6 +118,121 @@ class GovernedProviderExecutionTests(unittest.TestCase):
                 usage_meter=lambda result: (1, Decimal("0.10")),
             )
         self.assertEqual(called, [])
+
+
+    def async_values(self, **overrides):
+        async def operation():
+            return {"provider_request_id": "REQ-REMOTE-1", "rows": 2}
+        def receipt(result):
+            return ProviderUsageReceipt(
+                provider_id="SEARCH-01", service_id="company-search",
+                attempt_id="async-provider-job-1",
+                provider_request_id=result["provider_request_id"],
+                units=2, actual_cost=Decimal("0.12"), currency="USD",
+                provider_receipt_ref="meter:remote-1",
+            )
+        values = dict(
+            policy_id=self.policy.policy_id, business_id="BUS-001",
+            provider_id="SEARCH-01", service_id="company-search",
+            idempotency_key="async-provider-job-1", units=2,
+            reserved_cost=Decimal("0.20"), currency="USD",
+            occurred_at=self.now, reservation_id="RSV-ASYNC-001",
+            operation=operation, usage_receipt=receipt,
+            settled_at=self.now + timedelta(seconds=1),
+        )
+        values.update(overrides)
+        return values
+
+    def test_async_provider_reserves_then_settles_from_typed_receipt(self):
+        receipt = asyncio.run(self.executor.execute_async(**self.async_values()))
+        self.assertEqual(receipt.settlement.status, UsageReservationStatus.SETTLED)
+        self.assertEqual(receipt.settlement.actual_units, 2)
+        self.assertEqual(receipt.settlement.actual_cost, Decimal("0.12"))
+        self.assertEqual(receipt.usage_receipt.provider_receipt_ref, "meter:remote-1")
+
+    def test_async_provider_timeout_retains_reservation_and_blocks_replay(self):
+        async def timeout():
+            raise TimeoutError("remote response lost")
+        values = self.async_values(operation=timeout)
+        with self.assertRaises(ProviderOperationFailed) as raised:
+            asyncio.run(self.executor.execute_async(**values))
+        stored = self.guard.get_reservation(raised.exception.reservation_id, business_id="BUS-001")
+        self.assertEqual(stored.status, UsageReservationStatus.RESERVED)
+        called = []
+        values["operation"] = lambda: called.append(True)
+        with self.assertRaises(UsageReservationAlreadyExists):
+            asyncio.run(self.executor.execute_async(**values))
+        self.assertEqual(called, [])
+
+    def test_async_cancellation_retains_reservation(self):
+        async def cancelled():
+            raise asyncio.CancelledError()
+        with self.assertRaises(ProviderOperationFailed) as raised:
+            asyncio.run(self.executor.execute_async(**self.async_values(operation=cancelled)))
+        stored = self.guard.get_reservation(raised.exception.reservation_id, business_id="BUS-001")
+        self.assertEqual(stored.status, UsageReservationStatus.RESERVED)
+
+    def test_async_missing_or_mismatched_receipt_retains_reservation(self):
+        async def no_receipt(_result):
+            return None
+        with self.assertRaises(ProviderAccountingFailed) as raised:
+            asyncio.run(self.executor.execute_async(**self.async_values(usage_receipt=no_receipt)))
+        stored = self.guard.get_reservation(raised.exception.reservation_id, business_id="BUS-001")
+        self.assertEqual(stored.status, UsageReservationStatus.RESERVED)
+
+        async def wrong_provider(result):
+            return ProviderUsageReceipt(
+                provider_id="OTHER", service_id="company-search",
+                attempt_id="async-provider-job-1", provider_request_id=result["provider_request_id"],
+                units=1, actual_cost=Decimal("0.10"), currency="USD",
+                provider_receipt_ref="meter:wrong",
+            )
+        with self.assertRaises(ProviderAccountingFailed):
+            asyncio.run(self.executor.execute_async(**self.async_values(
+                reservation_id="RSV-ASYNC-WRONG", usage_receipt=wrong_provider,
+            )))
+
+    def test_async_receipt_over_reservation_requires_reconciliation(self):
+        async def over_meter(result):
+            return ProviderUsageReceipt(
+                provider_id="SEARCH-01", service_id="company-search",
+                attempt_id="async-provider-job-1", provider_request_id=result["provider_request_id"],
+                units=3, actual_cost=Decimal("0.25"), currency="USD",
+                provider_receipt_ref="meter:over",
+            )
+        with self.assertRaises(ProviderAccountingFailed) as raised:
+            asyncio.run(self.executor.execute_async(**self.async_values(usage_receipt=over_meter)))
+        stored = self.guard.get_reservation(raised.exception.reservation_id, business_id="BUS-001")
+        self.assertEqual(stored.status, UsageReservationStatus.RECONCILIATION_REQUIRED)
+
+    def test_async_free_tier_still_reserves_quota_without_paid_approval(self):
+        free_policy = ProviderUsagePolicy(
+            policy_id="POLICY-FREE", business_id="BUS-001",
+            provider_id="SEARCH-FREE", service_id="company-search",
+            window_start=self.now - timedelta(hours=1),
+            window_end=self.now + timedelta(hours=1), unit_limit=3,
+            spend_limit=Decimal("0"), paid_usage_approved=False,
+        )
+        self.guard.add_policy(free_policy)
+        async def operation():
+            return {"provider_request_id": "FREE-REQ"}
+        async def meter(result):
+            return ProviderUsageReceipt(
+                provider_id="SEARCH-FREE", service_id="company-search",
+                attempt_id="free-attempt", provider_request_id=result["provider_request_id"],
+                units=1, actual_cost=Decimal("0"), currency="USD",
+                provider_receipt_ref="free-meter:1",
+            )
+        result = asyncio.run(self.executor.execute_async(
+            policy_id="POLICY-FREE", business_id="BUS-001",
+            provider_id="SEARCH-FREE", service_id="company-search",
+            idempotency_key="free-attempt", units=1, reserved_cost=Decimal("0"),
+            currency="USD", occurred_at=self.now, reservation_id="RSV-FREE",
+            operation=operation, usage_receipt=meter,
+        ))
+        self.assertEqual(result.settlement.status, UsageReservationStatus.SETTLED)
+        self.assertEqual(self.guard.snapshot("POLICY-FREE", business_id="BUS-001").units_committed, 1)
+
 
 
 if __name__ == "__main__":

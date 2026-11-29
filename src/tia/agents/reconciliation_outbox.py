@@ -80,3 +80,51 @@ class ReconciliationOutboxRelay:
             self.outbox_store.acknowledge_audit_outbox(entry["event_id"])
             delivered += 1
         return delivered
+    def relay_provider_usage_pending(self, *, usage_outbox_store, limit: int = 100) -> int:
+        """Relay atomically committed provider-settlement events to Foundation.
+
+        The usage guard writes each event in the same SQLite transaction as
+        SETTLED state. This method only transports and acknowledges it.
+        """
+        pending = getattr(usage_outbox_store, "pending_provider_usage_audit_outbox", None)
+        acknowledge = getattr(usage_outbox_store, "acknowledge_provider_usage_audit_outbox", None)
+        if not callable(pending) or not callable(acknowledge):
+            raise TypeError("usage_outbox_store must expose pending and acknowledge methods")
+        entries = pending(limit=limit)
+        delivered = 0
+        for entry in entries:
+            required = (
+                "event_id", "reservation_id", "group_id", "company_id", "business_id",
+                "actor_id", "task_id", "correlation_id", "provider_id", "service_id",
+                "tool_id", "idempotency_key", "payload_digest", "provider_request_id",
+                "provider_receipt_ref", "actual_units", "actual_cost", "currency",
+                "outcome", "created_at",
+            )
+            if any(entry.get(key) is None or str(entry[key]).strip() == "" for key in required):
+                raise ValueError("provider usage audit outbox row is missing immutable metadata")
+            event = AuditEvent(
+                event_id=f"tia-provider-usage-outbox:{entry['event_id']}",
+                actor_id=entry["actor_id"],
+                action="tia.provider_usage.settled",
+                resource_type="tia_provider_usage",
+                resource_id=entry["reservation_id"],
+                scope_key=f"business:{entry['business_id']}",
+                outcome=entry["outcome"],
+                reason=(
+                    f"task_id={entry['task_id']};provider_id={entry['provider_id']};"
+                    f"service_id={entry['service_id']};tool_id={entry['tool_id']};"
+                    f"idempotency_key={entry['idempotency_key']};"
+                    f"payload_digest={entry['payload_digest']};"
+                    f"provider_request_id={entry['provider_request_id']};"
+                    f"provider_receipt_ref={entry['provider_receipt_ref']};"
+                    f"actual_units={entry['actual_units']};"
+                    f"actual_cost={entry['actual_cost']};currency={entry['currency']}"
+                ),
+                occurred_at=entry["created_at"],
+                correlation_id=entry["correlation_id"],
+            )
+            self._append_or_confirm(event)
+            acknowledge(entry["event_id"])
+            delivered += 1
+        return delivered
+

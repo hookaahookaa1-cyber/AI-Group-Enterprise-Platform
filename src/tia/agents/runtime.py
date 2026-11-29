@@ -11,7 +11,10 @@ from typing import Mapping
 from group_foundation.application import FoundationApplication
 
 from .execution import AgentExecutor
-from .effect_journal import CompositeToolAuditSink, SQLiteToolEffectJournal
+from .effect_journal import (
+    CompositeToolAuditSink, SQLiteToolEffectJournal,
+    ToolEffectReconciliationAuthorizer,
+)
 from .foundation_authorizer import (
     AgentWorkloadCredentialProvider,
     FoundationAgentCapabilityAuthorizer,
@@ -50,6 +53,7 @@ def build_tia_agent_runtime(
     audit_sink: ToolAuditSink | None = None,
     capability_permissions: Mapping[str, str] | None = None,
     secret_gateway: TIASecretGateway | None = None,
+    reconciliation_authorizer: ToolEffectReconciliationAuthorizer | None = None,
 ) -> TIAAgentRuntime:
     """Wire task execution and every tool call through the same Foundation gate."""
     if store is None or executor is None or tool_registry is None:
@@ -62,7 +66,9 @@ def build_tia_agent_runtime(
     worker = TIAAgentTaskWorker(
         store, authorizer=authorizer, executor=executor,
     )
-    effect_journal = SQLiteToolEffectJournal(store.db)
+    effect_journal = SQLiteToolEffectJournal(
+        store.db, resolution_authorizer=reconciliation_authorizer,
+    )
     effective_audit_sink = (
         CompositeToolAuditSink(effect_journal, audit_sink)
         if audit_sink is not None else effect_journal

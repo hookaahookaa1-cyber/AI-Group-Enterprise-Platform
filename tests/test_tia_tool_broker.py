@@ -62,7 +62,7 @@ class FakeSecretAwareAdapter:
         self.calls = []
         self.leak = leak
 
-    async def invoke_with_secret(self, payload, *, secret, scope, correlation_id, idempotency_key):
+    async def invoke_with_secret(self, payload, *, secret, scope, correlation_id, idempotency_key, actor_id, task_id):
         self.calls.append((dict(payload), secret.value, scope, correlation_id, idempotency_key))
         return ToolCallResult(
             tool_id="secret-tool",

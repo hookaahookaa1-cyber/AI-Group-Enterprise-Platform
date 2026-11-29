@@ -267,7 +267,7 @@ class SQLiteAgentTaskStore:
         self.db.execute("BEGIN IMMEDIATE")
         try:
             expired = self.db.execute(
-                """SELECT task_id,attempts,max_attempts,task_json FROM tia_agent_tasks
+                """SELECT task_id,attempts,max_attempts,task_json,fencing_generation FROM tia_agent_tasks
                 WHERE state=? AND lease_expires_at<=?""",
                 (StoredTaskState.IN_PROGRESS.value, instant_text),
             ).fetchall()
@@ -279,6 +279,11 @@ class SQLiteAgentTaskStore:
                     lease_expires_at=NULL,last_error=?,updated_at=? WHERE task_id=?""",
                     (StoredTaskState.DEAD_LETTER.value if exhausted else StoredTaskState.PENDING.value,
                      instant_text, "LEASE_EXPIRED", instant_text, row["task_id"]),
+                )
+                self.db.execute(
+                    "UPDATE tia_agent_task_attempts SET state='LEASE_EXPIRED',finished_at=?,failure_code='LEASE_EXPIRED' "
+                    "WHERE task_id=? AND fencing_generation=? AND state='IN_PROGRESS'",
+                    (instant_text, row["task_id"], row["fencing_generation"]),
                 )
             rows = self.db.execute(
                 """SELECT * FROM tia_agent_tasks WHERE state=? AND available_at<=?
@@ -365,7 +370,7 @@ class SQLiteAgentTaskStore:
 
     def complete(
         self, task_id: str, claim_token: str, result: AgentTaskResult, *,
-        now: datetime | None = None,
+        now: datetime | None = None, fencing_generation: int | None = None,
     ) -> None:
         instant = now or datetime.now(timezone.utc)
         row = self.db.execute(
@@ -431,7 +436,7 @@ class SQLiteAgentTaskStore:
         exhausted = row["attempts"] >= row["max_attempts"] or task.deadline_at <= instant
         next_state = StoredTaskState.DEAD_LETTER if exhausted else StoredTaskState.PENDING
         available = instant if exhausted else instant + timedelta(seconds=delay_seconds)
-        self.db.execute(
+        cursor = self.db.execute(
             """UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
             lease_expires_at=NULL,last_error=?,updated_at=?
             WHERE task_id=? AND state=? AND claim_token=?
@@ -468,10 +473,13 @@ class SQLiteAgentTaskStore:
              fencing_generation, fencing_generation),
         )
         if cursor.rowcount == 1:
+            current = self.db.execute(
+                "SELECT fencing_generation FROM tia_agent_tasks WHERE task_id=?", (task_id,),
+            ).fetchone()
             self.db.execute(
                 "UPDATE tia_agent_task_attempts SET state='DEAD_LETTER',finished_at=?,failure_code=? "
                 "WHERE task_id=? AND fencing_generation=? AND state='IN_PROGRESS'",
-                (_timestamp(instant), error_code, task_id, fencing_generation),
+                (_timestamp(instant), error_code, task_id, current["fencing_generation"]),
             )
         self.db.commit()
         if cursor.rowcount != 1:

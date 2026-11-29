@@ -14,6 +14,11 @@ from .venture_evaluation import (
     VentureWorkPackage, IndependentReviewGate, VentureEvaluationPlan,
     build_venture_evaluation_plan,
 )
+from .venture_evaluation_report import (
+    ClaimClassification, VentureRecommendation, VentureEvaluationClaim,
+    VentureReportSection, VentureEvaluationReport, VentureReportError,
+    REQUIRED_REPORT_SECTIONS, build_venture_evaluation_report,
+)
 from .venture_intake import (
     VentureIntakeStatus, VentureIntakeBrief, VentureIntakeError,
     VentureIntakeNotFound, VentureIntakeConflict, SQLiteVentureIntakeRepository,
@@ -29,6 +34,9 @@ __all__=[
     "VentureWorkPackage","IndependentReviewGate","VentureEvaluationPlan",
     "build_venture_evaluation_plan","SQLiteVentureEvaluationPlanRepository",
     "VentureEvaluationApplicationService","VentureEvaluationConflict","VentureEvaluationNotFound",
+    "ClaimClassification","VentureRecommendation","VentureEvaluationClaim",
+    "VentureReportSection","VentureEvaluationReport","VentureReportError",
+    "REQUIRED_REPORT_SECTIONS","build_venture_evaluation_report",
     "VentureIntakeStatus","VentureIntakeBrief","VentureIntakeError",
     "VentureIntakeNotFound","VentureIntakeConflict","SQLiteVentureIntakeRepository",
     "VentureIntakeApplicationService",

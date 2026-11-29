@@ -222,7 +222,8 @@ class FoundationCatalogAuthorityResolver:
     def resolve_independent_reviewer(self, preparer_principal_id: str, scope: Scope, department_id: str) -> str:
         role_ids = {
             role.role_id for role in self.foundation.repository.roles.values()
-            if role.department_id == department_id and role.role_id != self.director_roles.get(department_id)
+            if role.department_id == department_id
+            and role.role_id not in {self.ceo_role_id, self.director_roles.get(department_id)}
         }
         candidates = tuple(sorted({
             principal for role_id in role_ids

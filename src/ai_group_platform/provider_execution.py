@@ -10,16 +10,36 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Callable, Generic, TypeVar
+from typing import Callable, Generic, Protocol, TypeVar
 
 from .usage import (
     ProviderUsagePolicy,
-    SQLiteProviderUsageGuard,
+    UsageReservation,
     UsageControlError,
     UsageReservation,
 )
 
 T = TypeVar("T")
+
+
+class ProviderUsageGuard(Protocol):
+    """Persistence-neutral port for atomic provider usage controls."""
+
+    def get_policy(self, policy_id: str, *, business_id: str) -> ProviderUsagePolicy:
+        ...
+
+    def reserve(
+        self, *, policy_id: str, business_id: str, idempotency_key: str,
+        units: int, reserved_cost: Decimal, currency: str,
+        occurred_at: datetime, reservation_id: str, reject_existing: bool = False,
+    ) -> UsageReservation:
+        ...
+
+    def settle(
+        self, reservation_id: str, *, business_id: str, actual_units: int,
+        actual_cost: Decimal, settled_at: datetime,
+    ) -> UsageReservation:
+        ...
 
 
 class ProviderOperationFailed(UsageControlError):
@@ -48,9 +68,10 @@ class ProviderExecutionReceipt(Generic[T]):
 class GovernedProviderExecutor:
     """Execute one provider operation only after a matching usage reservation."""
 
-    def __init__(self, usage_guard: SQLiteProviderUsageGuard) -> None:
-        if not isinstance(usage_guard, SQLiteProviderUsageGuard):
-            raise TypeError("usage_guard must be a SQLiteProviderUsageGuard")
+    def __init__(self, usage_guard: ProviderUsageGuard) -> None:
+        required = ("get_policy", "reserve", "settle")
+        if any(not callable(getattr(usage_guard, name, None)) for name in required):
+            raise TypeError("usage_guard must implement the ProviderUsageGuard port")
         self._usage_guard = usage_guard
 
     def execute(

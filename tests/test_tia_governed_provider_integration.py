@@ -68,6 +68,20 @@ class FakeDiscoveryProvider:
         )
 
 
+class FakeOverrunDiscoveryProvider(FakeDiscoveryProvider):
+    def discover(self, request, *, idempotency_key):
+        self.calls.append(request)
+        return ProviderAdapterResponse(
+            result=(seed(),),
+            usage_receipt=ProviderUsageReceipt(
+                provider_id=self.provider_id, service_id="company-search",
+                attempt_id=idempotency_key,
+                provider_request_id=f"search-{len(self.calls)}", units=2,
+                actual_cost=0, currency="USD", provider_receipt_ref=f"receipt-{len(self.calls)}",
+            ),
+        )
+
+
 class FakeWebsiteProvider:
     def __init__(self):
         self.calls = []
@@ -252,6 +266,50 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertEqual(len(cases), 1)
         self.assertEqual(cases[0].provider_id, "fake-search")
         self.assertEqual(cases[0].usage_reservation_id.startswith("tia-usage-reservation:"), True)
+        self.assertEqual(len(provider.calls), 1)
+
+    def test_usage_overrun_creates_separate_case_after_invocation_is_unknown(self):
+        request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
+        provider = FakeOverrunDiscoveryProvider()
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
+        broker, _, store = broker_for(registry)
+        service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
+        ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
+        from ai_group_platform.provider_execution import ProviderAccountingFailed
+        with self.assertRaises(ProviderAccountingFailed):
+            asyncio.run(service.run_with_provider(
+                request, registry, provider_id="fake-search", contract_version="1.0",
+                broker=broker, context=ctx,
+            ))
+        tool_ref = (
+            "tia.provider.discovery:fake-search@1.0|"
+            "TIA.DiscoveryRequest.v1|TIA.CandidateSeedSet.v1"
+        )
+        import hashlib
+        digest = hashlib.sha256(
+            f"{ctx.task.task_id}|{tool_ref}|{ctx.task.idempotency_key}|receipt-1".encode()
+        ).hexdigest()
+        case_id = f"tia-usage-overrun:{digest}"
+        case = asyncio.run(store.get(case_id, scope=request.scope))
+        self.assertEqual(case.status, "OPEN")
+        self.assertEqual(case.actual_units, 2)
+        self.assertEqual(case.reserved_units, 1)
+        self.assertEqual(case.executor_role_id, "tia.agent.discovery")
+        self.assertEqual(
+            store.connection.execute(
+                "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+                (ctx.task.task_id,),
+            ).fetchone()["status"],
+            "outcome_unknown",
+        )
+        self.assertEqual(
+            store.connection.execute(
+                "SELECT status FROM provider_usage_reservations WHERE reservation_id=?",
+                (case.reservation_id,),
+            ).fetchone()["status"],
+            "RECONCILIATION_REQUIRED",
+        )
         self.assertEqual(len(provider.calls), 1)
 
     def test_website_provider_runs_through_broker_and_persists_typed_evidence(self):

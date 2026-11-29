@@ -388,7 +388,7 @@ class VentureEvaluationReportApplicationService:
         self, *, context_verifier, authorizer,
         repository: SQLiteVentureEvaluationReportRepository,
         audit_sink, transaction_context, permission_refs,
-        review_verifier, owner_principal_id: str,
+        review_verifier, artifact_verifier, owner_principal_id: str,
     ) -> None:
         from collections.abc import Mapping
         from group_foundation.trusted_identity import TrustedRequestContext
@@ -401,6 +401,8 @@ class VentureEvaluationReportApplicationService:
             raise TypeError("Transaction context is required")
         if not callable(getattr(review_verifier, "verify_independent_review", None)):
             raise ValueError("An independent-review verifier is mandatory")
+        if not callable(getattr(artifact_verifier, "verify_report_artifacts", None)):
+            raise ValueError("A report artifact/evidence verifier is mandatory")
         if not isinstance(owner_principal_id, str) or not owner_principal_id.strip():
             raise ValueError("The authoritative Owner principal reference is required")
         self.context_verifier = context_verifier
@@ -410,6 +412,7 @@ class VentureEvaluationReportApplicationService:
         self.transaction_context = transaction_context
         self.permission_refs = dict(permission_refs)
         self.review_verifier = review_verifier
+        self.artifact_verifier = artifact_verifier
         self.owner_principal_id = owner_principal_id
 
     def _trusted(self, context):
@@ -433,6 +436,11 @@ class VentureEvaluationReportApplicationService:
         self._authorize(trusted, "create", report.scope)
         if report.independent_reviewer_employee_ref in report.preparer_employee_refs:
             raise VentureReportError("Independent reviewer is part of the preparation team")
+        artifacts_verified = self.artifact_verifier.verify_report_artifacts(
+            report=report, plan_id=report.plan_id, scope=report.scope,
+        )
+        if artifacts_verified is not True:
+            raise VentureReportError("Department outputs and report evidence references were not verified")
         verified = self.review_verifier.verify_independent_review(
             review_ref=report.independent_review_ref,
             reviewer_employee_ref=report.independent_reviewer_employee_ref,

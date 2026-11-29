@@ -12,6 +12,22 @@ from ai_group_platform.usage import (
 )
 
 
+class UsageGuardPortProxy:
+    """Non-SQLite wrapper proving the executor depends on the port, not the adapter."""
+
+    def __init__(self, delegate):
+        self.delegate = delegate
+
+    def get_policy(self, policy_id, *, business_id):
+        return self.delegate.get_policy(policy_id, business_id=business_id)
+
+    def reserve(self, **kwargs):
+        return self.delegate.reserve(**kwargs)
+
+    def settle(self, reservation_id, **kwargs):
+        return self.delegate.settle(reservation_id, **kwargs)
+
+
 class GovernedProviderExecutionTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
@@ -44,6 +60,20 @@ class GovernedProviderExecutionTests(unittest.TestCase):
         )
         values.update(overrides)
         return self.executor.execute(**values)
+
+    def test_executor_accepts_any_implementation_of_the_usage_guard_port(self):
+        executor = GovernedProviderExecutor(UsageGuardPortProxy(self.guard))
+        receipt = executor.execute(
+            policy_id=self.policy.policy_id, business_id="BUS-001",
+            provider_id="SEARCH-01", service_id="company-search",
+            idempotency_key="provider-job-port", units=2,
+            reserved_cost=Decimal("0.20"), currency="USD",
+            occurred_at=self.now, reservation_id="RSV-PORT",
+            operation=lambda: {"items": 1},
+            usage_meter=lambda result: (1, Decimal("0.10")),
+            settled_at=self.now + timedelta(seconds=1),
+        )
+        self.assertEqual(receipt.settlement.status, UsageReservationStatus.SETTLED)
 
     def test_provider_call_is_reserved_first_then_settled_from_explicit_metering(self):
         receipt = self.execute()

@@ -347,3 +347,96 @@ class VentureReportApiTests(VentureEvaluationApiTests):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OwnerDecisionApiTests(VentureReportApiTests):
+    def setUp(self):
+        super().setUp()
+        from group_operating_systems.strategy.venture_owner_decision import (
+            SQLiteVentureOwnerDecisionRepository,
+            VentureOwnerDecisionApplicationService,
+        )
+        self.owner_decision_audit = Audit()
+        self.owner_decision_service = VentureOwnerDecisionApplicationService(
+            context_verifier=ContextVerifier(),
+            report_repository=self.report_service.repository,
+            repository=SQLiteVentureOwnerDecisionRepository(self.db),
+            audit_sink=self.owner_decision_audit,
+            transaction_context=lambda: self.db,
+            owner_principal_id="principal-owner",
+            clock=lambda: "2026-11-29T11:00:00Z",
+        )
+        self.client.close()
+        self.app = create_app(
+            foundation_application=self.foundation,
+            venture_intake_service=self.intake,
+            venture_evaluation_service=self.evaluation,
+            venture_evaluation_report_service=self.report_service,
+            venture_owner_decision_service=self.owner_decision_service,
+        )
+        self.client = TestClient(self.app)
+        self.client.cookies.set(SESSION_COOKIE_NAME, "s" * 32)
+        self.client.cookies.set(CSRF_COOKIE_NAME, "c" * 43)
+
+    def _create_report(self):
+        self.plan_id = self._plan_id()
+        response = self.client.post(
+            f"/api/v1/strategy/venture-evaluation-plans/{self.plan_id}/reports",
+            headers=self.headers, json=self._report_payload(),
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        return response.json()["report_id"]
+
+    def test_owner_can_record_and_read_final_decision(self):
+        report_id = self._create_report()
+        response = self.client.post(
+            f"/api/v1/strategy/venture-evaluation-reports/{report_id}/owner-decision",
+            headers=self.headers,
+            json={
+                "decision": "request_more_information",
+                "rationale": "The market demand evidence is incomplete.",
+            },
+        )
+        self.assertEqual(response.status_code, 201, response.text)
+        record = response.json()
+        self.assertEqual(record["decision"], "request_more_information")
+        self.assertEqual(record["decided_by_principal_id"], "principal-owner")
+        self.assertFalse(record["task_dispatch_authorized"])
+        self.assertFalse(record["spend_authorized"])
+        fetched = self.client.get(
+            f"/api/v1/strategy/venture-evaluation-reports/{report_id}/owner-decision"
+        )
+        self.assertEqual(fetched.status_code, 200, fetched.text)
+        self.assertEqual(fetched.json()["decision_id"], record["decision_id"])
+
+    def test_non_owner_cannot_record_final_decision(self):
+        report_id = self._create_report()
+        self.foundation.context = TrustedRequestContext(
+            principal=TrustedPrincipal(
+                principal_id="principal-strategy", employee_id="EMP-STRATEGY",
+                issuer="https://synthetic.invalid", subject="strategy",
+            ),
+            authenticated_at="2026-11-29T09:00:00+00:00",
+            authentication_method="synthetic_test_fixture",
+            expires_at=1795950000, session_id="s" * 32,
+        )
+        response = self.client.post(
+            f"/api/v1/strategy/venture-evaluation-reports/{report_id}/owner-decision",
+            headers=self.headers,
+            json={
+                "decision": "request_more_information",
+                "rationale": "Not authorized.",
+            },
+        )
+        self.assertEqual(response.status_code, 403)
+
+    def test_owner_decision_endpoint_requires_csrf(self):
+        report_id = self._create_report()
+        response = self.client.post(
+            f"/api/v1/strategy/venture-evaluation-reports/{report_id}/owner-decision",
+            json={
+                "decision": "request_more_information",
+                "rationale": "The evidence remains incomplete.",
+            },
+        )
+        self.assertEqual(response.status_code, 403)

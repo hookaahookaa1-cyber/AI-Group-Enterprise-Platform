@@ -48,6 +48,7 @@ def create_app(
     venture_intake_service=None,
     venture_evaluation_service=None,
     venture_evaluation_report_service=None,
+    venture_owner_decision_service=None,
 ) -> FastAPI:
     """Create an API app with injected platform health; no provider is activated."""
     registry = health_registry if health_registry is not None else HealthRegistry()
@@ -136,6 +137,11 @@ def create_app(
             app, evaluation_service=venture_evaluation_service,
             report_service=venture_evaluation_report_service,
         )
+    if venture_owner_decision_service is not None:
+        from .venture_owner_decision import register_venture_owner_decision_routes
+        if foundation_application is None or venture_evaluation_report_service is None:
+            raise ValueError("Owner decision routes require Foundation and verified report services")
+        register_venture_owner_decision_routes(app, venture_owner_decision_service)
     return app
 
 

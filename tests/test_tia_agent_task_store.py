@@ -103,6 +103,38 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         with self.assertRaises(AgentTaskLeaseError):
             self.store.complete(self.task.task_id, first.claim_token, self._result(), now=self.now + timedelta(seconds=12))
 
+    def test_fencing_generation_increments_and_attempt_history_is_durable(self):
+        self.store.enqueue(self.task, now=self.now)
+        first = self.store.claim(now=self.now)[0]
+        self.assertEqual(first.fencing_generation, 1)
+        self.assertEqual(len(self.store.get_attempts(self.task.task_id)), 1)
+        self.assertEqual(self.store.get_attempts(self.task.task_id)[0].attempt_id, first.attempt_id)
+
+        second = self.store.claim(now=self.now + timedelta(seconds=11))[0]
+        self.assertEqual(second.fencing_generation, 2)
+        attempts = self.store.get_attempts(self.task.task_id)
+        self.assertEqual([item.fencing_generation for item in attempts], [1, 2])
+        self.assertEqual(attempts[0].state, "LEASE_EXPIRED")
+        self.assertEqual(attempts[1].state, "IN_PROGRESS")
+
+    def test_stale_fencing_generation_cannot_renew_or_complete_reclaimed_task(self):
+        self.store.enqueue(self.task, now=self.now)
+        first = self.store.claim(now=self.now)[0]
+        second = self.store.claim(now=self.now + timedelta(seconds=11))[0]
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.renew(
+                self.task.task_id, second.claim_token,
+                now=self.now + timedelta(seconds=12),
+                fencing_generation=first.fencing_generation,
+            )
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.complete(
+                self.task.task_id, second.claim_token, self._result(),
+                now=self.now + timedelta(seconds=12),
+                fencing_generation=first.fencing_generation,
+            )
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.IN_PROGRESS)
+
     def test_retry_is_bounded_and_dead_letters_after_max_attempts(self):
         self.store.enqueue(self.task, now=self.now)
         first = self.store.claim(now=self.now)[0]

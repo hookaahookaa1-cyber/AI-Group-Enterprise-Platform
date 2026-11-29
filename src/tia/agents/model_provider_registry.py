@@ -6,8 +6,14 @@ Foundation-backed spend authorization and usage-settlement wrapper is wired.
 """
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, replace
-from typing import Callable, Sequence
+from datetime import datetime, timezone
+from decimal import Decimal
+from typing import Callable, Mapping, Sequence
+
+from ai_group_platform.provider_execution import GovernedProviderExecutor
+from ai_group_platform.usage import ProviderUsagePolicy
 
 from .execution import AgentExecutionContext, AgentExecutor
 from .model_routing import (
@@ -22,6 +28,7 @@ from .model_runtime import (
     ModelAdapter,
     ModelRequest,
     ModelResponse,
+    ModelUsageReceipt,
     PromptRegistry,
     StructuredOutputValidator,
 )
@@ -95,10 +102,11 @@ class ModelProviderAdapterRegistry:
             )
         return registration
 
-    def available_target_ids(self, targets: Sequence[ModelTarget]) -> tuple[str, ...]:
+    def available_target_ids(self, targets: Sequence[ModelTarget], *, approved_paid_target_ids: Sequence[str] = ()) -> tuple[str, ...]:
         available: list[str] = []
+        approved_paid = frozenset(approved_paid_target_ids)
         for target in targets:
-            if not target.enabled or target.tier == ModelTier.PAID:
+            if not target.enabled or (target.tier == ModelTier.PAID and target.target_id not in approved_paid):
                 continue
             try:
                 registration = self.resolve(target)
@@ -140,6 +148,71 @@ class _TargetBoundAdapter:
             raise ModelAdapterRegistryError("model response identity does not match selected target")
         return response
 
+
+@dataclass(frozen=True, slots=True)
+class ModelUsageReservationBinding:
+    """Business-scoped pre-call usage reservation limits for one model target."""
+    policy_id: str
+    service_id: str
+    reserved_units: int
+    reserved_cost: Decimal
+    currency: str = "USD"
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.policy_id, str) or not self.policy_id.strip():
+            raise ValueError("policy_id is required")
+        if not isinstance(self.service_id, str) or not self.service_id.strip():
+            raise ValueError("service_id is required")
+        if isinstance(self.reserved_units, bool) or not isinstance(self.reserved_units, int) or self.reserved_units < 1:
+            raise ValueError("reserved_units must be a positive integer")
+        cost = self.reserved_cost if isinstance(self.reserved_cost, Decimal) else Decimal(str(self.reserved_cost))
+        if not cost.is_finite() or cost < 0:
+            raise ValueError("reserved_cost must be finite and non-negative")
+        if not isinstance(self.currency, str) or len(self.currency) != 3 or self.currency.upper() != self.currency:
+            raise ValueError("currency must be a three-letter uppercase code")
+        object.__setattr__(self, "reserved_cost", cost)
+
+
+class _GovernedTargetBoundAdapter:
+    def __init__(self, *, registration, target, provider_executor, binding, business_id, idempotency_key):
+        self.registration = registration
+        self.target = target
+        self.provider_executor = provider_executor
+        self.binding = binding
+        self.business_id = business_id
+        self.idempotency_key = idempotency_key
+
+    async def generate(self, request: ModelRequest) -> ModelResponse:
+        async def invoke():
+            response = await self.registration.adapter.generate(request)
+            if not isinstance(response, ModelResponse):
+                raise ModelAdapterRegistryError("provider adapter returned an invalid response")
+            if response.provider_id != self.target.provider_id:
+                raise ModelAdapterRegistryError("provider response identity does not match selected target")
+            if response.model_id != self.target.model_id:
+                raise ModelAdapterRegistryError("model response identity does not match selected target")
+            return response
+
+        def meter(response: ModelResponse):
+            receipt = response.usage_receipt
+            if not isinstance(receipt, ModelUsageReceipt):
+                raise ValueError("provider did not return a typed ModelUsageReceipt")
+            if receipt.provider_id != self.target.provider_id or receipt.model_id != self.target.model_id:
+                raise ValueError("usage receipt identity does not match selected target")
+            if receipt.currency != self.binding.currency:
+                raise ValueError("usage receipt currency does not match reserved policy")
+            return receipt.input_tokens + receipt.output_tokens, receipt.actual_cost
+
+        reservation_id = "model-" + hashlib.sha256(self.idempotency_key.encode("utf-8")).hexdigest()[:40]
+        execution = await self.provider_executor.execute_async(
+            policy_id=self.binding.policy_id, business_id=self.business_id,
+            provider_id=self.target.provider_id, service_id=self.binding.service_id,
+            idempotency_key=self.idempotency_key, units=self.binding.reserved_units,
+            reserved_cost=self.binding.reserved_cost, currency=self.binding.currency,
+            occurred_at=datetime.now(timezone.utc), reservation_id=reservation_id,
+            operation=invoke, usage_meter=meter,
+        )
+        return execution.result
 
 class RoutedLLMRoleExecutor(AgentExecutor):
     """Resolve a route on every task and bind its selected target to one adapter."""

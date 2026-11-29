@@ -13,7 +13,9 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Awaitable, Callable, Generic, Mapping, Protocol, TypeVar
 
-from .usage import ProviderUsagePolicy, UsageControlError, UsageReservation
+from .usage import (
+    ProviderUsagePolicy, UsageControlError, UsageReservation, UsageSettlementExceeded,
+)
 
 T = TypeVar("T")
 
@@ -41,8 +43,9 @@ class ProviderOperationFailed(UsageControlError):
 
 
 class ProviderAccountingFailed(UsageControlError):
-    def __init__(self, reservation_id: str) -> None:
+    def __init__(self, reservation_id: str, *, receipt: ProviderUsageReceipt | None = None) -> None:
         self.reservation_id = reservation_id
+        self.receipt = receipt
         super().__init__(
             f"provider usage could not be safely metered; reservation retained: {reservation_id}"
         )
@@ -228,14 +231,20 @@ class GovernedProviderExecutor:
                 await emit_usage_event("usage_settled", settlement, receipt)
         except asyncio.CancelledError as exc:
             try:
-                await emit_usage_event("usage_reconciliation_required", reservation)
+                await emit_usage_event("usage_reconciliation_required", reservation, receipt)
             except Exception:
                 pass
             raise ProviderAccountingFailed(reservation.reservation_id) from exc
+        except UsageSettlementExceeded as exc:
+            try:
+                await emit_usage_event("usage_reconciliation_required", reservation, receipt)
+            except Exception:
+                pass
+            raise ProviderAccountingFailed(reservation.reservation_id, receipt=receipt) from exc
         except Exception as exc:
             try:
-                await emit_usage_event("usage_reconciliation_required", reservation)
+                await emit_usage_event("usage_reconciliation_required", reservation, receipt)
             except Exception:
                 pass
-            raise ProviderAccountingFailed(reservation.reservation_id) from exc
+            raise ProviderAccountingFailed(reservation.reservation_id, receipt=receipt) from exc
         return ProviderExecutionReceipt(result, reservation, settlement, receipt)

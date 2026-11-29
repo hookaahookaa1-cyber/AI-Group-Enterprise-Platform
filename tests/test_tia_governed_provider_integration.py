@@ -228,7 +228,8 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             request, registry, provider_id="fake-search", contract_version="1.0",
             broker=broker, context=ctx,
         ))
-        with self.assertRaises(TimeoutError):
+        from ai_group_platform.provider_execution import ProviderOperationFailed
+        with self.assertRaises(ProviderOperationFailed):
             call()
         with self.assertRaises(ToolReconciliationRequired):
             call()
@@ -270,7 +271,11 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         registry = TIAProviderRegistry()
         provider = FakeDiscoveryProvider()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
-        specs, _ = build_provider_tool_bindings(registry)
+        specs, _ = build_provider_tool_bindings(
+            registry, usage_executor=object(),
+            usage_bindings={"fake-search": ProviderUsageBinding("P", "company-search", 1, 0, "USD")},
+            usage_audit_sink=FakeAudit(),
+        )
         self.assertEqual(specs[0].tool_id, "tia.provider.discovery:fake-search@1.0")
         self.assertEqual(specs[0].input_contract, "TIA.DiscoveryRequest.v1")
         self.assertEqual(specs[0].output_contract, "TIA.CandidateSeedSet.v1")
@@ -292,7 +297,10 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             conformance_passed=True,
         ))
         with self.assertRaisesRegex(ValueError, "identity does not match"):
-            build_provider_tool_bindings(registry)
+            build_provider_tool_bindings(
+                registry, usage_executor=object(), usage_bindings={},
+                usage_audit_sink=FakeAudit(),
+            )
 
     def test_non_public_classification_is_rejected_before_provider_call(self):
         request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))

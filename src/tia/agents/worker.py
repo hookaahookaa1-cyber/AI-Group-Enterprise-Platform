@@ -66,6 +66,7 @@ class TIAAgentTaskWorker:
                     self.store.fail_permanently(
                         lease.task.task_id, lease.claim_token,
                         error_code="AUTHORIZATION_DENIED", now=self.clock(),
+                        fencing_generation=lease.fencing_generation,
                     )
                     dead_lettered += 1
                 except AgentTaskLeaseError:
@@ -78,6 +79,7 @@ class TIAAgentTaskWorker:
                     state = self.store.retry(
                         lease.task.task_id, lease.claim_token,
                         error_code=code, now=self.clock(), delay_seconds=retry_delay_seconds,
+                        fencing_generation=lease.fencing_generation,
                     )
                 except AgentTaskLeaseError:
                     lease_lost += 1
@@ -90,6 +92,7 @@ class TIAAgentTaskWorker:
                 try:
                     self.store.complete(
                         lease.task.task_id, lease.claim_token, result, now=self.clock(),
+                        fencing_generation=lease.fencing_generation,
                     )
                 except AgentTaskLeaseError:
                     lease_lost += 1
@@ -121,6 +124,7 @@ class TIAAgentTaskWorker:
                 try:
                     self.store.renew(
                         lease.task.task_id, lease.claim_token, now=self.clock(),
+                        fencing_generation=lease.fencing_generation,
                     )
                 except Exception:
                     lease_lost = True

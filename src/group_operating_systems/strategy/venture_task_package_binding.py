@@ -385,6 +385,8 @@ def review_venture_task_package_binding(
     package_resolver: PackageSnapshotResolver,
     dependency_proposals: Mapping[str, VentureTaskPackageBindingProposal] | None = None,
     dependency_reviews: Mapping[str, VentureTaskPackageBindingReview] | None = None,
+    dependency_catalogs: Mapping[str, DepartmentCapabilityCatalog] | None = None,
+    dependency_package_resolvers: Mapping[str, PackageSnapshotResolver] | None = None,
 ) -> VentureTaskPackageBindingReview:
     """Record an independent review of the exact, still-current proposal.
 
@@ -420,6 +422,8 @@ def review_venture_task_package_binding(
 
     dependency_proposals = dependency_proposals or {}
     dependency_reviews = dependency_reviews or {}
+    dependency_catalogs = dependency_catalogs or {}
+    dependency_package_resolvers = dependency_package_resolvers or {}
     for dependency_id, binding_ref in proposal.dependency_binding_refs:
         dependency = dependency_proposals.get(binding_ref)
         review = dependency_reviews.get(binding_ref)
@@ -438,6 +442,33 @@ def review_venture_task_package_binding(
             raise VentureTaskBindingError("Every dependency binding must have an independent approved review first")
         if reviewer == dependency.proposed_by_principal_id:
             raise VentureTaskBindingError("Reviewer must be independent from every preparer in the dependency chain")
+
+        dependency_catalog = dependency_catalogs.get(dependency.department_id)
+        dependency_resolver = dependency_package_resolvers.get(dependency.department_id)
+        if dependency.department_id == proposal.department_id:
+            dependency_catalog = dependency_catalog or department_catalog
+            dependency_resolver = dependency_resolver or package_resolver
+        if (
+            not isinstance(dependency_catalog, DepartmentCapabilityCatalog)
+            or dependency_resolver is None
+            or getattr(dependency_resolver, "catalog", None) is not dependency_catalog
+        ):
+            raise VentureTaskBindingError("A current catalog and bound snapshot resolver are required for every dependency department")
+        dependency_task_id, dependency_version = dependency.task_package_ref.rsplit("@", 1)
+        dependency_task = dependency_catalog.get_task(dependency_task_id, dependency_version)
+        dependency_snapshot = dependency_resolver.resolve(
+            dependency.task_package_ref, dependency.scope,
+        )
+        if (
+            not isinstance(dependency_snapshot, CatalogPackageSnapshot)
+            or dependency_snapshot.package_ref != dependency.task_package_ref
+            or dependency_snapshot.scope != dependency.scope
+            or dependency_snapshot.department_id != dependency.department_id
+            or dependency_snapshot.fingerprint != dependency.package_fingerprint
+            or dependency_task.department_id != dependency.department_id
+            or not _package_is_approved(dependency_task, dependency_catalog)
+        ):
+            raise VentureTaskBindingError("A prerequisite binding references a changed or no-longer-approved task package")
 
     return VentureTaskPackageBindingReview(
         review_id=review_id,

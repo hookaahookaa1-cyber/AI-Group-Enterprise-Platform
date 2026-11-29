@@ -35,6 +35,17 @@ from .venture_intake import (
     VentureIntakeNotFound, VentureIntakeConflict, SQLiteVentureIntakeRepository,
     VentureIntakeApplicationService,
 )
+from .venture_task_package_binding import (
+    VentureTaskBindingError, VentureTaskBindingReviewOutcome,
+    VentureTaskPackageBindingProposal, VentureTaskPackageBindingReview,
+    propose_venture_task_package_binding, review_venture_task_package_binding,
+)
+from .venture_task_binding_application import (
+    VentureTaskBindingApplicationError, VentureTaskBindingNotFound,
+    VentureTaskBindingConflict, VentureTaskBindingPermissionDenied,
+    SQLiteVentureTaskPackageBindingRepository,
+    VentureTaskPackageBindingApplicationService,
+)
 
 __all__=[
     "StrategicObjective","ObjectiveStatus","OpportunityRecord","OpportunityStage",
@@ -58,4 +69,10 @@ __all__=[
     "VentureIntakeStatus","VentureIntakeBrief","VentureIntakeError",
     "VentureIntakeNotFound","VentureIntakeConflict","SQLiteVentureIntakeRepository",
     "VentureIntakeApplicationService",
+    "VentureTaskBindingError", "VentureTaskBindingReviewOutcome",
+    "VentureTaskPackageBindingProposal", "VentureTaskPackageBindingReview",
+    "propose_venture_task_package_binding", "review_venture_task_package_binding",
+    "VentureTaskBindingApplicationError", "VentureTaskBindingNotFound",
+    "VentureTaskBindingConflict", "VentureTaskBindingPermissionDenied",
+    "SQLiteVentureTaskPackageBindingRepository", "VentureTaskPackageBindingApplicationService",
 ]

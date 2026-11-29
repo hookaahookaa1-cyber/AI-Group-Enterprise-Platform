@@ -70,6 +70,8 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_strategy_venture_task_draft_preview",
     "tests.test_strategy_venture_task_catalog_readiness",
     "tests.test_venture_task_package_binding",
+    "tests.test_venture_task_binding_application",
+    "tests.test_api_venture_task_bindings",
     "tests.test_strategy_venture_evaluation_persistence",
     "tests.test_strategy_venture_evaluation_report",
     "tests.test_venture_owner_decision",

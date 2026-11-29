@@ -27,7 +27,7 @@ class ReconciliationStoreConflict(RuntimeError):
 class SQLiteTIAReconciliationStore:
     """Case repository + atomic transaction port over a shared SQLite connection."""
 
-    def __init__(self, connection: sqlite3.Connection, *, invocation_ledger, usage_guard):
+    def __init__(self, connection: sqlite3.Connection, *, invocation_ledger, usage_guard, foundation_approval_revalidator=None):
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("a caller-managed sqlite3.Connection is required")
         if getattr(invocation_ledger, "connection", None) is not connection:
@@ -83,6 +83,7 @@ class SQLiteTIAReconciliationStore:
         from .sqlite_usage_overrun import SQLiteTIAUsageOverrunStore
         self._overrun_store = SQLiteTIAUsageOverrunStore(
             connection, invocation_ledger=invocation_ledger, usage_guard=usage_guard,
+            foundation_approval_revalidator=foundation_approval_revalidator,
         )
 
     @staticmethod

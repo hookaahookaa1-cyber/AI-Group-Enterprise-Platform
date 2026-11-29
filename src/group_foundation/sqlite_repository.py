@@ -24,12 +24,25 @@ from .repository import (
 class SQLiteRegistryRepository(InMemoryRegistryRepository):
     """Durable SQLite adapter with the same read model as the in-memory adapter."""
 
-    def __init__(self, database_path: str | Path) -> None:
+    def __init__(
+        self, database_path: str | Path | None = None, *,
+        connection: sqlite3.Connection | None = None,
+    ) -> None:
         super().__init__()
-        self.database_path = str(database_path)
-        self._connection = sqlite3.connect(
-            self.database_path, isolation_level=None, check_same_thread=False
-        )
+        if connection is not None and database_path is not None:
+            raise ValueError("provide either database_path or an existing connection, not both")
+        if connection is not None:
+            if not isinstance(connection, sqlite3.Connection):
+                raise TypeError("connection must be sqlite3.Connection")
+            self.database_path = ":shared-connection:"
+            self._connection = connection
+        else:
+            if database_path is None:
+                raise ValueError("database_path or connection is required")
+            self.database_path = str(database_path)
+            self._connection = sqlite3.connect(
+                self.database_path, isolation_level=None, check_same_thread=False
+            )
         self._connection.row_factory = sqlite3.Row
         self._connection.execute("PRAGMA foreign_keys = ON")
         self._create_schema()

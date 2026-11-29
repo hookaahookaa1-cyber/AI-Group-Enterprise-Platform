@@ -299,3 +299,9 @@ A green synthetic suite is reference acceptance only. It must not be described a
 - The Owner must provide a reason when overriding the report recommendation. Approval in the presence of critical vetoes requires explicit risk acceptance and rationale. A limited-pilot approval requires measurable success/stop criteria.
 - The record is explicitly non-executing: it does not dispatch tasks, assign employees, authorize spend, form a company or create external commitments. Those remain separately governed gates.
 - Latest D01-D09 enterprise acceptance: 484 tests passed, 0 failures, 0 errors, 0 skipped.
+
+
+**Owner decision API delivery (2026-11-29):**
+- PR #397 merged: added opt-in authenticated POST/GET routes for the Owner-only final venture decision record. The application service verifies the enrolled Owner principal; D07/CEO creator rights do not confer this authority.
+- CSRF is required for decision submission, trusted session for readback, and audit records retain the actual Owner principal and employee attribution.
+- Latest D01-D09 acceptance: 494 tests passed, 0 failures, 0 errors, 0 skipped.

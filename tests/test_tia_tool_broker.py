@@ -357,5 +357,23 @@ class ToolBrokerTests(unittest.TestCase):
 
 
 
+    def test_ledger_duplicate_claim_and_scope_mismatch_fail_closed(self):
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA")
+        args = dict(
+            task_id="TASK-LEDGER-1", scope=scope, tool_ref="search|InputV1|OutputV1",
+            idempotency_key="idem-1", payload_digest="digest-1",
+            allow_completed_replay=True,
+        )
+        self.assertIsNone(ledger.claim(**args))
+        with self.assertRaises(ToolReconciliationRequired):
+            ledger.claim(**args)
+        wrong_scope = dict(args)
+        wrong_scope["scope"] = Scope("GROUP-1", "COMPANY-1", "BUSINESS-OTHER")
+        with self.assertRaises(ToolIdempotencyConflict):
+            ledger.claim(**wrong_scope)
+
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -7,8 +7,15 @@ typed, scope-bound task inputs and provenance-bearing outputs.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 from dataclasses import dataclass
+from decimal import Decimal
+from datetime import datetime, timezone
 from typing import Mapping
+
+from ai_group_platform.provider_execution import (
+    GovernedProviderExecutor, ProviderUsageReceipt,
+)
 
 from typing import TYPE_CHECKING
 
@@ -33,8 +40,43 @@ def provider_tool_id(registration: ProviderRegistration) -> str:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class ProviderUsageBinding:
+    policy_id: str
+    service_id: str
+    reserved_units: int
+    reserved_cost: Decimal
+    currency: str
+
+    def __post_init__(self) -> None:
+        if not self.policy_id.strip() or not self.service_id.strip():
+            raise ValueError("usage policy and service IDs are required")
+        if isinstance(self.reserved_units, bool) or self.reserved_units < 1:
+            raise ValueError("reserved_units must be a positive integer")
+        cost = self.reserved_cost if isinstance(self.reserved_cost, Decimal) else Decimal(str(self.reserved_cost))
+        if not cost.is_finite() or cost < 0:
+            raise ValueError("reserved_cost must be finite and non-negative")
+        if len(self.currency) != 3 or self.currency.upper() != self.currency:
+            raise ValueError("currency must be a three-letter uppercase code")
+        object.__setattr__(self, "reserved_cost", cost)
+
+
+@dataclass(frozen=True, slots=True)
+class ProviderAdapterResponse:
+    result: object
+    usage_receipt: ProviderUsageReceipt
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.usage_receipt, ProviderUsageReceipt):
+            raise TypeError("provider adapters must return a typed usage receipt")
+
+
 def build_provider_tool_bindings(
     registry: TIAProviderRegistry,
+    *,
+    usage_executor: GovernedProviderExecutor,
+    usage_bindings: Mapping[str, ProviderUsageBinding],
+    usage_audit_sink,
 ) -> tuple[tuple[ToolSpec, ...], Mapping[str, ToolAdapter]]:
     """Create immutable ToolBroker declarations for all registered providers.
 
@@ -61,7 +103,10 @@ def build_provider_tool_bindings(
                 output_contract="TIA.CandidateSeedSet.v1",
                 effect=ToolEffect.READ_ONLY,
             )
-            adapters[tool_id] = _DiscoveryToolAdapter(registration, spec)
+            binding = usage_bindings.get(registration.provider_id)
+            if binding is None:
+                raise ValueError("Every registered provider requires a Business-scoped usage binding")
+            adapters[tool_id] = _DiscoveryToolAdapter(registration, spec, usage_executor, binding, usage_audit_sink)
         elif registration.contract.kind == ProviderKind.WEBSITE_INSPECTION:
             if not callable(getattr(registration.adapter, "inspect", None)):
                 raise ValueError("Website provider does not implement inspect(url)")
@@ -72,7 +117,10 @@ def build_provider_tool_bindings(
                 output_contract="TIA.WebsiteInspectionResult.v1",
                 effect=ToolEffect.READ_ONLY,
             )
-            adapters[tool_id] = _WebsiteInspectionToolAdapter(registration, spec)
+            binding = usage_bindings.get(registration.provider_id)
+            if binding is None:
+                raise ValueError("Every registered provider requires a Business-scoped usage binding")
+            adapters[tool_id] = _WebsiteInspectionToolAdapter(registration, spec, usage_executor, binding, usage_audit_sink)
         else:
             raise ValueError("Unsupported TIA provider kind")
         specs.append(spec)
@@ -138,16 +186,75 @@ def _assert_provider_eligible(registration: ProviderRegistration, required_capab
         raise GovernedProviderAdapterError("Provider adapter contract version does not match its registration")
 
 
-class _DiscoveryToolAdapter:
-    def __init__(self, registration: ProviderRegistration, spec: ToolSpec) -> None:
-        self.registration, self.spec = registration, spec
+class _ProviderUsageAdapter:
+    def __init__(self, registration, spec, usage_executor, usage_binding, usage_audit_sink):
+        self.registration = registration
+        self.spec = spec
+        self.usage_executor = usage_executor
+        self.usage_binding = usage_binding
+        self.usage_audit_sink = usage_audit_sink
 
-    async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
+    def _usage_identity(self, scope, idempotency_key):
+        if not scope.business_id:
+            raise GovernedProviderAdapterError("Provider usage requires an exact Business scope")
+        digest = hashlib.sha256(
+            f"{scope.business_id}|{self.registration.provider_id}|{idempotency_key}".encode()
+        ).hexdigest()
+        return f"tia-usage:{self.registration.provider_id}:{digest}", f"tia-usage-reservation:{digest}"
+
+    async def _execute(self, operation, *, scope, actor_id, task_id, correlation_id, idempotency_key):
+        binding = self.usage_binding
+        usage_key, reservation_id = self._usage_identity(scope, idempotency_key)
+
+        async def audit_usage(outcome, reservation):
+            metadata = (
+                f"{reservation.reservation_id}|{reservation.policy_id}|{reservation.business_id}|"
+                f"{reservation.units}|{reservation.reserved_cost}|{reservation.actual_units}|"
+                f"{reservation.actual_cost}|{reservation.currency}|{reservation.status.value}"
+            )
+            await self.usage_audit_sink.record_attempt(
+                actor_id=actor_id, task_id=task_id, correlation_id=correlation_id,
+                scope=scope,
+                tool_id=f"tia.provider.usage:{self.registration.provider_id}@{binding.service_id}",
+                idempotency_key=usage_key, approval_ref=None,
+                payload_digest=hashlib.sha256(metadata.encode()).hexdigest(),
+                outcome=outcome,
+            )
+
+        try:
+            return await self.usage_executor.execute_async(
+                policy_id=binding.policy_id, business_id=scope.business_id,
+                provider_id=self.registration.provider_id, service_id=binding.service_id,
+                idempotency_key=usage_key, units=binding.reserved_units,
+                reserved_cost=binding.reserved_cost, currency=binding.currency,
+                occurred_at=datetime.now(timezone.utc), reservation_id=reservation_id,
+                operation=operation,
+                usage_receipt=lambda response: response.usage_receipt,
+                usage_event=audit_usage,
+            )
+        except Exception as exc:
+            raise GovernedProviderAdapterError(
+                "Governed provider usage execution failed; reservation may require reconciliation"
+            ) from exc
+
+
+class _DiscoveryToolAdapter(_ProviderUsageAdapter):
+    async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
         from tia.agents.tool_broker import ToolCallResult
+        from tia.discovery.models import CandidateSeed
         _assert_provider_eligible(self.registration, "company_search")
         profile = _public_discovery_profile_from_payload(payload)
-        seeds = await asyncio.to_thread(lambda: tuple(self.registration.adapter.discover(profile)))
-        from tia.discovery.models import CandidateSeed
+        execution = await self._execute(
+            lambda: asyncio.to_thread(
+                self.registration.adapter.discover, profile, idempotency_key=idempotency_key,
+            ),
+            scope=scope, actor_id=actor_id, task_id=task_id,
+            correlation_id=correlation_id, idempotency_key=idempotency_key,
+        )
+        response = execution.result
+        if not isinstance(response, ProviderAdapterResponse):
+            raise GovernedProviderAdapterError("Discovery provider must return ProviderAdapterResponse with usage receipt")
+        seeds = tuple(response.result)
         if any(not isinstance(seed, CandidateSeed) for seed in seeds):
             raise GovernedProviderAdapterError("Discovery provider returned a non-CandidateSeed result")
         return ToolCallResult(
@@ -165,20 +272,25 @@ class _DiscoveryToolAdapter:
         )
 
 
-class _WebsiteInspectionToolAdapter:
-    def __init__(self, registration: ProviderRegistration, spec: ToolSpec) -> None:
-        self.registration, self.spec = registration, spec
-
-    async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
+class _WebsiteInspectionToolAdapter(_ProviderUsageAdapter):
+    async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
         from tia.website_intelligence.models import WebsiteInspectionResult
         from tia.agents.tool_broker import ToolCallResult
         _assert_provider_eligible(self.registration, "public_website_inspection")
         website_url = _website_url_from_payload(payload)
-        result = await asyncio.to_thread(self.registration.adapter.inspect, website_url)
-        if result.requested_url != website_url:
-            raise GovernedProviderAdapterError("Website provider result does not match requested URL")
-        if not isinstance(result, WebsiteInspectionResult):
-            raise GovernedProviderAdapterError("Website provider returned an invalid WebsiteInspectionResult")
+        execution = await self._execute(
+            lambda: asyncio.to_thread(
+                self.registration.adapter.inspect, website_url, idempotency_key=idempotency_key,
+            ),
+            scope=scope, actor_id=actor_id, task_id=task_id,
+            correlation_id=correlation_id, idempotency_key=idempotency_key,
+        )
+        response = execution.result
+        if not isinstance(response, ProviderAdapterResponse):
+            raise GovernedProviderAdapterError("Website provider must return ProviderAdapterResponse with usage receipt")
+        result = response.result
+        if not isinstance(result, WebsiteInspectionResult) or result.requested_url != website_url:
+            raise GovernedProviderAdapterError("Website provider returned an invalid or mismatched inspection result")
         return ToolCallResult(
             tool_id=self.spec.tool_id, output_contract=self.spec.output_contract,
             payload={

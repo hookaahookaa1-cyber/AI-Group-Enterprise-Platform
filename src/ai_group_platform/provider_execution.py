@@ -14,7 +14,6 @@ from typing import Callable, Generic, Protocol, TypeVar
 
 from .usage import (
     ProviderUsagePolicy,
-    UsageReservation,
     UsageControlError,
     UsageReservation,
 )

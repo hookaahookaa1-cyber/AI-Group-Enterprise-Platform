@@ -209,10 +209,12 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             ["usage_reserved"],
         )
         usage_outbox = reconciliation_store.connection.execute(
-            "SELECT outcome,reservation_id FROM provider_usage_audit_outbox"
+            "SELECT outcome,reservation_id FROM provider_usage_audit_outbox ORDER BY outcome"
         ).fetchall()
-        self.assertEqual(len(usage_outbox), 1)
-        self.assertEqual(usage_outbox[0]["outcome"], "usage_settled")
+        self.assertEqual(
+            [row["outcome"] for row in usage_outbox],
+            ["reservation_recorded", "usage_settled"],
+        )
         connection.close()
 
     def test_foundation_denial_prevents_discovery_provider_call(self):
@@ -397,10 +399,12 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertIn("usage_reserved", [event["outcome"] for event in audit.events])
         self.assertNotIn("usage_settled", [event["outcome"] for event in audit.events])
         usage_outbox = reconciliation_store.connection.execute(
-            "SELECT outcome FROM provider_usage_audit_outbox"
+            "SELECT outcome FROM provider_usage_audit_outbox ORDER BY outcome"
         ).fetchall()
-        self.assertEqual(len(usage_outbox), 1)
-        self.assertEqual(usage_outbox[0]["outcome"], "usage_settled")
+        self.assertEqual(
+            [row["outcome"] for row in usage_outbox],
+            ["reservation_recorded", "usage_settled"],
+        )
         self.assertEqual(audit.events[-1]["outcome"], "idempotent_replay")
         connection.close()
 

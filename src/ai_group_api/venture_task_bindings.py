@@ -91,9 +91,9 @@ def register_venture_task_binding_routes(app, service) -> None:
         raise ValueError("Venture task binding application service is required")
 
     def translate_error(exc):
-        if isinstance((
+        if isinstance(exc, (
             AccessDeniedError, PermissionError, VentureTaskBindingPermissionDenied,
-        ), type(exc)):
+        )):
             raise HTTPException(status_code=403, detail="venture_task_binding_access_denied") from exc
         if isinstance(exc, VentureTaskBindingNotFound):
             raise HTTPException(status_code=404, detail="venture_task_binding_not_found") from exc

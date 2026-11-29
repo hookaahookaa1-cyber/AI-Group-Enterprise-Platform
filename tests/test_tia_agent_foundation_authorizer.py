@@ -66,6 +66,8 @@ class FoundationWorkerAuthorizationTests(unittest.IsolatedAsyncioTestCase):
         )
         role = TIA_ROLE_CATALOG.get_role(task.role_id)
 
+        with self.assertRaises(AgentExecutionDenied):
+            await authorizer.authorize(task, role)
         granted = await authorizer.authorize_for_worker(task, role, "EMP-ALTERNATE")
         self.assertEqual(granted, frozenset(task.requested_capabilities))
         self.assertEqual(provider.requests, [("EMP-ALTERNATE", task.role_id)])

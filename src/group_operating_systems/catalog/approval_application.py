@@ -201,12 +201,23 @@ class FoundationCatalogAuthorityResolver:
         return candidates[0]
 
     def resolve_preparer(self, employee_id: str, scope: Scope, department_id: str) -> str:
+        repo = self.foundation.repository
+        department_roles = {
+            role.role_id for role in repo.roles.values()
+            if role.department_id == department_id
+        }
+        assigned = {
+            assignment.employee_id for assignment in repo.assignments.values()
+            if assignment.employee_id == employee_id
+            and assignment.role_id in department_roles
+            and self._covers(assignment, scope)
+        }
         matches = tuple(
-            identity.identity_id for identity in self.foundation.repository.identities.values()
-            if identity.employee_id == employee_id
+            identity.identity_id for identity in repo.identities.values()
+            if identity.employee_id in assigned
             and IdentityStatus(identity.status) == IdentityStatus.ACTIVE
         )
-        return self._one(matches, "preparer principal")
+        return self._one(matches, "active department preparer principal")
 
     def resolve_independent_reviewer(self, preparer_principal_id: str, scope: Scope, department_id: str) -> str:
         role_ids = {

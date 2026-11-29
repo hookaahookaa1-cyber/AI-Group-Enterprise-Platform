@@ -869,6 +869,38 @@ class SQLiteAgentTaskStore:
             failover_count=row["failover_count"],
         )
 
+    def is_current_attempt(
+        self, task_id: str, attempt_id: str, fencing_generation: int, *,
+        now: datetime | None = None,
+    ) -> bool:
+        """Validate that an effect write belongs to the current unexpired fenced attempt."""
+        if (
+            not isinstance(task_id, str) or not task_id.strip()
+            or not isinstance(attempt_id, str) or not attempt_id.strip()
+            or isinstance(fencing_generation, bool) or not isinstance(fencing_generation, int)
+        ):
+            return False
+        instant_text = _timestamp(now or datetime.now(timezone.utc))
+        task_row = self.db.execute(
+            """SELECT state,fencing_generation,lease_expires_at
+            FROM tia_agent_tasks WHERE task_id=?""", (task_id,),
+        ).fetchone()
+        if (
+            task_row is None or task_row["state"] != StoredTaskState.IN_PROGRESS.value
+            or task_row["fencing_generation"] != fencing_generation
+            or task_row["lease_expires_at"] is None
+            or task_row["lease_expires_at"] <= instant_text
+        ):
+            return False
+        attempt = self.db.execute(
+            """SELECT state,fencing_generation FROM tia_agent_task_attempts
+            WHERE task_id=? AND attempt_id=?""", (task_id, attempt_id),
+        ).fetchone()
+        return bool(
+            attempt is not None and attempt["state"] == "IN_PROGRESS"
+            and attempt["fencing_generation"] == fencing_generation
+        )
+
     def get_attempts(self, task_id: str) -> tuple[StoredAgentTaskAttempt, ...]:
         """Return append-only attempt history in attempt-number order."""
         rows = self.db.execute(

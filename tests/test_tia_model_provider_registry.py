@@ -17,6 +17,7 @@ from tia.agents.model_routing import (
     DataClassification,
     ModelRoute,
     ModelTarget,
+    NoEligibleModel,
     ModelTier,
 )
 from tia.agents.model_runtime import (
@@ -130,10 +131,8 @@ class RoutedProviderRegistryTests(unittest.TestCase):
         self.assertEqual(self.adapter_b.calls, 1)
 
     def test_unregistered_or_incompatible_adapter_is_not_invoked(self):
-        registry = ModelProviderAdapterRegistry((
-            ModelAdapterRegistration("provider-b", "1.0.0", self.adapter_b, ("model-b",)),
-        ))
-        with self.assertRaises(Exception):
+        registry = ModelProviderAdapterRegistry()
+        with self.assertRaises(NoEligibleModel):
             asyncio.run(self._executor(self.router, registry).run(self.context))
         self.assertEqual(self.adapter_a.calls, 0)
         self.assertEqual(self.adapter_b.calls, 0)

@@ -246,18 +246,54 @@ class RoutedLLMRoleExecutor(AgentExecutor):
                 "prompt data classification is not recognized by model routing"
             ) from exc
 
-        available = self.registry.available_target_ids(self.router.list_targets())
-        # Paid targets are deliberately denied at this composition boundary.
-        # They remain unavailable until a Foundation-backed per-attempt approval
-        # and governed usage reservation/settlement executor is integrated.
+        targets = self.router.list_targets()
+        approved_paid_ids: tuple[str, ...] = ()
+        if self.usage_guard is None:
+            available = self.registry.available_target_ids(targets)
+        else:
+            eligible_ids = []
+            approved_paid = []
+            for target in targets:
+                binding = self.usage_bindings.get(target.target_id)
+                if not target.enabled or binding is None:
+                    continue
+                try:
+                    policy: ProviderUsagePolicy = self.usage_guard.get_policy(
+                        binding.policy_id, business_id=context.task.scope.business_id,
+                    )
+                except Exception:
+                    continue
+                if policy.provider_id != target.provider_id or policy.service_id != binding.service_id or policy.currency != binding.currency:
+                    continue
+                if target.tier == ModelTier.PAID:
+                    if not policy.paid_usage_approved or binding.reserved_cost <= 0:
+                        continue
+                    if self.usage_guard.is_policy_approved(binding.policy_id, business_id=context.task.scope.business_id) is not True:
+                        continue
+                    approved_paid.append(target.target_id)
+                elif policy.paid_usage_approved or binding.reserved_cost > 0:
+                    continue
+                eligible_ids.append(target.target_id)
+            ready = set(self.registry.available_target_ids(targets, approved_paid_target_ids=approved_paid))
+            available = tuple(sorted(set(eligible_ids) & ready))
+            approved_paid_ids = tuple(approved_paid)
         selection: ModelSelection = self.router.select(
-            context.role.role_id,
-            data_classification=classification,
+            context.role.role_id, data_classification=classification,
             available_target_ids=available,
-            paid_usage_approved=False,
+            # Derived from a live Foundation verifier; never supplied by caller.
+            paid_usage_approved=bool(approved_paid_ids),
         )
         registration = self.registry.resolve(selection.target)
-        bound_adapter = _TargetBoundAdapter(registration, selection.target)
+        if self.provider_executor is None:
+            bound_adapter = _TargetBoundAdapter(registration, selection.target)
+        else:
+            binding = self.usage_bindings[selection.target.target_id]
+            key = context.task.idempotency_key + ":model:" + selection.target.target_id
+            bound_adapter = _GovernedTargetBoundAdapter(
+                registration=registration, target=selection.target,
+                provider_executor=self.provider_executor, binding=binding,
+                business_id=context.task.scope.business_id, idempotency_key=key,
+            )
         executor = LLMRoleExecutor(bound_adapter, self.validator, self.prompts)
         result = await executor.run(context)
         metadata = dict(result.usage_metadata or {})

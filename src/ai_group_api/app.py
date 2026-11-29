@@ -51,6 +51,7 @@ def create_app(
     venture_owner_decision_service=None,
     catalog_approval_service=None,
     venture_task_binding_service=None,
+    venture_draft_task_creation_service=None,
 ) -> FastAPI:
     """Create an API app with injected platform health; no provider is activated."""
     registry = health_registry if health_registry is not None else HealthRegistry()
@@ -154,6 +155,11 @@ def create_app(
         if foundation_application is None:
             raise ValueError("Venture task binding routes require the authenticated Foundation application")
         register_venture_task_binding_routes(app, venture_task_binding_service)
+    if venture_draft_task_creation_service is not None:
+        from .venture_draft_tasks import register_venture_draft_task_creation_routes
+        if foundation_application is None or venture_task_binding_service is None:
+            raise ValueError("Venture Draft-task routes require Foundation and binding services")
+        register_venture_draft_task_creation_routes(app, venture_draft_task_creation_service)
     return app
 
 

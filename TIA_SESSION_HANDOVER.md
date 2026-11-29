@@ -282,17 +282,28 @@ The domain contract is deliberately non-persistent and non-authorizing. It does 
 
 GitHub Actions run #1220 passed: **541 tests, 0 failures, 0 errors, 0 skipped**.
 
-## 14. Foundation application for venture task bindings — PR #411 (in progress)
+## 14. Foundation application for venture task bindings — PR #411 (29 Nov 2026)
 
-Branch: `feat/venture-task-binding-foundation-application`
+PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/411
 
-The current increment adds:
-- SQLite persistence for immutable binding proposals and one independent review per proposal.
-- Foundation-scoped create/read/review authorization using explicitly injected permission references.
-- Injected preparer and independent-reviewer resolution; no role IDs or grants are inferred or automatically provisioned.
-- Recomputed plan preview/readiness, exact catalog bundle and current package snapshot validation.
-- Transactional audit on proposal creation, review, get and plan listing, sharing the Foundation SQLite connection with the plan and binding repositories.
-- Optional authenticated API routes for proposal creation, retrieval, listing and independent review.
-- Tests for scoped authorization, role separation, dependency review ordering, stale package rejection, persistence, audit rollback and HTTP/CSRF boundaries.
+**Status: merged** into `main`. Merge commit: `b04a0283bdad7664774d9d9e0aad830f2dfda871`.
 
-**Hard boundary:** this layer records and reviews mapping artifacts only. It has no task-creation, assignment, dispatch, catalog activation, spending or external-commitment operation. The next separate increment must implement an independently permissioned Draft-task creation gate, if/when the approved workflow requires it.
+Adds SQLite persistence for immutable binding proposals and one independent review per proposal; Foundation-scoped create/read/review authorization; explicit preparer and reviewer resolution; recomputed plan preview/readiness and current catalog package snapshots; dependency-review ordering; shared-connection transactional audit; and optional authenticated API routes for create/get/list/review with CSRF on mutations.
+
+GitHub Actions run #1223 passed: **554 tests, 0 failures, 0 errors, 0 skipped**.
+
+The layer records and reviews mapping artifacts only. It does not activate catalog packages, create tasks, assign agents, dispatch work, spend funds or make external commitments. No Foundation grants are automatically created.
+
+## 15. Independently permissioned Draft-task creation from approved venture bindings — PR #412 (in progress)
+
+Branch: `feat/venture-approved-draft-task-creation-gate`
+
+The current increment composes the reviewed binding workflow with the existing governed `TaskCreationApplicationService`. It requires:
+- An approved independent review of the exact proposal fingerprint.
+- The source plan, scope, work package and package snapshot to remain current.
+- Explicit Foundation permission for creating a Draft task from an approved venture binding, plus the existing independent `task.create` permission.
+- A resolved task creator distinct from both the binding proposer and reviewer.
+- Every prerequisite binding to be independently approved and its unassigned Draft task already created before a dependent task can be created.
+- Stable task identity and idempotency per binding; retries with different payloads fail closed.
+
+The operation creates exactly one unassigned `DRAFT` task and immutable execution envelope. It does not assign an agent, start execution, dispatch work, activate catalog packages or authorize spend/external commitments. The existing task lifecycle remains responsible for later assignment and transitions.

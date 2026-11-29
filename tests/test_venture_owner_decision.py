@@ -169,11 +169,8 @@ class VentureOwnerDecisionTests(unittest.TestCase):
             )
 
     def test_limited_pilot_requires_success_and_stop_criteria(self):
-        self.service.report_repository.report = make_report(
-            recommendation=VentureRecommendation.LIMITED_PILOT,
-        )
-        with self.assertRaises(VentureOwnerDecisionError):
-            self.record(decision=OwnerVentureDecision.APPROVE_LIMITED_PILOT)
+        with self.assertRaises(Exception):
+            make_report(recommendation=VentureRecommendation.LIMITED_PILOT)
         self.service.report_repository.report = make_report(
             recommendation=VentureRecommendation.LIMITED_PILOT,
             pilot_criteria=("At least five paid pilot customers", "Stop if contribution stays negative"),

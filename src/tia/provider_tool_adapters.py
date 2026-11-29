@@ -92,7 +92,7 @@ def _request_from_payload(payload: Mapping[str, object], scope) -> TradeRequest:
             ffa_max_pct=Decimal(product_data["ffa_max_pct"]) if product_data.get("ffa_max_pct") is not None else None,
             volatile_moisture_max_pct=Decimal(product_data["volatile_moisture_max_pct"]) if product_data.get("volatile_moisture_max_pct") is not None else None,
             insoluble_impurities_max_pct=Decimal(product_data["insoluble_impurities_max_pct"]) if product_data.get("insoluble_impurities_max_pct") is not None else None,
-            other_requirements=tuple(payload.get("other_requirements", ())),
+            other_requirements=tuple(product_data.get("other_requirements", ())),
         )
         completeness = RequestCompleteness(
             missing_fields=tuple(completeness_data.get("missing_fields", ())),

@@ -28,6 +28,8 @@ class AgentExecutionContext:
     role: AgentRoleSpec
     authorized_capabilities: frozenset[str]
     worker_id: str | None = None
+    attempt_id: str | None = None
+    fencing_generation: int | None = None
 
 
 class AgentCapabilityAuthorizer(Protocol):
@@ -60,6 +62,8 @@ class AgentExecutionService:
         authorizer: AgentCapabilityAuthorizer,
         executor: AgentExecutor,
         worker_id: str | None = None,
+        attempt_id: str | None = None,
+        fencing_generation: int | None = None,
     ) -> AgentTaskResult:
         role = self.catalog.get_role(task.role_id)
         if worker_id is None:
@@ -93,6 +97,8 @@ class AgentExecutionService:
             role=role,
             authorized_capabilities=granted,
             worker_id=worker_id,
+            attempt_id=attempt_id,
+            fencing_generation=fencing_generation,
         )
         try:
             result = await asyncio.wait_for(executor.run(context), timeout=remaining)

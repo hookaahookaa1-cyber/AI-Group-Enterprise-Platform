@@ -6,6 +6,7 @@ from typing import Any
 from fastapi import Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from group_operating_systems.strategy.venture_task_binding_application import VentureTaskBindingNotFound
 from group_operating_systems.strategy.venture_approved_draft_task_creation import (
     VentureDraftTaskCreationError,
     VentureDraftTaskCreationPermissionDenied,
@@ -55,6 +56,11 @@ def register_venture_draft_task_creation_routes(app, service) -> None:
                 "assignment_authorized": False,
                 "dispatch_authorized": False,
             }
+        except VentureTaskBindingNotFound as exc:
+            raise HTTPException(
+                status_code=404,
+                detail="venture_task_binding_not_found",
+            ) from exc
         except VentureDraftTaskCreationPermissionDenied as exc:
             raise HTTPException(
                 status_code=403,

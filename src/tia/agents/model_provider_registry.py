@@ -304,3 +304,18 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             "adapter_provider_id": registration.provider_id,
         })
         return replace(result, usage_metadata=metadata)
+
+
+def build_governed_routed_model_executor(
+    *, router: ConfiguredModelRouter, registry: ModelProviderAdapterRegistry,
+    validator: StructuredOutputValidator, prompts: PromptRegistry,
+    platform_runtime, usage_bindings: Mapping[str, ModelUsageReservationBinding],
+) -> RoutedLLMRoleExecutor:
+    """Compose TIA with PlatformRuntime.with_foundation's usage guard."""
+    usage_guard = getattr(platform_runtime, "usage_guard", None)
+    if usage_guard is None or not callable(getattr(usage_guard, "is_policy_approved", None)):
+        raise ValueError("a Foundation-backed PlatformRuntime usage guard is required")
+    return RoutedLLMRoleExecutor(
+        router=router, registry=registry, validator=validator, prompts=prompts,
+        usage_guard=usage_guard, usage_bindings=usage_bindings,
+    )

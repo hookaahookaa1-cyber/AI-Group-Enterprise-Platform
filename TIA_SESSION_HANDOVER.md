@@ -204,7 +204,7 @@ At the start of a new conversation:
 
 ## 9. Immediate next action
 
-The catalog approval application layer is merged in PR #406, and direct service acceptance coverage is merged in PR #409. The current next increment is the explicit venture work-package-to-approved-task-package binding contract in PR #410. Keep it as a reviewable mapping artifact; it does not create or activate tasks. A later application/persistence layer must define and enforce the approved reviewer/authority workflow before bindings can become operational. Do not infer semantic equivalence or let an Owner venture decision create, assign or dispatch tasks. Any task creation remains a separate Foundation-authorized operation that creates only an unassigned Draft task.
+The pure work-package-to-approved-task-package mapping contract is merged in PR #410. The current increment is the Foundation-authorized application, persistence, audit and optional API layer in PR #411. It uses injected permission references and an injected preparer/reviewer resolver; it grants no permissions automatically. Even after merge, the binding workflow only records and reviews mappings. It does not activate catalog packages or create, assign or dispatch tasks. A later, separately authorized task-creation application must create only unassigned Draft tasks and preserve all existing execution gates.
 
 ---
 
@@ -269,3 +269,30 @@ Adds direct application-service tests for explicit Foundation scoped authorizati
 The enterprise acceptance runner now includes `tests.test_catalog_approval_application_service`. GitHub Actions run #1217 passed: **530 tests, 0 failures, 0 errors, 0 skipped**.
 
 No runtime behavior, Foundation grants, catalog activation, task creation, assignment, dispatch or production authority changed.
+
+## 13. Explicit venture task package binding contract — PR #410 (29 Nov 2026)
+
+PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/410
+
+**Status: merged** into `main`. Merge commit: `28f3ed87744f1d6a4db4f8797bad2ae24967a612`.
+
+Adds immutable work-package-to-approved-task-package mapping proposals and independent review records. Each proposal binds the exact plan, venture brief, scope, department, work-package ID, approved task package version and SHA-256 package fingerprint. Every deliverable maps explicitly to the task output contract; every evidence requirement maps to registered acceptance criteria. Dependencies must point to proposals in the same plan and cannot be independently approved before prerequisite bindings have approved reviews. Review rechecks current package fingerprints and approval status.
+
+The domain contract is deliberately non-persistent and non-authorizing. It does not decide semantic suitability, authenticate reviewers, grant permissions, activate packages, create tasks, assign agents or dispatch work.
+
+GitHub Actions run #1220 passed: **541 tests, 0 failures, 0 errors, 0 skipped**.
+
+## 14. Foundation application for venture task bindings — PR #411 (in progress)
+
+Branch: `feat/venture-task-binding-foundation-application`
+
+The current increment adds:
+- SQLite persistence for immutable binding proposals and one independent review per proposal.
+- Foundation-scoped create/read/review authorization using explicitly injected permission references.
+- Injected preparer and independent-reviewer resolution; no role IDs or grants are inferred or automatically provisioned.
+- Recomputed plan preview/readiness, exact catalog bundle and current package snapshot validation.
+- Transactional audit on proposal creation, review, get and plan listing, sharing the Foundation SQLite connection with the plan and binding repositories.
+- Optional authenticated API routes for proposal creation, retrieval, listing and independent review.
+- Tests for scoped authorization, role separation, dependency review ordering, stale package rejection, persistence, audit rollback and HTTP/CSRF boundaries.
+
+**Hard boundary:** this layer records and reviews mapping artifacts only. It has no task-creation, assignment, dispatch, catalog activation, spending or external-commitment operation. The next separate increment must implement an independently permissioned Draft-task creation gate, if/when the approved workflow requires it.

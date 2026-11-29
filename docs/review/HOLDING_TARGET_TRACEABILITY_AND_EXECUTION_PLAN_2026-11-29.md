@@ -292,3 +292,10 @@ A green synthetic suite is reference acceptance only. It must not be described a
 - Report persistence requires two independent injected checks: (1) artifact/evidence verifier confirms department outputs and evidence references; (2) independent-review verifier confirms the reviewer, preparers, Owner principal, plan and scope. Either missing or negative verification fails closed.
 - Latest D01-D09 enterprise acceptance: 476 tests passed, 0 failures, 0 errors, 0 skipped.
 - These API routes remain opt-in; the default application does not compose or activate venture services. Production providers, immutable evidence storage/retention, live departmental execution and Phase 6 operational acceptance remain outstanding.
+
+
+**Final Owner decision gate (2026-11-29):**
+- PR #396 merged: added one immutable Owner-only decision record per verified venture report, with outcomes proceed, limited pilot, request more information, defer and reject.
+- The Owner must provide a reason when overriding the report recommendation. Approval in the presence of critical vetoes requires explicit risk acceptance and rationale. A limited-pilot approval requires measurable success/stop criteria.
+- The record is explicitly non-executing: it does not dispatch tasks, assign employees, authorize spend, form a company or create external commitments. Those remain separately governed gates.
+- Latest D01-D09 enterprise acceptance: 484 tests passed, 0 failures, 0 errors, 0 skipped.

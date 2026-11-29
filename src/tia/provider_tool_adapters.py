@@ -123,6 +123,21 @@ def serialize_website_url(url: str) -> dict[str, object]:
     return {"website_url": url}
 
 
+def _assert_provider_eligible(registration: ProviderRegistration, required_capability: str) -> None:
+    if not registration.enabled or not registration.ready or registration.health != "healthy":
+        raise GovernedProviderAdapterError("Provider is not enabled, ready and healthy")
+    if not registration.conformance_passed:
+        raise GovernedProviderAdapterError("Provider has not passed contract conformance")
+    if required_capability not in registration.contract.capabilities:
+        raise GovernedProviderAdapterError("Provider registration lacks the required capability")
+    if "public" not in registration.contract.accepted_data_classifications:
+        raise GovernedProviderAdapterError("Provider is not approved for public-only TIA inputs")
+    if getattr(registration.adapter, "provider_id", None) != registration.provider_id:
+        raise GovernedProviderAdapterError("Provider adapter identity does not match its registration")
+    if getattr(registration.adapter, "contract_version", None) != registration.contract.contract_version:
+        raise GovernedProviderAdapterError("Provider adapter contract version does not match its registration")
+
+
 class _DiscoveryToolAdapter:
     def __init__(self, registration: ProviderRegistration, spec: ToolSpec) -> None:
         self.registration, self.spec = registration, spec

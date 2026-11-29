@@ -80,6 +80,10 @@ class SQLiteTIAReconciliationStore:
             );
             """
         )
+        from .sqlite_usage_overrun import SQLiteTIAUsageOverrunStore
+        self._overrun_store = SQLiteTIAUsageOverrunStore(
+            connection, invocation_ledger=invocation_ledger, usage_guard=usage_guard,
+        )
 
     @staticmethod
     def _case_from_row(row: sqlite3.Row) -> ReconciliationCase:
@@ -103,7 +107,10 @@ class SQLiteTIAReconciliationStore:
             status=ReconciliationStatus(row["status"]),
         )
 
-    def create_open(self, case: ReconciliationCase) -> ReconciliationCase:
+    def create_open(self, case: ReconciliationCase):
+        from .usage_overrun import ProviderUsageOverrunCase
+        if isinstance(case, ProviderUsageOverrunCase):
+            return self._overrun_store.create_open(case)
         if not isinstance(case, ReconciliationCase) or case.status != ReconciliationStatus.OPEN:
             raise ValueError("only an OPEN ReconciliationCase can be registered")
         if case.scope.company_id is None:
@@ -169,14 +176,14 @@ class SQLiteTIAReconciliationStore:
             self.connection.rollback()
             raise
 
-    async def get(self, case_id: str, *, scope: Scope) -> ReconciliationCase:
+    async def get(self, case_id: str, *, scope: Scope):
         row = self.connection.execute(
             """SELECT * FROM tia_reconciliation_cases
                WHERE case_id=? AND group_id=? AND company_id=? AND business_id=?""",
             (case_id, scope.group_id, scope.company_id, scope.business_id),
         ).fetchone()
         if row is None:
-            raise ReconciliationNotFound(case_id)
+            return await self._overrun_store.get(case_id, scope=scope)
         return self._case_from_row(row)
 
     async def list_open(self, *, scope: Scope) -> tuple[ReconciliationCase, ...]:
@@ -357,6 +364,11 @@ class SQLiteTIAReconciliationStore:
         return self._resolve(
             case, evidence, actor_role_id=actor_role_id,
             action=ReconciliationAction.RELEASE_CONFIRMED_NOT_EXECUTED,
+        )
+
+    async def settle_overrun(self, case, approval, *, actor_role_id: str) -> str:
+        return await self._overrun_store.settle_overrun(
+            case, approval, actor_role_id=actor_role_id,
         )
 
     def pending_audit_outbox(self, *, limit: int = 100) -> tuple[dict[str, str], ...]:

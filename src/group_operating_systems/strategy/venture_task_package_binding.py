@@ -348,15 +348,36 @@ def review_venture_task_package_binding(
     approved: bool,
     rationale: str,
     reviewed_at: str,
+    department_catalog: DepartmentCapabilityCatalog,
+    package_resolver: PackageSnapshotResolver,
 ) -> VentureTaskPackageBindingReview:
-    """Record an independent review of the exact proposal, not an execution grant."""
+    """Record an independent review of the exact, still-current proposal.
+
+    The caller must separately authenticate the reviewer and enforce Foundation
+    permissions. This pure policy rechecks the package digest and approval graph.
+    """
     if not isinstance(proposal, VentureTaskPackageBindingProposal):
         raise VentureTaskBindingError("A binding proposal is required")
+    if not isinstance(department_catalog, DepartmentCapabilityCatalog) or package_resolver is None:
+        raise VentureTaskBindingError("Current department catalog and package resolver are required")
     if not isinstance(approved, bool):
         raise VentureTaskBindingError("Review outcome must be an explicit boolean")
     reviewer = _required_text(reviewer_principal_id, "reviewer_principal_id")
     if reviewer == proposal.proposed_by_principal_id:
         raise VentureTaskBindingError("The proposer cannot independently review their own mapping")
+    task_id, version = proposal.task_package_ref.rsplit("@", 1)
+    task = department_catalog.get_task(task_id, version)
+    current = package_resolver.resolve(proposal.task_package_ref, proposal.scope)
+    if (
+        not isinstance(current, CatalogPackageSnapshot)
+        or current.package_ref != proposal.task_package_ref
+        or current.scope != proposal.scope
+        or current.department_id != proposal.department_id
+        or current.fingerprint != proposal.package_fingerprint
+        or task.department_id != proposal.department_id
+        or not _package_is_approved(task, department_catalog)
+    ):
+        raise VentureTaskBindingError("The approved task package changed or is no longer eligible for review")
     return VentureTaskPackageBindingReview(
         review_id=review_id,
         binding_id=proposal.binding_id,

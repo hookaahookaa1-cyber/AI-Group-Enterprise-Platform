@@ -20,6 +20,10 @@ class AgentWorkloadCredentialProvider(Protocol):
         """Return a fresh, short-lived, single-use credential for this role."""
         ...
 
+    def get_credential_for_worker(self, worker_id: str, role_id: str) -> str:
+        """Return a fresh credential bound to this exact Foundation employee and role."""
+        ...
+
 
 class FoundationAgentCapabilityAuthorizer:
     """Authenticate the assigned virtual agent and ask Foundation per capability."""

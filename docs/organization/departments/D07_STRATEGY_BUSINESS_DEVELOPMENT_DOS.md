@@ -109,26 +109,32 @@ Boundaries:
 - Do not create a business, commit investment, sign a partnership or promise revenue.
 - Escalate strategic changes and new business creation to CEO/Owner.
 
-## 8. Repository evidence review — 2026-11-28
+## 8. Repository evidence review — refreshed 2026-11-29
 
-The current repository tree was reviewed for dedicated strategy/market/opportunity operating modules. The tree includes TIA opportunity/request/commercial systems and general platform research/evaluation components, but no dedicated Strategy department system or strategy-specific test suite was identified in the inspected paths.
+The repository now contains a dedicated D07 Strategy & Business Development reference operating system under `src/group_operating_systems/strategy/`, with tests in `tests/test_strategy_business_development_workflows.py`.
 
-**Gaps:** strategic objective register, market sizing/competitive research workflow, opportunity qualification framework, business-case assembly, partnership assessment and portfolio dashboard are not evidenced as a dedicated operational department system. Reusable TIA records do not automatically provide a complete group-level strategy system.
+Implemented and tested at reference level:
+- `StrategicObjective`: scoped strategic objectives with accountable owner, period, baseline, target, unit and separate Owner approval.
+- `OpportunityRecord` and `OpportunityStage`: evidence-backed opportunity lifecycle from Discovered through Research, Qualified, Business Case, Owner Review, Approved, Active and Won/Lost, with rejection paths and evidence-linked stage transitions.
+- `MarketSizingAssessment`: explicit methodology, currency, TAM/SAM/SOM, assumptions and source evidence; invalid ordering is rejected and independent review is required.
+- `BusinessCase`: forecast revenue, startup cost, operating cost, revenue model, assumptions and evidence; Finance, Legal and Operations sign-offs must be distinct before Owner approval.
+- `OpportunityRevenueEvidence`: keeps pipeline forecast separate from contracted, invoiced and collected values and verifies stage evidence and reconciliation.
+- `OpportunityPortfolioSnapshot`: scoped commercial opportunity/revenue pipeline read model.
 
-## 8.1 Reference implementation increment — objectives, market sizing and opportunity portfolio
+PR #381 adds the pre-evidence `VentureIntakeBrief` to this same D07 package. It supports incomplete founder ideas, assumptions, unknowns, constraints, versioned clarification, exact-scope persistence, Foundation-authorized access and audit. It does not approve a venture, create a legal entity, spend money or create external commitments. A brief can become Ready for Discovery only after problem, customer, solution, geography and revenue hypotheses are recorded. Founder-provided source references are explicitly unverified.
 
-A D07 provider-neutral reference operating system is being prepared on branch feature/d07-strategy-business-development-os:
+**Acceptance evidence:** PR #381 merged; GitHub Actions run 46209053375 passed 407 tests across 66 D01–D09/shared acceptance modules, including `tests/test_strategy_venture_intake.py`. The test fixtures use synthetic identity/authorization and SQLite reference persistence. This is reference acceptance, not production operation.
 
-- **Strategic objective register:** scoped objectives with accountable owner, period, baseline, target, unit and separate Owner approval.
-- **Opportunity register and stage gates:** Discovered → Research → Qualified → Business Case → Owner Review → Approved → Active → Won/Lost, with rejection paths, exact-scope evidence and accountable transition metadata.
-- **Reproducible market sizing:** explicit methodology, currency, TAM/SAM/SOM, assumptions and source evidence; invalid TAM/SAM/SOM ordering is rejected.
-- **Business case review:** Finance, Legal and Operations each provide a distinct review reference from three distinct authorized reviewers before the case is marked Reviewed; Owner approval is separate.
-- **Revenue-stage evidence:** pipeline forecast is kept separate from contracted, invoiced and collected values. Contract/invoice/collection source evidence is verified; duplicate source records and invoices/collections above the prior stage are denied.
-- **Portfolio snapshot:** reports open pipeline forecast, contracted value, invoiced value and collected value separately, without treating forecasts as realized revenue.
+### Remaining gaps
 
-**Prepared but not executed:** final-batch tests cover objective approval, source-backed sizing, three-department separation of duties, business-case approval, stage-gate enforcement, exact-scope isolation and revenue-stage reconciliation. No tests are run during the build programme.
-
-**Limits:** this is a local SQLite/reference application system. No market-data subscription, CRM, partnership database, source crawler or live commercial provider is connected. The evidence-verification and departmental-review adapters are ports/test fixtures. It does not create a company, approve an investment or commit the Group to a partnership; those decisions remain Owner-reserved. TIA remains paused.
+- No live market/search/competitor source provider, CRM, partnership database or source crawler is connected.
+- Market sizing is a sourced assessment record; no live market-size data acquisition or independent external source verification is configured.
+- BusinessCase is not yet a full investment model: no complete period cash flows, unit economics, break-even, funding need, sensitivity or conservative/base/upside scenario engine is evidenced.
+- D07 business-case review is fixed to Finance, Legal and Operations; the holding target requires dynamic participation by relevant departments and an independent risk/audit challenge.
+- PortfolioSnapshot is a commercial opportunity/revenue pipeline view, not a subsidiary-company portfolio with company-level KPI, budget variance, capital allocation and scale/pivot/stop monitoring.
+- VentureIntake is an early-stage intake record; conversion/linkage to an evidence-backed OpportunityRecord and orchestration of cross-department evaluation are not yet implemented.
+- Partnership due diligence, competitor intelligence, strategic scorecards and a consolidated holding venture decision report remain incomplete.
+- All persistence and authorization tests are reference-level; production identity, durable production storage, runtime, reviewer UI and live providers remain open.
 
 ## 9. Quality and evaluation
 

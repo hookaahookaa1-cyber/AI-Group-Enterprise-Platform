@@ -180,6 +180,15 @@ class SQLiteTIAUsageOverrunStore:
             raise UsageOverrunConflict("overrun case not found in exact scope")
         return self._from_row(row)
 
+    async def list_open(self, *, scope: Scope) -> tuple[ProviderUsageOverrunCase, ...]:
+        rows = self.connection.execute(
+            """SELECT * FROM tia_provider_usage_overruns
+               WHERE group_id=? AND company_id=? AND business_id=? AND status='OPEN'
+               ORDER BY case_id""",
+            (scope.group_id, scope.company_id, scope.business_id),
+        ).fetchall()
+        return tuple(self._from_row(row) for row in rows)
+
     async def settle_overrun(
         self, case: ProviderUsageOverrunCase, approval: VerifiedOwnerFinancialApproval,
         *, actor_role_id: str,

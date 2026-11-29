@@ -21,6 +21,8 @@ from .recovery import (
     recovery_action_for_failure,
 )
 from .contracts import AgentTaskEnvelope
+from .effect_journal import ToolEffectReconciliationRequired
+from .tool_broker import ToolAccessDenied, ToolBrokerError
 from .task_store import (
     AgentTaskLease,
     AgentTaskLeaseError,
@@ -58,8 +60,21 @@ class TIAAgentTaskWorker:
         self.executor = executor
         self.execution_service = execution_service or AgentExecutionService()
         self.clock = clock or (lambda: datetime.now(timezone.utc))
-        self.failure_classifier = failure_classifier
+        self.failure_classifier = failure_classifier or self._default_failure_classifier
         self.alternate_candidate_resolver = alternate_candidate_resolver
+
+    @staticmethod
+    def _default_failure_classifier(exc: Exception) -> AgentFailureClass:
+        """Classify known safety failures; unknown exceptions remain transient."""
+        if isinstance(exc, ToolEffectReconciliationRequired):
+            return AgentFailureClass.EXTERNAL_EFFECT_UNKNOWN
+        if isinstance(exc, ToolAccessDenied):
+            return AgentFailureClass.POLICY_DENIED
+        if isinstance(exc, ToolBrokerError):
+            return AgentFailureClass.QUALITY_REJECTED
+        if isinstance(exc, TimeoutError):
+            return AgentFailureClass.EXECUTION_TIMEOUT
+        return AgentFailureClass.TRANSIENT_TRANSPORT
 
     async def run_once(
         self, *, limit: int = 1, now: datetime | None = None,

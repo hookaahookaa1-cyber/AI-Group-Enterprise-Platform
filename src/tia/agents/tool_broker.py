@@ -346,6 +346,21 @@ class ToolBroker:
                 idempotency_key=idempotency_key, result=result,
             )
         except Exception as invocation_error:
+            from ai_group_platform.provider_execution import ProviderInvocationNotStarted
+            if isinstance(invocation_error, ProviderInvocationNotStarted):
+                self.invocation_ledger.mark_not_executed(
+                    task_id=context.task.task_id, tool_ref=tool_ref,
+                    idempotency_key=idempotency_key,
+                )
+                try:
+                    await self.audit_sink.record_attempt(
+                        **audit_event, outcome="not_executed_before_provider",
+                    )
+                except Exception as audit_exc:
+                    raise ToolBrokerError(
+                        "Provider was not invoked and usage was released, but terminal audit delivery is pending"
+                    ) from audit_exc
+                raise
             # Once an adapter was entered, even a read-only request may have
             # incurred provider usage or an ambiguous remote outcome. Never
             # release its claim for automatic replay.

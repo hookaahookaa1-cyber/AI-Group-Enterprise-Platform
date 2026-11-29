@@ -11,7 +11,7 @@ import inspect
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Awaitable, Callable, Generic, Protocol, TypeVar
+from typing import Awaitable, Callable, Generic, Mapping, Protocol, TypeVar
 
 from .usage import ProviderUsagePolicy, UsageControlError, UsageReservation
 
@@ -28,6 +28,7 @@ class ProviderUsageGuard(Protocol):
     def settle(
         self, reservation_id: str, *, business_id: str, actual_units: int,
         actual_cost: Decimal, settled_at: datetime,
+        audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation: ...
 
 
@@ -146,6 +147,7 @@ class GovernedProviderExecutor:
         operation: Callable[[], Awaitable[T]],
         usage_receipt: Callable[[T], ProviderUsageReceipt | Awaitable[ProviderUsageReceipt]],
         usage_event: Callable[[str, UsageReservation, ProviderUsageReceipt | None], None | Awaitable[None]] | None = None,
+        settlement_audit_event: Callable[[UsageReservation, ProviderUsageReceipt], Mapping[str, str]] | None = None,
         settled_at: datetime | None = None,
     ) -> ProviderExecutionReceipt[T]:
         """Reserve, await provider, validate its typed receipt, then settle.
@@ -204,12 +206,26 @@ class GovernedProviderExecutor:
                 or receipt.currency != currency
             ):
                 raise UsageControlError("provider usage receipt identity does not match the reserved attempt")
+            audit_event = (
+                settlement_audit_event(reservation, receipt)
+                if settlement_audit_event is not None else None
+            )
             settlement = self._usage_guard.settle(
                 reservation.reservation_id, business_id=business_id,
                 actual_units=receipt.units, actual_cost=receipt.actual_cost,
                 settled_at=settled_at or datetime.now(timezone.utc),
+                audit_event=audit_event,
             )
-            await emit_usage_event("usage_settled", settlement, receipt)
+            if settlement_audit_event is not None:
+                # The immutable settlement event is already committed in the
+                # same transaction as usage state. A downstream notifier is
+                # best-effort; the outbox relay owns eventual Foundation delivery.
+                try:
+                    await emit_usage_event("usage_settled", settlement, receipt)
+                except Exception:
+                    pass
+            else:
+                await emit_usage_event("usage_settled", settlement, receipt)
         except asyncio.CancelledError as exc:
             try:
                 await emit_usage_event("usage_reconciliation_required", reservation)

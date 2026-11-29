@@ -13,4 +13,6 @@ __all__ = [
     "CandidateSeed", "DiscoveryCandidate", "DiscoveryCandidateStatus",
     "DiscoveryAdapter", "DiscoveryIngestionError", "DiscoveryIngestionService", "DiscoveryRunResult",
     "SQLiteDiscoveryRepository", "DiscoveryCandidateDuplicate",
+    "ProviderContract", "ProviderKind", "ProviderRegistration",
+    "ProviderRegistryError", "TIAProviderRegistry",
 ]

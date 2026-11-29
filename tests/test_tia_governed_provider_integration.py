@@ -23,6 +23,9 @@ from tia.website_intelligence.inspection import WebsiteInspectionService
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tests.test_tia_discovery import ready_request, seed
 from tests.test_tia_website_intelligence import counterparty, inspection_result
+from ai_group_platform.provider_execution import GovernedProviderExecutor, ProviderUsageReceipt
+from ai_group_platform.usage import SQLiteProviderUsageGuard, ProviderUsagePolicy
+from tia.provider_tool_adapters import ProviderAdapterResponse, ProviderUsageBinding
 
 
 class FakeAuthorizer:
@@ -49,19 +52,35 @@ class FakeDiscoveryProvider:
         self.calls = []
         self.fail = fail
 
-    def discover(self, request):
+    def discover(self, request, *, idempotency_key):
         self.calls.append(request)
         if self.fail:
             raise TimeoutError("provider timed out after request")
-        return (seed(),)
+        return ProviderAdapterResponse(
+            result=(seed(),),
+            usage_receipt=ProviderUsageReceipt(
+                provider_id=self.provider_id, service_id="company-search",
+                attempt_id=f"tia.provider.discovery:{self.provider_id}@1.0",
+                provider_request_id=f"search-{len(self.calls)}", units=1,
+                actual_cost=0, currency="USD", provider_receipt_ref=f"receipt-{len(self.calls)}",
+            ),
+        )
 
 
 class FakeWebsiteProvider:
     def __init__(self):
         self.calls = []
-    def inspect(self, url):
+    def inspect(self, url, *, idempotency_key):
         self.calls.append(url)
-        return inspection_result()
+        return ProviderAdapterResponse(
+            result=inspection_result(),
+            usage_receipt=ProviderUsageReceipt(
+                provider_id=self.provider_id, service_id="website-inspection",
+                attempt_id=f"tia.provider.website_inspection:{self.provider_id}@1.0",
+                provider_request_id=f"browser-{len(self.calls)}", units=1,
+                actual_cost=0, currency="USD", provider_receipt_ref=f"receipt-{len(self.calls)}",
+            ),
+        )
 
 
 def context(role_id, scope, request_id, capability, input_payload=None):
@@ -84,8 +103,31 @@ def context(role_id, scope, request_id, capability, input_payload=None):
 
 
 def broker_for(registry, *, accepted=True):
-    specs, adapters = build_provider_tool_bindings(registry)
     audit = FakeAudit()
+    usage_connection = sqlite3.connect(":memory:")
+    guard = SQLiteProviderUsageGuard(usage_connection)
+    bindings = {}
+    now = datetime.now(timezone.utc)
+    for registration in registry.list_registrations():
+        service_id = (
+            "company-search" if registration.contract.kind == ProviderKind.DISCOVERY
+            else "website-inspection"
+        )
+        policy_id = f"POLICY-{registration.provider_id}"
+        guard.add_policy(ProviderUsagePolicy(
+            policy_id=policy_id, business_id="BUS-TIA",
+            provider_id=registration.provider_id, service_id=service_id,
+            window_start=now - timedelta(minutes=5), window_end=now + timedelta(minutes=5),
+            unit_limit=20, spend_limit=0, currency="USD",
+        ))
+        bindings[registration.provider_id] = ProviderUsageBinding(
+            policy_id=policy_id, service_id=service_id, reserved_units=1,
+            reserved_cost=0, currency="USD",
+        )
+    specs, adapters = build_provider_tool_bindings(
+        registry, usage_executor=GovernedProviderExecutor(guard),
+        usage_bindings=bindings, usage_audit_sink=audit,
+    )
     broker = ToolBroker(
         ToolRegistry(specs), adapters,
         capability_authorizer=FakeAuthorizer(accepted),
@@ -131,7 +173,14 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         ))
         self.assertEqual((first.accepted_count, second.duplicate_count), (1, 1))
         self.assertEqual(len(provider.calls), 1)
-        self.assertEqual([event["outcome"] for event in audit.events], ["started", "completed", "idempotent_replay"])
+        self.assertEqual(
+            [event["outcome"] for event in audit.events if event["outcome"] in {"started", "completed", "idempotent_replay"}],
+            ["started", "completed", "idempotent_replay"],
+        )
+        self.assertEqual(
+            [event["outcome"] for event in audit.events if event["outcome"].startswith("usage_")],
+            ["usage_reserved", "usage_settled"],
+        )
         connection.close()
 
     def test_foundation_denial_prevents_discovery_provider_call(self):
@@ -208,7 +257,12 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertEqual(len(records), 2)
         self.assertEqual(tuple(item.evidence_id for item in records), tuple(item.evidence_id for item in replayed))
         self.assertEqual(provider.calls, ["https://example.org"])
-        self.assertEqual(audit.events[0]["tool_id"], "tia.provider.website_inspection:fake-browser@1.0")
+        self.assertEqual(
+            next(event for event in audit.events if event["outcome"] == "started")["tool_id"],
+            "tia.provider.website_inspection:fake-browser@1.0",
+        )
+        self.assertIn("usage_reserved", [event["outcome"] for event in audit.events])
+        self.assertIn("usage_settled", [event["outcome"] for event in audit.events])
         self.assertEqual(audit.events[-1]["outcome"], "idempotent_replay")
         connection.close()
 

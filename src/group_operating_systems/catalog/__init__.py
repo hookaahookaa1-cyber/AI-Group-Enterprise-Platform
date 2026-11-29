@@ -1,4 +1,11 @@
-from .approval_application import (\n    CatalogApprovalApplicationError, CatalogApprovalConcurrencyConflict,\n    CatalogApprovalNotFound, CatalogApprovalPermissionDenied,\n    CatalogApprovalApplicationService, CatalogPackageSnapshot,\n    DepartmentCatalogPackageSnapshotResolver, FoundationCatalogAuthorityResolver,\n    SQLiteCatalogApprovalRepository,\n)\n"""Departmental operating-system catalogs and reference contracts."""
+from .approval_application import (
+    CatalogApprovalApplicationError, CatalogApprovalConcurrencyConflict,
+    CatalogApprovalNotFound, CatalogApprovalPermissionDenied,
+    CatalogApprovalApplicationService, CatalogPackageSnapshot,
+    DepartmentCatalogPackageSnapshotResolver, FoundationCatalogAuthorityResolver,
+    SQLiteCatalogApprovalRepository,
+)
+"""Departmental operating-system catalogs and reference contracts."""
 
 from .catalog import DepartmentCapabilityCatalog, CatalogReferenceError
 from .models import (

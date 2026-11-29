@@ -7,6 +7,7 @@ on:
     paths:
       - "src/tia/agents/reconciliation.py"
       - "src/tia/agents/sqlite_reconciliation.py"
+      # Owner-approved provider usage overrun control path
       - "src/tia/agents/usage_overrun.py"
       - "src/tia/agents/sqlite_usage_overrun.py"
       - "src/ai_group_platform/provider_execution.py"

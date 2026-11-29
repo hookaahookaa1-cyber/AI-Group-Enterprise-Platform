@@ -11,6 +11,10 @@ on:
       - "src/tia/website_intelligence/inspection.py"
       - "src/tia/agents/tool_broker.py"
       - "src/tia/agents/invocation_ledger.py"
+      - "src/ai_group_platform/provider_execution.py"
+      - "src/ai_group_platform/usage.py"
+      - "tests/test_provider_execution.py"
+      - "tests/test_tia_tool_broker.py"
       - "tests/test_tia_governed_provider_integration.py"
       - ".github/workflows/tia-governed-provider-integration-tests.yml"
   workflow_dispatch:

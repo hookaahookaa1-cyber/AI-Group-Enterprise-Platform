@@ -135,7 +135,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         connection.close()
 
     def test_foundation_denial_prevents_discovery_provider_call(self):
-        request = ready_request()
+        request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
         provider = FakeDiscoveryProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
@@ -150,7 +150,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertEqual(provider.calls, [])
 
     def test_scope_mismatch_prevents_discovery_provider_call(self):
-        request = ready_request()
+        request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
         provider = FakeDiscoveryProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
@@ -168,7 +168,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertEqual(provider.calls, [])
 
     def test_unknown_discovery_outcome_is_not_replayed(self):
-        request = ready_request()
+        request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
         provider = FakeDiscoveryProvider(fail=True)
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
@@ -241,7 +241,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             build_provider_tool_bindings(registry)
 
     def test_non_public_classification_is_rejected_before_provider_call(self):
-        request = ready_request()
+        request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
         provider = FakeDiscoveryProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")

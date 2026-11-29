@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import sqlite3
-from typing import Protocol
+from typing import Callable, Protocol
 
 from group_foundation.models import Scope
 
@@ -47,6 +47,8 @@ class ToolEffectRecord:
     updated_at: datetime
     resolution_actor_ref: str | None
     resolution_evidence_ref: str | None
+    attempt_id: str | None = None
+    fencing_generation: int | None = None
 
 
 def _now_text() -> str:
@@ -63,12 +65,14 @@ class SQLiteToolEffectJournal:
     def __init__(
         self, connection: sqlite3.Connection, *,
         resolution_authorizer: ToolEffectReconciliationAuthorizer | None = None,
+        lease_validator: Callable[[str, str, int], bool] | None = None,
     ) -> None:
         if connection is None:
             raise ValueError("a SQLite connection is required")
         self.db = connection
         self.db.row_factory = sqlite3.Row
         self.resolution_authorizer = resolution_authorizer
+        self.lease_validator = lease_validator
         self.db.execute("""
             CREATE TABLE IF NOT EXISTS tia_tool_effect_operations (
                 task_id TEXT NOT NULL,
@@ -85,6 +89,8 @@ class SQLiteToolEffectJournal:
                 updated_at TEXT NOT NULL,
                 resolution_actor_ref TEXT,
                 resolution_evidence_ref TEXT,
+                attempt_id TEXT,
+                fencing_generation INTEGER,
                 PRIMARY KEY(task_id, tool_id, idempotency_key)
             )
         """)
@@ -98,10 +104,22 @@ class SQLiteToolEffectJournal:
                 occurred_at TEXT NOT NULL,
                 actor_ref TEXT,
                 evidence_ref TEXT,
+                attempt_id TEXT,
+                fencing_generation INTEGER,
                 FOREIGN KEY(task_id, tool_id, idempotency_key)
                     REFERENCES tia_tool_effect_operations(task_id, tool_id, idempotency_key)
             )
         """)
+        operation_columns = {row["name"] for row in self.db.execute("PRAGMA table_info(tia_tool_effect_operations)").fetchall()}
+        if "attempt_id" not in operation_columns:
+            self.db.execute("ALTER TABLE tia_tool_effect_operations ADD COLUMN attempt_id TEXT")
+        if "fencing_generation" not in operation_columns:
+            self.db.execute("ALTER TABLE tia_tool_effect_operations ADD COLUMN fencing_generation INTEGER")
+        event_columns = {row["name"] for row in self.db.execute("PRAGMA table_info(tia_tool_effect_events)").fetchall()}
+        if "attempt_id" not in event_columns:
+            self.db.execute("ALTER TABLE tia_tool_effect_events ADD COLUMN attempt_id TEXT")
+        if "fencing_generation" not in event_columns:
+            self.db.execute("ALTER TABLE tia_tool_effect_events ADD COLUMN fencing_generation INTEGER")
         self.db.execute("""
             CREATE INDEX IF NOT EXISTS idx_tia_tool_effect_state
             ON tia_tool_effect_operations(state, updated_at)
@@ -123,6 +141,8 @@ class SQLiteToolEffectJournal:
         approval_ref: str | None,
         payload_digest: str,
         outcome: str,
+        attempt_id: str | None = None,
+        fencing_generation: int | None = None,
     ) -> None:
         """Record ToolBroker's started/completed/outcome_unknown lifecycle."""
         if not isinstance(scope, Scope):
@@ -140,6 +160,13 @@ class SQLiteToolEffectJournal:
         key = (task_id, tool_id, idempotency_key)
         self.db.execute("BEGIN IMMEDIATE")
         try:
+            if self.lease_validator is not None:
+                if (
+                    not isinstance(attempt_id, str) or not attempt_id.strip()
+                    or isinstance(fencing_generation, bool) or not isinstance(fencing_generation, int)
+                    or not self.lease_validator(task_id, attempt_id, fencing_generation)
+                ):
+                    raise ToolEffectJournalError("Stale or unowned task attempt cannot write an authoritative tool effect")
             existing = self.db.execute(
                 """SELECT * FROM tia_tool_effect_operations
                 WHERE task_id=? AND tool_id=? AND idempotency_key=?""", key,
@@ -161,11 +188,12 @@ class SQLiteToolEffectJournal:
                 self.db.execute(
                     """INSERT INTO tia_tool_effect_operations
                     (task_id,tool_id,idempotency_key,correlation_id,group_id,company_id,
-                     business_id,approval_ref,payload_digest,state,created_at,updated_at)
-                    VALUES(?,?,?,?,?,?,?,?,?,'STARTED',?,?)""",
+                     business_id,approval_ref,payload_digest,state,created_at,updated_at,
+                     attempt_id,fencing_generation)
+                    VALUES(?,?,?,?,?,?,?,?,?,'STARTED',?,?,?,?)""",
                     (task_id, tool_id, idempotency_key, correlation_id, scope.group_id,
                      scope.company_id, scope.business_id, approval_ref, payload_digest,
-                     instant, instant),
+                     instant, instant, attempt_id, fencing_generation),
                 )
             else:
                 if existing is None or existing["state"] != "STARTED":
@@ -183,15 +211,16 @@ class SQLiteToolEffectJournal:
                     raise ToolEffectJournalError("Tool-effect identity, scope, approval or payload digest changed")
                 state = "COMPLETED" if outcome == "completed" else "OUTCOME_UNKNOWN"
                 self.db.execute(
-                    """UPDATE tia_tool_effect_operations SET state=?,updated_at=?
+                    """UPDATE tia_tool_effect_operations SET state=?,updated_at=?,
+                    attempt_id=COALESCE(?,attempt_id),fencing_generation=COALESCE(?,fencing_generation)
                     WHERE task_id=? AND tool_id=? AND idempotency_key=? AND state='STARTED'""",
-                    (state, instant, *key),
+                    (state, instant, attempt_id, fencing_generation, *key),
                 )
             self.db.execute(
                 """INSERT INTO tia_tool_effect_events
-                (task_id,tool_id,idempotency_key,outcome,occurred_at)
-                VALUES(?,?,?,?,?)""",
-                (*key, outcome, instant),
+                (task_id,tool_id,idempotency_key,outcome,occurred_at,attempt_id,fencing_generation)
+                VALUES(?,?,?,?,?,?,?)""",
+                (*key, outcome, instant, attempt_id, fencing_generation),
             )
             self.db.commit()
         except Exception:
@@ -275,6 +304,7 @@ class SQLiteToolEffectJournal:
             updated_at=datetime.fromisoformat(row["updated_at"]),
             resolution_actor_ref=row["resolution_actor_ref"],
             resolution_evidence_ref=row["resolution_evidence_ref"],
+            attempt_id=row["attempt_id"], fencing_generation=row["fencing_generation"],
         )
 
     def list_uncertain(self, *, business_id: str | None = None) -> tuple[ToolEffectRecord, ...]:

@@ -5,7 +5,8 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from ai_group_platform.provider_execution import (
-    GovernedProviderExecutor, ProviderAccountingFailed, ProviderOperationFailed, ProviderUsageReceipt,
+    GovernedProviderExecutor, ProviderAccountingFailed, ProviderInvocationNotStarted,
+    ProviderOperationFailed, ProviderUsageReceipt,
 )
 from ai_group_platform.usage import (
     PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard,
@@ -149,6 +150,42 @@ class GovernedProviderExecutionTests(unittest.TestCase):
         self.assertEqual(receipt.settlement.actual_units, 2)
         self.assertEqual(receipt.settlement.actual_cost, Decimal("0.12"))
         self.assertEqual(receipt.usage_receipt.provider_receipt_ref, "meter:remote-1")
+
+    def test_usage_reserved_audit_failure_releases_before_provider_entry(self):
+        called = []
+        async def fail_reserved_audit(outcome, reservation, receipt=None):
+            if outcome == "usage_reserved":
+                raise RuntimeError("Foundation audit unavailable")
+        def release_event(reservation):
+            return {
+                "event_id": f"provider-usage-not-invoked:{reservation.reservation_id}",
+                "group_id": "GROUP-1", "company_id": "COMPANY-1",
+                "business_id": "BUS-001", "actor_id": "tia.agent.discovery",
+                "task_id": "TASK-1", "correlation_id": "corr-1",
+                "provider_id": "SEARCH-01", "service_id": "company-search",
+                "tool_id": "tia.provider.discovery:SEARCH-01@1.0",
+                "idempotency_key": reservation.idempotency_key,
+                "payload_digest": "sha256:metadata", "currency": "USD",
+            }
+        with self.assertRaises(ProviderInvocationNotStarted) as raised:
+            asyncio.run(self.executor.execute_async(
+                **self.async_values(
+                    reservation_id="RSV-PRE-AUDIT-FAIL",
+                    idempotency_key="pre-audit-attempt",
+                    operation=lambda: called.append(True),
+                    usage_event=fail_reserved_audit,
+                    pre_invocation_release_audit_event=release_event,
+                )
+            ))
+        self.assertEqual(called, [])
+        stored = self.guard.get_reservation(
+            raised.exception.reservation_id, business_id="BUS-001",
+        )
+        self.assertEqual(stored.status, UsageReservationStatus.RELEASED)
+        outbox = self.guard.pending_provider_usage_audit_outbox()
+        self.assertEqual(len(outbox), 1)
+        self.assertEqual(outbox[0]["outcome"], "released_before_invocation")
+        self.assertEqual(outbox[0]["provider_request_id"], "not_invoked")
 
     def test_async_provider_timeout_retains_reservation_and_blocks_replay(self):
         async def timeout():

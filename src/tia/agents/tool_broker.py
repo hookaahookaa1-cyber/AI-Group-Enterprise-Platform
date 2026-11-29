@@ -11,6 +11,7 @@ from typing import Callable, Mapping, Protocol
 from group_foundation.models import Scope
 from group_foundation.secrets import SecretMaterial
 
+from .effect_journal import ToolEffectReconciliationRequired
 from .execution import AgentExecutionContext
 
 
@@ -321,20 +322,28 @@ class ToolBroker:
                 secret_bytes = None
             if result.tool_id != spec.tool_id or result.output_contract != spec.output_contract:
                 raise ToolBrokerError("Tool adapter result does not match the declared output contract")
-        except Exception:
+        except Exception as exc:
             if spec.effect != ToolEffect.READ_ONLY and self.audit_sink is not None:
-                await self.audit_sink.record_attempt(
-                    task_id=context.task.task_id,
-                    correlation_id=context.task.correlation_id,
-                    scope=context.task.scope,
-                    tool_id=tool_id,
-                    idempotency_key=idempotency_key,
-                    approval_ref=approval_ref,
-                    payload_digest=payload_digest,
-                    outcome="outcome_unknown",
-                    attempt_id=context.attempt_id,
-                    fencing_generation=context.fencing_generation,
-                )
+                try:
+                    await self.audit_sink.record_attempt(
+                        task_id=context.task.task_id,
+                        correlation_id=context.task.correlation_id,
+                        scope=context.task.scope,
+                        tool_id=tool_id,
+                        idempotency_key=idempotency_key,
+                        approval_ref=approval_ref,
+                        payload_digest=payload_digest,
+                        outcome="outcome_unknown",
+                        attempt_id=context.attempt_id,
+                        fencing_generation=context.fencing_generation,
+                    )
+                except Exception as journal_error:
+                    raise ToolEffectReconciliationRequired(
+                        "Tool effect outcome and its final journal event require reconciliation"
+                    ) from journal_error
+                raise ToolEffectReconciliationRequired(
+                    "Tool effect outcome is unknown; automatic replay is blocked"
+                ) from exc
             raise
 
         if spec.effect != ToolEffect.READ_ONLY and self.audit_sink is not None:

@@ -1,4 +1,5 @@
 name: TIA Discovery and Website Provider Tests
+# Focused deterministic validation for provider contracts and SSRF policy.
 
 on:
   pull_request:

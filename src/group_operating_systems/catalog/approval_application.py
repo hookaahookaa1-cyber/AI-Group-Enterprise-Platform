@@ -481,6 +481,14 @@ class CatalogApprovalApplicationService:
     def events(self, context: TrustedRequestContext, case_id: str):
         case, _ = self.repository.get(case_id)
         self._authorize(context, "catalog.approval.read", case.scope)
+        with self.foundation.repository.transaction():
+            self.foundation.repository.append_audit(AuditEvent(
+                event_id=f"audit:catalog-approval:events:{uuid4().hex}",
+                actor_id=context.principal.employee_id,
+                action="catalog.approval.events.read",
+                resource_type="catalog_approval_case", resource_id=case_id,
+                scope_key=self._scope_key(case.scope), outcome="read",
+            ))
         return self.repository.list_events(case_id)
 
     def _approve(self, context, case_id, expected_version, role, approved, reason):

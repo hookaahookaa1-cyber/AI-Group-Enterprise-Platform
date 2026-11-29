@@ -10,6 +10,7 @@ from tia.requests.models import TradeRequest, TradeRequestStatus
 from .models import CandidateSeed, DiscoveryCandidate
 from .ports import DiscoveryAdapter
 from .sqlite_repository import SQLiteDiscoveryRepository
+from tia.provider_registry import ProviderKind, TIAProviderRegistry
 
 
 class DiscoveryIngestionError(ValueError):
@@ -28,6 +29,22 @@ class DiscoveryIngestionService:
 
     def __init__(self, repository: SQLiteDiscoveryRepository) -> None:
         self.repository = repository
+
+    def run_with_provider(
+        self, request: TradeRequest, registry: TIAProviderRegistry, *,
+        provider_id: str, contract_version: str,
+        required_capabilities: frozenset[str] = frozenset({"company_search"}),
+        data_classification: str = "public",
+    ) -> DiscoveryRunResult:
+        """Resolve a configured, ready adapter before starting discovery."""
+        registration = registry.resolve(
+            kind=ProviderKind.DISCOVERY,
+            provider_id=provider_id,
+            contract_version=contract_version,
+            required_capabilities=required_capabilities,
+            data_classification=data_classification,
+        )
+        return self.run(request, registration.adapter)
 
     def run(
         self, request: TradeRequest, adapter: DiscoveryAdapter,

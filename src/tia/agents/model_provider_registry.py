@@ -7,7 +7,7 @@ Foundation-backed spend authorization and usage-settlement wrapper is wired.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import Sequence
+from typing import Callable, Sequence
 
 from .execution import AgentExecutionContext, AgentExecutor
 from .model_routing import (
@@ -38,6 +38,7 @@ class ModelAdapterRegistration:
     adapter: ModelAdapter
     supported_model_ids: tuple[str, ...]
     capabilities: tuple[str, ...] = ("structured_output",)
+    readiness_check: Callable[[], bool] | None = None
 
     def __post_init__(self) -> None:
         for name, value in (
@@ -58,6 +59,8 @@ class ModelAdapterRegistration:
             raise ValueError("adapter capabilities must be unique")
         if not callable(getattr(self.adapter, "generate", None)):
             raise TypeError("adapter must implement async generate(request)")
+        if self.readiness_check is not None and not callable(self.readiness_check):
+            raise TypeError("readiness_check must be callable when provided")
         object.__setattr__(self, "supported_model_ids", models)
         object.__setattr__(self, "capabilities", capabilities)
 
@@ -98,8 +101,14 @@ class ModelProviderAdapterRegistry:
             if not target.enabled or target.tier == ModelTier.PAID:
                 continue
             try:
-                self.resolve(target)
-            except ModelAdapterRegistryError:
+                registration = self.resolve(target)
+                # Registration alone is not proof of readiness. Require an
+                # injected health/readiness signal and fail closed otherwise.
+                if registration.readiness_check is None:
+                    continue
+                if registration.readiness_check() is not True:
+                    continue
+            except Exception:
                 continue
             available.append(target.target_id)
         return tuple(sorted(available))

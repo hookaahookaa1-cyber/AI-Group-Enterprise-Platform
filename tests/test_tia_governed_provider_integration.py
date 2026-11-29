@@ -299,11 +299,16 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         ).fetchone()
         self.assertEqual(usage["status"], "RELEASED")
         outbox = store.connection.execute(
-            "SELECT outcome,provider_request_id FROM provider_usage_audit_outbox"
+            "SELECT outcome,provider_request_id FROM provider_usage_audit_outbox ORDER BY outcome"
         ).fetchall()
-        self.assertEqual(len(outbox), 1)
-        self.assertEqual(outbox[0]["outcome"], "released_before_invocation")
-        self.assertEqual(outbox[0]["provider_request_id"], "not_invoked")
+        self.assertEqual(
+            [row["outcome"] for row in outbox],
+            ["released_before_invocation", "reservation_recorded"],
+        )
+        self.assertEqual(
+            next(row["provider_request_id"] for row in outbox if row["outcome"] == "released_before_invocation"),
+            "not_invoked",
+        )
         with self.assertRaises(ToolReconciliationRequired):
             call()
         self.assertEqual(provider.calls, [])

@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from dataclasses import replace
 from unittest.mock import patch
 
 from group_foundation.application import FoundationApplication
@@ -150,13 +151,7 @@ class FoundationUsageOverrunWorkflowTests(unittest.TestCase):
         with self.assertRaises(InvalidRecordError):
             self.app.create_provider_usage_overrun_approval_request(
                 request_id="APR-OVERRUN-1",
-                artifact=ProviderUsageOverrunApproval(
-                    **{
-                        **self._artifact().__dict__,
-                        "artifact_id": "placeholder",
-                        "group_id": "OTHER-GROUP",
-                    }
-                ),
+                artifact=replace(self._artifact(), group_id="OTHER-GROUP"),
                 requester_id="E-REQUESTER", preparer_id="E-PREPARER",
             )
 

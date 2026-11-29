@@ -155,6 +155,7 @@ class VentureTaskBindingApplicationTests(unittest.TestCase):
             independent_review=IndependentReviewGate(),
         )
         self.plan_repository.create(self.plan)
+        self.connection.commit()
         self.service = VentureTaskPackageBindingApplicationService(
             foundation=self.foundation,
             repository=self.repository,

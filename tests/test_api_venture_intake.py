@@ -108,7 +108,7 @@ class VentureIntakeApiTests(unittest.TestCase):
                 "unverified_source_refs": ["https://example.invalid/market-note"],
             },
         )
-        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.status_code, 201, response.text)
         created = response.json()
         self.assertEqual(created["status"], "draft")
         self.assertEqual(created["created_by"], "EMP-OWNER")

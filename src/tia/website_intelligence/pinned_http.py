@@ -1,0 +1,189 @@
+"""Pinned-IP, bounded HTTP transport for public website inspection.
+
+Every redirect is treated as a new destination: DNS is resolved and validated
+again, and the socket connects to one of those validated IPs rather than
+resolving the hostname a second time. TLS still verifies the original hostname.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import http.client
+import ipaddress
+import socket
+import ssl
+from typing import Callable, Iterable, Mapping
+from urllib.parse import urljoin, urlsplit
+
+from .url_policy import (
+    UnsafeWebsiteURLError,
+    WebsiteFetchLimits,
+    validate_public_website_url,
+)
+
+
+class WebsiteFetchError(RuntimeError):
+    """A bounded public website fetch failed closed."""
+
+
+@dataclass(frozen=True, slots=True)
+class WebsiteFetchResponse:
+    requested_url: str
+    final_url: str
+    status_code: int
+    content_type: str
+    body: bytes
+    redirect_chain: tuple[str, ...]
+    connected_ip: str
+
+
+def resolve_public_host(host: str) -> tuple[str, ...]:
+    """Resolve all A/AAAA answers; policy rejects the whole set if any is unsafe."""
+    try:
+        answers = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        raise WebsiteFetchError("website hostname could not be resolved") from exc
+    return tuple(dict.fromkeys(item[4][0] for item in answers))
+
+
+class _PinnedHTTPConnection(http.client.HTTPConnection):
+    def __init__(self, host: str, port: int, pinned_ip: str, timeout: float):
+        super().__init__(host, port=port, timeout=timeout)
+        self._pinned_ip = pinned_ip
+
+    def connect(self) -> None:
+        self.sock = socket.create_connection(
+            (self._pinned_ip, self.port), self.timeout, self.source_address,
+        )
+
+
+class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+    def __init__(
+        self, host: str, port: int, pinned_ip: str, timeout: float,
+        context: ssl.SSLContext,
+    ):
+        super().__init__(host, port=port, timeout=timeout, context=context)
+        self._pinned_ip = pinned_ip
+
+    def connect(self) -> None:
+        raw = socket.create_connection(
+            (self._pinned_ip, self.port), self.timeout, self.source_address,
+        )
+        try:
+            self.sock = self._context.wrap_socket(raw, server_hostname=self.host)
+        except Exception:
+            raw.close()
+            raise
+
+
+class PinnedWebsiteHTTPFetcher:
+    """Fetch HTML without proxy use, unpinned DNS, automatic redirects or unbounded reads."""
+
+    REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
+
+    def __init__(
+        self, *, limits: WebsiteFetchLimits | None = None,
+        resolver: Callable[[str], Iterable[str]] = resolve_public_host,
+        ssl_context: ssl.SSLContext | None = None,
+    ) -> None:
+        self.limits = limits or WebsiteFetchLimits()
+        self.resolver = resolver
+        self.ssl_context = ssl_context or ssl.create_default_context()
+
+    def _request_once(self, url: str, pinned_ip: str) -> tuple[int, Mapping[str, str], bytes]:
+        parsed = urlsplit(url)
+        host = parsed.hostname
+        if host is None:
+            raise WebsiteFetchError("validated URL has no hostname")
+        port = parsed.port or (443 if parsed.scheme == "https" else 80)
+        connection_type = _PinnedHTTPSConnection if parsed.scheme == "https" else _PinnedHTTPConnection
+        if parsed.scheme == "https":
+            connection = connection_type(
+                host, port, pinned_ip, self.limits.timeout_seconds, self.ssl_context,
+            )
+        else:
+            connection = connection_type(host, port, pinned_ip, self.limits.timeout_seconds)
+        target = parsed.path or "/"
+        if parsed.query:
+            target += "?" + parsed.query
+        authority = f"[{host}]" if ":" in host else host
+        if parsed.port is not None:
+            authority += f":{parsed.port}"
+        try:
+            connection.request(
+                "GET", target,
+                headers={
+                    "Host": authority,
+                    "Connection": "close",
+                    "Accept": "text/html,application/xhtml+xml",
+                    "Accept-Encoding": "identity",
+                    "User-Agent": "TIA-Public-Website-Inspector/1.0",
+                },
+            )
+            response = connection.getresponse()
+            headers = {key.lower(): value for key, value in response.getheaders()}
+            if response.status in self.REDIRECT_STATUSES:
+                return response.status, headers, b""
+            length = headers.get("content-length")
+            if length is not None:
+                try:
+                    if int(length) > self.limits.max_response_bytes:
+                        raise WebsiteFetchError("website response exceeds configured size limit")
+                except ValueError as exc:
+                    raise WebsiteFetchError("website returned an invalid content length") from exc
+            body = response.read(self.limits.max_response_bytes + 1)
+            if len(body) > self.limits.max_response_bytes:
+                raise WebsiteFetchError("website response exceeds configured size limit")
+            return response.status, headers, body
+        except (OSError, http.client.HTTPException, ssl.SSLError) as exc:
+            raise WebsiteFetchError("website request failed") from exc
+        finally:
+            connection.close()
+
+    def fetch(self, url: str) -> WebsiteFetchResponse:
+        requested = url
+        current = url
+        redirects: list[str] = []
+        connected_ip = ""
+        for hop in range(self.limits.max_redirects + 1):
+            current = validate_public_website_url(current, self.resolver)
+            parsed = urlsplit(current)
+            try:
+                literal = ipaddress.ip_address(parsed.hostname or "")
+                addresses = (str(literal),)
+            except ValueError:
+                addresses = tuple(self.resolver(parsed.hostname or ""))
+            # Re-validate the exact answer set used to choose the pinned socket IP.
+            validate_public_website_url(current, lambda _host: addresses)
+            if not addresses:
+                raise UnsafeWebsiteURLError("website hostname has no public address")
+            connected_ip = str(ipaddress.ip_address(addresses[0]))
+            status, headers, body = self._request_once(current, connected_ip)
+            if status in self.REDIRECT_STATUSES:
+                location = headers.get("location")
+                if not location:
+                    raise WebsiteFetchError("redirect response has no Location header")
+                if hop >= self.limits.max_redirects:
+                    raise UnsafeWebsiteURLError("redirect limit exceeded")
+                destination = urljoin(current, location)
+                # Validate before following; next loop resolves and pins that hop.
+                validate_public_website_url(destination, self.resolver)
+                redirects.append(destination)
+                current = destination
+                continue
+            if status != 200:
+                raise WebsiteFetchError(f"website returned HTTP status {status}")
+            content_type = headers.get("content-type", "").split(";", 1)[0].strip().lower()
+            if content_type not in {"text/html", "application/xhtml+xml"}:
+                raise WebsiteFetchError("website response is not HTML")
+            if headers.get("content-encoding", "identity").lower() not in {"", "identity"}:
+                raise WebsiteFetchError("compressed website responses are not accepted")
+            return WebsiteFetchResponse(
+                requested_url=requested,
+                final_url=current,
+                status_code=status,
+                content_type=content_type,
+                body=body,
+                redirect_chain=tuple(redirects),
+                connected_ip=connected_ip,
+            )
+        raise UnsafeWebsiteURLError("redirect limit exceeded")

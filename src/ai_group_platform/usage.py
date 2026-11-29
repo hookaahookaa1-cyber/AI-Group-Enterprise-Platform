@@ -520,6 +520,80 @@ class SQLiteProviderUsageGuard:
             self._connection.rollback()
             raise
 
+    def release_before_invocation(
+        self, reservation_id: str, *, business_id: str,
+        audit_event: Mapping[str, str],
+    ) -> UsageReservation:
+        """Atomically release a reservation when pre-call audit failed before provider entry."""
+        required = (
+            "event_id", "group_id", "company_id", "business_id", "actor_id", "task_id",
+            "correlation_id", "provider_id", "service_id", "tool_id",
+            "idempotency_key", "payload_digest", "currency",
+        )
+        missing = tuple(
+            key for key in required
+            if not isinstance(audit_event.get(key), str) or not audit_event[key].strip()
+        )
+        if missing:
+            raise ValueError(
+                "pre-invocation release audit metadata is incomplete: " + ", ".join(missing)
+            )
+        if (
+            audit_event["business_id"] != business_id
+            or audit_event["event_id"] != f"provider-usage-not-invoked:{reservation_id}"
+        ):
+            raise UsageControlError("pre-invocation release audit does not match the exact reservation")
+        if self._connection.in_transaction:
+            raise RuntimeError("pre-invocation release cannot nest inside another transaction")
+        now = datetime.now(timezone.utc)
+        self._connection.execute("BEGIN IMMEDIATE")
+        try:
+            row = self._connection.execute(
+                "SELECT * FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",
+                (reservation_id, business_id),
+            ).fetchone()
+            if row is None:
+                raise UsageReservationNotFound(reservation_id)
+            item = self._reservation(row)
+            if item.status != UsageReservationStatus.RESERVED:
+                raise UsageControlError("only the exact RESERVED record can be released before provider invocation")
+            if (
+                item.idempotency_key != audit_event["idempotency_key"]
+                or item.currency != audit_event["currency"]
+            ):
+                raise UsageControlError("pre-invocation audit identity differs from the reserved attempt")
+            self._connection.execute(
+                """UPDATE provider_usage_reservations SET status='RELEASED'
+                   WHERE reservation_id=? AND business_id=? AND status='RESERVED'""",
+                (reservation_id, business_id),
+            )
+            self._connection.execute(
+                """INSERT INTO provider_usage_audit_outbox
+                   (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,
+                    correlation_id,provider_id,service_id,tool_id,idempotency_key,payload_digest,
+                    provider_request_id,provider_receipt_ref,actual_units,actual_cost,currency,
+                    outcome,created_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    audit_event["event_id"], reservation_id, audit_event["group_id"],
+                    audit_event["company_id"], business_id, audit_event["actor_id"],
+                    audit_event["task_id"], audit_event["correlation_id"],
+                    audit_event["provider_id"], audit_event["service_id"], audit_event["tool_id"],
+                    audit_event["idempotency_key"], audit_event["payload_digest"],
+                    "not_invoked", "not_applicable", 0, "0", item.currency,
+                    "released_before_invocation", now.isoformat(),
+                ),
+            )
+            updated = self._connection.execute(
+                "SELECT * FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",
+                (reservation_id, business_id),
+            ).fetchone()
+            self._connection.commit()
+            return self._reservation(updated)
+        except Exception:
+            self._connection.rollback()
+            raise
+
     def release(self, reservation_id: str, *, business_id: str) -> bool:
         if self._connection.in_transaction:
             raise RuntimeError("usage release cannot start inside an active transaction")

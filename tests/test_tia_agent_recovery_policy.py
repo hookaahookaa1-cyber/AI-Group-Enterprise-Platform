@@ -99,6 +99,26 @@ class GovernedRecoveryPolicyTests(unittest.TestCase):
                     RecoveryAction.TERMINAL_DENIAL,
                 )
 
+    def test_transient_execution_failures_retry_same_worker_first(self):
+        for failure in (
+            AgentFailureClass.TRANSIENT_TRANSPORT,
+            AgentFailureClass.RATE_LIMITED,
+            AgentFailureClass.EXECUTION_TIMEOUT,
+        ):
+            with self.subTest(failure=failure):
+                self.assertEqual(
+                    recovery_action_for_failure(failure),
+                    RecoveryAction.RETRY_SAME_WORKER,
+                )
+
+    def test_human_principal_cannot_be_enabled_as_failover_candidate(self):
+        decision = evaluate_worker_candidate(
+            self.policy, self.candidate(principal_kind="human"),
+            required_scope=self.scope, required_capabilities=frozenset(),
+        )
+        self.assertFalse(decision.eligible)
+        self.assertEqual(decision.reason_code, "PRINCIPAL_KIND_NOT_ALLOWED")
+
     def test_unknown_external_effect_requires_reconciliation(self):
         self.assertEqual(
             recovery_action_for_failure(AgentFailureClass.EXTERNAL_EFFECT_UNKNOWN),
@@ -121,9 +141,6 @@ class GovernedRecoveryPolicyTests(unittest.TestCase):
             AgentFailureClass.WORKER_UNAVAILABLE,
             AgentFailureClass.MODEL_UNAVAILABLE,
             AgentFailureClass.PROVIDER_UNAVAILABLE,
-            AgentFailureClass.TRANSIENT_TRANSPORT,
-            AgentFailureClass.RATE_LIMITED,
-            AgentFailureClass.EXECUTION_TIMEOUT,
             AgentFailureClass.LEASE_EXPIRED,
         ):
             with self.subTest(failure=failure):

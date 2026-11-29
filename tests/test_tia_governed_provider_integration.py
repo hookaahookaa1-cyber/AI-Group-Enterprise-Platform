@@ -194,9 +194,15 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             target, registry, provider_id="fake-browser", contract_version="1.0",
             broker=broker, context=ctx,
         ))
+        replayed = asyncio.run(service.inspect_with_provider(
+            target, registry, provider_id="fake-browser", contract_version="1.0",
+            broker=broker, context=ctx,
+        ))
         self.assertEqual(len(records), 2)
+        self.assertEqual(tuple(item.evidence_id for item in records), tuple(item.evidence_id for item in replayed))
         self.assertEqual(provider.calls, ["https://example.org"])
         self.assertEqual(audit.events[0]["tool_id"], "tia.provider.website_inspection:fake-browser@1.0")
+        self.assertEqual(audit.events[-1]["outcome"], "idempotent_replay")
         connection.close()
 
     def test_provider_contract_version_is_bound_to_tool_identity(self):

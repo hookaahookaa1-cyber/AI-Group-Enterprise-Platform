@@ -22,6 +22,8 @@ from .venture_evaluation_report import (
     ClaimClassification, VentureRecommendation, VentureEvaluationClaim,
     VentureReportSection, VentureEvaluationReport, VentureReportError,
     REQUIRED_REPORT_SECTIONS, build_venture_evaluation_report,
+    SQLiteVentureEvaluationReportRepository, VentureEvaluationReportApplicationService,
+    VentureEvaluationReportNotFound, VentureEvaluationReportConflict,
 )
 from .venture_intake import (
     VentureIntakeStatus, VentureIntakeBrief, VentureIntakeError,
@@ -43,6 +45,8 @@ __all__=[
     "ClaimClassification","VentureRecommendation","VentureEvaluationClaim",
     "VentureReportSection","VentureEvaluationReport","VentureReportError",
     "REQUIRED_REPORT_SECTIONS","build_venture_evaluation_report",
+    "SQLiteVentureEvaluationReportRepository","VentureEvaluationReportApplicationService",
+    "VentureEvaluationReportNotFound","VentureEvaluationReportConflict",
     "VentureIntakeStatus","VentureIntakeBrief","VentureIntakeError",
     "VentureIntakeNotFound","VentureIntakeConflict","SQLiteVentureIntakeRepository",
     "VentureIntakeApplicationService",

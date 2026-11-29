@@ -195,6 +195,62 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(guard.pending_provider_usage_audit_outbox(), ())
         connection.close()
 
+    def test_pre_invocation_audit_failure_releases_and_relays_lifecycle_events(self):
+        connection = sqlite3.connect(":memory:")
+        guard = SQLiteProviderUsageGuard(connection)
+        now = datetime.now(timezone.utc)
+        guard.add_policy(ProviderUsagePolicy(
+            policy_id="POLICY-PRE", business_id="BUS-TIA", provider_id="search",
+            service_id="company-search", window_start=now - timedelta(minutes=1),
+            window_end=now + timedelta(minutes=5), unit_limit=10,
+            spend_limit=Decimal("0"), currency="USD",
+        ))
+        reserved = guard.reserve(
+            policy_id="POLICY-PRE", business_id="BUS-TIA", idempotency_key="attempt-pre",
+            units=1, reserved_cost=Decimal("0"), currency="USD", occurred_at=now,
+            reservation_id="reservation-pre", reject_existing=True,
+            audit_event={
+                "event_id": "provider-usage-reserved:reservation-pre",
+                "group_id": "GRP-001", "company_id": "COMP-TIA", "business_id": "BUS-TIA",
+                "actor_id": "tia.agent.discovery", "task_id": "TASK-PRE",
+                "correlation_id": "corr-pre", "provider_id": "search",
+                "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
+                "idempotency_key": "attempt-pre", "payload_digest": "d" * 64,
+                "currency": "USD",
+            },
+        )
+        released = guard.release_before_invocation(
+            reserved.reservation_id, business_id="BUS-TIA",
+            audit_event={
+                "event_id": "provider-usage-not-invoked:reservation-pre",
+                "group_id": "GRP-001", "company_id": "COMP-TIA", "business_id": "BUS-TIA",
+                "actor_id": "tia.agent.discovery", "task_id": "TASK-PRE",
+                "correlation_id": "corr-pre", "provider_id": "search",
+                "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
+                "idempotency_key": "attempt-pre", "payload_digest": "d" * 64,
+                "currency": "USD",
+            },
+        )
+        self.assertEqual(released.status.value, "RELEASED")
+        foundation = InMemoryRegistryRepository()
+        relay = ReconciliationOutboxRelay(
+            outbox_store=MemoryOutbox(), foundation_repository=foundation,
+        )
+        self.assertEqual(relay.relay_provider_usage_pending(usage_outbox_store=guard), 2)
+        events = foundation.list_audit_events(
+            resource_type="tia_provider_usage", resource_id="reservation-pre",
+        )
+        self.assertEqual(len(events), 2)
+        self.assertEqual(
+            {event.action for event in events},
+            {
+                "tia.provider_usage.reservation_recorded",
+                "tia.provider_usage.released_before_invocation",
+            },
+        )
+        self.assertEqual(guard.pending_provider_usage_audit_outbox(), ())
+        connection.close()
+
     def test_invalid_settlement_audit_event_rolls_back_usage_settlement(self):
         connection = sqlite3.connect(":memory:")
         guard = SQLiteProviderUsageGuard(connection)

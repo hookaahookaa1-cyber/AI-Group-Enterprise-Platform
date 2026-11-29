@@ -268,3 +268,12 @@ A green synthetic suite is reference acceptance only. It must not be described a
 - PR #391 merged: evidence-traceable 12-section recommendation report matching the Holding Target Operating Model, claim classification (sourced fact, estimate, assumption, recommendation), evidence/assumption references, per-section confidence rationale, source quality/freshness notes, complete selected-department output references, independent review, and five recommendation outcomes.
 - Latest enterprise acceptance on the report increment: 443 tests passed, 0 failures, 0 errors, 0 skipped. This remains reference acceptance only.
 - The report cannot record or substitute for the Owner decision. Critical vetoes require explicit Owner risk acceptance; formation, spend and external commitments remain unauthorized. No D01 task dispatch or live provider execution is wired by these increments.
+
+
+**Venture creator governance and API increment (2026-11-29):**
+- DEC-VENTURE-002 is approved: initial idea creation is available to the Owner, the currently active AI Group CEO and D07 Strategy & Business Development role. CEO and D07 grants are explicit Owner-controlled Foundation role-permission mappings at Group scope; read/update and all execution/commitment permissions remain separate.
+- PR #392 merged: added an explicit Owner-invoked, idempotent provisioning operation for CEO/D07 creator grants. It does not run at application startup and fails closed if approved roles or active Group-scope assignments are missing.
+- The CEO role identifier was made stable and independent of the current employee holder so creator permission follows the CEO role through the Owner-approved succession lifecycle in DEC-ORG-001, not the former holder's employee ID.
+- PR #393 merged: added optional authenticated API endpoints to create, read and list evaluation plans. Plan creation requires an authorized discovery-ready intake, session/CSRF controls, Foundation-scoped authorization and audit. API composition remains opt-in.
+- Latest one-shot D01-D09 enterprise acceptance after these changes: 453 tests passed, 0 failures, 0 errors, 0 skipped.
+- No tasks are dispatched, employees assigned, research executed, spending approved, company incorporated or external commitments made. Phase 6 production gates remain open; TIA remains paused.

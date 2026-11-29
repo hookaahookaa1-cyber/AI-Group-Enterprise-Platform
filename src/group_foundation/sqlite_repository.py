@@ -7,13 +7,15 @@ durable local persistence and relational integrity for Phase 1 verification.
 from __future__ import annotations
 
 import sqlite3
+import json
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from .errors import DuplicateRecordError, RecordNotFoundError
+from .errors import DuplicateRecordError, InvalidRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceRecord, EvidenceStatus)
+from .usage_overrun_approval import ProviderUsageOverrunApproval, UsageOverrunApprovalState
 from .repository import (
     ApprovalRecord, ApprovalRequest, AuditEvent, InMemoryRegistryRepository, PermissionGrant, ScopedPermissionGrant, RolePermissionGrant,
 )
@@ -22,12 +24,25 @@ from .repository import (
 class SQLiteRegistryRepository(InMemoryRegistryRepository):
     """Durable SQLite adapter with the same read model as the in-memory adapter."""
 
-    def __init__(self, database_path: str | Path) -> None:
+    def __init__(
+        self, database_path: str | Path | None = None, *,
+        connection: sqlite3.Connection | None = None,
+    ) -> None:
         super().__init__()
-        self.database_path = str(database_path)
-        self._connection = sqlite3.connect(
-            self.database_path, isolation_level=None, check_same_thread=False
-        )
+        if connection is not None and database_path is not None:
+            raise ValueError("provide either database_path or an existing connection, not both")
+        if connection is not None:
+            if not isinstance(connection, sqlite3.Connection):
+                raise TypeError("connection must be sqlite3.Connection")
+            self.database_path = ":shared-connection:"
+            self._connection = connection
+        else:
+            if database_path is None:
+                raise ValueError("database_path or connection is required")
+            self.database_path = str(database_path)
+            self._connection = sqlite3.connect(
+                self.database_path, isolation_level=None, check_same_thread=False
+            )
         self._connection.row_factory = sqlite3.Row
         self._connection.execute("PRAGMA foreign_keys = ON")
         self._create_schema()
@@ -139,6 +154,13 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
                 FOREIGN KEY(business_id) REFERENCES businesses(business_id)
+            );
+            CREATE TABLE IF NOT EXISTS provider_usage_overrun_approvals (
+                artifact_id TEXT PRIMARY KEY,
+                approval_request_id TEXT NOT NULL UNIQUE,
+                state TEXT NOT NULL CHECK(state IN ('pending', 'approved', 'revoked')),
+                payload_json TEXT NOT NULL,
+                FOREIGN KEY(approval_request_id) REFERENCES approval_requests(request_id)
             );
             CREATE TABLE IF NOT EXISTS evidence_records (
                 evidence_id TEXT PRIMARY KEY,
@@ -309,6 +331,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 self.permission_catalog.clear()
                 self.authority_rules.clear()
                 self.approvals.clear()
+                self.approval_requests.clear()
+                self.provider_usage_overrun_approvals.clear()
                 self.audit_events.clear()
                 self.decisions.clear()
                 self.policies.clear()
@@ -322,6 +346,15 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         raise error
 
     def _load_records(self) -> None:
+        for name in (
+            "groups", "companies", "businesses", "legal_entities", "departments",
+            "employees", "roles", "assignments", "identities", "reporting_relationships",
+            "grants", "scoped_grants", "role_permissions", "permission_catalog",
+            "authority_rules", "approvals", "approval_requests",
+            "provider_usage_overrun_approvals", "evidence_records", "decisions", "policies",
+        ):
+            getattr(self, name).clear()
+        self.audit_events.clear()
         for row in self._connection.execute("SELECT * FROM groups"):
             self.groups[row["group_id"]] = Group(row["group_id"], row["name"])
         for row in self._connection.execute("SELECT * FROM companies"):
@@ -398,6 +431,13 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 row["created_at"], row["updated_at"],
             )
             self.approval_requests[item.request_id] = item
+        for row in self._connection.execute("SELECT * FROM provider_usage_overrun_approvals"):
+            payload = json.loads(row["payload_json"])
+            payload["state"] = UsageOverrunApprovalState(payload["state"])
+            item = ProviderUsageOverrunApproval(**payload)
+            if item.state.value != row["state"]:
+                raise ValueError("Persisted usage-overrun approval state index is inconsistent")
+            self.provider_usage_overrun_approvals[item.artifact_id] = item
         for row in self._connection.execute("SELECT * FROM evidence_records"):
             item = EvidenceRecord(
                 row["evidence_id"], row["evidence_ref"], row["resource_type"],
@@ -673,6 +713,51 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             raise RecordNotFoundError(f"Approval request not found: {request.request_id}")
         super().update_approval_request(request)
 
+    @staticmethod
+    def _usage_overrun_payload(artifact: ProviderUsageOverrunApproval) -> str:
+        payload = {
+            field: (getattr(artifact, field).value if field == "state" else getattr(artifact, field))
+            for field in artifact.__dataclass_fields__
+        }
+        return json.dumps(payload, sort_keys=True, separators=(",", ":"))
+
+    def add_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None:
+        with self.transaction():
+            super().add_provider_usage_overrun_approval(artifact)
+            try:
+                self._connection.execute(
+                    """INSERT INTO provider_usage_overrun_approvals
+                       (artifact_id, approval_request_id, state, payload_json)
+                       VALUES (?, ?, ?, ?)""",
+                    (artifact.artifact_id, artifact.approval_request_id,
+                     artifact.state.value, self._usage_overrun_payload(artifact)),
+                )
+            except sqlite3.IntegrityError as error:
+                self._raise_integrity(error, artifact.artifact_id)
+
+    def update_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None:
+        with self.transaction():
+            current = self.provider_usage_overrun_approvals.get(artifact.artifact_id)
+            if current is None:
+                raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact.artifact_id}")
+            row = self._connection.execute(
+                "SELECT state, payload_json FROM provider_usage_overrun_approvals WHERE artifact_id = ?",
+                (artifact.artifact_id,),
+            ).fetchone()
+            if row is None:
+                raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact.artifact_id}")
+            if row["state"] != current.state.value or row["payload_json"] != self._usage_overrun_payload(current):
+                raise InvalidRecordError("Stale usage-overrun approval state; refresh before transition")
+            super().update_provider_usage_overrun_approval(artifact)
+            cursor = self._connection.execute(
+                """UPDATE provider_usage_overrun_approvals
+                   SET state = ?, payload_json = ? WHERE artifact_id = ? AND state = ?""",
+                (artifact.state.value, self._usage_overrun_payload(artifact),
+                 artifact.artifact_id, current.state.value),
+            )
+            if cursor.rowcount != 1:
+                raise InvalidRecordError("Concurrent usage-overrun approval transition was rejected")
+
     def add_evidence_record(self, record: EvidenceRecord) -> None:
         try:
             self._connection.execute(
@@ -753,6 +838,10 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             row["resource_id"], row["scope_key"], row["outcome"], row["reason"],
             row["occurred_at"] or "", row["correlation_id"],
         ) for row in rows)
+
+    def refresh(self) -> None:
+        """Reload the in-memory read model from the latest committed SQLite state."""
+        self._load_records()
 
     def close(self) -> None:
         self._connection.close()

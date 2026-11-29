@@ -222,11 +222,20 @@ class RoutedLLMRoleExecutor(AgentExecutor):
         registry: ModelProviderAdapterRegistry,
         validator: StructuredOutputValidator,
         prompts: PromptRegistry,
+        usage_guard=None,
+        usage_bindings: Mapping[str, ModelUsageReservationBinding] | None = None,
     ) -> None:
+        if (usage_guard is None) != (usage_bindings is None):
+            raise ValueError("usage_guard and usage_bindings must be configured together")
+        if usage_guard is not None and not callable(getattr(usage_guard, "is_policy_approved", None)):
+            raise TypeError("usage_guard must expose Foundation-backed is_policy_approved")
         self.router = router
         self.registry = registry
         self.validator = validator
         self.prompts = prompts
+        self.usage_guard = usage_guard
+        self.usage_bindings = dict(usage_bindings or {})
+        self.provider_executor = GovernedProviderExecutor(usage_guard) if usage_guard is not None else None
 
     async def run(self, context: AgentExecutionContext):
         prompt = self.prompts.get(context.role.role_id)

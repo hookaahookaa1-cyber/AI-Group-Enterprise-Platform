@@ -217,8 +217,12 @@ class SQLiteTIAUsageOverrunStore:
                 raise UsageOverrunConflict("overrun case already resolved with different approval")
             if stored["status"] != "OPEN":
                 raise UsageOverrunConflict("overrun case is not OPEN")
+            approved_cost = Decimal(str(approval.approved_cost))
             if (
                 approval.authority != "OWNER"
+                or not approval.owner_subject_id
+                or not approval.approval_ref
+                or not approval.evidence_digest
                 or approval.business_id != case.scope.business_id
                 or approval.reservation_id != case.reservation_id
                 or approval.provider_id != case.provider_id
@@ -227,7 +231,8 @@ class SQLiteTIAUsageOverrunStore:
                 or isinstance(approval.approved_units, bool)
                 or not isinstance(approval.approved_units, int)
                 or approval.approved_units < case.actual_units
-                or Decimal(str(approval.approved_cost)) < case.actual_cost
+                or not approved_cost.is_finite()
+                or approved_cost < case.actual_cost
                 or approval.expires_at.tzinfo is None
                 or approval.expires_at.astimezone(timezone.utc) <= now
             ):

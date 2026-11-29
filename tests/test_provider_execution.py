@@ -1,3 +1,4 @@
+import asyncio
 import sqlite3
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -81,6 +82,46 @@ class GovernedProviderExecutionTests(unittest.TestCase):
         self.assertEqual(receipt.reservation.status, UsageReservationStatus.RESERVED)
         self.assertEqual(receipt.settlement.status, UsageReservationStatus.SETTLED)
         self.assertEqual(receipt.settlement.actual_cost, Decimal("0.15"))
+
+    def test_async_provider_call_is_reserved_before_await_and_settled_from_receipt(self):
+        events = []
+
+        async def operation():
+            events.append("provider_called")
+            return {"request_id": "receipt-1"}
+
+        receipt = asyncio.run(self.executor.execute_async(
+            policy_id=self.policy.policy_id, business_id="BUS-001",
+            provider_id="SEARCH-01", service_id="company-search",
+            idempotency_key="async-provider-job", units=2,
+            reserved_cost=Decimal("0.20"), currency="USD",
+            occurred_at=self.now, reservation_id="RSV-ASYNC",
+            operation=operation,
+            usage_meter=lambda result: (2, Decimal("0.12")),
+            settled_at=self.now + timedelta(seconds=1),
+        ))
+        self.assertEqual(events, ["provider_called"])
+        self.assertEqual(receipt.settlement.status, UsageReservationStatus.SETTLED)
+        self.assertEqual(receipt.settlement.actual_cost, Decimal("0.12"))
+
+    def test_async_provider_timeout_retains_reservation_for_reconciliation(self):
+        async def operation():
+            raise TimeoutError("remote outcome is ambiguous")
+
+        with self.assertRaises(ProviderOperationFailed) as raised:
+            asyncio.run(self.executor.execute_async(
+                policy_id=self.policy.policy_id, business_id="BUS-001",
+                provider_id="SEARCH-01", service_id="company-search",
+                idempotency_key="async-timeout", units=1,
+                reserved_cost=Decimal("0.10"), currency="USD",
+                occurred_at=self.now, reservation_id="RSV-ASYNC-TIMEOUT",
+                operation=operation,
+                usage_meter=lambda result: (1, Decimal("0.10")),
+            ))
+        reservation = self.guard.get_reservation(
+            raised.exception.reservation_id, business_id="BUS-001",
+        )
+        self.assertEqual(reservation.status, UsageReservationStatus.RESERVED)
 
     def test_policy_provider_or_service_mismatch_blocks_before_provider_call(self):
         called = []

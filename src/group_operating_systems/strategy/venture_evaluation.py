@@ -5,10 +5,14 @@ start research, approve a venture, spend money, or make external commitments.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+import sqlite3
+from dataclasses import asdict, dataclass
+from typing import Callable, Mapping
 from enum import StrEnum
 
 from group_foundation.models import Scope
+from group_foundation.trusted_identity import TrustedRequestContext
 from group_operating_systems.strategy.venture_intake import (
     VentureIntakeBrief,
     VentureIntakeStatus,
@@ -290,3 +294,192 @@ def reason_for_department(department_id: str, reasons: list[tuple[str, str]]) ->
         if selected_id == department_id:
             return reason
     raise VentureEvaluationError("Selected department has no selection rationale")
+
+
+
+class VentureEvaluationNotFound(VentureEvaluationError):
+    """Requested evaluation plan does not exist."""
+
+
+class VentureEvaluationConflict(VentureEvaluationError):
+    """Plan identity or persisted state conflicts with the requested operation."""
+
+
+class SQLiteVentureEvaluationPlanRepository:
+    """Reference persistence for immutable draft plans with exact-scope retrieval."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("SQLite connection required")
+        self.connection = connection
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS group_venture_evaluation_plans (
+                plan_id TEXT PRIMARY KEY,
+                venture_brief_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT,
+                record_json TEXT NOT NULL
+            )"""
+        )
+
+    @staticmethod
+    def _serialize(plan: VentureEvaluationPlan) -> str:
+        return json.dumps(asdict(plan), sort_keys=True, separators=(",", ":"))
+
+    @staticmethod
+    def _deserialize(raw: str) -> VentureEvaluationPlan:
+        data = json.loads(raw)
+        scope = data["scope"]
+        data["scope"] = Scope(
+            scope["group_id"],
+            company_id=scope.get("company_id"),
+            business_id=scope.get("business_id"),
+        )
+        data["selected_departments"] = tuple(data["selected_departments"])
+        data["selection_reasons"] = tuple(tuple(item) for item in data["selection_reasons"])
+        packages = []
+        for item in data["work_packages"]:
+            for key in ("deliverable_contracts", "evidence_requirements", "depends_on"):
+                item[key] = tuple(item[key])
+            packages.append(VentureWorkPackage(**item))
+        data["work_packages"] = tuple(packages)
+        review = data["independent_review"]
+        review["review_areas"] = tuple(review["review_areas"])
+        data["independent_review"] = IndependentReviewGate(**review)
+        return VentureEvaluationPlan(**data)
+
+    def create(self, plan: VentureEvaluationPlan) -> VentureEvaluationPlan:
+        if not isinstance(plan, VentureEvaluationPlan):
+            raise TypeError("VentureEvaluationPlan required")
+        if plan.status != "draft" or plan.dispatch_authorized:
+            raise VentureEvaluationError("Only non-dispatching draft plans may be persisted")
+        try:
+            self.connection.execute(
+                "INSERT INTO group_venture_evaluation_plans VALUES (?,?,?,?,?,?)",
+                (
+                    plan.plan_id, plan.venture_brief_id, plan.scope.group_id,
+                    plan.scope.company_id, plan.scope.business_id, self._serialize(plan),
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise VentureEvaluationConflict(plan.plan_id) from exc
+        return plan
+
+    def get(self, plan_id: str) -> VentureEvaluationPlan:
+        row = self.connection.execute(
+            "SELECT record_json FROM group_venture_evaluation_plans WHERE plan_id = ?",
+            (plan_id,),
+        ).fetchone()
+        if row is None:
+            raise VentureEvaluationNotFound(plan_id)
+        return self._deserialize(row[0])
+
+    def list_for_scope(self, scope: Scope, *, limit: int = 100) -> tuple[VentureEvaluationPlan, ...]:
+        if not isinstance(scope, Scope):
+            raise TypeError("Foundation scope required")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ValueError("limit must be between 1 and 500")
+        rows = self.connection.execute(
+            """SELECT record_json FROM group_venture_evaluation_plans
+               WHERE group_id = ? AND company_id IS ? AND business_id IS ?
+               ORDER BY plan_id LIMIT ?""",
+            (scope.group_id, scope.company_id, scope.business_id, limit),
+        ).fetchall()
+        return tuple(self._deserialize(row[0]) for row in rows)
+
+
+class VentureEvaluationApplicationService:
+    """Foundation-authorized plan persistence; deliberately has no dispatch operation."""
+
+    def __init__(
+        self,
+        *,
+        context_verifier,
+        authorizer,
+        repository: SQLiteVentureEvaluationPlanRepository,
+        audit_sink,
+        transaction_context: Callable[[], object],
+        permission_refs: Mapping[str, str],
+    ) -> None:
+        required = {"create", "read"}
+        if not isinstance(permission_refs, Mapping) or set(permission_refs) != required:
+            raise ValueError("Exact venture-evaluation permission references are required")
+        if any(not isinstance(value, str) or not value.strip() for value in permission_refs.values()):
+            raise ValueError("Venture-evaluation permission references must be non-empty")
+        if not callable(transaction_context):
+            raise TypeError("Transaction context is required")
+        self.context_verifier = context_verifier
+        self.authorizer = authorizer
+        self.repository = repository
+        self.audit_sink = audit_sink
+        self.transaction_context = transaction_context
+        self.permission_refs = dict(permission_refs)
+
+    def _trusted(self, context: TrustedRequestContext) -> TrustedRequestContext:
+        if not isinstance(context, TrustedRequestContext):
+            raise VentureEvaluationError("Trusted context required")
+        trusted = self.context_verifier.verify(context)
+        if not isinstance(trusted, TrustedRequestContext):
+            raise VentureEvaluationError("Invalid trusted context")
+        return trusted
+
+    def _authorize(self, trusted: TrustedRequestContext, action: str, scope: Scope) -> None:
+        self.authorizer.require_scope(
+            trusted.principal.employee_id, self.permission_refs[action], scope,
+        )
+
+    def create(
+        self, context: TrustedRequestContext, plan: VentureEvaluationPlan, *,
+        correlation_id: str,
+    ) -> VentureEvaluationPlan:
+        trusted = self._trusted(context)
+        self._authorize(trusted, "create", plan.scope)
+        with self.transaction_context():
+            saved = self.repository.create(plan)
+            self.audit_sink.record_strategy_event(
+                principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,
+                scope=plan.scope,
+                record_type="venture_evaluation_plan",
+                record_id=plan.plan_id,
+                action="venture_evaluation_plan.created",
+                status=plan.status,
+                version=1,
+                correlation_id=correlation_id,
+            )
+        return saved
+
+    def get(
+        self, context: TrustedRequestContext, plan_id: str, *,
+        correlation_id: str,
+    ) -> VentureEvaluationPlan:
+        trusted = self._trusted(context)
+        plan = self.repository.get(plan_id)
+        self._authorize(trusted, "read", plan.scope)
+        self.audit_sink.record_strategy_read(
+            principal_id=trusted.principal.principal_id,
+            employee_id=trusted.principal.employee_id,
+            scope=plan.scope,
+            record_type="venture_evaluation_plan",
+            record_id=plan.plan_id,
+            correlation_id=correlation_id,
+        )
+        return plan
+
+    def list_for_scope(
+        self, context: TrustedRequestContext, scope: Scope, *,
+        correlation_id: str, limit: int = 100,
+    ) -> tuple[VentureEvaluationPlan, ...]:
+        trusted = self._trusted(context)
+        self._authorize(trusted, "read", scope)
+        plans = self.repository.list_for_scope(scope, limit=limit)
+        self.audit_sink.record_strategy_read(
+            principal_id=trusted.principal.principal_id,
+            employee_id=trusted.principal.employee_id,
+            scope=scope,
+            record_type="venture_evaluation_plan",
+            record_id=None,
+            correlation_id=correlation_id,
+        )
+        return plans

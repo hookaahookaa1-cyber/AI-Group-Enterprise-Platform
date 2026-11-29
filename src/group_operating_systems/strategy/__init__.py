@@ -7,6 +7,9 @@ from .models import (
 from .repository import SQLiteStrategyRepository,StrategyRecordConflict,StrategyRecordNotFound
 from .service import StrategyApplicationService,StrategyServiceError
 from .venture_evaluation import (
+    SQLiteVentureEvaluationPlanRepository, VentureEvaluationApplicationService,
+    VentureEvaluationConflict, VentureEvaluationNotFound,
+    
     VentureDepartment, VentureEvaluationError, VentureProfile,
     VentureWorkPackage, IndependentReviewGate, VentureEvaluationPlan,
     build_venture_evaluation_plan,
@@ -24,7 +27,8 @@ __all__=[
     "StrategyRecordConflict","StrategyRecordNotFound","StrategyApplicationService","StrategyServiceError",
     "VentureDepartment","VentureEvaluationError","VentureProfile",
     "VentureWorkPackage","IndependentReviewGate","VentureEvaluationPlan",
-    "build_venture_evaluation_plan",
+    "build_venture_evaluation_plan","SQLiteVentureEvaluationPlanRepository",
+    "VentureEvaluationApplicationService","VentureEvaluationConflict","VentureEvaluationNotFound",
     "VentureIntakeStatus","VentureIntakeBrief","VentureIntakeError",
     "VentureIntakeNotFound","VentureIntakeConflict","SQLiteVentureIntakeRepository",
     "VentureIntakeApplicationService",

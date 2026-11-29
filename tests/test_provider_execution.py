@@ -1,12 +1,15 @@
 import asyncio
 import sqlite3
 import unittest
+from types import SimpleNamespace
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from ai_group_platform.provider_execution import (
     GovernedProviderExecutor, ProviderAccountingFailed, ProviderOperationFailed,
 )
+from group_foundation.models import ApprovalRequestStatus, AuthorityRuleStatus, PermissionStatus
+from group_foundation.usage_approval import FoundationProviderUsageApprovalVerifier
 from ai_group_platform.usage import (
     PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard,
     UsageControlError, UsageReservationStatus, UsageReservationAlreadyExists,
@@ -182,6 +185,48 @@ class GovernedProviderExecutionTests(unittest.TestCase):
         with self.assertRaises(UsageReservationAlreadyExists):
             self.execute(operation=lambda: called.append(True))
         self.assertEqual(called, [])
+
+    def test_foundation_verifier_rechecks_owner_review_business_and_permission(self):
+        action = "provider_usage:AI-01:classification"
+        request = SimpleNamespace(
+            status=ApprovalRequestStatus.APPROVED,
+            approver_id="OWNER",
+            scope_key="business:BUS-001",
+            action=action,
+            reviewer_outcome="approved",
+            reviewer_id="REVIEWER",
+            preparer_id="PREPARER",
+        )
+        approval = SimpleNamespace(
+            action=action, scope_key="business:BUS-001",
+            approver_id="OWNER", approved=True,
+            preparer_id="PREPARER", reviewer_id="REVIEWER",
+        )
+        permission = SimpleNamespace(status=PermissionStatus.ACTIVE, owner_reserved=True)
+        authority = SimpleNamespace(
+            action=action, scope_key="business:BUS-001",
+            status=AuthorityRuleStatus.ACTIVE, approver_type="OWNER_ONLY",
+            independent_review_required=True,
+        )
+        repository = SimpleNamespace(
+            approval_requests={"APR-FOUNDATION": request},
+            approvals={"approval:APR-FOUNDATION": approval},
+            permission_catalog={action: permission},
+            authority_rules={"RULE-1": authority},
+            identities={},
+        )
+        verifier = FoundationProviderUsageApprovalVerifier(repository, owner_id="OWNER")
+        policy = ProviderUsagePolicy(
+            policy_id="POLICY-FOUNDATION", business_id="BUS-001",
+            provider_id="AI-01", service_id="classification",
+            window_start=self.now - timedelta(hours=1),
+            window_end=self.now + timedelta(hours=1), unit_limit=5,
+            spend_limit=Decimal("1.00"), paid_usage_approved=True,
+            approval_reference="APR-FOUNDATION",
+        )
+        self.assertTrue(verifier(policy))
+        request.scope_key = "business:OTHER"
+        self.assertFalse(verifier(policy))
 
     def test_paid_provider_is_not_called_without_foundation_approval_verifier(self):
         paid_guard = SQLiteProviderUsageGuard(self.db)

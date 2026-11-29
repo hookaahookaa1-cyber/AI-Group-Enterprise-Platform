@@ -157,3 +157,130 @@ class VentureEvaluationReportTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewVerifier:
+    def __init__(self, accepted=True):
+        self.accepted = accepted
+        self.calls = []
+
+    def verify_independent_review(self, **request):
+        self.calls.append(request)
+        return self.accepted
+
+
+class ReportAuthorizer:
+    def __init__(self, deny=False):
+        self.deny = deny
+        self.calls = []
+
+    def require_scope(self, employee, permission, scope):
+        self.calls.append((employee, permission, scope))
+        if self.deny:
+            raise PermissionError("denied")
+
+
+class ReportAudit:
+    def __init__(self):
+        self.events = []
+        self.reads = []
+
+    def record_strategy_event(self, **event):
+        self.events.append(event)
+
+    def record_strategy_read(self, **event):
+        self.reads.append(event)
+
+
+class VentureEvaluationReportPersistenceTests(VentureEvaluationReportTests):
+    def setUp(self):
+        super().setUp()
+        import sqlite3
+        from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+        from group_operating_systems.strategy.venture_evaluation_report import (
+            SQLiteVentureEvaluationReportRepository,
+            VentureEvaluationReportApplicationService,
+        )
+        self.db = sqlite3.connect(":memory:")
+        self.repo = SQLiteVentureEvaluationReportRepository(self.db)
+        self.review_verifier = ReviewVerifier()
+        self.report_authorizer = ReportAuthorizer()
+        self.report_audit = ReportAudit()
+        self.report_service = VentureEvaluationReportApplicationService(
+            context_verifier=ContextVerifierForReportTests(),
+            authorizer=self.report_authorizer,
+            repository=self.repo,
+            audit_sink=self.report_audit,
+            transaction_context=lambda: self.db,
+            permission_refs={
+                "create": "strategy.venture_evaluation_report.create",
+                "read": "strategy.venture_evaluation_report.read",
+            },
+            review_verifier=self.review_verifier,
+            owner_principal_id="principal-owner",
+        )
+        self.report_actor = TrustedRequestContext(
+            principal=TrustedPrincipal(
+                principal_id="principal-strategy", employee_id="EMP-STRATEGY",
+                issuer="https://synthetic.invalid", subject="strategy",
+            ),
+            authenticated_at="2026-11-29T09:00:00+00:00",
+            authentication_method="synthetic_test_fixture",
+            expires_at=1795950000, session_id="session-strategy",
+        )
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_persist_read_scope_and_audit_with_independent_review_verification(self):
+        report = self.build()
+        saved = self.report_service.create(
+            self.report_actor, report, correlation_id="report-create",
+        )
+        loaded = self.report_service.get(
+            self.report_actor, report.report_id, correlation_id="report-read",
+        )
+        self.assertEqual(saved, report)
+        self.assertEqual(loaded, report)
+        self.assertEqual(self.report_audit.events[0]["action"], "venture_evaluation_report.created")
+        self.assertEqual(self.report_audit.reads[0]["record_id"], report.report_id)
+        self.assertEqual(
+            self.review_verifier.calls[0]["reviewer_employee_ref"],
+            "EMP-INDEPENDENT",
+        )
+        self.assertEqual(
+            self.report_service.list_for_scope(
+                self.report_actor, report.scope, correlation_id="report-list",
+            ),
+            (report,),
+        )
+
+    def test_unverified_independent_review_prevents_persistence(self):
+        self.review_verifier.accepted = False
+        with self.assertRaises(VentureReportError):
+            self.report_service.create(
+                self.report_actor, self.build(), correlation_id="review-denied",
+            )
+        self.assertEqual(self.repo.list_for_scope(self.plan.scope), ())
+
+    def test_report_authorization_denial_prevents_persistence(self):
+        self.report_authorizer.deny = True
+        with self.assertRaises(PermissionError):
+            self.report_service.create(
+                self.report_actor, self.build(), correlation_id="report-denied",
+            )
+        self.assertEqual(self.repo.list_for_scope(self.plan.scope), ())
+
+    def test_duplicate_report_id_is_immutable_conflict(self):
+        from group_operating_systems.strategy.venture_evaluation_report import (
+            VentureEvaluationReportConflict,
+        )
+        report = self.build()
+        self.report_service.create(self.report_actor, report, correlation_id="r1")
+        with self.assertRaises(VentureEvaluationReportConflict):
+            self.report_service.create(self.report_actor, report, correlation_id="r2")
+
+
+class ContextVerifierForReportTests:
+    def verify(self, context):
+        return context

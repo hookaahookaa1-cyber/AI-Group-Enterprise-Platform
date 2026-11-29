@@ -439,10 +439,10 @@ class SQLiteAgentTaskStore:
         cursor = self.db.execute(
             """UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
             lease_expires_at=NULL,last_error=?,updated_at=?
-            WHERE task_id=? AND state=? AND claim_token=?
+            WHERE task_id=? AND state=? AND claim_token=? AND lease_expires_at>?
             AND (? IS NULL OR fencing_generation=?)""",
             (next_state.value, _timestamp(available), error_code, _timestamp(instant),
-             task_id, StoredTaskState.IN_PROGRESS.value, claim_token,
+             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant),
              fencing_generation, fencing_generation),
         )
         if cursor.rowcount != 1:

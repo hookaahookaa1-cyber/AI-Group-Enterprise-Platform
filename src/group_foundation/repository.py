@@ -321,6 +321,37 @@ class InMemoryRegistryRepository:
         )
         if not allowed:
             raise InvalidRecordError("Invalid usage-overrun approval state transition")
+        if current.state == UsageOverrunApprovalState.PENDING:
+            request = self.approval_requests.get(current.approval_request_id)
+            approval = self.approvals.get(f"approval:{current.approval_request_id}")
+            permission = self.permission_catalog.get(USAGE_OVERRUN_APPROVAL_ACTION)
+            rule = next((
+                item for item in self.authority_rules.values()
+                if item.action == USAGE_OVERRUN_APPROVAL_ACTION
+                and item.scope_key == f"business:{current.business_id}"
+                and AuthorityRuleStatus(item.status) == AuthorityRuleStatus.ACTIVE
+            ), None)
+            if (
+                request is None
+                or ApprovalRequestStatus(request.status) != ApprovalRequestStatus.APPROVED
+                or request.action != USAGE_OVERRUN_APPROVAL_ACTION
+                or request.approver_id is None
+                or request.reviewer_outcome != "approved"
+                or not request.reviewer_id
+                or request.reviewer_id in {request.requester_id, request.preparer_id, request.approver_id}
+                or approval is None
+                or approval.approved is not True
+                or approval.action != request.action
+                or approval.scope_key != request.scope_key
+                or approval.approver_id != request.approver_id
+                or permission is None
+                or PermissionStatus(permission.status) != PermissionStatus.ACTIVE
+                or permission.owner_reserved is not True
+                or rule is None
+                or rule.approver_type != "OWNER_ONLY"
+                or not rule.independent_review_required
+            ):
+                raise InvalidRecordError("Artifact can only activate after a valid Foundation Owner approval")
         self.provider_usage_overrun_approvals[artifact.artifact_id] = artifact
 
     def add_approval(self, approval: ApprovalRecord) -> None:

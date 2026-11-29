@@ -12,6 +12,8 @@ on:
       - "tests/test_tia_governed_provider_integration.py"
       - "tests/test_tia_reconciliation.py"
       - "tests/test_tia_sqlite_reconciliation.py"
+      - "src/tia/agents/reconciliation_outbox.py"
+      - "tests/test_tia_reconciliation_outbox.py"
       - ".github/workflows/tia-reconciliation-tests.yml"
   workflow_dispatch:
 
@@ -36,4 +38,4 @@ jobs:
       - name: Run reconciliation tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_tia_reconciliation tests.test_tia_sqlite_reconciliation
+        run: python -m unittest -v tests.test_tia_reconciliation tests.test_tia_sqlite_reconciliation tests.test_tia_reconciliation_outbox

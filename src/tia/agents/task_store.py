@@ -41,6 +41,7 @@ class StoredTaskState(StrEnum):
     SUCCEEDED = "SUCCEEDED"
     FAILED = "FAILED"
     NEEDS_REVIEW = "NEEDS_REVIEW"
+    RECONCILIATION_REQUIRED = "RECONCILIATION_REQUIRED"
     BLOCKED = "BLOCKED"
     DEAD_LETTER = "DEAD_LETTER"
 
@@ -551,6 +552,37 @@ class SQLiteAgentTaskStore:
         )
         self.db.commit()
         return next_state
+
+    def mark_needs_review(
+        self, task_id: str, claim_token: str, *, error_code: str,
+        now: datetime | None = None, fencing_generation: int | None = None,
+    ) -> None:
+        """Stop automatic execution when quality or side-effect reconciliation is required."""
+        if not isinstance(error_code, str) or not error_code.strip() or len(error_code) > 128:
+            raise ValueError("error_code must be non-empty text <=128 characters")
+        instant = now or datetime.now(timezone.utc)
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            cursor = self.db.execute(
+                """UPDATE tia_agent_tasks SET state=?,claim_token=NULL,lease_expires_at=NULL,
+                last_error=?,updated_at=? WHERE task_id=? AND state=? AND claim_token=?
+                AND lease_expires_at>? AND (? IS NULL OR fencing_generation=?)""",
+                (StoredTaskState.NEEDS_REVIEW.value, error_code, _timestamp(instant),
+                 task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant),
+                 fencing_generation, fencing_generation),
+            )
+            if cursor.rowcount != 1:
+                raise AgentTaskLeaseError("task lease is not owned or has expired")
+            self.db.execute(
+                """UPDATE tia_agent_task_attempts SET state='NEEDS_REVIEW',finished_at=?,failure_code=?
+                WHERE task_id=? AND fencing_generation=? AND state='IN_PROGRESS'""",
+                (_timestamp(instant), error_code, task_id, fencing_generation if fencing_generation is not None else
+                 self.db.execute("SELECT fencing_generation FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()["fencing_generation"]),
+            )
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
 
     def fail_permanently(
         self, task_id: str, claim_token: str, *, error_code: str,

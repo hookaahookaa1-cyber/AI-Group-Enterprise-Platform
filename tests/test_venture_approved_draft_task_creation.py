@@ -96,8 +96,8 @@ class ContextVerifier:
 class ScopedAuthorizer:
     def __init__(self):
         self.allowed = {
-            "venture.binding.create_draft_task": {"TASK-CREATOR"},
-            "task.create": {"TASK-CREATOR"},
+            "venture.binding.create_draft_task": {"EMP-TASK-CREATOR"},
+            "task.create": {"EMP-TASK-CREATOR"},
         }
         self.calls = []
 
@@ -301,7 +301,7 @@ class VentureApprovedDraftTaskCreationTests(unittest.TestCase):
         self.authorizer.allowed["venture.binding.create_draft_task"] = set()
         with self.assertRaisesRegex(VentureDraftTaskCreationError, "denied Draft-task"):
             self.service.create_draft(self.creator_context(), proposal.binding_id, inputs={})
-        self.authorizer.allowed["venture.binding.create_draft_task"] = {"TASK-CREATOR"}
+        self.authorizer.allowed["venture.binding.create_draft_task"] = {"EMP-TASK-CREATOR"}
         self.authorizer.allowed["task.create"] = set()
         with self.assertRaisesRegex(VentureDraftTaskCreationError, "Governed Draft-task creation"):
             self.service.create_draft(self.creator_context(), proposal.binding_id, inputs={})

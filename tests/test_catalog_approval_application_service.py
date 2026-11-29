@@ -15,13 +15,10 @@ from group_operating_systems.catalog.approval_application import (
     CatalogApprovalApplicationError,
     CatalogApprovalConcurrencyConflict,
     CatalogPackageSnapshot,
-)
-
-from group_operating_systems.catalog.approval_application import (
     CatalogApprovalApplicationService,
     CatalogApprovalPermissionDenied,
+    SQLiteCatalogApprovalRepository,
 )
-
 
 SCOPE = Scope("GRP-001", company_id="CO-001", business_id="BUS-001")
 PACKAGE_REF = "OPS-TASK-001@1.0.0"
@@ -126,10 +123,7 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
         self.authority = FakeAuthorityResolver()
         self.service = CatalogApprovalApplicationService(
             foundation=self.foundation,
-            repository=__import__(
-                "group_operating_systems.catalog.approval_application",
-                fromlist=["SQLiteCatalogApprovalRepository"],
-            ).SQLiteCatalogApprovalRepository(self.connection),
+            repository=SQLiteCatalogApprovalRepository(self.connection),
             package_resolver=self.packages,
             authority_resolver=self.authority,
             clock=lambda: "2026-11-29T10:01:00Z",

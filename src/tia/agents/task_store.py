@@ -210,6 +210,7 @@ class SQLiteAgentTaskStore:
                 fencing_generation INTEGER NOT NULL DEFAULT 0,
                 selected_worker_id TEXT,
                 failover_count INTEGER NOT NULL DEFAULT 0,
+                same_worker_retry_count INTEGER NOT NULL DEFAULT 0,
                 result_json TEXT,
                 last_error TEXT,
                 created_at TEXT NOT NULL,
@@ -228,6 +229,8 @@ class SQLiteAgentTaskStore:
             self.db.execute("ALTER TABLE tia_agent_tasks ADD COLUMN selected_worker_id TEXT")
         if "failover_count" not in columns:
             self.db.execute("ALTER TABLE tia_agent_tasks ADD COLUMN failover_count INTEGER NOT NULL DEFAULT 0")
+        if "same_worker_retry_count" not in columns:
+            self.db.execute("ALTER TABLE tia_agent_tasks ADD COLUMN same_worker_retry_count INTEGER NOT NULL DEFAULT 0")
         self.db.execute("""
             CREATE TABLE IF NOT EXISTS tia_agent_task_attempts (
                 attempt_id TEXT PRIMARY KEY,
@@ -476,7 +479,7 @@ class SQLiteAgentTaskStore:
             raise ValueError("delay_seconds must be a non-negative integer")
         instant = now or datetime.now(timezone.utc)
         row = self.db.execute(
-            "SELECT task_json,attempts,max_attempts,state,claim_token,lease_expires_at,fencing_generation FROM tia_agent_tasks WHERE task_id=?",
+            "SELECT task_json,attempts,max_attempts,state,claim_token,lease_expires_at,fencing_generation,same_worker_retry_count FROM tia_agent_tasks WHERE task_id=?",
             (task_id,),
         ).fetchone()
         if (
@@ -488,17 +491,26 @@ class SQLiteAgentTaskStore:
         if row["lease_expires_at"] <= _timestamp(instant):
             raise AgentTaskLeaseError("task lease has expired")
         task = _decode_task(row["task_json"])
-        exhausted = row["attempts"] >= row["max_attempts"] or task.deadline_at <= instant
+        retry_budget_exhausted = (
+            task.execution_policy is not None
+            and row["same_worker_retry_count"] >= task.execution_policy.max_same_worker_retries
+        )
+        exhausted = (
+            row["attempts"] >= row["max_attempts"]
+            or task.deadline_at <= instant
+            or retry_budget_exhausted
+        )
         next_state = StoredTaskState.DEAD_LETTER if exhausted else StoredTaskState.PENDING
         available = instant if exhausted else instant + timedelta(seconds=delay_seconds)
         cursor = self.db.execute(
             """UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
-            lease_expires_at=NULL,last_error=?,updated_at=?
+            lease_expires_at=NULL,last_error=?,updated_at=?,
+            same_worker_retry_count=same_worker_retry_count+?
             WHERE task_id=? AND state=? AND claim_token=? AND lease_expires_at>?
             AND (? IS NULL OR fencing_generation=?)""",
             (next_state.value, _timestamp(available), error_code, _timestamp(instant),
-             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant),
-             fencing_generation, fencing_generation),
+             0 if exhausted else 1, task_id, StoredTaskState.IN_PROGRESS.value, claim_token,
+             _timestamp(instant), fencing_generation, fencing_generation),
         )
         if cursor.rowcount != 1:
             self.db.rollback()
@@ -557,7 +569,7 @@ class SQLiteAgentTaskStore:
         try:
             row = self.db.execute(
                 """SELECT task_json,attempts,max_attempts,state,claim_token,lease_expires_at,
-                fencing_generation,selected_worker_id,failover_count
+                fencing_generation,selected_worker_id,failover_count,same_worker_retry_count
                 FROM tia_agent_tasks WHERE task_id=?""", (task_id,),
             ).fetchone()
             if (
@@ -591,7 +603,7 @@ class SQLiteAgentTaskStore:
             cursor = self.db.execute(
                 """UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
                 lease_expires_at=NULL,last_error=?,updated_at=?,selected_worker_id=?,
-                failover_count=failover_count+1
+                failover_count=failover_count+1,same_worker_retry_count=0
                 WHERE task_id=? AND state=? AND claim_token=? AND fencing_generation=?
                 AND lease_expires_at>?""",
                 (StoredTaskState.PENDING.value,

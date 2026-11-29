@@ -17,6 +17,7 @@ from uuid import uuid4
 
 from group_foundation.models import Scope
 from .contracts import AgentTaskEnvelope, AgentTaskResult, validate_result_for_task
+from .recovery import AgentEffectClass, AgentExecutionPolicy
 
 
 class AgentTaskStoreError(RuntimeError):
@@ -49,6 +50,7 @@ class AgentTaskLease:
     lease_expires_at: datetime
     fencing_generation: int
     attempt_id: str
+    worker_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +77,7 @@ class StoredAgentTaskAttempt:
     started_at: datetime
     finished_at: datetime | None
     failure_code: str | None
+    worker_id: str | None = None
 
 
 def _timestamp(value: datetime) -> str:
@@ -97,6 +100,16 @@ def _decode_task(raw: str) -> AgentTaskEnvelope:
         deadline_at=datetime.fromisoformat(data["deadline_at"]),
         attempt_limit=data["attempt_limit"], constraints=tuple(data["constraints"]),
         requested_capabilities=tuple(data["requested_capabilities"]),
+        execution_policy=(AgentExecutionPolicy(
+            policy_version=data["execution_policy"]["policy_version"],
+            primary_worker_id=data["execution_policy"]["primary_worker_id"],
+            allowed_alternate_worker_ids=tuple(data["execution_policy"]["allowed_alternate_worker_ids"]),
+            allowed_role_ids=tuple(data["execution_policy"]["allowed_role_ids"]),
+            max_same_worker_retries=data["execution_policy"]["max_same_worker_retries"],
+            max_failovers=data["execution_policy"]["max_failovers"],
+            retry_backoff_seconds=tuple(data["execution_policy"]["retry_backoff_seconds"]),
+            effect_class=AgentEffectClass(data["execution_policy"]["effect_class"]),
+        ) if data.get("execution_policy") is not None else None),
     )
 
 
@@ -115,6 +128,16 @@ def _encode_task(task: AgentTaskEnvelope) -> str:
         "created_at": _timestamp(task.created_at), "deadline_at": _timestamp(task.deadline_at),
         "attempt_limit": task.attempt_limit, "constraints": list(task.constraints),
         "requested_capabilities": list(task.requested_capabilities),
+        "execution_policy": ({
+            "policy_version": task.execution_policy.policy_version,
+            "primary_worker_id": task.execution_policy.primary_worker_id,
+            "allowed_alternate_worker_ids": list(task.execution_policy.allowed_alternate_worker_ids),
+            "allowed_role_ids": list(task.execution_policy.allowed_role_ids),
+            "max_same_worker_retries": task.execution_policy.max_same_worker_retries,
+            "max_failovers": task.execution_policy.max_failovers,
+            "retry_backoff_seconds": list(task.execution_policy.retry_backoff_seconds),
+            "effect_class": task.execution_policy.effect_class.value,
+        } if task.execution_policy is not None else None),
     }, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
@@ -205,10 +228,16 @@ class SQLiteAgentTaskStore:
                 started_at TEXT NOT NULL,
                 finished_at TEXT,
                 failure_code TEXT,
+                worker_id TEXT,
                 UNIQUE(task_id, attempt_number),
                 UNIQUE(task_id, fencing_generation)
             )
         """)
+        attempt_columns = {
+            row["name"] for row in self.db.execute("PRAGMA table_info(tia_agent_task_attempts)").fetchall()
+        }
+        if "worker_id" not in attempt_columns:
+            self.db.execute("ALTER TABLE tia_agent_task_attempts ADD COLUMN worker_id TEXT")
         self.db.execute(
             "CREATE INDEX IF NOT EXISTS idx_tia_agent_attempts_task "
             "ON tia_agent_task_attempts(task_id, attempt_number)"
@@ -259,9 +288,14 @@ class SQLiteAgentTaskStore:
             raise AgentTaskConflict("idempotency key already belongs to a different task")
         return False
 
-    def claim(self, *, limit: int = 1, now: datetime | None = None) -> tuple[AgentTaskLease, ...]:
+    def claim(
+        self, *, limit: int = 1, now: datetime | None = None,
+        worker_id: str | None = None,
+    ) -> tuple[AgentTaskLease, ...]:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
             raise ValueError("claim limit must be between 1 and 100")
+        if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
+            raise ValueError("worker_id must be non-empty text when supplied")
         instant = now or datetime.now(timezone.utc)
         instant_text = _timestamp(instant)
         self.db.execute("BEGIN IMMEDIATE")
@@ -293,6 +327,23 @@ class SQLiteAgentTaskStore:
             leases = []
             for row in rows:
                 task = _decode_task(row["task_json"])
+                if task.execution_policy is None:
+                    if worker_id is not None:
+                        continue
+                else:
+                    if worker_id is None:
+                        continue
+                    if row["attempts"] == 0:
+                        expected_worker = task.execution_policy.primary_worker_id
+                    else:
+                        previous = self.db.execute(
+                            """SELECT worker_id FROM tia_agent_task_attempts
+                            WHERE task_id=? ORDER BY attempt_number DESC LIMIT 1""",
+                            (task.task_id,),
+                        ).fetchone()
+                        expected_worker = previous["worker_id"] if previous is not None else None
+                    if expected_worker is None or worker_id != expected_worker:
+                        continue
                 if task.deadline_at <= instant:
                     self.db.execute(
                         "UPDATE tia_agent_tasks SET state=?,last_error=?,updated_at=? WHERE task_id=?",
@@ -318,13 +369,13 @@ class SQLiteAgentTaskStore:
                 attempt_id = uuid4().hex
                 self.db.execute(
                     """INSERT INTO tia_agent_task_attempts
-                    (attempt_id,task_id,attempt_number,fencing_generation,state,started_at)
-                    VALUES(?,?,?,?,?,?)""",
+                    (attempt_id,task_id,attempt_number,fencing_generation,state,started_at,worker_id)
+                    VALUES(?,?,?,?,?,?,?)""",
                     (attempt_id, task.task_id, row["attempts"] + 1, generation,
-                     "IN_PROGRESS", instant_text),
+                     "IN_PROGRESS", instant_text, worker_id),
                 )
                 leases.append(AgentTaskLease(
-                    task, token, row["attempts"] + 1, expiry, generation, attempt_id,
+                    task, token, row["attempts"] + 1, expiry, generation, attempt_id, worker_id,
                 ))
             self.db.commit()
             return tuple(leases)
@@ -513,7 +564,7 @@ class SQLiteAgentTaskStore:
                 fencing_generation=row["fencing_generation"], state=row["state"],
                 started_at=datetime.fromisoformat(row["started_at"]),
                 finished_at=datetime.fromisoformat(row["finished_at"]) if row["finished_at"] else None,
-                failure_code=row["failure_code"],
+                failure_code=row["failure_code"], worker_id=row["worker_id"],
             )
             for row in rows
         )

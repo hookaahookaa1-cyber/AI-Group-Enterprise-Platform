@@ -208,10 +208,9 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         )
         self.store.enqueue(governed_task, now=self.now)
         lease = self.store.claim(now=self.now, worker_id="EMP-PRIMARY")[0]
-        self.assertTrue(
-            self.store.mark_expired_needs_review(
-                self.task.task_id, now=self.now + timedelta(seconds=11),
-            )
+        self.assertEqual(
+            self.store.claim(now=self.now + timedelta(seconds=11), worker_id="EMP-PRIMARY"),
+            (),
         )
         stored = self.store.get(self.task.task_id)
         self.assertEqual(stored.state, StoredTaskState.RECONCILIATION_REQUIRED)

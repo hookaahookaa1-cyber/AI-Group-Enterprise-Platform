@@ -37,6 +37,54 @@ class _PrimaryUnavailableExecutor:
 
 
 class TIAAgentWorkerFailoverTests(unittest.IsolatedAsyncioTestCase):
+    async def test_expired_primary_lease_is_recovered_by_alternate_worker(self):
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        now = datetime.now(timezone.utc)
+        scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=("tia.agent.discovery",), max_same_worker_retries=1,
+            max_failovers=1,
+        )
+        task = AgentTaskEnvelope(
+            task_id="TASK-EXPIRED-FAILOVER", role_id="tia.agent.discovery", scope=scope,
+            correlation_id="CORR-EXPIRED", request_id="REQ-EXPIRED",
+            input_contract="DiscoveryProfile", input_payload={"product": "fish oil"},
+            expected_output_contract="SourcedCandidateSet",
+            idempotency_key="discover:EXPIRED",
+            created_at=now, deadline_at=now + timedelta(minutes=5),
+            requested_capabilities=("approved_source.search",), execution_policy=policy,
+        )
+        store = SQLiteAgentTaskStore(db, lease_seconds=1, max_attempts=3)
+        store.enqueue(task, now=now)
+        primary_lease = store.claim(now=now, worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(primary_lease.worker_id, "EMP-PRIMARY")
+        alternate = AgentWorkerCandidate(
+            worker_id="EMP-ALTERNATE", role_id=task.role_id, scope=scope,
+            principal_kind="virtual_agent",
+            verified_capabilities=frozenset(task.requested_capabilities),
+            identity_active=True, capability_evidence_current=True,
+            concurrency_available=True,
+        )
+        authorizer = _WorkerBoundAuthorizer()
+        worker = TIAAgentTaskWorker(
+            store, authorizer=authorizer, executor=_PrimaryUnavailableExecutor(),
+            clock=lambda: now + timedelta(seconds=2),
+            alternate_candidate_resolver=lambda queued_task, failed_worker: alternate,
+        )
+        recovered = await worker.run_once(worker_id="EMP-ALTERNATE")
+        self.assertEqual(recovered.succeeded, 1)
+        self.assertEqual(store.get(task.task_id).failover_count, 1)
+        self.assertEqual(
+            [attempt.worker_id for attempt in store.get_attempts(task.task_id)],
+            ["EMP-PRIMARY", "EMP-ALTERNATE"],
+        )
+        self.assertEqual(
+            store.get_attempts(task.task_id)[0].state, "LEASE_EXPIRED",
+        )
+
     async def test_worker_unavailable_fails_over_to_qualified_alternate(self):
         db = sqlite3.connect(":memory:")
         self.addCleanup(db.close)

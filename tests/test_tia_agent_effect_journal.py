@@ -6,6 +6,9 @@ from tia.agents.effect_journal import (
     SQLiteToolEffectJournal,
     ToolEffectReconciliationRequired,
 )
+from tia.agents.runtime import build_tia_agent_runtime
+from tia.agents.task_store import SQLiteAgentTaskStore
+from tia.agents.tool_broker import ToolRegistry
 
 
 class SQLiteToolEffectJournalTests(unittest.IsolatedAsyncioTestCase):
@@ -55,6 +58,19 @@ class SQLiteToolEffectJournalTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(record.state, "COMPLETED")
         with self.assertRaises(ToolEffectReconciliationRequired):
             await self.journal.record_attempt(**self.common, outcome="started")
+
+    async def test_reference_runtime_wires_effect_journal_as_tool_audit_sink(self):
+        store = SQLiteAgentTaskStore(self.db)
+        runtime = build_tia_agent_runtime(
+            store,
+            foundation=object(),
+            credential_provider=object(),
+            executor=object(),
+            tool_registry=ToolRegistry(()),
+            tool_adapters={},
+        )
+        self.assertIsInstance(runtime.effect_journal, SQLiteToolEffectJournal)
+        self.assertIs(runtime.tool_broker.audit_sink, runtime.effect_journal)
 
     async def test_payload_or_scope_cannot_change_during_effect_lifecycle(self):
         await self.journal.record_attempt(**self.common, outcome="started")

@@ -68,6 +68,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_venture_intake_creator_governance",
     "tests.test_strategy_venture_evaluation",
     "tests.test_strategy_venture_task_draft_preview",
+    "tests.test_strategy_venture_task_catalog_readiness",
     "tests.test_strategy_venture_evaluation_persistence",
     "tests.test_strategy_venture_evaluation_report",
     "tests.test_venture_owner_decision",

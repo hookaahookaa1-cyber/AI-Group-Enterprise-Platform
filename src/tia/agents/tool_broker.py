@@ -6,7 +6,7 @@ import hashlib
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Mapping, Protocol
+from typing import Callable, Mapping, Protocol
 
 from group_foundation.models import Scope
 from group_foundation.secrets import SecretMaterial
@@ -77,6 +77,21 @@ class ToolCallResult:
 
 
 class ToolAdapter(Protocol):
+    def _assert_current_lease(self, context: AgentExecutionContext) -> None:
+        """Reject stale or untracked worker contexts before any tool access/effect."""
+        if context.attempt_id is None and context.fencing_generation is None:
+            return
+        if (
+            not isinstance(context.attempt_id, str) or not context.attempt_id.strip()
+            or isinstance(context.fencing_generation, bool)
+            or not isinstance(context.fencing_generation, int)
+            or self.lease_validator is None
+            or not self.lease_validator(
+                context.task.task_id, context.attempt_id, context.fencing_generation,
+            )
+        ):
+            raise ToolAccessDenied("Task attempt lease is stale or cannot be verified")
+
     async def invoke(
         self,
         payload: Mapping[str, object],
@@ -178,6 +193,7 @@ class ToolBroker:
         approval_verifier: ToolApprovalVerifier | None = None,
         audit_sink: ToolAuditSink | None = None,
         secret_gateway: TIASecretGateway | None = None,
+        lease_validator: Callable[[str, str, int], bool] | None = None,
     ) -> None:
         if capability_authorizer is None:
             raise ValueError("A per-call Foundation capability authorizer is required")
@@ -189,6 +205,7 @@ class ToolBroker:
         self.approval_verifier = approval_verifier
         self.audit_sink = audit_sink
         self.secret_gateway = secret_gateway
+        self.lease_validator = lease_validator
         for registered_tool_id, registered_spec in registry._specs.items():
             if registered_spec.secret_alias is not None:
                 registered_adapter = self.adapters.get(registered_tool_id)
@@ -207,6 +224,7 @@ class ToolBroker:
         approval_ref: str | None = None,
     ) -> ToolCallResult:
         spec = self.registry.get(tool_id)
+        self._assert_current_lease(context)
         if spec.capability not in context.authorized_capabilities:
             raise ToolAccessDenied("Task is not authorized for this tool capability")
         if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
@@ -280,6 +298,8 @@ class ToolBroker:
                     material = None
             else:
                 secret_bytes = None
+                self._assert_current_lease(context)
+                await self.capability_authorizer.authorize_tool(context, spec.capability)
                 result = await adapter.invoke(
                     safe_payload,
                     scope=context.task.scope,

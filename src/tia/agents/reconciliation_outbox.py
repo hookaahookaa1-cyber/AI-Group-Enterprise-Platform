@@ -61,7 +61,7 @@ class ReconciliationOutboxRelay:
             # causes a duplicate-key response on retry. Confirm exact identity
             # and content before treating that as successful delivery.
             existing = self.foundation_repository.list_audit_events(
-                resource_type=self.RESOURCE_TYPE, resource_id=event.resource_id,
+                resource_type=event.resource_type, resource_id=event.resource_id,
             )
             match = next((item for item in existing if item.event_id == event.event_id), None)
             if match is None or match != event:
@@ -81,6 +81,7 @@ class ReconciliationOutboxRelay:
             self.outbox_store.acknowledge_audit_outbox(entry["event_id"])
             delivered += 1
         return delivered
+
     def relay_provider_usage_pending(self, *, usage_outbox_store, limit: int = 100) -> int:
         """Relay atomically committed provider-settlement events to Foundation.
 

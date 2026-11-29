@@ -7,6 +7,12 @@ on:
     paths:
       - "src/tia/agents/reconciliation.py"
       - "src/tia/agents/sqlite_reconciliation.py"
+      - "src/tia/agents/usage_overrun.py"
+      - "src/tia/agents/sqlite_usage_overrun.py"
+      - "src/ai_group_platform/provider_execution.py"
+      - "src/tia/provider_tool_adapters.py"
+      - "tests/test_tia_usage_overrun.py"
+      - "tests/test_tia_governed_provider_integration.py"
       - "tests/test_tia_reconciliation.py"
       - "tests/test_tia_sqlite_reconciliation.py"
       - "src/tia/agents/reconciliation_outbox.py"
@@ -35,4 +41,4 @@ jobs:
       - name: Run reconciliation tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_tia_reconciliation tests.test_tia_sqlite_reconciliation tests.test_tia_reconciliation_outbox
+        run: python -m unittest -v tests.test_tia_reconciliation tests.test_tia_sqlite_reconciliation tests.test_tia_reconciliation_outbox tests.test_tia_usage_overrun tests.test_tia_governed_provider_integration

@@ -1,0 +1,213 @@
+"""Integration tests proving registered TIA providers execute only via ToolBroker."""
+import asyncio
+import sqlite3
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from group_foundation.models import Scope
+from tia.agents.catalog import TIA_ROLE_CATALOG
+from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.execution import AgentExecutionContext
+from tia.agents.invocation_ledger import (
+    SQLiteTIAToolInvocationLedger, ToolReconciliationRequired,
+)
+from tia.agents.tool_broker import ToolAccessDenied, ToolBroker, ToolRegistry
+from tia.discovery.ingestion import DiscoveryIngestionService
+from tia.discovery.sqlite_repository import SQLiteDiscoveryRepository
+from tia.provider_registry import (
+    ProviderContract, ProviderKind, ProviderRegistration, TIAProviderRegistry,
+)
+from tia.provider_tool_adapters import build_provider_tool_bindings
+from tia.website_intelligence.inspection import WebsiteInspectionService
+from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
+from tests.test_tia_discovery import ready_request, seed
+from tests.test_tia_website_intelligence import counterparty, inspection_result
+
+
+class FakeAuthorizer:
+    def __init__(self, accepted=True):
+        self.accepted = accepted
+        self.calls = []
+
+    async def authorize_tool(self, context, capability):
+        self.calls.append((context.task.task_id, capability))
+        if not self.accepted:
+            raise PermissionError("Foundation grant revoked")
+
+
+class FakeAudit:
+    def __init__(self):
+        self.events = []
+
+    async def record_attempt(self, **event):
+        self.events.append(event)
+
+
+class FakeDiscoveryProvider:
+    def __init__(self, *, fail=False):
+        self.calls = []
+        self.fail = fail
+
+    def discover(self, request):
+        self.calls.append(request)
+        if self.fail:
+            raise TimeoutError("provider timed out after request")
+        return (seed(),)
+
+
+class FakeWebsiteProvider:
+    def __init__(self):
+        self.calls = []
+    def inspect(self, url):
+        self.calls.append(url)
+        return inspection_result()
+
+
+def context(role_id, scope, request_id, capability, input_payload=None):
+    now = datetime.now(timezone.utc)
+    role = TIA_ROLE_CATALOG.get_role(role_id)
+    task = AgentTaskEnvelope(
+        task_id=f"TASK-{role_id}", role_id=role_id, scope=scope,
+        correlation_id="corr-governed-provider", request_id=request_id,
+        input_contract=role.input_contracts[0],
+        input_payload=input_payload or {},
+        expected_output_contract=role.output_contracts[0],
+        idempotency_key=f"idem-{role_id}", created_at=now - timedelta(seconds=1),
+        deadline_at=now + timedelta(minutes=2), requested_capabilities=(capability,),
+    )
+    return AgentExecutionContext(task, role, frozenset({capability}))
+
+
+def broker_for(registry, *, accepted=True):
+    specs, adapters = build_provider_tool_bindings(registry)
+    audit = FakeAudit()
+    broker = ToolBroker(
+        ToolRegistry(specs), adapters,
+        capability_authorizer=FakeAuthorizer(accepted),
+        audit_sink=audit,
+        invocation_ledger=SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:")),
+    )
+    return broker, audit
+
+
+def register(registry, kind, provider_id, adapter, capability):
+    registry.register(ProviderRegistration(
+        provider_id=provider_id,
+        contract=ProviderContract(
+            kind=kind, contract_version="1.0",
+            capabilities=frozenset({capability}),
+            accepted_data_classifications=frozenset({"public"}),
+        ),
+        adapter=adapter, enabled=True, ready=True, health="healthy",
+        conformance_passed=True,
+    ))
+
+
+class GovernedProviderIntegrationTests(unittest.TestCase):
+    def test_discovery_provider_runs_through_broker_and_replay_does_not_repeat_search(self):
+        request = ready_request()
+        provider = FakeDiscoveryProvider()
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
+        broker, audit = broker_for(registry)
+        connection = sqlite3.connect(":memory:")
+        service = DiscoveryIngestionService(SQLiteDiscoveryRepository(connection))
+        ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
+
+        first = asyncio.run(service.run_with_provider(
+            request, registry, provider_id="fake-search", contract_version="1.0",
+            broker=broker, context=ctx,
+        ))
+        second = asyncio.run(service.run_with_provider(
+            request, registry, provider_id="fake-search", contract_version="1.0",
+            broker=broker, context=ctx,
+        ))
+        self.assertEqual((first.accepted_count, second.duplicate_count), (1, 1))
+        self.assertEqual(len(provider.calls), 1)
+        self.assertEqual([event["outcome"] for event in audit.events], ["started", "completed", "idempotent_replay"])
+        connection.close()
+
+    def test_foundation_denial_prevents_discovery_provider_call(self):
+        request = ready_request()
+        provider = FakeDiscoveryProvider()
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
+        broker, _ = broker_for(registry, accepted=False)
+        service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
+        ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
+        with self.assertRaises(ToolAccessDenied):
+            asyncio.run(service.run_with_provider(
+                request, registry, provider_id="fake-search", contract_version="1.0",
+                broker=broker, context=ctx,
+            ))
+        self.assertEqual(provider.calls, [])
+
+    def test_scope_mismatch_prevents_discovery_provider_call(self):
+        request = ready_request()
+        provider = FakeDiscoveryProvider()
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
+        broker, _ = broker_for(registry)
+        service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
+        wrong = context(
+            "tia.agent.discovery", Scope("GRP-001", business_id="BUS-OTHER"),
+            request.request_id, "approved_source.search",
+        )
+        with self.assertRaisesRegex(ValueError, "scope and request identity"):
+            asyncio.run(service.run_with_provider(
+                request, registry, provider_id="fake-search", contract_version="1.0",
+                broker=broker, context=wrong,
+            ))
+        self.assertEqual(provider.calls, [])
+
+    def test_unknown_discovery_outcome_is_not_replayed(self):
+        request = ready_request()
+        provider = FakeDiscoveryProvider(fail=True)
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
+        broker, _ = broker_for(registry)
+        service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
+        ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
+        call = lambda: asyncio.run(service.run_with_provider(
+            request, registry, provider_id="fake-search", contract_version="1.0",
+            broker=broker, context=ctx,
+        ))
+        with self.assertRaises(TimeoutError):
+            call()
+        with self.assertRaises(ToolReconciliationRequired):
+            call()
+        self.assertEqual(len(provider.calls), 1)
+
+    def test_website_provider_runs_through_broker_and_persists_typed_evidence(self):
+        target = counterparty()
+        provider = FakeWebsiteProvider()
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-browser", provider, "public_website_inspection")
+        broker, audit = broker_for(registry)
+        connection = sqlite3.connect(":memory:")
+        service = WebsiteInspectionService(SQLiteTIAEvidenceRepository(connection))
+        ctx = context(
+            "tia.agent.website_intelligence", target.scope, "REQ-WEB-1",
+            "public_page.inspect", {"counterparty_id": target.counterparty_id},
+        )
+        records = asyncio.run(service.inspect_with_provider(
+            target, registry, provider_id="fake-browser", contract_version="1.0",
+            broker=broker, context=ctx,
+        ))
+        self.assertEqual(len(records), 2)
+        self.assertEqual(provider.calls, ["https://example.org"])
+        self.assertEqual(audit.events[0]["tool_id"], "tia.provider.website_inspection:fake-browser@1.0")
+        connection.close()
+
+    def test_provider_contract_version_is_bound_to_tool_identity(self):
+        registry = TIAProviderRegistry()
+        provider = FakeDiscoveryProvider()
+        register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
+        specs, _ = build_provider_tool_bindings(registry)
+        self.assertEqual(specs[0].tool_id, "tia.provider.discovery:fake-search@1.0")
+        self.assertEqual(specs[0].input_contract, "TIA.DiscoveryRequest.v1")
+        self.assertEqual(specs[0].output_contract, "TIA.CandidateSeedSet.v1")
+
+
+if __name__ == "__main__":
+    unittest.main()

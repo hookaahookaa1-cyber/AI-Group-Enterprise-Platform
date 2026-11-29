@@ -350,6 +350,8 @@ def review_venture_task_package_binding(
     reviewed_at: str,
     department_catalog: DepartmentCapabilityCatalog,
     package_resolver: PackageSnapshotResolver,
+    dependency_proposals: Mapping[str, VentureTaskPackageBindingProposal] | None = None,
+    dependency_reviews: Mapping[str, VentureTaskPackageBindingReview] | None = None,
 ) -> VentureTaskPackageBindingReview:
     """Record an independent review of the exact, still-current proposal.
 
@@ -378,6 +380,27 @@ def review_venture_task_package_binding(
         or not _package_is_approved(task, department_catalog)
     ):
         raise VentureTaskBindingError("The approved task package changed or is no longer eligible for review")
+
+    dependency_proposals = dependency_proposals or {}
+    dependency_reviews = dependency_reviews or {}
+    for dependency_id, binding_ref in proposal.dependency_binding_refs:
+        dependency = dependency_proposals.get(binding_ref)
+        review = dependency_reviews.get(binding_ref)
+        if (
+            not isinstance(dependency, VentureTaskPackageBindingProposal)
+            or dependency.source_work_package_id != dependency_id
+            or dependency.plan_id != proposal.plan_id
+            or dependency.venture_brief_id != proposal.venture_brief_id
+            or dependency.scope != proposal.scope
+            or not isinstance(review, VentureTaskPackageBindingReview)
+            or review.binding_id != binding_ref
+            or review.proposal_fingerprint != dependency.proposal_fingerprint
+            or review.outcome != VentureTaskBindingReviewOutcome.APPROVED
+        ):
+            raise VentureTaskBindingError("Every dependency binding must have an independent approved review first")
+        if reviewer == dependency.proposed_by_principal_id:
+            raise VentureTaskBindingError("Reviewer must be independent from every preparer in the dependency chain")
+
     return VentureTaskPackageBindingReview(
         review_id=review_id,
         binding_id=proposal.binding_id,

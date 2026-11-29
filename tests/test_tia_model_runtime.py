@@ -1,6 +1,7 @@
 import asyncio
 import unittest
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG
@@ -122,7 +123,7 @@ class TIAModelRuntimeTests(unittest.TestCase):
             provider_id="test-provider", model_id="test-model-v1",
             provider_request_id="provider-request-1",
             input_tokens=120, output_tokens=45,
-            actual_cost=__import__("decimal").Decimal("0.0123"),
+            actual_cost=Decimal("0.0123"),
             currency="USD", receipt_reference="receipt-1",
             issued_at=datetime.now(timezone.utc),
         )

@@ -5,8 +5,9 @@ from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionContext
+from tia.agents.effect_journal import ToolEffectReconciliationRequired
 from tia.agents.tool_broker import (
-    ToolAccessDenied, ToolBroker, ToolCallResult, ToolRegistry, ToolSpec,
+    ToolAccessDenied, ToolBroker, ToolCallResult, ToolEffect, ToolRegistry, ToolSpec,
 )
 
 
@@ -22,6 +23,19 @@ class _Adapter:
     async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
         self.called = True
         return ToolCallResult("read-source", "SourceResult", {"items": []})
+
+
+class _AuditSink:
+    def __init__(self):
+        self.outcomes = []
+
+    async def record_attempt(self, **event):
+        self.outcomes.append(event["outcome"])
+
+
+class _FailingWriteAdapter:
+    async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
+        raise RuntimeError("remote write timed out after request submission")
 
 
 class ToolBrokerLeaseFenceTests(unittest.IsolatedAsyncioTestCase):
@@ -58,6 +72,25 @@ class ToolBrokerLeaseFenceTests(unittest.IsolatedAsyncioTestCase):
                 idempotency_key="read:1",
             )
         self.assertFalse(adapter.called)
+
+    async def test_unknown_write_outcome_is_escalated_for_reconciliation(self):
+        audit = _AuditSink()
+        broker = ToolBroker(
+            ToolRegistry((ToolSpec(
+                "write-record", "approved_source.search", "WriteInput", "WriteResult",
+                effect=ToolEffect.INTERNAL_WRITE,
+            ),)),
+            {"write-record": _FailingWriteAdapter()},
+            capability_authorizer=_Authorizer(),
+            audit_sink=audit,
+            lease_validator=lambda task_id, attempt_id, generation: True,
+        )
+        with self.assertRaises(ToolEffectReconciliationRequired):
+            await broker.invoke(
+                self._context(), "write-record", {"record": "value"},
+                idempotency_key="write:1",
+            )
+        self.assertEqual(audit.outcomes, ["started", "outcome_unknown"])
 
     async def test_current_attempt_is_validated_before_read_adapter_call(self):
         adapter = _Adapter()

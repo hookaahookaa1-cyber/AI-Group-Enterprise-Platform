@@ -46,7 +46,7 @@ The repository has a coherent layered direction:
    - Website inspection coordinates an adapter and evidence repository; it does not fetch pages itself.
 5. **API/UI — `src/ai_group_api/` and `web/src/`**
    - FastAPI health/readiness and optional authentication/model-management routes.
-   - Current UI scope is limited; it is not yet a full operating console for the holding and subsidiaries.
+   - Optional D07 venture-intake GET/POST/PATCH API routes now exist behind explicit Foundation session/CSRF composition; there is still no full Owner operating console for the holding and subsidiaries.
 
 This separation is a sound foundation for multi-company growth. The main deficit is not a need to replace these layers; it is the missing integrated venture-evaluation and portfolio lifecycle, plus production integration and operational acceptance.
 
@@ -256,4 +256,4 @@ A green synthetic suite is reference acceptance only. It must not be described a
 - Approved constraints: `docs/governance/DECISION_REGISTER.md`.
 - Relevant implementation paths: `src/group_foundation/`, `src/group_operating_systems/`, `src/ai_group_platform/`, `src/tia/`, `src/ai_group_api/`, `web/src/`, and `tests/`.
 
-**Assessment conclusion:** Preserve the existing architecture and avoid a parallel strategy engine. D07 already implements an evidence-backed opportunity, market-sizing, multi-department business-case review, Owner approval and opportunity revenue pipeline. Finish Phase 6 as already authorized, then extend D07 with a pre-evidence venture intake and compose it with D01 orchestration, Foundation controls and existing departmental work products. Do not weaken existing evidence gates, convert TIA into the holding portfolio system, create a new architecture number, or start production launch/paid integrations without the relevant Owner decisions.
+**Progress update (2026-11-29):** D07 pre-evidence venture intake and opt-in Foundation-authenticated API routes are now merged. The reference acceptance suite passes 410 tests across 67 modules; this does not represent production deployment.\n\n**Assessment conclusion:** Preserve the existing architecture and avoid a parallel strategy engine. D07 already implements an evidence-backed opportunity, market-sizing, multi-department business-case review, Owner approval and opportunity revenue pipeline. Finish Phase 6 as already authorized, then extend D07 with a pre-evidence venture intake and compose it with D01 orchestration, Foundation controls and existing departmental work products. Do not weaken existing evidence gates, convert TIA into the holding portfolio system, create a new architecture number, or start production launch/paid integrations without the relevant Owner decisions.

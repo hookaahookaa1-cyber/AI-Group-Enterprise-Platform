@@ -121,9 +121,9 @@ Implemented and tested at reference level:
 - `OpportunityRevenueEvidence`: keeps pipeline forecast separate from contracted, invoiced and collected values and verifies stage evidence and reconciliation.
 - `OpportunityPortfolioSnapshot`: scoped commercial opportunity/revenue pipeline read model.
 
-PR #381 adds the pre-evidence `VentureIntakeBrief` to this same D07 package. It supports incomplete founder ideas, assumptions, unknowns, constraints, versioned clarification, exact-scope persistence, Foundation-authorized access and audit. It does not approve a venture, create a legal entity, spend money or create external commitments. A brief can become Ready for Discovery only after problem, customer, solution, geography and revenue hypotheses are recorded. Founder-provided source references are explicitly unverified.
+PR #381 adds the pre-evidence `VentureIntakeBrief` to this same D07 package. It supports incomplete founder ideas, assumptions, unknowns, constraints, versioned clarification, exact-scope persistence, Foundation-authorized access and audit. It does not approve a venture, create a legal entity, spend money or create external commitments. A brief can become Ready for Discovery only after problem, customer, solution, geography and revenue hypotheses are recorded. Founder-provided source references are explicitly unverified. PR #383 adds optional GET/POST/PATCH API routes; the routes mount only when the service and authenticated Foundation application are injected, use session validation for reads and session-bound CSRF for mutations, and derive creator identity from the trusted session. No UI or production composition is included.
 
-**Acceptance evidence:** PR #381 merged; GitHub Actions run 46209053375 passed 407 tests across 66 D01–D09/shared acceptance modules, including `tests/test_strategy_venture_intake.py`. The test fixtures use synthetic identity/authorization and SQLite reference persistence. This is reference acceptance, not production operation.
+**Acceptance evidence:** PR #381 merged; GitHub Actions run 46209053375 passed 407 tests across 66 D01–D09/shared acceptance modules, including `tests/test_strategy_venture_intake.py`. PR #383 merged; GitHub Actions run 46209593075 passed 410 tests across 67 modules, including `tests/test_api_venture_intake.py`. The test fixtures use synthetic identity/authorization, session/CSRF fixtures and SQLite reference persistence. This is reference acceptance, not production operation.
 
 ### Remaining gaps
 
@@ -134,7 +134,7 @@ PR #381 adds the pre-evidence `VentureIntakeBrief` to this same D07 package. It 
 - PortfolioSnapshot is a commercial opportunity/revenue pipeline view, not a subsidiary-company portfolio with company-level KPI, budget variance, capital allocation and scale/pivot/stop monitoring.
 - VentureIntake is an early-stage intake record; conversion/linkage to an evidence-backed OpportunityRecord and orchestration of cross-department evaluation are not yet implemented.
 - Partnership due diligence, competitor intelligence, strategic scorecards and a consolidated holding venture decision report remain incomplete.
-- All persistence and authorization tests are reference-level; production identity, durable production storage, runtime, reviewer UI and live providers remain open.
+- All persistence and authorization tests are reference-level; production identity, durable production storage, runtime, Owner/reviewer UI and live providers remain open.
 
 ## 9. Quality and evaluation
 

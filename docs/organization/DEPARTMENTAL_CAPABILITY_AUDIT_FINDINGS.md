@@ -331,3 +331,10 @@ The earlier initial finding that a dedicated D07 system was not identified is su
 **Still open:** no integrated department-selection/orchestration from venture brief to D01 work packages; no complete holding venture report with confidence per axis and the five target decisions; no full investment cash-flow/unit-economics/sensitivity model; no subsidiary-level portfolio KPI/budget-variance view; no live market/search provider; no production identity/persistence/deployment.
 
 This refresh does not change the Phase 6 gate, the TIA pause, the approved department/headcount baseline, or Owner-reserved decisions.
+
+
+## 23. D07 venture intake API — evidence refresh (2026-11-29)
+
+PR #383 adds optional `/api/v1/strategy/venture-intakes` GET/POST/PATCH routes. The route module is mounted only when both the D07 venture-intake service and authenticated Foundation application are explicitly injected. Reads use Foundation session revalidation; mutations use session-bound CSRF; creator identity is derived from the trusted session. No Owner dashboard/UI or production API composition is included.
+
+GitHub Actions run [46209593075](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46209593075) passed 410 tests, 0 failures/errors/skips, across 67 D01–D09/shared modules. API tests use synthetic sessions, authorization and SQLite reference persistence. This remains reference acceptance, not production deployment.

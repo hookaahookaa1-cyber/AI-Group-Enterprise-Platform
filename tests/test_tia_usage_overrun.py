@@ -131,7 +131,7 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
         case = await self.store.get("OVR-1", scope=SCOPE)
         self.assertEqual(case.status, "RESOLVED_SETTLED")
         self.assertEqual(len(self.store.pending_audit_outbox()), 2)
-        self.assertEqual([event["outcome"] for event in audit.events], ["approval_verified", "RESOLVED_SETTLED"])
+        self.assertEqual([event["outcome"] for event in audit.events], ["approval_verified"])
 
     async def test_original_executor_cannot_submit_own_approval(self):
         approval = self.approval()

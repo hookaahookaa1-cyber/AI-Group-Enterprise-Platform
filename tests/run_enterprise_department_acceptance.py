@@ -67,6 +67,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_strategy_venture_intake",
     "tests.test_strategy_venture_evaluation",
     "tests.test_strategy_venture_evaluation_persistence",
+    "tests.test_strategy_venture_evaluation_report",
     # D08 — Marketing & Communications
     "tests.test_marketing_communications_workflows",
     # D09 — HR & Talent Management

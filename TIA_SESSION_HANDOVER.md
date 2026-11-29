@@ -294,7 +294,7 @@ GitHub Actions run #1223 passed: **554 tests, 0 failures, 0 errors, 0 skipped**.
 
 The layer records and reviews mapping artifacts only. It does not activate catalog packages, create tasks, assign agents, dispatch work, spend funds or make external commitments. No Foundation grants are automatically created.
 
-## 15. Independently permissioned Draft-task creation from approved venture bindings — PR #412 (in progress)
+## 15. Independently permissioned Draft-task creation from approved venture bindings — PR #412 (merged)
 
 Branch: `feat/venture-approved-draft-task-creation-gate`
 
@@ -316,3 +316,16 @@ PR #412 (https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pul
 The next workforce hardening increment is in branch `fix/workforce-assignment-role-boundary`. The Foundation-gated assignee verifier now treats the approved task package's `allowed_role_ids` as the maximum role allowlist. A principal-kind resolver may narrow this set, but cannot introduce a role outside it. Missing/empty task role allowlists, duplicate resolved roles and role escalation fail closed before Foundation eligibility checks or capacity reservation. Human and AI capability records remain separate; exact Foundation scope/active-role verification still precedes capacity reservation; assignment remains a separately permissioned task lifecycle transition (`task.assign`).
 
 This follow-up does not choose an assignee automatically, dispatch work, execute prompts/tools, grant permissions or change production composition. The existing agent capability matcher still requires current verified capability/tool/competency evidence and available concurrency. Production identity, Foundation grants, workforce profile population/evaluation and deployment remain Phase 6 gaps.
+
+
+## 17. Workforce assignment role-boundary hardening — PR #413 (29 Nov 2026)
+
+PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/413
+
+**Status: merged** into `main`. Merge commit: `d69fd61016e39005743281ea3813b2d96c4cb404`.
+
+The Foundation-gated workforce assignment adapter now constrains the resolved role IDs to the exact approved task package `allowed_role_ids`. The resolver may narrow the task's role allowlist according to principal kind, but cannot widen it. Missing/empty task role allowlists, duplicate role IDs and out-of-package roles fail closed before Foundation eligibility verification or capacity reservation. The integrated D01 human/AI test fixture was aligned to the role IDs declared by the approved test task package rather than using unrelated synthetic role IDs.
+
+**Acceptance evidence:** GitHub Actions run #1231 passed: **566 tests, 0 failures, 0 errors, 0 skipped**.
+
+This is assignment eligibility hardening only. It does not auto-select or assign an agent, dispatch work, execute prompts/tools, grant Foundation permissions or activate production composition. Actual assignment still requires the separately configured lifecycle permission (for example `group.task.assign`), an exact-scope active Foundation role, and the relevant human or AI capability/competency/capacity evidence. Production workforce identity, grants, profile population/evaluation and runtime remain Phase 6 acceptance gaps.

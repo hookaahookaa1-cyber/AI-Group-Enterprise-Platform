@@ -145,7 +145,7 @@ class GovernedProviderExecutor:
         occurred_at: datetime, reservation_id: str,
         operation: Callable[[], Awaitable[T]],
         usage_receipt: Callable[[T], ProviderUsageReceipt | Awaitable[ProviderUsageReceipt]],
-        usage_event: Callable[[str, UsageReservation], None | Awaitable[None]] | None = None,
+        usage_event: Callable[[str, UsageReservation, ProviderUsageReceipt | None], None | Awaitable[None]] | None = None,
         settled_at: datetime | None = None,
     ) -> ProviderExecutionReceipt[T]:
         """Reserve, await provider, validate its typed receipt, then settle.
@@ -161,10 +161,10 @@ class GovernedProviderExecutor:
             reserved_cost=reserved_cost, currency=currency, occurred_at=occurred_at,
             reservation_id=reservation_id,
         )
-        async def emit_usage_event(outcome: str, item: UsageReservation) -> None:
+        async def emit_usage_event(outcome: str, item: UsageReservation, receipt: ProviderUsageReceipt | None = None) -> None:
             if usage_event is None:
                 return
-            emitted = usage_event(outcome, item)
+            emitted = usage_event(outcome, item, receipt)
             if inspect.isawaitable(emitted):
                 await emitted
 
@@ -209,7 +209,7 @@ class GovernedProviderExecutor:
                 actual_units=receipt.units, actual_cost=receipt.actual_cost,
                 settled_at=settled_at or datetime.now(timezone.utc),
             )
-            await emit_usage_event("usage_settled", settlement)
+            await emit_usage_event("usage_settled", settlement, receipt)
         except asyncio.CancelledError as exc:
             try:
                 await emit_usage_event("usage_reconciliation_required", reservation)

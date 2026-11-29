@@ -249,9 +249,16 @@ def propose_venture_task_package_binding(
     )
     if work_package is None or preview_item is None or readiness_item is None:
         raise VentureTaskBindingError("Source work package must exist in plan, preview and readiness report")
+    expected_dependency_refs = tuple(
+        f"{plan.plan_id}:{dependency_id}" for dependency_id in work_package.depends_on
+    )
     if (
         preview_item.department_id != work_package.department_id
         or preview_item.scope != plan.scope
+        or preview_item.objective != work_package.purpose
+        or preview_item.deliverable_contracts != work_package.deliverable_contracts
+        or preview_item.evidence_requirements != work_package.evidence_requirements
+        or preview_item.depends_on_proposal_refs != expected_dependency_refs
         or readiness_item.department_id != work_package.department_id
         or readiness_item.status != VentureTaskCatalogReadinessStatus.EXPLICIT_BINDING_REQUIRED
         or task_package_ref not in readiness_item.approved_task_package_refs

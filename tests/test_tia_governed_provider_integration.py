@@ -48,6 +48,13 @@ class FakeAudit:
         self.events.append(event)
 
 
+class FailUsageReservedAudit(FakeAudit):
+    async def record_attempt(self, **event):
+        if event.get("outcome") == "usage_reserved":
+            raise RuntimeError("Foundation usage reservation audit unavailable")
+        await super().record_attempt(**event)
+
+
 class FakeDiscoveryProvider:
     def __init__(self, *, fail=False):
         self.calls = []
@@ -117,7 +124,7 @@ def context(role_id, scope, request_id, capability, input_payload=None):
     return AgentExecutionContext(task, role, frozenset({capability}))
 
 
-def broker_for(registry, *, accepted=True):
+def broker_for(registry, *, accepted=True, usage_audit_sink=None):
     audit = FakeAudit()
     shared_connection = sqlite3.connect(":memory:")
     guard = SQLiteProviderUsageGuard(shared_connection)
@@ -145,7 +152,7 @@ def broker_for(registry, *, accepted=True):
     )
     specs, adapters = build_provider_tool_bindings(
         registry, usage_executor=GovernedProviderExecutor(guard),
-        usage_bindings=bindings, usage_audit_sink=audit,
+        usage_bindings=bindings, usage_audit_sink=(usage_audit_sink or audit),
         reconciliation_case_store=reconciliation_store,
     )
     broker = ToolBroker(
@@ -263,6 +270,47 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertEqual(cases[0].provider_id, "fake-search")
         self.assertEqual(cases[0].usage_reservation_id.startswith("tia-usage-reservation:"), True)
         self.assertEqual(len(provider.calls), 1)
+
+    def test_usage_reserved_audit_failure_is_terminal_non_execution_not_unknown(self):
+        request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
+        provider = FakeDiscoveryProvider()
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
+        broker, audit, store = broker_for(
+            registry, usage_audit_sink=FailUsageReservedAudit(),
+        )
+        service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
+        ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
+        from ai_group_platform.provider_execution import ProviderInvocationNotStarted
+        call = lambda: asyncio.run(service.run_with_provider(
+            request, registry, provider_id="fake-search", contract_version="1.0",
+            broker=broker, context=ctx,
+        ))
+        with self.assertRaises(ProviderInvocationNotStarted):
+            call()
+        self.assertEqual(provider.calls, [])
+        invocation = store.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (ctx.task.task_id,),
+        ).fetchone()
+        self.assertEqual(invocation["status"], "not_executed_before_provider")
+        usage = store.connection.execute(
+            "SELECT reservation_id,status FROM provider_usage_reservations"
+        ).fetchone()
+        self.assertEqual(usage["status"], "RELEASED")
+        outbox = store.connection.execute(
+            "SELECT outcome,provider_request_id FROM provider_usage_audit_outbox"
+        ).fetchall()
+        self.assertEqual(len(outbox), 1)
+        self.assertEqual(outbox[0]["outcome"], "released_before_invocation")
+        self.assertEqual(outbox[0]["provider_request_id"], "not_invoked")
+        with self.assertRaises(ToolReconciliationRequired):
+            call()
+        self.assertEqual(provider.calls, [])
+        self.assertIn(
+            "not_executed_before_provider",
+            [event["outcome"] for event in audit.events],
+        )
 
     def test_usage_overrun_creates_separate_case_after_invocation_is_unknown(self):
         request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))

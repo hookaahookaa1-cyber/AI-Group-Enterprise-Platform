@@ -34,7 +34,7 @@ class FakeToolAdapter:
         self.fail = fail
         self.calls = []
 
-    async def invoke(self, payload, *, scope, correlation_id, idempotency_key):
+    async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
         self.calls.append((dict(payload), scope, correlation_id, idempotency_key))
         if self.fail:
             raise TimeoutError("provider response timed out")

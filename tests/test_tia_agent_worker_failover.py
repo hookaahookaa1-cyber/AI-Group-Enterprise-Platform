@@ -46,7 +46,7 @@ class TIAAgentWorkerFailoverTests(unittest.IsolatedAsyncioTestCase):
             policy_version="v1", primary_worker_id="EMP-PRIMARY",
             allowed_alternate_worker_ids=("EMP-ALTERNATE",),
             allowed_role_ids=("tia.agent.discovery",), max_same_worker_retries=1,
-            max_failovers=1,
+            max_failovers=1, retry_backoff_seconds=(0,),
         )
         task = AgentTaskEnvelope(
             task_id="TASK-EXPIRED-FAILOVER", role_id="tia.agent.discovery", scope=scope,
@@ -96,7 +96,7 @@ class TIAAgentWorkerFailoverTests(unittest.IsolatedAsyncioTestCase):
             allowed_alternate_worker_ids=("EMP-ALTERNATE",),
             allowed_role_ids=("tia.agent.discovery",),
             max_same_worker_retries=1,
-            max_failovers=1,
+            max_failovers=1, retry_backoff_seconds=(0,),
         )
         task = AgentTaskEnvelope(
             task_id="TASK-FAILOVER", role_id="tia.agent.discovery", scope=scope,

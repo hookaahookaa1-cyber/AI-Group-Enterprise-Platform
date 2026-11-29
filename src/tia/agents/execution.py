@@ -63,6 +63,8 @@ class AgentExecutionService:
     ) -> AgentTaskResult:
         role = self.catalog.get_role(task.role_id)
         if worker_id is None:
+            if task.execution_policy is not None:
+                raise AgentExecutionDenied("Policy-bound tasks require the exact claimed worker identity")
             granted = await authorizer.authorize(task, role)
         else:
             if task.execution_policy is None:

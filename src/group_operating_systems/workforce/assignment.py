@@ -82,8 +82,19 @@ class FoundationGatedWorkforceAssigneeVerifier:
             raise WorkforceAssigneeRoutingError("Assignee has no trusted Foundation workforce mapping")
         if not isinstance(role_ids, tuple) or not role_ids or any(
             not isinstance(role_id, str) or not role_id.strip() for role_id in role_ids
-        ):
+        ) or len(set(role_ids)) != len(role_ids):
             raise WorkforceAssigneeRoutingError("Assignee has no explicit allowed Foundation role mapping")
+        # The task package is the authority for which roles may perform this task.
+        # A workforce resolver may narrow that set for a principal kind, never widen it.
+        task_allowed_roles = getattr(getattr(package, "task", None), "allowed_role_ids", None)
+        if (
+            not isinstance(task_allowed_roles, tuple)
+            or not task_allowed_roles
+            or not set(role_ids).issubset(set(task_allowed_roles))
+        ):
+            raise WorkforceAssigneeRoutingError(
+                "Resolved workforce roles exceed or do not match the approved task role allowlist"
+            )
         if not self.foundation_verifier.has_active_assignment(
             employee_id, scope=scope, allowed_role_ids=role_ids,
         ):

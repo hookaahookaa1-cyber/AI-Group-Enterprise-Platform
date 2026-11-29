@@ -20,7 +20,7 @@ from tia.agents.usage_overrun import (
 SCOPE = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
 TOOL_REF = "tia.provider.discovery:SEARCH-1@1.0|input-v1|output-v1"
 IDEM = "task-1:attempt-1"
-PAYLOAD = "sha256:payload"
+PAYLOAD = "a" * 64
 
 
 class Authorizer:
@@ -35,6 +35,16 @@ class ApprovalVerifier:
         if approval_ref != self.approval.approval_ref:
             raise PermissionError("approval reference mismatch")
         return self.approval
+
+
+class FoundationRevalidator:
+    def revalidate(self, approval, case):
+        return (
+            approval.artifact_id == approval.approval_ref
+            and approval.case_id == case.case_id
+            and approval.reservation_id == case.reservation_id
+            and approval.receipt_digest == case.evidence_digest
+        )
 
 
 class Audit:
@@ -78,6 +88,7 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
             )
         self.store = SQLiteTIAReconciliationStore(
             self.connection, invocation_ledger=self.ledger, usage_guard=self.guard,
+            foundation_approval_revalidator=FoundationRevalidator(),
         )
         self.case = ProviderUsageOverrunCase(
             case_id="OVR-1", scope=SCOPE, task_id="TASK-1",
@@ -89,7 +100,7 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
             reserved_units=1, reserved_cost=Decimal("0.10"),
             actual_units=3, actual_cost=Decimal("0.75"), currency="USD",
             provider_request_id="request-1", provider_receipt_ref="receipt-1",
-            evidence_digest="sha256:receipt",
+            evidence_digest="c" * 64,
         )
         self.store.create_open(self.case)
 
@@ -104,7 +115,15 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
             service_id="company-search", approved_units=units,
             approved_cost=Decimal(cost), currency="USD",
             expires_at=expires or datetime.now(timezone.utc) + timedelta(minutes=5),
-            evidence_digest="sha256:owner-approval",
+            evidence_digest="d" * 64,
+            artifact_id="OWNER-APPROVAL-1", approval_request_id="APR-OVR-1",
+            case_id="OVR-1", group_id=SCOPE.group_id, company_id=SCOPE.company_id,
+            task_id="TASK-1", executor_role_id="tia.agent.discovery",
+            provider_contract_version="1.0", tool_id="tia.provider.discovery:SEARCH-1@1.0",
+            tool_contract_version="1.0", idempotency_key=IDEM, payload_digest=PAYLOAD,
+            receipt_digest="c" * 64, reserved_units=1, reserved_cost=Decimal("0.10"),
+            actual_units=3, actual_cost=Decimal("0.75"),
+            approved_max_units=units, approved_max_cost=Decimal(cost),
         )
 
     async def test_owner_approval_settles_overrun_atomically(self):

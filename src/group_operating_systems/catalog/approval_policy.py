@@ -100,16 +100,17 @@ class CatalogApprovalCase:
         if self.status == CatalogApprovalStatus.WITHDRAWN:
             if not self.withdrawn_by_principal_id or not self.withdrawal_reason.strip():
                 raise CatalogApprovalError("Withdrawn cases require an actor and reason")
-        principals = [
-            self.preparer_principal_id,
-            self.reviewer_principal_id,
-            self.ceo_principal_id,
-            self.department_director_principal_id,
-        ]
-        present = [principal for principal in principals if principal is not None]
-        if len(present) != len(set(present)):
+        if self.reviewer_principal_id == self.preparer_principal_id:
+            raise CatalogApprovalError("The independent reviewer must be distinct from the preparer")
+        if self.ceo_principal_id is not None and self.ceo_principal_id in {
+            self.preparer_principal_id, self.reviewer_principal_id,
+        }:
+            raise CatalogApprovalError("The CEO must be distinct from the preparer and independent reviewer")
+        if self.department_director_principal_id is not None and self.department_director_principal_id in {
+            self.reviewer_principal_id, self.ceo_principal_id,
+        }:
             raise CatalogApprovalError(
-                "Preparer, independent reviewer, CEO and Department Director must be distinct principals"
+                "The Department Director must be distinct from the independent reviewer and CEO"
             )
 
 
@@ -219,10 +220,10 @@ def record_department_director_catalog_approval(
         raise CatalogApprovalError("Department Director decision timestamp is required")
     if not approved and (not isinstance(reason, str) or not reason.strip()):
         raise CatalogApprovalError("Department Director rejection requires a reason")
-    if director in {
-        case.preparer_principal_id, case.reviewer_principal_id, case.ceo_principal_id,
-    }:
-        raise CatalogApprovalError("Department Director must be a distinct active principal")
+    if director in {case.reviewer_principal_id, case.ceo_principal_id}:
+        raise CatalogApprovalError(
+            "Department Director must be distinct from the independent reviewer and CEO"
+        )
     if not approved:
         return replace(
             case, status=CatalogApprovalStatus.REJECTED,

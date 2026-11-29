@@ -24,12 +24,12 @@ Changing an agent's display name, persona, language, or voice does not change it
 
 The Owner approves the following internal approval policy:
 
-1. The relevant Department Director owns and prepares the department task definition/capability package, including task contract, required competencies, evidence, prompt, tools, evaluation suite, acceptance criteria, and version history.
+1. The relevant Department Director is the accountable owner of the department task definition/capability package. The Director may prepare it directly or delegate drafting to a department specialist/agent. The package must include the task contract, required competencies, evidence, prompt, tools, evaluation suite, acceptance criteria, and version history.
 2. A reviewer distinct from the preparer performs the required independent quality, security, scope, and policy review. The reviewer may be another designated AI agent; it must not be the same principal as the preparer.
 3. The active AI Group CEO and the relevant Department Director provide the required joint internal approval before the package can be marked Approved and released for governed internal use.
 4. The approval record must bind the exact package ID/version, scope, review evidence, both approver principal IDs, decision, timestamp, and audit correlation.
 5. A missing approver, missing review, stale role assignment, missing permission, or incomplete evidence causes fail-closed rejection. No implied, silent, or model-generated approval is accepted.
-6. The CEO and Department Director are distinct agent principals for this control. If one agent temporarily holds both roles, it cannot satisfy both approvals; the approval must be escalated to a separately authorized approver and must not self-approve.
+6. The CEO and Department Director are distinct agent principals for this control. The preparer may be the Department Director because the Director is accountable for the package, but the independent reviewer and CEO must be distinct from the preparer. The Department Director must also be distinct from the reviewer and CEO. If one agent temporarily holds both CEO and Department Director roles, it cannot satisfy both approvals; the approval must be escalated to a separately authorized approver and must not self-approve.
 7. This policy is for internal catalog/task-definition governance. It does not authorize task dispatch, external communication, spending, procurement, legal representation, contract signature, company formation, or production launch.
 
 ## 3. Owner-reserved decisions
@@ -50,7 +50,7 @@ This decision defines the approval policy, not an automatic permission grant.
 
 - Implement the approval workflow using stable principal IDs, active role assignments, exact scope, versioned artifacts, and Foundation permission checks.
 - CEO and Department Director permissions must be composition-configured and explicitly granted through Foundation. Do not hardcode display names, role labels, or agent IDs into authorization logic.
-- The CEO approval and Department Director approval must be separate recorded acts; neither can be inferred from the other.
+- The CEO approval and Department Director approval must be separate recorded acts; neither can be inferred from the other. The Director may also be the preparer, but cannot be the independent reviewer.
 - Independent review remains a separate control from joint approval.
 - Preserve audit history and immutable approval evidence.
 - Do not automatically seed or grant new Foundation permissions at startup.
@@ -72,6 +72,7 @@ Before enabling catalog approval in a deployed environment, prove that:
 - The reviewer is distinct from the preparer.
 - CEO and Department Director approvals are both required and bound to the same exact package version and scope.
 - One agent identity cannot satisfy both approver roles when roles overlap.
+- The Department Director may prepare the package but cannot act as its independent reviewer.
 - Revoked, inactive, stale, or out-of-scope assignments fail closed.
 - Missing Foundation grants or approval evidence fail closed.
 - Every approval and rejection is auditable and immutable.

@@ -14,7 +14,7 @@ from group_operating_systems.catalog.approval_policy import (
 
 class SQLiteCatalogApprovalRepositoryTests(unittest.TestCase):
     def setUp(self):
-        self.connection = sqlite3.connect(":memory:", isolation_level=None)
+        self.connection = sqlite3.connect(":memory:")
         self.repository = SQLiteCatalogApprovalRepository(self.connection)
         self.case = CatalogApprovalCase(
             case_id="CAP-PERSIST-001",

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Protocol
+import hashlib
 
 from group_foundation.models import Scope
 
@@ -100,6 +101,126 @@ class VerifiedOwnerFinancialApproval:
     currency: str
     expires_at: datetime
     evidence_digest: str
+    artifact_id: str = ""
+    approval_request_id: str = ""
+    case_id: str = ""
+    group_id: str = ""
+    company_id: str = ""
+    task_id: str = ""
+    executor_role_id: str = ""
+    provider_contract_version: str = ""
+    tool_id: str = ""
+    tool_contract_version: str = ""
+    idempotency_key: str = ""
+    payload_digest: str = ""
+    receipt_digest: str = ""
+    reserved_units: int = 0
+    reserved_cost: Decimal = Decimal("0")
+    actual_units: int = 0
+    actual_cost: Decimal = Decimal("0")
+    approved_max_units: int = 0
+    approved_max_cost: Decimal = Decimal("0")
+
+
+class FoundationOwnerFinancialApprovalVerifier:
+    """Bridge the immutable Foundation artifact into TIA's typed approval proof.
+
+    The Foundation repository is re-read both before TIA resolution and again
+    from the SQLite transaction port immediately before terminal settlement.
+    """
+
+    def __init__(self, *, foundation_repository, foundation_verifier, owner_id: str):
+        if not owner_id.strip():
+            raise ValueError("configured Foundation Owner ID is required")
+        self.repository = foundation_repository
+        self.foundation_verifier = foundation_verifier
+        self.owner_id = owner_id
+
+    @staticmethod
+    def _case_binding(case: ProviderUsageOverrunCase) -> dict[str, object]:
+        return {
+            "group_id": case.scope.group_id,
+            "company_id": case.scope.company_id,
+            "business_id": case.scope.business_id,
+            "case_id": case.case_id,
+            "reservation_id": case.reservation_id,
+            "task_id": case.task_id,
+            "executor_role_id": case.executor_role_id,
+            "provider_id": case.provider_id,
+            "provider_contract_version": case.provider_contract_version,
+            "service_id": case.service_id,
+            "tool_id": case.tool_id,
+            "tool_contract_version": case.provider_contract_version,
+            "idempotency_key": case.invocation_idempotency_key,
+            "payload_digest": case.payload_digest,
+            "receipt_digest": case.evidence_digest,
+            "reserved_units": case.reserved_units,
+            "reserved_cost": format(case.reserved_cost, "f"),
+            "actual_units": case.actual_units,
+            "actual_cost": format(case.actual_cost, "f"),
+        }
+
+    def _artifact(self, approval_ref: str, case: ProviderUsageOverrunCase):
+        artifact = self.repository.provider_usage_overrun_approvals.get(approval_ref)
+        if artifact is None:
+            raise PermissionError("Foundation usage-overrun approval artifact does not exist")
+        try:
+            artifact.assert_exact_binding(self._case_binding(case))
+        except Exception as exc:
+            raise PermissionError("Foundation approval does not bind this exact TIA overrun") from exc
+        return artifact
+
+    @staticmethod
+    def _proof_digest(artifact) -> str:
+        fields = tuple(
+            (name, getattr(artifact, name).value if hasattr(getattr(artifact, name), "value")
+             else getattr(artifact, name))
+            for name in artifact.__dataclass_fields__
+        )
+        return hashlib.sha256(repr(fields).encode("utf-8")).hexdigest()
+
+    def _proof(self, artifact) -> VerifiedOwnerFinancialApproval:
+        return VerifiedOwnerFinancialApproval(
+            approval_ref=artifact.artifact_id,
+            authority="OWNER", owner_subject_id=self.owner_id,
+            business_id=artifact.business_id, reservation_id=artifact.reservation_id,
+            provider_id=artifact.provider_id, service_id=artifact.service_id,
+            approved_units=artifact.approved_max_units,
+            approved_cost=Decimal(artifact.approved_max_cost), currency=artifact.currency,
+            expires_at=datetime.fromisoformat(artifact.expires_at),
+            evidence_digest=self._proof_digest(artifact),
+            artifact_id=artifact.artifact_id, approval_request_id=artifact.approval_request_id,
+            case_id=artifact.case_id, group_id=artifact.group_id, company_id=artifact.company_id,
+            task_id=artifact.task_id, executor_role_id=artifact.executor_role_id,
+            provider_contract_version=artifact.provider_contract_version,
+            tool_id=artifact.tool_id, tool_contract_version=artifact.tool_contract_version,
+            idempotency_key=artifact.idempotency_key, payload_digest=artifact.payload_digest,
+            receipt_digest=artifact.receipt_digest,
+            reserved_units=artifact.reserved_units, reserved_cost=Decimal(artifact.reserved_cost),
+            actual_units=artifact.actual_units, actual_cost=Decimal(artifact.actual_cost),
+            approved_max_units=artifact.approved_max_units,
+            approved_max_cost=Decimal(artifact.approved_max_cost),
+        )
+
+    async def verify(self, *, approval_ref: str, case: ProviderUsageOverrunCase):
+        artifact = self._artifact(approval_ref, case)
+        if self.foundation_verifier.verify(approval_ref, expected=artifact) is not True:
+            raise PermissionError("Foundation did not confirm a live Owner-approved exact-case artifact")
+        return self._proof(artifact)
+
+    def revalidate(self, approval: VerifiedOwnerFinancialApproval, case: ProviderUsageOverrunCase) -> bool:
+        try:
+            if approval.artifact_id != approval.approval_ref:
+                return False
+            artifact = self._artifact(approval.artifact_id, case)
+            current_proof = self._proof(artifact)
+            if current_proof != approval:
+                return False
+            return self.foundation_verifier.verify(
+                approval.artifact_id, expected=artifact,
+            ) is True
+        except Exception:
+            return False
 
 
 class ProviderUsageOverrunRepository(Protocol):
@@ -183,6 +304,24 @@ class TIAProviderUsageOverrunService:
             or not isinstance(approval.expires_at, datetime)
             or approval.expires_at.tzinfo is None
             or approval.expires_at.astimezone(timezone.utc) <= datetime.now(timezone.utc)
+            or approval.artifact_id != approval_ref
+            or approval.case_id != case.case_id
+            or approval.group_id != case.scope.group_id
+            or approval.company_id != case.scope.company_id
+            or approval.task_id != case.task_id
+            or approval.executor_role_id != case.executor_role_id
+            or approval.provider_contract_version != case.provider_contract_version
+            or approval.tool_id != case.tool_id
+            or approval.tool_contract_version != case.provider_contract_version
+            or approval.idempotency_key != case.invocation_idempotency_key
+            or approval.payload_digest != case.payload_digest
+            or approval.receipt_digest != case.evidence_digest
+            or approval.reserved_units != case.reserved_units
+            or Decimal(str(approval.reserved_cost)) != case.reserved_cost
+            or approval.actual_units != case.actual_units
+            or Decimal(str(approval.actual_cost)) != case.actual_cost
+            or approval.approved_max_units != approval.approved_units
+            or Decimal(str(approval.approved_max_cost)) != approved_cost
         ):
             raise UsageOverrunDenied("Owner approval does not cover this exact live overrun")
         await self.audit_sink.record(

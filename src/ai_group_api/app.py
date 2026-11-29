@@ -47,6 +47,7 @@ def create_app(
     cloud_run_workload_exchange_service=None,
     venture_intake_service=None,
     venture_evaluation_service=None,
+    venture_evaluation_report_service=None,
 ) -> FastAPI:
     """Create an API app with injected platform health; no provider is activated."""
     registry = health_registry if health_registry is not None else HealthRegistry()
@@ -126,6 +127,14 @@ def create_app(
         register_venture_evaluation_routes(
             app, intake_service=venture_intake_service,
             evaluation_service=venture_evaluation_service,
+        )
+    if venture_evaluation_report_service is not None:
+        from .venture_evaluation_report import register_venture_report_routes
+        if foundation_application is None or venture_evaluation_service is None:
+            raise ValueError("Venture report routes require Foundation and venture evaluation services")
+        register_venture_report_routes(
+            app, evaluation_service=venture_evaluation_service,
+            report_service=venture_evaluation_report_service,
         )
     return app
 

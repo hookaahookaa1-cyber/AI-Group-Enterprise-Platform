@@ -351,6 +351,23 @@ class _ProviderUsageAdapter:
             operation=lambda: operation(usage_key),
             usage_receipt=lambda response: response.usage_receipt,
             usage_event=audit_usage,
+            reservation_audit_event=lambda reservation_id: {
+                "event_id": f"provider-usage-reserved:{reservation_id}",
+                "group_id": scope.group_id,
+                "company_id": scope.company_id,
+                "business_id": scope.business_id,
+                "actor_id": actor_id,
+                "task_id": task_id,
+                "correlation_id": correlation_id,
+                "provider_id": self.registration.provider_id,
+                "service_id": binding.service_id,
+                "tool_id": self.spec.tool_id,
+                "idempotency_key": usage_key,
+                "payload_digest": hashlib.sha256(
+                    f"{task_id}|{self.spec.tool_id}|{usage_key}".encode()
+                ).hexdigest(),
+                "currency": binding.currency,
+            },
             pre_invocation_release_audit_event=lambda reservation: {
                 "event_id": f"provider-usage-not-invoked:{reservation.reservation_id}",
                 "group_id": scope.group_id,

@@ -14,6 +14,10 @@ from .venture_evaluation import (
     VentureWorkPackage, IndependentReviewGate, VentureEvaluationPlan,
     build_venture_evaluation_plan,
 )
+from .venture_intake_governance import (
+    VENTURE_INTAKE_CREATE_PERMISSION, VENTURE_INTAKE_CREATOR_ROLES,
+    provision_venture_intake_creator_permissions,
+)
 from .venture_evaluation_report import (
     ClaimClassification, VentureRecommendation, VentureEvaluationClaim,
     VentureReportSection, VentureEvaluationReport, VentureReportError,
@@ -34,6 +38,8 @@ __all__=[
     "VentureWorkPackage","IndependentReviewGate","VentureEvaluationPlan",
     "build_venture_evaluation_plan","SQLiteVentureEvaluationPlanRepository",
     "VentureEvaluationApplicationService","VentureEvaluationConflict","VentureEvaluationNotFound",
+    "VENTURE_INTAKE_CREATE_PERMISSION","VENTURE_INTAKE_CREATOR_ROLES",
+    "provision_venture_intake_creator_permissions",
     "ClaimClassification","VentureRecommendation","VentureEvaluationClaim",
     "VentureReportSection","VentureEvaluationReport","VentureReportError",
     "REQUIRED_REPORT_SECTIONS","build_venture_evaluation_report",

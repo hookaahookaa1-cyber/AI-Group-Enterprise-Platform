@@ -193,7 +193,9 @@ class SQLiteTIAReconciliationStore:
                ORDER BY case_id""",
             (scope.group_id, scope.company_id, scope.business_id),
         ).fetchall()
-        return tuple(self._case_from_row(row) for row in rows)
+        standard = tuple(self._case_from_row(row) for row in rows)
+        overruns = await self._overrun_store.list_open(scope=scope)
+        return standard + overruns
 
     def _resolve(
         self, case: ReconciliationCase, evidence: VerifiedEvidence, *,

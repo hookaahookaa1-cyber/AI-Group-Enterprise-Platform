@@ -271,3 +271,18 @@ D06 is complete when the accounting scope and legal entity/jurisdiction assumpti
 - Which currency/currencies and tax periods are relevant to the initial operating scope?
 - Will a third-party accounting system be the statutory system of record, with AI Group providing analysis/control integration?
 - Which tax and FX sources are authoritative and may be accessed under their terms?
+
+
+## 14. Venture financial scenario model — reference increment (2026-11-29)
+
+PR #385 adds `src/group_operating_systems/finance/venture_financial_model.py`, a deterministic D06 calculation engine that consumes explicit, user-supplied Decimal inputs and produces conservative/base/upside projections.
+
+- Period inputs: units sold, price/unit, variable cost/unit, fixed operating cost, acquisition cost, capex and working-capital change.
+- Outputs: revenue, variable cost, contribution, contribution margin, contribution/unit, acquisition cost/unit, operating cash flow and cumulative cash flow.
+- Decision metrics: operating break-even units, maximum cumulative funding need, payback period and undiscounted project ROI ratio.
+- Sensitivity: user-specified price, volume, variable-cost and fixed-cost shocks against the base scenario.
+- Traceability: explicit assumptions and evidence references are preserved; missing evidence is flagged instead of silently assumed.
+
+**Acceptance:** GitHub Actions run [46209952335](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46209952335) passed 417 tests, 0 failures/errors/skips, across 68 D01–D09/shared modules, including `tests/test_venture_financial_model.py`.
+
+**Limits:** this is a pure reference calculator, not a persisted or authorized Finance workflow. It does not fetch market data, infer FX, calculate tax/VAT/customs, financing, interest, inflation or discount rates, or execute payments. It is not yet linked to D07 BusinessCase approval/review, and its ROI is not an investment recommendation. Legal entity/jurisdiction and professional review remain required before statutory use.

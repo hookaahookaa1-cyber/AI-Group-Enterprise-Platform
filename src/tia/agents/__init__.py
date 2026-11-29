@@ -30,6 +30,7 @@ from .reconciliation import (
     ReconciliationEvidenceRejected, ReconciliationPartialFailure,
     ReconciliationStatus, TIAReconciliationService, VerifiedEvidence,
 )
+from .sqlite_reconciliation import ReconciliationStoreConflict, SQLiteTIAReconciliationStore
 from .tool_broker import (
     ToolAccessDenied, ToolAdapter, ToolApprovalVerifier, ToolAuditSink,
     ToolBroker, ToolBrokerError, ToolCallResult, ToolEffect, ToolRegistry, ToolSpec,
@@ -48,6 +49,7 @@ __all__ = [
     "ToolAccessDenied", "ToolAdapter", "ToolApprovalVerifier", "ToolAuditSink",
     "ToolBroker", "ToolBrokerError", "ToolCallResult", "ToolEffect", "ToolRegistry", "ToolSpec",
     "FoundationRegistryToolAuditSink",
+    "ReconciliationStoreConflict", "SQLiteTIAReconciliationStore",
     "CoordinatedResolution", "NoExecutionEvidence", "ProviderResultEvidence",
     "ReconciliationAction", "ReconciliationCase", "ReconciliationDenied",
     "ReconciliationEvidenceRejected", "ReconciliationPartialFailure",

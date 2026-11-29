@@ -8,4 +8,6 @@ from .url_policy import UnsafeWebsiteURLError, WebsiteFetchLimits, validate_publ
 __all__ = [
     "ExtractedWebsiteFact", "WebsiteInspectionResult", "WebsiteInspectionAdapter",
     "WebsiteInspectionService", "WebsiteInspectionError",
+    "UnsafeWebsiteURLError", "WebsiteFetchLimits",
+    "validate_public_website_url", "validate_redirect_chain",
 ]

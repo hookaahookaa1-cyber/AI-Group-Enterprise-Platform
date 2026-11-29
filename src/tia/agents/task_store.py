@@ -588,6 +588,12 @@ class SQLiteAgentTaskStore:
                 raise AgentTaskLeaseError("candidate is not a different approved alternate worker")
             if candidate.role_id != task.role_id:
                 raise AgentTaskLeaseError("alternate worker must execute the task's immutable role")
+            prior_attempt = self.db.execute(
+                "SELECT 1 FROM tia_agent_task_attempts WHERE task_id=? AND worker_id=? LIMIT 1",
+                (task_id, candidate.worker_id),
+            ).fetchone()
+            if prior_attempt is not None:
+                raise AgentTaskLeaseError("an alternate worker that already attempted this task cannot be selected again")
             if policy.effect_class == AgentEffectClass.EXTERNAL_NON_IDEMPOTENT:
                 raise AgentTaskLeaseError("non-idempotent external-effect tasks require reconciliation, not automatic failover")
             decision = evaluate_worker_candidate(

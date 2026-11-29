@@ -143,6 +143,8 @@ class ToolAuditSink(Protocol):
         approval_ref: str | None,
         payload_digest: str,
         outcome: str,
+        attempt_id: str | None = None,
+        fencing_generation: int | None = None,
     ) -> None:
         """Persist a payload-free audit event before/after a side effect."""
         ...
@@ -256,6 +258,8 @@ class ToolBroker:
                 approval_ref=approval_ref,
                 payload_digest=payload_digest,
                 outcome="started",
+                attempt_id=context.attempt_id,
+                fencing_generation=context.fencing_generation,
             )
 
         try:
@@ -306,6 +310,8 @@ class ToolBroker:
                     approval_ref=approval_ref,
                     payload_digest=payload_digest,
                     outcome="outcome_unknown",
+                    attempt_id=context.attempt_id,
+                    fencing_generation=context.fencing_generation,
                 )
             raise
 
@@ -320,6 +326,8 @@ class ToolBroker:
                     approval_ref=approval_ref,
                     payload_digest=payload_digest,
                     outcome="completed",
+                    attempt_id=context.attempt_id,
+                    fencing_generation=context.fencing_generation,
                 )
             except Exception as exc:
                 raise ToolBrokerError(

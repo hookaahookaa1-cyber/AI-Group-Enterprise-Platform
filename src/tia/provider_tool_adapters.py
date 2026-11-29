@@ -223,17 +223,16 @@ class _ProviderUsageAdapter:
                 outcome=outcome,
             )
 
-        try:
-            return await self.usage_executor.execute_async(
-                policy_id=binding.policy_id, business_id=scope.business_id,
-                provider_id=self.registration.provider_id, service_id=binding.service_id,
-                idempotency_key=usage_key, units=binding.reserved_units,
-                reserved_cost=binding.reserved_cost, currency=binding.currency,
-                occurred_at=datetime.now(timezone.utc), reservation_id=reservation_id,
-                operation=lambda: operation(usage_key),
-                usage_receipt=lambda response: response.usage_receipt,
-                usage_event=audit_usage,
-            )
+        return await self.usage_executor.execute_async(
+            policy_id=binding.policy_id, business_id=scope.business_id,
+            provider_id=self.registration.provider_id, service_id=binding.service_id,
+            idempotency_key=usage_key, units=binding.reserved_units,
+            reserved_cost=binding.reserved_cost, currency=binding.currency,
+            occurred_at=datetime.now(timezone.utc), reservation_id=reservation_id,
+            operation=lambda: operation(usage_key),
+            usage_receipt=lambda response: response.usage_receipt,
+            usage_event=audit_usage,
+        )
 
 
 class _DiscoveryToolAdapter(_ProviderUsageAdapter):

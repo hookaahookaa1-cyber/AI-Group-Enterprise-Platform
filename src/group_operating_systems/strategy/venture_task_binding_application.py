@@ -428,6 +428,16 @@ class VentureTaskPackageBindingApplicationService:
     ) -> tuple[VentureTaskPackageBindingProposal, ...]:
         plan = self._plan(plan_id)
         self._authorize(context, "read", plan.scope)
+        with self.foundation.repository.transaction():
+            self.foundation.repository.append_audit(AuditEvent(
+                event_id="audit:venture-task-binding:list:" + uuid4().hex,
+                actor_id=context.principal.employee_id,
+                action="venture.task_binding.list",
+                resource_type="venture_evaluation_plan",
+                resource_id=plan_id,
+                scope_key=self._scope_key(plan.scope),
+                outcome="read",
+            ))
         return self.repository.list_for_plan(plan_id)
 
     @staticmethod

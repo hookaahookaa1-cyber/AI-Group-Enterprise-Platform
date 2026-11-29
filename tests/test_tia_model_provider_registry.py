@@ -1,8 +1,11 @@
 import asyncio
 import unittest
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+import sqlite3
 
 from group_foundation.models import Scope
+from ai_group_platform.usage import ProviderUsagePolicy, SQLiteProviderUsageGuard, UsageReservationStatus
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionContext
@@ -11,6 +14,7 @@ from tia.agents.model_provider_registry import (
     ModelAdapterRegistryError,
     ModelProviderAdapterRegistry,
     RoutedLLMRoleExecutor,
+    ModelUsageReservationBinding,
 )
 from tia.agents.model_routing import (
     ConfiguredModelRouter,
@@ -23,20 +27,31 @@ from tia.agents.model_routing import (
 from tia.agents.model_runtime import (
     AgentPromptSpec,
     ModelResponse,
+    ModelUsageReceipt,
     PromptRegistry,
     ValidatedAgentOutput,
 )
 
 
 class FakeAdapter:
-    def __init__(self, provider_id, model_id, *, response_provider=None):
+    def __init__(self, provider_id, model_id, *, response_provider=None, include_receipt=False, cost="0.01"):
         self.provider_id = provider_id
         self.model_id = model_id
         self.response_provider = response_provider or provider_id
+        self.include_receipt = include_receipt
+        self.cost = cost
         self.calls = 0
 
     async def generate(self, request):
         self.calls += 1
+        receipt = ModelUsageReceipt(
+            provider_id=self.response_provider, model_id=self.model_id,
+            provider_request_id="request-" + str(self.calls),
+            input_tokens=10, output_tokens=5,
+            actual_cost=Decimal(self.cost), currency="USD",
+            receipt_reference="receipt-" + str(self.calls),
+            issued_at=datetime.now(timezone.utc),
+        ) if self.include_receipt else None
         return ModelResponse(
             provider_id=self.response_provider,
             model_id=self.model_id,
@@ -46,6 +61,7 @@ class FakeAdapter:
             output_tokens=5,
             latency_ms=20,
             usage_metadata={"request_id": "opaque"},
+            usage_receipt=receipt,
         )
 
 
@@ -154,6 +170,102 @@ class RoutedProviderRegistryTests(unittest.TestCase):
         ))
         with self.assertRaisesRegex(ModelAdapterRegistryError, "identity"):
             asyncio.run(self._executor(self.router, registry).run(self.context))
+
+    def test_governed_execution_reserves_before_call_and_settles_typed_receipt(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            now = datetime.now(timezone.utc)
+            guard = SQLiteProviderUsageGuard(db)
+            guard.add_policy(ProviderUsagePolicy(
+                policy_id="POLICY-A", business_id="BUSINESS-TIA",
+                provider_id="provider-a", service_id="model-inference",
+                window_start=now - timedelta(minutes=1),
+                window_end=now + timedelta(minutes=5),
+                unit_limit=100, spend_limit=Decimal("1.00"),
+            ))
+            adapter = FakeAdapter("provider-a", "model-a", include_receipt=True, cost="0.01")
+            registry = ModelProviderAdapterRegistry((
+                ModelAdapterRegistration("provider-a", "1.0.0", adapter, ("model-a",), readiness_check=lambda: True),
+            ))
+            executor = RoutedLLMRoleExecutor(
+                router=self.router, registry=registry, validator=Validator(), prompts=self.prompts,
+                usage_guard=guard,
+                usage_bindings={"target-a": ModelUsageReservationBinding(
+                    "POLICY-A", "model-inference", 20, Decimal("0.10"), "USD",
+                )},
+            )
+            result = asyncio.run(executor.run(self.context))
+            self.assertEqual(adapter.calls, 1)
+            self.assertEqual(result.usage_metadata["provider_id"], "provider-a")
+            rows = db.execute("SELECT status,actual_units,actual_cost FROM provider_usage_reservations").fetchall()
+            self.assertEqual(rows, [("SETTLED", 15, "0.01")])
+        finally:
+            db.close()
+
+    def test_governed_execution_requires_typed_receipt_and_retains_reservation(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            now = datetime.now(timezone.utc)
+            guard = SQLiteProviderUsageGuard(db)
+            guard.add_policy(ProviderUsagePolicy(
+                policy_id="POLICY-A", business_id="BUSINESS-TIA",
+                provider_id="provider-a", service_id="model-inference",
+                window_start=now - timedelta(minutes=1),
+                window_end=now + timedelta(minutes=5),
+                unit_limit=100, spend_limit=Decimal("1.00"),
+            ))
+            adapter = FakeAdapter("provider-a", "model-a", include_receipt=False)
+            registry = ModelProviderAdapterRegistry((
+                ModelAdapterRegistration("provider-a", "1.0.0", adapter, ("model-a",), readiness_check=lambda: True),
+            ))
+            executor = RoutedLLMRoleExecutor(
+                router=self.router, registry=registry, validator=Validator(), prompts=self.prompts,
+                usage_guard=guard,
+                usage_bindings={"target-a": ModelUsageReservationBinding(
+                    "POLICY-A", "model-inference", 20, Decimal("0.10"), "USD",
+                )},
+            )
+            from ai_group_platform.provider_execution import ProviderAccountingFailed
+            with self.assertRaises(ProviderAccountingFailed):
+                asyncio.run(executor.run(self.context))
+            row = db.execute("SELECT status FROM provider_usage_reservations").fetchone()
+            self.assertEqual(row[0], UsageReservationStatus.RESERVED.value)
+        finally:
+            db.close()
+
+    def test_paid_route_requires_live_foundation_policy_approval_before_selection(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            now = datetime.now(timezone.utc)
+            guard = SQLiteProviderUsageGuard(db, approval_verifier=lambda policy: False)
+            guard.add_policy(ProviderUsagePolicy(
+                policy_id="POLICY-PAID", business_id="BUSINESS-TIA",
+                provider_id="provider-paid", service_id="model-inference",
+                window_start=now - timedelta(minutes=1),
+                window_end=now + timedelta(minutes=5),
+                unit_limit=100, spend_limit=Decimal("1.00"),
+                paid_usage_approved=True, approval_reference="APR-REVOKED",
+            ))
+            paid_adapter = FakeAdapter("provider-paid", "model-paid", include_receipt=True)
+            registry = ModelProviderAdapterRegistry((
+                ModelAdapterRegistration("provider-paid", "1.0.0", paid_adapter, ("model-paid",), readiness_check=lambda: True),
+            ))
+            paid_router = ConfiguredModelRouter(
+                targets=self.targets,
+                routes=(ModelRoute("tia.agent.discovery", "target-paid"),),
+            )
+            executor = RoutedLLMRoleExecutor(
+                router=paid_router, registry=registry, validator=Validator(), prompts=self.prompts,
+                usage_guard=guard,
+                usage_bindings={"target-paid": ModelUsageReservationBinding(
+                    "POLICY-PAID", "model-inference", 20, Decimal("0.10"), "USD",
+                )},
+            )
+            with self.assertRaises(NoEligibleModel):
+                asyncio.run(executor.run(self.context))
+            self.assertEqual(paid_adapter.calls, 0)
+        finally:
+            db.close()
 
     def test_paid_target_is_never_implicitly_selected(self):
         only_paid_router = ConfiguredModelRouter(

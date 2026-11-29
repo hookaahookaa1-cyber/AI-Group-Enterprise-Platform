@@ -59,8 +59,9 @@ class VentureFinancialModelTests(unittest.TestCase):
         self.assertEqual(base.periods[0].cumulative_cash_flow, Decimal("-78"))
         self.assertEqual(base.periods[0].operating_break_even_units, 5)
         self.assertEqual(base.funding_need, Decimal("100"))
-        self.assertEqual(base.payback_period, 2)
-        self.assertEqual(base.roi_ratio, Decimal("0.42"))
+        self.assertIsNone(base.payback_period)
+        self.assertEqual(base.total_project_cash_flow, Decimal("-34"))
+        self.assertEqual(base.roi_ratio, Decimal("-0.34"))
 
     def test_evidence_gap_is_explicit_and_assumptions_are_preserved(self):
         model = self.model()

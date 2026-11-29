@@ -1,0 +1,219 @@
+"""Owner-approved provider usage overrun workflow tests (SQLite reference only)."""
+import sqlite3
+import unittest
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+from group_foundation.models import Scope
+from ai_group_platform.usage import (
+    ProviderUsagePolicy, SQLiteProviderUsageGuard, UsageSettlementExceeded,
+    UsageReservationStatus,
+)
+from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
+from tia.agents.sqlite_reconciliation import SQLiteTIAReconciliationStore
+from tia.agents.usage_overrun import (
+    ProviderUsageOverrunCase, VerifiedOwnerFinancialApproval,
+    TIAProviderUsageOverrunService, UsageOverrunDenied,
+)
+
+
+SCOPE = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
+TOOL_REF = "tia.provider.discovery:SEARCH-1@1.0|input-v1|output-v1"
+IDEM = "task-1:attempt-1"
+PAYLOAD = "sha256:payload"
+
+
+class Authorizer:
+    async def authorize(self, **kwargs):
+        self.last = kwargs
+
+
+class ApprovalVerifier:
+    def __init__(self, approval):
+        self.approval = approval
+    async def verify(self, *, approval_ref, case):
+        if approval_ref != self.approval.approval_ref:
+            raise PermissionError("approval reference mismatch")
+        return self.approval
+
+
+class Audit:
+    def __init__(self):
+        self.events = []
+    async def record(self, **event):
+        self.events.append(event)
+
+
+class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:")
+        self.ledger = SQLiteTIAToolInvocationLedger(self.connection)
+        self.guard = SQLiteProviderUsageGuard(
+            self.connection, approval_verifier=lambda policy: True,
+        )
+        now = datetime.now(timezone.utc)
+        self.guard.add_policy(ProviderUsagePolicy(
+            policy_id="POLICY-1", business_id=SCOPE.business_id,
+            provider_id="SEARCH-1", service_id="company-search",
+            window_start=now - timedelta(minutes=5),
+            window_end=now + timedelta(minutes=30),
+            unit_limit=10, spend_limit=Decimal("5.00"), currency="USD",
+            paid_usage_approved=True, approval_reference="FOUNDATION-POLICY-APPROVAL",
+        ))
+        self.guard.reserve(
+            policy_id="POLICY-1", business_id=SCOPE.business_id,
+            idempotency_key="usage:" + IDEM, units=1,
+            reserved_cost=Decimal("0.10"), currency="USD",
+            occurred_at=now, reservation_id="RSV-1",
+        )
+        self.ledger.claim(
+            task_id="TASK-1", scope=SCOPE, tool_ref=TOOL_REF,
+            idempotency_key=IDEM, payload_digest=PAYLOAD, allow_completed_replay=False,
+        )
+        self.ledger.mark_unknown(task_id="TASK-1", tool_ref=TOOL_REF, idempotency_key=IDEM)
+        with self.assertRaises(UsageSettlementExceeded):
+            self.guard.settle(
+                "RSV-1", business_id=SCOPE.business_id, actual_units=3,
+                actual_cost=Decimal("0.75"), settled_at=now,
+            )
+        self.store = SQLiteTIAReconciliationStore(
+            self.connection, invocation_ledger=self.ledger, usage_guard=self.guard,
+        )
+        self.case = ProviderUsageOverrunCase(
+            case_id="OVR-1", scope=SCOPE, task_id="TASK-1",
+            executor_role_id="tia.agent.discovery", provider_id="SEARCH-1",
+            provider_contract_version="1.0", service_id="company-search",
+            tool_id="tia.provider.discovery:SEARCH-1@1.0", tool_contract_ref=TOOL_REF,
+            invocation_idempotency_key=IDEM, payload_digest=PAYLOAD,
+            reservation_id="RSV-1", policy_id="POLICY-1",
+            reserved_units=1, reserved_cost=Decimal("0.10"),
+            actual_units=3, actual_cost=Decimal("0.75"), currency="USD",
+            provider_request_id="request-1", provider_receipt_ref="receipt-1",
+            evidence_digest="sha256:receipt",
+        )
+        self.store.create_open(self.case)
+
+    def tearDown(self):
+        self.connection.close()
+
+    def approval(self, *, units=3, cost="0.75", expires=None):
+        return VerifiedOwnerFinancialApproval(
+            approval_ref="OWNER-APPROVAL-1", authority="OWNER",
+            owner_subject_id="foundation.owner", business_id=SCOPE.business_id,
+            reservation_id="RSV-1", provider_id="SEARCH-1",
+            service_id="company-search", approved_units=units,
+            approved_cost=Decimal(cost), currency="USD",
+            expires_at=expires or datetime.now(timezone.utc) + timedelta(minutes=5),
+            evidence_digest="sha256:owner-approval",
+        )
+
+    async def test_owner_approval_settles_overrun_atomically(self):
+        approval = self.approval()
+        audit = Audit()
+        service = TIAProviderUsageOverrunService(
+            cases=self.store, authorizer=Authorizer(),
+            approval_verifier=ApprovalVerifier(approval),
+            transaction_port=self.store, audit_sink=audit,
+        )
+        result = await service.resolve(
+            case_id="OVR-1", scope=SCOPE, actor_role_id="tia.agent.finance",
+            approval_ref=approval.approval_ref, correlation_id="corr-1",
+        )
+        self.assertEqual(result, "reconciled_result")
+        self.assertEqual(
+            self.guard.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+            UsageReservationStatus.SETTLED,
+        )
+        invocation = self.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id='TASK-1'"
+        ).fetchone()
+        self.assertEqual(invocation["status"], "reconciled_result")
+        case = await self.store.get("OVR-1", scope=SCOPE)
+        self.assertEqual(case.status, "RESOLVED_SETTLED")
+        self.assertEqual(len(self.store.pending_audit_outbox()), 2)
+        self.assertEqual([event["outcome"] for event in audit.events], ["approval_verified"])
+
+    async def test_original_executor_cannot_submit_own_approval(self):
+        approval = self.approval()
+        service = TIAProviderUsageOverrunService(
+            cases=self.store, authorizer=Authorizer(),
+            approval_verifier=ApprovalVerifier(approval),
+            transaction_port=self.store, audit_sink=Audit(),
+        )
+        with self.assertRaises(UsageOverrunDenied):
+            await service.resolve(
+                case_id="OVR-1", scope=SCOPE, actor_role_id="tia.agent.discovery",
+                approval_ref=approval.approval_ref, correlation_id="corr-1",
+            )
+        self.assertEqual(
+            self.guard.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+            UsageReservationStatus.RECONCILIATION_REQUIRED,
+        )
+
+    async def test_approval_below_actual_overrun_is_denied(self):
+        approval = self.approval(units=2, cost="0.50")
+        service = TIAProviderUsageOverrunService(
+            cases=self.store, authorizer=Authorizer(),
+            approval_verifier=ApprovalVerifier(approval),
+            transaction_port=self.store, audit_sink=Audit(),
+        )
+        with self.assertRaises(UsageOverrunDenied):
+            await service.resolve(
+                case_id="OVR-1", scope=SCOPE, actor_role_id="tia.agent.finance",
+                approval_ref=approval.approval_ref, correlation_id="corr-1",
+            )
+        self.assertEqual(
+            self.guard.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+            UsageReservationStatus.RECONCILIATION_REQUIRED,
+        )
+
+    async def test_expired_approval_is_denied(self):
+        approval = self.approval(expires=datetime.now(timezone.utc) - timedelta(seconds=1))
+        service = TIAProviderUsageOverrunService(
+            cases=self.store, authorizer=Authorizer(),
+            approval_verifier=ApprovalVerifier(approval),
+            transaction_port=self.store, audit_sink=Audit(),
+        )
+        with self.assertRaises(UsageOverrunDenied):
+            await service.resolve(
+                case_id="OVR-1", scope=SCOPE, actor_role_id="tia.agent.finance",
+                approval_ref=approval.approval_ref, correlation_id="corr-1",
+            )
+        self.assertEqual(
+            self.guard.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+            UsageReservationStatus.RECONCILIATION_REQUIRED,
+        )
+
+    async def test_exact_approval_retry_is_idempotent(self):
+        approval = self.approval()
+        first = await self.store.settle_overrun(
+            self.case, approval, actor_role_id="tia.agent.finance",
+        )
+        second = await self.store.settle_overrun(
+            await self.store.get("OVR-1", scope=SCOPE), approval,
+            actor_role_id="tia.agent.finance",
+        )
+        self.assertEqual((first, second), ("reconciled_result", "reconciled_result"))
+        self.assertEqual(len(self.store.pending_audit_outbox()), 2)
+
+    async def test_sql_failure_rolls_back_usage_invocation_case_and_audit(self):
+        self.connection.execute(
+            """CREATE TRIGGER fail_overrun_invocation
+               BEFORE UPDATE OF status ON tia_tool_invocations
+               WHEN NEW.status='reconciled_result'
+               BEGIN SELECT RAISE(ABORT, 'injected overrun failure'); END"""
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            await self.store.settle_overrun(
+                self.case, self.approval(), actor_role_id="tia.agent.finance",
+            )
+        self.assertEqual(
+            self.guard.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+            UsageReservationStatus.RECONCILIATION_REQUIRED,
+        )
+        self.assertEqual((await self.store.get("OVR-1", scope=SCOPE)).status, "OPEN")
+        self.assertEqual(len(self.store.pending_audit_outbox()), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

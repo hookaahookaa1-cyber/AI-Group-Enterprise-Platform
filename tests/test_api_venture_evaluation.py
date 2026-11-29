@@ -209,6 +209,11 @@ class ReviewVerifier:
         return self.accepted
 
 
+class ReportArtifactVerifier:
+    def verify_report_artifacts(self, **request):
+        return True
+
+
 class VentureReportApiTests(VentureEvaluationApiTests):
     def setUp(self):
         super().setUp()
@@ -227,6 +232,7 @@ class VentureReportApiTests(VentureEvaluationApiTests):
                 "read": "strategy.venture_evaluation_report.read",
             },
             review_verifier=self.review_verifier,
+            artifact_verifier=ReportArtifactVerifier(),
             owner_principal_id="principal-owner",
         )
         self.client.close()

@@ -113,8 +113,8 @@ class RoutedProviderRegistryTests(unittest.TestCase):
 
     def test_route_configuration_alone_selects_a_different_registered_adapter(self):
         registry = ModelProviderAdapterRegistry((
-            ModelAdapterRegistration("provider-a", "1.0.0", self.adapter_a, ("model-a",)),
-            ModelAdapterRegistration("provider-b", "1.0.0", self.adapter_b, ("model-b",)),
+            ModelAdapterRegistration("provider-a", "1.0.0", self.adapter_a, ("model-a",), readiness_check=lambda: True),
+            ModelAdapterRegistration("provider-b", "1.0.0", self.adapter_b, ("model-b",), readiness_check=lambda: True),
         ))
         first = asyncio.run(self._executor(self.router, registry).run(self.context))
         self.assertEqual(first.usage_metadata["model_target_id"], "target-a")
@@ -137,12 +137,20 @@ class RoutedProviderRegistryTests(unittest.TestCase):
         self.assertEqual(self.adapter_a.calls, 0)
         self.assertEqual(self.adapter_b.calls, 0)
 
+    def test_registered_adapter_without_readiness_evidence_is_not_selected(self):
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", self.adapter_a, ("model-a",)),
+        ))
+        with self.assertRaises(NoEligibleModel):
+            asyncio.run(self._executor(self.router, registry).run(self.context))
+        self.assertEqual(self.adapter_a.calls, 0)
+
     def test_provider_identity_mismatch_is_rejected(self):
         mismatched = FakeAdapter(
             "provider-a", "model-a", response_provider="provider-spoofed",
         )
         registry = ModelProviderAdapterRegistry((
-            ModelAdapterRegistration("provider-a", "1.0.0", mismatched, ("model-a",)),
+            ModelAdapterRegistration("provider-a", "1.0.0", mismatched, ("model-a",), readiness_check=lambda: True),
         ))
         with self.assertRaisesRegex(ModelAdapterRegistryError, "identity"):
             asyncio.run(self._executor(self.router, registry).run(self.context))
@@ -153,7 +161,7 @@ class RoutedProviderRegistryTests(unittest.TestCase):
             routes=(ModelRoute("tia.agent.discovery", "target-paid"),),
         )
         registry = ModelProviderAdapterRegistry((
-            ModelAdapterRegistration("provider-paid", "1.0.0", self.adapter_a, ("model-paid",)),
+            ModelAdapterRegistration("provider-paid", "1.0.0", self.adapter_a, ("model-paid",), readiness_check=lambda: True),
         ))
         with self.assertRaises(NoEligibleModel):
             asyncio.run(self._executor(only_paid_router, registry).run(self.context))

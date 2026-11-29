@@ -113,3 +113,79 @@ def test_money_is_canonicalized_without_float_rounding():
     item = artifact(actual_cost="1.2500", approved_max_cost="2.000")
     assert item.actual_cost == "1.2500"
     assert item.approved_max_cost == "2.000"
+
+
+def _seed_sqlite_foundation(repo):
+    from group_foundation.models import Group, Company, Business, ApprovalRequestStatus
+    from group_foundation.repository import ApprovalRequest
+    repo.add_group(Group("group-1", "Group"))
+    repo.add_company(Company("company-1", "group-1", "Company", "ACTIVE"))
+    repo.add_business(Business("business-1", "group-1", "company-1", "Business", "ACTIVE"))
+    repo.add_approval_request(ApprovalRequest(
+        "approval-request-1", "provider.usage.overrun", "business:business-1",
+        "requester-1", "preparer-1", ApprovalRequestStatus.DRAFT,
+    ))
+
+
+def test_sqlite_usage_overrun_approval_round_trips_and_transitions(tmp_path):
+    from dataclasses import replace
+    from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+    database = tmp_path / "foundation.db"
+    repo = SQLiteRegistryRepository(database)
+    _seed_sqlite_foundation(repo)
+    pending = artifact(state=UsageOverrunApprovalState.PENDING)
+    repo.add_provider_usage_overrun_approval(pending)
+
+    reopened = SQLiteRegistryRepository(database)
+    assert reopened.provider_usage_overrun_approvals[pending.artifact_id] == pending
+
+    approved = replace(pending, state=UsageOverrunApprovalState.APPROVED)
+    reopened.update_provider_usage_overrun_approval(approved)
+    reopened_again = SQLiteRegistryRepository(database)
+    assert reopened_again.provider_usage_overrun_approvals[pending.artifact_id] == approved
+
+    revoked = replace(
+        approved,
+        state=UsageOverrunApprovalState.REVOKED,
+        revoked_at="2026-06-01T00:00:00Z",
+        revocation_reason="Owner revoked approval",
+    )
+    reopened_again.update_provider_usage_overrun_approval(revoked)
+    final = SQLiteRegistryRepository(database)
+    assert final.provider_usage_overrun_approvals[pending.artifact_id] == revoked
+    assert not final.provider_usage_overrun_approvals[pending.artifact_id].is_usable(
+        now=datetime(2026, 6, 1, tzinfo=timezone.utc)
+    )
+
+
+def test_repository_rejects_financial_binding_mutation(tmp_path):
+    from dataclasses import replace
+    from group_foundation.errors import InvalidRecordError
+    from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+    repo = SQLiteRegistryRepository(tmp_path / "foundation.db")
+    _seed_sqlite_foundation(repo)
+    pending = artifact(state=UsageOverrunApprovalState.PENDING)
+    repo.add_provider_usage_overrun_approval(pending)
+    with pytest.raises(InvalidRecordError, match="immutable"):
+        repo.update_provider_usage_overrun_approval(replace(
+            pending,
+            approved_max_cost="99.00",
+            state=UsageOverrunApprovalState.APPROVED,
+        ))
+    assert repo.provider_usage_overrun_approvals[pending.artifact_id] == pending
+
+
+def test_repository_rejects_cross_business_approval_request_binding(tmp_path):
+    from group_foundation.errors import InvalidRecordError
+    from group_foundation.sqlite_repository import SQLiteRegistryRepository
+
+    repo = SQLiteRegistryRepository(tmp_path / "foundation.db")
+    _seed_sqlite_foundation(repo)
+    pending = artifact(
+        state=UsageOverrunApprovalState.PENDING,
+        business_id="another-business",
+    )
+    with pytest.raises(InvalidRecordError, match="Business scope"):
+        repo.add_provider_usage_overrun_approval(pending)

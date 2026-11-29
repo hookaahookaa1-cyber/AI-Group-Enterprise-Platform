@@ -48,6 +48,8 @@ class DiscoveryIngestionService:
             raise TypeError("request must be a TradeRequest")
         if request.status != TradeRequestStatus.IN_DISCOVERY:
             raise DiscoveryIngestionError("Only an In Discovery request can accept discovery results")
+        if data_classification != "public":
+            raise DiscoveryIngestionError("Only public trade-request data may be sent to registered providers")
         if not isinstance(context, AgentExecutionContext):
             raise TypeError("A Foundation-authorized AgentExecutionContext is required")
         if context.role.role_id != "tia.agent.discovery":

@@ -1840,3 +1840,13 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - The exact-scope audit reader now verifies the local SHA-256 chain before returning records and raises a bounded integrity error if the chain is invalid. Modified audit records are not returned as trusted evidence.
 - Combined D01–D09 acceptance [46202115305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46202115305): **401 tests passed, 0 failures, 0 errors, 0 skipped**.
 - This validates the local chain only; the external anchor coordinator remains a separate capability, and no production external anchor provider or immutable audit store is active. TIA remains paused.
+
+
+## D07 holding venture intake — reference increment (2026-11-29)
+
+- PR #381 merged as `5ba15f4776a516a4fa1b856517610db5db8b315f`: [scoped pre-evidence venture intake](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/381).
+- Extended the existing D07 Strategy & Business Development package with `VentureIntakeBrief`, distinct from the evidence-backed `OpportunityRecord`. Incomplete founder ideas can be captured and clarified before discovery; five core hypotheses are required before Ready for Discovery.
+- Added exact-scope SQLite reference persistence, optimistic versioning, Foundation-authorized create/read/update service, audit events and terminal close/readiness controls. Founder-provided source references are marked unverified.
+- The intake cannot approve a venture, create a legal entity, allocate/spend capital, sign a contract or create an external commitment. The existing Opportunity → Market Sizing → Business Case → Finance/Legal/Operations review → Owner approval path remains the downstream source of truth.
+- GitHub Actions run [46209053375](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46209053375): **407 tests passed, 0 failures, 0 errors, 0 skipped** across 66 D01–D09/shared acceptance modules, including the new venture-intake module.
+- This is local SQLite/reference acceptance only. It does not complete Phase 6, activate production identity/providers, implement cross-department venture orchestration, create a subsidiary, or unpause TIA.

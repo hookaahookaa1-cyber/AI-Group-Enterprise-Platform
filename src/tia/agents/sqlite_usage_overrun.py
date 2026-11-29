@@ -263,6 +263,7 @@ class SQLiteTIAUsageOverrunStore:
                 or approval.provider_contract_version != case.provider_contract_version
                 or approval.tool_id != case.tool_id
                 or approval.tool_contract_version != case.provider_contract_version
+                or approval.tool_contract_ref != case.tool_contract_ref
                 or approval.idempotency_key != case.invocation_idempotency_key
                 or approval.payload_digest != case.payload_digest
                 or approval.receipt_digest != case.evidence_digest

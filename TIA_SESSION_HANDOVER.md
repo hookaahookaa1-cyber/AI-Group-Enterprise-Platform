@@ -238,3 +238,16 @@ Validation status at checkpoint:
 - PR #406 is open and mergeable; it has not been merged.
 - GitHub Actions workflow runs and commit status checks were empty when checked. No test pass is claimed. The focused test module is included in the one-shot enterprise acceptance runner, but the runner has not been executed in this session.
 - Next step: obtain an actual CI/acceptance run, review and fix any failures, then merge only after validated acceptance. Do not start catalog activation until the application, explicit Foundation grants, role composition and acceptance evidence are complete.
+
+
+## 10. Approved strategic direction — DEC-GROUP-001 (29 Nov 2026)
+
+Owner explicitly confirmed the Group's long-term direction: build a reusable, modular digital enterprise operating framework, initially staffed by AI agents/virtual assistants and designed to accommodate real human employees later through proportionate human-specific identity, HR, privacy, employment/legal and access-control extensions rather than a rebuild.
+
+The Group's technology strategy is value-first, not free-first or expensive-first. Use the least-cost model/tool that meets measured task requirements; measure quality, reliability, latency, throughput and cost per useful result; upgrade to paid or specialist tools only when evidence demonstrates incremental value and the applicable financial/provider approval exists. This remains true even at high revenue levels: routine chat and ordinary processing should not use an expensive model when a cheaper model is sufficient. Specialized models are appropriate when they demonstrably improve demanding work (e.g. architecture or high-precision technical drawings).
+
+Research, product discovery, evaluation, benchmarking, pilot testing, integration and post-deployment measurement are continuous Group capabilities. The long-term ambition is bounded autonomy: agents can coordinate, learn, diagnose, research, test and implement improvements within explicit permissions, separation of duties, review, audit, rollback, privacy/security, cost and policy controls. Owner remains the human authority for reserved legal, structural, material financial, external-commitment and production-launch decisions.
+
+The framework is intentionally scalable and enterprise-oriented, but must remain modular and proportionate. Reuse existing systems; add departments, catalogs, agents and controls only where they close a real capability, accountability, risk or scale gap. This decision records strategic direction; it does not claim all capabilities are implemented or production-ready and does not authorize providers, paid usage, procurement, spending, automatic grants or launch.
+
+Canonical decision: `DEC-GROUP-001`; full document: `docs/strategy/AI_GROUP_VALUE_DRIVEN_AUTONOMOUS_OPERATING_VISION.md`.

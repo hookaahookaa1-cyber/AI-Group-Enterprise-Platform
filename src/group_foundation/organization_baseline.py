@@ -60,7 +60,8 @@ def seed_approved_central_organization(application, group_id: str = "GRP-001") -
 
         for employee_id, department_id, role_title in CENTRAL_ROLE_ASSIGNMENTS:
             suffix = "EXEC" if department_id is None else department_id
-            role_id = "ROLE-" + employee_id + "-" + suffix
+            role_id = ("ROLE-AI-GROUP-CEO" if department_id is None
+                       else "ROLE-" + employee_id + "-" + suffix)
             application.create_role(role_id, role_title, department_id)
             application.create_assignment(
                 "ASN-" + employee_id + "-" + suffix,

@@ -203,7 +203,7 @@ class RoutedProviderRegistryTests(unittest.TestCase):
             self.assertEqual(provider_usage["usage_status"], "SETTLED")
             self.assertEqual(provider_usage["provider_receipt_reference"], "receipt-1")
             rows = db.execute("SELECT status,actual_units,actual_cost FROM provider_usage_reservations").fetchall()
-            self.assertEqual(rows, [("SETTLED", 15, "0.01")])
+            self.assertEqual([tuple(row) for row in rows], [("SETTLED", 15, "0.01")])
         finally:
             db.close()
 

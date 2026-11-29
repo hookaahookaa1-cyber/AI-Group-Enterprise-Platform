@@ -140,6 +140,7 @@ class CoordinatedResolution:
     invocation_status: str
     usage_status: str
     reservation_id: str
+    case_status: str
 
 
 class ReconciliationCaseRepository(Protocol):

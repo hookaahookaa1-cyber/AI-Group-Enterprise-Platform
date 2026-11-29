@@ -277,3 +277,10 @@ A green synthetic suite is reference acceptance only. It must not be described a
 - PR #393 merged: added optional authenticated API endpoints to create, read and list evaluation plans. Plan creation requires an authorized discovery-ready intake, session/CSRF controls, Foundation-scoped authorization and audit. API composition remains opt-in.
 - Latest one-shot D01-D09 enterprise acceptance after these changes: 453 tests passed, 0 failures, 0 errors, 0 skipped.
 - No tasks are dispatched, employees assigned, research executed, spending approved, company incorporated or external commitments made. Phase 6 production gates remain open; TIA remains paused.
+
+
+**Recommendation report governance increment (2026-11-29):**
+- PR #394 merged: added immutable SQLite reference persistence for venture evaluation reports, Foundation-scoped create/read/list authorization and D07 audit events.
+- Report creation now requires an injected independent-review verifier to validate the review reference, reviewer employee, preparation team, authoritative Owner principal, plan and scope. The service fails closed when the verifier is absent or does not confirm the review.
+- The report remains immutable and advisory; no Owner decision, risk acceptance, task dispatch, spend, incorporation or external commitment is inferred from a recommendation.
+- Latest D01-D09 acceptance after this increment: 468 tests passed, 0 failures, 0 errors, 0 skipped.

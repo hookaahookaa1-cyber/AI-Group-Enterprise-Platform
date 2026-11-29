@@ -307,3 +307,12 @@ The current increment composes the reviewed binding workflow with the existing g
 - Stable task identity and idempotency per binding; retries with different payloads fail closed.
 
 The operation creates exactly one unassigned `DRAFT` task and immutable execution envelope. It does not assign an agent, start execution, dispatch work, activate catalog packages or authorize spend/external commitments. The existing task lifecycle remains responsible for later assignment and transitions.
+
+
+## 16. Governed Draft-task creation and workforce assignment boundary — PR #412 / follow-up (29 Nov 2026)
+
+PR #412 (https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/412) is **merged** into `main`. Merge commit: `dee4c7ec3f38a23c7bcb21763196f10637e2c9d4`. GitHub Actions run #1229 passed: **564 tests, 0 failures, 0 errors, 0 skipped**. The governed venture-binding adapter creates only one unassigned Draft task and immutable execution envelope after revalidating the approved binding, independent review, current package snapshot, prerequisite state and two independent Foundation permissions. No assignment or dispatch is authorized.
+
+The next workforce hardening increment is in branch `fix/workforce-assignment-role-boundary`. The Foundation-gated assignee verifier now treats the approved task package's `allowed_role_ids` as the maximum role allowlist. A principal-kind resolver may narrow this set, but cannot introduce a role outside it. Missing/empty task role allowlists, duplicate resolved roles and role escalation fail closed before Foundation eligibility checks or capacity reservation. Human and AI capability records remain separate; exact Foundation scope/active-role verification still precedes capacity reservation; assignment remains a separately permissioned task lifecycle transition (`task.assign`).
+
+This follow-up does not choose an assignee automatically, dispatch work, execute prompts/tools, grant permissions or change production composition. The existing agent capability matcher still requires current verified capability/tool/competency evidence and available concurrency. Production identity, Foundation grants, workforce profile population/evaluation and deployment remain Phase 6 gaps.

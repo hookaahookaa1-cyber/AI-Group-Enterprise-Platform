@@ -574,6 +574,8 @@ class SQLiteAgentTaskStore:
             current_worker = row["selected_worker_id"] or policy.primary_worker_id
             if candidate.worker_id == current_worker or candidate.worker_id not in policy.allowed_alternate_worker_ids:
                 raise AgentTaskLeaseError("candidate is not a different approved alternate worker")
+            if candidate.role_id != task.role_id:
+                raise AgentTaskLeaseError("alternate worker must execute the task's immutable role")
             if policy.effect_class == AgentEffectClass.EXTERNAL_NON_IDEMPOTENT:
                 raise AgentTaskLeaseError("non-idempotent external-effect tasks require reconciliation, not automatic failover")
             decision = evaluate_worker_candidate(

@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 from group_operating_systems.strategy.venture_approved_draft_task_creation import (
     VentureDraftTaskCreationError,
+    VentureDraftTaskCreationPermissionDenied,
 )
 
 from .dependencies import require_csrf
@@ -54,17 +55,15 @@ def register_venture_draft_task_creation_routes(app, service) -> None:
                 "assignment_authorized": False,
                 "dispatch_authorized": False,
             }
-        except VentureDraftTaskCreationError as exc:
-            message = str(exc)
-            status = 403 if (
-                "denied" in message.lower()
-                or "resolved active Draft-task creator" in message
-                or "independent of proposer and reviewer" in message
-            ) else 422
+        except VentureDraftTaskCreationPermissionDenied as exc:
             raise HTTPException(
-                status_code=status,
-                detail="venture_draft_task_creation_denied" if status == 403
-                else "venture_draft_task_creation_rejected",
+                status_code=403,
+                detail="venture_draft_task_creation_denied",
+            ) from exc
+        except VentureDraftTaskCreationError as exc:
+            raise HTTPException(
+                status_code=422,
+                detail="venture_draft_task_creation_rejected",
             ) from exc
 
     app.add_api_route(

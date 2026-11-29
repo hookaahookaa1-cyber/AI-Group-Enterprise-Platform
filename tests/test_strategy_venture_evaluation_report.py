@@ -1,5 +1,6 @@
 """Synthetic acceptance tests for evidence-traceable venture recommendation reports."""
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 
 from group_foundation.models import Scope
@@ -149,8 +150,9 @@ class VentureEvaluationReportTests(unittest.TestCase):
         self.assertTrue(report.requires_owner_risk_acceptance)
 
     def test_report_never_authorizes_company_formation_or_external_commitments(self):
+        report = self.build()
         with self.assertRaises(VentureReportError):
-            self.build(formation_authorized=True)
+            replace(report, formation_authorized=True)
 
 
 if __name__ == "__main__":

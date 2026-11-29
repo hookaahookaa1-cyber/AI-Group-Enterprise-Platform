@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from .correlation import current_correlation_id
-from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, EvidenceRecord, Scope)
+from .usage_overrun_approval import (ProviderUsageOverrunApproval, UsageOverrunApprovalState, USAGE_OVERRUN_APPROVAL_ACTION)
+from .models import (Assignment, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, ReportingRelationship, RolePermissionGrant, PermissionDefinition, ApprovalAuthorityRule, ApprovalRequestStatus, AuthorityRuleStatus, PermissionStatus, EvidenceRecord, Scope)
 
 
 @dataclass(frozen=True, slots=True)
@@ -98,6 +99,7 @@ class RegistryRepository(Protocol):
     authority_rules: dict[str, ApprovalAuthorityRule]
     approvals: dict[str, ApprovalRecord]
     approval_requests: dict[str, ApprovalRequest]
+    provider_usage_overrun_approvals: dict[str, ProviderUsageOverrunApproval]
     evidence_records: dict[str, EvidenceRecord]
     audit_events: list[AuditEvent]
     decisions: dict
@@ -129,6 +131,8 @@ class RegistryRepository(Protocol):
     def add_approval(self, approval: ApprovalRecord) -> None: ...
     def add_approval_request(self, request: ApprovalRequest) -> None: ...
     def update_approval_request(self, request: ApprovalRequest) -> None: ...
+    def add_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None: ...
+    def update_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None: ...
     def add_evidence_record(self, record: EvidenceRecord) -> None: ...
     def update_evidence_record(self, record: EvidenceRecord) -> None: ...
     def append_audit(self, event: AuditEvent) -> None: ...
@@ -160,6 +164,7 @@ class InMemoryRegistryRepository:
         self.authority_rules: dict[str, ApprovalAuthorityRule] = {}
         self.approvals: dict[str, ApprovalRecord] = {}
         self.approval_requests: dict[str, ApprovalRequest] = {}
+        self.provider_usage_overrun_approvals: dict[str, ProviderUsageOverrunApproval] = {}
         self.evidence_records: dict[str, EvidenceRecord] = {}
         self.audit_events: list[AuditEvent] = []
         self.decisions: dict = {}
@@ -275,6 +280,79 @@ class InMemoryRegistryRepository:
         if request.request_id not in self.approval_requests:
             raise RecordNotFoundError(f"Approval request not found: {request.request_id}")
         self.approval_requests[request.request_id] = request
+
+    def add_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None:
+        from .errors import InvalidRecordError, RecordNotFoundError
+        request = self.approval_requests.get(artifact.approval_request_id)
+        if request is None:
+            raise RecordNotFoundError("Bound approval request does not exist")
+        if request.action != USAGE_OVERRUN_APPROVAL_ACTION:
+            raise InvalidRecordError("Artifact must bind the exact provider usage-overrun approval action")
+        if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.DRAFT:
+            raise InvalidRecordError("Usage-overrun artifact must be attached to a Draft approval request")
+        if request.scope_key != f"business:{artifact.business_id}":
+            raise InvalidRecordError("Usage-overrun artifact Business scope differs from approval request")
+        business = self.businesses.get(artifact.business_id)
+        if business is None:
+            raise RecordNotFoundError("Usage-overrun artifact Business does not exist")
+        if business.group_id != artifact.group_id or business.company_id != artifact.company_id:
+            raise InvalidRecordError("Usage-overrun artifact Group/Company hierarchy does not match Business")
+        if artifact.state != UsageOverrunApprovalState.PENDING:
+            raise InvalidRecordError("New usage-overrun artifacts must start Pending")
+        self._add(self.provider_usage_overrun_approvals, artifact.artifact_id, artifact)
+
+    def update_provider_usage_overrun_approval(self, artifact: ProviderUsageOverrunApproval) -> None:
+        from .errors import InvalidRecordError, RecordNotFoundError
+        current = self.provider_usage_overrun_approvals.get(artifact.artifact_id)
+        if current is None:
+            raise RecordNotFoundError(f"Usage-overrun approval not found: {artifact.artifact_id}")
+        immutable = tuple(
+            field for field in current.__dataclass_fields__
+            if field not in {"state", "revoked_at", "revocation_reason"}
+        )
+        if any(getattr(current, field) != getattr(artifact, field) for field in immutable):
+            raise InvalidRecordError("Usage-overrun approval binding and financial terms are immutable")
+        allowed = (
+            current.state == UsageOverrunApprovalState.PENDING
+            and artifact.state == UsageOverrunApprovalState.APPROVED
+        ) or (
+            current.state == UsageOverrunApprovalState.APPROVED
+            and artifact.state == UsageOverrunApprovalState.REVOKED
+        )
+        if not allowed:
+            raise InvalidRecordError("Invalid usage-overrun approval state transition")
+        if current.state == UsageOverrunApprovalState.PENDING:
+            request = self.approval_requests.get(current.approval_request_id)
+            approval = self.approvals.get(f"approval:{current.approval_request_id}")
+            permission = self.permission_catalog.get(USAGE_OVERRUN_APPROVAL_ACTION)
+            rule = next((
+                item for item in self.authority_rules.values()
+                if item.action == USAGE_OVERRUN_APPROVAL_ACTION
+                and item.scope_key == f"business:{current.business_id}"
+                and AuthorityRuleStatus(item.status) == AuthorityRuleStatus.ACTIVE
+            ), None)
+            if (
+                request is None
+                or ApprovalRequestStatus(request.status) != ApprovalRequestStatus.APPROVED
+                or request.action != USAGE_OVERRUN_APPROVAL_ACTION
+                or request.approver_id is None
+                or request.reviewer_outcome != "approved"
+                or not request.reviewer_id
+                or request.reviewer_id in {request.requester_id, request.preparer_id, request.approver_id}
+                or approval is None
+                or approval.approved is not True
+                or approval.action != request.action
+                or approval.scope_key != request.scope_key
+                or approval.approver_id != request.approver_id
+                or permission is None
+                or PermissionStatus(permission.status) != PermissionStatus.ACTIVE
+                or permission.owner_reserved is not True
+                or rule is None
+                or rule.approver_type != "OWNER_ONLY"
+                or not rule.independent_review_required
+            ):
+                raise InvalidRecordError("Artifact can only activate after a valid Foundation Owner approval")
+        self.provider_usage_overrun_approvals[artifact.artifact_id] = artifact
 
     def add_approval(self, approval: ApprovalRecord) -> None:
         self._add(self.approvals, approval.approval_id, approval)

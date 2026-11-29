@@ -6,6 +6,12 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from group_foundation.models import Scope
+from group_foundation.application import FoundationApplication
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
+from group_foundation.usage_overrun_approval import (
+    ProviderUsageOverrunApproval, UsageOverrunApprovalState,
+    FoundationProviderUsageOverrunApprovalVerifier, USAGE_OVERRUN_APPROVAL_ACTION,
+)
 from ai_group_platform.usage import (
     ProviderUsagePolicy, SQLiteProviderUsageGuard, UsageSettlementExceeded,
     UsageReservationStatus,
@@ -15,6 +21,7 @@ from tia.agents.sqlite_reconciliation import SQLiteTIAReconciliationStore
 from tia.agents.usage_overrun import (
     ProviderUsageOverrunCase, VerifiedOwnerFinancialApproval,
     TIAProviderUsageOverrunService, UsageOverrunDenied,
+    FoundationOwnerFinancialApprovalVerifier,
 )
 
 
@@ -218,6 +225,126 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual((first, second), ("reconciled_result", "reconciled_result"))
         self.assertEqual(len(self.store.pending_audit_outbox()), 2)
+
+    def _foundation_owner_approval(self):
+        repository = SQLiteRegistryRepository(connection=self.connection)
+        app = FoundationApplication(repository)
+        app.create_group(SCOPE.group_id, "Group")
+        app.create_company(SCOPE.company_id, SCOPE.group_id, "Company")
+        app.create_business(SCOPE.business_id, SCOPE.group_id, SCOPE.company_id, "Business")
+        for employee_id in ("REQUESTER", "PREPARER", "REVIEWER"):
+            app.create_employee(employee_id, employee_id)
+        app.create_permission_definition(
+            permission_id=USAGE_OVERRUN_APPROVAL_ACTION,
+            description="Owner-controlled provider usage overrun",
+            owner_reserved=True, actor_id="OWNER",
+        )
+        app.transition_permission_definition(
+            USAGE_OVERRUN_APPROVAL_ACTION, target="active", actor_id="OWNER",
+        )
+        app.create_authority_rule(
+            rule_id="AR-OVERRUN", action=USAGE_OVERRUN_APPROVAL_ACTION,
+            scope_key=f"business:{SCOPE.business_id}", approver_type="OWNER_ONLY",
+            independent_review_required=True, actor_id="OWNER",
+        )
+        app.transition_authority_rule("AR-OVERRUN", target="active", actor_id="OWNER")
+        now = datetime.now(timezone.utc)
+        artifact = ProviderUsageOverrunApproval(
+            artifact_id="caller-placeholder", approval_request_id="APR-OVR-FOUNDATION",
+            group_id=SCOPE.group_id, company_id=SCOPE.company_id,
+            business_id=SCOPE.business_id, case_id=self.case.case_id,
+            reservation_id=self.case.reservation_id, task_id=self.case.task_id,
+            executor_role_id=self.case.executor_role_id, provider_id=self.case.provider_id,
+            provider_contract_version=self.case.provider_contract_version,
+            service_id=self.case.service_id, tool_id=self.case.tool_id,
+            tool_contract_version=self.case.provider_contract_version,
+            idempotency_key=self.case.invocation_idempotency_key,
+            payload_digest=self.case.payload_digest, receipt_digest=self.case.evidence_digest,
+            reserved_units=self.case.reserved_units, reserved_cost="0.10",
+            actual_units=self.case.actual_units, actual_cost="0.75",
+            approved_max_units=5, approved_max_cost="1.00", currency=self.case.currency,
+            created_at=now.isoformat(), expires_at=(now + timedelta(minutes=5)).isoformat(),
+            state=UsageOverrunApprovalState.PENDING,
+        )
+        _, artifact = app.create_provider_usage_overrun_approval_request(
+            request_id="APR-OVR-FOUNDATION", artifact=artifact,
+            requester_id="REQUESTER", preparer_id="PREPARER",
+        )
+        app.submit_approval_request("APR-OVR-FOUNDATION", actor_id="REQUESTER")
+        app.review_approval_request(
+            "APR-OVR-FOUNDATION", reviewer_id="REVIEWER", approved=True,
+            reason="Independent case and ceiling review",
+        )
+        app.decide_approval_request(
+            "APR-OVR-FOUNDATION", approver_id="OWNER", approved=True,
+            reason="Owner approves exact overrun ceiling",
+        )
+        foundation_verifier = FoundationProviderUsageOverrunApprovalVerifier(
+            repository, owner_id="OWNER",
+        )
+        adapter = FoundationOwnerFinancialApprovalVerifier(
+            foundation_repository=repository,
+            foundation_verifier=foundation_verifier, owner_id="OWNER",
+        )
+        return app, artifact, adapter
+
+    async def test_real_foundation_owner_approval_is_revalidated_and_settled(self):
+        app, artifact, adapter = self._foundation_owner_approval()
+        store = SQLiteTIAReconciliationStore(
+            self.connection, invocation_ledger=self.ledger, usage_guard=self.guard,
+            foundation_approval_revalidator=adapter,
+        )
+        service = TIAProviderUsageOverrunService(
+            cases=store, authorizer=Authorizer(), approval_verifier=adapter,
+            transaction_port=store, audit_sink=Audit(),
+        )
+        result = await service.resolve(
+            case_id=self.case.case_id, scope=SCOPE, actor_role_id="tia.agent.finance",
+            approval_ref=artifact.artifact_id, correlation_id="foundation-bound-1",
+        )
+        self.assertEqual("reconciled_result", result)
+        self.assertEqual(
+            UsageReservationStatus.SETTLED,
+            self.guard.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+        )
+        self.assertEqual(
+            "reconciled_result",
+            self.connection.execute(
+                "SELECT status FROM tia_tool_invocations WHERE task_id='TASK-1'"
+            ).fetchone()["status"],
+        )
+
+    async def test_revocation_between_initial_verification_and_transaction_denies_settlement(self):
+        app, artifact, adapter = self._foundation_owner_approval()
+        store = SQLiteTIAReconciliationStore(
+            self.connection, invocation_ledger=self.ledger, usage_guard=self.guard,
+            foundation_approval_revalidator=adapter,
+        )
+
+        class RevokeBeforeSettlement:
+            async def settle_overrun(inner_self, case, approval, *, actor_role_id):
+                app.revoke_provider_usage_overrun_approval(
+                    artifact.artifact_id, actor_id="OWNER",
+                    reason="Owner revoked before settlement began",
+                )
+                return await store.settle_overrun(
+                    case, approval, actor_role_id=actor_role_id,
+                )
+
+        service = TIAProviderUsageOverrunService(
+            cases=store, authorizer=Authorizer(), approval_verifier=adapter,
+            transaction_port=RevokeBeforeSettlement(), audit_sink=Audit(),
+        )
+        with self.assertRaises(Exception):
+            await service.resolve(
+                case_id=self.case.case_id, scope=SCOPE, actor_role_id="tia.agent.finance",
+                approval_ref=artifact.artifact_id, correlation_id="foundation-revoke-race",
+            )
+        self.assertEqual(
+            UsageReservationStatus.RECONCILIATION_REQUIRED,
+            self.guard.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+        )
+        self.assertEqual("OPEN", (await store.get(self.case.case_id, scope=SCOPE)).status)
 
     async def test_sql_failure_rolls_back_usage_invocation_case_and_audit(self):
         self.connection.execute(

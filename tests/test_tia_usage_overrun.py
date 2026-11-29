@@ -18,6 +18,7 @@ from ai_group_platform.usage import (
 )
 from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
 from tia.agents.sqlite_reconciliation import SQLiteTIAReconciliationStore
+from tia.agents.runtime import build_sqlite_tia_usage_overrun_service
 from tia.agents.usage_overrun import (
     ProviderUsageOverrunCase, VerifiedOwnerFinancialApproval,
     TIAProviderUsageOverrunService, UsageOverrunDenied, UsageOverrunConflict,
@@ -226,6 +227,44 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual((first, second), ("reconciled_result", "reconciled_result"))
         self.assertEqual(len(self.store.pending_audit_outbox()), 2)
+
+    def test_reference_runtime_factory_wires_the_same_live_foundation_verifier(self):
+        repository = SQLiteRegistryRepository(connection=self.connection)
+        foundation = FoundationApplication(repository)
+
+        class Credentials:
+            def get_credential(self, role_id):
+                return "short-lived-test-credential"
+
+        service = build_sqlite_tia_usage_overrun_service(
+            foundation=foundation, credential_provider=Credentials(),
+            connection=self.connection, invocation_ledger=self.ledger,
+            usage_guard=self.guard, audit_sink=Audit(),
+        )
+        self.assertIs(
+            service.approval_verifier,
+            service.transaction_port._overrun_store.foundation_approval_revalidator,
+        )
+        self.assertIs(service.authorizer.foundation, foundation)
+
+    def test_reference_runtime_factory_rejects_separate_foundation_database(self):
+        other_connection = sqlite3.connect(":memory:")
+        try:
+            repository = SQLiteRegistryRepository(connection=other_connection)
+            foundation = FoundationApplication(repository)
+
+            class Credentials:
+                def get_credential(self, role_id):
+                    return "short-lived-test-credential"
+
+            with self.assertRaises(ValueError):
+                build_sqlite_tia_usage_overrun_service(
+                    foundation=foundation, credential_provider=Credentials(),
+                    connection=self.connection, invocation_ledger=self.ledger,
+                    usage_guard=self.guard, audit_sink=Audit(),
+                )
+        finally:
+            other_connection.close()
 
     def _foundation_owner_approval(self):
         repository = SQLiteRegistryRepository(connection=self.connection)

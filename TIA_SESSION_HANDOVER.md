@@ -3,7 +3,7 @@
 **Last updated:** 2026-11-29  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Main commit at handover creation:** `9b61478ea06268c34693ac966a34615b53c8dd6d`
+**Main commit at latest handover update:** `e0a1e45ce0b7616f886f7dc086f6c55f18addf35`
 
 ## 1. Purpose
 
@@ -95,6 +95,22 @@ The GitHub repository is the source of truth for code and merged implementation 
 - Does not persist tasks, assign employees, bind task IDs or task types, create tasks, or dispatch work.
 - GitHub Actions acceptance run: **500 tests passed, 0 failures, 0 errors, 0 skipped**. This was the D01–D09/shared enterprise acceptance suite; TIA-specific tests remain deliberately excluded while the Owner pause is active.
 
+### PR #399 — Session continuity handover
+- PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/399
+- Status: merged.
+- Adds this `TIA_SESSION_HANDOVER.md` checkpoint and the resume procedure for context-limited conversations.
+- Documentation-only change; it does not alter runtime behavior or authority.
+
+### PR #400 — Venture task catalog readiness
+- PR: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/400
+- Status: merged.
+- Merge commit: `e0a1e45ce0b7616f886f7dc086f6c55f18addf35`.
+- Adds `src/group_operating_systems/strategy/venture_task_catalog_readiness.py` and five tests.
+- Reports, per venture work package, whether a department catalog is missing, task definitions are missing, no approved task package exists, or an approved package still needs an explicit binding.
+- Checks task, service, prompt, evaluation, and referenced tool approval states.
+- Does not infer semantic equivalence, select a task definition, create an execution envelope, create/persist tasks, assign employees, or dispatch work.
+- GitHub Actions acceptance run: **505 tests passed, 0 failures, 0 errors, 0 skipped**. This was the D01–D09/shared enterprise acceptance suite; TIA-specific tests remain deliberately excluded while the Owner pause is active.
+
 ## 6. Current D07-to-D01 integration boundary
 
 The existing D01 task creation application service is already present:
@@ -109,11 +125,16 @@ The current D01 seed catalog is under:
 
 The current D01 service/task/prompt/evaluation/tool seed definitions are Draft. They are not yet eligible for task creation through the governed task creation service.
 
+The new readiness assessment confirms catalog state but does not establish a semantic work-package mapping. Even an approved task package is only a department candidate until an explicit, reviewable binding exists.
+
+The current catalog model exposes Draft, In Review, Approved, and Retired statuses, but no catalog lifecycle application service or catalog-specific approval permission was found in the current implementation. Foundation permission definitions and role-permission grants are Owner-managed. Do not hardcode a Director/CEO approver, activate a new permission, or grant catalog approval authority without an explicit Owner decision.
+
 Therefore:
 - Keep PR #398's preview non-persistent.
 - Do not bypass the catalog binder or synthesize task definitions merely to make a preview creatable.
 - Do not assign or dispatch tasks as a side effect of Owner venture approval.
-- The next engineering work should establish a governed, testable path from venture work-package proposals to department-owned, approved capability/task definitions and only then to separately authorized Draft task creation.
+- The next engineering work should define a governed, testable catalog review/approval lifecycle with pluggable Foundation permission references, independent review, audit, and immutable/versioned records. Keep it non-operational until the required permission and approver authority are explicitly configured.
+- After catalog lifecycle governance exists, add explicit reviewed bindings from venture work packages to department task definitions; only then consider separately authorized Draft task creation.
 - Preserve exact scope, dependency, evidence, audit, idempotency, and least-privilege controls.
 
 ## 7. Phase 6 operational acceptance gaps
@@ -149,7 +170,7 @@ At the start of a new conversation:
 
 ## 9. Immediate next action
 
-Inspect the current D01 catalog lifecycle and department task-definition readiness. Determine what is missing to move a work-package proposal through department-owned definition, review, approval, and exact catalog binding. Implement the next safe, testable governance step without creating task records, assignments, dispatches, spend, or external commitments prematurely.
+Design and implement the non-authorizing catalog lifecycle/review foundation. Keep approval authority externalized through composition-configured Foundation permission references, require independent review and audit, and do not activate or grant any new permission. The runtime must fail closed until an Owner-approved permission and approver authority are configured. Do not create task records, assignments, dispatches, spend, or external commitments prematurely.
 
 ---
 

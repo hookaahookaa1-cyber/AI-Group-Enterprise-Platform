@@ -43,7 +43,7 @@ Paid provider execution remains blocked until a separate Foundation-backed per-a
 - provider identity mismatch is rejected;
 - paid targets are not implicitly selected.
 
-The tests are committed as source but no CI run or local test execution is claimed in this note.
+The tests are committed as source but no focused TIA CI run or local test execution is claimed in this note. The existing D01-D09 enterprise workflow explicitly excludes TIA tests; its two runs for PR #418 failed on the same unrelated platform-probe test in tests/test_platform_probes.py. A dedicated TIA workflow is tracked in Issue #419.
 
 ## Remaining P0 work
 

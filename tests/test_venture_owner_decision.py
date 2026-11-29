@@ -7,7 +7,7 @@ from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.strategy.venture_evaluation_report import (
     REQUIRED_REPORT_SECTIONS, VentureEvaluationClaim, VentureEvaluationReport,
-    VentureRecommendation, VentureReportSection, ClaimClassification,
+    VentureRecommendation, VentureReportSection, ClaimClassification, VentureReportError,
 )
 from group_operating_systems.strategy.venture_owner_decision import (
     OwnerVentureDecision, SQLiteVentureOwnerDecisionRepository,
@@ -169,7 +169,7 @@ class VentureOwnerDecisionTests(unittest.TestCase):
             )
 
     def test_limited_pilot_requires_success_and_stop_criteria(self):
-        with self.assertRaises(Exception):
+        with self.assertRaises(VentureReportError):
             make_report(recommendation=VentureRecommendation.LIMITED_PILOT)
         self.service.report_repository.report = make_report(
             recommendation=VentureRecommendation.LIMITED_PILOT,

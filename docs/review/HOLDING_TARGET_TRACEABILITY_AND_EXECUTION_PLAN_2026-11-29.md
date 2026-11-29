@@ -284,3 +284,11 @@ A green synthetic suite is reference acceptance only. It must not be described a
 - Report creation now requires an injected independent-review verifier to validate the review reference, reviewer employee, preparation team, authoritative Owner principal, plan and scope. The service fails closed when the verifier is absent or does not confirm the review.
 - The report remains immutable and advisory; no Owner decision, risk acceptance, task dispatch, spend, incorporation or external commitment is inferred from a recommendation.
 - Latest D01-D09 acceptance after this increment: 468 tests passed, 0 failures, 0 errors, 0 skipped.
+
+
+**Report API delivery (2026-11-29):**
+- PR #395 merged: optional authenticated endpoints submit, read and list immutable venture recommendation reports tied to a persisted evaluation plan.
+- Submission requires exactly the 12 report sections and output references for every selected department. Claim classification, evidence/assumption references, per-axis confidence and source quality/freshness notes are preserved.
+- Report persistence requires two independent injected checks: (1) artifact/evidence verifier confirms department outputs and evidence references; (2) independent-review verifier confirms the reviewer, preparers, Owner principal, plan and scope. Either missing or negative verification fails closed.
+- Latest D01-D09 enterprise acceptance: 476 tests passed, 0 failures, 0 errors, 0 skipped.
+- These API routes remain opt-in; the default application does not compose or activate venture services. Production providers, immutable evidence storage/retention, live departmental execution and Phase 6 operational acceptance remain outstanding.

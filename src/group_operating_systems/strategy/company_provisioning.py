@@ -362,23 +362,12 @@ class CompanyProvisioningApplicationService:
                 company = self.foundation.repository.companies.get(company_id)
                 if company is None or company.group_id != blueprint.scope.group_id:
                     raise CompanyProvisioningError("The target Company scope does not exist in the supplied Group")
-                if blueprint.scope.business_id:
-                    business_id = blueprint.scope.business_id
-                    business = self.foundation.repository.businesses.get(business_id)
-                    if (
-                        business is None or business.group_id != blueprint.scope.group_id
-                        or business.company_id != company_id
-                        or business.name != blueprint.proposed_business_name
-                    ):
-                        raise CompanyProvisioningError("Existing Business scope must match the blueprint and Company registry")
-                    business_created = False
-                else:
-                    business_id = "BUS-" + uuid4().hex[:20].upper()
-                    self.foundation.create_business_as_owner(
-                        context, business_id, blueprint.scope.group_id, company_id,
-                        blueprint.proposed_business_name, "planned",
-                    )
-                    business_created = True
+                business_id = "BUS-" + uuid4().hex[:20].upper()
+                self.foundation.create_business_as_owner(
+                    context, business_id, blueprint.scope.group_id, company_id,
+                    blueprint.proposed_business_name, "planned",
+                )
+                business_created = True
                 company_created = False
 
             record = CompanyProvisioningRecord(

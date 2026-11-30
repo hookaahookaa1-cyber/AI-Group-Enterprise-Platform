@@ -35,6 +35,7 @@ class CompanyBlueprintCreateInput(BaseModel):
     assumptions: list[str] = Field(default_factory=list, max_length=100)
     unknowns: list[str] = Field(default_factory=list, max_length=100)
     proposed_company_name: str = Field(default="", max_length=300)
+    proposed_business_name: str = Field(min_length=1, max_length=300)
     pilot_scope: str = Field(default="", max_length=5000)
     pilot_success_criteria: list[str] = Field(default_factory=list, max_length=100)
 
@@ -70,6 +71,7 @@ def _blueprint(record: CompanyBlueprintRecord) -> dict[str, object]:
         "assumptions": list(record.assumptions),
         "unknowns": list(record.unknowns),
         "proposed_company_name": record.proposed_company_name,
+        "proposed_business_name": record.proposed_business_name,
         "pilot_scope": record.pilot_scope,
         "pilot_success_criteria": list(record.pilot_success_criteria),
         "source_refs_independently_verified": record.source_refs_independently_verified,

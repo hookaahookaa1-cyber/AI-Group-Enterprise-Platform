@@ -83,3 +83,86 @@ class SQLiteOutboxHealthProbe:
             if self.metrics is not None:
                 self.metrics.increment("event_outbox.health_probe_failures",labels={"service":self.service_id})
             return OutboxHealthResult(self.health.snapshot(),0,0,0,None,0.0)
+
+
+@dataclass(frozen=True, slots=True)
+class AuditAnchorHealthResult:
+    snapshot: HealthSnapshot
+    current_sequence: int
+    anchor_sequence: int | None
+    unanchored_events: int
+    reason_code: str | None
+
+
+class AuditAnchorHealthProbe:
+    """Permission-gated aggregate probe for local-chain/independent-anchor status.
+
+    Thresholds are mandatory caller-supplied policy values; no operational defaults
+    are inferred here. The probe never reads audit payloads or emits identifiers.
+    """
+    def __init__(self, coordinator, trusted_context, health: HealthRegistry, *,
+                 warning_unanchored: int, critical_unanchored: int,
+                 service_id: str = "audit-anchor", metrics: MetricRegistry | None = None):
+        if coordinator is None or not callable(getattr(coordinator, "verify", None)):
+            raise ValueError("an audit anchor coordinator is required")
+        if trusted_context is None:
+            raise ValueError("a Foundation trusted context is required")
+        if health is None:
+            raise ValueError("health registry is required")
+        if (isinstance(warning_unanchored, bool) or not isinstance(warning_unanchored, int)
+                or warning_unanchored < 0):
+            raise ValueError("warning_unanchored must be a non-negative integer")
+        if (isinstance(critical_unanchored, bool) or not isinstance(critical_unanchored, int)
+                or critical_unanchored <= warning_unanchored):
+            raise ValueError("critical_unanchored must exceed warning_unanchored")
+        if not isinstance(service_id, str) or not service_id or len(service_id) > 64:
+            raise ValueError("service_id is required and must be <=64 characters")
+        self.coordinator = coordinator
+        self.trusted_context = trusted_context
+        self.health = health
+        self.warning_unanchored = warning_unanchored
+        self.critical_unanchored = critical_unanchored
+        self.service_id = service_id
+        self.metrics = metrics
+
+    def check(self) -> AuditAnchorHealthResult:
+        started = monotonic()
+        try:
+            verification = self.coordinator.verify(self.trusted_context)
+            current = verification.current_sequence
+            anchor = verification.anchor_sequence
+            unanchored = verification.unanchored_events
+            reason = verification.reason_code
+            if not verification.valid:
+                state = HealthState.UNHEALTHY
+                reason = reason or "AUDIT_ANCHOR_INVALID"
+            elif unanchored >= self.critical_unanchored:
+                state, reason = HealthState.UNHEALTHY, "AUDIT_ANCHOR_BACKLOG_CRITICAL"
+            elif unanchored >= self.warning_unanchored and self.warning_unanchored > 0:
+                state, reason = HealthState.DEGRADED, "AUDIT_ANCHOR_BACKLOG_HIGH"
+            else:
+                state = HealthState.HEALTHY
+                reason = None
+            latency = (monotonic() - started) * 1000
+            self.health.record(self.service_id, state, critical=True,
+                               latency_ms=latency, reason_code=reason)
+            if self.metrics is not None:
+                self.metrics.set_gauge("audit_anchor.current_sequence", current,
+                                       labels={"service": self.service_id})
+                self.metrics.set_gauge("audit_anchor.anchor_sequence", anchor or 0,
+                                       labels={"service": self.service_id})
+                self.metrics.set_gauge("audit_anchor.unanchored_events", unanchored,
+                                       labels={"service": self.service_id})
+                self.metrics.observe("audit_anchor.health_probe_ms", latency,
+                                     labels={"service": self.service_id})
+            return AuditAnchorHealthResult(self.health.snapshot(), current, anchor,
+                                            unanchored, reason)
+        except Exception:
+            latency = (monotonic() - started) * 1000
+            self.health.record(self.service_id, HealthState.UNHEALTHY, critical=True,
+                               latency_ms=latency, reason_code="AUDIT_ANCHOR_CHECK_FAILED")
+            if self.metrics is not None:
+                self.metrics.increment("audit_anchor.health_probe_failures",
+                                        labels={"service": self.service_id})
+            return AuditAnchorHealthResult(self.health.snapshot(), 0, None, 0,
+                                            "AUDIT_ANCHOR_CHECK_FAILED")

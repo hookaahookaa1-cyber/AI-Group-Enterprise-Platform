@@ -45,6 +45,7 @@ class ModelTarget:
     tier: ModelTier
     allowed_classifications: tuple[DataClassification, ...]
     enabled: bool = True
+    adapter_contract_version: str = "1.0.0"
 
     def __post_init__(self) -> None:
         for name, value in (("target_id", self.target_id), ("provider_id", self.provider_id), ("model_id", self.model_id)):
@@ -54,6 +55,8 @@ class ModelTarget:
             raise ValueError("tier must be a ModelTier")
         if not isinstance(self.enabled, bool):
             raise ValueError("enabled must be boolean")
+        if not isinstance(self.adapter_contract_version, str) or not self.adapter_contract_version.strip() or len(self.adapter_contract_version) > 32:
+            raise ValueError("adapter_contract_version must be non-empty text <=32 characters")
         classifications = tuple(self.allowed_classifications)
         if not classifications or any(not isinstance(item, DataClassification) for item in classifications):
             raise ValueError("at least one valid data classification is required")

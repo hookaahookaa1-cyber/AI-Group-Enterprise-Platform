@@ -3,6 +3,11 @@ import sqlite3
 import time
 import unittest
 
+from fastapi.testclient import TestClient
+
+from ai_group_api.app import create_app
+from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
+
 from group_foundation.application import FoundationApplication
 from group_foundation.models import (
     Business, Company, Employee, Group, IdentityStatus, PrincipalIdentity,
@@ -207,6 +212,35 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         self.assertEqual(result.company_id, "C-1")
         self.assertEqual(self.repository.businesses[result.business_id].company_id, "C-1")
         self.assertEqual(len(self.repository.companies), 1)
+
+    def test_owner_authenticated_api_provisions_exact_approved_blueprint(self):
+        blueprint = self.blueprint(blueprint_id="CBP-API")
+        request = self.approved_request(
+            request_id="APR-CF-API", scope=Scope("G-1"),
+            evidence_ref=f"company-blueprint://{blueprint.blueprint_id}@{blueprint.version}",
+        )
+        app = create_app(
+            foundation_application=self.foundation,
+            company_provisioning_service=self.service,
+        )
+        client = TestClient(app)
+        try:
+            self.assertTrue(self.owner_context.session_id)
+            self.assertTrue(self.owner_context.csrf_token)
+            client.cookies.set(SESSION_COOKIE_NAME, self.owner_context.session_id)
+            client.cookies.set(CSRF_COOKIE_NAME, self.owner_context.csrf_token)
+            response = client.post(
+                f"/api/v1/company-factory/blueprints/{blueprint.blueprint_id}/provision",
+                headers={"x-csrf-token": self.owner_context.csrf_token},
+                json={"approval_request_id": request.request_id},
+            )
+            self.assertEqual(response.status_code, 201, response.text)
+            self.assertEqual(response.json()["status"], "registered_planned")
+            self.assertTrue(response.json()["company_created"])
+            self.assertFalse(response.json()["legal_entity_created"])
+            self.assertFalse(response.json()["launch_authorized"])
+        finally:
+            client.close()
 
     def test_wrong_blueprint_evidence_reference_fails_closed(self):
         blueprint = self.blueprint(blueprint_id="CBP-WRONG-REF")

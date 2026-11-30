@@ -128,7 +128,7 @@ class Audit:
         self.fail_on = fail_on
         self.events = []
 
-    async def record_attempt(self, **event):
+    async def record_witnessed_attempt(self, **event):
         if event["outcome"] == self.fail_on:
             raise RuntimeError("audit unavailable")
         self.events.append(event)
@@ -187,6 +187,22 @@ class GroupToolBrokerTests(unittest.TestCase):
             context or self.context, tool, payload or {"task_id": "TASK-123"},
             idempotency_key=key,
         ))
+
+    def test_legacy_audit_sink_is_rejected_at_broker_construction(self):
+        class LegacyAudit:
+            async def record_attempt(self, **event):
+                return None
+
+        with self.assertRaisesRegex(TypeError, "witnessed audit sink"):
+            GroupToolBroker(
+                package_binder=TaskEnvelopeCatalogBinder(approved_catalog()),
+                context_verifier=ContextVerifier(),
+                authorizer=self.authorizer,
+                contract_validator=self.validator,
+                adapters={"ops.task.read@1.0.0": self.read_adapter},
+                invocation_ledger=self.ledger,
+                audit_sink=LegacyAudit(),
+            )
 
     def test_invokes_exact_approved_tool_after_identity_scope_and_contract_checks(self):
         result = self.invoke()

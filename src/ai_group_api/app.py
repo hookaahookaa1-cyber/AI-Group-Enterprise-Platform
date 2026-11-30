@@ -142,8 +142,8 @@ def create_app(
         register_company_blueprint_routes(app, company_blueprint_service)
     if company_provisioning_service is not None:
         from .company_provisioning import register_company_provisioning_routes
-        if foundation_application is None or company_blueprint_service is None:
-            raise ValueError("Company provisioning routes require Foundation and Company Blueprint services")
+        if foundation_application is None:
+            raise ValueError("Company provisioning routes require Foundation")
         register_company_provisioning_routes(app, company_provisioning_service)
     if venture_evaluation_service is not None:
         from .venture_evaluation import register_venture_evaluation_routes

@@ -156,6 +156,7 @@ class CompanyBlueprintApiTests(unittest.TestCase):
             "report_id": "VER-API-001",
             "scope_mode": "existing_company_scope",
             "business_proposition": "A recurring B2B service.",
+            "proposed_business_name": "Managed Service Business",
             "target_customers": ["SME exporters"],
             "products_services": ["Managed subscription service"],
             "value_streams": ["Onboarding", "Delivery", "Renewal"],

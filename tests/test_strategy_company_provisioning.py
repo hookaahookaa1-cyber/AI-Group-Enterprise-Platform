@@ -2,6 +2,7 @@
 import sqlite3
 import time
 import unittest
+from dataclasses import replace
 
 from fastapi.testclient import TestClient
 
@@ -271,13 +272,9 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
 
     def test_superseded_blueprint_version_cannot_be_provisioned(self):
         first = self.blueprint(blueprint_id="CBP-OLD")
-        second = CompanyBlueprintRecord(
-            **{
-                **first.__dict__,
-                "blueprint_id": "CBP-NEW",
-                "version": 2,
-                "created_at": "2026-11-30T10:30:00Z",
-            }
+        second = replace(
+            first, blueprint_id="CBP-NEW", version=2,
+            created_at="2026-11-30T10:30:00Z",
         )
         self.blueprint_repository.create(second)
         request = self.approved_request(

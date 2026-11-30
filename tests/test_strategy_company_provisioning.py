@@ -109,6 +109,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
 
     def tearDown(self):
         self.repository.close()
+        self.db.close()
 
     def blueprint(self, *, blueprint_id="CBP-001", scope=None, mode=None):
         scope = scope or Scope("G-1")

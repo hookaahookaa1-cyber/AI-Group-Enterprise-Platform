@@ -22,6 +22,83 @@ class AuditIntegrityError(RuntimeError):
     pass
 
 
+@dataclass(frozen=True, slots=True)
+class PreparedGroupToolAuditEvent:
+    """Immutable, payload-free event envelope prepared before a local append."""
+    sequence: int
+    event_id: str
+    principal_id: str
+    employee_id: str
+    task_id: str
+    correlation_id: str
+    group_id: str
+    company_id: str | None
+    business_id: str | None
+    tool_ref: str
+    idempotency_key: str
+    payload_digest: str
+    outcome: str
+    approval_ref: str | None
+    occurred_at: str
+    previous_hash: str
+    event_hash: str
+    schema_version: int = 1
+    stream_id: str = "group-tool-audit/global-v1"
+
+    def __post_init__(self) -> None:
+        if isinstance(self.sequence, bool) or not isinstance(self.sequence, int) or self.sequence < 1:
+            raise ValueError("prepared event sequence must be a positive integer")
+        if self.schema_version != 1 or self.stream_id != "group-tool-audit/global-v1":
+            raise ValueError("unsupported audit envelope schema or stream")
+        for name in ("event_id", "principal_id", "employee_id", "task_id",
+                     "correlation_id", "group_id", "tool_ref", "idempotency_key"):
+            SQLiteGroupToolAuditSink._required_text(name, getattr(self, name))
+        if re.fullmatch(r"[a-f0-9]{64}", self.payload_digest or "") is None:
+            raise ValueError("payload_digest must be a lowercase SHA-256 hex digest")
+        if self.outcome not in _ALLOWED_OUTCOMES:
+            raise ValueError("outcome is not supported")
+        if self.approval_ref is not None:
+            SQLiteGroupToolAuditSink._required_text("approval_ref", self.approval_ref)
+        if not isinstance(self.occurred_at, str) or not self.occurred_at:
+            raise ValueError("occurred_at is required")
+        if self.previous_hash and re.fullmatch(r"[a-f0-9]{64}", self.previous_hash) is None:
+            raise ValueError("previous_hash must be empty or a SHA-256 digest")
+        expected = SQLiteGroupToolAuditSink._hash_record(
+            self.previous_hash, self.fields,
+        )
+        if self.event_hash != expected:
+            raise ValueError("prepared event hash does not match its canonical fields")
+
+    @property
+    def fields(self) -> tuple[object, ...]:
+        return (
+            self.event_id, self.principal_id, self.employee_id, self.task_id,
+            self.correlation_id, self.group_id, self.company_id, self.business_id,
+            self.tool_ref, self.idempotency_key, self.payload_digest, self.outcome,
+            self.approval_ref, self.occurred_at,
+        )
+
+    def canonical_envelope(self) -> dict[str, object]:
+        """Return the privacy-minimized witness envelope, not the local audit record."""
+        return {
+            "schema_version": self.schema_version,
+            "hash_algorithm": "sha-256",
+            "hash_version": 1,
+            "stream_id": self.stream_id,
+            "sequence": self.sequence,
+            "intent_id": self.event_id,
+            "event_id": self.event_id,
+            "group_id": self.group_id,
+            "company_id": self.company_id,
+            "business_id": self.business_id,
+            "idempotency_key_digest": hashlib.sha256(
+                self.idempotency_key.encode("utf-8")
+            ).hexdigest(),
+            "previous_hash": self.previous_hash,
+            "event_hash": self.event_hash,
+        }
+
+
 class SQLiteGroupToolAuditSink:
     """Append-only SQLite reference audit sink; stores no tool payload or secret."""
 
@@ -109,12 +186,18 @@ class SQLiteGroupToolAuditSink:
             )
             previous = event_hash
 
-    async def record_attempt(
+    def prepare_attempt(
         self, *, principal_id: str, employee_id: str, task_id: str,
         correlation_id: str, scope: Scope, tool_ref: str,
         idempotency_key: str, payload_digest: str, outcome: str,
         approval_ref: str | None,
-    ) -> None:
+    ) -> PreparedGroupToolAuditEvent:
+        """Build a stable event envelope without writing to the local audit table.
+
+        The caller may submit canonical_envelope() to an independent witness before
+        append_prepared(). The returned sequence/head is optimistic and is rechecked
+        under the local write transaction; it is not an independent reservation.
+        """
         values = {
             "principal_id": self._required_text("principal_id", principal_id),
             "employee_id": self._required_text("employee_id", employee_id),
@@ -136,30 +219,66 @@ class SQLiteGroupToolAuditSink:
             raise ValueError("audit clock must return a timezone-aware datetime")
         occurred_text = occurred_at.astimezone(timezone.utc).isoformat(timespec="microseconds")
         event_id = uuid4().hex
+        sequence, previous_hash = self.chain_head()
+        sequence += 1
         fields = (
             event_id, values["principal_id"], values["employee_id"], values["task_id"],
             values["correlation_id"], scope.group_id, scope.company_id, scope.business_id,
             values["tool_ref"], values["idempotency_key"], payload_digest, outcome,
             approval_ref, occurred_text,
         )
+        event_hash = self._hash_record(previous_hash, fields)
+        return PreparedGroupToolAuditEvent(
+            sequence=sequence, event_id=event_id, principal_id=values["principal_id"],
+            employee_id=values["employee_id"], task_id=values["task_id"],
+            correlation_id=values["correlation_id"], group_id=scope.group_id,
+            company_id=scope.company_id, business_id=scope.business_id,
+            tool_ref=values["tool_ref"], idempotency_key=values["idempotency_key"],
+            payload_digest=payload_digest, outcome=outcome, approval_ref=approval_ref,
+            occurred_at=occurred_text, previous_hash=previous_hash, event_hash=event_hash,
+        )
+
+    def append_prepared(self, event: PreparedGroupToolAuditEvent) -> None:
+        """Commit exactly the prepared envelope if its expected stream head is current."""
+        if not isinstance(event, PreparedGroupToolAuditEvent):
+            raise TypeError("event must be a PreparedGroupToolAuditEvent")
         self.connection.execute("BEGIN IMMEDIATE")
         try:
             latest = self.connection.execute(
-                "SELECT event_hash FROM group_tool_audit_events ORDER BY rowid DESC LIMIT 1"
+                "SELECT COUNT(*), (SELECT event_hash FROM group_tool_audit_events ORDER BY rowid DESC LIMIT 1) "
+                "FROM group_tool_audit_events"
             ).fetchone()
-            previous_hash = latest[0] if latest else ""
-            event_hash = self._hash_record(previous_hash, fields)
+            current_sequence, current_hash = int(latest[0]), str(latest[1] or "")
+            if event.sequence != current_sequence + 1 or event.previous_hash != current_hash:
+                raise AuditIntegrityError(
+                    "Prepared audit event is stale; re-read the stream head and reconcile its witness intent"
+                )
             self.connection.execute("""
                 INSERT INTO group_tool_audit_events (
                     event_id, principal_id, employee_id, task_id, correlation_id,
                     group_id, company_id, business_id, tool_ref, idempotency_key,
                     payload_digest, outcome, approval_ref, occurred_at, prev_hash, event_hash
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (*fields, previous_hash, event_hash))
+            """, (*event.fields, event.previous_hash, event.event_hash))
             self.connection.commit()
         except Exception:
             self.connection.rollback()
             raise
+
+    async def record_attempt(
+        self, *, principal_id: str, employee_id: str, task_id: str,
+        correlation_id: str, scope: Scope, tool_ref: str,
+        idempotency_key: str, payload_digest: str, outcome: str,
+        approval_ref: str | None,
+    ) -> None:
+        """Legacy convenience path; it does not perform independent witness I/O."""
+        event = self.prepare_attempt(
+            principal_id=principal_id, employee_id=employee_id, task_id=task_id,
+            correlation_id=correlation_id, scope=scope, tool_ref=tool_ref,
+            idempotency_key=idempotency_key, payload_digest=payload_digest,
+            outcome=outcome, approval_ref=approval_ref,
+        )
+        self.append_prepared(event)
 
     def verify_chain(self) -> "AuditChainVerification":
         rows = self.connection.execute("""

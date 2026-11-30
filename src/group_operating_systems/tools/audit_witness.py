@@ -10,6 +10,16 @@ import threading
 from dataclasses import dataclass
 from typing import Mapping, Protocol
 
+
+def _canonical_envelope_json(envelope: Mapping[str, object]) -> str:
+    """Serialize the provider-neutral witness envelope in one canonical form."""
+    if not isinstance(envelope, Mapping):
+        raise TypeError("witness envelope must be a mapping")
+    return json.dumps(
+        dict(envelope), sort_keys=True,
+        separators=(",", ":"), ensure_ascii=False, allow_nan=False,
+    )
+
 from group_operating_systems.tools.audit import (
     AuditIntegrityError,
     PreparedGroupToolAuditEvent,
@@ -91,12 +101,9 @@ class InMemoryAuditAppendWitnessStore:
 
     @staticmethod
     def _json(envelope: Mapping[str, object]) -> str:
-        if not isinstance(envelope, Mapping):
-            raise TypeError("witness envelope must be a mapping")
-        return json.dumps(
-            dict(envelope), sort_keys=True,
-            separators=(",", ":"), ensure_ascii=False, allow_nan=False,
-        )
+        # Backward-compatible test helper; production adapters use the module
+        # serializer indirectly through the coordinator's shared validation.
+        return _canonical_envelope_json(envelope)
 
     def read_intent(self, intent_id: str) -> AuditAppendWitnessIntent | None:
         with self._lock:
@@ -242,7 +249,7 @@ class AuditAppendWitnessCoordinator:
         expected = (
             event.event_id, event.stream_id, event.sequence, event.event_id,
             event.previous_hash, event.event_hash,
-            InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()),
+            _canonical_envelope_json(event.canonical_envelope()),
         )
         actual = (
             intent.intent_id, intent.stream_id, intent.sequence, intent.event_id,
@@ -255,12 +262,23 @@ class AuditAppendWitnessCoordinator:
         self, event: PreparedGroupToolAuditEvent, receipt: AuditAppendWitnessReceipt,
     ) -> None:
         expected = (event.event_id, event.stream_id, event.sequence, event.event_hash, "COMMITTED")
+        if not isinstance(receipt, AuditAppendWitnessReceipt):
+            raise AuditWitnessUnavailable(
+                "witness adapter returned an invalid receipt record"
+            )
         actual = (
             receipt.intent_id, receipt.stream_id, receipt.sequence,
             receipt.event_hash, receipt.state,
-        ) if isinstance(receipt, AuditAppendWitnessReceipt) else None
-        if actual != expected or isinstance(receipt.witness_version, bool) or not isinstance(receipt.witness_version, int) or receipt.witness_version < 1:
-            raise AuditWitnessUnavailable("witness did not return an exact committed receipt for the prepared event")
+        )
+        if (
+            actual != expected
+            or isinstance(receipt.witness_version, bool)
+            or not isinstance(receipt.witness_version, int)
+            or receipt.witness_version < 1
+        ):
+            raise AuditWitnessUnavailable(
+                "witness did not return an exact committed receipt for the prepared event"
+            )
 
     def _prepare_or_resolve(
         self, context: object, event: PreparedGroupToolAuditEvent, *, authorized: bool = False,
@@ -277,7 +295,7 @@ class AuditAppendWitnessCoordinator:
         except (ConnectionError, TimeoutError):
             # Unknown write outcome: resolve the SAME stable intent and compare exact bytes.
             resolved = self.witness_store.read_intent(intent_id)
-            if resolved is None or resolved.envelope_json != InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()):
+            if resolved is None or resolved.envelope_json != _canonical_envelope_json(event.canonical_envelope()):
                 raise AuditWitnessUnavailable("prepare outcome is unknown and cannot be resolved")
             return resolved
 
@@ -456,6 +474,6 @@ class AuditAppendWitnessCoordinator:
             previous_hash=str(intent.previous_hash), event_hash=str(intent.event_hash),
             schema_version=int(e["schema_version"]), stream_id=str(intent.stream_id),
         )
-        if InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()) != intent.envelope_json:
+        if _canonical_envelope_json(event.canonical_envelope()) != intent.envelope_json:
             raise AuditIntegrityError("reconstructed local event differs from witness envelope")
         return event

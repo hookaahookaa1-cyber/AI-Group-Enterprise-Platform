@@ -181,3 +181,12 @@ This capability is designed now and implemented incrementally. It does not requi
 - No automatic hiring, paid-provider activation, contract, payment, public publication or launch occurs.
 - Digital, operational, commercial and legal readiness are independently evidenced; launch is blocked while a required gate is incomplete.
 - Post-launch KPIs, budget variance, incidents, customer/vendor performance and scale/pivot/stop recommendations are traceable to evidence and remain within approval authority.
+
+
+## 8. Future-company vertical profile validation — Housing & Property
+
+The Housing & Property fit/gap profile is part of the Company Factory design baseline only. It covers interior design/furnishing, outsourced finishing coordination, custom product development with outsourced manufacturing, and property brokerage/management. It maps those requirements to existing architecture and identifies the domain workflows, records, interfaces, controls and acceptance tests still needed.
+
+The Company Factory must classify whether the umbrella and its brands are service lines, business scopes or separate Companies; it must not create four Companies automatically. Standard catalogue goods remain distinct from custom manufacturing. No owned factory, inventory, contractor workforce, importing or materials trading is assumed. Client selections must expose valid alternatives and price/availability/impact before approval. Property mandates, commissions, vendor disclosures, IP and customer/property data require evidence and appropriate review.
+
+Sequence: specification now; discovery/business case only after TIA acceptance and explicit Owner go-ahead; then a bounded pilot; expand only after service-line-specific readiness evidence. This does not block TIA Phase 6 or Day-One.

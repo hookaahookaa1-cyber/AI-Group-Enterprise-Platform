@@ -166,6 +166,21 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
             self.coordinator.append(self.context, altered)
         self.assertEqual(self.sink.chain_head(), (0, ""))
 
+    def test_stale_expected_head_is_rejected_without_creating_intent(self):
+        first = self.event("TASK-HEAD-FIRST")
+        self.coordinator.append(self.context, first)
+        second = self.event("TASK-HEAD-SECOND")
+
+        with self.assertRaises(AuditWitnessConflict):
+            self.store.prepare_intent(
+                intent_id=second.event_id, envelope=second.canonical_envelope(),
+                expected_sequence=0, expected_hash="",
+            )
+
+        self.assertIsNone(self.store.read_intent(second.event_id))
+        self.assertEqual(self.store.read_head(first.stream_id), (1, first.event_hash))
+        self.assertEqual(self.sink.chain_head(), (1, first.event_hash))
+
     def test_concurrent_prepare_attempts_have_one_winner(self):
         first, second = self.event("TASK-A"), self.event("TASK-B")
         def prepare(event):

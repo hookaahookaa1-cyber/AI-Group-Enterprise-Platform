@@ -74,7 +74,7 @@ class DecisionRepository:
             decision=OwnerVentureDecision.APPROVE_PROCEED,
             rationale="Owner approved the blueprint design stage.",
             decided_by_principal_id="principal-owner",
-            decided_by_employee_id="EMP-OWNER", decided_at="2026-11-30T09:00:00Z",
+            decided_by_employee_id="EMP-OWNER", decided_at="2026-11-30T11:00:00Z",
         )
 
 

@@ -65,6 +65,9 @@ DEPARTMENT_TEST_MODULES = (
     # D07 — Strategy & Business Development
     "tests.test_strategy_business_development_workflows",
     "tests.test_strategy_venture_intake",
+    "tests.test_strategy_venture_classification",
+    "tests.test_strategy_company_blueprint",
+    "tests.test_api_company_blueprints",
     "tests.test_venture_intake_creator_governance",
     "tests.test_strategy_venture_evaluation",
     "tests.test_strategy_venture_task_draft_preview",

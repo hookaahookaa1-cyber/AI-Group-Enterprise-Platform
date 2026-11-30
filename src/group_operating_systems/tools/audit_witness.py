@@ -261,25 +261,95 @@ class AuditAppendWitnessCoordinator:
     ) -> AuditAppendWitnessReceipt:
         if not isinstance(event, PreparedGroupToolAuditEvent):
             raise TypeError("event must be a PreparedGroupToolAuditEvent")
+        # Persist the complete payload-free audit metadata event locally BEFORE witness I/O.
+        # This outbox survives process restart when backed by a durable SQLite file.
+        self.audit_sink.stage_prepared_event(event)
+        outbox_rows = self.audit_sink.list_outbox_events(event.stream_id, include_completed=True)
+        outbox_state = next((state for item, state in outbox_rows if item.event_id == event.event_id), None)
+        if outbox_state is None:
+            raise AuditIntegrityError("prepared audit event was not durably staged")
+        if outbox_state == "COMPLETED":
+            intent = self.witness_store.read_intent(event.event_id)
+            if intent is None or intent.state != "COMMITTED" or intent.event_hash != event.event_hash:
+                raise AuditWitnessUnavailable("completed outbox event lacks its committed witness receipt")
+            if not self._local_event_matches(event):
+                raise AuditIntegrityError("completed outbox event is absent or altered locally")
+            return AuditAppendWitnessReceipt(
+                intent.intent_id, intent.stream_id, intent.sequence,
+                intent.event_hash, intent.state, intent.witness_version,
+            )
+
         intent = self._prepare_or_resolve(context, event)
         if intent.state not in {"PREPARED", "COMMITTED"}:
             raise AuditWitnessConflict("witness intent has an unsupported state")
         if intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event):
             raise AuditWitnessConflict("witness intent does not match the supplied event")
+        if outbox_state == "PENDING_WITNESS":
+            self.audit_sink.set_outbox_state(
+                event.event_id, expected_state="PENDING_WITNESS", new_state="WITNESSED",
+            )
+            outbox_state = "WITNESSED"
         if not self.audit_sink.verify_chain().valid:
             raise AuditIntegrityError("local audit chain is invalid; witness append is blocked")
-        if not self._local_event_matches(event):
+        if outbox_state == "WITNESSED":
+            if self._local_event_matches(event):
+                raise AuditIntegrityError("local event exists while outbox still claims WITNESSED")
             try:
                 self.audit_sink.append_prepared(event)
             except Exception:
-                # A commit response can be lost. Continue only if exact local row exists.
+                # A commit response can be lost. Continue only if exact local row exists
+                # and the same transaction advanced the outbox state.
                 if not self._local_event_matches(event):
                     raise
         if not self._local_event_matches(event):
             raise AuditIntegrityError("local append did not persist the exact witnessed event")
         if not self.audit_sink.verify_chain().valid:
             raise AuditIntegrityError("local audit chain failed verification after append")
-        return self._finalize_or_resolve(context, event)
+        receipt = self._finalize_or_resolve(context, event)
+        self.audit_sink.set_outbox_state(
+            event.event_id, expected_state="LOCAL_COMMITTED", new_state="COMPLETED",
+        )
+        return receipt
+
+    def reconcile_outbox(self, context: object, stream_id: str) -> tuple[str, ...]:
+        """Resume durable staged events in sequence order after process restart."""
+        if not self.audit_sink.verify_chain().valid:
+            raise AuditIntegrityError("local audit chain is invalid; outbox recovery is blocked")
+        completed: list[str] = []
+        for event, state in self.audit_sink.list_outbox_events(stream_id):
+            self._authorize(context, "recovery", event)
+            if state == "PENDING_WITNESS":
+                intent = self._prepare_or_resolve(context, event)
+                if intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event):
+                    raise AuditWitnessConflict("recovery witness envelope does not match outbox event")
+                self.audit_sink.set_outbox_state(
+                    event.event_id, expected_state="PENDING_WITNESS", new_state="WITNESSED",
+                )
+                state = "WITNESSED"
+            else:
+                intent = self.witness_store.read_intent(event.event_id)
+                if intent is None or intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event):
+                    raise AuditWitnessUnavailable("outbox event has no matching witness intent")
+            if state == "WITNESSED":
+                if self._local_event_matches(event):
+                    raise AuditIntegrityError("outbox state disagrees with an existing local event")
+                self.audit_sink.append_prepared(event)
+                state = "LOCAL_COMMITTED"
+            elif state == "LOCAL_COMMITTED":
+                if not self._local_event_matches(event):
+                    raise AuditIntegrityError("locally committed outbox event is missing or altered")
+            if state != "LOCAL_COMMITTED":
+                raise AuditIntegrityError("unsupported audit outbox recovery state")
+            if not self.audit_sink.verify_chain().valid:
+                raise AuditIntegrityError("local audit chain failed verification during recovery")
+            receipt = self._finalize_or_resolve(context, event)
+            if receipt.state != "COMMITTED":
+                raise AuditWitnessUnavailable("witness did not confirm COMMITTED during recovery")
+            self.audit_sink.set_outbox_state(
+                event.event_id, expected_state="LOCAL_COMMITTED", new_state="COMPLETED",
+            )
+            completed.append(event.event_id)
+        return tuple(completed)
 
     def reconcile_prepared(self, context: object, stream_id: str) -> tuple[str, ...]:
         """Finalize exact locally committed intents; quarantine intents with no local row.

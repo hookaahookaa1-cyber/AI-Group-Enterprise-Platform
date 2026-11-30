@@ -106,7 +106,7 @@ class ApprovalWorkflowTests(unittest.TestCase):
         with self.assertRaises(InvalidRecordError):
             self.app.create_scoped_approval_request(
                 request_id="APR-CROSS-GROUP", action="company.registry.create",
-                scope=Scope("G-OTHER", "C-1"), requester_id="E-REQUESTER",
+                scope=Scope("G-2", "C-1"), requester_id="E-REQUESTER",
                 preparer_id="E-PREPARER",
             )
         with self.assertRaises(InvalidRecordError):

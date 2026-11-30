@@ -197,3 +197,11 @@ The next Company Factory stage records explicit role package specifications agai
 Permission and tool references in this artifact are proposals only. This stage does not create employee or agent identities, assign workforce, activate tools, grant permissions or change Foundation role mappings. Those actions require independent review, Owner approval where reserved, trusted identity, and exact-scope Foundation authorization. The package set remains DRAFT and is stored append-only.
 
 Implementation: `src/group_operating_systems/strategy/company_role_packages.py`; tests: `tests/test_strategy_company_role_packages.py`.
+
+## 6.3 Company-specific workflow specifications
+
+Workflow specifications now define ordered steps, accountable role titles, declared inputs and outputs, evidence requirements, predecessor dependencies and explicit approval checkpoints (none, director review, independent review, joint CEO/director, or Owner-reserved). Every workflow named in the Company Operating Plan must be covered exactly; each accountable role must exist in the matching company-scoped role package set. Forward dependencies and cycles are rejected.
+
+The specification set is tied to the same exact Group/Company/Business scope, operating plan and role package set. It is stored append-only and remains DRAFT. No workflow is activated, scheduled, externally triggered or executed by this stage. Approval checkpoint labels describe the proposed control point; they do not themselves constitute approval or override the governed authority model.
+
+Implementation: `src/group_operating_systems/strategy/company_workflow_specs.py`; tests: `tests/test_strategy_company_workflow_specs.py`.

@@ -30,6 +30,13 @@ from .venture_evaluation_report import (
     SQLiteVentureEvaluationReportRepository, VentureEvaluationReportApplicationService,
     VentureEvaluationReportNotFound, VentureEvaluationReportConflict,
 )
+from .company_provisioning import (
+    COMPANY_REGISTRY_CREATE_ACTION, CompanyProvisioningError,
+    CompanyProvisioningConflict, CompanyProvisioningStatus,
+    CompanyProvisioningRecord, SQLiteCompanyProvisioningRepository,
+    FoundationCompanyProvisioningApprovalVerifier,
+    CompanyProvisioningApplicationService,
+)
 from .company_blueprint import (
     CompanyBlueprintScopeMode, CompanyBlueprintStatus, CompanyBlueprintInput,
     CompanyBlueprintRecord, CompanyBlueprintError, CompanyBlueprintNotFound,
@@ -83,6 +90,10 @@ __all__=[
     "REQUIRED_REPORT_SECTIONS","build_venture_evaluation_report",
     "SQLiteVentureEvaluationReportRepository","VentureEvaluationReportApplicationService",
     "VentureEvaluationReportNotFound","VentureEvaluationReportConflict",
+    "COMPANY_REGISTRY_CREATE_ACTION", "CompanyProvisioningError",
+    "CompanyProvisioningConflict", "CompanyProvisioningStatus",
+    "CompanyProvisioningRecord", "SQLiteCompanyProvisioningRepository",
+    "FoundationCompanyProvisioningApprovalVerifier", "CompanyProvisioningApplicationService",
     "CompanyBlueprintScopeMode", "CompanyBlueprintStatus", "CompanyBlueprintInput",
     "CompanyBlueprintRecord", "CompanyBlueprintError", "CompanyBlueprintNotFound",
     "CompanyBlueprintConflict", "SQLiteCompanyBlueprintRepository",

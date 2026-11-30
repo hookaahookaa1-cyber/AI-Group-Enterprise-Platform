@@ -1,7 +1,7 @@
-# Final Enterprise Department Acceptance — One-Shot Run
+# Final Enterprise Department Acceptance — Owner-Directed Final Run
 
 ## Owner instruction
-The nine-department acceptance suite is prepared but intentionally **not executed** during implementation. Execute it once after all department work and open implementation PRs are merged and the final source review is complete.
+The full D01–D09 batch is also run automatically by CI on qualifying implementation PRs as a repeatable regression guard. Those CI runs are **not** the final Owner-directed acceptance. Execute the final acceptance once after all department work and open implementation PRs are merged and the final source review is complete.
 
 ## Single command
 ```bash
@@ -33,7 +33,7 @@ TIA-specific test modules are intentionally excluded while the Owner's TIA pause
 - Synthetic identities, grants, evidence, source adapters, tax engines, scanners, bank evidence and cloud providers must be reported as synthetic.
 - No external email, marketplace listing, payment, contract signature, tax filing, cloud deployment, secret provisioning or production permission grant is performed by this test batch.
 - Any failed test blocks acceptance; do not hide, skip or weaken a failed scenario to obtain a green result.
-- If a defect is found, fix it, update the affected evidence and rerun the complete one-shot batch only after all affected departments are ready. The Owner requested no repeated partial test runs.
+- If a defect is found, fix it, update the affected evidence and rerun the complete batch; do not run partial subsets or weaken scenarios. The Owner requested no repeated partial test runs.
 
 ## Final report output template
 
@@ -58,5 +58,13 @@ TIA-specific test modules are intentionally excluded while the Owner's TIA pause
 - Owner decisions still required:
 - Final status: PASS / FAIL / NOT RUN
 
+## Continuous CI regression evidence
+
+The following complete-batch CI runs are regression evidence only; they do not replace the final Owner-directed run:
+
+| Date | PR head | Workflow | Result |
+|---|---|---|---|
+| 30 Nov 2026 | PR #519 — `a1c321fb6e4d148f6c427a87b4494696694822c9` | Final Enterprise Batch Acceptance Tests | 654 passed; 0 failures; 0 errors; 0 skipped |
+
 ## Current status
-**NOT RUN.** This file and the runner prepare the single final batch; no final acceptance result is claimed.
+**FINAL OWNER-DIRECTED ACCEPTANCE: NOT RUN.** The complete batch has passed in CI on current implementation PR heads, but open implementation work remains and the final source review is not complete.

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import datetime
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 from typing import Callable, Mapping
@@ -319,6 +320,16 @@ class CompanyBlueprintApplicationService:
             or decision.external_commitments_authorized
         ):
             raise CompanyBlueprintError("A matching Owner-approved proceed/pilot decision is required; execution authority remains separate")
+        try:
+            classification_time = datetime.fromisoformat(classification.created_at)
+            decision_time = datetime.fromisoformat(decision.decided_at)
+        except (TypeError, ValueError) as exc:
+            raise CompanyBlueprintError("Classification and Owner decision timestamps must be valid ISO-8601 values") from exc
+        if (
+            classification_time.tzinfo is None or decision_time.tzinfo is None
+            or classification_time > decision_time
+        ):
+            raise CompanyBlueprintError("The latest classification post-dates or cannot be ordered against the Owner decision; a fresh evaluation and decision are required")
         expected_mode = (
             CompanyBlueprintScopeMode.PROPOSED_PLATFORM_COMPANY
             if classification.recommendation == VentureClassificationKind.PLATFORM_COMPANY_PROPOSAL

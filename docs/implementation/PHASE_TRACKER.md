@@ -1913,3 +1913,10 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 ## Architecture decision — DEC-ARCH-002
 
 The Owner-approved Provider-Agnostic, Pluggable & Replaceable Architecture is now recorded in the Decision Register and Architecture Decision document. It governs shared AI Group capabilities and TIA, while provider selection, credentials, paid usage, permission widening and production activation remain separately gated.
+
+
+## Foundation workload identity contract evidence (CI-only)
+
+- Added test-only workload credential key lifecycle and fake Cloud Run workload identity exchange contracts to the shared D01–D09 acceptance runner.
+- These tests exercise synthetic key/token material and a replaceable Cloud Run adapter seam; they do not establish a production issuer, KMS/key custody, workload deployment, live credentials or production identity acceptance.
+- Production workload identity remains a separate P0 acceptance item until a real issuer, rotation/revocation operator workflow, secret custody, deployment binding and end-to-end production-environment tests are approved and verified.

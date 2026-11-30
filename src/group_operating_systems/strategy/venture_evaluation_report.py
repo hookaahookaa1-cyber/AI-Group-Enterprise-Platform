@@ -140,6 +140,7 @@ class VentureEvaluationReport:
     requires_owner_risk_acceptance: bool = True
     formation_authorized: bool = False
     external_commitments_authorized: bool = False
+    classification_id: str = ""
 
     def __post_init__(self) -> None:
         for name in (
@@ -152,6 +153,8 @@ class VentureEvaluationReport:
                 raise VentureReportError(f"{name} is required")
         if not isinstance(self.scope, Scope):
             raise VentureReportError("Foundation scope is required")
+        if not isinstance(self.classification_id, str):
+            raise VentureReportError("classification_id must be text")
         object.__setattr__(self, "recommendation", VentureRecommendation(self.recommendation))
         if not isinstance(self.sections, tuple) or any(
             not isinstance(item, VentureReportSection) for item in self.sections
@@ -250,6 +253,7 @@ def build_venture_evaluation_report(
         preparer_employee_refs=preparer_employee_refs,
         critical_vetoes=critical_vetoes,
         pilot_success_criteria=pilot_success_criteria,
+        classification_id=plan.classification_id,
     )
 
 

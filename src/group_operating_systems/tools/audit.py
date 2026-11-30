@@ -294,6 +294,16 @@ class SQLiteGroupToolAuditSink:
                 "SELECT event_json, stream_id, sequence, event_hash "
                 "FROM group_tool_audit_outbox WHERE event_id=?", (event.event_id,),
             ).fetchone()
+            if row is None:
+                pending = self.connection.execute(
+                    """SELECT event_id FROM group_tool_audit_outbox
+                       WHERE stream_id=? AND state <> 'COMPLETED' LIMIT 1""",
+                    (event.stream_id,),
+                ).fetchone()
+                if pending is not None:
+                    raise AuditIntegrityError(
+                        "another audit outbox event is unresolved; reconcile it before staging the next sequence"
+                    )
             if row is not None:
                 if row != (encoded, event.stream_id, event.sequence, event.event_hash):
                     raise AuditIntegrityError("outbox event ID is already bound to another event")

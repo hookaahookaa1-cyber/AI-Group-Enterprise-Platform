@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from typing import Callable
 
 from .errors import AccessDeniedError, DuplicateRecordError, InvalidRecordError, RecordNotFoundError
-from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceStatus)
+from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceStatus, Scope)
 from .repository import ApprovalRecord, ApprovalRequest, AuditEvent, PermissionGrant, RegistryRepository
 from .workforce_identity import IdentityLifecycleService
 from .usage_overrun_approval import (ProviderUsageOverrunApproval, UsageOverrunApprovalState, USAGE_OVERRUN_APPROVAL_ACTION)
@@ -87,18 +87,54 @@ class ApprovalWorkflowMixin:
             ))
         return request, generated
 
-    def create_approval_request(
-        self, *, request_id: str, action: str, business_id: str,
+    @staticmethod
+    def _approval_scope_key(scope: Scope) -> str:
+        if not isinstance(scope, Scope) or not isinstance(scope.group_id, str) or not scope.group_id.strip():
+            raise InvalidRecordError("A valid Group/Company/Business scope is required")
+        if scope.business_id is not None:
+            if not scope.company_id:
+                raise InvalidRecordError("Business approval scope must include its Company")
+            return f"business:{scope.business_id}"
+        if scope.company_id is not None:
+            return f"company:{scope.company_id}"
+        return f"group:{scope.group_id}"
+
+    def _validate_approval_scope(self, scope: Scope) -> str:
+        scope_key = self._approval_scope_key(scope)
+        group = self.repository.groups.get(scope.group_id)
+        if group is None:
+            raise RecordNotFoundError("Approval request Group scope does not exist")
+        if scope.company_id is not None:
+            company = self.repository.companies.get(scope.company_id)
+            if company is None:
+                raise RecordNotFoundError("Approval request Company scope does not exist")
+            if company.group_id != scope.group_id:
+                raise InvalidRecordError("Approval request Company is outside the supplied Group")
+        if scope.business_id is not None:
+            business = self.repository.businesses.get(scope.business_id)
+            if business is None:
+                raise RecordNotFoundError("Approval request Business scope does not exist")
+            if (
+                business.group_id != scope.group_id
+                or business.company_id != scope.company_id
+            ):
+                raise InvalidRecordError("Approval request Business is outside the supplied Group/Company")
+        return scope_key
+
+    def create_scoped_approval_request(
+        self, *, request_id: str, action: str, scope: Scope,
         requester_id: str, preparer_id: str, evidence_refs: tuple[str, ...] = (),
     ) -> ApprovalRequest:
         if requester_id not in self.repository.employees or preparer_id not in self.repository.employees:
             raise AccessDeniedError("Requester and preparer must be registered workforce principals")
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise InvalidRecordError("A request ID is required")
+        if not isinstance(action, str) or not action.strip():
+            raise InvalidRecordError("An approval action is required")
         refs = tuple(str(reference).strip() for reference in evidence_refs)
-        if not request_id.strip() or any(not reference for reference in refs):
-            raise InvalidRecordError("A request ID and non-empty evidence references are required")
-        scope_key = f"business:{business_id}"
-        if business_id not in self.repository.businesses:
-            raise RecordNotFoundError("Approval request business scope does not exist")
+        if any(not reference for reference in refs):
+            raise InvalidRecordError("Evidence references must be non-empty")
+        scope_key = self._validate_approval_scope(scope)
         self._active_authority_rule(action, scope_key)
         now = datetime.now(timezone.utc).isoformat()
         request = ApprovalRequest(
@@ -115,6 +151,20 @@ class ApprovalWorkflowMixin:
                 scope_key=scope_key, outcome="draft",
             ))
         return request
+
+    def create_approval_request(
+        self, *, request_id: str, action: str, business_id: str,
+        requester_id: str, preparer_id: str, evidence_refs: tuple[str, ...] = (),
+    ) -> ApprovalRequest:
+        business = self.repository.businesses.get(business_id)
+        if business is None:
+            raise RecordNotFoundError("Approval request business scope does not exist")
+        return self.create_scoped_approval_request(
+            request_id=request_id, action=action,
+            scope=Scope(business.group_id, company_id=business.company_id, business_id=business_id),
+            requester_id=requester_id, preparer_id=preparer_id,
+            evidence_refs=evidence_refs,
+        )
 
     def _validate_registered_evidence_refs(self, request: ApprovalRequest) -> None:
         for reference in request.evidence_refs:

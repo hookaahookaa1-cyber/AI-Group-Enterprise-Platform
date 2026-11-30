@@ -1,6 +1,7 @@
 """Acceptance tests for Owner-gated, versioned Company Blueprint records."""
 import sqlite3
 import unittest
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
@@ -215,9 +216,9 @@ class CompanyBlueprintAcceptanceTests(unittest.TestCase):
         self.assertFalse(record.company_record_created)
 
     def test_rejects_classification_created_after_owner_decision(self):
-        self.service.classification_service.record = __import__(
-            "dataclasses"
-        ).replace(self.classification, created_at="2026-11-30T09:30:00Z")
+        self.service.classification_service.record = replace(
+            self.classification, created_at="2026-11-30T09:30:00Z",
+        )
         with self.assertRaises(CompanyBlueprintError):
             self.service.create(
                 actor(), "VBI-001", self.payload(), report_id="VER-001",

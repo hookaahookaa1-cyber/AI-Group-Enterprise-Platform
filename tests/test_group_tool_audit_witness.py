@@ -78,7 +78,7 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
     def test_crash_after_prepare_leaves_quarantined_intent_until_same_event_retried(self):
         event = self.event()
         self.store.prepare_intent(
-            intent_id=event.event_id, event=event, expected_sequence=0, expected_hash="",
+            intent_id=event.event_id, envelope=event.canonical_envelope(), expected_sequence=0, expected_hash="",
         )
         self.assertEqual(self.sink.chain_head(), (0, ""))
         with self.assertRaises(AuditWitnessUnavailable):
@@ -151,7 +151,7 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         def prepare(event):
             try:
                 self.store.prepare_intent(
-                    intent_id=event.event_id, event=event,
+                    intent_id=event.event_id, envelope=event.canonical_envelope(),
                     expected_sequence=0, expected_hash="",
                 )
                 return "accepted"
@@ -179,6 +179,32 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         self.assertEqual(len(envelope["idempotency_key_digest"]), 64)
         self.assertEqual(self.sink.chain_head()[0], 1)
 
+    def test_witness_store_receives_only_minimized_mapping_not_local_audit_event(self):
+        from collections.abc import Mapping
+        from group_operating_systems.tools.audit import PreparedGroupToolAuditEvent
+
+        class InspectingStore(InMemoryAuditAppendWitnessStore):
+            def prepare_intent(self, *, intent_id, envelope, expected_sequence, expected_hash):
+                self.assert_mapping = isinstance(envelope, Mapping)
+                self.assert_not_event = not isinstance(envelope, PreparedGroupToolAuditEvent)
+                self.keys = set(envelope)
+                return super().prepare_intent(
+                    intent_id=intent_id, envelope=envelope,
+                    expected_sequence=expected_sequence, expected_hash=expected_hash,
+                )
+
+        store = InspectingStore()
+        coordinator = AuditAppendWitnessCoordinator(self.sink, store, self.auth)
+        event = self.event()
+        coordinator.append(self.context, event)
+        self.assertTrue(store.assert_mapping)
+        self.assertTrue(store.assert_not_event)
+        self.assertNotIn("principal_id", store.keys)
+        self.assertNotIn("employee_id", store.keys)
+        self.assertNotIn("task_id", store.keys)
+        self.assertNotIn("payload_digest", store.keys)
+        self.assertNotIn("idempotency_key", store.keys)
+
     def test_witness_envelope_binds_scope_and_hash_version_without_local_identifiers(self):
         event = self.event()
         envelope = event.canonical_envelope()
@@ -197,6 +223,7 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
             self.coordinator.append("untrusted", event)
         self.assertIsNone(self.store.read_intent(event.event_id))
         self.assertEqual(self.sink.chain_head(), (0, ""))
+        self.assertEqual(self.sink.list_outbox_events(event.stream_id, include_completed=True), ())
 
 
 
@@ -245,7 +272,7 @@ class AuditDurableOutboxRecoveryTests(unittest.TestCase):
         event = self.make_event()
         self.sink.stage_prepared_event(event)
         self.store.prepare_intent(
-            intent_id=event.event_id, event=event,
+            intent_id=event.event_id, envelope=event.canonical_envelope(),
             expected_sequence=0, expected_hash="",
         )
         self.restart()

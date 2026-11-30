@@ -98,6 +98,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             self.foundation.transition_authority_rule(
                 rule_id, target="active", actor_id="OWNER",
             )
+        self.db.commit()
 
         self.blueprint_repository = SQLiteCompanyBlueprintRepository(self.db)
         self.provisioning_repository = SQLiteCompanyProvisioningRepository(self.db)
@@ -290,7 +291,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             request_id="APR-CF-WRONG-SCOPE", scope=Scope("G-1", "C-1"),
             evidence_ref=f"company-blueprint://{blueprint.blueprint_id}@1",
         )
-        with self.assertRaises(PermissionError):
+        with self.assertRaises(AccessDeniedError):
             self.service.provision(
                 self.owner_context, blueprint.blueprint_id,
                 approval_request_id=request.request_id, correlation_id="wrong-scope",

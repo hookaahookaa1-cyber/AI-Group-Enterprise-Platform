@@ -75,6 +75,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_strategy_company_role_packages",
     "tests.test_strategy_company_workflow_specs",
     "tests.test_strategy_company_environment_plan",
+    "tests.test_strategy_company_readiness",
     "tests.test_venture_intake_creator_governance",
     "tests.test_strategy_venture_evaluation",
     "tests.test_strategy_venture_task_draft_preview",

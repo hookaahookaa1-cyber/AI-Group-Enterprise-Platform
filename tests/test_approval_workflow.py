@@ -128,12 +128,23 @@ class ApprovalWorkflowTests(unittest.TestCase):
             preparer_id="E-PREPARER",
             evidence_refs=("company-blueprint://CBP-PERSIST@1",),
         )
+        self.app.submit_approval_request(request.request_id, actor_id="E-REQUESTER")
+        self.app.review_approval_request(
+            request.request_id, reviewer_id="E-REVIEWER", approved=True,
+            reason="Independent review completed",
+        )
+        self.app.decide_approval_request(
+            request.request_id, approver_id="OWNER", approved=True,
+            reason="Owner approved Group-scoped request",
+        )
         self.repository.close()
         reopened = SQLiteRegistryRepository(self.db_path)
         try:
             restored = reopened.approval_requests[request.request_id]
             self.assertEqual(restored.scope_key, "group:G-1")
+            self.assertEqual(restored.status.value, "approved")
             self.assertEqual(restored.evidence_refs, ("company-blueprint://CBP-PERSIST@1",))
+            self.assertTrue(reopened.approvals["approval:" + request.request_id].approved)
         finally:
             reopened.close()
 

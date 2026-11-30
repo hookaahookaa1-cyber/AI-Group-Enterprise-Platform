@@ -7,6 +7,7 @@ provider-receipt authenticity and production-grade approval/persistence controls
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from types import MappingProxyType
 from typing import Callable, Mapping, Sequence
 
 from .execution import AgentExecutionContext, AgentExecutor
@@ -56,9 +57,9 @@ class ModelProviderAdapterRegistry:
         keys = [(item.provider_id, item.contract_version) for item in items]
         if len(set(keys)) != len(keys):
             raise ValueError("provider and contract-version registrations must be unique")
-        self._registrations: Mapping[tuple[str, str], ModelAdapterRegistration] = {
+        self._registrations: Mapping[tuple[str, str], ModelAdapterRegistration] = MappingProxyType({
             (item.provider_id, item.contract_version): item for item in items
-        }
+        })
 
     def resolve(self, target: ModelTarget) -> ModelAdapterRegistration:
         registration = self._registrations.get((target.provider_id, target.adapter_contract_version))

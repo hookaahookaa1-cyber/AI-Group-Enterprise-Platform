@@ -135,7 +135,9 @@ __all__=[
     "CompanyReadinessAssessmentNotFound", "SQLiteCompanyReadinessAssessmentRepository",
     "build_company_readiness_assessment_set",
     "CompanyFactoryPreflightState", "CompanyFactoryPreflightResult",
-    "CompanyFactoryPreflightError", "build_company_factory_preflight",
+    "CompanyFactoryPreflightError", "CompanyFactoryPreflightConflict",
+    "CompanyFactoryPreflightNotFound", "SQLiteCompanyFactoryPreflightRepository",
+    "build_company_factory_preflight",
 ]
 
 from .company_operating_plan import (
@@ -175,5 +177,7 @@ from .company_readiness import (
 
 from .company_factory_preflight import (
     CompanyFactoryPreflightState, CompanyFactoryPreflightResult,
-    CompanyFactoryPreflightError, build_company_factory_preflight,
+    CompanyFactoryPreflightError, CompanyFactoryPreflightConflict,
+    CompanyFactoryPreflightNotFound, SQLiteCompanyFactoryPreflightRepository,
+    build_company_factory_preflight,
 )

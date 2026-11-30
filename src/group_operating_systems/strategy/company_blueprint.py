@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from enum import StrEnum
 from typing import Callable, Mapping
 
@@ -142,7 +142,7 @@ class CompanyBlueprintRecord:
         object.__setattr__(self, "status", CompanyBlueprintStatus(self.status))
         if self.source_refs_independently_verified is not False:
             raise ValueError("Blueprint source references remain unverified until independently checked")
-        if self.version < 1 or isinstance(self.version, bool):
+        if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
             raise ValueError("version must be a positive integer")
         for name in (
             "target_customers", "products_services", "value_streams", "workflows",
@@ -326,6 +326,11 @@ class CompanyBlueprintApplicationService:
         )
         if payload.scope_mode != expected_mode:
             raise CompanyBlueprintError("Blueprint scope mode must match the latest venture classification")
+        if (
+            payload.scope_mode == CompanyBlueprintScopeMode.EXISTING_COMPANY
+            and not brief.scope.company_id
+        ):
+            raise CompanyBlueprintError("An existing-company blueprint requires an explicit Company scope")
         if decision.decision == OwnerVentureDecision.APPROVE_LIMITED_PILOT:
             if not payload.pilot_scope.strip() or not payload.pilot_success_criteria:
                 raise CompanyBlueprintError("A limited-pilot decision requires bounded pilot scope and measurable success/stop criteria")

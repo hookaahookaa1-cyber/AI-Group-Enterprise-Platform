@@ -9,7 +9,9 @@ from pydantic import BaseModel, Field
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from group_operating_systems.strategy.venture_intake import VentureIntakeStatus
-from group_operating_systems.strategy.venture_classification import VentureClassificationNotFound
+from group_operating_systems.strategy.venture_classification import (
+    VentureClassificationKind, VentureClassificationNotFound,
+)
 from group_operating_systems.strategy.venture_evaluation import (
     VentureEvaluationError, VentureEvaluationNotFound, VentureEvaluationConflict,
     VentureProfile, build_venture_evaluation_plan,
@@ -92,13 +94,21 @@ def register_venture_evaluation_routes(
                     status_code=409, detail="venture_intake_not_ready_for_discovery",
                 )
             try:
-                classification_service.get_latest(
+                classification = classification_service.get_latest(
                     context, brief_id, correlation_id=request.state.correlation_id,
                 )
             except VentureClassificationNotFound as exc:
                 raise HTTPException(
                     status_code=409, detail="venture_intake_not_classified",
                 ) from exc
+            if classification.recommendation not in {
+                VentureClassificationKind.CONTINUING_OPERATING_BUSINESS,
+                VentureClassificationKind.PLATFORM_COMPANY_PROPOSAL,
+            }:
+                raise HTTPException(
+                    status_code=409,
+                    detail="venture_classification_not_eligible_for_business_evaluation",
+                )
             plan = build_venture_evaluation_plan(
                 brief,
                 VentureProfile(payload.venture_kind, tuple(payload.tags)),

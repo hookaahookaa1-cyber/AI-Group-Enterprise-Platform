@@ -1,4 +1,5 @@
 import asyncio
+from dataclasses import replace
 import sqlite3
 import unittest
 from datetime import datetime, timezone, timedelta
@@ -141,9 +142,7 @@ class GroupToolAuditHashChainTests(unittest.TestCase):
             outcome="completed", approval_ref=None,
         )
         with self.assertRaises(ValueError):
-            PreparedGroupToolAuditEvent(
-                **{**event.__dict__, "event_hash": "0" * 64}
-            )
+            replace(event, event_hash="0" * 64)
 
     def test_stale_prepared_event_cannot_append_after_stream_advances(self):
         stale = self.sink.prepare_attempt(

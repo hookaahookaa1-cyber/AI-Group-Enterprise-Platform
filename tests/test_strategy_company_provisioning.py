@@ -144,12 +144,18 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         self.blueprint_repository.create(record)
         return record
 
-    def approved_request(self, *, request_id, scope, evidence_ref):
-        request = self.foundation.create_scoped_approval_request_as(
-            self.requester_context, request_id=request_id,
-            action="company.registry.create", scope=scope,
-            evidence_refs=(evidence_ref,),
-        )
+    def approved_request(self, *, request_id, scope=None, evidence_ref=None, blueprint_id=None):
+        if blueprint_id is not None:
+            request = self.service.request_approval(
+                self.requester_context, blueprint_id, request_id=request_id,
+                correlation_id="request:" + request_id,
+            )
+        else:
+            request = self.foundation.create_scoped_approval_request_as(
+                self.requester_context, request_id=request_id,
+                action="company.registry.create", scope=scope,
+                evidence_refs=(evidence_ref,),
+            )
         self.foundation.submit_approval_request(
             request.request_id, actor_id="EMP-REQUESTER",
         )
@@ -167,7 +173,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         blueprint = self.blueprint()
         evidence_ref = f"company-blueprint://{blueprint.blueprint_id}@{blueprint.version}"
         request = self.approved_request(
-            request_id="APR-CF-001", scope=Scope("G-1"), evidence_ref=evidence_ref,
+            request_id="APR-CF-001", blueprint_id=blueprint.blueprint_id,
         )
         result = self.service.provision(
             self.owner_context, blueprint.blueprint_id,
@@ -202,8 +208,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         )
         evidence_ref = f"company-blueprint://{blueprint.blueprint_id}@{blueprint.version}"
         request = self.approved_request(
-            request_id="APR-CF-EXISTING", scope=Scope("G-1", "C-1"),
-            evidence_ref=evidence_ref,
+            request_id="APR-CF-EXISTING", blueprint_id=blueprint.blueprint_id,
         )
         result = self.service.provision(
             self.owner_context, blueprint.blueprint_id,
@@ -218,8 +223,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
     def test_owner_authenticated_api_provisions_exact_approved_blueprint(self):
         blueprint = self.blueprint(blueprint_id="CBP-API")
         request = self.approved_request(
-            request_id="APR-CF-API", scope=Scope("G-1"),
-            evidence_ref=f"company-blueprint://{blueprint.blueprint_id}@{blueprint.version}",
+            request_id="APR-CF-API", blueprint_id=blueprint.blueprint_id,
         )
         app = create_app(
             foundation_application=self.foundation,
@@ -292,8 +296,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
     def test_non_owner_cannot_execute_approved_company_provisioning(self):
         blueprint = self.blueprint(blueprint_id="CBP-NON-OWNER")
         request = self.approved_request(
-            request_id="APR-CF-NON-OWNER", scope=Scope("G-1"),
-            evidence_ref=f"company-blueprint://{blueprint.blueprint_id}@1",
+            request_id="APR-CF-NON-OWNER", blueprint_id=blueprint.blueprint_id,
         )
         with self.assertRaises(PermissionError):
             self.service.provision(
@@ -305,8 +308,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
     def test_atomic_rollback_removes_company_if_business_creation_fails(self):
         blueprint = self.blueprint(blueprint_id="CBP-ROLLBACK")
         request = self.approved_request(
-            request_id="APR-CF-ROLLBACK", scope=Scope("G-1"),
-            evidence_ref=f"company-blueprint://{blueprint.blueprint_id}@1",
+            request_id="APR-CF-ROLLBACK", blueprint_id=blueprint.blueprint_id,
         )
         original = self.foundation.create_business
 

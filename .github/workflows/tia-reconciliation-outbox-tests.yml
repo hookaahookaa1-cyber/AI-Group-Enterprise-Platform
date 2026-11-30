@@ -2,7 +2,7 @@ name: TIA Reconciliation Audit Outbox Tests
 
 on:
   pull_request:
-    branches: [main, hookaahookaa1-cyber-reconcile-pr-440-replacement, hookaahookaa1-cyber-reconcile-pr-441]
+    branches: [main, hookaahookaa1-cyber-reconcile-pr-440-replacement, hookaahookaa1-cyber-reconcile-pr-441, hookaahookaa1-cyber-reconcile-pr-442]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/tia/agents/reconciliation_outbox.py"

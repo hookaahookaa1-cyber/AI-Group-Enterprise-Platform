@@ -75,6 +75,7 @@ class CloudRunWorkloadCredentialExchange:
             registration = self.registrations.get(claims.issuer, claims.subject)
             if (
                 not isinstance(registration, CloudRunWorkloadRegistration)
+                or not isinstance(registration.active, bool)
                 or not registration.active
                 or registration.google_issuer != claims.issuer
                 or registration.google_subject != claims.subject

@@ -10,16 +10,23 @@ from dataclasses import asdict, dataclass
 from enum import StrEnum
 import json
 import sqlite3
+from typing import Protocol
 
 from .company_environment_plan import CompanyEnvironmentPlan
 from .company_operating_plan import CompanyOperatingPlan
 from .company_provisioning import CompanyProvisioningRecord
-from .company_readiness import (
-    CompanyReadinessAssessmentSet, ReadinessDimension,
-    SQLiteCompanyReadinessAssessmentRepository,
-)
+from .company_readiness import CompanyReadinessAssessmentSet, ReadinessDimension
+
 from .company_role_packages import CompanyRolePackageSet
 from .company_workflow_specs import CompanyWorkflowSpecSet
+
+
+class ReadinessAssessmentSnapshotReader(Protocol):
+    """Provider-neutral read port for the latest persisted readiness snapshot."""
+
+    def get_latest_for_operating_plan(
+        self, operating_plan_id: str,
+    ) -> CompanyReadinessAssessmentSet | None: ...
 
 
 class CompanyFactoryPreflightState(StrEnum):
@@ -91,7 +98,7 @@ def build_company_factory_preflight(
     workflow_specs: CompanyWorkflowSpecSet,
     environment_plan: CompanyEnvironmentPlan,
     readiness: CompanyReadinessAssessmentSet,
-    readiness_repository: SQLiteCompanyReadinessAssessmentRepository,
+    readiness_repository: ReadinessAssessmentSnapshotReader,
     *,
     preflight_id: str,
 ) -> CompanyFactoryPreflightResult:
@@ -103,11 +110,12 @@ def build_company_factory_preflight(
         (workflow_specs, CompanyWorkflowSpecSet, "workflow_specs"),
         (environment_plan, CompanyEnvironmentPlan, "environment_plan"),
         (readiness, CompanyReadinessAssessmentSet, "readiness"),
-        (readiness_repository, SQLiteCompanyReadinessAssessmentRepository, "readiness_repository"),
     )
     for value, expected, label in typed:
         if not isinstance(value, expected):
             raise TypeError(f"{label} must be a {expected.__name__}")
+    if not callable(getattr(readiness_repository, "get_latest_for_operating_plan", None)):
+        raise TypeError("readiness_repository must provide get_latest_for_operating_plan")
     if not isinstance(preflight_id, str) or not preflight_id.strip():
         raise ValueError("preflight_id is required")
 

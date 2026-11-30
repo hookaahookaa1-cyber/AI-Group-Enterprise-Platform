@@ -1062,6 +1062,11 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         """Reload the in-memory read model from the latest committed SQLite state."""
         self._load_records()
 
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """Expose the shared transaction connection to composed domain repositories."""
+        return self._connection
+
     def close(self) -> None:
         if self._owns_connection:
             self._connection.close()

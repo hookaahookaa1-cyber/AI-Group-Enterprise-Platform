@@ -204,3 +204,10 @@ Next increments remain: independent review/Owner decision linkage; evidence-back
 A versioned Company Blueprint can be recorded only after a matching Owner-approved `approve_proceed` or `approve_limited_pilot` decision for the same brief/report/scope. The exact classification ID is propagated through evaluation plan, report, Owner decision and blueprint; reclassification invalidates the old report/decision for blueprint creation. Continuing businesses require an explicit existing Company scope; a separate Company proposal remains a proposed scope only. Limited pilots require bounded scope and measurable success/stop criteria.
 
 The blueprint stores explicit business/operating model, customers, offerings, value streams, workflows, minimum-fit functions, workforce roles, systems, interfaces, data domains, integrations, risk controls, dependencies, budget assumptions, evidence refs, assumptions and unknowns. It is append-only/versioned and Foundation-authorized/audited. All blueprints remain DRAFT; no registry creation, permission grants, hiring, provisioning, external commitments or launch occurs.
+
+
+### 9.3 Approval-verified Company Factory registry provisioning
+
+The third increment uses the Foundation Group/Company approval path. The exact action is Owner-reserved `company.registry.create`; the approval must bind the exact versioned blueprint reference, exact Group scope for a proposed platform Company or Company scope for a Business under an existing Company, active permission and active `OWNER_ONLY` rule with independent review. A live Owner-authenticated invocation revalidates the approval inside the same transaction as registry writes.
+
+Provisioning creates planned platform Company + Business records atomically for a new platform Company, or a planned Business under an existing Company. The operation is idempotent per blueprint version and audited. It does not form a Legal Entity, grant permissions, assign agents/workforce, provision domain systems/interfaces, or launch. Existing Business records are not duplicated.

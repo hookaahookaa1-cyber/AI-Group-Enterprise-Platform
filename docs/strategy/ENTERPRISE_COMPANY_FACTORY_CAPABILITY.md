@@ -1,6 +1,6 @@
 # Enterprise Company Factory — Capability & Lifecycle Specification
 
-**Status:** Owner-approved design direction; first executable classification increment is under implementation review; blueprinting, controlled provisioning, full integration and operational acceptance remain future work.  
+**Status:** Owner-approved design direction; classification and Owner-gated blueprint increments are merged; approval-verified registry provisioning is under implementation review; workforce/system provisioning, full integration and operational acceptance remain future work.  
 **Decision basis:** DEC-VENTURE-003 and DEC-VENTURE-004.  
 **Primary architecture:** AD-066 — Unified Enterprise New Business Venture Development, Incubation & Commercialization Management Architecture.  
 **Related architecture:** AD-001, AD-002, AD-004, AD-005, AD-009, AD-012, AD-016, AD-017, AD-019, AD-021, AD-022, AD-023, AD-024, AD-026, AD-027, AD-029, AD-030, AD-031, AD-032, AD-033, AD-034, AD-035, AD-038, AD-040, AD-041, AD-045, AD-046, AD-047, AD-048, AD-050, AD-051, AD-052, AD-054, AD-055, AD-056, AD-057, AD-058, AD-059, AD-060, AD-061, AD-064, AD-066, AD-069 and AD-073.  
@@ -170,3 +170,12 @@ The second executable increment adds append-only, versioned Company Blueprint re
 A continuing operating business blueprint must remain inside an explicit existing Company scope. A Platform Company Proposal may create a blueprint for a proposed Company scope, but the record remains a proposal only. The blueprint captures proposition, target customers, offerings, value streams, workflows, functions, workforce roles, systems, interfaces, data domains, integrations, risk controls, dependencies, budget assumptions, evidence references, assumptions and unknowns. A limited-pilot decision additionally requires bounded pilot scope and measurable success/stop criteria.
 
 Blueprint source references remain unverified until independently checked. Every record is a DRAFT. No Company or Legal Entity registry record is created; no permissions, workforce assignments, systems, external interfaces, payments, contracts or launch are activated. Independent blueprint review and separate provisioning approval remain later gates.
+
+
+## 16. Executable increment 3 — approval-verified registry provisioning
+
+The third executable increment adds a provisioning boundary that consumes the latest versioned Company Blueprint and a separately completed Foundation approval request. The approval request must use the Owner-reserved `company.registry.create` action, the exact Group scope for a proposed platform Company or exact Company scope for a Business under an existing Company, an active `OWNER_ONLY` authority rule with independent review, and the exact evidence reference `company-blueprint://{blueprint_id}@{version}`. The verifier checks the request, review, final Owner approval, permission, authority rule, scope and evidence reference and fails closed on any mismatch.
+
+Execution itself requires an authenticated Owner context. For a proposed platform Company, the blueprint names both the proposed Company and its first Business; Company and Business platform records are created atomically under the Group. For a continuing business within an existing Company, a Business record is created under that Company. Both records are created with `planned` operating status. Existing Business scopes are not duplicated; they require their own governed change workflow. The provisioning ledger is idempotent per blueprint version and written in the same SQLite transaction as registry records and audit events.
+
+This increment creates only platform Company/Business registry records. It does not create a Legal Entity, grant permissions, assign workforce, provision systems or interfaces, make payments, execute contracts, publish listings, or launch operations. Provider-neutral storage and runtime production acceptance remain separate.

@@ -56,6 +56,7 @@ class CompanyBlueprintInput:
     proposed_company_name: str = ""
     pilot_scope: str = ""
     pilot_success_criteria: tuple[str, ...] = ()
+    proposed_business_name: str = ""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "scope_mode", CompanyBlueprintScopeMode(self.scope_mode))
@@ -74,7 +75,7 @@ class CompanyBlueprintInput:
                 raise ValueError(f"{name} must be a tuple of non-empty strings")
             if len(set(values)) != len(values):
                 raise ValueError(f"{name} must not contain duplicates")
-        for name in ("proposed_company_name", "pilot_scope"):
+        for name in ("proposed_company_name", "proposed_business_name", "pilot_scope"):
             if not isinstance(getattr(self, name), str):
                 raise ValueError(f"{name} must be text")
         required_collections = (
@@ -86,6 +87,8 @@ class CompanyBlueprintInput:
             raise ValueError("Blueprint requires customers, offerings, value streams, workflows, functions, workforce, systems, interfaces, data domains and risk controls")
         if self.scope_mode == CompanyBlueprintScopeMode.PROPOSED_PLATFORM_COMPANY and not self.proposed_company_name.strip():
             raise ValueError("A proposed platform Company name is required for a Company proposal")
+        if not self.proposed_business_name.strip():
+            raise ValueError("A proposed Business name is required for Company Factory provisioning")
         if bool(self.pilot_scope.strip()) != bool(self.pilot_success_criteria):
             raise ValueError("Pilot scope and measurable success/stop criteria must be supplied together")
 
@@ -129,6 +132,7 @@ class CompanyBlueprintRecord:
     permissions_granted: bool = False
     provisioning_authorized: bool = False
     launch_authorized: bool = False
+    proposed_business_name: str = ""
 
     def __post_init__(self) -> None:
         for name in (
@@ -241,6 +245,15 @@ class SQLiteCompanyBlueprintRepository:
         except sqlite3.IntegrityError as exc:
             raise CompanyBlueprintConflict(record.brief_id) from exc
         return record
+
+    def get(self, blueprint_id: str) -> CompanyBlueprintRecord:
+        row = self.connection.execute(
+            "SELECT record_json FROM group_company_blueprints WHERE blueprint_id=?",
+            (blueprint_id,),
+        ).fetchone()
+        if row is None:
+            raise CompanyBlueprintNotFound(blueprint_id)
+        return self._deserialize(row[0])
 
     def latest_for_brief(self, brief_id: str, *, scope: Scope) -> CompanyBlueprintRecord:
         row = self.connection.execute(
@@ -383,6 +396,7 @@ class CompanyBlueprintApplicationService:
             assumptions=payload.assumptions,
             unknowns=payload.unknowns,
             proposed_company_name=payload.proposed_company_name,
+            proposed_business_name=payload.proposed_business_name,
             pilot_scope=payload.pilot_scope,
             pilot_success_criteria=payload.pilot_success_criteria,
             source_refs_independently_verified=False,

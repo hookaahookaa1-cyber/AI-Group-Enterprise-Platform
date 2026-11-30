@@ -48,6 +48,7 @@ def create_app(
     venture_intake_service=None,
     venture_classification_service=None,
     company_blueprint_service=None,
+    company_provisioning_service=None,
     venture_evaluation_service=None,
     venture_evaluation_report_service=None,
     venture_owner_decision_service=None,
@@ -139,6 +140,11 @@ def create_app(
         ):
             raise ValueError("Company Blueprint routes require Foundation, venture intake and classification services")
         register_company_blueprint_routes(app, company_blueprint_service)
+    if company_provisioning_service is not None:
+        from .company_provisioning import register_company_provisioning_routes
+        if foundation_application is None:
+            raise ValueError("Company provisioning routes require Foundation")
+        register_company_provisioning_routes(app, company_provisioning_service)
     if venture_evaluation_service is not None:
         from .venture_evaluation import register_venture_evaluation_routes
         if (

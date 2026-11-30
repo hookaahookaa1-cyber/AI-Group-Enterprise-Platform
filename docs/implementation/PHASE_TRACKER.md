@@ -1899,3 +1899,12 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Group/Company authority rules are now representable; every action still requires an active Owner-reserved permission and active exact-scope Owner-only authority rule. No permission or rule is automatically activated.
 - Added acceptance tests for Group and Company scope, cross-Group mismatch, missing Company, malformed Business hierarchy, independent review and final Owner decision; added a trusted Group-scope request test.
 - This enables the approval boundary needed by Company Factory but does not yet create a Company, Business, Legal Entity or provision any operating resources.
+
+
+## Company Factory — approval-verified registry provisioning increment (under review)
+
+- Added a Foundation approval verifier that requires an active Owner-reserved `company.registry.create` permission and active exact-scope `OWNER_ONLY` authority rule with independent review; it validates final Owner approval and the exact `company-blueprint://{id}@{version}` evidence reference.
+- Provisioning requires an authenticated Owner context and rechecks approval inside the same SQLite transaction used for registry writes, provisioning ledger and audit.
+- New platform Company proposals create a planned Company record and first planned Business record atomically. Continuing businesses under an existing Company create a planned Business record. Existing Business scopes are not duplicated.
+- Added an idempotent provisioning ledger keyed by blueprint/version. No Legal Entity, permission grant, workforce assignment, system/interface provisioning, payment, contract or launch is created.
+- Added Owner-authenticated API endpoint and acceptance tests for exact scope/evidence, independent review/Owner approval, planned records, idempotency and atomic rollback.

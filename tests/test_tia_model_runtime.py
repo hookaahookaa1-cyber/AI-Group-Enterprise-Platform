@@ -1,7 +1,6 @@
 import asyncio
 import unittest
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
 
 from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG

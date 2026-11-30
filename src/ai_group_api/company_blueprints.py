@@ -90,7 +90,7 @@ def register_company_blueprint_routes(app, service) -> None:
         raise ValueError("A governed Company Blueprint service is required")
 
     def translate_error(exc):
-        if isinstance((AccessDeniedError, PermissionError), type(exc)):
+        if isinstance(exc, (AccessDeniedError, PermissionError)):
             raise HTTPException(status_code=403, detail="company_blueprint_access_denied") from exc
         if isinstance(exc, CompanyBlueprintNotFound):
             raise HTTPException(status_code=404, detail="company_blueprint_not_found") from exc

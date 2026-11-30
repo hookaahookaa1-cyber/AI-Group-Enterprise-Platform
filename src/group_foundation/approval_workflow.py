@@ -407,12 +407,20 @@ class ApprovalWorkflowMixin:
     def _record_owner_approval(self, approval: ApprovalRecord) -> None:
         if approval.approver_id != self.owner_id or not approval.approved:
             raise AccessDeniedError("A valid explicit Owner approval is required")
-        prefix = "business:"
-        if not approval.scope_key.startswith(prefix):
-            raise InvalidRecordError("Owner approval must identify a business scope")
-        business_id = approval.scope_key[len(prefix):]
-        if not business_id or business_id not in self.repository.businesses:
-            raise RecordNotFoundError("Approval business scope does not exist")
+        if approval.scope_key.startswith("business:"):
+            business_id = approval.scope_key.removeprefix("business:")
+            if not business_id or business_id not in self.repository.businesses:
+                raise RecordNotFoundError("Approval Business scope does not exist")
+        elif approval.scope_key.startswith("company:"):
+            company_id = approval.scope_key.removeprefix("company:")
+            if not company_id or company_id not in self.repository.companies:
+                raise RecordNotFoundError("Approval Company scope does not exist")
+        elif approval.scope_key.startswith("group:"):
+            group_id = approval.scope_key.removeprefix("group:")
+            if not group_id or group_id not in self.repository.groups:
+                raise RecordNotFoundError("Approval Group scope does not exist")
+        else:
+            raise InvalidRecordError("Owner approval must identify an exact Group, Company or Business scope")
         definition = self.repository.permission_catalog.get(approval.action)
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE:
             raise InvalidRecordError("Approval action is not an active catalogue permission")

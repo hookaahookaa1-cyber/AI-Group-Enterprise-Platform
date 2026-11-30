@@ -287,6 +287,8 @@ class AuditAppendWitnessCoordinator:
         This deliberately does not replay absent events: no independent durable payload
         outbox exists in this increment, so silent sequence reuse or reconstruction is unsafe.
         """
+        if not self.audit_sink.verify_chain().valid:
+            raise AuditIntegrityError("local audit chain is invalid; witness recovery is blocked")
         resolved: list[str] = []
         for intent in self.witness_store.list_prepared(stream_id):
             envelope = intent.envelope()

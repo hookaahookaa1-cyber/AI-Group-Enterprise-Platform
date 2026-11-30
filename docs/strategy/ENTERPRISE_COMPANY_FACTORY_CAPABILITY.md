@@ -1,0 +1,141 @@
+# Enterprise Company Factory — Capability & Lifecycle Specification
+
+**Status:** Owner-approved design direction; detailed implementation and operational acceptance remain future work.  
+**Decision basis:** DEC-VENTURE-003 and DEC-VENTURE-004.  
+**Primary architecture:** AD-066 — Unified Enterprise New Business Venture Development, Incubation & Commercialization Management Architecture.  
+**Related architecture:** AD-001, AD-002, AD-004, AD-005, AD-009, AD-012, AD-016, AD-017, AD-019, AD-022, AD-030, AD-031, AD-032, AD-033, AD-034, AD-035, AD-038, AD-040, AD-045, AD-058 and AD-073.  
+**Organizational constraint:** No new central department, tenth department, or ninth central employee.
+
+## 1. Purpose
+
+Enterprise Company Factory is the Group-level capability that evaluates what an opportunity should become and, when separately approved, coordinates its transformation into a fully specified and provisioned operating business. It must not assume every idea deserves a company.
+
+It reuses D07 Strategy & Business Development and the existing venture intake/evaluation workflow as the portfolio and decision source of truth. It coordinates the approved central departments, shared services and company-specific capabilities; it does not replace them or create a parallel enterprise operating system.
+
+## 2. Core lifecycle classification
+
+The first required operation is classification, before detailed evaluation, staffing or provisioning.
+
+| Classification | Meaning | Default treatment |
+|---|---|---|
+| Idea | Incomplete hypothesis or opportunity | Capture, clarify, research, defer or close; no company structure |
+| Bounded Project | Finite objective, deliverables, duration and closure/hand-off | Project workspace, temporary work packages and proportionate capacity; no Company record by default |
+| Continuing Operating Business | Ongoing or recurring value delivery/commercial activity | Operate within an existing Company scope where suitable; assess whether independent scope is justified |
+| Platform Company | Separately scoped organizational container in the AI Group platform | Create only through an approved registry/provisioning workflow; not proof of legal incorporation |
+| Legal Entity | Separately evidenced legal person/organization under applicable law | Maintain a distinct legal record and qualified evidence; never infer from the platform Company record |
+
+These are not mandatory sequential states. An idea may become a project or pilot; a proven project may become a continuing business; an operating business may remain inside an existing Company or justify a separate platform Company. The classifier records rationale, evidence, assumptions, unknowns, confidence, actor, time and approval state for each transition.
+
+## 3. Classification criteria
+
+The recommendation must use explicit, explainable criteria rather than one opaque score:
+
+- finite versus recurring duration and delivery obligations;
+- customer, user or beneficiary and evidence of demand;
+- revenue hypothesis, pricing and repeatability;
+- need for continuous operations, support, quality and incident handling;
+- team size, specialist skills, workload and duration of assignments;
+- need for independent management, KPIs, budgets or portfolio oversight;
+- need for data, permission, risk or regulatory isolation;
+- distinct brand, website, customer, supplier, manufacturer or partner experience;
+- capital requirements, dependencies, working capital and commercial exposure;
+- legal entity, jurisdiction, licensing, tax, contract and professional-review requirements.
+
+The output may recommend clarify, research, defer, reject/close, bounded project, limited pilot, continue within an existing business scope, or propose a separately scoped operating business/Company. An authorized reviewer or the Owner may override with recorded rationale.
+
+## 4. Operating model
+
+### 4.1 Idea and project path
+
+An idea can remain an idea. A bounded project receives only the minimum structure needed to deliver its finite outcome: a project owner, temporary work packages, dependencies, due dates, proportionate resource assignments, evidence and closure/hand-off criteria. Existing central departments lend capability through governed assignments; a project does not automatically receive permanent departments, dedicated employees, a company website or a separate legal structure.
+
+### 4.2 Continuing business and Company path
+
+When ongoing delivery is justified, D07 coordinates the venture evaluation under DEC-VENTURE-001. D03, D06, D05 and D01 remain mandatory participants; D02, D08, D09 and D04 are selected conditionally from explicit characteristics. Independent risk/audit challenge remains separate from the preparation team and does not create a department.
+
+The evaluation report and Owner decision remain separate. A recommendation to proceed is not approval to spend, incorporate, hire, contract, procure, publish, transfer money or launch.
+
+A separate platform Company is proposed only when independent ownership, scope, data/permission isolation, management, risk, reporting or operating autonomy warrants it. Otherwise the operating business may remain under an existing Company scope and consume central shared services.
+
+## 5. Company Blueprint
+
+Before provisioning, the Factory produces a versioned blueprint containing:
+
+1. Business model, proposition, products/services, target customers, markets, pricing and revenue logic.
+2. Operating model, value streams, service catalogue, workflows, controls, SLAs, quality and escalation.
+3. Company-specific functions/departments only where justified, reporting lines and central shared-service dependencies.
+4. Workforce and agent plan: stable identities, role profiles, competencies, capacity, assignments, review duties and permission requirements.
+5. Domain systems, data ownership, Systems of Record, integrations, provider requirements, security, privacy and continuity.
+6. Internal management interface and external interfaces required by the business: customer, supplier, manufacturer, vendor, partner or regulator.
+7. Website/app/portal scope, brand/content, accessibility, support, analytics and release plan.
+8. Budget proposal, milestones, dependencies, risks, legal/regulatory questions, evidence gaps and acceptance plan.
+
+The blueprint must be tailored to the venture. Do not copy all nine central departments into every company, and do not generate a generic brochure website when the business requires transactional or interactive experiences.
+
+## 6. Controlled provisioning lifecycle
+
+Provisioning is staged and approval-gated:
+
+1. Owner-approved venture decision and scope.
+2. Approved Company Blueprint and resource/budget proposal.
+3. Company/business registry creation within the platform, preserving Group/Company/Business isolation.
+4. Company operating model and justified department/function structure.
+5. Workforce/agent role packages, assignments and explicit least-privilege grants.
+6. Domain systems, data stores/contracts, workflows and integrations.
+7. Internal management interface and fit-for-purpose external interfaces, first in non-production.
+8. Security, privacy, accessibility, functional, integration and recovery tests.
+9. Controlled pilot with measurable success/stop criteria.
+10. Separate readiness review and explicit Owner launch decision.
+
+Each action retains its own authority boundary. Company registry provisioning does not create a Legal Entity. AI agents are not legal persons or human signatories. Human hiring, paid provider activation, procurement, contract execution, payments, public publication and production cutover require their applicable separate approvals.
+
+## 7. Readiness model
+
+Readiness is four-dimensional and evidence-backed:
+
+- **Digital platform readiness:** systems, data, interfaces, integrations, security, observability, backup and recovery.
+- **Operational readiness:** accountable roles, capacity, workflows, suppliers/partners, quality, support, incident response and continuity.
+- **Commercial readiness:** demand validation, proposition, pricing, fulfillment, unit economics, working capital and customer/vendor experience.
+- **Legal/regulatory authorization:** applicable entity, jurisdiction, registrations, licenses, contracts, tax obligations and qualified professional sign-offs.
+
+These statuses must remain distinct. Digital readiness does not establish commercial viability or legal authority. Any required unresolved critical gate blocks launch unless the Owner is legally able to accept the specific risk and the relevant professional authorization is still obtained where mandatory.
+
+## 8. Post-launch lifecycle
+
+After an explicitly authorized launch, the Factory coordinates company-level KPI and budget baselines, actual-versus-plan reporting, service performance, customer/vendor outcomes, incidents, risks, audit findings and shared-service consumption. It may recommend scale, pivot, pause, restructure or stop; it does not autonomously execute material structural, financial, legal or external actions.
+
+## 9. Architecture and system ownership
+
+- AD-066 owns venture development, incubation and commercialization lifecycle.
+- D07 owns venture intake, evaluation coordination, portfolio synthesis and the strategic source of truth.
+- D01 owns task/workflow orchestration, service ownership, handoffs and operational reporting.
+- D03 owns research/evidence appraisal and technology intelligence.
+- D06 owns financial models, budgets, cost and financial control.
+- D05 owns legal/governance policy and qualified-review escalation.
+- D09 owns workforce competency and lifecycle; Technology implements identity/runtime controls.
+- D02 owns technical architecture, software lifecycle, security engineering and systems integration.
+- D08 owns brand, customer acquisition and marketing channels where needed.
+- D04 owns knowledge, controlled documentation and learning assets.
+- Foundation remains authoritative for identity, scope, permissions, approvals and audit.
+- AD-073 governs shared-service delivery between Group and operating businesses.
+
+No new System of Record, parallel task/identity/audit/approval engine, department or architecture number is created by this capability.
+
+## 10. Delivery boundary
+
+The capability is designed now but implemented incrementally. The immediate execution priority remains completion of Phase 6 and the current TIA operational acceptance gate. Full Company Factory provisioning, company-specific systems and advanced customer/partner portals are not prerequisites for TIA Day-One unless a specific shared control is demonstrated to be necessary.
+
+## 11. Acceptance scenarios
+
+- **SCN-CF-001:** A one-off internal deliverable is classified as a bounded project and managed without a Company or Legal Entity record.
+- **SCN-CF-002:** A recurring service can be approved to operate inside an existing Company scope when independent isolation is not justified.
+- **SCN-CF-003:** A venture requiring independent scope produces a Company Blueprint; registry creation is denied before Owner approval.
+- **SCN-CF-004:** Department participation follows DEC-VENTURE-001; no tenth department or extra central employee is created.
+- **SCN-CF-005:** Workforce, role, permission, workflow, data and interface provisioning is exact-scope and least-privilege; no automatic hiring or paid activation occurs.
+- **SCN-CF-006:** A business requiring customer and supplier/manufacturer interfaces receives fit-for-purpose designs and tests, not a generic brochure-only website.
+- **SCN-CF-007:** Digital, operational, commercial and legal readiness are separately reported; launch is blocked when required evidence is missing.
+- **SCN-CF-008:** Post-launch KPI, budget, risk and incident reporting is evidence-linked; scale/pivot/stop remains a recommendation until approved.
+
+## 12. Explicit non-goals
+
+This specification does not authorize legal incorporation, a new business launch, paid providers, financial commitments, hiring, contracts, regulated activities, production deployment, external publication or automatic permission grants. It does not claim any of the described end-to-end capabilities are already implemented or operational.

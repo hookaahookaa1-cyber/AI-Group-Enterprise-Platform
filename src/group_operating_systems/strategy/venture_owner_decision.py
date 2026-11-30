@@ -55,6 +55,7 @@ class VentureOwnerDecisionRecord:
     spend_authorized: bool = False
     company_formation_authorized: bool = False
     external_commitments_authorized: bool = False
+    classification_id: str = ""
 
     def __post_init__(self) -> None:
         for name in (
@@ -67,6 +68,8 @@ class VentureOwnerDecisionRecord:
                 raise VentureOwnerDecisionError(f"{name} is required")
         if not isinstance(self.scope, Scope):
             raise VentureOwnerDecisionError("Foundation scope is required")
+        if not isinstance(self.classification_id, str):
+            raise VentureOwnerDecisionError("classification_id must be text")
         object.__setattr__(self, "decision", OwnerVentureDecision(self.decision))
         if not isinstance(self.risk_acceptance, bool):
             raise VentureOwnerDecisionError("risk_acceptance must be boolean")
@@ -244,6 +247,7 @@ class VentureOwnerDecisionApplicationService:
             decided_by_principal_id=trusted.principal.principal_id,
             decided_by_employee_id=trusted.principal.employee_id,
             decided_at=self.clock(),
+            classification_id=report.classification_id,
             risk_acceptance=risk_acceptance,
             risk_acceptance_rationale=risk_acceptance_rationale,
             override_reason=override_reason,

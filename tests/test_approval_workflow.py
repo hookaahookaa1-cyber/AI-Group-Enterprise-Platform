@@ -96,6 +96,12 @@ class ApprovalWorkflowTests(unittest.TestCase):
             reason="Owner approved exact Group-scoped Company provisioning",
         )
         self.assertEqual(approved.status.value, "approved")
+        snapshot = self.repository.get_approval_verification_snapshot(
+            group_request.request_id, action="company.registry.create",
+            scope_key="group:G-1", owner_id="OWNER",
+        )
+        self.assertEqual(snapshot.request.scope_key, "group:G-1")
+        self.assertTrue(snapshot.approval.approved)
         with self.assertRaises(InvalidRecordError):
             self.app.create_scoped_approval_request(
                 request_id="APR-CROSS-GROUP", action="company.registry.create",

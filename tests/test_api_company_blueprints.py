@@ -73,6 +73,7 @@ class DecisionRepository:
             venture_brief_id="VBI-API-001", scope=self.scope,
             decision=OwnerVentureDecision.APPROVE_PROCEED,
             rationale="Owner approved the blueprint design stage.",
+            classification_id="VCL-API-001",
             decided_by_principal_id="principal-owner",
             decided_by_employee_id="EMP-OWNER", decided_at="2026-11-30T11:00:00Z",
         )

@@ -13,7 +13,7 @@ from typing import Callable, Mapping
 
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedRequestContext
-from .venture_intake import VentureIntakeApplicationService, VentureIntakeBrief
+from .venture_intake import VentureIntakeApplicationService, VentureIntakeBrief, VentureIntakeStatus
 
 
 class VentureClassificationKind(StrEnum):
@@ -324,6 +324,8 @@ class VentureClassificationApplicationService:
         brief = self.intake_service.get(
             trusted, brief_id, correlation_id=correlation_id,
         )
+        if brief.status == VentureIntakeStatus.CLOSED:
+            raise VentureClassificationError("A closed venture intake cannot be classified")
         self._authorize(trusted, "classify", brief.scope)
         record = recommend_venture_classification(
             brief, assessment, classification_id=classification_id,

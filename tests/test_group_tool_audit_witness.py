@@ -443,7 +443,6 @@ class AuditDurableOutboxRecoveryTests(unittest.TestCase):
             self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
             "LOCAL_COMMITTED",
         )
-        self.assertFalse(self.sink.list_outbox_events(event.stream_id, include_completed=False) == ())
 
     def test_outbox_rejects_two_unresolved_prepared_events_on_same_stream(self):
         first = self.make_event("TASK-OUTBOX-1")

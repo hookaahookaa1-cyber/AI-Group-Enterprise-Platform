@@ -316,6 +316,8 @@ class CompanyProvisioningApplicationService:
                 company_created = True
                 business_created = True
             else:
+                if blueprint.scope.business_id is not None:
+                    raise CompanyProvisioningError("The Business already has a registry scope; use its governed change workflow instead of creating a duplicate Business")
                 company_id = blueprint.scope.company_id
                 company = self.foundation.repository.companies.get(company_id)
                 if company is None or company.group_id != blueprint.scope.group_id:

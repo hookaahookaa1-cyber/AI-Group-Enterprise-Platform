@@ -1,4 +1,5 @@
 import sqlite3
+import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -196,6 +197,106 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
             self.coordinator.append("untrusted", event)
         self.assertIsNone(self.store.read_intent(event.event_id))
         self.assertEqual(self.sink.chain_head(), (0, ""))
+
+
+
+class AuditDurableOutboxRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path = self.temp.name + "/audit.sqlite3"
+        self.db = sqlite3.connect(self.path)
+        self.addCleanup(lambda: self.db.close() if self.db else None)
+        self.clock = lambda: datetime(2026, 11, 30, 3, tzinfo=timezone.utc)
+        self.sink = SQLiteGroupToolAuditSink(self.db, clock=self.clock)
+        self.store = InMemoryAuditAppendWitnessStore()
+        self.auth = AllowAllTestAuthorizer()
+        self.context = "trusted-test-context"
+        self.scope = Scope("G-OUTBOX", company_id="C-OUTBOX", business_id="B-OUTBOX")
+        self.coordinator = AuditAppendWitnessCoordinator(self.sink, self.store, self.auth)
+
+    def make_event(self, task="TASK-OUTBOX"):
+        return self.sink.prepare_attempt(
+            principal_id="P-OUTBOX", employee_id="EMP-OUTBOX", task_id=task,
+            correlation_id="corr:" + task, scope=self.scope,
+            tool_ref="ops.service_catalog.read@1.0.0",
+            idempotency_key="idem:" + task, payload_digest="c" * 64,
+            outcome="completed", approval_ref=None,
+        )
+
+    def restart(self):
+        self.db.close()
+        self.db = sqlite3.connect(self.path)
+        self.sink = SQLiteGroupToolAuditSink(self.db, clock=self.clock)
+        self.coordinator = AuditAppendWitnessCoordinator(self.sink, self.store, self.auth)
+
+    def test_restart_recovers_crash_after_outbox_stage_before_witness_prepare(self):
+        event = self.make_event()
+        self.sink.stage_prepared_event(event)
+        self.restart()
+        completed = self.coordinator.reconcile_outbox(self.context, event.stream_id)
+        self.assertEqual(completed, (event.event_id,))
+        self.assertEqual(self.sink.chain_head(), (1, event.event_hash))
+        self.assertEqual(self.store.read_intent(event.event_id).state, "COMMITTED")
+        self.assertEqual(self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+                         "COMPLETED")
+
+    def test_restart_recovers_crash_after_witness_prepare_before_local_append(self):
+        event = self.make_event()
+        self.sink.stage_prepared_event(event)
+        self.store.prepare_intent(
+            intent_id=event.event_id, event=event,
+            expected_sequence=0, expected_hash="",
+        )
+        self.restart()
+        completed = self.coordinator.reconcile_outbox(self.context, event.stream_id)
+        self.assertEqual(completed, (event.event_id,))
+        self.assertEqual(self.sink.chain_head(), (1, event.event_hash))
+        self.assertEqual(self.store.read_intent(event.event_id).state, "COMMITTED")
+
+    def test_restart_recovers_crash_after_local_commit_before_witness_finalize(self):
+        event = self.make_event()
+        self.sink.stage_prepared_event(event)
+        self.store.prepare_intent(
+            intent_id=event.event_id, event=event,
+            expected_sequence=0, expected_hash="",
+        )
+        self.sink.set_outbox_state(
+            event.event_id, expected_state="PENDING_WITNESS", new_state="WITNESSED",
+        )
+        self.sink.append_prepared(event)
+        self.assertEqual(self.sink.list_outbox_events(event.stream_id)[0][1], "LOCAL_COMMITTED")
+        self.restart()
+        completed = self.coordinator.reconcile_outbox(self.context, event.stream_id)
+        self.assertEqual(completed, (event.event_id,))
+        self.assertEqual(self.store.read_intent(event.event_id).state, "COMMITTED")
+        self.assertEqual(self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+                         "COMPLETED")
+
+    def test_outbox_rejects_two_unresolved_prepared_events_on_same_stream(self):
+        first = self.make_event("TASK-OUTBOX-1")
+        self.sink.stage_prepared_event(first)
+        second = self.make_event("TASK-OUTBOX-2")
+        with self.assertRaises(AuditIntegrityError):
+            self.sink.stage_prepared_event(second)
+        self.assertEqual(len(self.sink.list_outbox_events(first.stream_id)), 1)
+
+    def test_outbox_rejects_event_id_rebinding(self):
+        event = self.make_event()
+        self.sink.stage_prepared_event(event)
+        from dataclasses import replace
+        altered_fields = (event.event_id, *event.fields[1:])
+        altered = replace(
+            event, outcome="failed",
+            event_hash=SQLiteGroupToolAuditSink._hash_record(event.previous_hash, (
+                event.event_id, event.principal_id, event.employee_id, event.task_id,
+                event.correlation_id, event.group_id, event.company_id, event.business_id,
+                event.tool_ref, event.idempotency_key, event.payload_digest, "failed",
+                event.approval_ref, event.occurred_at,
+            )),
+        )
+        with self.assertRaises(AuditIntegrityError):
+            self.sink.stage_prepared_event(altered)
 
 
 if __name__ == "__main__":

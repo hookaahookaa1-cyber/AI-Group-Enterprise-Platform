@@ -213,3 +213,11 @@ The environment plan specifies each declared data domain with an accountable rol
 This is a non-production planning artifact only. Systems are not deployed, integrations are not connected, interfaces are not published and production is not enabled. Data classification and retention are explicit inputs and are never inferred by the builder. No provider or credential is selected or issued.
 
 Implementation: `src/group_operating_systems/strategy/company_environment_plan.py`; tests: `tests/test_strategy_company_environment_plan.py`.
+
+## 6.5 Independent evidence-backed readiness assessments
+
+Readiness is recorded as versioned, append-only snapshots covering exactly four independent dimensions: digital, operational, commercial and legal/regulatory. Each dimension can be not assessed, in progress, blocked or ready without implying the state of another dimension. An assessed gate requires explicit acceptance criteria and an accountable assessor; blocked gates require named blockers. A READY gate requires evidence references, an independent reviewer distinct from the assessor, review timestamp and approval evidence reference.
+
+A later assessment version must identify the snapshot it supersedes. These records do not change the Operating Plan, activate systems or workflows, authorize legal formation, or authorize launch. Final launch remains a separate Owner-reserved decision.
+
+Implementation: `src/group_operating_systems/strategy/company_readiness.py`; tests: `tests/test_strategy_company_readiness.py`.

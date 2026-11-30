@@ -130,6 +130,10 @@ __all__=[
     "CompanyEnvironmentPlanError", "CompanyEnvironmentPlanConflict",
     "CompanyEnvironmentPlanNotFound", "SQLiteCompanyEnvironmentPlanRepository",
     "build_company_environment_plan",
+    "ReadinessDimension", "ReadinessGateAssessment", "CompanyReadinessAssessmentSet",
+    "CompanyReadinessAssessmentError", "CompanyReadinessAssessmentConflict",
+    "CompanyReadinessAssessmentNotFound", "SQLiteCompanyReadinessAssessmentRepository",
+    "build_company_readiness_assessment_set",
 ]
 
 from .company_operating_plan import (
@@ -158,4 +162,11 @@ from .company_environment_plan import (
     CompanyEnvironmentPlanError, CompanyEnvironmentPlanConflict,
     CompanyEnvironmentPlanNotFound, SQLiteCompanyEnvironmentPlanRepository,
     build_company_environment_plan,
+)
+
+from .company_readiness import (
+    ReadinessDimension, ReadinessGateAssessment, CompanyReadinessAssessmentSet,
+    CompanyReadinessAssessmentError, CompanyReadinessAssessmentConflict,
+    CompanyReadinessAssessmentNotFound, SQLiteCompanyReadinessAssessmentRepository,
+    build_company_readiness_assessment_set,
 )

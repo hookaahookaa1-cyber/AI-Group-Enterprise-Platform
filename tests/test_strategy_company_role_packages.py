@@ -8,7 +8,7 @@ from group_operating_systems.strategy.company_operating_plan import (
     CompanyOperatingPlan, CompanyReadiness,
 )
 from group_operating_systems.strategy.company_role_packages import (
-    CompanyRolePackageError, RolePackageSpec, SQLiteCompanyRolePackageRepository,
+    CompanyRolePackageError, CompanyRolePackageConflict, RolePackageSpec, SQLiteCompanyRolePackageRepository,
     build_company_role_package_set,
 )
 

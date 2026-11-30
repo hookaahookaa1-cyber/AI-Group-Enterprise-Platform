@@ -18,7 +18,7 @@ Introduce an **append-witness stream** in the independently controlled audit-anc
 For each accepted audit append, the witness stream records a minimal, immutable envelope:
 
 - Group / tenant scope identifier.
-- Monotonic per-group sequence.
+- Monotonic per-stream sequence.
 - Stable event identifier and idempotency key.
 - Event hash and previous-event hash.
 - Append-intent identifier and state (PREPARED, COMMITTED, or an explicitly governed terminal exception).
@@ -27,7 +27,7 @@ For each accepted audit append, the witness stream records a minimal, immutable 
 
 It must not store raw audit payloads, secrets, credentials, personal data, or business documents. The witness is evidence of existence and ordering, not a replacement copy of the audit record.
 
-The witness service must provide atomic compare-and-set or equivalent serialization per group, durable read-after-write, idempotent retry by stable intent ID, authenticated receipts, anti-rollback history, and independently retained recovery evidence. A local SQLite table or a second table in the same database is not independent evidence.
+The witness service must provide atomic compare-and-set or equivalent serialization per stream, durable read-after-write, idempotent retry by stable intent ID, authenticated receipts, anti-rollback history, and independently retained recovery evidence. A local SQLite table or a second table in the same database is not independent evidence.
 
 ## 3. Append protocol
 
@@ -39,7 +39,7 @@ All audit appends covered by this control must pass through one serialized, fail
 4. **Finalize witness:** mark the intent COMMITTED with a durable receipt after the local transaction commits. If this response is lost, reread the same intent and reconcile; do not create another witness.
 5. **Acknowledge caller:** acknowledge the audit append only after the protocol reaches a state whose durability is proven by the configured contract. An implementation must state explicitly whether the local commit plus PREPARED witness is sufficient for acknowledgment or whether COMMITTED finalization is required. The safe default is to require finalization and fail closed.
 
-The protocol must serialize sequence allocation and witness advancement. Parallel writers must not reserve the same next sequence or produce competing previous-hash values.
+The protocol must serialize sequence allocation and witness advancement. Parallel writers must not reserve the same next sequence or produce competing previous-hash values. The stream identity and its relationship to Group / tenant scope must be explicit: the current SQLite reference sink computes one global row-order hash chain, so an implementation must not assume independent per-group sequence numbers without first changing and migrating the chain model. Every witness envelope must bind the stream identity and Group / tenant scope.
 
 ## 4. Recovery and reconciliation
 
@@ -94,7 +94,7 @@ The periodic anchor must never advance beyond a fully verified, contiguous local
 2. Crash after witness prepare but before local commit; recover the same intent without sequence reuse or duplicate witness.
 3. Crash after local commit but before witness finalization; reconcile and finalize exactly once.
 4. Simulate unknown outcomes after prepare and finalize; resolve by read-after-write using the same intent ID.
-5. Race concurrent appenders; prove unique contiguous per-group sequence and correct previous-hash linkage.
+5. Race concurrent appenders; prove unique contiguous per-stream sequence and correct previous-hash linkage, including isolation across distinct stream scopes.
 6. Remove or reorder a witness entry; detect truncation, gaps, rollback, and hash-link mismatch.
 7. Restore a matching local backup and prove verification succeeds without creating duplicate witness entries.
 8. Make the witness unavailable; prove the append path fails closed and no un-witnessed local event is acknowledged.
@@ -103,7 +103,7 @@ The periodic anchor must never advance beyond a fully verified, contiguous local
 
 Tests must include process restart, crash boundaries, concurrency, unknown network outcomes, backup/restore, and a production-grade independent-store conformance environment. In-memory fakes are useful for deterministic unit tests but cannot establish independent durability or production readiness.
 
-## 9. Explicit non-goals and current status
+## 9. Migration note for the current reference sink\n\nThe current SQLite reference sink creates its event ID and timestamp inside record_attempt, calculates the hash inside the local transaction, and exposes a global row-order chain head. It does not accept a precomputed immutable event envelope, does not reserve a sequence in an independent service, and has no append-witness adapter. Implementing this contract therefore requires an explicit canonical event-preparation API, a durable stable intent/outbox identity, a local append API that accepts and verifies the prepared envelope, and a deliberate decision about global versus scoped chain streams. Do not bolt a witness call around the current method after its local commit: that ordering would leave the exact un-witnessed-tail gap this contract is intended to close.\n\n## 10. Explicit non-goals and current status
 
 This contract does not select a provider, database, KMS/HSM, hosting platform, or paid service. It does not authorize credentials, subscriptions, live external calls, permission widening, confidential-data transfer, production cutover, or activation.
 

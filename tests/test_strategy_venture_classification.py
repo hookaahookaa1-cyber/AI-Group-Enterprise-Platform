@@ -175,6 +175,7 @@ class VentureClassificationAcceptanceTests(unittest.TestCase):
                 actor(), "VBI-001", VentureClassificationAssessment(),
                 classification_id="VCL-DENIED", correlation_id="denied",
             )
+        self.authorizer.deny = False
         with self.assertRaises(VentureClassificationNotFound):
             self.service.get_latest(actor(), "VBI-001", correlation_id="read")
 

@@ -2,11 +2,14 @@ name: TIA Reconciliation Tests
 
 on:
   pull_request:
-    branches: [main, hookaahookaa1-cyber-provider-usage-adapter-composition, hookaahookaa1-cyber-reconcile-pr-437-replacement]
+    branches: [main, hookaahookaa1-cyber-provider-usage-adapter-composition, hookaahookaa1-cyber-reconcile-pr-437-replacement, hookaahookaa1-cyber-reconcile-pr-439-replacement]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/tia/agents/reconciliation.py"
       - "src/tia/agents/sqlite_reconciliation.py"
+      - "src/tia/agents/tool_broker.py"
+      - "src/tia/provider_tool_adapters.py"
+      - "tests/test_tia_governed_provider_integration.py"
       - "tests/test_tia_reconciliation.py"
       - "tests/test_tia_sqlite_reconciliation.py"
       - ".github/workflows/tia-reconciliation-tests.yml"

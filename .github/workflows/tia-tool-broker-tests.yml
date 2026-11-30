@@ -2,7 +2,7 @@ name: TIA Governed Tool Broker Tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, hookaahookaa1-cyber-reconcile-pr-439-replacement]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/tia/agents/tool_broker.py"

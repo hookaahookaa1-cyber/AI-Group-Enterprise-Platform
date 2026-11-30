@@ -12,6 +12,7 @@ from tia.agents.execution import AgentExecutionContext
 from tia.agents.invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolReconciliationRequired,
 )
+from tia.agents.sqlite_reconciliation import SQLiteTIAReconciliationStore
 from tia.agents.tool_broker import ToolAccessDenied, ToolBroker, ToolRegistry
 from tia.discovery.ingestion import DiscoveryIngestionService
 from tia.discovery.sqlite_repository import SQLiteDiscoveryRepository
@@ -104,8 +105,8 @@ def context(role_id, scope, request_id, capability, input_payload=None):
 
 def broker_for(registry, *, accepted=True):
     audit = FakeAudit()
-    usage_connection = sqlite3.connect(":memory:")
-    guard = SQLiteProviderUsageGuard(usage_connection)
+    shared_connection = sqlite3.connect(":memory:")
+    guard = SQLiteProviderUsageGuard(shared_connection)
     bindings = {}
     now = datetime.now(timezone.utc)
     for registration in registry.list_registrations():
@@ -124,17 +125,22 @@ def broker_for(registry, *, accepted=True):
             policy_id=policy_id, service_id=service_id, reserved_units=1,
             reserved_cost=0, currency="USD",
         )
+    invocation_ledger = SQLiteTIAToolInvocationLedger(shared_connection)
+    reconciliation_store = SQLiteTIAReconciliationStore(
+        shared_connection, invocation_ledger=invocation_ledger, usage_guard=guard,
+    )
     specs, adapters = build_provider_tool_bindings(
         registry, usage_executor=GovernedProviderExecutor(guard),
         usage_bindings=bindings, usage_audit_sink=audit,
+        reconciliation_case_store=reconciliation_store,
     )
     broker = ToolBroker(
         ToolRegistry(specs), adapters,
         capability_authorizer=FakeAuthorizer(accepted),
         audit_sink=audit,
-        invocation_ledger=SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:")),
+        invocation_ledger=invocation_ledger,
     )
-    return broker, audit
+    return broker, audit, reconciliation_store
 
 
 def register(registry, kind, provider_id, adapter, capability):
@@ -158,7 +164,8 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeDiscoveryProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
-        broker, audit = broker_for(registry)
+        broker, audit, store = broker_for(registry)
+        self.addCleanup(store.connection.close)
         connection = sqlite3.connect(":memory:")
         service = DiscoveryIngestionService(SQLiteDiscoveryRepository(connection))
         ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
@@ -188,7 +195,8 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeDiscoveryProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
-        broker, _ = broker_for(registry, accepted=False)
+        broker, _, store = broker_for(registry, accepted=False)
+        self.addCleanup(store.connection.close)
         service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
         ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
         with self.assertRaises(ToolAccessDenied):
@@ -203,7 +211,8 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeDiscoveryProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
-        broker, _ = broker_for(registry)
+        broker, _, store = broker_for(registry)
+        self.addCleanup(store.connection.close)
         service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
         wrong = context(
             "tia.agent.discovery", Scope("GRP-001", "COMP-TIA", "BUS-OTHER"),
@@ -221,7 +230,8 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeDiscoveryProvider(fail=True)
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
-        broker, _ = broker_for(registry)
+        broker, _, store = broker_for(registry)
+        self.addCleanup(store.connection.close)
         service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
         ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
         call = lambda: asyncio.run(service.run_with_provider(
@@ -233,6 +243,10 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             call()
         with self.assertRaises(ToolReconciliationRequired):
             call()
+        cases = asyncio.run(store.list_open(scope=request.scope))
+        self.assertEqual(len(cases), 1)
+        self.assertEqual(cases[0].provider_id, "fake-search")
+        self.assertEqual(cases[0].usage_reservation_id.startswith("tia-usage-reservation:"), True)
         self.assertEqual(len(provider.calls), 1)
 
     def test_website_provider_runs_through_broker_and_persists_typed_evidence(self):
@@ -240,7 +254,8 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeWebsiteProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-browser", provider, "public_website_inspection")
-        broker, audit = broker_for(registry)
+        broker, audit, store = broker_for(registry)
+        self.addCleanup(store.connection.close)
         connection = sqlite3.connect(":memory:")
         service = WebsiteInspectionService(SQLiteTIAEvidenceRepository(connection))
         ctx = context(
@@ -307,7 +322,8 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeDiscoveryProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
-        broker, _ = broker_for(registry)
+        broker, _, store = broker_for(registry)
+        self.addCleanup(store.connection.close)
         service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
         ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
         with self.assertRaisesRegex(ValueError, "Only public trade-request"):

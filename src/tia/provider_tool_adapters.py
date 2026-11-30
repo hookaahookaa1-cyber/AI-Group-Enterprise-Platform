@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Mapping
 
 from ai_group_platform.provider_execution import (
-    GovernedProviderExecutor, ProviderUsageReceipt,
+    GovernedProviderExecutor, ProviderOperationFailed, ProviderUsageReceipt,
 )
 
 from typing import TYPE_CHECKING
@@ -77,6 +77,7 @@ def build_provider_tool_bindings(
     usage_executor: GovernedProviderExecutor,
     usage_bindings: Mapping[str, ProviderUsageBinding],
     usage_audit_sink,
+    reconciliation_case_store=None,
 ) -> tuple[tuple[ToolSpec, ...], Mapping[str, ToolAdapter]]:
     """Create immutable ToolBroker declarations for all registered providers.
 
@@ -106,7 +107,10 @@ def build_provider_tool_bindings(
             binding = usage_bindings.get(registration.provider_id)
             if binding is None:
                 raise ValueError("Every registered provider requires a Business-scoped usage binding")
-            adapters[tool_id] = _DiscoveryToolAdapter(registration, spec, usage_executor, binding, usage_audit_sink)
+            adapters[tool_id] = _DiscoveryToolAdapter(
+                registration, spec, usage_executor, binding, usage_audit_sink,
+                reconciliation_case_store=reconciliation_case_store,
+            )
         elif registration.contract.kind == ProviderKind.WEBSITE_INSPECTION:
             if not callable(getattr(registration.adapter, "inspect", None)):
                 raise ValueError("Website provider does not implement inspect(url)")
@@ -120,7 +124,10 @@ def build_provider_tool_bindings(
             binding = usage_bindings.get(registration.provider_id)
             if binding is None:
                 raise ValueError("Every registered provider requires a Business-scoped usage binding")
-            adapters[tool_id] = _WebsiteInspectionToolAdapter(registration, spec, usage_executor, binding, usage_audit_sink)
+            adapters[tool_id] = _WebsiteInspectionToolAdapter(
+                registration, spec, usage_executor, binding, usage_audit_sink,
+                reconciliation_case_store=reconciliation_case_store,
+            )
         else:
             raise ValueError("Unsupported TIA provider kind")
         specs.append(spec)
@@ -187,12 +194,16 @@ def _assert_provider_eligible(registration: ProviderRegistration, required_capab
 
 
 class _ProviderUsageAdapter:
-    def __init__(self, registration, spec, usage_executor, usage_binding, usage_audit_sink):
+    def __init__(
+        self, registration, spec, usage_executor, usage_binding, usage_audit_sink,
+        *, reconciliation_case_store=None,
+    ):
         self.registration = registration
         self.spec = spec
         self.usage_executor = usage_executor
         self.usage_binding = usage_binding
         self.usage_audit_sink = usage_audit_sink
+        self.reconciliation_case_store = reconciliation_case_store
 
     def _usage_identity(self, scope, idempotency_key):
         if not scope.business_id:
@@ -201,6 +212,50 @@ class _ProviderUsageAdapter:
             f"{scope.business_id}|{self.registration.provider_id}|{idempotency_key}".encode()
         ).hexdigest()
         return f"tia-usage:{self.registration.provider_id}:{digest}", f"tia-usage-reservation:{digest}"
+
+    async def record_reconciliation_case(
+        self, *, context, tool_ref, idempotency_key, payload_digest, error,
+    ):
+        """Persist a case only after ToolBroker commits outcome_unknown.
+
+        Provider identity and usage binding come from this registered adapter;
+        the task contributes only its authenticated execution context and
+        invocation key. The SQLite store independently verifies both ledgers.
+        """
+        if not isinstance(error, ProviderOperationFailed):
+            return
+        if self.reconciliation_case_store is None:
+            return
+        _, expected_reservation_id = self._usage_identity(
+            context.task.scope, idempotency_key,
+        )
+        if error.reservation_id != expected_reservation_id:
+            raise GovernedProviderAdapterError(
+                "Ambiguous provider exception does not match the registered usage reservation"
+            )
+        from tia.agents.reconciliation import ReconciliationCase
+        case_digest = hashlib.sha256(
+            f"{context.task.task_id}|{tool_ref}|{idempotency_key}".encode()
+        ).hexdigest()
+        case = ReconciliationCase(
+            case_id=f"tia-reconciliation:{case_digest}",
+            scope=context.task.scope,
+            task_id=context.task.task_id,
+            executor_role_id=context.role.role_id,
+            provider_id=self.registration.provider_id,
+            provider_contract_version=self.registration.contract.contract_version,
+            service_id=self.usage_binding.service_id,
+            tool_id=self.spec.tool_id,
+            tool_contract_ref=tool_ref,
+            invocation_idempotency_key=idempotency_key,
+            usage_reservation_id=expected_reservation_id,
+            usage_policy_id=self.usage_binding.policy_id,
+            payload_digest=payload_digest,
+            reserved_units=self.usage_binding.reserved_units,
+            reserved_cost=self.usage_binding.reserved_cost,
+            currency=self.usage_binding.currency,
+        )
+        self.reconciliation_case_store.create_open(case)
 
     async def _execute(self, operation, *, scope, actor_id, task_id, correlation_id, idempotency_key):
         binding = self.usage_binding

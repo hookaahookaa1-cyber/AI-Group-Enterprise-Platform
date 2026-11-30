@@ -345,13 +345,29 @@ class ToolBroker:
                 task_id=context.task.task_id, tool_ref=tool_ref,
                 idempotency_key=idempotency_key, result=result,
             )
-        except Exception:
+        except Exception as invocation_error:
             # Once an adapter was entered, even a read-only request may have
             # incurred provider usage or an ambiguous remote outcome. Never
             # release its claim for automatic replay.
             self.invocation_ledger.mark_unknown(
                 task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
             )
+            # Provider adapters may register a trusted post-transition hook.
+            # It runs only after the invocation ledger is durably outcome_unknown;
+            # task payloads never supply provider, policy or reservation metadata.
+            register_unknown = getattr(adapter, "record_reconciliation_case", None)
+            if callable(register_unknown):
+                try:
+                    await register_unknown(
+                        context=context, tool_ref=tool_ref,
+                        idempotency_key=idempotency_key,
+                        payload_digest=payload_digest, error=invocation_error,
+                    )
+                except Exception as reconciliation_error:
+                    raise ToolBrokerError(
+                        "Provider outcome is unknown and automatic reconciliation-case creation failed; "
+                        "the invocation remains non-replayable and requires operator review"
+                    ) from reconciliation_error
             outcome = "outcome_unknown"
             try:
                 await self.audit_sink.record_attempt(**audit_event, outcome=outcome)

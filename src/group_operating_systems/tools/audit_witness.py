@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import threading
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Mapping, Protocol
 
 from group_operating_systems.tools.audit import (
     AuditIntegrityError,
@@ -59,7 +59,7 @@ class AuditAppendWitnessStore(Protocol):
     def read_intent(self, intent_id: str) -> AuditAppendWitnessIntent | None: ...
     def read_head(self, stream_id: str) -> tuple[int, str]: ...
     def prepare_intent(
-        self, *, intent_id: str, event: PreparedGroupToolAuditEvent,
+        self, *, intent_id: str, envelope: Mapping[str, object],
         expected_sequence: int, expected_hash: str,
     ) -> AuditAppendWitnessIntent: ...
     def finalize_intent(
@@ -90,9 +90,11 @@ class InMemoryAuditAppendWitnessStore:
         self.lose_finalize_response_once = False
 
     @staticmethod
-    def _json(event: PreparedGroupToolAuditEvent) -> str:
+    def _json(envelope: Mapping[str, object]) -> str:
+        if not isinstance(envelope, Mapping):
+            raise TypeError("witness envelope must be a mapping")
         return json.dumps(
-            event.canonical_envelope(), sort_keys=True,
+            dict(envelope), sort_keys=True,
             separators=(",", ":"), ensure_ascii=False, allow_nan=False,
         )
 
@@ -105,13 +107,26 @@ class InMemoryAuditAppendWitnessStore:
             return self._heads.get(stream_id, (0, ""))
 
     def prepare_intent(
-        self, *, intent_id: str, event: PreparedGroupToolAuditEvent,
+        self, *, intent_id: str, envelope: Mapping[str, object],
         expected_sequence: int, expected_hash: str,
     ) -> AuditAppendWitnessIntent:
         with self._lock:
-            if intent_id != event.event_id:
-                raise AuditWitnessConflict("v1 append intent ID must equal the immutable event ID")
-            envelope_json = self._json(event)
+            envelope_data = dict(envelope)
+            try:
+                event_id = str(envelope_data["event_id"])
+                stream_id = str(envelope_data["stream_id"])
+                sequence_value = envelope_data["sequence"]
+                previous_hash = str(envelope_data["previous_hash"])
+                event_hash = str(envelope_data["event_hash"])
+                envelope_intent_id = str(envelope_data["intent_id"])
+            except (KeyError, TypeError, ValueError) as exc:
+                raise AuditWitnessConflict("witness envelope is missing required immutable fields") from exc
+            if (
+                not isinstance(sequence_value, int) or isinstance(sequence_value, bool)
+                or sequence_value < 1 or intent_id != event_id or intent_id != envelope_intent_id
+            ):
+                raise AuditWitnessConflict("witness intent ID or sequence does not match the canonical envelope")
+            envelope_json = self._json(envelope_data)
             existing = self._intents.get(intent_id)
             if existing is not None:
                 if existing.envelope_json != envelope_json:
@@ -120,18 +135,18 @@ class InMemoryAuditAppendWitnessStore:
             else:
                 pending = [
                     item for item in self._intents.values()
-                    if item.stream_id == event.stream_id and item.state == "PREPARED"
+                    if item.stream_id == stream_id and item.state == "PREPARED"
                 ]
                 if pending:
                     raise AuditWitnessConflict("stream already has an unresolved prepared intent")
-                sequence, event_hash = self._heads.get(event.stream_id, (0, ""))
-                if (sequence != expected_sequence or event.sequence != sequence + 1
-                        or event_hash != expected_hash or event.previous_hash != event_hash):
+                sequence, head_hash = self._heads.get(stream_id, (0, ""))
+                if (sequence != expected_sequence or sequence_value != sequence + 1
+                        or head_hash != expected_hash or previous_hash != head_hash):
                     raise AuditWitnessConflict("witness stream head compare-and-set failed")
                 result = AuditAppendWitnessIntent(
-                    intent_id=intent_id, stream_id=event.stream_id,
-                    sequence=event.sequence, event_id=event.event_id,
-                    previous_hash=event.previous_hash, event_hash=event.event_hash,
+                    intent_id=intent_id, stream_id=stream_id,
+                    sequence=sequence_value, event_id=event_id,
+                    previous_hash=previous_hash, event_hash=event_hash,
                     envelope_json=envelope_json, state="PREPARED", witness_version=1,
                 )
                 self._intents[intent_id] = result
@@ -226,14 +241,14 @@ class AuditAppendWitnessCoordinator:
         intent_id = self._intent_id(event)
         try:
             return self.witness_store.prepare_intent(
-                intent_id=intent_id, event=event,
+                intent_id=intent_id, envelope=event.canonical_envelope(),
                 expected_sequence=event.sequence - 1,
                 expected_hash=event.previous_hash,
             )
         except (ConnectionError, TimeoutError):
             # Unknown write outcome: resolve the SAME stable intent and compare exact bytes.
             resolved = self.witness_store.read_intent(intent_id)
-            if resolved is None or resolved.envelope_json != InMemoryAuditAppendWitnessStore._json(event):
+            if resolved is None or resolved.envelope_json != InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()):
                 raise AuditWitnessUnavailable("prepare outcome is unknown and cannot be resolved")
             return resolved
 
@@ -261,8 +276,10 @@ class AuditAppendWitnessCoordinator:
     ) -> AuditAppendWitnessReceipt:
         if not isinstance(event, PreparedGroupToolAuditEvent):
             raise TypeError("event must be a PreparedGroupToolAuditEvent")
-        # Persist the complete payload-free audit metadata event locally BEFORE witness I/O.
-        # This outbox survives process restart when backed by a durable SQLite file.
+        # Authenticate and authorize BEFORE persisting even the local outbox event.
+        self._authorize(context, "prepare", event)
+        # Persist the full payload-free event locally; only its minimized canonical
+        # envelope is ever passed across the independent witness adapter boundary.
         self.audit_sink.stage_prepared_event(event)
         outbox_rows = self.audit_sink.list_outbox_events(event.stream_id, include_completed=True)
         outbox_state = next((state for item, state in outbox_rows if item.event_id == event.event_id), None)

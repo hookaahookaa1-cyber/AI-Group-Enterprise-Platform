@@ -30,40 +30,43 @@ class ConfiguredModelRouterTests(unittest.TestCase):
     def test_free_primary_selected_for_internal_drafting(self):
         result = self.router.select(
             "tia.agent.outreach", data_classification=DataClassification.INTERNAL,
-            available_target_ids=("gemini-lite", "gpt"), paid_usage_approved=False,
+            available_target_ids=("gemini-lite", "gpt"),
         )
         self.assertEqual(result.target.target_id, "gemini-lite")
         self.assertEqual(result.route_position, 0)
 
-    def test_confidential_data_skips_free_tier_and_fails_closed_without_paid_approval(self):
+    def test_confidential_data_skips_free_tier_and_fails_closed(self):
         with self.assertRaises(NoEligibleModel):
             self.router.select(
                 "tia.agent.outreach", data_classification=DataClassification.BUSINESS_CONFIDENTIAL,
                 available_target_ids=("gemini-lite", "gpt", "claude-review"),
-                paid_usage_approved=False,
             )
 
-    def test_confidential_data_uses_configured_paid_fallback_only_after_approval(self):
-        result = self.router.select(
-            "tia.agent.outreach", data_classification=DataClassification.BUSINESS_CONFIDENTIAL,
-            available_target_ids=("gemini-lite", "gpt", "claude-review"),
-            paid_usage_approved=True,
-        )
-        self.assertEqual(result.target.target_id, "gpt")
-        self.assertEqual(result.route_position, 1)
+    def test_paid_target_cannot_be_enabled_by_caller_supplied_boolean(self):
+        with self.assertRaises(NoEligibleModel):
+            self.router.select(
+                "tia.agent.outreach", data_classification=DataClassification.BUSINESS_CONFIDENTIAL,
+                available_target_ids=("gemini-lite", "gpt", "claude-review"),
+            )
+        with self.assertRaises(TypeError):
+            self.router.select(
+                "tia.agent.outreach", data_classification=DataClassification.BUSINESS_CONFIDENTIAL,
+                available_target_ids=("gemini-lite", "gpt", "claude-review"),
+                paid_usage_approved=True,
+            )
 
-    def test_unavailable_primary_uses_only_configured_eligible_fallback(self):
-        result = self.router.select(
-            "tia.agent.commercial_analyst", data_classification=DataClassification.INTERNAL,
-            available_target_ids=("claude-review",), paid_usage_approved=True,
-        )
-        self.assertEqual(result.target.target_id, "claude-review")
+    def test_unavailable_paid_primary_does_not_escalate_to_paid_fallback(self):
+        with self.assertRaises(NoEligibleModel):
+            self.router.select(
+                "tia.agent.commercial_analyst", data_classification=DataClassification.INTERNAL,
+                available_target_ids=("claude-review",),
+            )
 
     def test_no_implicit_fallback_or_unknown_route(self):
         with self.assertRaises(NoEligibleModel):
             self.router.select(
                 "tia.agent.commercial_analyst", data_classification=DataClassification.INTERNAL,
-                available_target_ids=("gemini-lite",), paid_usage_approved=True,
+                available_target_ids=("gemini-lite",),
             )
         with self.assertRaises(ModelRouteNotFound):
             self.router.select(

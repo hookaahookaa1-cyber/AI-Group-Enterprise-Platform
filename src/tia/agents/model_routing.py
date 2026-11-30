@@ -115,12 +115,9 @@ class ConfiguredModelRouter:
         *,
         data_classification: DataClassification,
         available_target_ids: Sequence[str],
-        paid_usage_approved: bool = False,
     ) -> ModelSelection:
         if not isinstance(data_classification, DataClassification):
             raise ValueError("data_classification must be a DataClassification")
-        if not isinstance(paid_usage_approved, bool):
-            raise ValueError("paid_usage_approved must be boolean")
         route = self._routes.get(workload_id)
         if route is None:
             raise ModelRouteNotFound(workload_id)
@@ -132,7 +129,7 @@ class ConfiguredModelRouter:
                 continue
             if data_classification not in target.allowed_classifications:
                 continue
-            if target.tier == ModelTier.PAID and not paid_usage_approved:
+            if target.tier == ModelTier.PAID:
                 continue
             return ModelSelection(workload_id, target, position)
         raise NoEligibleModel(

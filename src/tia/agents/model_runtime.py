@@ -66,6 +66,28 @@ class PromptRegistry:
 
 
 @dataclass(frozen=True, slots=True)
+class ModelExecutionTargetBinding:
+    target_id: str
+    provider_id: str
+    model_id: str
+    contract_version: str
+    capabilities: tuple[str, ...]
+    configuration_identity: str
+
+    def __post_init__(self) -> None:
+        for name in ("target_id", "provider_id", "model_id", "contract_version", "configuration_identity"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        capabilities = tuple(self.capabilities)
+        if not capabilities or any(not isinstance(item, str) or not item.strip() for item in capabilities):
+            raise ValueError("execution target capabilities must be explicit")
+        if len(set(capabilities)) != len(capabilities):
+            raise ValueError("execution target capabilities must be unique")
+        object.__setattr__(self, "capabilities", capabilities)
+
+
+@dataclass(frozen=True, slots=True)
 class ModelRequest:
     task_id: str
     role_id: str
@@ -77,6 +99,9 @@ class ModelRequest:
     output_contract: str
     max_output_tokens: int
     deadline_at: datetime
+    target_binding: ModelExecutionTargetBinding | None = None
+    attempt_id: str | None = None
+    idempotency_key: str | None = None
 
     def __post_init__(self) -> None:
         if not all((self.task_id, self.role_id, self.correlation_id, self.system_instruction, self.input_contract, self.output_contract)):
@@ -85,6 +110,10 @@ class ModelRequest:
             raise ValueError("Model request token limit is outside the approved bound")
         if self.deadline_at.tzinfo is None or self.deadline_at.utcoffset() is None:
             raise ValueError("Model request deadline must be timezone-aware")
+        if self.attempt_id is not None and not self.attempt_id.strip():
+            raise ValueError("attempt_id must be non-empty when provided")
+        if self.idempotency_key is not None and not self.idempotency_key.strip():
+            raise ValueError("idempotency_key must be non-empty when provided")
         copied = dict(self.input_payload)
         json.dumps(copied, allow_nan=False)
         object.__setattr__(self, "input_payload", MappingProxyType(copied))
@@ -176,6 +205,18 @@ class ModelResponse:
 
 
 @dataclass(frozen=True, slots=True)
+class ModelCancellationAcknowledgement:
+    cancellation_acknowledged: bool
+    confirmed_not_executed: bool = False
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.cancellation_acknowledged, bool) or not isinstance(self.confirmed_not_executed, bool):
+            raise ValueError("cancellation acknowledgement fields must be boolean")
+        if self.confirmed_not_executed and not self.cancellation_acknowledged:
+            raise ValueError("non-execution cannot be confirmed without cancellation acknowledgement")
+
+
+@dataclass(frozen=True, slots=True)
 class ValidatedAgentOutput:
     payload: Mapping[str, object]
     evidence_ids: tuple[str, ...] = ()
@@ -192,8 +233,16 @@ class ValidatedAgentOutput:
 
 
 class ModelAdapter(Protocol):
+    async def assert_target(self, binding: ModelExecutionTargetBinding) -> bool:
+        """Accept or reject the exact configured execution target before generation."""
+        ...
+
     async def generate(self, request: ModelRequest) -> ModelResponse:
-        """Return one structured response; tool execution is not part of this API."""
+        """Return one structured response within request.deadline_at; do not detach work."""
+        ...
+
+    async def cancel(self, attempt_id: str) -> ModelCancellationAcknowledgement:
+        """Acknowledge bounded cancellation and whether execution is confirmed absent."""
         ...
 
 

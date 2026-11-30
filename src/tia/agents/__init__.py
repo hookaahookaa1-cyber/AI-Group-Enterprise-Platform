@@ -7,8 +7,16 @@ from .contracts import (
 )
 from .model_runtime import (
     AgentPromptSpec, DEFAULT_PROMPTS, LLMRoleExecutor, ModelAdapter, ModelRequest,
-    ModelResponse, ModelRuntimeError, PromptRegistry, StructuredOutputValidator,
-    ValidatedAgentOutput,
+    ModelCancellationAcknowledgement, ModelExecutionTargetBinding, ModelResponse,
+    ModelRuntimeError, PromptRegistry, StructuredOutputValidator, ValidatedAgentOutput,
+)
+from .model_invocation_ledger import (
+    ModelInvocationAttempt, ModelInvocationLedger,
+    ModelInvocationReconciliationRequired, SQLiteModelInvocationLedger,
+)
+from .model_provider_registry import (
+    ModelAdapterRegistration, ModelAdapterRegistryError,
+    ModelProviderAdapterRegistry, RoutedLLMRoleExecutor,
 )
 from .model_evaluation import (
     BenchmarkCase, DEFAULT_SYNTHETIC_BENCHMARK, EvaluationCaseResult,
@@ -67,8 +75,13 @@ __all__ = [
     "SQLiteTIAToolInvocationLedger", "ToolIdempotencyConflict",
     "ToolInvocationLedger", "ToolReconciliationRequired",
     "AgentPromptSpec", "DEFAULT_PROMPTS", "LLMRoleExecutor", "ModelAdapter",
-    "ModelRequest", "ModelResponse", "ModelRuntimeError", "PromptRegistry",
+    "ModelRequest", "ModelCancellationAcknowledgement", "ModelExecutionTargetBinding",
+    "ModelResponse", "ModelRuntimeError", "PromptRegistry",
     "StructuredOutputValidator", "ValidatedAgentOutput",
+    "ModelInvocationAttempt", "ModelInvocationLedger",
+    "ModelInvocationReconciliationRequired", "SQLiteModelInvocationLedger",
+    "ModelAdapterRegistration", "ModelAdapterRegistryError",
+    "ModelProviderAdapterRegistry", "RoutedLLMRoleExecutor",
     "BenchmarkCase", "DEFAULT_SYNTHETIC_BENCHMARK", "EvaluationCaseResult",
     "EvaluationObservation", "EvaluationThresholds", "ModelEvaluationError",
     "ModelEvaluationReport", "ModelEvaluationRunner",

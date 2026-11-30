@@ -1,6 +1,8 @@
 import asyncio
+import sqlite3
 import unittest
 from datetime import datetime, timedelta, timezone
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG
@@ -17,24 +19,46 @@ from tia.agents.model_routing import (
     NoEligibleModel, ModelTier,
 )
 from tia.agents.model_runtime import DEFAULT_PROMPTS, ModelResponse, ValidatedAgentOutput
+from tia.agents.model_invocation_ledger import (
+    ModelInvocationReconciliationRequired, SQLiteModelInvocationLedger,
+)
+from tia.agents.model_runtime import ModelCancellationAcknowledgement, ModelExecutionTargetBinding
+from tia.agents.model_provider_registry import ModelAdapterExecutionTimeout
 
 
 class FakeAdapter:
-    def __init__(self, provider_id, model_id, *, response_provider=None):
+    def __init__(self, provider_id, model_id, *, response_provider=None, accept_target=True,
+                 cancellation=None):
         self.provider_id = provider_id
         self.model_id = model_id
         self.response_provider = response_provider or provider_id
+        self.accept_target = accept_target
+        self.cancellation = cancellation or ModelCancellationAcknowledgement(False)
         self.calls = 0
+        self.events = []
+        self.binding = None
+        self.requests = []
+
+    async def assert_target(self, binding):
+        self.events.append("assert_target")
+        self.binding = binding
+        return self.accept_target
 
     async def generate(self, request):
+        self.events.append("generate")
         self.calls += 1
+        self.requests.append(request)
         return ModelResponse(
             provider_id=self.response_provider, model_id=self.model_id,
             finish_reason="stop",
             output_payload={"candidates": [{"name": "Example Ltd"}]},
             input_tokens=12, output_tokens=7, latency_ms=10,
-            usage_metadata={"request_id": f"fake-{self.calls}"},
+            usage_metadata={"provider_request_id": f"fake-{self.calls}"},
         )
+
+    async def cancel(self, attempt_id):
+        self.events.append("cancel")
+        return self.cancellation
 
 
 class Validator:
@@ -72,10 +96,16 @@ class TIAProviderRegistryTests(unittest.TestCase):
         )
         self.adapter_a = FakeAdapter("provider-a", "model-a")
         self.adapter_b = FakeAdapter("provider-b", "model-b")
+        self.db = sqlite3.connect(":memory:")
+        self.ledger = SQLiteModelInvocationLedger(self.db)
+
+    def tearDown(self):
+        self.db.close()
 
     def executor(self, router, registry):
         return RoutedLLMRoleExecutor(
             router=router, registry=registry, validator=Validator(), prompts=DEFAULT_PROMPTS,
+            invocation_ledger=self.ledger,
         )
 
     def test_registry_snapshot_is_immutable(self):
@@ -98,7 +128,11 @@ class TIAProviderRegistryTests(unittest.TestCase):
             targets=self.targets,
             routes=(ModelRoute("tia.agent.discovery", "target-b", ("target-a",)),),
         )
-        second = asyncio.run(self.executor(changed, registry).run(self.context))
+        second_task = replace(
+            self.context.task, task_id="TASK-ROUTED-2", idempotency_key="route:2",
+        )
+        second_context = replace(self.context, task=second_task)
+        second = asyncio.run(self.executor(changed, registry).run(second_context))
         self.assertEqual(second.usage_metadata["model_target_id"], "target-b")
         self.assertEqual((self.adapter_a.calls, self.adapter_b.calls), (1, 1))
 
@@ -130,6 +164,8 @@ class TIAProviderRegistryTests(unittest.TestCase):
         with self.assertRaises(NoEligibleModel):
             asyncio.run(self.executor(paid_router, registry).run(self.context))
         self.assertEqual(paid_adapter.calls, 0)
+        with self.assertRaisesRegex(ModelAdapterRegistryError, "paid targets are disabled"):
+            registry.resolve(self.targets[2])
 
     def test_adapter_contract_version_must_match_target(self):
         target = ModelTarget(
@@ -162,6 +198,94 @@ class TIAProviderRegistryTests(unittest.TestCase):
         self.assertEqual(result.usage_metadata["model_target_id"], "target-b")
         self.assertEqual((self.adapter_a.calls, self.adapter_b.calls), (0, 1))
 
+    def test_readiness_is_rechecked_before_invocation_and_direct_resolution(self):
+        readiness = iter((True, True, False))
+        registration = ModelAdapterRegistration(
+            "provider-a", "1.0.0", self.adapter_a, ("model-a",),
+            readiness_check=lambda: next(readiness),
+        )
+        registry = ModelProviderAdapterRegistry((registration,))
+        with self.assertRaisesRegex(ModelAdapterRegistryError, "readiness changed"):
+            asyncio.run(self.executor(self.router, registry).run(self.context))
+        self.assertEqual(self.adapter_a.calls, 0)
+        self.assertEqual(self.ledger.list_attempts(
+            task_id=self.context.task.task_id,
+            task_idempotency_key=self.context.task.idempotency_key,
+        )[0].status, "failed_before_execution")
+
+        with self.assertRaisesRegex(ModelAdapterRegistryError, "not ready"):
+            ModelProviderAdapterRegistry((ModelAdapterRegistration(
+                "provider-a", "1.0.0", self.adapter_a, ("model-a",), readiness_check=lambda: False,
+            ),)).resolve(self.targets[0])
+
+    def test_binding_is_asserted_before_generate_and_reaches_adapter_immutably(self):
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", self.adapter_a, ("model-a",), readiness_check=lambda: True),
+        ))
+        result = asyncio.run(self.executor(self.router, registry).run(self.context))
+        binding = self.adapter_a.binding
+        self.assertIsInstance(binding, ModelExecutionTargetBinding)
+        self.assertEqual(binding.provider_id, "provider-a")
+        self.assertEqual(binding.model_id, "model-a")
+        self.assertEqual(binding.contract_version, "1.0.0")
+        self.assertEqual(self.adapter_a.events[:2], ["assert_target", "generate"])
+        self.assertIs(self.adapter_a.requests[0].target_binding, binding)
+        self.assertEqual(self.adapter_a.requests[0].idempotency_key, self.context.task.idempotency_key)
+        attempt = self.ledger.list_attempts(
+            task_id=self.context.task.task_id,
+            task_idempotency_key=self.context.task.idempotency_key,
+        )[0]
+        self.assertEqual(result.usage_metadata["model_invocation_attempt_id"], attempt.attempt_id)
+        self.assertEqual(attempt.provider_request_id, "fake-1")
+        self.assertEqual(attempt.status, "completed")
+        with self.assertRaises(AttributeError):
+            binding.provider_id = "spoofed"
+
+    def test_adapter_rejects_wrong_target_before_generation(self):
+        rejecting = FakeAdapter("provider-a", "model-a", accept_target=False)
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", rejecting, ("model-a",), readiness_check=lambda: True),
+        ))
+        with self.assertRaisesRegex(ModelAdapterRegistryError, "rejected"):
+            asyncio.run(self.executor(self.router, registry).run(self.context))
+        self.assertEqual(rejecting.calls, 0)
+
+    def test_adapter_binding_rejects_different_provider_or_model_before_generation(self):
+        class BoundAdapter(FakeAdapter):
+            async def assert_target(self, binding):
+                self.events.append("assert_target")
+                return (
+                    self.accept_target
+                    and binding.provider_id == self.provider_id
+                    and binding.model_id == self.model_id
+                )
+
+        for actual_provider, actual_model in (("other-provider", "model-a"), ("provider-a", "other-model")):
+            with self.subTest(provider=actual_provider, model=actual_model):
+                adapter = BoundAdapter(actual_provider, actual_model)
+                registry = ModelProviderAdapterRegistry((
+                    ModelAdapterRegistration("provider-a", "1.0.0", adapter, ("model-a",), readiness_check=lambda: True),
+                ))
+                with self.assertRaises(ModelAdapterRegistryError):
+                    asyncio.run(self.executor(self.router, registry).run(self.context))
+                self.assertEqual(adapter.calls, 0)
+
+    def test_adapter_without_binding_conformance_is_rejected_at_registration(self):
+        class NoBindingAdapter:
+            async def generate(self, request):
+                raise AssertionError("must fail during registration")
+        with self.assertRaisesRegex(TypeError, "assert_target"):
+            ModelAdapterRegistration("provider-a", "1.0.0", NoBindingAdapter(), ("model-a",))
+
+    def test_incompatible_target_binding_is_rejected_without_generation(self):
+        wrong_model = FakeAdapter("provider-a", "model-a", accept_target=False)
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", wrong_model, ("model-a",), readiness_check=lambda: True),
+        ))
+        with self.assertRaises(ModelAdapterRegistryError):
+            asyncio.run(self.executor(self.router, registry).run(self.context))
+        self.assertEqual(wrong_model.calls, 0)
+
     def test_missing_required_capability_fails_closed(self):
         registry = ModelProviderAdapterRegistry((
             ModelAdapterRegistration(
@@ -175,8 +299,15 @@ class TIAProviderRegistryTests(unittest.TestCase):
 
     def test_invalid_adapter_response_type_is_rejected(self):
         class InvalidAdapter:
+            async def assert_target(self, binding):
+                return True
+
             async def generate(self, request):
                 return {"provider_id": "provider-a", "model_id": "model-a"}
+
+            async def cancel(self, attempt_id):
+                return ModelCancellationAcknowledgement(False)
+
         registry = ModelProviderAdapterRegistry((
             ModelAdapterRegistration("provider-a", "1.0.0", InvalidAdapter(), ("model-a",), readiness_check=lambda: True),
         ))
@@ -185,18 +316,212 @@ class TIAProviderRegistryTests(unittest.TestCase):
 
     def test_adapter_cancellation_is_not_swallowed(self):
         class BlockingAdapter:
+            async def assert_target(self, binding):
+                return True
+
             async def generate(self, request):
                 await asyncio.Event().wait()
+
+            async def cancel(self, attempt_id):
+                return ModelCancellationAcknowledgement(False)
+
         registry = ModelProviderAdapterRegistry((
             ModelAdapterRegistration("provider-a", "1.0.0", BlockingAdapter(), ("model-a",), readiness_check=lambda: True),
         ))
         async def run_and_cancel():
             task = asyncio.create_task(self.executor(self.router, registry).run(self.context))
-            await asyncio.sleep(0)
+            await asyncio.sleep(0.01)
             task.cancel()
             with self.assertRaises(asyncio.CancelledError):
                 await task
         asyncio.run(run_and_cancel())
+        attempt = self.ledger.list_attempts(
+            task_id=self.context.task.task_id,
+            task_idempotency_key=self.context.task.idempotency_key,
+        )[0]
+        self.assertEqual(attempt.status, "outcome_uncertain")
+
+    def test_adapter_timeout_is_bounded_and_uncertain_execution_cannot_retry(self):
+        class BlockingAdapter(FakeAdapter):
+            async def generate(self, request):
+                self.calls += 1
+                await asyncio.Event().wait()
+
+        blocking = BlockingAdapter("provider-a", "model-a")
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", blocking, ("model-a",), readiness_check=lambda: True),
+        ))
+        short_deadline = replace(
+            self.context.task, deadline_at=datetime.now(timezone.utc) + timedelta(milliseconds=30),
+        )
+        short_context = replace(self.context, task=short_deadline)
+        with self.assertRaises(ModelAdapterExecutionTimeout):
+            asyncio.run(self.executor(self.router, registry).run(short_context))
+        attempt = self.ledger.list_attempts(
+            task_id=short_context.task.task_id,
+            task_idempotency_key=short_context.task.idempotency_key,
+        )[0]
+        self.assertEqual(attempt.status, "outcome_uncertain")
+        with self.assertRaises(ModelInvocationReconciliationRequired):
+            asyncio.run(self.executor(self.router, registry).run(short_context))
+        self.assertEqual(blocking.calls, 1)
+
+    def test_confirmed_cancellation_records_safe_non_execution(self):
+        class ConfirmingAdapter(FakeAdapter):
+            def __init__(self):
+                super().__init__(
+                    "provider-a", "model-a",
+                    cancellation=ModelCancellationAcknowledgement(True, True),
+                )
+
+            async def generate(self, request):
+                self.calls += 1
+                await asyncio.Event().wait()
+
+        adapter = ConfirmingAdapter()
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", adapter, ("model-a",), readiness_check=lambda: True),
+        ))
+        short_deadline = replace(
+            self.context.task, deadline_at=datetime.now(timezone.utc) + timedelta(milliseconds=30),
+        )
+        with self.assertRaises(ModelAdapterExecutionTimeout):
+            asyncio.run(self.executor(self.router, registry).run(replace(self.context, task=short_deadline)))
+        attempt = self.ledger.list_attempts(
+            task_id=short_deadline.task_id,
+            task_idempotency_key=short_deadline.idempotency_key,
+        )[0]
+        self.assertEqual(attempt.status, "cancelled_not_executed")
+
+    def test_cancellation_cleanup_error_is_reported_with_uncertain_outcome(self):
+        class CleanupFailureAdapter(FakeAdapter):
+            async def generate(self, request):
+                self.calls += 1
+                await asyncio.Event().wait()
+
+            async def cancel(self, attempt_id):
+                raise RuntimeError("provider cancellation unavailable")
+
+        adapter = CleanupFailureAdapter("provider-a", "model-a")
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", adapter, ("model-a",), readiness_check=lambda: True),
+        ))
+        short_deadline = replace(
+            self.context.task, deadline_at=datetime.now(timezone.utc) + timedelta(milliseconds=30),
+        )
+        with self.assertRaises(ModelAdapterExecutionTimeout) as raised:
+            asyncio.run(self.executor(self.router, registry).run(replace(self.context, task=short_deadline)))
+        self.assertIsInstance(raised.exception.__cause__, RuntimeError)
+        attempt = self.ledger.list_attempts(
+            task_id=short_deadline.task_id,
+            task_idempotency_key=short_deadline.idempotency_key,
+        )[0]
+        self.assertEqual(attempt.status, "outcome_uncertain")
+
+    def test_cancellation_acknowledged_before_execution_is_retryable_with_new_attempt(self):
+        first = self.ledger.create_attempt(
+            task_id="TASK-RETRY", task_idempotency_key="stable-key", provider_id="provider-a",
+            model_id="model-a", contract_version="1.0.0", target_id="target-a", correlation_id="corr-1",
+        )
+        self.ledger.mark_execution_started(first.attempt_id)
+        self.ledger.mark_cancelled_not_executed(
+            first.attempt_id, failure_code="cancelled", provider_request_id=None,
+        )
+        second = self.ledger.create_attempt(
+            task_id="TASK-RETRY", task_idempotency_key="stable-key", provider_id="provider-a",
+            model_id="model-a", contract_version="1.0.0", target_id="target-a", correlation_id="corr-1",
+        )
+        self.assertNotEqual(first.attempt_id, second.attempt_id)
+        self.assertEqual(first.task_idempotency_key, second.task_idempotency_key)
+
+    def test_ledger_persistence_failure_prevents_adapter_invocation(self):
+        class FailingLedger:
+            def create_attempt(self, **kwargs):
+                raise OSError("database unavailable")
+
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", self.adapter_a, ("model-a",), readiness_check=lambda: True),
+        ))
+        executor = RoutedLLMRoleExecutor(
+            router=self.router, registry=registry, validator=Validator(), prompts=DEFAULT_PROMPTS,
+            invocation_ledger=FailingLedger(),
+        )
+        with self.assertRaisesRegex(OSError, "database unavailable"):
+            asyncio.run(executor.run(self.context))
+        self.assertEqual(self.adapter_a.calls, 0)
+
+    def test_suppressed_cancellation_remains_tracked_until_adapter_finishes(self):
+        class SuppressingAdapter(FakeAdapter):
+            def __init__(self):
+                super().__init__("provider-a", "model-a")
+                self.release = asyncio.Event()
+                self.release_detached = asyncio.Event()
+
+            async def generate(self, request):
+                self.calls += 1
+                try:
+                    await asyncio.Event().wait()
+                except asyncio.CancelledError:
+                    self.detached = asyncio.create_task(self.release_detached.wait())
+                    await self.release.wait()
+                    return ModelResponse(
+                        provider_id="provider-a", model_id="model-a",
+                        finish_reason="stop", output_payload={"candidates": []},
+                        input_tokens=0, output_tokens=0, latency_ms=1,
+                        usage_metadata={},
+                    )
+
+        async def run_test():
+            adapter = SuppressingAdapter()
+            registry = ModelProviderAdapterRegistry((
+                ModelAdapterRegistration("provider-a", "1.0.0", adapter, ("model-a",), readiness_check=lambda: True),
+            ))
+            executor = self.executor(self.router, registry)
+            deadline = replace(
+                self.context.task, deadline_at=datetime.now(timezone.utc) + timedelta(milliseconds=30),
+            )
+            with self.assertRaises(ModelAdapterExecutionTimeout):
+                await executor.run(replace(self.context, task=deadline))
+            pending = tuple(executor._pending_adapter_tasks)
+            self.assertEqual(len(pending), 1)
+            self.assertTrue(all(not task.done() for task in pending))
+            self.assertTrue(adapter.detached.done())
+            adapter.release.set()
+            adapter.release_detached.set()
+            await asyncio.wait(pending, timeout=1)
+            self.assertFalse(executor._pending_adapter_tasks)
+
+        asyncio.run(run_test())
+
+    def test_adapter_detached_task_is_cancelled_and_recorded_uncertain(self):
+        class DetachingAdapter(FakeAdapter):
+            async def generate(self, request):
+                self.calls += 1
+                asyncio.create_task(asyncio.Event().wait())
+                return ModelResponse(
+                    provider_id="provider-a", model_id="model-a",
+                    finish_reason="stop", output_payload={"candidates": []},
+                    input_tokens=0, output_tokens=0, latency_ms=1,
+                    usage_metadata={},
+                )
+
+        async def run_test():
+            adapter = DetachingAdapter("provider-a", "model-a")
+            registry = ModelProviderAdapterRegistry((
+                ModelAdapterRegistration("provider-a", "1.0.0", adapter, ("model-a",), readiness_check=lambda: True),
+            ))
+            executor = self.executor(self.router, registry)
+            with self.assertRaisesRegex(ModelAdapterRegistryError, "detached background work"):
+                await executor.run(self.context)
+            await asyncio.sleep(0)
+            self.assertFalse(executor._pending_adapter_tasks)
+            attempt = self.ledger.list_attempts(
+                task_id=self.context.task.task_id,
+                task_idempotency_key=self.context.task.idempotency_key,
+            )[0]
+            self.assertEqual(attempt.status, "outcome_uncertain")
+
+        asyncio.run(run_test())
 
 
 if __name__ == "__main__":

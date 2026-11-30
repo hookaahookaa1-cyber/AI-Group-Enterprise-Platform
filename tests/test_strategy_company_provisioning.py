@@ -10,6 +10,7 @@ from ai_group_api.app import create_app
 from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
 
 from group_foundation.application import FoundationApplication
+from group_foundation.errors import AccessDeniedError
 from group_foundation.models import (
     Business, Company, Employee, Group, IdentityStatus, PrincipalIdentity,
     Scope,
@@ -141,7 +142,8 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             created_by="EMP-STRATEGY", created_at="2026-11-30T10:00:00Z",
             proposed_business_name="Managed Service Business",
         )
-        self.blueprint_repository.create(record)
+        with self.repository.transaction():
+            self.blueprint_repository.create(record)
         return record
 
     def approved_request(self, *, request_id, scope=None, evidence_ref=None, blueprint_id=None):
@@ -274,7 +276,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
             request_id="APR-CF-WRONG-REF", scope=Scope("G-1"),
             evidence_ref="company-blueprint://CBP-OTHER@1",
         )
-        with self.assertRaises(PermissionError):
+        with self.assertRaises(AccessDeniedError):
             self.service.provision(
                 self.owner_context, blueprint.blueprint_id,
                 approval_request_id=request.request_id, correlation_id="wrong-ref",

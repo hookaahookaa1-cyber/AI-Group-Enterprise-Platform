@@ -106,6 +106,7 @@ class VentureEvaluationPlan:
     status: str = "draft"
     dispatch_authorized: bool = False
     owner_approval_required_for_commitments: bool = True
+    classification_id: str = ""
 
     def __post_init__(self) -> None:
         for name in ("plan_id", "venture_brief_id", "venture_kind"):
@@ -114,6 +115,8 @@ class VentureEvaluationPlan:
                 raise VentureEvaluationError(f"{name} is required")
         if not isinstance(self.scope, Scope):
             raise VentureEvaluationError("Foundation scope is required")
+        if not isinstance(self.classification_id, str):
+            raise VentureEvaluationError("classification_id must be text")
         if self.status != "draft":
             raise VentureEvaluationError("Evaluation plans start in draft status")
         if self.dispatch_authorized:
@@ -226,6 +229,7 @@ def build_venture_evaluation_plan(
     profile: VentureProfile,
     *,
     plan_id: str,
+    classification_id: str = "",
 ) -> VentureEvaluationPlan:
     """Build a deterministic draft plan for a discovery-ready intake brief only."""
     if not isinstance(brief, VentureIntakeBrief):
@@ -236,6 +240,8 @@ def build_venture_evaluation_plan(
         raise VentureEvaluationError("An explicit VentureProfile is required")
     if not isinstance(plan_id, str) or not plan_id.strip():
         raise VentureEvaluationError("plan_id is required")
+    if not isinstance(classification_id, str):
+        raise VentureEvaluationError("classification_id must be text")
 
     selected = ["D07", "D03", "D06", "D05", "D01"]
     reasons = list(_REQUIRED_REASONS.items())
@@ -286,6 +292,7 @@ def build_venture_evaluation_plan(
         selection_reasons=tuple(reasons),
         work_packages=tuple(packages),
         independent_review=IndependentReviewGate(),
+        classification_id=classification_id,
     )
 
 

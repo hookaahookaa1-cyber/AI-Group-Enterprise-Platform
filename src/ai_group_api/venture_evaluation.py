@@ -27,6 +27,7 @@ class VentureEvaluationCreateInput(BaseModel):
 def _plan(plan) -> dict[str, object]:
     return {
         "plan_id": plan.plan_id,
+        "classification_id": plan.classification_id,
         "venture_brief_id": plan.venture_brief_id,
         "scope": {
             "group_id": plan.scope.group_id,
@@ -113,6 +114,7 @@ def register_venture_evaluation_routes(
                 brief,
                 VentureProfile(payload.venture_kind, tuple(payload.tags)),
                 plan_id="VEP-" + uuid4().hex.upper(),
+                classification_id=classification.classification_id,
             )
             saved = evaluation_service.create(
                 context, plan, correlation_id=request.state.correlation_id,

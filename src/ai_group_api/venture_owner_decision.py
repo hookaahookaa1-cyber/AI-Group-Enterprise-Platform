@@ -27,6 +27,7 @@ def _decision(record) -> dict[str, object]:
         "decision_id": record.decision_id,
         "report_id": record.report_id,
         "plan_id": record.plan_id,
+        "classification_id": record.classification_id,
         "venture_brief_id": record.venture_brief_id,
         "scope": {
             "group_id": record.scope.group_id,

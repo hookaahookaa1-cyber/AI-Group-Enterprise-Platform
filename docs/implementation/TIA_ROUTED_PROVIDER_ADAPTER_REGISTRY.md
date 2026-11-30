@@ -22,7 +22,7 @@ Paid execution remains blocked until Issue #455 supplies provider-specific signa
 
 ## Acceptance still required
 
-1. Run focused TIA runtime/provider-routing tests on this branch.
+1. Run focused TIA model runtime, provider-routing, and agent-execution tests on this branch.
 2. Run the Enterprise acceptance suite and resolve its independent outbox health-probe failure.
 3. Add adversarial adapter conformance coverage for timeout, cancellation, retries, malformed output, and provider identity mismatch.
 4. Complete Issue #455's receipt-authenticity and production-control work before any paid route is enabled.

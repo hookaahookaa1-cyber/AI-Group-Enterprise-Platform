@@ -1884,7 +1884,7 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 ## Company Factory — Owner-gated Company Blueprint increment (under review)
 
 - Added an append-only, versioned Company Blueprint domain record and SQLite reference repository, reusing D07 venture intake/classification and the existing Owner venture decision record.
-- Blueprint creation requires an `approve_proceed` or `approve_limited_pilot` Owner decision for the same brief/report/scope. A later classification version cannot silently reuse an older Owner decision; classification must pre-date the decision.
+- Blueprint creation requires an `approve_proceed` or `approve_limited_pilot` Owner decision for the same brief/report/scope. The exact classification ID is carried through evaluation plan, report, Owner decision and blueprint; a later classification version cannot silently reuse an older report/decision.
 - The blueprint captures proposition, customers, offerings, value streams, workflows, functions, workforce roles, systems, interfaces, data domains, integrations, risk controls, dependencies, budget assumptions, evidence references, assumptions and unknowns.
 - A continuing business must use an explicit existing Company scope. A platform Company proposal remains a proposal. Limited pilots require bounded scope and measurable success/stop criteria.
 - Added authenticated API create/read routes with Foundation-scoped permissions and audit; tests cover versioning, Owner decision gates, no provisioning side effects and CSRF/session controls.

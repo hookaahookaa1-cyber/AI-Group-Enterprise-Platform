@@ -2,6 +2,7 @@
 import sqlite3
 import unittest
 from dataclasses import replace
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
@@ -191,6 +192,9 @@ class CompanyBlueprintAcceptanceTests(unittest.TestCase):
         self.assertEqual(len(self.audit.reads), 1)
 
     def test_platform_company_proposal_requires_proposed_scope_and_name(self):
+        self.service.owner_decision_repository.record = replace(
+            self.decision, classification_id="VCL-002",
+        )
         self.service.classification_service.record = VentureClassificationRecord(
             classification_id="VCL-002", brief_id="VBI-001", scope=self.scope,
             recommendation=VentureClassificationKind.PLATFORM_COMPANY_PROPOSAL,

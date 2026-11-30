@@ -1,0 +1,31 @@
+name: Audit Append Witness Protocol Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+      - feat/prepared-audit-event-envelope
+      - feat/audit-append-witness-protocol
+    paths:
+      - "src/group_operating_systems/tools/audit.py"
+      - "src/group_operating_systems/tools/audit_witness.py"
+      - "tests/test_group_tool_audit_witness.py"
+      - "tests/test_group_tool_audit_anchor.py"
+      - "tests/test_group_tool_audit_chain.py"
+      - ".github/workflows/audit-append-witness.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  append-witness-protocol:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project
+        run: python -m pip install -e .
+      - name: Verify append-witness protocol and audit recovery
+        run: python -m unittest -v tests.test_group_tool_audit_witness tests.test_group_tool_audit_anchor tests.test_group_tool_audit_chain

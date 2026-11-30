@@ -145,6 +145,7 @@ class GovernedProviderExecutor:
         occurred_at: datetime, reservation_id: str,
         operation: Callable[[], Awaitable[T]],
         usage_receipt: Callable[[T], ProviderUsageReceipt | Awaitable[ProviderUsageReceipt]],
+        usage_event: Callable[[str, UsageReservation, ProviderUsageReceipt | None], None | Awaitable[None]] | None = None,
         settled_at: datetime | None = None,
     ) -> ProviderExecutionReceipt[T]:
         """Reserve, await provider, validate its typed receipt, then settle.
@@ -160,14 +161,35 @@ class GovernedProviderExecutor:
             reserved_cost=reserved_cost, currency=currency, occurred_at=occurred_at,
             reservation_id=reservation_id,
         )
+        async def emit_usage_event(outcome: str, item: UsageReservation, receipt: ProviderUsageReceipt | None = None) -> None:
+            if usage_event is None:
+                return
+            emitted = usage_event(outcome, item, receipt)
+            if inspect.isawaitable(emitted):
+                await emitted
+
+        try:
+            await emit_usage_event("usage_reserved", reservation)
+        except Exception as exc:
+            # Reservation is committed; do not call the provider if its audit fails.
+            raise ProviderAccountingFailed(reservation.reservation_id) from exc
+
         try:
             pending = operation()
             if not inspect.isawaitable(pending):
                 raise TypeError("async provider operation must return an awaitable")
             result = await pending
         except asyncio.CancelledError as exc:
+            try:
+                await emit_usage_event("usage_reconciliation_required", reservation)
+            except Exception:
+                pass
             raise ProviderOperationFailed(reservation.reservation_id) from exc
         except Exception as exc:
+            try:
+                await emit_usage_event("usage_reconciliation_required", reservation)
+            except Exception:
+                pass
             raise ProviderOperationFailed(reservation.reservation_id) from exc
 
         try:
@@ -187,8 +209,17 @@ class GovernedProviderExecutor:
                 actual_units=receipt.units, actual_cost=receipt.actual_cost,
                 settled_at=settled_at or datetime.now(timezone.utc),
             )
+            await emit_usage_event("usage_settled", settlement, receipt)
         except asyncio.CancelledError as exc:
+            try:
+                await emit_usage_event("usage_reconciliation_required", reservation)
+            except Exception:
+                pass
             raise ProviderAccountingFailed(reservation.reservation_id) from exc
         except Exception as exc:
+            try:
+                await emit_usage_event("usage_reconciliation_required", reservation)
+            except Exception:
+                pass
             raise ProviderAccountingFailed(reservation.reservation_id) from exc
         return ProviderExecutionReceipt(result, reservation, settlement, receipt)

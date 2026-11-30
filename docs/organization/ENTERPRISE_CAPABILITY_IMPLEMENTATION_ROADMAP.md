@@ -115,3 +115,69 @@ The following are not blockers unless the initial business model proves they are
 - Architecture decision changes remain subject to the Architecture Master Register process.
 - Paid services, production providers, external outreach, legal/financial commitments, production deployment and launch require explicit approval.
 - Every milestone reports design, specification, implementation, test, integration and operational state separately.
+
+
+## 7. Enterprise Company Factory capability — approved design direction
+
+The Enterprise Company Factory is a Group-level orchestrating capability governed by AD-066 (New Business Venture Development, Incubation & Commercialization). It is not a tenth department, a new central employee, or a replacement for D07 Strategy. D07 remains the venture/portfolio decision owner; the Factory coordinates existing central departments and shared services and, only after the relevant approvals, provisions the company-specific operating model.
+
+### 7.1 Classify before building
+
+Extend the existing D07 pre-evidence VentureIntakeBrief and evaluation workflow with an explicit, versioned classification outcome:
+
+- **Idea:** an opportunity or hypothesis that may be researched, clarified, deferred or closed. No company structure is implied.
+- **Bounded project:** finite objective, deliverables, duration and closure/hand-off criteria. Use a project workspace, temporary work packages and proportionate team capacity; do not create a Company record merely because a project exists.
+- **Continuing operating business:** recurring customer/value delivery or ongoing commercial activity. It may initially operate within an existing Company scope and consume shared services; a separate Company record is justified only where independent ownership, data/permission isolation, management, risk, reporting or operating autonomy requires it.
+- **Platform Company record:** a separately scoped organizational container inside AI Group. It is not proof of legal incorporation and must be created only through the approved registry workflow.
+- **Legal Entity:** a distinct, evidence-backed legal record linked when established and verified. It is never inferred from an Idea, Project, Operating Business or platform Company record.
+
+Classification is not a mandatory one-way sequence. An idea may become a bounded project, a pilot may validate a continuing business, and a continuing business may justify a separate Company record. It may also remain inside an existing Company. Every transition records rationale, evidence, assumptions, owner, timestamp and approval state.
+
+### 7.2 Decision and routing
+
+The classifier recommends the smallest suitable operating form using duration, recurrence, customer/value delivery, revenue model, continuity, resource needs, independent management, risk, data isolation, brand/channel needs, partner/customer interfaces and legal/regulatory characteristics. It must expose missing evidence and confidence, permit an authorized reviewer/Owner override with rationale, and avoid a single opaque score.
+
+Possible outcomes include clarify, research, defer, reject/close, run as a bounded project, run a limited pilot, continue within an existing business scope, or propose a separately scoped operating business/Company. D07 coordinates the evaluation under DEC-VENTURE-001; mandatory and conditional departmental participation remains unchanged.
+
+### 7.3 Company blueprint and controlled provisioning
+
+For a venture approved to become a separately scoped operating business, produce a versioned Company Blueprint before provisioning. At minimum it covers:
+
+- business model, products/services, target customers, markets and revenue logic;
+- operating model, value streams, service catalogue, workflows, controls, SLAs and escalation;
+- company-specific departments/functions only where justified, with reporting lines and central shared-service dependencies;
+- workforce/agent role profiles, stable identities, competencies, capacity, assignments and least-privilege permission requirements;
+- domain systems, data ownership/System of Record, integrations, provider requirements, security/privacy and continuity;
+- internal management workspace and the required external experiences: customer, supplier/manufacturer, vendor, partner or regulator interfaces as applicable;
+- website/app/portal scope, content and brand requirements, accessibility, support, analytics and release plan;
+- budget proposal, milestones, risks, legal/regulatory questions, evidence gaps and launch acceptance plan.
+
+The Factory must not create a generic website or copy all nine central departments into every company by default. It selects the minimum viable company-specific structure and composes it with central shared services. Interfaces must reflect real approved workflows and data; a customer-facing experience may be interactive and domain-specific (for example, configurable product/finishing selections with validated alternatives, cost and implications), not merely a brochure site.
+
+Provisioning proceeds through explicit stages: approved blueprint → scoped Company/business registry records → approved organization and role packages → permissioned workforce/agent provisioning → systems/workflows/data setup → interface build in non-production → security/accessibility/domain acceptance → controlled pilot → readiness review. Registry creation, permission grants, external publication, contracts, payments, hiring and production activation each retain their own approval boundaries.
+
+### 7.4 Readiness is multidimensional
+
+Never collapse readiness into one AI-generated "ready" flag. Report separate states and evidence for:
+
+1. **Digital platform readiness:** systems, data, interfaces, security, integrations, observability, backup and recovery tested.
+2. **Operational readiness:** accountable roles, capacity, workflows, suppliers/partners, quality, support, incidents and continuity tested.
+3. **Commercial readiness:** customer proposition, pricing, demand validation, fulfillment, unit economics, working capital and customer/vendor experience validated.
+4. **Legal/regulatory authorization:** applicable entity, jurisdiction, licenses, registrations, contracts, tax and professional sign-offs evidenced by qualified sources/people.
+
+A venture can be digitally ready but not legally authorized to operate. Final production/commercial launch remains an explicit Owner-reserved decision after evidence and residual-risk review.
+
+### 7.5 Delivery sequence and non-blocking boundary
+
+This capability is designed now and implemented incrementally. It does not require building every future company system before TIA Day-One. Phase 6 enterprise/TIA operational acceptance and the existing Owner pause remain the immediate execution priority. After that gate and TIA launch sequencing, implement Company Factory increments using existing D07 venture intake/evaluation, D01 task/handoff, Foundation registries/identity/approvals, D09 workforce, D02 technology, D05 legal, D06 finance, D08 marketing and shared services. Do not duplicate systems of record or reopen approved architecture numbering.
+
+### 7.6 Acceptance evidence
+
+- A small finite project can be approved and managed without creating a Company or Legal Entity.
+- A recurring business can be recommended to remain within an existing Company scope when separate isolation/management is not justified.
+- A separate Company record is denied before Owner-approved formation/provisioning and remains distinct from Legal Entity evidence.
+- Department selection follows DEC-VENTURE-001 and does not create a new department or employee.
+- Company-specific organization, agent roles, permissions, workflows and interfaces are generated from an approved blueprint and pass exact-scope/least-privilege tests.
+- No automatic hiring, paid-provider activation, contract, payment, public publication or launch occurs.
+- Digital, operational, commercial and legal readiness are independently evidenced; launch is blocked while a required gate is incomplete.
+- Post-launch KPIs, budget variance, incidents, customer/vendor performance and scale/pivot/stop recommendations are traceable to evidence and remain within approval authority.

@@ -1,7 +1,7 @@
 """Tests for idempotent TIA reconciliation audit outbox delivery."""
 import unittest
+from dataclasses import replace
 
-from group_foundation.errors import DuplicateRecordError
 from group_foundation.repository import InMemoryRegistryRepository
 from tia.agents.reconciliation_outbox import ReconciliationOutboxRelay
 
@@ -76,7 +76,6 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         outbox = MemoryOutbox()
         foundation = InMemoryRegistryRepository()
         expected = ReconciliationOutboxRelay._event(outbox.rows[0])
-        from dataclasses import replace
         foundation.append_audit(replace(expected, outcome="CONFLICT"))
 
         relay = ReconciliationOutboxRelay(

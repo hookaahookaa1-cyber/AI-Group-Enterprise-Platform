@@ -6,7 +6,6 @@ previous append succeeded before a process interruption.
 """
 from __future__ import annotations
 
-from group_foundation.models import Scope
 from group_foundation.repository import AuditEvent, RegistryRepository
 
 

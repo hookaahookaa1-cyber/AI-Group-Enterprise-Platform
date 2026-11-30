@@ -155,7 +155,12 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertNotIn("raw_payload", envelope)
         self.assertNotIn("credential", envelope)
-        self.assertEqual(envelope["payload_digest"], "a" * 64)
+        self.assertNotIn("principal_id", envelope)
+        self.assertNotIn("employee_id", envelope)
+        self.assertNotIn("task_id", envelope)
+        self.assertNotIn("payload_digest", envelope)
+        self.assertNotIn("idempotency_key", envelope)
+        self.assertEqual(len(envelope["idempotency_key_digest"]), 64)
         self.assertEqual(self.sink.chain_head()[0], 1)
 
     def test_wrong_context_is_rejected_before_witness_write(self):

@@ -12,7 +12,7 @@ from group_foundation.repository import InMemoryRegistryRepository, ScopedPermis
 from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
 from group_operating_systems.tools.audit import SQLiteGroupToolAuditSink
 from group_operating_systems.tools.audit_anchor import (
-    AuditChainAnchorCoordinator, AuditAnchorConflict,
+    AuditChainAnchorCoordinator, AuditAnchorConflict, AuditAnchorError,
 )
 from group_operating_systems.tools.foundation_context import FoundationGroupToolContextVerifier
 
@@ -138,6 +138,53 @@ class GroupToolAuditAnchorTests(unittest.TestCase):
         with self.assertRaises(AuthenticationError):
             self.coordinator.verify(self.context)
 
+
+
+    def test_restoring_older_local_backup_is_detected_against_newer_external_anchor(self):
+        self.append("TASK-1")
+        self.append("TASK-2")
+        stale_backup = sqlite3.connect(":memory:")
+        self.db.backup(stale_backup)
+
+        first_anchor = self.coordinator.anchor_current(self.context)
+        self.assertEqual(first_anchor.sequence, 2)
+        self.append("TASK-3")
+        latest_anchor = self.coordinator.anchor_current(self.context)
+        self.assertEqual(latest_anchor.sequence, 3)
+
+        # Restore the local database snapshot from before sequence 3 was recorded.
+        stale_backup.backup(self.db)
+        stale_backup.close()
+
+        restored = self.coordinator.verify(self.context)
+        self.assertFalse(restored.valid)
+        self.assertEqual(restored.anchor_sequence, 3)
+        self.assertEqual(restored.current_sequence, 2)
+        self.assertEqual(restored.reason_code, "AUDIT_ANCHOR_MISMATCH")
+
+        # A stale restore must not be allowed to roll back the independent anchor.
+        with self.assertRaises(AuditAnchorError):
+            self.coordinator.anchor_current(self.context)
+        self.assertEqual(self.store.read_latest_anchor().sequence, 3)
+
+    def test_backup_restore_with_matching_anchor_remains_verifiable(self):
+        self.append("TASK-1")
+        self.append("TASK-2")
+        anchor = self.coordinator.anchor_current(self.context)
+        backup = sqlite3.connect(":memory:")
+        self.db.backup(backup)
+
+        self.append("TASK-3")
+        self.assertEqual(self.coordinator.verify(self.context).unanchored_events, 1)
+
+        # Restoring a snapshot whose chain head still matches the trusted checkpoint is valid.
+        backup.backup(self.db)
+        backup.close()
+        restored = self.coordinator.verify(self.context)
+        self.assertTrue(restored.valid)
+        self.assertEqual(restored.anchor_sequence, anchor.sequence)
+        self.assertEqual(restored.current_sequence, anchor.sequence)
+        self.assertEqual(restored.unanchored_events, 0)
 
 if __name__ == "__main__":
     unittest.main()

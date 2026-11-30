@@ -1,7 +1,8 @@
-"""One-shot final acceptance runner for the nine Group departments.
+"""Complete D01-D09 regression and final acceptance runner.
 
-This file intentionally does not execute tests on import. Run it once after all
-department implementation work and PRs are merged:
+This file intentionally does not execute tests on import. CI may run the full
+batch on implementation PRs as a regression guard. The final Owner-directed
+acceptance run is performed once after all department work and PRs are merged:
     python -m tests.run_enterprise_department_acceptance
 
 TIA tests are deliberately excluded while the Owner pause remains active.
@@ -107,6 +108,8 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_catalog_approval_application_service",
     "tests.test_audit_history",
     "tests.test_foundation",
+    "tests.test_cloud_run_workload_credential_contract",
+    "tests.test_workload_credential_key_lifecycle_contract",
     "tests.test_jurisdiction_context",
     "tests.test_phase1_acceptance_scenario",
     "tests.test_phase1_end_to_end_trace",

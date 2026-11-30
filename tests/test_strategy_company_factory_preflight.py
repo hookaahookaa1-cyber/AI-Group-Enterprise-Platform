@@ -1,4 +1,5 @@
 """Cross-artifact Company Factory preflight tests; no activation or authority side effects."""
+import sqlite3
 import unittest
 from dataclasses import replace
 
@@ -14,7 +15,8 @@ from group_operating_systems.strategy.company_environment_plan import (
     build_company_environment_plan,
 )
 from group_operating_systems.strategy.company_factory_preflight import (
-    CompanyFactoryPreflightState, build_company_factory_preflight,
+    CompanyFactoryPreflightState, CompanyFactoryPreflightConflict,
+    SQLiteCompanyFactoryPreflightRepository, build_company_factory_preflight,
 )
 from tests.test_strategy_company_workflow_specs import plan, role_set, workflows
 from tests.test_strategy_company_environment_plan import environment_specs
@@ -122,6 +124,20 @@ class CompanyFactoryPreflightTests(unittest.TestCase):
         result = build_company_factory_preflight(*records, preflight_id="CFP-ROLE")
         self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
         self.assertTrue(any("workflow step" in item for item in result.blockers))
+
+
+    def test_preflight_evidence_repository_is_append_only_and_round_trips(self):
+        records = fixture_records()
+        result = build_company_factory_preflight(*records, preflight_id="CFP-PERSIST")
+        connection = sqlite3.connect(":memory:")
+        try:
+            repository = SQLiteCompanyFactoryPreflightRepository(connection)
+            repository.create(result)
+            self.assertEqual(repository.get("CFP-PERSIST"), result)
+            with self.assertRaises(CompanyFactoryPreflightConflict):
+                repository.create(result)
+        finally:
+            connection.close()
 
     def test_preflight_rejects_wrong_input_types(self):
         records = list(fixture_records())

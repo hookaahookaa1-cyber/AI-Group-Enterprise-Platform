@@ -2,6 +2,7 @@
 import unittest
 from dataclasses import replace
 
+from group_foundation.models import Scope
 from group_operating_systems.strategy.company_provisioning import (
     CompanyProvisioningRecord, CompanyProvisioningStatus,
 )
@@ -82,7 +83,7 @@ class CompanyFactoryPreflightTests(unittest.TestCase):
 
     def test_cross_company_role_scope_mismatch_blocks_preflight(self):
         records = list(fixture_records())
-        records[2] = replace(records[2], company_id="CO-OTHER")
+        records[2] = replace(records[2], company_id="CO-OTHER", scope=Scope("G-1", "CO-OTHER", "BUS-1"))
         result = build_company_factory_preflight(*records, preflight_id="CFP-SCOPE")
         self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
         self.assertTrue(any("Role package set" in item for item in result.blockers))

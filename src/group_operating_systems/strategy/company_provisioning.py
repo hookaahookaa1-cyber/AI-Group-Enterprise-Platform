@@ -194,7 +194,7 @@ class FoundationCompanyProvisioningApprovalVerifier:
             snapshot = self.repository.get_approval_verification_snapshot(
                 request_id, action=action, scope_key=scope_key, owner_id=self.owner_id,
             )
-        except RecordNotFoundError:
+        except (RecordNotFoundError, ValueError):
             return False
         request, approval, permission = snapshot.request, snapshot.approval, snapshot.permission
         rule = next((

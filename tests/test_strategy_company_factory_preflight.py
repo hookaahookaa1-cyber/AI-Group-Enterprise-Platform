@@ -11,6 +11,7 @@ from group_operating_systems.strategy.company_provisioning import (
 from group_operating_systems.strategy.company_operating_plan import ReadinessState
 from group_operating_systems.strategy.company_readiness import (
     ReadinessDimension, ReadinessGateAssessment, CompanyReadinessAssessmentSet,
+    SQLiteCompanyReadinessAssessmentRepository,
 )
 from group_operating_systems.strategy.company_environment_plan import (
     build_company_environment_plan,
@@ -66,7 +67,10 @@ def fixture_records():
         operating_plan, roles, workflows(), spec_set_id="CWS-1",
         created_by="EMP-D01", created_at="2026-11-30T11:20:00Z",
     )
-    return operating_plan, provisioning, roles, workflow_set, environment, ready_assessment_set()
+    readiness = ready_assessment_set()
+    readiness_repository = SQLiteCompanyReadinessAssessmentRepository(sqlite3.connect(\":memory:\"))
+    readiness_repository.create(readiness)
+    return operating_plan, provisioning, roles, workflow_set, environment, readiness, readiness_repository
 
 
 class CompanyFactoryPreflightTests(unittest.TestCase):
@@ -97,6 +101,31 @@ class CompanyFactoryPreflightTests(unittest.TestCase):
         result = build_company_factory_preflight(*records, preflight_id="CFP-STALE")
         self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
         self.assertTrue(any("Readiness snapshot" in item for item in result.blockers))
+
+    def test_stale_superseded_ready_snapshot_blocks_preflight(self):
+        records = list(fixture_records())
+        current = records[5]
+        blocked_dimensions = tuple(
+            replace(item, state=ReadinessState.BLOCKED, blockers=("new blocker",),
+                    evidence_refs=(), independent_reviewer="", reviewed_at="", approval_ref="")
+            if item.dimension == ReadinessDimension.COMMERCIAL else item
+            for item in current.assessments
+        )
+        newer = replace(
+            current, assessment_set_id="CRA-BLOCKED-V2", assessment_version=2,
+            assessments=blocked_dimensions, supersedes_assessment_set_id=current.assessment_set_id,
+        )
+        records[6].create(newer)
+        result = build_company_factory_preflight(*records, preflight_id="CFP-STALE-SNAPSHOT")
+        self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
+        self.assertTrue(any("latest persisted readiness snapshot" in item for item in result.blockers))
+
+    def test_unpersisted_readiness_snapshot_blocks_preflight(self):
+        records = list(fixture_records())
+        records[5] = replace(records[5], assessment_set_id="CRA-UNPERSISTED")
+        result = build_company_factory_preflight(*records, preflight_id="CFP-UNPERSISTED")
+        self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
+        self.assertTrue(any("latest persisted readiness snapshot" in item for item in result.blockers))
 
     def test_any_non_ready_dimension_blocks_preflight(self):
         records = list(fixture_records())

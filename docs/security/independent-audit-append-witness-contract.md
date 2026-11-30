@@ -19,7 +19,7 @@ For each accepted audit append, the witness stream records a minimal, immutable 
 
 - Group / tenant scope identifier.
 - Monotonic per-stream sequence.
-- Stable event identifier and idempotency key.
+- Stable event identifier and an irreversible digest of the idempotency key (never the raw key).
 - Event hash and previous-event hash.
 - Append-intent identifier and state (PREPARED, COMMITTED, or an explicitly governed terminal exception).
 - Witness creation time and authenticated receipt / version.
@@ -33,13 +33,13 @@ The witness service must provide atomic compare-and-set or equivalent serializat
 
 All audit appends covered by this control must pass through one serialized, fail-closed protocol:
 
-1. **Prepare:** determine the next sequence, stable event ID, previous hash, and event hash. Persist a PREPARED witness using an atomic expected-head check. Do not append locally if the witness cannot confirm the prepare.
+1. **Authorize and prepare:** revalidate the Foundation-issued session and explicit scoped audit permission before persisting even a local outbox row. Determine the next sequence, stable event ID, previous hash, and event hash. Pass only the privacy-minimized canonical envelope to the independent witness adapter; never pass the full local audit event. Persist a PREPARED witness using an atomic expected-head check. Do not stage or append locally if Foundation authorization fails, and do not append locally if the witness cannot confirm the prepare.
 2. **Resolve uncertain prepare:** if the write response is lost, read by the same intent ID and verify the exact envelope. Never allocate a new sequence or intent merely because the response is unknown.
 3. **Commit locally:** append the exact witnessed event to the local audit chain in a durable transaction. Enforce uniqueness for group + sequence + event ID + intent ID. The event must match the witness envelope byte-for-byte at the canonical-envelope level.
 4. **Finalize witness:** mark the intent COMMITTED with a durable receipt after the local transaction commits. If this response is lost, reread the same intent and reconcile; do not create another witness.
 5. **Acknowledge caller:** acknowledge the audit append only after the protocol reaches a state whose durability is proven by the configured contract. An implementation must state explicitly whether the local commit plus PREPARED witness is sufficient for acknowledgment or whether COMMITTED finalization is required. The safe default is to require finalization and fail closed.
 
-The protocol must serialize sequence allocation and witness advancement. Parallel writers must not reserve the same next sequence or produce competing previous-hash values. The stream identity and its relationship to Group / tenant scope must be explicit: the current SQLite reference sink computes one global row-order hash chain, so an implementation must not assume independent per-group sequence numbers without first changing and migrating the chain model. Every witness envelope must bind the stream identity and Group / tenant scope.
+The protocol must serialize sequence allocation and witness advancement. Parallel writers must not reserve the same next sequence or produce competing previous-hash values. The current reference implementation uses one global stream; it does not yet provide independently sequenced per-group streams. The stream identity and its relationship to Group / tenant scope must be explicit: the current SQLite reference sink computes one global row-order hash chain, so an implementation must not assume independent per-group sequence numbers without first changing and migrating the chain model. Every witness envelope must bind the stream identity and Group / tenant scope.
 
 ## 4. Recovery and reconciliation
 
@@ -66,7 +66,7 @@ A restore that ends below the independent witness high-water mark must be detect
 | Local backup restored behind witness high-water | Raise AUDIT_WITNESS_AHEAD_OF_LOCAL; block writes |
 | Local event differs from witness envelope | Integrity incident; block writes |
 | Witness history truncated, rolled back, or unverifiable | Treat independent evidence as unavailable/compromised; block writes |
-| Concurrent append attempts | Per-group serialization/CAS; one winner, loser rereads and retries with a newly validated envelope |
+| Concurrent append attempts | Per-stream serialization/CAS; one winner, loser rereads and retries with a newly validated envelope |
 | Provider timeout with unknown write outcome | Preserve intent identity and resolve by read-after-write; never blind-retry with a new identity |
 
 ## 6. Relationship to periodic chain anchors
@@ -107,4 +107,4 @@ Tests must include process restart, crash boundaries, concurrency, unknown netwo
 
 This contract does not select a provider, database, KMS/HSM, hosting platform, or paid service. It does not authorize credentials, subscriptions, live external calls, permission widening, confidential-data transfer, production cutover, or activation.
 
-The current implementation and tests for periodic chain anchoring do **not** yet implement this append-witness protocol. Until the protocol is implemented and independently validated, a tail loss after the last periodic checkpoint remains an acknowledged production-readiness gap.
+A provider-neutral append-witness protocol, a local SQLite recovery outbox, and deterministic in-memory conformance tests are implemented in the current reference branch. The independent witness store is still an in-memory test double, the local outbox is in the same SQLite database as the audit chain, and the runtime integration is not production-deployed. These components therefore do **not** establish independent durability or production readiness. Tail loss following rollback of the local database remains detectable only when a separately durable independent witness implementation is deployed and verified.

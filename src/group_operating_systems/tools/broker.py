@@ -120,9 +120,10 @@ class GroupToolApprovalVerifier(Protocol):
 
 
 class GroupToolAuditSink(Protocol):
-    async def record_attempt(
+    async def record_witnessed_attempt(
         self,
         *,
+        trusted_context: TrustedRequestContext,
         principal_id: str,
         employee_id: str,
         task_id: str,
@@ -134,7 +135,7 @@ class GroupToolAuditSink(Protocol):
         outcome: str,
         approval_ref: str | None,
     ) -> None:
-        """Persist payload-free audit evidence before and after tool invocation."""
+        """Append through the mandatory Foundation-authorized append-witness lifecycle."""
         ...
 
 
@@ -281,6 +282,10 @@ class GroupToolBroker:
         if any(item is None for item in (package_binder, context_verifier, authorizer,
                                          contract_validator, invocation_ledger, audit_sink)):
             raise ValueError("Package, identity, authorization, validation, ledger and audit ports are mandatory")
+        if not callable(getattr(audit_sink, "record_witnessed_attempt", None)):
+            raise TypeError(
+                "GroupToolBroker requires a witnessed audit sink; legacy record_attempt sinks are not accepted"
+            )
         if any(not isinstance(key, str) or "@" not in key for key in adapters):
             raise ValueError("Adapters must be keyed by exact tool_id@version references")
         if any(not callable(getattr(adapter, "invoke", None)) for adapter in adapters.values()):
@@ -378,8 +383,10 @@ class GroupToolBroker:
             idempotency_key=idempotency_key, payload_digest=payload_digest,
         )
         if cached is not None:
-            await self.audit_sink.record_attempt(
-                principal_id=trusted.principal.principal_id,
+            await self.audit_sink.record_witnessed_attempt(
+                trusted_context=trusted,
+                trusted_context=trusted,
+            principal_id=trusted.principal.principal_id,
                 employee_id=trusted.principal.employee_id,
                 task_id=task.task_id,
                 correlation_id=envelope.correlation_id,
@@ -393,7 +400,8 @@ class GroupToolBroker:
             return cached
 
         try:
-            await self.audit_sink.record_attempt(
+            await self.audit_sink.record_witnessed_attempt(
+            trusted_context=trusted,
             principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,
             task_id=task.task_id,
@@ -439,8 +447,10 @@ class GroupToolBroker:
                 self.invocation_ledger.mark_unknown(
                     task_id=task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
                 )
-            await self.audit_sink.record_attempt(
-                principal_id=trusted.principal.principal_id,
+            await self.audit_sink.record_witnessed_attempt(
+                trusted_context=trusted,
+                trusted_context=trusted,
+            principal_id=trusted.principal.principal_id,
                 employee_id=trusted.principal.employee_id,
                 task_id=task.task_id,
                 correlation_id=envelope.correlation_id,
@@ -453,7 +463,8 @@ class GroupToolBroker:
             )
             raise
 
-        await self.audit_sink.record_attempt(
+        await self.audit_sink.record_witnessed_attempt(
+            trusted_context=trusted,
             principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,
             task_id=task.task_id,

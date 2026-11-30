@@ -68,7 +68,7 @@ def fixture_records():
         created_by="EMP-D01", created_at="2026-11-30T11:20:00Z",
     )
     readiness = ready_assessment_set()
-    readiness_repository = SQLiteCompanyReadinessAssessmentRepository(sqlite3.connect(\":memory:\"))
+    readiness_repository = SQLiteCompanyReadinessAssessmentRepository(sqlite3.connect(":memory:"))
     readiness_repository.create(readiness)
     return operating_plan, provisioning, roles, workflow_set, environment, readiness, readiness_repository
 

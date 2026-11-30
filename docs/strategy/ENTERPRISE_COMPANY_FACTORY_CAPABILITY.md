@@ -205,3 +205,11 @@ Workflow specifications now define ordered steps, accountable role titles, decla
 The specification set is tied to the same exact Group/Company/Business scope, operating plan and role package set. It is stored append-only and remains DRAFT. No workflow is activated, scheduled, externally triggered or executed by this stage. Approval checkpoint labels describe the proposed control point; they do not themselves constitute approval or override the governed authority model.
 
 Implementation: `src/group_operating_systems/strategy/company_workflow_specs.py`; tests: `tests/test_strategy_company_workflow_specs.py`.
+
+## 6.4 Company-specific environment plan
+
+The environment plan specifies each declared data domain with an accountable role, explicit classification, retention-policy reference and isolation requirement. It specifies exact Operating Plan system, integration and interface coverage; accountable role; data-domain boundaries; trust boundary and credential mode for integrations; interface audience, authentication and disclosure requirements. All components must remain within the same exact Group/Company/Business scope and map to the scoped role package set.
+
+This is a non-production planning artifact only. Systems are not deployed, integrations are not connected, interfaces are not published and production is not enabled. Data classification and retention are explicit inputs and are never inferred by the builder. No provider or credential is selected or issued.
+
+Implementation: `src/group_operating_systems/strategy/company_environment_plan.py`; tests: `tests/test_strategy_company_environment_plan.py`.

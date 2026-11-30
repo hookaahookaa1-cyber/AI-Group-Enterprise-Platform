@@ -414,6 +414,36 @@ class AuditDurableOutboxRecoveryTests(unittest.TestCase):
         self.assertEqual(self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
                          "COMPLETED")
 
+    def test_recovery_fails_closed_when_witness_history_is_missing_after_local_commit(self):
+        event = self.make_event("TASK-MISSING-WITNESS-HISTORY")
+        self.sink.stage_prepared_event(event)
+        self.store.prepare_intent(
+            intent_id=event.event_id, envelope=event.canonical_envelope(),
+            expected_sequence=0, expected_hash="",
+        )
+        self.sink.set_outbox_state(
+            event.event_id, expected_state="PENDING_WITNESS", new_state="WITNESSED",
+        )
+        self.sink.append_prepared(event)
+        self.assertEqual(
+            self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+            "LOCAL_COMMITTED",
+        )
+
+        # Simulate loss or rollback of the independent witness history.
+        with self.store._lock:
+            del self.store._intents[event.event_id]
+
+        self.restart()
+        with self.assertRaisesRegex(AuditWitnessUnavailable, "no matching witness intent"):
+            self.coordinator.reconcile_outbox(self.context, event.stream_id)
+
+        self.assertEqual(self.sink.chain_head(), (1, event.event_hash))
+        self.assertEqual(
+            self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+            "LOCAL_COMMITTED",
+        )
+
     def test_outbox_rejects_two_unresolved_prepared_events_on_same_stream(self):
         first = self.make_event("TASK-OUTBOX-1")
         self.sink.stage_prepared_event(first)

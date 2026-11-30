@@ -299,7 +299,7 @@ class AuditAppendWitnessCoordinator:
         intent = self._prepare_or_resolve(context, event)
         if intent.state not in {"PREPARED", "COMMITTED"}:
             raise AuditWitnessConflict("witness intent has an unsupported state")
-        if intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event):
+        if intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()):
             raise AuditWitnessConflict("witness intent does not match the supplied event")
         if outbox_state == "PENDING_WITNESS":
             self.audit_sink.set_outbox_state(
@@ -337,7 +337,7 @@ class AuditAppendWitnessCoordinator:
             self._authorize(context, "recovery", event)
             if state == "PENDING_WITNESS":
                 intent = self._prepare_or_resolve(context, event)
-                if intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event):
+                if intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()):
                     raise AuditWitnessConflict("recovery witness envelope does not match outbox event")
                 self.audit_sink.set_outbox_state(
                     event.event_id, expected_state="PENDING_WITNESS", new_state="WITNESSED",
@@ -345,7 +345,7 @@ class AuditAppendWitnessCoordinator:
                 state = "WITNESSED"
             else:
                 intent = self.witness_store.read_intent(event.event_id)
-                if intent is None or intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event):
+                if intent is None or intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()):
                     raise AuditWitnessUnavailable("outbox event has no matching witness intent")
             if state == "WITNESSED":
                 if self._local_event_matches(event):
@@ -424,6 +424,6 @@ class AuditAppendWitnessCoordinator:
             previous_hash=str(intent.previous_hash), event_hash=str(intent.event_hash),
             schema_version=int(e["schema_version"]), stream_id=str(intent.stream_id),
         )
-        if InMemoryAuditAppendWitnessStore._json(event) != intent.envelope_json:
+        if InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()) != intent.envelope_json:
             raise AuditIntegrityError("reconstructed local event differs from witness envelope")
         return event

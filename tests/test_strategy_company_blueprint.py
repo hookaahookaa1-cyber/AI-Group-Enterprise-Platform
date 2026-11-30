@@ -141,6 +141,7 @@ class CompanyBlueprintAcceptanceTests(unittest.TestCase):
         values = dict(
             scope_mode=CompanyBlueprintScopeMode.EXISTING_COMPANY,
             business_proposition="Provide a managed recurring B2B service.",
+            proposed_business_name="Managed Service Business",
             target_customers=("SME exporters",),
             products_services=("Managed service subscription",),
             value_streams=("Customer onboarding", "Service delivery", "Renewal"),

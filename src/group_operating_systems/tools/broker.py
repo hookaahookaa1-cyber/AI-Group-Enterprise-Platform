@@ -385,8 +385,7 @@ class GroupToolBroker:
         if cached is not None:
             await self.audit_sink.record_witnessed_attempt(
                 trusted_context=trusted,
-                trusted_context=trusted,
-            principal_id=trusted.principal.principal_id,
+                principal_id=trusted.principal.principal_id,
                 employee_id=trusted.principal.employee_id,
                 task_id=task.task_id,
                 correlation_id=envelope.correlation_id,
@@ -401,16 +400,16 @@ class GroupToolBroker:
 
         try:
             await self.audit_sink.record_witnessed_attempt(
-            trusted_context=trusted,
-            principal_id=trusted.principal.principal_id,
-            employee_id=trusted.principal.employee_id,
-            task_id=task.task_id,
-            correlation_id=envelope.correlation_id,
-            scope=task.scope,
-            tool_ref=tool_ref,
-            idempotency_key=idempotency_key,
-            payload_digest=payload_digest,
-            outcome="started",
+                trusted_context=trusted,
+                principal_id=trusted.principal.principal_id,
+                employee_id=trusted.principal.employee_id,
+                task_id=task.task_id,
+                correlation_id=envelope.correlation_id,
+                scope=task.scope,
+                tool_ref=tool_ref,
+                idempotency_key=idempotency_key,
+                payload_digest=payload_digest,
+                outcome="started",
                 approval_ref=approval_ref,
             )
         except Exception:
@@ -449,8 +448,7 @@ class GroupToolBroker:
                 )
             await self.audit_sink.record_witnessed_attempt(
                 trusted_context=trusted,
-                trusted_context=trusted,
-            principal_id=trusted.principal.principal_id,
+                principal_id=trusted.principal.principal_id,
                 employee_id=trusted.principal.employee_id,
                 task_id=task.task_id,
                 correlation_id=envelope.correlation_id,

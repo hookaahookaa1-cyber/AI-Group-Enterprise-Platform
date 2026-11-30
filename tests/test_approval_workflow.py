@@ -15,6 +15,7 @@ class ApprovalWorkflowTests(unittest.TestCase):
         self.repository = SQLiteRegistryRepository(self.db_path)
         self.app = FoundationApplication(self.repository)
         self.app.create_group("G-1", "Group")
+        self.app.create_group("G-2", "Other Group")
         self.app.create_company("C-1", "G-1", "Company")
         self.app.create_business("B-1", "G-1", "C-1", "Business")
         for employee_id in ("E-REQUESTER", "E-PREPARER", "E-REVIEWER"):

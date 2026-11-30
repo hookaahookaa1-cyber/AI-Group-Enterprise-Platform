@@ -338,16 +338,13 @@ class ToolBroker:
                 idempotency_key=idempotency_key, result=result,
             )
         except Exception:
-            if spec.effect == ToolEffect.READ_ONLY:
-                self.invocation_ledger.release_unstarted(
-                    task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
-                )
-                outcome = "failed"
-            else:
-                self.invocation_ledger.mark_unknown(
-                    task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
-                )
-                outcome = "outcome_unknown"
+            # Once an adapter was entered, even a read-only request may have
+            # incurred provider usage or an ambiguous remote outcome. Never
+            # release its claim for automatic replay.
+            self.invocation_ledger.mark_unknown(
+                task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
+            )
+            outcome = "outcome_unknown"
             try:
                 await self.audit_sink.record_attempt(**audit_event, outcome=outcome)
             except Exception as audit_exc:

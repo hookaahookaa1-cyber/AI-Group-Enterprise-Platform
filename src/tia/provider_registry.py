@@ -64,6 +64,11 @@ class TIAProviderRegistry:
             raise ProviderRegistryError("provider contract registration already exists")
         self._registrations[key] = registration
 
+    def list_registrations(self) -> tuple[ProviderRegistration, ...]:
+        return tuple(self._registrations[key] for key in sorted(
+            self._registrations, key=lambda item: (item[0].value, item[1], item[2]),
+        ))
+
     def resolve(
         self, *, kind: ProviderKind, provider_id: str, contract_version: str,
         required_capabilities: frozenset[str], data_classification: str,

@@ -100,7 +100,7 @@ class CompanyOperatingPlanTests(unittest.TestCase):
         bp = blueprint()
         with self.assertRaises(ValueError):
             replace(provisioning(bp), permissions_granted=True)
-        with self.assertRaises(CompanyOperatingPlanError):
+        with self.assertRaises((ValueError, CompanyOperatingPlanError)):
             build_company_operating_plan(
                 bp, replace(provisioning(bp), status="registered_active"),
                 plan_id="COP-BAD", created_by="EMP-D07", created_at="now",

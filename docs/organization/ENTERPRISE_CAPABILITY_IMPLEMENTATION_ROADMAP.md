@@ -211,3 +211,8 @@ The blueprint stores explicit business/operating model, customers, offerings, va
 The third increment uses the Foundation Group/Company approval path. The exact action is Owner-reserved `company.registry.create`; the approval must bind the exact versioned blueprint reference, exact Group scope for a proposed platform Company or Company scope for a Business under an existing Company, active permission and active `OWNER_ONLY` rule with independent review. A live Owner-authenticated invocation revalidates the approval inside the same transaction as registry writes.
 
 Provisioning creates planned platform Company + Business records atomically for a new platform Company, or a planned Business under an existing Company. The operation is idempotent per blueprint version and audited. It does not form a Legal Entity, grant permissions, assign agents/workforce, provision domain systems/interfaces, or launch. Existing Business records are not duplicated.
+
+
+## Cross-cutting provider-neutral integration constraint
+
+DEC-ARCH-002 applies to the AI Group engine and TIA. All replaceable infrastructure and external capability integrations use platform-owned versioned contracts, adapters, validated configuration/policy selection, explicit capability/readiness checks, conformance tests, controlled switching/rollback and data/security continuity. This constrains implementation choices but does not select providers, require multiple providers, authorize paid usage, or promise zero-downtime switching. See `docs/architecture/DEC-ARCH-002_PROVIDER_AGNOSTIC_PLUGGABLE_ARCHITECTURE.md`.

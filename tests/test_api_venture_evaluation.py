@@ -444,6 +444,7 @@ class OwnerDecisionApiTests(VentureReportApiTests):
         self.app = create_app(
             foundation_application=self.foundation,
             venture_intake_service=self.intake,
+            venture_classification_service=self.classification,
             venture_evaluation_service=self.evaluation,
             venture_evaluation_report_service=self.report_service,
             venture_owner_decision_service=self.owner_decision_service,

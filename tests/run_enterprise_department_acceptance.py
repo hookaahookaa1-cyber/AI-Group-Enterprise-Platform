@@ -71,6 +71,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_strategy_company_blueprint",
     "tests.test_api_company_blueprints",
     "tests.test_strategy_company_provisioning",
+    "tests.test_strategy_company_operating_plan",
     "tests.test_venture_intake_creator_governance",
     "tests.test_strategy_venture_evaluation",
     "tests.test_strategy_venture_task_draft_preview",

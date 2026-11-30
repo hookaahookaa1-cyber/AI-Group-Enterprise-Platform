@@ -113,6 +113,26 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
             self.coordinator.reconcile_prepared(self.context, event.stream_id)
         self.assertEqual(self.store.read_intent(event.event_id).state, "PREPARED")
 
+
+    def test_invalid_intent_version_fails_closed_before_local_append(self):
+        from dataclasses import replace
+
+        class InvalidVersionStore(InMemoryAuditAppendWitnessStore):
+            def prepare_intent(self, **kwargs):
+                intent = super().prepare_intent(**kwargs)
+                return replace(intent, witness_version=True)
+
+        store = InvalidVersionStore()
+        coordinator = AuditAppendWitnessCoordinator(self.sink, store, self.auth)
+        event = self.event()
+        with self.assertRaises(AuditWitnessConflict):
+            coordinator.append(self.context, event)
+        self.assertEqual(self.sink.chain_head(), (0, ""))
+        self.assertEqual(
+            self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+            "PENDING_WITNESS",
+        )
+
     def test_witness_unavailable_before_prepare_never_writes_locally(self):
         class UnavailableStore(InMemoryAuditAppendWitnessStore):
             def prepare_intent(self, **kwargs):

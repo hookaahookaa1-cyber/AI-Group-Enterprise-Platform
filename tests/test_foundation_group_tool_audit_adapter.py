@@ -4,6 +4,7 @@ import unittest
 from datetime import datetime, timezone
 
 from group_foundation.models import Scope
+from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.tools.audit import SQLiteGroupToolAuditSink
 from group_operating_systems.tools.audit_witness import (
     AuditAppendWitnessCoordinator,
@@ -14,7 +15,21 @@ from group_operating_systems.tools.foundation_context import (
     FoundationGroupToolAuthorizer,
     FoundationWitnessedGroupToolAuditSink,
 )
-from tests.test_group_tool_broker import trusted_context
+def trusted_context():
+    return TrustedRequestContext(
+        principal=TrustedPrincipal(
+            principal_id="principal:ops-agent",
+            employee_id="EMP-OPS-AGENT",
+            issuer="https://identity.example",
+            subject="ops-agent-subject",
+        ),
+        authenticated_at="2026-11-28T09:00:00+00:00",
+        authentication_method="verified_external_credential",
+        expires_at=1795860000,
+        session_id="session-group-tool",
+    )
+
+
 
 
 class FakeAccess:

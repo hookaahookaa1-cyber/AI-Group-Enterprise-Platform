@@ -14,7 +14,10 @@ import sqlite3
 from .company_environment_plan import CompanyEnvironmentPlan
 from .company_operating_plan import CompanyOperatingPlan
 from .company_provisioning import CompanyProvisioningRecord
-from .company_readiness import CompanyReadinessAssessmentSet, ReadinessDimension
+from .company_readiness import (
+    CompanyReadinessAssessmentSet, ReadinessDimension,
+    SQLiteCompanyReadinessAssessmentRepository,
+)
 from .company_role_packages import CompanyRolePackageSet
 from .company_workflow_specs import CompanyWorkflowSpecSet
 
@@ -88,6 +91,7 @@ def build_company_factory_preflight(
     workflow_specs: CompanyWorkflowSpecSet,
     environment_plan: CompanyEnvironmentPlan,
     readiness: CompanyReadinessAssessmentSet,
+    readiness_repository: SQLiteCompanyReadinessAssessmentRepository,
     *,
     preflight_id: str,
 ) -> CompanyFactoryPreflightResult:
@@ -99,6 +103,7 @@ def build_company_factory_preflight(
         (workflow_specs, CompanyWorkflowSpecSet, "workflow_specs"),
         (environment_plan, CompanyEnvironmentPlan, "environment_plan"),
         (readiness, CompanyReadinessAssessmentSet, "readiness"),
+        (readiness_repository, SQLiteCompanyReadinessAssessmentRepository, "readiness_repository"),
     )
     for value, expected, label in typed:
         if not isinstance(value, expected):
@@ -168,6 +173,13 @@ def build_company_factory_preflight(
         and readiness.blueprint_version == plan_identity[2],
         "readiness_snapshot_binding",
         "Readiness snapshot does not refer to the exact Operating Plan and Blueprint version",
+    )
+
+    latest_readiness = readiness_repository.get_latest_for_operating_plan(operating_plan.plan_id)
+    require(
+        latest_readiness is not None and latest_readiness == readiness,
+        "readiness_latest_snapshot",
+        "Preflight must use the exact latest persisted readiness snapshot for this Operating Plan",
     )
 
     expected_roles = {name.casefold() for name in operating_plan.workforce_role_packages}

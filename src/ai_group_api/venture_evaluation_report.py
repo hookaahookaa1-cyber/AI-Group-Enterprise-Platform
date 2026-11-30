@@ -65,6 +65,7 @@ def _report(report) -> dict[str, object]:
     return {
         "report_id": report.report_id,
         "plan_id": report.plan_id,
+        "classification_id": report.classification_id,
         "venture_brief_id": report.venture_brief_id,
         "scope": {
             "group_id": report.scope.group_id,

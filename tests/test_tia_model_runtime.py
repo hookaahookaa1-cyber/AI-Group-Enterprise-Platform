@@ -143,7 +143,8 @@ class TIAModelRuntimeTests(unittest.TestCase):
             ModelResponse(
                 provider_id="spoofed", model_id="test-model-v1",
                 finish_reason="stop", output_payload={}, input_tokens=120,
-                output_tokens=45, latency_ms=1, usage_metadata={}, usage_receipt=receipt,
+                output_tokens=45, latency_ms=1,
+                usage_metadata={"provider_request_id": "request-1"}, usage_receipt=receipt,
             )
         with self.assertRaisesRegex(ValueError, "token counts"):
             ModelResponse(
@@ -151,6 +152,31 @@ class TIAModelRuntimeTests(unittest.TestCase):
                 finish_reason="stop", output_payload={}, input_tokens=121,
                 output_tokens=45, latency_ms=1, usage_metadata={}, usage_receipt=receipt,
             )
+
+    def test_executor_preserves_receipt_as_untrusted_diagnostic_metadata(self):
+        context = self._context()
+        receipt = ModelUsageReceipt(
+            provider_id="test-provider", model_id="test-model-v1",
+            provider_request_id="request-1", input_tokens=120, output_tokens=45,
+            actual_cost="0.0123", currency="USD", receipt_reference="receipt-1",
+            issued_at=datetime.now(timezone.utc),
+        )
+        response = ModelResponse(
+            provider_id="test-provider", model_id="test-model-v1",
+            finish_reason="stop",
+            output_payload={"candidates": [{"name": "Example Ltd", "evidence_ids": ["EVIDENCE-1"]}]},
+            input_tokens=120, output_tokens=45, latency_ms=10,
+            usage_metadata={"provider_request_id": "request-1"}, usage_receipt=receipt,
+        )
+        result = asyncio.run(LLMRoleExecutor(
+            FakeModelAdapter(response), FakeOutputValidator(), DEFAULT_PROMPTS,
+        ).run(context))
+        self.assertEqual(result.usage_metadata["usage_receipt"]["provider_request_id"], "request-1")
+        self.assertEqual(result.usage_metadata["usage_receipt"]["actual_cost"], "0.0123")
+        self.assertEqual(
+            result.usage_metadata["usage_receipt_trust"],
+            "unverified_adapter_reported_diagnostic_only",
+        )
 
     def test_model_usage_receipt_rejects_invalid_cost_and_naive_timestamp(self):
         with self.assertRaisesRegex(ValueError, "actual_cost"):

@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -7,7 +8,7 @@ from datetime import datetime, timezone
 from group_foundation.models import Scope
 from group_operating_systems.tools.audit import AuditIntegrityError, SQLiteGroupToolAuditSink
 from group_operating_systems.tools.audit_witness import (
-    AuditAppendWitnessCoordinator, AuditAppendWitnessReceipt, AuditWitnessConflict,
+    AuditAppendWitnessCoordinator, AuditAppendWitnessIntent, AuditAppendWitnessReceipt, AuditWitnessConflict,
     AuditWitnessUnavailable, InMemoryAuditAppendWitnessStore,
 )
 
@@ -25,6 +26,128 @@ class AllowAllTestAuthorizer:
         if context != "trusted-test-context":
             raise PermissionError("untrusted test context")
         self.calls.append(operation)
+
+
+
+class SQLiteDurableTestAuditAppendWitnessStore:
+    """Test-only SQLite protocol adapter; not a production witness service."""
+
+    def __init__(self, connection):
+        self.connection = connection
+        self.connection.executescript("""
+            CREATE TABLE IF NOT EXISTS test_witness_intents (
+                intent_id TEXT PRIMARY KEY, stream_id TEXT NOT NULL,
+                sequence INTEGER NOT NULL, event_id TEXT NOT NULL,
+                previous_hash TEXT NOT NULL, event_hash TEXT NOT NULL,
+                envelope_json TEXT NOT NULL, state TEXT NOT NULL,
+                witness_version INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS test_witness_heads (
+                stream_id TEXT PRIMARY KEY, sequence INTEGER NOT NULL,
+                event_hash TEXT NOT NULL
+            );
+        """)
+        self.connection.commit()
+
+    @staticmethod
+    def _from_row(row):
+        return None if row is None else AuditAppendWitnessIntent(*row)
+
+    def read_intent(self, intent_id):
+        row = self.connection.execute(
+            """SELECT intent_id, stream_id, sequence, event_id, previous_hash,
+                      event_hash, envelope_json, state, witness_version
+               FROM test_witness_intents WHERE intent_id=?""", (intent_id,),
+        ).fetchone()
+        return self._from_row(row)
+
+    def read_head(self, stream_id):
+        row = self.connection.execute(
+            "SELECT sequence, event_hash FROM test_witness_heads WHERE stream_id=?",
+            (stream_id,),
+        ).fetchone()
+        return (int(row[0]), row[1]) if row else (0, "")
+
+    def prepare_intent(self, *, intent_id, envelope, expected_sequence, expected_hash):
+        encoded = json.dumps(dict(envelope), sort_keys=True, separators=(",", ":"),
+                             ensure_ascii=False, allow_nan=False)
+        required = ("intent_id", "event_id", "stream_id", "sequence",
+                    "previous_hash", "event_hash")
+        if any(k not in envelope for k in required):
+            raise AuditWitnessConflict("test witness envelope is incomplete")
+        seq = envelope["sequence"]
+        if (intent_id != envelope["intent_id"] or intent_id != envelope["event_id"]
+                or isinstance(seq, bool) or not isinstance(seq, int) or seq < 1):
+            raise AuditWitnessConflict("test witness intent metadata is invalid")
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            existing = self.read_intent(intent_id)
+            if existing is not None:
+                if existing.envelope_json != encoded:
+                    raise AuditWitnessConflict("intent ID is bound to different envelope bytes")
+                result = existing
+            else:
+                pending = self.connection.execute(
+                    """SELECT 1 FROM test_witness_intents
+                       WHERE stream_id=? AND state='PREPARED' LIMIT 1""",
+                    (envelope["stream_id"],),
+                ).fetchone()
+                head = self.read_head(envelope["stream_id"])
+                if (pending or head != (expected_sequence, expected_hash)
+                        or seq != expected_sequence + 1
+                        or envelope["previous_hash"] != expected_hash):
+                    raise AuditWitnessConflict("test witness head compare-and-set failed")
+                self.connection.execute(
+                    """INSERT INTO test_witness_intents VALUES (?, ?, ?, ?, ?, ?, ?, 'PREPARED', 1)""",
+                    (intent_id, envelope["stream_id"], seq, envelope["event_id"],
+                     envelope["previous_hash"], envelope["event_hash"], encoded),
+                )
+                result = self.read_intent(intent_id)
+            self.connection.commit()
+            return result
+        except Exception:
+            self.connection.rollback()
+            raise
+
+    def finalize_intent(self, *, intent_id, event_hash):
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            intent = self.read_intent(intent_id)
+            if intent is None or intent.event_hash != event_hash:
+                raise AuditWitnessConflict("cannot finalize unknown or mismatched intent")
+            if intent.state == "PREPARED":
+                if self.read_head(intent.stream_id) != (intent.sequence - 1, intent.previous_hash):
+                    raise AuditWitnessConflict("witness head changed before finalize")
+                self.connection.execute(
+                    """UPDATE test_witness_intents
+                       SET state='COMMITTED', witness_version=witness_version+1
+                       WHERE intent_id=? AND state='PREPARED'""", (intent_id,),
+                )
+                self.connection.execute(
+                    """INSERT INTO test_witness_heads VALUES (?, ?, ?)
+                       ON CONFLICT(stream_id) DO UPDATE SET
+                       sequence=excluded.sequence, event_hash=excluded.event_hash""",
+                    (intent.stream_id, intent.sequence, intent.event_hash),
+                )
+            self.connection.commit()
+        except Exception:
+            self.connection.rollback()
+            raise
+        committed = self.read_intent(intent_id)
+        return AuditAppendWitnessReceipt(
+            committed.intent_id, committed.stream_id, committed.sequence,
+            committed.event_hash, committed.state, committed.witness_version,
+        )
+
+    def list_prepared(self, stream_id):
+        rows = self.connection.execute(
+            """SELECT intent_id, stream_id, sequence, event_id, previous_hash,
+                      event_hash, envelope_json, state, witness_version
+               FROM test_witness_intents
+               WHERE stream_id=? AND state='PREPARED' ORDER BY sequence, intent_id""",
+            (stream_id,),
+        ).fetchall()
+        return tuple(self._from_row(row) for row in rows)
 
 
 class AuditAppendWitnessProtocolTests(unittest.TestCase):
@@ -381,6 +504,54 @@ class AuditDurableOutboxRecoveryTests(unittest.TestCase):
         )
         with self.assertRaises(AuditIntegrityError):
             self.sink.stage_prepared_event(altered)
+
+
+class AuditDurableWitnessAdapterRestartTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.path = self.temp.name + "/witness.sqlite3"
+        self.db = sqlite3.connect(self.path)
+        self.addCleanup(lambda: self.db.close() if self.db else None)
+        self.store = SQLiteDurableTestAuditAppendWitnessStore(self.db)
+
+    def restart(self):
+        self.db.close()
+        self.db = sqlite3.connect(self.path)
+        self.store = SQLiteDurableTestAuditAppendWitnessStore(self.db)
+
+    def test_prepared_intent_survives_restart(self):
+        envelope = {"intent_id":"i1","event_id":"i1","stream_id":"s1",
+                    "sequence":1,"previous_hash":"","event_hash":"a"*64}
+        before = self.store.prepare_intent(intent_id="i1", envelope=envelope,
+                                           expected_sequence=0, expected_hash="")
+        self.restart()
+        self.assertEqual(self.store.read_intent("i1"), before)
+        self.assertEqual(self.store.read_head("s1"), (0, ""))
+
+    def test_committed_receipt_and_head_survive_restart_and_retry(self):
+        envelope = {"intent_id":"i2","event_id":"i2","stream_id":"s2",
+                    "sequence":1,"previous_hash":"","event_hash":"b"*64}
+        self.store.prepare_intent(intent_id="i2", envelope=envelope,
+                                  expected_sequence=0, expected_hash="")
+        receipt = self.store.finalize_intent(intent_id="i2", event_hash="b"*64)
+        self.restart()
+        self.assertEqual(self.store.read_head("s2"), (1, "b"*64))
+        self.assertEqual(self.store.read_intent("i2").state, "COMMITTED")
+        self.assertEqual(self.store.finalize_intent(intent_id="i2", event_hash="b"*64), receipt)
+
+    def test_intent_cannot_be_rebound_after_restart(self):
+        envelope = {"intent_id":"i3","event_id":"i3","stream_id":"s3",
+                    "sequence":1,"previous_hash":"","event_hash":"c"*64}
+        self.store.prepare_intent(intent_id="i3", envelope=envelope,
+                                  expected_sequence=0, expected_hash="")
+        self.restart()
+        with self.assertRaises(AuditWitnessConflict):
+            self.store.prepare_intent(
+                intent_id="i3", envelope=dict(envelope, event_hash="d"*64),
+                expected_sequence=0, expected_hash="",
+            )
+
 
 
 if __name__ == "__main__":

@@ -1,25 +1,34 @@
-"""Usage-guarded execution boundary for provider adapters.
+"""Usage-guarded execution boundary for synchronous and asynchronous providers.
 
-Adapters must reserve before calling an external provider and settle only from
-explicit usage metering. Ambiguous failures retain the reservation; this avoids
-under-counting a request that may have reached the provider before timing out.
+Provider calls reserve Business-scoped quota before invocation and settle only
+from explicit metering. Ambiguous failures and accounting uncertainty retain
+reservations for reconciliation.
 """
-
 from __future__ import annotations
 
+import asyncio
+import inspect
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
-from typing import Callable, Generic, TypeVar
+from typing import Awaitable, Callable, Generic, Protocol, TypeVar
 
-from .usage import (
-    ProviderUsagePolicy,
-    SQLiteProviderUsageGuard,
-    UsageControlError,
-    UsageReservation,
-)
+from .usage import ProviderUsagePolicy, UsageControlError, UsageReservation
 
 T = TypeVar("T")
+
+
+class ProviderUsageGuard(Protocol):
+    def get_policy(self, policy_id: str, *, business_id: str) -> ProviderUsagePolicy: ...
+    def reserve(
+        self, *, policy_id: str, business_id: str, idempotency_key: str,
+        units: int, reserved_cost: Decimal, currency: str,
+        occurred_at: datetime, reservation_id: str, reject_existing: bool = False,
+    ) -> UsageReservation: ...
+    def settle(
+        self, reservation_id: str, *, business_id: str, actual_units: int,
+        actual_cost: Decimal, settled_at: datetime,
+    ) -> UsageReservation: ...
 
 
 class ProviderOperationFailed(UsageControlError):
@@ -39,19 +48,65 @@ class ProviderAccountingFailed(UsageControlError):
 
 
 @dataclass(frozen=True, slots=True)
+class ProviderUsageReceipt:
+    provider_id: str
+    service_id: str
+    attempt_id: str
+    provider_request_id: str
+    units: int
+    actual_cost: Decimal
+    currency: str
+    provider_receipt_ref: str
+
+    def __post_init__(self) -> None:
+        for name in ("provider_id", "service_id", "attempt_id", "provider_request_id", "currency", "provider_receipt_ref"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required in a provider usage receipt")
+        if len(self.currency) != 3 or self.currency.upper() != self.currency:
+            raise ValueError("receipt currency must be a three-letter uppercase code")
+        if isinstance(self.units, bool) or not isinstance(self.units, int) or self.units < 0:
+            raise ValueError("receipt units must be a non-negative integer")
+        if isinstance(self.actual_cost, bool):
+            raise ValueError("receipt actual_cost must be a finite non-negative Decimal")
+        cost = self.actual_cost if isinstance(self.actual_cost, Decimal) else Decimal(str(self.actual_cost))
+        if not cost.is_finite() or cost < 0:
+            raise ValueError("receipt actual_cost must be a finite non-negative Decimal")
+        object.__setattr__(self, "actual_cost", cost)
+
+
+@dataclass(frozen=True, slots=True)
 class ProviderExecutionReceipt(Generic[T]):
     result: T
     reservation: UsageReservation
     settlement: UsageReservation
+    usage_receipt: ProviderUsageReceipt | None = None
 
 
 class GovernedProviderExecutor:
-    """Execute one provider operation only after a matching usage reservation."""
+    """Execute provider operations only after matching Business-scoped reservations."""
 
-    def __init__(self, usage_guard: SQLiteProviderUsageGuard) -> None:
-        if not isinstance(usage_guard, SQLiteProviderUsageGuard):
-            raise TypeError("usage_guard must be a SQLiteProviderUsageGuard")
+    def __init__(self, usage_guard: ProviderUsageGuard) -> None:
+        required = ("get_policy", "reserve", "settle")
+        if any(not callable(getattr(usage_guard, name, None)) for name in required):
+            raise TypeError("usage_guard must implement the ProviderUsageGuard port")
         self._usage_guard = usage_guard
+
+    def _reserve(
+        self, *, policy_id: str, business_id: str, provider_id: str, service_id: str,
+        idempotency_key: str, units: int, reserved_cost: Decimal, currency: str,
+        occurred_at: datetime, reservation_id: str,
+    ) -> UsageReservation:
+        policy = self._usage_guard.get_policy(policy_id, business_id=business_id)
+        if policy.provider_id != provider_id or policy.service_id != service_id:
+            raise UsageControlError("provider execution does not match the reserved policy")
+        return self._usage_guard.reserve(
+            policy_id=policy_id, business_id=business_id,
+            idempotency_key=idempotency_key, units=units,
+            reserved_cost=reserved_cost, currency=currency,
+            occurred_at=occurred_at, reservation_id=reservation_id,
+            reject_existing=True,
+        )
 
     def execute(
         self, *, policy_id: str, business_id: str, provider_id: str, service_id: str,
@@ -63,26 +118,16 @@ class GovernedProviderExecutor:
     ) -> ProviderExecutionReceipt[T]:
         if not callable(operation) or not callable(usage_meter):
             raise TypeError("operation and usage_meter must be callable")
-        policy: ProviderUsagePolicy = self._usage_guard.get_policy(
-            policy_id, business_id=business_id,
-        )
-        if policy.provider_id != provider_id or policy.service_id != service_id:
-            raise UsageControlError("provider execution does not match the reserved policy")
-
-        reservation = self._usage_guard.reserve(
-            policy_id=policy_id, business_id=business_id,
-            idempotency_key=idempotency_key, units=units,
-            reserved_cost=reserved_cost, currency=currency,
-            occurred_at=occurred_at, reservation_id=reservation_id,
-            reject_existing=True,
+        reservation = self._reserve(
+            policy_id=policy_id, business_id=business_id, provider_id=provider_id,
+            service_id=service_id, idempotency_key=idempotency_key, units=units,
+            reserved_cost=reserved_cost, currency=currency, occurred_at=occurred_at,
+            reservation_id=reservation_id,
         )
         try:
             result = operation()
         except Exception as exc:
-            # A timeout or transport error does not prove the provider did no work.
-            # Keep the reservation committed until an operator reconciles the outcome.
             raise ProviderOperationFailed(reservation.reservation_id) from exc
-
         try:
             actual_units, actual_cost = usage_meter(result)
             settlement = self._usage_guard.settle(
@@ -91,6 +136,59 @@ class GovernedProviderExecutor:
                 settled_at=settled_at or datetime.now(timezone.utc),
             )
         except Exception as exc:
-            # Metering/settlement uncertainty must not silently release reserved quota.
             raise ProviderAccountingFailed(reservation.reservation_id) from exc
         return ProviderExecutionReceipt(result, reservation, settlement)
+
+    async def execute_async(
+        self, *, policy_id: str, business_id: str, provider_id: str, service_id: str,
+        idempotency_key: str, units: int, reserved_cost: Decimal, currency: str,
+        occurred_at: datetime, reservation_id: str,
+        operation: Callable[[], Awaitable[T]],
+        usage_receipt: Callable[[T], ProviderUsageReceipt | Awaitable[ProviderUsageReceipt]],
+        settled_at: datetime | None = None,
+    ) -> ProviderExecutionReceipt[T]:
+        """Reserve, await provider, validate its typed receipt, then settle.
+
+        Any cancellation after reservation is treated as ambiguous and leaves the
+        reservation committed. Receipt identity must match the exact attempt.
+        """
+        if not callable(operation) or not callable(usage_receipt):
+            raise TypeError("operation and usage_receipt must be callable")
+        reservation = self._reserve(
+            policy_id=policy_id, business_id=business_id, provider_id=provider_id,
+            service_id=service_id, idempotency_key=idempotency_key, units=units,
+            reserved_cost=reserved_cost, currency=currency, occurred_at=occurred_at,
+            reservation_id=reservation_id,
+        )
+        try:
+            pending = operation()
+            if not inspect.isawaitable(pending):
+                raise TypeError("async provider operation must return an awaitable")
+            result = await pending
+        except asyncio.CancelledError as exc:
+            raise ProviderOperationFailed(reservation.reservation_id) from exc
+        except Exception as exc:
+            raise ProviderOperationFailed(reservation.reservation_id) from exc
+
+        try:
+            extracted = usage_receipt(result)
+            receipt = await extracted if inspect.isawaitable(extracted) else extracted
+            if not isinstance(receipt, ProviderUsageReceipt):
+                raise TypeError("provider must return a typed ProviderUsageReceipt")
+            if (
+                receipt.provider_id != provider_id
+                or receipt.service_id != service_id
+                or receipt.attempt_id != idempotency_key
+                or receipt.currency != currency
+            ):
+                raise UsageControlError("provider usage receipt identity does not match the reserved attempt")
+            settlement = self._usage_guard.settle(
+                reservation.reservation_id, business_id=business_id,
+                actual_units=receipt.units, actual_cost=receipt.actual_cost,
+                settled_at=settled_at or datetime.now(timezone.utc),
+            )
+        except asyncio.CancelledError as exc:
+            raise ProviderAccountingFailed(reservation.reservation_id) from exc
+        except Exception as exc:
+            raise ProviderAccountingFailed(reservation.reservation_id) from exc
+        return ProviderExecutionReceipt(result, reservation, settlement, receipt)

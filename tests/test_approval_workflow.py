@@ -145,6 +145,11 @@ class ApprovalWorkflowTests(unittest.TestCase):
             self.assertEqual(restored.status.value, "approved")
             self.assertEqual(restored.evidence_refs, ("company-blueprint://CBP-PERSIST@1",))
             self.assertTrue(reopened.approvals["approval:" + request.request_id].approved)
+            snapshot = reopened.get_approval_verification_snapshot(
+                request.request_id, action="company.registry.create",
+                scope_key="group:G-1", owner_id="OWNER",
+            )
+            self.assertTrue(snapshot.approval.approved)
         finally:
             reopened.close()
 

@@ -1,0 +1,110 @@
+"""Tests for draft, company-scoped workforce role package design."""
+import sqlite3
+import unittest
+from dataclasses import replace
+
+from group_foundation.models import Scope
+from group_operating_systems.strategy.company_operating_plan import (
+    CompanyOperatingPlan, CompanyReadiness,
+)
+from group_operating_systems.strategy.company_role_packages import (
+    CompanyRolePackageError, CompanyRolePackageConflict, RolePackageSpec, SQLiteCompanyRolePackageRepository,
+    build_company_role_package_set,
+)
+
+
+def operating_plan():
+    return CompanyOperatingPlan(
+        plan_id="COP-1", blueprint_id="CBP-1", blueprint_version=1,
+        provisioning_id="PRV-1", group_id="G-1", company_id="CO-1",
+        business_id="BUS-1", business_name="Service Business",
+        scope_mode="proposed_platform_company",
+        functions=("Operations", "Finance"),
+        workforce_role_packages=("Business Lead", "Operations Specialist"),
+        workflows=("Qualify", "Deliver"), systems=("CRM", "Task manager"),
+        interfaces=("Internal workspace",), data_domains=("Customer", "Operations"),
+        integration_requirements=("Approved API adapter",), risk_controls=("Least privilege",),
+        central_shared_service_dependencies=("D01 operations",), readiness=CompanyReadiness(),
+        evidence_refs=("EV-1",), assumptions=("Demand unverified",),
+        unknowns=("Unit economics unknown",), created_by="EMP-D07",
+        created_at="2026-11-30T11:00:00Z",
+    )
+
+
+def packages():
+    return (
+        RolePackageSpec("Business Lead", "Operations", "Coordinate business delivery",
+                        ("business.read",), ("business_operations",)),
+        RolePackageSpec("Operations Specialist", "Operations", "Execute approved service workflows",
+                        ("workflow.execute",), ("service_delivery",), ("task_manager@1.0",)),
+    )
+
+
+class CompanyRolePackageTests(unittest.TestCase):
+    def test_builds_exact_company_scoped_role_package_set_without_side_effects(self):
+        plan = operating_plan()
+        record = build_company_role_package_set(
+            plan, packages(), package_set_id="CRP-1",
+            created_by="EMP-D07", created_at="2026-11-30T12:00:00Z",
+        )
+        self.assertEqual(record.scope, Scope("G-1", "CO-1", "BUS-1"))
+        self.assertEqual(record.operating_plan_id, "COP-1")
+        self.assertFalse(record.assignments_created)
+        self.assertFalse(record.identities_created)
+        self.assertFalse(record.permissions_granted)
+        self.assertFalse(record.tools_enabled)
+
+    def test_requires_exact_role_coverage(self):
+        with self.assertRaises(CompanyRolePackageError):
+            build_company_role_package_set(
+                operating_plan(), packages()[:1], package_set_id="CRP-X",
+                created_by="EMP-D07", created_at="now",
+            )
+
+    def test_rejects_function_not_in_company_plan(self):
+        invalid = (replace(packages()[0], function="Legal"), packages()[1])
+        with self.assertRaises(CompanyRolePackageError):
+            build_company_role_package_set(
+                operating_plan(), invalid, package_set_id="CRP-X",
+                created_by="EMP-D07", created_at="now",
+            )
+
+    def test_rejects_company_or_business_scope_mismatch(self):
+        with self.assertRaises(ValueError):
+            replace(
+                build_company_role_package_set(
+                    operating_plan(), packages(), package_set_id="CRP-1",
+                    created_by="EMP-D07", created_at="now",
+                ),
+                scope=Scope("G-1", "CO-OTHER", "BUS-1"),
+            )
+
+    def test_rejects_duplicate_role_names_and_unversioned_tools(self):
+        with self.assertRaises(ValueError):
+            RolePackageSpec("Role", "Operations", "Purpose",
+                            ("permission",), ("competency",), ("unversioned-tool",))
+        duplicate = (packages()[0], replace(packages()[1], role_title="Business Lead"))
+        with self.assertRaises(ValueError):
+            build_company_role_package_set(
+                operating_plan(), duplicate, package_set_id="CRP-X",
+                created_by="EMP-D07", created_at="now",
+            )
+
+    def test_repository_round_trip_and_unique_plan(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            repo = SQLiteCompanyRolePackageRepository(db)
+            record = build_company_role_package_set(
+                operating_plan(), packages(), package_set_id="CRP-DB",
+                created_by="EMP-D07", created_at="now",
+            )
+            repo.create(record)
+            self.assertEqual(repo.get("CRP-DB"), record)
+            with self.assertRaises(CompanyRolePackageConflict):
+                repo.create(replace(record, package_set_id="CRP-DUP"))
+        finally:
+            db.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

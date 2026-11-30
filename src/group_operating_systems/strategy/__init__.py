@@ -118,6 +118,9 @@ __all__=[
     "CompanyOperatingPlanNotFound", "CompanyReadiness", "ReadinessState",
     "CompanyOperatingPlan", "SQLiteCompanyOperatingPlanRepository",
     "build_company_operating_plan",
+    "CompanyRolePackageError", "CompanyRolePackageConflict",
+    "CompanyRolePackageNotFound", "RolePackageSpec", "CompanyRolePackageSet",
+    "SQLiteCompanyRolePackageRepository", "build_company_role_package_set",
 ]
 
 from .company_operating_plan import (
@@ -125,4 +128,10 @@ from .company_operating_plan import (
     CompanyOperatingPlanNotFound, CompanyReadiness, ReadinessState,
     CompanyOperatingPlan, SQLiteCompanyOperatingPlanRepository,
     build_company_operating_plan,
+)
+
+from .company_role_packages import (
+    CompanyRolePackageError, CompanyRolePackageConflict,
+    CompanyRolePackageNotFound, RolePackageSpec, CompanyRolePackageSet,
+    SQLiteCompanyRolePackageRepository, build_company_role_package_set,
 )

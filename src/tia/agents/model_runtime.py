@@ -146,6 +146,7 @@ class ModelResponse:
     latency_ms: int
     usage_metadata: Mapping[str, object]
     warnings: tuple[str, ...] = ()
+    usage_receipt: ModelUsageReceipt | None = None
 
     def __post_init__(self) -> None:
         if not self.provider_id.strip() or not self.model_id.strip() or not self.finish_reason.strip():
@@ -153,6 +154,14 @@ class ModelResponse:
         for name, value in (("input_tokens", self.input_tokens), ("output_tokens", self.output_tokens), ("latency_ms", self.latency_ms)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
                 raise ValueError(f"{name} must be a non-negative integer")
+        if self.usage_receipt is not None:
+            if not isinstance(self.usage_receipt, ModelUsageReceipt):
+                raise ValueError("usage_receipt must be a ModelUsageReceipt")
+            receipt = self.usage_receipt
+            if receipt.provider_id != self.provider_id or receipt.model_id != self.model_id:
+                raise ValueError("usage receipt provider/model identity must match the model response")
+            if receipt.input_tokens != self.input_tokens or receipt.output_tokens != self.output_tokens:
+                raise ValueError("usage receipt token counts must match the model response")
         output = dict(self.output_payload)
         usage = dict(self.usage_metadata)
         json.dumps(output, allow_nan=False)

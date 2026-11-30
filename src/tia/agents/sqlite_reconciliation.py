@@ -226,9 +226,9 @@ class SQLiteTIAReconciliationStore:
             else ReconciliationStatus.RESOLVED_NOT_EXECUTED
         )
         target_invocation = (
-            "reconciled_result"
+            "completed"
             if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT
-            else "reconciled_not_executed"
+            else "not_executed"
         )
         target_usage = "SETTLED" if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT else "RELEASED"
         event_id = hashlib.sha256(
@@ -256,7 +256,7 @@ class SQLiteTIAReconciliationStore:
                 ):
                     self.connection.commit()
                     return CoordinatedResolution(
-                        "reconciled_result" if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT else "reconciled_not_executed",
+                        target_invocation,
                         target_usage, case.usage_reservation_id, target_case.value,
                     )
                 raise ReconciliationStoreConflict("case already resolved with a different decision or evidence")

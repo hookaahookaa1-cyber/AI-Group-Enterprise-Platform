@@ -13,12 +13,14 @@ from tia.agents.invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolReconciliationRequired,
 )
 from tia.agents.reconciliation import (
-    ReconciliationAction, ReconciliationCase, ReconciliationNotFound,
-    ReconciliationStatus, VerifiedEvidence,
+    ProviderResultEvidence, ReconciliationAction, ReconciliationCase,
+    ReconciliationNotFound, ReconciliationStatus, TIAReconciliationService,
+    VerifiedEvidence,
 )
 from tia.agents.sqlite_reconciliation import (
     ReconciliationStoreConflict, SQLiteTIAReconciliationStore,
 )
+from ai_group_platform.provider_execution import ProviderUsageReceipt
 
 
 SCOPE = Scope("GROUP-1", "COMPANY-1", "BUSINESS-TIA")
@@ -83,7 +85,7 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
         result = await self.store.settle_both(
             self.case, self.result, actor_role_id="tia.agent.compliance",
         )
-        self.assertEqual(result.invocation_status, "reconciled_result")
+        self.assertEqual(result.invocation_status, "completed")
         self.assertEqual(result.usage_status, "SETTLED")
         self.assertEqual(result.case_status, ReconciliationStatus.RESOLVED_SETTLED.value)
         self.assertEqual(
@@ -93,8 +95,52 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
         row = self.connection.execute(
             "SELECT status FROM tia_tool_invocations WHERE task_id='TASK-1'"
         ).fetchone()
-        self.assertEqual(row["status"], "reconciled_result")
+        self.assertEqual(row["status"], "completed")
         self.assertEqual(len(self.store.pending_audit_outbox()), 1)
+
+    async def test_reconciliation_service_accepts_store_transition_states(self):
+        verified_result = self.result
+
+        class Authorizer:
+            async def authorize(self, **_kwargs):
+                return None
+
+        class EvidenceVerifier:
+            async def verify_result(self, _case, _evidence):
+                return verified_result
+
+            async def verify_no_execution(self, _case, _evidence):
+                raise AssertionError("unexpected no-execution verification")
+
+        class AuditSink:
+            async def record(self, **_event):
+                return None
+
+        service = TIAReconciliationService(
+            cases=self.store, authorizer=Authorizer(),
+            evidence_verifier=EvidenceVerifier(), transaction_port=self.store,
+            audit_sink=AuditSink(),
+        )
+        evidence = ProviderResultEvidence(
+            provider_id="SEARCH-01", contract_version="1.2",
+            service_id="company-search", provider_request_id="REQ-1",
+            provider_receipt_ref="receipt:1",
+            receipt=ProviderUsageReceipt(
+                provider_id="SEARCH-01", service_id="company-search",
+                attempt_id=IDEMPOTENCY, provider_request_id="REQ-1",
+                units=2, actual_cost=Decimal("0.00"), currency="USD",
+                provider_receipt_ref="receipt:1",
+            ),
+            evidence_ref="provider-console:1", evidence_digest="sha256:verified-result",
+            submitted_by="tia.agent.audit",
+        )
+        result = await service.resolve(
+            actor_role_id="tia.agent.compliance", scope=SCOPE, case_id="CASE-1",
+            action=ReconciliationAction.SETTLE_CONFIRMED_RESULT,
+            evidence=evidence, correlation_id="corr-1",
+        )
+        self.assertEqual(result.invocation_status, "completed")
+        self.assertEqual(result.usage_status, "SETTLED")
 
     async def test_identical_resolution_is_idempotent_and_conflict_is_denied(self):
         await self.store.settle_both(self.case, self.result, actor_role_id="tia.agent.compliance")
@@ -120,7 +166,7 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
         self.connection.execute(
             """CREATE TRIGGER fail_invocation_resolution
                BEFORE UPDATE OF status ON tia_tool_invocations
-               WHEN NEW.status='reconciled_result'
+               WHEN NEW.status='completed'
                BEGIN SELECT RAISE(ABORT, 'injected failure'); END"""
         )
         with self.assertRaises(sqlite3.IntegrityError):
@@ -150,7 +196,7 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
         result = await self.store.release_both(
             self.case, proof, actor_role_id="tia.agent.compliance",
         )
-        self.assertEqual(result.invocation_status, "reconciled_not_executed")
+        self.assertEqual(result.invocation_status, "not_executed")
         self.assertEqual(result.usage_status, "RELEASED")
         self.assertEqual(
             self.usage.get_reservation("RSV-1", business_id=SCOPE.business_id).status,

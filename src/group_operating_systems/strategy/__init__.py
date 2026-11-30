@@ -30,6 +30,13 @@ from .venture_evaluation_report import (
     SQLiteVentureEvaluationReportRepository, VentureEvaluationReportApplicationService,
     VentureEvaluationReportNotFound, VentureEvaluationReportConflict,
 )
+from .venture_classification import (
+    VentureClassificationKind, VentureClassificationConfidence,
+    VentureClassificationAssessment, VentureClassificationRecord,
+    VentureClassificationError, VentureClassificationNotFound,
+    VentureClassificationConflict, recommend_venture_classification,
+    SQLiteVentureClassificationRepository, VentureClassificationApplicationService,
+)
 from .venture_intake import (
     VentureIntakeStatus, VentureIntakeBrief, VentureIntakeError,
     VentureIntakeNotFound, VentureIntakeConflict, SQLiteVentureIntakeRepository,
@@ -70,6 +77,11 @@ __all__=[
     "REQUIRED_REPORT_SECTIONS","build_venture_evaluation_report",
     "SQLiteVentureEvaluationReportRepository","VentureEvaluationReportApplicationService",
     "VentureEvaluationReportNotFound","VentureEvaluationReportConflict",
+    "VentureClassificationKind", "VentureClassificationConfidence",
+    "VentureClassificationAssessment", "VentureClassificationRecord",
+    "VentureClassificationError", "VentureClassificationNotFound",
+    "VentureClassificationConflict", "recommend_venture_classification",
+    "SQLiteVentureClassificationRepository", "VentureClassificationApplicationService",
     "VentureIntakeStatus","VentureIntakeBrief","VentureIntakeError",
     "VentureIntakeNotFound","VentureIntakeConflict","SQLiteVentureIntakeRepository",
     "VentureIntakeApplicationService",

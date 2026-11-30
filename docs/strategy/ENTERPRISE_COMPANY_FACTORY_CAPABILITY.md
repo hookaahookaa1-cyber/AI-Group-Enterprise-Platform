@@ -189,3 +189,11 @@ The plan has four independent readiness dimensions: digital platform, operationa
 This stage is a draft planning artifact only. It does not assign workforce, create identities, grant permissions, deploy systems, publish interfaces, form a Legal Entity, spend money, make external commitments or authorize launch. Actual workforce assignment, permission grants, systems/workflow activation, interface deployment and readiness transitions remain separate governed stages with their own authorization and acceptance evidence.
 
 The implementation is in `src/group_operating_systems/strategy/company_operating_plan.py`; deterministic acceptance tests are in `tests/test_strategy_company_operating_plan.py`.
+
+## 6.2 Company-scoped workforce role package design
+
+The next Company Factory stage records explicit role package specifications against the exact Group/Company/Business scope of the planned operating record. Every package must map to a function already declared in the Company Operating Plan and the set must cover exactly the planned role titles. Each role states its purpose, proposed permission boundary, required competencies and any exact versioned tool references.
+
+Permission and tool references in this artifact are proposals only. This stage does not create employee or agent identities, assign workforce, activate tools, grant permissions or change Foundation role mappings. Those actions require independent review, Owner approval where reserved, trusted identity, and exact-scope Foundation authorization. The package set remains DRAFT and is stored append-only.
+
+Implementation: `src/group_operating_systems/strategy/company_role_packages.py`; tests: `tests/test_strategy_company_role_packages.py`.

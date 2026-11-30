@@ -255,7 +255,13 @@ class AuditAppendWitnessCoordinator:
             intent.intent_id, intent.stream_id, intent.sequence, intent.event_id,
             intent.previous_hash, intent.event_hash, intent.envelope_json,
         )
-        if actual != expected or intent.state not in {"PREPARED", "COMMITTED"}:
+        if (
+            actual != expected
+            or intent.state not in {"PREPARED", "COMMITTED"}
+            or isinstance(intent.witness_version, bool)
+            or not isinstance(intent.witness_version, int)
+            or intent.witness_version < 1
+        ):
             raise AuditWitnessConflict("witness intent metadata does not match the prepared event")
 
     def _validate_receipt(

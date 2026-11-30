@@ -1,6 +1,7 @@
 import asyncio
 import sqlite3
 import time
+import tempfile
 import unittest
 from datetime import datetime, timezone, timedelta
 
@@ -32,15 +33,21 @@ class InMemoryAnchorStore:
     def __init__(self):
         self.anchor = None
         self.fail_compare_and_set = False
+        self.compare_and_set_calls = 0
+        self.raise_after_commit = False
 
     def read_latest_anchor(self):
         return self.anchor
 
     def compare_and_set_anchor(self, *, expected_sequence, anchor):
+        self.compare_and_set_calls += 1
         current = self.anchor.sequence if self.anchor else None
         if self.fail_compare_and_set or current != expected_sequence:
             return False
         self.anchor = anchor
+        if self.raise_after_commit:
+            self.raise_after_commit = False
+            raise ConnectionError("simulated lost response after durable anchor write")
         return True
 
 
@@ -185,6 +192,67 @@ class GroupToolAuditAnchorTests(unittest.TestCase):
         self.assertEqual(restored.anchor_sequence, anchor.sequence)
         self.assertEqual(restored.current_sequence, anchor.sequence)
         self.assertEqual(restored.unanchored_events, 0)
+
+
+    def test_relay_resume_preserves_pending_events_and_anchors_them_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = directory + "/audit.sqlite3"
+            self.db.close()
+            self.db = sqlite3.connect(database_path)
+            self.sink = SQLiteGroupToolAuditSink(self.db)
+            self.coordinator = AuditChainAnchorCoordinator(
+                self.sink, self.store, FoundationGroupToolContextVerifier(self.foundation),
+                self.foundation.access, group_id="G-ANCHOR",
+                clock=lambda: datetime(2026, 11, 29, 12, tzinfo=timezone.utc),
+            )
+
+            self.append("TASK-1")
+            self.append("TASK-2")
+            initial_anchor = self.coordinator.anchor_current(self.context)
+            self.assertEqual(initial_anchor.sequence, 2)
+            self.append("TASK-3")
+            self.append("TASK-4")
+            self.assertEqual(self.coordinator.verify(self.context).unanchored_events, 2)
+
+            # Simulate process restart while two committed events await anchoring.
+            self.db.close()
+            self.db = sqlite3.connect(database_path)
+            self.sink = SQLiteGroupToolAuditSink(self.db)
+            self.coordinator = AuditChainAnchorCoordinator(
+                self.sink, self.store, FoundationGroupToolContextVerifier(self.foundation),
+                self.foundation.access, group_id="G-ANCHOR",
+                clock=lambda: datetime(2026, 11, 29, 12, tzinfo=timezone.utc),
+            )
+
+            pending = self.coordinator.verify(self.context)
+            self.assertTrue(pending.valid)
+            self.assertEqual(pending.current_sequence, 4)
+            self.assertEqual(pending.unanchored_events, 2)
+
+            resumed_anchor = self.coordinator.anchor_current(self.context)
+            self.assertEqual(resumed_anchor.sequence, 4)
+            self.assertEqual(self.coordinator.verify(self.context).unanchored_events, 0)
+            self.assertEqual(self.coordinator.anchor_current(self.context).anchor_ref,
+                             resumed_anchor.anchor_ref)
+            self.assertEqual(self.sink.chain_head()[0], 4)
+            self.assertEqual(self.store.compare_and_set_calls, 2)
+
+    def test_unknown_anchor_write_result_is_safe_to_retry_without_duplicate_anchor(self):
+        self.append("TASK-1")
+        self.store.raise_after_commit = True
+        with self.assertRaises(ConnectionError):
+            self.coordinator.anchor_current(self.context)
+
+        committed_anchor = self.store.read_latest_anchor()
+        self.assertIsNotNone(committed_anchor)
+        self.assertEqual(committed_anchor.sequence, 1)
+
+        # The caller cannot know whether the first write committed; reread resolves it.
+        retried_anchor = self.coordinator.anchor_current(self.context)
+        self.assertEqual(retried_anchor.anchor_ref, committed_anchor.anchor_ref)
+        self.assertEqual(retried_anchor.sequence, 1)
+        self.assertEqual(self.store.compare_and_set_calls, 1)
+        self.assertEqual(self.sink.chain_head()[0], 1)
 
 if __name__ == "__main__":
     unittest.main()

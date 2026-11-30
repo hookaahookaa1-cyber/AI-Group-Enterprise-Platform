@@ -115,6 +115,22 @@ class ApprovalWorkflowTests(unittest.TestCase):
                 preparer_id="E-PREPARER",
             )
 
+    def test_group_scoped_approval_request_survives_sqlite_reopen(self):
+        request = self.app.create_scoped_approval_request(
+            request_id="APR-GROUP-PERSIST", action="company.registry.create",
+            scope=Scope("G-1"), requester_id="E-REQUESTER",
+            preparer_id="E-PREPARER",
+            evidence_refs=("company-blueprint://CBP-PERSIST@1",),
+        )
+        self.repository.close()
+        reopened = SQLiteRegistryRepository(self.db_path)
+        try:
+            restored = reopened.approval_requests[request.request_id]
+            self.assertEqual(restored.scope_key, "group:G-1")
+            self.assertEqual(restored.evidence_refs, ("company-blueprint://CBP-PERSIST@1",))
+        finally:
+            reopened.close()
+
     def test_submit_review_owner_decision_and_audit_trace(self):
         self._request()
         submitted = self.app.submit_approval_request(

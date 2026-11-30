@@ -134,5 +134,61 @@ class TIAProviderRegistryTests(unittest.TestCase):
             registry.resolve(target)
 
 
+    def test_model_identity_mismatch_is_rejected(self):
+        wrong_model = FakeAdapter("provider-a", "different-model")
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", wrong_model, ("model-a",), readiness_check=lambda: True),
+        ))
+        with self.assertRaisesRegex(ModelAdapterRegistryError, "model response identity"):
+            asyncio.run(self.executor(self.router, registry).run(self.context))
+
+    def test_readiness_exception_fails_closed_and_fallback_is_selected(self):
+        def unavailable():
+            raise RuntimeError("health probe failed")
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", self.adapter_a, ("model-a",), readiness_check=unavailable),
+            ModelAdapterRegistration("provider-b", "1.0.0", self.adapter_b, ("model-b",), readiness_check=lambda: True),
+        ))
+        result = asyncio.run(self.executor(self.router, registry).run(self.context))
+        self.assertEqual(result.usage_metadata["model_target_id"], "target-b")
+        self.assertEqual((self.adapter_a.calls, self.adapter_b.calls), (0, 1))
+
+    def test_missing_required_capability_fails_closed(self):
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration(
+                "provider-a", "1.0.0", self.adapter_a, ("model-a",),
+                capabilities=("text_generation",), readiness_check=lambda: True,
+            ),
+        ))
+        with self.assertRaises(NoEligibleModel):
+            asyncio.run(self.executor(self.router, registry).run(self.context))
+        self.assertEqual(self.adapter_a.calls, 0)
+
+    def test_invalid_adapter_response_type_is_rejected(self):
+        class InvalidAdapter:
+            async def generate(self, request):
+                return {"provider_id": "provider-a", "model_id": "model-a"}
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", InvalidAdapter(), ("model-a",), readiness_check=lambda: True),
+        ))
+        with self.assertRaisesRegex(ModelAdapterRegistryError, "invalid response"):
+            asyncio.run(self.executor(self.router, registry).run(self.context))
+
+    def test_adapter_cancellation_is_not_swallowed(self):
+        class BlockingAdapter:
+            async def generate(self, request):
+                await asyncio.Event().wait()
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a", "1.0.0", BlockingAdapter(), ("model-a",), readiness_check=lambda: True),
+        ))
+        async def run_and_cancel():
+            task = asyncio.create_task(self.executor(self.router, registry).run(self.context))
+            await asyncio.sleep(0)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+        asyncio.run(run_and_cancel())
+
+
 if __name__ == "__main__":
     unittest.main()

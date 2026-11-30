@@ -1,4 +1,3 @@
-import asyncio
 import sqlite3
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -121,7 +120,11 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
             outcome="completed", approval_ref=None,
         )
         from dataclasses import replace
-        altered = replace(different, event_id=event.event_id)
+        altered_fields = (event.event_id, *different.fields[1:])
+        altered = replace(
+            different, event_id=event.event_id,
+            event_hash=SQLiteGroupToolAuditSink._hash_record(different.previous_hash, altered_fields),
+        )
         with self.assertRaises(AuditWitnessConflict):
             self.coordinator.append(self.context, altered)
         self.assertEqual(self.sink.chain_head(), (0, ""))

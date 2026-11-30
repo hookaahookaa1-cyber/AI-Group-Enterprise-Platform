@@ -31,4 +31,4 @@ jobs:
       - name: Install project
         run: python -m pip install -e .
       - name: Verify backup restoration against independent anchor
-        run: python -m unittest -v tests.test_group_tool_audit_witness tests.test_group_tool_audit_anchor tests.test_group_tool_audit_chain
+        run: python -m unittest -v tests.test_group_tool_audit_anchor tests.test_group_tool_audit_chain

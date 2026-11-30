@@ -128,4 +128,3 @@ class ReconciliationOutboxRelay:
             acknowledge(entry["event_id"])
             delivered += 1
         return delivered
-

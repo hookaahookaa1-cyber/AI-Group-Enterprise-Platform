@@ -2,7 +2,7 @@ name: TIA Async Provider Usage Tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, hookaahookaa1-cyber-reconcile-pr-441]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/ai_group_platform/provider_execution.py"

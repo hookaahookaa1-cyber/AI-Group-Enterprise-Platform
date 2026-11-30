@@ -2,7 +2,7 @@ name: TIA Governed Provider Integration Tests
 
 on:
   pull_request:
-    branches: [main, hookaahookaa1-cyber-reconcile-pr-439-replacement]
+    branches: [main, hookaahookaa1-cyber-reconcile-pr-439-replacement, hookaahookaa1-cyber-reconcile-pr-441]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/tia/provider_registry.py"

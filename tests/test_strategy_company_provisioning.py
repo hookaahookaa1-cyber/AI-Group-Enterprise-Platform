@@ -222,23 +222,43 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
 
     def test_owner_authenticated_api_provisions_exact_approved_blueprint(self):
         blueprint = self.blueprint(blueprint_id="CBP-API")
-        request = self.approved_request(
-            request_id="APR-CF-API", blueprint_id=blueprint.blueprint_id,
-        )
         app = create_app(
             foundation_application=self.foundation,
             company_provisioning_service=self.service,
         )
         client = TestClient(app)
         try:
-            self.assertTrue(self.owner_context.session_id)
-            self.assertTrue(self.owner_context.csrf_token)
+            client.cookies.set(SESSION_COOKIE_NAME, self.requester_context.session_id)
+            client.cookies.set(CSRF_COOKIE_NAME, self.requester_context.csrf_token)
+            request_response = client.post(
+                f"/api/v1/company-factory/blueprints/{blueprint.blueprint_id}/provisioning-approval-requests",
+                headers={"x-csrf-token": self.requester_context.csrf_token},
+                json={"request_id": "APR-CF-API"},
+            )
+            self.assertEqual(request_response.status_code, 201, request_response.text)
+            request = request_response.json()
+            self.assertEqual(request["scope_key"], "group:G-1")
+            self.assertEqual(
+                request["evidence_refs"],
+                [f"company-blueprint://{blueprint.blueprint_id}@{blueprint.version}"],
+            )
+            self.foundation.submit_approval_request(
+                request["request_id"], actor_id="EMP-REQUESTER",
+            )
+            self.foundation.review_approval_request(
+                request["request_id"], reviewer_id="EMP-REVIEWER", approved=True,
+                reason="Independent review of the exact blueprint.",
+            )
+            self.foundation.decide_approval_request(
+                request["request_id"], approver_id="OWNER", approved=True,
+                reason="Owner approved planned registry provisioning.",
+            )
             client.cookies.set(SESSION_COOKIE_NAME, self.owner_context.session_id)
             client.cookies.set(CSRF_COOKIE_NAME, self.owner_context.csrf_token)
             response = client.post(
                 f"/api/v1/company-factory/blueprints/{blueprint.blueprint_id}/provision",
                 headers={"x-csrf-token": self.owner_context.csrf_token},
-                json={"approval_request_id": request.request_id},
+                json={"approval_request_id": request["request_id"]},
             )
             self.assertEqual(response.status_code, 201, response.text)
             self.assertEqual(response.json()["status"], "registered_planned")

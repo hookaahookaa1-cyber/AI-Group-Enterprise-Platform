@@ -20,6 +20,7 @@ from .venture_classification import (
 from .venture_intake import VentureIntakeApplicationService
 from .venture_owner_decision import (
     OwnerVentureDecision, SQLiteVentureOwnerDecisionRepository,
+    VentureOwnerDecisionNotFound,
 )
 
 
@@ -305,7 +306,10 @@ class CompanyBlueprintApplicationService:
             VentureClassificationKind.PLATFORM_COMPANY_PROPOSAL,
         }:
             raise CompanyBlueprintError("Only a continuing business or Company proposal can receive a Company Blueprint")
-        decision = self.owner_decision_repository.get_for_report(report_id)
+        try:
+            decision = self.owner_decision_repository.get_for_report(report_id)
+        except VentureOwnerDecisionNotFound as exc:
+            raise CompanyBlueprintError("A matching Owner decision record is required before blueprint creation") from exc
         if (
             decision.report_id != report_id
             or decision.venture_brief_id != brief_id

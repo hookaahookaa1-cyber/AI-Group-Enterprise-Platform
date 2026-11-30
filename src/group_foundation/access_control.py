@@ -17,7 +17,7 @@ from .scoped_access import ScopedAccessMixin
 
 OWNER_RESERVED_ACTIONS = frozenset({
     "finance.commit", "legal.execute", "contract.bind",
-    "subscription.activate", "strategy.restructure", "production.launch",
+    "subscription.activate", "strategy.restructure", "production.launch", "company.registry.create",
 })
 
 

@@ -181,6 +181,21 @@ class SQLiteCompanyReadinessAssessmentRepository:
     def create(self, record: CompanyReadinessAssessmentSet) -> CompanyReadinessAssessmentSet:
         if not isinstance(record, CompanyReadinessAssessmentSet):
             raise TypeError("record must be a CompanyReadinessAssessmentSet")
+        latest = self.get_latest_for_operating_plan(record.operating_plan_id)
+        if latest is None:
+            if record.assessment_version != 1 or record.supersedes_assessment_set_id:
+                raise CompanyReadinessAssessmentConflict(
+                    "The first readiness snapshot for an Operating Plan must be version 1"
+                )
+        elif (
+            record.assessment_version != latest.assessment_version + 1
+            or record.supersedes_assessment_set_id != latest.assessment_set_id
+            or record.blueprint_id != latest.blueprint_id
+            or record.blueprint_version != latest.blueprint_version
+        ):
+            raise CompanyReadinessAssessmentConflict(
+                "A new readiness snapshot must be the next version and supersede the exact latest snapshot for the same Blueprint"
+            )
         try:
             self.connection.execute(
                 "INSERT INTO group_company_readiness_assessments VALUES (?,?,?,?,?,?)",

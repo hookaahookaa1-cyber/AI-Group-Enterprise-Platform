@@ -113,7 +113,7 @@ class CompanyBlueprintAcceptanceTests(unittest.TestCase):
             decision_id="VOD-001", report_id="VER-001", plan_id="VEP-001",
             venture_brief_id="VBI-001", scope=self.scope,
             decision=OwnerVentureDecision.APPROVE_PROCEED,
-            rationale="Owner approved the next design stage.",
+            rationale="Owner approved the next design stage.", classification_id="VCL-001",
             decided_by_principal_id="principal-owner",
             decided_by_employee_id="EMP-OWNER", decided_at="2026-11-30T09:00:00Z",
         )
@@ -230,7 +230,7 @@ class CompanyBlueprintAcceptanceTests(unittest.TestCase):
             decision_id="VOD-002", report_id="VER-001", plan_id="VEP-001",
             venture_brief_id="VBI-001", scope=self.scope,
             decision=OwnerVentureDecision.REQUEST_MORE_INFORMATION,
-            rationale="More evidence required.",
+            rationale="More evidence required.", classification_id="VCL-001",
             decided_by_principal_id="principal-owner",
             decided_by_employee_id="EMP-OWNER", decided_at="2026-11-30T09:00:00Z",
         )
@@ -245,7 +245,7 @@ class CompanyBlueprintAcceptanceTests(unittest.TestCase):
             decision_id="VOD-PILOT", report_id="VER-001", plan_id="VEP-001",
             venture_brief_id="VBI-001", scope=self.scope,
             decision=OwnerVentureDecision.APPROVE_LIMITED_PILOT,
-            rationale="Owner approved a limited pilot.",
+            rationale="Owner approved a limited pilot.", classification_id="VCL-001",
             decided_by_principal_id="principal-owner",
             decided_by_employee_id="EMP-OWNER", decided_at="2026-11-30T09:00:00Z",
         )

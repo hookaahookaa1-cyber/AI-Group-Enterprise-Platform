@@ -1,6 +1,6 @@
 # Enterprise Company Factory — Capability & Lifecycle Specification
 
-**Status:** Owner-approved design direction; detailed implementation and operational acceptance remain future work.  
+**Status:** Owner-approved design direction; first executable classification increment is under implementation review; blueprinting, controlled provisioning, full integration and operational acceptance remain future work.  
 **Decision basis:** DEC-VENTURE-003 and DEC-VENTURE-004.  
 **Primary architecture:** AD-066 — Unified Enterprise New Business Venture Development, Incubation & Commercialization Management Architecture.  
 **Related architecture:** AD-001, AD-002, AD-004, AD-005, AD-009, AD-012, AD-016, AD-017, AD-019, AD-021, AD-022, AD-023, AD-024, AD-026, AD-027, AD-029, AD-030, AD-031, AD-032, AD-033, AD-034, AD-035, AD-038, AD-040, AD-041, AD-045, AD-046, AD-047, AD-048, AD-050, AD-051, AD-052, AD-054, AD-055, AD-056, AD-057, AD-058, AD-059, AD-060, AD-061, AD-064, AD-066, AD-069 and AD-073.  
@@ -148,3 +148,16 @@ Company Blueprint is a reusable template with industry/service-line profiles. Th
 The Factory must decide whether the umbrella and its brands are service lines, business scopes or separately scoped Companies; generate service-line-aware roles, data boundaries, workflows, customer/partner experiences and readiness evidence; route standard catalogue goods separately from custom manufacturing; preserve the outsourced contractor/factory model unless a new business-model decision is approved; and support interactive customer choices with validated alternatives, price/availability and change impact before approval.
 
 The profile is design-only. Domain systems and interfaces are deferred until TIA operational acceptance and explicit Owner authorization for Housing & Property discovery/pilot. No new architecture number is created.
+
+
+## 14. Executable increment 1 — venture classification
+
+The first executable Company Factory increment extends the existing D07 VentureIntakeBrief lifecycle rather than creating a parallel venture registry. It adds an explainable, versioned classification recommendation with four outcomes: Idea, Bounded Project, Continuing Operating Business, and Platform Company Proposal. The proposal is not a Company registry creation or legal-entity decision.
+
+The classifier records its explicit assessment flags, rationale, confidence and confidence basis, submitted source references, assumptions, unknowns, separate-scope reasons, actor, timestamp and version. Submitted source references are explicitly marked as not independently verified. Legal Entity status remains `not_determined` and is handled only by the existing legal evidence system.
+
+The authenticated API uses Foundation-scoped classify/read permissions and audit events. Venture business-evaluation planning is gated on a prior classification and is available only for Continuing Operating Business or Platform Company Proposal recommendations. Ideas and bounded projects are not routed into the continuing-business evaluation plan. Classification itself authorizes no evaluation dispatch, provisioning, spending, legal formation, hiring, external commitment or launch.
+
+Acceptance coverage for this increment: finite project without Company/Legal Entity; continuing business remaining within an existing Company scope; separately scoped Company proposal with explicit reasons; ambiguous idea; versioned classification; Foundation authorization, exact scope and audit; API CSRF/session controls; classification-before-evaluation gate.
+
+This increment does not yet generate a Company Blueprint, provision company-specific structure/workforce/systems/interfaces, verify source evidence, apply independent reviewer/Owner overrides, or prove production persistence/runtime. Those remain subsequent Company Factory increments.

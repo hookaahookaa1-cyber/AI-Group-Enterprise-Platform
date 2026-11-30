@@ -14,6 +14,9 @@ from group_operating_systems.strategy.venture_intake import (
 from group_operating_systems.strategy.venture_evaluation import (
     SQLiteVentureEvaluationPlanRepository, VentureEvaluationApplicationService,
 )
+from group_operating_systems.strategy.venture_classification import (
+    SQLiteVentureClassificationRepository, VentureClassificationApplicationService,
+)
 
 
 class FakeFoundation:
@@ -86,9 +89,22 @@ class VentureEvaluationApiTests(unittest.TestCase):
                 "read": "strategy.venture_evaluation.read",
             },
         )
+        self.classification_audit = Audit()
+        self.classification = VentureClassificationApplicationService(
+            context_verifier=ContextVerifier(), authorizer=Authorizer(),
+            repository=SQLiteVentureClassificationRepository(self.db),
+            intake_service=self.intake, audit_sink=self.classification_audit,
+            transaction_context=lambda: self.db,
+            permission_refs={
+                "classify": "strategy.venture_classification.classify",
+                "read": "strategy.venture_classification.read",
+            },
+            clock=lambda: "2026-11-29T10:30:00Z",
+        )
         self.app = create_app(
             foundation_application=self.foundation,
             venture_intake_service=self.intake,
+            venture_classification_service=self.classification,
             venture_evaluation_service=self.evaluation,
         )
         self.client = TestClient(self.app)
@@ -100,7 +116,7 @@ class VentureEvaluationApiTests(unittest.TestCase):
         self.client.close()
         self.db.close()
 
-    def _ready_brief(self):
+    def _ready_brief(self, *, classify=True, classification_payload=None):
         created = self.client.post(
             "/api/v1/strategy/venture-intakes",
             headers=self.headers,
@@ -126,6 +142,21 @@ class VentureEvaluationApiTests(unittest.TestCase):
             },
         )
         self.assertEqual(ready.status_code, 200, ready.text)
+        if classify:
+            classified = self.client.post(
+                f"/api/v1/strategy/venture-intakes/{brief_id}/classification",
+                headers=self.headers,
+                json=classification_payload or {
+                    "recurring_value_delivery": True,
+                    "repeatable_revenue_model": True,
+                    "assumptions": ["Revenue recurrence is a hypothesis, not a validated fact."],
+                    "unknowns": ["Retention remains unvalidated."],
+                },
+            )
+            self.assertEqual(classified.status_code, 201, classified.text)
+            if classification_payload is None:
+                self.assertEqual(classified.json()["recommendation"], "continuing_operating_business")
+            self.assertFalse(classified.json()["provisioning_authorized"])
         return brief_id
 
     def test_evaluation_routes_require_both_services_and_foundation(self):
@@ -167,6 +198,48 @@ class VentureEvaluationApiTests(unittest.TestCase):
         )
         self.assertEqual(listed.status_code, 200, listed.text)
         self.assertEqual(listed.json()["count"], 1)
+
+    def test_classification_routes_require_csrf_and_return_explainable_recommendation(self):
+        brief_id = self._ready_brief()
+        fetched = self.client.get(
+            f"/api/v1/strategy/venture-intakes/{brief_id}/classification",
+        )
+        self.assertEqual(fetched.status_code, 200, fetched.text)
+        self.assertEqual(fetched.json()["version"], 1)
+        denied = self.client.post(
+            f"/api/v1/strategy/venture-intakes/{brief_id}/classification",
+            json={"finite_objective": True},
+        )
+        self.assertEqual(denied.status_code, 403)
+
+    def test_bounded_project_is_not_routed_into_continuing_business_evaluation(self):
+        brief_id = self._ready_brief(
+            classification_payload={
+                "finite_objective": True,
+                "defined_deliverables": True,
+                "closure_or_handoff_criteria": True,
+            },
+        )
+        response = self.client.post(
+            f"/api/v1/strategy/venture-intakes/{brief_id}/evaluation-plans",
+            headers=self.headers,
+            json={"venture_kind": "Finite internal migration", "tags": []},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"],
+            "venture_classification_not_eligible_for_business_evaluation",
+        )
+
+    def test_evaluation_requires_classification_first(self):
+        brief_id = self._ready_brief(classify=False)
+        response = self.client.post(
+            f"/api/v1/strategy/venture-intakes/{brief_id}/evaluation-plans",
+            headers=self.headers,
+            json={"venture_kind": "Digital B2B service", "tags": []},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"], "venture_intake_not_classified")
 
     def test_non_ready_intake_cannot_start_evaluation(self):
         created = self.client.post(
@@ -239,6 +312,7 @@ class VentureReportApiTests(VentureEvaluationApiTests):
         self.app = create_app(
             foundation_application=self.foundation,
             venture_intake_service=self.intake,
+            venture_classification_service=self.classification,
             venture_evaluation_service=self.evaluation,
             venture_evaluation_report_service=self.report_service,
         )
@@ -370,6 +444,7 @@ class OwnerDecisionApiTests(VentureReportApiTests):
         self.app = create_app(
             foundation_application=self.foundation,
             venture_intake_service=self.intake,
+            venture_classification_service=self.classification,
             venture_evaluation_service=self.evaluation,
             venture_evaluation_report_service=self.report_service,
             venture_owner_decision_service=self.owner_decision_service,

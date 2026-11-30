@@ -1869,3 +1869,13 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - Added user-defined sensitivity cases for price, volume, variable cost and fixed cost. Assumptions and evidence references are preserved; missing evidence is flagged.
 - GitHub Actions run [46209952335](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46209952335): **417 tests passed, 0 failures, 0 errors, 0 skipped** across 68 D01–D09/shared modules, including the new D06 model tests.
 - Pure reference calculation only. No persistence, Foundation authorization, market/FX source, tax calculation, financing, discount rate, payments, or D07 BusinessCase linkage. It does not approve an investment or replace qualified Finance review. Phase 6/TIA gates unchanged.
+
+
+## Company Factory — executable classification increment (under review)
+
+- Added a first implementation increment on top of the existing D07 VentureIntakeBrief and VentureEvaluation services; no parallel venture system or new department is introduced.
+- Adds explicit rule-based classification recommendations: Idea, Bounded Project, Continuing Operating Business, and Platform Company Proposal. The assessment captures finite/recurring delivery, deliverables/closure, ongoing support, repeatable revenue, separate management, data/permission isolation, distinct risk/regulatory scope and separate budget/KPI needs.
+- Classification records are scoped, Foundation-authorized, audited and versioned. Confidence rationale, submitted source references, assumptions, unknowns and separate-scope reasons are persisted. Submitted source references remain explicitly unverified; Legal Entity status remains separate and not determined.
+- API routes expose classify/read operations. Continuing-business evaluation requires a prior classification and rejects Idea/Bounded Project recommendations from the business-evaluation route.
+- New acceptance coverage: `tests/test_strategy_venture_classification.py` and extended `tests/test_api_venture_evaluation.py`.
+- This is not Company Factory completion: Company Blueprint generation, independent review/Owner override, approval-gated registry provisioning, workforce/permission packages, company systems/interfaces and operational acceptance remain outstanding.

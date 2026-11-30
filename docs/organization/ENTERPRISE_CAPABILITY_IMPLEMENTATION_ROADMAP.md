@@ -190,3 +190,10 @@ The Housing & Property fit/gap profile is part of the Company Factory design bas
 The Company Factory must classify whether the umbrella and its brands are service lines, business scopes or separate Companies; it must not create four Companies automatically. Standard catalogue goods remain distinct from custom manufacturing. No owned factory, inventory, contractor workforce, importing or materials trading is assumed. Client selections must expose valid alternatives and price/availability/impact before approval. Property mandates, commissions, vendor disclosures, IP and customer/property data require evidence and appropriate review.
 
 Sequence: specification now; discovery/business case only after TIA acceptance and explicit Owner go-ahead; then a bounded pilot; expand only after service-line-specific readiness evidence. This does not block TIA Phase 6 or Day-One.
+
+
+## 9. Company Factory executable delivery status
+
+The first code increment is the D07 venture classification capability: explainable, versioned outcomes; exact-scope Foundation authorization and audit; and a hard API gate requiring classification before continuing-business evaluation planning. It distinguishes finite projects from ongoing businesses and Company proposals, and keeps Legal Entity status separate. This is a reference implementation increment, not operational acceptance.
+
+Next increments remain: independent review/Owner decision linkage; evidence-backed Company Blueprint generation and versioning; approval-gated use of existing Company/Business registries; company-specific operating model, agent/workforce and permission package; domain systems/workflows; fit-for-purpose interfaces; four-dimensional readiness; and end-to-end acceptance. Do not provision from a recommendation alone.

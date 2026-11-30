@@ -1,0 +1,65 @@
+name: TIA Foundation Overrun Approval Tests
+
+on:
+  pull_request:
+    branches:
+      - hookaahookaa1-cyber-reconcile-pr-442
+      - hookaahookaa1-cyber-provider-overrun-layer-445
+    paths:
+      - "src/group_foundation/**"
+      - "src/ai_group_platform/usage.py"
+      - "src/tia/agents/foundation_authorizer.py"
+      - "src/tia/agents/runtime.py"
+      - "src/tia/agents/usage_overrun.py"
+      - "src/tia/agents/sqlite_usage_overrun.py"
+      - "src/tia/agents/sqlite_reconciliation.py"
+      - "tests/test_usage_approval.py"
+      - "tests/test_foundation_usage_overrun_approval.py"
+      - "tests/test_foundation_usage_overrun_workflow.py"
+      - "tests/test_tia_overrun_foundation_authorizer.py"
+      - "tests/test_tia_usage_overrun.py"
+      - "tests/test_tia_reconciliation.py"
+      - "tests/test_tia_sqlite_reconciliation.py"
+      - "tests/test_tia_reconciliation_outbox.py"
+      - "tests/test_tia_governed_provider_integration.py"
+      - "tests/test_provider_execution.py"
+      - "tests/test_tia_tool_broker.py"
+      - "tests/test_platform_probes.py"
+  push:
+    branches:
+      - hookaahookaa1-cyber-provider-overrun-layer-445
+    paths:
+      - "src/group_foundation/**"
+      - "src/ai_group_platform/usage.py"
+      - "src/tia/agents/foundation_authorizer.py"
+      - "src/tia/agents/runtime.py"
+      - "src/tia/agents/usage_overrun.py"
+      - "src/tia/agents/sqlite_usage_overrun.py"
+      - "src/tia/agents/sqlite_reconciliation.py"
+      - "tests/test_usage_approval.py"
+      - "tests/test_foundation_usage_overrun_approval.py"
+      - "tests/test_foundation_usage_overrun_workflow.py"
+      - "tests/test_tia_overrun_foundation_authorizer.py"
+      - "tests/test_tia_usage_overrun.py"
+      - "tests/test_tia_reconciliation.py"
+      - "tests/test_tia_sqlite_reconciliation.py"
+      - "tests/test_tia_reconciliation_outbox.py"
+      - "tests/test_tia_governed_provider_integration.py"
+      - "tests/test_provider_execution.py"
+      - "tests/test_tia_tool_broker.py"
+      - "tests/test_platform_probes.py"
+
+jobs:
+  overrun-approval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: python -m pip install "pytest>=8,<9"
+      - name: Run Foundation and TIA overrun approval tests
+        env:
+          PYTHONPATH: src:tests
+        run: python -m pytest -v tests/test_usage_approval.py tests/test_foundation_usage_overrun_approval.py tests/test_foundation_usage_overrun_workflow.py tests/test_tia_overrun_foundation_authorizer.py tests/test_tia_usage_overrun.py tests/test_provider_execution.py tests/test_tia_reconciliation.py tests/test_tia_sqlite_reconciliation.py tests/test_tia_reconciliation_outbox.py tests/test_tia_governed_provider_integration.py tests/test_tia_tool_broker.py tests/test_platform_probes.py

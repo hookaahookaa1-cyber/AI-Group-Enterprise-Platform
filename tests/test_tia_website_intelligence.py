@@ -8,8 +8,10 @@ from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.evidence import EvidencePolarity, SQLiteTIAEvidenceRepository
 from tia.website_intelligence import (
     ExtractedWebsiteFact,
+    WebsiteInspectionContent,
     WebsiteInspectionError,
     WebsiteInspectionResult,
+    PinnedWebsiteHTTPFetcher,
     WebsiteInspectionService,
 )
 
@@ -17,11 +19,24 @@ from tia.website_intelligence import (
 class FakeWebsiteAdapter:
     def __init__(self, result):
         self.result = result
+        self.document = None
+
+    def inspect_document(self, document):
+        self.document = document
+        return WebsiteInspectionContent(
+            page_title=self.result.page_title,
+            inspected_at=self.result.inspected_at,
+            facts=self.result.facts,
+        )
+
+
+class URLFetchingAdapter:
+    def __init__(self):
         self.requested_url = None
 
     def inspect(self, url):
         self.requested_url = url
-        return self.result
+        return inspection_result()
 
 
 def counterparty(**overrides):
@@ -67,7 +82,11 @@ class WebsiteInspectionTests(unittest.TestCase):
     def setUp(self):
         self.connection = sqlite3.connect(":memory:")
         self.repository = SQLiteTIAEvidenceRepository(self.connection)
-        self.service = WebsiteInspectionService(self.repository)
+        self.fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: ("93.184.216.34",))
+        self.fetcher._request_once = lambda url, ip, *, deadline: (
+            200, {"content-type": "text/html"}, b"<html>safe</html>",
+        )
+        self.service = WebsiteInspectionService(self.repository, fetcher=self.fetcher)
 
     def tearDown(self):
         self.connection.close()
@@ -75,26 +94,36 @@ class WebsiteInspectionTests(unittest.TestCase):
     def test_inspection_results_are_persisted_as_source_evidence(self):
         adapter = FakeWebsiteAdapter(inspection_result())
         records = self.service.inspect(counterparty(), adapter)
-        self.assertEqual(adapter.requested_url, "https://example.org")
+        self.assertEqual(adapter.document.body, b"<html>safe</html>")
+        self.assertFalse(hasattr(adapter.document, "requested_url"))
         self.assertEqual(len(records), 2)
-        self.assertEqual(records[0].source_url, "https://example.org/about")
+        self.assertEqual(records[0].source_url, "https://example.org/")
         self.assertEqual(records[0].source_name, "About Pacific Marine Oils")
         self.assertEqual(
             self.repository.get_evidence(records[0].evidence_id, business_id="BUS-TIA"),
             records[0],
         )
 
-    def test_inspection_result_must_match_requested_url(self):
+    def test_adapter_cannot_supply_or_override_source_urls(self):
         adapter = FakeWebsiteAdapter(
             inspection_result(requested_url="https://different.example.org")
         )
-        with self.assertRaises(WebsiteInspectionError):
-            self.service.inspect(counterparty(), adapter)
+        records = self.service.inspect(counterparty(), adapter)
+        self.assertEqual(records[0].source_url, "https://example.org/")
 
     def test_counterparty_without_website_is_not_inspected(self):
         adapter = FakeWebsiteAdapter(inspection_result())
         with self.assertRaises(WebsiteInspectionError):
             self.service.inspect(counterparty(website_url=None), adapter)
+        self.assertIsNone(adapter.document)
+
+    def test_legacy_url_adapter_is_rejected_before_fetch_or_invocation(self):
+        adapter = URLFetchingAdapter()
+        fetch_calls = []
+        self.fetcher.fetch = lambda url: fetch_calls.append(url)
+        with self.assertRaisesRegex(WebsiteInspectionError, "URL-fetching adapters are unsupported"):
+            self.service.inspect(counterparty(), adapter)
+        self.assertEqual(fetch_calls, [])
         self.assertIsNone(adapter.requested_url)
 
     def test_inspection_does_not_auto_classify_claims_as_verified(self):

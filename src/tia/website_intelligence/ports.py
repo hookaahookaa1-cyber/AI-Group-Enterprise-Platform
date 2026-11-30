@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from .models import WebsiteInspectionResult
+from .models import WebsiteInspectionContent, WebsitePageDocument
 
 
 class WebsiteInspectionAdapter(Protocol):
-    """An approved adapter for public website inspection.
+    """A parser adapter that never receives a destination URL.
 
-    Implementations must respect site terms and access controls, enforce
-    redirect/SSRF protections (including private, loopback and link-local
-    destinations), apply bounded time/size limits, and never bypass CAPTCHA,
-    authentication or technical restrictions.
+    Network access is performed by the pinned website fetcher. External
+    browser adapters are unsupported; adapters receive only bounded HTML.
     """
 
-    def inspect(self, url: str) -> WebsiteInspectionResult:
-        """Return structured facts with source URL and inspection timestamp."""
+    def inspect_document(
+        self, document: WebsitePageDocument, *, idempotency_key: str | None = None,
+    ) -> WebsiteInspectionContent:
+        """Return structured facts from fetched HTML without fetching URLs."""
         ...

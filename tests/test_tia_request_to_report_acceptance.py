@@ -34,7 +34,8 @@ from tia.verification import (
     CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome,
 )
 from tia.website_intelligence import (
-    ExtractedWebsiteFact, WebsiteInspectionResult, WebsiteInspectionService,
+    ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher, WebsiteInspectionContent,
+    WebsiteInspectionService,
 )
 
 
@@ -62,10 +63,9 @@ class FakeDiscoveryAdapter:
 
 
 class FakeWebsiteAdapter:
-    def inspect(self, url):
-        return WebsiteInspectionResult(
-            requested_url=url,
-            final_url="https://supplier.example/about",
+    def inspect_document(self, document):
+        self.document = document
+        return WebsiteInspectionContent(
             page_title="Pacific Marine Oils — Company",
             inspected_at="2026-11-27T13:10:00Z",
             facts=(
@@ -161,13 +161,21 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
             rfqs=self.rfqs,
             reports=self.reports,
         )
+        website_fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: ("93.184.216.34",),
+        )
+        website_fetcher._request_once = lambda url, ip, *, deadline: (
+            200, {"content-type": "text/html"}, b"<html>supplier</html>",
+        )
         self.app = TIAApplication(
             foundation,
             trade_requests=self.requests,
             discovery=DiscoveryIngestionService(self.discovery),
             counterparties=self.counterparties,
             evidence=self.evidence,
-            website_inspection=WebsiteInspectionService(self.evidence),
+            website_inspection=WebsiteInspectionService(
+                self.evidence, fetcher=website_fetcher,
+            ),
             verification=CounterpartyVerificationService(self.evidence, self.verifications),
             rfqs=self.rfqs,
             offer_intake=OfferIntakeService(

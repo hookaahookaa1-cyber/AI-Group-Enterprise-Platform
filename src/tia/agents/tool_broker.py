@@ -11,6 +11,10 @@ from typing import Mapping, Protocol
 from group_foundation.models import Scope
 from group_foundation.secrets import SecretMaterial
 
+from .invocation_ledger import (
+    ToolIdempotencyConflict, ToolInvocationLedger, ToolReconciliationRequired,
+)
+
 from .execution import AgentExecutionContext
 
 
@@ -84,6 +88,8 @@ class ToolAdapter(Protocol):
         scope: Scope,
         correlation_id: str,
         idempotency_key: str,
+        actor_id: str,
+        task_id: str,
     ) -> ToolCallResult:
         """Invoke one tool operation within the supplied exact Business scope."""
         ...
@@ -98,6 +104,8 @@ class SecretAwareToolAdapter(Protocol):
         scope: Scope,
         correlation_id: str,
         idempotency_key: str,
+        actor_id: str,
+        task_id: str,
     ) -> ToolCallResult:
         """Use JIT material inside a trusted adapter; never return or persist it."""
         ...
@@ -135,6 +143,7 @@ class ToolAuditSink(Protocol):
     async def record_attempt(
         self,
         *,
+        actor_id: str,
         task_id: str,
         correlation_id: str,
         scope: Scope,
@@ -176,9 +185,14 @@ class ToolBroker:
         approval_verifier: ToolApprovalVerifier | None = None,
         audit_sink: ToolAuditSink | None = None,
         secret_gateway: TIASecretGateway | None = None,
+        invocation_ledger: ToolInvocationLedger | None = None,
     ) -> None:
         if capability_authorizer is None:
             raise ValueError("A per-call Foundation capability authorizer is required")
+        if invocation_ledger is None:
+            raise ValueError("A durable TIA tool invocation ledger is required")
+        if audit_sink is None:
+            raise ValueError("A payload-free audit sink is required for every tool invocation")
         if set(adapters) - set(registry._specs):
             raise ValueError("An adapter cannot be registered without a ToolSpec")
         self.registry = registry
@@ -187,6 +201,7 @@ class ToolBroker:
         self.approval_verifier = approval_verifier
         self.audit_sink = audit_sink
         self.secret_gateway = secret_gateway
+        self.invocation_ledger = invocation_ledger
         for registered_tool_id, registered_spec in registry._specs.items():
             if registered_spec.secret_alias is not None:
                 registered_adapter = self.adapters.get(registered_tool_id)
@@ -218,6 +233,8 @@ class ToolBroker:
         payload_digest = hashlib.sha256(
             json.dumps(safe_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         ).hexdigest()
+        # Bind replay identity to the complete registered tool contract, not just its display ID.
+        tool_ref = f"{spec.tool_id}|{spec.input_contract}|{spec.output_contract}"
 
         if spec.effect == ToolEffect.EXTERNAL_SIDE_EFFECT:
             if not spec.requires_human_approval or not approval_ref or self.approval_verifier is None:
@@ -238,26 +255,52 @@ class ToolBroker:
         if adapter is None:
             raise ToolBrokerError("No adapter is configured for this tool")
 
-        # Re-check Foundation immediately before the adapter can perform an effect.
+        # Re-check Foundation before both cached replay and any adapter invocation.
         try:
             await self.capability_authorizer.authorize_tool(context, spec.capability)
         except Exception as exc:
             raise ToolAccessDenied("Foundation denied this tool capability at call time") from exc
 
-        if spec.effect != ToolEffect.READ_ONLY:
-            if self.audit_sink is None:
-                raise ToolBrokerError("Write-capable tools require an audit sink")
-            await self.audit_sink.record_attempt(
+        try:
+            cached = self.invocation_ledger.claim(
                 task_id=context.task.task_id,
-                correlation_id=context.task.correlation_id,
                 scope=context.task.scope,
-                tool_id=tool_id,
+                tool_ref=tool_ref,
                 idempotency_key=idempotency_key,
-                approval_ref=approval_ref,
                 payload_digest=payload_digest,
-                outcome="started",
+                allow_completed_replay=(spec.effect == ToolEffect.READ_ONLY),
             )
+        except (ToolIdempotencyConflict, ToolReconciliationRequired):
+            raise
+        except Exception as exc:
+            raise ToolBrokerError("Tool invocation ledger is unavailable; adapter was not called") from exc
 
+        audit_event = dict(
+            actor_id=context.role.role_id,
+            task_id=context.task.task_id,
+            correlation_id=context.task.correlation_id,
+            scope=context.task.scope,
+            tool_id=tool_id,
+            idempotency_key=idempotency_key,
+            approval_ref=approval_ref,
+            payload_digest=payload_digest,
+        )
+        if cached is not None:
+            try:
+                await self.audit_sink.record_attempt(**audit_event, outcome="idempotent_replay")
+            except Exception as exc:
+                raise ToolBrokerError("Cached read result exists but replay audit failed") from exc
+            return cached
+
+        try:
+            await self.audit_sink.record_attempt(**audit_event, outcome="started")
+        except Exception:
+            self.invocation_ledger.release_unstarted(
+                task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
+            )
+            raise
+
+        secret_bytes = None
         try:
             if spec.secret_alias is not None:
                 # The alias is fixed in trusted ToolSpec registration, not payload.
@@ -270,17 +313,20 @@ class ToolBroker:
                         scope=context.task.scope,
                         correlation_id=context.task.correlation_id,
                         idempotency_key=idempotency_key,
+                        actor_id=context.role.role_id,
+                        task_id=context.task.task_id,
                     )
                 finally:
                     # Python bytes cannot be reliably zeroized.
                     material = None
             else:
-                secret_bytes = None
                 result = await adapter.invoke(
                     safe_payload,
                     scope=context.task.scope,
                     correlation_id=context.task.correlation_id,
                     idempotency_key=idempotency_key,
+                    actor_id=context.role.role_id,
+                    task_id=context.task.task_id,
                 )
             if not isinstance(result, ToolCallResult):
                 raise ToolBrokerError("Tool adapter returned an invalid result record")
@@ -295,34 +341,46 @@ class ToolBroker:
                 secret_bytes = None
             if result.tool_id != spec.tool_id or result.output_contract != spec.output_contract:
                 raise ToolBrokerError("Tool adapter result does not match the declared output contract")
-        except Exception:
-            if spec.effect != ToolEffect.READ_ONLY and self.audit_sink is not None:
-                await self.audit_sink.record_attempt(
-                    task_id=context.task.task_id,
-                    correlation_id=context.task.correlation_id,
-                    scope=context.task.scope,
-                    tool_id=tool_id,
-                    idempotency_key=idempotency_key,
-                    approval_ref=approval_ref,
-                    payload_digest=payload_digest,
-                    outcome="outcome_unknown",
-                )
+            self.invocation_ledger.complete(
+                task_id=context.task.task_id, tool_ref=tool_ref,
+                idempotency_key=idempotency_key, result=result,
+            )
+        except Exception as invocation_error:
+            # Once an adapter was entered, even a read-only request may have
+            # incurred provider usage or an ambiguous remote outcome. Never
+            # release its claim for automatic replay.
+            self.invocation_ledger.mark_unknown(
+                task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
+            )
+            # Provider adapters may register a trusted post-transition hook.
+            # It runs only after the invocation ledger is durably outcome_unknown;
+            # task payloads never supply provider, policy or reservation metadata.
+            register_unknown = getattr(adapter, "record_reconciliation_case", None)
+            if callable(register_unknown):
+                try:
+                    await register_unknown(
+                        context=context, tool_ref=tool_ref,
+                        idempotency_key=idempotency_key,
+                        payload_digest=payload_digest, error=invocation_error,
+                    )
+                except Exception as reconciliation_error:
+                    raise ToolBrokerError(
+                        "Provider outcome is unknown and automatic reconciliation-case creation failed; "
+                        "the invocation remains non-replayable and requires operator review"
+                    ) from reconciliation_error
+            outcome = "outcome_unknown"
+            try:
+                await self.audit_sink.record_attempt(**audit_event, outcome=outcome)
+            except Exception as audit_exc:
+                raise ToolBrokerError(
+                    "Tool invocation failed and its audit record also failed; operator review is required"
+                ) from audit_exc
             raise
 
-        if spec.effect != ToolEffect.READ_ONLY and self.audit_sink is not None:
-            try:
-                await self.audit_sink.record_attempt(
-                    task_id=context.task.task_id,
-                    correlation_id=context.task.correlation_id,
-                    scope=context.task.scope,
-                    tool_id=tool_id,
-                    idempotency_key=idempotency_key,
-                    approval_ref=approval_ref,
-                    payload_digest=payload_digest,
-                    outcome="completed",
-                )
-            except Exception as exc:
-                raise ToolBrokerError(
-                    "Tool effect may have completed but its final audit record failed; reconciliation is required"
-                ) from exc
+        try:
+            await self.audit_sink.record_attempt(**audit_event, outcome="completed")
+        except Exception as exc:
+            raise ToolBrokerError(
+                "Tool result was committed but its final audit record failed; reconciliation is required"
+            ) from exc
         return result

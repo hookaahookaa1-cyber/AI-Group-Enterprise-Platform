@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 import sqlite3
-from typing import Callable
+from typing import Callable, Mapping
 
 
 class UsageControlError(RuntimeError):
@@ -169,6 +169,10 @@ class SQLiteProviderUsageGuard:
     ) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
+        verifier_repository = getattr(approval_verifier, "_repository", None)
+        verifier_connection = getattr(verifier_repository, "connection", None)
+        if verifier_connection is not None and verifier_connection is not connection:
+            raise ValueError("Foundation approval verifier must use the exact usage connection")
         self._connection = connection
         self._approval_verifier = approval_verifier
         self._connection.row_factory = sqlite3.Row
@@ -214,6 +218,33 @@ class SQLiteProviderUsageGuard:
             """
             CREATE INDEX IF NOT EXISTS idx_provider_usage_policy_status
             ON provider_usage_reservations(policy_id, status)
+            """
+        )
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS provider_usage_audit_outbox (
+                event_id TEXT PRIMARY KEY,
+                reservation_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT NOT NULL,
+                business_id TEXT NOT NULL,
+                actor_id TEXT NOT NULL,
+                task_id TEXT NOT NULL,
+                correlation_id TEXT NOT NULL,
+                provider_id TEXT NOT NULL,
+                service_id TEXT NOT NULL,
+                tool_id TEXT NOT NULL,
+                idempotency_key TEXT NOT NULL,
+                payload_digest TEXT NOT NULL,
+                provider_request_id TEXT NOT NULL,
+                provider_receipt_ref TEXT NOT NULL,
+                actual_units INTEGER NOT NULL,
+                actual_cost TEXT NOT NULL,
+                currency TEXT NOT NULL,
+                outcome TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                delivered_at TEXT
+            )
             """
         )
 
@@ -394,6 +425,7 @@ class SQLiteProviderUsageGuard:
     def settle(
         self, reservation_id: str, *, business_id: str, actual_units: int,
         actual_cost: Decimal, settled_at: datetime,
+        audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation:
         if isinstance(actual_units, bool) or not isinstance(actual_units, int) or actual_units < 0:
             raise ValueError("actual_units must be a non-negative integer")
@@ -423,6 +455,53 @@ class SQLiteProviderUsageGuard:
                 )
                 self._connection.commit()
                 raise UsageSettlementExceeded(reservation_id)
+            if audit_event is not None:
+                required = (
+                    "event_id", "group_id", "company_id", "business_id", "actor_id",
+                    "task_id", "correlation_id", "provider_id", "service_id", "tool_id",
+                    "idempotency_key", "payload_digest", "provider_request_id",
+                    "provider_receipt_ref", "currency", "outcome",
+                )
+                missing = tuple(
+                    key for key in required
+                    if not isinstance(audit_event.get(key), str) or not audit_event[key].strip()
+                )
+                if missing:
+                    raise ValueError(
+                        "settlement audit event is missing required immutable metadata: "
+                        + ", ".join(missing)
+                    )
+                if (
+                    audit_event["business_id"] != business_id
+                    or audit_event["idempotency_key"] != item.idempotency_key
+                    or audit_event["currency"] != item.currency
+                    or audit_event["provider_id"] == ""
+                ):
+                    raise UsageControlError("settlement audit event does not match the reserved attempt")
+                if isinstance(actual_units, bool) or not isinstance(actual_units, int):
+                    raise ValueError("settlement audit units must be an integer")
+                if audit_event["event_id"] != f"provider-usage-settled:{reservation_id}":
+                    raise UsageControlError("settlement audit event ID must bind to the reservation")
+                self._connection.execute(
+                    """
+                    INSERT INTO provider_usage_audit_outbox
+                    (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,
+                     correlation_id,provider_id,service_id,tool_id,idempotency_key,payload_digest,
+                     provider_request_id,provider_receipt_ref,actual_units,actual_cost,currency,
+                     outcome,created_at)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    """,
+                    (
+                        audit_event["event_id"], reservation_id, audit_event["group_id"],
+                        audit_event["company_id"], business_id, audit_event["actor_id"],
+                        audit_event["task_id"], audit_event["correlation_id"],
+                        audit_event["provider_id"], audit_event["service_id"],
+                        audit_event["tool_id"], audit_event["idempotency_key"],
+                        audit_event["payload_digest"], audit_event["provider_request_id"],
+                        audit_event["provider_receipt_ref"], actual_units, str(cost),
+                        item.currency, audit_event["outcome"], instant.isoformat(),
+                    ),
+                )
             self._connection.execute(
                 """
                 UPDATE provider_usage_reservations
@@ -480,6 +559,29 @@ class SQLiteProviderUsageGuard:
         if row is None:
             raise UsageReservationNotFound(reservation_id)
         return self._reservation(row)
+
+
+    def pending_provider_usage_audit_outbox(self, *, limit: int = 100) -> tuple[dict[str, str], ...]:
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        rows = self._connection.execute(
+            """SELECT * FROM provider_usage_audit_outbox
+               WHERE delivered_at IS NULL ORDER BY created_at,event_id LIMIT ?""",
+            (limit,),
+        ).fetchall()
+        return tuple(dict(row) for row in rows)
+
+    def acknowledge_provider_usage_audit_outbox(
+        self, event_id: str, *, delivered_at: datetime | None = None,
+    ) -> None:
+        instant = _aware(delivered_at or datetime.now(timezone.utc), "delivered_at")
+        cursor = self._connection.execute(
+            """UPDATE provider_usage_audit_outbox SET delivered_at=?
+               WHERE event_id=? AND delivered_at IS NULL""",
+            (instant.isoformat(), event_id),
+        )
+        if cursor.rowcount not in (0, 1):
+            raise UsageControlError("provider usage audit outbox acknowledgement was not unique")
 
     def snapshot(self, policy_id: str, *, business_id: str) -> UsageSnapshot:
         policy = self.get_policy(policy_id, business_id=business_id)

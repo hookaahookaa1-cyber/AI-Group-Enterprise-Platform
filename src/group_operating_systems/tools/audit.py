@@ -133,6 +133,24 @@ class SQLiteGroupToolAuditSink:
                 event_hash TEXT NOT NULL DEFAULT ''
             )
         """)
+        self.connection.execute("""
+            CREATE TABLE IF NOT EXISTS group_tool_audit_outbox (
+                event_id TEXT PRIMARY KEY,
+                stream_id TEXT NOT NULL,
+                sequence INTEGER NOT NULL,
+                event_hash TEXT NOT NULL,
+                event_json TEXT NOT NULL,
+                state TEXT NOT NULL CHECK(state IN (
+                    'PENDING_WITNESS', 'WITNESSED', 'LOCAL_COMMITTED', 'COMPLETED'
+                )),
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        self.connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_group_tool_audit_outbox_pending "
+            "ON group_tool_audit_outbox(stream_id, state, sequence)"
+        )
         self.connection.execute(
             "CREATE INDEX IF NOT EXISTS idx_group_tool_audit_task_time "
             "ON group_tool_audit_events(task_id, occurred_at, event_id)"
@@ -242,6 +260,90 @@ class SQLiteGroupToolAuditSink:
             occurred_at=occurred_text, previous_hash=previous_hash, event_hash=event_hash,
         )
 
+    @staticmethod
+    def _serialize_prepared_event(event: PreparedGroupToolAuditEvent) -> str:
+        return json.dumps({
+            "sequence": event.sequence, "event_id": event.event_id,
+            "principal_id": event.principal_id, "employee_id": event.employee_id,
+            "task_id": event.task_id, "correlation_id": event.correlation_id,
+            "group_id": event.group_id, "company_id": event.company_id,
+            "business_id": event.business_id, "tool_ref": event.tool_ref,
+            "idempotency_key": event.idempotency_key,
+            "payload_digest": event.payload_digest, "outcome": event.outcome,
+            "approval_ref": event.approval_ref, "occurred_at": event.occurred_at,
+            "previous_hash": event.previous_hash, "event_hash": event.event_hash,
+            "schema_version": event.schema_version, "stream_id": event.stream_id,
+        }, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+    @staticmethod
+    def _deserialize_prepared_event(raw: str) -> PreparedGroupToolAuditEvent:
+        item = json.loads(raw)
+        return PreparedGroupToolAuditEvent(**item)
+
+    def stage_prepared_event(self, event: PreparedGroupToolAuditEvent) -> None:
+        """Durably stage the exact metadata event before contacting the witness."""
+        if not isinstance(event, PreparedGroupToolAuditEvent):
+            raise TypeError("event must be a PreparedGroupToolAuditEvent")
+        encoded = self._serialize_prepared_event(event)
+        now = self.clock()
+        if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+            raise ValueError("audit clock must return a timezone-aware datetime")
+        timestamp = now.astimezone(timezone.utc).isoformat(timespec="microseconds")
+        with self.connection:
+            row = self.connection.execute(
+                "SELECT event_json, stream_id, sequence, event_hash "
+                "FROM group_tool_audit_outbox WHERE event_id=?", (event.event_id,),
+            ).fetchone()
+            if row is not None:
+                if row != (encoded, event.stream_id, event.sequence, event.event_hash):
+                    raise AuditIntegrityError("outbox event ID is already bound to another event")
+                return
+            self.connection.execute(
+                """INSERT INTO group_tool_audit_outbox
+                   (event_id, stream_id, sequence, event_hash, event_json, state, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, 'PENDING_WITNESS', ?, ?)""",
+                (event.event_id, event.stream_id, event.sequence, event.event_hash,
+                 encoded, timestamp, timestamp),
+            )
+
+    def list_outbox_events(
+        self, stream_id: str, *, include_completed: bool = False,
+    ) -> tuple[tuple[PreparedGroupToolAuditEvent, str], ...]:
+        states = ("PENDING_WITNESS", "WITNESSED", "LOCAL_COMMITTED", "COMPLETED")
+        query = (
+            "SELECT event_json, state FROM group_tool_audit_outbox WHERE stream_id=? "
+        )
+        if not include_completed:
+            query += "AND state <> 'COMPLETED' "
+        query += "ORDER BY sequence, event_id"
+        rows = self.connection.execute(query, (stream_id,)).fetchall()
+        return tuple((self._deserialize_prepared_event(row[0]), row[1]) for row in rows)
+
+    def set_outbox_state(
+        self, event_id: str, *, expected_state: str, new_state: str,
+    ) -> None:
+        allowed = {
+            "PENDING_WITNESS": {"WITNESSED"},
+            "WITNESSED": {"LOCAL_COMMITTED"},
+            "LOCAL_COMMITTED": {"COMPLETED"},
+            "COMPLETED": set(),
+        }
+        if new_state not in allowed.get(expected_state, set()):
+            raise ValueError("invalid audit outbox state transition")
+        now = self.clock().astimezone(timezone.utc).isoformat(timespec="microseconds")
+        with self.connection:
+            cursor = self.connection.execute(
+                """UPDATE group_tool_audit_outbox SET state=?, updated_at=?
+                   WHERE event_id=? AND state=?""",
+                (new_state, now, event_id, expected_state),
+            )
+            if cursor.rowcount != 1:
+                row = self.connection.execute(
+                    "SELECT state FROM group_tool_audit_outbox WHERE event_id=?", (event_id,),
+                ).fetchone()
+                if row is None or row[0] != new_state:
+                    raise AuditIntegrityError("audit outbox compare-and-set transition failed")
+
     def append_prepared(self, event: PreparedGroupToolAuditEvent) -> None:
         """Commit exactly the prepared envelope if its expected stream head is current."""
         if not isinstance(event, PreparedGroupToolAuditEvent):
@@ -264,6 +366,19 @@ class SQLiteGroupToolAuditSink:
                     payload_digest, outcome, approval_ref, occurred_at, prev_hash, event_hash
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (*event.fields, event.previous_hash, event.event_hash))
+            # If this event was staged, advance its outbox state in the SAME transaction.
+            outbox = self.connection.execute(
+                "SELECT state FROM group_tool_audit_outbox WHERE event_id=?",
+                (event.event_id,),
+            ).fetchone()
+            if outbox is not None:
+                if outbox[0] not in {"WITNESSED", "LOCAL_COMMITTED"}:
+                    raise AuditIntegrityError("outbox event must be witnessed before local append")
+                now = self.clock().astimezone(timezone.utc).isoformat(timespec="microseconds")
+                self.connection.execute(
+                    """UPDATE group_tool_audit_outbox SET state='LOCAL_COMMITTED', updated_at=?
+                       WHERE event_id=?""", (now, event.event_id),
+                )
             self.connection.commit()
         except Exception:
             self.connection.rollback()

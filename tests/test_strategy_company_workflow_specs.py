@@ -1,6 +1,7 @@
 """Tests for company workflow specifications and approval/evidence gates."""
 import sqlite3
 import unittest
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from group_operating_systems.strategy.company_operating_plan import CompanyOperatingPlan, CompanyReadiness
@@ -109,11 +110,8 @@ class CompanyWorkflowSpecTests(unittest.TestCase):
             )
             repo.create(record)
             self.assertEqual(repo.get("CWS-DB"), record)
-            duplicate = CompanyWorkflowSpecConflict
-            with self.assertRaises(duplicate):
-                repo.create(record.__class__(
-                    **{**record.__dict__, "spec_set_id": "CWS-DUP"}
-                ))
+            with self.assertRaises(CompanyWorkflowSpecConflict):
+                repo.create(replace(record, spec_set_id="CWS-DUP"))
         finally:
             db.close()
 

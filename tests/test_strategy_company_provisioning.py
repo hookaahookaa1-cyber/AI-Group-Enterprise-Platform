@@ -321,7 +321,7 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         request = self.approved_request(
             request_id="APR-CF-NON-OWNER", blueprint_id=blueprint.blueprint_id,
         )
-        with self.assertRaises(PermissionError):
+        with self.assertRaises(AccessDeniedError):
             self.service.provision(
                 self.requester_context, blueprint.blueprint_id,
                 approval_request_id=request.request_id, correlation_id="non-owner",

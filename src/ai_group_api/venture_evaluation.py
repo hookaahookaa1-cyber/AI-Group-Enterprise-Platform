@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from group_operating_systems.strategy.venture_intake import VentureIntakeStatus
+from group_operating_systems.strategy.venture_classification import VentureClassificationNotFound
 from group_operating_systems.strategy.venture_evaluation import (
     VentureEvaluationError, VentureEvaluationNotFound, VentureEvaluationConflict,
     VentureProfile, build_venture_evaluation_plan,
@@ -59,9 +60,11 @@ def _plan(plan) -> dict[str, object]:
     }
 
 
-def register_venture_evaluation_routes(app, *, intake_service, evaluation_service) -> None:
-    if intake_service is None or evaluation_service is None:
-        raise ValueError("Both Foundation-authorized intake and evaluation services are required")
+def register_venture_evaluation_routes(
+    app, *, intake_service, evaluation_service, classification_service,
+) -> None:
+    if intake_service is None or evaluation_service is None or classification_service is None:
+        raise ValueError("Foundation-authorized intake, classification and evaluation services are required")
 
     def translate_error(exc):
         if isinstance(exc, (AccessDeniedError, PermissionError)):
@@ -88,6 +91,14 @@ def register_venture_evaluation_routes(app, *, intake_service, evaluation_servic
                 raise HTTPException(
                     status_code=409, detail="venture_intake_not_ready_for_discovery",
                 )
+            try:
+                classification_service.get_latest(
+                    context, brief_id, correlation_id=request.state.correlation_id,
+                )
+            except VentureClassificationNotFound as exc:
+                raise HTTPException(
+                    status_code=409, detail="venture_intake_not_classified",
+                ) from exc
             plan = build_venture_evaluation_plan(
                 brief,
                 VentureProfile(payload.venture_kind, tuple(payload.tags)),

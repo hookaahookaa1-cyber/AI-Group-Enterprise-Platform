@@ -6,8 +6,10 @@ permission grant, deployment instruction, or launch decision.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from enum import StrEnum
+import json
+import sqlite3
 
 from .company_environment_plan import CompanyEnvironmentPlan
 from .company_operating_plan import CompanyOperatingPlan
@@ -239,3 +241,68 @@ def build_company_factory_preflight(
         checks_passed=tuple(checks),
         blockers=tuple(blockers),
     )
+
+
+class CompanyFactoryPreflightConflict(RuntimeError):
+    pass
+
+
+class CompanyFactoryPreflightNotFound(RuntimeError):
+    pass
+
+
+class SQLiteCompanyFactoryPreflightRepository:
+    """Append-only storage for non-authorizing Company Factory preflight evidence."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("A caller-managed SQLite connection is required")
+        self.connection = connection
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS group_company_factory_preflights (
+                preflight_id TEXT PRIMARY KEY,
+                operating_plan_id TEXT NOT NULL,
+                blueprint_id TEXT NOT NULL,
+                blueprint_version INTEGER NOT NULL,
+                state TEXT NOT NULL,
+                record_json TEXT NOT NULL
+            )"""
+        )
+
+    @staticmethod
+    def _serialize(record: CompanyFactoryPreflightResult) -> str:
+        data = asdict(record)
+        data["state"] = record.state.value
+        for field in ("checks_passed", "blockers"):
+            data[field] = list(data[field])
+        return json.dumps(data, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+    @staticmethod
+    def _deserialize(raw: str) -> CompanyFactoryPreflightResult:
+        data = json.loads(raw)
+        data["state"] = CompanyFactoryPreflightState(data["state"])
+        data["checks_passed"] = tuple(data["checks_passed"])
+        data["blockers"] = tuple(data["blockers"])
+        return CompanyFactoryPreflightResult(**data)
+
+    def create(self, record: CompanyFactoryPreflightResult) -> CompanyFactoryPreflightResult:
+        if not isinstance(record, CompanyFactoryPreflightResult):
+            raise TypeError("record must be a CompanyFactoryPreflightResult")
+        try:
+            self.connection.execute(
+                "INSERT INTO group_company_factory_preflights VALUES (?,?,?,?,?,?)",
+                (record.preflight_id, record.operating_plan_id, record.blueprint_id,
+                 record.blueprint_version, record.state.value, self._serialize(record)),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise CompanyFactoryPreflightConflict(record.preflight_id) from exc
+        return record
+
+    def get(self, preflight_id: str) -> CompanyFactoryPreflightResult:
+        row = self.connection.execute(
+            "SELECT record_json FROM group_company_factory_preflights WHERE preflight_id=?",
+            (preflight_id,),
+        ).fetchone()
+        if row is None:
+            raise CompanyFactoryPreflightNotFound(preflight_id)
+        return self._deserialize(row[0])

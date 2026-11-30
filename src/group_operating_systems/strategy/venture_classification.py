@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from enum import StrEnum
 from typing import Callable, Mapping
 
@@ -329,6 +329,12 @@ class VentureClassificationApplicationService:
             brief, assessment, classification_id=classification_id,
             created_by=trusted.principal.employee_id, created_at=self.clock(),
         )
+        try:
+            prior = self.repository.latest_for_brief(brief_id, scope=brief.scope)
+        except VentureClassificationNotFound:
+            prior = None
+        if prior is not None:
+            record = replace(record, version=prior.version + 1)
         with self.transaction_context():
             saved = self.repository.create(record)
             self.audit_sink.record_strategy_event(

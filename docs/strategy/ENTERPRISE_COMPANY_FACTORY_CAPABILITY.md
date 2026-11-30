@@ -3,7 +3,7 @@
 **Status:** Owner-approved design direction; detailed implementation and operational acceptance remain future work.  
 **Decision basis:** DEC-VENTURE-003 and DEC-VENTURE-004.  
 **Primary architecture:** AD-066 — Unified Enterprise New Business Venture Development, Incubation & Commercialization Management Architecture.  
-**Related architecture:** AD-001, AD-002, AD-004, AD-005, AD-009, AD-012, AD-016, AD-017, AD-019, AD-022, AD-030, AD-031, AD-032, AD-033, AD-034, AD-035, AD-038, AD-040, AD-045, AD-058 and AD-073.  
+**Related architecture:** AD-001, AD-002, AD-004, AD-005, AD-009, AD-012, AD-016, AD-017, AD-019, AD-021, AD-022, AD-023, AD-024, AD-026, AD-027, AD-029, AD-030, AD-031, AD-032, AD-033, AD-034, AD-035, AD-038, AD-040, AD-041, AD-045, AD-046, AD-047, AD-048, AD-050, AD-051, AD-052, AD-054, AD-055, AD-056, AD-057, AD-058, AD-059, AD-060, AD-061, AD-064, AD-066, AD-069 and AD-073.  
 **Organizational constraint:** No new central department, tenth department, or ninth central employee.
 
 ## 1. Purpose
@@ -139,3 +139,12 @@ The capability is designed now but implemented incrementally. The immediate exec
 ## 12. Explicit non-goals
 
 This specification does not authorize legal incorporation, a new business launch, paid providers, financial commitments, hiring, contracts, regulated activities, production deployment, external publication or automatic permission grants. It does not claim any of the described end-to-end capabilities are already implemented or operational.
+
+
+## 13. Vertical capability profiles and Housing & Property
+
+Company Blueprint is a reusable template with industry/service-line profiles. The first detailed profile is [Housing & Property Capability Fit/Gap](HOUSING_PROPERTY_CAPABILITY_FIT_GAP.md). It maps four candidate service lines to existing AD-001..AD-073 capabilities and identifies the domain-specific workflows, records, roles, interfaces, controls and tests still to define.
+
+The Factory must decide whether the umbrella and its brands are service lines, business scopes or separately scoped Companies; generate service-line-aware roles, data boundaries, workflows, customer/partner experiences and readiness evidence; route standard catalogue goods separately from custom manufacturing; preserve the outsourced contractor/factory model unless a new business-model decision is approved; and support interactive customer choices with validated alternatives, price/availability and change impact before approval.
+
+The profile is design-only. Domain systems and interfaces are deferred until TIA operational acceptance and explicit Owner authorization for Housing & Property discovery/pilot. No new architecture number is created.

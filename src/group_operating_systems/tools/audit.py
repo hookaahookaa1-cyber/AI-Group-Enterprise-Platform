@@ -79,25 +79,21 @@ class PreparedGroupToolAuditEvent:
         )
 
     def canonical_envelope(self) -> dict[str, object]:
-        """Stable metadata-only representation suitable for an external witness."""
+        """Return the privacy-minimized witness envelope, not the local audit record."""
         return {
             "schema_version": self.schema_version,
+            "hash_algorithm": "sha-256",
+            "hash_version": 1,
             "stream_id": self.stream_id,
             "sequence": self.sequence,
+            "intent_id": self.event_id,
             "event_id": self.event_id,
-            "principal_id": self.principal_id,
-            "employee_id": self.employee_id,
-            "task_id": self.task_id,
-            "correlation_id": self.correlation_id,
             "group_id": self.group_id,
             "company_id": self.company_id,
             "business_id": self.business_id,
-            "tool_ref": self.tool_ref,
-            "idempotency_key": self.idempotency_key,
-            "payload_digest": self.payload_digest,
-            "outcome": self.outcome,
-            "approval_ref": self.approval_ref,
-            "occurred_at": self.occurred_at,
+            "idempotency_key_digest": hashlib.sha256(
+                self.idempotency_key.encode("utf-8")
+            ).hexdigest(),
             "previous_hash": self.previous_hash,
             "event_hash": self.event_hash,
         }

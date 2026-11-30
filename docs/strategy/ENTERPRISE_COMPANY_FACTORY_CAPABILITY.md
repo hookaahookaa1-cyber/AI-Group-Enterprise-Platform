@@ -161,3 +161,12 @@ The authenticated API uses Foundation-scoped classify/read permissions and audit
 Acceptance coverage for this increment: finite project without Company/Legal Entity; continuing business remaining within an existing Company scope; separately scoped Company proposal with explicit reasons; ambiguous idea; versioned classification; Foundation authorization, exact scope and audit; API CSRF/session controls; classification-before-evaluation gate.
 
 This increment does not yet generate a Company Blueprint, provision company-specific structure/workforce/systems/interfaces, verify source evidence, apply independent reviewer/Owner overrides, or prove production persistence/runtime. Those remain subsequent Company Factory increments.
+
+
+## 15. Executable increment 2 — Owner-gated Company Blueprint
+
+The second executable increment adds append-only, versioned Company Blueprint records. Blueprint creation requires a matching Owner decision linked to the same venture brief/report, with an `approve_proceed` or `approve_limited_pilot` outcome. The latest classification must be consistent with the blueprint scope mode and must not post-date the Owner decision; a later reclassification requires a fresh evaluation and Owner decision.
+
+A continuing operating business blueprint must remain inside an explicit existing Company scope. A Platform Company Proposal may create a blueprint for a proposed Company scope, but the record remains a proposal only. The blueprint captures proposition, target customers, offerings, value streams, workflows, functions, workforce roles, systems, interfaces, data domains, integrations, risk controls, dependencies, budget assumptions, evidence references, assumptions and unknowns. A limited-pilot decision additionally requires bounded pilot scope and measurable success/stop criteria.
+
+Blueprint source references remain unverified until independently checked. Every record is a DRAFT. No Company or Legal Entity registry record is created; no permissions, workforce assignments, systems, external interfaces, payments, contracts or launch are activated. Independent blueprint review and separate provisioning approval remain later gates.

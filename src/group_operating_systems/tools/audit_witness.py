@@ -308,7 +308,7 @@ class AuditAppendWitnessCoordinator:
         if not isinstance(event, PreparedGroupToolAuditEvent):
             raise TypeError("event must be a PreparedGroupToolAuditEvent")
         # Authenticate and authorize BEFORE persisting even the local outbox event.
-        self._authorize(context, "prepare", event)
+        self._authorize(context, "stage", event)
         # Persist the full payload-free event locally; only its minimized canonical
         # envelope is ever passed across the independent witness adapter boundary.
         self.audit_sink.stage_prepared_event(event)
@@ -330,7 +330,7 @@ class AuditAppendWitnessCoordinator:
                 intent.event_hash, intent.state, intent.witness_version,
             )
 
-        intent = self._prepare_or_resolve(context, event, authorized=True)
+        intent = self._prepare_or_resolve(context, event)
         self._validate_intent(event, intent)
         if outbox_state == "PENDING_WITNESS":
             self.audit_sink.set_outbox_state(

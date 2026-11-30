@@ -14,6 +14,8 @@ from group_operating_systems.tools.foundation_context import (
     FoundationAuditAppendWitnessAuthorizer,
     FoundationGroupToolAuthorizer,
     FoundationWitnessedGroupToolAuditSink,
+    FoundationGroupToolContextVerifier,
+    build_foundation_group_tool_broker,
 )
 def trusted_context():
     return TrustedRequestContext(
@@ -129,6 +131,30 @@ class FoundationWitnessedAuditAdapterTests(unittest.TestCase):
                     self.foundation, permission_ref="another.permission",
                 ),
             )
+
+    def test_factory_composes_only_foundation_bound_witnessed_broker_ports(self):
+        class Adapter:
+            async def invoke(self, *args, **kwargs):
+                raise AssertionError("factory test does not invoke tool adapters")
+
+        broker = build_foundation_group_tool_broker(
+            foundation_application=self.foundation,
+            package_binder=object(),
+            contract_validator=object(),
+            adapters={"ops.task.read@1.0.0": Adapter()},
+            invocation_ledger=object(),
+            audit_connection=self.db,
+            witness_store=self.witness,
+            audit_permission_ref="group.tool.audit.append",
+        )
+        self.assertIsInstance(broker.context_verifier, FoundationGroupToolContextVerifier)
+        self.assertIsInstance(broker.authorizer, FoundationGroupToolAuthorizer)
+        self.assertIsInstance(broker.audit_sink, FoundationWitnessedGroupToolAuditSink)
+        self.assertIs(broker.audit_sink.coordinator.witness_store, self.witness)
+        self.assertEqual(
+            broker.audit_sink.authorizer.permission_ref,
+            "group.tool.audit.append",
+        )
 
     def test_group_tool_authorizer_delegates_exact_scope_to_foundation(self):
         authorizer = FoundationGroupToolAuthorizer(self.foundation)

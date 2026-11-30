@@ -283,6 +283,43 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         self.assertEqual(self.sink.list_outbox_events(event.stream_id, include_completed=True), ())
 
 
+    def test_concurrent_identical_prepare_is_idempotent(self):
+        event = self.event("TASK-SAME-INTENT")
+
+        def prepare(_):
+            return self.store.prepare_intent(
+                intent_id=event.event_id, envelope=event.canonical_envelope(),
+                expected_sequence=0, expected_hash="",
+            )
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            intents = list(pool.map(prepare, range(16)))
+
+        self.assertTrue(all(intent == intents[0] for intent in intents))
+        self.assertEqual(len(self.store.list_prepared(event.stream_id)), 1)
+        self.assertEqual(self.store.read_head(event.stream_id), (0, ""))
+
+    def test_concurrent_finalize_of_same_intent_advances_head_once(self):
+        event = self.event("TASK-CONCURRENT-FINALIZE")
+        self.store.prepare_intent(
+            intent_id=event.event_id, envelope=event.canonical_envelope(),
+            expected_sequence=0, expected_hash="",
+        )
+
+        def finalize(_):
+            return self.store.finalize_intent(
+                intent_id=event.event_id, event_hash=event.event_hash,
+            )
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            receipts = list(pool.map(finalize, range(16)))
+
+        self.assertTrue(all(receipt == receipts[0] for receipt in receipts))
+        self.assertEqual(receipts[0].state, "COMMITTED")
+        self.assertEqual(self.store.read_head(event.stream_id), (1, event.event_hash))
+        self.assertEqual(self.store.list_prepared(event.stream_id), ())
+
+
 
 class AuditDurableOutboxRecoveryTests(unittest.TestCase):
     def setUp(self):

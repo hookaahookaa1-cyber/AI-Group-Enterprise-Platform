@@ -81,6 +81,8 @@ class FoundationAuditAppendWitnessAuthorizer:
 
     def authorize(self, context, *, operation, event) -> None:
         from group_foundation.models import Scope
+        if operation not in {"stage", "prepare", "finalize", "recovery"}:
+            raise PermissionError("Unsupported append-witness authorization operation")
         employee_id = self._verified_employee(context)
         if (
             employee_id != event.employee_id
@@ -94,6 +96,8 @@ class FoundationAuditAppendWitnessAuthorizer:
 
     def authorize_envelope(self, context, *, operation, envelope) -> None:
         from group_foundation.models import Scope
+        if operation != "recovery":
+            raise PermissionError("Only recovery may authorize a minimized witness envelope")
         employee_id = self._verified_employee(context)
         self.foundation.access.require_scope(
             employee_id, self.permission_ref,

@@ -78,6 +78,15 @@ class TIAProviderRegistryTests(unittest.TestCase):
             router=router, registry=registry, validator=Validator(), prompts=DEFAULT_PROMPTS,
         )
 
+    def test_registry_snapshot_is_immutable(self):
+        registration = ModelAdapterRegistration(
+            "provider-a", "1.0.0", self.adapter_a, ("model-a",), readiness_check=lambda: True,
+        )
+        registry = ModelProviderAdapterRegistry((registration,))
+        with self.assertRaises(TypeError):
+            registry._registrations[("provider-b", "1.0.0")] = registration
+        self.assertIs(registry.resolve(self.targets[0]), registration)
+
     def test_route_change_selects_different_registered_adapter(self):
         registry = ModelProviderAdapterRegistry((
             ModelAdapterRegistration("provider-a", "1.0.0", self.adapter_a, ("model-a",), readiness_check=lambda: True),

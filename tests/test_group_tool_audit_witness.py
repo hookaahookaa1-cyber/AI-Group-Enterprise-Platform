@@ -80,7 +80,8 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
             intent_id=event.event_id, event=event, expected_sequence=0, expected_hash="",
         )
         self.assertEqual(self.sink.chain_head(), (0, ""))
-        self.assertEqual(self.coordinator.reconcile_prepared(self.context, event.stream_id), ())
+        with self.assertRaises(AuditWitnessUnavailable):
+            self.coordinator.reconcile_prepared(self.context, event.stream_id)
         receipt = self.coordinator.append(self.context, event)
         self.assertEqual(receipt.state, "COMMITTED")
         self.assertEqual(self.sink.chain_head(), (1, event.event_hash))

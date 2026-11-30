@@ -264,6 +264,34 @@ class CompanyProvisioningApplicationService:
             raise CompanyProvisioningError("An existing-company blueprint requires explicit Company scope")
         return f"company:{blueprint.scope.company_id}"
 
+    def request_approval(
+        self, context: TrustedRequestContext, blueprint_id: str, *,
+        request_id: str, correlation_id: str,
+    ):
+        """Create a non-executing, exact-scope Owner approval request for one blueprint version."""
+        try:
+            blueprint = self.blueprint_repository.get(blueprint_id)
+        except CompanyBlueprintNotFound:
+            raise
+        latest = self.blueprint_repository.latest_for_brief(
+            blueprint.brief_id, scope=blueprint.scope,
+        )
+        if latest.blueprint_id != blueprint.blueprint_id or latest.version != blueprint.version:
+            raise CompanyProvisioningError("Only the latest Company Blueprint version may request provisioning approval")
+        if blueprint.status != CompanyBlueprintStatus.DRAFT:
+            raise CompanyProvisioningError("Only a DRAFT Company Blueprint can request provisioning approval")
+        if blueprint.scope_mode == CompanyBlueprintScopeMode.PROPOSED_PLATFORM_COMPANY:
+            scope = Scope(blueprint.scope.group_id)
+        else:
+            if not blueprint.scope.company_id or blueprint.scope.business_id is not None:
+                raise CompanyProvisioningError("A new Business under an existing Company requires Company scope without an existing Business")
+            scope = Scope(blueprint.scope.group_id, company_id=blueprint.scope.company_id)
+        return self.foundation.create_scoped_approval_request_as(
+            context, request_id=request_id, action=COMPANY_REGISTRY_CREATE_ACTION,
+            scope=scope,
+            evidence_refs=(f"company-blueprint://{blueprint.blueprint_id}@{blueprint.version}",),
+        )
+
     def provision(
         self, context: TrustedRequestContext, blueprint_id: str, *,
         approval_request_id: str, correlation_id: str,

@@ -24,6 +24,12 @@ from .invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolIdempotencyConflict,
     ToolInvocationLedger, ToolReconciliationRequired,
 )
+from .reconciliation import (
+    CoordinatedResolution, NoExecutionEvidence, ProviderResultEvidence,
+    ReconciliationAction, ReconciliationCase, ReconciliationDenied,
+    ReconciliationEvidenceRejected, ReconciliationPartialFailure,
+    ReconciliationStatus, TIAReconciliationService, VerifiedEvidence,
+)
 from .tool_broker import (
     ToolAccessDenied, ToolAdapter, ToolApprovalVerifier, ToolAuditSink,
     ToolBroker, ToolBrokerError, ToolCallResult, ToolEffect, ToolRegistry, ToolSpec,
@@ -42,6 +48,10 @@ __all__ = [
     "ToolAccessDenied", "ToolAdapter", "ToolApprovalVerifier", "ToolAuditSink",
     "ToolBroker", "ToolBrokerError", "ToolCallResult", "ToolEffect", "ToolRegistry", "ToolSpec",
     "FoundationRegistryToolAuditSink",
+    "CoordinatedResolution", "NoExecutionEvidence", "ProviderResultEvidence",
+    "ReconciliationAction", "ReconciliationCase", "ReconciliationDenied",
+    "ReconciliationEvidenceRejected", "ReconciliationPartialFailure",
+    "ReconciliationStatus", "TIAReconciliationService", "VerifiedEvidence",
     "SQLiteTIAToolInvocationLedger", "ToolIdempotencyConflict",
     "ToolInvocationLedger", "ToolReconciliationRequired",
     "AgentPromptSpec", "DEFAULT_PROMPTS", "LLMRoleExecutor", "ModelAdapter",

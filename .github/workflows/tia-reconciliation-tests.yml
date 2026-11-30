@@ -1,0 +1,34 @@
+name: TIA Reconciliation Tests
+
+on:
+  pull_request:
+    branches: [main, hookaahookaa1-cyber-provider-usage-adapter-composition]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "src/tia/agents/reconciliation.py"
+      - "tests/test_tia_reconciliation.py"
+      - ".github/workflows/tia-reconciliation-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tia-reconciliation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reconciliation:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Run reconciliation tests
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v tests.test_tia_reconciliation

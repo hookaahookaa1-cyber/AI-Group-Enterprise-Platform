@@ -4,11 +4,15 @@ from decimal import Decimal
 
 from ai_group_platform.usage import PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard
 from dataclasses import replace
+import tempfile
+from pathlib import Path
 from group_foundation.models import (
     ApprovalAuthorityRule, ApprovalRequestStatus, AuthorityRuleStatus,
-    PermissionDefinition, PermissionStatus,
+    Business, Company, Employee, Group, IdentityStatus, PermissionDefinition,
+    PermissionStatus, PrincipalIdentity,
 )
 from group_foundation.repository import ApprovalRecord, ApprovalRequest, InMemoryRegistryRepository
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.usage_approval import (
     FoundationProviderUsageApprovalVerifier,
     provider_usage_approval_action,
@@ -101,6 +105,143 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
             definition, status=PermissionStatus.RETIRED,
         )
         self.assertFalse(self.verifier(self.policy))
+
+    def _create_sqlite_approval_repository(self, database_path):
+        repository = SQLiteRegistryRepository(database_path)
+        request = ApprovalRequest(
+            request_id="APR-001",
+            action=provider_usage_approval_action("AI-01", "classification"),
+            scope_key="business:BUS-001",
+            requester_id="EMP-PREP",
+            preparer_id="EMP-PREP",
+            status=ApprovalRequestStatus.APPROVED,
+            reviewer_id="EMP-REVIEW",
+            reviewer_outcome="approved",
+            approver_id="OWNER-001",
+        )
+        with repository.transaction():
+            repository.add_group(Group("GROUP-001", "Group"))
+            repository.add_company(Company("COMPANY-001", "GROUP-001", "Company"))
+            repository.add_business(Business("BUS-001", "GROUP-001", "COMPANY-001", "TIA"))
+            repository.add_employee(Employee("EMP-OWNER", "Owner"))
+            repository.add_identity(PrincipalIdentity(
+                "OWNER-001", "EMP-OWNER", principal_type="human",
+                status=IdentityStatus.ACTIVE,
+            ))
+            repository.add_permission_definition(PermissionDefinition(
+                request.action, "Paid provider use", True,
+                PermissionStatus.ACTIVE, "OWNER-001",
+            ))
+            repository.add_authority_rule(ApprovalAuthorityRule(
+                "AR-001", request.action, request.scope_key, "OWNER_ONLY",
+                True, AuthorityRuleStatus.ACTIVE, "OWNER-001",
+            ))
+            repository.add_approval_request(request)
+            repository.add_approval(ApprovalRecord(
+                "approval:APR-001", request.action, request.scope_key,
+                "OWNER-001", True, "EMP-PREP", "EMP-REVIEW",
+            ))
+        return repository, request
+
+    def test_paid_reservation_reads_fresh_approval_after_other_repository_revokes_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = str(Path(directory) / "foundation.sqlite")
+            repository_a, request = self._create_sqlite_approval_repository(database_path)
+            repository_b = SQLiteRegistryRepository(database_path)
+            try:
+                verifier = FoundationProviderUsageApprovalVerifier(
+                    repository_a, owner_id="OWNER-001",
+                )
+                guard = SQLiteProviderUsageGuard(
+                    repository_a.connection, approval_verifier=verifier,
+                )
+                guard.add_policy(self.policy)
+                self.assertTrue(verifier(self.policy))
+
+                # Repository A deliberately retains its original in-memory cache.
+                with repository_b.transaction():
+                    repository_b.update_approval_request(replace(
+                        request, status=ApprovalRequestStatus.WITHDRAWN,
+                        approver_id=None,
+                    ))
+                self.assertEqual(
+                    repository_a.approval_requests["APR-001"].status,
+                    ApprovalRequestStatus.APPROVED,
+                )
+
+                # The verifier must read the authoritative SQLite row, not A's cache.
+                self.assertFalse(verifier(self.policy))
+                with self.assertRaises(PaidUsageNotApproved):
+                    guard.reserve(
+                        policy_id=self.policy.policy_id,
+                        business_id=self.policy.business_id,
+                        idempotency_key="after-revocation",
+                        units=1,
+                        reserved_cost=Decimal("0.10"),
+                        currency="USD",
+                        occurred_at=self.now,
+                        reservation_id="RSV-AFTER-REVOCATION",
+                    )
+            finally:
+                repository_a.connection.close()
+                repository_b.connection.close()
+
+    def test_paid_reservation_reads_fresh_permission_and_authority_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = str(Path(directory) / "foundation.sqlite")
+            repository_a, request = self._create_sqlite_approval_repository(database_path)
+            repository_b = SQLiteRegistryRepository(database_path)
+            try:
+                verifier = FoundationProviderUsageApprovalVerifier(
+                    repository_a, owner_id="OWNER-001",
+                )
+                guard = SQLiteProviderUsageGuard(
+                    repository_a.connection, approval_verifier=verifier,
+                )
+                guard.add_policy(self.policy)
+                self.assertTrue(verifier(self.policy))
+                with repository_b.transaction():
+                    repository_b.update_permission_definition(PermissionDefinition(
+                        request.action, "Paid provider use", True,
+                        PermissionStatus.RETIRED, "OWNER-001",
+                    ))
+                self.assertFalse(verifier(self.policy))
+                with self.assertRaises(PaidUsageNotApproved):
+                    guard.reserve(
+                        policy_id=self.policy.policy_id,
+                        business_id=self.policy.business_id,
+                        idempotency_key="retired-permission",
+                        units=1,
+                        reserved_cost=Decimal("0.10"),
+                        currency="USD",
+                        occurred_at=self.now,
+                        reservation_id="RSV-RETIRED-PERMISSION",
+                    )
+
+                with repository_b.transaction():
+                    repository_b.update_permission_definition(PermissionDefinition(
+                        request.action, "Paid provider use", True,
+                        PermissionStatus.ACTIVE, "OWNER-001",
+                    ))
+                    rule = repository_b.authority_rules["AR-001"]
+                    repository_b.update_authority_rule(replace(
+                        rule, status=AuthorityRuleStatus.RETIRED,
+                    ))
+                self.assertFalse(verifier(self.policy))
+                with self.assertRaises(PaidUsageNotApproved):
+                    guard.reserve(
+                        policy_id=self.policy.policy_id,
+                        business_id=self.policy.business_id,
+                        idempotency_key="retired-authority",
+                        units=1,
+                        reserved_cost=Decimal("0.10"),
+                        currency="USD",
+                        occurred_at=self.now,
+                        reservation_id="RSV-RETIRED-AUTHORITY",
+                    )
+            finally:
+                repository_a.connection.close()
+                repository_b.connection.close()
 
     def test_usage_guard_rechecks_foundation_approval_for_every_paid_reservation(self):
         import sqlite3

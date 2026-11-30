@@ -15,7 +15,8 @@ from .errors import DuplicateRecordError, RecordNotFoundError
 from .governance import DecisionRecord, DecisionStatus, PolicyRecord, PolicyStatus
 from .models import (Assignment, AssignmentStatus, Business, Company, Department, Employee, Group, JobRole, LegalEntity, PrincipalIdentity, IdentityStatus, ReportingRelationship, RolePermissionGrant, PermissionDefinition, PermissionStatus, Scope, ApprovalAuthorityRule, AuthorityRuleStatus, ApprovalRequestStatus, EvidenceRecord, EvidenceStatus)
 from .repository import (
-    ApprovalRecord, ApprovalRequest, AuditEvent, InMemoryRegistryRepository, PermissionGrant, ScopedPermissionGrant, RolePermissionGrant,
+    ApprovalRecord, ApprovalRequest, ApprovalVerificationSnapshot, AuditEvent,
+    InMemoryRegistryRepository, PermissionGrant, ScopedPermissionGrant, RolePermissionGrant,
 )
 
 
@@ -532,6 +533,106 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         except sqlite3.IntegrityError as error:
             self._raise_integrity(error, record.relationship_id)
         super().add_reporting_relationship(record)
+
+    def get_approval_verification_snapshot(
+        self, request_id: str, *, action: str, scope_key: str, owner_id: str,
+    ) -> ApprovalVerificationSnapshot:
+        """Read current approval facts from SQLite in one consistent snapshot.
+
+        When called from a usage reservation, the guard already owns BEGIN
+        IMMEDIATE on this exact connection. Otherwise, this method opens a
+        read transaction so all records come from one database snapshot.
+        """
+        owns_transaction = not self._connection.in_transaction
+        if owns_transaction:
+            self._connection.execute("BEGIN")
+        try:
+            request_row = self._connection.execute(
+                "SELECT * FROM approval_requests WHERE request_id = ?",
+                (request_id,),
+            ).fetchone()
+            request = None
+            if request_row is not None:
+                request = ApprovalRequest(
+                    request_id=request_row["request_id"],
+                    action=request_row["action"],
+                    scope_key=request_row["scope_key"],
+                    requester_id=request_row["requester_id"],
+                    preparer_id=request_row["preparer_id"],
+                    status=ApprovalRequestStatus(request_row["status"]),
+                    reviewer_id=request_row["reviewer_id"],
+                    reviewer_outcome=request_row["reviewer_outcome"],
+                    approver_id=request_row["approver_id"],
+                    decision_reason=request_row["decision_reason"],
+                    evidence_refs=tuple(
+                        item for item in request_row["evidence_refs"].split("\n") if item
+                    ),
+                    created_at=request_row["created_at"],
+                    updated_at=request_row["updated_at"],
+                )
+
+            approval_row = self._connection.execute(
+                "SELECT * FROM approvals WHERE approval_id = ?",
+                (f"approval:{request_id}",),
+            ).fetchone()
+            approval = None if approval_row is None else ApprovalRecord(
+                approval_id=approval_row["approval_id"],
+                action=approval_row["action"],
+                scope_key=approval_row["scope_key"],
+                approver_id=approval_row["approver_id"],
+                approved=bool(approval_row["approved"]),
+                preparer_id=approval_row["preparer_id"],
+                reviewer_id=approval_row["reviewer_id"],
+            )
+
+            permission_row = self._connection.execute(
+                "SELECT * FROM permission_catalog WHERE permission_id = ?",
+                (action,),
+            ).fetchone()
+            permission = None if permission_row is None else PermissionDefinition(
+                permission_id=permission_row["permission_id"],
+                description=permission_row["description"],
+                owner_reserved=bool(permission_row["owner_reserved"]),
+                status=PermissionStatus(permission_row["status"]),
+                approved_by=permission_row["approved_by"],
+            )
+
+            authority_rules = tuple(
+                ApprovalAuthorityRule(
+                    rule_id=row["rule_id"],
+                    action=row["action"],
+                    scope_key=row["scope_key"],
+                    approver_type=row["approver_type"],
+                    independent_review_required=bool(row["independent_review_required"]),
+                    status=AuthorityRuleStatus(row["status"]),
+                    approved_by=row["approved_by"],
+                )
+                for row in self._connection.execute(
+                    "SELECT * FROM approval_authority_rules WHERE action = ? AND scope_key = ?",
+                    (action, scope_key),
+                ).fetchall()
+            )
+            owner_employee_ids = frozenset(
+                row["employee_id"]
+                for row in self._connection.execute(
+                    "SELECT employee_id FROM principal_identities WHERE identity_id = ?",
+                    (owner_id,),
+                ).fetchall()
+            )
+            snapshot = ApprovalVerificationSnapshot(
+                request=request,
+                approval=approval,
+                permission=permission,
+                authority_rules=authority_rules,
+                owner_employee_ids=owner_employee_ids,
+            )
+            if owns_transaction:
+                self._connection.execute("COMMIT")
+            return snapshot
+        except Exception:
+            if owns_transaction and self._connection.in_transaction:
+                self._connection.execute("ROLLBACK")
+            raise
 
     def add_authority_rule(self, rule: ApprovalAuthorityRule) -> None:
         try:

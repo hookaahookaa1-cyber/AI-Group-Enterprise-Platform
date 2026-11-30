@@ -65,6 +65,17 @@ class ApprovalRequest:
 
 
 @dataclass(frozen=True, slots=True)
+class ApprovalVerificationSnapshot:
+    """One authoritative read of the records used to verify a privileged approval."""
+
+    request: ApprovalRequest | None
+    approval: ApprovalRecord | None
+    permission: PermissionDefinition | None
+    authority_rules: tuple[ApprovalAuthorityRule, ...]
+    owner_employee_ids: frozenset[str]
+
+
+@dataclass(frozen=True, slots=True)
 class AuditEvent:
     event_id: str
     actor_id: str
@@ -116,6 +127,9 @@ class RegistryRepository(Protocol):
     def update_identity(self, record: PrincipalIdentity) -> None: ...
     def add_reporting_relationship(self, record: ReportingRelationship) -> None: ...
     def get_business(self, business_id: str) -> Business | None: ...
+    def get_approval_verification_snapshot(
+        self, request_id: str, *, action: str, scope_key: str, owner_id: str,
+    ) -> ApprovalVerificationSnapshot: ...
     def add_grant(self, grant: PermissionGrant) -> None: ...
     def add_scoped_grant(self, grant: ScopedPermissionGrant) -> None: ...
     def revoke_scoped_grant(self, grant_id: str) -> None: ...
@@ -215,6 +229,24 @@ class InMemoryRegistryRepository:
 
     def get_business(self, business_id: str) -> Business | None:
         return self.businesses.get(business_id)
+
+    def get_approval_verification_snapshot(
+        self, request_id: str, *, action: str, scope_key: str, owner_id: str,
+    ) -> ApprovalVerificationSnapshot:
+        """Read the approval facts used by the provider-usage gate as one snapshot."""
+        return ApprovalVerificationSnapshot(
+            request=self.approval_requests.get(request_id),
+            approval=self.approvals.get(f"approval:{request_id}"),
+            permission=self.permission_catalog.get(action),
+            authority_rules=tuple(
+                rule for rule in self.authority_rules.values()
+                if rule.action == action and rule.scope_key == scope_key
+            ),
+            owner_employee_ids=frozenset(
+                identity.employee_id for identity in self.identities.values()
+                if identity.identity_id == owner_id
+            ),
+        )
 
     def add_grant(self, grant: PermissionGrant) -> None:
         self._add(self.grants, grant.grant_id, grant)

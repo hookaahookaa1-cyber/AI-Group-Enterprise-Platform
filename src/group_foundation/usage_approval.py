@@ -33,30 +33,26 @@ class FoundationProviderUsageApprovalVerifier:
         reference = policy.approval_reference
         if not isinstance(reference, str) or not reference.strip():
             return False
-        request = self._repository.approval_requests.get(reference)
-        if request is None:
-            return False
-        approval = self._repository.approvals.get(f"approval:{reference}")
-        if approval is None:
-            return False
-        permission = self._repository.permission_catalog.get(request.action)
+        action = provider_usage_approval_action(policy.provider_id, policy.service_id)
+        scope_key = f"business:{policy.business_id}"
+        snapshot = self._repository.get_approval_verification_snapshot(
+            reference, action=action, scope_key=scope_key, owner_id=self._owner_id,
+        )
+        request = snapshot.request
+        approval = snapshot.approval
+        permission = snapshot.permission
         authority_rule = next((
-            rule for rule in self._repository.authority_rules.values()
-            if rule.action == request.action and rule.scope_key == request.scope_key
-            and AuthorityRuleStatus(rule.status) == AuthorityRuleStatus.ACTIVE
+            rule for rule in snapshot.authority_rules
+            if AuthorityRuleStatus(rule.status) == AuthorityRuleStatus.ACTIVE
         ), None)
-        owner_employee_ids = {
-            identity.employee_id
-            for identity in self._repository.identities.values()
-            if identity.identity_id == self._owner_id
-        }
+        owner_employee_ids = snapshot.owner_employee_ids
+        if request is None or approval is None:
+            return False
         return (
             ApprovalRequestStatus(request.status) == ApprovalRequestStatus.APPROVED
             and request.approver_id == self._owner_id
-            and request.scope_key == f"business:{policy.business_id}"
-            and request.action == provider_usage_approval_action(
-                policy.provider_id, policy.service_id,
-            )
+            and request.scope_key == scope_key
+            and request.action == action
             and request.reviewer_outcome == "approved"
             and bool(request.reviewer_id)
             and request.reviewer_id != self._owner_id

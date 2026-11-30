@@ -1,6 +1,7 @@
 import asyncio
 import unittest
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 
 from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG
@@ -11,6 +12,7 @@ from tia.agents.model_runtime import (
     DEFAULT_PROMPTS,
     LLMRoleExecutor,
     ModelResponse,
+    ModelUsageReceipt,
     ModelRuntimeError,
     PromptRegistry,
     ValidatedAgentOutput,
@@ -114,6 +116,45 @@ class TIAModelRuntimeTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "input_tokens"):
             ModelResponse(
                 "provider", "model", "stop", {}, -1, 0, 0, {},
+            )
+
+
+    def test_model_usage_receipt_is_typed_and_bound_to_response_identity_and_tokens(self):
+        receipt = ModelUsageReceipt(
+            provider_id="test-provider", model_id="test-model-v1",
+            provider_request_id="request-1", input_tokens=120, output_tokens=45,
+            actual_cost="0.0123", currency="USD", receipt_reference="receipt-1",
+            issued_at=datetime.now(timezone.utc),
+        )
+        response = ModelResponse(
+            provider_id="test-provider", model_id="test-model-v1",
+            finish_reason="stop", output_payload={}, input_tokens=120,
+            output_tokens=45, latency_ms=1, usage_metadata={}, usage_receipt=receipt,
+        )
+        self.assertEqual(response.usage_receipt.actual_cost, "0.0123")
+        with self.assertRaisesRegex(ValueError, "provider/model identity"):
+            ModelResponse(
+                provider_id="spoofed", model_id="test-model-v1",
+                finish_reason="stop", output_payload={}, input_tokens=120,
+                output_tokens=45, latency_ms=1, usage_metadata={}, usage_receipt=receipt,
+            )
+        with self.assertRaisesRegex(ValueError, "token counts"):
+            ModelResponse(
+                provider_id="test-provider", model_id="test-model-v1",
+                finish_reason="stop", output_payload={}, input_tokens=121,
+                output_tokens=45, latency_ms=1, usage_metadata={}, usage_receipt=receipt,
+            )
+
+    def test_model_usage_receipt_rejects_invalid_cost_and_naive_timestamp(self):
+        with self.assertRaisesRegex(ValueError, "actual_cost"):
+            ModelUsageReceipt(
+                "provider", "model", "request", 1, 1, "-0.01",
+                "USD", "receipt", datetime.now(timezone.utc),
+            )
+        with self.assertRaisesRegex(ValueError, "timezone-aware"):
+            ModelUsageReceipt(
+                "provider", "model", "request", 1, 1, "0.01",
+                "USD", "receipt", datetime.now(),
             )
 
 

@@ -280,7 +280,11 @@ class CompanyProvisioningApplicationService:
             raise CompanyProvisioningError("Only the latest Company Blueprint version may request provisioning approval")
         if blueprint.status != CompanyBlueprintStatus.DRAFT:
             raise CompanyProvisioningError("Only a DRAFT Company Blueprint can request provisioning approval")
+        if not blueprint.proposed_business_name.strip():
+            raise CompanyProvisioningError("A proposed Business name is required")
         if blueprint.scope_mode == CompanyBlueprintScopeMode.PROPOSED_PLATFORM_COMPANY:
+            if not blueprint.proposed_company_name.strip():
+                raise CompanyProvisioningError("A proposed platform Company name is required")
             scope = Scope(blueprint.scope.group_id)
         else:
             if not blueprint.scope.company_id or blueprint.scope.business_id is not None:
@@ -308,6 +312,13 @@ class CompanyProvisioningApplicationService:
             raise CompanyProvisioningError("Only the latest Company Blueprint version may be provisioned")
         if blueprint.status != CompanyBlueprintStatus.DRAFT:
             raise CompanyProvisioningError("Only a DRAFT Company Blueprint is eligible for explicit provisioning approval")
+        if not blueprint.proposed_business_name.strip():
+            raise CompanyProvisioningError("A proposed Business name is required")
+        if (
+            blueprint.scope_mode == CompanyBlueprintScopeMode.PROPOSED_PLATFORM_COMPANY
+            and not blueprint.proposed_company_name.strip()
+        ):
+            raise CompanyProvisioningError("A proposed platform Company name is required")
         prior = self.repository.get_for_blueprint(blueprint.blueprint_id, blueprint.version)
         if prior is not None:
             if prior.approval_request_id != approval_request_id:

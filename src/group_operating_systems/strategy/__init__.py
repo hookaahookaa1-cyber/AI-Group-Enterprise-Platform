@@ -121,6 +121,10 @@ __all__=[
     "CompanyRolePackageError", "CompanyRolePackageConflict",
     "CompanyRolePackageNotFound", "RolePackageSpec", "CompanyRolePackageSet",
     "SQLiteCompanyRolePackageRepository", "build_company_role_package_set",
+    "WorkflowApprovalGate", "CompanyWorkflowStep", "CompanyWorkflowSpec",
+    "CompanyWorkflowSpecSet", "CompanyWorkflowSpecError", "CompanyWorkflowSpecConflict",
+    "CompanyWorkflowSpecNotFound", "SQLiteCompanyWorkflowSpecRepository",
+    "build_company_workflow_spec_set",
 ]
 
 from .company_operating_plan import (
@@ -134,4 +138,11 @@ from .company_role_packages import (
     CompanyRolePackageError, CompanyRolePackageConflict,
     CompanyRolePackageNotFound, RolePackageSpec, CompanyRolePackageSet,
     SQLiteCompanyRolePackageRepository, build_company_role_package_set,
+)
+
+from .company_workflow_specs import (
+    WorkflowApprovalGate, CompanyWorkflowStep, CompanyWorkflowSpec,
+    CompanyWorkflowSpecSet, CompanyWorkflowSpecError, CompanyWorkflowSpecConflict,
+    CompanyWorkflowSpecNotFound, SQLiteCompanyWorkflowSpecRepository,
+    build_company_workflow_spec_set,
 )

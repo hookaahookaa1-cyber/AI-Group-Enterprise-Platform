@@ -195,6 +195,10 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
                 verifier = FoundationProviderUsageApprovalVerifier(
                     repository_a, owner_id="OWNER-001",
                 )
+                guard = SQLiteProviderUsageGuard(
+                    repository_a.connection, approval_verifier=verifier,
+                )
+                guard.add_policy(self.policy)
                 self.assertTrue(verifier(self.policy))
                 with repository_b.transaction():
                     repository_b.update_permission_definition(PermissionDefinition(
@@ -202,6 +206,17 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
                         PermissionStatus.RETIRED, "OWNER-001",
                     ))
                 self.assertFalse(verifier(self.policy))
+                with self.assertRaises(PaidUsageNotApproved):
+                    guard.reserve(
+                        policy_id=self.policy.policy_id,
+                        business_id=self.policy.business_id,
+                        idempotency_key="retired-permission",
+                        units=1,
+                        reserved_cost=Decimal("0.10"),
+                        currency="USD",
+                        occurred_at=self.now,
+                        reservation_id="RSV-RETIRED-PERMISSION",
+                    )
 
                 with repository_b.transaction():
                     repository_b.update_permission_definition(PermissionDefinition(
@@ -213,6 +228,17 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
                         rule, status=AuthorityRuleStatus.RETIRED,
                     ))
                 self.assertFalse(verifier(self.policy))
+                with self.assertRaises(PaidUsageNotApproved):
+                    guard.reserve(
+                        policy_id=self.policy.policy_id,
+                        business_id=self.policy.business_id,
+                        idempotency_key="retired-authority",
+                        units=1,
+                        reserved_cost=Decimal("0.10"),
+                        currency="USD",
+                        occurred_at=self.now,
+                        reservation_id="RSV-RETIRED-AUTHORITY",
+                    )
             finally:
                 repository_a.connection.close()
                 repository_b.connection.close()

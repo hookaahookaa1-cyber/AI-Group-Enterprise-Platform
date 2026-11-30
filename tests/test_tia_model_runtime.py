@@ -128,9 +128,17 @@ class TIAModelRuntimeTests(unittest.TestCase):
         response = ModelResponse(
             provider_id="test-provider", model_id="test-model-v1",
             finish_reason="stop", output_payload={}, input_tokens=120,
-            output_tokens=45, latency_ms=1, usage_metadata={}, usage_receipt=receipt,
+            output_tokens=45, latency_ms=1,
+            usage_metadata={"provider_request_id": "request-1"}, usage_receipt=receipt,
         )
         self.assertEqual(response.usage_receipt.actual_cost, "0.0123")
+        with self.assertRaisesRegex(ValueError, "request identity"):
+            ModelResponse(
+                provider_id="test-provider", model_id="test-model-v1",
+                finish_reason="stop", output_payload={}, input_tokens=120,
+                output_tokens=45, latency_ms=1,
+                usage_metadata={"provider_request_id": "different-request"}, usage_receipt=receipt,
+            )
         with self.assertRaisesRegex(ValueError, "provider/model identity"):
             ModelResponse(
                 provider_id="spoofed", model_id="test-model-v1",

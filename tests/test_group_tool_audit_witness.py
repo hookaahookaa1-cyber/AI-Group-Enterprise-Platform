@@ -371,6 +371,23 @@ class AuditDurableOutboxRecoveryTests(unittest.TestCase):
         self.sink = SQLiteGroupToolAuditSink(self.db, clock=self.clock)
         self.coordinator = AuditAppendWitnessCoordinator(self.sink, self.store, self.auth)
 
+    def test_prepared_witness_without_local_event_is_quarantined(self):
+        event = self.make_event("TASK-ORPHAN-PREPARED")
+        intent = self.store.prepare_intent(
+            intent_id=event.event_id, envelope=event.canonical_envelope(),
+            expected_sequence=0, expected_hash="",
+        )
+
+        with self.assertRaisesRegex(
+            AuditWitnessUnavailable, "prepared witness intent has no exact local event",
+        ):
+            self.coordinator.reconcile_prepared(self.context, event.stream_id)
+
+        self.assertEqual(self.store.read_intent(event.event_id), intent)
+        self.assertEqual(self.store.read_intent(event.event_id).state, "PREPARED")
+        self.assertEqual(self.store.read_head(event.stream_id), (0, ""))
+        self.assertEqual(self.sink.chain_head(), (0, ""))
+
     def test_restart_recovers_crash_after_outbox_stage_before_witness_prepare(self):
         event = self.make_event()
         self.sink.stage_prepared_event(event)

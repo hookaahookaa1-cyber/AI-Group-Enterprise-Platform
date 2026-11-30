@@ -90,7 +90,7 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
     def test_crash_after_local_commit_before_finalize_is_reconciled(self):
         event = self.event()
         self.store.prepare_intent(
-            intent_id=event.event_id, event=event, expected_sequence=0, expected_hash="",
+            intent_id=event.event_id, envelope=event.canonical_envelope(), expected_sequence=0, expected_hash="",
         )
         self.sink.append_prepared(event)
         resolved = self.coordinator.reconcile_prepared(self.context, event.stream_id)
@@ -101,7 +101,7 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
     def test_recovery_refuses_to_finalize_when_local_chain_is_corrupt(self):
         event = self.event()
         self.store.prepare_intent(
-            intent_id=event.event_id, event=event, expected_sequence=0, expected_hash="",
+            intent_id=event.event_id, envelope=event.canonical_envelope(), expected_sequence=0, expected_hash="",
         )
         self.sink.append_prepared(event)
         self.db.execute(
@@ -127,7 +127,7 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
     def test_same_intent_cannot_be_replayed_with_different_envelope(self):
         event = self.event()
         self.store.prepare_intent(
-            intent_id=event.event_id, event=event, expected_sequence=0, expected_hash="",
+            intent_id=event.event_id, envelope=event.canonical_envelope(), expected_sequence=0, expected_hash="",
         )
         different = self.sink.prepare_attempt(
             principal_id="P-1", employee_id="EMP-1", task_id="TASK-DIFFERENT",
@@ -285,7 +285,7 @@ class AuditDurableOutboxRecoveryTests(unittest.TestCase):
         event = self.make_event()
         self.sink.stage_prepared_event(event)
         self.store.prepare_intent(
-            intent_id=event.event_id, event=event,
+            intent_id=event.event_id, envelope=event.canonical_envelope(),
             expected_sequence=0, expected_hash="",
         )
         self.sink.set_outbox_state(

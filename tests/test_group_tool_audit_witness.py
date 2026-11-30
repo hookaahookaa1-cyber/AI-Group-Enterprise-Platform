@@ -256,6 +256,24 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         self.assertEqual(envelope["event_hash"], event.event_hash)
         self.assertEqual(envelope["previous_hash"], "")
 
+    def test_invalid_receipt_type_fails_closed_with_witness_error(self):
+        class InvalidReceiptStore(InMemoryAuditAppendWitnessStore):
+            def finalize_intent(self, **kwargs):
+                super().finalize_intent(**kwargs)
+                return object()
+
+        store = InvalidReceiptStore()
+        coordinator = AuditAppendWitnessCoordinator(self.sink, store, self.auth)
+        event = self.event()
+        with self.assertRaisesRegex(AuditWitnessUnavailable, "invalid receipt record"):
+            coordinator.append(self.context, event)
+        self.assertEqual(self.sink.chain_head(), (1, event.event_hash))
+        self.assertEqual(store.read_intent(event.event_id).state, "COMMITTED")
+        self.assertEqual(
+            self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+            "LOCAL_COMMITTED",
+        )
+
     def test_wrong_context_is_rejected_before_witness_write(self):
         event = self.event()
         with self.assertRaises(PermissionError):

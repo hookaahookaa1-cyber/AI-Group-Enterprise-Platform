@@ -154,6 +154,7 @@ class ModelResponse:
         for name, value in (("input_tokens", self.input_tokens), ("output_tokens", self.output_tokens), ("latency_ms", self.latency_ms)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
                 raise ValueError(f"{name} must be a non-negative integer")
+        usage = dict(self.usage_metadata)
         if self.usage_receipt is not None:
             if not isinstance(self.usage_receipt, ModelUsageReceipt):
                 raise ValueError("usage_receipt must be a ModelUsageReceipt")
@@ -162,8 +163,9 @@ class ModelResponse:
                 raise ValueError("usage receipt provider/model identity must match the model response")
             if receipt.input_tokens != self.input_tokens or receipt.output_tokens != self.output_tokens:
                 raise ValueError("usage receipt token counts must match the model response")
+            if usage.get("provider_request_id") != receipt.provider_request_id:
+                raise ValueError("usage receipt request identity must match usage_metadata.provider_request_id")
         output = dict(self.output_payload)
-        usage = dict(self.usage_metadata)
         json.dumps(output, allow_nan=False)
         json.dumps(usage, allow_nan=False)
         object.__setattr__(self, "output_payload", MappingProxyType(output))
@@ -268,6 +270,21 @@ class LLMRoleExecutor(AgentExecutor):
                 "latency_ms": response.latency_ms,
                 "finish_reason": response.finish_reason,
                 "provider_usage": dict(response.usage_metadata),
+                "usage_receipt_trust": "unverified_adapter_reported_diagnostic_only",
+                "usage_receipt": (
+                    {
+                        "provider_id": response.usage_receipt.provider_id,
+                        "model_id": response.usage_receipt.model_id,
+                        "provider_request_id": response.usage_receipt.provider_request_id,
+                        "input_tokens": response.usage_receipt.input_tokens,
+                        "output_tokens": response.usage_receipt.output_tokens,
+                        "actual_cost": response.usage_receipt.actual_cost,
+                        "currency": response.usage_receipt.currency,
+                        "receipt_reference": response.usage_receipt.receipt_reference,
+                        "issued_at": response.usage_receipt.issued_at.isoformat(),
+                    }
+                    if response.usage_receipt is not None else None
+                ),
             },
         )
 

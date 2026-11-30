@@ -1,0 +1,26 @@
+name: Prepared Audit Event Envelope Tests
+
+on:
+  pull_request:
+    branches:
+      - test/audit-chain-interior-gap-detection
+    paths:
+      - "src/group_operating_systems/tools/audit.py"
+      - "tests/test_group_tool_audit_chain.py"
+      - ".github/workflows/prepared-audit-event.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  prepared-audit-event:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project
+        run: python -m pip install -e .
+      - name: Verify prepared event envelope and audit chain
+        run: python -m unittest -v tests.test_group_tool_audit_chain

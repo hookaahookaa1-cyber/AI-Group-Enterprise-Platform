@@ -92,6 +92,50 @@ class ModelRequest:
 
 
 @dataclass(frozen=True, slots=True)
+class ModelUsageReceipt:
+    """Typed adapter-reported usage evidence; not an authenticity attestation.
+
+    This record is diagnostic/transport data only. It MUST NOT authorize spend
+    settlement until a provider-specific signature or attestation verifier is
+    implemented and bound to the exact execution attempt (Issue #455).
+    """
+
+    provider_id: str
+    model_id: str
+    provider_request_id: str
+    input_tokens: int
+    output_tokens: int
+    actual_cost: str
+    currency: str
+    receipt_reference: str
+    issued_at: datetime
+
+    def __post_init__(self) -> None:
+        for name in ("provider_id", "model_id", "provider_request_id", "currency", "receipt_reference"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        for name in ("input_tokens", "output_tokens"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"{name} must be a non-negative integer")
+        if len(self.currency) != 3 or self.currency.upper() != self.currency:
+            raise ValueError("currency must be a three-letter uppercase code")
+        if not isinstance(self.actual_cost, str) or not self.actual_cost.strip():
+            raise ValueError("actual_cost must be a decimal string")
+        try:
+            from decimal import Decimal
+            cost = Decimal(self.actual_cost)
+        except Exception as exc:
+            raise ValueError("actual_cost must be a valid decimal string") from exc
+        if not cost.is_finite() or cost < 0:
+            raise ValueError("actual_cost must be finite and non-negative")
+        if not isinstance(self.issued_at, datetime) or self.issued_at.tzinfo is None or self.issued_at.utcoffset() is None:
+            raise ValueError("issued_at must be timezone-aware")
+        object.__setattr__(self, "issued_at", self.issued_at.astimezone(timezone.utc))
+
+
+@dataclass(frozen=True, slots=True)
 class ModelResponse:
     provider_id: str
     model_id: str

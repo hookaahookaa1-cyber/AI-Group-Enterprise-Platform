@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from group_foundation.models import Scope
-from group_operating_systems.tools.audit import SQLiteGroupToolAuditSink
+from group_operating_systems.tools.audit import AuditIntegrityError, SQLiteGroupToolAuditSink
 from group_operating_systems.tools.audit_witness import (
     AuditAppendWitnessCoordinator, AuditWitnessConflict,
     AuditWitnessUnavailable, InMemoryAuditAppendWitnessStore,
@@ -96,6 +96,21 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         self.assertEqual(resolved, (event.event_id,))
         self.assertEqual(self.store.read_intent(event.event_id).state, "COMMITTED")
         self.assertEqual(self.store.read_head(event.stream_id), (1, event.event_hash))
+
+    def test_recovery_refuses_to_finalize_when_local_chain_is_corrupt(self):
+        event = self.event()
+        self.store.prepare_intent(
+            intent_id=event.event_id, event=event, expected_sequence=0, expected_hash="",
+        )
+        self.sink.append_prepared(event)
+        self.db.execute(
+            "UPDATE group_tool_audit_events SET outcome='failed' WHERE event_id=?",
+            (event.event_id,),
+        )
+        self.db.commit()
+        with self.assertRaises(AuditIntegrityError):
+            self.coordinator.reconcile_prepared(self.context, event.stream_id)
+        self.assertEqual(self.store.read_intent(event.event_id).state, "PREPARED")
 
     def test_witness_unavailable_before_prepare_never_writes_locally(self):
         class UnavailableStore(InMemoryAuditAppendWitnessStore):

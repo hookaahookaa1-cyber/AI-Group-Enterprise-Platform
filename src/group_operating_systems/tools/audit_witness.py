@@ -235,9 +235,10 @@ class AuditAppendWitnessCoordinator:
         return tuple(row) == (*event.fields, event.previous_hash, event.event_hash)
 
     def _prepare_or_resolve(
-        self, context: object, event: PreparedGroupToolAuditEvent,
+        self, context: object, event: PreparedGroupToolAuditEvent, *, authorized: bool = False,
     ) -> AuditAppendWitnessIntent:
-        self._authorize(context, "prepare", event)
+        if not authorized:
+            self._authorize(context, "prepare", event)
         intent_id = self._intent_id(event)
         try:
             return self.witness_store.prepare_intent(
@@ -296,7 +297,7 @@ class AuditAppendWitnessCoordinator:
                 intent.event_hash, intent.state, intent.witness_version,
             )
 
-        intent = self._prepare_or_resolve(context, event)
+        intent = self._prepare_or_resolve(context, event, authorized=True)
         if intent.state not in {"PREPARED", "COMMITTED"}:
             raise AuditWitnessConflict("witness intent has an unsupported state")
         if intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()):

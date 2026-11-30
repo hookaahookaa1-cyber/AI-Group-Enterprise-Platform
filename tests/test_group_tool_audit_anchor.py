@@ -254,5 +254,31 @@ class GroupToolAuditAnchorTests(unittest.TestCase):
         self.assertEqual(self.store.compare_and_set_calls, 1)
         self.assertEqual(self.sink.chain_head()[0], 1)
 
+
+    def test_missing_middle_event_is_detected_as_chain_gap_with_unanchored_tail(self):
+        self.append("TASK-1")
+        self.append("TASK-2")
+        self.append("TASK-3")
+        anchor = self.coordinator.anchor_current(self.context)
+        self.assertEqual(anchor.sequence, 3)
+        self.append("TASK-4")
+
+        middle_event_id = self.db.execute(
+            "SELECT event_id FROM group_tool_audit_events ORDER BY rowid LIMIT 1 OFFSET 1"
+        ).fetchone()[0]
+        self.db.execute(
+            "DELETE FROM group_tool_audit_events WHERE event_id=?", (middle_event_id,)
+        )
+        self.db.commit()
+
+        # The surviving later event still references the deleted event's hash.
+        # Chain verification must fail rather than compacting the row positions.
+        integrity = self.sink.verify_chain()
+        self.assertFalse(integrity.valid)
+        restored = self.coordinator.verify(self.context)
+        self.assertFalse(restored.valid)
+        self.assertEqual(restored.reason_code, "AUDIT_CHAIN_INVALID")
+        self.assertEqual(self.store.read_latest_anchor().sequence, 3)
+
 if __name__ == "__main__":
     unittest.main()

@@ -22,17 +22,16 @@ Paid execution remains blocked until Issue #455 supplies provider-specific signa
 
 ## Validation evidence
 
-- Initial focused TIA workflow passed 17 tests on commit `71074f5`.
-- Enterprise D01–D09 acceptance passed 698 tests on commit `71074f5`.
-- Additional adversarial tests now cover model/provider identity mismatch, absent capabilities, throwing readiness checks with fallback, invalid adapter response types, and cancellation propagation. These tests require a fresh focused workflow run on the updated head.
+- Latest focused TIA workflow passed **30 tests** on commit `72d68ec`, including the required routing and runtime-composition modules.
+- Latest Enterprise D01–D09 acceptance passed **698 tests** on the same commit.
+- Adversarial registry tests cover model/provider identity mismatch, absent capabilities, throwing readiness checks with fallback, invalid adapter response types, and cancellation propagation.
+- Runtime composition now requires explicit invocation-ledger and payload-free audit-sink dependencies, matching the ToolBroker's mandatory safety contract.
 - The earlier outbox health-probe failure was not reproduced in the recorded 698-test Enterprise acceptance run.
 
 ## Acceptance still required
 
-1. Confirm the expanded focused TIA workflow passes on the latest PR head.
-2. Re-run or confirm Enterprise acceptance against the latest PR head if required by branch protection.
-3. Add a defined deadline/timeout policy and tests before claiming bounded provider execution; this increment does not add a timeout wrapper.
-4. Complete Issue #455's receipt-authenticity and production-control work before any paid route is enabled.
-5. Complete independent code review and Owner approval; this PR is not production readiness.
+1. Complete independent code review and Owner approval; this PR is not production readiness.
+2. Add a defined provider-adapter deadline/timeout policy and direct conformance tests. The outer AgentExecutionService currently enforces the task deadline, but the adapter interface itself does not define a provider-specific timeout/cancellation contract.
+3. Complete Issue #455's receipt-authenticity and production-control work before any paid route is enabled.
 
 No live provider, credentials, paid service, confidential-data transfer, or production activation is authorized by this increment.

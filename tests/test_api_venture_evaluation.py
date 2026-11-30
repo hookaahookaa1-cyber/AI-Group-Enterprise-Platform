@@ -116,7 +116,7 @@ class VentureEvaluationApiTests(unittest.TestCase):
         self.client.close()
         self.db.close()
 
-    def _ready_brief(self, *, classify=True):
+    def _ready_brief(self, *, classify=True, classification_payload=None):
         created = self.client.post(
             "/api/v1/strategy/venture-intakes",
             headers=self.headers,
@@ -146,7 +146,7 @@ class VentureEvaluationApiTests(unittest.TestCase):
             classified = self.client.post(
                 f"/api/v1/strategy/venture-intakes/{brief_id}/classification",
                 headers=self.headers,
-                json={
+                json=classification_payload or {
                     "recurring_value_delivery": True,
                     "repeatable_revenue_model": True,
                     "assumptions": ["Revenue recurrence is a hypothesis, not a validated fact."],
@@ -210,6 +210,25 @@ class VentureEvaluationApiTests(unittest.TestCase):
             json={"finite_objective": True},
         )
         self.assertEqual(denied.status_code, 403)
+
+    def test_bounded_project_is_not_routed_into_continuing_business_evaluation(self):
+        brief_id = self._ready_brief(
+            classification_payload={
+                "finite_objective": True,
+                "defined_deliverables": True,
+                "closure_or_handoff_criteria": True,
+            },
+        )
+        response = self.client.post(
+            f"/api/v1/strategy/venture-intakes/{brief_id}/evaluation-plans",
+            headers=self.headers,
+            json={"venture_kind": "Finite internal migration", "tags": []},
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"],
+            "venture_classification_not_eligible_for_business_evaluation",
+        )
 
     def test_evaluation_requires_classification_first(self):
         brief_id = self._ready_brief(classify=False)

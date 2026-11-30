@@ -169,7 +169,7 @@ A venture can be digitally ready but not legally authorized to operate. Final pr
 
 ### 7.5 Delivery sequence and non-blocking boundary
 
-This capability is designed now and implemented incrementally. It does not require building every future company system before TIA Day-One. Phase 6 enterprise/TIA operational acceptance and the existing Owner pause remain the immediate execution priority. After that gate and TIA launch sequencing, implement Company Factory increments using existing D07 venture intake/evaluation, D01 task/handoff, Foundation registries/identity/approvals, D09 workforce, D02 technology, D05 legal, D06 finance, D08 marketing and shared services. Do not duplicate systems of record or reopen approved architecture numbering.
+The Owner has directed that the Company Factory is part of the AI Group engine to be completed before TIA production operational acceptance; it is not deferred until after TIA launch. Reconcile the active implementation stack first, then complete the shared Group engine and Company Factory through provider-neutral, testable increments. The Factory does not require building every future venture's domain systems: it must be capable of classifying, evaluating, blueprinting and safely provisioning an approved company scope using existing D07 venture intake/evaluation, D01 task/handoff, Foundation registries/identity/approvals, D09 workforce, D02 technology, D05 legal, D06 finance, D08 marketing and shared services. TIA production integration and operational acceptance follow the Group-engine acceptance gate. Do not duplicate systems of record or reopen approved architecture numbering.
 
 ### 7.6 Acceptance evidence
 

@@ -11,7 +11,9 @@ from group_foundation.models import (
 )
 from group_foundation.repository import InMemoryRegistryRepository, ScopedPermissionGrant
 from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
-from group_operating_systems.tools.audit import SQLiteGroupToolAuditSink
+from group_operating_systems.tools.audit import (
+    AuditIntegrityError, PreparedGroupToolAuditEvent, SQLiteGroupToolAuditSink,
+)
 from group_operating_systems.tools.audit_anchor import (
     AuditChainAnchorCoordinator, AuditAnchorConflict, AuditAnchorError,
 )
@@ -279,6 +281,53 @@ class GroupToolAuditAnchorTests(unittest.TestCase):
         self.assertFalse(restored.valid)
         self.assertEqual(restored.reason_code, "AUDIT_CHAIN_INVALID")
         self.assertEqual(self.store.read_latest_anchor().sequence, 3)
+
+
+    def test_prepared_event_envelope_can_be_witnessed_before_local_append(self):
+        event = self.sink.prepare_attempt(
+            principal_id="PRINCIPAL-OWNER", employee_id="EMP-OWNER",
+            task_id="TASK-PREP", correlation_id="corr:TASK-PREP",
+            scope=self.scope, tool_ref="ops.service_catalog.read@1.0.0",
+            idempotency_key="idem:TASK-PREP", payload_digest="d" * 64,
+            outcome="completed", approval_ref=None,
+        )
+        self.assertIsInstance(event, PreparedGroupToolAuditEvent)
+        self.assertEqual(event.sequence, 1)
+        self.assertEqual(event.previous_hash, "")
+        self.assertEqual(self.sink.chain_head(), (0, ""))
+        envelope = event.canonical_envelope()
+        self.assertEqual(envelope["event_hash"], event.event_hash)
+        self.assertEqual(envelope["stream_id"], "group-tool-audit/global-v1")
+        self.assertNotIn("raw_payload", envelope)
+        self.sink.append_prepared(event)
+        self.assertEqual(self.sink.chain_head(), (1, event.event_hash))
+        self.assertTrue(self.sink.verify_chain().valid)
+
+    def test_prepared_event_rejects_hash_tampering(self):
+        from dataclasses import replace
+        event = self.sink.prepare_attempt(
+            principal_id="PRINCIPAL-OWNER", employee_id="EMP-OWNER",
+            task_id="TASK-PREP", correlation_id="corr:TASK-PREP",
+            scope=self.scope, tool_ref="ops.service_catalog.read@1.0.0",
+            idempotency_key="idem:TASK-PREP", payload_digest="d" * 64,
+            outcome="completed", approval_ref=None,
+        )
+        with self.assertRaises(ValueError):
+            replace(event, event_hash="0" * 64)
+
+    def test_stale_prepared_event_cannot_append_after_stream_advances(self):
+        stale = self.sink.prepare_attempt(
+            principal_id="PRINCIPAL-OWNER", employee_id="EMP-OWNER",
+            task_id="TASK-STALE", correlation_id="corr:TASK-STALE",
+            scope=self.scope, tool_ref="ops.service_catalog.read@1.0.0",
+            idempotency_key="idem:TASK-STALE", payload_digest="d" * 64,
+            outcome="completed", approval_ref=None,
+        )
+        self.append("TASK-WINNER")
+        with self.assertRaises(AuditIntegrityError):
+            self.sink.append_prepared(stale)
+        self.assertEqual(self.sink.chain_head()[0], 1)
+        self.assertTrue(self.sink.verify_chain().valid)
 
 if __name__ == "__main__":
     unittest.main()

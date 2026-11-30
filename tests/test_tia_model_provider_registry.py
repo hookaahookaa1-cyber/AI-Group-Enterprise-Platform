@@ -60,11 +60,11 @@ class TIAProviderRegistryTests(unittest.TestCase):
         )
         self.targets = (
             ModelTarget("target-a", "provider-a", "model-a", ModelTier.LOCAL,
-                        (DataClassification.INTERNAL,)),
+                        (DataClassification.BUSINESS_CONFIDENTIAL,)),
             ModelTarget("target-b", "provider-b", "model-b", ModelTier.LOCAL,
-                        (DataClassification.INTERNAL,)),
+                        (DataClassification.BUSINESS_CONFIDENTIAL,)),
             ModelTarget("target-paid", "provider-paid", "model-paid", ModelTier.PAID,
-                        (DataClassification.INTERNAL,)),
+                        (DataClassification.BUSINESS_CONFIDENTIAL,)),
         )
         self.router = ConfiguredModelRouter(
             targets=self.targets,
@@ -125,7 +125,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
     def test_adapter_contract_version_must_match_target(self):
         target = ModelTarget(
             "versioned", "provider-a", "model-a", ModelTier.LOCAL,
-            (DataClassification.INTERNAL,), adapter_contract_version="2.0.0",
+            (DataClassification.BUSINESS_CONFIDENTIAL,), adapter_contract_version="2.0.0",
         )
         registry = ModelProviderAdapterRegistry((
             ModelAdapterRegistration("provider-a", "1.0.0", self.adapter_a, ("model-a",), readiness_check=lambda: True),

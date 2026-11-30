@@ -72,17 +72,17 @@ class FakeKeyRing:
             raise ValueError("active key cannot be retired")
         del self.keys[kid]
 
-    def issue(self, *, subject, lifetime=300, jti=None):
+    def issue(self, *, subject, lifetime=300, jti=None, issued_at=None):
         if self.active_kid is None:
             raise CredentialRejected("no active signing key")
-        now = self.clock()
+        now = self.clock() if issued_at is None else issued_at
         claims = {
             "iss": self.issuer,
             "sub": subject,
             "aud": self.audience,
             "iat": now,
             "exp": now + lifetime,
-            "jti": jti or uuid4().hex,
+            "jti": jti if jti is not None else uuid4().hex,
         }
         header = {"alg": "FAKE-HMAC-SHA256-TEST-ONLY", "kid": self.active_kid}
         encoded_header = _b64(json.dumps(header, sort_keys=True, separators=(",", ":")).encode())
@@ -196,22 +196,20 @@ class WorkloadCredentialKeyLifecycleContractTests(unittest.TestCase):
             self.ring.verify(expired)
 
         self.now = 20_000
-        future = self.ring.issue(subject="tia.agent.discovery")
-        claims = json.loads(_unb64(future.split(".")[1]))
-        claims["iat"] = self.now + 1
-        claims["exp"] = self.now + 100
+        future = self.ring.issue(
+            subject="tia.agent.discovery", lifetime=100, issued_at=self.now + 1,
+        )
         with self.assertRaises(CredentialRejected):
-            self._verify_modified_claims(future, claims)
+            self.ring.verify(future)
 
         overlong = self.ring.issue(subject="tia.agent.discovery", lifetime=901)
         with self.assertRaises(CredentialRejected):
             self.ring.verify(overlong, max_lifetime=900)
 
-    def _verify_modified_claims(self, token, claims):
-        header = token.split(".")[0]
-        encoded_claims = _b64(json.dumps(claims, sort_keys=True, separators=(",", ":")).encode())
-        # Keep the original signature deliberately: altered claims must fail integrity.
-        return self.ring.verify(f"{header}.{encoded_claims}.{token.split('.')[2]}")
+    def test_missing_jti_is_rejected(self):
+        token = self.ring.issue(subject="tia.agent.discovery", jti="")
+        with self.assertRaises(CredentialRejected):
+            self.ring.verify(token)
 
     def test_each_issued_credential_has_a_distinct_jti(self):
         first = self.ring.issue(subject="tia.agent.discovery")

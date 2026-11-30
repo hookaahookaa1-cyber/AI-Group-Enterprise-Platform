@@ -197,3 +197,10 @@ Sequence: specification now; discovery/business case only after TIA acceptance a
 The first code increment is the D07 venture classification capability: explainable, versioned outcomes; exact-scope Foundation authorization and audit; and a hard API gate requiring classification before continuing-business evaluation planning. It distinguishes finite projects from ongoing businesses and Company proposals, and keeps Legal Entity status separate. This is a reference implementation increment, not operational acceptance.
 
 Next increments remain: independent review/Owner decision linkage; evidence-backed Company Blueprint generation and versioning; approval-gated use of existing Company/Business registries; company-specific operating model, agent/workforce and permission package; domain systems/workflows; fit-for-purpose interfaces; four-dimensional readiness; and end-to-end acceptance. Do not provision from a recommendation alone.
+
+
+### 9.2 Company Blueprint increment
+
+A versioned Company Blueprint can be recorded only after a matching Owner-approved `approve_proceed` or `approve_limited_pilot` decision for the same brief/report/scope. The latest classification must pre-date that decision; reclassification invalidates the old decision for blueprint creation. Continuing businesses require an explicit existing Company scope; a separate Company proposal remains a proposed scope only. Limited pilots require bounded scope and measurable success/stop criteria.
+
+The blueprint stores explicit business/operating model, customers, offerings, value streams, workflows, minimum-fit functions, workforce roles, systems, interfaces, data domains, integrations, risk controls, dependencies, budget assumptions, evidence refs, assumptions and unknowns. It is append-only/versioned and Foundation-authorized/audited. All blueprints remain DRAFT; no registry creation, permission grants, hiring, provisioning, external commitments or launch occurs.

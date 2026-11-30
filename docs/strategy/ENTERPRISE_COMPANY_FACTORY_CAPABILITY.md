@@ -179,3 +179,13 @@ The third executable increment adds a provisioning boundary that consumes the la
 Execution itself requires an authenticated Owner context. For a proposed platform Company, the blueprint names both the proposed Company and its first Business; Company and Business platform records are created atomically under the Group. For a continuing business within an existing Company, a Business record is created under that Company. Both records are created with `planned` operating status. Existing Business scopes are not duplicated; they require their own governed change workflow. The provisioning ledger is idempotent per blueprint version and written in the same SQLite transaction as registry records and audit events.
 
 This increment creates only platform Company/Business registry records. It does not create a Legal Entity, grant permissions, assign workforce, provision systems or interfaces, make payments, execute contracts, publish listings, or launch operations. Provider-neutral storage and runtime production acceptance remain separate.
+
+## 6.1 Company-specific operating plan (implemented as a draft artifact)
+
+After the exact Blueprint version has a planned Company/Business registry record, the next safe stage composes a Company Operating Plan. It carries forward only that Blueprint's company-specific functions, workforce role packages, workflows, systems, interfaces, data domains, integrations, risk controls and shared-service dependencies. It does not copy all nine central departments into every company.
+
+The plan has four independent readiness dimensions: digital platform, operational, commercial and legal/regulatory. Each begins as `not_assessed`; later evidence-based assessment may mark an individual dimension `in_progress`, `ready` or `blocked`. A positive status in one dimension never implies readiness in another.
+
+This stage is a draft planning artifact only. It does not assign workforce, create identities, grant permissions, deploy systems, publish interfaces, form a Legal Entity, spend money, make external commitments or authorize launch. Actual workforce assignment, permission grants, systems/workflow activation, interface deployment and readiness transitions remain separate governed stages with their own authorization and acceptance evidence.
+
+The implementation is in `src/group_operating_systems/strategy/company_operating_plan.py`; deterministic acceptance tests are in `tests/test_strategy_company_operating_plan.py`.

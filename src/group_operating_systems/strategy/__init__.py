@@ -114,4 +114,15 @@ __all__=[
     "SQLiteVentureTaskPackageBindingRepository", "VentureTaskPackageBindingApplicationService",
     "VentureApprovedDraftTaskCreationService", "VentureDraftTaskCreationError",
     "VentureDraftTaskCreationPermissionDenied",
+    "CompanyOperatingPlanError", "CompanyOperatingPlanConflict",
+    "CompanyOperatingPlanNotFound", "CompanyReadiness", "ReadinessState",
+    "CompanyOperatingPlan", "SQLiteCompanyOperatingPlanRepository",
+    "build_company_operating_plan",
 ]
+
+from .company_operating_plan import (
+    CompanyOperatingPlanError, CompanyOperatingPlanConflict,
+    CompanyOperatingPlanNotFound, CompanyReadiness, ReadinessState,
+    CompanyOperatingPlan, SQLiteCompanyOperatingPlanRepository,
+    build_company_operating_plan,
+)

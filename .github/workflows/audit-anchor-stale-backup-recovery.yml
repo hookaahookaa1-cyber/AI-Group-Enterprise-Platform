@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - test/platform-outbox-crash-recovery
+      - test/audit-anchor-stale-backup-recovery
     paths:
       - "src/group_operating_systems/tools/audit.py"
       - "src/group_operating_systems/tools/audit_anchor.py"

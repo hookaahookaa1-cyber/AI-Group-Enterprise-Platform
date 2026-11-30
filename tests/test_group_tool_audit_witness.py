@@ -163,6 +163,18 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         self.assertEqual(len(envelope["idempotency_key_digest"]), 64)
         self.assertEqual(self.sink.chain_head()[0], 1)
 
+    def test_witness_envelope_binds_scope_and_hash_version_without_local_identifiers(self):
+        event = self.event()
+        envelope = event.canonical_envelope()
+        self.assertEqual(envelope["intent_id"], event.event_id)
+        self.assertEqual(envelope["group_id"], "G-WITNESS")
+        self.assertEqual(envelope["company_id"], "C-1")
+        self.assertEqual(envelope["business_id"], "B-1")
+        self.assertEqual(envelope["hash_algorithm"], "sha-256")
+        self.assertEqual(envelope["hash_version"], 1)
+        self.assertEqual(envelope["event_hash"], event.event_hash)
+        self.assertEqual(envelope["previous_hash"], "")
+
     def test_wrong_context_is_rejected_before_witness_write(self):
         event = self.event()
         with self.assertRaises(PermissionError):

@@ -11,6 +11,12 @@ from dataclasses import dataclass
 from typing import Mapping, Protocol
 
 
+from group_operating_systems.tools.audit import (
+    AuditIntegrityError,
+    PreparedGroupToolAuditEvent,
+    SQLiteGroupToolAuditSink,
+)
+
 def _canonical_envelope_json(envelope: Mapping[str, object]) -> str:
     """Serialize the provider-neutral witness envelope in one canonical form."""
     if not isinstance(envelope, Mapping):
@@ -19,12 +25,6 @@ def _canonical_envelope_json(envelope: Mapping[str, object]) -> str:
         dict(envelope), sort_keys=True,
         separators=(",", ":"), ensure_ascii=False, allow_nan=False,
     )
-
-from group_operating_systems.tools.audit import (
-    AuditIntegrityError,
-    PreparedGroupToolAuditEvent,
-    SQLiteGroupToolAuditSink,
-)
 
 
 class AuditWitnessError(RuntimeError):

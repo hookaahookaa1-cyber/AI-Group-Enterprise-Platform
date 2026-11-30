@@ -1045,6 +1045,28 @@ class FoundationApplication:
             lambda: self.create_business(business_id, group_id, company_id, name, operating_status),
         )
 
+    def create_company_and_business_as_owner(
+        self, context: TrustedRequestContext, *, company_id: str, group_id: str,
+        company_name: str, business_id: str, business_name: str,
+        operating_status: str = "planned",
+    ) -> tuple[Company, Business]:
+        """Atomically register a planned platform Company and its first Business."""
+        employee_id = self._require_owner_context(context)
+        with self.repository.transaction():
+            company = self.create_company(
+                company_id, group_id, company_name, operating_status,
+            )
+            business = self.create_business(
+                business_id, group_id, company_id, business_name, operating_status,
+            )
+            self._audit_owner_registry_write(
+                employee_id, "company", company_id, f"group:{group_id}",
+            )
+            self._audit_owner_registry_write(
+                employee_id, "business", business_id, f"business:{business_id}",
+            )
+        return company, business
+
     def create_legal_entity_as_owner(self, context: TrustedRequestContext, legal_entity_id: str, company_id: str, registered_name: str, jurisdiction: str, registration_evidence_ref: str) -> LegalEntity:
         return self._create_registry_record_as_owner(
             context, "legal_entity", legal_entity_id, f"company:{company_id}",

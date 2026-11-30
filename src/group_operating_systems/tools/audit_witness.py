@@ -73,6 +73,10 @@ class AuditAppendWitnessAuthorizer(Protocol):
         self, context: object, *, operation: str,
         event: PreparedGroupToolAuditEvent,
     ) -> None: ...
+    def authorize_envelope(
+        self, context: object, *, operation: str,
+        envelope: dict[str, object],
+    ) -> None: ...
 
 
 class InMemoryAuditAppendWitnessStore:
@@ -105,6 +109,8 @@ class InMemoryAuditAppendWitnessStore:
         expected_sequence: int, expected_hash: str,
     ) -> AuditAppendWitnessIntent:
         with self._lock:
+            if intent_id != event.event_id:
+                raise AuditWitnessConflict("v1 append intent ID must equal the immutable event ID")
             envelope_json = self._json(event)
             existing = self._intents.get(intent_id)
             if existing is not None:
@@ -260,6 +266,8 @@ class AuditAppendWitnessCoordinator:
             raise AuditWitnessConflict("witness intent has an unsupported state")
         if intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event):
             raise AuditWitnessConflict("witness intent does not match the supplied event")
+        if not self.audit_sink.verify_chain().valid:
+            raise AuditIntegrityError("local audit chain is invalid; witness append is blocked")
         if not self._local_event_matches(event):
             try:
                 self.audit_sink.append_prepared(event)
@@ -269,6 +277,8 @@ class AuditAppendWitnessCoordinator:
                     raise
         if not self._local_event_matches(event):
             raise AuditIntegrityError("local append did not persist the exact witnessed event")
+        if not self.audit_sink.verify_chain().valid:
+            raise AuditIntegrityError("local audit chain failed verification after append")
         return self._finalize_or_resolve(context, event)
 
     def reconcile_prepared(self, context: object, stream_id: str) -> tuple[str, ...]:
@@ -286,7 +296,9 @@ class AuditAppendWitnessCoordinator:
                 (intent.event_id,),
             ).fetchone()
             if row is None:
-                continue
+                raise AuditWitnessUnavailable(
+                    "prepared witness intent has no exact local event; recovery is quarantined"
+                )
             if row != (intent.event_hash, intent.previous_hash):
                 raise AuditIntegrityError("local event conflicts with prepared witness intent")
             # Finalize using a reconstructed immutable event from the local record.

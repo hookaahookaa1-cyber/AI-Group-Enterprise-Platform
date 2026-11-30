@@ -4,6 +4,7 @@ import unittest
 from dataclasses import replace
 
 from group_foundation.models import Scope
+from group_operating_systems.strategy.company_blueprint import CompanyBlueprintScopeMode
 from group_operating_systems.strategy.company_provisioning import (
     CompanyProvisioningRecord, CompanyProvisioningStatus,
 )
@@ -138,6 +139,27 @@ class CompanyFactoryPreflightTests(unittest.TestCase):
                 repository.create(result)
         finally:
             connection.close()
+
+
+    def test_existing_company_service_line_does_not_create_a_second_company(self):
+        records = list(fixture_records())
+        records[0] = replace(records[0], scope_mode=CompanyBlueprintScopeMode.EXISTING_COMPANY)
+        records[1] = replace(
+            records[1], scope_mode=CompanyBlueprintScopeMode.EXISTING_COMPANY,
+            company_created=False,
+        )
+        result = build_company_factory_preflight(*records, preflight_id="CFP-EXISTING")
+        self.assertEqual(result.state, CompanyFactoryPreflightState.READY_FOR_OWNER_DECISION)
+        self.assertIn("registry_scope_mode", result.checks_passed)
+        self.assertFalse(result.activation_performed)
+        self.assertFalse(result.launch_authorized)
+
+    def test_registry_scope_mode_mismatch_blocks_preflight(self):
+        records = list(fixture_records())
+        records[1] = replace(records[1], company_created=False)
+        result = build_company_factory_preflight(*records, preflight_id="CFP-REGISTRY-MISMATCH")
+        self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
+        self.assertTrue(any("Registry Company/Business creation flags" in item for item in result.blockers))
 
     def test_preflight_rejects_wrong_input_types(self):
         records = list(fixture_records())

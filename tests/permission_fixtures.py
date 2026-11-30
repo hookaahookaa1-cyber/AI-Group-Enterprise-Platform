@@ -8,6 +8,7 @@ PERMISSIONS = (
     ("subscription.activate", "Activate a paid subscription", True),
     ("strategy.restructure", "Approve a strategic restructure", True),
     ("production.launch", "Authorize production launch", True),
+    ("company.registry.create", "Create a platform Company record", True),
 )
 
 

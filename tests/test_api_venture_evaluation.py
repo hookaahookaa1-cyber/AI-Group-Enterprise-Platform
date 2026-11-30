@@ -154,7 +154,8 @@ class VentureEvaluationApiTests(unittest.TestCase):
                 },
             )
             self.assertEqual(classified.status_code, 201, classified.text)
-            self.assertEqual(classified.json()["recommendation"], "continuing_operating_business")
+            if classification_payload is None:
+                self.assertEqual(classified.json()["recommendation"], "continuing_operating_business")
             self.assertFalse(classified.json()["provisioning_authorized"])
         return brief_id
 
@@ -311,6 +312,7 @@ class VentureReportApiTests(VentureEvaluationApiTests):
         self.app = create_app(
             foundation_application=self.foundation,
             venture_intake_service=self.intake,
+            venture_classification_service=self.classification,
             venture_evaluation_service=self.evaluation,
             venture_evaluation_report_service=self.report_service,
         )

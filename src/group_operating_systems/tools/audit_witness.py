@@ -234,6 +234,34 @@ class AuditAppendWitnessCoordinator:
             return False
         return tuple(row) == (*event.fields, event.previous_hash, event.event_hash)
 
+    def _validate_intent(
+        self, event: PreparedGroupToolAuditEvent, intent: AuditAppendWitnessIntent,
+    ) -> None:
+        if not isinstance(intent, AuditAppendWitnessIntent):
+            raise AuditWitnessUnavailable("witness adapter returned an invalid intent record")
+        expected = (
+            event.event_id, event.stream_id, event.sequence, event.event_id,
+            event.previous_hash, event.event_hash,
+            InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()),
+        )
+        actual = (
+            intent.intent_id, intent.stream_id, intent.sequence, intent.event_id,
+            intent.previous_hash, intent.event_hash, intent.envelope_json,
+        )
+        if actual != expected or intent.state not in {"PREPARED", "COMMITTED"}:
+            raise AuditWitnessConflict("witness intent metadata does not match the prepared event")
+
+    def _validate_receipt(
+        self, event: PreparedGroupToolAuditEvent, receipt: AuditAppendWitnessReceipt,
+    ) -> None:
+        expected = (event.event_id, event.stream_id, event.sequence, event.event_hash, "COMMITTED")
+        actual = (
+            receipt.intent_id, receipt.stream_id, receipt.sequence,
+            receipt.event_hash, receipt.state,
+        ) if isinstance(receipt, AuditAppendWitnessReceipt) else None
+        if actual != expected or isinstance(receipt.witness_version, bool) or not isinstance(receipt.witness_version, int) or receipt.witness_version < 1:
+            raise AuditWitnessUnavailable("witness did not return an exact committed receipt for the prepared event")
+
     def _prepare_or_resolve(
         self, context: object, event: PreparedGroupToolAuditEvent, *, authorized: bool = False,
     ) -> AuditAppendWitnessIntent:
@@ -259,7 +287,7 @@ class AuditAppendWitnessCoordinator:
         self._authorize(context, "finalize", event)
         intent_id = self._intent_id(event)
         try:
-            return self.witness_store.finalize_intent(
+            receipt = self.witness_store.finalize_intent(
                 intent_id=intent_id, event_hash=event.event_hash,
             )
         except (ConnectionError, TimeoutError):
@@ -267,10 +295,12 @@ class AuditAppendWitnessCoordinator:
             if (resolved is None or resolved.state != "COMMITTED"
                     or resolved.event_hash != event.event_hash):
                 raise AuditWitnessUnavailable("finalize outcome is unknown and cannot be resolved")
-            return AuditAppendWitnessReceipt(
+            receipt = AuditAppendWitnessReceipt(
                 resolved.intent_id, resolved.stream_id, resolved.sequence,
                 resolved.event_hash, resolved.state, resolved.witness_version,
             )
+        self._validate_receipt(event, receipt)
+        return receipt
 
     def append(
         self, context: object, event: PreparedGroupToolAuditEvent,
@@ -288,8 +318,11 @@ class AuditAppendWitnessCoordinator:
             raise AuditIntegrityError("prepared audit event was not durably staged")
         if outbox_state == "COMPLETED":
             intent = self.witness_store.read_intent(event.event_id)
-            if intent is None or intent.state != "COMMITTED" or intent.event_hash != event.event_hash:
+            if intent is None:
                 raise AuditWitnessUnavailable("completed outbox event lacks its committed witness receipt")
+            self._validate_intent(event, intent)
+            if intent.state != "COMMITTED":
+                raise AuditWitnessUnavailable("completed outbox event lacks a COMMITTED witness intent")
             if not self._local_event_matches(event):
                 raise AuditIntegrityError("completed outbox event is absent or altered locally")
             return AuditAppendWitnessReceipt(
@@ -298,10 +331,7 @@ class AuditAppendWitnessCoordinator:
             )
 
         intent = self._prepare_or_resolve(context, event, authorized=True)
-        if intent.state not in {"PREPARED", "COMMITTED"}:
-            raise AuditWitnessConflict("witness intent has an unsupported state")
-        if intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()):
-            raise AuditWitnessConflict("witness intent does not match the supplied event")
+        self._validate_intent(event, intent)
         if outbox_state == "PENDING_WITNESS":
             self.audit_sink.set_outbox_state(
                 event.event_id, expected_state="PENDING_WITNESS", new_state="WITNESSED",
@@ -338,16 +368,16 @@ class AuditAppendWitnessCoordinator:
             self._authorize(context, "recovery", event)
             if state == "PENDING_WITNESS":
                 intent = self._prepare_or_resolve(context, event)
-                if intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()):
-                    raise AuditWitnessConflict("recovery witness envelope does not match outbox event")
+                self._validate_intent(event, intent)
                 self.audit_sink.set_outbox_state(
                     event.event_id, expected_state="PENDING_WITNESS", new_state="WITNESSED",
                 )
                 state = "WITNESSED"
             else:
                 intent = self.witness_store.read_intent(event.event_id)
-                if intent is None or intent.envelope_json != InMemoryAuditAppendWitnessStore._json(event.canonical_envelope()):
+                if intent is None:
                     raise AuditWitnessUnavailable("outbox event has no matching witness intent")
+                self._validate_intent(event, intent)
             if state == "WITNESSED":
                 if self._local_event_matches(event):
                     raise AuditIntegrityError("outbox state disagrees with an existing local event")
@@ -393,6 +423,7 @@ class AuditAppendWitnessCoordinator:
                 raise AuditIntegrityError("local event conflicts with prepared witness intent")
             # Finalize using a reconstructed immutable event from the local record.
             event = self._event_from_local(intent)
+            self._validate_intent(event, intent)
             self._finalize_or_resolve(context, event)
             resolved.append(intent.intent_id)
         return tuple(resolved)

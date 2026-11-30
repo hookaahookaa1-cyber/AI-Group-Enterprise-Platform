@@ -1908,3 +1908,8 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - New platform Company proposals create a planned Company record and first planned Business record atomically. Continuing businesses under an existing Company create a planned Business record. Existing Business scopes are not duplicated.
 - Added an idempotent provisioning ledger keyed by blueprint/version. No Legal Entity, permission grant, workforce assignment, system/interface provisioning, payment, contract or launch is created.
 - Added Owner-authenticated API endpoint and acceptance tests for exact scope/evidence, independent review/Owner approval, planned records, idempotency and atomic rollback.
+
+
+## Architecture decision — DEC-ARCH-002
+
+The Owner-approved Provider-Agnostic, Pluggable & Replaceable Architecture is now recorded in the Decision Register and Architecture Decision document. It governs shared AI Group capabilities and TIA, while provider selection, credentials, paid usage, permission widening and production activation remain separately gated.

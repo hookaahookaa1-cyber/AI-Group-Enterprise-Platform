@@ -214,6 +214,16 @@ class CompanyBlueprintAcceptanceTests(unittest.TestCase):
         self.assertEqual(record.scope_mode, CompanyBlueprintScopeMode.PROPOSED_PLATFORM_COMPANY)
         self.assertFalse(record.company_record_created)
 
+    def test_rejects_classification_created_after_owner_decision(self):
+        self.service.classification_service.record = __import__(
+            "dataclasses"
+        ).replace(self.classification, created_at="2026-11-30T09:30:00Z")
+        with self.assertRaises(CompanyBlueprintError):
+            self.service.create(
+                actor(), "VBI-001", self.payload(), report_id="VER-001",
+                blueprint_id="CBP-STALE", correlation_id="stale",
+            )
+
     def test_rejects_missing_or_non_approved_owner_decision(self):
         self.service.owner_decision_repository.record = VentureOwnerDecisionRecord(
             decision_id="VOD-002", report_id="VER-001", plan_id="VEP-001",

@@ -14,6 +14,7 @@ from group_operating_systems.strategy.venture_intake import (
 from group_operating_systems.strategy.venture_classification import (
     SQLiteVentureClassificationRepository, VentureClassificationApplicationService,
 )
+from group_operating_systems.strategy.venture_classification import VentureClassificationAssessment
 from group_operating_systems.strategy.venture_owner_decision import (
     OwnerVentureDecision, VentureOwnerDecisionRecord,
 )
@@ -119,9 +120,7 @@ class CompanyBlueprintApiTests(unittest.TestCase):
         )
         self.classification.classify(
             self.foundation.context, "VBI-API-001",
-            __import__("group_operating_systems.strategy.venture_classification", fromlist=["VentureClassificationAssessment"]).VentureClassificationAssessment(
-                recurring_value_delivery=True,
-            ),
+            VentureClassificationAssessment(recurring_value_delivery=True),
             classification_id="VCL-API-001", correlation_id="classify",
         )
         self.blueprints = CompanyBlueprintApplicationService(

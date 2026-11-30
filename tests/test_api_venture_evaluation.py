@@ -384,6 +384,10 @@ class VentureReportApiTests(VentureEvaluationApiTests):
         self.assertEqual(response.status_code, 201, response.text)
         report = response.json()
         self.assertEqual(report["plan_id"], self.plan_id)
+        plan = self.evaluation.get(
+            self.foundation.context, report["plan_id"], correlation_id="report-plan",
+        )
+        self.assertEqual(report["classification_id"], plan.classification_id)
         self.assertEqual(report["recommendation"], "more_information")
         self.assertTrue(report["owner_decision_required"])
         self.assertFalse(report["formation_authorized"])
@@ -479,6 +483,10 @@ class OwnerDecisionApiTests(VentureReportApiTests):
         self.assertEqual(response.status_code, 201, response.text)
         record = response.json()
         self.assertEqual(record["decision"], "request_more_information")
+        self.assertEqual(
+            record["classification_id"],
+            self.report_service.repository.get(report_id).classification_id,
+        )
         self.assertEqual(record["decided_by_principal_id"], "principal-owner")
         self.assertFalse(record["task_dispatch_authorized"])
         self.assertFalse(record["spend_authorized"])

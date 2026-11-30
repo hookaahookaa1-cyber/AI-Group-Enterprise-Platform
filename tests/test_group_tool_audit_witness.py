@@ -57,7 +57,7 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         self.assertEqual(self.sink.chain_head(), (1, event.event_hash))
         self.assertEqual(self.store.read_head(event.stream_id), (1, event.event_hash))
         self.assertEqual(self.store.read_intent(event.event_id).state, "COMMITTED")
-        self.assertEqual(self.auth.calls, ["prepare", "finalize"])
+        self.assertEqual(self.auth.calls, ["stage", "prepare", "finalize"])
 
     def test_unknown_prepare_response_resolves_same_intent(self):
         event = self.event()

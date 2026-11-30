@@ -179,7 +179,11 @@ class VentureEvaluationApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 201, response.text)
         plan = response.json()
+        classification = self.client.get(
+            f"/api/v1/strategy/venture-intakes/{brief_id}/classification",
+        ).json()
         self.assertEqual(plan["venture_brief_id"], brief_id)
+        self.assertEqual(plan["classification_id"], classification["classification_id"])
         self.assertIn("D07", plan["selected_departments"])
         self.assertIn("D02", plan["selected_departments"])
         self.assertIn("D08", plan["selected_departments"])

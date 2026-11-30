@@ -1,6 +1,8 @@
 """Owner-authenticated Company Factory provisioning endpoint."""
 from __future__ import annotations
 
+from uuid import uuid4
+
 from fastapi import Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -15,6 +17,10 @@ from .dependencies import require_csrf
 
 class CompanyProvisioningInput(BaseModel):
     approval_request_id: str = Field(min_length=1, max_length=128)
+
+
+class CompanyProvisioningApprovalRequestInput(BaseModel):
+    request_id: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 def _provisioning(record: CompanyProvisioningRecord) -> dict[str, object]:
@@ -66,8 +72,44 @@ def register_company_provisioning_routes(app, service: CompanyProvisioningApplic
         except (CompanyProvisioningError, RecordNotFoundError, ValueError, TypeError) as exc:
             raise HTTPException(status_code=409, detail="company_provisioning_precondition_failed") from exc
 
+    async def request_approval(
+        blueprint_id: str,
+        payload: CompanyProvisioningApprovalRequestInput,
+        request: Request,
+        context=Depends(require_csrf),
+    ):
+        try:
+            request_id = payload.request_id or ("APR-CF-" + uuid4().hex.upper())
+            record = service.request_approval(
+                context, blueprint_id, request_id=request_id,
+                correlation_id=request.state.correlation_id,
+            )
+            return {
+                "request_id": record.request_id,
+                "action": record.action,
+                "scope_key": record.scope_key,
+                "status": record.status.value,
+                "evidence_refs": list(record.evidence_refs),
+                "requester_id": record.requester_id,
+                "preparer_id": record.preparer_id,
+            }
+        except (AccessDeniedError, PermissionError) as exc:
+            raise HTTPException(status_code=403, detail="company_provisioning_request_denied") from exc
+        except CompanyBlueprintNotFound as exc:
+            raise HTTPException(status_code=404, detail="company_blueprint_not_found") from exc
+        except CompanyProvisioningError as exc:
+            raise HTTPException(status_code=409, detail="company_blueprint_not_eligible_for_provisioning_approval") from exc
+        except (RecordNotFoundError, ValueError, TypeError) as exc:
+            raise HTTPException(status_code=422, detail="invalid_company_provisioning_approval_request") from exc
+
     app.add_api_route(
         "/api/v1/company-factory/blueprints/{blueprint_id}/provision",
         provision, methods=["POST"], status_code=201,
+        tags=["company-factory-provisioning"],
+    )
+
+    app.add_api_route(
+        "/api/v1/company-factory/blueprints/{blueprint_id}/provisioning-approval-requests",
+        request_approval, methods=["POST"], status_code=201,
         tags=["company-factory-provisioning"],
     )

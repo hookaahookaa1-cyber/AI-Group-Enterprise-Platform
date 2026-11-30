@@ -314,6 +314,8 @@ class CompanyBlueprintApplicationService:
             decision.report_id != report_id
             or decision.venture_brief_id != brief_id
             or decision.scope != brief.scope
+            or not decision.classification_id
+            or decision.classification_id != classification.classification_id
             or decision.decision not in {
                 OwnerVentureDecision.APPROVE_PROCEED,
                 OwnerVentureDecision.APPROVE_LIMITED_PILOT,

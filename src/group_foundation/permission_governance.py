@@ -15,7 +15,7 @@ from .approval_workflow import ApprovalWorkflowMixin
 
 OWNER_RESERVED_ACTIONS = frozenset({
     "finance.commit", "legal.execute", "contract.bind",
-    "subscription.activate", "strategy.restructure", "production.launch",
+    "subscription.activate", "strategy.restructure", "production.launch", "company.registry.create",
 })
 
 
@@ -33,8 +33,20 @@ class PermissionGovernanceMixin:
         definition = self.repository.permission_catalog.get(action)
         if definition is None or PermissionStatus(definition.status) != PermissionStatus.ACTIVE or not definition.owner_reserved:
             raise InvalidRecordError("Authority rules require an active Owner-reserved catalogue permission")
-        if not scope_key.startswith("business:") or scope_key.removeprefix("business:") not in self.repository.businesses:
-            raise RecordNotFoundError("Authority rule must reference an existing business scope")
+        if scope_key.startswith("group:"):
+            group_id = scope_key.removeprefix("group:")
+            if not group_id or group_id not in self.repository.groups:
+                raise RecordNotFoundError("Authority rule must reference an existing Group scope")
+        elif scope_key.startswith("company:"):
+            company_id = scope_key.removeprefix("company:")
+            if not company_id or company_id not in self.repository.companies:
+                raise RecordNotFoundError("Authority rule must reference an existing Company scope")
+        elif scope_key.startswith("business:"):
+            business_id = scope_key.removeprefix("business:")
+            if not business_id or business_id not in self.repository.businesses:
+                raise RecordNotFoundError("Authority rule must reference an existing Business scope")
+        else:
+            raise InvalidRecordError("Authority rule scope must be an exact Group, Company or Business key")
         rule = ApprovalAuthorityRule(
             rule_id, action, scope_key, approver_type, bool(independent_review_required),
             AuthorityRuleStatus.DRAFT, actor_id,

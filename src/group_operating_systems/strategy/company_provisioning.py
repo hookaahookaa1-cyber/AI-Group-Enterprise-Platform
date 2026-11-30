@@ -190,9 +190,12 @@ class FoundationCompanyProvisioningApprovalVerifier:
             request_id, scope_key, evidence_ref, action,
         )):
             return False
-        snapshot = self.repository.get_approval_verification_snapshot(
-            request_id, action=action, scope_key=scope_key, owner_id=self.owner_id,
-        )
+        try:
+            snapshot = self.repository.get_approval_verification_snapshot(
+                request_id, action=action, scope_key=scope_key, owner_id=self.owner_id,
+            )
+        except RecordNotFoundError:
+            return False
         request, approval, permission = snapshot.request, snapshot.approval, snapshot.permission
         rule = next((
             item for item in snapshot.authority_rules
@@ -218,10 +221,10 @@ class FoundationCompanyProvisioningApprovalVerifier:
             and approval.approver_id == self.owner_id and approval.approved is True
             and approval.preparer_id == request.preparer_id
             and approval.reviewer_id == request.reviewer_id
-            and permission is not None
+            and permission is not None and permission.permission_id == action
             and PermissionStatus(permission.status) == PermissionStatus.ACTIVE
             and permission.owner_reserved is True
-            and rule is not None
+            and rule is not None and rule.action == action and rule.scope_key == scope_key
             and rule.approver_type == "OWNER_ONLY"
             and rule.independent_review_required is True
         )

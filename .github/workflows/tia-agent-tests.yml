@@ -1,0 +1,43 @@
+name: TIA Agent Runtime Tests
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "src/tia/agents/**"
+      - "tests/test_tia_agent_*.py"
+      - "tests/test_tia_model_*.py"
+      - "tests/test_provider_execution.py"
+      - ".github/workflows/tia-agent-tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: tia-agent-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tia-agent-runtime:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Run focused TIA model and agent runtime tests
+        env:
+          PYTHONPATH: src:tests
+        run: |
+          python -m unittest -v \
+            tests.test_tia_model_provider_registry \
+            tests.test_tia_model_runtime \
+            tests.test_tia_agent_execution \
+            tests.test_tia_runtime_composition

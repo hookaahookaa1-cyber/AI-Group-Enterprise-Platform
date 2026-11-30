@@ -200,6 +200,15 @@ class SQLiteCompanyReadinessAssessmentRepository:
             raise CompanyReadinessAssessmentNotFound(assessment_set_id)
         return self._deserialize(row[0])
 
+    def get_latest_for_operating_plan(self, operating_plan_id: str) -> CompanyReadinessAssessmentSet | None:
+        """Return the highest persisted assessment version for an Operating Plan."""
+        row = self.connection.execute(
+            """SELECT record_json FROM group_company_readiness_assessments
+               WHERE operating_plan_id=? ORDER BY assessment_version DESC LIMIT 1""",
+            (operating_plan_id,),
+        ).fetchone()
+        return None if row is None else self._deserialize(row[0])
+
     def get_version(self, operating_plan_id: str, version: int) -> CompanyReadinessAssessmentSet:
         row = self.connection.execute(
             """SELECT record_json FROM group_company_readiness_assessments

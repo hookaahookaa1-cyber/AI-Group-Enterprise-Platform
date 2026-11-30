@@ -1889,3 +1889,13 @@ Latest D01 SLA incident outbox worker increment (2026-11-28): PR #296 merged as 
 - A continuing business must use an explicit existing Company scope. A platform Company proposal remains a proposal. Limited pilots require bounded scope and measurable success/stop criteria.
 - Added authenticated API create/read routes with Foundation-scoped permissions and audit; tests cover versioning, Owner decision gates, no provisioning side effects and CSRF/session controls.
 - Every record remains DRAFT. Company/Legal Entity records, permissions, workforce assignments, systems, external interfaces, payments, contracts and launch are not created or authorized.
+
+
+## Foundation — Group/Company scoped approval increment (under review)
+
+- Extended the existing Foundation approval workflow to exact Group, Company or Business scope keys with parent-child hierarchy validation.
+- Preserved the existing Business-scoped request API by delegating to the new scoped method.
+- Added a trusted-context wrapper that derives requester/preparer from the authenticated actor and prevents Owner self-preparation.
+- Group/Company authority rules are now representable; every action still requires an active Owner-reserved permission and active exact-scope Owner-only authority rule. No permission or rule is automatically activated.
+- Added acceptance tests for Group and Company scope, cross-Group mismatch, missing Company, malformed Business hierarchy, independent review and final Owner decision; added a trusted Group-scope request test.
+- This enables the approval boundary needed by Company Factory but does not yet create a Company, Business, Legal Entity or provision any operating resources.

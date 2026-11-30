@@ -722,6 +722,20 @@ class FoundationApplication:
             evidence_refs=evidence_refs,
         )
 
+    def create_scoped_approval_request_as(
+        self, context: TrustedRequestContext, *, request_id: str, action: str,
+        scope: Scope, evidence_refs: tuple[str, ...] = (),
+    ):
+        """Create an approval request at exact Group, Company or Business scope."""
+        employee_id = self._trusted_employee_id(context)
+        if context.principal.principal_id == self.access.owner_id:
+            raise AccessDeniedError("The Owner cannot prepare a request they may later finally approve")
+        return self.access.create_scoped_approval_request(
+            request_id=request_id, action=action, scope=scope,
+            requester_id=employee_id, preparer_id=employee_id,
+            evidence_refs=evidence_refs,
+        )
+
     def attach_approval_evidence_as(
         self, context: TrustedRequestContext, request_id: str, *, evidence_ref: str,
     ):
@@ -1201,6 +1215,9 @@ class FoundationApplication:
 
     def create_approval_request(self, **fields):
         return self.access.create_approval_request(**fields)
+
+    def create_scoped_approval_request(self, **fields):
+        return self.access.create_scoped_approval_request(**fields)
 
     def create_provider_usage_overrun_approval_request(self, **fields):
         return self.access.create_provider_usage_overrun_approval_request(**fields)

@@ -80,3 +80,12 @@ Before enabling catalog approval in a deployed environment, prove that:
 - Owner-reserved actions remain unavailable to agent roles unless separately and explicitly delegated within lawful limits.
 
 This document establishes internal governance policy. It does not claim the approval lifecycle is already implemented or production-ready.
+
+
+## Group and Company scoped approval requests
+
+Approval requests may be bound to an exact Group, Company or Business scope. The request scope key is respectively `group:{group_id}`, `company:{company_id}` or `business:{business_id}`; the Foundation validates the Group/Company/Business parent-child hierarchy before accepting the request. Existing Business-scoped request behavior remains unchanged.
+
+The trusted request entry point derives requester/preparer identity from the authenticated context and prevents the Owner from preparing a request they may later approve. Final decisions remain Owner-only; where the active exact-scope authority rule requires independent review, the reviewer must remain separate from requester, preparer and Owner. The action still requires an active Owner-reserved permission definition and active `OWNER_ONLY` authority rule for the exact scope. Adding scoped request support does not activate a permission or authority rule.
+
+For Company Factory, this enables (but does not authorize by itself) a Group-scoped approval for creating a platform Company record and a Company-scoped approval for provisioning a Business within an existing Company. The approved request must bind the exact versioned Company Blueprint evidence reference before provisioning is attempted. Legal Entity formation remains a separate legal/evidence/Owner decision.

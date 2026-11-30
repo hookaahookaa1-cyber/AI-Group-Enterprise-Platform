@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 from group_foundation.application import FoundationApplication
-from group_foundation.errors import AccessDeniedError, InvalidRecordError
+from group_foundation.errors import AccessDeniedError, InvalidRecordError, RecordNotFoundError
 from group_foundation.models import AssignmentStatus, Scope
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
@@ -15,6 +15,7 @@ class ApprovalWorkflowTests(unittest.TestCase):
         self.repository = SQLiteRegistryRepository(self.db_path)
         self.app = FoundationApplication(self.repository)
         self.app.create_group("G-1", "Group")
+        self.app.create_group("G-2", "Other Group")
         self.app.create_company("C-1", "G-1", "Company")
         self.app.create_business("B-1", "G-1", "C-1", "Business")
         for employee_id in ("E-REQUESTER", "E-PREPARER", "E-REVIEWER"):
@@ -37,6 +38,22 @@ class ApprovalWorkflowTests(unittest.TestCase):
             actor_id="OWNER",
         )
         self.app.transition_authority_rule("AR-1", target="active", actor_id="OWNER")
+        self.app.create_permission_definition(
+            permission_id="company.registry.create",
+            description="Create a platform Company record after separate Owner approval",
+            owner_reserved=True, actor_id="OWNER",
+        )
+        self.app.transition_permission_definition(
+            "company.registry.create", target="active", actor_id="OWNER",
+        )
+        for index, scope_key in enumerate(("group:G-1", "company:C-1", "business:B-1"), start=1):
+            rule_id = f"AR-COMPANY-{index}"
+            self.app.create_authority_rule(
+                rule_id=rule_id, action="company.registry.create",
+                scope_key=scope_key, approver_type="OWNER_ONLY",
+                independent_review_required=True, actor_id="OWNER",
+            )
+            self.app.transition_authority_rule(rule_id, target="active", actor_id="OWNER")
 
     def tearDown(self):
         try:
@@ -51,6 +68,91 @@ class ApprovalWorkflowTests(unittest.TestCase):
             requester_id="E-REQUESTER", preparer_id="E-PREPARER",
             evidence_refs=("quote:Q-1", "analysis:A-1"),
         )
+
+    def test_group_and_company_scoped_approval_requests_preserve_exact_hierarchy(self):
+        group_request = self.app.create_scoped_approval_request(
+            request_id="APR-GROUP-COMPANY", action="company.registry.create",
+            scope=Scope("G-1"), requester_id="E-REQUESTER",
+            preparer_id="E-PREPARER",
+            evidence_refs=("company-blueprint://CBP-001@1",),
+        )
+        company_request = self.app.create_scoped_approval_request(
+            request_id="APR-COMPANY-COMPANY", action="company.registry.create",
+            scope=Scope("G-1", "C-1"), requester_id="E-REQUESTER",
+            preparer_id="E-PREPARER",
+        )
+        self.assertEqual(group_request.scope_key, "group:G-1")
+        self.assertEqual(company_request.scope_key, "company:C-1")
+        submitted = self.app.submit_approval_request(
+            group_request.request_id, actor_id="E-REQUESTER",
+        )
+        self.assertEqual(submitted.status.value, "submitted")
+        reviewed = self.app.review_approval_request(
+            group_request.request_id, reviewer_id="E-REVIEWER",
+            approved=True, reason="Independent Company Factory review",
+        )
+        self.assertEqual(reviewed.status.value, "reviewed")
+        approved = self.app.decide_approval_request(
+            group_request.request_id, approver_id="OWNER", approved=True,
+            reason="Owner approved exact Group-scoped Company provisioning",
+        )
+        self.assertEqual(approved.status.value, "approved")
+        snapshot = self.repository.get_approval_verification_snapshot(
+            group_request.request_id, action="company.registry.create",
+            scope_key="group:G-1", owner_id="OWNER",
+        )
+        self.assertEqual(snapshot.request.scope_key, "group:G-1")
+        self.assertTrue(snapshot.approval.approved)
+        with self.assertRaises(InvalidRecordError):
+            self.app.create_scoped_approval_request(
+                request_id="APR-CROSS-GROUP", action="company.registry.create",
+                scope=Scope("G-2", "C-1"), requester_id="E-REQUESTER",
+                preparer_id="E-PREPARER",
+            )
+        with self.assertRaises(InvalidRecordError):
+            self.app.create_scoped_approval_request(
+                request_id="APR-BUSINESS-WITHOUT-COMPANY", action="company.registry.create",
+                scope=Scope("G-1", business_id="B-1"), requester_id="E-REQUESTER",
+                preparer_id="E-PREPARER",
+            )
+        with self.assertRaises(RecordNotFoundError):
+            self.app.create_scoped_approval_request(
+                request_id="APR-MISSING-COMPANY", action="company.registry.create",
+                scope=Scope("G-1", "C-MISSING"), requester_id="E-REQUESTER",
+                preparer_id="E-PREPARER",
+            )
+
+    def test_group_scoped_approval_request_survives_sqlite_reopen(self):
+        request = self.app.create_scoped_approval_request(
+            request_id="APR-GROUP-PERSIST", action="company.registry.create",
+            scope=Scope("G-1"), requester_id="E-REQUESTER",
+            preparer_id="E-PREPARER",
+            evidence_refs=("company-blueprint://CBP-PERSIST@1",),
+        )
+        self.app.submit_approval_request(request.request_id, actor_id="E-REQUESTER")
+        self.app.review_approval_request(
+            request.request_id, reviewer_id="E-REVIEWER", approved=True,
+            reason="Independent review completed",
+        )
+        self.app.decide_approval_request(
+            request.request_id, approver_id="OWNER", approved=True,
+            reason="Owner approved Group-scoped request",
+        )
+        self.repository.close()
+        reopened = SQLiteRegistryRepository(self.db_path)
+        try:
+            restored = reopened.approval_requests[request.request_id]
+            self.assertEqual(restored.scope_key, "group:G-1")
+            self.assertEqual(restored.status.value, "approved")
+            self.assertEqual(restored.evidence_refs, ("company-blueprint://CBP-PERSIST@1",))
+            self.assertTrue(reopened.approvals["approval:" + request.request_id].approved)
+            snapshot = reopened.get_approval_verification_snapshot(
+                request.request_id, action="company.registry.create",
+                scope_key="group:G-1", owner_id="OWNER",
+            )
+            self.assertTrue(snapshot.approval.approved)
+        finally:
+            reopened.close()
 
     def test_submit_review_owner_decision_and_audit_trace(self):
         self._request()

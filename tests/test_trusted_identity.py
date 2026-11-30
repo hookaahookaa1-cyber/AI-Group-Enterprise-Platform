@@ -223,6 +223,34 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
             "https://issuer.example", "subject-123", "PRINCIPAL-1", "EMP-1"
         ))
 
+    def test_scoped_approval_request_uses_authenticated_actor_and_group_scope(self):
+        from group_foundation.models import Scope
+        self.app.create_permission_definition(
+            permission_id="company.registry.create",
+            description="Create a platform Company record",
+            owner_reserved=True, actor_id="OWNER",
+        )
+        self.app.transition_permission_definition(
+            "company.registry.create", target="active", actor_id="OWNER",
+        )
+        self.app.create_authority_rule(
+            rule_id="AR-COMPANY-GROUP", action="company.registry.create",
+            scope_key="group:G-1", approver_type="OWNER_ONLY",
+            independent_review_required=True, actor_id="OWNER",
+        )
+        self.app.transition_authority_rule(
+            "AR-COMPANY-GROUP", target="active", actor_id="OWNER",
+        )
+        context = self.app.authenticate("credential")
+        request = self.app.create_scoped_approval_request_as(
+            context, request_id="APR-GROUP-SCOPED",
+            action="company.registry.create", scope=Scope("G-1"),
+            evidence_refs=("company-blueprint://CBP-001@1",),
+        )
+        self.assertEqual(request.scope_key, "group:G-1")
+        self.assertEqual(request.requester_id, "EMP-1")
+        self.assertEqual(request.preparer_id, "EMP-1")
+
     def test_authenticated_context_is_required_and_actor_is_derived(self):
         from group_foundation.errors import AccessDeniedError
         from group_foundation.trusted_identity import TrustedRequestContext, TrustedPrincipal

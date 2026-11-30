@@ -159,6 +159,25 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 updated_at TEXT NOT NULL,
                 FOREIGN KEY(business_id) REFERENCES businesses(business_id)
             );
+            CREATE TABLE IF NOT EXISTS scoped_approval_requests (
+                request_id TEXT PRIMARY KEY,
+                action TEXT NOT NULL,
+                scope_key TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                requester_id TEXT NOT NULL,
+                preparer_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                reviewer_id TEXT,
+                reviewer_outcome TEXT,
+                approver_id TEXT,
+                decision_reason TEXT NOT NULL,
+                evidence_refs TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY(group_id) REFERENCES groups(group_id),
+                FOREIGN KEY(company_id) REFERENCES companies(company_id)
+            );
             CREATE TABLE IF NOT EXISTS provider_usage_overrun_approvals (
                 artifact_id TEXT PRIMARY KEY,
                 approval_request_id TEXT NOT NULL UNIQUE,
@@ -193,6 +212,19 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 preparer_id TEXT,
                 reviewer_id TEXT,
                 FOREIGN KEY(business_id) REFERENCES businesses(business_id)
+            );
+            CREATE TABLE IF NOT EXISTS scoped_approvals (
+                approval_id TEXT PRIMARY KEY,
+                action TEXT NOT NULL,
+                scope_key TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                approver_id TEXT NOT NULL,
+                approved INTEGER NOT NULL,
+                preparer_id TEXT,
+                reviewer_id TEXT,
+                FOREIGN KEY(group_id) REFERENCES groups(group_id),
+                FOREIGN KEY(company_id) REFERENCES companies(company_id)
             );
             CREATE TABLE IF NOT EXISTS audit_events (
                 event_id TEXT PRIMARY KEY,
@@ -435,6 +467,18 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 row["created_at"], row["updated_at"],
             )
             self.approval_requests[item.request_id] = item
+        for row in self._connection.execute("SELECT * FROM scoped_approval_requests"):
+            item = ApprovalRequest(
+                row["request_id"], row["action"], row["scope_key"],
+                row["requester_id"], row["preparer_id"],
+                ApprovalRequestStatus(row["status"]), row["reviewer_id"],
+                row["reviewer_outcome"], row["approver_id"], row["decision_reason"],
+                tuple(filter(None, row["evidence_refs"].split(chr(10)))),
+                row["created_at"], row["updated_at"],
+            )
+            if item.request_id in self.approval_requests:
+                raise ValueError("Approval request identifier is duplicated across scoped stores")
+            self.approval_requests[item.request_id] = item
         for row in self._connection.execute("SELECT * FROM provider_usage_overrun_approvals"):
             payload = json.loads(row["payload_json"])
             payload["state"] = UsageOverrunApprovalState(payload["state"])
@@ -453,6 +497,15 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             self.evidence_records[item.evidence_id] = item
         for row in self._connection.execute("SELECT * FROM approvals"):
             item = ApprovalRecord(row["approval_id"], row["action"], row["scope_key"], row["approver_id"], bool(row["approved"]), row["preparer_id"], row["reviewer_id"])
+            self.approvals[item.approval_id] = item
+        for row in self._connection.execute("SELECT * FROM scoped_approvals"):
+            item = ApprovalRecord(
+                row["approval_id"], row["action"], row["scope_key"],
+                row["approver_id"], bool(row["approved"]),
+                row["preparer_id"], row["reviewer_id"],
+            )
+            if item.approval_id in self.approvals:
+                raise ValueError("Approval identifier is duplicated across scoped stores")
             self.approvals[item.approval_id] = item
         for row in self._connection.execute("SELECT * FROM decisions"):
             item = DecisionRecord(
@@ -594,6 +647,11 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 "SELECT * FROM approval_requests WHERE request_id = ?",
                 (request_id,),
             ).fetchone()
+            if request_row is None:
+                request_row = self._connection.execute(
+                    "SELECT * FROM scoped_approval_requests WHERE request_id = ?",
+                    (request_id,),
+                ).fetchone()
             request = None
             if request_row is not None:
                 request = ApprovalRequest(
@@ -618,6 +676,11 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
                 "SELECT * FROM approvals WHERE approval_id = ?",
                 (f"approval:{request_id}",),
             ).fetchone()
+            if approval_row is None:
+                approval_row = self._connection.execute(
+                    "SELECT * FROM scoped_approvals WHERE approval_id = ?",
+                    (f"approval:{request_id}",),
+                ).fetchone()
             approval = None if approval_row is None else ApprovalRecord(
                 approval_id=approval_row["approval_id"],
                 action=approval_row["action"],
@@ -786,27 +849,55 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         super().revoke_scoped_grant(grant_id)
 
     def add_approval_request(self, request: ApprovalRequest) -> None:
-        business_id = request.scope_key.removeprefix("business:")
+        if request.request_id in self.approval_requests:
+            raise DuplicateRecordError(f"Approval request already exists: {request.request_id}")
         try:
-            self._connection.execute(
-                """INSERT INTO approval_requests
-                   (request_id, action, scope_key, business_id, requester_id, preparer_id,
-                    status, reviewer_id, reviewer_outcome, approver_id, decision_reason,
-                    evidence_refs, created_at, updated_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (request.request_id, request.action, request.scope_key, business_id,
-                 request.requester_id, request.preparer_id, request.status.value,
-                 request.reviewer_id, request.reviewer_outcome, request.approver_id,
-                 request.decision_reason, chr(10).join(request.evidence_refs),
-                 request.created_at, request.updated_at),
-            )
+            if request.scope_key.startswith("business:"):
+                business_id = request.scope_key.removeprefix("business:")
+                self._connection.execute(
+                    """INSERT INTO approval_requests
+                       (request_id, action, scope_key, business_id, requester_id, preparer_id,
+                        status, reviewer_id, reviewer_outcome, approver_id, decision_reason,
+                        evidence_refs, created_at, updated_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (request.request_id, request.action, request.scope_key, business_id,
+                     request.requester_id, request.preparer_id, request.status.value,
+                     request.reviewer_id, request.reviewer_outcome, request.approver_id,
+                     request.decision_reason, chr(10).join(request.evidence_refs),
+                     request.created_at, request.updated_at),
+                )
+            else:
+                if request.scope_key.startswith("group:"):
+                    group_id = request.scope_key.removeprefix("group:")
+                    company_id = None
+                elif request.scope_key.startswith("company:"):
+                    company_id = request.scope_key.removeprefix("company:")
+                    company = self.companies.get(company_id)
+                    if company is None:
+                        raise RecordNotFoundError("Approval request Company scope does not exist")
+                    group_id = company.group_id
+                else:
+                    raise InvalidRecordError("Unsupported scoped approval request key")
+                self._connection.execute(
+                    """INSERT INTO scoped_approval_requests
+                       (request_id, action, scope_key, group_id, company_id,
+                        requester_id, preparer_id, status, reviewer_id, reviewer_outcome,
+                        approver_id, decision_reason, evidence_refs, created_at, updated_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (request.request_id, request.action, request.scope_key, group_id,
+                     company_id, request.requester_id, request.preparer_id,
+                     request.status.value, request.reviewer_id, request.reviewer_outcome,
+                     request.approver_id, request.decision_reason,
+                     chr(10).join(request.evidence_refs), request.created_at, request.updated_at),
+                )
         except sqlite3.IntegrityError as error:
             self._raise_integrity(error, request.request_id)
         super().add_approval_request(request)
 
     def update_approval_request(self, request: ApprovalRequest) -> None:
+        table = "approval_requests" if request.scope_key.startswith("business:") else "scoped_approval_requests"
         cursor = self._connection.execute(
-            """UPDATE approval_requests SET status = ?, reviewer_id = ?,
+            f"""UPDATE {table} SET status = ?, reviewer_id = ?,
                reviewer_outcome = ?, approver_id = ?, decision_reason = ?,
                evidence_refs = ?, updated_at = ? WHERE request_id = ?""",
             (request.status.value, request.reviewer_id, request.reviewer_outcome,
@@ -891,16 +982,40 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         super().update_evidence_record(record)
 
     def add_approval(self, approval: ApprovalRecord) -> None:
-        business_id = approval.scope_key.removeprefix("business:")
+        if approval.approval_id in self.approvals:
+            raise DuplicateRecordError(f"Approval already exists: {approval.approval_id}")
         try:
-            self._connection.execute(
-                """INSERT INTO approvals
-                   (approval_id, action, scope_key, business_id, approver_id, approved, preparer_id, reviewer_id)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
-                (approval.approval_id, approval.action, approval.scope_key,
-                 business_id, approval.approver_id, int(approval.approved),
-                 approval.preparer_id, approval.reviewer_id),
-            )
+            if approval.scope_key.startswith("business:"):
+                business_id = approval.scope_key.removeprefix("business:")
+                self._connection.execute(
+                    """INSERT INTO approvals
+                       (approval_id, action, scope_key, business_id, approver_id, approved, preparer_id, reviewer_id)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (approval.approval_id, approval.action, approval.scope_key,
+                     business_id, approval.approver_id, int(approval.approved),
+                     approval.preparer_id, approval.reviewer_id),
+                )
+            else:
+                if approval.scope_key.startswith("group:"):
+                    group_id = approval.scope_key.removeprefix("group:")
+                    company_id = None
+                elif approval.scope_key.startswith("company:"):
+                    company_id = approval.scope_key.removeprefix("company:")
+                    company = self.companies.get(company_id)
+                    if company is None:
+                        raise RecordNotFoundError("Approval Company scope does not exist")
+                    group_id = company.group_id
+                else:
+                    raise InvalidRecordError("Unsupported scoped approval key")
+                self._connection.execute(
+                    """INSERT INTO scoped_approvals
+                       (approval_id, action, scope_key, group_id, company_id,
+                        approver_id, approved, preparer_id, reviewer_id)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (approval.approval_id, approval.action, approval.scope_key,
+                     group_id, company_id, approval.approver_id, int(approval.approved),
+                     approval.preparer_id, approval.reviewer_id),
+                )
         except sqlite3.IntegrityError as error:
             self._raise_integrity(error, approval.approval_id)
         super().add_approval(approval)

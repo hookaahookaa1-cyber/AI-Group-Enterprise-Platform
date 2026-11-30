@@ -85,6 +85,10 @@ The recovery evidence format must be versioned and bind, at minimum:
 
 Do not export raw task payloads, provider content, credentials, secret aliases, or confidential source documents. Define how an independent verifier validates the recovered history before any restored service is allowed to append.
 
+## 5A. Recovery-source contract
+
+The independent recovery-source requirements in Section 5 are specified in the companion [Independent Audit Recovery-Source Contract](INDEPENDENT_AUDIT_RECOVERY_SOURCE_CONTRACT.md). That contract defines the platform-owned recovery-source port semantics, immutable recovery-record envelope, write/acknowledgement boundary, restore verification procedure, retention/export lifecycle, monitoring, and production conformance evidence. The witness and recovery source remain distinct logical responsibilities; neither a witness digest nor a receipt substitutes for retained event metadata. This cross-reference does not imply that either production component has been selected, implemented, or activated.
+
 ## 6. Availability and operational behavior
 
 The adapter and its runtime integration MUST define and test:

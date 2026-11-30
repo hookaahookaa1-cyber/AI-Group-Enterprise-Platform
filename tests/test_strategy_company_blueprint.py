@@ -219,6 +219,16 @@ class CompanyBlueprintAcceptanceTests(unittest.TestCase):
         self.assertEqual(record.scope_mode, CompanyBlueprintScopeMode.PROPOSED_PLATFORM_COMPANY)
         self.assertFalse(record.company_record_created)
 
+    def test_rejects_owner_decision_for_a_different_classification_version(self):
+        self.service.classification_service.record = replace(
+            self.classification, classification_id="VCL-REVISED",
+        )
+        with self.assertRaises(CompanyBlueprintError):
+            self.service.create(
+                actor(), "VBI-001", self.payload(), report_id="VER-001",
+                blueprint_id="CBP-MISMATCH", correlation_id="mismatch",
+            )
+
     def test_rejects_classification_created_after_owner_decision(self):
         self.service.classification_service.record = replace(
             self.classification, created_at="2026-11-30T09:30:00Z",

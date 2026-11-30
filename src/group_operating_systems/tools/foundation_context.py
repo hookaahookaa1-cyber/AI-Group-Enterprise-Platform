@@ -137,3 +137,49 @@ class FoundationWitnessedGroupToolAuditSink:
             approval_ref=approval_ref,
         )
         self.coordinator.append(trusted_context, event)
+
+
+def build_foundation_group_tool_broker(
+    *,
+    foundation_application,
+    package_binder,
+    contract_validator,
+    adapters,
+    invocation_ledger,
+    audit_connection,
+    witness_store,
+    audit_permission_ref: str,
+    approval_verifier=None,
+    audit_clock=None,
+):
+    """Compose a Broker whose identity, scope and every audit append are Foundation-bound.
+
+    The caller must supply the approved catalog binder, exact-version adapters,
+    invocation ledger, a durable audit connection, and an independently durable
+    witness store for production. This factory grants no permission and selects
+    no storage/provider; a missing or inactive audit permission fails at call time.
+    """
+    from group_operating_systems.tools.audit import SQLiteGroupToolAuditSink
+    from group_operating_systems.tools.audit_witness import AuditAppendWitnessCoordinator
+    from group_operating_systems.tools.broker import GroupToolBroker
+
+    local_audit = SQLiteGroupToolAuditSink(audit_connection, clock=audit_clock)
+    witness_authorizer = FoundationAuditAppendWitnessAuthorizer(
+        foundation_application, permission_ref=audit_permission_ref,
+    )
+    coordinator = AuditAppendWitnessCoordinator(
+        local_audit, witness_store, witness_authorizer,
+    )
+    witnessed_audit = FoundationWitnessedGroupToolAuditSink(
+        local_audit, coordinator, witness_authorizer,
+    )
+    return GroupToolBroker(
+        package_binder=package_binder,
+        context_verifier=FoundationGroupToolContextVerifier(foundation_application),
+        authorizer=FoundationGroupToolAuthorizer(foundation_application),
+        contract_validator=contract_validator,
+        adapters=adapters,
+        invocation_ledger=invocation_ledger,
+        audit_sink=witnessed_audit,
+        approval_verifier=approval_verifier,
+    )

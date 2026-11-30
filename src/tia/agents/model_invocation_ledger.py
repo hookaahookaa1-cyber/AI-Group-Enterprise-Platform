@@ -129,13 +129,16 @@ class SQLiteModelInvocationLedger:
         identity = (task_id, task_idempotency_key, provider_id, model_id, contract_version, target_id, correlation_id)
         if any(not isinstance(value, str) or not value.strip() for value in identity):
             raise ValueError("model invocation identity fields are required")
-        with self.connection:
+        if self.connection.in_transaction:
+            raise RuntimeError("model attempt creation requires an independent SQLite transaction")
+        try:
+            self.connection.execute("BEGIN IMMEDIATE")
             previous = self.connection.execute(
                 """SELECT status FROM tia_model_invocations
                    WHERE task_id = ? AND task_idempotency_key = ?""",
                 (task_id, task_idempotency_key),
             ).fetchall()
-            safe_to_retry = {"created", "failed_before_execution", "cancelled_not_executed"}
+            safe_to_retry = {"failed_before_execution", "cancelled_not_executed"}
             if any(row[0] not in safe_to_retry for row in previous):
                 raise ModelInvocationReconciliationRequired(
                     "a prior model attempt may have reached the provider; reconciliation is required"
@@ -154,7 +157,13 @@ class SQLiteModelInvocationLedger:
             ).fetchone()
             if row is None:
                 raise RuntimeError("created model attempt could not be read back")
-            return self._record(row)
+            attempt = self._record(row)
+            self.connection.commit()
+            return attempt
+        except BaseException:
+            if self.connection.in_transaction:
+                self.connection.rollback()
+            raise
 
     def _transition(
         self, attempt_id: str, *, expected: str, status: str, event_type: str,

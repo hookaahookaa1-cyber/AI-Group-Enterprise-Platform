@@ -1,5 +1,9 @@
 import sqlite3
+import tempfile
+import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from tia.agents.model_invocation_ledger import (
     ModelInvocationReconciliationRequired,
@@ -77,6 +81,38 @@ class ModelInvocationLedgerTests(unittest.TestCase):
         )
         with self.assertRaises(ModelInvocationReconciliationRequired):
             self.create()
+
+    def test_concurrent_claims_cannot_create_duplicate_active_attempts(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "model-ledger.sqlite3"
+            first_db = sqlite3.connect(path, timeout=3, check_same_thread=False)
+            second_db = sqlite3.connect(path, timeout=3, check_same_thread=False)
+            first = SQLiteModelInvocationLedger(first_db)
+            second = SQLiteModelInvocationLedger(second_db)
+            barrier = threading.Barrier(2)
+
+            def create(ledger):
+                barrier.wait()
+                try:
+                    return ledger.create_attempt(
+                        task_id="concurrent-task", task_idempotency_key="same-key",
+                        provider_id="provider-a", model_id="model-a",
+                        contract_version="1.0.0", target_id="target-a",
+                        correlation_id="correlation-1",
+                    ).attempt_id
+                except ModelInvocationReconciliationRequired:
+                    return None
+
+            try:
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    attempts = tuple(pool.map(create, (first, second)))
+                self.assertEqual(sum(attempt is not None for attempt in attempts), 1)
+                self.assertEqual(len(first.list_attempts(
+                    task_id="concurrent-task", task_idempotency_key="same-key",
+                )), 1)
+            finally:
+                second_db.close()
+                first_db.close()
 
 
 if __name__ == "__main__":

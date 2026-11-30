@@ -19,7 +19,7 @@
 - The executor bounds model generation by the remaining task deadline. On timeout or cancellation it requests adapter cancellation and waits at most one second for each cancellation acknowledgement and local coroutine cleanup. Adapter-created child tasks are tracked; outstanding children are cancelled and kept tracked until completion.
 - Local task cancellation does not prove that an external provider request stopped. Unless cancellation is acknowledged and execution is confirmed absent, the ledger records `outcome_uncertain` and blocks another attempt using the same task idempotency identity pending reconciliation.
 - The task idempotency key remains stable across attempts and is passed to the adapter for provider-supported idempotency. Each attempt receives a distinct ID bound to task, provider, model, contract version, target, and correlation ID. This is not an at-most-once guarantee: the provider must support and enforce idempotency for that property.
-- The caller-managed SQLite model invocation ledger commits attempt creation and lifecycle events. Runtime composition requires this ledger, and a routed executor must share the same instance. Ledger persistence failures propagate before provider invocation; uncertain and completed attempts cannot be blindly replayed. Only created, confirmed pre-execution failures, and confirmed-not-executed cancellations can be retried.
+- The caller-managed SQLite model invocation ledger commits attempt creation and lifecycle events under an immediate write transaction. Runtime composition requires this ledger, and a routed executor must share the same instance. Ledger persistence failures propagate before provider invocation; uncertain, active, and completed attempts cannot be blindly replayed. Only confirmed pre-execution failures and confirmed-not-executed cancellations can be retried.
 
 ## Usage receipts and readiness limitations
 
@@ -33,7 +33,7 @@ The `TIA Agent Runtime Tests` workflow runs routing, registry, invocation-ledger
 
 On the current Windows worktree (Python 3.14):
 
-- `$env:PYTHONPATH='src;tests'; python -m unittest -v tests.test_tia_model_provider_registry tests.test_tia_model_invocation_ledger tests.test_tia_model_routing tests.test_tia_model_runtime tests.test_tia_agent_execution tests.test_tia_agent_task_store tests.test_tia_runtime_composition` — **58 tests passed**.
+- `$env:PYTHONPATH='src;tests'; python -m unittest -v tests.test_tia_model_provider_registry tests.test_tia_model_invocation_ledger tests.test_tia_model_routing tests.test_tia_model_runtime tests.test_tia_agent_execution tests.test_tia_agent_task_store tests.test_tia_runtime_composition` — **59 tests passed**.
 - `$env:PYTHONPATH='src;tests'; python -m tests.run_enterprise_department_acceptance` — **698 tests, 0 failures, 2 errors**. `test_relay_resume_preserves_pending_events_and_anchors_them_once` and `test_file_backed_runtime_survives_backup_restore_and_reopen` errored on Windows due to SQLite temp-file locking (`WinError 32`) and `os.fsync` on a read-only descriptor (`Bad file descriptor`). These failures are outside the changed files; the Linux CI acceptance run remains authoritative for that environment.
 
 Passing focused tests is not proof of cryptographic provider identity, external cancellation, paid-use authorization, production readiness, or merge approval. The PR description records the exact branch commit and local results.

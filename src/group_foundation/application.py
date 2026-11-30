@@ -1216,6 +1216,9 @@ class FoundationApplication:
     def create_approval_request(self, **fields):
         return self.access.create_approval_request(**fields)
 
+    def create_scoped_approval_request(self, **fields):
+        return self.access.create_scoped_approval_request(**fields)
+
     def create_provider_usage_overrun_approval_request(self, **fields):
         return self.access.create_provider_usage_overrun_approval_request(**fields)
 

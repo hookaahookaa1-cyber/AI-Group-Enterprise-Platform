@@ -82,12 +82,10 @@ def register_venture_classification_routes(app, service) -> None:
         context=Depends(require_csrf),
     ):
         try:
-            assessment = VentureClassificationAssessment(
-                **payload.model_dump(exclude_unset=True),
-                source_refs=tuple(payload.source_refs),
-                assumptions=tuple(payload.assumptions),
-                unknowns=tuple(payload.unknowns),
-            )
+            assessment_data = payload.model_dump()
+            for field in ("source_refs", "assumptions", "unknowns"):
+                assessment_data[field] = tuple(assessment_data[field])
+            assessment = VentureClassificationAssessment(**assessment_data)
             result = service.classify(
                 context, brief_id, assessment,
                 classification_id="VCL-" + uuid4().hex.upper(),

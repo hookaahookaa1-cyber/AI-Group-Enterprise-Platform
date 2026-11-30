@@ -99,6 +99,10 @@ class CloudRunExchangeTests(unittest.TestCase):
                 CANONICAL_GOOGLE_ISSUER, self.claims["sub"],
                 "https://identity.ai-group.internal", "agent-1", active=False,
             ),
+            CloudRunWorkloadRegistration(
+                CANONICAL_GOOGLE_ISSUER, self.claims["sub"],
+                "https://identity.ai-group.internal", "agent-1", active=1,
+            ),
         )
         for record in cases:
             with self.subTest(record=record):

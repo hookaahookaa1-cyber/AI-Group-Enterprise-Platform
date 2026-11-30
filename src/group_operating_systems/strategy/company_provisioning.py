@@ -211,6 +211,7 @@ class FoundationCompanyProvisioningApprovalVerifier:
             and request.reviewer_outcome == "approved"
             and bool(request.reviewer_id)
             and request.preparer_id != request.reviewer_id
+            and request.requester_id != request.reviewer_id
             and request.reviewer_id != self.owner_id
             and request.preparer_id != self.owner_id
             and request.requester_id not in owner_employee_ids

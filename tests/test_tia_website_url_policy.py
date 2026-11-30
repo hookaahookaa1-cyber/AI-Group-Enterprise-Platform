@@ -22,6 +22,9 @@ class WebsiteURLPolicyTests(unittest.TestCase):
         for url in (
             "http://127.0.0.1/admin", "http://10.0.0.2/",
             "http://localhost/", "http://169.254.169.254/latest",
+            "http://[::1]/", "http://[fe80::1]/",
+            "http://[fc00::1]/", "http://[::ffff:127.0.0.1]/",
+            "http://240.0.0.1/",
         ):
             with self.subTest(url=url), self.assertRaises(UnsafeWebsiteURLError):
                 validate_public_website_url(url, public_resolver)
@@ -33,6 +36,12 @@ class WebsiteURLPolicyTests(unittest.TestCase):
         ):
             with self.subTest(url=url), self.assertRaises(UnsafeWebsiteURLError):
                 validate_public_website_url(url, public_resolver)
+
+    def test_dns_resolver_errors_fail_closed(self):
+        with self.assertRaises(UnsafeWebsiteURLError):
+            validate_public_website_url(
+                "https://example.com", lambda _host: (_ for _ in ()).throw(OSError("DNS failed")),
+            )
 
     def test_rejects_mixed_public_and_private_dns_answers(self):
         resolver = lambda host: ("93.184.216.34", "192.168.1.1")

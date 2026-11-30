@@ -21,6 +21,8 @@ from tia.provider_registry import (
 )
 from tia.provider_tool_adapters import build_provider_tool_bindings
 from tia.website_intelligence.inspection import WebsiteInspectionService
+from tia.website_intelligence.pinned_http import PinnedWebsiteHTTPFetcher
+from tia.website_intelligence.models import WebsiteInspectionContent
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tests.test_tia_discovery import ready_request, seed
 from tests.test_tia_website_intelligence import counterparty, inspection_result
@@ -85,10 +87,15 @@ class FakeOverrunDiscoveryProvider(FakeDiscoveryProvider):
 class FakeWebsiteProvider:
     def __init__(self):
         self.calls = []
-    def inspect(self, url, *, idempotency_key):
-        self.calls.append(url)
+    def inspect_document(self, document, *, idempotency_key):
+        self.calls.append(document)
+        original = inspection_result()
         return ProviderAdapterResponse(
-            result=inspection_result(),
+            result=WebsiteInspectionContent(
+                page_title=original.page_title,
+                inspected_at=original.inspected_at,
+                facts=original.facts,
+            ),
             usage_receipt=ProviderUsageReceipt(
                 provider_id=self.provider_id, service_id="website-inspection",
                 attempt_id=idempotency_key,
@@ -117,7 +124,7 @@ def context(role_id, scope, request_id, capability, input_payload=None):
     return AgentExecutionContext(task, role, frozenset({capability}))
 
 
-def broker_for(registry, *, accepted=True):
+def broker_for(registry, *, accepted=True, website_fetcher=None):
     audit = FakeAudit()
     shared_connection = sqlite3.connect(":memory:")
     guard = SQLiteProviderUsageGuard(shared_connection)
@@ -147,6 +154,7 @@ def broker_for(registry, *, accepted=True):
         registry, usage_executor=GovernedProviderExecutor(guard),
         usage_bindings=bindings, usage_audit_sink=audit,
         reconciliation_case_store=reconciliation_store,
+        website_fetcher=website_fetcher,
     )
     broker = ToolBroker(
         ToolRegistry(specs), adapters,
@@ -322,8 +330,12 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         target = replace(counterparty(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
         provider = FakeWebsiteProvider()
         registry = TIAProviderRegistry()
-        register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-browser", provider, "public_website_inspection")
-        broker, audit, reconciliation_store = broker_for(registry)
+        register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-parser", provider, "public_website_inspection")
+        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: ("93.184.216.34",))
+        fetcher._request_once = lambda url, ip, *, deadline: (
+            200, {"content-type": "text/html"}, b"<html>bounded public content</html>",
+        )
+        broker, audit, reconciliation_store = broker_for(registry, website_fetcher=fetcher)
         self.addCleanup(reconciliation_store.connection.close)
         connection = sqlite3.connect(":memory:")
         service = WebsiteInspectionService(SQLiteTIAEvidenceRepository(connection))
@@ -332,19 +344,21 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             "public_page.inspect", {"counterparty_id": target.counterparty_id, "public_website_url": target.website_url},
         )
         records = asyncio.run(service.inspect_with_provider(
-            target, registry, provider_id="fake-browser", contract_version="1.0",
+            target, registry, provider_id="fake-parser", contract_version="1.0",
             broker=broker, context=ctx,
         ))
         replayed = asyncio.run(service.inspect_with_provider(
-            target, registry, provider_id="fake-browser", contract_version="1.0",
+            target, registry, provider_id="fake-parser", contract_version="1.0",
             broker=broker, context=ctx,
         ))
         self.assertEqual(len(records), 2)
         self.assertEqual(tuple(item.evidence_id for item in records), tuple(item.evidence_id for item in replayed))
-        self.assertEqual(provider.calls, ["https://example.org"])
+        self.assertEqual(len(provider.calls), 1)
+        self.assertEqual(provider.calls[0].body, b"<html>bounded public content</html>")
+        self.assertFalse(hasattr(provider.calls[0], "requested_url"))
         self.assertEqual(
             next(event for event in audit.events if event["outcome"] == "started")["tool_id"],
-            "tia.provider.website_inspection:fake-browser@1.0",
+            "tia.provider.website_inspection:fake-parser@1.0",
         )
         self.assertIn("usage_reserved", [event["outcome"] for event in audit.events])
         self.assertNotIn("usage_settled", [event["outcome"] for event in audit.events])
@@ -355,6 +369,51 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertEqual(usage_outbox[0]["outcome"], "usage_settled")
         self.assertEqual(audit.events[-1]["outcome"], "idempotent_replay")
         connection.close()
+
+    def test_external_browser_without_verified_security_contract_is_rejected(self):
+        class FakeExternalBrowser:
+            def __init__(self):
+                self.calls = []
+
+            def inspect(self, url, *, idempotency_key):
+                self.calls.append(url)
+
+        provider = FakeExternalBrowser()
+        registry = TIAProviderRegistry()
+        register(
+            registry, ProviderKind.WEBSITE_INSPECTION,
+            "unverified-browser", provider, "public_website_inspection",
+        )
+        with self.assertRaisesRegex(ValueError, "disabled pending a separately verified network-security contract"):
+            broker_for(registry)
+        self.assertEqual(provider.calls, [])
+
+    def test_tool_broker_fetch_rejects_private_dns_before_parser_invocation(self):
+        target = replace(counterparty(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
+        provider = FakeWebsiteProvider()
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-parser", provider, "public_website_inspection")
+        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: ("127.0.0.1",))
+        fetcher._request_once = lambda url, ip, *, deadline: self.fail(
+            "unsafe destinations must be rejected before connecting"
+        )
+        broker, _, reconciliation_store = broker_for(registry, website_fetcher=fetcher)
+        self.addCleanup(reconciliation_store.connection.close)
+        evidence_connection = sqlite3.connect(":memory:")
+        self.addCleanup(evidence_connection.close)
+        service = WebsiteInspectionService(SQLiteTIAEvidenceRepository(evidence_connection))
+        ctx = context(
+            "tia.agent.website_intelligence", target.scope, "REQ-WEB-PRIVATE",
+            "public_page.inspect",
+            {"counterparty_id": target.counterparty_id, "public_website_url": target.website_url},
+        )
+        from tia.website_intelligence.url_policy import UnsafeWebsiteURLError
+        with self.assertRaises(UnsafeWebsiteURLError):
+            asyncio.run(service.inspect_with_provider(
+                target, registry, provider_id="fake-parser", contract_version="1.0",
+                broker=broker, context=ctx,
+            ))
+        self.assertEqual(provider.calls, [])
 
     def test_provider_contract_version_is_bound_to_tool_identity(self):
         registry = TIAProviderRegistry()

@@ -78,6 +78,7 @@ def build_provider_tool_bindings(
     usage_bindings: Mapping[str, ProviderUsageBinding],
     usage_audit_sink,
     reconciliation_case_store=None,
+    website_fetcher=None,
 ) -> tuple[tuple[ToolSpec, ...], Mapping[str, ToolAdapter]]:
     """Create immutable ToolBroker declarations for all registered providers.
 
@@ -112,8 +113,14 @@ def build_provider_tool_bindings(
                 reconciliation_case_store=reconciliation_case_store,
             )
         elif registration.contract.kind == ProviderKind.WEBSITE_INSPECTION:
-            if not callable(getattr(registration.adapter, "inspect", None)):
-                raise ValueError("Website provider does not implement inspect(url)")
+            if (
+                callable(getattr(registration.adapter, "inspect", None))
+                or not callable(getattr(registration.adapter, "inspect_document", None))
+            ):
+                raise ValueError(
+                    "URL-fetching website providers are unsupported; external browser providers "
+                    "are disabled pending a separately verified network-security contract"
+                )
             spec = ToolSpec(
                 tool_id=tool_id,
                 capability="public_page.inspect",
@@ -127,6 +134,7 @@ def build_provider_tool_bindings(
             adapters[tool_id] = _WebsiteInspectionToolAdapter(
                 registration, spec, usage_executor, binding, usage_audit_sink,
                 reconciliation_case_store=reconciliation_case_store,
+                website_fetcher=website_fetcher,
             )
         else:
             raise ValueError("Unsupported TIA provider kind")
@@ -169,7 +177,7 @@ def serialize_public_discovery_profile(profile: PublicDiscoveryProfile) -> dict[
 
 def _website_url_from_payload(payload: Mapping[str, object]) -> str:
     value = payload.get("website_url")
-    if not isinstance(value, str) or not value.startswith(("https://", "http://")) or len(value) > 2048:
+    if not isinstance(value, str) or not value.lower().startswith(("https://", "http://")) or len(value) > 2048:
         raise GovernedProviderAdapterError("Payload must contain one bounded public HTTP(S) website URL")
     return value
 
@@ -413,24 +421,46 @@ class _DiscoveryToolAdapter(_ProviderUsageAdapter):
 
 
 class _WebsiteInspectionToolAdapter(_ProviderUsageAdapter):
+    def __init__(self, *args, website_fetcher=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        from tia.website_intelligence.pinned_http import PinnedWebsiteHTTPFetcher
+        if website_fetcher is not None and type(website_fetcher) is not PinnedWebsiteHTTPFetcher:
+            raise TypeError("website_fetcher must be a PinnedWebsiteHTTPFetcher")
+        self.website_fetcher = website_fetcher or PinnedWebsiteHTTPFetcher()
+
     async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
-        from tia.website_intelligence.models import WebsiteInspectionResult
+        from tia.website_intelligence.models import (
+            WebsiteInspectionContent, WebsiteInspectionResult, WebsitePageDocument,
+        )
         from tia.agents.tool_broker import ToolCallResult
         _assert_provider_eligible(self.registration, "public_website_inspection")
         website_url = _website_url_from_payload(payload)
+
+        fetched = await asyncio.to_thread(self.website_fetcher.fetch, website_url)
+        document = WebsitePageDocument(fetched.content_type, fetched.body)
         execution = await self._execute(
             lambda attempt_key: asyncio.to_thread(
-                self.registration.adapter.inspect, website_url, idempotency_key=attempt_key,
+                self.registration.adapter.inspect_document, document,
+                idempotency_key=attempt_key,
             ),
             scope=scope, actor_id=actor_id, task_id=task_id,
             correlation_id=correlation_id, idempotency_key=idempotency_key,
         )
         response = execution.result
         if not isinstance(response, ProviderAdapterResponse):
-            raise GovernedProviderAdapterError("Website provider must return ProviderAdapterResponse with usage receipt")
-        result = response.result
-        if not isinstance(result, WebsiteInspectionResult) or result.requested_url != website_url:
-            raise GovernedProviderAdapterError("Website provider returned an invalid or mismatched inspection result")
+            raise GovernedProviderAdapterError(
+                "Website parser must return ProviderAdapterResponse with usage receipt"
+            )
+        content = response.result
+        if not isinstance(content, WebsiteInspectionContent):
+            raise GovernedProviderAdapterError("Website parser returned invalid inspection content")
+        result = WebsiteInspectionResult(
+            requested_url=fetched.requested_url,
+            final_url=fetched.final_url,
+            page_title=content.page_title,
+            inspected_at=content.inspected_at,
+            facts=content.facts,
+        )
         return ToolCallResult(
             tool_id=self.spec.tool_id, output_contract=self.spec.output_contract,
             payload={

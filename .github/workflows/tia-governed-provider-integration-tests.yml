@@ -2,13 +2,17 @@ name: TIA Governed Provider Integration Tests
 
 on:
   pull_request:
-    branches: [main, hookaahookaa1-cyber-reconcile-pr-439-replacement, hookaahookaa1-cyber-reconcile-pr-441, hookaahookaa1-cyber-reconcile-pr-442]
+    branches: [main, hookaahookaa1-cyber-reconcile-pr-439-replacement, hookaahookaa1-cyber-reconcile-pr-441, hookaahookaa1-cyber-reconcile-pr-442, hookaahookaa1-cyber-provider-usage-reconciliation-a00]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "src/tia/provider_registry.py"
       - "src/tia/provider_tool_adapters.py"
       - "src/tia/discovery/ingestion.py"
       - "src/tia/website_intelligence/inspection.py"
+      - "src/tia/website_intelligence/models.py"
+      - "src/tia/website_intelligence/ports.py"
+      - "src/tia/website_intelligence/pinned_http.py"
+      - "src/tia/website_intelligence/url_policy.py"
       - "src/tia/agents/tool_broker.py"
       - "src/tia/agents/invocation_ledger.py"
       - "src/ai_group_platform/provider_execution.py"
@@ -18,6 +22,11 @@ on:
       - "tests/test_tia_reconciliation_outbox.py"
       - "tests/test_tia_tool_broker.py"
       - "tests/test_tia_governed_provider_integration.py"
+      - "tests/test_tia_website_intelligence.py"
+      - "tests/test_tia_pinned_website_http.py"
+      - "tests/test_tia_website_url_policy.py"
+      - "tests/test_tia_end_to_end.py"
+      - "tests/test_tia_request_to_report_acceptance.py"
       - ".github/workflows/tia-governed-provider-integration-tests.yml"
   workflow_dispatch:
 
@@ -44,4 +53,4 @@ jobs:
       - name: Run governed provider integration tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_provider_execution tests.test_tia_governed_provider_integration tests.test_tia_reconciliation_outbox
+        run: python -m unittest -v tests.test_provider_execution tests.test_tia_governed_provider_integration tests.test_tia_reconciliation_outbox tests.test_tia_website_intelligence tests.test_tia_pinned_website_http tests.test_tia_website_url_policy tests.test_tia_end_to_end tests.test_tia_request_to_report_acceptance

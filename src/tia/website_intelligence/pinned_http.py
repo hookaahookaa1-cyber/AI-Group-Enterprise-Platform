@@ -11,6 +11,9 @@ import http.client
 import ipaddress
 import socket
 import ssl
+import threading
+import time
+from queue import Empty, Queue
 from typing import Callable, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit
 
@@ -79,6 +82,7 @@ class PinnedWebsiteHTTPFetcher:
     """Fetch HTML without proxy use, unpinned DNS, automatic redirects or unbounded reads."""
 
     REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
+    _resolver_slots = threading.BoundedSemaphore(8)
 
     def __init__(
         self, *, limits: WebsiteFetchLimits | None = None,
@@ -89,19 +93,51 @@ class PinnedWebsiteHTTPFetcher:
         self.resolver = resolver
         self.ssl_context = ssl_context or ssl.create_default_context()
 
-    def _request_once(self, url: str, pinned_ip: str) -> tuple[int, Mapping[str, str], bytes]:
+    def _resolve(self, host: str, deadline: float) -> tuple[str, ...]:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0 or not self._resolver_slots.acquire(timeout=max(remaining, 0)):
+            raise WebsiteFetchError("website DNS resolution exceeded its time limit")
+        result: Queue[tuple[bool, object]] = Queue(maxsize=1)
+
+        def resolve() -> None:
+            try:
+                result.put((True, tuple(self.resolver(host))))
+            except Exception as exc:
+                result.put((False, exc))
+            finally:
+                self._resolver_slots.release()
+
+        threading.Thread(target=resolve, daemon=True).start()
+        try:
+            succeeded, value = result.get(timeout=max(deadline - time.monotonic(), 0))
+        except Empty as exc:
+            raise WebsiteFetchError("website DNS resolution exceeded its time limit") from exc
+        if not succeeded:
+            if isinstance(value, OSError):
+                raise WebsiteFetchError("website hostname could not be resolved") from value
+            raise WebsiteFetchError("website hostname could not be resolved") from value
+        if not isinstance(value, tuple) or any(not isinstance(address, str) for address in value):
+            raise WebsiteFetchError("website DNS resolver returned an invalid answer set")
+        return value
+
+    def _request_once(
+        self, url: str, pinned_ip: str, *, deadline: float,
+    ) -> tuple[int, Mapping[str, str], bytes]:
         parsed = urlsplit(url)
         host = parsed.hostname
         if host is None:
             raise WebsiteFetchError("validated URL has no hostname")
+        timeout = deadline - time.monotonic()
+        if timeout <= 0:
+            raise WebsiteFetchError("website fetch exceeded its time limit")
         port = parsed.port or (443 if parsed.scheme == "https" else 80)
         connection_type = _PinnedHTTPSConnection if parsed.scheme == "https" else _PinnedHTTPConnection
         if parsed.scheme == "https":
             connection = connection_type(
-                host, port, pinned_ip, self.limits.timeout_seconds, self.ssl_context,
+                host, port, pinned_ip, timeout, self.ssl_context,
             )
         else:
-            connection = connection_type(host, port, pinned_ip, self.limits.timeout_seconds)
+            connection = connection_type(host, port, pinned_ip, timeout)
         target = parsed.path or "/"
         if parsed.query:
             target += "?" + parsed.query
@@ -109,6 +145,12 @@ class PinnedWebsiteHTTPFetcher:
         if parsed.port is not None:
             authority += f":{parsed.port}"
         try:
+            connection.connect()
+            timeout = deadline - time.monotonic()
+            if timeout <= 0:
+                raise WebsiteFetchError("website fetch exceeded its time limit")
+            if connection.sock is not None:
+                connection.sock.settimeout(timeout)
             connection.request(
                 "GET", target,
                 headers={
@@ -119,6 +161,11 @@ class PinnedWebsiteHTTPFetcher:
                     "User-Agent": "TIA-Public-Website-Inspector/1.0",
                 },
             )
+            timeout = deadline - time.monotonic()
+            if timeout <= 0:
+                raise WebsiteFetchError("website fetch exceeded its time limit")
+            if connection.sock is not None:
+                connection.sock.settimeout(timeout)
             response = connection.getresponse()
             headers = {key.lower(): value for key, value in response.getheaders()}
             if response.status in self.REDIRECT_STATUSES:
@@ -130,10 +177,22 @@ class PinnedWebsiteHTTPFetcher:
                         raise WebsiteFetchError("website response exceeds configured size limit")
                 except ValueError as exc:
                     raise WebsiteFetchError("website returned an invalid content length") from exc
-            body = response.read(self.limits.max_response_bytes + 1)
-            if len(body) > self.limits.max_response_bytes:
-                raise WebsiteFetchError("website response exceeds configured size limit")
-            return response.status, headers, body
+            chunks: list[bytes] = []
+            size = 0
+            while True:
+                timeout = deadline - time.monotonic()
+                if timeout <= 0:
+                    raise WebsiteFetchError("website fetch exceeded its time limit")
+                if connection.sock is not None:
+                    connection.sock.settimeout(timeout)
+                chunk = response.read1(min(65536, self.limits.max_response_bytes + 1 - size))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                size += len(chunk)
+                if size > self.limits.max_response_bytes:
+                    raise WebsiteFetchError("website response exceeds configured size limit")
+            return response.status, headers, b"".join(chunks)
         except (OSError, http.client.HTTPException, ssl.SSLError) as exc:
             raise WebsiteFetchError("website request failed") from exc
         finally:
@@ -144,20 +203,26 @@ class PinnedWebsiteHTTPFetcher:
         current = url
         redirects: list[str] = []
         connected_ip = ""
+        deadline = time.monotonic() + self.limits.timeout_seconds
         for hop in range(self.limits.max_redirects + 1):
-            current = validate_public_website_url(current, self.resolver)
+            if time.monotonic() >= deadline:
+                raise WebsiteFetchError("website fetch exceeded its time limit")
+            resolver = lambda host: self._resolve(host, deadline)
+            current = validate_public_website_url(current, resolver)
             parsed = urlsplit(current)
             try:
                 literal = ipaddress.ip_address(parsed.hostname or "")
                 addresses = (str(literal),)
             except ValueError:
-                addresses = tuple(self.resolver(parsed.hostname or ""))
+                addresses = self._resolve(parsed.hostname or "", deadline)
             # Re-validate the exact answer set used to choose the pinned socket IP.
             validate_public_website_url(current, lambda _host: addresses)
             if not addresses:
                 raise UnsafeWebsiteURLError("website hostname has no public address")
             connected_ip = str(ipaddress.ip_address(addresses[0]))
-            status, headers, body = self._request_once(current, connected_ip)
+            status, headers, body = self._request_once(
+                current, connected_ip, deadline=deadline,
+            )
             if status in self.REDIRECT_STATUSES:
                 location = headers.get("location")
                 if not location:
@@ -166,7 +231,7 @@ class PinnedWebsiteHTTPFetcher:
                     raise UnsafeWebsiteURLError("redirect limit exceeded")
                 destination = urljoin(current, location)
                 # Validate before following; next loop resolves and pins that hop.
-                validate_public_website_url(destination, self.resolver)
+                validate_public_website_url(destination, resolver)
                 redirects.append(destination)
                 current = destination
                 continue

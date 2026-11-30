@@ -11,7 +11,11 @@ from tia.companies.models import CounterpartyProfile
 from tia.evidence.models import EvidenceItem, EvidencePolarity
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository, EvidenceAlreadyExists
 from .ports import WebsiteInspectionAdapter
-from .models import ExtractedWebsiteFact, WebsiteInspectionResult
+from .models import (
+    ExtractedWebsiteFact, WebsiteInspectionContent, WebsiteInspectionResult,
+    WebsitePageDocument,
+)
+from .pinned_http import PinnedWebsiteHTTPFetcher
 from tia.provider_registry import ProviderKind, TIAProviderRegistry
 from tia.agents.execution import AgentExecutionContext
 from tia.agents.tool_broker import ToolBroker
@@ -23,10 +27,16 @@ class WebsiteInspectionError(ValueError):
 
 
 class WebsiteInspectionService:
-    """Coordinates an adapter and evidence repository; does not fetch pages itself."""
+    """Fetches public pages safely, delegates parsing, and persists evidence."""
 
-    def __init__(self, evidence_repository: SQLiteTIAEvidenceRepository) -> None:
+    def __init__(
+        self, evidence_repository: SQLiteTIAEvidenceRepository, *,
+        fetcher: PinnedWebsiteHTTPFetcher | None = None,
+    ) -> None:
+        if fetcher is not None and type(fetcher) is not PinnedWebsiteHTTPFetcher:
+            raise TypeError("fetcher must be a PinnedWebsiteHTTPFetcher")
         self.evidence_repository = evidence_repository
+        self.fetcher = fetcher or PinnedWebsiteHTTPFetcher()
 
     async def inspect_with_provider(
         self, counterparty: CounterpartyProfile, registry: TIAProviderRegistry, *,
@@ -101,11 +111,8 @@ class WebsiteInspectionService:
         except (KeyError, TypeError, ValueError) as exc:
             raise WebsiteInspectionError("Governed provider returned invalid website evidence") from exc
 
-        class _ValidatedInspection:
-            def inspect(self, _url):
-                return inspection
-        return self.inspect(
-            counterparty, _ValidatedInspection(),
+        return self._persist_inspection(
+            counterparty, inspection,
             evidence_id_namespace=f"{context.task.idempotency_key}:{provider_id}:{contract_version}:{counterparty.counterparty_id}:{counterparty.website_url}",
         )
 
@@ -117,7 +124,33 @@ class WebsiteInspectionService:
             raise TypeError("counterparty must be a CounterpartyProfile")
         if not counterparty.website_url:
             raise WebsiteInspectionError("Counterparty has no registered website URL")
-        result = adapter.inspect(counterparty.website_url)
+        if callable(getattr(adapter, "inspect", None)) or not callable(
+            getattr(adapter, "inspect_document", None)
+        ):
+            raise WebsiteInspectionError(
+                "URL-fetching adapters are unsupported; a parser-only inspect_document adapter is required"
+            )
+        fetched = self.fetcher.fetch(counterparty.website_url)
+        content = adapter.inspect_document(
+            WebsitePageDocument(fetched.content_type, fetched.body)
+        )
+        if not isinstance(content, WebsiteInspectionContent):
+            raise WebsiteInspectionError("Website parser returned invalid inspection content")
+        result = WebsiteInspectionResult(
+            requested_url=fetched.requested_url,
+            final_url=fetched.final_url,
+            page_title=content.page_title,
+            inspected_at=content.inspected_at,
+            facts=content.facts,
+        )
+        return self._persist_inspection(
+            counterparty, result, evidence_id_namespace=evidence_id_namespace,
+        )
+
+    def _persist_inspection(
+        self, counterparty: CounterpartyProfile, result: WebsiteInspectionResult,
+        *, evidence_id_namespace: str | None = None,
+    ) -> tuple[EvidenceItem, ...]:
         if result.requested_url != counterparty.website_url:
             raise WebsiteInspectionError("Inspection result does not match the requested website")
         evidence: list[EvidenceItem] = []

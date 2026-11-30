@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import ipaddress
+import math
 from typing import Callable, Iterable
 from urllib.parse import urlsplit, urlunsplit
 
@@ -24,15 +25,44 @@ class WebsiteFetchLimits:
     max_depth: int = 1
 
     def __post_init__(self) -> None:
-        if self.timeout_seconds <= 0 or self.max_response_bytes <= 0:
+        if (
+            not isinstance(self.timeout_seconds, (int, float))
+            or isinstance(self.timeout_seconds, bool)
+            or not math.isfinite(self.timeout_seconds)
+            or self.timeout_seconds <= 0
+            or isinstance(self.max_response_bytes, bool)
+            or not isinstance(self.max_response_bytes, int)
+            or self.max_response_bytes <= 0
+        ):
             raise ValueError("timeout and response limits must be positive")
-        if self.max_decompressed_bytes < self.max_response_bytes:
+        if (
+            isinstance(self.max_decompressed_bytes, bool)
+            or not isinstance(self.max_decompressed_bytes, int)
+            or self.max_decompressed_bytes < self.max_response_bytes
+        ):
             raise ValueError("decompressed limit cannot be smaller than wire limit")
-        if self.max_redirects < 0 or self.max_depth < 0:
+        if (
+            isinstance(self.max_redirects, bool)
+            or not isinstance(self.max_redirects, int)
+            or isinstance(self.max_depth, bool)
+            or not isinstance(self.max_depth, int)
+            or self.max_redirects < 0
+            or self.max_depth < 0
+        ):
             raise ValueError("redirect and depth limits cannot be negative")
 
 
 Resolver = Callable[[str], Iterable[str]]
+
+_NON_PUBLIC_NETWORKS = tuple(ipaddress.ip_network(network) for network in (
+    "0.0.0.0/8", "10.0.0.0/8", "100.64.0.0/10", "127.0.0.0/8",
+    "169.254.0.0/16", "172.16.0.0/12", "192.0.0.0/24", "192.0.2.0/24",
+    "192.88.99.0/24", "192.168.0.0/16", "198.18.0.0/15",
+    "198.51.100.0/24", "203.0.113.0/24", "224.0.0.0/4", "240.0.0.0/4",
+    "::/128", "::1/128", "::ffff:0:0/96", "64:ff9b::/96",
+    "64:ff9b:1::/48", "100::/64", "2001::/23", "2001:db8::/32",
+    "2002::/16", "fc00::/7", "fe80::/10", "ff00::/8",
+))
 
 
 def _public_ip(value: str) -> bool:
@@ -40,13 +70,32 @@ def _public_ip(value: str) -> bool:
         address = ipaddress.ip_address(value)
     except ValueError as exc:
         raise UnsafeWebsiteURLError("DNS resolver returned an invalid IP address") from exc
-    return address.is_global
+    if any(
+        address.version == network.version and address in network
+        for network in _NON_PUBLIC_NETWORKS
+    ):
+        return False
+    return (
+        address.is_global
+        and not address.is_private
+        and not address.is_reserved
+        and not address.is_loopback
+        and not address.is_link_local
+        and not address.is_multicast
+        and not address.is_unspecified
+        and not (isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None)
+        and not getattr(address, "scope_id", None)
+    )
 
 
 def validate_public_website_url(url: str, resolver: Resolver) -> str:
     """Return canonical URL only when syntax, port and every resolved IP are safe."""
     if not isinstance(url, str) or not url.strip():
         raise UnsafeWebsiteURLError("URL is required")
+    if any(ord(char) < 32 or ord(char) == 127 for char in url):
+        raise UnsafeWebsiteURLError("URL contains control characters")
+    if len(url) > 2048:
+        raise UnsafeWebsiteURLError("URL exceeds the configured length limit")
     try:
         parsed = urlsplit(url.strip())
         port = parsed.port
@@ -63,13 +112,18 @@ def validate_public_website_url(url: str, resolver: Resolver) -> str:
     if effective_port not in {80, 443}:
         raise UnsafeWebsiteURLError("non-standard destination ports are blocked")
     host = parsed.hostname.rstrip(".").lower()
-    if not host or host == "localhost" or host.endswith(".localhost"):
+    if not host or "%" in host or host == "localhost" or host.endswith(".localhost"):
         raise UnsafeWebsiteURLError("local hostnames are blocked")
     try:
         ipaddress.ip_address(host)
         addresses = (host,)
     except ValueError:
-        addresses = tuple(resolver(host))
+        try:
+            addresses = tuple(resolver(host))
+        except UnsafeWebsiteURLError:
+            raise
+        except OSError as exc:
+            raise UnsafeWebsiteURLError("website hostname could not be resolved") from exc
     if not addresses or any(not _public_ip(address) for address in addresses):
         raise UnsafeWebsiteURLError("host resolves to an empty or non-public address set")
     netloc = f"[{host}]" if ":" in host else host

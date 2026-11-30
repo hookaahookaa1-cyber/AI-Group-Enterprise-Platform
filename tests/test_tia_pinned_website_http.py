@@ -1,11 +1,15 @@
 """Deterministic tests for pinned-IP website transport; no live network calls."""
 import unittest
+import time
 from unittest.mock import Mock, patch
 
 from tia.website_intelligence.pinned_http import (
-    PinnedWebsiteHTTPFetcher, _PinnedHTTPConnection, _PinnedHTTPSConnection,
+    PinnedWebsiteHTTPFetcher, WebsiteFetchError, _PinnedHTTPConnection,
+    _PinnedHTTPSConnection,
 )
-from tia.website_intelligence.url_policy import UnsafeWebsiteURLError, WebsiteFetchLimits
+from tia.website_intelligence.url_policy import (
+    UnsafeWebsiteURLError, WebsiteFetchLimits, validate_public_website_url,
+)
 
 
 PUBLIC_IP = "93.184.216.34"
@@ -17,7 +21,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
         fetcher = PinnedWebsiteHTTPFetcher(resolver=resolver)
         requests = []
 
-        def request_once(url, pinned_ip):
+        def request_once(url, pinned_ip, *, deadline):
             requests.append((url, pinned_ip))
             if len(requests) == 1:
                 return 302, {"location": "/about"}, b""
@@ -41,7 +45,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
         fetcher = PinnedWebsiteHTTPFetcher(resolver=resolver)
         calls = []
 
-        def request_once(url, pinned_ip):
+        def request_once(url, pinned_ip, *, deadline):
             calls.append((url, pinned_ip))
             return 302, {"location": "http://internal.example/admin"}, b""
 
@@ -55,9 +59,63 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
             resolver=lambda _host: (PUBLIC_IP,),
             limits=WebsiteFetchLimits(max_redirects=1),
         )
-        fetcher._request_once = lambda url, ip: (302, {"location": "/next"}, b"")
+        fetcher._request_once = lambda url, ip, *, deadline: (
+            302, {"location": "/next"}, b"",
+        )
         with self.assertRaises(UnsafeWebsiteURLError):
             fetcher.fetch("https://example.com")
+
+    def test_dns_rebinding_between_validation_and_pin_fails_closed(self):
+        answers = iter(((PUBLIC_IP,), ("10.0.0.7",)))
+        resolver = Mock(side_effect=lambda _host: next(answers))
+        fetcher = PinnedWebsiteHTTPFetcher(resolver=resolver)
+        requests = []
+        fetcher._request_once = lambda url, ip, *, deadline: requests.append((url, ip))
+        with self.assertRaises(UnsafeWebsiteURLError):
+            fetcher.fetch("https://example.com")
+        self.assertEqual(requests, [])
+
+    def test_public_https_fetch_uses_verified_public_address(self):
+        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: (PUBLIC_IP,))
+        requests = []
+        fetcher._request_once = lambda url, ip, *, deadline: (
+            requests.append((url, ip))
+            or (200, {"content-type": "text/html"}, b"<html>public</html>")
+        )
+        response = fetcher.fetch("https://example.com")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.connected_ip, PUBLIC_IP)
+        self.assertEqual(requests, [("https://example.com/", PUBLIC_IP)])
+
+    def test_dns_resolution_is_time_bounded(self):
+        def slow_resolver(_host):
+            time.sleep(0.1)
+            return (PUBLIC_IP,)
+
+        fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=slow_resolver,
+            limits=WebsiteFetchLimits(timeout_seconds=0.01),
+        )
+        with self.assertRaises(WebsiteFetchError):
+            fetcher.fetch("https://example.com")
+
+    @patch("tia.website_intelligence.pinned_http._PinnedHTTPSConnection")
+    def test_response_body_is_bounded_even_without_content_length(self, connection_type):
+        response = Mock(status=200)
+        response.getheaders.return_value = [("Content-Type", "text/html")]
+        response.read1.return_value = b"x" * 11
+        connection = connection_type.return_value
+        connection.sock = Mock()
+        connection.getresponse.return_value = response
+        fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: (PUBLIC_IP,),
+            limits=WebsiteFetchLimits(max_response_bytes=10, max_decompressed_bytes=10),
+        )
+        with self.assertRaises(WebsiteFetchError):
+            fetcher._request_once(
+                "https://example.com/", PUBLIC_IP, deadline=time.monotonic() + 1,
+            )
+        response.read1.assert_called_once_with(11)
 
     @patch("tia.website_intelligence.pinned_http.socket.create_connection")
     def test_http_socket_connects_to_pinned_ip_not_hostname(self, create_connection):
@@ -80,6 +138,21 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
         create_connection.assert_called_once_with((PUBLIC_IP, 443), 3.0, None)
         context.wrap_socket.assert_called_once_with(raw, server_hostname="example.com")
         connection.close()
+
+    def test_policy_rejects_reserved_ipv4_ipv6_and_metadata_ranges(self):
+        for unsafe in (
+            "127.0.0.1", "10.0.0.1", "172.16.0.1", "192.168.1.1",
+            "169.254.1.1", "169.254.169.254", "0.0.0.0", "240.0.0.1",
+            "100.64.0.1", "192.0.0.9", "192.0.2.1", "198.18.0.1",
+            "224.0.0.1", "::1", "fc00::1", "fd00:ec2::254",
+            "fe80::1", "2001:db8::1", "64:ff9b::a9fe:a9fe",
+            "::ffff:127.0.0.1",
+        ):
+            with self.subTest(address=unsafe), self.assertRaises(UnsafeWebsiteURLError):
+                validate_public_website_url(
+                    f"https://[{unsafe}]/" if ":" in unsafe else f"https://{unsafe}/",
+                    lambda _host: (PUBLIC_IP,),
+                )
 
 
 if __name__ == "__main__":

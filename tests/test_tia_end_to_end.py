@@ -3,6 +3,7 @@
 import sqlite3
 import time
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 
 from group_foundation.application import FoundationApplication
@@ -25,7 +26,8 @@ from tia.verification import (
     CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome,
 )
 from tia.website_intelligence import (
-    ExtractedWebsiteFact, WebsiteInspectionResult, WebsiteInspectionService,
+    ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher, WebsiteInspectionContent,
+    UnsafeWebsiteURLError, WebsiteInspectionError, WebsiteInspectionService,
 )
 
 
@@ -53,10 +55,9 @@ class FakeDiscoveryAdapter:
 
 
 class FakeWebsiteAdapter:
-    def inspect(self, url):
-        return WebsiteInspectionResult(
-            requested_url=url,
-            final_url="https://supplier.example/about",
+    def inspect_document(self, document):
+        self.document = document
+        return WebsiteInspectionContent(
             page_title="Pacific Marine Oils — Company",
             inspected_at="2026-11-27T09:30:00Z",
             facts=(
@@ -126,6 +127,12 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
         self.discovery_repo = SQLiteDiscoveryRepository(self.connection)
         self.verification_repo = SQLiteVerificationRepository(self.connection)
         self.foundation_repo = foundation_repo
+        website_fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: ("93.184.216.34",),
+        )
+        website_fetcher._request_once = lambda url, ip, *, deadline: (
+            200, {"content-type": "text/html"}, b"<html>supplier</html>",
+        )
         self.app = TIAApplication(
             foundation,
             trade_requests=self.request_repo,
@@ -135,7 +142,9 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
             verification=CounterpartyVerificationService(
                 self.evidence_repo, self.verification_repo,
             ),
-            website_inspection=WebsiteInspectionService(self.evidence_repo),
+            website_inspection=WebsiteInspectionService(
+                self.evidence_repo, fetcher=website_fetcher,
+            ),
         )
 
     def tearDown(self):
@@ -189,6 +198,38 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
             website_url=candidate.website_url,
         )
         self.app.create_counterparty_as(self.context, counterparty)
+
+        unsafe_counterparty = replace(
+            counterparty, counterparty_id="CP-E2E-UNSAFE-001",
+            legal_name="SSRF Test Counterparty", country="Canada",
+            normalized_name="ssrf test counterparty",
+            website_url="http://127.0.0.1/admin",
+        )
+        self.app.create_counterparty_as(self.context, unsafe_counterparty)
+        unsafe_parser = FakeWebsiteAdapter()
+        with self.assertRaises(UnsafeWebsiteURLError):
+            self.app.inspect_counterparty_website_as(
+                self.context, counterparty_id=unsafe_counterparty.counterparty_id,
+                business_id="BUS-TIA", adapter=unsafe_parser,
+            )
+        self.assertFalse(hasattr(unsafe_parser, "document"))
+
+        class URLBrowser:
+            def __init__(self):
+                self.calls = []
+
+            def inspect(self, url):
+                self.calls.append(url)
+                raise AssertionError("URL-bearing browser adapter must not execute")
+
+        browser = URLBrowser()
+        with self.assertRaisesRegex(WebsiteInspectionError, "URL-fetching adapters are unsupported"):
+            self.app.inspect_counterparty_website_as(
+                self.context, counterparty_id=counterparty.counterparty_id,
+                business_id="BUS-TIA", adapter=browser,
+            )
+        self.assertEqual(browser.calls, [])
+
         evidence = self.app.inspect_counterparty_website_as(
             self.context,
             counterparty_id=counterparty.counterparty_id,

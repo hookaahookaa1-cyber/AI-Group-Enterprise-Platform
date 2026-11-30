@@ -85,6 +85,36 @@ class CompanyReadinessAssessmentTests(unittest.TestCase):
                 created_by="EMP-D07", created_at="now",
             )
 
+    def test_repository_requires_contiguous_versions_and_exact_supersession(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            repo = SQLiteCompanyReadinessAssessmentRepository(db)
+            first = build_company_readiness_assessment_set(
+                plan(), assessments(), assessment_set_id="CRA-V1", assessment_version=1,
+                created_by="EMP-D07", created_at="now",
+            )
+            repo.create(first)
+            skipped = replace(
+                first, assessment_set_id="CRA-V3", assessment_version=3,
+                supersedes_assessment_set_id="CRA-V1",
+            )
+            with self.assertRaises(CompanyReadinessAssessmentConflict):
+                repo.create(skipped)
+            wrong_parent = replace(
+                first, assessment_set_id="CRA-V2", assessment_version=2,
+                supersedes_assessment_set_id="CRA-NOT-LATEST",
+            )
+            with self.assertRaises(CompanyReadinessAssessmentConflict):
+                repo.create(wrong_parent)
+            second = replace(
+                first, assessment_set_id="CRA-V2", assessment_version=2,
+                supersedes_assessment_set_id="CRA-V1",
+            )
+            repo.create(second)
+            self.assertEqual(repo.get_latest_for_operating_plan("COP-1"), second)
+        finally:
+            db.close()
+
     def test_repository_round_trip_and_append_only_versions(self):
         db = sqlite3.connect(":memory:")
         try:

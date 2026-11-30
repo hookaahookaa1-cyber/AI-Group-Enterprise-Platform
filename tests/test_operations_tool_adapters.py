@@ -322,7 +322,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
             def __init__(inner):
                 inner.events = []
 
-            async def record_attempt(inner, **event):
+            async def record_witnessed_attempt(inner, **event):
                 inner.events.append(event)
 
         connection = sqlite3.connect(":memory:")
@@ -390,7 +390,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
 
         class Audit:
             def __init__(inner): inner.events = []
-            async def record_attempt(inner, **event): inner.events.append(event)
+            async def record_witnessed_attempt(inner, **event): inner.events.append(event)
 
         connection = sqlite3.connect(":memory:")
         self.addCleanup(connection.close)
@@ -441,7 +441,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
                 raise PermissionError("synthetic Foundation denial")
 
         class Audit:
-            async def record_attempt(inner, **event): pass
+            async def record_witnessed_attempt(inner, **event): pass
 
         connection = sqlite3.connect(":memory:")
         self.addCleanup(connection.close)
@@ -558,7 +558,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
             def __init__(inner):
                 inner.events = []
 
-            async def record_attempt(inner, **event):
+            async def record_witnessed_attempt(inner, **event):
                 inner.events.append(event)
 
         foundation = InMemoryRegistryRepository()
@@ -745,8 +745,14 @@ class OperationsToolAdapterTests(unittest.TestCase):
         from group_operating_systems.tools.broker import (
             GroupToolAccessDenied, GroupToolBroker, SQLiteGroupToolInvocationLedger,
         )
-        from group_operating_systems.tools.foundation_context import FoundationGroupToolContextVerifier
+        from group_operating_systems.tools.foundation_context import (
+            FoundationAuditAppendWitnessAuthorizer, FoundationGroupToolContextVerifier,
+            FoundationWitnessedGroupToolAuditSink,
+        )
         from group_operating_systems.tools.audit import SQLiteGroupToolAuditSink
+        from group_operating_systems.tools.audit_witness import (
+            AuditAppendWitnessCoordinator, InMemoryAuditAppendWitnessStore,
+        )
 
         class CredentialVerifier:
             def verify(inner, credential):
@@ -791,6 +797,18 @@ class OperationsToolAdapterTests(unittest.TestCase):
         foundation.repository.add_grant(PermissionGrant(
             "GRANT-CTX", "EMP-CTX", permission, "BUS-CTX", "OWNER", True,
         ))
+        audit_permission = "group.tool.audit.append"
+        foundation.repository.add_permission_definition(PermissionDefinition(
+            audit_permission, "Append Group Tool audit evidence", False,
+            PermissionStatus.ACTIVE, "OWNER",
+        ))
+        foundation.repository.add_role_permission(RolePermissionGrant(
+            "RPM-CTX-AUDIT", "ROLE-CTX", audit_permission,
+            Scope("GRP-CTX", company_id="CO-CTX"), "OWNER", True,
+        ))
+        foundation.repository.add_grant(PermissionGrant(
+            "GRANT-CTX-AUDIT", "EMP-CTX", audit_permission, "BUS-CTX", "OWNER", True,
+        ))
 
         trusted = foundation.authenticate("valid-credential")
         verifier = FoundationGroupToolContextVerifier(foundation)
@@ -813,6 +831,15 @@ class OperationsToolAdapterTests(unittest.TestCase):
         connection = sqlite3.connect(":memory:")
         self.addCleanup(connection.close)
         audit = SQLiteGroupToolAuditSink(connection)
+        witness_authorizer = FoundationAuditAppendWitnessAuthorizer(
+            foundation, permission_ref=audit_permission,
+        )
+        witness_coordinator = AuditAppendWitnessCoordinator(
+            audit, InMemoryAuditAppendWitnessStore(), witness_authorizer,
+        )
+        witnessed_audit = FoundationWitnessedGroupToolAuditSink(
+            audit, witness_coordinator, witness_authorizer,
+        )
         broker = GroupToolBroker(
             package_binder=TaskEnvelopeCatalogBinder(self.catalog),
             context_verifier=verifier,
@@ -820,7 +847,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
             contract_validator=OperationsToolContractValidator(tuple(self.catalog.tools.values())),
             adapters=build_operations_tool_adapters(self.catalog, self.services),
             invocation_ledger=SQLiteGroupToolInvocationLedger(connection),
-            audit_sink=audit,
+            audit_sink=witnessed_audit,
         )
         result = asyncio.run(broker.invoke(
             context, "ops.service_catalog.read@1.0.0", {},

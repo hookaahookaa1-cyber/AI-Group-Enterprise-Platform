@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from group_foundation.models import Scope
 from group_operating_systems.tools.audit import AuditIntegrityError, SQLiteGroupToolAuditSink
 from group_operating_systems.tools.audit_witness import (
-    AuditAppendWitnessCoordinator, AuditWitnessConflict,
+    AuditAppendWitnessCoordinator, AuditAppendWitnessReceipt, AuditWitnessConflict,
     AuditWitnessUnavailable, InMemoryAuditAppendWitnessStore,
 )
 
@@ -57,7 +57,7 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         self.assertEqual(self.sink.chain_head(), (1, event.event_hash))
         self.assertEqual(self.store.read_head(event.stream_id), (1, event.event_hash))
         self.assertEqual(self.store.read_intent(event.event_id).state, "COMMITTED")
-        self.assertEqual(self.auth.calls, ["prepare", "finalize"])
+        self.assertEqual(self.auth.calls, ["stage", "prepare", "finalize"])
 
     def test_unknown_prepare_response_resolves_same_intent(self):
         event = self.event()
@@ -204,6 +204,45 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         self.assertNotIn("task_id", store.keys)
         self.assertNotIn("payload_digest", store.keys)
         self.assertNotIn("idempotency_key", store.keys)
+
+    def test_mismatched_witness_intent_metadata_blocks_local_append(self):
+        from dataclasses import replace
+
+        class MismatchedIntentStore(InMemoryAuditAppendWitnessStore):
+            def prepare_intent(self, **kwargs):
+                intent = super().prepare_intent(**kwargs)
+                return replace(intent, sequence=intent.sequence + 1)
+
+        store = MismatchedIntentStore()
+        coordinator = AuditAppendWitnessCoordinator(self.sink, store, self.auth)
+        event = self.event()
+        with self.assertRaises(AuditWitnessConflict):
+            coordinator.append(self.context, event)
+        self.assertEqual(self.sink.chain_head(), (0, ""))
+        self.assertEqual(
+            self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+            "PENDING_WITNESS",
+        )
+
+    def test_outbox_is_not_completed_without_an_exact_committed_receipt(self):
+        from dataclasses import replace
+
+        class IncorrectReceiptStore(InMemoryAuditAppendWitnessStore):
+            def finalize_intent(self, **kwargs):
+                receipt = super().finalize_intent(**kwargs)
+                return replace(receipt, state="PREPARED")
+
+        store = IncorrectReceiptStore()
+        coordinator = AuditAppendWitnessCoordinator(self.sink, store, self.auth)
+        event = self.event()
+        with self.assertRaises(AuditWitnessUnavailable):
+            coordinator.append(self.context, event)
+        self.assertEqual(self.sink.chain_head(), (1, event.event_hash))
+        self.assertEqual(store.read_intent(event.event_id).state, "COMMITTED")
+        self.assertEqual(
+            self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+            "LOCAL_COMMITTED",
+        )
 
     def test_witness_envelope_binds_scope_and_hash_version_without_local_identifiers(self):
         event = self.event()

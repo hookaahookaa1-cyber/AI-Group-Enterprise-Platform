@@ -243,6 +243,59 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
                 repository_a.connection.close()
                 repository_b.connection.close()
 
+    def test_foundation_snapshot_uses_guard_transaction_on_shared_connection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = str(Path(directory) / "foundation.sqlite")
+            repository, _ = self._create_sqlite_approval_repository(database_path)
+            try:
+                verifier = FoundationProviderUsageApprovalVerifier(
+                    repository, owner_id="OWNER-001",
+                )
+                guard = SQLiteProviderUsageGuard(
+                    repository.connection, approval_verifier=verifier,
+                )
+                guard.add_policy(self.policy)
+                transaction_states = []
+                get_snapshot = repository.get_approval_verification_snapshot
+
+                def capture_snapshot(*args, **kwargs):
+                    transaction_states.append(repository.connection.in_transaction)
+                    return get_snapshot(*args, **kwargs)
+
+                repository.get_approval_verification_snapshot = capture_snapshot
+                self.assertTrue(verifier(self.policy))
+                guard.reserve(
+                    policy_id=self.policy.policy_id,
+                    business_id=self.policy.business_id,
+                    idempotency_key="shared-foundation-snapshot",
+                    units=1,
+                    reserved_cost=Decimal("0.10"),
+                    currency="USD",
+                    occurred_at=self.now,
+                    reservation_id="RSV-SHARED-SNAPSHOT",
+                )
+                self.assertEqual([False, True], transaction_states)
+                self.assertFalse(repository.connection.in_transaction)
+            finally:
+                repository.connection.close()
+
+    def test_usage_guard_rejects_foundation_verifier_on_another_connection(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = str(Path(directory) / "foundation.sqlite")
+            repository_a, _ = self._create_sqlite_approval_repository(database_path)
+            repository_b = SQLiteRegistryRepository(database_path)
+            try:
+                verifier = FoundationProviderUsageApprovalVerifier(
+                    repository_b, owner_id="OWNER-001",
+                )
+                with self.assertRaisesRegex(ValueError, "exact usage connection"):
+                    SQLiteProviderUsageGuard(
+                        repository_a.connection, approval_verifier=verifier,
+                    )
+            finally:
+                repository_a.connection.close()
+                repository_b.connection.close()
+
     def test_usage_guard_rechecks_foundation_approval_for_every_paid_reservation(self):
         import sqlite3
         db = sqlite3.connect(":memory:")

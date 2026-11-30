@@ -169,6 +169,10 @@ class SQLiteProviderUsageGuard:
     ) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
+        verifier_repository = getattr(approval_verifier, "_repository", None)
+        verifier_connection = getattr(verifier_repository, "connection", None)
+        if verifier_connection is not None and verifier_connection is not connection:
+            raise ValueError("Foundation approval verifier must use the exact usage connection")
         self._connection = connection
         self._approval_verifier = approval_verifier
         self._connection.row_factory = sqlite3.Row

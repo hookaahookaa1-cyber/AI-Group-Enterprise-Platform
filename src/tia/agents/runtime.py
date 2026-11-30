@@ -5,6 +5,8 @@ provider. It does not select a model, start a worker process, or activate tools.
 """
 from __future__ import annotations
 
+import sqlite3
+
 from dataclasses import dataclass
 from typing import Mapping
 
@@ -14,6 +16,7 @@ from .execution import AgentExecutor
 from .foundation_authorizer import (
     AgentWorkloadCredentialProvider,
     FoundationAgentCapabilityAuthorizer,
+    FoundationProviderUsageOverrunAuthorizer,
 )
 from .task_store import SQLiteAgentTaskStore
 from .worker import TIAAgentTaskWorker
@@ -68,3 +71,48 @@ def build_tia_agent_runtime(
         secret_gateway=secret_gateway,
     )
     return TIAAgentRuntime(worker=worker, tool_broker=broker, authorizer=authorizer)
+
+
+def build_sqlite_tia_usage_overrun_service(
+    *,
+    foundation: FoundationApplication,
+    credential_provider: AgentWorkloadCredentialProvider,
+    connection: sqlite3.Connection,
+    invocation_ledger,
+    usage_guard,
+    audit_sink,
+):
+    """Compose the reference overrun workflow with live Foundation approval checks.
+
+    The SQLite transaction store verifies that Foundation and TIA use the same
+    database. This factory does not start workers or authorize provider spend.
+    """
+    if foundation is None or connection is None or invocation_ledger is None or usage_guard is None:
+        raise ValueError("Foundation, shared SQLite connection, invocation ledger and usage guard are required")
+    from group_foundation.usage_overrun_approval import FoundationProviderUsageOverrunApprovalVerifier
+    from .sqlite_reconciliation import SQLiteTIAReconciliationStore
+    from .usage_overrun import (
+        FoundationOwnerFinancialApprovalVerifier, TIAProviderUsageOverrunService,
+    )
+
+    owner_id = foundation.access.owner_id
+    foundation_verifier = FoundationProviderUsageOverrunApprovalVerifier(
+        foundation.repository, owner_id=owner_id,
+    )
+    approval_verifier = FoundationOwnerFinancialApprovalVerifier(
+        foundation_repository=foundation.repository,
+        foundation_verifier=foundation_verifier,
+        owner_id=owner_id,
+    )
+    authorizer = FoundationProviderUsageOverrunAuthorizer(
+        foundation, credential_provider=credential_provider,
+    )
+    transaction_store = SQLiteTIAReconciliationStore(
+        connection, invocation_ledger=invocation_ledger, usage_guard=usage_guard,
+        foundation_approval_revalidator=approval_verifier,
+    )
+    return TIAProviderUsageOverrunService(
+        cases=transaction_store, authorizer=authorizer,
+        approval_verifier=approval_verifier,
+        transaction_port=transaction_store, audit_sink=audit_sink,
+    )

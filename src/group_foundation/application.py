@@ -1202,6 +1202,9 @@ class FoundationApplication:
     def create_approval_request(self, **fields):
         return self.access.create_approval_request(**fields)
 
+    def create_provider_usage_overrun_approval_request(self, **fields):
+        return self.access.create_provider_usage_overrun_approval_request(**fields)
+
     def attach_approval_evidence(
         self, request_id: str, *, evidence_ref: str, actor_id: str,
     ):
@@ -1221,6 +1224,9 @@ class FoundationApplication:
 
     def withdraw_approval_request(self, request_id: str, **fields):
         return self.access.withdraw_approval_request(request_id, **fields)
+
+    def revoke_provider_usage_overrun_approval(self, artifact_id: str, **fields):
+        return self.access.revoke_provider_usage_overrun_approval(artifact_id, **fields)
 
     def create_authority_rule(
         self, *, rule_id: str, action: str, scope_key: str,

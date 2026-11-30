@@ -100,13 +100,13 @@ class Transactions:
     async def settle_both(self, case, evidence, *, actor_role_id):
         self.calls.append(("settle", case, evidence, actor_role_id))
         return self.result or CoordinatedResolution(
-            "completed", "SETTLED", case.usage_reservation_id,
+            "reconciled_result", "SETTLED", case.usage_reservation_id,
             ReconciliationStatus.RESOLVED_SETTLED.value,
         )
     async def release_both(self, case, evidence, *, actor_role_id):
         self.calls.append(("release", case, evidence, actor_role_id))
         return self.result or CoordinatedResolution(
-            "not_executed", "RELEASED", case.usage_reservation_id,
+            "reconciled_not_executed", "RELEASED", case.usage_reservation_id,
             ReconciliationStatus.RESOLVED_NOT_EXECUTED.value,
         )
 
@@ -232,7 +232,7 @@ class ReconciliationTests(unittest.IsolatedAsyncioTestCase):
             action=ReconciliationAction.RELEASE_CONFIRMED_NOT_EXECUTED,
             evidence=evidence, correlation_id="corr",
         )
-        self.assertEqual((outcome.invocation_status, outcome.usage_status), ("not_executed", "RELEASED"))
+        self.assertEqual((outcome.invocation_status, outcome.usage_status), ("reconciled_not_executed", "RELEASED"))
 
     async def test_mismatched_coordinated_state_is_partial_failure(self):
         service = self.build(transactions=Transactions(CoordinatedResolution(

@@ -86,3 +86,55 @@ class FoundationAgentCapabilityAuthorizer:
                     raise AgentExecutionDenied(
                         "Foundation could not close the temporary workload authorization session",
                     ) from exc
+
+
+class FoundationProviderUsageOverrunAuthorizer:
+    """Re-authenticate a workforce agent and check the exact Business-scoped resolver grant."""
+
+    CAPABILITY = "tia.provider_usage_overrun.resolve"
+
+    def __init__(
+        self, foundation: FoundationApplication, *,
+        credential_provider: AgentWorkloadCredentialProvider,
+    ) -> None:
+        if foundation is None or credential_provider is None:
+            raise ValueError("Foundation and workload credential provider are required")
+        self.foundation = foundation
+        self.credential_provider = credential_provider
+
+    async def authorize(self, *, actor_role_id: str, scope, capability: str) -> None:
+        if capability != self.CAPABILITY:
+            raise AgentExecutionDenied("Unsupported provider usage-overrun capability")
+        if not actor_role_id or not all((
+            getattr(scope, "group_id", None),
+            getattr(scope, "company_id", None),
+            getattr(scope, "business_id", None),
+        )):
+            raise AgentExecutionDenied("Exact actor role and Group/Company/Business scope are required")
+        context = None
+        try:
+            credential = self.credential_provider.get_credential(actor_role_id)
+            if not isinstance(credential, str) or not credential.strip():
+                raise AgentExecutionDenied("Workload credential provider returned no credential")
+            context = self.foundation.authenticate_virtual_agent(
+                credential, role_id=actor_role_id, scope=scope,
+            )
+            self.foundation.check_scope_access_as(
+                context, permission=self.CAPABILITY, scope=scope,
+            )
+        except AgentExecutionDenied:
+            raise
+        except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
+            raise AgentExecutionDenied(
+                "Foundation denied the exact Business-scoped provider usage-overrun capability"
+            ) from exc
+        finally:
+            if context is not None and context.session_id is not None:
+                try:
+                    self.foundation.revoke_current_session_as(
+                        context, reason="provider_usage_overrun_authorization_complete",
+                    )
+                except Exception as exc:
+                    raise AgentExecutionDenied(
+                        "Foundation could not close the temporary overrun authorization session"
+                    ) from exc

@@ -263,8 +263,9 @@ class TIAReconciliationService:
         case = await self.cases.get(case_id, scope=scope)
         if case.scope != scope:
             raise ReconciliationNotFound(case_id)
-        if case.status != ReconciliationStatus.OPEN:
-            raise ReconciliationDenied("Reconciliation case is already closed")
+        # The transaction port owns the compare-and-set and exact-repeat
+        # idempotency decision. Do not reject a closed case before it can
+        # distinguish an identical prior resolution from a conflicting one.
         if actor_role_id == case.executor_role_id:
             raise ReconciliationDenied("The original provider executor cannot approve its own reconciliation")
         if not isinstance(evidence, (ProviderResultEvidence, NoExecutionEvidence)):
@@ -296,11 +297,13 @@ class TIAReconciliationService:
         try:
             if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT:
                 outcome = await self.transaction_port.settle_both(case, verified, actor_role_id=actor_role_id)
-                expected = ("completed", "SETTLED", ReconciliationStatus.RESOLVED_SETTLED.value)
+                expected_invocation_statuses = {"completed", "reconciled_result"}
+                expected = ("SETTLED", ReconciliationStatus.RESOLVED_SETTLED.value)
                 final_action = ReconciliationStatus.RESOLVED_SETTLED
             else:
                 outcome = await self.transaction_port.release_both(case, verified, actor_role_id=actor_role_id)
-                expected = ("not_executed", "RELEASED", ReconciliationStatus.RESOLVED_NOT_EXECUTED.value)
+                expected_invocation_statuses = {"not_executed", "reconciled_not_executed"}
+                expected = ("RELEASED", ReconciliationStatus.RESOLVED_NOT_EXECUTED.value)
                 final_action = ReconciliationStatus.RESOLVED_NOT_EXECUTED
         except Exception as exc:
             await self.audit_sink.record(
@@ -311,7 +314,12 @@ class TIAReconciliationService:
             )
             raise ReconciliationPartialFailure("Both ledgers remain subject to operator reconciliation") from exc
 
-        if (outcome.case_status, outcome.invocation_status, outcome.usage_status) != (expected[2], expected[0], expected[1]) or outcome.reservation_id != case.usage_reservation_id:
+        if (
+            outcome.case_status != expected[1]
+            or outcome.invocation_status not in expected_invocation_statuses
+            or outcome.usage_status != expected[0]
+            or outcome.reservation_id != case.usage_reservation_id
+        ):
             await self.audit_sink.record(
                 actor_role_id=actor_role_id, reviewer_role_id=actor_role_id,
                 scope=scope, case_id=case.case_id, action=action.value,

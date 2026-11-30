@@ -42,4 +42,5 @@ jobs:
             tests.test_tia_model_routing \
             tests.test_tia_model_runtime \
             tests.test_tia_agent_execution \
+            tests.test_tia_agent_task_store \
             tests.test_tia_runtime_composition \

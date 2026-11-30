@@ -125,6 +125,11 @@ __all__=[
     "CompanyWorkflowSpecSet", "CompanyWorkflowSpecError", "CompanyWorkflowSpecConflict",
     "CompanyWorkflowSpecNotFound", "SQLiteCompanyWorkflowSpecRepository",
     "build_company_workflow_spec_set",
+    "DataClassification", "CompanyDataDomainSpec", "CompanySystemSpec",
+    "CompanyIntegrationSpec", "CompanyInterfaceSpec", "CompanyEnvironmentPlan",
+    "CompanyEnvironmentPlanError", "CompanyEnvironmentPlanConflict",
+    "CompanyEnvironmentPlanNotFound", "SQLiteCompanyEnvironmentPlanRepository",
+    "build_company_environment_plan",
 ]
 
 from .company_operating_plan import (
@@ -145,4 +150,12 @@ from .company_workflow_specs import (
     CompanyWorkflowSpecSet, CompanyWorkflowSpecError, CompanyWorkflowSpecConflict,
     CompanyWorkflowSpecNotFound, SQLiteCompanyWorkflowSpecRepository,
     build_company_workflow_spec_set,
+)
+
+from .company_environment_plan import (
+    DataClassification, CompanyDataDomainSpec, CompanySystemSpec,
+    CompanyIntegrationSpec, CompanyInterfaceSpec, CompanyEnvironmentPlan,
+    CompanyEnvironmentPlanError, CompanyEnvironmentPlanConflict,
+    CompanyEnvironmentPlanNotFound, SQLiteCompanyEnvironmentPlanRepository,
+    build_company_environment_plan,
 )

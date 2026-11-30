@@ -34,7 +34,17 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
             output_contract=self.task.expected_output_contract, output_payload={"candidates": []},
             evidence_ids=("EVID-1",), warnings=(),
             started_at=self.now, finished_at=self.now + timedelta(seconds=1),
-            usage_metadata={"input_tokens": 10},
+            usage_metadata={
+                "input_tokens": 10,
+                "usage_receipt_trust": "unverified_adapter_reported_diagnostic_only",
+                "usage_receipt": {
+                    "provider_id": "test-provider",
+                    "model_id": "test-model-v1",
+                    "provider_request_id": "request-1",
+                    "actual_cost": "0.0123",
+                    "currency": "USD",
+                },
+            },
         )
 
     def test_enqueue_is_idempotent_for_identical_task(self):
@@ -65,6 +75,13 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(stored.state, StoredTaskState.SUCCEEDED)
         self.assertEqual(stored.result.output_payload["candidates"], [])
         self.assertEqual(stored.result.usage_metadata["input_tokens"], 10)
+        self.assertEqual(
+            stored.result.usage_metadata["usage_receipt"]["provider_request_id"], "request-1",
+        )
+        self.assertEqual(
+            stored.result.usage_metadata["usage_receipt_trust"],
+            "unverified_adapter_reported_diagnostic_only",
+        )
 
     def test_live_lease_can_be_renewed_but_expired_lease_cannot(self):
         self.store.enqueue(self.task, now=self.now)

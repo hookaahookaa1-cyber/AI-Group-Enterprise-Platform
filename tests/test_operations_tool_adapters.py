@@ -322,7 +322,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
             def __init__(inner):
                 inner.events = []
 
-            async def record_attempt(inner, **event):
+            async def record_witnessed_attempt(inner, **event):
                 inner.events.append(event)
 
         connection = sqlite3.connect(":memory:")
@@ -390,7 +390,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
 
         class Audit:
             def __init__(inner): inner.events = []
-            async def record_attempt(inner, **event): inner.events.append(event)
+            async def record_witnessed_attempt(inner, **event): inner.events.append(event)
 
         connection = sqlite3.connect(":memory:")
         self.addCleanup(connection.close)
@@ -441,7 +441,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
                 raise PermissionError("synthetic Foundation denial")
 
         class Audit:
-            async def record_attempt(inner, **event): pass
+            async def record_witnessed_attempt(inner, **event): pass
 
         connection = sqlite3.connect(":memory:")
         self.addCleanup(connection.close)
@@ -558,7 +558,7 @@ class OperationsToolAdapterTests(unittest.TestCase):
             def __init__(inner):
                 inner.events = []
 
-            async def record_attempt(inner, **event):
+            async def record_witnessed_attempt(inner, **event):
                 inner.events.append(event)
 
         foundation = InMemoryRegistryRepository()

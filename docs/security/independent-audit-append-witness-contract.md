@@ -1,0 +1,110 @@
+# Independent Audit Append-Witness Contract
+
+**Status:** Proposed engineering contract; not a production implementation or provider selection.  
+**Scope:** Detect loss of the local audit-chain tail even when the lost events had not yet reached the periodic audit-chain checkpoint.
+
+## 1. Problem statement
+
+The existing independent chain anchor proves that the local chain has not diverged from the last checkpoint successfully written to the independent store. It cannot prove that later local events ever existed if those events disappear before the next checkpoint.
+
+Example: the independent checkpoint is at sequence 12; local events 13–15 are committed; the local database is restored from a backup ending at 12. Comparing the local head with the periodic checkpoint alone cannot distinguish this restore from a legitimate state in which events 13–15 were never appended.
+
+A relay cursor stored only in the same local database does not solve this problem: it is rolled back with the database.
+
+## 2. Required independent evidence
+
+Introduce an **append-witness stream** in the independently controlled audit-anchor trust domain. It is distinct from the periodic chain checkpoint and must survive loss or rollback of the local audit database.
+
+For each accepted audit append, the witness stream records a minimal, immutable envelope:
+
+- Group / tenant scope identifier.
+- Monotonic per-group sequence.
+- Stable event identifier and idempotency key.
+- Event hash and previous-event hash.
+- Append-intent identifier and state (PREPARED, COMMITTED, or an explicitly governed terminal exception).
+- Witness creation time and authenticated receipt / version.
+- Schema and hash-algorithm versions.
+
+It must not store raw audit payloads, secrets, credentials, personal data, or business documents. The witness is evidence of existence and ordering, not a replacement copy of the audit record.
+
+The witness service must provide atomic compare-and-set or equivalent serialization per group, durable read-after-write, idempotent retry by stable intent ID, authenticated receipts, anti-rollback history, and independently retained recovery evidence. A local SQLite table or a second table in the same database is not independent evidence.
+
+## 3. Append protocol
+
+All audit appends covered by this control must pass through one serialized, fail-closed protocol:
+
+1. **Prepare:** determine the next sequence, stable event ID, previous hash, and event hash. Persist a PREPARED witness using an atomic expected-head check. Do not append locally if the witness cannot confirm the prepare.
+2. **Resolve uncertain prepare:** if the write response is lost, read by the same intent ID and verify the exact envelope. Never allocate a new sequence or intent merely because the response is unknown.
+3. **Commit locally:** append the exact witnessed event to the local audit chain in a durable transaction. Enforce uniqueness for group + sequence + event ID + intent ID. The event must match the witness envelope byte-for-byte at the canonical-envelope level.
+4. **Finalize witness:** mark the intent COMMITTED with a durable receipt after the local transaction commits. If this response is lost, reread the same intent and reconcile; do not create another witness.
+5. **Acknowledge caller:** acknowledge the audit append only after the protocol reaches a state whose durability is proven by the configured contract. An implementation must state explicitly whether the local commit plus PREPARED witness is sufficient for acknowledgment or whether COMMITTED finalization is required. The safe default is to require finalization and fail closed.
+
+The protocol must serialize sequence allocation and witness advancement. Parallel writers must not reserve the same next sequence or produce competing previous-hash values.
+
+## 4. Recovery and reconciliation
+
+On startup, before accepting new audit appends or declaring the audit subsystem healthy:
+
+- Read and authenticate the independent witness high-water mark and relevant intent history.
+- Verify the local chain continuously from its trusted checkpoint.
+- Compare every local event in the witnessed range against its witness envelope.
+- Detect a local head below the witnessed high-water mark as AUDIT_WITNESS_AHEAD_OF_LOCAL.
+- Detect a local event missing from the witness stream, a mismatched hash / event ID / previous hash, duplicate sequence, or non-contiguous witness history as a hard integrity failure.
+- Resolve PREPARED intents by checking whether the exact local event committed. If it did, finalize the witness idempotently. If it did not, replay only from an independently durable, integrity-checked local outbox containing the exact canonical event; otherwise stop and require controlled recovery. Never silently skip, renumber, or reuse the witnessed sequence.
+- Keep the append path disabled while any unresolved intent, sequence gap, anchor mismatch, witness mismatch, or unknown external write outcome remains.
+
+A restore that ends below the independent witness high-water mark must be detected even if it ends exactly at the last periodic chain checkpoint. The witness stream proves that later appends were accepted.
+
+## 5. Failure semantics
+
+| Failure point | Required behavior |
+|---|---|
+| Witness unavailable before prepare | Do not append locally; fail closed |
+| Prepare committed but response lost | Read same intent; do not allocate another |
+| Prepare committed, process crashes before local commit | Recover exact intent; replay only from durable outbox, otherwise quarantine |
+| Local commit succeeds, finalize response lost | Read same intent and verify local event; finalize idempotently |
+| Local backup restored behind witness high-water | Raise AUDIT_WITNESS_AHEAD_OF_LOCAL; block writes |
+| Local event differs from witness envelope | Integrity incident; block writes |
+| Witness history truncated, rolled back, or unverifiable | Treat independent evidence as unavailable/compromised; block writes |
+| Concurrent append attempts | Per-group serialization/CAS; one winner, loser rereads and retries with a newly validated envelope |
+| Provider timeout with unknown write outcome | Preserve intent identity and resolve by read-after-write; never blind-retry with a new identity |
+
+## 6. Relationship to periodic chain anchors
+
+Append witnesses and periodic chain anchors solve different problems:
+
+- **Append witness:** records the existence and order of every accepted event, closing the unanchored-tail detection gap.
+- **Periodic chain anchor:** commits a compact checkpoint of the local hash chain and supports efficient verification / recovery.
+
+The periodic anchor must never advance beyond a fully verified, contiguous local chain whose corresponding append witnesses are reconciled. The witness high-water mark must never be inferred from the periodic anchor or stored solely in the local audit database.
+
+## 7. Security, operations, and privacy controls
+
+- Foundation authorization must bind group, workload principal, capability, environment, and expiry for prepare, finalize, read, and recovery operations.
+- Use short-lived workload credentials; no caller-supplied approval booleans or ambient credentials.
+- Witness receipts must authenticate the exact scope, sequence, intent, event hash, previous hash, state transition, and witness version.
+- Independent history must support monotonic sequence verification, key rotation with controlled overlap/revocation, anti-rollback checks, retention, export, and restore drills.
+- Emit payload-free operational signals for witness lag, unresolved intents, unknown outcomes, sequence gaps, and append-path blocks.
+- Recovery requires separation between the executor, independent reviewer, and any Owner approval required by policy. No automated bypass or silent data repair.
+- Define retention and data minimization before selecting a provider. Never send raw audit payloads to an external witness.
+
+## 8. Acceptance tests required before implementation acceptance
+
+1. Lose the local database after several events were witnessed but before periodic anchoring; restore an older backup and detect the witness-ahead condition.
+2. Crash after witness prepare but before local commit; recover the same intent without sequence reuse or duplicate witness.
+3. Crash after local commit but before witness finalization; reconcile and finalize exactly once.
+4. Simulate unknown outcomes after prepare and finalize; resolve by read-after-write using the same intent ID.
+5. Race concurrent appenders; prove unique contiguous per-group sequence and correct previous-hash linkage.
+6. Remove or reorder a witness entry; detect truncation, gaps, rollback, and hash-link mismatch.
+7. Restore a matching local backup and prove verification succeeds without creating duplicate witness entries.
+8. Make the witness unavailable; prove the append path fails closed and no un-witnessed local event is acknowledged.
+9. Verify cross-group isolation and reject replay of an intent under another group, principal, environment, or event digest.
+10. Verify privacy: witness records contain only the approved minimal envelope and no raw payload or credentials.
+
+Tests must include process restart, crash boundaries, concurrency, unknown network outcomes, backup/restore, and a production-grade independent-store conformance environment. In-memory fakes are useful for deterministic unit tests but cannot establish independent durability or production readiness.
+
+## 9. Explicit non-goals and current status
+
+This contract does not select a provider, database, KMS/HSM, hosting platform, or paid service. It does not authorize credentials, subscriptions, live external calls, permission widening, confidential-data transfer, production cutover, or activation.
+
+The current implementation and tests for periodic chain anchoring do **not** yet implement this append-witness protocol. Until the protocol is implemented and independently validated, a tail loss after the last periodic checkpoint remains an acknowledged production-readiness gap.

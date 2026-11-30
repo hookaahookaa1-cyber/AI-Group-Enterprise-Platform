@@ -10,6 +10,7 @@ on:
       - "tests/test_tia_model_*.py"
       - "tests/test_provider_execution.py"
       - ".github/workflows/tia-agent-tests.yml"
+      - "docs/implementation/TIA_ROUTED_PROVIDER_ADAPTER_REGISTRY.md"
   workflow_dispatch:
 
 concurrency:

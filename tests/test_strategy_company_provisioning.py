@@ -256,6 +256,41 @@ class CompanyProvisioningAcceptanceTests(unittest.TestCase):
         self.assertEqual(len(self.repository.companies), 1)
         self.assertEqual(len(self.repository.businesses), 0)
 
+    def test_wrong_scope_approval_fails_closed(self):
+        blueprint = self.blueprint(blueprint_id="CBP-WRONG-SCOPE")
+        request = self.approved_request(
+            request_id="APR-CF-WRONG-SCOPE", scope=Scope("G-1", "C-1"),
+            evidence_ref=f"company-blueprint://{blueprint.blueprint_id}@1",
+        )
+        with self.assertRaises(PermissionError):
+            self.service.provision(
+                self.owner_context, blueprint.blueprint_id,
+                approval_request_id=request.request_id, correlation_id="wrong-scope",
+            )
+        self.assertEqual(len(self.repository.companies), 1)
+
+    def test_superseded_blueprint_version_cannot_be_provisioned(self):
+        first = self.blueprint(blueprint_id="CBP-OLD")
+        second = CompanyBlueprintRecord(
+            **{
+                **first.__dict__,
+                "blueprint_id": "CBP-NEW",
+                "version": 2,
+                "created_at": "2026-11-30T10:30:00Z",
+            }
+        )
+        self.blueprint_repository.create(second)
+        request = self.approved_request(
+            request_id="APR-CF-OLD", scope=Scope("G-1"),
+            evidence_ref=f"company-blueprint://{first.blueprint_id}@{first.version}",
+        )
+        with self.assertRaises(RuntimeError):
+            self.service.provision(
+                self.owner_context, first.blueprint_id,
+                approval_request_id=request.request_id, correlation_id="old-blueprint",
+            )
+        self.assertEqual(len(self.repository.companies), 1)
+
     def test_non_owner_cannot_execute_approved_company_provisioning(self):
         blueprint = self.blueprint(blueprint_id="CBP-NON-OWNER")
         request = self.approved_request(

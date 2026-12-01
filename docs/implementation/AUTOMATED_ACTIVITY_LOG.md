@@ -1184,3 +1184,14 @@
 - `94d8adbdfb94` ci(knowledge): include metadata migration regression tests
 
 <!-- activity-event:push:94d8adbdfb94a5072fcd759468cb42e01fcea820 -->
+
+## 2026-12-01T21:28:56.386Z — PR #625 opened: feat(knowledge): migrate Group knowledge metadata repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 94d8adbdfb94a5072fcd759468cb42e01fcea820
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5594880676:94d8adbdfb94a5072fcd759468cb42e01fcea820 -->

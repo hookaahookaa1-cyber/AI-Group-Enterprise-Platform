@@ -92,6 +92,10 @@ class AgentExecutionService:
             or fencing_generation < 1
         ):
             raise AgentExecutionDenied("Task fencing generation must be a positive integer")
+        if fencing_generation is not None and not callable(
+            getattr(lease_validator, "is_lease_current", None),
+        ):
+            raise AgentExecutionDenied("A live task lease validator is required")
         if fencing_generation is not None and not lease_validator.is_lease_current(
             task.task_id, fencing_generation,
         ):

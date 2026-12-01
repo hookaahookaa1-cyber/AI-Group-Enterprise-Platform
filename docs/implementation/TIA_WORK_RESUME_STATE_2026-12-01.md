@@ -989,3 +989,27 @@ Review `assignments` and `assignments_scope_insert/update` as one integrity comp
 5. Keep reporting relationships separate; do not combine their self-report CHECK/unique semantics into the assignment component.
 
 Last updated: 2026-12-02 after PR #643 merge.
+
+
+
+## Foundation assignment integrity schema migration — PR #644 merged (2026-12-02)
+
+- PR [#644](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/644) merged at `3472922a2d6859a107b03732ceba291e3f640880`; reviewed head `4c92b3570c351fd97ccf5dfe93afb1ffa92535af`.
+- Added checksummed component `group_foundation.assignments` v1 for the seven-column assignments table and both `assignments_scope_insert/update` triggers.
+- Preserves exact column order, nullable company/business scope, five single-column FKs, no-default semantics and only the PK index.
+- Verifies table/FK/index shape, nine AssignmentStatus values, existing references and scope consistency; verifies both trigger bodies, events, predicates and error messages.
+- Matching legacy rows are adopted without rewriting; missing triggers are installed; wrong same-name triggers, extra triggers, invalid status, orphan references or cross-scope rows fail closed.
+- Null company/business scope and status-only updates remain valid. Assignment+registry audit stays one Unit-of-Work; central seed remains all-or-nothing. No assignment status lifecycle or active-assignment policy changed.
+- Exact reviewed-head acceptance: Foundation persistence migration/assignment-integrity **154 tests passed**; Final Enterprise Batch **927 tests, 0 failures, 0 errors, 0 skipped** (run [46770848021](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46770848021)); Project Activity Ledger passed (run [46770847955](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46770847955)).
+- No production activation or external operation introduced. SQLite remains reference-only.
+
+### Next execution step — Reporting relationship schema inventory
+
+Review `reporting_relationships` independently:
+1. Verify exact columns/PK/defaults, three FKs, manager/report/type unique constraint and self-report CHECK.
+2. Map `active INTEGER` storage and current `bool(row["active"])` hydration; do not tighten legacy 0/1 semantics without evidence.
+3. Trace registry registration, reporting/organization chart consumers, baseline seed, read-model hydration and duplicate/self-reference behavior.
+4. Map record+audit transaction and all-or-nothing seed rollback/reopen tests.
+5. Keep it separate from assignment scope triggers and principal identity/authentication.
+
+Last updated: 2026-12-02 after PR #644 merge.

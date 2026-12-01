@@ -96,6 +96,8 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_marketing_communications_workflows",
     # D09 — HR & Talent Management
     "tests.test_human_talent_registry",
+    "tests.test_agent_capability_registry",
+    "tests.test_competency_rubric",
     "tests.test_hr_lifecycle_workflows",
     # Shared enterprise acceptance, identity, audit, security and boundaries
     "tests.test_department_capability_catalog",

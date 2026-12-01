@@ -81,6 +81,8 @@ class AgentExecutionService:
     ) -> AgentTaskResult:
         if (fencing_generation is None) != (lease_validator is None):
             raise AgentExecutionDenied("Task fencing generation and lease validator must be supplied together")
+        if task.execution_policy is not None and fencing_generation is None:
+            raise AgentExecutionDenied("Policy-bound tasks require a live monotonic lease fence")
         if fencing_generation is not None and (
             isinstance(fencing_generation, bool) or not isinstance(fencing_generation, int)
             or fencing_generation < 1

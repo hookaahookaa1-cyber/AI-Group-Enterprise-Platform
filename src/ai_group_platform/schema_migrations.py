@@ -113,6 +113,7 @@ class SchemaMigration:
             match = re.match(r"\\s*([A-Za-z]+)", uncommented)
             if match and match.group(1).upper() in forbidden:
                 raise ValueError("conditional statements cannot control transactions or attach databases")
+
     @property
     def checksum(self) -> str:
         payload = json.dumps(

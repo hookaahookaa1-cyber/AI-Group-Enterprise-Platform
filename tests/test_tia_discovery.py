@@ -161,6 +161,7 @@ class DiscoveryIngestionTests(unittest.TestCase):
         self.assertEqual(stored[0].legal_name, "ＰＡＣＩＦＩＣ　ＭＡＲＩＮＥ ＯＩＬＳ")
 
     def test_legacy_country_column_is_migrated_without_rewriting_source_value(self):
+        self.connection.execute("DROP TABLE tia_discovery_candidates")
         self.connection.execute("""
             CREATE TABLE tia_discovery_candidates (
                 candidate_id TEXT PRIMARY KEY, group_id TEXT NOT NULL,
@@ -184,6 +185,7 @@ class DiscoveryIngestionTests(unittest.TestCase):
         self.assertEqual(row, ("  PERU  ", "peru"))
 
     def test_legacy_country_normalization_collision_fails_closed(self):
+        self.connection.execute("DROP TABLE tia_discovery_candidates")
         self.connection.execute("""
             CREATE TABLE tia_discovery_candidates (
                 candidate_id TEXT PRIMARY KEY, group_id TEXT NOT NULL,

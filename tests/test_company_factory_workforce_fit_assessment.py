@@ -96,7 +96,7 @@ def approved_taxonomy():
     )
 
 
-def foundation(*, assigned=True, active=True, assigned_role_title="Market Analyst", separation_evidence_ref=None):
+def foundation(*, assigned=True, active=True, assigned_role_title="Market Analyst", separation_evidence_ref=None, separation_policy_ref=None):
     return FoundationCandidateVerification(
         employee_id="EMP-1",
         principal_ref="principal:employee-1",
@@ -109,6 +109,7 @@ def foundation(*, assigned=True, active=True, assigned_role_title="Market Analys
         separation_of_duties_clear=True,
         evidence_ref="evidence://foundation/identity-and-assignment",
         separation_of_duties_evidence_ref=separation_evidence_ref,
+        separation_of_duties_policy_ref=separation_policy_ref,
     )
 
 
@@ -216,7 +217,8 @@ class FreshnessVerifier:
 class WorkforceFitAssessmentTests(unittest.TestCase):
     def evaluate(self, *, selected_role=None, taxonomy=None, verified=None, profile=None,
                  kind=CandidateKind.HUMAN, assigned=True, active=True,
-                 foundation_sod_evidence_ref=None, workload_reader='default', **kwargs):
+                 foundation_sod_evidence_ref=None, foundation_sod_policy_ref=None,
+                 workload_reader='default', **kwargs):
         selected_role = selected_role or role()
         return assess_workforce_candidate(
             assessment_id="FIT-1",
@@ -226,6 +228,7 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
             foundation=foundation(
                 assigned=assigned, active=active,
                 separation_evidence_ref=foundation_sod_evidence_ref,
+                separation_policy_ref=foundation_sod_policy_ref,
             ),
             profile=profile or human_profile(),
             candidate_kind=kind,
@@ -590,8 +593,10 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
     def test_separation_of_duties_evidence_is_included_in_immutable_snapshot(self):
         result = self.evaluate(
             foundation_sod_evidence_ref="evidence://foundation/sod-review",
+            foundation_sod_policy_ref="foundation-sod-policy://SOD-POLICY@1.0",
         )
         self.assertIn("evidence://foundation/sod-review", result.evidence_refs)
+        self.assertIn("foundation-sod-policy://SOD-POLICY@1.0", result.evidence_refs)
         connection = sqlite3.connect(":memory:")
         repository = SQLiteWorkforceFitAssessmentRepository(connection)
         repository.create(result)

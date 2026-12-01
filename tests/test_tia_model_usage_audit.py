@@ -129,6 +129,17 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
             relay.relay_one(item.outbox_id)
         self.assertEqual(len(repo.audit_events), 1)
         self.assertEqual(len(relay.pending()), 1)
+        actor_id = self.db.execute(
+            "SELECT foundation_actor_id FROM tia_model_usage_audit_outbox WHERE outbox_id=?",
+            (item.outbox_id,),
+        ).fetchone()[0]
+        self.assertEqual(actor_id, "workload-actor-1")
+
+        class RotatedActorResolver:
+            def resolve_actor_id(self, *, actor_role_id, scope):
+                raise AssertionError("persisted actor identity must be reused on replay")
+
+        relay.actor_resolver = RotatedActorResolver()
         self.db.execute("DROP TRIGGER reject_model_usage_ack")
         self.assertTrue(relay.relay_one(item.outbox_id))
         self.assertEqual(len(repo.audit_events), 1)

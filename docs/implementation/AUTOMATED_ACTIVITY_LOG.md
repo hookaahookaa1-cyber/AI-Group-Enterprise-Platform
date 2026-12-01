@@ -1446,3 +1446,11 @@
 - `0ab8888e51c1` docs(phase): record Learning records migration
 
 <!-- activity-event:push:0ab8888e51c178cbb8ffa770816706f6fa013baa -->
+
+## 2026-12-01T21:39:03.848Z — Push to refs/heads/feat/sqlite-tax-evidence-schema-migration: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: 49c0170004969e5e0e35bf17be64fab8b5382324
+
+<!-- activity-event:push:49c0170004969e5e0e35bf17be64fab8b5382324 -->

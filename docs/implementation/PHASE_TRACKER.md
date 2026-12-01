@@ -2076,3 +2076,13 @@ Current ToolInvocationLedger/ToolBroker already provide started/completed/outcom
 - Policy version, primary worker, alternate allowlist, roles, same-worker retry/failover budgets, backoff and effect class are part of the task digest. When policy is absent, legacy JSON is byte-shape compatible and retains the old idempotency digest.
 - TIA Agent Runtime [46601369125](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46601369125) passed 102 tests; Enterprise Batch [46601369132](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46601369132) passed 842 tests (0 failures/errors/skips).
 - Policy is frozen/persisted only; worker-specific identity, Foundation authentication, candidate resolution and failover are not yet activated. SQLite remains reference-only.
+
+
+## TIA primary-worker identity-bound claims — PR #589 merged (2026-12-01)
+
+- PR [#589](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/589) merged at `d6e5ffe13af09bb4cbf09f7ad9e4f05e3442fb52`.
+- Policy-bound claims are pinned to the immutable primary worker; retry attempts remain with that worker. Ungoverned and policy-bound tasks cannot cross-claim between worker-ID and legacy worker paths.
+- Foundation authenticates the exact worker through a worker-specific credential provider; ToolBroker audit uses the worker identity and attempt ID. The latest attempt ID is retained; append-only attempt history remains open.
+- Model invocation for policy-bound tasks is deferred before adapter entry until the model-usage audit outbox supports worker identity. The pre-effect deferral is retried within the bounded task retry policy.
+- Final-head CI passed: TIA Agent Runtime 131, Provider Integration 63, Tool Broker 32, Reconciliation 52, Enterprise Batch 842 (0 failures/errors/skips).
+- No alternate-worker failover, candidate resolution, credential issuance or production activation. SQLite remains reference-only.

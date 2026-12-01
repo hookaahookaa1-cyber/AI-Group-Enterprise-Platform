@@ -372,3 +372,14 @@
 - Merge commit: 1f8d68d04a493adbeb8d4ab1bed20fcf9be8771e
 
 <!-- activity-event:pull_request:synchronize:5594548249:f290e7b30af78fab74b6c38cf3c1e9c890063284 -->
+
+## 2026-12-01T21:07:30.719Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46745195155
+- Head SHA: f0f719a37bb25220f3a21ba383bcb64fe372808f
+- Branch: feat/sqlite-conditional-schema-migrations
+- Event: pull_request
+
+<!-- activity-event:workflow_run:46745195155:1:failure -->

@@ -111,14 +111,16 @@ The department must manage two distinct workforce profiles:
 
 ## 5. Human competency rubric
 
-The HR system must use a governed proficiency scale, with definitions and evidence requirements. A proposed draft scale for evaluation (not yet Owner-approved):
+The HR system must use a governed proficiency scale, with definitions and evidence requirements. **Owner decision: APPROVED on 2026-12-01.** The six-point scale below is the governing D09 proficiency rubric for human and AI-agent competency records. The shared implementation maps Level 1–5 to NOVICE, BASIC, INTERMEDIATE, ADVANCED and EXPERT respectively; Level 0 is the NOT_ASSESSED sentinel.
 
-- Level 0 — No evidence / not assessed.
+- Level 0 — No evidence / not assessed. This is not a proficiency claim, does not satisfy any minimum threshold and is represented by the absence of qualifying competency evidence.
 - Level 1 — Foundational knowledge; requires close guidance.
 - Level 2 — Performs standard tasks with periodic review.
 - Level 3 — Independently handles routine work and resolves common exceptions.
 - Level 4 — Handles complex work, reviews others and improves practice.
 - Level 5 — Recognized specialist/authority; mentors and defines standards.
+
+The rubric is shared across human and AI-agent capability records, but assessment evidence is not interchangeable: human assessments require authorized human assessor/evidence records; AI-agent assessments require technical evaluation suites/runs and verified evaluation evidence. A human level never proves agent capability, and an agent evaluation never proves human competence.
 
 Every competency entry must identify self-reported vs verified status, evidence source, assessor, assessment date, confidence, expiry/review date and scope. Do not use the level without supporting evidence.
 

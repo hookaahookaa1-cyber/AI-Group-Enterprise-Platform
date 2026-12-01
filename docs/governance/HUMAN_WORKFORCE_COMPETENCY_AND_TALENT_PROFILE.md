@@ -31,7 +31,7 @@ A skill/competency entry should distinguish:
 - Proficiency level from the evidence supporting that level.
 - Current competence from expired or stale evidence.
 
-Where practical, record source, assessor, verification date, expiry/review date and confidence. Competency levels should use an organization-wide rubric rather than free-form labels alone.
+Where practical, record source, assessor, verification date, expiry/review date and confidence. Competency levels use the Owner-approved D09 six-point rubric (2026-12-01): Level 0 NOT_ASSESSED means no evidence and is not a competency claim; Levels 1–5 are NOVICE, BASIC, INTERMEDIATE, ADVANCED and EXPERT. The exact definitions are maintained in `docs/organization/departments/D09_HR_TALENT_MANAGEMENT_DOS.md` §5. A verified competency record must be a demonstrated Level 1–5; Level 0 is represented by missing/unassessed evidence.
 
 ## 4. Work allocation
 

@@ -13,6 +13,7 @@ The profile is keyed by the stable Foundation employee ID and Group scope. It de
 
 It stores:
 - Employment status and work responsibilities.
+- Competency levels under the Owner-approved D09 six-point rubric: Level 0 NOT_ASSESSED is absence of qualifying evidence; Levels 1–5 map to NOVICE/BASIC/INTERMEDIATE/ADVANCED/EXPERT. A verified competency must be Level 1–5.
 - Competency evidence with proficiency level, evidence source, verifier, verification date, review date and expiry.
 - Verified qualifications and credential expiry.
 - Verified experience by domain and months.

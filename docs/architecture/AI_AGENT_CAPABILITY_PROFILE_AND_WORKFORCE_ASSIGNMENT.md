@@ -50,3 +50,8 @@ There is no fallback between the two profile types. Both repositories must share
 - Locale requirements are recorded but not yet part of task-definition matching.
 - This resolver does not execute prompts or tools; Tool Broker and the agent runtime remain separate.
 - No deployment, live agent assignment or production task execution is enabled.
+
+
+## Owner-approved shared proficiency rubric
+
+The shared competency scale is Owner-approved as of 2026-12-01. Levels 1–5 map to NOVICE, BASIC, INTERMEDIATE, ADVANCED and EXPERT using the definitions in D09 HR/Talent Management §5. Level 0 (NOT_ASSESSED) means no evidence and is not a proficiency claim or valid minimum task threshold. Agent competency levels must be supported by technical evaluation suite/run evidence; human assessor evidence and AI-agent evaluation evidence are not interchangeable.

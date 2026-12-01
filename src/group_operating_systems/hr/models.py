@@ -89,6 +89,8 @@ class CompetencyEvidence:
     def __post_init__(self) -> None:
         object.__setattr__(self, "competency_id", _text(self.competency_id, "competency_id"))
         object.__setattr__(self, "proficiency", ProficiencyLevel(self.proficiency))
+        if self.proficiency == ProficiencyLevel.NOT_ASSESSED:
+            raise ValueError("NOT_ASSESSED is represented by absent competency evidence, never a competency claim")
         object.__setattr__(self, "source", EvidenceSource(self.source))
         object.__setattr__(self, "status", EvidenceStatus(self.status))
         object.__setattr__(self, "evidence_refs", _refs(self.evidence_refs, "evidence_refs"))

@@ -143,7 +143,10 @@ class DepartmentTaskDefinition:
             competency_id = _required_text(competency_id, "required_competency_levels key")
             if competency_id not in self.required_competencies:
                 raise ValueError("Minimum proficiency may be declared only for required competencies")
-            competency_levels[competency_id] = ProficiencyLevel(level)
+            normalized_level = ProficiencyLevel(level)
+            if normalized_level == ProficiencyLevel.NOT_ASSESSED:
+                raise ValueError("Required competency minimum must be a demonstrated level from 1 through 5")
+            competency_levels[competency_id] = normalized_level
         object.__setattr__(self, "required_competency_levels", MappingProxyType(competency_levels))
         object.__setattr__(
             self,

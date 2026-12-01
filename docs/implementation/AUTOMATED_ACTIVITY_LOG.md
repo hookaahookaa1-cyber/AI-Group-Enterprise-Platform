@@ -1000,3 +1000,11 @@
 - `76d9a08c27e4` feat(reports): adopt versioned operational report schema
 
 <!-- activity-event:push:76d9a08c27e4709a6fb7c4f694ba4f2127b05954 -->
+
+## 2026-12-01T21:24:22.522Z — Push to refs/heads/feat/sqlite-operational-report-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cb8a50ad0a88` test(reports): cover operational report schema migration
+
+<!-- activity-event:push:cb8a50ad0a886a45ea85d16f45c17d390777a353 -->

@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #587 at `74c8ce3601af09f59820ff21cc18106353d0ee01`; current `main` was verified identical to this merge commit.
+- Last verified implementation merge: PR #600 at `c984d774a89877124417ff42d4e6ffcd796c35c8`; current `main` was verified identical to this merge commit.
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -428,3 +428,19 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - Final-head CI: TIA Agent Runtime [46698332243](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46698332243) passed 155 tests; Governed Tool Broker [46698332179](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46698332179) passed 40 tests; Enterprise Batch [46698332211](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46698332211) passed 842 tests (0 failures/errors/skips). Provider Integration [46698332437](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46698332437) and Reconciliation [46698332198](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46698332198) also passed.
 - Important boundary: adapter capability flags are an admission gate, not proof. No concrete TIA write/send adapter currently implements the destination-fenced contract; existing Discovery/Website Inspection READ_ONLY adapters are unaffected. A concrete adapter must pass destination conformance/race tests before use. No outbound or paid provider was activated.
 - Next: select an actual free/local destination adapter or provider with documented durable idempotency and authoritative fencing, then implement and verify the contract end-to-end. If no such destination exists, keep effectful adapters unavailable. Alternate-worker failover remains disabled.
+
+
+## PR #600 — local fenced Discovery Candidate adapter merged (2026-12-01)
+
+- PR [#600](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/600) merged at `c984d774a89877124417ff42d4e6ffcd796c35c8`; current main was verified at this SHA.
+- Added `SQLiteDiscoveryCandidateToolAdapter` and `discovery_candidate_tool_spec()` as an explicitly injected local/reference implementation for the governed INTERNAL_WRITE path. It is not automatically wired into runtime composition and performs no network/provider calls.
+- Constructor requires the task store, existing ToolInvocationLedger, TradeRequest repository and Discovery Candidate repository to share the exact SQLite connection. At destination commit, one `BEGIN IMMEDIATE` transaction checks the live lease generation, task IN_PROGRESS state, primary worker, attempt ID, fencing generation, exact Group/Company/Business scope, correlation/request binding, task effect-class ceiling, started ToolInvocationLedger row and canonical payload digest.
+- Requires the TradeRequest to be in `IN_DISCOVERY`; inserts the sourced candidate in the same transaction. Existing candidate natural-key uniqueness suppresses duplicate entities. No parallel effect journal was added.
+- Non-policy-bound invocation is rejected. A crash after candidate commit but before ToolInvocationLedger completion remains an ambiguous started invocation requiring reconciliation; this is not exactly-once execution and must never be blindly replayed. SQLite is still reference/development-only, not production persistence or distributed coordination.
+- Tests added for broker-level candidate creation, natural-key duplicate suppression, stale destination generation rejection and exact shared-connection composition.
+- CI: TIA Discovery and Website Provider Tests [46702828686](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46702828686) passed on PR head `c9708a73ddceea4bee04c6d2d4b7d7646cc6e4a9). A final small destination-side effect-class guard was added afterward at `c3a29a8f0c26ee6e1934e8c191213b35db21ebfb`; no separate workflow run was observed for that final one-line guard. The merged final head is therefore recorded distinctly from the CI-tested predecessor.
+- No paid services, credentials, production activation, outbound outreach or alternate-worker failover were enabled.
+
+## Next execution step
+
+Extend the local adapter conformance suite with adversarial crash/reopen and multi-connection race cases, then add an explicit runtime composition test proving the adapter remains opt-in and cannot be reached from read-only task policies. Do not enable it in a live runtime or claim production durability. Preserve ToolInvocationLedger as the sole invocation/effect record.

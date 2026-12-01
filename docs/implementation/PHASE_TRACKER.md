@@ -2386,3 +2386,14 @@ Next: inventory Finance Controls persistence and its cross-repository financial/
 - No payment, transfer or settlement capability was added; SQLite remains reference-only.
 
 Next: inspect Finance Control Records repository and its budget reporting/UoW coupling before selecting its separate migration.
+
+## Group Finance Control Records schema adoption — PR #629 (2026-12-01)
+
+- Merged to main at 8978c2be76d3b5d4e3b8a3f4f60139c1267b7f04.
+- Focused Group Operating Systems/Finance regression workflow 46752847838 passed on reviewed PR head 4aabaa49884f79ca72533477eb38a7ac39b1ef6e: 305 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46752847711 passed on the same head; D01-D09 acceptance succeeded.
+- group_finance_control_records now uses a checksum-bound v1 baseline verifying schema and JSON identity for three record types, scope, status, version, Decimal strings, evidence and transition history.
+- Budget and Finance repositories continue to share one connection; integration composes both before UoW writes. No payment, transfer or settlement behavior added.
+- SQLite remains reference-only.
+
+Next: inspect Invoice/Settlement and Ledger schemas and transaction invariants separately before selecting the next migration.

@@ -2494,3 +2494,17 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46762573141:1:success -->
+
+## 2026-12-01T22:43:39.628Z — Push to refs/heads/main: 7 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d927689a9f4e` feat(workforce): adopt versioned D09 taxonomy schema
+- `3957f077c86a` test(workforce): cover D09 taxonomy schema adoption
+- `c83ee1bb10da` test(workforce): include taxonomy migration in enterprise batch
+- `0bab9a3a5341` fix(test): isolate taxonomy relational identity mismatch
+- `657ca554df9e` ci(workforce): run D09 taxonomy migration and assessment tests
+- `8a593a5710e8` fix(ci): correct D09 taxonomy workflow line continuations
+- `3a5daa2760f5` Merge pull request #634 from hookaahookaa1-cyber/feat/d09-competency-taxonomy-schema-migration
+
+<!-- activity-event:push:3a5daa2760f53f6240bc77c887a37b8a18bc403a -->

@@ -5,10 +5,91 @@ import json
 import sqlite3
 from decimal import Decimal
 
+from ai_group_platform.schema_migrations import (
+    SchemaMigration, SchemaMigrationVerificationError, SQLiteSchemaMigrationRunner,
+)
 from group_foundation.models import Scope
 from .ledger import (
     AccountClass, AccountNormalSide, JournalEntry, JournalLine, JournalStatus,
     LedgerAccount, TrialBalance, TrialBalanceLine,
+)
+
+
+_LEDGER_SCHEMA_COMPONENT = "group_operating_systems.double_entry_ledger"
+_LEDGER_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_group_double_entry_ledger",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS group_ledger_accounts (
+                account_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT,
+                code TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                account_json TEXT NOT NULL,
+                UNIQUE(group_id, company_id, business_id, code)
+            )
+            """,
+            """
+            CREATE TABLE IF NOT EXISTS group_ledger_journals (
+                journal_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT,
+                entry_date TEXT NOT NULL,
+                status TEXT NOT NULL,
+                idempotency_key TEXT NOT NULL UNIQUE,
+                version INTEGER NOT NULL,
+                journal_json TEXT NOT NULL
+            )
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*)=7
+               AND SUM(name='account_id' AND type='TEXT' AND pk=1)=1
+               AND SUM(name='group_id' AND type='TEXT' AND "notnull"=1)=1
+               AND SUM(name='company_id' AND type='TEXT')=1
+               AND SUM(name='business_id' AND type='TEXT')=1
+               AND SUM(name='code' AND type='TEXT' AND "notnull"=1)=1
+               AND SUM(name='version' AND type='INTEGER' AND "notnull"=1)=1
+               AND SUM(name='account_json' AND type='TEXT' AND "notnull"=1)=1
+            FROM pragma_table_info('group_ledger_accounts')
+            """,
+            """
+            SELECT COUNT(*)=4
+               AND (SELECT COUNT(*) FROM pragma_index_info('sqlite_autoindex_group_ledger_accounts_2'))=4
+            FROM pragma_index_info('sqlite_autoindex_group_ledger_accounts_2')
+            WHERE (seqno=0 AND name='group_id')
+               OR (seqno=1 AND name='company_id')
+               OR (seqno=2 AND name='business_id')
+               OR (seqno=3 AND name='code')
+            """,
+            """
+            SELECT COUNT(*)=9
+               AND SUM(name='journal_id' AND type='TEXT' AND pk=1)=1
+               AND SUM(name='group_id' AND type='TEXT' AND "notnull"=1)=1
+               AND SUM(name='company_id' AND type='TEXT')=1
+               AND SUM(name='business_id' AND type='TEXT')=1
+               AND SUM(name='entry_date' AND type='TEXT' AND "notnull"=1)=1
+               AND SUM(name='status' AND type='TEXT' AND "notnull"=1)=1
+               AND SUM(name='idempotency_key' AND type='TEXT' AND "notnull"=1)=1
+               AND SUM(name='version' AND type='INTEGER' AND "notnull"=1)=1
+               AND SUM(name='journal_json' AND type='TEXT' AND "notnull"=1)=1
+            FROM pragma_table_info('group_ledger_journals')
+            """,
+            """
+            SELECT COUNT(*)=1
+               AND (SELECT COUNT(*) FROM pragma_index_info('sqlite_autoindex_group_ledger_journals_2'))=1
+            FROM pragma_index_info('sqlite_autoindex_group_ledger_journals_2')
+            WHERE seqno=0 AND name='idempotency_key'
+            """,
+        ),
+        preflight_name="validate_group_double_entry_ledger_v1",
+    ),
 )
 
 
@@ -26,15 +107,141 @@ class SQLiteAccountingRepository:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed SQLite connection is required")
         self.connection = connection
-        connection.execute("""CREATE TABLE IF NOT EXISTS group_ledger_accounts (
-            account_id TEXT PRIMARY KEY, group_id TEXT NOT NULL, company_id TEXT,
-            business_id TEXT, code TEXT NOT NULL, version INTEGER NOT NULL,
-            account_json TEXT NOT NULL, UNIQUE(group_id, company_id, business_id, code))""")
-        connection.execute("""CREATE TABLE IF NOT EXISTS group_ledger_journals (
-            journal_id TEXT PRIMARY KEY, group_id TEXT NOT NULL, company_id TEXT,
-            business_id TEXT, entry_date TEXT NOT NULL, status TEXT NOT NULL,
-            idempotency_key TEXT NOT NULL UNIQUE, version INTEGER NOT NULL,
-            journal_json TEXT NOT NULL)""")
+        runner = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            runner.verify(
+                _LEDGER_SCHEMA_COMPONENT,
+                _LEDGER_SCHEMA_MIGRATIONS,
+                preflight=self._preflight_existing_ledger,
+            )
+        else:
+            runner.apply(
+                _LEDGER_SCHEMA_COMPONENT,
+                _LEDGER_SCHEMA_MIGRATIONS,
+                preflight=self._preflight_existing_ledger,
+            )
+
+    @classmethod
+    def _preflight_existing_ledger(cls, connection: sqlite3.Connection) -> None:
+        """Validate legacy domain rows before adopting the versioned schema.
+
+        This callback is deliberately read-only. It checks exact Decimal
+        invariants in Python rather than relying on SQLite numeric coercion.
+        """
+        tables = {
+            row[0]
+            for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' "
+                "AND name IN ('group_ledger_accounts', 'group_ledger_journals')"
+            ).fetchall()
+        }
+        if not tables:
+            return
+        if tables != {"group_ledger_accounts", "group_ledger_journals"}:
+            raise SchemaMigrationVerificationError(
+                "ledger account and journal tables must exist together"
+            )
+
+        accounts = {}
+        account_rows = connection.execute(
+            "SELECT account_id, group_id, company_id, business_id, code, version, account_json "
+            "FROM group_ledger_accounts ORDER BY account_id"
+        ).fetchall()
+        for row in account_rows:
+            try:
+                account = cls._account_from(row[6])
+            except Exception as exc:
+                raise SchemaMigrationVerificationError(
+                    "ledger account JSON failed domain validation"
+                ) from exc
+            relational = (
+                account.account_id, account.scope.group_id, account.scope.company_id,
+                account.scope.business_id, account.code, account.version,
+            )
+            if relational != tuple(row[:6]):
+                raise SchemaMigrationVerificationError(
+                    "ledger account relational identity differs from its JSON record"
+                )
+            if account.account_id in accounts:
+                raise SchemaMigrationVerificationError("duplicate ledger account identity")
+            accounts[account.account_id] = account
+
+        for account in accounts.values():
+            if account.parent_account_id is not None:
+                parent = accounts.get(account.parent_account_id)
+                if parent is None or parent.scope != account.scope or parent.postable:
+                    raise SchemaMigrationVerificationError(
+                        "ledger parent account is missing, cross-scope or postable"
+                    )
+
+        journals = {}
+        journal_rows = connection.execute(
+            "SELECT journal_id, group_id, company_id, business_id, entry_date, status, "
+            "idempotency_key, version, journal_json FROM group_ledger_journals ORDER BY journal_id"
+        ).fetchall()
+        for row in journal_rows:
+            try:
+                journal = cls._journal_from(row[8])
+            except Exception as exc:
+                raise SchemaMigrationVerificationError(
+                    "ledger journal JSON or exact Decimal invariants failed domain validation"
+                ) from exc
+            relational = (
+                journal.journal_id, journal.scope.group_id, journal.scope.company_id,
+                journal.scope.business_id, journal.entry_date, journal.status.value,
+                journal.idempotency_key, journal.version,
+            )
+            if relational != tuple(row[:8]):
+                raise SchemaMigrationVerificationError(
+                    "ledger journal relational identity differs from its JSON record"
+                )
+            if type(journal.version) is not int:
+                raise SchemaMigrationVerificationError("ledger journal version must be an integer")
+            if journal.journal_id in journals:
+                raise SchemaMigrationVerificationError("duplicate ledger journal identity")
+            journals[journal.journal_id] = journal
+
+        reversal_targets = set()
+        for journal in journals.values():
+            for line in journal.lines:
+                account = accounts.get(line.account_id)
+                if (
+                    account is None or account.scope != journal.scope
+                    or not account.active or not account.postable
+                ):
+                    raise SchemaMigrationVerificationError(
+                        "ledger journal line references a missing, inactive, non-postable or cross-scope account"
+                    )
+            if journal.reversal_of is None:
+                continue
+            original = journals.get(journal.reversal_of)
+            if (
+                original is None or original.status != JournalStatus.POSTED
+                or original.scope != journal.scope or original.currency != journal.currency
+                or journal.entry_date < original.entry_date
+            ):
+                raise SchemaMigrationVerificationError(
+                    "ledger reversal does not reference a compatible posted journal"
+                )
+            expected = tuple(sorted(
+                ((line.account_id, line.credit, line.debit, line.description,
+                  line.cost_center_ref, line.project_ref) for line in original.lines),
+                key=lambda item: (item[0], str(item[1]), str(item[2]), item[3]),
+            ))
+            actual = tuple(sorted(
+                ((line.account_id, line.debit, line.credit, line.description,
+                  line.cost_center_ref, line.project_ref) for line in journal.lines),
+                key=lambda item: (item[0], str(item[1]), str(item[2]), item[3]),
+            ))
+            if expected != actual:
+                raise SchemaMigrationVerificationError(
+                    "ledger reversal lines do not exactly negate the original journal"
+                )
+            if original.journal_id in reversal_targets:
+                raise SchemaMigrationVerificationError(
+                    "an original ledger journal has multiple direct reversals"
+                )
+            reversal_targets.add(original.journal_id)
 
     @staticmethod
     def _scope(data):

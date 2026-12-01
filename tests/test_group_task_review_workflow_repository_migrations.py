@@ -8,7 +8,6 @@ from ai_group_platform.schema_migrations import (
     SchemaMigrationNotApplied,
     SchemaMigrationVerificationError,
 )
-from group_foundation.models import AssignmentStatus
 from group_operating_systems.tasks.outputs import TaskOutputStatus
 from group_operating_systems.tasks.review_workflow import (
     SQLiteTaskReviewWorkflowRepository,

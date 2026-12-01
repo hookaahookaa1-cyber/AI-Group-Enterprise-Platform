@@ -58,6 +58,11 @@ class FoundationApplication:
             ).status.value == "integrity_verified")
             if self.evidence is not None else None
         )
+        # Read-only verifier for assessment/authorization adapters that must not
+        # mutate evidence status or append audit records during a read operation.
+        self.evidence_integrity_verifier = (
+            self.evidence.check_integrity if self.evidence is not None else None
+        )
         self.access = AccessController(
             self.repository, evidence_integrity_verifier=integrity_verifier
         )

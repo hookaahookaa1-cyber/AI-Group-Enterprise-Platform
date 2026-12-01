@@ -45,9 +45,6 @@ class RuntimeCompositionTests(unittest.TestCase):
             self.assertIs(runtime.tool_broker.capability_authorizer, runtime.authorizer)
             self.assertIs(runtime.tool_broker.invocation_ledger, ledger)
             self.assertIs(runtime.model_invocation_ledger, model_ledger)
-            self.assertIsInstance(runtime.model_usage_audit_relay, SQLiteModelUsageAuditOutboxRelay)
-            self.assertIs(runtime.model_usage_audit_relay.connection, db)
-            self.assertEqual(runtime.model_usage_audit_relay.pending(), ())
         finally:
             db.close()
 
@@ -94,6 +91,9 @@ class RuntimeCompositionTests(unittest.TestCase):
                 audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
             )
             self.assertIs(runtime.model_invocation_ledger, model_ledger)
+            self.assertIsInstance(runtime.model_usage_audit_relay, SQLiteModelUsageAuditOutboxRelay)
+            self.assertIs(runtime.model_usage_audit_relay.connection, db)
+            self.assertEqual(runtime.model_usage_audit_relay.pending(), ())
         finally:
             db.close()
 

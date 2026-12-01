@@ -2308,3 +2308,11 @@
 - Head: 3e20708452327a57c0d21a7b8ad2762112e6f9ce
 
 <!-- activity-event:push:3e20708452327a57c0d21a7b8ad2762112e6f9ce -->
+
+## 2026-12-01T22:37:04.871Z — Push to refs/heads/feat/finance-ledger-schema-migration-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0bcc92eeabe0` test(finance): include ledger migration in enterprise batch
+
+<!-- activity-event:push:0bcc92eeabe0ec11b8ada44b72f2f735b87a3ee9 -->

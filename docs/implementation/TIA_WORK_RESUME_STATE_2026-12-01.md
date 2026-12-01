@@ -940,3 +940,28 @@ Last updated: 2026-12-02 after replay inventory.
 Review the next Foundation cluster: `departments`, `job_roles`, `employees`, `assignments`, and `reporting_relationships`. Review `principal_identities` separately because it is also an authentication boundary. Map exact columns, PKs, indexes, FKs, enum/status constraints, assignment scope triggers, read-model reconstruction, all write consumers, and record+audit/assignment rollback tests. Do not combine principal identity or assignment triggers into a migration component without proving dependency and transaction boundaries.
 
 Last updated: 2026-12-02 after PR #641 merge.
+
+
+
+## Foundation workforce catalog schema migration — PR #642 merged (2026-12-02)
+
+- PR [#642](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/642) merged at `bbbf698f40ad066899bb5c0f838059a873b602bf`; reviewed head `c0d44308d48db91e3fd296c6a9aba24f87724125`.
+- Added checksummed component `group_foundation.workforce_catalog` v1 for `departments`, `employees`, and `job_roles` in parent-first order.
+- Preserves exact column order, historical nullable TEXT primary-key metadata, nullable `job_roles.department_id`, and no-default semantics. Verifies exact indexes/FK, no target-table triggers/CHECK constraints, row types and orphan-free department references.
+- Matching legacy rows are adopted without rewriting; partial department/employee baselines are completed; schema drift, wrong FK definitions or orphaned roles fail closed.
+- Assignments/scope triggers, principal identities, reporting relationships, evidence records and role grants remain downstream and outside this component.
+- No workforce_type enum or status/authorization policy added. Null department roles remain valid.
+- Central organization seed remains one all-or-nothing transaction; record+audit Unit-of-Work behavior unchanged.
+- Exact reviewed-head acceptance: Foundation persistence migration/workforce regression **102 tests passed**; Final Enterprise Batch **927 tests, 0 failures, 0 errors, 0 skipped** (run [46768948895](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768948895)); Project Activity Ledger passed (run [46768948935](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768948935)).
+- No production workforce, identity, approval or launch policy was changed. SQLite remains reference-only.
+
+### Next execution step — Principal identity schema inventory
+
+Review `principal_identities` separately as an authentication boundary:
+1. Map exact columns, primary/unique employee indexes, FK to employees, null/default semantics and any historical variants.
+2. Trace `IdentityStatus` enum values and repository deserialization; fail closed on unknown statuses without adding new policy.
+3. Trace registration, authentication, workload identity, workforce candidate eligibility, suspension/revocation, external binding activation and session revocation consumers.
+4. Map principal status transition + session/grant revocation + audit transaction atomicity and restart/reopen tests.
+5. Keep assignments/scope triggers and reporting relationships separate; do not mix their FK/check/transaction semantics into this component.
+
+Last updated: 2026-12-02 after PR #642 merge.

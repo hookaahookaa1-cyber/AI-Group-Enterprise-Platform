@@ -363,6 +363,7 @@ def assess_workforce_candidate(
             now=current,
             additional_reserved_hours=reserved_hours,
         )
+        reasons.extend(decision.reason_codes)
         matched.extend(decision.matched_competencies)
         gaps.extend(decision.competency_gaps)
         qualification_gaps.extend(decision.missing_qualifications)
@@ -428,6 +429,7 @@ def assess_workforce_candidate(
             active_task_count=active_agent_task_count,
             now=current,
         )
+        reasons.extend(decision.reason_codes)
         agent_capability_gaps.extend(decision.missing_capabilities)
         agent_tool_gaps.extend(decision.missing_tool_versions)
         gaps.extend(decision.competency_gaps)

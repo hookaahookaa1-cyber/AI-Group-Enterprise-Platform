@@ -144,7 +144,7 @@ def build_company_workforce_provisioning_preparation(
     """Build an exact-scope DRAFT workforce preparation artifact from approved inputs."""
     if owner_decision.authorized_next_stage != COMPANY_FACTORY_NEXT_STAGE:
         raise CompanyFactoryWorkforcePreparationError("Owner decision does not authorize workforce preparation")
-    if preflight.state.value != "READY_FOR_OWNER_DECISION":
+    if getattr(preflight.state, "value", preflight.state) != "ready_for_owner_decision":
         raise CompanyFactoryWorkforcePreparationError("The exact preflight is not READY_FOR_OWNER_DECISION")
     if (
         operating_plan.plan_id != preflight.operating_plan_id

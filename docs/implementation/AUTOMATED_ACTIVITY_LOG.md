@@ -3483,3 +3483,14 @@
 - Merge commit: 97e27fe84e2d8872391b8146cdf02b9a0ec0fa55
 
 <!-- activity-event:pull_request:edited:5596471678:c0d44308d48db91e3fd296c6a9aba24f87724125 -->
+
+## 2026-12-01T23:22:18.920Z — PR #642 closed: feat(foundation): migrate workforce catalog schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c0d44308d48db91e3fd296c6a9aba24f87724125
+- Base: main
+- Merged: true
+- Merge commit: bbbf698f40ad066899bb5c0f838059a873b602bf
+
+<!-- activity-event:pull_request:closed:5596471678:c0d44308d48db91e3fd296c6a9aba24f87724125 -->

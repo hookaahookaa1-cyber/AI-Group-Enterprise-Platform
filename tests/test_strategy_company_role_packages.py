@@ -54,6 +54,25 @@ class CompanyRolePackageTests(unittest.TestCase):
         self.assertFalse(record.permissions_granted)
         self.assertFalse(record.tools_enabled)
 
+    def test_requires_explicit_minimum_for_every_role_competency(self):
+        with self.assertRaisesRegex(ValueError, "exactly one explicit"):
+            RolePackageSpec(
+                "Role", "Operations", "Purpose", ("permission",), ("competency",),
+            )
+
+    def test_level_zero_is_not_a_valid_role_minimum(self):
+        with self.assertRaisesRegex(ValueError, "Level 0"):
+            RolePackageSpec(
+                "Role", "Operations", "Purpose", ("permission",), ("competency",),
+                required_competency_levels=(("competency", "not_assessed"),),
+            )
+
+    def test_role_thresholds_and_capacity_inputs_are_preserved(self):
+        lead = packages()[0]
+        self.assertEqual(lead.required_competency_levels, (("business_operations", "intermediate"),))
+        self.assertIsNone(lead.estimated_effort_hours)
+        self.assertIsNone(lead.required_concurrent_task_slots)
+
     def test_requires_exact_role_coverage(self):
         with self.assertRaises(CompanyRolePackageError):
             build_company_role_package_set(
@@ -82,7 +101,8 @@ class CompanyRolePackageTests(unittest.TestCase):
     def test_rejects_duplicate_role_names_and_unversioned_tools(self):
         with self.assertRaises(ValueError):
             RolePackageSpec("Role", "Operations", "Purpose",
-                            ("permission",), ("competency",), ("unversioned-tool",))
+                            ("permission",), ("competency",), ("unversioned-tool",),
+                            required_competency_levels=(("competency", "basic"),))
         duplicate = (packages()[0], replace(packages()[1], role_title="Business Lead"))
         with self.assertRaises(ValueError):
             build_company_role_package_set(

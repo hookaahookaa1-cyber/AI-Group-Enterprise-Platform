@@ -112,13 +112,30 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
             self.store.complete(self.task.task_id, lease.claim_token, bad, now=self.now + timedelta(seconds=1))
         self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.IN_PROGRESS)
 
-    def test_expired_lease_is_reclaimed_without_duplicate_active_owner(self):
+    def test_expired_lease_moves_to_review_and_is_never_reclaimed_automatically(self):
         self.store.enqueue(self.task, now=self.now)
         first = self.store.claim(now=self.now)[0]
-        second = self.store.claim(now=self.now + timedelta(seconds=11))[0]
-        self.assertNotEqual(first.claim_token, second.claim_token)
+        second = self.store.claim(now=self.now + timedelta(seconds=11))
+        self.assertEqual(second, ())
+        stored = self.store.get(self.task.task_id)
+        self.assertEqual(stored.state, StoredTaskState.NEEDS_REVIEW)
+        self.assertEqual(stored.last_error, "LEASE_EXPIRED_OUTCOME_UNKNOWN")
         with self.assertRaises(AgentTaskLeaseError):
             self.store.complete(self.task.task_id, first.claim_token, self._result(), now=self.now + timedelta(seconds=12))
+        self.assertEqual(self.store.claim(now=self.now + timedelta(seconds=20)), ())
+
+    def test_require_review_clears_lease_and_blocks_replay(self):
+        self.store.enqueue(self.task, now=self.now)
+        lease = self.store.claim(now=self.now)[0]
+        self.store.require_review(
+            self.task.task_id, lease.claim_token,
+            error_code="EXECUTION_TIMEOUT_OUTCOME_UNKNOWN",
+            now=self.now + timedelta(seconds=1),
+        )
+        stored = self.store.get(self.task.task_id)
+        self.assertEqual(stored.state, StoredTaskState.NEEDS_REVIEW)
+        self.assertEqual(stored.last_error, "EXECUTION_TIMEOUT_OUTCOME_UNKNOWN")
+        self.assertEqual(self.store.claim(now=self.now + timedelta(seconds=2)), ())
 
     def test_retry_is_bounded_and_dead_letters_after_max_attempts(self):
         self.store.enqueue(self.task, now=self.now)

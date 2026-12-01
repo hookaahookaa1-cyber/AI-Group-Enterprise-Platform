@@ -3,6 +3,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from group_foundation.repository import InMemoryRegistryRepository
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from tia.agents.model_usage_governance import ModelUsagePolicy, SQLiteModelUsageGuard
 from tia.agents.model_usage_audit import (
     ModelUsageAuditRelayError,
@@ -144,6 +145,23 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.assertTrue(relay.relay_one(item.outbox_id))
         self.assertEqual(len(repo.audit_events), 1)
         self.assertEqual(relay.pending(), ())
+
+    def test_sqlite_foundation_append_is_committed_before_outbox_ack(self):
+        self.reserve()
+        foundation_db = sqlite3.connect(":memory:")
+        try:
+            repository = SQLiteRegistryRepository(connection=foundation_db)
+            relay = SQLiteModelUsageAuditOutboxRelay(self.db, repository, ActorResolver())
+            self.assertEqual(relay.relay_pending(), 1)
+            self.assertFalse(foundation_db.in_transaction)
+            events = repository.list_audit_events(
+                resource_type="tia_model_usage", resource_id="reservation-A",
+            )
+            self.assertEqual(len(events), 1)
+            self.assertEqual(events[0].actor_id, "workload-actor-1")
+            self.assertEqual(relay.pending(), ())
+        finally:
+            foundation_db.close()
 
     def test_actor_identity_must_resolve_for_exact_role_and_business_scope(self):
         self.reserve()

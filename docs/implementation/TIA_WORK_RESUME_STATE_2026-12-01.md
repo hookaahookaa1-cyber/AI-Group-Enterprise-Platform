@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified main HEAD after the model-usage outbox contract refinement: `6492624e502aceb2944f9c5a53cdd334705cf8ae` (docs-only follow-up commits; always refresh `main` before resuming).
+- Last verified implementation merge: PR #578 at `25f37ba402f16f3f5aa6a1b6a08ac03b9779224f` (subsequent documentation commits may advance main; always refresh `main` before resuming).
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -41,7 +41,7 @@ Wired the guard into `RoutedLLMRoleExecutor` and made Foundation-backed runtime 
 - [#169](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/169) — AIMO architecture proposal; Draft. Do not merge absent explicit Owner architecture decision.
 
 ## Open issues and blockers
-- [#417](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417) P0 — model routing usage governance. Registry/routing/ledger plus Business-scoped LOCAL/FREE invocation quota and routed-runtime enforcement are merged (#573/#574); token semantics, Foundation audit/outbox, production controls and further failure-window acceptance remain.
+- [#417](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417) P0 — model routing usage governance. LOCAL/FREE quota, transactional model-usage outbox, dedicated Foundation relay, trusted Foundation actor resolver and runtime composition are merged (#573/#574/#577/#578); caller-owned relay scheduling/monitoring, production persistence/audit anchoring and remaining failure-window acceptance remain.
 - [#444](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/444) P1 — core fix merged; remaining wrong-scope/provider/reservation adversarial tests, concurrency/crash-window tests and after-entry cancellation retention/no-replay confirmation.
 - [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455) P0 — production approval, persistence, identity and audit controls.
 - [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521) P0 — shared persistence, audit and workload identity engine.
@@ -56,12 +56,12 @@ Current main contains:
 - `RoutedLLMRoleExecutor` with target-bound execution, response identity checks and optional exact Business/provider/model usage-policy mapping;
 - `SQLiteModelInvocationLedger` with lifecycle events, uncertainty states and no-blind-replay;
 - `SQLiteModelUsageGuard` with Business-scoped LOCAL/FREE invocation reservation, exact pre-entry release and uncertain-outcome quota retention;
-- runtime composition refuses a routed executor without the usage guard;
+- runtime composition refuses a routed executor without the usage guard and exposes a Foundation-backed model-usage audit relay; the caller owns relay scheduling;
 - `ModelUsageReceipt` remains diagnostic, not an authenticity attestation.
 
 Still required:
 1. Token budgets remain deferred until a trusted deterministic tokenizer/meter is selected and verified; do not infer tokens or financial cost from character counts or adapter diagnostics.
-2. Design and integrate model-usage lifecycle events with Foundation audit/outbox using an atomic, durable outbox contract; do not directly emit non-atomic audit calls.
+2. Operate the composed model-usage relay through an explicitly managed caller-owned scheduler; retain pending events on Foundation outage and monitor delivery/age. Do not add a hidden background worker or claim production durability from SQLite.
 3. Add adversarial tests for audit/database failures, crash windows, wrong-scope identity, and after-entry cancellation; preserve quota reservation on every ambiguous outcome.
 4. Keep all PAID targets rejected. No paid settlement path is authorized; provider receipt authenticity and Foundation approval remain gated by #455.
 5. Run all focused model tests and required enterprise workflows from current main for every material follow-up.
@@ -69,7 +69,7 @@ Still required:
 Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settle a financial amount from unverified adapter data.
 
 ## Recommended next execution order
-1. #417: finish operational integration of the new model-usage audit relay (trusted actor resolver and durable relay scheduling), restart/replay and scope-identity acceptance; consider token budgets only if a trusted deterministic tokenizer is available. Keep free/local only.
+1. #417: add bounded caller-owned relay scheduling/monitoring and restart/replay/scope-identity acceptance; production identity/persistence/audit anchoring remain under #455/#521. Consider token budgets only if a trusted deterministic tokenizer is available. Keep free/local only.
 2. #444: remaining adversarial identity, concurrency, crash-window and after-entry cancellation tests.
 3. #414: inspect full diff; advance only if recovery is explicit, non-replayable and tested.
 4. #521/#510/#455: continue shared persistence, identity, audit and Company Factory prerequisites; production stays blocked.
@@ -83,7 +83,7 @@ Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settl
 5. Record exact commit/PR IDs and CI outcomes; distinguish passed, failed, pending and not run.
 6. Continue routine repo work autonomously within the free-first and no-production guardrails.
 
-Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PR #576 merge).
+Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PR #578 merge).
 
 
 ## Follow-up failure-window tests — PR #576 (merged)
@@ -139,3 +139,14 @@ The current SQLite store remains reference-only. Paid targets and production act
 - Issue #417 evidence comment: [comment 7303507126](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7303507126).
 
 Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. Always fetch current main before the next change.
+
+
+## PR #578 — Foundation actor resolver and runtime relay composition merged (2026-12-01)
+
+- PR [#578](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/578) merged to main at `25f37ba402f16f3f5aa6a1b6a08ac03b9779224f`.
+- Final reviewed head: `0b139ba0896b8115570e78f97847f8841ed74533`.
+- TIA Agent Runtime workflow [46595223608](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46595223608) passed (79 focused tests); Final Enterprise Batch [46595223680](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46595223680) passed (D01–D09 acceptance).
+- Added `FoundationModelUsageActorResolver`: fresh workload credential retrieval, Foundation authentication for exact role and Group/Company/Business scope, employee actor identity resolution, and temporary session revocation.
+- `build_tia_agent_runtime` now composes and exposes `model_usage_audit_relay` when a routed executor has its required LOCAL/FREE model usage guard. Composition does not request credentials or start a background worker.
+- The caller must explicitly schedule `runtime.model_usage_audit_relay.relay_pending()`; delivery scheduling, monitoring, production storage and audit anchoring remain open. No production activation.
+- Issue #417 evidence comment: [comment 7303606132](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7303606132).

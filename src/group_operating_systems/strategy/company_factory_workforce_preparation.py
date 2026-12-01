@@ -248,8 +248,13 @@ class FoundationD09WorkforcePlanningAuthorizer:
         if employee_id in owner_employee_ids:
             raise CompanyFactoryWorkforcePreparationError("Owner-linked workforce identities cannot prepare staffing plans")
         permission = self.repository.permission_catalog.get(self.WORKFORCE_PREPARATION_PERMISSION)
-        if permission is None or getattr(permission.status, "value", permission.status) != "active":
-            raise CompanyFactoryWorkforcePreparationError("The Owner-approved D09 workforce-preparation permission is not active")
+        if (
+            permission is None
+            or getattr(permission.status, "value", permission.status) != "active"
+            or permission.owner_reserved
+            or permission.approved_by != "OWNER"
+        ):
+            raise CompanyFactoryWorkforcePreparationError("The active non-reserved D09 workforce-preparation permission must be Owner-approved")
         for assignment in self.repository.assignments.values():
             role = self.repository.roles.get(assignment.role_id)
             if (

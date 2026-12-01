@@ -61,6 +61,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_venture_financial_model",
     "tests.test_finance_budget_service",
     "tests.test_finance_double_entry_ledger",
+    "tests.test_finance_double_entry_ledger_repository_migrations",
     "tests.test_finance_tax_evidence",
     "tests.test_finance_invoice_lifecycle",
     "tests.test_group_finance_controls",

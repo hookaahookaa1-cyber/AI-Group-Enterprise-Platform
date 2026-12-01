@@ -145,6 +145,33 @@ class CompanyRolePackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             replace(packages()[0], required_experience_months=(("industrial_market", 12), ("industrial_market", 24)))
 
+    def test_preserves_exact_agent_capability_and_tool_requirements(self):
+        configured = (
+            replace(
+                packages()[0],
+                required_agent_capability_ids=("market_research", "crm_automation"),
+                required_agent_tool_refs=("research.search@1.0.0",),
+            ),
+            packages()[1],
+        )
+        record = build_company_role_package_set(
+            operating_plan(), configured, package_set_id="CRP-AGENT-REQ",
+            created_by="EMP-D07", created_at="now",
+        )
+        db = sqlite3.connect(":memory:")
+        try:
+            repo = SQLiteCompanyRolePackageRepository(db)
+            repo.create(record)
+            restored = repo.get("CRP-AGENT-REQ")
+            self.assertEqual(restored.packages[0].required_agent_capability_ids, ("market_research", "crm_automation"))
+            self.assertEqual(restored.packages[0].required_agent_tool_refs, ("research.search@1.0.0",))
+        finally:
+            db.close()
+
+    def test_rejects_unversioned_required_agent_tool(self):
+        with self.assertRaisesRegex(ValueError, "exact tool_id@version"):
+            replace(packages()[0], required_agent_tool_refs=("research.search",))
+
     def test_repository_round_trip_and_unique_plan(self):
         db = sqlite3.connect(":memory:")
         try:

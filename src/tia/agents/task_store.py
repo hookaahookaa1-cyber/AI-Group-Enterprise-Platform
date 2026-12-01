@@ -226,12 +226,11 @@ class SQLiteAgentTaskStore:
         self.db.execute("BEGIN IMMEDIATE")
         try:
             expired = self.db.execute(
-                """SELECT task_id,attempts,max_attempts,task_json FROM tia_agent_tasks
+                """SELECT task_id FROM tia_agent_tasks
                 WHERE state=? AND lease_expires_at<=?""",
                 (StoredTaskState.IN_PROGRESS.value, instant_text),
             ).fetchall()
             for row in expired:
-                task = _decode_task(row["task_json"])
                 # An expired lease may hide an external effect whose outcome is
                 # unknown (worker crash, lost response, or cancellation). Never
                 # return it to PENDING without an explicit reconciliation decision.

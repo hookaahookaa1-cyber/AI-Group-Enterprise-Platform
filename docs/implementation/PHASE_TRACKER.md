@@ -2111,3 +2111,13 @@ PR [#592](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 Final-head CI for `3b62946eeed0f7514d795d94a9e7a567b857e1e5`: TIA Agent Runtime [46683287906](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46683287906) passed 136 tests; Enterprise Batch [46683287900](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46683287900) passed 842 tests (0 failures/errors/skips).
 
 This resolver is intentionally read-only: it neither reserves a slot nor claims/dispatches a task. Candidate capacity is a snapshot and can race; task claim must perform atomic capacity reservation/revalidation before execution, then exact worker-specific Foundation authentication. Alternate-worker claims remain disabled. SQLite is reference-only; no paid provider, live credential or production activation.
+
+
+
+## TIA atomic primary capacity claim — PR #593 merged (2026-12-01)
+
+PR [#593](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/593) merged at `dd460dc869a825d294be6e608ace34600b97a1f4`. The task store now supports opt-in strict governed claims that require the authoritative workforce resolver to share the exact SQLite connection. Within `BEGIN IMMEDIATE`, the primary worker is revalidated against Foundation, its capability-profile capacity slot is reserved, and the task claim/fencing/append-only attempt event are committed atomically. Capacity is released transactionally on completion, retry/dead-letter, NEEDS_REVIEW and lease expiry. The immutable policy's same-worker retry budget is enforced from distinct claimed attempt IDs. Alternate-worker claims remain disabled.
+
+Final-head CI on `691184ebc75a72054cc66f492f71fd034ec726ed`: TIA Agent Runtime [46692431108](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46692431108) passed 146 tests; Enterprise Batch [46692431061](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46692431061) passed 842 tests, zero failures/errors/skips. The TIA workflow now explicitly includes `tests.test_tia_agent_workforce_candidates`.
+
+This remains an opt-in reference-adapter capability; the current TIA runtime composition has not been switched to strict mode. Shared SQLite connection is required for atomic local reservation; SQLite is not production distributed coordination or a downstream adapter fence. Next: integrate strict mode in runtime composition with verified shared transaction ownership, add multi-connection race/restart/reservation-consistency tests, and address the local check-to-invoke gap/downstream idempotency. No alternate-worker failover or production/paid activation.

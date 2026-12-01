@@ -13,8 +13,6 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Protocol
 
-from ai_group_platform.schema_migrations import SchemaMigration, SQLiteSchemaMigrationRunner
-
 
 class AuthenticationError(Exception):
     """Credential or trusted-principal resolution failed."""
@@ -112,8 +110,12 @@ class InMemoryIdentityBindingStore:
         return self._items.get((issuer, subject))
 
 
-_IDENTITY_BINDING_SCHEMA_COMPONENT = "group_foundation.identity_bindings"
-_IDENTITY_BINDING_SCHEMA_MIGRATIONS = (
+def _identity_binding_schema_migrations():
+    # Import lazily: ai_group_platform.__init__ composes Foundation/TIA modules,
+    # so importing its submodule at module load time would create a cycle.
+    from ai_group_platform.schema_migrations import SchemaMigration
+
+    return (
     SchemaMigration(
         version=1,
         name="baseline_external_identity_bindings",
@@ -181,7 +183,7 @@ _IDENTITY_BINDING_SCHEMA_MIGRATIONS = (
             """,
         ),
     ),
-)
+    )
 
 
 class SQLiteIdentityBindingStore:
@@ -189,18 +191,20 @@ class SQLiteIdentityBindingStore:
 
     def __init__(self, connection: sqlite3.Connection) -> None:
         self.connection = connection
+        from ai_group_platform.schema_migrations import SQLiteSchemaMigrationRunner
+
         migrations = SQLiteSchemaMigrationRunner(connection)
         if connection.in_transaction:
             # Existing schemas are read-only verified inside caller transactions.
             # First-time adoption must happen before a Unit-of-Work begins.
             migrations.verify(
-                _IDENTITY_BINDING_SCHEMA_COMPONENT,
-                _IDENTITY_BINDING_SCHEMA_MIGRATIONS,
+                "group_foundation.identity_bindings",
+                _identity_binding_schema_migrations(),
             )
         else:
             migrations.apply(
-                _IDENTITY_BINDING_SCHEMA_COMPONENT,
-                _IDENTITY_BINDING_SCHEMA_MIGRATIONS,
+                "group_foundation.identity_bindings",
+                _identity_binding_schema_migrations(),
             )
 
     def add(self, binding: ExternalIdentityBinding) -> None:

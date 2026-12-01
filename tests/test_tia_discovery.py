@@ -57,10 +57,10 @@ def ready_request():
     )
 
 
-def seed(name="Pacific Marine Oils S.A."):
+def seed(name="Pacific Marine Oils S.A.", country="Peru"):
     return CandidateSeed(
         legal_name=name,
-        country="Peru",
+        country=country,
         roles=(CounterpartyRole.SUPPLIER, CounterpartyRole.MANUFACTURER),
         source_url="https://example.org/profile",
         source_name="Public company profile",
@@ -132,6 +132,80 @@ class DiscoveryIngestionTests(unittest.TestCase):
                 source_url="", source_name="",
                 discovered_at="2026-11-27T08:10:00Z",
             )
+
+
+    def test_country_case_and_spacing_variants_share_candidate_identity(self):
+        request = ready_request()
+        result = self.service.run(request, FakeDiscoveryAdapter((
+            seed(country="Peru"), seed(country="  PERU  "),
+        )))
+        self.assertEqual((result.accepted_count, result.duplicate_count), (1, 1))
+        stored = self.repository.list_for_request(request.request_id, business_id="BUS-TIA")
+        self.assertEqual(stored[0].country, "Peru")
+
+    def test_country_aliases_are_not_guessed_or_merged(self):
+        request = ready_request()
+        result = self.service.run(request, FakeDiscoveryAdapter((
+            seed(country="Peru"), seed(country="PE"),
+        )))
+        self.assertEqual((result.accepted_count, result.duplicate_count), (2, 0))
+
+    def test_unicode_company_name_normalization_matches_counterparty_rules(self):
+        request = ready_request()
+        result = self.service.run(request, FakeDiscoveryAdapter((
+            seed(name="ＰＡＣＩＦＩＣ　ＭＡＲＩＮＥ ＯＩＬＳ"),
+            seed(name="Pacific Marine Oils"),
+        )))
+        self.assertEqual((result.accepted_count, result.duplicate_count), (1, 1))
+        stored = self.repository.list_for_request(request.request_id, business_id="BUS-TIA")
+        self.assertEqual(stored[0].legal_name, "ＰＡＣＩＦＩＣ　ＭＡＲＩＮＥ ＯＩＬＳ")
+
+    def test_legacy_country_column_is_migrated_without_rewriting_source_value(self):
+        self.connection.execute("DROP TABLE tia_discovery_candidates")
+        self.connection.execute("""
+            CREATE TABLE tia_discovery_candidates (
+                candidate_id TEXT PRIMARY KEY, group_id TEXT NOT NULL,
+                business_id TEXT NOT NULL, request_id TEXT NOT NULL,
+                normalized_name TEXT NOT NULL, country TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                UNIQUE (business_id, request_id, normalized_name, country)
+            )
+        """)
+        self.connection.execute("""
+            INSERT INTO tia_discovery_candidates
+                (candidate_id, group_id, business_id, request_id,
+                 normalized_name, country, record_json)
+            VALUES ('legacy-1', 'GRP-001', 'BUS-TIA', 'REQ-DISC-001',
+                    'pacific marine oils', '  PERU  ', '{}')
+        """)
+        SQLiteDiscoveryRepository(self.connection)
+        row = self.connection.execute(
+            "SELECT country, normalized_country FROM tia_discovery_candidates"
+        ).fetchone()
+        self.assertEqual(row, ("  PERU  ", "peru"))
+
+    def test_legacy_country_normalization_collision_fails_closed(self):
+        self.connection.execute("DROP TABLE tia_discovery_candidates")
+        self.connection.execute("""
+            CREATE TABLE tia_discovery_candidates (
+                candidate_id TEXT PRIMARY KEY, group_id TEXT NOT NULL,
+                business_id TEXT NOT NULL, request_id TEXT NOT NULL,
+                normalized_name TEXT NOT NULL, country TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                UNIQUE (business_id, request_id, normalized_name, country)
+            )
+        """)
+        for candidate_id, country in (("legacy-1", "Peru"), ("legacy-2", " PERU ")):
+            self.connection.execute("""
+                INSERT INTO tia_discovery_candidates
+                    (candidate_id, group_id, business_id, request_id,
+                     normalized_name, country, record_json)
+                VALUES (?, 'GRP-001', 'BUS-TIA', 'REQ-DISC-001',
+                        'pacific marine oils', ?, '{}')
+            """, (candidate_id, country))
+        from tia.discovery.sqlite_repository import DiscoveryRepositoryError
+        with self.assertRaisesRegex(DiscoveryRepositoryError, "collide"):
+            SQLiteDiscoveryRepository(self.connection)
 
 
 if __name__ == "__main__":

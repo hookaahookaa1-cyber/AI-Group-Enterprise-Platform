@@ -8,7 +8,7 @@ import sqlite3
 from group_foundation.models import Scope
 from tia.companies.models import CounterpartyRole
 
-from .models import DiscoveryCandidate, DiscoveryCandidateStatus
+from .models import DiscoveryCandidate, DiscoveryCandidateStatus, normalize_country_identity
 
 
 class DiscoveryRepositoryError(RuntimeError):
@@ -44,6 +44,40 @@ class SQLiteDiscoveryRepository:
             )
             """
         )
+
+        # Additive migration for databases created before conservative country
+        # normalization. Preserve the original country text in record_json/country.
+        columns = {
+            row[1] for row in self._connection.execute(
+                "PRAGMA table_info(tia_discovery_candidates)"
+            ).fetchall()
+        }
+        if "normalized_country" not in columns:
+            self._connection.execute(
+                "ALTER TABLE tia_discovery_candidates ADD COLUMN normalized_country TEXT"
+            )
+        legacy_rows = self._connection.execute(
+            "SELECT candidate_id, country FROM tia_discovery_candidates "
+            "WHERE normalized_country IS NULL"
+        ).fetchall()
+        for candidate_id, country in legacy_rows:
+            self._connection.execute(
+                "UPDATE tia_discovery_candidates SET normalized_country=? WHERE candidate_id=?",
+                (normalize_country_identity(country), candidate_id),
+            )
+        try:
+            self._connection.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS ux_tia_discovery_candidate_identity
+                ON tia_discovery_candidates
+                    (business_id, request_id, normalized_name, normalized_country)
+                """
+            )
+        except sqlite3.IntegrityError as exc:
+            raise DiscoveryRepositoryError(
+                "Existing Discovery candidates collide after country case/space normalization; "
+                "review the records before applying this migration"
+            ) from exc
 
     @staticmethod
     def _dump(item: DiscoveryCandidate) -> str:
@@ -96,12 +130,13 @@ class SQLiteDiscoveryRepository:
                 """
                 INSERT INTO tia_discovery_candidates
                     (candidate_id, group_id, business_id, request_id,
-                     normalized_name, country, record_json)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                     normalized_name, country, normalized_country, record_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     item.candidate_id, item.scope.group_id, item.scope.business_id,
-                    item.request_id, item.normalized_name, item.country, self._dump(item),
+                    item.request_id, item.normalized_name, item.country,
+                    normalize_country_identity(item.country), self._dump(item),
                 ),
             )
             return True
@@ -110,9 +145,12 @@ class SQLiteDiscoveryRepository:
                 """
                 SELECT 1 FROM tia_discovery_candidates
                  WHERE business_id = ? AND request_id = ?
-                   AND normalized_name = ? AND country = ?
+                   AND normalized_name = ? AND normalized_country = ?
                 """,
-                (item.scope.business_id, item.request_id, item.normalized_name, item.country),
+                (
+                    item.scope.business_id, item.request_id, item.normalized_name,
+                    normalize_country_identity(item.country),
+                ),
             ).fetchone()
             if existing is not None:
                 return False
@@ -129,7 +167,7 @@ class SQLiteDiscoveryRepository:
             """
             SELECT record_json FROM tia_discovery_candidates
              WHERE request_id = ? AND business_id = ?
-             ORDER BY normalized_name, country
+             ORDER BY normalized_name, normalized_country, candidate_id
              LIMIT ?
             """,
             (request_id, business_id, limit),

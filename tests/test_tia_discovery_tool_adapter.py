@@ -144,11 +144,11 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         )
         return lease, context
 
-    def _payload(self, *, name="Pacific Marine Oils S.A."):
+    def _payload(self, *, name="Pacific Marine Oils S.A.", country="Peru"):
         return {
             "request_id": self.request.request_id,
             "legal_name": name,
-            "country": "Peru",
+            "country": country,
             "roles": [CounterpartyRole.SUPPLIER.value, CounterpartyRole.MANUFACTURER.value],
             "source_url": "https://example.org/profile",
             "source_name": "Public company profile",
@@ -161,7 +161,16 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             self.context, self.spec.tool_id, self._payload(),
             idempotency_key="candidate-create-1",
         ))
-        self.assertTrue(result.payload["created"])
+        self.assertEqual(result.output_contract, DISCOVERY_CANDIDATE_OUTPUT_CONTRACT)
+        self.assertEqual(
+            set(result.payload),
+            {"request_id", "candidate_id", "created", "duplicate"},
+        )
+        self.assertEqual(result.payload["request_id"], self.request.request_id)
+        self.assertIsInstance(result.payload["candidate_id"], str)
+        self.assertIs(result.payload["created"], True)
+        self.assertIs(result.payload["duplicate"], False)
+        self.assertEqual(result.warnings, ())
         rows = self.candidates.list_for_request(
             self.request.request_id, business_id="BUS-TIA",
         )
@@ -184,6 +193,41 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         self.assertEqual(len(self.candidates.list_for_request(
             self.request.request_id, business_id="BUS-TIA",
         )), 1)
+
+    def test_country_case_and_spacing_variants_are_duplicate_candidates(self):
+        first = asyncio.run(self.broker.invoke(
+            self.context, self.spec.tool_id, self._payload(country="Peru"),
+            idempotency_key="candidate-country-normalization-first",
+        ))
+        second = asyncio.run(self.broker.invoke(
+            self.context, self.spec.tool_id, self._payload(country=" PERU "),
+            idempotency_key="candidate-country-normalization-second",
+        ))
+        self.assertTrue(first.payload["created"])
+        self.assertTrue(second.payload["duplicate"])
+        self.assertEqual(len(self.candidates.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )), 1)
+
+    def test_duplicate_result_preserves_the_same_output_contract_shape(self):
+        asyncio.run(self.broker.invoke(
+            self.context, self.spec.tool_id, self._payload(),
+            idempotency_key="candidate-output-contract-first",
+        ))
+        result = asyncio.run(self.broker.invoke(
+            self.context, self.spec.tool_id, self._payload(name="PACIFIC MARINE OILS S.A."),
+            idempotency_key="candidate-output-contract-duplicate",
+        ))
+        self.assertEqual(result.output_contract, DISCOVERY_CANDIDATE_OUTPUT_CONTRACT)
+        self.assertEqual(
+            set(result.payload),
+            {"request_id", "candidate_id", "created", "duplicate"},
+        )
+        self.assertEqual(result.payload["request_id"], self.request.request_id)
+        self.assertIsNone(result.payload["candidate_id"])
+        self.assertIs(result.payload["created"], False)
+        self.assertIs(result.payload["duplicate"], True)
+        self.assertEqual(len(result.warnings), 1)
 
     def test_stale_generation_is_rejected_at_destination_transaction(self):
         payload = self._payload()

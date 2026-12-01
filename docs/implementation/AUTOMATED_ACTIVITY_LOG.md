@@ -2571,3 +2571,11 @@
 - `bc05f3a28a01` feat(foundation): version external identity binding schema
 
 <!-- activity-event:push:bc05f3a28a01f58713126786054490411f4915ef -->
+
+## 2026-12-01T22:54:22.231Z — Push to refs/heads/feat/foundation-identity-binding-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ee433fa7360f` test(foundation): cover identity binding schema adoption
+
+<!-- activity-event:push:ee433fa7360f9bce8fab1bcfa8374e97a1d20377 -->

@@ -402,3 +402,14 @@
 - `41da851f20e4` ci(tasks): add focused Group task migration regression suite
 
 <!-- activity-event:push:41da851f20e4396bac9cfb9c7487ce6ffcee011b -->
+
+## 2026-12-01T21:08:22.538Z — PR #619 synchronize: feat(tasks): migrate execution contract schema safely
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a35c4db678b7f10611a59209155fb30d577d845a
+- Base: main
+- Merged: false
+- Merge commit: 826ceccf80d7dacec615c1a47065a68764ebedc1
+
+<!-- activity-event:pull_request:synchronize:5594548249:a35c4db678b7f10611a59209155fb30d577d845a -->

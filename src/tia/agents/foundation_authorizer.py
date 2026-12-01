@@ -88,59 +88,6 @@ class FoundationAgentCapabilityAuthorizer:
                     ) from exc
 
 
-class FoundationModelUsageActorResolver:
-    """Resolve the authenticated virtual-agent employee for one exact role/scope.
-
-    The returned employee ID is frozen into the outbox before Foundation audit
-    append, so subsequent retries do not need to re-authenticate or change actor.
-    """
-
-    def __init__(
-        self, foundation: FoundationApplication, *,
-        credential_provider: AgentWorkloadCredentialProvider,
-    ) -> None:
-        if foundation is None or credential_provider is None:
-            raise ValueError("Foundation and workload credential provider are required")
-        self.foundation = foundation
-        self.credential_provider = credential_provider
-
-    def resolve_actor_id(self, *, actor_role_id: str, scope) -> str:
-        if not isinstance(actor_role_id, str) or not actor_role_id.strip() or not all((
-            getattr(scope, "group_id", None),
-            getattr(scope, "company_id", None),
-            getattr(scope, "business_id", None),
-        )):
-            raise AgentExecutionDenied("Exact actor role and Group/Company/Business scope are required")
-        context = None
-        try:
-            credential = self.credential_provider.get_credential(actor_role_id)
-            if not isinstance(credential, str) or not credential.strip():
-                raise AgentExecutionDenied("Workload credential provider returned no credential")
-            context = self.foundation.authenticate_virtual_agent(
-                credential, role_id=actor_role_id, scope=scope,
-            )
-            actor_id = context.principal.employee_id
-            if not isinstance(actor_id, str) or not actor_id.strip():
-                raise AgentExecutionDenied("Foundation authenticated a workload without an employee identity")
-            return actor_id
-        except AgentExecutionDenied:
-            raise
-        except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
-            raise AgentExecutionDenied(
-                "Foundation could not resolve the exact model-usage actor identity"
-            ) from exc
-        finally:
-            if context is not None and context.session_id is not None:
-                try:
-                    self.foundation.revoke_current_session_as(
-                        context, reason="model_usage_audit_actor_resolution_complete",
-                    )
-                except Exception as exc:
-                    raise AgentExecutionDenied(
-                        "Foundation could not close the model-usage actor resolution session"
-                    ) from exc
-
-
 class FoundationProviderUsageOverrunAuthorizer:
     """Re-authenticate a workforce agent and check the exact Business-scoped resolver grant."""
 

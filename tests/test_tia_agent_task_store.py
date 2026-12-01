@@ -83,6 +83,46 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
             "unverified_adapter_reported_diagnostic_only",
         )
 
+    def test_fencing_generation_increments_and_rejects_stale_owner(self):
+        self.store.enqueue(self.task, now=self.now)
+        first = self.store.claim(now=self.now)[0]
+        self.assertEqual(first.fencing_generation, 1)
+        self.assertTrue(self.store.is_lease_current(
+            self.task.task_id, first.fencing_generation, now=self.now,
+        ))
+        self.store.retry(
+            self.task.task_id, first.claim_token, error_code="SAFE_PRE_ENTRY_RETRY",
+            now=self.now + timedelta(seconds=1), fencing_generation=first.fencing_generation,
+        )
+        second = self.store.claim(now=self.now + timedelta(seconds=2))[0]
+        self.assertEqual(second.fencing_generation, 2)
+        self.assertFalse(self.store.is_lease_current(
+            self.task.task_id, first.fencing_generation, now=self.now + timedelta(seconds=2),
+        ))
+        self.assertTrue(self.store.is_lease_current(
+            self.task.task_id, second.fencing_generation, now=self.now + timedelta(seconds=2),
+        ))
+        with self.assertRaises(AgentTaskLeaseError):
+            self.store.renew(
+                self.task.task_id, second.claim_token, now=self.now + timedelta(seconds=3),
+                fencing_generation=first.fencing_generation,
+            )
+
+    def test_legacy_task_table_migrates_fencing_generation(self):
+        legacy = sqlite3.connect(":memory:")
+        legacy.execute("""CREATE TABLE tia_agent_tasks (
+            task_id TEXT PRIMARY KEY, business_id TEXT NOT NULL, idempotency_key TEXT NOT NULL,
+            task_json TEXT NOT NULL, task_digest TEXT NOT NULL, state TEXT NOT NULL,
+            attempts INTEGER NOT NULL DEFAULT 0, max_attempts INTEGER NOT NULL,
+            available_at TEXT NOT NULL, claim_token TEXT, lease_expires_at TEXT,
+            result_json TEXT, last_error TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+            UNIQUE(business_id, idempotency_key)
+        )""")
+        SQLiteAgentTaskStore(legacy)
+        columns = {row[1] for row in legacy.execute("PRAGMA table_info(tia_agent_tasks)")}
+        self.assertIn("fencing_generation", columns)
+        legacy.close()
+
     def test_live_lease_can_be_renewed_but_expired_lease_cannot(self):
         self.store.enqueue(self.task, now=self.now)
         lease = self.store.claim(now=self.now)[0]

@@ -629,3 +629,11 @@
 - Merge commit: 1e66cd2ec29e1db1b44345710cd69132278680d2
 
 <!-- activity-event:pull_request:closed:5594654830:53f9db55c845f211c68a9f467d956a539133b70b -->
+
+## 2026-12-01T21:15:03.438Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `093fa5cfadda` docs(tia): record Group Task output schema migration
+
+<!-- activity-event:push:093fa5cfadda3830780dfe0f4012a64d401f0644 -->

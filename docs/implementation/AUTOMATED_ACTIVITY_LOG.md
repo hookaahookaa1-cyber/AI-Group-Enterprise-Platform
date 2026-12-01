@@ -2595,3 +2595,14 @@
 - `38e3f8153944` ci(foundation): run identity binding migration regression tests
 
 <!-- activity-event:push:38e3f8153944193de9f22cbc313fd7960ede3301 -->
+
+## 2026-12-01T22:55:04.373Z — PR #635 opened: feat(foundation): migrate external identity binding schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 38e3f8153944193de9f22cbc313fd7960ede3301
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5596128095:38e3f8153944193de9f22cbc313fd7960ede3301 -->

@@ -29,6 +29,7 @@ class FoundationSeparationOfDutiesError(RuntimeError):
 class SeparationOfDutiesResult:
     clear: bool
     evidence_ref: str
+    policy_ref: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -306,4 +307,5 @@ class FoundationSeparationOfDutiesEvaluator:
         return SeparationOfDutiesResult(
             clear=not conflicts,
             evidence_ref=evidence_ref,
+            policy_ref=f"foundation-sod-policy://{policy.policy_id}@{policy.version}",
         )

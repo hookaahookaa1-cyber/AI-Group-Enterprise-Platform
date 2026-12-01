@@ -32,6 +32,8 @@ class RolePackageSpec:
     required_concurrent_task_slots: int | None = None
     required_qualification_refs: tuple[str, ...] = ()
     required_experience_months: tuple[tuple[str, int], ...] = ()
+    required_agent_capability_ids: tuple[str, ...] = ()
+    required_agent_tool_refs: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for field in ("role_title", "function", "purpose"):
@@ -39,7 +41,7 @@ class RolePackageSpec:
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{field} is required")
             object.__setattr__(self, field, value.strip())
-        for field in ("proposed_permission_refs", "required_competencies", "proposed_tool_refs", "required_qualification_refs"):
+        for field in ("proposed_permission_refs", "required_competencies", "proposed_tool_refs", "required_qualification_refs", "required_agent_capability_ids", "required_agent_tool_refs"):
             values = getattr(self, field)
             if not isinstance(values, tuple) or any(not isinstance(v, str) or not v.strip() for v in values):
                 raise ValueError(f"{field} must be a tuple of non-empty strings")
@@ -97,7 +99,7 @@ class RolePackageSpec:
                 or self.required_concurrent_task_slots < 1
             ):
                 raise ValueError("required_concurrent_task_slots must be a positive integer")
-        for ref in self.proposed_tool_refs:
+        for ref in (*self.proposed_tool_refs, *self.required_agent_tool_refs):
             if "@" not in ref:
                 raise ValueError("Tool references must identify exact tool_id@version values")
 
@@ -230,6 +232,8 @@ class SQLiteCompanyRolePackageRepository:
             "required_competency_levels": tuple((item[0], ProficiencyLevel(item[1])) for item in p["required_competency_levels"]),
             "required_qualification_refs": tuple(p.get("required_qualification_refs", ())),
             "required_experience_months": tuple((item[0], item[1]) for item in p.get("required_experience_months", ())),
+            "required_agent_capability_ids": tuple(p.get("required_agent_capability_ids", ())),
+            "required_agent_tool_refs": tuple(p.get("required_agent_tool_refs", ())),
         }) for p in data["packages"])
         return CompanyRolePackageSet(**data)
 

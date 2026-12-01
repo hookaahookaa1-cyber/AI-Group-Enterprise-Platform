@@ -109,6 +109,8 @@ class WorkforceFitAssessment:
     unresolved_competencies: tuple[str, ...]
     qualification_gaps: tuple[str, ...]
     experience_gaps: tuple[str, ...]
+    agent_capability_gaps: tuple[str, ...]
+    agent_tool_gaps: tuple[str, ...]
     reason_codes: tuple[str, ...]
     evidence_refs: tuple[str, ...]
     role_assignment_ref: str | None
@@ -129,7 +131,7 @@ class WorkforceFitAssessment:
         object.__setattr__(self, "candidate_kind", CandidateKind(self.candidate_kind))
         object.__setattr__(self, "status", FitStatus(self.status))
         for name in ("matched_competencies", "competency_gaps", "unresolved_competencies",
-                     "qualification_gaps", "experience_gaps", "reason_codes", "evidence_refs"):
+                     "qualification_gaps", "experience_gaps", "agent_capability_gaps", "agent_tool_gaps", "reason_codes", "evidence_refs"):
             values = getattr(self, name)
             if not isinstance(values, tuple) or any(not isinstance(v, str) or not v.strip() for v in values):
                 raise ValueError(f"{name} must be a tuple of non-empty strings")
@@ -245,6 +247,8 @@ def assess_workforce_candidate(
     gaps: list[str] = []
     qualification_gaps: list[str] = []
     experience_gaps: list[str] = []
+    agent_capability_gaps: list[str] = []
+    agent_tool_gaps: list[str] = []
     evidence_refs: list[str] = [foundation.evidence_ref]
     if kind == CandidateKind.HUMAN:
         evidence_by_id = {
@@ -305,6 +309,32 @@ def assess_workforce_candidate(
         if role.required_experience_months:
             experience_gaps.extend(domain for domain, _ in role.required_experience_months)
             reasons.append("human_experience_requirements_not_applicable_to_agent_profile")
+        verified_capabilities = {
+            item.capability_id: item
+            for item in profile.capability_evidence
+            if item.is_currently_verified(now=current)
+        }
+        for capability_id in role.required_agent_capability_ids:
+            evidence = verified_capabilities.get(capability_id)
+            if evidence is None:
+                agent_capability_gaps.append(capability_id)
+            else:
+                evidence_refs.extend(evidence.evidence_refs)
+                evidence_refs.extend((evidence.evaluation_suite_ref, evidence.evaluation_run_ref))
+
+        verified_tools = {
+            item.tool_ref: item
+            for item in profile.tool_evidence
+            if item.is_currently_verified(now=current)
+        }
+        for tool_ref in role.required_agent_tool_refs:
+            evidence = verified_tools.get(tool_ref)
+            if evidence is None:
+                agent_tool_gaps.append(tool_ref)
+            else:
+                evidence_refs.extend(evidence.evidence_refs)
+                evidence_refs.extend((evidence.evaluation_suite_ref, evidence.evaluation_run_ref))
+
         for canonical, minimum in canonical_requirements:
             matches = [
                 item for item in profile.competencies
@@ -333,6 +363,10 @@ def assess_workforce_candidate(
         reasons.append("competency_taxonomy_unresolved")
     if gaps:
         reasons.append("verified_competency_or_proficiency_gap")
+    if agent_capability_gaps:
+        reasons.append("required_agent_capability_not_verified")
+    if agent_tool_gaps:
+        reasons.append("required_agent_tool_version_not_verified")
     if qualification_gaps:
         reasons.append("required_qualification_missing_expired_or_not_applicable")
     if experience_gaps:
@@ -376,6 +410,8 @@ def assess_workforce_candidate(
         unresolved_competencies=tuple(unresolved),
         qualification_gaps=tuple(qualification_gaps),
         experience_gaps=tuple(experience_gaps),
+        agent_capability_gaps=tuple(agent_capability_gaps),
+        agent_tool_gaps=tuple(agent_tool_gaps),
         reason_codes=tuple(dict.fromkeys(reasons)),
         evidence_refs=tuple(dict.fromkeys(evidence_refs)),
         role_assignment_ref=foundation.role_assignment_ref,
@@ -443,9 +479,11 @@ class SQLiteWorkforceFitAssessmentRepository:
         data = json.loads(row[0])
         data.setdefault("qualification_gaps", [])
         data.setdefault("experience_gaps", [])
+        data.setdefault("agent_capability_gaps", [])
+        data.setdefault("agent_tool_gaps", [])
         data["candidate_kind"] = CandidateKind(data["candidate_kind"])
         data["status"] = FitStatus(data["status"])
         for name in ("matched_competencies", "competency_gaps", "unresolved_competencies",
-                     "qualification_gaps", "experience_gaps", "reason_codes", "evidence_refs"):
+                     "qualification_gaps", "experience_gaps", "agent_capability_gaps", "agent_tool_gaps", "reason_codes", "evidence_refs"):
             data[name] = tuple(data[name])
         return WorkforceFitAssessment(**data)

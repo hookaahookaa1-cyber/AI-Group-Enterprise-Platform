@@ -123,6 +123,22 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(self.store.claim(now=self.now, worker_id="EMP-PRIMARY"), ())
         self.assertEqual(len(self.store.claim(now=self.now)), 1)
 
+    def test_expired_policy_task_is_dead_lettered_even_for_non_primary_worker(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=(self.task.role_id,),
+        )
+        task = replace(
+            self.task, task_id="TASK-EXPIRED-POLICY", idempotency_key="expired-policy",
+            deadline_at=self.now + timedelta(seconds=1), execution_policy=policy,
+        )
+        self.store.enqueue(task, now=self.now)
+        self.assertEqual(
+            self.store.claim(now=self.now + timedelta(seconds=2), worker_id="EMP-OTHER"), (),
+        )
+        self.assertEqual(self.store.get(task.task_id).state, StoredTaskState.DEAD_LETTER)
+
     def test_legacy_task_json_omits_absent_policy_for_digest_compatibility(self):
         self.store.enqueue(self.task, now=self.now)
         row = self.db.execute(

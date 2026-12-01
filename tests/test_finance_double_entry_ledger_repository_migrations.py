@@ -100,31 +100,22 @@ class DoubleEntryLedgerMigrationTests(unittest.TestCase):
         self.connection.close()
 
     def test_fresh_install_uses_versioned_schema_and_preserves_decimal_after_reopen(self):
-        repository = SQLiteAccountingRepository(self.connection)
-        for account in account_records():
-            repository.create_account(account)
-        draft = journal_record()
-        repository.create_journal(draft)
-        repository.save_journal(posted_journal(), expected_version=1)
-        self.connection.commit()
-        self.assertEqual(
-            self.connection.execute(
-                "SELECT version FROM ai_group_schema_migrations "
-                "WHERE component='group_operating_systems.double_entry_ledger'"
-            ).fetchall(),
-            [(1,)],
-        )
-        self.connection.close()
-
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "ledger.sqlite"
             first = sqlite3.connect(path)
-            repo = SQLiteAccountingRepository(first)
+            repository = SQLiteAccountingRepository(first)
             for account in account_records():
-                repo.create_account(account)
-            repo.create_journal(journal_record())
-            repo.save_journal(posted_journal(), expected_version=1)
+                repository.create_account(account)
+            repository.create_journal(journal_record())
+            repository.save_journal(posted_journal(), expected_version=1)
             first.commit()
+            self.assertEqual(
+                first.execute(
+                    "SELECT version FROM ai_group_schema_migrations "
+                    "WHERE component='group_operating_systems.double_entry_ledger'"
+                ).fetchall(),
+                [(1,)],
+            )
             first.close()
 
             second = sqlite3.connect(path)
@@ -216,8 +207,7 @@ class DoubleEntryLedgerMigrationTests(unittest.TestCase):
     def test_journal_cannot_reference_account_outside_its_scope(self):
         create_legacy_tables(self.connection)
         accounts = account_records()
-        repository_json = [SQLiteAccountingRepository._account_json(a) for a in accounts]
-        for account in accounts:
+            for account in accounts:
             self.connection.execute(
                 "INSERT INTO group_ledger_accounts VALUES (?,?,?,?,?,?,?)",
                 (account.account_id, SCOPE.group_id, SCOPE.company_id, SCOPE.business_id,

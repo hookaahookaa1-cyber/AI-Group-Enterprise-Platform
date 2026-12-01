@@ -406,3 +406,13 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - ToolBroker supports INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT policies, but no concrete TIA write/send adapter was found in the TIA adapter inventory; human approval binds a payload digest but is not downstream deduplication.
 - PR #597's atomic shared-connection lease+invocation claim is only a local pre-entry transaction. It ends before adapter execution and is not a remote atomic fence. The matrix defines required downstream idempotency, payload binding, destination commit, monotonic fencing, ambiguity/reconciliation and conformance tests.
 - Next: choose one concrete provider/adapter contract to validate against these requirements. Keep any path lacking proven destination-side deduplication/fencing non-replayable or disabled for effectful operations; no production or paid provider activation.
+
+
+
+## PR #598 — TIA adapter effect/idempotency/fencing matrix merged (2026-12-01)
+
+- PR [#598](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/598) merged at `2eb107dc80327935b246dbb6b4ad3eb5be13eaed`; final Enterprise Batch [46697362462](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46697362462) passed 842 tests with zero failures/errors/skips.
+- The matrix distinguishes provider usage reservation and replay prevention from actual destination-side deduplication/fencing. Discovery and Website Inspection are the concrete TIA provider adapters currently present; neither adapter contract defines atomic monotonic task-generation enforcement. Website HTTP fetch occurs before parser usage reservation.
+- ToolBroker supports INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT declarations, but no concrete TIA write/send adapter was found in the TIA adapter inventory. Exact human approval binds the payload digest but is not downstream deduplication.
+- Required adapter contract: durable idempotency key, canonical payload binding, atomic destination commit, authoritative monotonic fencing, ambiguity reconciliation and race/duplicate conformance tests.
+- Next: validate one concrete downstream provider contract against the matrix. If the destination cannot enforce idempotency/fencing, keep its governed effectful path disabled or strictly non-replayable; do not infer remote guarantees from local SQLite lease checks.

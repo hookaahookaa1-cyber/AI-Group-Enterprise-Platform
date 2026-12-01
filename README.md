@@ -133,3 +133,6 @@ PR #576 is merged at `088986e5bfb5a534a7179ed16c1272ab96519072`. Focused TIA Age
 
 
 PRs #577/#578 have merged a transactional, payload-free TIA model-usage Foundation audit outbox and a dedicated `tia.model_usage.*` relay, separate from provider settlement. Reservations persist actor-role, selected-target and adapter-contract identity; lifecycle events and outbox rows commit atomically; the relay freezes the Foundation-authenticated employee actor ID and uses append-or-confirm delivery. The Foundation-backed runtime composes and exposes the relay, but the caller must own its scheduling and monitoring. SQLite remains a reference component; production persistence and audit anchoring remain open. See [the canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md). No paid target or production activation is enabled.
+
+
+PR #581 adds a bounded, failure-isolated `relay_batch(limit)` API for caller-owned model-usage audit delivery, with payload-free pending/delivery health metrics. Failed outbox events remain pending while later events in the batch can proceed. No background scheduler is started; production persistence and identity controls remain gated by #455/#521. See the [canonical TIA continuation record](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

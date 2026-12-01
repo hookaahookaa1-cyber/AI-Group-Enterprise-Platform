@@ -278,7 +278,18 @@ class SQLiteCompanyWorkforcePreparationRepository:
     @staticmethod
     def _deserialize(raw: str) -> CompanyWorkforceProvisioningPreparation:
         data = json.loads(raw)
-        data["roles"] = tuple(CompanyWorkforceRolePreparation(**item) for item in data["roles"])
+        tuple_fields = (
+            "required_competencies", "proposed_permission_refs", "proposed_tool_refs",
+            "accountable_workflow_steps", "accountable_data_domains", "accountable_systems",
+            "accountable_integrations", "accountable_interfaces", "candidate_employee_ids",
+            "candidate_principal_refs",
+        )
+        roles = []
+        for item in data["roles"]:
+            for field in tuple_fields:
+                item[field] = tuple(item[field])
+            roles.append(CompanyWorkforceRolePreparation(**item))
+        data["roles"] = tuple(roles)
         return CompanyWorkforceProvisioningPreparation(**data)
 
     def create(self, record: CompanyWorkforceProvisioningPreparation) -> CompanyWorkforceProvisioningPreparation:

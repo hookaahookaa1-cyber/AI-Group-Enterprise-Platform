@@ -3232,3 +3232,11 @@
 - Head: b4517afc0985a71bfa7bfecd1c193e73da8e4db3
 
 <!-- activity-event:push:b4517afc0985a71bfa7bfecd1c193e73da8e4db3 -->
+
+## 2026-12-01T23:15:12.470Z — Push to refs/heads/feat/foundation-organization-registry-migration-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bdc259d1c42c` feat(foundation): port organization registry migration onto current main
+
+<!-- activity-event:push:bdc259d1c42c565016b6e7c5b3eeb6e39e457148 -->

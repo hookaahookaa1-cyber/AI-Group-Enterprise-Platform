@@ -3071,3 +3071,15 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46766531654:1:success -->
+
+## 2026-12-01T23:07:28.405Z — Push to refs/heads/main: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3fd431618e7e` feat(foundation): port session migration onto current main
+- `12e664699af7` feat(foundation): port session migration onto current main
+- `81eb1bf77bcd` feat(foundation): port session migration onto current main
+- `cf90869f388d` test(foundation): port session migration acceptance tests
+- `d96097a8d0ab` feat(foundation): migrate identity session schema (#639)
+
+<!-- activity-event:push:d96097a8d0ab137222bf040d1ad47360f3587923 -->

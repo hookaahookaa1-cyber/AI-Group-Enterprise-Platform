@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 import json
-from typing import Protocol
+from typing import Callable, Protocol
 
 from group_foundation.models import (
     ApprovalRequestStatus, AssignmentStatus, AuthorityRuleStatus,
@@ -80,11 +80,15 @@ class SeparationOfDutiesPolicy:
 class FoundationSeparationOfDutiesPolicyVerifier:
     """Verify the exact policy payload against Foundation's current Owner approval."""
 
-    def __init__(self, repository, *, owner_id: str) -> None:
+    def __init__(self, repository, *, owner_id: str,
+                 evidence_integrity_verifier: Callable[[str], bool]) -> None:
         if not isinstance(owner_id, str) or not owner_id.strip():
             raise ValueError("A configured Owner principal ID is required")
+        if not callable(evidence_integrity_verifier):
+            raise ValueError("A live Foundation evidence integrity verifier is required")
         self.repository = repository
         self.owner_id = owner_id
+        self.evidence_integrity_verifier = evidence_integrity_verifier
 
     def verify(self, policy: SeparationOfDutiesPolicy) -> bool:
         scope_key = f"group:{policy.group_id}"
@@ -149,6 +153,7 @@ class FoundationSeparationOfDutiesPolicyVerifier:
             and evidence.resource_id == request.request_id
             and evidence.uploaded_by == request.requester_id
             and evidence.sha256 == policy.content_sha256()
+            and self.evidence_integrity_verifier(evidence.evidence_id) is True
         )
 
 
@@ -161,8 +166,12 @@ class EmployeeSoDEvidenceResolver(Protocol):
 class FoundationEmployeeSoDEvidenceResolver:
     """Resolve one unambiguous, verified employee SoD assessment evidence record."""
 
-    def __init__(self, repository) -> None:
+    def __init__(self, repository, *,
+                 evidence_integrity_verifier: Callable[[str], bool]) -> None:
+        if not callable(evidence_integrity_verifier):
+            raise ValueError("A live Foundation evidence integrity verifier is required")
         self.repository = repository
+        self.evidence_integrity_verifier = evidence_integrity_verifier
 
     def resolve(self, *, employee_id: str, scope: Scope) -> str:
         matches = [
@@ -176,6 +185,10 @@ class FoundationEmployeeSoDEvidenceResolver:
         if len(matches) != 1:
             raise FoundationSeparationOfDutiesError(
                 "Exactly one integrity-verified employee SoD assessment evidence record is required"
+            )
+        if self.evidence_integrity_verifier(matches[0].evidence_id) is not True:
+            raise FoundationSeparationOfDutiesError(
+                "Employee SoD assessment evidence failed live integrity verification"
             )
         return matches[0].evidence_ref
 
@@ -197,6 +210,7 @@ class FoundationSeparationOfDutiesEvaluator:
 
     def __init__(self, *, repository, policy: SeparationOfDutiesPolicy,
                  owner_id: str,
+                 evidence_integrity_verifier: Callable[[str], bool],
                  evidence_resolver: EmployeeSoDEvidenceResolver | None = None) -> None:
         if repository is None or not all(hasattr(repository, name) for name in (
             "assignments", "groups", "companies", "businesses", "evidence_records",
@@ -206,9 +220,14 @@ class FoundationSeparationOfDutiesEvaluator:
             raise TypeError("An explicit approved SeparationOfDutiesPolicy is required")
         self.repository = repository
         self.policy = policy
-        self.evidence_resolver = evidence_resolver or FoundationEmployeeSoDEvidenceResolver(repository)
+        if not callable(evidence_integrity_verifier):
+            raise ValueError("A live Foundation evidence integrity verifier is required")
+        self.evidence_resolver = evidence_resolver or FoundationEmployeeSoDEvidenceResolver(
+            repository, evidence_integrity_verifier=evidence_integrity_verifier,
+        )
         self.policy_verifier = FoundationSeparationOfDutiesPolicyVerifier(
             repository, owner_id=owner_id,
+            evidence_integrity_verifier=evidence_integrity_verifier,
         )
         if not self.policy_verifier.verify(policy):
             raise FoundationSeparationOfDutiesError(

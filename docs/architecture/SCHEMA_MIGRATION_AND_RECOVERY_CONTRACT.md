@@ -60,7 +60,8 @@ Adoption should proceed component-by-component. Each repository must expose the 
 The reference suite verifies:
 - ordered apply and idempotent repeat;
 - component isolation;
-- checksum drift, history-ahead rejection and checksum-bound verification queries;\n- safe baseline adoption of a matching legacy schema and fail-closed rejection of a mismatched legacy schema;
+- checksum drift, history-ahead rejection and checksum-bound verification queries;
+- safe baseline adoption of a matching legacy schema and fail-closed rejection of a mismatched legacy schema;
 - invalid version gaps and duplicate names;
 - atomic rollback of DDL, data and history;
 - caller-owned transaction protection;

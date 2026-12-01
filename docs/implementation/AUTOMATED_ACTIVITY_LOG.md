@@ -1505,3 +1505,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5595050231:d017bd4c98a4f1e9c2ae84fbafd04576621b9a0b -->
+
+## 2026-12-01T21:40:50.114Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46751419079
+- Head SHA: d017bd4c98a4f1e9c2ae84fbafd04576621b9a0b
+- Branch: feat/sqlite-tax-evidence-schema-migration
+- Event: pull_request
+
+<!-- activity-event:workflow_run:46751419079:1:failure -->

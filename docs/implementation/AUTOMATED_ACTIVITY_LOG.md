@@ -1269,3 +1269,14 @@
 - `cf36ca24d0a5` feat(knowledge): migrate Group knowledge metadata repository schema
 
 <!-- activity-event:push:cf36ca24d0a54152649954547c65e3ec3e632951 -->
+
+## 2026-12-01T21:30:59.253Z — PR #625 closed: feat(knowledge): migrate Group knowledge metadata repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 50d150497960d684219d436e950fd0ed64d516dd
+- Base: main
+- Merged: true
+- Merge commit: cf36ca24d0a54152649954547c65e3ec3e632951
+
+<!-- activity-event:pull_request:closed:5594880676:50d150497960d684219d436e950fd0ed64d516dd -->

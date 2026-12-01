@@ -3554,3 +3554,11 @@
 - `9087b3a0cdc3` feat(foundation): prepare principal identity schema before registry use
 
 <!-- activity-event:push:9087b3a0cdc38b818f953f67240dc8ed20ace165 -->
+
+## 2026-12-01T23:26:07.214Z — Push to refs/heads/feat/foundation-principal-identity-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f210f499c2ba` test(foundation): cover principal identity schema migration
+
+<!-- activity-event:push:f210f499c2baf15f8b8b040de3e86834ab73ad1c -->

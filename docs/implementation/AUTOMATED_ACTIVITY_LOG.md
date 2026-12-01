@@ -3562,3 +3562,11 @@
 - `f210f499c2ba` test(foundation): cover principal identity schema migration
 
 <!-- activity-event:push:f210f499c2baf15f8b8b040de3e86834ab73ad1c -->
+
+## 2026-12-01T23:26:16.016Z — Push to refs/heads/feat/foundation-principal-identity-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `145f9d588a2c` ci(foundation): run principal identity migration and lifecycle regressions
+
+<!-- activity-event:push:145f9d588a2cb50a74bf27f5b7e1fd37c8fa0246 -->

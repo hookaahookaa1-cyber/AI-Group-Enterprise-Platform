@@ -992,3 +992,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-operational-report-schema-migration:26ccc413cf0a15d0df6b6aaea93abce6b1e6d9fc -->
+
+## 2026-12-01T21:24:07.912Z — Push to refs/heads/feat/sqlite-operational-report-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `76d9a08c27e4` feat(reports): adopt versioned operational report schema
+
+<!-- activity-event:push:76d9a08c27e4709a6fb7c4f694ba4f2127b05954 -->

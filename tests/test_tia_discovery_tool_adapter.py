@@ -70,7 +70,7 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         self.connection.close()
 
     def _make_request(self):
-        scope = Scope("GRP-TIA", business_id="BUS-TIA")
+        scope = Scope("GRP-TIA", company_id="COMP-TIA", business_id="BUS-TIA")
         request = TradeRequest(
             request_id="REQ-LOCAL-CANDIDATE",
             scope=scope,

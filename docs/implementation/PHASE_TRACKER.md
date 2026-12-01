@@ -2024,3 +2024,8 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 - Enterprise Batch workflow [46598330076](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598330076) passed. Documentation-only PR; no code test claim.
 - No background worker/scheduler was added. No numeric SLO, polling cadence or alert threshold was invented. SQLite remains reference-only; production persistence/identity/audit anchor remain blocked by #455/#521.
 - #417 remains open: host scheduler/alert integration and production gates are not deployed.
+
+
+## PR #414 recovery/failover stack — fresh-main review (2026-12-01)
+
+PR #414 remains Draft and is not mergeable as-is: its branch is 78 commits ahead / 211 behind current main and diverged; its associated workflow run is skipped. The diff has useful concepts (worker-bound identity, fencing, candidate eligibility, effect journal and failover) but spans 16 files across task contracts/store, worker, ToolBroker and runtime. Do not merge wholesale. Port in small fresh-main increments with explicit no-replay tests for ambiguous effects. Main branch protection remains disabled; no protection change was attempted.

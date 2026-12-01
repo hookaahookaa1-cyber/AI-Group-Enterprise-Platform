@@ -778,3 +778,11 @@
 - `7d880c0a6a1a` feat(tasks): adopt versioned task handoff schema
 
 <!-- activity-event:push:7d880c0a6a1a25642f23f974a65a06c08251f707 -->
+
+## 2026-12-01T21:18:15.291Z — Push to refs/heads/feat/sqlite-task-handoff-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ca4300219ab` test(tasks): cover handoff schema migration
+
+<!-- activity-event:push:9ca4300219ab33419f0d5f2c73470d94e7711ae9 -->

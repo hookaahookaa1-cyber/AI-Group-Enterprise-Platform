@@ -2531,3 +2531,17 @@ Review `principal_identities` as an authentication boundary: exact schema/unique
 
 ### Next #521 item
 Review assignments and both scope triggers as one integrity component: exact schema/FKs/status enum, insert/update trigger rules, consumers, lifecycle and audit/seed rollback. Keep reporting relationships separate.
+
+
+
+## Foundation assignment integrity migration — PR #644 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.assignments` with both group/company/business scope triggers.
+- Preserves exact seven-column/FK/index/status schema and nullable company/business scope; verifies trigger bodies and existing row scope.
+- Matching rows adopted without rewriting; missing triggers installed; wrong triggers, invalid statuses and scope/orphan drift fail closed.
+- Assignment+audit Unit-of-Work and all-or-nothing central seed unchanged; no status lifecycle or access policy change.
+- Exact-head validation: 154 focused Foundation assignment-integrity tests passed; Final Enterprise Batch 927 passed with 0 failures/errors/skips; Project Activity Ledger passed.
+- Phase 6 remains In Progress; SQLite reference schema adoption is not production operational acceptance.
+
+### Next #521 item
+Review `reporting_relationships` independently: self-report CHECK, manager/report/group FKs, unique manager/report/type, active INTEGER hydration, consumers, seed and audit rollback. Keep separate from assignments and principal identities.

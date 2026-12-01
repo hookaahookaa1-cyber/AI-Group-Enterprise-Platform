@@ -59,6 +59,32 @@ class SQLiteModelUsageGuardTests(unittest.TestCase):
             item.reservation_id, **values,
         )
 
+    def test_worker_and_task_attempt_identity_are_persisted_with_reservation_and_outbox(self):
+        item = self.guard.reserve(
+            policy_id="POLICY-BUS-A", group_id="GROUP-1", company_id="COMPANY-1",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            target_tier="local", task_id="TASK-WORKER", correlation_id="corr-worker",
+            idempotency_key="model-attempt-worker", reservation_id="reservation-worker",
+            occurred_at=self.now, actor_role_id="researcher", target_id="local-target",
+            contract_version="v1", worker_id="EMP-PRIMARY", task_attempt_id="task-claim-17",
+        )
+        self.assertEqual(item.worker_id, "EMP-PRIMARY")
+        self.assertEqual(item.task_attempt_id, "task-claim-17")
+        row = self.connection.execute(
+            "SELECT worker_id,task_attempt_id FROM tia_model_usage_audit_outbox WHERE reservation_id=?",
+            (item.reservation_id,),
+        ).fetchone()
+        self.assertEqual(tuple(row), ("EMP-PRIMARY", "task-claim-17"))
+        with self.assertRaisesRegex(ValueError, "supplied together"):
+            self.guard.reserve(
+                policy_id="POLICY-BUS-A", group_id="GROUP-1", company_id="COMPANY-1",
+                business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+                target_tier="local", task_id="TASK-WORKER-2", correlation_id="corr-worker-2",
+                idempotency_key="model-attempt-worker-2", reservation_id="reservation-worker-2",
+                occurred_at=self.now, actor_role_id="researcher", target_id="local-target",
+                contract_version="v1", worker_id="EMP-PRIMARY",
+            )
+
     def test_reservation_is_business_scoped_and_consumes_one_invocation(self):
         item = self.reserve()
         self.assertEqual(item.status, ModelUsageReservationStatus.RESERVED)

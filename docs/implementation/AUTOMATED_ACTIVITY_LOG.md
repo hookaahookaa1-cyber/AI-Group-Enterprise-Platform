@@ -794,3 +794,14 @@
 - `ee485e6e0fc4` ci(tasks): include handoff migration regression tests
 
 <!-- activity-event:push:ee485e6e0fc4921e038735943a695289caa67f76 -->
+
+## 2026-12-01T21:18:40.422Z — PR #622 opened: feat(tasks): migrate task handoff repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee485e6e0fc4921e038735943a695289caa67f76
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5594726766:ee485e6e0fc4921e038735943a695289caa67f76 -->

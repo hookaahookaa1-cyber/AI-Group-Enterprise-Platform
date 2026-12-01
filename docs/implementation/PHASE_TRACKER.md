@@ -2139,3 +2139,13 @@ This is opt-in SQLite reference composition only, not production distributed loc
 PR [#595](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/595) merged at `ba345304db5c03edbcce93ed6c40730499e9707d`. Added file-backed SQLite multi-connection concurrency coverage: two simultaneous claims cannot overbook one primary worker's single capacity slot; only one task is claimed and both connections observe the same reservation. Added database close/reopen coverage proving expired leases are quarantined to NEEDS_REVIEW, their reservations are released, and they are not automatically reclaimed. TIA Agent Runtime [46694590580](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46694590580) passed 151 tests; Enterprise Batch [46694590740](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46694590740) completed successfully.
 
 This is reference SQLite behavior only, not production distributed locking or downstream adapter fencing. Alternate-worker failover remains disabled. Next: reservation consistency across manual/terminal transitions and crash windows, then inspect ToolBroker check-to-invoke fencing and adapter idempotency. Do not add a parallel effect journal; ToolInvocationLedger/ToolBroker remains the effect record.
+
+
+
+## TIA capacity reservation integrity — PR #596 merged (2026-12-01)
+
+PR [#596](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/596) merged at `e5473e4fbb1300fc1324e7f2ed6361ba51f1fc39`. Before governed claims, task store reconciliation releases safe orphan reservations and fails closed if any active governed task lacks a reservation bound to its exact primary worker and Group scope. It never auto-reassigns/replays such tasks and does not add another effect journal. Tests cover orphan cleanup, missing/mismatched reservation fail-closed behavior and valid active capacity occupation.
+
+Final-head CI: TIA Agent Runtime [46695347639](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46695347639) passed 154 tests; Enterprise Batch [46695347800](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46695347800) completed successfully.
+
+Next: review ToolBroker's lease check-to-invoke gap and adapter idempotency. Local lease freshness is not a downstream atomic fence. Preserve ToolInvocationLedger/ToolBroker as the only effect record. SQLite remains reference-only; alternate-worker failover and production activation remain disabled.

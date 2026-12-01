@@ -57,6 +57,7 @@ class SQLiteSeparationOfDutiesPolicyRepository:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed SQLite connection is required")
         self.connection = connection
+        connection.row_factory = sqlite3.Row
         connection.execute(
             """CREATE TABLE IF NOT EXISTS foundation_sod_policy_versions (
                 sequence INTEGER PRIMARY KEY AUTOINCREMENT,

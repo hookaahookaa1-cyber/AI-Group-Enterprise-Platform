@@ -19,6 +19,9 @@ class ModelUsageActorResolver(Protocol):
     def resolve_actor_id(self, *, actor_role_id: str, scope: Scope) -> str:
         """Resolve the authenticated workload actor for this exact role and scope."""
 
+    def resolve_actor_id_for_worker(self, *, worker_id: str, actor_role_id: str, scope: Scope) -> str:
+        """Resolve the authenticated employee for this exact claimed worker, role and scope."""
+
 
 class ModelUsageAuditRelayError(RuntimeError):
     """Base error for model-usage audit delivery."""
@@ -48,6 +51,8 @@ class ModelUsageOutboxRecord:
     lifecycle_status: str
     failure_code: str | None
     foundation_actor_id: str | None
+    worker_id: str | None = None
+    task_attempt_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,6 +106,7 @@ class SQLiteModelUsageAuditOutboxRelay:
             actor_role_id=row["actor_role_id"], target_id=row["target_id"],
             contract_version=row["contract_version"], lifecycle_status=row["lifecycle_status"],
             failure_code=row["failure_code"], foundation_actor_id=row["foundation_actor_id"],
+            worker_id=row["worker_id"], task_attempt_id=row["task_attempt_id"],
         )
 
     def pending(self, *, limit: int = 100) -> tuple[ModelUsageOutboxRecord, ...]:
@@ -124,6 +130,7 @@ class SQLiteModelUsageAuditOutboxRelay:
             ("target_id", item.target_id), ("contract_version", item.contract_version),
             ("task_id", item.task_id), ("reservation_id", item.reservation_id),
             ("idempotency_key", item.idempotency_key), ("actor_role_id", item.actor_role_id),
+            ("worker_id", item.worker_id or ""), ("task_attempt_id", item.task_attempt_id or ""),
             ("lifecycle_status", item.lifecycle_status),
         )
         if item.failure_code:
@@ -175,9 +182,17 @@ class SQLiteModelUsageAuditOutboxRelay:
         scope = Scope(group_id=item.group_id, company_id=item.company_id, business_id=item.business_id)
         actor_id = item.foundation_actor_id
         if actor_id is None:
-            candidate_actor_id = self.actor_resolver.resolve_actor_id(
-                actor_role_id=item.actor_role_id, scope=scope,
-            )
+            if item.worker_id is not None:
+                resolve_worker_actor = getattr(self.actor_resolver, "resolve_actor_id_for_worker", None)
+                if not callable(resolve_worker_actor) or not item.task_attempt_id:
+                    raise ModelUsageActorIdentityError("worker-bound model usage requires an exact worker actor resolver and task attempt ID")
+                candidate_actor_id = resolve_worker_actor(
+                    worker_id=item.worker_id, actor_role_id=item.actor_role_id, scope=scope,
+                )
+            else:
+                candidate_actor_id = self.actor_resolver.resolve_actor_id(
+                    actor_role_id=item.actor_role_id, scope=scope,
+                )
             if not isinstance(candidate_actor_id, str) or not candidate_actor_id.strip():
                 raise ModelUsageActorIdentityError("trusted actor resolver returned no authenticated actor ID")
             # Freeze the resolved principal before the first external append. A

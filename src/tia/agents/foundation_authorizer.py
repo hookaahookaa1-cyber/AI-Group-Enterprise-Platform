@@ -191,6 +191,48 @@ class FoundationModelUsageActorResolver:
                     ) from exc
 
 
+    def resolve_actor_id_for_worker(self, *, worker_id: str, actor_role_id: str, scope) -> str:
+        """Resolve the Foundation actor for the exact claimed worker, role and scope."""
+        if (
+            not isinstance(worker_id, str) or not worker_id.strip()
+            or not isinstance(actor_role_id, str) or not actor_role_id.strip()
+            or not all((getattr(scope, "group_id", None), getattr(scope, "company_id", None),
+                        getattr(scope, "business_id", None)))
+        ):
+            raise AgentWorkerIdentityDenied("Exact worker, actor role and Group/Company/Business scope are required")
+        context = None
+        try:
+            get_worker_credential = getattr(self.credential_provider, "get_credential_for_worker", None)
+            if not callable(get_worker_credential):
+                raise AgentWorkerIdentityDenied("Worker-specific workload credentials are not configured")
+            credential = get_worker_credential(worker_id, actor_role_id)
+            if not isinstance(credential, str) or not credential.strip():
+                raise AgentWorkerIdentityDenied("Worker credential provider returned no credential")
+            context = self.foundation.authenticate_virtual_agent(
+                credential, role_id=actor_role_id, scope=scope,
+            )
+            actor_id = context.principal.employee_id
+            if actor_id != worker_id:
+                raise AgentWorkerIdentityDenied("Foundation actor does not match the exact claimed worker")
+            return actor_id
+        except AgentExecutionDenied:
+            raise
+        except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
+            raise AgentWorkerIdentityDenied(
+                "Foundation could not authenticate the exact model-usage worker identity"
+            ) from exc
+        finally:
+            if context is not None and context.session_id is not None:
+                try:
+                    self.foundation.revoke_current_session_as(
+                        context, reason="worker_bound_model_usage_actor_resolution_complete",
+                    )
+                except Exception as exc:
+                    raise AgentExecutionDenied(
+                        "Foundation could not close the worker-bound model-usage actor session"
+                    ) from exc
+
+
 class FoundationProviderUsageOverrunAuthorizer:
     """Re-authenticate a workforce agent and check the exact Business-scoped resolver grant."""
 

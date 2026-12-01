@@ -2995,3 +2995,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5596265892:41f759942dc726f8d095b566aacd3c22331020b9 -->
+
+## 2026-12-01T23:05:32.583Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46766320190
+- Head SHA: 41f759942dc726f8d095b566aacd3c22331020b9
+- Branch: feat/foundation-identity-session-migration
+- Event: pull_request
+
+<!-- activity-event:workflow_run:46766320190:1:failure -->

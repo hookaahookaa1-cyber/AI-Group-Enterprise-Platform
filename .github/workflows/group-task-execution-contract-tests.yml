@@ -108,9 +108,9 @@ jobs:
             tests.test_group_finance_controls \
             tests.test_group_invoice_settlement_repository_migrations \
             tests.test_finance_double_entry_ledger_repository_migrations \
-            tests.test_competency_taxonomy_repository \\
-            tests.test_competency_taxonomy_repository_migrations \\
-            tests.test_company_factory_d09_full_e2e \\
+            tests.test_competency_taxonomy_repository \
+            tests.test_competency_taxonomy_repository_migrations \
+            tests.test_company_factory_d09_full_e2e \
             tests.test_platform_schema_migrations \
             tests.test_finance_invoice_lifecycle \
             tests.test_group_knowledge \

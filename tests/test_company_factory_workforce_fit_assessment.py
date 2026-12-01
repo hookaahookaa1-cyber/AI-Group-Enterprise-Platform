@@ -5,6 +5,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 from group_foundation.models import Scope
+from group_operating_systems.hr.repository import SQLiteHumanTalentProfileRepository
 from group_operating_systems.hr.models import (
     CapacitySnapshot, CompetencyEvidence, EmploymentStatus, EvidenceSource,
     EvidenceStatus, ExperienceEvidence, HumanTalentProfile, QualificationEvidence,
@@ -13,13 +14,15 @@ from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.workforce.competency_taxonomy import (
     CompetencyDefinition, CompetencyTaxonomy, TaxonomyStatus,
 )
+from group_operating_systems.workforce.agent_repository import SQLiteAgentCapabilityRepository
 from group_operating_systems.workforce.agent_models import (
     AgentCapabilityEvidence, AgentCapabilityProfile, AgentCapabilityStatus,
     AgentCompetencyEvidence, AgentEvidenceStatus, AgentToolEvidence,
 )
 from group_operating_systems.workforce.fit_assessment import (
     CandidateKind, FitStatus, FoundationCandidateVerification,
-    SQLiteWorkforceFitAssessmentRepository, WorkforceFitAssessmentConflict,
+    SQLiteWorkforceFitAssessmentRepository, SQLiteWorkforceFitWorkloadReader,
+    WorkforceFitAssessmentConflict, WorkforceFitAssessmentError,
     assess_workforce_candidate,
 )
 from group_operating_systems.strategy.company_factory_workforce_preparation import (
@@ -188,6 +191,18 @@ def agent_profile(*, capability_status=AgentEvidenceStatus.VERIFIED, tool_status
     )
 
 
+class FakeWorkloadReader:
+    def __init__(self, *, human_reserved_hours=0.0, agent_task_count=0):
+        self.human_reserved_hours = human_reserved_hours
+        self.agent_task_count = agent_task_count
+
+    def active_human_reserved_hours(self, employee_id, profile):
+        return self.human_reserved_hours
+
+    def active_agent_task_count(self, employee_id, profile):
+        return self.agent_task_count
+
+
 class FreshnessVerifier:
     def __init__(self, stale=False):
         self.stale = stale
@@ -199,7 +214,7 @@ class FreshnessVerifier:
 
 class WorkforceFitAssessmentTests(unittest.TestCase):
     def evaluate(self, *, selected_role=None, taxonomy=None, verified=None, profile=None,
-                 kind=CandidateKind.HUMAN, assigned=True, active=True, **kwargs):
+                 kind=CandidateKind.HUMAN, assigned=True, active=True, workload_reader='default', **kwargs):
         selected_role = selected_role or role()
         return assess_workforce_candidate(
             assessment_id="FIT-1",
@@ -212,6 +227,7 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
             freshness_verifier=FreshnessVerifier(),
             created_at=NOW_ISO,
             now=NOW,
+            workload_reader=FakeWorkloadReader() if workload_reader == 'default' else workload_reader,
             **kwargs,
         )
 
@@ -350,7 +366,7 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
             selected_role=selected_role,
             kind=CandidateKind.AI_AGENT,
             profile=agent_profile(),
-            active_agent_task_count=0,
+            workload_reader=FakeWorkloadReader(),
         )
         self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY)
         self.assertEqual(result.agent_capability_gaps, ())
@@ -436,7 +452,7 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
     def test_agent_evaluation_evidence_remains_separate(self):
         result = self.evaluate(
             kind=CandidateKind.AI_AGENT, profile=agent_profile(),
-            active_agent_task_count=1,
+            workload_reader=FakeWorkloadReader(agent_task_count=1),
         )
         self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY)
         self.assertIn("evidence://agent/competency", result.evidence_refs)
@@ -471,16 +487,69 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
                 freshness_verifier=FreshnessVerifier(),
                 created_at=NOW_ISO,
                 now=NOW,
-                active_agent_task_count=0,
+                workload_reader=FakeWorkloadReader(),
             )
 
     def test_agent_unknown_workload_blocks_positive_fit(self):
         result = self.evaluate(
             kind=CandidateKind.AI_AGENT, profile=agent_profile(),
-            active_agent_task_count=None,
+            workload_reader=None,
         )
         self.assertEqual(result.status, FitStatus.NOT_FIT)
         self.assertIn("agent_concurrency_demand_or_workload_unknown", result.reason_codes)
+
+    def test_human_live_reservations_reduce_capacity(self):
+        result = self.evaluate(
+            selected_role=role(effort=25.0),
+            workload_reader=FakeWorkloadReader(human_reserved_hours=8.0),
+        )
+        self.assertEqual(result.status, FitStatus.NOT_FIT)
+        self.assertIn("human_capacity_insufficient", result.reason_codes)
+
+    def test_missing_live_human_workload_blocks_positive_fit(self):
+        result = self.evaluate(workload_reader=None)
+        self.assertEqual(result.status, FitStatus.NOT_FIT)
+        self.assertIn("human_live_workload_unknown", result.reason_codes)
+
+    def test_invalid_live_workload_values_fail_closed(self):
+        with self.assertRaisesRegex(WorkforceFitAssessmentError, "finite and non-negative"):
+            self.evaluate(workload_reader=FakeWorkloadReader(human_reserved_hours=-1))
+
+    def test_sqlite_workload_reader_uses_live_shared_repositories_without_side_effects(self):
+        connection = sqlite3.connect(":memory:")
+        human_repository = SQLiteHumanTalentProfileRepository(connection)
+        agent_repository = SQLiteAgentCapabilityRepository(connection)
+        reader = SQLiteWorkforceFitWorkloadReader(
+            human_profiles=human_repository, agent_profiles=agent_repository,
+        )
+        human = replace(human_profile(), version=1)
+        agent = replace(agent_profile(), version=1)
+        human_repository.create(human)
+        agent_repository.create(agent)
+        self.assertTrue(human_repository.reserve_capacity(
+            employee_id="EMP-1", task_id="HR-ACTIVE-1", scope=Scope("GROUP-1"),
+            effort_hours=8.0, updated_at=NOW_ISO,
+        ))
+        self.assertTrue(agent_repository.reserve_task_slot(
+            employee_id="EMP-1", task_id="AGENT-ACTIVE-1", scope=Scope("GROUP-1"),
+            updated_at=NOW_ISO,
+        ))
+        self.assertEqual(reader.active_human_reserved_hours("EMP-1", human), 8.0)
+        self.assertEqual(reader.active_agent_task_count("EMP-1", agent), 1)
+        self.assertEqual(agent_repository.active_task_count("EMP-1", Scope("GROUP-1")), 1)
+        self.assertEqual(human_repository.active_reserved_hours("EMP-1", human), 8.0)
+        connection.close()
+
+    def test_sqlite_workload_reader_rejects_separate_repository_connections(self):
+        human_connection = sqlite3.connect(":memory:")
+        agent_connection = sqlite3.connect(":memory:")
+        with self.assertRaisesRegex(ValueError, "share one transaction connection"):
+            SQLiteWorkforceFitWorkloadReader(
+                human_profiles=SQLiteHumanTalentProfileRepository(human_connection),
+                agent_profiles=SQLiteAgentCapabilityRepository(agent_connection),
+            )
+        human_connection.close()
+        agent_connection.close()
 
     def test_snapshot_repository_is_append_only_and_round_trips(self):
         result = self.evaluate()

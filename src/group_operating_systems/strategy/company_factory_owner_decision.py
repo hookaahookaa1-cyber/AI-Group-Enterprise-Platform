@@ -76,9 +76,9 @@ class CompanyFactoryOwnerDecision:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
-        if isinstance(self.blueprint_version, bool) or self.blueprint_version < 1:
+        if isinstance(self.blueprint_version, bool) or not isinstance(self.blueprint_version, int) or self.blueprint_version < 1:
             raise ValueError("blueprint_version must be positive")
-        if isinstance(self.readiness_assessment_version, bool) or self.readiness_assessment_version < 1:
+        if isinstance(self.readiness_assessment_version, bool) or not isinstance(self.readiness_assessment_version, int) or self.readiness_assessment_version < 1:
             raise ValueError("readiness_assessment_version must be positive")
         if self.authorized_next_stage != COMPANY_FACTORY_NEXT_STAGE:
             raise ValueError("Owner decision must name the single permitted next Company Factory stage")
@@ -234,6 +234,11 @@ class CompanyFactoryOwnerDecisionService:
         with self.foundation.repository.transaction():
             preflight, readiness = self.source_chain.verify(preflight_id)
             scope = self._scope(preflight, self.source_chain)
+            authority_rule = self.access._active_authority_rule(
+                COMPANY_FACTORY_OWNER_DECISION_ACTION, f"business:{scope.business_id}",
+            )
+            if not authority_rule.independent_review_required:
+                raise CompanyFactoryOwnerDecisionError("Post-preflight Owner decision requires an active independent-review authority rule")
             decision = CompanyFactoryOwnerDecision(
                 decision_id=decision_id, approval_request_id=approval_request_id,
                 preflight_id=preflight.preflight_id, blueprint_id=preflight.blueprint_id,
@@ -272,6 +277,9 @@ class CompanyFactoryOwnerDecisionService:
             raise CompanyFactoryOwnerDecisionError("Decision is not bound to its exact Foundation approval request")
         if request.scope_key != f"business:{decision.business_id}":
             raise CompanyFactoryOwnerDecisionError("Foundation approval request scope differs from the immutable decision binding")
+        business = self.foundation.repository.businesses.get(decision.business_id)
+        if business is None or business.group_id != decision.group_id or business.company_id != decision.company_id:
+            raise CompanyFactoryOwnerDecisionError("Foundation registry hierarchy differs from the immutable decision binding")
         if request.requester_id != decision.requester_id or request.preparer_id != decision.preparer_id:
             raise CompanyFactoryOwnerDecisionError("Foundation approval participants differ from the immutable decision binding")
         linked = self.repository.get_for_request(request.request_id)

@@ -195,14 +195,15 @@ class ModelProviderAdapterRegistry:
 class _TargetBoundAdapter:
     def __init__(
         self, registration: ModelAdapterRegistration, binding: ModelExecutionTargetBinding,
-        *, ledger: ModelInvocationLedger, attempt_id: str, task_idempotency_key: str,
-        pending_tasks: set[asyncio.Task],
+        *, ledger: ModelInvocationLedger, attempt_id: str, task_id: str,
+        task_idempotency_key: str, pending_tasks: set[asyncio.Task],
         model_usage_guard: SQLiteModelUsageGuard | None = None,
         model_usage_identity: Mapping[str, str] | None = None,
         fencing_generation: int | None = None, lease_validator=None,
     ):
         self._registration, self._binding = registration, binding
         self._ledger, self._attempt_id = ledger, attempt_id
+        self._task_id = task_id
         self._task_idempotency_key = task_idempotency_key
         self._pending_tasks = pending_tasks
         self._model_usage_guard = model_usage_guard
@@ -224,7 +225,7 @@ class _TargetBoundAdapter:
             raise ModelAdapterInvocationNotStarted("a live task lease validator is required before model adapter entry")
         try:
             current = validator.is_lease_current(
-                self._model_usage_identity.get("task_id", ""), self._fencing_generation,
+                self._task_id, self._fencing_generation,
             )
         except Exception as exc:
             raise ModelAdapterInvocationNotStarted("task lease freshness could not be verified") from exc
@@ -637,7 +638,8 @@ class RoutedLLMRoleExecutor(AgentExecutor):
         )
         adapter = _TargetBoundAdapter(
             registration, binding, ledger=self.invocation_ledger,
-            attempt_id=attempt.attempt_id, task_idempotency_key=context.task.idempotency_key,
+            attempt_id=attempt.attempt_id, task_id=context.task.task_id,
+            task_idempotency_key=context.task.idempotency_key,
             pending_tasks=self._pending_adapter_tasks,
             model_usage_guard=self.model_usage_guard,
             model_usage_identity=usage_identity,

@@ -67,6 +67,11 @@ def build_tia_agent_runtime(
         raise ValueError("durable model invocation ledger is required")
     if isinstance(executor, RoutedLLMRoleExecutor) and executor.invocation_ledger is not model_invocation_ledger:
         raise ValueError("routed model executor and runtime must share the same model invocation ledger")
+    if isinstance(executor, RoutedLLMRoleExecutor):
+        if executor.model_usage_guard is None:
+            raise ValueError("routed model executor requires a Business-scoped LOCAL/FREE model usage guard")
+        if executor.model_usage_guard.connection is not getattr(model_invocation_ledger, "connection", None):
+            raise ValueError("routed model usage guard and runtime invocation ledger must share the exact SQLite connection")
     authorizer = FoundationAgentCapabilityAuthorizer(
         foundation,
         credential_provider=credential_provider,

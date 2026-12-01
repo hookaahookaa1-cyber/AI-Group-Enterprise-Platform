@@ -123,7 +123,7 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
             lease.fencing_generation + 1, now=self.now,
         ))
         self.store.complete(
-            task.task_id, lease.claim_token, self._result(),
+            task.task_id, lease.claim_token, replace(self._result(), task_id=task.task_id),
             now=self.now + timedelta(seconds=1),
             fencing_generation=lease.fencing_generation,
         )

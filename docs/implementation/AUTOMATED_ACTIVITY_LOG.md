@@ -2625,3 +2625,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46764657343:1:failure -->
+
+## 2026-12-01T22:55:39.064Z — Push to refs/heads/feat/foundation-identity-binding-migration-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e249e6d6e079` test(foundation): port identity binding migration tests onto current main
+
+<!-- activity-event:push:e249e6d6e079c83fed3bbd0b9dd347821c406d4b -->

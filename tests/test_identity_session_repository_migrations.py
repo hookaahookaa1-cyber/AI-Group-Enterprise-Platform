@@ -8,7 +8,6 @@ from ai_group_platform.schema_migrations import (
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AuthenticationError
 from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
-from group_foundation.repository import AuditEvent
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.trusted_identity import (
     ExternalIdentityBinding,

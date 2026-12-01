@@ -196,7 +196,7 @@ Sequence: specification now; discovery/business case only after TIA acceptance a
 
 The first code increment is the D07 venture classification capability: explainable, versioned outcomes; exact-scope Foundation authorization and audit; and a hard API gate requiring classification before continuing-business evaluation planning. It distinguishes finite projects from ongoing businesses and Company proposals, and keeps Legal Entity status separate. This is a reference implementation increment, not operational acceptance.
 
-Next increments remain: independent review/Owner decision linkage; evidence-backed Company Blueprint generation and versioning; approval-gated use of existing Company/Business registries; company-specific operating model, agent/workforce and permission package; domain systems/workflows; fit-for-purpose interfaces; four-dimensional readiness; and end-to-end acceptance. Do not provision from a recommendation alone.
+The active Company Factory stack now includes the Owner-gated Company Blueprint, approval-verified planned registry provisioning, Company Operating Plan, role/workflow/environment specifications, four-dimensional readiness, non-activating preflight and exact post-preflight Owner decision linkage. The next increment is D09-owned workforce operating-model preparation; actual assignment/identity/permission provisioning, domain systems/workflows activation, fit-for-purpose interfaces, pilot, final readiness and end-to-end operational acceptance remain separate future gates. Do not provision from a recommendation alone.
 
 
 ### 9.2 Company Blueprint increment
@@ -216,3 +216,9 @@ Provisioning creates planned platform Company + Business records atomically for 
 ## Cross-cutting provider-neutral integration constraint
 
 DEC-ARCH-002 applies to the AI Group engine and TIA. All replaceable infrastructure and external capability integrations use platform-owned versioned contracts, adapters, validated configuration/policy selection, explicit capability/readiness checks, conformance tests, controlled switching/rollback and data/security continuity. This constrains implementation choices but does not select providers, require multiple providers, authorize paid usage, or promise zero-downtime switching. See `docs/architecture/DEC-ARCH-002_PROVIDER_AGNOSTIC_PLUGGABLE_ARCHITECTURE.md`.
+
+### 9.4 Post-preflight Owner decision and workforce preparation
+
+The exact persisted READY_FOR_OWNER_DECISION preflight is linked to a distinct immutable Owner decision through the existing Foundation Approval Workflow. It requires independent review and final Owner approval and authorizes only the named workforce operating-model preparation stage.
+
+The preparation stage is D09-owned and requires an active Group-scoped HR workforce-planning assignment. It maps exact company role packages to accountable workflow steps, data domains, systems, integrations and interfaces. Staffing eligibility and capacity remain NOT_ASSESSED until D09 has evidence-backed profile, competency, identity and capacity inputs. The artifact is DRAFT and non-activating; it does not assign workforce, create identities, grant permissions, reserve capacity or activate tools/systems/workflows. The eight-central-employee/nine-department baseline is preserved.

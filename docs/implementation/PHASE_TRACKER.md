@@ -2463,3 +2463,18 @@ The next #521 target is the shared Foundation persistence layer, not another arb
 
 ### Next #521 item
 Inventory `SQLiteIdentitySessionStore` schema and consumers, additive `csrf_token_digest` compatibility, indexes, session lifecycle/revocation and transactional audit rollback tests. Design a separate migration only after the exact legacy baseline and UoW constructor order are proven. Keep workload replay separate.
+
+
+
+## Foundation identity session schema migration — PR #639 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.identity_sessions`.
+- Conditional legacy adoption adds only `csrf_token_digest TEXT NOT NULL DEFAULT ''`; existing rows remain unchanged and legacy sessions without CSRF state continue to fail closed.
+- Exact column/default/PK/index/no-FK/no-trigger and row-state verification is fail-closed.
+- Foundation repository pre-initializes binding and session schemas before application Unit-of-Work composition. Caller-owned transaction semantics and session+audit atomicity are preserved.
+- Replay store remains independent; its consume commit boundary is unchanged.
+- Exact reviewed-head validation: 62 focused identity/session tests passed; Final Enterprise Batch 927 passed with 0 failures/errors/skips; Workload Identity Contract passed. Project Activity Ledger run was cancelled by workflow concurrency, not failed.
+- Phase 6 remains In Progress. SQLite reference migration is not production session infrastructure or operational acceptance.
+
+### Next #521 item
+Inventory `SQLiteWorkloadCredentialReplayStore`: exact schema and legacy variants, consume idle-connection precondition, expiry cleanup, replay conflict semantics, independent BEGIN/COMMIT/ROLLBACK ownership and concurrency/failure tests. Do not fold it into the Foundation Unit-of-Work.

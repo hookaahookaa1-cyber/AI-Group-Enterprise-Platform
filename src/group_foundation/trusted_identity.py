@@ -319,26 +319,127 @@ class InMemoryIdentitySessionStore:
         return session
 
 
+def _identity_session_schema_migrations():
+    # Lazy import avoids the ai_group_platform package's Foundation/TIA composition cycle.
+    from ai_group_platform.schema_migrations import SchemaMigration
+
+    return (
+        SchemaMigration(
+            version=1,
+            name="baseline_identity_sessions_with_csrf_digest",
+            conditional_statements=(
+                (
+                    """
+                    SELECT EXISTS (
+                        SELECT 1 FROM sqlite_master
+                        WHERE type='table' AND name='identity_sessions'
+                    ) AND NOT EXISTS (
+                        SELECT 1 FROM pragma_table_info('identity_sessions')
+                        WHERE name='csrf_token_digest'
+                    )
+                    """,
+                    "ALTER TABLE identity_sessions ADD COLUMN csrf_token_digest TEXT NOT NULL DEFAULT ''",
+                ),
+            ),
+            statements=(
+                """
+                CREATE TABLE IF NOT EXISTS identity_sessions (
+                    session_id TEXT PRIMARY KEY,
+                    principal_id TEXT NOT NULL,
+                    employee_id TEXT NOT NULL,
+                    issuer TEXT NOT NULL,
+                    subject TEXT NOT NULL,
+                    authenticated_at TEXT NOT NULL,
+                    expires_at INTEGER NOT NULL,
+                    revoked_at TEXT,
+                    revocation_reason TEXT NOT NULL DEFAULT '',
+                    csrf_token_digest TEXT NOT NULL DEFAULT ''
+                )
+                """,
+                """
+                CREATE INDEX IF NOT EXISTS idx_identity_sessions_principal
+                ON identity_sessions(principal_id, expires_at)
+                """,
+            ),
+            verification_queries=(
+                """
+                SELECT COUNT(*)=10
+                   AND SUM(name='session_id' AND type='TEXT' AND "notnull"=0 AND pk=1)=1
+                   AND SUM(name='principal_id' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+                   AND SUM(name='employee_id' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+                   AND SUM(name='issuer' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+                   AND SUM(name='subject' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+                   AND SUM(name='authenticated_at' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+                   AND SUM(name='expires_at' AND type='INTEGER' AND "notnull"=1 AND pk=0)=1
+                   AND SUM(name='revoked_at' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+                   AND SUM(name='revocation_reason' AND type='TEXT' AND "notnull"=1
+                           AND dflt_value="''" AND pk=0)=1
+                   AND SUM(name='csrf_token_digest' AND type='TEXT' AND "notnull"=1
+                           AND dflt_value="''" AND pk=0)=1
+                FROM pragma_table_info('identity_sessions')
+                """,
+                """
+                SELECT COUNT(*)=2
+                   AND SUM("unique"=1)=1
+                   AND SUM(origin='pk')=1
+                   AND SUM(name='idx_identity_sessions_principal'
+                           AND "unique"=0 AND origin='c' AND partial=0)=1
+                FROM pragma_index_list('identity_sessions')
+                """,
+                """
+                SELECT COUNT(*)=2
+                   AND SUM(seqno=0 AND name='principal_id')=1
+                   AND SUM(seqno=1 AND name='expires_at')=1
+                FROM pragma_index_info('idx_identity_sessions_principal')
+                """,
+                """
+                SELECT COUNT(*)=0
+                FROM pragma_foreign_key_list('identity_sessions')
+                """,
+                """
+                SELECT COUNT(*)=0
+                FROM sqlite_master
+                WHERE type='trigger' AND tbl_name='identity_sessions'
+                """,
+                """
+                SELECT NOT EXISTS (
+                    SELECT 1
+                    FROM identity_sessions
+                    WHERE typeof(session_id)<>'text' OR trim(session_id)=''
+                       OR typeof(principal_id)<>'text' OR trim(principal_id)=''
+                       OR typeof(employee_id)<>'text' OR trim(employee_id)=''
+                       OR typeof(issuer)<>'text' OR trim(issuer)=''
+                       OR typeof(subject)<>'text' OR trim(subject)=''
+                       OR typeof(authenticated_at)<>'text' OR trim(authenticated_at)=''
+                       OR typeof(expires_at)<>'integer' OR expires_at<=0
+                       OR (revoked_at IS NOT NULL
+                           AND (typeof(revoked_at)<>'text' OR trim(revoked_at)=''))
+                       OR typeof(revocation_reason)<>'text'
+                       OR typeof(csrf_token_digest)<>'text'
+                )
+                """,
+            ),
+        ),
+    )
+
+
 class SQLiteIdentitySessionStore:
     """Durable SQLite reference session store; not a production session service."""
     def __init__(self, connection: sqlite3.Connection) -> None:
         self.connection = connection
-        self.connection.execute(
-            """CREATE TABLE IF NOT EXISTS identity_sessions (
-                session_id TEXT PRIMARY KEY, principal_id TEXT NOT NULL,
-                employee_id TEXT NOT NULL, issuer TEXT NOT NULL, subject TEXT NOT NULL,
-                authenticated_at TEXT NOT NULL, expires_at INTEGER NOT NULL,
-                revoked_at TEXT, revocation_reason TEXT NOT NULL DEFAULT '',
-                csrf_token_digest TEXT NOT NULL DEFAULT ''
-            )"""
-        )
-        columns = {row[1] for row in self.connection.execute("PRAGMA table_info(identity_sessions)").fetchall()}
-        if "csrf_token_digest" not in columns:
-            self.connection.execute("ALTER TABLE identity_sessions ADD COLUMN csrf_token_digest TEXT NOT NULL DEFAULT ''")
-        self.connection.execute(
-            "CREATE INDEX IF NOT EXISTS idx_identity_sessions_principal "
-            "ON identity_sessions(principal_id, expires_at)"
-        )
+        from ai_group_platform.schema_migrations import SQLiteSchemaMigrationRunner
+
+        migrations = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            migrations.verify(
+                "group_foundation.identity_sessions",
+                _identity_session_schema_migrations(),
+            )
+        else:
+            migrations.apply(
+                "group_foundation.identity_sessions",
+                _identity_session_schema_migrations(),
+            )
 
     def create(self, session: IdentitySession) -> None:
         self.connection.execute(

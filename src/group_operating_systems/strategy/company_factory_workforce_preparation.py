@@ -8,6 +8,7 @@ import sqlite3
 
 from group_foundation.models import AssignmentStatus, Scope
 from group_foundation.repository import AuditEvent
+from group_operating_systems.workforce.competency import ProficiencyLevel
 from .company_factory_owner_decision import (
     COMPANY_FACTORY_NEXT_STAGE, COMPANY_FACTORY_OWNER_DECISION_ACTION,
     CompanyFactoryOwnerDecisionError, CompanyFactorySourceChainReader,
@@ -37,6 +38,7 @@ class CompanyWorkforceRolePreparation:
     function: str
     purpose: str
     required_competencies: tuple[str, ...]
+    required_competency_levels: tuple[tuple[str, str], ...]
     proposed_permission_refs: tuple[str, ...]
     proposed_tool_refs: tuple[str, ...]
     accountable_workflow_steps: tuple[str, ...]
@@ -70,6 +72,22 @@ class CompanyWorkforceRolePreparation:
                 raise ValueError(f"{field} must not contain duplicates")
         if not self.required_competencies or not self.proposed_permission_refs:
             raise ValueError("Role preparation must preserve competency and proposed permission requirements")
+        if not isinstance(self.required_competency_levels, tuple):
+            raise ValueError("required_competency_levels must be a tuple")
+        normalized_levels = []
+        for item in self.required_competency_levels:
+            if not isinstance(item, tuple) or len(item) != 2:
+                raise ValueError("Each competency threshold must be a (competency_id, level) pair")
+            competency_id, raw_level = item
+            level = ProficiencyLevel(raw_level)
+            if level == ProficiencyLevel.NOT_ASSESSED:
+                raise ValueError("Level 0 cannot qualify a prepared Company role")
+            normalized_levels.append((competency_id, level.value))
+        if len({item[0] for item in normalized_levels}) != len(normalized_levels):
+            raise ValueError("Role competency thresholds must not contain duplicates")
+        if {item[0] for item in normalized_levels} != set(self.required_competencies):
+            raise ValueError("Every prepared role competency requires one exact minimum proficiency threshold")
+        object.__setattr__(self, "required_competency_levels", tuple(normalized_levels))
         if not self.accountable_workflow_steps:
             raise ValueError("Every prepared role must own at least one declared workflow step")
         if self.staffing_status != "not_assessed" or self.candidate_employee_ids or self.candidate_principal_refs:
@@ -208,6 +226,7 @@ def build_company_workforce_provisioning_preparation(
         roles.append(CompanyWorkforceRolePreparation(
             role_title=package.role_title, function=package.function, purpose=package.purpose,
             required_competencies=package.required_competencies,
+            required_competency_levels=package.required_competency_levels,
             proposed_permission_refs=package.proposed_permission_refs,
             proposed_tool_refs=package.proposed_tool_refs,
             accountable_workflow_steps=accountable_steps,

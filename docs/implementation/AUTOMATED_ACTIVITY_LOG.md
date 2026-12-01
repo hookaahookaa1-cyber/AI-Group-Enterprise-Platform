@@ -1206,3 +1206,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46749291281:1:success -->
+
+## 2026-12-01T21:29:38.922Z — Push to refs/heads/feat/sqlite-knowledge-metadata-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `93d0a8ee04dc` fix(knowledge): validate required metadata and classifications
+
+<!-- activity-event:push:93d0a8ee04dcfca0df587498bc9632a3729813d9 -->

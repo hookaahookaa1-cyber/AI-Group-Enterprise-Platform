@@ -4,10 +4,111 @@ import json,sqlite3
 from dataclasses import fields
 from decimal import Decimal
 from enum import StrEnum
+from ai_group_platform.schema_migrations import SchemaMigration, SQLiteSchemaMigrationRunner
 from group_foundation.models import Scope
 from .learning_models import (
     LearningModule,LearningAssessment,LearningPath,LearningAssignment,LearningResult,
     LearningStatus,LearningAssignmentStatus,LearnerType,
+)
+
+
+_LEARNING_SCHEMA_COMPONENT = "group_operating_systems.learning"
+_LEARNING_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_group_learning_records",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS group_learning_records (
+                record_type TEXT NOT NULL,
+                record_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                learner_ref TEXT,
+                status TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                record_json TEXT NOT NULL,
+                PRIMARY KEY(record_type, record_id)
+            )
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*)=7
+               AND SUM(name='record_type' AND type='TEXT' AND "notnull"=1 AND pk=1)=1
+               AND SUM(name='record_id' AND type='TEXT' AND "notnull"=1 AND pk=2)=1
+               AND SUM(name='group_id' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='learner_ref' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+               AND SUM(name='status' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='version' AND type='INTEGER' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='record_json' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+            FROM pragma_table_info('group_learning_records')
+            """,
+            """
+            SELECT COUNT(*)=1
+            FROM pragma_index_list('group_learning_records')
+            WHERE origin='pk' AND "unique"=1
+            """,
+            """
+            SELECT COUNT(*)=0
+            FROM group_learning_records
+            WHERE CASE
+                WHEN record_type NOT IN ('module', 'assessment', 'path', 'assignment', 'result') THEN 1
+                WHEN json_valid(record_json)=0 THEN 1
+                WHEN json_type(record_json) IS NOT 'object' THEN 1
+                WHEN json_type(record_json, '$.scope') IS NOT 'object' THEN 1
+                WHEN json_type(record_json, '$.scope.group_id') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.scope.company_id') IS NOT NULL THEN 1
+                WHEN json_type(record_json, '$.scope.business_id') IS NOT NULL THEN 1
+                WHEN json_extract(record_json, '$.scope.group_id') IS NOT group_id THEN 1
+                WHEN CASE record_type
+                    WHEN 'module' THEN json_extract(record_json, '$.module_id')
+                    WHEN 'assessment' THEN json_extract(record_json, '$.assessment_id')
+                    WHEN 'path' THEN json_extract(record_json, '$.path_id')
+                    WHEN 'assignment' THEN json_extract(record_json, '$.assignment_id')
+                    WHEN 'result' THEN json_extract(record_json, '$.result_id')
+                END IS NOT record_id THEN 1
+                WHEN json_extract(record_json, '$.version') IS NOT version THEN 1
+                WHEN version < 1 THEN 1
+                WHEN record_type IN ('assignment', 'result')
+                     AND json_extract(record_json, '$.learner_ref') IS NOT learner_ref THEN 1
+                WHEN record_type NOT IN ('assignment', 'result') AND learner_ref IS NOT NULL THEN 1
+                WHEN record_type='result' AND status!='recorded' THEN 1
+                WHEN record_type!='result'
+                     AND json_extract(record_json, '$.status') IS NOT status THEN 1
+                WHEN record_type IN ('module', 'assessment', 'path')
+                     AND status NOT IN ('draft', 'reviewed', 'published', 'archived') THEN 1
+                WHEN record_type='assignment'
+                     AND status NOT IN ('assigned', 'in_progress', 'completed', 'verified', 'failed', 'cancelled') THEN 1
+                WHEN record_type='module'
+                     AND (
+                         json_type(record_json, '$.knowledge_record_refs') IS NOT 'array'
+                         OR json_type(record_json, '$.competency_refs') IS NOT 'array'
+                     ) THEN 1
+                WHEN record_type='path'
+                     AND (
+                         json_type(record_json, '$.target_role_refs') IS NOT 'array'
+                         OR json_type(record_json, '$.competency_targets') IS NOT 'array'
+                         OR json_type(record_json, '$.module_refs') IS NOT 'array'
+                     ) THEN 1
+                WHEN record_type='assignment'
+                     AND json_type(record_json, '$.completion_result_refs') IS NOT 'array' THEN 1
+                WHEN record_type='result'
+                     AND (
+                         json_type(record_json, '$.evidence_refs') IS NOT 'array'
+                         OR json_type(record_json, '$.score') IS NOT 'text'
+                         OR json_type(record_json, '$.passed') IS NULL OR json_type(record_json, '$.passed') NOT IN ('true', 'false')
+                     ) THEN 1
+                WHEN record_type='assessment' AND json_type(record_json, '$.passing_score') IS NOT 'text' THEN 1
+                WHEN record_type='assignment'
+                     AND (
+                         json_type(record_json, '$.learner_type') IS NOT 'text'
+                         OR json_extract(record_json, '$.learner_type') NOT IN ('human', 'ai_agent')
+                     ) THEN 1
+                ELSE 0
+            END=1
+            """,
+        ),
+    ),
 )
 
 
@@ -39,10 +140,12 @@ class SQLiteLearningRepository:
     def __init__(self,connection:sqlite3.Connection):
         if not isinstance(connection,sqlite3.Connection): raise TypeError("SQLite connection required")
         self.connection=connection
-        connection.execute("""CREATE TABLE IF NOT EXISTS group_learning_records (
-            record_type TEXT NOT NULL, record_id TEXT NOT NULL, group_id TEXT NOT NULL,
-            learner_ref TEXT, status TEXT NOT NULL, version INTEGER NOT NULL,
-            record_json TEXT NOT NULL, PRIMARY KEY(record_type,record_id))""")
+        migration_runner = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            # The shared record-type table must be migrated before learning UoWs.
+            migration_runner.verify(_LEARNING_SCHEMA_COMPONENT, _LEARNING_SCHEMA_MIGRATIONS)
+        else:
+            migration_runner.apply(_LEARNING_SCHEMA_COMPONENT, _LEARNING_SCHEMA_MIGRATIONS)
 
     @classmethod
     def _serialize(cls,record):

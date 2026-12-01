@@ -54,9 +54,9 @@ _LEARNING_SCHEMA_MIGRATIONS = (
             WHERE CASE
                 WHEN record_type NOT IN ('module', 'assessment', 'path', 'assignment', 'result') THEN 1
                 WHEN json_valid(record_json)=0 THEN 1
-                WHEN json_type(record_json)!='object' THEN 1
-                WHEN json_type(record_json, '$.scope')!='object' THEN 1
-                WHEN json_type(record_json, '$.scope.group_id')!='text' THEN 1
+                WHEN json_type(record_json) IS NOT 'object' THEN 1
+                WHEN json_type(record_json, '$.scope') IS NOT 'object' THEN 1
+                WHEN json_type(record_json, '$.scope.group_id') IS NOT 'text' THEN 1
                 WHEN json_type(record_json, '$.scope.company_id') IS NOT NULL THEN 1
                 WHEN json_type(record_json, '$.scope.business_id') IS NOT NULL THEN 1
                 WHEN json_extract(record_json, '$.scope.group_id') IS NOT group_id THEN 1
@@ -69,9 +69,9 @@ _LEARNING_SCHEMA_MIGRATIONS = (
                 END IS NOT record_id THEN 1
                 WHEN json_extract(record_json, '$.version') IS NOT version THEN 1
                 WHEN version < 1 THEN 1
-                WHEN record_type='assignment'
+                WHEN record_type IN ('assignment', 'result')
                      AND json_extract(record_json, '$.learner_ref') IS NOT learner_ref THEN 1
-                WHEN record_type!='assignment' AND learner_ref IS NOT NULL THEN 1
+                WHEN record_type NOT IN ('assignment', 'result') AND learner_ref IS NOT NULL THEN 1
                 WHEN record_type='result' AND status!='recorded' THEN 1
                 WHEN record_type!='result'
                      AND json_extract(record_json, '$.status') IS NOT status THEN 1
@@ -81,24 +81,24 @@ _LEARNING_SCHEMA_MIGRATIONS = (
                      AND status NOT IN ('assigned', 'in_progress', 'completed', 'verified', 'failed', 'cancelled') THEN 1
                 WHEN record_type='module'
                      AND (
-                         json_type(record_json, '$.knowledge_record_refs')!='array'
-                         OR json_type(record_json, '$.competency_refs')!='array'
+                         json_type(record_json, '$.knowledge_record_refs') IS NOT 'array'
+                         OR json_type(record_json, '$.competency_refs') IS NOT 'array'
                      ) THEN 1
                 WHEN record_type='path'
                      AND (
-                         json_type(record_json, '$.target_role_refs')!='array'
-                         OR json_type(record_json, '$.competency_targets')!='array'
-                         OR json_type(record_json, '$.module_refs')!='array'
+                         json_type(record_json, '$.target_role_refs') IS NOT 'array'
+                         OR json_type(record_json, '$.competency_targets') IS NOT 'array'
+                         OR json_type(record_json, '$.module_refs') IS NOT 'array'
                      ) THEN 1
                 WHEN record_type='assignment'
-                     AND json_type(record_json, '$.completion_result_refs')!='array' THEN 1
+                     AND json_type(record_json, '$.completion_result_refs') IS NOT 'array' THEN 1
                 WHEN record_type='result'
                      AND (
-                         json_type(record_json, '$.evidence_refs')!='array'
-                         OR json_type(record_json, '$.score')!='text'
-                         OR json_type(record_json, '$.passed')!='true' AND json_type(record_json, '$.passed')!='false'
+                         json_type(record_json, '$.evidence_refs') IS NOT 'array'
+                         OR json_type(record_json, '$.score') IS NOT 'text'
+                         OR json_type(record_json, '$.passed') IS NULL OR json_type(record_json, '$.passed') NOT IN ('true', 'false')
                      ) THEN 1
-                WHEN record_type='assessment' AND json_type(record_json, '$.passing_score')!='text' THEN 1
+                WHEN record_type='assessment' AND json_type(record_json, '$.passing_score') IS NOT 'text' THEN 1
                 WHEN record_type='assignment'
                      AND json_extract(record_json, '$.learner_type') NOT IN ('human', 'ai_agent') THEN 1
                 ELSE 0

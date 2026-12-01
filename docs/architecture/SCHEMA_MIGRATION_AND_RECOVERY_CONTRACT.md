@@ -13,7 +13,7 @@ The platform contract is provider-neutral. The current `SQLiteSchemaMigrationRun
 - Each component owns a migration sequence beginning at version 1.
 - Versions are unique, ordered and contiguous. Migration names are unique within a component.
 - Each migration is an immutable tuple of single SQL statements plus optional scalar `SELECT` verification queries. Its SHA-256 checksum is derived from the version, name, ordered statements and verification queries.
-- The runner verifies every previously applied version against the supplied plan before applying any new version. Post-migration verification queries must each return exactly one scalar value equal to 1.
+- The runner verifies every previously applied version against the supplied plan before applying any new version. Post-migration verification queries must each return exactly one scalar value equal to 1, and are re-run on every `apply` call to detect later schema drift.
 - An unknown database version, history gap, name change or checksum drift fails closed.
 - Every apply batch runs inside one runner-owned transaction. SQLite uses `BEGIN IMMEDIATE`; all DDL, data changes and migration-history rows commit together or roll back together.
 - The runner rejects execution inside a caller-owned transaction. It never commits or rolls back unrelated caller work.
@@ -44,7 +44,7 @@ The primary key is component + version; component + name is also unique. Indepen
 
 This increment adds the platform-owned `SchemaMigrationRunnerPort`, immutable `SchemaMigration` descriptor, result/error types, and `SQLiteSchemaMigrationRunner`. It includes idempotency, checksum-drift, history-ahead, rollback, caller-transaction and independent-connection concurrency tests.
 
-A baseline migration can use `CREATE TABLE IF NOT EXISTS` plus read-only verification queries over the existing schema. A matching legacy schema is adopted without rewriting existing rows; a mismatched schema fails closed and no migration-history row is recorded. Verification queries are included in the immutable migration checksum.
+A baseline migration can use `CREATE TABLE IF NOT EXISTS` plus read-only verification queries over the existing schema. A matching legacy schema is adopted without rewriting existing rows; a mismatched schema fails closed and no migration-history row is recorded. Verification queries are included in the immutable migration checksum and re-run on subsequent startup/apply calls to detect drift.
 
 It does not yet:
 - convert every existing Foundation, workforce, TIA or departmental repository's inline `CREATE TABLE IF NOT EXISTS` / additive `ALTER TABLE` setup into versioned migration plans;

@@ -3434,3 +3434,11 @@
 - Head: 4e57dc59195c8169557471c8fd9fa608d942eae8
 
 <!-- activity-event:push:4e57dc59195c8169557471c8fd9fa608d942eae8 -->
+
+## 2026-12-01T23:21:12.381Z — Push to refs/heads/feat/foundation-workforce-catalog-migration-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `879245fa1912` feat(foundation): port workforce catalog migration onto current main
+
+<!-- activity-event:push:879245fa19123af5c9e0668bc2b74bf10aae2c31 -->

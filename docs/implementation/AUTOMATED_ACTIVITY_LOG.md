@@ -2120,3 +2120,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46755143536:1:success -->
+
+## 2026-12-01T22:01:45.087Z — Push to refs/heads/feat/sqlite-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `05e90d3fec92` fix(platform): keep SQLite preflight out of provider-neutral port
+
+<!-- activity-event:push:05e90d3fec924add397ad528d5dff67f30d6919a -->

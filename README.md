@@ -148,3 +148,7 @@ PR #585 establishes the platform-wide provider-neutral repository unit-of-work c
 
 
 PR #586 hardens TIA task execution against duplicate external effects: expired leases and ambiguous worker exceptions/timeouts move to `NEEDS_REVIEW`, never automatic retry. Both TIA Agent Runtime and Enterprise Batch CI passed. This does not yet activate automatic reconciliation or failover. See [the TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+
+
+PR #587 adds monotonic task-lease fencing to the TIA reference runtime: claims advance a persistent generation, the worker carries it into execution context, and ToolBroker blocks/audits stale leases before adapter entry. Final-head TIA Agent Runtime (90 tests), Tool Broker (28), Reconciliation (52), Provider Integration (63) and Enterprise Batch (842; zero failures/errors/skips) all passed. This is a local freshness gate, not a downstream atomic fence; #414 remains Draft for worker identity and candidate failover. SQLite is still reference-only, and no paid or production path was activated. See the [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

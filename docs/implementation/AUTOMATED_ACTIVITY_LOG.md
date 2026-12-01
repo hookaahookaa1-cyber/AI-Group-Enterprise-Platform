@@ -2038,3 +2038,14 @@
 - `9c0db2e2e397` ci(platform): include migration preflight contract tests
 
 <!-- activity-event:push:9c0db2e2e3971953af26d78560d21b192ef53855 -->
+
+## 2026-12-01T21:59:03.782Z — PR #631 opened: feat(platform): add checksum-bound domain migration preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9c0db2e2e3971953af26d78560d21b192ef53855
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5595324479:9c0db2e2e3971953af26d78560d21b192ef53855 -->

@@ -12,8 +12,9 @@ from group_operating_systems.workforce.agent_models import (
     AgentEvidenceStatus, AgentCompetencyEvidence,
 )
 from group_operating_systems.workforce.competency import ProficiencyLevel
-from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
 from tia.agents.recovery import AgentExecutionPolicy
+from tia.agents.task_store import SQLiteAgentTaskStore, StoredTaskState
 from tia.agents.workforce_candidates import TIAWorkforceCandidateResolver
 
 
@@ -197,6 +198,144 @@ class WorkforceCandidateResolverTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(RuntimeError, "outside the immutable"):
             self.resolver.resolve(self.task, policy=wrong_policy)
+
+
+class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:")
+        self.profiles = SQLiteAgentCapabilityRepository(self.connection)
+        self.profiles.create(make_profile("EMP-PRIMARY", "principal:primary", max_concurrent_tasks=1))
+        self.profiles.create(make_profile("EMP-ALTERNATE", "principal:alternate"))
+        self.connection.commit()
+        policy = AgentExecutionPolicy(
+            policy_version="v1",
+            primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=("tia.agent.discovery",),
+            max_same_worker_retries=1,
+            max_failovers=1,
+        )
+        self.task = make_task(policy)
+        foundation = SimpleNamespace(
+            employees={
+                "EMP-PRIMARY": SimpleNamespace(workforce_type="virtual"),
+                "EMP-ALTERNATE": SimpleNamespace(workforce_type="virtual"),
+            },
+            identities={
+                "id:p": SimpleNamespace(employee_id="EMP-PRIMARY", principal_type="virtual_agent", status=IdentityStatus.ACTIVE),
+                "id:a": SimpleNamespace(employee_id="EMP-ALTERNATE", principal_type="virtual_agent", status=IdentityStatus.ACTIVE),
+            },
+        )
+
+        class PrincipalRefs:
+            def resolve_principal_ref(inner, worker_id):
+                return {"EMP-PRIMARY": "principal:primary", "EMP-ALTERNATE": "principal:alternate"}[worker_id]
+
+        class Assignments:
+            def has_active_assignment(inner, employee_id, *, scope, allowed_role_ids):
+                return employee_id in {"EMP-PRIMARY", "EMP-ALTERNATE"} and scope == SCOPE and allowed_role_ids == ("tia.agent.discovery",)
+
+        self.resolver = TIAWorkforceCandidateResolver(
+            foundation_repository=foundation,
+            principal_reference_resolver=PrincipalRefs(),
+            assignment_verifier=Assignments(),
+            profile_repository=self.profiles,
+            matching_engine=AgentCapabilityMatchingEngine(),
+            clock=lambda: NOW,
+        )
+        self.store = SQLiteAgentTaskStore(
+            self.connection,
+            lease_seconds=10,
+            max_attempts=3,
+            workforce_candidate_resolver=self.resolver,
+            require_governed_candidate_resolution=True,
+        )
+        self.store.enqueue(self.task, now=NOW)
+
+    def tearDown(self):
+        self.connection.close()
+
+    def _result(self):
+        return AgentTaskResult(
+            task_id=self.task.task_id,
+            role_id=self.task.role_id,
+            scope=self.task.scope,
+            correlation_id=self.task.correlation_id,
+            status=AgentTaskStatus.SUCCEEDED,
+            output_contract=self.task.expected_output_contract,
+            output_payload={"candidates": []},
+            evidence_ids=("EVIDENCE-1",),
+            warnings=(),
+            started_at=NOW,
+            finished_at=NOW + timedelta(seconds=1),
+        )
+
+    def test_claim_atomically_reserves_primary_capacity_and_completion_releases_it(self):
+        lease = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(self.profiles.active_task_count("EMP-PRIMARY", SCOPE), 1)
+        self.assertEqual(lease.worker_id, "EMP-PRIMARY")
+        self.assertEqual(
+            self.store.list_attempt_events(self.task.task_id)[0].event_type,
+            "claimed",
+        )
+        self.store.complete(
+            self.task.task_id, lease.claim_token, self._result(),
+            now=NOW + timedelta(seconds=1),
+            fencing_generation=lease.fencing_generation,
+        )
+        self.assertEqual(self.profiles.active_task_count("EMP-PRIMARY", SCOPE), 0)
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.SUCCEEDED)
+
+    def test_full_capacity_prevents_claim_and_leaves_task_pending(self):
+        self.profiles.reserve_task_slot(
+            employee_id="EMP-PRIMARY", task_id="OTHER-TASK",
+            scope=SCOPE, updated_at=NOW.isoformat(),
+        )
+        leases = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")
+        self.assertEqual(leases, ())
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.PENDING)
+        self.assertEqual(self.profiles.active_task_count("EMP-PRIMARY", SCOPE), 1)
+
+    def test_retry_releases_capacity_and_primary_retry_budget_is_enforced(self):
+        first = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")[0]
+        self.store.retry(
+            self.task.task_id, first.claim_token, error_code="SAFE_PRE_ENTRY_RETRY",
+            now=NOW + timedelta(seconds=1), delay_seconds=0,
+            fencing_generation=first.fencing_generation,
+        )
+        self.assertEqual(self.profiles.active_task_count("EMP-PRIMARY", SCOPE), 0)
+        second = self.store.claim(now=NOW + timedelta(seconds=2), worker_id="EMP-PRIMARY")[0]
+        self.store.retry(
+            self.task.task_id, second.claim_token, error_code="SAFE_PRE_ENTRY_RETRY",
+            now=NOW + timedelta(seconds=3), delay_seconds=0,
+            fencing_generation=second.fencing_generation,
+        )
+        self.assertEqual(self.profiles.active_task_count("EMP-PRIMARY", SCOPE), 0)
+        self.assertEqual(
+            self.store.claim(now=NOW + timedelta(seconds=4), worker_id="EMP-PRIMARY"),
+            (),
+        )
+        stored = self.store.get(self.task.task_id)
+        self.assertEqual(stored.state, StoredTaskState.DEAD_LETTER)
+        self.assertEqual(stored.last_error, "PRIMARY_WORKER_RETRY_BUDGET_EXHAUSTED")
+
+    def test_expired_lease_releases_capacity_but_quarantines_task(self):
+        self.store.claim(now=NOW, worker_id="EMP-PRIMARY")
+        leases = self.store.claim(now=NOW + timedelta(seconds=11), worker_id="EMP-PRIMARY")
+        self.assertEqual(leases, ())
+        self.assertEqual(self.profiles.active_task_count("EMP-PRIMARY", SCOPE), 0)
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.NEEDS_REVIEW)
+
+    def test_governed_claim_fails_closed_without_resolver_when_required(self):
+        other = sqlite3.connect(":memory:")
+        try:
+            strict_store = SQLiteAgentTaskStore(
+                other, require_governed_candidate_resolution=True,
+            )
+            with self.assertRaisesRegex(ValueError, "requires an authoritative workforce resolver"):
+                strict_store.claim(now=NOW, worker_id="EMP-PRIMARY")
+        finally:
+            other.close()
 
 
 if __name__ == "__main__":

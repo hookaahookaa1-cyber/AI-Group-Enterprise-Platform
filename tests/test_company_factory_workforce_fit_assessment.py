@@ -271,7 +271,7 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
             )
 
     def test_agent_profile_principal_must_match_foundation_identity(self):
-        with self.assertRaisesRegex(ValueError, "principal binding differ"):
+        with self.assertRaisesRegex(RuntimeError, "principal binding differ"):
             assess_workforce_candidate(
                 assessment_id="FIT-PRINCIPAL",
                 preparation=preparation(role()),

@@ -871,3 +871,29 @@ Review `SQLiteIdentitySessionStore` as its own component:
 5. Keep `workload_credential_replays` entirely separate; preserve idle-connection consumption and adapter-owned commit/rollback semantics.
 
 Last updated: 2026-12-02 after PR #637 merge.
+
+
+
+## Foundation identity session schema migration — PR #639 merged (2026-12-02)
+
+- PR [#639](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/639) merged at `d96097a8d0ab137222bf040d1ad47360f3587923`; reviewed head `cf90869f388d81b0555c3a1958f5a191a0a997aa`.
+- Added checksummed component `group_foundation.identity_sessions` v1.
+- Preserved the exact 10-column current schema, including the historical nullable `session_id TEXT PRIMARY KEY`, nullable `revoked_at`, and empty-string defaults.
+- Matching nine-column pre-CSRF legacy schemas receive a runner-owned conditional `ALTER TABLE ADD COLUMN csrf_token_digest TEXT NOT NULL DEFAULT ''`. Existing session rows are not rewritten; historical sessions retain an empty digest and continue to fail closed for resumption/CSRF.
+- Verifies exact column/type/default/PK shape, `idx_identity_sessions_principal(principal_id, expires_at)` and its column order, no FK/triggers, and existing row identity/state fields. Matching current schemas are adopted without rewriting; malformed data, extra columns and wrong same-name indexes fail closed.
+- `SQLiteRegistryRepository` prepares binding and session schema components before application Unit-of-Work composition. Facade construction inside caller-owned transactions performs read-only verification; caller transaction ownership is preserved.
+- Existing session creation/revocation/CSRF behavior and session+audit atomicity remain unchanged. Workload replay remains a separate component with its idle-connection and adapter-owned commit boundary unchanged.
+- Exact reviewed-head acceptance: Foundation focused identity/session regression **62 tests passed**; Final Enterprise Batch **927 tests, 0 failures, 0 errors, 0 skipped** (run [46766531654](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46766531654)); Workload Identity Contract passed (run [46766531381](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46766531381)).
+- Project Activity Ledger run [46766531500](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46766531500) was cancelled by workflow concurrency, not failed. Its associated events are present in the append-only activity ledger.
+- No production session service, live issuer, credentials, production database, KMS/HSM, independent audit anchor or production activation was introduced. SQLite remains reference-only.
+
+### Next execution step — Workload credential replay persistence inventory
+
+Review `SQLiteWorkloadCredentialReplayStore` separately:
+1. Map exact `workload_credential_replays` columns, PK, expiry representation, indexes/triggers/FKs and any legacy schema variants.
+2. Trace `consume` callers and its idle-connection precondition, expiry cleanup, duplicate/replay conflict behavior, and adapter-owned BEGIN/COMMIT/ROLLBACK.
+3. Inspect replay protection, concurrent consume, expiry cleanup, failure/rollback and repository composition tests.
+4. Define exact schema adoption/preflight while preserving the independent commit boundary. Do not merge replay into the Foundation Unit-of-Work or the identity-session migration.
+5. After the replay inventory, review all three identity persistence components together for final dependency/ownership consistency; keep Production Readiness gates separate.
+
+Last updated: 2026-12-02 after PR #639 merge.

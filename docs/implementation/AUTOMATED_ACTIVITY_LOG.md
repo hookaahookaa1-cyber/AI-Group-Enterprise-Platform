@@ -1176,3 +1176,11 @@
 - `d7ac60895f33` test(knowledge): compose metadata repository before integration writes
 
 <!-- activity-event:push:d7ac60895f33dae5e8e9c0297289664e11542298 -->
+
+## 2026-12-01T21:28:39.964Z — Push to refs/heads/feat/sqlite-knowledge-metadata-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `94d8adbdfb94` ci(knowledge): include metadata migration regression tests
+
+<!-- activity-event:push:94d8adbdfb94a5072fcd759468cb42e01fcea820 -->

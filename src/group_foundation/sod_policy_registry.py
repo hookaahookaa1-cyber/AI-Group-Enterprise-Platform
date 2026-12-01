@@ -124,6 +124,8 @@ class SQLiteSeparationOfDutiesPolicyRepository:
             raise ValueError("SoD policy and Foundation repositories must share one SQLite connection")
         if actor_id not in foundation_repository.employees:
             raise ValueError("SoD policy draft author must be a registered Foundation employee")
+        if policy.group_id not in foundation_repository.groups:
+            raise ValueError("SoD policy draft must reference an existing Foundation Group")
         created_at = datetime.now(timezone.utc).isoformat()
         try:
             with foundation_repository.transaction():

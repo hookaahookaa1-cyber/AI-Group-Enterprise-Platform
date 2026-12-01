@@ -338,6 +338,40 @@ class ToolBrokerTests(unittest.TestCase):
             other_db.close()
 
 
+
+    def test_task_read_only_effect_class_cannot_invoke_internal_write_even_with_fenced_adapter(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-readonly",
+            fencing_generation=13, lease_validator=validator,
+        )
+        spec = ToolSpec(
+            "tool-under-test", "candidate.create", "DiscoveryProfile",
+            "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE,
+        )
+        adapter, audit = FakeDestinationFencedAdapter("SourcedCandidateSet", current_generation=13), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        with self.assertRaisesRegex(ToolAccessDenied, "exceeds the immutable"):
+            asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="policy-ceiling"))
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(audit.events, [])
+        self.assertIsNone(ledger.connection.execute(
+            "SELECT 1 FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone())
+
     def test_policy_bound_internal_write_requires_destination_atomic_idempotency_and_fencing(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
         policy = AgentExecutionPolicy(

@@ -22,8 +22,19 @@ class FakeAuthorizer:
 
 
 class StaticLeaseValidator:
+    def __init__(self, current=True):
+        self.current = current
+
     def is_lease_current(self, task_id, fencing_generation, *, now=None):
-        return True
+        return self.current
+
+
+class SequenceLeaseValidator:
+    def __init__(self, outcomes):
+        self.outcomes = list(outcomes)
+
+    def is_lease_current(self, task_id, fencing_generation, *, now=None):
+        return self.outcomes.pop(0) if self.outcomes else False
 
 
 class WorkerAuthorizer(FakeAuthorizer):
@@ -176,6 +187,17 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
                 executor=FakeExecutor(), worker_id="EMP-ALTERNATE", attempt_id="attempt-2",
                 fencing_generation=1, lease_validator=object(),
             ))
+
+    def test_stale_lease_after_authorization_blocks_executor_entry(self):
+        task = self._task()
+        executor = FakeExecutor()
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(AgentExecutionService().execute(
+                task, authorizer=FakeAuthorizer(task.requested_capabilities),
+                executor=executor, fencing_generation=1,
+                lease_validator=SequenceLeaseValidator([True, False]),
+            ))
+        self.assertIsNone(executor.context)
 
     def test_policy_bound_execution_requires_live_lease_fence(self):
         policy = AgentExecutionPolicy(

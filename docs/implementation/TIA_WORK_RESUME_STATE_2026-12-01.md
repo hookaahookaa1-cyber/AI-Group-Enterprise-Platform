@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #578 at `25f37ba402f16f3f5aa6a1b6a08ac03b9779224f` (subsequent documentation commits may advance main; always refresh `main` before resuming).
+- Last verified implementation merge: PR #579 at `983f1439f2f1cad2e5859e89e1e2d83ed9db5ca2` (subsequent documentation commits may advance main; always refresh `main` before resuming).
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -42,7 +42,7 @@ Wired the guard into `RoutedLLMRoleExecutor` and made Foundation-backed runtime 
 
 ## Open issues and blockers
 - [#417](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417) P0 — model routing usage governance. LOCAL/FREE quota, transactional model-usage outbox, dedicated Foundation relay, trusted Foundation actor resolver and runtime composition are merged (#573/#574/#577/#578); caller-owned relay scheduling/monitoring, production persistence/audit anchoring and remaining failure-window acceptance remain.
-- [#444](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/444) P1 — core fix merged; remaining wrong-scope/provider/reservation adversarial tests, concurrency/crash-window tests and after-entry cancellation retention/no-replay confirmation.
+- [#444](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/444) P1 — completed and closed after PR #579 added exact-identity, atomic outbox rollback, concurrent release and after-entry cancellation/no-replay acceptance tests.
 - [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455) P0 — production approval, persistence, identity and audit controls.
 - [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521) P0 — shared persistence, audit and workload identity engine.
 - [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510) — Owner execution program and Company Factory before TIA production.
@@ -70,10 +70,9 @@ Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settl
 
 ## Recommended next execution order
 1. #417: add bounded caller-owned relay scheduling/monitoring and restart/replay/scope-identity acceptance; production identity/persistence/audit anchoring remain under #455/#521. Consider token budgets only if a trusted deterministic tokenizer is available. Keep free/local only.
-2. #444: remaining adversarial identity, concurrency, crash-window and after-entry cancellation tests.
-3. #414: inspect full diff; advance only if recovery is explicit, non-replayable and tested.
-4. #521/#510/#455: continue shared persistence, identity, audit and Company Factory prerequisites; production stays blocked.
-5. Recheck branch protection/rulesets. Last observed `main.protected=false`; no successful protection change is recorded.
+2. #414: inspect full diff; advance only if recovery is explicit, non-replayable and tested.
+3. #521/#510/#455: continue shared persistence, identity, audit and Company Factory prerequisites; production stays blocked.
+4. Recheck branch protection/rulesets. Last observed `main.protected=false`; no successful protection change is recorded.
 
 ## Resume protocol
 1. Read this file first, then fetch current main HEAD and current PR/issue state; do not assume the recorded SHA remains current.
@@ -83,7 +82,7 @@ Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settl
 5. Record exact commit/PR IDs and CI outcomes; distinguish passed, failed, pending and not run.
 6. Continue routine repo work autonomously within the free-first and no-production guardrails.
 
-Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PR #578 merge).
+Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PR #579 merge).
 
 
 ## Follow-up failure-window tests — PR #576 (merged)
@@ -150,3 +149,14 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - `build_tia_agent_runtime` now composes and exposes `model_usage_audit_relay` when a routed executor has its required LOCAL/FREE model usage guard. Composition does not request credentials or start a background worker.
 - The caller must explicitly schedule `runtime.model_usage_audit_relay.relay_pending()`; delivery scheduling, monitoring, production storage and audit anchoring remain open. No production activation.
 - Issue #417 evidence comment: [comment 7303606132](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7303606132).
+
+## PR #579 — provider pre-invocation audit adversarial acceptance merged (2026-12-01)
+
+- PR [#579](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/579) merged to main at `983f1439f2f1cad2e5859e89e1e2d83ed9db5ca2`.
+- Final reviewed head: `5c1e29d6cdf05b8ac8c2cc762c61829dcb6fd84f`.
+- Async Provider Usage [46596037759](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037759) passed (19 tests); Governed Provider Integration [46596037887](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037887) passed (63 tests); Reconciliation [46596037752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037752) passed; Agent Runtime [46596038725](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596038725) passed (79 tests); Enterprise Batch [46596037761](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037761) passed (842 tests).
+- Added full immutable identity mutation tests for pre-invocation release, atomic rollback when reservation audit outbox insertion fails, a two-connection concurrent release race proving exactly one winner, and end-to-end cancellation after provider adapter entry proving outcome_unknown, retained RESERVED usage, reconciliation case creation and replay blocking.
+- Existing tests continue to cover pre-entry audit failure/cancellation, timeout ambiguity and idempotent outbox relay.
+- Issue [#444](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/444) was closed as completed after these acceptance tests passed.
+- No live provider, paid usage, credentials, production activation or permission widening. SQLite remains reference-only.
+- Issue #444 evidence comment: [comment 7303724953](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/444#issuecomment-7303724953).

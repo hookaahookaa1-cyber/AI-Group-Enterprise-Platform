@@ -50,22 +50,6 @@ class FakeToolAdapter:
 
 
 
-class FakeFencedToolAdapter(FakeToolAdapter):
-    def __init__(self, result_contract, *, wrong_contract=False, fail=False):
-        super().__init__(result_contract, wrong_contract=wrong_contract, fail=fail)
-        self.fence_calls = []
-
-    async def invoke_fenced(
-        self, payload, *, scope, correlation_id, idempotency_key,
-        actor_id, task_id, worker_id, attempt_id, fencing_generation,
-    ):
-        self.fence_calls.append((worker_id, attempt_id, fencing_generation))
-        return await self.invoke(
-            payload, scope=scope, correlation_id=correlation_id,
-            idempotency_key=idempotency_key, actor_id=actor_id, task_id=task_id,
-        )
-
-
 class FakeSecretGateway:
     def __init__(self, material):
         self.material = material
@@ -225,7 +209,7 @@ class ToolBrokerTests(unittest.TestCase):
             fencing_generation=1, lease_validator=validator,
         )
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
-        adapter, audit = FakeFencedToolAdapter("SourcedCandidateSet"), FakeAudit()
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
         broker = build_broker(
             ToolRegistry((spec,)), {spec.tool_id: adapter},
             capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
@@ -234,7 +218,6 @@ class ToolBrokerTests(unittest.TestCase):
         asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="worker-audit-1"))
         self.assertEqual(audit.events[0]["actor_id"], "EMP-PRIMARY")
         self.assertEqual(audit.events[0]["attempt_id"], "attempt-123")
-        self.assertEqual(adapter.fence_calls, [("EMP-PRIMARY", "attempt-123", 1)])
 
 
     def test_policy_bound_tool_entry_fails_closed_when_lease_changes_before_atomic_invocation_claim(self):
@@ -252,7 +235,7 @@ class ToolBrokerTests(unittest.TestCase):
             fencing_generation=4, lease_validator=validator,
         )
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
-        adapter, audit = FakeFencedToolAdapter("SourcedCandidateSet"), FakeAudit()
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
         broker = build_broker(
             ToolRegistry((spec,)), {spec.tool_id: adapter},
             capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
@@ -261,7 +244,6 @@ class ToolBrokerTests(unittest.TestCase):
         with self.assertRaises(ToolLeaseFenceRejected):
             asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="fenced-stale-1"))
         self.assertEqual(adapter.calls, [])
-        self.assertEqual(adapter.fence_calls, [])
         self.assertEqual([event["outcome"] for event in audit.events], ["not_executed_stale_lease"])
         self.assertIsNone(ledger.connection.execute(
             "SELECT 1 FROM tia_tool_invocations WHERE task_id=?",

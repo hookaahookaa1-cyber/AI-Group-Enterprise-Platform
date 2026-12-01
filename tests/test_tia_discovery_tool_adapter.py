@@ -347,7 +347,9 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
                 try:
                     repository = SQLiteDiscoveryRepository(connection)
                     barrier.wait(timeout=5)
-                    return repository.add(candidate)
+                    created = repository.add(candidate)
+                    connection.commit()
+                    return created
                 finally:
                     connection.close()
 

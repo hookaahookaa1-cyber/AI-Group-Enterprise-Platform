@@ -12,7 +12,7 @@ import hashlib
 import json
 import re
 import sqlite3
-from typing import Protocol, Sequence, runtime_checkable
+from typing import Callable, Protocol, Sequence, runtime_checkable
 
 
 class SchemaMigrationError(RuntimeError):
@@ -149,6 +149,7 @@ class SchemaMigrationRunnerPort(Protocol):
         migrations: Sequence[SchemaMigration],
         *,
         now: datetime | None = None,
+        preflight: Callable[[sqlite3.Connection], None] | None = None,
     ) -> SchemaMigrationResult:
         """Verify history and atomically apply every unapplied migration."""
         ...
@@ -221,10 +222,18 @@ class SQLiteSchemaMigrationRunner:
         self,
         component: str,
         migrations: Sequence[SchemaMigration],
+        *,
+        preflight: Callable[[sqlite3.Connection], None] | None = None,
     ) -> SchemaMigrationResult:
-        """Verify a fully-applied plan without opening, committing or rolling back a transaction."""
+        """Verify a fully-applied plan without owning a transaction.
+
+        An optional read-only preflight validates domain invariants that cannot
+        be expressed safely as SQLite scalar verification queries.
+        """
         if not isinstance(component, str) or not component.strip():
             raise ValueError("migration component is required")
+        if preflight is not None and not callable(preflight):
+            raise TypeError("preflight must be a read-only callable accepting the SQLite connection")
         component = component.strip()
         plan = self._validate_plan(migrations)
         table = self._connection.execute(
@@ -264,6 +273,8 @@ class SQLiteSchemaMigrationRunner:
             raise SchemaMigrationNotApplied(
                 f"component {component!r} has unapplied migration versions"
             )
+        if preflight is not None:
+            preflight(self._connection)
         for migration in plan:
             self._verify_migration(component, migration)
         return SchemaMigrationResult(
@@ -281,6 +292,8 @@ class SQLiteSchemaMigrationRunner:
     ) -> SchemaMigrationResult:
         if not isinstance(component, str) or not component.strip():
             raise ValueError("migration component is required")
+        if preflight is not None and not callable(preflight):
+            raise TypeError("preflight must be a read-only callable accepting the SQLite connection")
         component = component.strip()
         plan = self._validate_plan(migrations)
         applied_at = self._timestamp(now)
@@ -330,6 +343,11 @@ class SQLiteSchemaMigrationRunner:
                     raise SchemaMigrationChecksumMismatch(
                         f"applied migration {component!r} v{version} differs from the current immutable plan"
                     )
+
+            if preflight is not None:
+                # This callback must be read-only. It runs under BEGIN IMMEDIATE,
+                # before schema statements or migration history are committed.
+                preflight(self._connection)
 
             current_version = max(by_version, default=0)
             newly_applied: list[int] = []

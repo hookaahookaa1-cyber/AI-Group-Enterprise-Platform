@@ -179,3 +179,7 @@ PR #591 adds append-only TIA task-attempt history for claims, renewals, retries,
 
 
 **TIA runtime composition update — PR #594 merged:** when an explicit AI-agent capability repository is supplied, the runtime now requires Foundation registry, task store and capability profiles to share one SQLite connection, then wires strict governed claims with exact Foundation role assignment and a transactional Foundation read-model refresh. TIA Runtime passed 149 tests; Enterprise Batch passed 842 tests with zero failures/errors/skips. This remains opt-in SQLite reference behavior; alternate-worker failover remains disabled and production distributed locking is not provided.
+
+
+
+**TIA concurrency verification — PR #595 merged:** file-backed SQLite tests with two independent connections confirm that concurrent task claims cannot overbook a single primary-worker capacity slot. A close/reopen test confirms expired leases are quarantined, reservations released and tasks not automatically replayed. TIA Agent Runtime passed 151 tests; Enterprise Batch completed successfully. These are SQLite reference-adapter guarantees only; no production distributed lock or downstream adapter fence is claimed.

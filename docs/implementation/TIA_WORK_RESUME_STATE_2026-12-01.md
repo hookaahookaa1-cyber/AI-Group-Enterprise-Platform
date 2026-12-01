@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #606 at `144152a815614622bc416aeb36d770465d7b172e`; current `main` was verified identical to this merge commit.
+- Last verified implementation merge: PR #619 at `9749de6e77f3ca3aa449c8c34cfa07cd28c8768a`; current `main` was verified identical to this merge commit.
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -664,3 +664,16 @@ Continue Issue #521 with Group Task schema adoption. Inspect the current Group T
 
 ### Next execution step — continue #521 component-by-component
 Inspect `src/group_operating_systems/tasks/sqlite_execution_contracts.py` and its tests. Map its exact existing schema, transaction/UoW construction order and all consumers before migrating it. Then continue with the remaining task-related SQLite repositories only after each component has fresh-install, matching/mismatched legacy, drift, restart, rollback and concurrency evidence. Do not change lifecycle, scope, creator or idempotency semantics while migrating schema.
+## Group Task Execution Contract migration adopted — PR #619 (2026-12-01)
+
+- PR [#619](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/619) merged to main at 9749de6e77f3ca3aa449c8c34cfa07cd28c8768a (reviewed head f58772ddb609225347b39d7d91388f4fcad66abd).
+- Focused Group Task Execution Contract regression workflow [46745708218](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46745708218) passed on the exact reviewed head: 169 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46745708315](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46745708315) passed on the same head; D01-D09 acceptance job succeeded.
+- SQLiteTaskExecutionContractRepository now uses the shared versioned migration runner: v1 baseline adoption and v2 conditional idempotency-column addition, data preflight, non-overwriting JSON backfill, and unique-index creation/verification.
+- Existing column/index states are adopted; malformed/non-object JSON, invalid or conflicting keys, and duplicate effective keys fail closed. Failed preflight rolls back conditional DDL and migration history. Existing non-null keys are never overwritten.
+- Inside caller-owned transactions the repository performs read-only verification only. First-time migration inside a caller transaction is rejected. Existing envelope schema compatibility, immutable contract behavior and idempotency semantics remain covered by regression tests.
+- The migration runner now supports checksum-bound conditional SQL statements and read-only precondition queries, executed atomically within its own transaction. SQLite remains reference/development-only.
+
+### Next execution step — continue #521 component-by-component
+
+Inspect the remaining Group Task persistence adapters (outputs.py, review_workflow.py, handoffs.py, and related repositories) and their complete consumer/UoW construction order. Inventory tables, indexes, legacy schema variants, and transaction semantics before selecting the next component. Do not migrate them as one batch. For each component, require fresh-install, matching/mismatched legacy, drift, rollback, restart/reapply, caller-transaction, and relevant concurrency evidence before acceptance.

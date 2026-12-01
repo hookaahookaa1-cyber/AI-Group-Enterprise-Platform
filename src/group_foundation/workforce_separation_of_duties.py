@@ -123,7 +123,7 @@ class FoundationSeparationOfDutiesEvaluator:
             if item.evidence_ref == self.policy.approval_evidence_ref
         ]
         if len(matches) != 1:
-            raise WorkforceFitAssessmentError("SoD policy approval evidence is missing or ambiguous")
+            raise FoundationSeparationOfDutiesError("SoD policy approval evidence is missing or ambiguous")
         record = matches[0]
         if (
             record.status != EvidenceStatus.INTEGRITY_VERIFIED
@@ -131,7 +131,7 @@ class FoundationSeparationOfDutiesEvaluator:
             or record.resource_id != self.policy.group_id
             or not record.verified_at
         ):
-            raise WorkforceFitAssessmentError("SoD policy approval evidence is not integrity-verified for the policy Group")
+            raise FoundationSeparationOfDutiesError("SoD policy approval evidence is not integrity-verified for the policy Group")
 
     @staticmethod
     def _scope_overlaps(left: Scope, right: Scope) -> bool:
@@ -145,13 +145,13 @@ class FoundationSeparationOfDutiesEvaluator:
 
     def verify(self, *, employee_id: str, role_id: str, scope: Scope) -> SeparationOfDutiesResult:
         if not isinstance(scope, Scope) or scope.group_id != self.policy.group_id:
-            raise WorkforceFitAssessmentError("SoD policy does not cover the exact candidate Group")
+            raise FoundationSeparationOfDutiesError("SoD policy does not cover the exact candidate Group")
         if scope.company_id not in self.repository.companies or scope.business_id not in self.repository.businesses:
-            raise WorkforceFitAssessmentError("SoD candidate Company/Business scope does not exist")
+            raise FoundationSeparationOfDutiesError("SoD candidate Company/Business scope does not exist")
         company = self.repository.companies[scope.company_id]
         business = self.repository.businesses[scope.business_id]
         if company.group_id != scope.group_id or business.group_id != scope.group_id or business.company_id != scope.company_id:
-            raise WorkforceFitAssessmentError("SoD candidate Group/Company/Business scope is inconsistent")
+            raise FoundationSeparationOfDutiesError("SoD candidate Group/Company/Business scope is inconsistent")
 
         evidence_ref = self.evidence_resolver.resolve(employee_id=employee_id, scope=scope)
         normalized_pairs = {

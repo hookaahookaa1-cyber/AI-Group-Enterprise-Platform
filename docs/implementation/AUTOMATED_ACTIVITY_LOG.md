@@ -294,3 +294,11 @@
 - `e7ec059ff867` feat(tasks): migrate execution contract schema safely
 
 <!-- activity-event:push:e7ec059ff867b1681d9df83187253f4780d001a2 -->
+
+## 2026-12-01T21:05:29.239Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4e2f2f011029` fix(tasks): harden execution contract migration verification
+
+<!-- activity-event:push:4e2f2f0110295ab631fe06164a9699c51e6c0811 -->

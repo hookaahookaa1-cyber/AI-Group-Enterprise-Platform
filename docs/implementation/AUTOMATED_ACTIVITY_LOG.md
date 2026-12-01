@@ -1618,3 +1618,11 @@
 - `8b3fa56fbb82` fix(finance): reject missing jurisdiction cross-border flag
 
 <!-- activity-event:push:8b3fa56fbb82aee698cec346d32dd6280e914855 -->
+
+## 2026-12-01T21:44:15.793Z — Push to refs/heads/feat/sqlite-budget-plan-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0db9bf98e4ed` ci(finance): include budget plan migration regression tests
+
+<!-- activity-event:push:0db9bf98e4ed393c46b83f1ea61b94221294378d -->

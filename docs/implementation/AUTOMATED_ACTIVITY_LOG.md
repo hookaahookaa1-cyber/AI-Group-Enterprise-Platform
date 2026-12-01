@@ -1255,3 +1255,17 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46749461293:1:success -->
+
+## 2026-12-01T21:30:51.094Z — Push to refs/heads/main: 7 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `257667e4801d` feat(knowledge): adopt versioned metadata schema
+- `35b5e299ca4c` test(knowledge): cover metadata schema migration
+- `d7ac60895f33` test(knowledge): compose metadata repository before integration writes
+- `94d8adbdfb94` ci(knowledge): include metadata migration regression tests
+- `93d0a8ee04dc` fix(knowledge): validate required metadata and classifications
+- `50d150497960` test(knowledge): remove unused status import
+- `cf36ca24d0a5` feat(knowledge): migrate Group knowledge metadata repository schema
+
+<!-- activity-event:push:cf36ca24d0a54152649954547c65e3ec3e632951 -->

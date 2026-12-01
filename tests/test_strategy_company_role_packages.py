@@ -83,7 +83,7 @@ class CompanyRolePackageTests(unittest.TestCase):
     def test_rejects_duplicate_role_names_and_unversioned_tools(self):
         with self.assertRaises(ValueError):
             RolePackageSpec("Role", "Operations", "Purpose",
-                            ("permission",), ("competency",), ("unversioned-tool",))
+                            ("permission",), ("competency",), ("unversioned-tool",), required_competency_levels=(("competency", "basic"),))
         duplicate = (packages()[0], replace(packages()[1], role_title="Business Lead"))
         with self.assertRaises(ValueError):
             build_company_role_package_set(

@@ -2478,3 +2478,15 @@ Inventory `SQLiteIdentitySessionStore` schema and consumers, additive `csrf_toke
 
 ### Next #521 item
 Inventory `SQLiteWorkloadCredentialReplayStore`: exact schema and legacy variants, consume idle-connection precondition, expiry cleanup, replay conflict semantics, independent BEGIN/COMMIT/ROLLBACK ownership and concurrency/failure tests. Do not fold it into the Foundation Unit-of-Work.
+
+
+
+## Workload credential replay persistence review — no migration selected (2026-12-02)
+
+- Exact replay table is four columns with composite PK `(issuer, subject, credential_id)`; no secondary indexes, FKs or triggers.
+- Constructor's `CREATE TABLE IF NOT EXISTS` intentionally participates in caller-owned transactions and never commits/rolls them back.
+- `consume` requires an idle connection, deletes expired markers, inserts one replay marker, commits on success and rolls back uniqueness conflicts.
+- Tests cover duplicate rejection, restart persistence, 16 concurrent consumers (one winner), caller-transaction refusal, and schema setup rollback/recreation.
+- No schema evolution exists; no migration selected because forcing migration-runner initialization would change the tested caller-transaction schema-setup contract. Keep the independent replay commit boundary unchanged.
+- Minor coverage gap: no dedicated expiry-cleanup test; do not change cleanup semantics as part of this review.
+- Next #521: verify and select a bounded component from the 24-table Foundation registry, starting with organization/legal hierarchy only if FK/trigger, consumer and UoW evidence proves independence.

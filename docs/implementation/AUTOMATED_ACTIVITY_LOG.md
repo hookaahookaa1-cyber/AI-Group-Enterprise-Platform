@@ -2881,3 +2881,13 @@
 - `a2952c62f1dc` feat(foundation): migrate external identity binding schema (#637)
 
 <!-- activity-event:push:a2952c62f1dc41a3a7856782a706a13d9c6473d9 -->
+
+## 2026-12-01T23:00:43.984Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7328637905
+- First line: ## Foundation identity-binding migration merged — PR #637 (2026-12-02)
+
+<!-- activity-event:comment:7328637905 -->

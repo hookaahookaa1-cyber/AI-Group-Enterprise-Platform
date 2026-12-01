@@ -12,6 +12,7 @@ from ai_group_platform.schema_migrations import (
     SchemaMigrationHistoryAhead,
     SchemaMigrationPlanInvalid,
     SchemaMigrationNotApplied,
+    SchemaMigrationPreconditionError,
     SchemaMigrationRunnerPort,
     SchemaMigrationTransactionError,
     SchemaMigrationVerificationError,
@@ -302,6 +303,85 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
             self.db.execute("SELECT value FROM records").fetchall(),
             [("one",)],
         )
+
+    def test_conditional_statement_runs_only_when_its_read_only_condition_is_true(self):
+        migration = SchemaMigration(
+            1,
+            "conditional_table",
+            ("INSERT INTO conditional_records(value) VALUES ('seed')",),
+            conditional_statements=(
+                (
+                    "SELECT COUNT(*)=0 FROM sqlite_master WHERE type='table' AND name='conditional_records'",
+                    "CREATE TABLE conditional_records(value TEXT NOT NULL)",
+                ),
+            ),
+            verification_queries=(
+                "SELECT COUNT(*)=1 FROM pragma_table_info('conditional_records') WHERE name='value'",
+            ),
+        )
+        first = self.runner.apply("conditional_component", (migration,), now=NOW)
+        second = self.runner.apply("conditional_component", (migration,), now=NOW)
+        self.assertEqual(first.applied_versions, (1,))
+        self.assertEqual(second.applied_versions, ())
+        self.assertEqual(
+            self.db.execute("SELECT value FROM conditional_records").fetchall(),
+            [("seed",)],
+        )
+
+    def test_failed_precondition_rolls_back_conditional_ddl_and_migration_history(self):
+        migration = SchemaMigration(
+            1,
+            "guarded_conditional_table",
+            ("INSERT INTO guarded_records(value) VALUES ('must rollback')",),
+            conditional_statements=(
+                (
+                    "SELECT COUNT(*)=0 FROM sqlite_master WHERE type='table' AND name='guarded_records'",
+                    "CREATE TABLE guarded_records(value TEXT NOT NULL)",
+                ),
+            ),
+            precondition_queries=("SELECT 0",),
+        )
+        with self.assertRaises(SchemaMigrationPreconditionError):
+            self.runner.apply("guarded_component", (migration,), now=NOW)
+        self.assertFalse(self.db.in_transaction)
+        self.assertIsNone(self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='guarded_records'"
+        ).fetchone())
+        self.assertIsNone(self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='ai_group_schema_migrations'"
+        ).fetchone())
+
+    def test_conditional_steps_and_preconditions_are_bound_to_checksum(self):
+        first = SchemaMigration(
+            1,
+            "conditional_checksum",
+            ("CREATE TABLE checksum_records(value TEXT)",),
+            conditional_statements=(
+                ("SELECT 0", "CREATE TABLE never_created(id INTEGER)"),
+            ),
+            precondition_queries=("SELECT 1",),
+        )
+        self.runner.apply("checksum_component", (first,), now=NOW)
+        changed = SchemaMigration(
+            1,
+            "conditional_checksum",
+            ("CREATE TABLE checksum_records(value TEXT)",),
+            conditional_statements=(
+                ("SELECT 1", "CREATE TABLE never_created(id INTEGER)"),
+            ),
+            precondition_queries=("SELECT 1",),
+        )
+        with self.assertRaises(SchemaMigrationChecksumMismatch):
+            self.runner.apply("checksum_component", (changed,), now=NOW)
+
+    def test_conditional_conditions_must_be_read_only_selects(self):
+        with self.assertRaisesRegex(ValueError, "read-only SELECT"):
+            SchemaMigration(
+                1,
+                "unsafe_conditional",
+                ("CREATE TABLE safe_table(id TEXT)",),
+                conditional_statements=(("DELETE FROM safe_table", "DROP TABLE safe_table"),),
+            )
 
     def test_timezone_naive_timestamp_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "timezone-aware"):

@@ -205,3 +205,13 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - PR [#169](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/169) remains Draft for owner review.
 - Issue [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510) has been updated with the active-stack checkpoint. Its required sequence remains: reconcile active stack, complete shared AI Group engine/Company Factory, then resume TIA production readiness.
 - Shared engine blockers remain #455/#521. No production database, KMS/HSM, external audit anchor, paid service, live credential, production deployment or permission widening is selected or authorized.
+
+
+## PR #414 fresh-main review checkpoint — 2026-12-01
+
+- Current main at review: `32de6f1c8d469155e2fa399cf49b54b1387d100f`; PR head remains `55c41f24aaec0a0ad8fc85a9983d4894aa2503da`.
+- Compare reports `diverged`, 78 commits ahead and 211 behind. Historical head workflow [46242529465](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46242529465) is `skipped`; no successful CI evidence exists for the current main.
+- Reviewed the 16-file diff. It contains separable useful design/code for immutable recovery policy, exact-scope candidate eligibility, worker-bound Foundation identity, monotonic fencing, effect journaling and failover orchestration. It also changes contracts, task store, worker, ToolBroker and runtime together, so wholesale merge/rebase is not safe.
+- PR #414 remains Draft/open. Review checkpoint comment: [7304089065](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/414#issuecomment-7304089065).
+- Next step is a fresh-main, dependency-ordered port with independent tests. First preserve the no-replay invariant for ambiguous model/provider/tool entry; then add fencing/effect journal and candidate failover only after current-main integration points are reconciled. No stale branch merge.
+- `main` branch protection was rechecked and remains disabled (`protected=false`). No branch-protection mutation was attempted.

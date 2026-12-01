@@ -53,11 +53,13 @@ class TIAAgentTaskWorker:
 
     async def run_once(
         self, *, limit: int = 1, now: datetime | None = None,
-        retry_delay_seconds: int = 5,
+        retry_delay_seconds: int = 5, worker_id: str | None = None,
     ) -> AgentTaskWorkerRun:
         if isinstance(retry_delay_seconds, bool) or not isinstance(retry_delay_seconds, int) or retry_delay_seconds < 0:
             raise ValueError("retry_delay_seconds must be a non-negative integer")
-        leases = self.store.claim(limit=limit, now=now or self.clock())
+        if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
+            raise ValueError("worker_id must be non-empty text when supplied")
+        leases = self.store.claim(limit=limit, now=now or self.clock(), worker_id=worker_id)
         succeeded = completed_other = retried = dead_lettered = lease_lost = needs_review = 0
         for lease in leases:
             try:
@@ -145,6 +147,7 @@ class TIAAgentTaskWorker:
         execution = asyncio.create_task(self.execution_service.execute(
             lease.task, authorizer=self.authorizer, executor=self.executor,
             fencing_generation=lease.fencing_generation, lease_validator=self.store,
+            worker_id=lease.worker_id, attempt_id=lease.attempt_id,
         ))
         pulse = asyncio.create_task(heartbeat())
         try:

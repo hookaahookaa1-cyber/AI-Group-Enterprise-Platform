@@ -278,3 +278,11 @@
 - `bf00812fed7a` feat(migrations): add checksummed conditional schema steps
 
 <!-- activity-event:push:bf00812fed7a6543d67ee4039a13aa46941848b3 -->
+
+## 2026-12-01T21:04:56.896Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c089db828066` test(migrations): cover conditional steps and preconditions
+
+<!-- activity-event:push:c089db8280667a5fd05bf2bc0d34071c8c6dc8e5 -->

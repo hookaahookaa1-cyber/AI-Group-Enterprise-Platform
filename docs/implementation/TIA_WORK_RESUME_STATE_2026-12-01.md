@@ -235,3 +235,20 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - The original PR #584 branch was closed as superseded by #585 after its equivalent patch was reapplied on a fresh current-main branch.
 - PR #414 remains Draft and stale; its remaining task-store/fencing/effect-journal/worker integration must be ported incrementally onto current main, preserving #583 policy contracts and the current TIA runtime. Never merge its old branch wholesale.
 - The next Group-engine slice under #521 should address repository concurrency/idempotency and migration lifecycle contracts without selecting production infrastructure. Production identity, immutable external audit anchoring and persistence remain under #455/#521. No paid services, live credentials or production activation.
+
+
+## PR #586 — ambiguous task outcome no-replay hardening merged (2026-12-01)
+
+- PR [#586](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/586) merged at `5f7960d6d723cd37a834afdc8ea115f38a2b3105`; final reviewed head `051aaf4f89443b3f6016fa750bcd71d2994cd362`.
+- `SQLiteAgentTaskStore.claim()` now moves expired IN_PROGRESS leases to `NEEDS_REVIEW` with `LEASE_EXPIRED_OUTCOME_UNKNOWN`; it never returns them to PENDING automatically.
+- Added fenced `require_review()` transition. Worker timeout, generic execution exception and lease-loss outcomes are quarantined for review; the worker does not automatically retry after executor entry. Authorization denial remains terminal/dead-lettered.
+- Regression tests prove expired leases cannot be reclaimed and timeout execution is not invoked a second time. TIA Agent Runtime [46599587841](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599587841) passed; Enterprise Batch [46599587806](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599587806) passed.
+- This is conservative no-replay hardening only. It does not implement operator reconciliation, automatic failover, task worker identity, monotonic fencing generations, tool-effect journal, or production persistence. SQLite remains reference-only.
+- PR #414 remains Draft/open for the remaining worker identity, fencing, effect journal and runtime integration. Progress comment: [7304257621](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/414#issuecomment-7304257621).
+
+## Current continuation priority
+
+1. Preserve the #586 no-replay invariant as the baseline. Any future retry/failover must prove no prior external effect or use an independently verified idempotency/effect-journal contract; ambiguous outcomes stay in NEEDS_REVIEW.
+2. Port monotonic fencing and attempt identity from #414 in a separate fresh-main increment, including stale-owner rejection under concurrent SQLite connections and restart tests.
+3. Only then consider worker-bound Foundation identity and candidate failover. Candidate eligibility remains distinct from Foundation authorization.
+4. Keep production persistence/identity/audit anchoring gated by #455/#521 and keep all provider/model execution LOCAL/FREE-only.

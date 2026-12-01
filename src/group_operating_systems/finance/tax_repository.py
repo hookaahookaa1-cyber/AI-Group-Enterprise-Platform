@@ -74,8 +74,8 @@ _TAX_EVIDENCE_SCHEMA_MIGRATIONS = (
                 WHEN json_extract(record_json, '$.tax_period') IS NOT tax_period THEN 1
                 WHEN json_extract(record_json, '$.version') IS NOT version THEN 1
                 WHEN version < 1 THEN 1
-                WHEN status NOT IN ('draft', 'reviewed', 'active', 'superseded') THEN 1
-                WHEN json_extract(record_json, '$.status') IS NOT status THEN 1
+                WHEN json_type(record_json, '$.status') IS NOT 'text' THEN 1
+                WHEN json_extract(record_json, '$.status') NOT IN ('draft', 'reviewed', 'active', 'superseded') THEN 1
                 WHEN EXISTS (
                     SELECT 1
                     FROM json_each(record_json, '$.parameters') AS parameter

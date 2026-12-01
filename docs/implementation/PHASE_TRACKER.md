@@ -2334,3 +2334,13 @@ Next: inspect Group Task Handoff repository and its application-service transact
 - The current Group Task persistence adoption slice is complete across task records, execution contracts, outputs, review workflows and handoffs. This does not close #521 or approve production persistence.
 
 Next: inventory other Group Operating Systems persistence adapters and select the next component-by-component migration target.
+
+## Group Meeting schema adoption — PR #623 (2026-12-01)
+
+- Merged to main at 0874ba09a1fe5f1d4d1b0b306f6c425fd3e28d5a.
+- Focused Group Task/Meeting regression workflow 46748119241 passed on reviewed PR head 5ec952205d65ca9963ff8ac3be4cfb23445656d5: 218 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46748118744 passed on the same head; D01-D09 acceptance succeeded.
+- group_meeting_records now uses a checksum-bound v1 baseline verifying exact columns and relational/JSON identity. Matching legacy records are adopted without rewriting; mismatch and drift fail closed.
+- The cross-module integration test now constructs the repository before Unit-of-Work writes. Meeting lifecycle/history behavior remains unchanged; SQLite remains reference-only.
+
+Next: inspect Operational Reports repository and its builder/lifecycle integration before selecting its migration plan.

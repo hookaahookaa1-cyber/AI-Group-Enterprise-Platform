@@ -254,3 +254,13 @@ PR #634 merged at `3a5daa2760f53f6240bc77c887a37b8a18bc403a`. On reviewed head `
 ## Latest verified implementation checkpoint
 
 PR #634 merged the D09 Competency Taxonomy schema adoption at `3a5daa2760f53f6240bc77c887a37b8a18bc403a`. The checksummed v1 migration preserves append-only taxonomy versions, unique `(taxonomy_id, version)`, AUTOINCREMENT sequence and latest-version blocking semantics. Final Enterprise Batch passed **927 tests, 0 failures, 0 errors, 0 skipped** on reviewed head `8a593a5710e885c88a884af03e84f157a5886bff` (run 46762573141); focused Group Operating Systems Reference Persistence passed 384 tests (run 46762573233). Next: map Foundation registry persistence and trusted-identity transaction boundaries. The activity ledger automatically records repository events and completed acceptance runs.
+
+
+
+## Latest verified Foundation continuation checkpoint — PR #637
+
+PR [#637](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/637) merged the checksummed `external_identity_bindings` schema component at `a2952c62f1dc41a3a7856782a706a13d9c6473d9`. Matching legacy rows are adopted unchanged; schema drift and invalid identity state fail closed. The Foundation repository prepares this schema before caller-owned Unit-of-Work composition; replay and session stores remain separate.
+
+On exact reviewed head `b3e11f1a4ccddbdaf3fc47111076c577a5b38d2c`: Workload Identity Contract Tests passed; focused Foundation trusted identity persistence passed **45 tests**; Final Enterprise Batch passed **927 tests, 0 failures, 0 errors, 0 skipped** (run [46765357582](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46765357582)); Project Activity Ledger passed (run [46765357347](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46765357347)).
+
+Next under #521: inspect `SQLiteIdentitySessionStore` and its additive `csrf_token_digest` migration, schema/index invariants, lifecycle consumers and audit/UoW rollback tests. Keep `workload_credential_replays` separate and preserve its independent consume commit boundary. SQLite remains reference-only; no production database, issuer, credentials, KMS/HSM, external audit anchor or production activation is authorized.

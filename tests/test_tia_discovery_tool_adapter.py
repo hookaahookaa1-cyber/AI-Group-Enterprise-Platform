@@ -375,9 +375,9 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             "request_id": 17,
             "legal_name": None,
             "country": 7,
-            "source_url": False,
+            "source_url": "https://",
             "source_name": [],
-            "discovered_at": None,
+            "discovered_at": "2026-12-01T10:05:00",
             "website_url": 42,
             "roles": ["not-a-counterparty-role"],
         }
@@ -397,6 +397,20 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
                         attempt_id=self.context.attempt_id,
                         fencing_generation=self.context.fencing_generation,
                     ))
+        invalid_url = self._payload()
+        invalid_url["website_url"] = "https://user:secret@example.org/profile"
+        with self.assertRaisesRegex(ValueError, "embedded credentials"):
+            asyncio.run(self.adapter.invoke_fenced(
+                invalid_url,
+                scope=self.context.task.scope,
+                correlation_id=self.context.task.correlation_id,
+                idempotency_key="candidate-url-with-credentials",
+                actor_id=self.context.role.role_id,
+                task_id=self.context.task.task_id,
+                worker_id=self.context.worker_id,
+                attempt_id=self.context.attempt_id,
+                fencing_generation=self.context.fencing_generation,
+            ))
         self.assertEqual(self.candidates.list_for_request(
             self.request.request_id, business_id="BUS-TIA",
         ), ())

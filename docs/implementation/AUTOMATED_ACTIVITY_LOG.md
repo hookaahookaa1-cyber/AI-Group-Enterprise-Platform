@@ -3627,3 +3627,14 @@
 - Merge commit: 9b45498404f03b17638be20d9fccedbfbaac2bcd
 
 <!-- activity-event:pull_request:edited:5596538607:2b93d4129810ed3d9471a8d2448035b7486a58b9 -->
+
+## 2026-12-01T23:27:44.143Z — PR #643 closed: feat(foundation): migrate principal identity schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2b93d4129810ed3d9471a8d2448035b7486a58b9
+- Base: main
+- Merged: true
+- Merge commit: 192e6f8d40858fb061fe4ef1666e21383b6533cd
+
+<!-- activity-event:pull_request:closed:5596538607:2b93d4129810ed3d9471a8d2448035b7486a58b9 -->

@@ -115,3 +115,8 @@ The latest post-merge main CI run passed **600 tests**. These are verified repos
 ADR-003 establishes Google Cloud Run as the initial runtime target for containerized Python services and asynchronous workers, with Cloudflare as an optional edge layer. The AI Group domain/application core, Foundation authorization, workflow contracts and business data models remain provider-neutral; vendor-specific capabilities are isolated behind replaceable adapters. This applies across AI Group businesses, not only TIA.
 
 Cloud Run's native service identity is intended only as bootstrap proof for an internal exchange that issues short-lived, single-use workload credentials; that exchange is not yet implemented or deployed. The decision does not activate billing, cloud resources, production credentials or deployment. See [ADR-003](docs/architecture/ADR-003-CLOUD-RUN-CLOUDFLARE-PORTABILITY.md).
+
+
+## GitHub Reconciliation — 2026-12-01
+
+The current GitHub cleanup and implementation-status reconciliation is recorded in [`docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md`](docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md). The repository remains **free-first**: fake/local adapters by default; no paid provider, paid fallback, subscription, credit purchase or production activation is authorized. Phase 6 and production readiness remain open.

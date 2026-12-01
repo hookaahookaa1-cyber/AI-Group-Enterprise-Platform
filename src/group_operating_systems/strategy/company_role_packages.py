@@ -30,6 +30,8 @@ class RolePackageSpec:
     required_competency_levels: tuple[tuple[str, ProficiencyLevel], ...] = ()
     estimated_effort_hours: float | None = None
     required_concurrent_task_slots: int | None = None
+    required_qualification_refs: tuple[str, ...] = ()
+    required_experience_months: tuple[tuple[str, int], ...] = ()
 
     def __post_init__(self) -> None:
         for field in ("role_title", "function", "purpose"):
@@ -37,7 +39,7 @@ class RolePackageSpec:
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{field} is required")
             object.__setattr__(self, field, value.strip())
-        for field in ("proposed_permission_refs", "required_competencies", "proposed_tool_refs"):
+        for field in ("proposed_permission_refs", "required_competencies", "proposed_tool_refs", "required_qualification_refs"):
             values = getattr(self, field)
             if not isinstance(values, tuple) or any(not isinstance(v, str) or not v.strip() for v in values):
                 raise ValueError(f"{field} must be a tuple of non-empty strings")
@@ -65,6 +67,21 @@ class RolePackageSpec:
         if {key for key, _ in normalized_levels} != set(self.required_competencies):
             raise ValueError("Every required competency must have exactly one demonstrated minimum proficiency")
         object.__setattr__(self, "required_competency_levels", tuple(normalized_levels))
+        if not isinstance(self.required_experience_months, tuple):
+            raise TypeError("required_experience_months must be a tuple of (domain_id, minimum_months) pairs")
+        normalized_experience = []
+        for item in self.required_experience_months:
+            if not isinstance(item, tuple) or len(item) != 2:
+                raise ValueError("Each experience requirement must be a (domain_id, minimum_months) pair")
+            domain_id, months = item
+            if not isinstance(domain_id, str) or not domain_id.strip():
+                raise ValueError("Experience domain IDs must be non-empty exact identifiers")
+            if isinstance(months, bool) or not isinstance(months, int) or months < 1:
+                raise ValueError("Minimum experience months must be a positive integer")
+            normalized_experience.append((domain_id.strip(), months))
+        if len({key for key, _ in normalized_experience}) != len(normalized_experience):
+            raise ValueError("Experience domain requirements must not contain duplicate IDs")
+        object.__setattr__(self, "required_experience_months", tuple(normalized_experience))
         if self.estimated_effort_hours is not None:
             if (
                 isinstance(self.estimated_effort_hours, bool)
@@ -211,6 +228,8 @@ class SQLiteCompanyRolePackageRepository:
             "required_competencies": tuple(p["required_competencies"]),
             "proposed_tool_refs": tuple(p["proposed_tool_refs"]),
             "required_competency_levels": tuple((item[0], ProficiencyLevel(item[1])) for item in p["required_competency_levels"]),
+            "required_qualification_refs": tuple(p.get("required_qualification_refs", ())),
+            "required_experience_months": tuple((item[0], item[1]) for item in p.get("required_experience_months", ())),
         }) for p in data["packages"])
         return CompanyRolePackageSet(**data)
 

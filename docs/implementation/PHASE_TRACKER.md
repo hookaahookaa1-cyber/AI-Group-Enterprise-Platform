@@ -2300,3 +2300,14 @@ Final Enterprise Batch after PR #614 passed **884 tests, 0 failures, 0 errors, 0
 - This is a reference SQLite migration increment only; it does not close #521 or approve production persistence.
 
 Next: inspect the remaining Group Task persistence adapters individually (outputs, review workflow, handoffs) and map their consumer and Unit-of-Work boundaries before choosing the next migration.
+
+## Group Task Output schema adoption — PR #620 (2026-12-01)
+
+- Merged to main at 1e66cd2ec29e1db1b44345710cd69132278680d2.
+- Focused Group Task regression workflow 46746481013 passed on reviewed PR head 53f9db55c845f211c68a9f467d956a539133b70b: 178 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46746481234 passed on the same reviewed head; D01-D09 acceptance succeeded.
+- group_task_outputs now has a checksum-bound v1 baseline with exact column, primary-key and idempotency uniqueness verification plus relational/JSON identity checks.
+- Matching legacy data is adopted without rewriting. Mismatched schema, missing uniqueness, malformed/inconsistent JSON and schema drift fail closed. Caller-owned transactions remain read-only.
+- SQLite remains a reference adapter; no production persistence gate is closed.
+
+Next: inspect Task Review Workflow repository and its nested transaction/recovery semantics as a separate migration component.

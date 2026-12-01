@@ -2248,3 +2248,14 @@
 - `bd9baab928fb` ci(finance): run double-entry ledger migration tests
 
 <!-- activity-event:push:bd9baab928fb42559f19f5f7398d27ea2b084abc -->
+
+## 2026-12-01T22:35:42.799Z — PR #632 opened: feat(finance): migrate double-entry ledger schemas
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 69aee15f47628f1051cd10a541ad63f63bb82908
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5595849359:69aee15f47628f1051cd10a541ad63f63bb82908 -->

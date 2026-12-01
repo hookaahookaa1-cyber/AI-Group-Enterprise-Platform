@@ -2633,3 +2633,14 @@
 - `e249e6d6e079` test(foundation): port identity binding migration tests onto current main
 
 <!-- activity-event:push:e249e6d6e079c83fed3bbd0b9dd347821c406d4b -->
+
+## 2026-12-01T22:55:46.431Z — PR #636 opened: feat(foundation): migrate external identity binding schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e249e6d6e079c83fed3bbd0b9dd347821c406d4b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5596137377:e249e6d6e079c83fed3bbd0b9dd347821c406d4b -->

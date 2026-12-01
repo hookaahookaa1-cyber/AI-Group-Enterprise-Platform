@@ -196,7 +196,8 @@ class SQLiteAgentTaskStore:
 
     def __init__(
         self, connection: sqlite3.Connection, *, lease_seconds: int = 60,
-        max_attempts: int = 3,
+        max_attempts: int = 3, workforce_candidate_resolver=None,
+        require_governed_candidate_resolution: bool = False,
     ) -> None:
         if connection is None:
             raise ValueError("a SQLite connection is required")
@@ -206,6 +207,16 @@ class SQLiteAgentTaskStore:
             raise ValueError("max_attempts must be between 1 and 10")
         self.db = connection
         self.db.row_factory = sqlite3.Row
+        if not isinstance(require_governed_candidate_resolution, bool):
+            raise TypeError("require_governed_candidate_resolution must be boolean")
+        self.workforce_candidate_resolver = workforce_candidate_resolver
+        self.require_governed_candidate_resolution = require_governed_candidate_resolution
+        if workforce_candidate_resolver is not None:
+            profile_repository = getattr(workforce_candidate_resolver, "profile_repository", None)
+            if profile_repository is None or getattr(profile_repository, "connection", None) is not connection:
+                raise ValueError("workforce candidate resolver must share the task store SQLite connection")
+        if require_governed_candidate_resolution and workforce_candidate_resolver is None:
+            raise ValueError("governed candidate resolution requires an authoritative workforce resolver")
         self.lease_seconds = lease_seconds
         self.max_attempts = max_attempts
         self.db.execute("""
@@ -270,6 +281,14 @@ class SQLiteAgentTaskStore:
             BEGIN SELECT RAISE(ABORT, 'task attempt history is append-only'); END
         """)
         self.db.commit()
+
+    def _release_worker_capacity(self, task_id: str, *, occurred_at: datetime) -> None:
+        resolver = self.workforce_candidate_resolver
+        if resolver is None:
+            return
+        resolver.profile_repository.release_task_slot(
+            task_id, updated_at=_timestamp(occurred_at),
+        )
 
     def _append_attempt_event(
         self, task_id: str, event_type: str, *, occurred_at: datetime,
@@ -388,6 +407,7 @@ class SQLiteAgentTaskStore:
                      instant_text, row["task_id"], StoredTaskState.IN_PROGRESS.value,
                      instant_text),
                 )
+                self._release_worker_capacity(row["task_id"], occurred_at=instant)
                 self._append_attempt_event(row["task_id"], "lease_expired_outcome_unknown",
                                            occurred_at=instant, error_code="LEASE_EXPIRED_OUTCOME_UNKNOWN")
             rows = self.db.execute(
@@ -413,11 +433,52 @@ class SQLiteAgentTaskStore:
                     if worker_id is not None:
                         continue
                 else:
-                    # Until governed failover is implemented, only the immutable
-                    # primary worker can claim a policy-bound task. Retries stay pinned.
+                    # Alternate-worker claims remain disabled. Resolve the primary
+                    # against Foundation and reserve its capacity in this same
+                    # BEGIN IMMEDIATE transaction before committing the task claim.
                     if worker_id != policy.primary_worker_id:
                         continue
                     if row["selected_worker_id"] not in (None, worker_id):
+                        continue
+                    resolver = self.workforce_candidate_resolver
+                    if self.require_governed_candidate_resolution and resolver is None:
+                        raise AgentTaskStoreError("governed task claim requires authoritative workforce resolution")
+                    if resolver is not None:
+                        resolution = resolver.resolve(task, policy=policy)
+                        primary = next(
+                            (item for item in resolution.eligible_candidates
+                             if item.worker_id == policy.primary_worker_id),
+                            None,
+                        )
+                        if primary is None:
+                            continue
+                        reserved = resolver.profile_repository.reserve_task_slot(
+                            employee_id=policy.primary_worker_id,
+                            task_id=task.task_id,
+                            scope=task.scope,
+                            updated_at=instant_text,
+                        )
+                        if not reserved:
+                            continue
+                    prior_primary_attempts = self.db.execute(
+                        """SELECT COUNT(DISTINCT attempt_id)
+                        FROM tia_agent_task_attempt_events
+                        WHERE task_id=? AND worker_id=? AND event_type='claimed'""",
+                        (task.task_id, policy.primary_worker_id),
+                    ).fetchone()[0]
+                    if prior_primary_attempts >= 1 + policy.max_same_worker_retries:
+                        self.db.execute(
+                            """UPDATE tia_agent_tasks SET state=?,last_error=?,updated_at=?
+                            WHERE task_id=? AND state=?""",
+                            (StoredTaskState.DEAD_LETTER.value,
+                             "PRIMARY_WORKER_RETRY_BUDGET_EXHAUSTED", instant_text,
+                             task.task_id, StoredTaskState.PENDING.value),
+                        )
+                        self._append_attempt_event(
+                            task.task_id, "dead_lettered", occurred_at=instant,
+                            error_code="PRIMARY_WORKER_RETRY_BUDGET_EXHAUSTED",
+                        )
+                        self._release_worker_capacity(task.task_id, occurred_at=instant)
                         continue
                 token = uuid4().hex
                 attempt_id = uuid4().hex
@@ -503,6 +564,7 @@ class SQLiteAgentTaskStore:
             self.db.rollback()
             raise AgentTaskLeaseError("task lease changed before completion was committed")
         self._append_attempt_event(task_id, "completed", occurred_at=instant)
+        self._release_worker_capacity(task_id, occurred_at=instant)
         self.db.commit()
         saved = self.db.execute("SELECT state FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()
         if saved is None or saved["state"] != result.status.value.upper():
@@ -545,6 +607,7 @@ class SQLiteAgentTaskStore:
             task_id, "retry_scheduled" if next_state == StoredTaskState.PENDING else "dead_lettered",
             occurred_at=instant, error_code=error_code,
         )
+        self._release_worker_capacity(task_id, occurred_at=instant)
         self.db.commit()
         return next_state
 
@@ -568,6 +631,7 @@ class SQLiteAgentTaskStore:
             self.db.rollback()
             raise AgentTaskLeaseError("task lease is not owned by this worker or has expired")
         self._append_attempt_event(task_id, "needs_review", occurred_at=instant, error_code=error_code)
+        self._release_worker_capacity(task_id, occurred_at=instant)
         self.db.commit()
 
     def fail_permanently(
@@ -590,6 +654,7 @@ class SQLiteAgentTaskStore:
             self.db.rollback()
             raise AgentTaskLeaseError("task lease is not owned by this worker or has expired")
         self._append_attempt_event(task_id, "dead_lettered", occurred_at=instant, error_code=error_code)
+        self._release_worker_capacity(task_id, occurred_at=instant)
         self.db.commit()
 
     def is_lease_current(

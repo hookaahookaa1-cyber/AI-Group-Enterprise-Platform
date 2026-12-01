@@ -121,6 +121,15 @@ class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
                 actor_id="EMP-REQUESTER",
             )
 
+    def test_d09_assignment_without_owner_approved_permission_is_denied(self):
+        self._approve_owner_decision()
+        self.foundation_repo.role_permissions.clear()
+        with self.assertRaises(CompanyFactoryWorkforcePreparationError):
+            self.preparation_service.prepare(
+                preparation_id="CWFP-NO-PERMISSION", owner_decision_id=self.decision.decision_id,
+                actor_id="EMP-006",
+            )
+
     def test_superseded_readiness_blocks_preparation(self):
         self._approve_owner_decision()
         latest = self.readiness.get_latest_for_operating_plan("COP-1")

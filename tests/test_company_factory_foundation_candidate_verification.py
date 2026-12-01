@@ -8,6 +8,11 @@ from group_foundation.repository import InMemoryRegistryRepository
 from group_operating_systems.workforce.foundation_candidate_verification import (
     FoundationCandidateVerificationAdapter, SeparationOfDutiesResult,
 )
+from group_foundation.workforce_separation_of_duties import (
+    FoundationSeparationOfDutiesEvaluator,
+    SOD_EVIDENCE_MEDIA_TYPE,
+    SeparationOfDutiesPolicy,
+)
 from group_operating_systems.workforce.fit_assessment import WorkforceFitAssessmentError
 
 
@@ -52,7 +57,7 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
         self.repository.add_evidence_record(EvidenceRecord(
             evidence_id="EV-SOD", evidence_ref="evidence://employee/sod-review",
             resource_type="employee", resource_id="EMP-1",
-            filename="sod-review.pdf", declared_media_type="application/pdf",
+            filename="sod-assessment.json", declared_media_type=SOD_EVIDENCE_MEDIA_TYPE,
             size_bytes=12, sha256="b" * 64, storage_key="evidence/ev-sod",
             uploaded_by="EMP-1", status=EvidenceStatus.INTEGRITY_VERIFIED,
             created_at="2026-12-01T00:02:00+00:00",
@@ -130,6 +135,43 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
             FoundationCandidateVerificationAdapter(
                 repository=self.repository, separation_of_duties_verifier=None,
             )
+
+    def test_foundation_canonical_evaluator_is_consumed_by_candidate_adapter(self):
+        self.repository.add_evidence_record(EvidenceRecord(
+            evidence_id="EV-POLICY", evidence_ref="evidence://group/sod-policy",
+            resource_type="group", resource_id="GROUP-1",
+            filename="sod-policy.pdf", declared_media_type="application/pdf",
+            size_bytes=20, sha256="c" * 64, storage_key="evidence/ev-policy",
+            uploaded_by="EMP-1", status=EvidenceStatus.INTEGRITY_VERIFIED,
+            created_at="2026-12-01T00:04:00+00:00",
+            verified_at="2026-12-01T00:05:00+00:00",
+        ))
+        self.repository.add_role(JobRole("ROLE-2", "Payment Approver", None))
+        self.repository.add_assignment(Assignment(
+            "ASSIGN-2", "EMP-1", "ROLE-2", SCOPE, AssignmentStatus.ASSIGNED,
+        ))
+        evaluator = FoundationSeparationOfDutiesEvaluator(
+            repository=self.repository,
+            policy=SeparationOfDutiesPolicy(
+                policy_id="SOD-1", version="1", group_id="GROUP-1",
+                incompatible_role_pairs=(("ROLE-1", "ROLE-2"),),
+                approved_by="OWNER",
+                approved_at="2026-12-01T00:04:00+00:00",
+                approval_evidence_ref="evidence://group/sod-policy",
+            ),
+        )
+        adapter = FoundationCandidateVerificationAdapter(
+            repository=self.repository, separation_of_duties_verifier=evaluator,
+        )
+        result = adapter.verify(
+            employee_id="EMP-1", role_title="Market Analyst",
+            scope=SCOPE, evidence_ref=EVIDENCE_REF,
+        )
+        self.assertFalse(result.separation_of_duties_clear)
+        self.assertEqual(
+            result.separation_of_duties_evidence_ref,
+            "evidence://employee/sod-review",
+        )
 
     def test_conflicted_separation_of_duties_is_reported_not_overridden(self):
         self.sod.clear = False

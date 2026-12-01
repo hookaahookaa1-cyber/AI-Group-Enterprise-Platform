@@ -12,6 +12,7 @@ from ai_group_platform.schema_migrations import (
 from group_foundation.models import Scope
 from group_operating_systems.tasks.outputs import (
     SQLiteTaskOutputRepository,
+    TaskOutputNotFound,
     TaskOutputRecord,
     TaskOutputStatus,
 )
@@ -203,7 +204,7 @@ class SQLiteTaskOutputRepositoryMigrationTests(unittest.TestCase):
         self.assertTrue(self.connection.in_transaction)
         self.assertEqual(verified.get(record.task_id), record)
         self.connection.rollback()
-        with self.assertRaises(Exception):
+        with self.assertRaises(TaskOutputNotFound):
             repository.get(record.task_id)
 
     def test_first_time_adoption_is_rejected_inside_caller_transaction_without_mutation(self):

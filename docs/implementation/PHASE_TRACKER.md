@@ -1993,3 +1993,10 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 - Added a Foundation-backed model usage actor resolver that authenticates the exact virtual-agent role and Group/Company/Business scope, returns the authenticated employee ID and revokes its temporary session.
 - Runtime composition exposes the dedicated model-usage audit relay for routed LOCAL/FREE execution. It does not request credentials or start background processing during composition.
 - Caller-owned relay scheduling and monitoring remain open, as do production identity/persistence/audit-anchor controls (#455/#521). No paid or production activation.
+
+## TIA provider pre-invocation audit adversarial acceptance — PR #579 merged (2026-12-01)
+
+- PR [#579](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/579) merged at `983f1439f2f1cad2e5859e89e1e2d83ed9db5ca2`; Issue [#444](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/444) closed as completed.
+- Async Provider Usage [46596037759](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037759) passed (19 tests); Governed Provider Integration [46596037887](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037887) passed (63 tests); Reconciliation [46596037752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037752) passed; Agent Runtime [46596038725](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596038725) passed (79 tests); Enterprise Batch [46596037761](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037761) passed (842 tests).
+- Added exact immutable identity mutation, reservation/outbox atomic rollback, concurrent release single-winner and post-entry cancellation/no-replay tests. Pre-entry audit failure/cancellation and outbox retry behavior remain covered.
+- SQLite is reference-only. No live provider, paid usage, credentials, production activation or permission widening.

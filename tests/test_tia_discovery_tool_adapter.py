@@ -82,6 +82,7 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
                 epa_dha_min_pct=Decimal("25"),
             ),
             target_countries=("Peru",),
+            annual_quantity_tonnes=Decimal("30000"),
             created_by="EMP-OWNER",
             created_at="2026-12-01T10:00:00Z",
         )

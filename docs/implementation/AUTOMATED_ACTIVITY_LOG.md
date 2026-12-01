@@ -3586,3 +3586,11 @@
 - `8cf532d7852a` feat(foundation): port principal identity migration onto current main
 
 <!-- activity-event:push:8cf532d7852ab7e4eb0f8ac13fd75eb7ab7e4d20 -->
+
+## 2026-12-01T23:26:44.075Z — Push to refs/heads/feat/foundation-principal-identity-migration-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2b93d4129810` test(foundation): add principal identity migration tests
+
+<!-- activity-event:push:2b93d4129810ed3d9471a8d2448035b7486a58b9 -->

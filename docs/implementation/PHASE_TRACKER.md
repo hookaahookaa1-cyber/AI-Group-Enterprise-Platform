@@ -1965,3 +1965,12 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 - Focused TIA Agent Runtime run [46592250016](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250016) passed.
 - Final Enterprise Batch run [46592250015](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250015) passed.
 - #417 remains open for transactional model-usage Foundation audit/outbox, deterministic tokenizer contract (only if trustworthy), further crash/restart acceptance and #455/#521 production controls. No paid or production activation.
+
+
+## TIA model-usage Foundation outbox — contract refinement (2026-12-01)
+
+- Fresh-main inspection confirms the current SQLite model-usage records do not yet persist actor-role ID, selected model target ID or adapter contract version. These identities are available at routed execution time and must be passed explicitly.
+- The next implementation must add those immutable identities and insert a deterministic payload-free model-usage outbox row atomically with each lifecycle state/event.
+- Delivery must use a separate tia.model_usage.* Foundation action/resource namespace and idempotent append-or-confirm semantics. It must not reuse provider-settlement records or include token, cost, currency, receipt-authenticity or financial-settlement claims.
+- Required adversarial tests: transaction rollback, duplicate delivery, Foundation append failure, acknowledgement failure, restart/replay, exact-scope mismatch and payload-free contract.
+- #417 remains open. SQLite is reference-only; paid targets and production activation remain disabled.

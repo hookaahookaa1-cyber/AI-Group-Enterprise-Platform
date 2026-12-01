@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #603 at `3c1da414bd2c427c8c8dc12233dbde071b53c0ee`; current `main` was verified identical to this merge commit.
+- Last verified implementation merge: PR #604 at `4713a23588134fb0a121f039503a28f2cb580396`; current `main` was verified identical to this merge commit.
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -487,3 +487,18 @@ Inspect and test the actual TIA runtime composition boundary: prove that `build_
 ## Next execution step
 
 Review the destination adapter's validation and type boundary against the ToolSpec contract: strict scalar/string/URL/date handling, role enum validation, country/name normalization, and exact Business-scoped request binding. Add negative tests for malformed payload values and cross-scope request identifiers. Do not add URL fetching or claim source authenticity; this adapter only stores caller-supplied source references and remains local/reference-only.
+
+
+## PR #604 — Discovery Candidate payload validation hardening merged (2026-12-01)
+
+- PR [#604](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/604) merged at `4713a23588134fb0a121f039503a28f2cb580396`.
+- Adapter now rejects missing/incorrect scalar types before domain object construction: required request/name/country/source/timestamp fields must be non-empty strings; optional website URL must be null or a non-empty string.
+- Roles must be a non-empty list/tuple of non-empty strings and map to supported `CounterpartyRole` values. Invalid values fail with explicit ValueError.
+- Source and optional website references must parse as HTTP(S), have a hostname, contain no whitespace or embedded credentials. No URL is fetched and no DNS/network check is performed by this local persistence adapter.
+- `discovered_at` must parse as ISO-8601 and include an explicit UTC offset. Tests cover malformed scalar types, unsupported roles, malformed/credential-bearing URLs, naive timestamps and wrong Business scope.
+- Final-head focused Discovery/Website workflow [46707931526](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46707931526) passed 41 tests. Enterprise Batch [46707931459](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46707931459) passed.
+- These checks validate input shape and reference syntax only; they do not prove source authenticity, company identity, website ownership or factual correctness. Adapter remains explicit-injection SQLite reference code, with no production activation or external calls.
+
+## Next execution step
+
+Add explicit cross-Business request-ID isolation coverage at the repository lookup boundary (a request ID existing only under another Business must not be retrieved or written under the current task scope). Then inspect whether task actor identity should be cryptographically or Foundation-bound at the adapter entry; do not add a local untrusted actor assertion as a substitute for the already-required broker/worker identity controls.

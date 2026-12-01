@@ -67,7 +67,7 @@ The Phase 6 acceptance checklist and current evidence/gaps are tracked in [PHASE
 - Live FX, freight, insurance, tax/duty and customs data sources.
 - Email/Telegram/WhatsApp transport, RFQ dispatch and external message/offer ingestion.
 - Operational acceptance with real, authorized business data and end-to-end evidence.
-- Provider quota/spend guard exists as a local reference component; it is not yet wired to live provider adapters or Foundation Owner approval verification.
+- Tool-provider quota/spend guard exists as a local reference component; it is not yet wired to live provider adapters or Foundation Owner approval verification. Separately, TIA model routing now enforces Business-scoped LOCAL/FREE invocation-count quota through PRs #573/#574; token metering and Foundation model-usage audit/outbox integration remain open.
 
 No production deployment, live commercial discovery, outbound message, binding commercial commitment, paid service activation or external provider billing is claimed or authorized by the reference implementation.
 
@@ -120,3 +120,8 @@ Cloud Run's native service identity is intended only as bootstrap proof for an i
 ## GitHub Reconciliation — 2026-12-01
 
 The latest GitHub cleanup and implementation checkpoint is recorded in [TIA_WORK_RESUME_STATE_2026-12-01.md](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md), with historical detail in [GITHUB_RECONCILIATION_2026-12-01.md](docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md). The current baseline includes merged PRs #569/#570/#573/#574. The remaining PRs are #414 and #169 (both Draft); open blockers include #417, #444, #455, #510, #521, #518 and deferred #507. Free-first remains mandatory; no paid provider, paid fallback, subscription, credits, live credentials or production activation is authorized. Phase 6 and production readiness remain open.
+
+
+## TIA model usage governance follow-up — 2026-12-01
+
+PRs #573/#574 merged the Business-scoped LOCAL/FREE model invocation quota and routed-runtime enforcement. PR #576 adds focused database-failure-window tests and remains pending CI/review. The canonical continuation record is [TIA_WORK_RESUME_STATE_2026-12-01.md](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md). Token metering is deferred pending a trusted deterministic tokenizer; Foundation audit/outbox integration and production persistence remain gated. No paid model target or production activation is enabled.

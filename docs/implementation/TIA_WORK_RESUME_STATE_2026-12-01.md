@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified main HEAD: `df4fbb463c060fa3446ff5396d679558681f58db`
+- Last verified main HEAD before this follow-up: `e36d691410af363fb832a0d9bdd10ee8c902032b` (docs-only PR #575; always refresh `main` before resuming).
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -41,7 +41,7 @@ Wired the guard into `RoutedLLMRoleExecutor` and made Foundation-backed runtime 
 - [#169](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/169) — AIMO architecture proposal; Draft. Do not merge absent explicit Owner architecture decision.
 
 ## Open issues and blockers
-- [#417](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417) P0 — model routing usage governance. Registry/routing/ledger exist; Business-scoped quota reservation and safe local/free usage accounting remain missing.
+- [#417](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417) P0 — model routing usage governance. Registry/routing/ledger plus Business-scoped LOCAL/FREE invocation quota and routed-runtime enforcement are merged (#573/#574); token semantics, Foundation audit/outbox, production controls and further failure-window acceptance remain.
 - [#444](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/444) P1 — core fix merged; remaining wrong-scope/provider/reservation adversarial tests, concurrency/crash-window tests and after-entry cancellation retention/no-replay confirmation.
 - [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455) P0 — production approval, persistence, identity and audit controls.
 - [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521) P0 — shared persistence, audit and workload identity engine.
@@ -60,8 +60,8 @@ Current main contains:
 - `ModelUsageReceipt` remains diagnostic, not an authenticity attestation.
 
 Still required:
-1. Define token-budget semantics only with a trusted, deterministic tokenizer/meter; do not infer financial cost from token counts.
-2. Integrate model-usage lifecycle events with Foundation audit/outbox and production persistence under #455/#521.
+1. Token budgets remain deferred until a trusted deterministic tokenizer/meter is selected and verified; do not infer tokens or financial cost from character counts or adapter diagnostics.
+2. Design and integrate model-usage lifecycle events with Foundation audit/outbox using an atomic, durable outbox contract; do not directly emit non-atomic audit calls.
 3. Add adversarial tests for audit/database failures, crash windows, wrong-scope identity, and after-entry cancellation; preserve quota reservation on every ambiguous outcome.
 4. Keep all PAID targets rejected. No paid settlement path is authorized; provider receipt authenticity and Foundation approval remain gated by #455.
 5. Run all focused model tests and required enterprise workflows from current main for every material follow-up.
@@ -83,4 +83,21 @@ Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settl
 5. Record exact commit/PR IDs and CI outcomes; distinguish passed, failed, pending and not run.
 6. Continue routine repo work autonomously within the free-first and no-production guardrails.
 
-Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PRs #573 and #574).
+Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PR #575; PR #576 follow-up is pending review/CI).
+
+
+## Follow-up failure-window tests — PR #576 (pending)
+
+- Fresh branch `test/tia-model-usage-failure-windows` was created from verified main `e36d691410af363fb832a0d9bdd10ee8c902032b`.
+- Added focused routed-runtime tests for (a) model invocation-ledger start failure after quota reservation but before adapter entry, proving exact pre-entry release and zero adapter calls; and (b) model usage event-write failure after adapter completion, proving the reservation remains quota-consuming and the same task/idempotency attempt cannot invoke the adapter again.
+- No GitHub Actions workflow run or commit status was returned for the current PR #576 head at checkpoint authoring; validation is unverified and no pass is claimed.
+- This is test-only hardening. No tokenizer, Foundation model-usage outbox, paid target, provider credential, or production activation was introduced.
+
+
+## Foundation model-usage outbox design finding — 2026-12-01
+
+- Existing `ReconciliationOutboxRelay.relay_provider_usage_pending` is a provider-tool billing/settlement contract requiring service/tool identity, provider receipt reference, actual units, actual cost and currency. These values are not available for invocation-count-only model usage and must not be invented.
+- Directly calling `FoundationRegistryToolAuditSink` after a model-usage SQLite commit would leave a crash window in which local state commits but Foundation audit is lost.
+- Model usage therefore needs a distinct transactional, payload-free outbox and relay with deterministic event IDs and exact Group/Company/Business, actor/role, task/correlation, provider/model/contract/target, attempt/reservation, idempotency, lifecycle outcome and timestamp. It must not carry token, price or financial-settlement claims.
+- Reuse only the existing idempotent append-or-confirm relay pattern, not the provider financial event schema. A separate Foundation action/resource namespace (for example `tia.model_usage.*`) is required.
+- This boundary review was recorded on Issue #417 (comment ID `7303133184`). Implementation remains open under #417/#455/#521.

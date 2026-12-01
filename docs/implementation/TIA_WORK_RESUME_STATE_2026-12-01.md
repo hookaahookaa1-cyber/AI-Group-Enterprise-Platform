@@ -543,3 +543,37 @@ Perform a final adapter contract review against the task and Discovery Candidate
 
 Review the remaining stale Draft PR [#414](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/414) against current main and port only missing, independently safe behavior. Its branch is 78 commits ahead and 312 behind/diverged; never merge it wholesale. The next candidate slice is a bounded, opt-in alternate-worker initial claim path using the already-merged authoritative workforce resolver, exact worker-specific Foundation authentication, atomic capacity reservation and append-only attempt history. Permit alternate selection only when the primary is deterministically unavailable or at capacity before any attempt has entered execution. Do not fail over after ambiguous model/provider/tool entry; preserve NEEDS_REVIEW/reconciliation and ToolInvocationLedger as the sole effect record. Keep alternate claims disabled by default and do not activate production dispatch.
 
+
+
+## PR #609 — exact worker-attempt fencing (2026-12-01)
+
+- PR #609 merged to main.
+- Added `SQLiteAgentTaskStore.is_attempt_current(task_id, worker_id, attempt_id, fencing_generation)`, requiring the exact active tuple, selected worker, last attempt, generation and unexpired lease.
+- Policy-governed AgentExecutionService validates this tuple before Foundation authorization and again before executor entry.
+- ToolBroker validates the same tuple before invocation; `SQLiteTIAToolInvocationLedger.claim_fenced` rechecks it within the atomic invocation-claim transaction.
+- The local Discovery Candidate destination rechecks the exact attempt inside its write transaction.
+- Alternate workers were not enabled in this PR; policy-bound execution remained primary-only.
+
+## PR #610 — bounded initial alternate-worker claims (2026-12-01)
+
+- PR #610 merged to main.
+- Added explicit store/runtime opt-in `allow_initial_alternate_claims`; default is false and runtime opt-in requires authoritative Foundation + capability-profile resolution.
+- An approved alternate can claim only before any attempt has entered execution, and only when the primary Foundation identity is missing/inactive or primary capacity is unavailable.
+- Foundation role-assignment, capability, scope, identity-ambiguity or other governance denials never fall through to an alternate.
+- The selected alternate's capacity reservation and task claim are committed atomically. Append-only attempt history records `alternate_worker_selected`; exact worker/attempt fencing continues through AgentExecutionService, ToolBroker, model usage and Discovery destination.
+- Safe pre-entry retries remain pinned to the initially selected worker. No post-entry failover, timeout replay, expired-lease replay or ambiguous-effect replay was enabled.
+- The stale Draft PR #414 was closed as superseded. Its separate effect journal was not ported because ToolInvocationLedger remains the sole tool-effect record. Its generic post-entry failover classification was not ported because the current runtime lacks trustworthy evidence proving that no model/provider/tool entry occurred.
+
+## PR #611 — shared schema migration contract (2026-12-01)
+
+- PR #611 merged to main.
+- Added provider-neutral `SchemaMigrationRunnerPort`, immutable SQL migration descriptors and result/error types, plus `SQLiteSchemaMigrationRunner` as a reference adapter.
+- Per-component migration history is contiguous from version 1 and records migration name, SHA-256 checksum and UTC applied timestamp. Changed historical migrations and database history ahead of code fail closed.
+- Each batch uses runner-owned `BEGIN IMMEDIATE`; DDL, DML and history commit or roll back together. Caller-owned transactions are rejected without being modified. Transaction-control, PRAGMA, ATTACH/DETACH and VACUUM statements are prohibited in migration bundles.
+- Independent-connection concurrency tests prove exactly one application of the same migration.
+- The Final Enterprise Batch now explicitly includes `tests.test_platform_unit_of_work` and `tests.test_platform_schema_migrations`; final PR head [46720147440](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46720147440) passed **860 tests, 0 failures, 0 errors, 0 skipped**.
+- This is a platform contract/reference adapter only. Existing Foundation, workforce, TIA and departmental repositories still require component-by-component migration-plan adoption. No production database or migration service is selected.
+
+## Next execution step — Owner program #510 / shared engine issue #521
+
+The active priority has moved from TIA feature expansion to completing the shared AI Group engine before TIA production integration. Continue Issue #521 with a provider-neutral optimistic-concurrency and idempotency conformance contract, then migrate existing repositories component-by-component onto the versioned schema migration contract. Reconcile each repository's current expected-version/CAS semantics before changing implementation. Keep production database choice, external audit anchor, KMS/HSM and key custody, retention, deployment, paid services and TIA production activation Owner-gated.

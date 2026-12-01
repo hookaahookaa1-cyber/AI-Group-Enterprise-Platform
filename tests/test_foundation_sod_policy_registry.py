@@ -70,7 +70,9 @@ class SQLiteSeparationOfDutiesPolicyRepositoryTests(unittest.TestCase):
         self.connection.close()
 
     def test_draft_requires_exact_foundation_owner_approval_before_activation(self):
-        draft = self.repository.create_draft(self.policy)
+        draft = self.repository.create_draft(
+            self.policy, foundation_repository=self.foundation, actor_id="EMP-PREPARER",
+        )
         self.assertEqual(draft.status.value, "draft")
         with self.assertRaises(SoDPolicyNotApproved):
             self.repository.get_latest_approved("SOD-POLICY", group_id="GROUP-1")
@@ -89,7 +91,9 @@ class SQLiteSeparationOfDutiesPolicyRepositoryTests(unittest.TestCase):
         self.assertEqual(self.foundation.audit_events[-1].action, "foundation.sod_policy.approve")
 
     def test_unapproved_or_stale_foundation_request_cannot_activate_policy(self):
-        self.repository.create_draft(self.policy)
+        self.repository.create_draft(
+            self.policy, foundation_repository=self.foundation, actor_id="EMP-PREPARER",
+        )
         request = self.foundation.approval_requests["APR-SOD"]
         self.foundation.update_approval_request(replace(
             request, status=ApprovalRequestStatus.SUBMITTED,
@@ -104,23 +108,33 @@ class SQLiteSeparationOfDutiesPolicyRepositoryTests(unittest.TestCase):
         self.assertEqual(self.repository.get("SOD-POLICY", "1.0").status.value, "draft")
 
     def test_newer_draft_blocks_fallback_to_older_approved_policy(self):
-        self.repository.create_draft(self.policy)
+        self.repository.create_draft(
+            self.policy, foundation_repository=self.foundation, actor_id="EMP-PREPARER",
+        )
         self.repository.approve(
             "SOD-POLICY", "1.0", foundation_repository=self.foundation,
             owner_id="OWNER", evidence_integrity_verifier=lambda _evidence_id: True,
         )
         newer = replace(self.policy, version="2.0")
-        self.repository.create_draft(newer)
+        self.repository.create_draft(
+            newer, foundation_repository=self.foundation, actor_id="EMP-PREPARER",
+        )
         with self.assertRaises(SoDPolicyNotApproved):
             self.repository.get_latest_approved("SOD-POLICY", group_id="GROUP-1")
 
     def test_duplicate_policy_version_is_rejected(self):
-        self.repository.create_draft(self.policy)
+        self.repository.create_draft(
+            self.policy, foundation_repository=self.foundation, actor_id="EMP-PREPARER",
+        )
         with self.assertRaises(SoDPolicyConflict):
-            self.repository.create_draft(self.policy)
+            self.repository.create_draft(
+            self.policy, foundation_repository=self.foundation, actor_id="EMP-PREPARER",
+        )
 
     def test_policy_and_foundation_must_share_connection_for_approval(self):
-        self.repository.create_draft(self.policy)
+        self.repository.create_draft(
+            self.policy, foundation_repository=self.foundation, actor_id="EMP-PREPARER",
+        )
         other = sqlite3.connect(":memory:")
         try:
             with self.assertRaises(ValueError):

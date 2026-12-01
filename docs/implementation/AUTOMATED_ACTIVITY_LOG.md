@@ -2891,3 +2891,11 @@
 - First line: ## Foundation identity-binding migration merged — PR #637 (2026-12-02)
 
 <!-- activity-event:comment:7328637905 -->
+
+## 2026-12-01T23:01:02.311Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b0aa00aa986d` docs(tia): record Foundation identity binding migration checkpoint
+
+<!-- activity-event:push:b0aa00aa986d6862cedc398672390b579257fdb1 -->

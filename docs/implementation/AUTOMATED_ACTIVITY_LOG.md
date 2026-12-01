@@ -1897,3 +1897,14 @@
 - `f27f75f350e1` test(finance): model invoice draft lifecycle in migration tests
 
 <!-- activity-event:push:f27f75f350e166e35db42adefbe3b0ac68b70e3c -->
+
+## 2026-12-01T21:53:58.171Z — PR #630 synchronize: feat(finance): migrate invoice and settlement repositories together
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f27f75f350e166e35db42adefbe3b0ac68b70e3c
+- Base: main
+- Merged: false
+- Merge commit: 9a0dd162bc12ac0c6b11950be3f15e834610b532
+
+<!-- activity-event:pull_request:synchronize:5595232649:f27f75f350e166e35db42adefbe3b0ac68b70e3c -->

@@ -135,6 +135,13 @@ class DepartmentCapabilityCatalogTests(unittest.TestCase):
             evaluations=(evaluation(),),
         )
 
+    def test_not_assessed_cannot_be_used_as_minimum_task_proficiency(self):
+        with self.assertRaisesRegex(ValueError, "Level 0 cannot be a minimum"):
+            replace(
+                task(),
+                required_competency_levels={"workflow_triage": "not_assessed"},
+            )
+
     def test_valid_catalog_resolves_all_versioned_entries(self):
         catalog = self.build()
         self.assertEqual(catalog.get_service("OPS-SVC-001").department_id, "D01")

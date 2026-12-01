@@ -58,6 +58,7 @@ class FoundationCandidateVerification:
     identity_verified: bool
     active: bool
     role_assignment_active: bool
+    assigned_role_title: str | None
     role_assignment_ref: str | None
     separation_of_duties_clear: bool
     evidence_ref: str
@@ -69,6 +70,8 @@ class FoundationCandidateVerification:
                 raise ValueError(f"{name} is required")
         if not isinstance(self.scope, Scope):
             raise TypeError("scope must be a Foundation Scope")
+        if self.assigned_role_title is not None and not self.assigned_role_title.strip():
+            raise ValueError("assigned_role_title cannot be blank")
         if self.role_assignment_ref is not None and not self.role_assignment_ref.strip():
             raise ValueError("role_assignment_ref cannot be blank")
         if not self.evidence_ref.startswith("evidence://"):
@@ -215,8 +218,14 @@ def assess_workforce_candidate(
     elif profile.status != AgentCapabilityStatus.ACTIVE:
         reasons.append("agent_profile_not_active")
 
-    if not foundation.role_assignment_active or not foundation.role_assignment_ref:
-        reasons.append("company_role_assignment_missing")
+    exact_role_assignment = (
+        foundation.role_assignment_active
+        and foundation.role_assignment_ref is not None
+        and foundation.assigned_role_title is not None
+        and foundation.assigned_role_title.casefold() == role.role_title.casefold()
+    )
+    if not exact_role_assignment:
+        reasons.append("company_role_assignment_missing_or_wrong_role")
     if not foundation.separation_of_duties_clear:
         reasons.append("separation_of_duties_unverified_or_conflicted")
 
@@ -291,7 +300,7 @@ def assess_workforce_candidate(
         reasons.append("competency_taxonomy_unresolved")
     if gaps:
         reasons.append("verified_competency_or_proficiency_gap")
-    if not foundation.role_assignment_active or not foundation.role_assignment_ref:
+    if not exact_role_assignment:
         status = FitStatus.ASSIGNMENT_INELIGIBLE
     elif unresolved:
         status = FitStatus.UNRESOLVED_COMPETENCY

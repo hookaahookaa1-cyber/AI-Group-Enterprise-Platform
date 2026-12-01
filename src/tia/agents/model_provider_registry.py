@@ -17,7 +17,7 @@ from types import MappingProxyType
 from typing import Callable, Mapping, Sequence
 from weakref import WeakKeyDictionary
 
-from .execution import AgentExecutionContext, AgentExecutionDeferred, AgentExecutor
+from .execution import AgentExecutionContext, AgentExecutor
 from .model_invocation_ledger import ModelInvocationLedger
 from .model_routing import ConfiguredModelRouter, DataClassification, ModelSelection, ModelTarget, ModelTier
 from .model_runtime import (
@@ -233,6 +233,8 @@ class _TargetBoundAdapter:
             occurred_at=datetime.now(timezone.utc),
             actor_role_id=identity["actor_role_id"], target_id=identity["target_id"],
             contract_version=identity["contract_version"],
+            worker_id=identity.get("worker_id"),
+            worker_attempt_id=identity.get("worker_attempt_id"),
         )
         self._model_usage_reserved = True
 
@@ -521,10 +523,23 @@ class RoutedLLMRoleExecutor(AgentExecutor):
         self._pending_adapter_tasks: set[asyncio.Task] = set()
 
     async def run(self, context: AgentExecutionContext):
-        if context.task.execution_policy is not None:
-            raise AgentExecutionDeferred(
-                "policy-bound model invocation is deferred until worker identity is recorded in the model-usage audit outbox"
-            )
+        policy = context.task.execution_policy
+        if policy is None:
+            if context.worker_id is not None or context.attempt_id is not None:
+                raise ModelUsageControlError("worker identity cannot be used for an ungoverned model task")
+        else:
+            if (
+                context.worker_id != policy.primary_worker_id
+                or not isinstance(context.attempt_id, str) or not context.attempt_id.strip()
+                or context.fencing_generation is None or context.lease_validator is None
+                or not callable(getattr(context.lease_validator, "is_lease_current", None))
+                or not context.lease_validator.is_lease_current(
+                    context.task.task_id, context.fencing_generation,
+                )
+            ):
+                raise ModelUsageControlError("policy-bound model execution requires the current worker lease and attempt identity")
+            if self.model_usage_guard is None:
+                raise ModelUsageControlError("policy-bound model execution requires the worker-aware usage audit guard")
         prompt = self.prompts.get(context.role.role_id)
         try:
             classification = DataClassification(prompt.data_classification)
@@ -568,6 +583,7 @@ class RoutedLLMRoleExecutor(AgentExecutor):
                 "task_id": context.task.task_id, "correlation_id": context.task.correlation_id,
                 "actor_role_id": context.role.role_id, "target_id": selection.target.target_id,
                 "contract_version": registration.contract_version,
+                "worker_id": context.worker_id, "worker_attempt_id": context.attempt_id,
             }
         attempt = self.invocation_ledger.create_attempt(
             task_id=context.task.task_id,

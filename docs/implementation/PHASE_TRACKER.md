@@ -2053,3 +2053,8 @@ PR #414 remains Draft and is not mergeable as-is: its branch is 78 commits ahead
 - Expired IN_PROGRESS task leases now move to `NEEDS_REVIEW`, never back to PENDING automatically. Worker timeout/generic execution exceptions and lease-loss outcomes use a fenced `require_review()` transition; automatic retry after executor entry is disabled.
 - Regression tests cover expired-lease quarantine and prove a timeout does not cause a second executor invocation. TIA Agent Runtime [46599587841](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599587841) and Enterprise Batch [46599587806](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599587806) passed.
 - This is no-replay hardening, not automatic reconciliation or failover activation. Next: fresh-main monotonic fencing/attempt identity tests, then worker identity/effect journal in separate increments. #414 remains Draft/open.
+
+
+## Recovery integration review — avoid duplicate effect journal; next is task-lease fencing (2026-12-01)
+
+Current ToolInvocationLedger/ToolBroker already provide started/completed/outcome_unknown states, non-blind replay prevention and reconciliation behavior. Do not create a parallel effect journal from stale #414 without proving a missing contract. Next missing slice is monotonic task-lease fencing propagated into execution context and enforced before ToolBroker adapter entry, with stale-owner/race/restart tests and explicit treatment of the check-to-invoke gap. Downstream adapter idempotency remains necessary for strong external guarantees.

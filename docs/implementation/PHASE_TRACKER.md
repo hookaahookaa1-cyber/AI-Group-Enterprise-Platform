@@ -2430,3 +2430,23 @@ Inventory confirmed that the D09 competency taxonomy repository remains an inlin
 - Preflight must validate nested definitions/aliases, approval evidence, relational/JSON identity, sequence and created_at without rewriting existing records.
 - Preserve the D09 assessment service's exact shared Foundation SQLite connection. First-time migration must occur outside caller-owned transactions; already-applied migrations are read-only verified inside them.
 - Do not add taxonomy seeds, synonym mappings, authoring/approval workflows or alter D09 competency policy. Keep domain-owner approval and existing governance unchanged.
+
+
+## D09 Competency Taxonomy schema adoption merged — PR #634 (2026-12-01)
+
+- PR [#634](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/634) merged to main at `3a5daa2760f53f6240bc77c887a37b8a18bc403a` (final reviewed head `8a593a5710e885c88a884af03e84f157a5886bff`).
+- Focused Group Operating Systems Reference Persistence workflow [46762573233](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46762573233) passed on the exact final head: 384 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46762573141](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46762573141) passed on the same head: 927 tests, 0 failures, 0 errors, 0 skipped. Project Activity Ledger [46762573120](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46762573120) also passed.
+- The first focused run exposed a workflow command line-continuation typo; the workflow was corrected and both acceptance workflows passed on the corrected final head. The earlier failure was a test invocation error, not a domain test failure.
+- `group_d09_competency_taxonomies` now uses a checksummed v1 migration with exact table/AUTOINCREMENT verification, unique `(taxonomy_id, version)`, and the descending latest-version index.
+- Preflight validates nested definitions/aliases, approval evidence, sequence, created_at and relational/JSON identity. Matching legacy rows and sequence ordering are preserved without rewriting.
+- The append-only model, exact latest-version selection and "newest non-APPROVED blocks fallback" rule remain unchanged. No taxonomy seeds, synonym mapping, authoring/approval workflow or workforce-fit policy changes were introduced.
+- The D09 assessment service continues to use the exact shared Foundation SQLite connection. SQLite remains reference/development-only.
+
+### Next execution step — Foundation persistence and identity boundary inventory
+
+The next #521 target is the shared Foundation persistence layer, not another arbitrary department table. Initial inspection found:
+- `src/group_foundation/sqlite_repository.py` creates 24 related tables through one repository/connection and also contains additive approval/audit schema updates plus an audit timestamp backfill. Its table clusters, FK/trigger dependencies, JSON identity and transaction boundaries must be mapped before choosing a migration component.
+- `src/group_foundation/trusted_identity.py` contains separate external-binding, identity-session and workload-replay stores. The session store has an additive `csrf_token_digest` column migration; replay consumption explicitly requires an idle connection and owns its independent commit boundary.
+- Do not bundle the replay store into a Foundation Unit-of-Work migration or alter its consume/commit semantics. Do not silently convert the existing audit backfill into a different policy.
+- Next: inspect Foundation registry table consumers, serialization/deserialization and recovery tests; group only tables with proven shared atomicity, then define checksum-bound baselines and read-only preflight. Keep production persistence, KMS/HSM, external audit anchor and live identity activation Owner-gated.

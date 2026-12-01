@@ -3192,3 +3192,11 @@
 - `de953330e43b` feat(foundation): add checksummed organization registry schema baseline
 
 <!-- activity-event:push:de953330e43bec205b55774e704378538eca8b9c -->
+
+## 2026-12-01T23:13:38.064Z — Push to refs/heads/feat/foundation-organization-registry-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e90430254073` feat(foundation): initialize organization schema before dependent tables
+
+<!-- activity-event:push:e90430254073a15a1c6c6d9ea767ed41766cec6b -->

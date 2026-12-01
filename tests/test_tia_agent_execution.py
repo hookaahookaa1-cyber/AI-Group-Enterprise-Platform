@@ -99,6 +99,30 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
             ))
         self.assertIsNone(executor.context)
 
+    def test_execution_context_receives_fencing_generation_and_validator(self):
+        task = self._task()
+        executor = FakeExecutor()
+        validator = object()
+        asyncio.run(AgentExecutionService().execute(
+            task,
+            authorizer=FakeAuthorizer(task.requested_capabilities),
+            executor=executor,
+            fencing_generation=9,
+            lease_validator=validator,
+        ))
+        self.assertEqual(executor.context.fencing_generation, 9)
+        self.assertIs(executor.context.lease_validator, validator)
+
+    def test_execution_rejects_incomplete_fencing_context(self):
+        task = self._task()
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(AgentExecutionService().execute(
+                task,
+                authorizer=FakeAuthorizer(task.requested_capabilities),
+                executor=FakeExecutor(),
+                fencing_generation=1,
+            ))
+
     def test_execution_rejects_cross_business_result(self):
         task = self._task()
         with self.assertRaises(ValueError):

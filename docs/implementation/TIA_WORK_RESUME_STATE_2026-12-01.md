@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #604 at `4713a23588134fb0a121f039503a28f2cb580396`; current `main` was verified identical to this merge commit.
+- Last verified implementation merge: PR #605 at `a6f7f1b2098a26cd3eb34cb2c90da1263586ed6e`; current `main` was verified identical to this merge commit.
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -502,3 +502,15 @@ Review the destination adapter's validation and type boundary against the ToolSp
 ## Next execution step
 
 Add explicit cross-Business request-ID isolation coverage at the repository lookup boundary (a request ID existing only under another Business must not be retrieved or written under the current task scope). Then inspect whether task actor identity should be cryptographically or Foundation-bound at the adapter entry; do not add a local untrusted actor assertion as a substitute for the already-required broker/worker identity controls.
+
+
+## PR #605 — cross-Business request ID isolation verified (2026-12-01)
+
+- PR [#605](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/605) merged at `a6f7f1b2098a26cd3eb34cb2c90da1263586ed6e`.
+- Added a negative test with a TradeRequest that exists only under `BUS-OTHER`, while a governed task is bound to `BUS-TIA` and references that request ID. The adapter's `get_for_business(request_id, business_id=scope.business_id)` lookup raises `TradeRequestNotFound`; no candidate appears under either Business.
+- Final-head focused Discovery/Website workflow [46708347849](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46708347849) passed 42 tests. Enterprise Batch [46708347815](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46708347815) passed.
+- No schema or runtime behavior change; this verifies the existing Business-scoped request repository boundary. The adapter remains local/reference-only and explicitly injected.
+
+## Next execution step
+
+Review the adapter's `actor_id` argument and the broker's authoritative actor/worker identity semantics. The adapter currently requires a non-empty actor string but does not use it as an authorization source; determine whether it should be removed from the adapter protocol usage, bound to the task's verified worker identity using an existing trusted contract, or retained only as non-authoritative audit metadata. Do not trust a caller-supplied actor string or duplicate Foundation authorization inside the SQLite adapter.

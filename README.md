@@ -142,3 +142,6 @@ PR #582 adds the [TIA model-usage relay operations contract](docs/operations/TIA
 
 
 PR #583 ports the provider-neutral governed recovery policy contracts and pure candidate eligibility tests onto fresh main. This does not yet activate worker failover or alter task execution. The remaining PR #414 integration stack stays Draft pending safe porting and CI.
+
+
+PR #585 establishes the platform-wide provider-neutral repository unit-of-work contract (`RepositoryUnitOfWorkPort` / `UnitOfWorkFactoryPort`) with a SQLite reference adapter and backward-compatible Consumer aliases. The 842-test Enterprise Batch passed. This is a transaction-boundary foundation only; production persistence, repository-wide concurrency/idempotency and migration governance remain under #521/#455.

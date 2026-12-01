@@ -34,9 +34,9 @@ def operating_plan():
 def packages():
     return (
         RolePackageSpec("Business Lead", "Operations", "Coordinate business delivery",
-                        ("business.read",), ("business_operations",)),
+                        ("business.read",), ("business_operations",), required_competency_levels=(("business_operations", "intermediate"),)),
         RolePackageSpec("Operations Specialist", "Operations", "Execute approved service workflows",
-                        ("workflow.execute",), ("service_delivery",), ("task_manager@1.0",)),
+                        ("workflow.execute",), ("service_delivery",), ("task_manager@1.0",), required_competency_levels=(("service_delivery", "basic"),)),
     )
 
 

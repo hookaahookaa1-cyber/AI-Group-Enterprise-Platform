@@ -1062,3 +1062,14 @@
 - `0c340cd9c4d8` test(reports): remove unused report status import
 
 <!-- activity-event:push:0c340cd9c4d8f7592c307cf50968c8d7713ee61e -->
+
+## 2026-12-01T21:25:57.158Z — PR #624 synchronize: feat(reports): migrate Group operational report repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0c340cd9c4d8f7592c307cf50968c8d7713ee61e
+- Base: main
+- Merged: false
+- Merge commit: cd8f65e029192c447b3887ead8adf7d951157c25
+
+<!-- activity-event:pull_request:synchronize:5594819178:0c340cd9c4d8f7592c307cf50968c8d7713ee61e -->

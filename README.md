@@ -274,3 +274,11 @@ PR [#639](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `cf90869f388d81b0555c3a1958f5a191a0a997aa`: 62 focused identity/session tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46766531654](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46766531654)); Workload Identity Contract passed (run [46766531381](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46766531381)). The Project Activity Ledger run was cancelled by workflow concurrency, not failed.
 
 Next under #521: review `SQLiteWorkloadCredentialReplayStore` schema, expiry cleanup, replay conflicts, idle-connection requirement and adapter-owned commit/rollback. Keep its independent boundary isolated. SQLite remains reference-only; no production identity activation is authorized.
+
+
+
+## Latest Foundation persistence boundary decision — replay store
+
+The workload replay store remains unchanged and intentionally has no migration: it is a four-column table with composite `(issuer, subject, credential_id)` primary key. Its constructor participates in caller-owned schema transactions; `consume` requires an idle connection and owns its commit/rollback. Existing tests cover restart, duplicate and concurrent consumption plus transaction ownership. There is no schema evolution to migrate, and changing the constructor contract would break tested behavior.
+
+Trusted identity schema status: bindings migrated in PR #637; sessions migrated in PR #639; workload replay remains separate and unversioned. Next under #521: finish exact dependency/consumer/transaction review of the Foundation registry's 24 tables and assess the organization/legal hierarchy cluster (`groups`, `companies`, `businesses`, `legal_entities`) as the first bounded migration candidate. SQLite remains reference-only.

@@ -2450,3 +2450,16 @@ The next #521 target is the shared Foundation persistence layer, not another arb
 - `src/group_foundation/trusted_identity.py` contains separate external-binding, identity-session and workload-replay stores. The session store has an additive `csrf_token_digest` column migration; replay consumption explicitly requires an idle connection and owns its independent commit boundary.
 - Do not bundle the replay store into a Foundation Unit-of-Work migration or alter its consume/commit semantics. Do not silently convert the existing audit backfill into a different policy.
 - Next: inspect Foundation registry table consumers, serialization/deserialization and recovery tests; group only tables with proven shared atomicity, then define checksum-bound baselines and read-only preflight. Keep production persistence, KMS/HSM, external audit anchor and live identity activation Owner-gated.
+
+
+
+## Foundation trusted identity persistence — PR #637 merged (2026-12-02)
+
+- Merged checksummed v1 migration for `external_identity_bindings` only; exact schema/PK/unique-index and legacy-data verification are fail-closed.
+- Foundation repository startup prepares the binding schema before a caller-owned Unit-of-Work can begin. Application composition inside an existing UoW performs read-only migration verification and does not take transaction ownership.
+- Existing binding add/activate semantics preserved. Identity session and workload replay stores remain separate; replay commit semantics unchanged.
+- Exact-head validation: Workload Identity Contract passed; focused Foundation trusted identity persistence **45 tests passed**; Final Enterprise Batch **927 passed, 0 failures/errors/skips**; Project Activity Ledger passed.
+- Phase 6 remains In Progress. This is SQLite reference-schema adoption only, not production persistence or operational acceptance.
+
+### Next #521 item
+Inventory `SQLiteIdentitySessionStore` schema and consumers, additive `csrf_token_digest` compatibility, indexes, session lifecycle/revocation and transactional audit rollback tests. Design a separate migration only after the exact legacy baseline and UoW constructor order are proven. Keep workload replay separate.

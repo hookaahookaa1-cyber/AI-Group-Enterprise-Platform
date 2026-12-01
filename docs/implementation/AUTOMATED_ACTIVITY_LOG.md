@@ -1046,3 +1046,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46748537944:1:success -->
+
+## 2026-12-01T21:25:39.012Z — Push to refs/heads/feat/sqlite-operational-report-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `98339678c65b` fix(reports): preserve optional legacy report arrays
+
+<!-- activity-event:push:98339678c65b637bd784d42a267103944974c3c0 -->

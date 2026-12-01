@@ -3648,3 +3648,11 @@
 - First line: ## Principal identity schema migration merged — PR #643 (2026-12-02)
 
 <!-- activity-event:comment:7329375867 -->
+
+## 2026-12-01T23:28:11.344Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e48429671f95` docs(tia): record principal identity migration checkpoint
+
+<!-- activity-event:push:e48429671f9573c796d3776de5b1f0f8120a1bbc -->

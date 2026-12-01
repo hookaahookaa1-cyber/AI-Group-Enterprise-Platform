@@ -231,3 +231,17 @@ Minimum tests:
 Complete when AI and human workforce records are separate and governed; identity/role/presentation changes are independently tested; skills evidence and capacity inform explainable assignment; HR privacy and access controls pass; performance and development workflows are evidence-based; and CEO/Owner accept the workforce operating capability.
 
 Open: what human employment jurisdiction and data retention rules will apply; which competency taxonomy/proficiency rubric should be approved; which HR data are necessary at initial launch; and when human recruitment is justified by actual workload and revenue.
+
+## 12. Governed competency taxonomy contract — reference increment
+
+The shared proficiency rubric is Owner-approved, but the competency taxonomy/content remains a separate D09-owned deliverable under HR-IMP-002. A reference contract now exists at `src/group_operating_systems/workforce/competency_taxonomy.py`:
+
+- Taxonomy identity and semantic version are explicit.
+- Each competency definition requires a canonical ID, family, definition, accountable owner and evidence criteria.
+- Definitions and source-system aliases have independent lifecycle status.
+- Approval requires approver identity, timestamp and an evidence reference.
+- Alias resolution is exact and source-system-qualified; no fuzzy matching, inferred synonyms or silent ID migration is allowed.
+- A taxonomy that is not approved never resolves IDs. A taxonomy cannot be approved while definitions remain Draft/In Review.
+- No competency definitions or aliases are seeded by this increment; the module is a governance contract, not an approved competency catalogue.
+
+**Status:** reference contract and tests are proposed on an isolated branch. No D09 competency content has been approved. Existing role/task identifiers such as `business_operations` remain unresolved until D09 supplies and approves an explicit mapping. HR-IMP-002 remains open until taxonomy content, evidence criteria and ownership are reviewed and approved through the governed process.

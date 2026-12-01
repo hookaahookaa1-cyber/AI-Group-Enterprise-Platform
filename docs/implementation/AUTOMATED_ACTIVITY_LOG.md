@@ -1054,3 +1054,11 @@
 - `98339678c65b` fix(reports): preserve optional legacy report arrays
 
 <!-- activity-event:push:98339678c65b637bd784d42a267103944974c3c0 -->
+
+## 2026-12-01T21:25:48.028Z — Push to refs/heads/feat/sqlite-operational-report-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0c340cd9c4d8` test(reports): remove unused report status import
+
+<!-- activity-event:push:0c340cd9c4d8f7592c307cf50968c8d7713ee61e -->

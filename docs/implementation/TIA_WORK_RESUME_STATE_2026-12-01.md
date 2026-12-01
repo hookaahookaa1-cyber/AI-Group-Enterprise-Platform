@@ -690,3 +690,16 @@ Inspect the remaining Group Task persistence adapters (outputs.py, review_workfl
 ### Next execution step — inspect Task Review Workflow repository
 
 Review SQLiteTaskReviewWorkflowRepository and its TaskOutputReviewWorkflowService consumers. Map the workflow record schema, idempotency uniqueness, checkpoint states, nested Unit-of-Work/transaction sequence, retry/reconciliation behavior and every constructor call. Keep it separate from handoff migration until its own baseline and acceptance matrix are established.
+## Group Task Review Workflow schema adoption merged — PR #621 (2026-12-01)
+
+- PR [#621](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/621) merged to main at 739f43ad0edf1eaa4a2b73d08b0863d4121486f1 (reviewed head 81798483181cfba3e8347dc6ddd2396d4566efc5).
+- Focused Group Task regression workflow [46746952013](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46746952013) passed on the exact reviewed head: 195 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46746951651](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46746951651) passed on the same head; D01-D09 acceptance succeeded.
+- SQLiteTaskReviewWorkflowRepository now uses the shared checksummed v1 baseline migration with exact column, primary-key, unique idempotency constraint and relational/JSON checkpoint identity verification.
+- Matching legacy workflow checkpoints are adopted without rewriting. Missing uniqueness, malformed JSON, relational/JSON identity mismatch and later schema drift fail closed.
+- Constructor applies only outside caller-owned transactions and performs read-only verification inside them. Fresh install, legacy adoption, mismatch, malformed data, drift, checkpoint version/reopen and transaction ownership are covered.
+- The multi-step STARTED → OUTPUT_REVIEWED → COMPLETED orchestration, nested Unit-of-Work boundaries, retry/recovery branches and lifecycle behavior were not changed. SQLite remains reference/development-only.
+
+### Next execution step — inspect Task Handoff repository
+
+Review SQLiteHandoffRepository and TaskHandoffApplicationService consumers. Map its full record/transition JSON, unique idempotency constraint, exact Group/Company/Business columns, immutable identity/evidence fields, retry semantics and caller transaction construction order before selecting its migration plan. Keep it separate from the SLA repositories.

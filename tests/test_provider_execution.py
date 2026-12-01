@@ -1,6 +1,8 @@
 import asyncio
 import sqlite3
 import unittest
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -221,6 +223,142 @@ class GovernedProviderExecutionTests(unittest.TestCase):
                              "event_id":"provider-usage-not-invoked:RSV-WRONG-TOOL"})
         self.assertEqual(self.guard.get_reservation("RSV-WRONG-TOOL",business_id="BUS-001").status,
                          UsageReservationStatus.RESERVED)
+
+    def test_pre_invocation_release_rejects_every_changed_immutable_identity_field(self):
+        fields = (
+            "group_id", "company_id", "actor_id", "task_id", "correlation_id",
+            "provider_id", "service_id", "tool_id", "idempotency_key",
+            "payload_digest", "currency", "business_id",
+        )
+        for index, field in enumerate(fields):
+            with self.subTest(field=field):
+                reservation_id = f"RSV-IDENTITY-{index}"
+                attempt_id = f"attempt-identity-{index}"
+                original = {
+                    "group_id": "GROUP-1", "company_id": "COMPANY-1",
+                    "business_id": "BUS-001", "actor_id": "tia.agent.discovery",
+                    "task_id": f"TASK-{index}", "correlation_id": f"corr-{index}",
+                    "provider_id": "SEARCH-01", "service_id": "company-search",
+                    "tool_id": "tia.provider.discovery:SEARCH-01@1.0",
+                    "idempotency_key": attempt_id, "payload_digest": f"digest-{index}",
+                    "currency": "USD",
+                }
+                self.guard.reserve(
+                    policy_id=self.policy.policy_id, business_id="BUS-001",
+                    idempotency_key=attempt_id, units=1, reserved_cost=Decimal("0.20"),
+                    currency="USD", occurred_at=self.now, reservation_id=reservation_id,
+                    reject_existing=True,
+                    audit_event={
+                        **original, "event_id": f"provider-usage-reserved:{reservation_id}",
+                    },
+                )
+                changed = dict(original)
+                changed[field] = "BUS-OTHER" if field == "business_id" else "CHANGED"
+                release_event = {
+                    **changed, "event_id": f"provider-usage-not-invoked:{reservation_id}",
+                }
+                with self.assertRaises(UsageControlError):
+                    self.guard.release_before_invocation(
+                        reservation_id, business_id=changed["business_id"],
+                        audit_event=release_event,
+                    )
+                stored = self.guard.get_reservation(reservation_id, business_id="BUS-001")
+                self.assertEqual(stored.status, UsageReservationStatus.RESERVED)
+                self.guard.release(reservation_id, business_id="BUS-001")
+
+    def test_reservation_audit_outbox_insert_failure_rolls_back_reservation(self):
+        self.db.execute("""
+            CREATE TRIGGER reject_provider_usage_reservation_audit
+            BEFORE INSERT ON provider_usage_audit_outbox
+            BEGIN SELECT RAISE(ABORT, 'reservation audit outbox unavailable'); END
+        """)
+        event = {
+            "event_id": "provider-usage-reserved:RSV-ATOMIC",
+            "group_id": "GROUP-1", "company_id": "COMPANY-1", "business_id": "BUS-001",
+            "actor_id": "tia.agent.discovery", "task_id": "TASK-ATOMIC",
+            "correlation_id": "corr-atomic", "provider_id": "SEARCH-01",
+            "service_id": "company-search", "tool_id": "tia.provider.discovery:SEARCH-01@1.0",
+            "idempotency_key": "attempt-atomic", "payload_digest": "digest-atomic",
+            "currency": "USD",
+        }
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.guard.reserve(
+                policy_id=self.policy.policy_id, business_id="BUS-001",
+                idempotency_key="attempt-atomic", units=1,
+                reserved_cost=Decimal("0.20"), currency="USD",
+                occurred_at=self.now, reservation_id="RSV-ATOMIC",
+                reject_existing=True, audit_event=event,
+            )
+        self.assertEqual(
+            self.db.execute(
+                "SELECT COUNT(*) FROM provider_usage_reservations WHERE reservation_id='RSV-ATOMIC'"
+            ).fetchone()[0],
+            0,
+        )
+        self.assertEqual(
+            self.db.execute(
+                "SELECT COUNT(*) FROM provider_usage_audit_outbox WHERE reservation_id='RSV-ATOMIC'"
+            ).fetchone()[0],
+            0,
+        )
+
+    def test_concurrent_pre_invocation_release_has_exactly_one_winner(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = directory + "/provider-usage-release-race.sqlite3"
+            first_db = sqlite3.connect(path, timeout=10, check_same_thread=False)
+            first = SQLiteProviderUsageGuard(first_db, approval_verifier=lambda policy: True)
+            first.add_policy(ProviderUsagePolicy(
+                policy_id="POLICY-RACE", business_id="BUS-001",
+                provider_id="SEARCH-01", service_id="company-search",
+                window_start=self.now - timedelta(hours=1),
+                window_end=self.now + timedelta(hours=1), unit_limit=10,
+                spend_limit=Decimal("1.00"),
+            ))
+            reservation_id = "RSV-RACE"
+            attempt_id = "attempt-race"
+            base = {
+                "group_id": "GROUP-1", "company_id": "COMPANY-1", "business_id": "BUS-001",
+                "actor_id": "tia.agent.discovery", "task_id": "TASK-RACE",
+                "correlation_id": "corr-race", "provider_id": "SEARCH-01",
+                "service_id": "company-search", "tool_id": "tia.provider.discovery:SEARCH-01@1.0",
+                "idempotency_key": attempt_id, "payload_digest": "digest-race", "currency": "USD",
+            }
+            first.reserve(
+                policy_id="POLICY-RACE", business_id="BUS-001", idempotency_key=attempt_id,
+                units=1, reserved_cost=Decimal("0.20"), currency="USD",
+                occurred_at=self.now, reservation_id=reservation_id, reject_existing=True,
+                audit_event={**base, "event_id": f"provider-usage-reserved:{reservation_id}"},
+            )
+            second_db = sqlite3.connect(path, timeout=10, check_same_thread=False)
+            second = SQLiteProviderUsageGuard(second_db, approval_verifier=lambda policy: True)
+            release_event = {
+                **base, "event_id": f"provider-usage-not-invoked:{reservation_id}",
+            }
+
+            def release(guard):
+                try:
+                    guard.release_before_invocation(
+                        reservation_id, business_id="BUS-001", audit_event=release_event,
+                    )
+                    return "released"
+                except UsageControlError:
+                    return "already_released"
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                outcomes = list(pool.map(release, (first, second)))
+            self.assertEqual(outcomes.count("released"), 1)
+            self.assertEqual(outcomes.count("already_released"), 1)
+            self.assertEqual(
+                first.get_reservation(reservation_id, business_id="BUS-001").status,
+                UsageReservationStatus.RELEASED,
+            )
+            count = first_db.execute(
+                "SELECT COUNT(*) FROM provider_usage_audit_outbox WHERE reservation_id=?",
+                (reservation_id,),
+            ).fetchone()[0]
+            self.assertEqual(count, 2)
+            second_db.close()
+            first_db.close()
 
     def test_async_provider_timeout_retains_reservation_and_blocks_replay(self):
         async def timeout():

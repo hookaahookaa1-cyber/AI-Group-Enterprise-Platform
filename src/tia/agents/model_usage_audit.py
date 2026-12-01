@@ -177,11 +177,20 @@ class SQLiteModelUsageAuditOutboxRelay:
             correlation_id=item.correlation_id,
         )
         if not self._confirm_existing(expected):
+            repository_connection = getattr(self.repository, "connection", None)
             try:
                 self.repository.append_audit(expected)
+                # SQLiteRegistryRepository may use a caller-managed connection
+                # with implicit transactions. Commit the Foundation append before
+                # acknowledging the independent outbox record.
+                if isinstance(repository_connection, sqlite3.Connection) and repository_connection.in_transaction:
+                    repository_connection.commit()
             except Exception:
-                # An append may have committed before a transport/storage error.
-                # Confirm exact event identity/content before treating it as success.
+                # If the repository still has an open transaction, the append was
+                # not durably confirmed. Roll it back before checking for a prior
+                # commit (the commit itself may have succeeded before an error).
+                if isinstance(repository_connection, sqlite3.Connection) and repository_connection.in_transaction:
+                    repository_connection.rollback()
                 if not self._confirm_existing(expected):
                     raise
         # Ack is deliberately after Foundation append/confirmation. If this write

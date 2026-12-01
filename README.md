@@ -161,3 +161,6 @@ PR #589 binds policy-task claims to the immutable primary worker, pins retries t
 
 
 **TIA recovery continuation:** Current main includes #586–#589 (ambiguous-outcome no-replay, monotonic lease fencing, immutable task policy and primary-worker identity-bound claims). The next gated slice is worker/attempt identity in the model-usage audit outbox with exact worker-specific Foundation actor resolution; append-only task-attempt history and authoritative alternate-worker candidate resolution follow. The pure candidate policy evaluator is not an authoritative workforce resolver. SQLite remains reference-only; no paid services or production activation.
+
+
+PR #590 completes worker-bound model-usage audit identity: reservations and transactional outbox events now persist the claimed worker ID and task-attempt ID; Foundation resolves the exact worker using a fresh worker-specific credential and verifies the authenticated employee identity. Policy-bound model execution requires a Foundation-verified execution context and the LOCAL/FREE usage guard. Final checks: TIA Agent Runtime 134 tests OK; Enterprise Batch 842 tests, zero failures/errors/skips. Alternate-worker failover remains disabled. Next: append-only task-attempt history, then authoritative workforce candidate resolution. SQLite remains reference-only; no paid services or production activation.

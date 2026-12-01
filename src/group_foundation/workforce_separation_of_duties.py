@@ -7,14 +7,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Protocol
+from hashlib import sha256
+import json
+from typing import Callable, Protocol
 
 from group_foundation.models import (
-    AssignmentStatus, EvidenceStatus, Scope,
+    ApprovalRequestStatus, AssignmentStatus, AuthorityRuleStatus,
+    EvidenceStatus, PermissionStatus, Scope,
 )
 
 
 SOD_EVIDENCE_MEDIA_TYPE = "application/vnd.ai-group.sod-assessment+json"
+SOD_POLICY_APPROVAL_ACTION = "foundation.sod.policy.approve"
 
 
 class FoundationSeparationOfDutiesError(RuntimeError):
@@ -29,24 +33,22 @@ class SeparationOfDutiesResult:
 
 @dataclass(frozen=True, slots=True)
 class SeparationOfDutiesPolicy:
+    """Immutable policy payload; approval is resolved from Foundation workflow state."""
+
     policy_id: str
     version: str
     group_id: str
     incompatible_role_pairs: tuple[tuple[str, str], ...]
-    approved_by: str
-    approved_at: str
+    approval_request_id: str
     approval_evidence_ref: str
 
     def __post_init__(self) -> None:
-        for name in ("policy_id", "version", "group_id", "approved_by", "approved_at"):
+        for name in ("policy_id", "version", "group_id", "approval_request_id"):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
-        parsed = datetime.fromisoformat(self.approved_at.replace("Z", "+00:00"))
-        if parsed.tzinfo is None:
-            raise ValueError("SoD policy approval timestamp must include a timezone")
         if not isinstance(self.approval_evidence_ref, str) or not self.approval_evidence_ref.startswith("evidence://"):
-            raise ValueError("SoD policy requires a persisted evidence:// approval reference")
+            raise ValueError("SoD policy requires a registered approval evidence reference")
         normalized = []
         for pair in self.incompatible_role_pairs:
             if not isinstance(pair, tuple) or len(pair) != 2:
@@ -60,6 +62,100 @@ class SeparationOfDutiesPolicy:
         if len(set(normalized)) != len(normalized):
             raise ValueError("Duplicate incompatible role pairs are not allowed")
 
+    def content_sha256(self) -> str:
+        payload = {
+            "policy_id": self.policy_id,
+            "version": self.version,
+            "group_id": self.group_id,
+            "incompatible_role_pairs": [
+                list(pair) for pair in sorted(
+                    tuple(sorted(pair)) for pair in self.incompatible_role_pairs
+                )
+            ],
+        }
+        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        return sha256(encoded).hexdigest()
+
+
+class FoundationSeparationOfDutiesPolicyVerifier:
+    """Verify the exact policy payload against Foundation's current Owner approval."""
+
+    def __init__(self, repository, *, owner_id: str,
+                 evidence_integrity_verifier: Callable[[str], bool]) -> None:
+        if not isinstance(owner_id, str) or not owner_id.strip():
+            raise ValueError("A configured Owner principal ID is required")
+        if not callable(evidence_integrity_verifier):
+            raise ValueError("A live Foundation evidence integrity verifier is required")
+        self.repository = repository
+        self.owner_id = owner_id
+        self.evidence_integrity_verifier = evidence_integrity_verifier
+
+    def verify(self, policy: SeparationOfDutiesPolicy) -> bool:
+        scope_key = f"group:{policy.group_id}"
+        snapshot = self.repository.get_approval_verification_snapshot(
+            policy.approval_request_id,
+            action=SOD_POLICY_APPROVAL_ACTION,
+            scope_key=scope_key,
+            owner_id=self.owner_id,
+        )
+        request, approval = snapshot.request, snapshot.approval
+        if request is None or approval is None:
+            return False
+        rule = next((
+            item for item in snapshot.authority_rules
+            if AuthorityRuleStatus(item.status) == AuthorityRuleStatus.ACTIVE
+        ), None)
+        permission = snapshot.permission
+        if not (
+            ApprovalRequestStatus(request.status) == ApprovalRequestStatus.APPROVED
+            and request.action == SOD_POLICY_APPROVAL_ACTION
+            and request.scope_key == scope_key
+            and request.approver_id == self.owner_id
+            and request.reviewer_outcome == "approved"
+            and bool(request.reviewer_id)
+            and request.reviewer_id not in {
+                request.requester_id, request.preparer_id, self.owner_id,
+            }
+            and request.preparer_id != self.owner_id
+            and request.requester_id != self.owner_id
+            and request.preparer_id not in snapshot.owner_employee_ids
+            and request.reviewer_id not in snapshot.owner_employee_ids
+            and request.requester_id not in snapshot.owner_employee_ids
+            and approval.action == request.action
+            and approval.scope_key == request.scope_key
+            and approval.approver_id == self.owner_id
+            and approval.approved is True
+            and approval.preparer_id == request.preparer_id
+            and approval.reviewer_id == request.reviewer_id
+            and permission is not None
+            and PermissionStatus(permission.status) == PermissionStatus.ACTIVE
+            and permission.owner_reserved is True
+            and rule is not None
+            and rule.approver_type == "OWNER_ONLY"
+            and rule.independent_review_required is True
+            and SOD_POLICY_APPROVAL_ACTION in self.repository.permission_catalog
+        ):
+            return False
+
+        if policy.approval_evidence_ref not in request.evidence_refs:
+            return False
+        records = [
+            item for item in self.repository.evidence_records.values()
+            if item.evidence_ref == policy.approval_evidence_ref
+        ]
+        if len(records) != 1:
+            return False
+        evidence = records[0]
+        return (
+            evidence.status == EvidenceStatus.INTEGRITY_VERIFIED
+            and evidence.verified_at is not None
+            and evidence.resource_type == "approval_request"
+            and evidence.resource_id == request.request_id
+            and evidence.uploaded_by == request.requester_id
+            and evidence.sha256 == policy.content_sha256()
+            and self.evidence_integrity_verifier(evidence.evidence_id) is True
+        )
+
 
 class EmployeeSoDEvidenceResolver(Protocol):
     def resolve(self, *, employee_id: str, scope: Scope) -> str:
@@ -70,8 +166,12 @@ class EmployeeSoDEvidenceResolver(Protocol):
 class FoundationEmployeeSoDEvidenceResolver:
     """Resolve one unambiguous, verified employee SoD assessment evidence record."""
 
-    def __init__(self, repository) -> None:
+    def __init__(self, repository, *,
+                 evidence_integrity_verifier: Callable[[str], bool]) -> None:
+        if not callable(evidence_integrity_verifier):
+            raise ValueError("A live Foundation evidence integrity verifier is required")
         self.repository = repository
+        self.evidence_integrity_verifier = evidence_integrity_verifier
 
     def resolve(self, *, employee_id: str, scope: Scope) -> str:
         matches = [
@@ -85,6 +185,10 @@ class FoundationEmployeeSoDEvidenceResolver:
         if len(matches) != 1:
             raise FoundationSeparationOfDutiesError(
                 "Exactly one integrity-verified employee SoD assessment evidence record is required"
+            )
+        if self.evidence_integrity_verifier(matches[0].evidence_id) is not True:
+            raise FoundationSeparationOfDutiesError(
+                "Employee SoD assessment evidence failed live integrity verification"
             )
         return matches[0].evidence_ref
 
@@ -105,6 +209,8 @@ class FoundationSeparationOfDutiesEvaluator:
     })
 
     def __init__(self, *, repository, policy: SeparationOfDutiesPolicy,
+                 owner_id: str,
+                 evidence_integrity_verifier: Callable[[str], bool],
                  evidence_resolver: EmployeeSoDEvidenceResolver | None = None) -> None:
         if repository is None or not all(hasattr(repository, name) for name in (
             "assignments", "groups", "companies", "businesses", "evidence_records",
@@ -114,24 +220,19 @@ class FoundationSeparationOfDutiesEvaluator:
             raise TypeError("An explicit approved SeparationOfDutiesPolicy is required")
         self.repository = repository
         self.policy = policy
-        self.evidence_resolver = evidence_resolver or FoundationEmployeeSoDEvidenceResolver(repository)
-        self._verify_policy_approval_evidence()
-
-    def _verify_policy_approval_evidence(self) -> None:
-        matches = [
-            item for item in self.repository.evidence_records.values()
-            if item.evidence_ref == self.policy.approval_evidence_ref
-        ]
-        if len(matches) != 1:
-            raise FoundationSeparationOfDutiesError("SoD policy approval evidence is missing or ambiguous")
-        record = matches[0]
-        if (
-            record.status != EvidenceStatus.INTEGRITY_VERIFIED
-            or record.resource_type != "group"
-            or record.resource_id != self.policy.group_id
-            or not record.verified_at
-        ):
-            raise FoundationSeparationOfDutiesError("SoD policy approval evidence is not integrity-verified for the policy Group")
+        if not callable(evidence_integrity_verifier):
+            raise ValueError("A live Foundation evidence integrity verifier is required")
+        self.evidence_resolver = evidence_resolver or FoundationEmployeeSoDEvidenceResolver(
+            repository, evidence_integrity_verifier=evidence_integrity_verifier,
+        )
+        self.policy_verifier = FoundationSeparationOfDutiesPolicyVerifier(
+            repository, owner_id=owner_id,
+            evidence_integrity_verifier=evidence_integrity_verifier,
+        )
+        if not self.policy_verifier.verify(policy):
+            raise FoundationSeparationOfDutiesError(
+                "SoD policy is not bound to a current, exact Foundation Owner approval"
+            )
 
     @staticmethod
     def _scope_overlaps(left: Scope, right: Scope) -> bool:

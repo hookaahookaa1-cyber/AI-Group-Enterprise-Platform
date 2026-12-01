@@ -1,16 +1,19 @@
 import unittest
 
 from group_foundation.models import (
-    Assignment, AssignmentStatus, Business, Company, Employee, EvidenceRecord,
-    EvidenceStatus, Group, IdentityStatus, JobRole, PrincipalIdentity, Scope,
+    ApprovalAuthorityRule, ApprovalRequestStatus, Assignment, AssignmentStatus,
+    AuthorityRuleStatus, Business, Company, Employee, EvidenceRecord,
+    EvidenceStatus, Group, IdentityStatus, JobRole, PermissionDefinition,
+    PermissionStatus, PrincipalIdentity, Scope,
 )
-from group_foundation.repository import InMemoryRegistryRepository
+from group_foundation.repository import ApprovalRecord, ApprovalRequest, InMemoryRegistryRepository
 from group_operating_systems.workforce.foundation_candidate_verification import (
     FoundationCandidateVerificationAdapter, SeparationOfDutiesResult,
 )
 from group_foundation.workforce_separation_of_duties import (
     FoundationSeparationOfDutiesEvaluator,
     SOD_EVIDENCE_MEDIA_TYPE,
+    SOD_POLICY_APPROVAL_ACTION,
     SeparationOfDutiesPolicy,
 )
 from group_operating_systems.workforce.fit_assessment import WorkforceFitAssessmentError
@@ -137,12 +140,45 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
             )
 
     def test_foundation_canonical_evaluator_is_consumed_by_candidate_adapter(self):
+        for employee_id in ("EMP-OWNER", "EMP-REQUESTER", "EMP-PREPARER", "EMP-REVIEWER"):
+            self.repository.add_employee(Employee(employee_id, employee_id))
+        self.repository.add_identity(PrincipalIdentity(
+            "OWNER", "EMP-OWNER", "human", IdentityStatus.ACTIVE,
+        ))
+        self.repository.add_permission_definition(PermissionDefinition(
+            SOD_POLICY_APPROVAL_ACTION, "Approve exact SoD policy", True,
+            PermissionStatus.ACTIVE, "OWNER",
+        ))
+        self.repository.add_authority_rule(ApprovalAuthorityRule(
+            "AR-SOD-POLICY", SOD_POLICY_APPROVAL_ACTION, "group:GROUP-1",
+            "OWNER_ONLY", True, AuthorityRuleStatus.ACTIVE, "OWNER",
+        ))
+        policy = SeparationOfDutiesPolicy(
+            policy_id="SOD-1", version="1", group_id="GROUP-1",
+            incompatible_role_pairs=(("ROLE-1", "ROLE-2"),),
+            approval_request_id="APR-SOD",
+            approval_evidence_ref="evidence://approval-request/APR-SOD/policy",
+        )
+        self.repository.add_approval_request(ApprovalRequest(
+            "APR-SOD", SOD_POLICY_APPROVAL_ACTION, "group:GROUP-1",
+            "EMP-REQUESTER", "EMP-PREPARER", ApprovalRequestStatus.APPROVED,
+            reviewer_id="EMP-REVIEWER", reviewer_outcome="approved",
+            approver_id="OWNER", decision_reason="Approved exact policy",
+            evidence_refs=(policy.approval_evidence_ref,),
+            created_at="2026-12-01T00:04:00+00:00",
+            updated_at="2026-12-01T00:05:00+00:00",
+        ))
+        self.repository.add_approval(ApprovalRecord(
+            "approval:APR-SOD", SOD_POLICY_APPROVAL_ACTION, "group:GROUP-1",
+            "OWNER", True, "EMP-PREPARER", "EMP-REVIEWER",
+        ))
         self.repository.add_evidence_record(EvidenceRecord(
-            evidence_id="EV-POLICY", evidence_ref="evidence://group/sod-policy",
-            resource_type="group", resource_id="GROUP-1",
-            filename="sod-policy.pdf", declared_media_type="application/pdf",
-            size_bytes=20, sha256="c" * 64, storage_key="evidence/ev-policy",
-            uploaded_by="EMP-1", status=EvidenceStatus.INTEGRITY_VERIFIED,
+            evidence_id="EV-POLICY", evidence_ref=policy.approval_evidence_ref,
+            resource_type="approval_request", resource_id="APR-SOD",
+            filename="sod-policy.json", declared_media_type="application/json",
+            size_bytes=20, sha256=policy.content_sha256(),
+            storage_key="evidence/ev-policy", uploaded_by="EMP-REQUESTER",
+            status=EvidenceStatus.INTEGRITY_VERIFIED,
             created_at="2026-12-01T00:04:00+00:00",
             verified_at="2026-12-01T00:05:00+00:00",
         ))
@@ -151,14 +187,8 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
             "ASSIGN-2", "EMP-1", "ROLE-2", SCOPE, AssignmentStatus.ASSIGNED,
         ))
         evaluator = FoundationSeparationOfDutiesEvaluator(
-            repository=self.repository,
-            policy=SeparationOfDutiesPolicy(
-                policy_id="SOD-1", version="1", group_id="GROUP-1",
-                incompatible_role_pairs=(("ROLE-1", "ROLE-2"),),
-                approved_by="OWNER",
-                approved_at="2026-12-01T00:04:00+00:00",
-                approval_evidence_ref="evidence://group/sod-policy",
-            ),
+            repository=self.repository, policy=policy, owner_id="OWNER",
+            evidence_integrity_verifier=lambda _evidence_id: True,
         )
         adapter = FoundationCandidateVerificationAdapter(
             repository=self.repository, separation_of_duties_verifier=evaluator,

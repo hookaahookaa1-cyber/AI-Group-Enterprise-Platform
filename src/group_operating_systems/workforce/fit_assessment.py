@@ -9,13 +9,16 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
 import json
+import math
 import sqlite3
 from typing import Protocol
 
 from group_foundation.models import Scope
+from group_operating_systems.hr.repository import SQLiteHumanTalentProfileRepository
 from group_operating_systems.hr.models import (
     ConflictStatus, EmploymentStatus, EvidenceStatus, HumanTalentProfile,
 )
+from group_operating_systems.workforce.agent_repository import SQLiteAgentCapabilityRepository
 from group_operating_systems.workforce.agent_models import (
     AgentCapabilityProfile, AgentCapabilityStatus,
 )
@@ -146,6 +149,66 @@ class WorkforceFitAssessment:
             raise ValueError("created_at must include a timezone")
 
 
+class WorkforceFitWorkloadReader(Protocol):
+    """Read live reservations without creating or changing any reservation."""
+
+    def active_human_reserved_hours(
+        self, employee_id: str, profile: HumanTalentProfile,
+    ) -> float:
+        ...
+
+    def active_agent_task_count(
+        self, employee_id: str, profile: AgentCapabilityProfile,
+    ) -> int:
+        ...
+
+
+class SQLiteWorkforceFitWorkloadReader:
+    """Read live human/agent reservations from the existing shared repositories."""
+
+    def __init__(
+        self,
+        *,
+        human_profiles: SQLiteHumanTalentProfileRepository,
+        agent_profiles: SQLiteAgentCapabilityRepository,
+    ) -> None:
+        if not isinstance(human_profiles, SQLiteHumanTalentProfileRepository):
+            raise TypeError("A SQLite human talent profile repository is required")
+        if not isinstance(agent_profiles, SQLiteAgentCapabilityRepository):
+            raise TypeError("A SQLite agent capability repository is required")
+        if human_profiles.connection is not agent_profiles.connection:
+            raise ValueError("Human and agent workload repositories must share one transaction connection")
+        self.human_profiles = human_profiles
+        self.agent_profiles = agent_profiles
+        self.connection = human_profiles.connection
+
+    def active_human_reserved_hours(
+        self, employee_id: str, profile: HumanTalentProfile,
+    ) -> float:
+        latest = self.human_profiles.get(employee_id)
+        if latest.version != profile.version or latest.scope != profile.scope:
+            raise WorkforceFitAssessmentError("Human profile changed before live workload assessment")
+        value = self.human_profiles.active_reserved_hours(employee_id, latest)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            raise WorkforceFitAssessmentError("Live human reserved hours are invalid")
+        return float(value)
+
+    def active_agent_task_count(
+        self, employee_id: str, profile: AgentCapabilityProfile,
+    ) -> int:
+        latest = self.agent_profiles.get(employee_id)
+        if (
+            latest.version != profile.version
+            or latest.principal_ref != profile.principal_ref
+            or latest.scope != profile.scope
+        ):
+            raise WorkforceFitAssessmentError("AI-agent profile changed before live workload assessment")
+        value = self.agent_profiles.active_task_count(employee_id, latest.scope)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise WorkforceFitAssessmentError("Live AI-agent task count is invalid")
+        return value
+
+
 class WorkforceFitFreshnessVerifier(Protocol):
     """Re-read persisted source/profile identities and reject superseded inputs."""
 
@@ -182,7 +245,7 @@ def assess_workforce_candidate(
     freshness_verifier: WorkforceFitFreshnessVerifier,
     created_at: str,
     now: datetime | None = None,
-    active_agent_task_count: int | None = None,
+    workload_reader: WorkforceFitWorkloadReader | None = None,
 ) -> WorkforceFitAssessment:
     """Evaluate one candidate without side effects or cross-profile evidence conversion."""
     kind = CandidateKind(candidate_kind)
@@ -268,6 +331,8 @@ def assess_workforce_candidate(
                 evidence_refs.extend(best.evidence_refs)
         if role.estimated_effort_hours is None:
             reasons.append("human_capacity_demand_unknown")
+        elif workload_reader is None:
+            reasons.append("human_live_workload_unknown")
         else:
             capacity = profile.capacity
             start = datetime.fromisoformat(capacity.period_start.replace("Z", "+00:00"))
@@ -275,7 +340,16 @@ def assess_workforce_candidate(
             updated = datetime.fromisoformat(capacity.updated_at.replace("Z", "+00:00"))
             if not start <= current < end or updated > current or updated < start:
                 reasons.append("human_capacity_snapshot_stale_or_outside_period")
-            if capacity.remaining_hours < role.estimated_effort_hours:
+            reserved_hours = workload_reader.active_human_reserved_hours(profile.employee_id, profile)
+            if (
+                isinstance(reserved_hours, bool)
+                or not isinstance(reserved_hours, (int, float))
+                or not math.isfinite(reserved_hours)
+                or reserved_hours < 0
+            ):
+                raise WorkforceFitAssessmentError("Live human reserved hours must be finite and non-negative")
+            remaining_capacity = capacity.remaining_hours - reserved_hours
+            if remaining_capacity < role.estimated_effort_hours:
                 reasons.append("human_capacity_insufficient")
         for qualification_ref in role.required_qualification_refs:
             qualification = next(
@@ -348,15 +422,17 @@ def assess_workforce_candidate(
                 matched.append(canonical)
                 evidence_refs.extend(best.evidence_refs)
                 evidence_refs.extend((best.evaluation_suite_ref, best.evaluation_run_ref))
-        if role.required_concurrent_task_slots is None or active_agent_task_count is None:
+        if role.required_concurrent_task_slots is None or workload_reader is None:
             reasons.append("agent_concurrency_demand_or_workload_unknown")
-        elif (
-            isinstance(active_agent_task_count, bool)
-            or not isinstance(active_agent_task_count, int)
-            or active_agent_task_count < 0
-        ):
-            raise ValueError("active_agent_task_count must be a non-negative integer")
-        elif active_agent_task_count + role.required_concurrent_task_slots > profile.max_concurrent_tasks:
+        else:
+            active_agent_task_count = workload_reader.active_agent_task_count(profile.employee_id, profile)
+            if (
+                isinstance(active_agent_task_count, bool)
+                or not isinstance(active_agent_task_count, int)
+                or active_agent_task_count < 0
+            ):
+                raise WorkforceFitAssessmentError("Live AI-agent task count must be a non-negative integer")
+            if active_agent_task_count + role.required_concurrent_task_slots > profile.max_concurrent_tasks:
             reasons.append("agent_concurrency_capacity_insufficient")
 
     if unresolved:

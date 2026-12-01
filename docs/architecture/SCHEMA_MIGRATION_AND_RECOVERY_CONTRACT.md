@@ -1,0 +1,68 @@
+# Schema Migration and Recovery Contract
+
+Status: provider-neutral platform contract with a SQLite reference runner. This is not a production database selection or a claim that every existing repository has been migrated to the runner.
+
+## 1. Purpose
+
+Every persistence adapter must expose an explicit, ordered schema evolution path. A migration is an immutable versioned change whose identity is checked before it is skipped. A database must fail closed if its applied history is ahead of the deployed code or if an already-applied migration differs from the current migration plan.
+
+The platform contract is provider-neutral. The current `SQLiteSchemaMigrationRunner` is a local/reference implementation only.
+
+## 2. Contract
+
+- Each component owns a migration sequence beginning at version 1.
+- Versions are unique, ordered and contiguous. Migration names are unique within a component.
+- Each migration is an immutable tuple of single SQL statements. Its SHA-256 checksum is derived from the version, name and ordered statements.
+- The runner verifies every previously applied version against the supplied plan before applying any new version.
+- An unknown database version, history gap, name change or checksum drift fails closed.
+- Every apply batch runs inside one runner-owned transaction. SQLite uses `BEGIN IMMEDIATE`; all DDL, data changes and migration-history rows commit together or roll back together.
+- The runner rejects execution inside a caller-owned transaction. It never commits or rolls back unrelated caller work.
+- Concurrent runners against the same SQLite file serialize at the write transaction boundary. The second runner observes the committed history and skips already-applied versions.
+- The runner never closes the caller-owned connection.
+
+## 3. SQLite reference history
+
+The reference adapter records:
+
+- component;
+- migration version;
+- immutable migration name;
+- SHA-256 content checksum;
+- UTC application timestamp.
+
+The primary key is component + version; component + name is also unique. Independent components may use the same version numbers without sharing migration history.
+
+## 4. Failure behavior
+
+- Invalid or non-contiguous plans are rejected before a transaction begins.
+- A database history that is ahead of the supplied code plan is rejected; the runner does not downgrade or delete history.
+- A changed checksum or name for an applied version is rejected; historical migrations must not be edited in place.
+- A failed SQL statement rolls back the full apply batch, including earlier DDL/DML statements and migration-history writes.
+- A caller-owned transaction is left untouched when the runner rejects it.
+
+## 5. Adoption boundary
+
+This increment adds the platform-owned `SchemaMigrationRunnerPort`, immutable `SchemaMigration` descriptor, result/error types, and `SQLiteSchemaMigrationRunner`. It includes idempotency, checksum-drift, history-ahead, rollback, caller-transaction and independent-connection concurrency tests.
+
+It does not yet:
+- convert every existing Foundation, workforce, TIA or departmental repository's inline `CREATE TABLE IF NOT EXISTS` / additive `ALTER TABLE` setup into versioned migration plans;
+- define cross-database migration orchestration;
+- define production migration locking, online/zero-downtime migration strategy, operator approval or rollback/forward-fix policy;
+- implement backup retention, encryption, restore-point objectives or production disaster recovery;
+- select a production database or prove production multi-process semantics.
+
+Adoption should proceed component-by-component. Each repository must expose the exact migration runner/connection boundary, ship its complete historical plan, and prove fresh-install, upgrade, checksum-drift, interrupted-upgrade, restart and backup/restore behavior before being considered migrated.
+
+## 6. Acceptance evidence
+
+The reference suite verifies:
+- ordered apply and idempotent repeat;
+- component isolation;
+- checksum drift and history-ahead rejection;
+- invalid version gaps and duplicate names;
+- atomic rollback of DDL, data and history;
+- caller-owned transaction protection;
+- timezone-aware UTC timestamps;
+- two independent SQLite connections racing the same migration, with exactly one application.
+
+Passing these tests proves only the local SQLite reference adapter. Production persistence, key custody, external audit anchoring, retention and operational recovery remain governed by #510, #521 and #455.

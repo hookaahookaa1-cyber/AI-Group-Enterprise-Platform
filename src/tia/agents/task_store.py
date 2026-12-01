@@ -297,6 +297,56 @@ class SQLiteAgentTaskStore:
         self.workforce_candidate_resolver = resolver
         self.require_governed_candidate_resolution = required
 
+    def _reconcile_capacity_reservations(self, *, occurred_at: datetime) -> None:
+        """Release safe orphans and fail closed on any active governed task without its exact slot."""
+        resolver = self.workforce_candidate_resolver
+        if resolver is None:
+            return
+        reservations = self.db.execute(
+            """SELECT r.task_id,r.employee_id,r.group_id,t.state,t.selected_worker_id,t.task_json
+            FROM group_agent_task_reservations r
+            LEFT JOIN tia_agent_tasks t ON t.task_id=r.task_id
+            WHERE r.status='reserved'"""
+        ).fetchall()
+        for row in reservations:
+            task_is_active_owner = (
+                row["state"] == StoredTaskState.IN_PROGRESS.value
+                and row["selected_worker_id"] == row["employee_id"]
+                and row["task_json"] is not None
+                and _decode_task(row["task_json"]).scope.group_id == row["group_id"]
+            )
+            if not task_is_active_owner:
+                self._release_worker_capacity(row["task_id"], occurred_at=occurred_at)
+
+        active_rows = self.db.execute(
+            """SELECT task_id,task_json,selected_worker_id
+            FROM tia_agent_tasks WHERE state=?""",
+            (StoredTaskState.IN_PROGRESS.value,),
+        ).fetchall()
+        for row in active_rows:
+            task = _decode_task(row["task_json"])
+            if task.execution_policy is None:
+                continue
+            worker_id = row["selected_worker_id"]
+            if worker_id != task.execution_policy.primary_worker_id:
+                raise AgentTaskStoreError(
+                    "active governed task worker binding is inconsistent; capacity claims are paused"
+                )
+            reservation = self.db.execute(
+                """SELECT employee_id,group_id,status
+                FROM group_agent_task_reservations WHERE task_id=?""",
+                (row["task_id"],),
+            ).fetchone()
+            if (
+                reservation is None
+                or reservation["status"] != "reserved"
+                or reservation["employee_id"] != worker_id
+                or reservation["group_id"] != task.scope.group_id
+            ):
+                raise AgentTaskStoreError(
+                    "active governed task is missing its exact worker capacity reservation; claims are paused"
+                )
+
     def _release_worker_capacity(self, task_id: str, *, occurred_at: datetime) -> None:
         resolver = self.workforce_candidate_resolver
         if resolver is None:
@@ -425,6 +475,7 @@ class SQLiteAgentTaskStore:
                 self._release_worker_capacity(row["task_id"], occurred_at=instant)
                 self._append_attempt_event(row["task_id"], "lease_expired_outcome_unknown",
                                            occurred_at=instant, error_code="LEASE_EXPIRED_OUTCOME_UNKNOWN")
+            self._reconcile_capacity_reservations(occurred_at=instant)
             rows = self.db.execute(
                 """SELECT * FROM tia_agent_tasks WHERE state=? AND available_at<=?
                 ORDER BY created_at,task_id""",

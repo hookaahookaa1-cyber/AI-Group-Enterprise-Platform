@@ -21,7 +21,7 @@ from group_operating_systems.workforce.agent_models import (
 from group_operating_systems.workforce.competency import ProficiencyLevel
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
 from tia.agents.recovery import AgentExecutionPolicy
-from tia.agents.task_store import SQLiteAgentTaskStore, StoredTaskState
+from tia.agents.task_store import AgentTaskStoreError, SQLiteAgentTaskStore, StoredTaskState
 from tia.agents.workforce_candidates import (
     FoundationExactWorkforceAssignmentVerifier,
     FoundationWorkerPrincipalReferenceResolver,
@@ -298,11 +298,14 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
         self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.SUCCEEDED)
 
     def test_full_capacity_prevents_claim_and_leaves_task_pending(self):
-        self.profiles.reserve_task_slot(
-            employee_id="EMP-PRIMARY", task_id="OTHER-TASK",
-            scope=SCOPE, updated_at=NOW.isoformat(),
+        active_task = replace(
+            self.task,
+            task_id="TASK-ACTIVE",
+            idempotency_key="idem:active",
         )
-        self.connection.commit()
+        self.store.enqueue(active_task, now=NOW)
+        active_lease = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(active_lease.task.task_id, active_task.task_id)
         leases = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")
         self.assertEqual(leases, ())
         self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.PENDING)
@@ -396,6 +399,50 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
             self.assertEqual(profiles.active_task_count("EMP-PRIMARY", SCOPE), 1)
         finally:
             connection.close()
+
+
+
+    def test_pending_task_orphan_reservation_is_released_before_candidate_matching(self):
+        self.profiles.reserve_task_slot(
+            employee_id="EMP-PRIMARY",
+            task_id=self.task.task_id,
+            scope=SCOPE,
+            updated_at=NOW.isoformat(),
+        )
+        self.connection.commit()
+        lease = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")
+        self.assertEqual(len(lease), 1)
+        self.assertEqual(self.profiles.active_task_count("EMP-PRIMARY", SCOPE), 1)
+
+    def test_active_governed_task_without_capacity_reservation_blocks_new_claims(self):
+        lease = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")[0]
+        self.profiles.release_task_slot(
+            self.task.task_id, updated_at=(NOW + timedelta(seconds=1)).isoformat(),
+        )
+        self.connection.commit()
+        second_task = replace(
+            self.task,
+            task_id="TASK-CANDIDATES-SECOND",
+            idempotency_key="idem:second",
+        )
+        self.store.enqueue(second_task, now=NOW + timedelta(seconds=1))
+        with self.assertRaisesRegex(AgentTaskStoreError, "missing its exact worker capacity reservation"):
+            self.store.claim(now=NOW + timedelta(seconds=2), worker_id="EMP-PRIMARY")
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.IN_PROGRESS)
+        self.assertEqual(self.store.get(second_task.task_id).state, StoredTaskState.PENDING)
+        self.assertEqual(self.store.list_attempt_events(second_task.task_id), ())
+        self.assertTrue(lease.claim_token)
+
+    def test_active_governed_task_with_wrong_worker_reservation_blocks_new_claims(self):
+        self.store.claim(now=NOW, worker_id="EMP-PRIMARY")
+        self.connection.execute(
+            "UPDATE group_agent_task_reservations SET employee_id='EMP-ALTERNATE' WHERE task_id=?",
+            (self.task.task_id,),
+        )
+        self.connection.commit()
+        with self.assertRaisesRegex(AgentTaskStoreError, "missing its exact worker capacity reservation"):
+            self.store.claim(now=NOW + timedelta(seconds=1), worker_id="EMP-PRIMARY")
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.IN_PROGRESS)
 
 
 

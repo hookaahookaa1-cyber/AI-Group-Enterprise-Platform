@@ -110,3 +110,17 @@ Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallb
 - Final Enterprise Batch workflow run [46592250015](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250015): passed; D01-D09 acceptance job succeeded.
 - Current main was verified identical to merge commit `088986e5bfb5a534a7179ed16c1272ab96519072`.
 - #417 remains open. Next implementation slice: transactional model-usage audit outbox with immutable event identity and idempotent Foundation relay, kept separate from provider financial settlement. Continue free/local-only; no token estimates, PAID targets or production activation.
+
+
+## Model-usage outbox contract refinement — 2026-12-01
+
+Fresh-main source inspection found that the current model-usage reservation/event records do not yet carry actor-role ID, selected target ID, or adapter contract version. These are available at routed execution time and must be passed explicitly; do not synthesize actor identity or reconstruct these values later. Issue #417 comment 7303307302 records the requirement.
+
+Next implementation slice must:
+- Persist immutable actor-role, selected target ID and adapter contract version with each reservation/lifecycle event.
+- Insert a deterministic, payload-free model-usage audit outbox row in the same SQLite transaction as the corresponding lifecycle state/event.
+- Relay through a dedicated tia.model_usage.* Foundation action/resource namespace with exact Business scope and deterministic Foundation event ID; confirm exact event identity/content on duplicate append before acknowledging.
+- Keep provider settlement outbox/schema separate; no token, cost, currency, provider-receipt authenticity or settlement claims.
+- Test rollback atomicity, duplicate delivery, append/ack failure, restart/replay, scope mismatch and payload-free contents.
+
+The current SQLite store remains reference-only. Paid targets and production activation remain disabled.

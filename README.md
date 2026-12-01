@@ -302,3 +302,13 @@ PR [#642](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `c0d44308d48db91e3fd296c6a9aba24f87724125`: 102 focused Foundation migration/workforce tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46768948895](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768948895)); Project Activity Ledger passed (run [46768948935](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768948935)).
 
 Next under #521: review `principal_identities` as an authentication boundary, including IdentityStatus, workload/authentication consumers and identity/session/grant revocation atomicity. SQLite remains reference-only.
+
+
+
+## Latest Foundation principal identity checkpoint — PR #643
+
+PR [#643](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/643) merged checksummed `group_foundation.principal_identities` v1 at `192e6f8d40858fb061fe4ef1666e21383b6533cd`. It preserves exact column/PK/unique employee/FK shape, validates the existing IdentityStatus enum and employee references, and keeps principal_type free text. Authentication, Owner lifecycle, grant/session revocation and transaction semantics are unchanged.
+
+On exact reviewed head `2b93d4129810ed3d9471a8d2448035b7486a58b9`: 111 focused Foundation identity-boundary tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46769818610](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46769818610)); Project Activity Ledger passed (run [46769818671](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46769818671)).
+
+Next under #521: review assignments and both scope triggers as one integrity component. Reporting relationships remain separate. SQLite remains reference-only.

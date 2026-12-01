@@ -118,6 +118,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_platform_unit_of_work",
     "tests.test_platform_schema_migrations",
     "tests.test_platform_events",
+    "tests.test_repository_concurrency_conformance",
     "tests.test_owner_separation_of_duties",
     "tests.test_api_venture_intake",
     "tests.test_api_venture_evaluation",

@@ -577,3 +577,18 @@ Review the remaining stale Draft PR [#414](https://github.com/hookaahookaa1-cybe
 ## Next execution step — Owner program #510 / shared engine issue #521
 
 The active priority has moved from TIA feature expansion to completing the shared AI Group engine before TIA production integration. Continue Issue #521 with a provider-neutral optimistic-concurrency and idempotency conformance contract, then migrate existing repositories component-by-component onto the versioned schema migration contract. Reconcile each repository's current expected-version/CAS semantics before changing implementation. Keep production database choice, external audit anchor, KMS/HSM and key custody, retention, deployment, paid services and TIA production activation Owner-gated.
+
+
+## Shared engine dependency progress — PRs #613/#614 (2026-12-01)
+
+Although TIA production remains paused behind #510/#521, the shared-engine prerequisite advanced:
+
+- PR #613 fixed Event Outbox idempotency: same Business/key + same logical envelope is a no-op even if a retry regenerates `event_id`; changed logical content and event-ID rebinding are conflicts. Existing Business-scoped uniqueness remains unchanged.
+- PR #614 added independent-connection expected-version compare-and-set conformance across Group Task, Group Budget and TIA Trade Request repositories. Each proves one winner for two concurrent writes at the same expected version. Scope/creator immutability and Budget's existing global idempotency-key behavior are tested.
+- Final Enterprise Batch passed **884 tests, 0 failures, 0 errors, 0 skipped**.
+
+## Next execution step — #521
+
+Add verifiable baseline/adoption checks to `SchemaMigrationRunnerPort`, then migrate Group Task's existing inline SQLite schema to a versioned migration plan. Preserve its current table identity, expected-version behavior, scope/creator immutability and task lifecycle semantics. Only after the first adapter passes fresh-install, legacy-baseline, checksum-drift, interrupted-upgrade, restart and concurrent-apply tests should the same migration adoption pattern proceed to other components.
+
+TIA production integration remains blocked until the shared AI Group engine exit criteria and Owner approvals are satisfied. No production database, paid provider, live credentials, external audit anchor, KMS/HSM, outreach or scheduler is enabled.

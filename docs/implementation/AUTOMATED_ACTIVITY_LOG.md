@@ -2022,3 +2022,11 @@
 - `f11468204aaa` test(platform): cover transactional domain preflight runner
 
 <!-- activity-event:push:f11468204aaabd509b8056895da60177e58921e2 -->
+
+## 2026-12-01T21:58:42.808Z — Push to refs/heads/feat/sqlite-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c93e21a28bec` docs(platform): specify domain preflight migration contract
+
+<!-- activity-event:push:c93e21a28becb7c12f4c477a248594d87a7297dd -->

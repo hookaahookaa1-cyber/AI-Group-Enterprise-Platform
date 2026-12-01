@@ -5,7 +5,7 @@ from ai_group_platform.schema_migrations import (
     SchemaMigrationNotApplied,
     SchemaMigrationVerificationError,
 )
-from group_foundation.trusted_identity import SQLiteIdentityBindingStore
+from group_foundation.trusted_identity import ExternalIdentityBinding, SQLiteIdentityBindingStore
 
 
 LEGACY_SCHEMA = """
@@ -30,10 +30,7 @@ class IdentityBindingRepositoryMigrationTests(unittest.TestCase):
 
     def test_fresh_install_creates_exact_versioned_schema_and_preserves_store_behavior(self):
         store = SQLiteIdentityBindingStore(self.connection)
-        store.add(__import__(
-            "group_foundation.trusted_identity",
-            fromlist=["ExternalIdentityBinding"],
-        ).ExternalIdentityBinding(
+        store.add(ExternalIdentityBinding(
             "https://issuer.example", "subject-1", "PRINCIPAL-1", "EMP-1",
         ))
 

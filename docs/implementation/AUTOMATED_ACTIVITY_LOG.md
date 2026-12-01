@@ -3442,3 +3442,11 @@
 - `879245fa1912` feat(foundation): port workforce catalog migration onto current main
 
 <!-- activity-event:push:879245fa19123af5c9e0668bc2b74bf10aae2c31 -->
+
+## 2026-12-01T23:21:19.269Z — Push to refs/heads/feat/foundation-workforce-catalog-migration-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c0d44308d48d` test(foundation): add workforce catalog migration tests
+
+<!-- activity-event:push:c0d44308d48db91e3fd296c6a9aba24f87724125 -->

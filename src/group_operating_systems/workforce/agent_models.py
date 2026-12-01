@@ -68,6 +68,8 @@ class AgentCompetencyEvidence:
     def __post_init__(self) -> None:
         object.__setattr__(self, "competency_id", _required(self.competency_id, "competency_id"))
         object.__setattr__(self, "proficiency", ProficiencyLevel(self.proficiency))
+        if self.proficiency == ProficiencyLevel.NOT_ASSESSED:
+            raise ValueError("Level 0 is absence of assessed evidence and cannot be stored as agent competency evidence")
         object.__setattr__(self, "evaluation_suite_ref", _required(self.evaluation_suite_ref, "evaluation_suite_ref"))
         object.__setattr__(self, "evaluation_run_ref", _required(self.evaluation_run_ref, "evaluation_run_ref"))
         object.__setattr__(self, "evidence_refs", _refs(self.evidence_refs, "evidence_refs", required=True))

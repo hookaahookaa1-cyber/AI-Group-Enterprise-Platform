@@ -2707,3 +2707,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46764865757:1:failure -->
+
+## 2026-12-01T22:56:49.429Z — Push to refs/heads/feat/foundation-identity-binding-migration-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4e30d119b7be` test(foundation): model caller-owned SQLite transactions accurately
+
+<!-- activity-event:push:4e30d119b7be156cfbdd581ed2026bfc957add26 -->

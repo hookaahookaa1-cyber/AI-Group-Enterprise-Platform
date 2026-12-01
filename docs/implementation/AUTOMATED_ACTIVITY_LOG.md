@@ -915,3 +915,11 @@
 - `b1af78233ebd` test(meetings): compose repository before integration writes
 
 <!-- activity-event:push:b1af78233ebd450c7e1c7528467f9ef8e0e311ad -->
+
+## 2026-12-01T21:22:33.390Z — Push to refs/heads/feat/sqlite-group-meeting-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5ec952205d65` ci(meetings): include meeting migration regression tests
+
+<!-- activity-event:push:5ec952205d65ca9963ff8ac3be4cfb23445656d5 -->

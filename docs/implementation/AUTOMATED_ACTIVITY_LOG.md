@@ -1024,3 +1024,14 @@
 - `89e0fec31ca7` ci(reports): include operational report migration tests
 
 <!-- activity-event:push:89e0fec31ca7871389146302bd56a074ebc64754 -->
+
+## 2026-12-01T21:24:57.351Z — PR #624 opened: feat(reports): migrate Group operational report repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 89e0fec31ca7871389146302bd56a074ebc64754
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5594819178:89e0fec31ca7871389146302bd56a074ebc64754 -->

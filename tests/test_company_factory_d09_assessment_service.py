@@ -39,6 +39,19 @@ class PreparationRepository:
         return self.preparation
 
 
+class TaxonomyRepository:
+    def __init__(self, connection, taxonomy=None):
+        self.connection = connection
+        self.taxonomy = taxonomy
+        self.calls = []
+
+    def get_latest_approved(self, taxonomy_id):
+        self.calls.append(taxonomy_id)
+        if self.taxonomy is None:
+            raise RuntimeError("latest taxonomy is not approved")
+        return self.taxonomy
+
+
 class ProfileRepository:
     def __init__(self, connection, profile):
         self.connection = connection
@@ -107,6 +120,8 @@ class CompanyFactoryWorkforceFitServiceTests(unittest.TestCase):
             roles=(self.role,),
         )
         self.preparations = PreparationRepository(self.connection, self.preparation)
+        self.taxonomy = SimpleNamespace(taxonomy_id="D09-COMPETENCIES", version="1.0.0")
+        self.taxonomies = TaxonomyRepository(self.connection, self.taxonomy)
         self.human_profile = SimpleNamespace(employee_id="EMP-1")
         self.agent_profile = SimpleNamespace(employee_id="AGENT-1")
         self.human_profiles = ProfileRepository(self.connection, self.human_profile)
@@ -121,6 +136,7 @@ class CompanyFactoryWorkforceFitServiceTests(unittest.TestCase):
             preparation_repository=self.preparations,
             human_profile_repository=self.human_profiles,
             agent_profile_repository=self.agent_profiles,
+            taxonomy_repository=self.taxonomies,
             candidate_verifier=self.candidate_verifier,
             freshness_verifier=self.freshness,
             workload_reader=self.workload,
@@ -139,7 +155,7 @@ class CompanyFactoryWorkforceFitServiceTests(unittest.TestCase):
         args = dict(
             assessment_id="FIT-1", preparation_id="PREP-1",
             role_title="Market Analyst", employee_id="EMP-1",
-            candidate_kind=CandidateKind.HUMAN, taxonomy=object(),
+            candidate_kind=CandidateKind.HUMAN, taxonomy_id="D09-COMPETENCIES",
             foundation_evidence_ref="evidence://employee/fit",
             actor_id="EMP-D09", created_at="2026-12-01T10:00:00+00:00",
         )
@@ -175,6 +191,14 @@ class CompanyFactoryWorkforceFitServiceTests(unittest.TestCase):
             ))
         self.assertEqual(self.agent_profiles.calls, ["AGENT-1"])
         self.assertEqual(self.human_profiles.calls, [])
+
+    def test_missing_latest_approved_taxonomy_fails_closed_before_candidate_check(self):
+        self.taxonomies.taxonomy = None
+        with self.assertRaisesRegex(WorkforceFitAssessmentError, "latest APPROVED"):
+            self.service.assess(**self.request())
+        self.assertEqual(self.candidate_verifier.calls, [])
+        self.assertEqual(self.assessments.records, [])
+        self.assertEqual(self.repository.audit_events, [])
 
     def test_unknown_prepared_role_fails_before_candidate_or_assessment(self):
         with self.assertRaises(WorkforceFitAssessmentError):
@@ -212,6 +236,7 @@ class CompanyFactoryWorkforceFitServiceTests(unittest.TestCase):
                     preparation_repository=self.preparations,
                     human_profile_repository=self.human_profiles,
                     agent_profile_repository=self.agent_profiles,
+                    taxonomy_repository=self.taxonomies,
                     candidate_verifier=self.candidate_verifier,
                     freshness_verifier=FreshnessVerifier(other),
                     workload_reader=self.workload,

@@ -1949,3 +1949,17 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46754028470:1:success -->
+
+## 2026-12-01T21:55:43.400Z — Push to refs/heads/main: 7 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17a97d5b8525` feat(finance): adopt versioned invoice and settlement schemas
+- `4e46c2b8e97a` fix(finance): verify settlements reference posted invoices
+- `51cfeb3da102` test(finance): cover invoice settlement schema migration
+- `6938123747f5` ci(finance): include invoice settlement migration tests
+- `f27f75f350e1` test(finance): model invoice draft lifecycle in migration tests
+- `a133594017dc` test(finance): commit setup before rollback transaction assertion
+- `b85e26403565` feat(finance): migrate invoice and settlement schemas
+
+<!-- activity-event:push:b85e26403565a1ee9c1d7f567a51a716ab461599 -->

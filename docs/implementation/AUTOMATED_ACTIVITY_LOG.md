@@ -1412,3 +1412,18 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46750454228:1:success -->
+
+## 2026-12-01T21:36:45.532Z — Push to refs/heads/main: 8 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3f2052ed1add` feat(learning): adopt versioned learning records schema
+- `463830f05798` fix(learning): validate typed record payloads and learner identity
+- `dcc3e9f51d59` test(learning): cover composite learning records migration
+- `b623d72aec7f` test(learning): isolate legacy schema fixtures from fresh installs
+- `a96f6a45f73c` test(learning): correct fixture and transaction setup
+- `8154656caaf5` ci(learning): include learning records migration tests
+- `12ac33be26c5` fix(learning): require typed learner discriminator
+- `6ac3ed167d1f` feat(learning): migrate Group learning records schema
+
+<!-- activity-event:push:6ac3ed167d1f33d618b213ba3a71170865af4371 -->

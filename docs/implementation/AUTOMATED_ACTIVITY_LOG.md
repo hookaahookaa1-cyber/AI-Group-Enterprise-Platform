@@ -1328,3 +1328,11 @@
 - `463830f05798` fix(learning): validate typed record payloads and learner identity
 
 <!-- activity-event:push:463830f05798c6d588d4507cb4f784ca621fdab1 -->
+
+## 2026-12-01T21:32:49.908Z — Push to refs/heads/feat/sqlite-learning-records-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dcc3e9f51d59` test(learning): cover composite learning records migration
+
+<!-- activity-event:push:dcc3e9f51d59c6576a2c664f62db2c0bb4392031 -->

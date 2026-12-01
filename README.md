@@ -119,7 +119,7 @@ Cloud Run's native service identity is intended only as bootstrap proof for an i
 
 ## GitHub Reconciliation — 2026-12-01
 
-The latest GitHub cleanup and implementation checkpoint is recorded in [TIA_WORK_RESUME_STATE_2026-12-01.md](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md), with historical detail in [GITHUB_RECONCILIATION_2026-12-01.md](docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md). The current baseline includes merged PRs #569/#570/#573/#574/#577/#578/#579/#580/#581/#582; Issue #444 is closed after adversarial acceptance. Model-usage outbox restart/replay, bounded failure-isolated batches and the caller-owned scheduling/monitoring contract are documented. No scheduler is deployed. PRs #414 and #169 remain Draft; open blockers include #417, #455, #510, #521, #518 and deferred #507. Free-first remains mandatory; no paid provider, paid fallback, subscription, credits, live credentials or production activation is authorized. Phase 6 and production readiness remain open.
+The latest GitHub cleanup and implementation checkpoint is recorded in [TIA_WORK_RESUME_STATE_2026-12-01.md](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md), with historical detail in [GITHUB_RECONCILIATION_2026-12-01.md](docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md). The current baseline includes merged PRs #569/#570/#573/#574/#577/#578/#579/#580/#581/#582/#583; Issue #444 is closed after adversarial acceptance. Model-usage outbox restart/replay, bounded failure-isolated batches and the caller-owned scheduling/monitoring contract are documented. No scheduler is deployed. PRs #414 and #169 remain Draft; open blockers include #417, #455, #510, #521, #518 and deferred #507. Free-first remains mandatory; no paid provider, paid fallback, subscription, credits, live credentials or production activation is authorized. Phase 6 and production readiness remain open.
 
 
 ## TIA model usage governance follow-up — 2026-12-01
@@ -139,3 +139,6 @@ PR #581 adds a bounded, failure-isolated `relay_batch(limit)` API for caller-own
 
 
 PR #582 adds the [TIA model-usage relay operations contract](docs/operations/TIA_MODEL_USAGE_RELAY_OPERATIONS_CONTRACT.md): scheduling is explicitly host-owned, bounded, non-overlapping and monitored through payload-free health metrics. This is an operational contract only; it does not deploy a scheduler or make SQLite production-ready. #417 remains open, with production gates under #455/#521.
+
+
+PR #583 ports the provider-neutral governed recovery policy contracts and pure candidate eligibility tests onto fresh main. This does not yet activate worker failover or alter task execution. The remaining PR #414 integration stack stays Draft pending safe porting and CI.

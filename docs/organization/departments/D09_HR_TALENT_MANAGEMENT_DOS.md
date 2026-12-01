@@ -109,18 +109,31 @@ The department must manage two distinct workforce profiles:
 9. Record the rationale, assignment, task and subsequent outcome.
 10. Compare predicted fit with actual performance to improve the rubric without automated adverse employment decisions.
 
-## 5. Human competency rubric
+## 5. Owner-approved human and AI-agent competency rubric
 
-The HR system must use a governed proficiency scale, with definitions and evidence requirements. A proposed draft scale for evaluation (not yet Owner-approved):
+**Approval status:** Owner-approved on 2026-12-01 in the TIA project conversation. This is the shared D09 proficiency scale for human employees and virtual AI Agents. It does not merge their workforce records, assessment methods or performance decisions.
 
-- Level 0 — No evidence / not assessed.
-- Level 1 — Foundational knowledge; requires close guidance.
-- Level 2 — Performs standard tasks with periodic review.
-- Level 3 — Independently handles routine work and resolves common exceptions.
-- Level 4 — Handles complex work, reviews others and improves practice.
-- Level 5 — Recognized specialist/authority; mentors and defines standards.
+| Level | Proficiency | Approved definition |
+|---:|---|---|
+| 0 | NOT_ASSESSED | No evidence / not assessed. This is absence of an assessed proficiency, not a competence claim. |
+| 1 | NOVICE | Foundational knowledge; requires close guidance. |
+| 2 | BASIC | Performs standard tasks with periodic review. |
+| 3 | INTERMEDIATE | Independently handles routine work and resolves common exceptions. |
+| 4 | ADVANCED | Handles complex work, reviews others and improves practice. |
+| 5 | EXPERT | Recognized specialist/authority; mentors and defines standards. |
 
-Every competency entry must identify self-reported vs verified status, evidence source, assessor, assessment date, confidence, expiry/review date and scope. Do not use the level without supporting evidence.
+### Human employee evidence
+Every human competency entry must distinguish self-reported from verified status and identify the evidence source, assessor, assessment/verification date, confidence, expiry/review date and Group scope. Evidence may include a relevant qualification, practical work sample, structured assessment or verified experience. A self-report is not independently verified evidence. Employment decisions remain subject to human oversight and applicable law.
+
+### AI Agent evidence
+Agent competency is assessed through a versioned evaluation suite and run, reproducible test/evaluation evidence, evaluation timestamp and expiry. Capability and exact tool-version evidence remain separate from competency evidence. Evaluation is tied to the tested agent/runtime configuration; presentation attributes such as display name, voice, language or persona never increase proficiency or technical authority.
+
+### Shared-scale safeguards
+- Level 0 is represented as NOT_ASSESSED / missing current evidence; it cannot satisfy a task's minimum proficiency and cannot be stored as verified competency evidence.
+- Levels 1–5 use the same definitions, but human evidence and AI-agent evaluation evidence remain separate types and repositories.
+- Do not compare or rank humans and Agents in one combined performance league or reduce either population to a single score.
+- Task minimums must be explicit for every required competency. Missing, expired, disputed, failed or unverified evidence is a competency gap, not an inferred level.
+- Matching remains explainable and evidence-based. No automated adverse employment decision, hiring, promotion, discipline or termination is authorized by this rubric.
 
 ## 6. Tools and integration requirements
 

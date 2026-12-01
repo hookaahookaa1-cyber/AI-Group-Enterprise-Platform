@@ -12,7 +12,7 @@ from group_foundation.errors import AccessDeniedError, RecordNotFoundError
 from group_foundation.trusted_identity import AuthenticationError
 from .catalog import AgentRoleSpec
 from .contracts import AgentTaskEnvelope
-from .execution import AgentExecutionContext, AgentExecutionDenied
+from .execution import AgentExecutionContext, AgentExecutionDenied, AgentWorkerIdentityDenied
 
 
 class AgentWorkloadCredentialProvider(Protocol):
@@ -45,7 +45,7 @@ class FoundationAgentCapabilityAuthorizer:
         if task.role_id != role.role_id:
             raise AgentExecutionDenied("Task role does not match the selected role profile")
         if task.execution_policy is not None:
-            raise AgentExecutionDenied("Policy-bound tasks require worker-specific Foundation authorization")
+            raise AgentWorkerIdentityDenied("Policy-bound tasks require worker-specific Foundation authorization")
         await self._authorize_capabilities(task, role, task.requested_capabilities)
         return frozenset(task.requested_capabilities)
 
@@ -57,7 +57,7 @@ class FoundationAgentCapabilityAuthorizer:
         if policy is None:
             raise AgentExecutionDenied("Worker-specific authorization requires an immutable task policy")
         if worker_id not in (policy.primary_worker_id, *policy.allowed_alternate_worker_ids):
-            raise AgentExecutionDenied("Worker identity is outside the approved task candidate policy")
+            raise AgentWorkerIdentityDenied("Worker identity is outside the approved task candidate policy")
         if role.role_id not in policy.allowed_role_ids or task.role_id != role.role_id:
             raise AgentExecutionDenied("Worker role is outside the approved task role policy")
         await self._authorize_capabilities(
@@ -93,7 +93,7 @@ class FoundationAgentCapabilityAuthorizer:
             else:
                 get_worker_credential = getattr(self.credential_provider, "get_credential_for_worker", None)
                 if not callable(get_worker_credential):
-                    raise AgentExecutionDenied("Worker-specific workload credentials are not configured")
+                    raise AgentWorkerIdentityDenied("Worker-specific workload credentials are not configured")
                 credential = get_worker_credential(worker_id, role.role_id)
             if not isinstance(credential, str) or not credential.strip():
                 raise AgentExecutionDenied("Workload credential provider returned no credential")
@@ -101,7 +101,7 @@ class FoundationAgentCapabilityAuthorizer:
                 credential, role_id=role.role_id, scope=task.scope,
             )
             if worker_id is not None and context.principal.employee_id != worker_id:
-                raise AgentExecutionDenied("Authenticated workload identity does not match the claimed worker")
+                raise AgentWorkerIdentityDenied("Authenticated workload identity does not match the claimed worker")
             for capability in capabilities:
                 permission = self.capability_permissions.get(capability, capability)
                 if not isinstance(permission, str) or not permission.strip():
@@ -112,6 +112,8 @@ class FoundationAgentCapabilityAuthorizer:
         except AgentExecutionDenied:
             raise
         except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
+            if worker_id is not None and isinstance(exc, (AuthenticationError, ValueError, KeyError)):
+                raise AgentWorkerIdentityDenied("Foundation could not authenticate the claimed worker identity") from exc
             raise AgentExecutionDenied("Foundation denied workload identity or scoped capability") from exc
         finally:
             if context is not None and context.session_id is not None:

@@ -10,6 +10,7 @@ from ai_group_platform.schema_migrations import (
 from group_foundation.models import Scope
 from group_operating_systems.tasks.handoffs import (
     HandoffLifecyclePolicy,
+    HandoffNotFound,
     HandoffRecord,
     HandoffStatus,
     SQLiteHandoffRepository,
@@ -211,7 +212,7 @@ class SQLiteHandoffRepositoryMigrationTests(unittest.TestCase):
         self.assertTrue(self.connection.in_transaction)
         self.assertEqual(verified.get(record.handoff_id), record)
         self.connection.rollback()
-        with self.assertRaises(Exception):
+        with self.assertRaises(HandoffNotFound):
             repository.get(record.handoff_id)
 
     def test_first_time_adoption_is_rejected_inside_caller_transaction_without_mutation(self):

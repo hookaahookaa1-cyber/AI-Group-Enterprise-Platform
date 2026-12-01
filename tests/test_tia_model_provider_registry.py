@@ -10,6 +10,7 @@ from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionContext
 from tia.agents.recovery import AgentExecutionPolicy, AgentEffectClass
 from tia.agents.model_provider_registry import (
+    ModelAdapterInvocationNotStarted,
     ModelAdapterRegistration,
     ModelAdapterRegistryError,
     ModelProviderAdapterRegistry,
@@ -69,6 +70,14 @@ class FakeAdapter:
 class StaticLeaseValidator:
     def is_lease_current(self, task_id, fencing_generation, *, now=None):
         return True
+
+
+class SequenceLeaseValidator:
+    def __init__(self, outcomes):
+        self.outcomes = list(outcomes)
+
+    def is_lease_current(self, task_id, fencing_generation, *, now=None):
+        return self.outcomes.pop(0) if self.outcomes else False
 
 
 class Validator:
@@ -167,6 +176,30 @@ class TIAProviderRegistryTests(unittest.TestCase):
         ).fetchall()
         self.assertTrue(rows)
         self.assertTrue(all(tuple(row) == ("EMP-PRIMARY", "task-attempt-1") for row in rows))
+
+    def test_stale_lease_before_model_adapter_entry_releases_usage_reservation(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(self.context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        context = replace(
+            self.context, task=replace(self.context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="task-attempt-stale",
+            fencing_generation=1, lease_validator=SequenceLeaseValidator([True, True, True, False]),
+        )
+        executor, guard = self._governed_executor()
+        with self.assertRaises(ModelAdapterInvocationNotStarted):
+            asyncio.run(executor.run(context))
+        attempt = self.ledger.list_attempts(
+            task_id=context.task.task_id, task_idempotency_key=context.task.idempotency_key,
+        )[0]
+        reservation = guard.get_reservation(attempt.attempt_id, business_id="BUSINESS-TIA")
+        self.assertEqual(attempt.status, "cancelled_not_executed")
+        self.assertEqual(reservation.status, ModelUsageReservationStatus.RELEASED)
+        self.assertEqual(self.adapter_a.calls, 0)
+        snapshot = guard.snapshot("MODEL-POLICY-A", business_id="BUSINESS-TIA")
+        self.assertEqual(snapshot.invocations_committed, 0)
 
     def test_routed_model_execution_reserves_and_counts_business_invocation(self):
         executor, guard = self._governed_executor()

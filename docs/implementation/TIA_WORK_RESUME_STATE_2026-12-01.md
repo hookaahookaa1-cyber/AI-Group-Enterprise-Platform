@@ -92,3 +92,12 @@ Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallb
 - Added focused routed-runtime tests for (a) model invocation-ledger start failure after quota reservation but before adapter entry, proving exact pre-entry release and zero adapter calls; and (b) model usage event-write failure after adapter completion, proving the reservation remains quota-consuming and the same task/idempotency attempt cannot invoke the adapter again.
 - No GitHub Actions workflow run or commit status was returned for the current PR #576 head at checkpoint authoring; validation is unverified and no pass is claimed.
 - This is test-only hardening. No tokenizer, Foundation model-usage outbox, paid target, provider credential, or production activation was introduced.
+
+
+## Foundation model-usage outbox design finding — 2026-12-01
+
+- Existing `ReconciliationOutboxRelay.relay_provider_usage_pending` is a provider-tool billing/settlement contract requiring service/tool identity, provider receipt reference, actual units, actual cost and currency. These values are not available for invocation-count-only model usage and must not be invented.
+- Directly calling `FoundationRegistryToolAuditSink` after a model-usage SQLite commit would leave a crash window in which local state commits but Foundation audit is lost.
+- Model usage therefore needs a distinct transactional, payload-free outbox and relay with deterministic event IDs and exact Group/Company/Business, actor/role, task/correlation, provider/model/contract/target, attempt/reservation, idempotency, lifecycle outcome and timestamp. It must not carry token, price or financial-settlement claims.
+- Reuse only the existing idempotent append-or-confirm relay pattern, not the provider financial event schema. A separate Foundation action/resource namespace (for example `tia.model_usage.*`) is required.
+- This boundary review was recorded on Issue #417 (comment ID `7303133184`). Implementation remains open under #417/#455/#521.

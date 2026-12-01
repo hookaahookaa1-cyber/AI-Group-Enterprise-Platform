@@ -428,6 +428,11 @@ class SQLiteWorkloadCredentialReplayStore:
         )
 
     def consume(self, issuer: str, subject: str, credential_id: str, expires_at: int) -> bool:
+        if self.connection.in_transaction:
+            raise RuntimeError(
+                "Workload replay consumption requires an idle connection; "
+                "the replay guard owns its atomic commit boundary"
+            )
         now = int(datetime.now(timezone.utc).timestamp())
         self.connection.execute(
             "DELETE FROM workload_credential_replays WHERE expires_at<=?", (now,),

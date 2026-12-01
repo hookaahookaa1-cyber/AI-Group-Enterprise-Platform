@@ -1941,7 +1941,7 @@ The Owner-approved Provider-Agnostic, Pluggable & Replaceable Architecture is no
 
 The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01.md](TIA_WORK_RESUME_STATE_2026-12-01.md). It records the last verified main baseline, merged PRs, open PRs/issues, free-first guardrails and ordered next actions.
 
-- Current main: `54005f171e83afb92517927e49c40e8311b9d2fc`.
+- Current main: `d7945df7df0ad684975355d5bc1c9a9418816ff4`.
 - PR #569 and #570 merged; focused provider usage/integration, ToolBroker/reconciliation, agent runtime and D01–D09 enterprise acceptance workflows passed.
 - PR #446 and #423 closed as superseded; neither stale branch was merged wholesale.
 - Open PRs: #414 (governed failover/recovery, Draft) and #169 (AIMO proposal, Draft).

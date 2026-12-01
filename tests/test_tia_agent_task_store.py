@@ -94,6 +94,44 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         with self.assertRaises(AgentTaskConflict):
             self.store.enqueue(replace(task, execution_policy=changed_policy), now=self.now)
 
+    def test_attempt_lease_validation_binds_worker_attempt_and_generation(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=(self.task.role_id,),
+        )
+        task = replace(
+            self.task, task_id="TASK-ATTEMPT-FENCE",
+            idempotency_key="attempt-fence", execution_policy=policy,
+        )
+        self.store.enqueue(task, now=self.now)
+        lease = self.store.claim(now=self.now, worker_id="EMP-PRIMARY")[0]
+        self.assertTrue(self.store.is_attempt_current(
+            task.task_id, "EMP-PRIMARY", lease.attempt_id,
+            lease.fencing_generation, now=self.now,
+        ))
+        self.assertFalse(self.store.is_attempt_current(
+            task.task_id, "EMP-ALTERNATE", lease.attempt_id,
+            lease.fencing_generation, now=self.now,
+        ))
+        self.assertFalse(self.store.is_attempt_current(
+            task.task_id, "EMP-PRIMARY", "different-attempt",
+            lease.fencing_generation, now=self.now,
+        ))
+        self.assertFalse(self.store.is_attempt_current(
+            task.task_id, "EMP-PRIMARY", lease.attempt_id,
+            lease.fencing_generation + 1, now=self.now,
+        ))
+        self.store.complete(
+            task.task_id, lease.claim_token, self._result(),
+            now=self.now + timedelta(seconds=1),
+            fencing_generation=lease.fencing_generation,
+        )
+        self.assertFalse(self.store.is_attempt_current(
+            task.task_id, "EMP-PRIMARY", lease.attempt_id,
+            lease.fencing_generation, now=self.now + timedelta(seconds=1),
+        ))
+
     def test_policy_bound_claim_requires_primary_and_pins_retries(self):
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-PRIMARY",

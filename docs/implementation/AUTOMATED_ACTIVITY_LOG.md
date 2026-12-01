@@ -1780,3 +1780,15 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46752847711:1:success -->
+
+## 2026-12-01T21:49:05.106Z — Push to refs/heads/main: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1a591c276569` feat(finance): adopt versioned finance control record schema
+- `9329ce3dec0c` test(finance): cover finance control record schema migration
+- `906e80e6c311` ci(finance): include finance control repository migration tests
+- `4aabaa49884f` test(finance): compose finance repository before integration writes
+- `8978c2be76d3` feat(finance): migrate Finance Control Records repository schema
+
+<!-- activity-event:push:8978c2be76d3b5d4e3b8a3f4f60139c1267b7f04 -->

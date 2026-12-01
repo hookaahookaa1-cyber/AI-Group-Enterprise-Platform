@@ -11,6 +11,7 @@ from ai_group_platform.schema_migrations import (
     SchemaMigrationExecutionError,
     SchemaMigrationHistoryAhead,
     SchemaMigrationPlanInvalid,
+    SchemaMigrationNotApplied,
     SchemaMigrationRunnerPort,
     SchemaMigrationTransactionError,
     SchemaMigrationVerificationError,
@@ -280,6 +281,27 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
             with self.subTest(statement=statement):
                 with self.assertRaisesRegex(ValueError, "cannot control transactions"):
                     SchemaMigration(1, "unsafe", (statement,))
+
+    def test_read_only_verify_rejects_missing_or_pending_migration_history(self):
+        with self.assertRaises(SchemaMigrationNotApplied):
+            self.runner.verify("foundation", (migration_one(),))
+        self.runner.apply("foundation", (migration_one(),), now=NOW)
+        with self.assertRaises(SchemaMigrationNotApplied):
+            self.runner.verify("foundation", (migration_one(), migration_two()))
+
+    def test_read_only_verify_preserves_caller_owned_transaction(self):
+        self.runner.apply("foundation", (migration_one(),), now=NOW)
+        self.db.execute("BEGIN")
+        self.db.execute("INSERT INTO records(value) VALUES ('caller-owned')")
+        result = self.runner.verify("foundation", (migration_one(),))
+        self.assertEqual(result.current_version, 1)
+        self.assertEqual(result.applied_versions, ())
+        self.assertTrue(self.db.in_transaction)
+        self.db.rollback()
+        self.assertEqual(
+            self.db.execute("SELECT value FROM records").fetchall(),
+            [("one",)],
+        )
 
     def test_timezone_naive_timestamp_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "timezone-aware"):

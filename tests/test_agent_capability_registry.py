@@ -225,6 +225,19 @@ class AgentCapabilityRegistryTests(unittest.TestCase):
             "communication_style", "preferred_address",
         } & fields)
 
+    def test_level_zero_cannot_be_recorded_as_agent_competency_evidence(self):
+        with self.assertRaisesRegex(ValueError, "Level 0"):
+            AgentCompetencyEvidence(
+                competency_id="market_analysis",
+                proficiency=ProficiencyLevel.NOT_ASSESSED,
+                evaluation_suite_ref="STR-EVAL-001@1.0.0",
+                evaluation_run_ref="run:STR-EVAL-001:not-assessed",
+                evidence_refs=("evidence://eval/not-assessed",),
+                status=AgentEvidenceStatus.VERIFIED,
+                evaluated_at=NOW_ISO,
+                expires_at="2027-02-20T10:00:00+00:00",
+            )
+
     def test_exact_tool_version_and_evaluation_evidence_are_required(self):
         with self.assertRaisesRegex(ValueError, "exact tool_id@version"):
             replace(

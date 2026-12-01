@@ -298,11 +298,14 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
         self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.SUCCEEDED)
 
     def test_full_capacity_prevents_claim_and_leaves_task_pending(self):
-        self.profiles.reserve_task_slot(
-            employee_id="EMP-PRIMARY", task_id="OTHER-TASK",
-            scope=SCOPE, updated_at=NOW.isoformat(),
+        active_task = replace(
+            self.task,
+            task_id="TASK-ACTIVE",
+            idempotency_key="idem:active",
         )
-        self.connection.commit()
+        self.store.enqueue(active_task, now=NOW)
+        active_lease = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(active_lease.task.task_id, active_task.task_id)
         leases = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")
         self.assertEqual(leases, ())
         self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.PENDING)

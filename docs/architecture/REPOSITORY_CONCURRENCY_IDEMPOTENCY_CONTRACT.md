@@ -47,9 +47,9 @@ The inventory is descriptive, not a mandate to change every key to one global sc
 The outbox previously used `INSERT OR IGNORE` and returned `False` for every uniqueness collision. That treated an exact replay and a changed payload under the same Business/key as indistinguishable. The corrected behavior is:
 
 - `commit=True` starts a runner-owned `BEGIN IMMEDIATE` transaction.
-- An exact same Business/key/event-ID/envelope replay returns `False` without inserting another row.
+- An exact same Business/key/logical-envelope replay returns `False` without inserting another row; the generated `event_id` is excluded from the logical fingerprint so a retried producer can regenerate it while the original stored event ID remains authoritative.
 - A changed envelope under the same Business/key raises `EventOutboxIdempotencyConflict`.
-- Rebinding an existing event ID to a different key/envelope also raises the conflict.
+- Rebinding an existing event ID to a different key or envelope also raises the conflict.
 - `commit=False` requires an active caller-owned transaction; a conflict does not commit or roll back that transaction.
 - The first accepted delivery scheduling metadata remains authoritative on exact replay.
 

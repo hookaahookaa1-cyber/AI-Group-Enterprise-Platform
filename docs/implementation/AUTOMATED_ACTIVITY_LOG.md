@@ -2316,3 +2316,11 @@
 - `0bcc92eeabe0` test(finance): include ledger migration in enterprise batch
 
 <!-- activity-event:push:0bcc92eeabe0ec11b8ada44b72f2f735b87a3ee9 -->
+
+## 2026-12-01T22:37:11.924Z — Push to refs/heads/feat/finance-ledger-schema-migration-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `54588331a75a` test(finance): add double-entry ledger migration acceptance
+
+<!-- activity-event:push:54588331a75a4620ac7372207f3fdb1eadbdb4d9 -->

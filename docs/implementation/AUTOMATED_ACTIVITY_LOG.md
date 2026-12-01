@@ -2984,3 +2984,14 @@
 - `41f759942dc7` ci(foundation): run identity session migration and recovery tests
 
 <!-- activity-event:push:41f759942dc726f8d095b566aacd3c22331020b9 -->
+
+## 2026-12-01T23:05:15.767Z — PR #638 opened: feat(foundation): migrate identity session schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 41f759942dc726f8d095b566aacd3c22331020b9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5596265892:41f759942dc726f8d095b566aacd3c22331020b9 -->

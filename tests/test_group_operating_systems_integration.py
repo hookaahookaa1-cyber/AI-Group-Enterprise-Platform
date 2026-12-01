@@ -41,6 +41,8 @@ class GroupOperatingSystemsIntegrationTests(unittest.TestCase):
         meetings = SQLiteMeetingRepository(connection)
         reports = SQLiteOperationalReportRepository(connection)
         knowledge_repo = SQLiteKnowledgeRepository(connection)
+        # Compose finance persistence before the cross-module Unit of Work begins.
+        finance_repo = SQLiteFinanceRepository(connection)
         task = TaskRecord(
             task_id="TSK-INT-001",
             scope=scope,

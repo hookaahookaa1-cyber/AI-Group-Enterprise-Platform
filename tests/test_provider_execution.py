@@ -325,7 +325,7 @@ class GovernedProviderExecutionTests(unittest.TestCase):
             }
             first.reserve(
                 policy_id="POLICY-RACE", business_id="BUS-001", idempotency_key=attempt_id,
-                units=1, reserved_cost=Decimal("0.20"), currency="USD",
+                units=1, reserved_cost=Decimal("0"), currency="USD",
                 occurred_at=self.now, reservation_id=reservation_id, reject_existing=True,
                 audit_event={**base, "event_id": f"provider-usage-reserved:{reservation_id}"},
             )

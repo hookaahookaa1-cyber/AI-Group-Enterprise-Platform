@@ -2187,3 +2187,14 @@ PR [#599](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 Final-head CI: TIA Runtime 155 tests; Governed Tool Broker 40 tests; Enterprise Batch 842 tests (zero failures/errors/skips); provider integration and reconciliation workflows passed.
 
 No concrete TIA write/send adapter currently implements the destination-fenced contract; capability declarations are not proof and conformance tests are mandatory. Discovery and Website Inspection READ_ONLY adapters remain unaffected. No outbound/paid provider activation. Next: validate an actual free/local downstream adapter with durable idempotency and authoritative fencing, or keep effectful adapters unavailable. Alternate-worker failover remains disabled.
+
+
+## TIA local fenced Discovery Candidate adapter — PR #600 merged (2026-12-01)
+
+PR [#600](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/600) merged at `c984d774a89877124417ff42d4e6ffcd796c35c8`. Added an explicitly injected SQLite reference adapter for governed INTERNAL_WRITE candidate creation. It requires the task store, ToolInvocationLedger, TradeRequest repository and candidate repository to share one exact connection; its destination transaction validates current lease generation, primary worker/attempt, scope, request/correlation binding, task effect class, started invocation claim and payload digest before inserting a sourced candidate. The request must be IN_DISCOVERY. Existing natural-key uniqueness suppresses entity duplicates; no parallel effect journal was added.
+
+The adapter is not wired into runtime composition, makes no network calls and is not production persistence. A crash after candidate commit but before ledger completion remains ambiguous and requires reconciliation; no exactly-once or blind-replay guarantee is claimed. Tests cover broker-level creation, duplicate suppression, stale destination generation and connection-sharing requirements.
+
+TIA Discovery and Website Provider Tests [46702828686](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46702828686) passed on predecessor head `c9708a73ddceea4bee04c6d2d4b7d7646cc6e4a9`; the final small effect-class guard commit `c3a29a8f0c26ee6e1934e8c191213b35db21ebfb` did not receive a separately observed workflow run. Keep this distinction in future evidence summaries.
+
+Next: add crash/reopen and multi-connection conformance tests, and prove runtime composition remains opt-in and read-only policies cannot reach this adapter. SQLite remains reference-only; alternate-worker failover, production activation and outbound commercial actions remain disabled.

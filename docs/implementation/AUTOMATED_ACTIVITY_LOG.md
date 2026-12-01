@@ -2737,3 +2737,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46764957949:1:failure -->
+
+## 2026-12-01T22:57:53.056Z — Push to refs/heads/feat/foundation-identity-binding-migration-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f4ae8ac96f53` fix(foundation): prepare identity schema before unit of work
+
+<!-- activity-event:push:f4ae8ac96f538821d8e7bf30aa5f1ae7df1d2ce0 -->

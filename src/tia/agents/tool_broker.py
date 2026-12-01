@@ -26,6 +26,10 @@ class ToolAccessDenied(ToolBrokerError, PermissionError):
     """Raised when the current task lacks an authorized capability or approval."""
 
 
+class ToolLeaseFenceRejected(ToolBrokerError):
+    """Raised when a task's lease generation is stale or its validator is missing."""
+
+
 class ToolEffect(StrEnum):
     READ_ONLY = "read_only"
     INTERNAL_WRITE = "internal_write"
@@ -210,6 +214,17 @@ class ToolBroker:
                 if secret_gateway is None:
                     raise ValueError("Secret-aware tools require a Foundation-gated secret gateway")
 
+    def _assert_current_lease(self, context: AgentExecutionContext) -> None:
+        if context.fencing_generation is None:
+            if context.lease_validator is not None:
+                raise ToolLeaseFenceRejected("Task lease validator was supplied without a fencing generation")
+            return
+        validator = context.lease_validator
+        if validator is None or not validator.is_lease_current(
+            context.task.task_id, context.fencing_generation,
+        ):
+            raise ToolLeaseFenceRejected("Task lease fencing generation is stale or expired")
+
     async def invoke(
         self,
         context: AgentExecutionContext,
@@ -219,6 +234,7 @@ class ToolBroker:
         idempotency_key: str,
         approval_ref: str | None = None,
     ) -> ToolCallResult:
+        self._assert_current_lease(context)
         spec = self.registry.get(tool_id)
         if spec.capability not in context.authorized_capabilities:
             raise ToolAccessDenied("Task is not authorized for this tool capability")
@@ -307,6 +323,7 @@ class ToolBroker:
                 material = await self.secret_gateway.retrieve_for_adapter(context, spec.secret_alias)
                 secret_bytes = material.value
                 try:
+                    self._assert_current_lease(context)
                     result = await adapter.invoke_with_secret(
                         safe_payload,
                         secret=material,
@@ -320,6 +337,7 @@ class ToolBroker:
                     # Python bytes cannot be reliably zeroized.
                     material = None
             else:
+                self._assert_current_lease(context)
                 result = await adapter.invoke(
                     safe_payload,
                     scope=context.task.scope,
@@ -347,6 +365,17 @@ class ToolBroker:
             )
         except Exception as invocation_error:
             from ai_group_platform.provider_execution import ProviderInvocationNotStarted
+            if isinstance(invocation_error, ToolLeaseFenceRejected):
+                self.invocation_ledger.mark_not_executed(
+                    task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
+                )
+                try:
+                    await self.audit_sink.record_attempt(**audit_event, outcome="not_executed_stale_lease")
+                except Exception as audit_exc:
+                    raise ToolBrokerError(
+                        "Stale task lease prevented adapter entry, but terminal audit delivery is pending"
+                    ) from audit_exc
+                raise
             if isinstance(invocation_error, ProviderInvocationNotStarted):
                 self.invocation_ledger.mark_not_executed(task_id=context.task.task_id,tool_ref=tool_ref,idempotency_key=idempotency_key)
                 try:

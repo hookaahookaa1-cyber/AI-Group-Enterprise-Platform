@@ -218,6 +218,51 @@ class SQLiteModelUsageGuardTests(unittest.TestCase):
         ).fetchone()
         self.assertEqual(tuple(row), ("EMP-1", "task-attempt-1"))
 
+    def test_legacy_usage_schema_migrates_worker_identity_columns(self):
+        legacy = sqlite3.connect(":memory:")
+        legacy.execute("""CREATE TABLE tia_model_usage_reservations (
+            reservation_id TEXT PRIMARY KEY, policy_id TEXT NOT NULL,
+            group_id TEXT NOT NULL, company_id TEXT NOT NULL, business_id TEXT NOT NULL,
+            provider_id TEXT NOT NULL, model_id TEXT NOT NULL, task_id TEXT NOT NULL,
+            correlation_id TEXT NOT NULL, idempotency_key TEXT NOT NULL,
+            status TEXT NOT NULL, created_at TEXT NOT NULL,
+            provider_request_id TEXT, failure_code TEXT,
+            actor_role_id TEXT NOT NULL DEFAULT '', target_id TEXT NOT NULL DEFAULT '',
+            contract_version TEXT NOT NULL DEFAULT '',
+            UNIQUE(business_id, idempotency_key)
+        )""")
+        legacy.execute("""CREATE TABLE tia_model_usage_audit_outbox (
+            outbox_id TEXT PRIMARY KEY, source_event_id TEXT NOT NULL UNIQUE,
+            reservation_id TEXT NOT NULL, event_type TEXT NOT NULL, event_time TEXT NOT NULL,
+            group_id TEXT NOT NULL, company_id TEXT NOT NULL, business_id TEXT NOT NULL,
+            provider_id TEXT NOT NULL, model_id TEXT NOT NULL, task_id TEXT NOT NULL,
+            correlation_id TEXT NOT NULL, idempotency_key TEXT NOT NULL,
+            actor_role_id TEXT NOT NULL, target_id TEXT NOT NULL, contract_version TEXT NOT NULL,
+            lifecycle_status TEXT NOT NULL, failure_code TEXT,
+            delivery_state TEXT NOT NULL DEFAULT 'PENDING',
+            delivered_at TEXT, foundation_event_id TEXT, foundation_actor_id TEXT
+        )""")
+        guard = SQLiteModelUsageGuard(legacy)
+        reservation_columns = {row[1] for row in legacy.execute("PRAGMA table_info(tia_model_usage_reservations)")}
+        outbox_columns = {row[1] for row in legacy.execute("PRAGMA table_info(tia_model_usage_audit_outbox)")}
+        self.assertIn("worker_id", reservation_columns)
+        self.assertIn("worker_attempt_id", reservation_columns)
+        self.assertIn("worker_id", outbox_columns)
+        self.assertIn("worker_attempt_id", outbox_columns)
+        guard.add_policy(self.policy)
+        item = guard.reserve(
+            policy_id=self.policy.policy_id, group_id=self.policy.group_id,
+            company_id=self.policy.company_id, business_id=self.policy.business_id,
+            provider_id=self.policy.provider_id, model_id=self.policy.model_id,
+            target_tier="local", task_id="TASK-MIGRATED", correlation_id="corr-migrated",
+            idempotency_key="attempt-migrated", reservation_id="reservation-migrated",
+            occurred_at=self.now, actor_role_id="researcher", target_id="target-local",
+            contract_version="v1", worker_id="EMP-1", worker_attempt_id="attempt-worker-1",
+        )
+        self.assertEqual(item.worker_id, "EMP-1")
+        self.assertEqual(item.worker_attempt_id, "attempt-worker-1")
+        legacy.close()
+
     def test_policy_window_and_inactive_policy_fail_closed(self):
         with self.assertRaises(ModelUsageControlError):
             self.guard.reserve(

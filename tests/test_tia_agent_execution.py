@@ -21,6 +21,11 @@ class FakeAuthorizer:
         return self.granted
 
 
+class StaticLeaseValidator:
+    def is_lease_current(self, task_id, fencing_generation, *, now=None):
+        return True
+
+
 class WorkerAuthorizer(FakeAuthorizer):
     def __init__(self, granted):
         super().__init__(granted)
@@ -114,7 +119,7 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
     def test_execution_context_receives_fencing_generation_and_validator(self):
         task = self._task()
         executor = FakeExecutor()
-        validator = object()
+        validator = StaticLeaseValidator()
         asyncio.run(AgentExecutionService().execute(
             task,
             authorizer=FakeAuthorizer(task.requested_capabilities),
@@ -147,7 +152,7 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
         asyncio.run(AgentExecutionService().execute(
             task, authorizer=authorizer, executor=executor,
             worker_id="EMP-PRIMARY", attempt_id="attempt-1",
-            fencing_generation=1, lease_validator=object(),
+            fencing_generation=1, lease_validator=StaticLeaseValidator(),
         ))
         self.assertEqual(authorizer.worker_ids, ["EMP-PRIMARY"])
         self.assertEqual(executor.context.worker_id, "EMP-PRIMARY")

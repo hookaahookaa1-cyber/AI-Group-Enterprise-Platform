@@ -1,5 +1,6 @@
 """D09-owned, non-activating workforce preparation after exact Owner approval."""
 import unittest
+import json
 from dataclasses import replace
 
 from group_foundation.organization_baseline import seed_approved_central_organization
@@ -118,6 +119,31 @@ class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
         self.assertFalse(record.workforce_activated)
         restored = self.preparation_repository.get("CWFP-1")
         self.assertEqual(restored, record)
+
+    def test_preparation_round_trip_preserves_new_demand_and_reads_legacy_records(self):
+        self._approve_owner_decision()
+        record = self.preparation_service.prepare(
+            preparation_id="CWFP-DEMAND", owner_decision_id=self.decision.decision_id,
+            actor_id="EMP-006",
+        )
+        first = replace(
+            record.roles[0],
+            required_qualification_refs=("cert:market-analysis@1.0.0",),
+            required_experience_months=(("industrial_market", 24),),
+        )
+        enriched = replace(record, roles=(first, *record.roles[1:]))
+        encoded = self.preparation_repository._serialize(enriched)
+        restored = self.preparation_repository._deserialize(encoded)
+        self.assertEqual(restored.roles[0].required_qualification_refs, ("cert:market-analysis@1.0.0",))
+        self.assertEqual(restored.roles[0].required_experience_months, (("industrial_market", 24),))
+
+        legacy = json.loads(encoded)
+        for role_data in legacy["roles"]:
+            role_data.pop("required_qualification_refs", None)
+            role_data.pop("required_experience_months", None)
+        legacy_restored = self.preparation_repository._deserialize(json.dumps(legacy))
+        self.assertEqual(legacy_restored.roles[0].required_qualification_refs, ())
+        self.assertEqual(legacy_restored.roles[0].required_experience_months, ())
 
     def test_only_group_scoped_d09_hr_assignment_can_prepare(self):
         self._approve_owner_decision()

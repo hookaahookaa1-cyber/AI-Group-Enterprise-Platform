@@ -15,6 +15,7 @@ from typing import Mapping
 
 from group_foundation.models import Scope
 from .catalog import TIA_ROLE_CATALOG
+from .recovery import AgentExecutionPolicy
 
 
 class AgentTaskContractError(ValueError):
@@ -60,6 +61,7 @@ class AgentTaskEnvelope:
     attempt_limit: int = 3
     constraints: tuple[str, ...] = ()
     requested_capabilities: tuple[str, ...] = ()
+    execution_policy: AgentExecutionPolicy | None = None
 
     def __post_init__(self) -> None:
         for field_name in (
@@ -93,6 +95,11 @@ class AgentTaskEnvelope:
             raise AgentTaskContractError("requested capabilities exceed the role capability profile")
         if len(set(self.requested_capabilities)) != len(self.requested_capabilities):
             raise AgentTaskContractError("requested_capabilities must be unique")
+        if self.execution_policy is not None:
+            if not isinstance(self.execution_policy, AgentExecutionPolicy):
+                raise AgentTaskContractError("execution_policy must be an AgentExecutionPolicy")
+            if self.role_id not in self.execution_policy.allowed_role_ids:
+                raise AgentTaskContractError("task role is outside the execution policy role allowlist")
         object.__setattr__(self, "input_payload", _payload(self.input_payload, "input_payload"))
         object.__setattr__(self, "constraints", tuple(self.constraints))
         object.__setattr__(self, "requested_capabilities", tuple(self.requested_capabilities))

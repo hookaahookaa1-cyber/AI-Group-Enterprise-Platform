@@ -1,12 +1,63 @@
-import sqlite3, unittest
+from concurrent.futures import ThreadPoolExecutor
+import sqlite3, tempfile, unittest
 from datetime import datetime,timedelta,timezone
-from ai_group_platform.events import EventEnvelope,EventStatus,SQLiteEventOutbox
+from threading import Barrier
+from ai_group_platform.events import EventEnvelope,EventOutboxIdempotencyConflict,EventStatus,SQLiteEventOutbox
 class EventOutboxTests(unittest.TestCase):
     def setUp(self):
         self.db=sqlite3.connect(':memory:'); self.outbox=SQLiteEventOutbox(self.db,max_attempts=3,base_backoff_seconds=2,lease_seconds=10); self.now=datetime(2026,11,27,10,0,tzinfo=timezone.utc); self.event=EventEnvelope('trade.request.created','BUS-001',{'request_id':'REQ-1'},'corr-1',occurred_at=self.now)
     def tearDown(self): self.db.close()
     def test_business_scoped_idempotent_publish(self):
         self.assertTrue(self.outbox.publish(self.event,idempotency_key='request:REQ-1')); self.assertFalse(self.outbox.publish(self.event,idempotency_key='request:REQ-1')); other=EventEnvelope('x','BUS-002',{},'c',occurred_at=self.now); self.assertTrue(self.outbox.publish(other,idempotency_key='request:REQ-1'))
+    def test_same_business_key_with_changed_envelope_fails_closed(self):
+        self.assertTrue(self.outbox.publish(self.event,idempotency_key='event-1'))
+        changed=EventEnvelope('trade.request.created','BUS-001',{'request_id':'REQ-CHANGED'},'corr-1',event_id='event-2',occurred_at=self.now)
+        with self.assertRaises(EventOutboxIdempotencyConflict):
+            self.outbox.publish(changed,idempotency_key='event-1')
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM platform_event_outbox').fetchone()[0],1)
+
+    def test_event_id_cannot_be_rebound_to_another_idempotency_key(self):
+        self.assertTrue(self.outbox.publish(self.event,idempotency_key='event-1'))
+        with self.assertRaises(EventOutboxIdempotencyConflict):
+            self.outbox.publish(self.event,idempotency_key='different-key')
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM platform_event_outbox').fetchone()[0],1)
+
+    def test_commit_false_conflict_preserves_caller_transaction(self):
+        changed=EventEnvelope('trade.request.created','BUS-001',{'request_id':'REQ-CHANGED'},'corr-1',event_id='event-2',occurred_at=self.now)
+        with self.outbox.transaction():
+            self.assertTrue(self.outbox.publish(self.event,idempotency_key='atomic-key',commit=False))
+            with self.assertRaises(EventOutboxIdempotencyConflict):
+                self.outbox.publish(changed,idempotency_key='atomic-key',commit=False)
+            self.assertTrue(self.db.in_transaction)
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM platform_event_outbox').fetchone()[0],1)
+
+    def test_two_connections_publish_same_key_and_envelope_exactly_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=directory+'/event-outbox.sqlite'
+            initializer=sqlite3.connect(path)
+            SQLiteEventOutbox(initializer)
+            initializer.close()
+            barrier=Barrier(2)
+            def publish_from_connection():
+                connection=sqlite3.connect(path,timeout=10)
+                try:
+                    connection.execute('PRAGMA busy_timeout=10000')
+                    outbox=SQLiteEventOutbox(connection)
+                    barrier.wait(timeout=5)
+                    return outbox.publish(self.event,idempotency_key='concurrent-event')
+                finally:
+                    connection.close()
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                first=executor.submit(publish_from_connection)
+                second=executor.submit(publish_from_connection)
+                outcomes=(first.result(timeout=15),second.result(timeout=15))
+            self.assertEqual(sum(outcomes),1)
+            reopened=sqlite3.connect(path)
+            try:
+                self.assertEqual(reopened.execute('SELECT COUNT(*) FROM platform_event_outbox').fetchone()[0],1)
+            finally:
+                reopened.close()
+
     def test_claim_ack_and_state_guard(self):
         self.outbox.publish(self.event,idempotency_key='k',available_at=self.now); claimed=self.outbox.claim(now=self.now)[0]; self.assertEqual(claimed.status,EventStatus.IN_FLIGHT); self.assertTrue(self.outbox.acknowledge(self.event.event_id,claimed.claim_token,now=self.now)); self.assertFalse(self.outbox.acknowledge(self.event.event_id,claimed.claim_token,now=self.now)); self.assertEqual(self.outbox.get(self.event.event_id).status,EventStatus.ACKNOWLEDGED)
     def test_backoff_and_dead_letter(self):

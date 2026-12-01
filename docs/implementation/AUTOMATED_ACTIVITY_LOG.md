@@ -310,3 +310,11 @@
 - `ca0c350ca5be` test(tasks): cover execution contract migration edge cases
 
 <!-- activity-event:push:ca0c350ca5be18dba09cacd7922cc273d3dcc86c -->
+
+## 2026-12-01T21:06:13.409Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b02417d9e2d4` fix(migrations): validate conditional and precondition SQL
+
+<!-- activity-event:push:b02417d9e2d4abdcefe57f4207c9d8110b0182e5 -->

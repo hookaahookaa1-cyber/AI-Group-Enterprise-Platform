@@ -194,6 +194,7 @@ class SQLiteDiscoveryCandidateToolAdapter:
                 or task_data.get("request_id") != request_id
                 or not isinstance(policy, dict)
                 or policy.get("primary_worker_id") != worker_id
+                or policy.get("effect_class") not in {"idempotent_write", "external_non_idempotent"}
             ):
                 raise ToolLeaseFenceRejected("Destination task, worker, attempt or scope binding does not match")
 

@@ -14,6 +14,7 @@ from group_foundation.secrets import SecretMaterial, SecretReference
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionContext
+from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolIdempotencyConflict, ToolReconciliationRequired,
 )
@@ -191,6 +192,72 @@ class ToolBrokerTests(unittest.TestCase):
         self.assertEqual(correlation, context.task.correlation_id)
         self.assertEqual(idem, "call-1")
         self.assertEqual(payload["query"], "fish oil")
+
+    def test_policy_bound_tool_audit_uses_worker_and_attempt_identity(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        task = replace(context.task, execution_policy=policy)
+        context = replace(
+            context, task=task, worker_id="EMP-PRIMARY", attempt_id="attempt-123",
+            fencing_generation=1, lease_validator=SequenceLeaseValidator([True, True]),
+        )
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+        )
+        asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="worker-audit-1"))
+        self.assertEqual(audit.events[0]["actor_id"], "EMP-PRIMARY")
+        self.assertEqual(audit.events[0]["attempt_id"], "attempt-123")
+
+    def test_policy_bound_tool_call_rejects_non_primary_worker(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-ALTERNATE", attempt_id="attempt-alternate",
+            fencing_generation=1, lease_validator=SequenceLeaseValidator([True]),
+        )
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+        )
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="worker-alternate"))
+        self.assertEqual(adapter.calls, [])
+
+    def test_policy_bound_tool_call_without_monotonic_fence_is_rejected(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-no-fence",
+        )
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+        )
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="worker-no-fence"))
+        self.assertEqual(adapter.calls, [])
 
     def test_stale_fencing_generation_blocks_adapter_entry_and_is_audited(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")

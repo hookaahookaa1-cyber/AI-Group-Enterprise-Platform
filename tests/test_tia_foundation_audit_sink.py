@@ -11,7 +11,7 @@ from tia.agents.audit_sink import FoundationRegistryToolAuditSink
 
 
 class FoundationRegistryToolAuditSinkTests(unittest.TestCase):
-    def _record(self, sink):
+    def _record(self, sink, *, attempt_id=None):
         asyncio.run(sink.record_attempt(
             actor_id="tia.agent.discovery",
             task_id="TASK-AUDIT-1",
@@ -22,6 +22,7 @@ class FoundationRegistryToolAuditSinkTests(unittest.TestCase):
             approval_ref=None,
             payload_digest="sha256:abc123",
             outcome="completed",
+            attempt_id=attempt_id,
         ))
 
     def test_appends_payload_free_event_to_foundation_repository(self):
@@ -40,6 +41,17 @@ class FoundationRegistryToolAuditSinkTests(unittest.TestCase):
         self.assertEqual(event.outcome, "completed")
         self.assertIn("sha256:abc123", event.reason)
         self.assertNotIn("raw-secret-or-payload", event.reason)
+
+    def test_records_policy_bound_attempt_identity_without_payload(self):
+        repository = InMemoryRegistryRepository()
+        self._record(FoundationRegistryToolAuditSink(repository), attempt_id="attempt-123")
+        events = repository.list_audit_events(
+            correlation_id="corr-audit-1", resource_type="tia_tool_invocation",
+            resource_id="TASK-AUDIT-1",
+        )
+        self.assertEqual(len(events), 1)
+        self.assertIn("attempt_id=attempt-123", events[0].reason)
+        self.assertNotIn("raw-secret-or-payload", events[0].reason)
 
     def test_sqlite_foundation_repository_persists_audit_event_across_reopen(self):
         with tempfile.TemporaryDirectory() as directory:

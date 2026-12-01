@@ -156,6 +156,7 @@ class ToolAuditSink(Protocol):
         approval_ref: str | None,
         payload_digest: str,
         outcome: str,
+        attempt_id: str | None = None,
     ) -> None:
         """Persist a payload-free audit event before/after a side effect."""
         ...
@@ -215,6 +216,18 @@ class ToolBroker:
                     raise ValueError("Secret-aware tools require a Foundation-gated secret gateway")
 
     def _assert_current_lease(self, context: AgentExecutionContext) -> None:
+        policy = context.task.execution_policy
+        if policy is None:
+            if context.worker_id is not None or context.attempt_id is not None:
+                raise ToolLeaseFenceRejected("Worker identity is not accepted for an ungoverned task")
+        else:
+            if (
+                context.worker_id != policy.primary_worker_id
+                or not isinstance(context.attempt_id, str) or not context.attempt_id.strip()
+            ):
+                raise ToolLeaseFenceRejected("Policy-bound tool calls require the assigned primary worker and attempt")
+            if context.fencing_generation is None:
+                raise ToolLeaseFenceRejected("Policy-bound tool calls require a monotonic lease fence")
         if context.fencing_generation is None:
             if context.lease_validator is not None:
                 raise ToolLeaseFenceRejected("Task lease validator was supplied without a fencing generation")
@@ -292,7 +305,8 @@ class ToolBroker:
             raise ToolBrokerError("Tool invocation ledger is unavailable; adapter was not called") from exc
 
         audit_event = dict(
-            actor_id=context.role.role_id,
+            actor_id=context.worker_id or context.role.role_id,
+            attempt_id=context.attempt_id,
             task_id=context.task.task_id,
             correlation_id=context.task.correlation_id,
             scope=context.task.scope,

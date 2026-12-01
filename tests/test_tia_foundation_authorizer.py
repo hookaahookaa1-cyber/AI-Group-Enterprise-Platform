@@ -3,6 +3,7 @@ import time
 import unittest
 import sqlite3
 import tempfile
+from dataclasses import replace
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -19,6 +20,7 @@ from group_foundation.trusted_identity import (
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionDenied
+from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.foundation_authorizer import FoundationAgentCapabilityAuthorizer, FoundationModelUsageActorResolver
 
 
@@ -54,6 +56,19 @@ class StubCredentialProvider:
         if role_id != ROLE_ID:
             raise ValueError("unknown workload role")
         return self.credential
+
+
+class WorkerCredentialProvider:
+    def __init__(self, base):
+        self.base = base
+
+    def get_credential(self, role_id):
+        return self.base.get_credential(role_id)
+
+    def get_credential_for_worker(self, worker_id, role_id):
+        if worker_id not in (EMPLOYEE, "EMPLOYEE-OTHER"):
+            raise ValueError("unknown worker identity")
+        return self.base.get_credential(role_id)
 
 
 class RotatingVerifier:
@@ -161,6 +176,37 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
         sessions = authorizer.foundation.sessions.list_for_employee(EMPLOYEE)
         self.assertEqual(len(sessions), 1)
         self.assertFalse(sessions[0].active)
+
+    def test_policy_bound_task_requires_worker_specific_foundation_identity(self):
+        from tia.agents.execution import AgentExecutionContext
+        app, task, role, authorizer = build_fixture(rotating=True)
+        authorizer.credential_provider = WorkerCredentialProvider(authorizer.credential_provider)
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id=EMPLOYEE,
+            allowed_alternate_worker_ids=("EMPLOYEE-OTHER",),
+            allowed_role_ids=(ROLE_ID,), effect_class=AgentEffectClass.READ_ONLY,
+        )
+        policy_task = replace(task, execution_policy=policy)
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(authorizer.authorize(policy_task, role))
+        granted = asyncio.run(authorizer.authorize_for_worker(policy_task, role, EMPLOYEE))
+        self.assertEqual(granted, frozenset({CAPABILITY}))
+        context = AgentExecutionContext(
+            policy_task, role, frozenset({CAPABILITY}), worker_id=EMPLOYEE,
+            attempt_id="attempt-1",
+        )
+        asyncio.run(authorizer.authorize_tool(context, CAPABILITY))
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(authorizer.authorize_for_worker(policy_task, role, "EMPLOYEE-OTHER"))
+        sessions = app.sessions.list_for_employee(EMPLOYEE)
+        self.assertTrue(all(not session.active for session in sessions))
+
+        _, unconfigured_task, unconfigured_role, unconfigured_authorizer = build_fixture()
+        unconfigured_policy_task = replace(unconfigured_task, execution_policy=policy)
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(unconfigured_authorizer.authorize_for_worker(
+                unconfigured_policy_task, unconfigured_role, EMPLOYEE,
+            ))
 
     def test_missing_individual_scoped_grant_is_denied(self):
         _, task, role, authorizer = build_fixture(grant=False)

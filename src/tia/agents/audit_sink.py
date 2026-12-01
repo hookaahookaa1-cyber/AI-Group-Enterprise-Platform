@@ -31,6 +31,7 @@ class FoundationRegistryToolAuditSink:
         approval_ref: str | None,
         payload_digest: str,
         outcome: str,
+        attempt_id: str | None = None,
     ) -> None:
         for name, value in (
             ("actor_id", actor_id), ("task_id", task_id),
@@ -46,6 +47,10 @@ class FoundationRegistryToolAuditSink:
             not isinstance(approval_ref, str) or not approval_ref.strip()
         ):
             raise ValueError("approval_ref must be non-empty text when supplied")
+        if attempt_id is not None and (
+            not isinstance(attempt_id, str) or not attempt_id.strip()
+        ):
+            raise ValueError("attempt_id must be non-empty text when supplied")
 
         if scope.business_id:
             scope_key = f"business:{scope.business_id}"
@@ -61,6 +66,8 @@ class FoundationRegistryToolAuditSink:
             f"idempotency_key={idempotency_key};payload_digest={payload_digest};"
             f"approval_ref={approval_ref or ''}"
         )
+        if attempt_id is not None:
+            reason += f";attempt_id={attempt_id}"
         self._repository.append_audit(AuditEvent(
             event_id=f"tia-audit:{uuid4()}",
             actor_id=actor_id,

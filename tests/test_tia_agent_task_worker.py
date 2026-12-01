@@ -1,11 +1,13 @@
 import asyncio
 import sqlite3
 import unittest
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
-from tia.agents.execution import AgentExecutionDenied
+from tia.agents.execution import AgentExecutionDeferred, AgentExecutionDenied, AgentWorkerIdentityDenied
+from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_store import SQLiteAgentTaskStore, StoredTaskState
 from tia.agents.worker import TIAAgentTaskWorker
 
@@ -20,6 +22,33 @@ class Authorizer:
         if self.denied:
             raise AgentExecutionDenied("not authorized")
         return frozenset(task.requested_capabilities)
+
+
+class WorkerBoundAuthorizer:
+    def __init__(self):
+        self.worker_ids = []
+
+    async def authorize(self, task, role):
+        raise AssertionError("policy-bound tasks must not use role-only authorization")
+
+    async def authorize_for_worker(self, task, role, worker_id):
+        self.worker_ids.append(worker_id)
+        return frozenset(task.requested_capabilities)
+
+
+class DeferredExecutor:
+    def __init__(self):
+        self.calls = 0
+
+    async def run(self, context):
+        self.calls += 1
+        raise AgentExecutionDeferred("worker-aware model usage audit is not ready")
+
+
+class DeniedWorkerAuthorizer(WorkerBoundAuthorizer):
+    async def authorize_for_worker(self, task, role, worker_id):
+        self.worker_ids.append(worker_id)
+        raise AgentWorkerIdentityDenied("worker credential mismatch")
 
 
 class Executor:
@@ -82,6 +111,88 @@ class TIAAgentTaskWorkerTests(unittest.TestCase):
         self.assertFalse(self.store.is_lease_current(
             self.task.task_id, executor.context.fencing_generation,
         ))
+
+    def test_policy_bound_worker_claim_and_foundation_authorization_use_primary_identity(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=(self.task.role_id,), max_same_worker_retries=1,
+            max_failovers=1, retry_backoff_seconds=(5,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        task = replace(
+            self.task, task_id="POLICY-WORKER-TASK", idempotency_key="policy-worker-task",
+            execution_policy=policy,
+        )
+        self.store.enqueue(task, now=self.now)
+        authorizer, executor = WorkerBoundAuthorizer(), Executor()
+        worker = TIAAgentTaskWorker(self.store, authorizer=authorizer, executor=executor)
+        result = asyncio.run(worker.run_once(worker_id="EMP-PRIMARY", now=self.now))
+        self.assertEqual((result.claimed, result.succeeded), (1, 1))
+        self.assertEqual(authorizer.worker_ids, ["EMP-PRIMARY"])
+        self.assertEqual(executor.context.worker_id, "EMP-PRIMARY")
+        self.assertTrue(executor.context.attempt_id)
+        stored = self.store.get(task.task_id)
+        self.assertEqual(stored.selected_worker_id, "EMP-PRIMARY")
+        self.assertEqual(stored.last_attempt_id, executor.context.attempt_id)
+
+    def test_worker_identity_denial_retries_without_entering_executor(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(self.task.role_id,),
+        )
+        task = replace(
+            self.task, task_id="POLICY-WORKER-DENIED", idempotency_key="policy-worker-denied",
+            execution_policy=policy,
+        )
+        self.store.enqueue(task, now=self.now)
+        authorizer, executor = DeniedWorkerAuthorizer(), Executor()
+        worker = TIAAgentTaskWorker(self.store, authorizer=authorizer, executor=executor)
+        result = asyncio.run(worker.run_once(worker_id="EMP-PRIMARY", now=self.now, retry_delay_seconds=3))
+        stored = self.store.get(task.task_id)
+        self.assertEqual(result.retried, 1)
+        self.assertEqual(stored.state, StoredTaskState.PENDING)
+        self.assertEqual(stored.last_error, "WORKER_IDENTITY_DENIED")
+        self.assertEqual(executor.calls, 0)
+
+    def test_known_pre_effect_execution_deferral_retries_task_safely(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(self.task.role_id,),
+        )
+        task = replace(
+            self.task, task_id="POLICY-WORKER-DEFERRED", idempotency_key="policy-worker-deferred",
+            execution_policy=policy,
+        )
+        self.store.enqueue(task, now=self.now)
+        executor = DeferredExecutor()
+        worker = TIAAgentTaskWorker(
+            self.store, authorizer=WorkerBoundAuthorizer(), executor=executor,
+        )
+        result = asyncio.run(worker.run_once(
+            worker_id="EMP-PRIMARY", now=self.now, retry_delay_seconds=4,
+        ))
+        stored = self.store.get(task.task_id)
+        self.assertEqual(result.retried, 1)
+        self.assertEqual(stored.state, StoredTaskState.PENDING)
+        self.assertEqual(stored.last_error, "EXECUTION_DEPENDENCY_NOT_READY")
+        self.assertEqual(executor.calls, 1)
+
+    def test_policy_bound_task_is_not_claimed_without_primary_worker_id(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=(self.task.role_id,),
+        )
+        task = replace(
+            self.task, task_id="POLICY-WORKER-NO-ID", idempotency_key="policy-worker-no-id",
+            execution_policy=policy,
+        )
+        self.store.enqueue(task, now=self.now)
+        worker = TIAAgentTaskWorker(self.store, authorizer=Authorizer(), executor=Executor())
+        result = asyncio.run(worker.run_once(now=self.now))
+        self.assertEqual(result.claimed, 1)  # only the legacy, ungoverned task
+        self.assertEqual(self.store.get(task.task_id).state, StoredTaskState.PENDING)
 
     def test_authorization_denial_dead_letters_without_running_executor(self):
         authorizer, executor = Authorizer(denied=True), Executor()

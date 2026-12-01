@@ -2259,3 +2259,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5595849359:69aee15f47628f1051cd10a541ad63f63bb82908 -->
+
+## 2026-12-01T22:35:52.406Z — Push to refs/heads/feat/finance-double-entry-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `33de4c0ba92d` fix(test): correct ledger migration test indentation
+
+<!-- activity-event:push:33de4c0ba92d870bf43453c6501a101f451afd3b -->

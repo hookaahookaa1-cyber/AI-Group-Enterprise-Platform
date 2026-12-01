@@ -66,3 +66,16 @@ Each completed issue was updated with a completion-evidence note against the mai
 3. Continue Issue #521 / #510 shared-engine work before any TIA production integration.
 4. Keep #455 as the production readiness gate; do not declare Phase 6 or production acceptance from reference tests alone.
 5. Refresh this report after each merge/closure so the tracker remains aligned with actual GitHub state.
+
+
+## Superseding update — after PRs #569 and #570
+
+The canonical continuation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01.md](TIA_WORK_RESUME_STATE_2026-12-01.md). Current main is `54005f171e83afb92517927e49c40e8311b9d2fc`.
+
+- PR #569 and #570 are merged; focused provider usage/integration, ToolBroker/reconciliation where applicable, agent runtime and D01–D09 enterprise acceptance workflows passed.
+- PR #446 is closed as superseded by #569/#570. Issue #444 remains open for remaining adversarial identity, concurrency/crash-window and after-entry cancellation acceptance.
+- PR #423 is closed as superseded because current main contains a newer registry/routing/runtime and durable invocation ledger. Issue #417 remains open for Business-scoped model quota reservation and safe local/free usage accounting.
+- Only open PRs: #414 (governed failover/recovery, Draft) and #169 (AIMO proposal, Draft).
+- Open blockers: #417, #444, #455, #510, #521, #518 and deferred #507.
+- No paid provider, paid fallback, subscription, credits, live credentials or production activation was enabled.
+- Previous next-step ordering is superseded: work first on #417 from current main, then complete #444 adversarial acceptance; #455/#521/#510 remain production blockers.

@@ -383,6 +383,118 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
                 conditional_statements=(("DELETE FROM safe_table", "DROP TABLE safe_table"),),
             )
 
+    def test_domain_preflight_runs_inside_apply_transaction_and_failure_rolls_back(self):
+        migration = SchemaMigration(
+            1, "preflight_guarded",
+            ("CREATE TABLE preflight_records(value TEXT)",),
+            preflight_name="validate_preflight_guarded_v1",
+        )
+        observed = []
+
+        def reject(connection):
+            observed.append(connection.in_transaction)
+            self.assertIsNone(connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='preflight_records'"
+            ).fetchone())
+            raise SchemaMigrationVerificationError("domain data preflight rejected")
+
+        with self.assertRaisesRegex(SchemaMigrationVerificationError, "domain data preflight"):
+            self.runner.apply("preflight_component", (migration,), now=NOW, preflight=reject)
+
+        self.assertEqual(observed, [True])
+        self.assertFalse(self.db.in_transaction)
+        self.assertIsNone(self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='preflight_records'"
+        ).fetchone())
+        self.assertIsNone(self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='ai_group_schema_migrations'"
+        ).fetchone())
+
+    def test_preflight_runs_on_apply_repeat_and_read_only_verify(self):
+        migration = SchemaMigration(
+            1, "preflight_repeat",
+            ("CREATE TABLE preflight_repeat_records(value TEXT)",),
+            preflight_name="validate_preflight_repeat_v1",
+        )
+        observed = []
+
+        def inspect(connection):
+            observed.append(connection.in_transaction)
+            exists = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='preflight_repeat_records'"
+            ).fetchone()
+            if exists is not None:
+                connection.execute("SELECT COUNT(*) FROM preflight_repeat_records").fetchone()
+
+        first = self.runner.apply("preflight_repeat_component", (migration,), now=NOW, preflight=inspect)
+        second = self.runner.apply("preflight_repeat_component", (migration,), now=NOW, preflight=inspect)
+        self.db.execute("BEGIN")
+        verified = self.runner.verify("preflight_repeat_component", (migration,), preflight=inspect)
+
+        self.assertEqual(first.applied_versions, (1,))
+        self.assertEqual(second.applied_versions, ())
+        self.assertEqual(verified.current_version, 1)
+        self.assertEqual(observed, [True, True, True])
+        self.assertTrue(self.db.in_transaction)
+        self.db.rollback()
+
+    def test_declared_preflight_is_required_and_its_name_is_checksum_bound(self):
+        first = SchemaMigration(
+            1, "preflight_checksum",
+            ("CREATE TABLE preflight_checksum_records(value TEXT)",),
+            preflight_name="validate_financial_records_v1",
+        )
+        with self.assertRaises(SchemaMigrationPreconditionError):
+            self.runner.apply("preflight_checksum_component", (first,), now=NOW)
+
+        self.runner.apply(
+            "preflight_checksum_component", (first,), now=NOW,
+            preflight=lambda connection: connection.execute("SELECT 1").fetchone(),
+        )
+        self.db.execute("BEGIN")
+        with self.assertRaises(SchemaMigrationPreconditionError):
+            self.runner.verify("preflight_checksum_component", (first,))
+        self.assertTrue(self.db.in_transaction)
+        self.db.rollback()
+
+        changed = SchemaMigration(
+            1, "preflight_checksum",
+            ("CREATE TABLE preflight_checksum_records(value TEXT)",),
+            preflight_name="validate_financial_records_v2",
+        )
+        with self.assertRaises(SchemaMigrationChecksumMismatch):
+            self.runner.apply(
+                "preflight_checksum_component", (changed,), now=NOW,
+                preflight=lambda connection: connection.execute("SELECT 1").fetchone(),
+            )
+
+    def test_preflight_is_rejected_inside_caller_transaction_without_invocation(self):
+        migration = SchemaMigration(
+            1, "caller_owned_preflight",
+            ("CREATE TABLE caller_owned_preflight_records(value TEXT)",),
+            preflight_name="validate_caller_owned_preflight_v1",
+        )
+        calls = []
+        self.db.execute("BEGIN")
+        with self.assertRaises(SchemaMigrationTransactionError):
+            self.runner.apply(
+                "caller_owned_preflight_component", (migration,), now=NOW,
+                preflight=lambda connection: calls.append(connection.in_transaction),
+            )
+        self.assertEqual(calls, [])
+        self.assertTrue(self.db.in_transaction)
+        self.db.rollback()
+
+    def test_preflight_callback_must_be_callable(self):
+        migration = SchemaMigration(
+            1, "preflight_callable",
+            ("CREATE TABLE preflight_callable_records(value TEXT)",),
+            preflight_name="validate_preflight_callable_v1",
+        )
+        with self.assertRaisesRegex(TypeError, "read-only callable"):
+            self.runner.apply("preflight_callable_component", (migration,), now=NOW, preflight=object())
+        self.assertFalse(self.db.in_transaction)
+
     def test_timezone_naive_timestamp_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "timezone-aware"):
             self.runner.apply(

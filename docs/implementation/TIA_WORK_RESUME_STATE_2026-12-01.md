@@ -732,3 +732,15 @@ Inventory the remaining Group Operating Systems persistence adapters outside tas
 ### Next execution step — inspect Operational Reports repository
 
 Review SQLiteOperationalReportRepository, its builder/lifecycle consumers and the cross-module integration setup. Map report identity/scope, report type/period/status/version columns, JSON history/source references, schema/index requirements and constructor transaction order before implementing its own migration.
+## Group Operational Report schema adoption merged — PR #624 (2026-12-01)
+
+- PR [#624](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/624) merged to main at c9977a12b979bfabbf77162b77f56019bca12a6c (reviewed head 0c340cd9c4d8f7592c307cf50968c8d7713ee61e).
+- Focused Group Task/Meeting/Report regression workflow [46748720073](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46748720073) passed on the exact reviewed head: 230 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46748719959](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46748719959) passed on the same head; D01-D09 acceptance succeeded.
+- SQLiteOperationalReportRepository now uses a checksummed v1 baseline verifying the exact nine-column schema and relational/JSON identity for report ID, scope, report type, period end, status and version.
+- Matching legacy reports are adopted without rewriting. Mismatched schema, malformed/inconsistent JSON and schema drift fail closed. Optional arrays accepted by the existing deserializer remain optional during legacy verification.
+- The cross-module integration test composes reports before Unit-of-Work writes. Builder, review/archive lifecycle, source references and history behavior remain unchanged. SQLite remains reference/development-only.
+
+### Next execution step — inspect Knowledge repository
+
+Review SQLiteKnowledgeRepository, KnowledgeApplicationService and KnowledgeLearning consumers. Map metadata-only storage, classification/audience/document/evidence references, retention and replacement fields, lifecycle history, any related learning tables, and all constructor/transaction order before selecting the migration boundary. Keep knowledge records and learning records separate until their shared consumers are understood.

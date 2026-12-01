@@ -2189,3 +2189,14 @@
 - `4ea926e0fc84` Merge pull request #631 from hookaahookaa1-cyber/feat/sqlite-ledger-schema-migration
 
 <!-- activity-event:push:4ea926e0fc848e5b9bfc07d9d7d5d15de4bde457 -->
+
+## 2026-12-01T22:32:48.796Z — PR #631 closed: feat(platform): add checksum-bound domain migration preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 10cc3fffdcfdbee1cfc5a1016818be6d42972e63
+- Base: main
+- Merged: true
+- Merge commit: 4ea926e0fc848e5b9bfc07d9d7d5d15de4bde457
+
+<!-- activity-event:pull_request:closed:5595324479:10cc3fffdcfdbee1cfc5a1016818be6d42972e63 -->

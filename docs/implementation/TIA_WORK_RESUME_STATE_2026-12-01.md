@@ -196,3 +196,12 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - #417 now has the bounded batch API (#581) and the explicit host-owned scheduling/monitoring contract (#582). Do not claim an operational scheduler is deployed: a real host scheduler, alert receiver/ownership and production-grade persistence/identity/audit anchor are still absent.
 - Next work should review #414 from a fresh-main perspective. Its historical branch remains stale/diverged and must not be merged wholesale. Port only independently reviewed failover/recovery behavior, with strict no-replay when model/provider entry may have occurred.
 - Production gates #455/#521 remain blockers; no PAID model target, paid service, live credential, paid fallback or production deployment is authorized.
+
+
+## Current stack handoff — after PR #581 and stale PR #414 review (2026-12-01)
+
+- Latest verified main HEAD at this checkpoint: `32de6f1c8d469155e2fa399cf49b54b1387d100f` (refresh before the next change).
+- PR [#414](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/414) remains Draft. Its head `55c41f24aaec0a0ad8fc85a9983d4894aa2503da` is 78 commits behind main and diverged (204 ahead / 78 behind). Do not merge as-is: rebase/port onto current main and preserve the newer runtime composition and model-usage guard/outbox behavior, then rerun focused and full acceptance.
+- PR [#169](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/169) remains Draft for owner review.
+- Issue [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510) has been updated with the active-stack checkpoint. Its required sequence remains: reconcile active stack, complete shared AI Group engine/Company Factory, then resume TIA production readiness.
+- Shared engine blockers remain #455/#521. No production database, KMS/HSM, external audit anchor, paid service, live credential, production deployment or permission widening is selected or authorized.

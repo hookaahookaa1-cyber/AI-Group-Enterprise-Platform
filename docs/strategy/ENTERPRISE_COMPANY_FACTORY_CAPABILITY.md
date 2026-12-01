@@ -1,6 +1,6 @@
 # Enterprise Company Factory — Capability & Lifecycle Specification
 
-**Status:** Owner-approved design direction; classification and Owner-gated blueprint increments are merged; approval-verified registry provisioning is under implementation review; workforce/system provisioning, full integration and operational acceptance remain future work.  
+**Status:** Owner-approved design direction; classification, Owner-gated blueprint, approval-verified planned registry provisioning, non-activating preflight and exact post-preflight Owner decision linkage are merged; D09 workforce preparation is under implementation review; actual assignments/grants, system activation, full integration and operational acceptance remain future work.  
 **Decision basis:** DEC-VENTURE-003 and DEC-VENTURE-004.  
 **Primary architecture:** AD-066 — Unified Enterprise New Business Venture Development, Incubation & Commercialization Management Architecture.  
 **Related architecture:** AD-001, AD-002, AD-004, AD-005, AD-009, AD-012, AD-016, AD-017, AD-019, AD-021, AD-022, AD-023, AD-024, AD-026, AD-027, AD-029, AD-030, AD-031, AD-032, AD-033, AD-034, AD-035, AD-038, AD-040, AD-041, AD-045, AD-046, AD-047, AD-048, AD-050, AD-051, AD-052, AD-054, AD-055, AD-056, AD-057, AD-058, AD-059, AD-060, AD-061, AD-064, AD-066, AD-069 and AD-073.  
@@ -221,3 +221,13 @@ Readiness is recorded as versioned, append-only snapshots covering exactly four 
 A later assessment version must identify the snapshot it supersedes. These records do not change the Operating Plan, activate systems or workflows, authorize legal formation, or authorize launch. Final launch remains a separate Owner-reserved decision.
 
 Implementation: `src/group_operating_systems/strategy/company_readiness.py`; tests: `tests/test_strategy_company_readiness.py`.
+
+## 6.6 Exact post-preflight Owner decision linkage and D09 workforce preparation
+
+The exact persisted `READY_FOR_OWNER_DECISION` preflight is bound to a separate immutable Owner-decision artifact and the existing Foundation Approval Workflow. The action is distinct from `company.registry.create`; it requires an active exact-Business `OWNER_ONLY` authority rule with independent review. The source chain is revalidated at request creation, submission, review and final Owner decision. Approval authorizes only the named workforce operating-model preparation stage, not activation or launch.
+
+The next preparation artifact is created only after the exact Foundation Owner decision is finally APPROVED and by an employee with an active Group-scoped D09 HR workforce-planning assignment. It maps each exact company role package to accountable workflow steps, data domains, systems, integrations and interfaces. Competencies, permission references and tool versions remain proposals.
+
+Staffing stays NOT_ASSESSED and unassigned until a separate D09 evidence-backed matching increment can verify identity, competency, capacity and assignment eligibility. No candidate is inferred from title/persona. The approved eight-central-employee/nine-department baseline remains unchanged.
+
+This preparation artifact creates no workforce assignments, identities, permissions, tool activations, capacity reservations, workflow activations, systems, integrations, interfaces, Legal Entity, hiring, payments, contracts, pilot or launch. It remains DRAFT and append-only. See `docs/implementation/COMPANY_FACTORY_WORKFORCE_PREPARATION.md`.

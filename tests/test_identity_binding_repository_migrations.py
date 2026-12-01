@@ -153,7 +153,20 @@ class IdentityBindingRepositoryMigrationTests(unittest.TestCase):
                     """
                 ).fetchone()[0],
             )
-        self.assertFalse(self.connection.in_transaction)
+        # SQLiteRegistryRepository's existing audit backfill may leave its
+        # constructor transaction open for the caller; application composition
+        # must not commit or roll it back.
+        self.assertTrue(self.connection.in_transaction)
+        self.connection.rollback()
+        self.assertEqual(
+            1,
+            self.connection.execute(
+                """
+                SELECT COUNT(*) FROM ai_group_schema_migrations
+                WHERE component='group_foundation.identity_bindings' AND version=1
+                """
+            ).fetchone()[0],
+        )
 
     def test_first_time_adoption_is_rejected_inside_caller_transaction(self):
         self.connection.execute("CREATE TABLE caller_work (value TEXT NOT NULL)")

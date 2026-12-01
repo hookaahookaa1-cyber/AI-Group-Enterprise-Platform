@@ -39,6 +39,7 @@ class GroupOperatingSystemsIntegrationTests(unittest.TestCase):
         tasks = SQLiteTaskRepository(connection)
         # Compose repositories before the integration flow opens its Unit of Work.
         meetings = SQLiteMeetingRepository(connection)
+        reports = SQLiteOperationalReportRepository(connection)
         task = TaskRecord(
             task_id="TSK-INT-001",
             scope=scope,
@@ -73,7 +74,6 @@ class GroupOperatingSystemsIntegrationTests(unittest.TestCase):
         self.assertEqual(snapshot.on_time_rate, 1.0)
 
         # Reports preserve traceable source references and explicit review state.
-        reports = SQLiteOperationalReportRepository(connection)
         report = OperationalReportBuilder.from_task_performance(
             snapshot, report_id="RPT-INT-001", prepared_by="EMP-005",
             generated_at="2026-11-27T09:00:00Z",

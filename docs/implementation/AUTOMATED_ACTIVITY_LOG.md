@@ -3722,3 +3722,11 @@
 - `099ba0a2f36c` test(foundation): remove unused assignment migration import
 
 <!-- activity-event:push:099ba0a2f36ca331f231fde4198b25b5d4b5c234 -->
+
+## 2026-12-01T23:32:34.715Z — Push to refs/heads/feat/foundation-assignment-integrity-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `024743868fac` ci(foundation): run assignment scope trigger and authorization regressions
+
+<!-- activity-event:push:024743868fac4842c242d8e000c279a1287e752f -->

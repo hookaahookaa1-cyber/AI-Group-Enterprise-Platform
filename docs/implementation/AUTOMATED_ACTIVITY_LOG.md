@@ -1152,3 +1152,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-knowledge-metadata-schema-migration:422f9d6268f47c6337f73337414c00d981d66908 -->
+
+## 2026-12-01T21:27:59.293Z — Push to refs/heads/feat/sqlite-knowledge-metadata-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `257667e4801d` feat(knowledge): adopt versioned metadata schema
+
+<!-- activity-event:push:257667e4801dc14a18ff14faca1f2651d66ccf77 -->

@@ -2715,3 +2715,14 @@
 - `4e30d119b7be` test(foundation): model caller-owned SQLite transactions accurately
 
 <!-- activity-event:push:4e30d119b7be156cfbdd581ed2026bfc957add26 -->
+
+## 2026-12-01T22:56:56.616Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46764905874
+- Head SHA: 8cac275ef1d0f1d3aaa90e15a8c1da451e3e9ba8
+- Branch: feat/foundation-identity-binding-migration-main
+- Event: pull_request
+
+<!-- activity-event:workflow_run:46764905874:1:failure -->

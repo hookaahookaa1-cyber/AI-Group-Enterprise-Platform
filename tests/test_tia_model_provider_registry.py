@@ -652,6 +652,59 @@ class TIAProviderRegistryTests(unittest.TestCase):
 
         asyncio.run(run_test())
 
+    def test_ledger_start_failure_releases_only_pre_entry_model_quota(self):
+        executor, guard = self._governed_executor(policy_limit=1)
+
+        def fail_before_entry(_attempt_id):
+            raise sqlite3.OperationalError("injected ledger start failure")
+
+        self.ledger.mark_execution_started = fail_before_entry
+        with self.assertRaisesRegex(sqlite3.OperationalError, "injected ledger start failure"):
+            asyncio.run(executor.run(self.context))
+
+        attempt = self.ledger.list_attempts(
+            task_id=self.context.task.task_id,
+            task_idempotency_key=self.context.task.idempotency_key,
+        )[0]
+        reservation = guard.get_reservation(attempt.attempt_id, business_id="BUSINESS-TIA")
+        self.assertEqual(attempt.status, "failed_before_execution")
+        self.assertEqual(reservation.status, ModelUsageReservationStatus.RELEASED)
+        self.assertEqual(self.adapter_a.calls, 0)
+        self.assertEqual(
+            guard.snapshot("MODEL-POLICY-A", business_id="BUSINESS-TIA").invocations_committed,
+            0,
+        )
+
+    def test_usage_finalize_database_failure_retains_quota_and_blocks_replay(self):
+        executor, guard = self._governed_executor(policy_limit=1)
+        original_event = guard._event
+
+        def fail_count_event(reservation_id, event_type, details=None):
+            if event_type == "invocation_counted":
+                raise sqlite3.OperationalError("injected usage event write failure")
+            return original_event(reservation_id, event_type, details)
+
+        guard._event = fail_count_event
+        with self.assertRaisesRegex(sqlite3.OperationalError, "injected usage event write failure"):
+            asyncio.run(executor.run(self.context))
+
+        attempt = self.ledger.list_attempts(
+            task_id=self.context.task.task_id,
+            task_idempotency_key=self.context.task.idempotency_key,
+        )[0]
+        reservation = guard.get_reservation(attempt.attempt_id, business_id="BUSINESS-TIA")
+        self.assertEqual(attempt.status, "completed")
+        self.assertEqual(reservation.status, ModelUsageReservationStatus.RESERVED)
+        self.assertEqual(self.adapter_a.calls, 1)
+        self.assertEqual(
+            guard.snapshot("MODEL-POLICY-A", business_id="BUSINESS-TIA").invocations_committed,
+            1,
+        )
+
+        with self.assertRaises(ModelInvocationReconciliationRequired):
+            asyncio.run(executor.run(self.context))
+        self.assertEqual(self.adapter_a.calls, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

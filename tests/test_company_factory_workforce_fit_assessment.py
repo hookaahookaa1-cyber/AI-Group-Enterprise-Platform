@@ -1,6 +1,7 @@
 import sqlite3
 import unittest
 from datetime import datetime, timezone
+from dataclasses import replace
 from types import SimpleNamespace
 
 from group_foundation.models import Scope
@@ -173,8 +174,12 @@ def agent_profile():
 
 
 class FreshnessVerifier:
+    def __init__(self, stale=False):
+        self.stale = stale
+
     def assert_current(self, *, preparation, profile):
-        return None
+        if self.stale:
+            raise RuntimeError("source or profile snapshot was superseded")
 
 
 class WorkforceFitAssessmentTests(unittest.TestCase):
@@ -248,6 +253,38 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
         self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY)
         self.assertIn("evidence://agent/competency", result.evidence_refs)
         self.assertIn("run:market:1", result.evidence_refs)
+
+    def test_superseded_source_or_profile_is_rejected_before_assessment(self):
+        selected_role = role()
+        with self.assertRaisesRegex(RuntimeError, "superseded"):
+            assess_workforce_candidate(
+                assessment_id="FIT-STALE",
+                preparation=preparation(selected_role),
+                role=selected_role,
+                taxonomy=approved_taxonomy(),
+                foundation=foundation(),
+                profile=human_profile(),
+                candidate_kind=CandidateKind.HUMAN,
+                freshness_verifier=FreshnessVerifier(stale=True),
+                created_at=NOW_ISO,
+                now=NOW,
+            )
+
+    def test_agent_profile_principal_must_match_foundation_identity(self):
+        with self.assertRaisesRegex(ValueError, "principal binding differ"):
+            assess_workforce_candidate(
+                assessment_id="FIT-PRINCIPAL",
+                preparation=preparation(role()),
+                role=role(),
+                taxonomy=approved_taxonomy(),
+                foundation=replace(foundation(), principal_ref="principal:other"),
+                profile=agent_profile(),
+                candidate_kind=CandidateKind.AI_AGENT,
+                freshness_verifier=FreshnessVerifier(),
+                created_at=NOW_ISO,
+                now=NOW,
+                active_agent_task_count=0,
+            )
 
     def test_agent_unknown_workload_blocks_positive_fit(self):
         result = self.evaluate(

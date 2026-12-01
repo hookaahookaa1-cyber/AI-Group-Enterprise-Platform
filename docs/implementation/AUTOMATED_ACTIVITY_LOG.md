@@ -2587,3 +2587,11 @@
 - `978e19f67be9` test(foundation): simplify identity binding migration fixture
 
 <!-- activity-event:push:978e19f67be90b847c1c3f3522cbee37548d6b26 -->
+
+## 2026-12-01T22:54:56.749Z — Push to refs/heads/feat/foundation-identity-binding-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `38e3f8153944` ci(foundation): run identity binding migration regression tests
+
+<!-- activity-event:push:38e3f8153944193de9f22cbc313fd7960ede3301 -->

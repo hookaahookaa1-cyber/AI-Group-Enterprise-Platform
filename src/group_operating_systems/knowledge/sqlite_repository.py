@@ -5,10 +5,71 @@ from __future__ import annotations
 import json
 import sqlite3
 
+from ai_group_platform.schema_migrations import SchemaMigration, SQLiteSchemaMigrationRunner
 from group_foundation.models import Scope
 
 from .models import (
     KnowledgeRecord, KnowledgeStatus, KnowledgeTransitionRecord, KnowledgeClassification,
+)
+
+
+_KNOWLEDGE_SCHEMA_COMPONENT = "group_operating_systems.knowledge"
+_KNOWLEDGE_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_group_knowledge_records",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS group_knowledge_records (
+                record_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT NULL,
+                business_id TEXT NULL,
+                category TEXT NOT NULL,
+                status TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                record_json TEXT NOT NULL
+            )
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*)=8
+               AND SUM(name='record_id' AND type='TEXT' AND "notnull"=0 AND pk=1)=1
+               AND SUM(name='group_id' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='company_id' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+               AND SUM(name='business_id' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+               AND SUM(name='category' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='status' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='version' AND type='INTEGER' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='record_json' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+            FROM pragma_table_info('group_knowledge_records')
+            """,
+            """
+            SELECT COUNT(*)=0
+            FROM group_knowledge_records
+            WHERE CASE
+                WHEN json_valid(record_json)=0 THEN 1
+                WHEN json_type(record_json)!='object' THEN 1
+                WHEN json_type(record_json, '$.scope')!='object' THEN 1
+                WHEN json_type(record_json, '$.source_refs') IS NOT NULL AND json_type(record_json, '$.source_refs')!='array' THEN 1
+                WHEN json_type(record_json, '$.evidence_refs') IS NOT NULL AND json_type(record_json, '$.evidence_refs')!='array' THEN 1
+                WHEN json_type(record_json, '$.tags') IS NOT NULL AND json_type(record_json, '$.tags')!='array' THEN 1
+                WHEN json_type(record_json, '$.audience_refs') IS NOT NULL AND json_type(record_json, '$.audience_refs')!='array' THEN 1
+                WHEN json_type(record_json, '$.document_refs') IS NOT NULL AND json_type(record_json, '$.document_refs')!='array' THEN 1
+                WHEN json_type(record_json, '$.history') IS NOT NULL AND json_type(record_json, '$.history')!='array' THEN 1
+                WHEN json_extract(record_json, '$.record_id') IS NOT record_id THEN 1
+                WHEN json_extract(record_json, '$.scope.group_id') IS NOT group_id THEN 1
+                WHEN json_extract(record_json, '$.scope.company_id') IS NOT company_id THEN 1
+                WHEN json_extract(record_json, '$.scope.business_id') IS NOT business_id THEN 1
+                WHEN json_extract(record_json, '$.category') IS NOT category THEN 1
+                WHEN json_extract(record_json, '$.status') IS NOT status THEN 1
+                WHEN json_extract(record_json, '$.version') IS NOT version THEN 1
+                ELSE 0
+            END=1
+            """,
+        ),
+    ),
 )
 
 
@@ -39,20 +100,12 @@ class SQLiteKnowledgeRepository:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
         self._connection = connection
-        self._connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS group_knowledge_records (
-                record_id TEXT PRIMARY KEY,
-                group_id TEXT NOT NULL,
-                company_id TEXT NULL,
-                business_id TEXT NULL,
-                category TEXT NOT NULL,
-                status TEXT NOT NULL,
-                version INTEGER NOT NULL,
-                record_json TEXT NOT NULL
-            )
-            """
-        )
+        migration_runner = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            # Knowledge metadata schema is composed before caller-owned write UoWs.
+            migration_runner.verify(_KNOWLEDGE_SCHEMA_COMPONENT, _KNOWLEDGE_SCHEMA_MIGRATIONS)
+        else:
+            migration_runner.apply(_KNOWLEDGE_SCHEMA_COMPONENT, _KNOWLEDGE_SCHEMA_MIGRATIONS)
 
     @staticmethod
     def _serialize(record: KnowledgeRecord) -> str:

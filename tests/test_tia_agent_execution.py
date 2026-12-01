@@ -147,6 +147,7 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
         asyncio.run(AgentExecutionService().execute(
             task, authorizer=authorizer, executor=executor,
             worker_id="EMP-PRIMARY", attempt_id="attempt-1",
+            fencing_generation=1, lease_validator=object(),
         ))
         self.assertEqual(authorizer.worker_ids, ["EMP-PRIMARY"])
         self.assertEqual(executor.context.worker_id, "EMP-PRIMARY")
@@ -162,12 +163,13 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
         with self.assertRaises(AgentExecutionDenied):
             asyncio.run(AgentExecutionService().execute(
                 task, authorizer=FakeAuthorizer(task.requested_capabilities),
-                executor=FakeExecutor(),
+                executor=FakeExecutor(), fencing_generation=1, lease_validator=object(),
             ))
         with self.assertRaises(AgentExecutionDenied):
             asyncio.run(AgentExecutionService().execute(
                 task, authorizer=WorkerAuthorizer(task.requested_capabilities),
                 executor=FakeExecutor(), worker_id="EMP-ALTERNATE", attempt_id="attempt-2",
+                fencing_generation=1, lease_validator=object(),
             ))
 
     def test_ungoverned_task_rejects_worker_identity(self):

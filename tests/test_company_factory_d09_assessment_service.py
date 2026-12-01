@@ -214,7 +214,7 @@ class CompanyFactoryWorkforceFitServiceTests(unittest.TestCase):
     def test_real_foundation_adapter_requires_same_integrity_verifier_for_candidate_and_sod(self):
         shared = lambda _id: True
         other = lambda _id: True
-        with self.assertRaisesRegex(ValueError, "same FoundationApplication"):
+        with self.assertRaisesRegex(ValueError, "FoundationApplication read-only evidence verifier"):
             self._service_with_foundation_adapter(
                 foundation_integrity=shared,
                 candidate_integrity=other,

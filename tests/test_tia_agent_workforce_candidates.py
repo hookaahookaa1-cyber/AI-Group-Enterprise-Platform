@@ -341,6 +341,119 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
         self.assertEqual(self.profiles.active_task_count("EMP-PRIMARY", SCOPE), 0)
         self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.NEEDS_REVIEW)
 
+    def _occupy_primary_capacity(self):
+        busy = replace(
+            self.task,
+            task_id="TASK-PRIMARY-BUSY",
+            idempotency_key="idem:primary-busy",
+            created_at=NOW - timedelta(seconds=1),
+        )
+        self.store.enqueue(busy, now=NOW)
+        lease = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(lease.task.task_id, busy.task_id)
+        return lease
+
+    def test_alternate_claims_remain_disabled_by_default_even_when_primary_is_full(self):
+        self._occupy_primary_capacity()
+        self.assertEqual(
+            self.store.claim(now=NOW, worker_id="EMP-ALTERNATE"),
+            (),
+        )
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.PENDING)
+
+    def test_opt_in_alternate_claim_is_atomic_and_records_exact_worker_attempt(self):
+        self._occupy_primary_capacity()
+        self.store.configure_workforce_candidate_resolution(
+            self.resolver, required=True, allow_initial_alternate_claims=True,
+        )
+        lease = self.store.claim(now=NOW, worker_id="EMP-ALTERNATE")[0]
+        self.assertEqual(lease.task.task_id, self.task.task_id)
+        self.assertEqual(lease.worker_id, "EMP-ALTERNATE")
+        self.assertEqual(self.store.get(self.task.task_id).selected_worker_id, "EMP-ALTERNATE")
+        self.assertTrue(self.store.is_attempt_current(
+            self.task.task_id, "EMP-ALTERNATE", lease.attempt_id,
+            lease.fencing_generation, now=NOW,
+        ))
+        self.assertFalse(self.store.is_attempt_current(
+            self.task.task_id, "EMP-PRIMARY", lease.attempt_id,
+            lease.fencing_generation, now=NOW,
+        ))
+        events = self.store.list_attempt_events(self.task.task_id)
+        self.assertEqual(
+            [event.event_type for event in events],
+            ["alternate_worker_selected", "claimed"],
+        )
+        self.assertTrue(all(event.worker_id == "EMP-ALTERNATE" for event in events))
+        self.assertEqual(self.profiles.active_task_count("EMP-ALTERNATE", SCOPE), 1)
+
+    def test_inactive_primary_identity_allows_approved_alternate_initial_claim(self):
+        self.foundation.identities["id:p"] = SimpleNamespace(
+            employee_id="EMP-PRIMARY", principal_type="virtual_agent",
+            status=IdentityStatus.SUSPENDED,
+        )
+        self.store.configure_workforce_candidate_resolution(
+            self.resolver, required=True, allow_initial_alternate_claims=True,
+        )
+        lease = self.store.claim(now=NOW, worker_id="EMP-ALTERNATE")[0]
+        self.assertEqual(lease.worker_id, "EMP-ALTERNATE")
+        self.assertEqual(self.store.get(self.task.task_id).selected_worker_id, "EMP-ALTERNATE")
+
+    def test_primary_role_authorization_denial_does_not_fall_through_to_alternate(self):
+        class AlternateOnlyAssignments:
+            def has_active_assignment(inner, employee_id, *, scope, allowed_role_ids):
+                return (
+                    employee_id == "EMP-ALTERNATE"
+                    and scope == SCOPE
+                    and allowed_role_ids == ("tia.agent.discovery",)
+                )
+        self.resolver.assignment_verifier = AlternateOnlyAssignments()
+        self.store.configure_workforce_candidate_resolution(
+            self.resolver, required=True, allow_initial_alternate_claims=True,
+        )
+        self.assertEqual(
+            self.store.claim(now=NOW, worker_id="EMP-ALTERNATE"),
+            (),
+        )
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.PENDING)
+
+    def test_alternate_cannot_take_over_after_primary_attempt_has_started(self):
+        first = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")[0]
+        self.store.retry(
+            self.task.task_id, first.claim_token, error_code="SAFE_PRE_ENTRY_RETRY",
+            now=NOW + timedelta(seconds=1), delay_seconds=0,
+            fencing_generation=first.fencing_generation,
+        )
+        self.foundation.identities["id:p"] = SimpleNamespace(
+            employee_id="EMP-PRIMARY", principal_type="virtual_agent",
+            status=IdentityStatus.SUSPENDED,
+        )
+        self.store.configure_workforce_candidate_resolution(
+            self.resolver, required=True, allow_initial_alternate_claims=True,
+        )
+        self.assertEqual(
+            self.store.claim(now=NOW + timedelta(seconds=2), worker_id="EMP-ALTERNATE"),
+            (),
+        )
+
+    def test_alternate_retry_remains_pinned_to_the_initially_selected_alternate(self):
+        self._occupy_primary_capacity()
+        self.store.configure_workforce_candidate_resolution(
+            self.resolver, required=True, allow_initial_alternate_claims=True,
+        )
+        first = self.store.claim(now=NOW, worker_id="EMP-ALTERNATE")[0]
+        self.store.retry(
+            self.task.task_id, first.claim_token, error_code="SAFE_PRE_ENTRY_RETRY",
+            now=NOW + timedelta(seconds=1), delay_seconds=0,
+            fencing_generation=first.fencing_generation,
+        )
+        self.assertEqual(
+            self.store.claim(now=NOW + timedelta(seconds=2), worker_id="EMP-PRIMARY"),
+            (),
+        )
+        second = self.store.claim(now=NOW + timedelta(seconds=2), worker_id="EMP-ALTERNATE")[0]
+        self.assertEqual(second.worker_id, "EMP-ALTERNATE")
+        self.assertNotEqual(second.attempt_id, first.attempt_id)
+
     def test_governed_claim_fails_closed_without_resolver_when_required(self):
         other = sqlite3.connect(":memory:")
         try:

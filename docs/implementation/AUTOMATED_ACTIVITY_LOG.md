@@ -3907,3 +3907,14 @@
 - `0f8e445f0f59` test(foundation): add reporting relationship migration tests
 
 <!-- activity-event:push:0f8e445f0f5914a24e1009a669682eed5e45a977 -->
+
+## 2026-12-01T23:37:56.487Z — PR #645 opened: feat(foundation): migrate reporting relationship schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0f8e445f0f5914a24e1009a669682eed5e45a977
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5596673270:0f8e445f0f5914a24e1009a669682eed5e45a977 -->

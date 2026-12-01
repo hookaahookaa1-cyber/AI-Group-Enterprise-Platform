@@ -2014,3 +2014,11 @@
 - `09da040b646b` feat(platform): checksum required domain preflight contracts
 
 <!-- activity-event:push:09da040b646bec0d3bd2cb38be8fd62d913278d6 -->
+
+## 2026-12-01T21:58:26.100Z — Push to refs/heads/feat/sqlite-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f11468204aaa` test(platform): cover transactional domain preflight runner
+
+<!-- activity-event:push:f11468204aaabd509b8056895da60177e58921e2 -->

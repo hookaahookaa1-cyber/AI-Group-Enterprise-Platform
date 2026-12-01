@@ -270,3 +270,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-conditional-schema-migrations:be51097b687c7258e085fceab2a787bb1a0c7fef -->
+
+## 2026-12-01T21:04:47.396Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf00812fed7a` feat(migrations): add checksummed conditional schema steps
+
+<!-- activity-event:push:bf00812fed7a6543d67ee4039a13aa46941848b3 -->

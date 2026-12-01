@@ -100,3 +100,12 @@ The registry is a reference SQLite persistence adapter. A production database, t
 
 
 The D09 immutable fit snapshot now includes the exact `foundation-sod-policy://<policy_id>@<version>` reference alongside the employee SoD evidence ref. The evaluator re-reads the latest APPROVED policy and its current Foundation approval on each assessment, so the snapshot identifies the exact policy version that produced the conflict result.
+
+
+## Read-only evidence integrity and production composition guard
+
+`EvidenceRegistryService.check_integrity` re-reads the bytes from the configured scoped evidence store and compares byte length and SHA-256 without changing the EvidenceRecord status or appending an audit event. `FoundationApplication.evidence_integrity_verifier` exposes this read-only verifier when a content store is configured. This is distinct from the existing `verify_integrity` workflow operation, which persists a verification status and audit event.
+
+The D09 Foundation candidate adapter can use this read-only verifier for its employee identity/assignment evidence. The SoD evaluator uses the same verifier for the employee SoD evidence and policy approval evidence. The transactional Company Factory D09 service now rejects a concrete Foundation candidate adapter unless the candidate adapter, SoD evaluator and FoundationApplication share the exact same read-only verifier instance. If no Foundation evidence content store is configured, production candidate-verification composition fails closed.
+
+Acceptance coverage now includes read-only integrity success/tampering with no metadata or audit mutation, verifier identity mismatch, and the D09 service composition guard. These checks are included in the D01-D09 acceptance runner.

@@ -3,6 +3,7 @@ import asyncio
 from dataclasses import replace
 import sqlite3
 import unittest
+import threading
 from datetime import datetime, timedelta, timezone
 
 from group_foundation.models import Scope
@@ -281,6 +282,75 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         self.assertEqual(cases[0].provider_id, "fake-search")
         self.assertEqual(cases[0].usage_reservation_id.startswith("tia-usage-reservation:"), True)
         self.assertEqual(len(provider.calls), 1)
+
+    def test_cancellation_after_provider_entry_retains_reservation_and_blocks_replay(self):
+        class BlockingDiscoveryProvider(FakeDiscoveryProvider):
+            def __init__(self):
+                super().__init__()
+                self.started = threading.Event()
+                self.release = threading.Event()
+                self.finished = threading.Event()
+
+            def discover(self, request, *, idempotency_key):
+                self.calls.append(request)
+                self.started.set()
+                try:
+                    self.release.wait(timeout=5)
+                    return ProviderAdapterResponse(
+                        result=(seed(),),
+                        usage_receipt=ProviderUsageReceipt(
+                            provider_id=self.provider_id, service_id="company-search",
+                            attempt_id=idempotency_key,
+                            provider_request_id="cancelled-search", units=1,
+                            actual_cost=0, currency="USD", provider_receipt_ref="cancelled-receipt",
+                        ),
+                    )
+                finally:
+                    self.finished.set()
+
+        request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))
+        provider = BlockingDiscoveryProvider()
+        registry = TIAProviderRegistry()
+        register(registry, ProviderKind.DISCOVERY, "fake-search", provider, "company_search")
+        broker, _, store = broker_for(registry)
+        service = DiscoveryIngestionService(SQLiteDiscoveryRepository(sqlite3.connect(":memory:")))
+        ctx = context("tia.agent.discovery", request.scope, request.request_id, "approved_source.search")
+
+        async def cancel_after_entry():
+            running = asyncio.create_task(service.run_with_provider(
+                request, registry, provider_id="fake-search", contract_version="1.0",
+                broker=broker, context=ctx,
+            ))
+            entered = await asyncio.to_thread(provider.started.wait, 2)
+            self.assertTrue(entered, "provider operation must have been entered before cancellation")
+            running.cancel()
+            with self.assertRaises(ProviderOperationFailed):
+                await running
+            provider.release.set()
+            await asyncio.to_thread(provider.finished.wait, 2)
+
+        try:
+            asyncio.run(cancel_after_entry())
+            self.assertEqual(len(provider.calls), 1)
+            invocation = store.connection.execute(
+                "SELECT status FROM tia_tool_invocations WHERE task_id=?", (ctx.task.task_id,),
+            ).fetchone()
+            self.assertEqual(invocation["status"], "outcome_unknown")
+            reservation = store.connection.execute(
+                "SELECT status FROM provider_usage_reservations",
+            ).fetchone()
+            self.assertEqual(reservation["status"], "RESERVED")
+            cases = asyncio.run(store.list_open(scope=request.scope))
+            self.assertEqual(len(cases), 1)
+            with self.assertRaises(ToolReconciliationRequired):
+                asyncio.run(service.run_with_provider(
+                    request, registry, provider_id="fake-search", contract_version="1.0",
+                    broker=broker, context=ctx,
+                ))
+            self.assertEqual(len(provider.calls), 1)
+        finally:
+            provider.release.set()
+            store.connection.close()
 
     def test_usage_reserved_audit_failure_is_terminal_non_execution_not_unknown(self):
         request = replace(ready_request(), scope=Scope("GRP-001", "COMP-TIA", "BUS-TIA"))

@@ -384,7 +384,7 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
             selected_role=selected_role,
             kind=CandidateKind.AI_AGENT,
             profile=agent_profile(capability_status=AgentEvidenceStatus.EXPIRED, tool_status=AgentEvidenceStatus.EXPIRED),
-            active_agent_task_count=0,
+            workload_reader=FakeWorkloadReader(),
         )
         self.assertEqual(result.status, FitStatus.NOT_FIT)
         self.assertEqual(result.agent_capability_gaps, ("market_research", "crm_automation"))

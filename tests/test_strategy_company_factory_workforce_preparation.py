@@ -3,6 +3,7 @@ import unittest
 from dataclasses import replace
 
 from group_foundation.organization_baseline import seed_approved_central_organization
+from group_foundation.models import RolePermissionGrant, Scope
 from tests.test_strategy_company_factory_owner_decision import CompanyFactoryOwnerDecisionTests
 from group_operating_systems.strategy.company_factory_owner_decision import (
     COMPANY_FACTORY_OWNER_DECISION_ACTION,
@@ -20,6 +21,22 @@ class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
         # Reuse the exact persisted source-chain fixture from the preceding lifecycle.
         CompanyFactoryOwnerDecisionTests.setUp(self)
         seed_approved_central_organization(self.app, group_id="G-1")
+        permission_id = FoundationD09WorkforcePlanningAuthorizer.WORKFORCE_PREPARATION_PERMISSION
+        self.app.create_permission_definition(
+            permission_id=permission_id,
+            description="Prepare approved Company Factory workforce operating-model artifacts",
+            owner_reserved=False, actor_id="OWNER",
+        )
+        self.app.transition_permission_definition(permission_id, target="active", actor_id="OWNER")
+        hr_assignment = next(
+            assignment for assignment in self.foundation_repo.assignments.values()
+            if assignment.employee_id == "EMP-006"
+            and self.foundation_repo.roles[assignment.role_id].department_id == "DEP-005"
+        )
+        self.foundation_repo.add_role_permission(RolePermissionGrant(
+            mapping_id="RPM-D09-CF-WORKFORCE", role_id=hr_assignment.role_id,
+            permission=permission_id, scope=Scope("G-1"), approved_by="OWNER", active=True,
+        ))
         self.decision = self.service.create_request(
             decision_id="CFOD-WFP-1", approval_request_id="APR-CFOD-WFP-1",
             preflight_id="CFP-1", requester_id="EMP-REQUESTER",

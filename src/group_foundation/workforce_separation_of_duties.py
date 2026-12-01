@@ -12,13 +12,19 @@ from typing import Protocol
 from group_foundation.models import (
     AssignmentStatus, EvidenceStatus, Scope,
 )
-from group_operating_systems.workforce.foundation_candidate_verification import (
-    SeparationOfDutiesResult,
-)
-from group_operating_systems.workforce.fit_assessment import WorkforceFitAssessmentError
 
 
 SOD_EVIDENCE_MEDIA_TYPE = "application/vnd.ai-group.sod-assessment+json"
+
+
+class FoundationSeparationOfDutiesError(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class SeparationOfDutiesResult:
+    clear: bool
+    evidence_ref: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,7 +83,7 @@ class FoundationEmployeeSoDEvidenceResolver:
             and bool(record.verified_at)
         ]
         if len(matches) != 1:
-            raise WorkforceFitAssessmentError(
+            raise FoundationSeparationOfDutiesError(
                 "Exactly one integrity-verified employee SoD assessment evidence record is required"
             )
         return matches[0].evidence_ref

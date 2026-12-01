@@ -2614,3 +2614,14 @@
 - Head: c231e5d1e3e94da2ff267b1d94fb4bca1864934d
 
 <!-- activity-event:push:c231e5d1e3e94da2ff267b1d94fb4bca1864934d -->
+
+## 2026-12-01T22:55:27.115Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46764657343
+- Head SHA: 38e3f8153944193de9f22cbc313fd7960ede3301
+- Branch: feat/foundation-identity-binding-migration
+- Event: pull_request
+
+<!-- activity-event:workflow_run:46764657343:1:failure -->

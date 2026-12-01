@@ -270,6 +270,23 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         ), ())
 
 
+    def test_destination_rejects_wrong_attempt_even_with_current_generation(self):
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(self.adapter.invoke_fenced(
+                self._payload(),
+                scope=self.context.task.scope,
+                correlation_id=self.context.task.correlation_id,
+                idempotency_key="candidate-wrong-attempt-destination",
+                actor_id=self.context.role.role_id,
+                task_id=self.context.task.task_id,
+                worker_id=self.context.worker_id,
+                attempt_id="different-attempt-id",
+                fencing_generation=self.context.fencing_generation,
+            ))
+        self.assertEqual(self.candidates.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        ), ())
+
     def test_read_only_task_policy_cannot_create_discovery_candidate(self):
         read_only_policy = replace(
             self.context.task.execution_policy,

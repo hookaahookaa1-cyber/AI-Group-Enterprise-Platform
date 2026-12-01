@@ -292,3 +292,13 @@ PR [#641](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `30227e8b476cb8665ddf200d6a296a38696cca98`: 92 focused Foundation persistence/hierarchy tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46768103345](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768103345)); Project Activity Ledger passed (run [46768104508](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768104508)).
 
 Next under #521: inventory departments, job_roles, employees, assignments and reporting_relationships, while reviewing principal_identities separately. SQLite remains reference-only; no legal, tax, production or launch policy was changed.
+
+
+
+## Latest Foundation workforce checkpoint — PR #642
+
+PR [#642](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/642) merged checksummed `group_foundation.workforce_catalog` v1 at `bbbf698f40ad066899bb5c0f838059a873b602bf`, covering departments, employees and job roles. It preserves nullable role departments, exact PK/FK/index semantics, and adopts matching legacy rows without rewriting. Assignments/triggers, principal identities and reporting relationships remain separate; central baseline seeding remains one transaction.
+
+On exact reviewed head `c0d44308d48db91e3fd296c6a9aba24f87724125`: 102 focused Foundation migration/workforce tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46768948895](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768948895)); Project Activity Ledger passed (run [46768948935](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768948935)).
+
+Next under #521: review `principal_identities` as an authentication boundary, including IdentityStatus, workload/authentication consumers and identity/session/grant revocation atomicity. SQLite remains reference-only.

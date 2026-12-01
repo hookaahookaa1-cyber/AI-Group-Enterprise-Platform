@@ -207,7 +207,7 @@ class DoubleEntryLedgerMigrationTests(unittest.TestCase):
     def test_journal_cannot_reference_account_outside_its_scope(self):
         create_legacy_tables(self.connection)
         accounts = account_records()
-            for account in accounts:
+        for account in accounts:
             self.connection.execute(
                 "INSERT INTO group_ledger_accounts VALUES (?,?,?,?,?,?,?)",
                 (account.account_id, SCOPE.group_id, SCOPE.company_id, SCOPE.business_id,

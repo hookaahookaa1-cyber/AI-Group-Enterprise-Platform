@@ -96,6 +96,8 @@ class SQLiteModelUsageAuditOutboxRelay:
 
     @staticmethod
     def _record(row: sqlite3.Row) -> ModelUsageOutboxRecord:
+        if (row["worker_id"] is None) != (row["worker_attempt_id"] is None):
+            raise ModelUsageAuditIdentityError("model-usage outbox worker identity is incomplete")
         return ModelUsageOutboxRecord(
             outbox_id=row["outbox_id"], reservation_id=row["reservation_id"],
             event_type=row["event_type"], event_time=datetime.fromisoformat(row["event_time"]),

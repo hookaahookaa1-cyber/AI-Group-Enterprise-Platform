@@ -965,3 +965,27 @@ Review `principal_identities` separately as an authentication boundary:
 5. Keep assignments/scope triggers and reporting relationships separate; do not mix their FK/check/transaction semantics into this component.
 
 Last updated: 2026-12-02 after PR #642 merge.
+
+
+
+## Foundation principal identity schema migration — PR #643 merged (2026-12-02)
+
+- PR [#643](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/643) merged at `192e6f8d40858fb061fe4ef1666e21383b6533cd`; reviewed head `2b93d4129810ed3d9471a8d2448035b7486a58b9`.
+- Added checksummed component `group_foundation.principal_identities` v1 after the workforce catalog.
+- Preserves exact column order, historical nullable TEXT PK, unique employee_id index and employee FK. Verifies exact PK/unique/FK/default shape, no triggers/CHECK constraints, row types, valid existing IdentityStatus values and employee references.
+- Matching legacy rows are adopted without rewriting; extra columns, missing employee uniqueness, wrong FK, unknown status or orphan employee fail closed.
+- `principal_type` remains free text; no new principal-type policy.
+- Authentication, Owner lifecycle, grant/session revocation and transaction boundaries unchanged. Assignments and reporting relationships remain separate.
+- Exact reviewed-head acceptance: Foundation persistence migration/identity-boundary regression **111 tests passed**; Final Enterprise Batch **927 tests, 0 failures, 0 errors, 0 skipped** (run [46769818610](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46769818610)); Project Activity Ledger passed (run [46769818671](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46769818671)).
+- No production identity provider, credentials, lifecycle policy or launch activation introduced. SQLite remains reference-only.
+
+### Next execution step — Assignment integrity schema inventory
+
+Review `assignments` and `assignments_scope_insert/update` as one integrity component:
+1. Map exact columns, PK/index/FK metadata, nullable company/business scope and AssignmentStatus values.
+2. Inspect both trigger bodies and every group/company/business scope guard; preserve exact insert and update behavior.
+3. Trace assignment create/update/status consumers, read-model reconstruction, workforce active-assignment verifier and TIA/Company Factory consumers.
+4. Map record+audit transaction coupling, central seed all-or-nothing rollback, assignment FK/trigger failure and reopen tests.
+5. Keep reporting relationships separate; do not combine their self-report CHECK/unique semantics into the assignment component.
+
+Last updated: 2026-12-02 after PR #643 merge.

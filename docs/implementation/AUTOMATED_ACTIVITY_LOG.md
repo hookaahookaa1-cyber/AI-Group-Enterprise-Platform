@@ -3248,3 +3248,14 @@
 - `a8c88bf823fc` test(foundation): port organization schema migration tests
 
 <!-- activity-event:push:a8c88bf823fca4ba3dc3352bf4670b3a32e11373 -->
+
+## 2026-12-01T23:15:28.899Z — PR #640 opened: feat(foundation): migrate organization registry schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a8c88bf823fca4ba3dc3352bf4670b3a32e11373
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5596400149:a8c88bf823fca4ba3dc3352bf4670b3a32e11373 -->

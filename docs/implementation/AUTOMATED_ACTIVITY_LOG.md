@@ -394,3 +394,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46745275104:1:success -->
+
+## 2026-12-01T21:08:13.765Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `41da851f20e4` ci(tasks): add focused Group task migration regression suite
+
+<!-- activity-event:push:41da851f20e4396bac9cfb9c7487ce6ffcee011b -->

@@ -49,7 +49,16 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
             created_at="2026-12-01T00:00:00+00:00",
             verified_at="2026-12-01T00:01:00+00:00",
         ))
-        self.sod = ClearSeparationOfDuties()
+        self.repository.add_evidence_record(EvidenceRecord(
+            evidence_id="EV-SOD", evidence_ref="evidence://employee/sod-review",
+            resource_type="employee", resource_id="EMP-1",
+            filename="sod-review.pdf", declared_media_type="application/pdf",
+            size_bytes=12, sha256="b" * 64, storage_key="evidence/ev-sod",
+            uploaded_by="EMP-1", status=EvidenceStatus.INTEGRITY_VERIFIED,
+            created_at="2026-12-01T00:02:00+00:00",
+            verified_at="2026-12-01T00:03:00+00:00",
+        ))
+        self.sod = ClearSeparationOfDuties(evidence_ref="evidence://employee/sod-review")
         self.adapter = FoundationCandidateVerificationAdapter(
             repository=self.repository, separation_of_duties_verifier=self.sod,
         )
@@ -75,6 +84,10 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
         self.assertEqual(result.role_assignment_ref, "ASSIGN-1")
         self.assertTrue(result.separation_of_duties_clear)
         self.assertEqual(result.evidence_ref, EVIDENCE_REF)
+        self.assertEqual(
+            result.separation_of_duties_evidence_ref,
+            "evidence://employee/sod-review",
+        )
         self.assertEqual(before, (
             self.repository.identities, self.repository.assignments,
             self.repository.evidence_records,

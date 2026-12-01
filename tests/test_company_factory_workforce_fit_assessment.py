@@ -96,7 +96,7 @@ def approved_taxonomy():
     )
 
 
-def foundation(*, assigned=True, active=True, assigned_role_title="Market Analyst"):
+def foundation(*, assigned=True, active=True, assigned_role_title="Market Analyst", separation_evidence_ref=None):
     return FoundationCandidateVerification(
         employee_id="EMP-1",
         principal_ref="principal:employee-1",
@@ -108,6 +108,7 @@ def foundation(*, assigned=True, active=True, assigned_role_title="Market Analys
         role_assignment_ref="assignment://EMP-1/market-analyst" if assigned else None,
         separation_of_duties_clear=True,
         evidence_ref="evidence://foundation/identity-and-assignment",
+        separation_of_duties_evidence_ref=separation_evidence_ref,
     )
 
 
@@ -214,14 +215,18 @@ class FreshnessVerifier:
 
 class WorkforceFitAssessmentTests(unittest.TestCase):
     def evaluate(self, *, selected_role=None, taxonomy=None, verified=None, profile=None,
-                 kind=CandidateKind.HUMAN, assigned=True, active=True, workload_reader='default', **kwargs):
+                 kind=CandidateKind.HUMAN, assigned=True, active=True,
+                 foundation_sod_evidence_ref=None, workload_reader='default', **kwargs):
         selected_role = selected_role or role()
         return assess_workforce_candidate(
             assessment_id="FIT-1",
             preparation=preparation(selected_role),
             role=selected_role,
             taxonomy=taxonomy or approved_taxonomy(),
-            foundation=foundation(assigned=assigned, active=active),
+            foundation=foundation(
+                assigned=assigned, active=active,
+                separation_evidence_ref=foundation_sod_evidence_ref,
+            ),
             profile=profile or human_profile(),
             candidate_kind=kind,
             freshness_verifier=FreshnessVerifier(),
@@ -579,6 +584,18 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
         self.assertEqual(repository.get("FIT-1"), result)
         with self.assertRaises(WorkforceFitAssessmentConflict):
             repository.create(result)
+        connection.close()
+
+
+    def test_separation_of_duties_evidence_is_included_in_immutable_snapshot(self):
+        result = self.evaluate(
+            foundation_sod_evidence_ref="evidence://foundation/sod-review",
+        )
+        self.assertIn("evidence://foundation/sod-review", result.evidence_refs)
+        connection = sqlite3.connect(":memory:")
+        repository = SQLiteWorkforceFitAssessmentRepository(connection)
+        repository.create(result)
+        self.assertEqual(repository.get("FIT-1"), result)
         connection.close()
 
 

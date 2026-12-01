@@ -35,10 +35,10 @@ class SeparationOfDutiesVerifier(Protocol):
 class FoundationCandidateVerificationAdapter:
     """Resolve one candidate against exact, current Foundation records.
 
-    Evidence is a persisted integrity-verified employee-scoped bundle that
-    records the identity/assignment/SoD verification context. The SoD verifier
-    remains a mandatory independent port because Foundation currently has no
-    canonical SoD evidence evaluator.
+    Identity/assignment evidence and SoD evidence are separate persisted,
+    integrity-verified employee-scoped records. The SoD verifier remains a
+    mandatory independent port because Foundation currently has no canonical
+    SoD evidence evaluator.
     """
 
     ACTIVE_ASSIGNMENT_STATUSES = frozenset({
@@ -139,10 +139,6 @@ class FoundationCandidateVerificationAdapter:
         if not isinstance(sod, SeparationOfDutiesResult):
             raise WorkforceFitAssessmentError("Separation-of-duties verifier returned an invalid result")
         sod_ref = self._verified_employee_evidence(sod.evidence_ref, employee_id)
-        if sod_ref != verified_ref:
-            raise WorkforceFitAssessmentError(
-                "Identity, assignment and separation-of-duties evidence must be bound to the same verified evidence bundle"
-            )
 
         return FoundationCandidateVerification(
             employee_id=employee_id,
@@ -155,4 +151,5 @@ class FoundationCandidateVerificationAdapter:
             role_assignment_ref=assignment_ref if assignment_active else None,
             separation_of_duties_clear=sod.clear,
             evidence_ref=verified_ref,
+            separation_of_duties_evidence_ref=sod_ref,
         )

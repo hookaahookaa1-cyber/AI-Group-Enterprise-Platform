@@ -2280,3 +2280,12 @@ Final Enterprise Batch after PR #614 passed **884 tests, 0 failures, 0 errors, 0
 - Final Enterprise Batch [46739442796](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46739442796): **892 tests passed, 0 failures, 0 errors, 0 skipped**.
 - Project Activity Ledger workflow [46739442714](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46739442714) completed successfully. Event capture and continuation protocol are merged.
 - Next under #521: adopt versioned migrations in Group Task first. No component is considered migrated until fresh-install, matching/mismatched legacy baseline, drift, interrupted-upgrade, restart, idempotent reapply and concurrent-apply evidence passes.
+
+
+## Group Task schema adoption — PR #618 merged (2026-12-01)
+
+- PR #618 merged at `a6bece778904cd09769b111ff1c51868c6d4b4b6` (head `f54c47e0efc16e054a201cab48ad94c66fff1795`).
+- Final Enterprise Batch [46740339035](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46740339035): **892 tests, 0 failures, 0 errors, 0 skipped**.
+- Group Task `group_task_records` now adopts the shared v1 migration runner with checksum-bound structural verification, data-preserving matching legacy adoption, mismatch/drift fail-closed behavior, and read-only verification inside caller-owned transactions.
+- Scope, creator, lifecycle, serialization and expected-version CAS semantics are preserved. SQLite remains reference-only.
+- Next under #521: inspect and migrate the Group Task Execution Contract repository as a separate component after mapping its transaction/UoW boundaries and consumers.

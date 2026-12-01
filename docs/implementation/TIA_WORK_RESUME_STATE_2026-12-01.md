@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #605 at `a6f7f1b2098a26cd3eb34cb2c90da1263586ed6e`; current `main` was verified identical to this merge commit.
+- Last verified implementation merge: PR #606 at `144152a815614622bc416aeb36d770465d7b172e`; current `main` was verified identical to this merge commit.
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -514,3 +514,16 @@ Add explicit cross-Business request-ID isolation coverage at the repository look
 ## Next execution step
 
 Review the adapter's `actor_id` argument and the broker's authoritative actor/worker identity semantics. The adapter currently requires a non-empty actor string but does not use it as an authorization source; determine whether it should be removed from the adapter protocol usage, bound to the task's verified worker identity using an existing trusted contract, or retained only as non-authoritative audit metadata. Do not trust a caller-supplied actor string or duplicate Foundation authorization inside the SQLite adapter.
+
+
+## PR #606 — adapter actor metadata bound to immutable task role (2026-12-01)
+
+- PR [#606](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/606) merged at `144152a815614622bc416aeb36d770465d7b172e`.
+- ToolBroker passes `context.role.role_id` as the common adapter `actor_id` argument. The Discovery Candidate adapter now verifies this metadata equals the immutable `role_id` persisted in the task envelope before invocation lookup or candidate persistence.
+- Added negative coverage for mismatched actor-role metadata. Final-head focused Discovery/Website workflow [46708861814](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46708861814) passed 42 tests; Enterprise Batch [46708861318](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46708861318) passed.
+- Important boundary: `actor_id` is task-role metadata, not an authenticated employee identity or authorization credential. Foundation authentication/authorization remains the ToolBroker's responsibility; the adapter does not duplicate or replace it. Worker/attempt/fencing checks remain independent.
+- No production/runtime activation or external effects.
+
+## Next execution step
+
+Perform a final adapter contract review against the task and Discovery Candidate domain models, then add any missing tests for country/name normalization and output-contract invariants. Preserve the distinction between syntax/shape validation and external source/company verification. Do not broaden the adapter into a web-fetching or outreach component.

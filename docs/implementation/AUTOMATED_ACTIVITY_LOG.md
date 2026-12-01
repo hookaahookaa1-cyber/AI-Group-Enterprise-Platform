@@ -3851,3 +3851,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/foundation-reporting-relationships-migration:9b1a8da3217e67a3b956d832623a484d5c029929 -->
+
+## 2026-12-01T23:36:41.545Z — Push to refs/heads/feat/foundation-reporting-relationships-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `430ef725ddb8` feat(foundation): add reporting relationship schema baseline
+
+<!-- activity-event:push:430ef725ddb8fe3231bf5093b20844fa1f7b528f -->

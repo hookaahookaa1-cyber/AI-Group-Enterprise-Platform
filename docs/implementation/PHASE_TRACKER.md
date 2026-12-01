@@ -2490,3 +2490,17 @@ Inventory `SQLiteWorkloadCredentialReplayStore`: exact schema and legacy variant
 - No schema evolution exists; no migration selected because forcing migration-runner initialization would change the tested caller-transaction schema-setup contract. Keep the independent replay commit boundary unchanged.
 - Minor coverage gap: no dedicated expiry-cleanup test; do not change cleanup semantics as part of this review.
 - Next #521: verify and select a bounded component from the 24-table Foundation registry, starting with organization/legal hierarchy only if FK/trigger, consumer and UoW evidence proves independence.
+
+
+
+## Foundation organization/legal hierarchy schema migration — PR #641 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.organization_registry` for groups, companies, businesses and legal entities in parent-first order.
+- Exact columns/PK/index/FK shape and orphan-free relationships verified; matching legacy rows preserved; schema drift and broken hierarchy fail closed.
+- Downstream tables and assignment scope triggers remain in the existing repository initializer. Legal entities remain optional.
+- Registry read-model hydration and record+audit Unit-of-Work behavior unchanged.
+- Exact-head validation: 92 focused Foundation migration/hierarchy tests passed; Final Enterprise Batch 927 passed with 0 failures/errors/skips; Project Activity Ledger passed.
+- Phase 6 remains In Progress; SQLite schema adoption is not production persistence or operational acceptance.
+
+### Next #521 item
+Inventory departments, job_roles, employees, assignments and reporting_relationships. Review principal_identities separately. Map FK/trigger relationships, assignment scope, read-model consumers and rollback/rehydration tests before selecting the next bounded component.

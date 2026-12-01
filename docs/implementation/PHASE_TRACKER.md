@@ -2344,3 +2344,14 @@ Next: inventory other Group Operating Systems persistence adapters and select th
 - The cross-module integration test now constructs the repository before Unit-of-Work writes. Meeting lifecycle/history behavior remains unchanged; SQLite remains reference-only.
 
 Next: inspect Operational Reports repository and its builder/lifecycle integration before selecting its migration plan.
+
+## Group Operational Report schema adoption — PR #624 (2026-12-01)
+
+- Merged to main at c9977a12b979bfabbf77162b77f56019bca12a6c.
+- Focused Group Task/Meeting/Report regression workflow 46748720073 passed on reviewed PR head 0c340cd9c4d8f7592c307cf50968c8d7713ee61e: 230 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46748719959 passed on the same head; D01-D09 acceptance succeeded.
+- group_operational_reports now uses a checksum-bound v1 baseline verifying nine columns and relational/JSON report identity, including optional legacy arrays.
+- Matching legacy records are adopted unchanged; schema/data mismatch and drift fail closed. Caller-owned transactions remain read-only.
+- Cross-module integration composes the report repository before Unit-of-Work writes; report review/archive history and builder semantics remain unchanged.
+
+Next: inspect Knowledge metadata and learning repositories, services and transaction boundaries before selecting a bounded migration component.

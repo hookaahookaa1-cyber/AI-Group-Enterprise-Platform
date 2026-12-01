@@ -521,6 +521,10 @@ class RoutedLLMRoleExecutor(AgentExecutor):
         self._pending_adapter_tasks: set[asyncio.Task] = set()
 
     async def run(self, context: AgentExecutionContext):
+        if context.task.execution_policy is not None:
+            raise ModelUsageControlError(
+                "policy-bound model invocation is disabled until worker identity is recorded in the model-usage audit outbox"
+            )
         prompt = self.prompts.get(context.role.role_id)
         try:
             classification = DataClassification(prompt.data_classification)

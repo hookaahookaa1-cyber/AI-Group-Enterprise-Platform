@@ -342,3 +342,14 @@
 - `f0f719a37bb2` test(tasks): exercise duplicate legacy idempotency values
 
 <!-- activity-event:push:f0f719a37bb25220f3a21ba383bcb64fe372808f -->
+
+## 2026-12-01T21:06:48.232Z — PR #619 opened: feat(tasks): migrate execution contract schema safely
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f0f719a37bb25220f3a21ba383bcb64fe372808f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5594548249:f0f719a37bb25220f3a21ba383bcb64fe372808f -->

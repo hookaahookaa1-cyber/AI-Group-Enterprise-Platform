@@ -79,3 +79,15 @@ The canonical continuation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01.md](T
 - Open blockers: #417, #444, #455, #510, #521, #518 and deferred #507.
 - No paid provider, paid fallback, subscription, credits, live credentials or production activation was enabled.
 - Previous next-step ordering is superseded: work first on #417 from current main, then complete #444 adversarial acceptance; #455/#521/#510 remain production blockers.
+
+
+## Superseding update — model usage governance PRs #573/#574
+
+Canonical checkpoint: [TIA_WORK_RESUME_STATE_2026-12-01.md](TIA_WORK_RESUME_STATE_2026-12-01.md). Current main: `df4fbb463c060fa3446ff5396d679558681f58db`.
+
+- PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`: LOCAL/FREE Business-scoped invocation quota guard, atomic reservations, exact pre-entry release, uncertainty retention, concurrency and SQLite reopen tests.
+- PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`: routed executor integration, fail-closed policy lookup/quota, exact shared SQLite reference connection and runtime composition guard requirement.
+- PR #574 focused TIA run [46590693705](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46590693705) and Enterprise Batch run [46590693601](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46590693601) passed.
+- Issue #417 remains open for token-budget semantics, Foundation audit/outbox integration, production persistence and additional crash/audit-failure acceptance. `ModelUsageReceipt` remains diagnostic; no financial settlement is claimed.
+- Open PRs remain #414 and #169 (both Draft). Open blockers remain #417, #444, #455, #510, #521, #518 and deferred #507.
+- No paid provider, paid fallback, subscription, credits, live credentials or production activation was enabled.

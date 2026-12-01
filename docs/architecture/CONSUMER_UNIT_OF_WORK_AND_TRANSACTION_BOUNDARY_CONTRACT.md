@@ -43,3 +43,17 @@ The platform inbox tests prove:
 ## Explicit limits
 
 This contract does not provide distributed transactions across independent databases, a production database adapter, schema migration governance, backup/restore guarantees, or production disaster recovery. Those remain part of the Group shared persistence and operational acceptance workstream under Issue #521.
+
+
+## Platform-wide contract adoption — PR #585
+
+The provider-neutral repository unit-of-work contract is now owned by `ai_group_platform.unit_of_work`:
+
+- `RepositoryUnitOfWorkPort.repository(name)` exposes only a registered application repository.
+- `UnitOfWorkFactoryPort.transaction()` owns the transaction lifecycle and yields the repository-only unit of work.
+- `SQLiteRepositoryUnitOfWorkFactory` is the reference adapter. It checks exact connection object identity for each registered repository, begins with `BEGIN IMMEDIATE`, commits on success, rolls back on any exception (including cancellation-like `BaseException` paths), and rejects nested caller-owned transactions.
+- Consumer-specific import names remain backward-compatible aliases in `consumer_uow.py`; the inbox and platform runtime now consume the shared contract.
+
+PR [#585](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/585) merged at `b3550bea084bc18e26b17ec5e4a1ecadf060e0a4`; Enterprise Batch [46599125518](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599125518) passed 842 tests with 0 failures/errors/skips.
+
+This is a transaction-boundary foundation, not a complete persistence engine. Optimistic concurrency, repository idempotency, schema migration/version governance, cross-database atomicity, backup/restore acceptance and production storage remain separate work under Issue #521. No production database has been selected.

@@ -7,6 +7,7 @@ on:
     paths:
       - "src/tia/agents/**"
       - "tests/test_tia_agent_*.py"
+      - "tests/test_tia_runtime_composition.py"
       - "tests/test_tia_model_*.py"
       - "tests/test_provider_execution.py"
       - ".github/workflows/tia-agent-tests.yml"

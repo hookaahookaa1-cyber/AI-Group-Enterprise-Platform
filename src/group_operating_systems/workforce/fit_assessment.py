@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from enum import StrEnum
 import json
 import sqlite3
+from typing import Protocol
 
 from group_foundation.models import Scope
 from group_operating_systems.hr.models import (
@@ -138,6 +139,15 @@ class WorkforceFitAssessment:
             raise ValueError("created_at must include a timezone")
 
 
+class WorkforceFitFreshnessVerifier(Protocol):
+    """Re-read persisted source/profile identities and reject superseded inputs."""
+
+    def assert_current(self, *, preparation: CompanyWorkforceProvisioningPreparation,
+                       profile: HumanTalentProfile | AgentCapabilityProfile) -> None:
+        """Raise when any exact source artifact or profile version is no longer latest."""
+        ...
+
+
 def _now(value: datetime | None) -> datetime:
     result = value or datetime.now(timezone.utc)
     if result.tzinfo is None:
@@ -162,6 +172,7 @@ def assess_workforce_candidate(
     foundation: FoundationCandidateVerification,
     profile: HumanTalentProfile | AgentCapabilityProfile,
     candidate_kind: CandidateKind,
+    freshness_verifier: WorkforceFitFreshnessVerifier,
     created_at: str,
     now: datetime | None = None,
     active_agent_task_count: int | None = None,
@@ -169,6 +180,9 @@ def assess_workforce_candidate(
     """Evaluate one candidate without side effects or cross-profile evidence conversion."""
     kind = CandidateKind(candidate_kind)
     current = _now(now)
+    if freshness_verifier is None:
+        raise WorkforceFitAssessmentError("A live source/profile freshness verifier is mandatory")
+    freshness_verifier.assert_current(preparation=preparation, profile=profile)
     if role not in preparation.roles:
         raise WorkforceFitAssessmentError("Role is not part of the exact workforce preparation")
     expected_scope = Scope(
@@ -182,6 +196,9 @@ def assess_workforce_candidate(
         raise WorkforceFitAssessmentError("Foundation verification does not match exact Company scope")
     if profile.scope.group_id != preparation.group_id:
         raise WorkforceFitAssessmentError("Capability profile Group scope mismatch")
+    if kind == CandidateKind.AI_AGENT and isinstance(profile, AgentCapabilityProfile):
+        if profile.principal_ref != foundation.principal_ref:
+            raise WorkforceFitAssessmentError("Foundation principal and AI-agent profile binding differ")
     if kind == CandidateKind.HUMAN and not isinstance(profile, HumanTalentProfile):
         raise TypeError("Human candidate requires a HumanTalentProfile")
     if kind == CandidateKind.AI_AGENT and not isinstance(profile, AgentCapabilityProfile):

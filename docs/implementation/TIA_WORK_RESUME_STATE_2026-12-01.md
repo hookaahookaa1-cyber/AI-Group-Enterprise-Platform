@@ -5,8 +5,8 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified main HEAD: `d7945df7df0ad684975355d5bc1c9a9418816ff4`
-- Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`).
+- Last verified main HEAD: `df4fbb463c060fa3446ff5396d679558681f58db`
+- Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
 1. Free-first: deterministic fake/local adapters and zero-cost budgets by default.
@@ -25,6 +25,12 @@ Ported the isolated pre-invocation audit safety fix to current main. Reservation
 
 ### PR #570 — merged
 Added cancellation handling at the pre-invocation audit gate and compared release identity with the original reservation outbox event, including scope, actor, task, correlation, provider, service, tool, idempotency key, payload digest and currency. Tests reject changed tool identity and cover pre-invocation cancellation. Focused provider usage, provider integration, reconciliation, agent runtime and enterprise workflows passed.
+
+### PR #573 — merged: local/free model invocation quota primitive
+Added exact Group/Company/Business + provider/model policies, atomic SQLite invocation reservation, quota counting for RESERVED/COUNTED/OUTCOME_UNCERTAIN, exact pre-entry release, and local lifecycle events. Explicitly rejects PAID tier. Concurrency and database-reopen tests passed. This is invocation-count only: no token meter, price estimate, provider receipt trust or Foundation production audit.
+
+### PR #574 — merged: routed model usage enforcement
+Wired the guard into `RoutedLLMRoleExecutor` and made Foundation-backed runtime composition reject a routed executor without a Business-scoped LOCAL/FREE guard. Policy resolution is exact Business/provider/model; quota reservation follows readiness/deadline checks and precedes adapter entry; only proven pre-entry non-execution releases quota; ambiguous post-entry outcomes remain counted/uncertain. Focused TIA run [46590693705](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46590693705) and Enterprise Batch run [46590693601](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46590693601) passed.
 
 ### Superseded branches
 - #446 closed as superseded by #569/#570; stale stacked branch was not merged.
@@ -47,23 +53,23 @@ Added cancellation handling at the pre-invocation audit gate and compared releas
 Current main contains:
 - immutable `ModelProviderAdapterRegistry`, contract/model/capability and readiness checks;
 - `ConfiguredModelRouter` with data-classification filtering and no implicit paid escalation;
-- `RoutedLLMRoleExecutor` with target-bound execution and response identity checks;
+- `RoutedLLMRoleExecutor` with target-bound execution, response identity checks and optional exact Business/provider/model usage-policy mapping;
 - `SQLiteModelInvocationLedger` with lifecycle events, uncertainty states and no-blind-replay;
-- `ModelUsageReceipt` explicitly diagnostic, not an authenticity attestation.
+- `SQLiteModelUsageGuard` with Business-scoped LOCAL/FREE invocation reservation, exact pre-entry release and uncertain-outcome quota retention;
+- runtime composition refuses a routed executor without the usage guard;
+- `ModelUsageReceipt` remains diagnostic, not an authenticity attestation.
 
 Still required:
-1. Business-scoped model quota/policy and reservation contract, bound to routed provider/model/service and exact task attempt.
-2. Atomic quota reservation before adapter entry. A pre-entry failure must not be recorded as provider execution.
-3. Local/free-only invocation/token quota with zero monetary ceiling. Clearly distinguish platform-generated invocation accounting from provider-reported diagnostics.
-4. Preserve ledger semantics: proven pre-entry failure may be non-executed; after-entry timeout/cancellation stays uncertain and blocks blind retry.
-5. Keep all PAID targets rejected. Do not implement/enable paid settlement under #417; authenticity and Foundation approval are gated by #455.
-6. Adversarial tests: Business isolation, wrong provider/model/attempt, duplicate idempotency, quota exhaustion, concurrent reservations, DB/audit failure, crash/restart and cancellation at each boundary.
-7. Run focused model tests and required enterprise workflows from a fresh current-main branch before merge.
+1. Define token-budget semantics only with a trusted, deterministic tokenizer/meter; do not infer financial cost from token counts.
+2. Integrate model-usage lifecycle events with Foundation audit/outbox and production persistence under #455/#521.
+3. Add adversarial tests for audit/database failures, crash windows, wrong-scope identity, and after-entry cancellation; preserve quota reservation on every ambiguous outcome.
+4. Keep all PAID targets rejected. No paid settlement path is authorized; provider receipt authenticity and Foundation approval remain gated by #455.
+5. Run all focused model tests and required enterprise workflows from current main for every material follow-up.
 
 Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settle a financial amount from unverified adapter data.
 
 ## Recommended next execution order
-1. #417: contract and tests first, then narrow local/free-only Business quota implementation on a fresh main-based branch.
+1. #417: complete token-budget design only if a trusted tokenizer is available; integrate Foundation audit/outbox and adversarial crash/audit-failure tests. Keep free/local only.
 2. #444: remaining adversarial identity, concurrency, crash-window and after-entry cancellation tests.
 3. #414: inspect full diff; advance only if recovery is explicit, non-replayable and tested.
 4. #521/#510/#455: continue shared persistence, identity, audit and Company Factory prerequisites; production stays blocked.
@@ -77,4 +83,4 @@ Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settl
 5. Record exact commit/PR IDs and CI outcomes; distinguish passed, failed, pending and not run.
 6. Continue routine repo work autonomously within the free-first and no-production guardrails.
 
-Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after documentation PR #571).
+Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PRs #573 and #574).

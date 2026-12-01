@@ -183,7 +183,7 @@ Inspected source baseline:
 
 **Strengths:** organizational identity, workforce lifecycle and assignment/permission reference foundations exist; AI persona and human talent distinction is documented and Owner-approved.
 
-**Gaps:** no production HRIS, verified credential workflow, competency evidence engine, proficiency rubric implementation, skills-based task matching, capacity planner, performance-review workflow, onboarding/offboarding application, or AI presentation editor/persistence/TTS catalog integration is evidenced. Human talent and agent presentation are target capabilities, not live systems.
+**Gaps:** no production HRIS, verified credential workflow, end-to-end competency assessment/evidence verification engine, production skills-based task matching, production capacity planner, performance-review workflow, onboarding/offboarding application, or AI presentation editor/persistence/TTS catalog integration is evidenced. The Owner-approved shared six-level proficiency vocabulary and Level-0 validation now exist in the reference code; they do not constitute a live assessment service or verified workforce data. Human talent and agent presentation remain non-production capabilities.
 
 ## 8.1 Reference implementation increment — onboarding, offboarding, learning and performance
 

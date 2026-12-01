@@ -1516,3 +1516,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46751419079:1:failure -->
+
+## 2026-12-01T21:41:01.565Z — Push to refs/heads/feat/sqlite-tax-evidence-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cf94baa55ae6` fix(finance): validate tax status from persisted JSON
+
+<!-- activity-event:push:cf94baa55ae6ad94d67152bc158303d9348b9223 -->

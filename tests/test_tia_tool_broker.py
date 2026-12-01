@@ -343,7 +343,7 @@ class ToolBrokerTests(unittest.TestCase):
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-PRIMARY",
             allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
-            effect_class=AgentEffectClass.INTERNAL_WRITE,
+            effect_class=AgentEffectClass.IDEMPOTENT_WRITE,
         )
         ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
         validator = SequenceLeaseValidator([True, True, True], db=ledger.connection)
@@ -372,7 +372,7 @@ class ToolBrokerTests(unittest.TestCase):
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-PRIMARY",
             allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
-            effect_class=AgentEffectClass.INTERNAL_WRITE,
+            effect_class=AgentEffectClass.IDEMPOTENT_WRITE,
         )
         ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
         validator = SequenceLeaseValidator([True], db=ledger.connection)
@@ -405,7 +405,7 @@ class ToolBrokerTests(unittest.TestCase):
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-PRIMARY",
             allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
-            effect_class=AgentEffectClass.EXTERNAL_SIDE_EFFECT,
+            effect_class=AgentEffectClass.EXTERNAL_NON_IDEMPOTENT,
         )
         ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
         validator = SequenceLeaseValidator([True], db=ledger.connection)
@@ -438,7 +438,7 @@ class ToolBrokerTests(unittest.TestCase):
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-PRIMARY",
             allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
-            effect_class=AgentEffectClass.INTERNAL_WRITE,
+            effect_class=AgentEffectClass.IDEMPOTENT_WRITE,
         )
         ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
         validator = SequenceLeaseValidator([True, True, True], db=ledger.connection)

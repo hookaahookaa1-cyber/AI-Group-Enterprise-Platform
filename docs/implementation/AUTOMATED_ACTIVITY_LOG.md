@@ -361,3 +361,14 @@
 - `f290e7b30af7` fix(tasks): make duplicate-key preflight scalar
 
 <!-- activity-event:push:f290e7b30af78fab74b6c38cf3c1e9c890063284 -->
+
+## 2026-12-01T21:07:16.667Z — PR #619 synchronize: feat(tasks): migrate execution contract schema safely
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f290e7b30af78fab74b6c38cf3c1e9c890063284
+- Base: main
+- Merged: false
+- Merge commit: 1f8d68d04a493adbeb8d4ab1bed20fcf9be8771e
+
+<!-- activity-event:pull_request:synchronize:5594548249:f290e7b30af78fab74b6c38cf3c1e9c890063284 -->

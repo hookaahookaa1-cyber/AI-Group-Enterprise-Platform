@@ -113,7 +113,7 @@ class SQLiteModelUsageAuditOutboxRelay:
     def _same_event(self, existing: AuditEvent, expected: AuditEvent) -> bool:
         return all(getattr(existing, key) == getattr(expected, key) for key in (
             "event_id", "actor_id", "action", "resource_type", "resource_id",
-            "scope_key", "outcome", "reason", "correlation_id",
+            "scope_key", "outcome", "reason", "occurred_at", "correlation_id",
         ))
 
     def _confirm_existing(self, expected: AuditEvent) -> bool:

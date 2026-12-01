@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from datetime import datetime
+from urllib.parse import urlsplit
 from collections.abc import Mapping
 from uuid import uuid4
 
@@ -32,6 +34,23 @@ from .sqlite_repository import SQLiteDiscoveryRepository
 DISCOVERY_CANDIDATE_TOOL_ID = "tia.discovery.candidate.create"
 DISCOVERY_CANDIDATE_INPUT_CONTRACT = "TIA.DiscoveryCandidateSeed.v1"
 DISCOVERY_CANDIDATE_OUTPUT_CONTRACT = "TIA.DiscoveryCandidate.v1"
+
+
+def _validate_http_reference(value: str, field: str) -> None:
+    if value != value.strip() or any(character.isspace() for character in value):
+        raise ValueError(f"{field} must be a valid HTTP(S) URL without whitespace")
+    try:
+        parsed = urlsplit(value)
+        _ = parsed.port
+    except ValueError as exc:
+        raise ValueError(f"{field} must be a valid HTTP(S) URL") from exc
+    if (
+        parsed.scheme.lower() not in {"http", "https"}
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
+        raise ValueError(f"{field} must be an HTTP(S) URL with a host and no embedded credentials")
 
 
 def discovery_candidate_tool_spec() -> ToolSpec:
@@ -149,6 +168,17 @@ class SQLiteDiscoveryCandidateToolAdapter:
             not isinstance(website_url, str) or not website_url.strip()
         ):
             raise ValueError("website_url must be null or a non-empty string")
+        _validate_http_reference(safe_payload["source_url"], "source_url")
+        if website_url is not None:
+            _validate_http_reference(website_url, "website_url")
+        try:
+            discovered_at = datetime.fromisoformat(
+                safe_payload["discovered_at"].replace("Z", "+00:00")
+            )
+        except ValueError as exc:
+            raise ValueError("discovered_at must be an ISO-8601 timestamp") from exc
+        if discovered_at.tzinfo is None or discovered_at.utcoffset() is None:
+            raise ValueError("discovered_at must include an explicit UTC offset")
 
         roles_raw = safe_payload["roles"]
         if (

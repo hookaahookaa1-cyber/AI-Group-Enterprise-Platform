@@ -79,3 +79,12 @@ The implementation lives in `group_foundation.workforce_separation_of_duties`, k
 An employee-specific SoD assessment evidence record is separately required and resolved by the dedicated media type. The resulting evidence reference is carried into the immutable D09 fit snapshot by the existing adapter. The evaluator itself does not create evidence, mutate assignments, reserve capacity, grant permissions or write audit records. A conflict is returned as a negative SoD result for D09 to report; no override is provided.
 
 Limitations: the incompatible-role policy is currently supplied as an immutable approved configuration object rather than loaded from a governed, versioned Foundation policy registry. The evaluator verifies persisted evidence metadata and integrity status but does not fetch/decrypt evidence bytes or semantically validate the evidence content. Those remain explicit governance and production-hardening requirements.
+
+
+## Exact Foundation Owner approval binding for SoD policies
+
+A policy no longer carries caller-asserted `approved_by` or `approved_at` fields. It binds to an exact Foundation approval-request ID and a registered approval evidence ref. The policy's canonical SHA-256 digest covers the policy ID, version, Group ID and normalized exact incompatible role-ID pairs. The registered evidence record must be attached to the exact approval request, uploaded by its requester, scoped to that approval request, integrity-verified, and have a digest equal to the policy payload digest.
+
+The evaluator resolves the current Foundation approval snapshot and requires: exact `foundation.sod.policy.approve` action; exact `group:<group_id>` scope; APPROVED request; Owner principal as final approver; independent reviewer distinct from requester, preparer and Owner; no Owner-linked employee as requester/preparer/reviewer; matching approved ApprovalRecord; active Owner-reserved permission definition; and active OWNER_ONLY authority rule requiring independent review. It also requires an injected live Foundation evidence-integrity verifier to re-read the policy approval evidence and employee SoD evidence. Missing or mismatched approval facts fail closed.
+
+This reuses the existing Foundation approval state machine; no parallel approval workflow is introduced. The remaining governance gap is a dedicated persisted versioned policy registry and policy authoring/revision lifecycle.

@@ -8,6 +8,7 @@ from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionContext
+from tia.agents.recovery import AgentExecutionPolicy, AgentEffectClass
 from tia.agents.model_provider_registry import (
     ModelAdapterRegistration,
     ModelAdapterRegistryError,
@@ -25,7 +26,7 @@ from tia.agents.model_invocation_ledger import (
 from tia.agents.model_runtime import ModelCancellationAcknowledgement, ModelExecutionTargetBinding
 from tia.agents.model_usage_governance import (
     ModelUsagePolicy, ModelUsageReservationStatus, ModelUsageQuotaExceeded,
-    SQLiteModelUsageGuard,
+    ModelUsageControlError, SQLiteModelUsageGuard,
 )
 from tia.agents.model_provider_registry import ModelAdapterExecutionTimeout
 
@@ -134,6 +135,28 @@ class TIAProviderRegistryTests(unittest.TestCase):
             model_usage_policy_ids={("BUSINESS-TIA","provider-a","model-a"):"MODEL-POLICY-A"},
         )
         return executor, guard
+
+    def test_policy_bound_model_execution_fails_closed_until_usage_audit_binds_worker(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(),
+            allowed_role_ids=(self.context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        context = replace(
+            self.context,
+            task=replace(self.context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-1",
+            fencing_generation=1, lease_validator=object(),
+        )
+        registry = ModelProviderAdapterRegistry((ModelAdapterRegistration(
+            target_id="target-a", provider_id="provider-a", model_id="model-a",
+            contract_version="v1", capabilities=("structured_output",), adapter=self.adapter_a,
+        ),))
+        executor = self.executor(self.router, registry)
+        with self.assertRaises(ModelUsageControlError):
+            asyncio.run(executor.run(context))
+        self.assertEqual(self.adapter_a.calls, 0)
 
     def test_routed_model_execution_reserves_and_counts_business_invocation(self):
         executor, guard = self._governed_executor()

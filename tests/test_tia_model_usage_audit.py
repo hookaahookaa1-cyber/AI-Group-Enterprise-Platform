@@ -73,6 +73,15 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.assertNotIn("payload", row.keys())
         self.assertNotIn("tokens", row.keys())
         self.assertNotIn("cost", row.keys())
+        self.guard.count_invocation(item.reservation_id, business_id="BUSINESS-A")
+        self.assertEqual(
+            self.db.execute(
+                "SELECT event_type FROM tia_model_usage_audit_outbox ORDER BY event_time,outbox_id"
+            ).fetchall(),
+            self.db.execute(
+                "SELECT event_type FROM tia_model_usage_events ORDER BY rowid"
+            ).fetchall(),
+        )
 
     def test_outbox_insert_failure_rolls_back_reservation_and_lifecycle_event(self):
         self.db.execute("""

@@ -5,20 +5,23 @@ assigns, reserves, activates, or merges human and AI-agent evidence.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from enum import StrEnum
 import json
 import math
 import sqlite3
 from typing import Protocol
+from types import SimpleNamespace
 
 from group_foundation.models import Scope
 from group_operating_systems.hr.repository import SQLiteHumanTalentProfileRepository
+from group_operating_systems.hr.matching import TalentMatchingEngine
 from group_operating_systems.hr.models import (
     ConflictStatus, EmploymentStatus, EvidenceStatus, HumanTalentProfile,
 )
 from group_operating_systems.workforce.agent_repository import SQLiteAgentCapabilityRepository
+from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
 from group_operating_systems.workforce.agent_models import (
     AgentCapabilityProfile, AgentCapabilityStatus,
 )
@@ -313,33 +316,29 @@ def assess_workforce_candidate(
     agent_capability_gaps: list[str] = []
     agent_tool_gaps: list[str] = []
     evidence_refs: list[str] = [foundation.evidence_ref]
+    # Normalize source-qualified competency aliases into canonical D09 IDs,
+    # then delegate evidence/proficiency evaluation to the existing, separate
+    # human and AI-agent matching engines.
+    canonical_levels = dict(canonical_requirements)
+    normalized_competencies = tuple(
+        replace(
+            item,
+            competency_id=(
+                taxonomy.resolve(item.competency_id, source_system=source_system)
+                or item.competency_id
+            ),
+        )
+        for item in profile.competencies
+    )
+    normalized_profile = replace(profile, competencies=normalized_competencies)
+
     if kind == CandidateKind.HUMAN:
-        evidence_by_id = {
-            item.competency_id: item for item in profile.competencies
-        }
-        for canonical, minimum in canonical_requirements:
-            matches = []
-            for evidence in profile.competencies:
-                resolved = taxonomy.resolve(evidence.competency_id, source_system=source_system)
-                if resolved == canonical and evidence.is_currently_verified(now=current):
-                    matches.append(evidence)
-            best = max(matches, key=lambda item: PROFICIENCY_RANK[item.proficiency], default=None)
-            if best is None or PROFICIENCY_RANK[best.proficiency] < PROFICIENCY_RANK[minimum]:
-                gaps.append(canonical)
-            else:
-                matched.append(canonical)
-                evidence_refs.extend(best.evidence_refs)
+        reserved_hours = 0.0
         if role.estimated_effort_hours is None:
             reasons.append("human_capacity_demand_unknown")
-        elif workload_reader is None:
+        if workload_reader is None:
             reasons.append("human_live_workload_unknown")
         else:
-            capacity = profile.capacity
-            start = datetime.fromisoformat(capacity.period_start.replace("Z", "+00:00"))
-            end = datetime.fromisoformat(capacity.period_end.replace("Z", "+00:00"))
-            updated = datetime.fromisoformat(capacity.updated_at.replace("Z", "+00:00"))
-            if not start <= current < end or updated > current or updated < start:
-                reasons.append("human_capacity_snapshot_stale_or_outside_period")
             reserved_hours = workload_reader.active_human_reserved_hours(profile.employee_id, profile)
             if (
                 isinstance(reserved_hours, bool)
@@ -348,32 +347,50 @@ def assess_workforce_candidate(
                 or reserved_hours < 0
             ):
                 raise WorkforceFitAssessmentError("Live human reserved hours must be finite and non-negative")
-            remaining_capacity = capacity.remaining_hours - reserved_hours
-            if remaining_capacity < role.estimated_effort_hours:
-                reasons.append("human_capacity_insufficient")
-        for qualification_ref in role.required_qualification_refs:
-            qualification = next(
-                (
-                    item for item in profile.qualifications
-                    if item.qualification_ref == qualification_ref
-                    and item.is_currently_verified(now=current)
-                ),
-                None,
-            )
-            if qualification is None:
-                qualification_gaps.append(qualification_ref)
-            else:
+
+        task_definition = SimpleNamespace(
+            required_competencies=tuple(canonical_levels),
+            required_competency_levels=canonical_levels,
+            required_qualification_refs=role.required_qualification_refs,
+            required_experience_months=dict(role.required_experience_months),
+            department_id=role.function,
+            estimated_effort_hours=role.estimated_effort_hours,
+        )
+        decision = TalentMatchingEngine().evaluate(
+            normalized_profile,
+            task_definition,
+            expected_scope,
+            now=current,
+            additional_reserved_hours=reserved_hours,
+        )
+        matched.extend(decision.matched_competencies)
+        gaps.extend(decision.competency_gaps)
+        qualification_gaps.extend(decision.missing_qualifications)
+        experience_gaps.extend(decision.experience_gaps)
+        if "insufficient_available_capacity" in decision.reason_codes:
+            reasons.append("human_capacity_insufficient")
+        if "capacity_snapshot_outside_current_period" in decision.reason_codes or "capacity_snapshot_stale_or_future_dated" in decision.reason_codes:
+            reasons.append("human_capacity_snapshot_stale_or_outside_period")
+
+        matched_set = set(matched)
+        for evidence in normalized_profile.competencies:
+            if evidence.competency_id in matched_set and evidence.is_currently_verified(now=current):
+                evidence_refs.extend(evidence.evidence_refs)
+        for qualification in profile.qualifications:
+            if (
+                qualification.qualification_ref in role.required_qualification_refs
+                and qualification.qualification_ref not in qualification_gaps
+                and qualification.is_currently_verified(now=current)
+            ):
                 evidence_refs.extend(qualification.evidence_refs)
-        for domain_id, minimum_months in role.required_experience_months:
-            verified_experience = [
-                item for item in profile.experience
-                if item.domain_id == domain_id and item.is_currently_verified(now=current)
-            ]
-            best_experience = max(verified_experience, key=lambda item: item.months, default=None)
-            if best_experience is None or best_experience.months < minimum_months:
-                experience_gaps.append(domain_id)
-            if best_experience is not None:
-                evidence_refs.extend(best_experience.evidence_refs)
+        for domain_id, _minimum_months in role.required_experience_months:
+            if domain_id not in experience_gaps:
+                for experience in profile.experience:
+                    if experience.domain_id == domain_id and experience.is_currently_verified(now=current):
+                        evidence_refs.extend(experience.evidence_refs)
+
+        # Company Factory remains deliberately more conservative than task
+        # dispatch: any active HR conflict blocks this assessment.
         if any(item.status == ConflictStatus.ACTIVE for item in profile.conflicts):
             reasons.append("active_human_conflict_of_interest")
     else:
@@ -383,45 +400,8 @@ def assess_workforce_candidate(
         if role.required_experience_months:
             experience_gaps.extend(domain for domain, _ in role.required_experience_months)
             reasons.append("human_experience_requirements_not_applicable_to_agent_profile")
-        verified_capabilities = {
-            item.capability_id: item
-            for item in profile.capability_evidence
-            if item.is_currently_verified(now=current)
-        }
-        for capability_id in role.required_agent_capability_ids:
-            evidence = verified_capabilities.get(capability_id)
-            if evidence is None:
-                agent_capability_gaps.append(capability_id)
-            else:
-                evidence_refs.extend(evidence.evidence_refs)
-                evidence_refs.extend((evidence.evaluation_suite_ref, evidence.evaluation_run_ref))
 
-        verified_tools = {
-            item.tool_ref: item
-            for item in profile.tool_evidence
-            if item.is_currently_verified(now=current)
-        }
-        for tool_ref in role.required_agent_tool_refs:
-            evidence = verified_tools.get(tool_ref)
-            if evidence is None:
-                agent_tool_gaps.append(tool_ref)
-            else:
-                evidence_refs.extend(evidence.evidence_refs)
-                evidence_refs.extend((evidence.evaluation_suite_ref, evidence.evaluation_run_ref))
-
-        for canonical, minimum in canonical_requirements:
-            matches = [
-                item for item in profile.competencies
-                if taxonomy.resolve(item.competency_id, source_system=source_system) == canonical
-                and item.is_currently_verified(now=current)
-            ]
-            best = max(matches, key=lambda item: PROFICIENCY_RANK[item.proficiency], default=None)
-            if best is None or PROFICIENCY_RANK[best.proficiency] < PROFICIENCY_RANK[minimum]:
-                gaps.append(canonical)
-            else:
-                matched.append(canonical)
-                evidence_refs.extend(best.evidence_refs)
-                evidence_refs.extend((best.evaluation_suite_ref, best.evaluation_run_ref))
+        active_agent_task_count = 0
         if role.required_concurrent_task_slots is None or workload_reader is None:
             reasons.append("agent_concurrency_demand_or_workload_unknown")
         else:
@@ -433,7 +413,56 @@ def assess_workforce_candidate(
             ):
                 raise WorkforceFitAssessmentError("Live AI-agent task count must be a non-negative integer")
             if active_agent_task_count + role.required_concurrent_task_slots > profile.max_concurrent_tasks:
-            reasons.append("agent_concurrency_capacity_insufficient")
+                reasons.append("agent_concurrency_capacity_insufficient")
+
+        task_definition = SimpleNamespace(
+            required_capabilities=role.required_agent_capability_ids,
+            allowed_tool_refs=role.required_agent_tool_refs,
+            required_competencies=tuple(canonical_levels),
+            required_competency_levels=canonical_levels,
+        )
+        decision = AgentCapabilityMatchingEngine().evaluate(
+            normalized_profile,
+            task_definition,
+            expected_scope,
+            active_task_count=active_agent_task_count,
+            now=current,
+        )
+        agent_capability_gaps.extend(decision.missing_capabilities)
+        agent_tool_gaps.extend(decision.missing_tool_versions)
+        gaps.extend(decision.competency_gaps)
+        matched.extend(
+            competency_id for competency_id in canonical_levels
+            if competency_id not in decision.competency_gaps
+        )
+
+        verified_capabilities = {
+            item.capability_id: item
+            for item in profile.capability_evidence
+            if item.is_currently_verified(now=current)
+        }
+        for capability_id in role.required_agent_capability_ids:
+            evidence = verified_capabilities.get(capability_id)
+            if evidence is not None:
+                evidence_refs.extend(evidence.evidence_refs)
+                evidence_refs.extend((evidence.evaluation_suite_ref, evidence.evaluation_run_ref))
+
+        verified_tools = {
+            item.tool_ref: item
+            for item in profile.tool_evidence
+            if item.is_currently_verified(now=current)
+        }
+        for tool_ref in role.required_agent_tool_refs:
+            evidence = verified_tools.get(tool_ref)
+            if evidence is not None:
+                evidence_refs.extend(evidence.evidence_refs)
+                evidence_refs.extend((evidence.evaluation_suite_ref, evidence.evaluation_run_ref))
+
+        matched_set = set(matched)
+        for evidence in normalized_profile.competencies:
+            if evidence.competency_id in matched_set and evidence.is_currently_verified(now=current):
+                evidence_refs.extend(evidence.evidence_refs)
+                evidence_refs.extend((evidence.evaluation_suite_ref, evidence.evaluation_run_ref))
 
     if unresolved:
         reasons.append("competency_taxonomy_unresolved")

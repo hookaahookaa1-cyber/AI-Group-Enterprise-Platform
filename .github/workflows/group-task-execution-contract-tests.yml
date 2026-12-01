@@ -20,6 +20,8 @@ on:
       - "src/group_operating_systems/finance/budget_repository.py"
       - "src/group_operating_systems/finance/sqlite_repository.py"
       - "src/group_operating_systems/finance/invoice_repository.py"
+      - "src/ai_group_platform/schema_migrations.py"
+      - "tests/test_platform_schema_migrations.py"
       - "tests/test_group_invoice_settlement_repository_migrations.py"
       - "tests/test_finance_invoice_lifecycle.py"
       - "tests/test_group_finance_control_repository_migrations.py"
@@ -99,6 +101,7 @@ jobs:
             tests.test_group_finance_control_repository_migrations \
             tests.test_group_finance_controls \
             tests.test_group_invoice_settlement_repository_migrations \
+            tests.test_platform_schema_migrations \
             tests.test_finance_invoice_lifecycle \
             tests.test_group_knowledge \
             tests.test_knowledge_learning_management \

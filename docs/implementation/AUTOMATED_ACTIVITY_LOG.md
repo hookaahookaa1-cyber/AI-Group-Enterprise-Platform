@@ -2907,3 +2907,14 @@
 - `d5ec118d8da5` docs(readme): update TIA continuation checkpoint
 
 <!-- activity-event:push:d5ec118d8da52424ebe5976a21108f53c08869bb -->
+
+## 2026-12-01T23:01:19.664Z — PR #637 edited: feat(foundation): migrate external identity binding schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b3e11f1a4ccddbdaf3fc47111076c577a5b38d2c
+- Base: main
+- Merged: true
+- Merge commit: a2952c62f1dc41a3a7856782a706a13d9c6473d9
+
+<!-- activity-event:pull_request:edited:5596180643:b3e11f1a4ccddbdaf3fc47111076c577a5b38d2c -->

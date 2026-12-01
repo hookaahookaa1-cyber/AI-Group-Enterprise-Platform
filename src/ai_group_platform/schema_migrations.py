@@ -108,6 +108,19 @@ class SchemaMigrationResult:
 class SchemaMigrationRunnerPort(Protocol):
     """Provider-neutral migration lifecycle boundary."""
 
+    def _verify_migration(self, component: str, migration: SchemaMigration) -> None:
+        for query in migration.verification_queries:
+            try:
+                rows = self._connection.execute(query).fetchall()
+            except sqlite3.Error as exc:
+                raise SchemaMigrationVerificationError(
+                    f"migration {component!r} v{migration.version} verification query failed"
+                ) from exc
+            if len(rows) != 1 or len(rows[0]) != 1 or rows[0][0] not in (1, True):
+                raise SchemaMigrationVerificationError(
+                    f"migration {component!r} v{migration.version} ({migration.name}) verification failed"
+                )
+
     def apply(
         self,
         component: str,
@@ -224,6 +237,7 @@ class SQLiteSchemaMigrationRunner:
             newly_applied: list[int] = []
             for migration in plan:
                 if migration.version <= current_version:
+                    self._verify_migration(component, migration)
                     continue
                 if migration.version != current_version + 1:
                     raise SchemaMigrationPlanInvalid(
@@ -236,17 +250,7 @@ class SQLiteSchemaMigrationRunner:
                     raise SchemaMigrationExecutionError(
                         f"migration {component!r} v{migration.version} ({migration.name}) failed"
                     ) from exc
-                for query in migration.verification_queries:
-                    try:
-                        rows = self._connection.execute(query).fetchall()
-                    except sqlite3.Error as exc:
-                        raise SchemaMigrationVerificationError(
-                            f"migration {component!r} v{migration.version} verification query failed"
-                        ) from exc
-                    if len(rows) != 1 or len(rows[0]) != 1 or rows[0][0] not in (1, True):
-                        raise SchemaMigrationVerificationError(
-                            f"migration {component!r} v{migration.version} ({migration.name}) verification failed"
-                        )
+                self._verify_migration(component, migration)
                 self._connection.execute(
                     f"""
                     INSERT INTO {self._HISTORY_TABLE}

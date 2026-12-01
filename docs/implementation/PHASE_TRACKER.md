@@ -1956,3 +1956,12 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 - PR #573/#574 already implement Business-scoped LOCAL/FREE invocation quota and enforce it in `RoutedLLMRoleExecutor`; #417 remains open for token-meter contract, Foundation audit/outbox integration, production persistence/identity and adversarial acceptance.
 - PR #576 adds tests for pre-entry model-ledger failure releasing the exact reservation without adapter entry, and post-adapter usage-event persistence failure retaining quota and blocking replay. No GitHub Actions workflow run or commit status was returned at this checkpoint; validation is unverified and no pass is claimed.
 - Token quotas remain deferred until a trusted deterministic tokenizer/meter exists. No approximate character-to-token conversion is permitted. PAID targets and production activation remain disabled.
+
+
+## TIA model usage failure-window tests — PR #576 merged (2026-12-01)
+
+- PR #576 merged to main at `088986e5bfb5a534a7179ed16c1272ab96519072`.
+- Added tests proving exact pre-entry quota release when the invocation ledger cannot mark execution started, and quota retention/no replay when the post-adapter usage lifecycle event write fails.
+- Focused TIA Agent Runtime run [46592250016](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250016) passed.
+- Final Enterprise Batch run [46592250015](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250015) passed.
+- #417 remains open for transactional model-usage Foundation audit/outbox, deterministic tokenizer contract (only if trustworthy), further crash/restart acceptance and #455/#521 production controls. No paid or production activation.

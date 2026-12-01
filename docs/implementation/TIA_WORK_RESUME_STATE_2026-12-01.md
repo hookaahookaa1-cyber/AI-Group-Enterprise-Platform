@@ -757,3 +757,15 @@ Review SQLiteKnowledgeRepository, KnowledgeApplicationService and KnowledgeLearn
 ### Next execution step — inspect Learning repository schema
 
 Review SQLiteLearningRepository and all five record types (module, assessment, path, assignment, result). Map composite primary-key semantics, Group-only scope, learner_ref filtering, Decimal/enum/tuple JSON encodings, status/version columns, record-type discriminator, and LearningManagementApplicationService transaction/audit coupling before designing a separate migration. Do not combine learning records with knowledge metadata.
+## Group Learning records schema adoption merged — PR #626 (2026-12-01)
+
+- PR [#626](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/626) merged to main at 6ac3ed167d1f33d618b213ba3a71170865af4371 (reviewed head 12ac33be26c5437bffdba63c491d462bbcda67fa).
+- Focused Group Operating Systems regression workflow [46750454263](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46750454263) passed on the exact reviewed head: 256 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46750454228](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46750454228) passed on the same head; D01-D09 acceptance succeeded.
+- SQLiteLearningRepository now uses a checksummed v1 baseline verifying the seven-column schema, composite (record_type, record_id) primary key, Group-only scope, and relational/JSON identity across module, assessment, path, assignment and result records.
+- Type-specific validation covers status/discriminator, learner identity, required tuple-array shapes and Decimal-as-string fields. Matching legacy rows are adopted unchanged; malformed data, wrong composite key and schema drift fail closed.
+- Learning Management service, audit and Unit-of-Work behavior remain unchanged. Knowledge metadata and Learning Management migrations remain separate. SQLite remains reference/development-only.
+
+### Next execution step — inventory Finance Controls persistence
+
+Inspect all finance repositories together as an inventory only: budget, invoice, ledger, tax and any related settlement/approval/outbox stores. Map their monetary precision, immutable financial events, status transitions, audit coupling, transaction boundaries and cross-repository atomicity before selecting one bounded migration. Do not migrate finance tables as a batch or infer a production settlement contract from SQLite reference code.

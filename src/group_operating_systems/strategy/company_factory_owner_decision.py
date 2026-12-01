@@ -285,6 +285,11 @@ class CompanyFactoryOwnerDecisionService:
         linked = self.repository.get_for_request(request.request_id)
         if linked != decision:
             raise CompanyFactoryOwnerDecisionError("Approval request is not bound to this exact immutable decision artifact")
+        rule = self.access._active_authority_rule(
+            COMPANY_FACTORY_OWNER_DECISION_ACTION, request.scope_key,
+        )
+        if not rule.independent_review_required:
+            raise CompanyFactoryOwnerDecisionError("An active independent-review Owner authority rule is required at every workflow gate")
         return decision, request
 
     def submit(self, decision_id: str, *, actor_id: str):

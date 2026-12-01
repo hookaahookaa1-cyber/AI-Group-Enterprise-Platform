@@ -217,3 +217,6 @@ PR #591 adds append-only TIA task-attempt history for claims, renewals, retries,
 
 
 **TIA Discovery Candidate Business isolation — PR #605 merged:** added a negative test proving a request ID that exists only under another Business cannot be retrieved by the current Business-scoped task and creates no candidate. Focused Discovery/Website tests passed 42; Enterprise Batch passed. Next: review actor metadata semantics against trusted worker identity. See the [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+
+**TIA Discovery adapter actor binding — PR #606 merged:** the adapter now binds ToolBroker's actor-role metadata to the task's immutable role ID and rejects mismatches. This is not employee authentication; Foundation authorization remains at the broker. Focused Discovery/Website tests passed 42; Enterprise Batch passed. Next: final contract review for normalization and output invariants. See the [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

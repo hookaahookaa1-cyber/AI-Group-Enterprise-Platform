@@ -13,7 +13,7 @@ from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_store import SQLiteAgentTaskStore
 from tia.agents.execution import AgentExecutionContext
-from tia.agents.tool_broker import ToolBroker, ToolCallResult, ToolRegistry, ToolLeaseFenceRejected
+from tia.agents.tool_broker import ToolBroker, ToolRegistry, ToolLeaseFenceRejected
 from tia.companies.models import CounterpartyRole
 from tia.discovery import SQLiteDiscoveryRepository
 from tia.discovery.tool_adapter import (
@@ -23,7 +23,8 @@ from tia.discovery.tool_adapter import (
     SQLiteDiscoveryCandidateToolAdapter,
     discovery_candidate_tool_spec,
 )
-from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest, TradeRequestLifecycle, TradeRequestStatus
+from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus
+from tia.requests.lifecycle import TradeRequestLifecycle
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 
 

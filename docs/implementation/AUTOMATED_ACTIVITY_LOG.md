@@ -1758,3 +1758,14 @@
 - `4aabaa49884f` test(finance): compose finance repository before integration writes
 
 <!-- activity-event:push:4aabaa49884f79ca72533477eb38a7ac39b1ef6e -->
+
+## 2026-12-01T21:48:11.628Z — PR #629 synchronize: feat(finance): migrate Finance Control Records repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4aabaa49884f79ca72533477eb38a7ac39b1ef6e
+- Base: main
+- Merged: false
+- Merge commit: 71229462042fe2ccac15c4eac0c624edbfbed798
+
+<!-- activity-event:pull_request:synchronize:5595154506:4aabaa49884f79ca72533477eb38a7ac39b1ef6e -->

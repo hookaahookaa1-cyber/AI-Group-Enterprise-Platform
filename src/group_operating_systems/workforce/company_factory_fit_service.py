@@ -16,7 +16,9 @@ from group_operating_systems.strategy.company_factory_workforce_preparation impo
 )
 from group_operating_systems.workforce.agent_repository import SQLiteAgentCapabilityRepository
 from group_operating_systems.hr.repository import SQLiteHumanTalentProfileRepository
-from group_operating_systems.workforce.competency_taxonomy import CompetencyTaxonomy
+from group_operating_systems.workforce.competency_taxonomy_repository import (
+    SQLiteCompetencyTaxonomyRepository,
+)
 from group_operating_systems.workforce.fit_assessment import (
     CandidateKind, SQLiteWorkforceFitAssessmentRepository,
     WorkforceFitAssessment, WorkforceFitAssessmentError,
@@ -50,6 +52,7 @@ class CompanyFactoryWorkforceFitAssessmentService:
         preparation_repository: SQLiteCompanyWorkforcePreparationRepository,
         human_profile_repository: SQLiteHumanTalentProfileRepository,
         agent_profile_repository: SQLiteAgentCapabilityRepository,
+        taxonomy_repository: SQLiteCompetencyTaxonomyRepository,
         candidate_verifier: FoundationCandidateVerifier,
         freshness_verifier: WorkforceFitFreshnessVerifier,
         workload_reader: WorkforceFitWorkloadReader,
@@ -59,8 +62,8 @@ class CompanyFactoryWorkforceFitAssessmentService:
         connection = getattr(foundation_application.repository, "connection", None)
         repositories = (
             preparation_repository, human_profile_repository,
-            agent_profile_repository, freshness_verifier, workload_reader,
-            assessment_repository,
+            agent_profile_repository, taxonomy_repository, freshness_verifier,
+            workload_reader, assessment_repository,
         )
         if connection is None or any(
             getattr(item, "connection", None) is not connection
@@ -75,6 +78,7 @@ class CompanyFactoryWorkforceFitAssessmentService:
         self.preparations = preparation_repository
         self.human_profiles = human_profile_repository
         self.agent_profiles = agent_profile_repository
+        self.taxonomies = taxonomy_repository
         self.candidate_verifier = candidate_verifier
         self.freshness_verifier = freshness_verifier
         self.workload_reader = workload_reader
@@ -89,7 +93,7 @@ class CompanyFactoryWorkforceFitAssessmentService:
         role_title: str,
         employee_id: str,
         candidate_kind: CandidateKind,
-        taxonomy: CompetencyTaxonomy,
+        taxonomy_id: str,
         foundation_evidence_ref: str,
         actor_id: str,
         created_at: str,
@@ -98,7 +102,7 @@ class CompanyFactoryWorkforceFitAssessmentService:
         kind = CandidateKind(candidate_kind)
         if not all(isinstance(value, str) and value.strip() for value in (
             assessment_id, preparation_id, role_title, employee_id,
-            foundation_evidence_ref, actor_id, created_at,
+            taxonomy_id, foundation_evidence_ref, actor_id, created_at,
         )):
             raise WorkforceFitAssessmentError("D09 assessment identifiers, evidence and actor are required")
 
@@ -106,6 +110,12 @@ class CompanyFactoryWorkforceFitAssessmentService:
         # evaluation, immutable snapshot creation and audit witness.
         with self.foundation.repository.transaction():
             preparation = self.preparations.get(preparation_id)
+            try:
+                taxonomy = self.taxonomies.get_latest_approved(taxonomy_id)
+            except Exception as exc:
+                raise WorkforceFitAssessmentError(
+                    "An authoritative latest APPROVED D09 competency taxonomy is required"
+                ) from exc
             self.authorizer.require_authorized_planner(
                 actor_id,
                 group_id=preparation.group_id,

@@ -2090,3 +2090,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46754965142:1:failure -->
+
+## 2026-12-01T22:00:43.677Z — Push to refs/heads/feat/sqlite-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8969fe28c510` test(platform): allow preflight before fresh schema creation
+
+<!-- activity-event:push:8969fe28c510186a69d0432b30d46f2a4cd5870b -->

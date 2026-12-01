@@ -225,6 +225,66 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
             final_foundation_db.close()
             final_usage_db.close()
 
+    def test_bounded_relay_batch_continues_after_one_event_failure(self):
+        first = self.guard.reserve(
+            policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            target_tier="local", task_id="TASK-BAD", correlation_id="corr-BAD",
+            idempotency_key="attempt-BAD", reservation_id="reservation-BAD",
+            occurred_at=self.now, actor_role_id="bad-role",
+            target_id="target-local", contract_version="contract-v1",
+        )
+        second = self.guard.reserve(
+            policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            target_tier="local", task_id="TASK-GOOD", correlation_id="corr-GOOD",
+            idempotency_key="attempt-GOOD", reservation_id="reservation-GOOD",
+            occurred_at=self.now, actor_role_id="researcher",
+            target_id="target-local", contract_version="contract-v1",
+        )
+        relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, InMemoryRegistryRepository(), ActorResolver(),
+        )
+        batch = relay.relay_batch(limit=2)
+        rows = relay.pending(limit=10)
+        self.assertEqual(batch.attempted_count, 2)
+        self.assertEqual(batch.delivered_count, 1)
+        self.assertEqual(len(batch.failed_outbox_ids), 1)
+        self.assertEqual(batch.pending_count, 1)
+        self.assertIsNotNone(batch.oldest_pending_at)
+        self.assertEqual(rows[0].reservation_id, first.reservation_id)
+        self.assertEqual(batch.failed_outbox_ids[0], rows[0].outbox_id)
+        self.assertEqual(
+            self.db.execute(
+                "SELECT delivery_state FROM tia_model_usage_audit_outbox WHERE reservation_id=?",
+                (second.reservation_id,),
+            ).fetchone()[0],
+            "DELIVERED",
+        )
+
+    def test_bounded_relay_batch_respects_limit_and_returns_payload_free_health(self):
+        for index in range(3):
+            self.guard.reserve(
+                policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+                business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+                target_tier="local", task_id=f"TASK-{index}", correlation_id=f"corr-{index}",
+                idempotency_key=f"attempt-{index}", reservation_id=f"reservation-{index}",
+                occurred_at=self.now, actor_role_id="researcher",
+                target_id="target-local", contract_version="contract-v1",
+            )
+        relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, InMemoryRegistryRepository(), ActorResolver(),
+        )
+        result = relay.relay_batch(limit=2)
+        self.assertEqual(result.attempted_count, 2)
+        self.assertEqual(result.delivered_count, 2)
+        self.assertEqual(result.failed_outbox_ids, ())
+        self.assertEqual(result.pending_count, 1)
+        self.assertIsNotNone(result.oldest_pending_at)
+        self.assertFalse(hasattr(result, "error"))
+        with self.assertRaises(ValueError):
+            relay.relay_batch(limit=1001)
+
     def test_actor_identity_must_resolve_for_exact_role_and_business_scope(self):
         self.reserve()
 

@@ -57,6 +57,17 @@ class ModelUsageOutboxSnapshot:
     oldest_pending_at: datetime | None
 
 
+@dataclass(frozen=True, slots=True)
+class ModelUsageRelayBatchResult:
+    """Bounded delivery result safe for caller-owned schedulers and monitoring."""
+
+    attempted_count: int
+    delivered_count: int
+    failed_outbox_ids: tuple[str, ...]
+    pending_count: int
+    oldest_pending_at: datetime | None
+
+
 class SQLiteModelUsageAuditOutboxRelay:
     """Deliver pending usage events to Foundation with append-or-confirm semantics."""
 
@@ -239,6 +250,30 @@ class SQLiteModelUsageAuditOutboxRelay:
             if self.connection.in_transaction:
                 self.connection.rollback()
             raise
+
+    def relay_batch(self, *, limit: int = 100) -> ModelUsageRelayBatchResult:
+        """Attempt one bounded batch, isolating per-event failures for scheduler progress.
+
+        Failure details are intentionally not returned: exception messages may contain
+        provider/Foundation internals. Failed event IDs remain pending for a later retry.
+        """
+        batch = self.pending(limit=limit)
+        delivered = 0
+        failed: list[str] = []
+        for item in batch:
+            try:
+                if self.relay_one(item.outbox_id):
+                    delivered += 1
+            except Exception:
+                failed.append(item.outbox_id)
+        health = self.snapshot()
+        return ModelUsageRelayBatchResult(
+            attempted_count=len(batch),
+            delivered_count=delivered,
+            failed_outbox_ids=tuple(failed),
+            pending_count=health.pending_count,
+            oldest_pending_at=health.oldest_pending_at,
+        )
 
     def relay_pending(self, *, limit: int = 100) -> int:
         delivered = 0

@@ -3402,3 +3402,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/foundation-workforce-catalog-migration:91f6b218423e0a21d21ebef76f7d2c856a4918c6 -->
+
+## 2026-12-01T23:20:25.491Z — Push to refs/heads/feat/foundation-workforce-catalog-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ee1517fffd84` feat(foundation): prepare workforce catalog before dependent tables
+
+<!-- activity-event:push:ee1517fffd84f03d279039d5f398ee4064643506 -->

@@ -1948,3 +1948,11 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 - Open PRs: #414 and #169 (Draft). Open blockers: #417, #444, #455, #521, #510, #518 and deferred #507.
 - #417 is not complete: token-budget semantics, Foundation audit/outbox, production persistence and crash/audit-failure acceptance remain. PAID targets remain disabled.
 - Phase 6 remains In Progress; SQLite remains reference/development persistence; no paid or production activation.
+
+
+## TIA model usage failure-window follow-up — 2026-12-01
+
+- Verified current main at `e36d691410af363fb832a0d9bdd10ee8c902032b` (PR #575).
+- PR #573/#574 already implement Business-scoped LOCAL/FREE invocation quota and enforce it in `RoutedLLMRoleExecutor`; #417 remains open for token-meter contract, Foundation audit/outbox integration, production persistence/identity and adversarial acceptance.
+- PR #576 adds tests for pre-entry model-ledger failure releasing the exact reservation without adapter entry, and post-adapter usage-event persistence failure retaining quota and blocking replay. CI is pending; no pass is claimed yet.
+- Token quotas remain deferred until a trusted deterministic tokenizer/meter exists. No approximate character-to-token conversion is permitted. PAID targets and production activation remain disabled.

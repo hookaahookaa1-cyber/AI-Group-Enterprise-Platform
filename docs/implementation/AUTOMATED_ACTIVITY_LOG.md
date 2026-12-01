@@ -1835,3 +1835,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-invoice-settlement-schema-migration:ae3593644cf7a9c7c8cfc536a02ce2e40e4d7832 -->
+
+## 2026-12-01T21:51:33.492Z — Push to refs/heads/feat/sqlite-invoice-settlement-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17a97d5b8525` feat(finance): adopt versioned invoice and settlement schemas
+
+<!-- activity-event:push:17a97d5b8525b86f5098e96e55cda92773c62380 -->

@@ -3859,3 +3859,11 @@
 - `430ef725ddb8` feat(foundation): add reporting relationship schema baseline
 
 <!-- activity-event:push:430ef725ddb8fe3231bf5093b20844fa1f7b528f -->
+
+## 2026-12-01T23:36:48.107Z — Push to refs/heads/feat/foundation-reporting-relationships-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1e056d23a074` feat(foundation): prepare reporting relationship schema before hydration
+
+<!-- activity-event:push:1e056d23a074da5f1f15609c11830b0ea9ed440b -->

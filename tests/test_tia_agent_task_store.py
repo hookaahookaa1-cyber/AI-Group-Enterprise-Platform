@@ -207,6 +207,85 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         self.assertIn("last_attempt_id", columns)
         legacy.close()
 
+    def test_attempt_history_is_append_only_and_tracks_retries_and_completion(self):
+        self.store.enqueue(self.task, now=self.now)
+        first = self.store.claim(now=self.now, worker_id="EMP-PRIMARY")[0]
+        self.store.renew(
+            self.task.task_id, first.claim_token,
+            now=self.now + timedelta(seconds=1), fencing_generation=first.fencing_generation,
+        )
+        self.store.retry(
+            self.task.task_id, first.claim_token, error_code="SAFE_PRE_ENTRY_RETRY",
+            now=self.now + timedelta(seconds=2), fencing_generation=first.fencing_generation,
+        )
+        second = self.store.claim(now=self.now + timedelta(seconds=3), worker_id="EMP-PRIMARY")[0]
+        self.store.complete(
+            self.task.task_id, second.claim_token, self._result(),
+            now=self.now + timedelta(seconds=4), fencing_generation=second.fencing_generation,
+        )
+
+        events = self.store.list_attempt_events(self.task.task_id)
+        self.assertEqual(
+            [event.event_type for event in events],
+            ["claimed", "lease_renewed", "retry_scheduled", "claimed", "completed"],
+        )
+        self.assertEqual(events[0].attempt_number, 1)
+        self.assertEqual(events[3].attempt_number, 2)
+        self.assertEqual(events[0].worker_id, "EMP-PRIMARY")
+        self.assertEqual(events[3].worker_id, "EMP-PRIMARY")
+        self.assertNotEqual(events[0].attempt_id, events[3].attempt_id)
+        self.assertTrue(all(event.fencing_generation in (1, 2) for event in events))
+        self.assertEqual(
+            len(self.store.list_attempt_events(self.task.task_id, attempt_id=events[0].attempt_id)),
+            3,
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                "UPDATE tia_agent_task_attempt_events SET event_type='rewritten' WHERE event_id=?",
+                (events[0].event_id,),
+            )
+        self.db.rollback()
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute(
+                "DELETE FROM tia_agent_task_attempt_events WHERE event_id=?",
+                (events[0].event_id,),
+            )
+        self.db.rollback()
+
+    def test_attempt_history_insert_failure_rolls_back_claim_and_retry_transitions(self):
+        self.store.enqueue(self.task, now=self.now)
+        self.db.execute("""
+            CREATE TRIGGER reject_attempt_claim
+            BEFORE INSERT ON tia_agent_task_attempt_events
+            WHEN NEW.event_type='claimed'
+            BEGIN SELECT RAISE(ABORT, 'attempt history unavailable'); END
+        """)
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "attempt history unavailable"):
+            self.store.claim(now=self.now)
+        stored = self.store.get(self.task.task_id)
+        self.assertEqual(stored.state, StoredTaskState.PENDING)
+        self.assertEqual(stored.attempts, 0)
+        self.assertEqual(self.store.list_attempt_events(self.task.task_id), ())
+
+        self.db.execute("DROP TRIGGER reject_attempt_claim")
+        lease = self.store.claim(now=self.now)[0]
+        self.db.execute("""
+            CREATE TRIGGER reject_attempt_retry
+            BEFORE INSERT ON tia_agent_task_attempt_events
+            WHEN NEW.event_type='retry_scheduled'
+            BEGIN SELECT RAISE(ABORT, 'attempt history unavailable'); END
+        """)
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "attempt history unavailable"):
+            self.store.retry(
+                self.task.task_id, lease.claim_token, error_code="SAFE_PRE_ENTRY_RETRY",
+                now=self.now + timedelta(seconds=1),
+            )
+        self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.IN_PROGRESS)
+        self.assertEqual(
+            [event.event_type for event in self.store.list_attempt_events(self.task.task_id)],
+            ["claimed"],
+        )
+
     def test_live_lease_can_be_renewed_but_expired_lease_cannot(self):
         self.store.enqueue(self.task, now=self.now)
         lease = self.store.claim(now=self.now)[0]

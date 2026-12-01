@@ -1889,3 +1889,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46753683444:1:success -->
+
+## 2026-12-01T21:53:49.161Z — Push to refs/heads/feat/sqlite-invoice-settlement-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f27f75f350e1` test(finance): model invoice draft lifecycle in migration tests
+
+<!-- activity-event:push:f27f75f350e166e35db42adefbe3b0ac68b70e3c -->

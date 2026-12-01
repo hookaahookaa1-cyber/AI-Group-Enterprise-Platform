@@ -32,6 +32,13 @@ class ToolInvocationLedger(Protocol):
         self, *, task_id: str, scope: Scope, tool_ref: str,
         idempotency_key: str, payload_digest: str, allow_completed_replay: bool,
     ) -> ToolCallResult | None: ...
+    def claim_fenced(
+        self, *, task_id: str, scope: Scope, tool_ref: str,
+        idempotency_key: str, payload_digest: str, allow_completed_replay: bool,
+        lease_validator, fencing_generation: int,
+    ) -> ToolCallResult | None:
+        """Atomically validate a governed task lease and claim its effect record."""
+        ...
     def complete(self, *, task_id: str, tool_ref: str, idempotency_key: str,
                  result: ToolCallResult) -> None: ...
     def mark_unknown(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None: ...

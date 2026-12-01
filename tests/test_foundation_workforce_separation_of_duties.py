@@ -177,6 +177,7 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
                 repository=self.repository, policy=self.policy, owner_id="OWNER",
+                evidence_integrity_verifier=lambda _evidence_id: True,
             )
 
     def test_owner_linked_employee_cannot_be_preparer_or_reviewer(self):
@@ -187,6 +188,7 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
                 repository=self.repository, policy=self.policy, owner_id="OWNER",
+                evidence_integrity_verifier=lambda _evidence_id: True,
             )
 
     def test_live_integrity_verifier_failure_blocks_policy_and_employee_evidence(self):

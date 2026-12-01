@@ -2272,3 +2272,11 @@ Final Enterprise Batch after PR #614 passed **884 tests, 0 failures, 0 errors, 0
 - PR #617 also adds the GitHub Actions event ledger and cross-conversation continuation protocol. The activity log has already received actual push and PR synchronization records on main.
 - Earlier PR #616 is superseded; do not merge it.
 - Next implementation after acceptance: Group Task legacy schema adoption under #521, with explicit baseline verification and fresh/upgrade/recovery/concurrency evidence.
+
+
+## PR #617 merged — migration verification and continuation automation (2026-12-01)
+
+- Merged to main at `64c698b38968df205e1f0972188b6d3e73e7c863` (PR head `2f87962e9d22c5867b6630273b6a176ac09a0d33`).
+- Final Enterprise Batch [46739442796](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46739442796): **892 tests passed, 0 failures, 0 errors, 0 skipped**.
+- Project Activity Ledger workflow [46739442714](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46739442714) completed successfully. Event capture and continuation protocol are merged.
+- Next under #521: adopt versioned migrations in Group Task first. No component is considered migrated until fresh-install, matching/mismatched legacy baseline, drift, interrupted-upgrade, restart, idempotent reapply and concurrent-apply evidence passes.

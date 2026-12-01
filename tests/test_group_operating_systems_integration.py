@@ -37,6 +37,8 @@ class GroupOperatingSystemsIntegrationTests(unittest.TestCase):
 
         # Task lifecycle and durable reference persistence.
         tasks = SQLiteTaskRepository(connection)
+        # Compose repositories before the integration flow opens its Unit of Work.
+        meetings = SQLiteMeetingRepository(connection)
         task = TaskRecord(
             task_id="TSK-INT-001",
             scope=scope,
@@ -84,7 +86,6 @@ class GroupOperatingSystemsIntegrationTests(unittest.TestCase):
         self.assertEqual(reports.get(report.report_id).status.value, "reviewed")
 
         # Meeting outcomes link to task/decision records without duplicating them.
-        meetings = SQLiteMeetingRepository(connection)
         meeting = MeetingRecord(
             meeting_id="MTG-INT-001", scope=scope,
             title="Supplier Verification Review", organizer_id="EMP-005",

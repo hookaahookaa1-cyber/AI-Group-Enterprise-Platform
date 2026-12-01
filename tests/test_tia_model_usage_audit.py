@@ -76,7 +76,7 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.guard.count_invocation(item.reservation_id, business_id="BUSINESS-A")
         self.assertEqual(
             self.db.execute(
-                "SELECT event_type FROM tia_model_usage_audit_outbox ORDER BY event_time,outbox_id"
+                "SELECT event_type FROM tia_model_usage_audit_outbox ORDER BY rowid"
             ).fetchall(),
             self.db.execute(
                 "SELECT event_type FROM tia_model_usage_events ORDER BY rowid"

@@ -10,6 +10,7 @@ import sqlite3
 from dataclasses import asdict, dataclass
 
 from group_foundation.models import Scope
+from group_operating_systems.workforce.competency import ProficiencyLevel
 from .company_operating_plan import CompanyOperatingPlan
 
 
@@ -25,6 +26,7 @@ class RolePackageSpec:
     proposed_permission_refs: tuple[str, ...]
     required_competencies: tuple[str, ...]
     proposed_tool_refs: tuple[str, ...] = ()
+    required_competency_levels: tuple[tuple[str, ProficiencyLevel], ...] = ()
 
     def __post_init__(self) -> None:
         for field in ("role_title", "function", "purpose"):
@@ -42,6 +44,24 @@ class RolePackageSpec:
             raise ValueError("Every role package must state its proposed permission boundary")
         if not self.required_competencies:
             raise ValueError("Every role package must state required competencies")
+        if not isinstance(self.required_competency_levels, tuple):
+            raise TypeError("required_competency_levels must be a tuple of (competency_id, proficiency) pairs")
+        normalized_levels = []
+        for item in self.required_competency_levels:
+            if not isinstance(item, tuple) or len(item) != 2:
+                raise ValueError("Each competency threshold must be a (competency_id, proficiency) pair")
+            competency_id, level = item
+            if not isinstance(competency_id, str) or not competency_id.strip():
+                raise ValueError("Competency threshold IDs must be non-empty strings")
+            normalized_level = ProficiencyLevel(level)
+            if normalized_level == ProficiencyLevel.NOT_ASSESSED:
+                raise ValueError("NOT_ASSESSED cannot be a minimum competency threshold")
+            normalized_levels.append((competency_id.strip(), normalized_level))
+        if len({key for key, _ in normalized_levels}) != len(normalized_levels):
+            raise ValueError("Competency thresholds must not contain duplicate IDs")
+        if {key for key, _ in normalized_levels} != set(self.required_competencies):
+            raise ValueError("Every required competency must have exactly one demonstrated minimum proficiency")
+        object.__setattr__(self, "required_competency_levels", tuple(normalized_levels))
         for ref in self.proposed_tool_refs:
             if "@" not in ref:
                 raise ValueError("Tool references must identify exact tool_id@version values")
@@ -172,6 +192,7 @@ class SQLiteCompanyRolePackageRepository:
             "proposed_permission_refs": tuple(p["proposed_permission_refs"]),
             "required_competencies": tuple(p["required_competencies"]),
             "proposed_tool_refs": tuple(p["proposed_tool_refs"]),
+            "required_competency_levels": tuple((item[0], ProficiencyLevel(item[1])) for item in p["required_competency_levels"]),
         }) for p in data["packages"])
         return CompanyRolePackageSet(**data)
 

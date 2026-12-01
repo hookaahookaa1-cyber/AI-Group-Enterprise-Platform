@@ -239,3 +239,8 @@ Next under #521/#510: add verifiable baseline/adoption checks to the schema migr
 ## Continuation and automatic activity record
 
 Start every new development conversation from `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md`. The append-only `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` records repository pushes, pull-request and issue events, reviews/comments, and completed CI workflow outcomes through GitHub Actions. Follow `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` to refresh the live main/PR/issue state and continue from the first incomplete acceptance gate. The event ledger is factual activity history; it does not replace Owner decisions or the curated engineering status in the resume file and Phase Tracker.
+
+
+## Current continuation candidate
+
+The consolidated migration-baseline and cross-conversation activity automation work is tracked in [PR #617](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/617). Use the canonical TIA resume state and `PROJECT_CONTINUATION_PROTOCOL.md`; confirm the latest PR head and its own CI before merge. PR #616 is superseded.

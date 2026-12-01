@@ -61,6 +61,7 @@ _LEDGER_SCHEMA_MIGRATIONS = (
             """,
             """
             SELECT COUNT(*)=4
+               AND (SELECT COUNT(*) FROM pragma_index_info('sqlite_autoindex_group_ledger_accounts_2'))=4
             FROM pragma_index_info('sqlite_autoindex_group_ledger_accounts_2')
             WHERE (seqno=0 AND name='group_id')
                OR (seqno=1 AND name='company_id')
@@ -82,6 +83,7 @@ _LEDGER_SCHEMA_MIGRATIONS = (
             """,
             """
             SELECT COUNT(*)=1
+               AND (SELECT COUNT(*) FROM pragma_index_info('sqlite_autoindex_group_ledger_journals_2'))=1
             FROM pragma_index_info('sqlite_autoindex_group_ledger_journals_2')
             WHERE seqno=0 AND name='idempotency_key'
             """,

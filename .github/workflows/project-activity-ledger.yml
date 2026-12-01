@@ -45,7 +45,7 @@ jobs:
               eventId = `push:${payload.after}`;
               const commits = payload.commits || [];
               summary = `Push to ${payload.ref}: ${commits.length} commit(s)`;
-              detail = commits.map(c => `- \`${c.id.slice(0, 12)}\` ${(c.message || "").split("\\n")[0]}`).join("\\n");
+              detail = commits.map(c => `- \`${c.id.slice(0, 12)}\` ${(c.message || "").split("\n")[0]}`).join("\n");
               if (!detail) detail = `- Head: ${payload.after}`;
             } else if (event === "pull_request") {
               const pr = payload.pull_request;
@@ -63,7 +63,7 @@ jobs:
               const comment = payload.comment;
               eventId = `comment:${comment.id}`;
               summary = `${issue.pull_request ? "PR" : "Issue"} #${issue.number} comment created`;
-              detail = `- Author: ${comment.user.login}\n- URL: ${comment.html_url}\n- First line: ${(comment.body || "").split("\\n")[0].slice(0, 240)}`;
+              detail = `- Author: ${comment.user.login}\n- URL: ${comment.html_url}\n- First line: ${(comment.body || "").split("\n")[0].slice(0, 240)}`;
             } else if (event === "issues") {
               const issue = payload.issue;
               eventId = `issue:${payload.action}:${issue.id}:${issue.updated_at}`;
@@ -107,7 +107,7 @@ jobs:
               "",
               marker,
               ""
-            ].join("\\n");
+            ].join("\n");
             const content = existing + entry;
             const args = {
               owner,

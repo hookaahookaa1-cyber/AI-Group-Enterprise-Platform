@@ -167,3 +167,7 @@ PR #590 completes worker-bound model-usage audit identity: reservations and tran
 
 
 PR #591 adds append-only TIA task-attempt history for claims, renewals, retries, completion, review quarantine and expiry, with SQLite guards against update/delete and atomic state/event writes. TIA Agent Runtime (136 tests) and Enterprise Batch (842 tests; zero failures/errors/skips) passed. Next: authoritative workforce/capability/concurrency candidate resolution; alternate-worker failover remains disabled and SQLite remains reference-only.
+
+
+
+**TIA recovery update — PR #592 merged:** the new read-only workforce candidate resolver verifies Foundation employee/active virtual-agent identity, exact Business-scope role assignment, principal/profile binding, current capability evidence and observed concurrency for only the immutable primary and approved alternate IDs. Final CI passed: TIA Agent Runtime 136 tests; Enterprise Batch 842 tests with zero failures/errors/skips. This is candidate eligibility only: no capacity reservation, task claim, worker credential issuance or alternate-worker failover is activated. Next: atomic claim-time capacity reservation/revalidation and bounded attempt/failover accounting. SQLite remains reference-only; no paid services or production activation.

@@ -673,6 +673,75 @@ class AuditDurableWitnessAdapterRestartTests(unittest.TestCase):
 
 
 
+    def test_concurrent_writers_on_separate_connections_have_one_stream_winner(self):
+        first_envelope = {"intent_id":"race-1","event_id":"race-1","stream_id":"shared-stream",
+                          "sequence":1,"previous_hash":"","event_hash":"1"*64}
+        second_envelope = {"intent_id":"race-2","event_id":"race-2","stream_id":"shared-stream",
+                           "sequence":1,"previous_hash":"","event_hash":"2"*64}
+        envelopes = (first_envelope, second_envelope)
+
+        def prepare(envelope):
+            connection = sqlite3.connect(self.path, timeout=10)
+            try:
+                store = SQLiteDurableTestAuditAppendWitnessStore(connection)
+                store.prepare_intent(
+                    intent_id=envelope["intent_id"], envelope=envelope,
+                    expected_sequence=0, expected_hash="",
+                )
+                return ("accepted", envelope["intent_id"])
+            except AuditWitnessConflict:
+                return ("conflict", envelope["intent_id"])
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(prepare, envelopes))
+
+        self.assertCountEqual([state for state, _ in results], ["accepted", "conflict"])
+        winner = next(intent_id for state, intent_id in results if state == "accepted")
+        reader = sqlite3.connect(self.path)
+        try:
+            persisted = SQLiteDurableTestAuditAppendWitnessStore(reader)
+            self.assertEqual(len(persisted.list_prepared("shared-stream")), 1)
+            self.assertEqual(persisted.list_prepared("shared-stream")[0].intent_id, winner)
+            self.assertEqual(persisted.read_head("shared-stream"), (0, ""))
+        finally:
+            reader.close()
+
+    def test_concurrent_finalize_on_separate_connections_advances_head_once(self):
+        envelope = {"intent_id":"race-finalize","event_id":"race-finalize",
+                    "stream_id":"finalize-stream","sequence":1,
+                    "previous_hash":"","event_hash":"f"*64}
+        self.store.prepare_intent(
+            intent_id="race-finalize", envelope=envelope,
+            expected_sequence=0, expected_hash="",
+        )
+
+        def finalize(_):
+            connection = sqlite3.connect(self.path, timeout=10)
+            try:
+                store = SQLiteDurableTestAuditAppendWitnessStore(connection)
+                return store.finalize_intent(
+                    intent_id="race-finalize", event_hash="f"*64,
+                )
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            receipts = list(pool.map(finalize, range(16)))
+
+        self.assertTrue(all(receipt == receipts[0] for receipt in receipts))
+        self.assertEqual(receipts[0].state, "COMMITTED")
+        reader = sqlite3.connect(self.path)
+        try:
+            persisted = SQLiteDurableTestAuditAppendWitnessStore(reader)
+            self.assertEqual(persisted.read_head("finalize-stream"), (1, "f"*64))
+            self.assertEqual(persisted.read_intent("race-finalize").state, "COMMITTED")
+            self.assertEqual(persisted.list_prepared("finalize-stream"), ())
+        finally:
+            reader.close()
+
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -31,6 +31,7 @@ class ToolInvocationLedger(Protocol):
     def complete(self, *, task_id: str, tool_ref: str, idempotency_key: str,
                  result: ToolCallResult) -> None: ...
     def mark_unknown(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None: ...
+    def mark_not_executed(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None: ...
     def release_unstarted(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None: ...
 
 
@@ -135,6 +136,14 @@ class SQLiteTIAToolInvocationLedger:
                      AND status = 'started'""",
                 (task_id, tool_ref, idempotency_key),
             )
+
+    def mark_not_executed(self, *, task_id, tool_ref, idempotency_key):
+        with self.connection:
+            cursor=self.connection.execute(
+                """UPDATE tia_tool_invocations SET status='not_executed_before_provider'
+                   WHERE task_id=? AND tool_ref=? AND idempotency_key=? AND status='started'""",
+                (task_id,tool_ref,idempotency_key))
+            if cursor.rowcount != 1: raise ToolReconciliationRequired("Pre-invocation non-execution state could not be committed")
 
     def release_unstarted(self, *, task_id, tool_ref, idempotency_key):
         with self.connection:

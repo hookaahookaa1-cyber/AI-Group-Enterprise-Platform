@@ -100,7 +100,10 @@ _LEARNING_SCHEMA_MIGRATIONS = (
                      ) THEN 1
                 WHEN record_type='assessment' AND json_type(record_json, '$.passing_score') IS NOT 'text' THEN 1
                 WHEN record_type='assignment'
-                     AND json_extract(record_json, '$.learner_type') NOT IN ('human', 'ai_agent') THEN 1
+                     AND (
+                         json_type(record_json, '$.learner_type') IS NOT 'text'
+                         OR json_extract(record_json, '$.learner_type') NOT IN ('human', 'ai_agent')
+                     ) THEN 1
                 ELSE 0
             END=1
             """,

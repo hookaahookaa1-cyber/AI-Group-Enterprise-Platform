@@ -169,6 +169,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
         context = replace(
             self.context, task=task, worker_id="EMP-PRIMARY",
             attempt_id="task-claim-17", fencing_generation=1, lease_validator=object(),
+            worker_identity_verified=True,
         )
         executor, guard = self._governed_executor(policy_limit=2)
         result = asyncio.run(executor.run(context))

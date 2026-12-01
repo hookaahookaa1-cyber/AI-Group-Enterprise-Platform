@@ -568,3 +568,11 @@
 - `bf616b18b65a` test(tasks): cover task output schema migration adoption
 
 <!-- activity-event:push:bf616b18b65ac635b1e595751eecf34b7a63888d -->
+
+## 2026-12-01T21:13:31.225Z — Push to refs/heads/feat/sqlite-task-output-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2f2d1284820e` test(tasks): assert output rollback leaves no record
+
+<!-- activity-event:push:2f2d1284820e0225a502dc20f6c370ebc50e7b2e -->

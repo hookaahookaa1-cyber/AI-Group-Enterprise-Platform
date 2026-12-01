@@ -3929,3 +3929,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46771567782:1:success -->
+
+## 2026-12-01T23:38:30.124Z — PR #645 edited: feat(foundation): migrate reporting relationship schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0f8e445f0f5914a24e1009a669682eed5e45a977
+- Base: main
+- Merged: false
+- Merge commit: 4385a0a71d105544bae91070deafccfd698e6678
+
+<!-- activity-event:pull_request:edited:5596673270:0f8e445f0f5914a24e1009a669682eed5e45a977 -->

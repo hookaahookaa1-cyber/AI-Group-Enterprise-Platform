@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #602 at `4005db3b2a8f865c58b4e0a9d65787be6e346490`; current `main` was verified identical to this merge commit.
+- Last verified implementation merge: PR #603 at `3c1da414bd2c427c8c8dc12233dbde071b53c0ee`; current `main` was verified identical to this merge commit.
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -473,3 +473,17 @@ Add a genuine two-connection, file-backed SQLite concurrency test for the destin
 ## Next execution step
 
 Inspect and test the actual TIA runtime composition boundary: prove that `build_tia_agent_runtime` does not silently add the Discovery Candidate adapter, that explicit injection is required, and that the READ_ONLY effect ceiling is enforced through the composed broker. Keep any test entirely local and use existing Foundation/runtime test fixtures; do not activate a worker or provider.
+
+
+## PR #603 — Discovery Candidate runtime opt-in boundary verified (2026-12-01)
+
+- PR [#603](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/603) merged at `3c1da414bd2c427c8c8dc12233dbde071b53c0ee`.
+- Added runtime composition test proving that registering the Discovery Candidate ToolSpec does not auto-discover or auto-enable its concrete adapter. The adapter is present in the composed ToolBroker only when explicitly passed in `tool_adapters`.
+- Updated `.github/workflows/tia-agent-tests.yml` path filters so changes to `tests/test_tia_runtime_composition.py` trigger the runtime composition workflow. The workflow already includes this test module in its test command.
+- Final-head TIA Agent Runtime workflow [46707269850](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46707269850) passed 156 tests. Enterprise Batch [46707269771](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46707269771) passed.
+- No runtime code change, automatic adapter registration, worker start, provider invocation or external side effect was introduced. Discovery Candidate remains explicit-injection, local SQLite reference code only.
+- The direct ToolBroker READ_ONLY denial is covered by PR #601's focused discovery tests; PR #603 adds the separate runtime opt-in composition boundary. Alternate-worker failover remains disabled.
+
+## Next execution step
+
+Review the destination adapter's validation and type boundary against the ToolSpec contract: strict scalar/string/URL/date handling, role enum validation, country/name normalization, and exact Business-scoped request binding. Add negative tests for malformed payload values and cross-scope request identifiers. Do not add URL fetching or claim source authenticity; this adapter only stores caller-supplied source references and remains local/reference-only.

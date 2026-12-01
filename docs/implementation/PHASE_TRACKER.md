@@ -2149,3 +2149,15 @@ PR [#596](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 Final-head CI: TIA Agent Runtime [46695347639](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46695347639) passed 154 tests; Enterprise Batch [46695347800](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46695347800) completed successfully.
 
 Next: review ToolBroker's lease check-to-invoke gap and adapter idempotency. Local lease freshness is not a downstream atomic fence. Preserve ToolInvocationLedger/ToolBroker as the only effect record. SQLite remains reference-only; alternate-worker failover and production activation remain disabled.
+
+
+
+## TIA atomic tool invocation lease claim — PR #597 merged (2026-12-01)
+
+PR [#597](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/597) merged at `670e6423b42128d628ef99877395b97e1df7132d`. Policy-bound ToolBroker calls now require the invocation ledger's fenced claim operation. On the exact shared SQLite connection, it obtains `BEGIN IMMEDIATE`, checks the current task fencing generation and claims the existing ToolInvocationLedger record atomically. Split connections, stale leases and ledgers without the fenced-claim contract fail closed; a final lease check remains immediately before adapter entry.
+
+Final-head CI: TIA Runtime 155 tests; Governed Tool Broker 35 tests; Enterprise Batch 842 tests (zero failures/errors/skips); Governed Provider Integration and Reconciliation workflows passed.
+
+This transaction ends before adapter execution and is not a downstream atomic effect fence. Lease expiry after invocation claim but before/during adapter entry remains an ambiguous window; no-replay/NEEDS_REVIEW prevents automatic task replay but does not prove the remote effect did not occur. External adapters need their own trusted atomic idempotency/fencing support. ToolInvocationLedger remains the sole effect record; SQLite is reference-only; alternate-worker failover remains disabled.
+
+Next: map tool effect classes to downstream systems and document/enforce adapter-side idempotency/fencing capability. Keep policy-bound effectful adapter execution disabled where the downstream cannot atomically enforce the contract.

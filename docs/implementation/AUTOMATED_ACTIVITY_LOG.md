@@ -1626,3 +1626,14 @@
 - `0db9bf98e4ed` ci(finance): include budget plan migration regression tests
 
 <!-- activity-event:push:0db9bf98e4ed393c46b83f1ea61b94221294378d -->
+
+## 2026-12-01T21:44:29.199Z — PR #628 opened: feat(finance): migrate budget plan repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0db9bf98e4ed393c46b83f1ea61b94221294378d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5595110768:0db9bf98e4ed393c46b83f1ea61b94221294378d -->

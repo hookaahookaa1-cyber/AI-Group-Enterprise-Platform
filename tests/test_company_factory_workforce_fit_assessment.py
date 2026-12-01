@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from group_foundation.models import Scope
 from group_operating_systems.hr.models import (
     CapacitySnapshot, CompetencyEvidence, EmploymentStatus, EvidenceSource,
-    EvidenceStatus, HumanTalentProfile,
+    EvidenceStatus, ExperienceEvidence, HumanTalentProfile, QualificationEvidence,
 )
 from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.workforce.competency_taxonomy import (
@@ -31,7 +31,7 @@ NOW = datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc)
 NOW_ISO = "2026-12-01T10:00:00+00:00"
 
 
-def role(*, competency="competency.market_analysis", effort=4.0, slots=1):
+def role(*, competency="competency.market_analysis", effort=4.0, slots=1, qualifications=(), experience=()):
     return CompanyWorkforceRolePreparation(
         role_title="Market Analyst",
         function="Commercial intelligence",
@@ -47,6 +47,8 @@ def role(*, competency="competency.market_analysis", effort=4.0, slots=1):
         accountable_interfaces=(),
         estimated_effort_hours=effort,
         required_concurrent_task_slots=slots,
+        required_qualification_refs=qualifications,
+        required_experience_months=experience,
     )
 
 
@@ -104,7 +106,7 @@ def foundation(*, assigned=True, active=True, assigned_role_title="Market Analys
     )
 
 
-def human_profile(*, status=EvidenceStatus.VERIFIED, review_at="2027-01-01T00:00:00+00:00"):
+def human_profile(*, status=EvidenceStatus.VERIFIED, review_at="2027-01-01T00:00:00+00:00", qualifications=(), experience=()):
     return HumanTalentProfile(
         employee_id="EMP-1",
         scope=Scope("GROUP-1"),
@@ -121,8 +123,8 @@ def human_profile(*, status=EvidenceStatus.VERIFIED, review_at="2027-01-01T00:00
                 review_at=review_at,
             ),
         ),
-        qualifications=(),
-        experience=(),
+        qualifications=qualifications,
+        experience=experience,
         capacity=CapacitySnapshot(
             period_start="2026-12-01T00:00:00+00:00",
             period_end="2026-12-08T00:00:00+00:00",
@@ -230,6 +232,80 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
         result = self.evaluate(profile=human_profile(status=EvidenceStatus.SELF_REPORTED))
         self.assertEqual(result.status, FitStatus.NOT_FIT)
         self.assertEqual(result.matched_competencies, ())
+
+    def test_verified_current_qualification_and_experience_satisfy_human_requirements(self):
+        qualification = QualificationEvidence(
+            qualification_ref="cert:market-analysis@1.0.0",
+            title="Market Analysis Certificate",
+            issuer="Approved Institute",
+            status=EvidenceStatus.VERIFIED,
+            evidence_refs=("evidence://hr/qualification/market-analysis",),
+            verified_by="EMP-HR-1",
+            verified_at="2026-11-01T00:00:00+00:00",
+            expires_at="2027-11-01T00:00:00+00:00",
+        )
+        experience = ExperienceEvidence(
+            domain_id="industrial_market",
+            months=36,
+            status=EvidenceStatus.VERIFIED,
+            evidence_refs=("evidence://hr/experience/industrial-market",),
+            verified_by="EMP-HR-1",
+            verified_at="2026-11-01T00:00:00+00:00",
+            review_at="2027-01-01T00:00:00+00:00",
+        )
+        selected_role = role(
+            qualifications=("cert:market-analysis@1.0.0",),
+            experience=(("industrial_market", 24),),
+        )
+        result = self.evaluate(
+            selected_role=selected_role,
+            profile=human_profile(qualifications=(qualification,), experience=(experience,)),
+        )
+        self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY)
+        self.assertEqual(result.qualification_gaps, ())
+        self.assertEqual(result.experience_gaps, ())
+        self.assertIn("evidence://hr/qualification/market-analysis", result.evidence_refs)
+        self.assertIn("evidence://hr/experience/industrial-market", result.evidence_refs)
+
+    def test_missing_or_expired_qualification_fails_closed(self):
+        selected_role = role(qualifications=("cert:market-analysis@1.0.0",))
+        result = self.evaluate(selected_role=selected_role)
+        self.assertEqual(result.status, FitStatus.NOT_FIT)
+        self.assertEqual(result.qualification_gaps, ("cert:market-analysis@1.0.0",))
+        self.assertIn("required_qualification_missing_expired_or_not_applicable", result.reason_codes)
+
+    def test_insufficient_or_wrong_domain_experience_fails_closed(self):
+        experience = ExperienceEvidence(
+            domain_id="general_operations",
+            months=48,
+            status=EvidenceStatus.VERIFIED,
+            evidence_refs=("evidence://hr/experience/general",),
+            verified_by="EMP-HR-1",
+            verified_at="2026-11-01T00:00:00+00:00",
+        )
+        selected_role = role(experience=(("industrial_market", 24),))
+        result = self.evaluate(
+            selected_role=selected_role,
+            profile=human_profile(experience=(experience,)),
+        )
+        self.assertEqual(result.status, FitStatus.NOT_FIT)
+        self.assertEqual(result.experience_gaps, ("industrial_market",))
+        self.assertIn("verified_experience_missing_expired_or_insufficient", result.reason_codes)
+
+    def test_ai_agent_cannot_substitute_for_human_qualification_or_experience(self):
+        selected_role = role(
+            qualifications=("cert:market-analysis@1.0.0",),
+            experience=(("industrial_market", 24),),
+        )
+        result = self.evaluate(
+            selected_role=selected_role,
+            kind=CandidateKind.AI_AGENT,
+            profile=agent_profile(),
+            active_agent_task_count=0,
+        )
+        self.assertEqual(result.status, FitStatus.NOT_FIT)
+        self.assertEqual(result.qualification_gaps, ("cert:market-analysis@1.0.0",))
+        self.assertEqual(result.experience_gaps, ("industrial_market",))
 
     def test_missing_company_role_assignment_is_explicitly_ineligible(self):
         result = self.evaluate(assigned=False)

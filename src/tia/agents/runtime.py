@@ -61,10 +61,15 @@ def build_tia_agent_runtime(
     capability_permissions: Mapping[str, str] | None = None,
     secret_gateway: TIASecretGateway | None = None,
     agent_capability_repository=None,
+    allow_initial_alternate_claims: bool = False,
 ) -> TIAAgentRuntime:
     """Wire task execution and every tool call through the same Foundation gate."""
     if store is None or executor is None or tool_registry is None:
         raise ValueError("task store, executor and tool registry are required")
+    if not isinstance(allow_initial_alternate_claims, bool):
+        raise TypeError("allow_initial_alternate_claims must be boolean")
+    if allow_initial_alternate_claims and agent_capability_repository is None:
+        raise ValueError("initial alternate claims require authoritative workforce composition")
     if invocation_ledger is None or audit_sink is None:
         raise ValueError("durable invocation ledger and payload-free audit sink are required")
     if model_invocation_ledger is None:
@@ -111,6 +116,7 @@ def build_tia_agent_runtime(
         )
         store.configure_workforce_candidate_resolution(
             candidate_resolver, required=True,
+            allow_initial_alternate_claims=allow_initial_alternate_claims,
         )
     authorizer = FoundationAgentCapabilityAuthorizer(
         foundation,

@@ -3450,3 +3450,14 @@
 - `c0d44308d48d` test(foundation): add workforce catalog migration tests
 
 <!-- activity-event:push:c0d44308d48db91e3fd296c6a9aba24f87724125 -->
+
+## 2026-12-01T23:21:27.106Z — PR #642 opened: feat(foundation): migrate workforce catalog schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c0d44308d48db91e3fd296c6a9aba24f87724125
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5596471678:c0d44308d48db91e3fd296c6a9aba24f87724125 -->

@@ -224,8 +224,12 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, "
             "idempotency_key TEXT, contract_json TEXT NOT NULL)"
         )
-        first = self.contracts._serialize(envelope())
-        second = self.contracts._serialize(replace(envelope(), task_id="TASK-DB-002"))
+        first_record = json.loads(self.contracts._serialize(envelope()))
+        second_record = json.loads(self.contracts._serialize(replace(envelope(), task_id="TASK-DB-002")))
+        first_record["idempotency_key"] = "duplicate-key"
+        second_record["idempotency_key"] = "duplicate-key"
+        first = json.dumps(first_record)
+        second = json.dumps(second_record)
         legacy.executemany(
             "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?, ?)",
             (

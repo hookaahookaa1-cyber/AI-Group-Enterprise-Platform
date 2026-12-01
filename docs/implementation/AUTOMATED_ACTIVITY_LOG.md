@@ -1222,3 +1222,14 @@
 - `50d150497960` test(knowledge): remove unused status import
 
 <!-- activity-event:push:50d150497960d684219d436e950fd0ed64d516dd -->
+
+## 2026-12-01T21:29:57.616Z — PR #625 synchronize: feat(knowledge): migrate Group knowledge metadata repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 50d150497960d684219d436e950fd0ed64d516dd
+- Base: main
+- Merged: false
+- Merge commit: 65a017f41717259b14d5dc4708f7e2e01968da19
+
+<!-- activity-event:pull_request:synchronize:5594880676:50d150497960d684219d436e950fd0ed64d516dd -->

@@ -45,6 +45,7 @@ class ModelTarget:
     tier: ModelTier
     allowed_classifications: tuple[DataClassification, ...]
     enabled: bool = True
+    adapter_contract_version: str = "1.0.0"
 
     def __post_init__(self) -> None:
         for name, value in (("target_id", self.target_id), ("provider_id", self.provider_id), ("model_id", self.model_id)):
@@ -54,6 +55,8 @@ class ModelTarget:
             raise ValueError("tier must be a ModelTier")
         if not isinstance(self.enabled, bool):
             raise ValueError("enabled must be boolean")
+        if not isinstance(self.adapter_contract_version, str) or not self.adapter_contract_version.strip() or len(self.adapter_contract_version) > 32:
+            raise ValueError("adapter_contract_version must be non-empty text <=32 characters")
         classifications = tuple(self.allowed_classifications)
         if not classifications or any(not isinstance(item, DataClassification) for item in classifications):
             raise ValueError("at least one valid data classification is required")
@@ -112,12 +115,9 @@ class ConfiguredModelRouter:
         *,
         data_classification: DataClassification,
         available_target_ids: Sequence[str],
-        paid_usage_approved: bool = False,
     ) -> ModelSelection:
         if not isinstance(data_classification, DataClassification):
             raise ValueError("data_classification must be a DataClassification")
-        if not isinstance(paid_usage_approved, bool):
-            raise ValueError("paid_usage_approved must be boolean")
         route = self._routes.get(workload_id)
         if route is None:
             raise ModelRouteNotFound(workload_id)
@@ -129,7 +129,7 @@ class ConfiguredModelRouter:
                 continue
             if data_classification not in target.allowed_classifications:
                 continue
-            if target.tier == ModelTier.PAID and not paid_usage_approved:
+            if target.tier == ModelTier.PAID:
                 continue
             return ModelSelection(workload_id, target, position)
         raise NoEligibleModel(

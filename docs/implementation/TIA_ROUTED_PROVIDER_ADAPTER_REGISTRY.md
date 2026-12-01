@@ -1,0 +1,39 @@
+# TIA Routed Provider Adapter Registry
+
+- **Status:** Integration candidate; not production-ready.
+- **Decision:** DEC-ARCH-002.
+- **Issues:** #417, #419, #455.
+- **Activation:** No provider credentials, paid usage, production configuration, or live provider execution is enabled.
+
+## Execution boundary
+
+- The immutable registry resolves adapters by provider ID and contract version, checks declared model IDs and structured-output capability, and requires positive readiness.
+- The selected route is converted into an immutable `ModelExecutionTargetBinding` containing target, provider, model, contract version, capabilities, and a configuration digest. The adapter must accept this binding before `generate()` is invoked; the same binding and task idempotency key are included in `ModelRequest`. Provider/model response identity is still checked after execution.
+- This is an application-level configuration and routing guarantee, not cryptographic proof of a provider's internal execution. Only provider-verifiable evidence can establish that the external service executed the bound model.
+- Readiness is checked at discovery, resolution, and immediately before invocation. Readiness may still change after the final check; the implementation does not claim an atomic availability guarantee.
+- Paid targets are excluded by both routing and registry resolution. `ConfiguredModelRouter.select()` accepts no paid-approval boolean. The routed runtime does not activate paid providers, credentials, billing, or settlement; Issue #455 remains open.
+
+## Deadline, cancellation, and retries
+
+- Adapters conform to asynchronous `assert_target(binding)`, `generate(request)`, and `cancel(attempt_id)` methods. `generate()` must honor `request.deadline_at` and must not return while detached work remains.
+- The executor bounds model generation by the remaining task deadline. On timeout or cancellation it requests adapter cancellation and waits at most one second for each cancellation acknowledgement and local coroutine cleanup. Adapter-created child tasks are tracked; outstanding children are cancelled and kept tracked until completion.
+- Local task cancellation does not prove that an external provider request stopped. Unless cancellation is acknowledged and execution is confirmed absent, the ledger records `outcome_uncertain` and blocks another attempt using the same task idempotency identity pending reconciliation.
+- The task idempotency key remains stable across attempts and is passed to the adapter for provider-supported idempotency. Each attempt receives a distinct ID bound to task, provider, model, contract version, target, and correlation ID. This is not an at-most-once guarantee: the provider must support and enforce idempotency for that property.
+- The caller-managed SQLite model invocation ledger commits attempt creation and lifecycle events under an immediate write transaction. Runtime composition requires this ledger, and a routed executor must share the same instance. Ledger persistence failures propagate before provider invocation; uncertain, active, and completed attempts cannot be blindly replayed. Only confirmed pre-execution failures and confirmed-not-executed cancellations can be retried.
+
+## Usage receipts and readiness limitations
+
+`ModelUsageReceipt` remains diagnostic adapter-reported data. It is not authenticated, billing-grade, or settlement-grade evidence and cannot authorize spend. Issue #455 remains required for provider receipt authenticity, Foundation approval, production persistence, audit, and recovery controls.
+
+The SQLite ledger is a reference implementation, not a production persistence approval. Its event history supports operational traceability but is not tamper-proof. Provider adapters and the runtime remain subject to independent review and deployment-specific durability, cancellation, and recovery verification.
+
+## Focused validation
+
+The `TIA Agent Runtime Tests` workflow runs routing, registry, invocation-ledger, model-runtime, task-store, execution, and runtime-composition tests. Tests cover pre-execution target assertion, response identity mismatch, readiness revalidation and failure, timeout/cancellation uncertainty, suppressed or detached tasks, attempt identity and persistence, safe retry blocking, and rejection of caller-supplied paid approval.
+
+On the current Windows worktree (Python 3.14):
+
+- `$env:PYTHONPATH='src;tests'; python -m unittest -v tests.test_tia_model_provider_registry tests.test_tia_model_invocation_ledger tests.test_tia_model_routing tests.test_tia_model_runtime tests.test_tia_agent_execution tests.test_tia_agent_task_store tests.test_tia_runtime_composition` — **59 tests passed**.
+- `$env:PYTHONPATH='src;tests'; python -m tests.run_enterprise_department_acceptance` — **698 tests, 0 failures, 2 errors**. `test_relay_resume_preserves_pending_events_and_anchors_them_once` and `test_file_backed_runtime_survives_backup_restore_and_reopen` errored on Windows due to SQLite temp-file locking (`WinError 32`) and `os.fsync` on a read-only descriptor (`Bad file descriptor`). These failures are outside the changed files; the Linux CI acceptance run remains authoritative for that environment.
+
+Passing focused tests is not proof of cryptographic provider identity, external cancellation, paid-use authorization, production readiness, or merge approval. The PR description records the exact branch commit and local results.

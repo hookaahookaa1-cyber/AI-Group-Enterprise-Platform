@@ -3200,3 +3200,11 @@
 - `e90430254073` feat(foundation): initialize organization schema before dependent tables
 
 <!-- activity-event:push:e90430254073a15a1c6c6d9ea767ed41766cec6b -->
+
+## 2026-12-01T23:14:08.359Z — Push to refs/heads/feat/foundation-organization-registry-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5b51b4fe9986` test(foundation): cover organization registry schema adoption
+
+<!-- activity-event:push:5b51b4fe998694135e793ced15c2cccb1a9c4263 -->

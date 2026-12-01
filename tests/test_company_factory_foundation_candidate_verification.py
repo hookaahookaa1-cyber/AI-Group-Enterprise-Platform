@@ -77,8 +77,10 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
             verified_at="2026-12-01T00:03:00+00:00",
         ))
         self.sod = ClearSeparationOfDuties(evidence_ref="evidence://employee/sod-review")
+        self.integrity_verifier = lambda _evidence_id: True
         self.adapter = FoundationCandidateVerificationAdapter(
             repository=self.repository, separation_of_duties_verifier=self.sod,
+            evidence_integrity_verifier=self.integrity_verifier,
         )
 
     def verify(self, **overrides):
@@ -200,10 +202,11 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
             repository=self.repository,
             policy_repository=MemorySoDPolicyRepository(policy),
             policy_id="SOD-1", group_id="GROUP-1", owner_id="OWNER",
-            evidence_integrity_verifier=lambda _evidence_id: True,
+            evidence_integrity_verifier=self.integrity_verifier,
         )
         adapter = FoundationCandidateVerificationAdapter(
             repository=self.repository, separation_of_duties_verifier=evaluator,
+            evidence_integrity_verifier=self.integrity_verifier,
         )
         result = adapter.verify(
             employee_id="EMP-1", role_title="Market Analyst",

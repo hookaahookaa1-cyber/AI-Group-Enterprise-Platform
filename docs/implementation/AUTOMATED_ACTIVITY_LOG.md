@@ -1803,3 +1803,11 @@
 - Merge commit: 8978c2be76d3b5d4e3b8a3f4f60139c1267b7f04
 
 <!-- activity-event:pull_request:closed:5595154506:4aabaa49884f79ca72533477eb38a7ac39b1ef6e -->
+
+## 2026-12-01T21:49:23.819Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `998e6d12b8cd` docs(tia): record Finance Control Records migration
+
+<!-- activity-event:push:998e6d12b8cde040be23d379f435bf8101e83b02 -->

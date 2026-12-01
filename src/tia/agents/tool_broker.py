@@ -12,7 +12,8 @@ from group_foundation.models import Scope
 from group_foundation.secrets import SecretMaterial
 
 from .invocation_ledger import (
-    ToolIdempotencyConflict, ToolInvocationLedger, ToolReconciliationRequired,
+    ToolIdempotencyConflict, ToolInvocationLedger, ToolInvocationLeaseFenceRejected,
+    ToolReconciliationRequired,
 )
 
 from .execution import AgentExecutionContext
@@ -290,20 +291,6 @@ class ToolBroker:
         except Exception as exc:
             raise ToolAccessDenied("Foundation denied this tool capability at call time") from exc
 
-        try:
-            cached = self.invocation_ledger.claim(
-                task_id=context.task.task_id,
-                scope=context.task.scope,
-                tool_ref=tool_ref,
-                idempotency_key=idempotency_key,
-                payload_digest=payload_digest,
-                allow_completed_replay=(spec.effect == ToolEffect.READ_ONLY),
-            )
-        except (ToolIdempotencyConflict, ToolReconciliationRequired):
-            raise
-        except Exception as exc:
-            raise ToolBrokerError("Tool invocation ledger is unavailable; adapter was not called") from exc
-
         audit_event = dict(
             actor_id=context.worker_id or context.role.role_id,
             attempt_id=context.attempt_id,
@@ -315,6 +302,58 @@ class ToolBroker:
             approval_ref=approval_ref,
             payload_digest=payload_digest,
         )
+        policy_bound = context.task.execution_policy is not None
+        if policy_bound and not callable(getattr(self.invocation_ledger, "claim_fenced", None)):
+            try:
+                await self.audit_sink.record_attempt(
+                    **audit_event, outcome="not_executed_fence_unavailable",
+                )
+            except Exception as audit_exc:
+                raise ToolBrokerError(
+                    "Policy-bound tool entry lacks an atomic lease-claim ledger and its denial audit failed"
+                ) from audit_exc
+            raise ToolLeaseFenceRejected(
+                "Policy-bound tool calls require an invocation ledger that atomically checks the lease on the task-store connection"
+            )
+
+        try:
+            if policy_bound:
+                cached = self.invocation_ledger.claim_fenced(
+                    task_id=context.task.task_id,
+                    scope=context.task.scope,
+                    tool_ref=tool_ref,
+                    idempotency_key=idempotency_key,
+                    payload_digest=payload_digest,
+                    allow_completed_replay=(spec.effect == ToolEffect.READ_ONLY),
+                    lease_validator=context.lease_validator,
+                    fencing_generation=context.fencing_generation,
+                )
+            else:
+                cached = self.invocation_ledger.claim(
+                    task_id=context.task.task_id,
+                    scope=context.task.scope,
+                    tool_ref=tool_ref,
+                    idempotency_key=idempotency_key,
+                    payload_digest=payload_digest,
+                    allow_completed_replay=(spec.effect == ToolEffect.READ_ONLY),
+                )
+        except ToolInvocationLeaseFenceRejected as exc:
+            try:
+                await self.audit_sink.record_attempt(
+                    **audit_event, outcome="not_executed_stale_lease",
+                )
+            except Exception as audit_exc:
+                raise ToolBrokerError(
+                    "Task lease fence rejected invocation entry but its denial audit failed"
+                ) from audit_exc
+            raise ToolLeaseFenceRejected(
+                "Task lease was stale or could not be verified atomically before tool entry"
+            ) from exc
+        except (ToolIdempotencyConflict, ToolReconciliationRequired):
+            raise
+        except Exception as exc:
+            raise ToolBrokerError("Tool invocation ledger is unavailable; adapter was not called") from exc
+
         if cached is not None:
             try:
                 await self.audit_sink.record_attempt(**audit_event, outcome="idempotent_replay")

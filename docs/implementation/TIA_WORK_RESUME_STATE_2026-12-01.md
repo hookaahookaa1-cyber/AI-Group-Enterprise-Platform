@@ -897,3 +897,27 @@ Review `SQLiteWorkloadCredentialReplayStore` separately:
 5. After the replay inventory, review all three identity persistence components together for final dependency/ownership consistency; keep Production Readiness gates separate.
 
 Last updated: 2026-12-02 after PR #639 merge.
+
+
+
+## Workload credential replay persistence inventory — no migration selected (2026-12-02)
+
+- Reviewed `SQLiteWorkloadCredentialReplayStore`, `WorkloadIdentityBoundary`, `CloudRunWorkloadCredentialExchange`, Foundation application composition and replay tests.
+- Exact schema: `workload_credential_replays(issuer TEXT NOT NULL, subject TEXT NOT NULL, credential_id TEXT NOT NULL, expires_at INTEGER NOT NULL)`, composite PK `(issuer, subject, credential_id)`; no secondary indexes, FKs or triggers.
+- Constructor uses `CREATE TABLE IF NOT EXISTS` and deliberately participates in caller-owned transactions without committing or rolling them back.
+- `consume` requires an idle connection; deletes expired rows (`expires_at <= now`), inserts the issuer/subject/credential marker, commits on success and returns true; uniqueness conflict rolls back and returns false.
+- Existing tests cover duplicate rejection, persistence after connection restart, 16-way concurrent consumption (one winner), refusal to commit caller-owned transactions, and schema-creation rollback/recreation.
+- No schema evolution beyond the original four-column table is present. **No migration is selected**: forcing the shared runner's first-time migration contract would conflict with the tested constructor behavior that schema creation participates in a caller-owned transaction. Keep the inline DDL and the independent idle-connection/commit boundary unchanged.
+- Explicit expiry-cleanup behavior lacks a dedicated focused test; record as a test-coverage gap, not as permission to alter cleanup semantics.
+- No replay code or authentication policy was changed.
+
+### Consolidated trusted identity persistence state
+- `external_identity_bindings`: checksummed v1 migrated in PR #637.
+- `identity_sessions`: checksummed v1 migrated in PR #639.
+- `workload_credential_replays`: intentionally unversioned/independently initialized due its caller-transaction schema setup contract; no migration.
+- The 24-table Foundation registry schema remains the next migration review area.
+
+### Next execution step — Foundation registry bounded schema component
+Continue the 24-table inventory with the organization/legal hierarchy cluster (`groups`, `companies`, `businesses`, `legal_entities`) as the first candidate only. Verify exact DDL, FK and trigger relationships, all read/write consumers, JSON/read-model reconstruction, transaction and audit coupling, legacy adoption variants, and rollback/reopen tests before deciding whether this cluster is a safe independent migration. Do not begin DDL until atomicity and dependency boundaries are proven.
+
+Last updated: 2026-12-02 after replay inventory.

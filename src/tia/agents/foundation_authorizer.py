@@ -20,6 +20,10 @@ class AgentWorkloadCredentialProvider(Protocol):
         """Return a fresh, short-lived, single-use credential for this role."""
         ...
 
+    def get_credential_for_worker(self, worker_id: str, role_id: str) -> str:
+        """Return a fresh credential bound to this exact employee and role."""
+        ...
+
 
 class FoundationAgentCapabilityAuthorizer:
     """Authenticate the assigned virtual agent and ask Foundation per capability."""
@@ -40,7 +44,25 @@ class FoundationAgentCapabilityAuthorizer:
     ) -> frozenset[str]:
         if task.role_id != role.role_id:
             raise AgentExecutionDenied("Task role does not match the selected role profile")
+        if task.execution_policy is not None:
+            raise AgentExecutionDenied("Policy-bound tasks require worker-specific Foundation authorization")
         await self._authorize_capabilities(task, role, task.requested_capabilities)
+        return frozenset(task.requested_capabilities)
+
+    async def authorize_for_worker(
+        self, task: AgentTaskEnvelope, role: AgentRoleSpec, worker_id: str,
+    ) -> frozenset[str]:
+        """Authenticate the exact policy-approved virtual employee for this task."""
+        policy = task.execution_policy
+        if policy is None:
+            raise AgentExecutionDenied("Worker-specific authorization requires an immutable task policy")
+        if worker_id not in (policy.primary_worker_id, *policy.allowed_alternate_worker_ids):
+            raise AgentExecutionDenied("Worker identity is outside the approved task candidate policy")
+        if role.role_id not in policy.allowed_role_ids or task.role_id != role.role_id:
+            raise AgentExecutionDenied("Worker role is outside the approved task role policy")
+        await self._authorize_capabilities(
+            task, role, task.requested_capabilities, worker_id=worker_id,
+        )
         return frozenset(task.requested_capabilities)
 
     async def authorize_tool(
@@ -51,20 +73,35 @@ class FoundationAgentCapabilityAuthorizer:
             raise AgentExecutionDenied("Tool capability is outside the role profile")
         if capability not in context.task.requested_capabilities:
             raise AgentExecutionDenied("Tool capability was not requested for this task")
-        await self._authorize_capabilities(context.task, context.role, (capability,))
+        worker_id = context.worker_id if context.task.execution_policy is not None else None
+        if context.task.execution_policy is not None and not worker_id:
+            raise AgentExecutionDenied("Policy-bound tool calls require the authenticated worker identity")
+        if context.task.execution_policy is None and context.worker_id is not None:
+            raise AgentExecutionDenied("Ungoverned task cannot use a worker-bound identity")
+        await self._authorize_capabilities(
+            context.task, context.role, (capability,), worker_id=worker_id,
+        )
 
     async def _authorize_capabilities(
         self, task: AgentTaskEnvelope, role: AgentRoleSpec,
-        capabilities: tuple[str, ...],
+        capabilities: tuple[str, ...], *, worker_id: str | None = None,
     ) -> None:
         context = None
         try:
-            credential = self.credential_provider.get_credential(role.role_id)
+            if worker_id is None:
+                credential = self.credential_provider.get_credential(role.role_id)
+            else:
+                get_worker_credential = getattr(self.credential_provider, "get_credential_for_worker", None)
+                if not callable(get_worker_credential):
+                    raise AgentExecutionDenied("Worker-specific workload credentials are not configured")
+                credential = get_worker_credential(worker_id, role.role_id)
             if not isinstance(credential, str) or not credential.strip():
                 raise AgentExecutionDenied("Workload credential provider returned no credential")
             context = self.foundation.authenticate_virtual_agent(
                 credential, role_id=role.role_id, scope=task.scope,
             )
+            if worker_id is not None and context.principal.employee_id != worker_id:
+                raise AgentExecutionDenied("Authenticated workload identity does not match the claimed worker")
             for capability in capabilities:
                 permission = self.capability_permissions.get(capability, capability)
                 if not isinstance(permission, str) or not permission.strip():

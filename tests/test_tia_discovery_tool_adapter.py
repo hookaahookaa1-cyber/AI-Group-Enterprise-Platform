@@ -46,7 +46,6 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         self.requests = SQLiteTradeRequestRepository(self.connection)
         self.candidates = SQLiteDiscoveryRepository(self.connection)
         self.request = self._make_request()
-        self.requests.create(self.request)
         self.lease, self.context = self._make_context()
         self.adapter = SQLiteDiscoveryCandidateToolAdapter(
             self.connection,
@@ -83,14 +82,17 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             created_by="EMP-OWNER",
             created_at="2026-12-01T10:00:00Z",
         )
+        self.requests.create(request)
         ready = TradeRequestLifecycle.transition(
             request, target=TradeRequestStatus.READY_FOR_DISCOVERY,
             actor_id="EMP-OWNER", occurred_at="2026-12-01T10:01:00Z",
         )
-        return TradeRequestLifecycle.transition(
+        self.requests.save(ready, expected_version=1)
+        discovering = TradeRequestLifecycle.transition(
             ready, target=TradeRequestStatus.IN_DISCOVERY,
             actor_id="EMP-OWNER", occurred_at="2026-12-01T10:02:00Z",
         )
+        return self.requests.save(discovering, expected_version=2)
 
     def _make_context(self):
         now = datetime.now(timezone.utc)

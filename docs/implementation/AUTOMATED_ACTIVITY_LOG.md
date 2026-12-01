@@ -2426,3 +2426,11 @@
 - `c83ee1bb10da` test(workforce): include taxonomy migration in enterprise batch
 
 <!-- activity-event:push:c83ee1bb10da2a2cf4a087166c995399d5cba893 -->
+
+## 2026-12-01T22:41:35.015Z — Push to refs/heads/feat/d09-competency-taxonomy-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0bab9a3a5341` fix(test): isolate taxonomy relational identity mismatch
+
+<!-- activity-event:push:0bab9a3a5341e29fe42114170adf52104e4d9967 -->

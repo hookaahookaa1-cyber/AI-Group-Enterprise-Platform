@@ -23,7 +23,7 @@ CREATE TABLE external_identity_bindings (
 
 class IdentityBindingRepositoryMigrationTests(unittest.TestCase):
     def setUp(self):
-        self.connection = sqlite3.connect(":memory:", isolation_level=None)
+        self.connection = sqlite3.connect(":memory:")
 
     def tearDown(self):
         self.connection.close()
@@ -63,6 +63,7 @@ class IdentityBindingRepositoryMigrationTests(unittest.TestCase):
             ("https://issuer.example", "legacy-subject", "LEGACY-PRINCIPAL",
              "LEGACY-EMPLOYEE", 0, "2026-01-02T03:04:05+00:00"),
         )
+        self.connection.commit()
         before = self.connection.execute(
             "SELECT * FROM external_identity_bindings"
         ).fetchall()
@@ -115,6 +116,7 @@ class IdentityBindingRepositoryMigrationTests(unittest.TestCase):
             VALUES ('issuer', 'subject', 'principal', 'employee', 2, 'created')
             """
         )
+        self.connection.commit()
         with self.assertRaises(SchemaMigrationVerificationError):
             SQLiteIdentityBindingStore(self.connection)
 

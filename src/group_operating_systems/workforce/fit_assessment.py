@@ -18,14 +18,13 @@ from group_foundation.models import Scope
 from group_operating_systems.hr.repository import SQLiteHumanTalentProfileRepository
 from group_operating_systems.hr.matching import TalentMatchingEngine
 from group_operating_systems.hr.models import (
-    ConflictStatus, EmploymentStatus, EvidenceStatus, HumanTalentProfile,
+    ConflictStatus, EmploymentStatus, HumanTalentProfile,
 )
 from group_operating_systems.workforce.agent_repository import SQLiteAgentCapabilityRepository
 from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
 from group_operating_systems.workforce.agent_models import (
     AgentCapabilityProfile, AgentCapabilityStatus,
 )
-from group_operating_systems.workforce.competency import PROFICIENCY_RANK
 from group_operating_systems.workforce.competency_taxonomy import (
     CompetencyTaxonomy,
 )

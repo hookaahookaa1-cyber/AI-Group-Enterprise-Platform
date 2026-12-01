@@ -3,7 +3,6 @@ import unittest
 from unittest.mock import patch
 
 from ai_group_platform.schema_migrations import SchemaMigrationVerificationError
-from group_foundation.assignment_schema_migrations import prepare_assignment_schema
 from group_foundation.models import (
     Assignment, AssignmentStatus, Business, Company, Department, Employee,
     Group, JobRole, Scope,

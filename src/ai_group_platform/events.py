@@ -38,6 +38,21 @@ class EventEnvelope:
         json.dumps(dict(self.payload),sort_keys=True,allow_nan=False)
     def encode(self):
         return json.dumps({"event_id":self.event_id,"event_type":self.event_type,"business_id":self.business_id,"correlation_id":self.correlation_id,"schema_version":self.schema_version,"occurred_at":_iso(self.occurred_at),"payload":dict(self.payload)},sort_keys=True,separators=(",",":"),allow_nan=False)
+    def idempotency_fingerprint(self):
+        """Canonical logical event content, excluding the generated event ID."""
+        return json.dumps(
+            {
+                "event_type": self.event_type,
+                "business_id": self.business_id,
+                "correlation_id": self.correlation_id,
+                "schema_version": self.schema_version,
+                "occurred_at": _iso(self.occurred_at),
+                "payload": dict(self.payload),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
     @classmethod
     def decode(cls, raw):
         v=json.loads(raw)
@@ -126,8 +141,8 @@ class SQLiteEventOutbox:
             ).fetchone()
             if (
                 existing_key is not None
-                and existing_key["event_id"] == envelope.event_id
-                and existing_key["envelope_json"] == encoded
+                and EventEnvelope.decode(existing_key["envelope_json"]).idempotency_fingerprint()
+                    == envelope.idempotency_fingerprint()
             ):
                 if commit:
                     self.db.commit()

@@ -415,7 +415,12 @@ class InMemoryWorkloadCredentialReplayStore:
 
 
 class SQLiteWorkloadCredentialReplayStore:
-    """SQLite reference replay guard; use a shared durable store across workers."""
+    """SQLite reference replay guard with an adapter-owned consume boundary.
+
+    Schema initialization participates in any caller-owned transaction and
+    never commits or rolls it back. Each consume call requires an idle
+    connection so its replay marker can be committed independently.
+    """
 
     def __init__(self, connection: sqlite3.Connection) -> None:
         self.connection = connection
@@ -428,6 +433,11 @@ class SQLiteWorkloadCredentialReplayStore:
         )
 
     def consume(self, issuer: str, subject: str, credential_id: str, expires_at: int) -> bool:
+        if self.connection.in_transaction:
+            raise RuntimeError(
+                "Workload replay consumption requires an idle connection; "
+                "the replay guard owns its atomic commit boundary"
+            )
         now = int(datetime.now(timezone.utc).timestamp())
         self.connection.execute(
             "DELETE FROM workload_credential_replays WHERE expires_at<=?", (now,),

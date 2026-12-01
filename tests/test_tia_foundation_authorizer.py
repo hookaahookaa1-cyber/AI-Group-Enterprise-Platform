@@ -252,5 +252,60 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
                 reader.close()
 
 
+    def test_sqlite_replay_guard_refuses_to_commit_caller_owned_transaction(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            replay = SQLiteWorkloadCredentialReplayStore(db)
+            db.execute("CREATE TABLE caller_work (value TEXT NOT NULL)")
+            db.execute("INSERT INTO caller_work(value) VALUES ('pending')")
+            self.assertTrue(db.in_transaction)
+
+            with self.assertRaisesRegex(RuntimeError, "requires an idle connection"):
+                replay.consume(ISSUER, "subject", "transaction-jti", int(time.time()) + 60)
+
+            self.assertTrue(db.in_transaction)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM caller_work").fetchone()[0], 1)
+            self.assertEqual(
+                db.execute("SELECT COUNT(*) FROM workload_credential_replays").fetchone()[0],
+                0,
+            )
+            db.rollback()
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM caller_work").fetchone()[0], 0)
+        finally:
+            db.close()
+
+
+    def test_sqlite_replay_store_schema_setup_does_not_commit_caller_transaction(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            db.execute("CREATE TABLE caller_work (value TEXT NOT NULL)")
+            db.execute("INSERT INTO caller_work(value) VALUES ('pending')")
+            self.assertTrue(db.in_transaction)
+
+            SQLiteWorkloadCredentialReplayStore(db)
+
+            self.assertTrue(db.in_transaction)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM caller_work").fetchone()[0], 1)
+            db.rollback()
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM caller_work").fetchone()[0], 0)
+            self.assertEqual(
+                db.execute(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='workload_credential_replays'"
+                ).fetchone()[0],
+                0,
+            )
+
+            # A later idle initialization recreates the rolled-back schema.
+            SQLiteWorkloadCredentialReplayStore(db)
+            self.assertEqual(
+                db.execute(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='workload_credential_replays'"
+                ).fetchone()[0],
+                1,
+            )
+        finally:
+            db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

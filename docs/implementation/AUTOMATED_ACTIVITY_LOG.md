@@ -3594,3 +3594,14 @@
 - `2b93d4129810` test(foundation): add principal identity migration tests
 
 <!-- activity-event:push:2b93d4129810ed3d9471a8d2448035b7486a58b9 -->
+
+## 2026-12-01T23:26:51.699Z — PR #643 opened: feat(foundation): migrate principal identity schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2b93d4129810ed3d9471a8d2448035b7486a58b9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5596538607:2b93d4129810ed3d9471a8d2448035b7486a58b9 -->

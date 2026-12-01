@@ -2472,3 +2472,14 @@
 - `8a593a5710e8` fix(ci): correct D09 taxonomy workflow line continuations
 
 <!-- activity-event:push:8a593a5710e885c88a884af03e84f157a5886bff -->
+
+## 2026-12-01T22:42:42.539Z — PR #634 synchronize: feat(workforce): migrate D09 competency taxonomy schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8a593a5710e885c88a884af03e84f157a5886bff
+- Base: main
+- Merged: false
+- Merge commit: 0d1ca38789b48e0c4248b94cdb7440cdb5a0fa6a
+
+<!-- activity-event:pull_request:synchronize:5595939100:8a593a5710e885c88a884af03e84f157a5886bff -->

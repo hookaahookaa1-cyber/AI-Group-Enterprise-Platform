@@ -1843,3 +1843,11 @@
 - `17a97d5b8525` feat(finance): adopt versioned invoice and settlement schemas
 
 <!-- activity-event:push:17a97d5b8525b86f5098e96e55cda92773c62380 -->
+
+## 2026-12-01T21:51:53.243Z — Push to refs/heads/feat/sqlite-invoice-settlement-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4e46c2b8e97a` fix(finance): verify settlements reference posted invoices
+
+<!-- activity-event:push:4e46c2b8e97afdd464d0e4bbc72b494c7931248a -->

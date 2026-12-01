@@ -201,6 +201,13 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
         sessions = app.sessions.list_for_employee(EMPLOYEE)
         self.assertTrue(all(not session.active for session in sessions))
 
+        _, unconfigured_task, unconfigured_role, unconfigured_authorizer = build_fixture()
+        unconfigured_policy_task = replace(unconfigured_task, execution_policy=policy)
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(unconfigured_authorizer.authorize_for_worker(
+                unconfigured_policy_task, unconfigured_role, EMPLOYEE,
+            ))
+
     def test_missing_individual_scoped_grant_is_denied(self):
         _, task, role, authorizer = build_fixture(grant=False)
         with self.assertRaises(AgentExecutionDenied):

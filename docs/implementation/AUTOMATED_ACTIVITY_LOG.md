@@ -2224,3 +2224,11 @@
 - `32808c6c1e7c` test(finance): cover double-entry ledger schema adoption
 
 <!-- activity-event:push:32808c6c1e7c02704524f0134d2c25e68902c329 -->
+
+## 2026-12-01T22:34:50.341Z — Push to refs/heads/feat/finance-double-entry-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5aa4f0a2dee3` test(finance): include ledger migration in enterprise acceptance
+
+<!-- activity-event:push:5aa4f0a2dee3133a5d22625f5b9f45ce232bafdc -->

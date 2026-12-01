@@ -227,7 +227,7 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
             max_failovers=1,
         )
         self.task = make_task(policy)
-        foundation = SimpleNamespace(
+        self.foundation = SimpleNamespace(
             employees={
                 "EMP-PRIMARY": SimpleNamespace(workforce_type="virtual"),
                 "EMP-ALTERNATE": SimpleNamespace(workforce_type="virtual"),
@@ -247,7 +247,7 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
                 return employee_id in {"EMP-PRIMARY", "EMP-ALTERNATE"} and scope == SCOPE and allowed_role_ids == ("tia.agent.discovery",)
 
         self.resolver = TIAWorkforceCandidateResolver(
-            foundation_repository=foundation,
+            foundation_repository=self.foundation,
             principal_reference_resolver=PrincipalRefs(),
             assignment_verifier=Assignments(),
             profile_repository=self.profiles,
@@ -348,7 +348,7 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
             idempotency_key="idem:primary-busy",
             created_at=NOW - timedelta(seconds=1),
         )
-        self.store.enqueue(busy, now=NOW)
+        self.store.enqueue(busy, now=NOW - timedelta(seconds=1))
         lease = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")[0]
         self.assertEqual(lease.task.task_id, busy.task_id)
         return lease

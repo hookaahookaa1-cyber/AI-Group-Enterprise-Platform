@@ -264,3 +264,13 @@ PR [#637](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `b3e11f1a4ccddbdaf3fc47111076c577a5b38d2c`: Workload Identity Contract Tests passed; focused Foundation trusted identity persistence passed **45 tests**; Final Enterprise Batch passed **927 tests, 0 failures, 0 errors, 0 skipped** (run [46765357582](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46765357582)); Project Activity Ledger passed (run [46765357347](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46765357347)).
 
 Next under #521: inspect `SQLiteIdentitySessionStore` and its additive `csrf_token_digest` migration, schema/index invariants, lifecycle consumers and audit/UoW rollback tests. Keep `workload_credential_replays` separate and preserve its independent consume commit boundary. SQLite remains reference-only; no production database, issuer, credentials, KMS/HSM, external audit anchor or production activation is authorized.
+
+
+
+## Latest verified Foundation continuation checkpoint — PR #639
+
+PR [#639](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/639) merged the checksummed `group_foundation.identity_sessions` v1 component at `d96097a8d0ab137222bf040d1ad47360f3587923`. The conditional legacy adoption adds only the CSRF digest column with an empty default; old rows are preserved and legacy sessions without CSRF state remain fail-closed. The Foundation repository prepares binding and session schemas before application Unit-of-Work composition. Session/audit transaction semantics are unchanged; workload replay remains separate.
+
+On exact reviewed head `cf90869f388d81b0555c3a1958f5a191a0a997aa`: 62 focused identity/session tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46766531654](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46766531654)); Workload Identity Contract passed (run [46766531381](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46766531381)). The Project Activity Ledger run was cancelled by workflow concurrency, not failed.
+
+Next under #521: review `SQLiteWorkloadCredentialReplayStore` schema, expiry cleanup, replay conflicts, idle-connection requirement and adapter-owned commit/rollback. Keep its independent boundary isolated. SQLite remains reference-only; no production identity activation is authorized.

@@ -146,4 +146,5 @@ class FoundationCandidateVerificationAdapter:
             separation_of_duties_clear=sod.clear,
             evidence_ref=verified_ref,
             separation_of_duties_evidence_ref=sod_ref,
+            separation_of_duties_policy_ref=sod.policy_ref,
         )

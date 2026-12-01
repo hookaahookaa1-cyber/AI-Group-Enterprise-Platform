@@ -8,7 +8,7 @@ from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from tia.agents.model_usage_governance import ModelUsagePolicy, SQLiteModelUsageGuard
 from tia.agents.model_usage_audit import (
-    ModelUsageActorIdentityError,
+    ModelUsageAuditIdentityError,
     ModelUsageAuditRelayError,
     SQLiteModelUsageAuditOutboxRelay,
 )

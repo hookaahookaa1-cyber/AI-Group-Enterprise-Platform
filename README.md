@@ -183,3 +183,7 @@ PR #591 adds append-only TIA task-attempt history for claims, renewals, retries,
 
 
 **TIA concurrency verification — PR #595 merged:** file-backed SQLite tests with two independent connections confirm that concurrent task claims cannot overbook a single primary-worker capacity slot. A close/reopen test confirms expired leases are quarantined, reservations released and tasks not automatically replayed. TIA Agent Runtime passed 151 tests; Enterprise Batch completed successfully. These are SQLite reference-adapter guarantees only; no production distributed lock or downstream adapter fence is claimed.
+
+
+
+**TIA capacity integrity update — PR #596 merged:** governed claims now reconcile orphan reservations and fail closed if any active governed task lacks a reservation for its exact primary worker and Group scope. This prevents new claims while capacity integrity is uncertain; it does not reassign or replay active tasks. TIA Agent Runtime passed 154 tests; Enterprise Batch completed successfully. Next: inspect ToolBroker check-to-invoke fencing and adapter idempotency. SQLite remains reference-only; alternate-worker failover is disabled.

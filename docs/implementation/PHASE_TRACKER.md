@@ -1928,3 +1928,10 @@ The Owner-approved Provider-Agnostic, Pluggable & Replaceable Architecture is no
 - Added acceptance tests for exact-connection acceptance, different-connection rejection, missing connection-contract rejection, and transaction-scoped repository access.
 - Added `docs/architecture/CONSUMER_UNIT_OF_WORK_AND_TRANSACTION_BOUNDARY_CONTRACT.md` defining provider-neutral handler/UoW obligations, SQLite adapter invariants, atomic inbox+repository writes, and explicit limits around independent stores and external side effects.
 - This closes a fail-open composition gap in the SQLite reference adapter. It does not implement distributed transactions, a production database adapter, migrations, backup/restore, or production disaster recovery.
+
+
+## Provider-portability increment — bind SQLite inbox and UoW to one connection
+
+- Exposed the exact SQLite connection from the consumer UoW factory and made `SQLiteConsumerInbox` reject a factory whose connection identity differs from the inbox connection.
+- Added tests proving the inbox rejects a second connection and a factory without an explicit connection identity. This closes the remaining composition gap where the inbox deduplication marker could otherwise be written outside the handler's transaction.
+- The check is specific to the SQLite inbox/reference adapter. Future non-SQLite inbox implementations must own and prove their corresponding atomic deduplication + repository-write transaction contract.

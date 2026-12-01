@@ -2442,3 +2442,14 @@
 - `657ca554df9e` ci(workforce): run D09 taxonomy migration and assessment tests
 
 <!-- activity-event:push:657ca554df9e87b5cc84a2c76415a078a61a84ff -->
+
+## 2026-12-01T22:41:55.774Z — PR #634 opened: feat(workforce): migrate D09 competency taxonomy schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 657ca554df9e87b5cc84a2c76415a078a61a84ff
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5595939100:657ca554df9e87b5cc84a2c76415a078a61a84ff -->

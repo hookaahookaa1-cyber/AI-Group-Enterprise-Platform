@@ -254,6 +254,11 @@ class SQLiteModelResearchSourceRegistry:
         """)
         self.db.commit()
 
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """Expose the exact transaction connection for UoW composition checks."""
+        return self.db
+
     @staticmethod
     def _text(value: str, name: str) -> str:
         return _required_text(value, name)

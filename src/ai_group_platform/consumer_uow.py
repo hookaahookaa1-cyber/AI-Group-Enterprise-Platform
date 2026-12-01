@@ -59,6 +59,12 @@ class SQLiteConsumerUnitOfWorkFactory:
         if any(not isinstance(name, str) or not name.strip() or value is None
                for name, value in self._repositories.items()):
             raise ValueError("repository registrations require non-empty names and values")
+        for name, repository in self._repositories.items():
+            repository_connection = getattr(repository, "connection", None)
+            if repository_connection is not connection:
+                raise ValueError(
+                    f"SQLite consumer repository {name!r} must expose the exact shared connection"
+                )
 
     @contextmanager
     def transaction(self):

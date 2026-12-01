@@ -68,6 +68,11 @@ class SQLiteSLAReviewCaseRepository:
         )
         self.db.commit()
 
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """Expose the exact transaction connection for UoW composition checks."""
+        return self.db
+
     def create_or_get(self, *, business_id: str, group_id: str,
                       company_id: str | None, service_id: str, sla_id: str,
                       task_id: str, review_type: str, first_seen_at: str,

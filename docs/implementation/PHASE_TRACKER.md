@@ -966,7 +966,7 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Added structural application ports for durable event outbox operations, consumer inbox deduplication, and validated event publication.
 - Re-typed the event worker and contract-aware publisher against those ports while preserving the existing SQLite reference implementations and behavior.
 - Added conformance tests proving that the current SQLite outbox, inbox and publisher satisfy the declared contracts; existing event contract validation and idempotency remain covered.
-- Explicit limitation: the current consumer handler still receives a SQLite connection, and the recurring scheduler still shares the outbox database transaction directly. These are known SQLite coupling points, not solved by this increment. A provider-neutral unit-of-work contract and scheduler persistence boundary remain next.
+- Historical limitation at the time of the event-port increment: the consumer handler still received a SQLite connection. This was subsequently superseded by the provider-neutral consumer unit-of-work increment documented below. The recurring scheduler continues to use a shared SQLite transaction in the reference adapter; cross-provider atomicity remains unimplemented.
 - No database, queue, object-storage, secrets or hosting provider was selected or activated. No production service was deployed.
 
 
@@ -989,7 +989,7 @@ Latest Phase 6 identity increment — Owner approved preparation of Google OpenI
 - Added a runtime protocol-conformance test for the SQLite reference boundary.
 - This is a typed composition seam, not a new database transaction engine. The schedule store and outbox still share one SQLite connection today; cross-provider atomicity is not implemented.
 - PR #193 status correction: the initial CI failure was fixed; corrected PR CI run [46073429687](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46073429687) passed, PR #193 merged as `76dee91252c6099dc544f015935e592861cac176`, and post-merge main CI run [46073555800](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46073555800) passed. The earlier note saying the corrected head was awaiting CI is superseded.
-- The consumer handler remains SQLite-connection based. A provider-neutral consumer unit-of-work requires a deliberate handler/repository migration; this increment does not claim to solve that boundary.
+- Historical note: the subsequent consumer unit-of-work increment below migrated handlers to repository-only transaction scopes. The SQLite reference adapter still requires all registered repositories to share one exact connection; this is not a production cross-provider transaction manager.
 - No production database, queue, object-storage, secrets provider or cloud resource was selected or activated.
 
 
@@ -1920,3 +1920,11 @@ The Owner-approved Provider-Agnostic, Pluggable & Replaceable Architecture is no
 - Added test-only workload credential key lifecycle and fake Cloud Run workload identity exchange contracts to the shared D01–D09 acceptance runner.
 - These tests exercise synthetic key/token material and a replaceable Cloud Run adapter seam; they do not establish a production issuer, KMS/key custody, workload deployment, live credentials or production identity acceptance.
 - Production workload identity remains a separate P0 acceptance item until a real issuer, rotation/revocation operator workflow, secret custody, deployment binding and end-to-end production-environment tests are approved and verified.
+
+
+## Provider-portability increment — enforce consumer UoW connection identity
+
+- Tightened `SQLiteConsumerUnitOfWorkFactory` to reject every registered repository unless it exposes the exact same `sqlite3.Connection` object passed to the factory. A separate connection to the same file is not treated as transactionally shared.
+- Added acceptance tests for exact-connection acceptance, different-connection rejection, missing connection-contract rejection, and transaction-scoped repository access.
+- Added `docs/architecture/CONSUMER_UNIT_OF_WORK_AND_TRANSACTION_BOUNDARY_CONTRACT.md` defining provider-neutral handler/UoW obligations, SQLite adapter invariants, atomic inbox+repository writes, and explicit limits around independent stores and external side effects.
+- This closes a fail-open composition gap in the SQLite reference adapter. It does not implement distributed transactions, a production database adapter, migrations, backup/restore, or production disaster recovery.

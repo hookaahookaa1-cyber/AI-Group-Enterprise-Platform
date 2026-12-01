@@ -92,6 +92,10 @@ class AgentExecutionService:
             or fencing_generation < 1
         ):
             raise AgentExecutionDenied("Task fencing generation must be a positive integer")
+        if fencing_generation is not None and not lease_validator.is_lease_current(
+            task.task_id, fencing_generation,
+        ):
+            raise AgentExecutionDenied("Task lease is stale before Foundation authorization")
         role = self.catalog.get_role(task.role_id)
         if task.execution_policy is None:
             if worker_id is not None or attempt_id is not None:
@@ -133,6 +137,10 @@ class AgentExecutionService:
             worker_id=worker_id,
             attempt_id=attempt_id,
         )
+        if fencing_generation is not None and not lease_validator.is_lease_current(
+            task.task_id, fencing_generation,
+        ):
+            raise AgentExecutionDenied("Task lease is stale before executor entry")
         try:
             result = await asyncio.wait_for(executor.run(context), timeout=remaining)
         except asyncio.TimeoutError as exc:

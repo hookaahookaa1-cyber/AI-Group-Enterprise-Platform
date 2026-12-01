@@ -118,8 +118,11 @@ class AgentExecutionService:
                 or not isinstance(attempt_id, str) or not attempt_id.strip()
             ):
                 raise AgentWorkerIdentityDenied("Policy-bound tasks require an assigned worker and attempt identity")
-            if worker_id != task.execution_policy.primary_worker_id:
-                raise AgentWorkerIdentityDenied("Only the policy-bound primary worker is enabled in this recovery increment")
+            if worker_id not in (
+                task.execution_policy.primary_worker_id,
+                *task.execution_policy.allowed_alternate_worker_ids,
+            ):
+                raise AgentWorkerIdentityDenied("Worker is outside the immutable task candidate policy")
             if not callable(getattr(lease_validator, "is_attempt_current", None)):
                 raise AgentExecutionDenied("Policy-bound execution requires exact worker/attempt lease validation")
             if not lease_validator.is_attempt_current(

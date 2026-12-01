@@ -91,3 +91,9 @@ A reference HR subsystem now exists under `src/group_operating_systems/hr/`:
 Approved task definitions now require a minimum proficiency for every required competency and an estimated effort in hours. Required qualification and experience thresholds can also be specified.
 
 The resolver returns only the employee ID and reserves capacity in the same transaction as task assignment. The lifecycle service releases capacity on completion/cancellation. Production HRIS, identity/credential verification, HR permission seed/grants and database deployment remain unconfigured.
+
+## 8. Governed taxonomy content boundary — 2026-12-01
+
+The Owner-approved proficiency rubric does not itself approve competency names, families, definitions or equivalence mappings. The reference contract in `src/group_operating_systems/workforce/competency_taxonomy.py` separates versioned taxonomy content from the shared proficiency scale. It requires explicit evidence criteria and owner/approval metadata, and only an approved taxonomy with explicit source-qualified aliases can resolve non-canonical identifiers.
+
+No competency catalogue is seeded or claimed as approved. Existing free-text role/task IDs remain unresolved until an authorized D09 taxonomy proposal and exact mappings are reviewed and approved. This is a governance prerequisite for cross-system candidate matching, not an obstacle to retaining current exact-ID matching behavior inside existing task packages.

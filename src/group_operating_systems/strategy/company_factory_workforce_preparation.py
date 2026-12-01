@@ -51,6 +51,8 @@ class CompanyWorkforceRolePreparation:
     required_concurrent_task_slots: int | None = None
     required_qualification_refs: tuple[str, ...] = ()
     required_experience_months: tuple[tuple[str, int], ...] = ()
+    required_agent_capability_ids: tuple[str, ...] = ()
+    required_agent_tool_refs: tuple[str, ...] = ()
     staffing_status: str = "not_assessed"
     candidate_employee_ids: tuple[str, ...] = ()
     candidate_principal_refs: tuple[str, ...] = ()
@@ -66,6 +68,7 @@ class CompanyWorkforceRolePreparation:
                 raise ValueError(f"{field} is required")
         for field in (
             "required_competencies", "proposed_permission_refs", "proposed_tool_refs",
+            "required_agent_capability_ids", "required_agent_tool_refs",
             "accountable_workflow_steps", "accountable_data_domains", "accountable_systems",
             "accountable_integrations", "accountable_interfaces", "candidate_employee_ids",
             "candidate_principal_refs",
@@ -100,6 +103,9 @@ class CompanyWorkforceRolePreparation:
         if len({key for key, _ in normalized_experience}) != len(normalized_experience):
             raise ValueError("Experience domain requirements must not contain duplicate IDs")
         object.__setattr__(self, "required_experience_months", tuple(normalized_experience))
+        for ref in self.required_agent_tool_refs:
+            if "@" not in ref:
+                raise ValueError("Required agent tools must identify exact tool_id@version values")
         if not self.accountable_workflow_steps:
             raise ValueError("Every prepared role must own at least one declared workflow step")
         if self.estimated_effort_hours is not None and (
@@ -261,6 +267,8 @@ def build_company_workforce_provisioning_preparation(
             required_concurrent_task_slots=package.required_concurrent_task_slots,
             required_qualification_refs=package.required_qualification_refs,
             required_experience_months=package.required_experience_months,
+            required_agent_capability_ids=package.required_agent_capability_ids,
+            required_agent_tool_refs=package.required_agent_tool_refs,
         ))
     return CompanyWorkforceProvisioningPreparation(
         preparation_id=preparation_id, owner_decision_id=owner_decision.decision_id,
@@ -361,6 +369,8 @@ class SQLiteCompanyWorkforcePreparationRepository:
             for field in tuple_fields:
                 item[field] = tuple(item[field])
             item["required_qualification_refs"] = tuple(item.get("required_qualification_refs", ()))
+            item["required_agent_capability_ids"] = tuple(item.get("required_agent_capability_ids", ()))
+            item["required_agent_tool_refs"] = tuple(item.get("required_agent_tool_refs", ()))
             item["required_competency_levels"] = tuple((key, ProficiencyLevel(level)) for key, level in item["required_competency_levels"])
             item["required_experience_months"] = tuple((key, months) for key, months in item.get("required_experience_months", ()))
             roles.append(CompanyWorkforceRolePreparation(**item))

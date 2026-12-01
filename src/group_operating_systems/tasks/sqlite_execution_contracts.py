@@ -98,20 +98,22 @@ _EXECUTION_CONTRACT_SCHEMA_MIGRATIONS = (
               AND idempotency_key != json_extract(contract_json, '$.idempotency_key')
             """,
             """
-            SELECT COUNT(*)=0
-            FROM (
-                SELECT COALESCE(
-                    idempotency_key,
-                    CASE
-                        WHEN json_type(contract_json, '$.idempotency_key')='text'
-                        THEN json_extract(contract_json, '$.idempotency_key')
-                    END
-                ) AS effective_key
-                FROM group_task_execution_contracts
+            SELECT NOT EXISTS (
+                SELECT 1
+                FROM (
+                    SELECT COALESCE(
+                        idempotency_key,
+                        CASE
+                            WHEN json_type(contract_json, '$.idempotency_key')='text'
+                            THEN json_extract(contract_json, '$.idempotency_key')
+                        END
+                    ) AS effective_key
+                    FROM group_task_execution_contracts
+                )
+                WHERE effective_key IS NOT NULL
+                GROUP BY effective_key
+                HAVING COUNT(*) > 1
             )
-            WHERE effective_key IS NOT NULL
-            GROUP BY effective_key
-            HAVING COUNT(*) > 1
             """,
         ),
         verification_queries=(

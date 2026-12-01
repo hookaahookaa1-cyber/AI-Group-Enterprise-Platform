@@ -10,6 +10,10 @@ from uuid import uuid4
 class EventStatus(StrEnum):
     PENDING="PENDING"; IN_FLIGHT="IN_FLIGHT"; ACKNOWLEDGED="ACKNOWLEDGED"; DEAD_LETTER="DEAD_LETTER"; CANCELLED="CANCELLED"
 
+
+class EventOutboxIdempotencyConflict(RuntimeError):
+    """An event id or scoped idempotency key was reused for a different envelope."""
+
 def _now(): return datetime.now(timezone.utc)
 def _iso(value):
     if value.tzinfo is None or value.utcoffset() is None: raise ValueError("timestamp must be timezone-aware")
@@ -34,6 +38,21 @@ class EventEnvelope:
         json.dumps(dict(self.payload),sort_keys=True,allow_nan=False)
     def encode(self):
         return json.dumps({"event_id":self.event_id,"event_type":self.event_type,"business_id":self.business_id,"correlation_id":self.correlation_id,"schema_version":self.schema_version,"occurred_at":_iso(self.occurred_at),"payload":dict(self.payload)},sort_keys=True,separators=(",",":"),allow_nan=False)
+    def idempotency_fingerprint(self):
+        """Canonical logical event content, excluding the generated event ID."""
+        return json.dumps(
+            {
+                "event_type": self.event_type,
+                "business_id": self.business_id,
+                "correlation_id": self.correlation_id,
+                "schema_version": self.schema_version,
+                "occurred_at": _iso(self.occurred_at),
+                "payload": dict(self.payload),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
     @classmethod
     def decode(cls, raw):
         v=json.loads(raw)
@@ -81,12 +100,79 @@ class SQLiteEventOutbox:
             self.db.rollback()
             raise
     def publish(self, envelope: EventEnvelope, *, idempotency_key: str, available_at=None, commit=True) -> bool:
-        if not idempotency_key.strip(): raise ValueError("idempotency_key is required")
-        if commit and self.db.in_transaction: raise RuntimeError("publish(commit=True) cannot run inside an active transaction")
-        if not commit and not self.db.in_transaction: raise RuntimeError("publish(commit=False) requires an active transaction")
-        now=_iso(_now()); due=_iso(available_at) if available_at is not None else now; cur=self.db.execute("INSERT OR IGNORE INTO platform_event_outbox(event_id,business_id,idempotency_key,envelope_json,status,attempts,available_at,created_at) VALUES(?,?,?,?,?,0,?,?)",(envelope.event_id,envelope.business_id,idempotency_key,envelope.encode(),EventStatus.PENDING.value,due,now,))
-        if commit: self.db.commit()
-        return cur.rowcount==1
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip():
+            raise ValueError("idempotency_key is required")
+        if not isinstance(envelope, EventEnvelope):
+            raise TypeError("envelope must be an EventEnvelope")
+        if commit and self.db.in_transaction:
+            raise RuntimeError("publish(commit=True) cannot run inside an active transaction")
+        if not commit and not self.db.in_transaction:
+            raise RuntimeError("publish(commit=False) requires an active transaction")
+
+        encoded = envelope.encode()
+        now = _iso(_now())
+        due = _iso(available_at) if available_at is not None else now
+        if commit:
+            self.db.execute("BEGIN IMMEDIATE")
+        try:
+            cur = self.db.execute(
+                """
+                INSERT OR IGNORE INTO platform_event_outbox
+                    (event_id,business_id,idempotency_key,envelope_json,status,attempts,available_at,created_at)
+                VALUES(?,?,?,?,?,0,?,?)
+                """,
+                (
+                    envelope.event_id, envelope.business_id, idempotency_key,
+                    encoded, EventStatus.PENDING.value, due, now,
+                ),
+            )
+            if cur.rowcount == 1:
+                if commit:
+                    self.db.commit()
+                return True
+
+            existing_key = self.db.execute(
+                """
+                SELECT event_id,envelope_json
+                FROM platform_event_outbox
+                WHERE business_id=? AND idempotency_key=?
+                """,
+                (envelope.business_id, idempotency_key),
+            ).fetchone()
+            if (
+                existing_key is not None
+                and EventEnvelope.decode(existing_key["envelope_json"]).idempotency_fingerprint()
+                    == envelope.idempotency_fingerprint()
+            ):
+                if commit:
+                    self.db.commit()
+                return False
+
+            existing_event = self.db.execute(
+                """
+                SELECT business_id,idempotency_key,envelope_json
+                FROM platform_event_outbox
+                WHERE event_id=?
+                """,
+                (envelope.event_id,),
+            ).fetchone()
+            if (
+                existing_event is not None
+                and existing_event["business_id"] == envelope.business_id
+                and existing_event["idempotency_key"] == idempotency_key
+                and existing_event["envelope_json"] == encoded
+            ):
+                if commit:
+                    self.db.commit()
+                return False
+
+            raise EventOutboxIdempotencyConflict(
+                "event id or business-scoped idempotency key is already bound to a different envelope"
+            )
+        except Exception:
+            if commit and self.db.in_transaction:
+                self.db.rollback()
+            raise
     def cancel(self,event_id,*,commit=True):
         """Cancel a not-yet-claimed event; in-flight delivery cannot be cancelled here."""
         if commit and self.db.in_transaction: raise RuntimeError("cancel(commit=True) cannot run inside an active transaction")

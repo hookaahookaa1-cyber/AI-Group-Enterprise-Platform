@@ -36,7 +36,7 @@ class PlatformOutboxCrashRecoveryTests(unittest.TestCase):
         first_db = self.connect()
         first = SQLiteEventOutbox(first_db, lease_seconds=10)
         event = self.event()
-        self.assertTrue(first.publish(event, idempotency_key="opportunity:OPP-1"))
+        self.assertTrue(first.publish(event, idempotency_key="opportunity:OPP-1", available_at=self.now))
         first_db.close()
 
         restarted_db = self.connect()

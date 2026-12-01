@@ -2756,3 +2756,14 @@
 - Merge commit: 17ccf154e4bfa05378b5328e31a4c4a63a380edb
 
 <!-- activity-event:pull_request:synchronize:5596137377:f4ae8ac96f538821d8e7bf30aa5f1ae7df1d2ce0 -->
+
+## 2026-12-01T22:58:08.563Z — PR #636 synchronize: feat(foundation): migrate external identity binding schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 73a1b636384a58db362de9bc70a27e575a8f8d94
+- Base: main
+- Merged: false
+- Merge commit: 0f519a1177de6d7278a2102d769df266fd2d96dc
+
+<!-- activity-event:pull_request:synchronize:5596137377:73a1b636384a58db362de9bc70a27e575a8f8d94 -->

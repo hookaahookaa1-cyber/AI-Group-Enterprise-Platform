@@ -63,6 +63,11 @@ class TIAAgentTaskWorker:
         if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
             raise ValueError("worker_id must be non-empty text when supplied")
         leases = self.store.claim(limit=limit, now=now or self.clock(), worker_id=worker_id)
+        failed_over = sum(
+            1 for lease in leases
+            if lease.task.execution_policy is not None
+            and lease.worker_id != lease.task.execution_policy.primary_worker_id
+        )
         succeeded = completed_other = retried = dead_lettered = lease_lost = needs_review = 0
         for lease in leases:
             try:

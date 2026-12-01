@@ -17,6 +17,7 @@ from uuid import uuid4
 
 from group_foundation.models import Scope
 from .contracts import AgentTaskEnvelope, AgentTaskResult, validate_result_for_task
+from .recovery import AgentEffectClass, AgentExecutionPolicy
 
 
 class AgentTaskStoreError(RuntimeError):
@@ -80,6 +81,19 @@ def _fence_predicate(fencing_generation: int | None) -> tuple[str, tuple[int, ..
 def _decode_task(raw: str) -> AgentTaskEnvelope:
     data = json.loads(raw)
     scope = data["scope"]
+    policy_data = data.get("execution_policy")
+    policy = None
+    if policy_data is not None:
+        policy = AgentExecutionPolicy(
+            policy_version=policy_data["policy_version"],
+            primary_worker_id=policy_data["primary_worker_id"],
+            allowed_alternate_worker_ids=tuple(policy_data["allowed_alternate_worker_ids"]),
+            allowed_role_ids=tuple(policy_data["allowed_role_ids"]),
+            max_same_worker_retries=policy_data["max_same_worker_retries"],
+            max_failovers=policy_data["max_failovers"],
+            retry_backoff_seconds=tuple(policy_data["retry_backoff_seconds"]),
+            effect_class=AgentEffectClass(policy_data["effect_class"]),
+        )
     return AgentTaskEnvelope(
         task_id=data["task_id"], role_id=data["role_id"],
         scope=Scope(scope["group_id"], scope["company_id"], scope["business_id"]),
@@ -91,11 +105,12 @@ def _decode_task(raw: str) -> AgentTaskEnvelope:
         deadline_at=datetime.fromisoformat(data["deadline_at"]),
         attempt_limit=data["attempt_limit"], constraints=tuple(data["constraints"]),
         requested_capabilities=tuple(data["requested_capabilities"]),
+        execution_policy=policy,
     )
 
 
 def _encode_task(task: AgentTaskEnvelope) -> str:
-    return json.dumps({
+    data = {
         "task_id": task.task_id, "role_id": task.role_id,
         "scope": {
             "group_id": task.scope.group_id,
@@ -109,7 +124,21 @@ def _encode_task(task: AgentTaskEnvelope) -> str:
         "created_at": _timestamp(task.created_at), "deadline_at": _timestamp(task.deadline_at),
         "attempt_limit": task.attempt_limit, "constraints": list(task.constraints),
         "requested_capabilities": list(task.requested_capabilities),
-    }, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    }
+    # Omit None so legacy task JSON and its idempotency digest remain unchanged.
+    if task.execution_policy is not None:
+        policy = task.execution_policy
+        data["execution_policy"] = {
+            "policy_version": policy.policy_version,
+            "primary_worker_id": policy.primary_worker_id,
+            "allowed_alternate_worker_ids": list(policy.allowed_alternate_worker_ids),
+            "allowed_role_ids": list(policy.allowed_role_ids),
+            "max_same_worker_retries": policy.max_same_worker_retries,
+            "max_failovers": policy.max_failovers,
+            "retry_backoff_seconds": list(policy.retry_backoff_seconds),
+            "effect_class": policy.effect_class.value,
+        }
+    return json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
 def _encode_result(result: AgentTaskResult) -> str:

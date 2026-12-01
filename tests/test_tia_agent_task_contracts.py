@@ -1,7 +1,9 @@
 import unittest
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from group_foundation.models import Scope
+from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.contracts import (
     AgentTaskContractError,
     AgentTaskEnvelope,
@@ -52,6 +54,24 @@ class AgentTaskContractTests(unittest.TestCase):
         self.assertEqual(self.task.input_contract, "DiscoveryProfile")
         self.assertEqual(self.task.expected_output_contract, "SourcedCandidateSet")
         self.assertEqual(self.task.attempt_limit, 3)
+
+    def test_execution_policy_is_bound_to_task_and_role_allowlist(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=(self.task.role_id,), max_same_worker_retries=1,
+            max_failovers=1, retry_backoff_seconds=(5, 10),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        task = replace(self.task, execution_policy=policy)
+        self.assertIs(task.execution_policy, policy)
+        wrong_role_policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(),
+            allowed_role_ids=("tia.agent.verification",),
+        )
+        with self.assertRaises(AgentTaskContractError):
+            replace(self.task, execution_policy=wrong_role_policy)
 
     def test_valid_result_matches_task_identity_scope_and_contract(self):
         result = self._result()

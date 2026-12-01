@@ -1,9 +1,11 @@
 import sqlite3
 import unittest
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
+from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_store import (
     AgentTaskConflict, AgentTaskLeaseError, SQLiteAgentTaskStore, StoredTaskState,
 )
@@ -65,6 +67,35 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         )
         with self.assertRaises(AgentTaskConflict):
             self.store.enqueue(changed, now=self.now)
+
+    def test_execution_policy_roundtrips_and_is_part_of_task_idempotency(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=(self.task.role_id,), max_same_worker_retries=1,
+            max_failovers=1, retry_backoff_seconds=(5, 10),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        task = replace(self.task, execution_policy=policy)
+        self.store.enqueue(task, now=self.now)
+        lease = self.store.claim(now=self.now)[0]
+        self.assertEqual(lease.task.execution_policy, policy)
+        self.assertEqual(self.store.get(task.task_id).task.execution_policy, policy)
+
+        changed_policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-OTHER",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(self.task.role_id,),
+        )
+        with self.assertRaises(AgentTaskConflict):
+            self.store.enqueue(replace(task, execution_policy=changed_policy), now=self.now)
+
+    def test_legacy_task_json_omits_absent_policy_for_digest_compatibility(self):
+        self.store.enqueue(self.task, now=self.now)
+        row = self.db.execute(
+            "SELECT task_json FROM tia_agent_tasks WHERE task_id=?", (self.task.task_id,),
+        ).fetchone()
+        self.assertNotIn("execution_policy", row["task_json"])
+        self.assertFalse(self.store.enqueue(self.task, now=self.now))
 
     def test_claim_and_complete_persist_validated_result(self):
         self.store.enqueue(self.task, now=self.now)

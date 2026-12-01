@@ -300,6 +300,18 @@ class HumanTalentRegistryTests(unittest.TestCase):
                 verified_at=NOW_ISO,
             )
 
+    def test_level_zero_cannot_be_recorded_as_human_competency_evidence(self):
+        with self.assertRaisesRegex(ValueError, "Level 0"):
+            CompetencyEvidence(
+                competency_id="market_analysis",
+                proficiency=ProficiencyLevel.NOT_ASSESSED,
+                source=EvidenceSource.ASSESSMENT,
+                status=EvidenceStatus.VERIFIED,
+                evidence_refs=("evidence://assessment/not-assessed",),
+                assessor_ref="EMP-HR-001",
+                verified_at=NOW_ISO,
+            )
+
     def test_group_scope_is_mandatory_for_human_talent_profiles(self):
         with self.assertRaisesRegex(ValueError, "Group scope"):
             replace(self.profile, scope=Scope("GROUP-001", company_id="COMP-001"))

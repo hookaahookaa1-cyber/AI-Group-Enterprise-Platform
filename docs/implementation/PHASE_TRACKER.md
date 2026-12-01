@@ -2289,3 +2289,14 @@ Final Enterprise Batch after PR #614 passed **884 tests, 0 failures, 0 errors, 0
 - Group Task `group_task_records` now adopts the shared v1 migration runner with checksum-bound structural verification, data-preserving matching legacy adoption, mismatch/drift fail-closed behavior, and read-only verification inside caller-owned transactions.
 - Scope, creator, lifecycle, serialization and expected-version CAS semantics are preserved. SQLite remains reference-only.
 - Next under #521: inspect and migrate the Group Task Execution Contract repository as a separate component after mapping its transaction/UoW boundaries and consumers.
+
+## Group Task Execution Contract schema adoption — PR #619 (2026-12-01)
+
+- Merged to main at 9749de6e77f3ca3aa449c8c34cfa07cd28c8768a.
+- Focused Group Task regression workflow 46745708218 passed on reviewed PR head f58772ddb609225347b39d7d91388f4fcad66abd: 169 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46745708315 passed on the same reviewed head; D01-D09 acceptance succeeded.
+- Added checksummed conditional migration steps and precondition assertions to the shared SQLite reference runner. Execution Contract schema now uses baseline v1 and conditional idempotency adoption/backfill/index v2.
+- Covered fresh install, legacy no-column adoption, existing-column/no-index and existing unique-index states, duplicate keys, malformed JSON, conflicting existing keys, rollback, repeat/reopen behavior, and caller-owned transaction verification.
+- This is a reference SQLite migration increment only; it does not close #521 or approve production persistence.
+
+Next: inspect the remaining Group Task persistence adapters individually (outputs, review workflow, handoffs) and map their consumer and Unit-of-Work boundaries before choosing the next migration.

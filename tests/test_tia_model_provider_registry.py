@@ -150,8 +150,8 @@ class TIAProviderRegistryTests(unittest.TestCase):
             fencing_generation=1, lease_validator=object(),
         )
         registry = ModelProviderAdapterRegistry((ModelAdapterRegistration(
-            target_id="target-a", provider_id="provider-a", model_id="model-a",
-            contract_version="v1", capabilities=("structured_output",), adapter=self.adapter_a,
+            provider_id="provider-a", contract_version="v1", adapter=self.adapter_a,
+            supported_model_ids=("model-a",), capabilities=("structured_output",),
         ),))
         executor = self.executor(self.router, registry)
         with self.assertRaises(ModelUsageControlError):

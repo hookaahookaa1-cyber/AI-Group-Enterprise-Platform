@@ -97,3 +97,6 @@ This reuses the existing Foundation approval state machine; no parallel approval
 The latest persisted version is authoritative. If the latest version is DRAFT or RETIRED, `get_latest_approved` fails closed and never falls back to an older APPROVED policy. The evaluator now resolves the latest approved policy by exact policy ID and Group on every assessment and re-verifies the current Foundation Owner approval and evidence integrity. This prevents a long-lived evaluator instance from silently continuing to use an old policy after a newer draft or a changed/revoked approval.
 
 The registry is a reference SQLite persistence adapter. A production database, tamper-evident audit storage, explicit retirement/withdrawal approval lifecycle, and a user-facing policy authoring process remain open.
+
+
+The D09 immutable fit snapshot now includes the exact `foundation-sod-policy://<policy_id>@<version>` reference alongside the employee SoD evidence ref. The evaluator re-reads the latest APPROVED policy and its current Foundation approval on each assessment, so the snapshot identifies the exact policy version that produced the conflict result.

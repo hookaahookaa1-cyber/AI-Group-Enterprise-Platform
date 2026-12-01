@@ -120,7 +120,7 @@ The HR system must use a governed proficiency scale, with definitions and eviden
 - Level 4 — Handles complex work, reviews others and improves practice.
 - Level 5 — Recognized specialist/authority; mentors and defines standards.
 
-The rubric is shared across human and AI-agent capability records, but assessment evidence is not interchangeable: human assessments require authorized human assessor/evidence records; AI-agent assessments require technical evaluation suites/runs and verified evaluation evidence. A human level never proves agent capability, and an agent evaluation never proves human competence.
+The rubric is shared across human and AI-agent capability records, but assessment evidence is not interchangeable: human assessments require authorized human assessor/evidence records; AI-agent assessments require technical evaluation suites/runs and verified evaluation evidence. A human level never proves agent capability, and an agent evaluation never proves human competence. The rubric does not create a combined human/Agent performance ranking or authorize automated hiring, promotion, discipline or termination decisions; consequential human employment decisions remain subject to human oversight and applicable law.
 
 Every competency entry must identify self-reported vs verified status, evidence source, assessor, assessment date, confidence, expiry/review date and scope. Do not use the level without supporting evidence.
 

@@ -1859,3 +1859,11 @@
 - `51cfeb3da102` test(finance): cover invoice settlement schema migration
 
 <!-- activity-event:push:51cfeb3da102082563bbffdb79d3e7fac915cef6 -->
+
+## 2026-12-01T21:52:30.854Z — Push to refs/heads/feat/sqlite-invoice-settlement-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6938123747f5` ci(finance): include invoice settlement migration tests
+
+<!-- activity-event:push:6938123747f502e39468c204a423b566a63f7f96 -->

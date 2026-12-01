@@ -2688,3 +2688,11 @@
 - Merge commit: f5b95ec557e23db46b3f4203f9798491e877e695
 
 <!-- activity-event:pull_request:synchronize:5596137377:936447a756a201371f5a29d0dccaaadec4d7c140 -->
+
+## 2026-12-01T22:56:30.701Z — Push to refs/heads/feat/foundation-identity-binding-migration-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8cac275ef1d0` style(foundation): format lazy identity migration plan
+
+<!-- activity-event:push:8cac275ef1d0f1d3aaa90e15a8c1da451e3e9ba8 -->

@@ -2397,3 +2397,14 @@ Next: inspect Finance Control Records repository and its budget reporting/UoW co
 - SQLite remains reference-only.
 
 Next: inspect Invoice/Settlement and Ledger schemas and transaction invariants separately before selecting the next migration.
+
+## Group Invoice and Settlement schema adoption — PR #630 (2026-12-01)
+
+- Merged to main at b85e26403565a1ee9c1d7f567a51a716ab461599.
+- Focused Group Operating Systems/Finance regression workflow 46754028322 passed on reviewed PR head a133594017dcb324850eacdc76c97bc0febbd3c5: 323 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46754028470 passed on the same head; D01-D09 acceptance succeeded.
+- Invoice and settlement tables now share one checksum-bound v1 migration component, preserving their shared update transaction.
+- Unique constraints, invoice/settlement identity, scope/currency linkage, status prerequisites and no-orphan settlement references are verified; atomic rollback and Decimal reopen tests pass.
+- No payment execution or bank integration added; SQLite remains reference-only.
+
+Next: inspect Double-Entry Ledger account/journal invariants, posting immutability, reversal and trial-balance behavior before a separate migration.

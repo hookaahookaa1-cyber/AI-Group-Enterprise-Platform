@@ -2418,3 +2418,11 @@
 - `3957f077c86a` test(workforce): cover D09 taxonomy schema adoption
 
 <!-- activity-event:push:3957f077c86a20553d33c20cd59686b7e281b000 -->
+
+## 2026-12-01T22:41:23.547Z — Push to refs/heads/feat/d09-competency-taxonomy-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c83ee1bb10da` test(workforce): include taxonomy migration in enterprise batch
+
+<!-- activity-event:push:c83ee1bb10da2a2cf4a087166c995399d5cba893 -->

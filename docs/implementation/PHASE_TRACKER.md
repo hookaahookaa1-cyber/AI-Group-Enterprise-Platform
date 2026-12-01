@@ -1937,14 +1937,6 @@ The Owner-approved Provider-Agnostic, Pluggable & Replaceable Architecture is no
 - The check is specific to the SQLite inbox/reference adapter. Future non-SQLite inbox implementations must own and prove their corresponding atomic deduplication + repository-write transaction contract.
 
 
-## GitHub reconciliation — 2026-12-01
-
-- Reconciled PR/Issue status and recorded evidence in `docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md`.
-- Free-first remains mandatory: no paid provider, paid fallback, subscription, credits, live credentials or production activation were enabled.
-- PR #422 merged; superseded PRs #416/#418/#420 closed; Issues #419/#421/#424/#429/#431/#433/#436/#438/#443/#447/#448 closed with completion evidence.
-- Remaining blockers are #417 (model usage governance), #444 (pre-invocation failure fix not yet rebased), #455 (production readiness), #521/#510 (shared engine/Company Factory). Phase 6 and production acceptance remain open.
-
-
 ## GitHub reconciliation — 2026-12-01 (superseding update)
 
 The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01.md](TIA_WORK_RESUME_STATE_2026-12-01.md). It records the last verified main baseline, merged PRs, open PRs/issues, free-first guardrails and ordered next actions.

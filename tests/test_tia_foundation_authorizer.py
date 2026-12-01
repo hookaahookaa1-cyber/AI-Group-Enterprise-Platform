@@ -19,7 +19,7 @@ from group_foundation.trusted_identity import (
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionDenied
-from tia.agents.foundation_authorizer import FoundationAgentCapabilityAuthorizer
+from tia.agents.foundation_authorizer import FoundationAgentCapabilityAuthorizer, FoundationModelUsageActorResolver
 
 
 ISSUER = "https://workload.example"
@@ -130,6 +130,30 @@ def build_fixture(*, grant=True, identity_type="virtual_agent", assignment_role=
 
 
 class FoundationAgentAuthorizerTests(unittest.TestCase):
+    def test_model_usage_actor_resolver_returns_authenticated_employee_and_closes_session(self):
+        app, task, role, authorizer = build_fixture()
+        resolver = FoundationModelUsageActorResolver(
+            app, credential_provider=authorizer.credential_provider,
+        )
+        actor_id = resolver.resolve_actor_id(actor_role_id=ROLE_ID, scope=SCOPE)
+        self.assertEqual(actor_id, EMPLOYEE)
+        sessions = app.sessions.list_for_employee(EMPLOYEE)
+        self.assertEqual(len(sessions), 1)
+        self.assertFalse(sessions[0].active)
+
+    def test_model_usage_actor_resolver_rejects_wrong_role_or_scope(self):
+        app, task, role, authorizer = build_fixture()
+        resolver = FoundationModelUsageActorResolver(
+            app, credential_provider=authorizer.credential_provider,
+        )
+        with self.assertRaises(AgentExecutionDenied):
+            resolver.resolve_actor_id(actor_role_id="tia.agent.discovery", scope=SCOPE)
+        with self.assertRaises(AgentExecutionDenied):
+            resolver.resolve_actor_id(
+                actor_role_id=ROLE_ID,
+                scope=Scope("GROUP-OTHER", "COMPANY-OTHER", "BUSINESS-OTHER"),
+            )
+
     def test_active_virtual_agent_receives_only_foundation_approved_capabilities(self):
         _, task, role, authorizer = build_fixture()
         granted = asyncio.run(authorizer.authorize(task, role))

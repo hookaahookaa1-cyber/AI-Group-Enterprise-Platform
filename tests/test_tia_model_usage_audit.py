@@ -98,6 +98,37 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM tia_model_usage_events").fetchone()[0], 0)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM tia_model_usage_audit_outbox").fetchone()[0], 0)
 
+    def test_worker_bound_outbox_uses_exact_worker_actor_resolver(self):
+        self.guard.reserve(
+            policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            target_tier="local", task_id="TASK-WORKER", correlation_id="corr-worker",
+            idempotency_key="model-attempt-worker", reservation_id="reservation-worker",
+            occurred_at=self.now, actor_role_id="researcher", target_id="target-local",
+            contract_version="contract-v1", worker_id="EMP-PRIMARY", task_attempt_id="claim-9",
+        )
+
+        class ExactWorkerResolver:
+            def resolve_actor_id(self, *, actor_role_id, scope):
+                raise AssertionError("worker-bound events must not use role-only resolution")
+
+            def resolve_actor_id_for_worker(self, *, worker_id, actor_role_id, scope):
+                if (worker_id, actor_role_id, scope.business_id) != ("EMP-PRIMARY", "researcher", "BUSINESS-A"):
+                    raise ValueError("worker scope mismatch")
+                return worker_id
+
+        relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, InMemoryRegistryRepository(), ExactWorkerResolver(),
+        )
+        item = relay.pending()[0]
+        self.assertEqual(item.worker_id, "EMP-PRIMARY")
+        self.assertEqual(item.task_attempt_id, "claim-9")
+        self.assertTrue(relay.relay_one(item.outbox_id))
+        event = relay.repository.audit_events[0]
+        self.assertEqual(event.actor_id, "EMP-PRIMARY")
+        self.assertIn("worker_id=EMP-PRIMARY", event.reason)
+        self.assertIn("task_attempt_id=claim-9", event.reason)
+
     def test_foundation_append_then_transport_error_is_confirmed_without_duplicate(self):
         self.reserve()
         repo = AppendThenRaiseRepository()

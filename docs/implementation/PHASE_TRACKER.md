@@ -2364,3 +2364,14 @@ Next: inspect Knowledge metadata and learning repositories, services and transac
 - group_knowledge_records now uses a checksum-bound v1 baseline verifying exact columns and relational/JSON identity, while preserving optional legacy arrays.
 - Matching metadata is adopted unchanged; malformed/invalid metadata, scope mismatch and schema drift fail closed. Document bytes remain outside this repository.
 - Learning Management storage was not included and remains a separate migration target.
+
+## Group Learning records schema adoption — PR #626 (2026-12-01)
+
+- Merged to main at 6ac3ed167d1f33d618b213ba3a71170865af4371.
+- Focused Group Operating Systems regression workflow 46750454263 passed on reviewed PR head 12ac33be26c5437bffdba63c491d462bbcda67fa: 256 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46750454228 passed on the same head; D01-D09 acceptance succeeded.
+- group_learning_records now uses a checksum-bound v1 baseline verifying its composite primary key, Group-only scope and typed record discriminator for all five record types.
+- Matching legacy rows are adopted unchanged; type/identity mismatch, malformed JSON and schema drift fail closed. Decimal and tuple serialization round trips remain covered.
+- Learning Management remains separate from Knowledge metadata; SQLite remains reference-only.
+
+Next: inventory Finance Controls persistence and its cross-repository financial/audit transaction boundaries before selecting a single bounded component.

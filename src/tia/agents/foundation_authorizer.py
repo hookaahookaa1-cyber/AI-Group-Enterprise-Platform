@@ -88,35 +88,44 @@ class FoundationAgentCapabilityAuthorizer:
     ) -> None:
         context = None
         try:
-            if worker_id is None:
-                credential = self.credential_provider.get_credential(role.role_id)
-            else:
-                get_worker_credential = getattr(self.credential_provider, "get_credential_for_worker", None)
-                if not callable(get_worker_credential):
-                    raise AgentWorkerIdentityDenied("Worker-specific workload credentials are not configured")
-                credential = get_worker_credential(worker_id, role.role_id)
-            if not isinstance(credential, str) or not credential.strip():
-                if worker_id is not None:
-                    raise AgentWorkerIdentityDenied("Worker credential provider returned no credential")
-                raise AgentExecutionDenied("Workload credential provider returned no credential")
-            context = self.foundation.authenticate_virtual_agent(
-                credential, role_id=role.role_id, scope=task.scope,
-            )
-            if worker_id is not None and context.principal.employee_id != worker_id:
-                raise AgentWorkerIdentityDenied("Authenticated workload identity does not match the claimed worker")
-            for capability in capabilities:
-                permission = self.capability_permissions.get(capability, capability)
-                if not isinstance(permission, str) or not permission.strip():
-                    raise AgentExecutionDenied("Capability has no valid Foundation permission mapping")
-                self.foundation.check_scope_access_as(
-                    context, permission=permission, scope=task.scope,
+            try:
+                if worker_id is None:
+                    credential = self.credential_provider.get_credential(role.role_id)
+                else:
+                    get_worker_credential = getattr(self.credential_provider, "get_credential_for_worker", None)
+                    if not callable(get_worker_credential):
+                        raise AgentWorkerIdentityDenied("Worker-specific workload credentials are not configured")
+                    credential = get_worker_credential(worker_id, role.role_id)
+                if not isinstance(credential, str) or not credential.strip():
+                    if worker_id is not None:
+                        raise AgentWorkerIdentityDenied("Worker credential provider returned no credential")
+                    raise AgentExecutionDenied("Workload credential provider returned no credential")
+                context = self.foundation.authenticate_virtual_agent(
+                    credential, role_id=role.role_id, scope=task.scope,
                 )
-        except AgentExecutionDenied:
-            raise
-        except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
-            if worker_id is not None and isinstance(exc, (AuthenticationError, ValueError, KeyError)):
-                raise AgentWorkerIdentityDenied("Foundation could not authenticate the claimed worker identity") from exc
-            raise AgentExecutionDenied("Foundation denied workload identity or scoped capability") from exc
+                if worker_id is not None and context.principal.employee_id != worker_id:
+                    raise AgentWorkerIdentityDenied("Authenticated workload identity does not match the claimed worker")
+            except AgentExecutionDenied:
+                raise
+            except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
+                if worker_id is not None:
+                    raise AgentWorkerIdentityDenied(
+                        "Foundation could not authenticate the claimed worker identity"
+                    ) from exc
+                raise AgentExecutionDenied("Foundation denied workload identity") from exc
+
+            try:
+                for capability in capabilities:
+                    permission = self.capability_permissions.get(capability, capability)
+                    if not isinstance(permission, str) or not permission.strip():
+                        raise AgentExecutionDenied("Capability has no valid Foundation permission mapping")
+                    self.foundation.check_scope_access_as(
+                        context, permission=permission, scope=task.scope,
+                    )
+            except AgentExecutionDenied:
+                raise
+            except (AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
+                raise AgentExecutionDenied("Foundation denied scoped capability") from exc
         finally:
             if context is not None and context.session_id is not None:
                 try:

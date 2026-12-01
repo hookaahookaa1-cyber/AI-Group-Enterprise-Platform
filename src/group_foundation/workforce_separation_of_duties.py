@@ -63,7 +63,8 @@ class SeparationOfDutiesPolicy:
         if len(set(normalized)) != len(normalized):
             raise ValueError("Duplicate incompatible role pairs are not allowed")
 
-    def content_sha256(self) -> str:
+    def canonical_content(self) -> bytes:
+        """Return the exact canonical policy payload that must be registered as evidence."""
         payload = {
             "policy_id": self.policy_id,
             "version": self.version,
@@ -74,8 +75,12 @@ class SeparationOfDutiesPolicy:
                 )
             ],
         }
-        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
-        return sha256(encoded).hexdigest()
+        return json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        ).encode("utf-8")
+
+    def content_sha256(self) -> str:
+        return sha256(self.canonical_content()).hexdigest()
 
 
 class FoundationSeparationOfDutiesPolicyVerifier:

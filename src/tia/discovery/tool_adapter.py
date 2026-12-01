@@ -136,11 +136,31 @@ class SQLiteDiscoveryCandidateToolAdapter:
         payload_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
         request_id = safe_payload["request_id"]
         if not isinstance(request_id, str) or not request_id.strip():
-            raise ValueError("request_id is required")
+            raise ValueError("request_id must be a non-empty string")
+
+        for field in (
+            "legal_name", "country", "source_url", "source_name", "discovered_at",
+        ):
+            value = safe_payload[field]
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{field} must be a non-empty string")
+        website_url = safe_payload.get("website_url")
+        if website_url is not None and (
+            not isinstance(website_url, str) or not website_url.strip()
+        ):
+            raise ValueError("website_url must be null or a non-empty string")
+
         roles_raw = safe_payload["roles"]
-        if not isinstance(roles_raw, (list, tuple)) or not roles_raw:
-            raise ValueError("roles must be a non-empty list")
-        roles = tuple(CounterpartyRole(item) for item in roles_raw)
+        if (
+            not isinstance(roles_raw, (list, tuple))
+            or not roles_raw
+            or any(not isinstance(item, str) or not item.strip() for item in roles_raw)
+        ):
+            raise ValueError("roles must be a non-empty list of non-empty role strings")
+        try:
+            roles = tuple(CounterpartyRole(item) for item in roles_raw)
+        except ValueError as exc:
+            raise ValueError("roles contains an unsupported counterparty role") from exc
 
         seed = CandidateSeed(
             legal_name=safe_payload["legal_name"],
@@ -149,7 +169,7 @@ class SQLiteDiscoveryCandidateToolAdapter:
             source_url=safe_payload["source_url"],
             source_name=safe_payload["source_name"],
             discovered_at=safe_payload["discovered_at"],
-            website_url=safe_payload.get("website_url"),
+            website_url=website_url,
         )
 
         tool_ref = (

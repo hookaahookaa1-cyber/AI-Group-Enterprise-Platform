@@ -2030,3 +2030,11 @@
 - `c93e21a28bec` docs(platform): specify domain preflight migration contract
 
 <!-- activity-event:push:c93e21a28becb7c12f4c477a248594d87a7297dd -->
+
+## 2026-12-01T21:58:51.491Z — Push to refs/heads/feat/sqlite-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9c0db2e2e397` ci(platform): include migration preflight contract tests
+
+<!-- activity-event:push:9c0db2e2e3971953af26d78560d21b192ef53855 -->

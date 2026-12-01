@@ -67,6 +67,7 @@ class FoundationCandidateVerification:
     role_assignment_ref: str | None
     separation_of_duties_clear: bool
     evidence_ref: str
+    separation_of_duties_evidence_ref: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("employee_id", "principal_ref", "evidence_ref"):
@@ -81,6 +82,11 @@ class FoundationCandidateVerification:
             raise ValueError("role_assignment_ref cannot be blank")
         if not self.evidence_ref.startswith("evidence://"):
             raise ValueError("Foundation verification requires an evidence:// reference")
+        if self.separation_of_duties_evidence_ref is not None and (
+            not isinstance(self.separation_of_duties_evidence_ref, str)
+            or not self.separation_of_duties_evidence_ref.startswith("evidence://")
+        ):
+            raise ValueError("Separation-of-duties verification requires a persisted evidence:// reference")
 
 
 @dataclass(frozen=True, slots=True)
@@ -315,6 +321,8 @@ def assess_workforce_candidate(
     agent_capability_gaps: list[str] = []
     agent_tool_gaps: list[str] = []
     evidence_refs: list[str] = [foundation.evidence_ref]
+    if foundation.separation_of_duties_evidence_ref is not None:
+        evidence_refs.append(foundation.separation_of_duties_evidence_ref)
     # Normalize source-qualified competency aliases into canonical D09 IDs,
     # then delegate evidence/proficiency evaluation to the existing, separate
     # human and AI-agent matching engines.

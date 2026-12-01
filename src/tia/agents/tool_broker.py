@@ -17,6 +17,7 @@ from .invocation_ledger import (
 )
 
 from .execution import AgentExecutionContext
+from .recovery import AgentEffectClass
 
 
 class ToolBrokerError(RuntimeError):
@@ -116,7 +117,7 @@ class SecretAwareToolAdapter(Protocol):
         ...
 
 
-class DestinationFencedToolAdapter(Protocol):
+class DestinationFencedToolAdapter(ToolAdapter, Protocol):
     """Adapter contract for governed effectful destinations.
 
     The adapter must atomically deduplicate the idempotency key, bind it to
@@ -135,7 +136,7 @@ class DestinationFencedToolAdapter(Protocol):
     ) -> ToolCallResult: ...
 
 
-class DestinationFencedSecretAwareToolAdapter(Protocol):
+class DestinationFencedSecretAwareToolAdapter(SecretAwareToolAdapter, Protocol):
     """Secret-aware form of the destination-fenced adapter contract."""
 
     supports_atomic_idempotency: bool
@@ -285,6 +286,19 @@ class ToolBroker:
         spec = self.registry.get(tool_id)
         if spec.capability not in context.authorized_capabilities:
             raise ToolAccessDenied("Task is not authorized for this tool capability")
+        policy = context.task.execution_policy
+        if policy is not None:
+            allowed_effects = {
+                AgentEffectClass.READ_ONLY: frozenset({ToolEffect.READ_ONLY}),
+                AgentEffectClass.IDEMPOTENT_WRITE: frozenset({
+                    ToolEffect.READ_ONLY, ToolEffect.INTERNAL_WRITE,
+                }),
+                AgentEffectClass.EXTERNAL_NON_IDEMPOTENT: frozenset(ToolEffect),
+            }
+            if spec.effect not in allowed_effects[AgentEffectClass(policy.effect_class)]:
+                raise ToolAccessDenied(
+                    "Tool effect exceeds the immutable task execution-policy effect class"
+                )
         if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
             raise ToolBrokerError("A bounded idempotency key is required")
         try:

@@ -8,6 +8,7 @@ from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from tia.agents.model_usage_governance import ModelUsagePolicy, SQLiteModelUsageGuard
 from tia.agents.model_usage_audit import (
+    ModelUsageActorIdentityError,
     ModelUsageAuditRelayError,
     SQLiteModelUsageAuditOutboxRelay,
 )
@@ -111,6 +112,22 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.assertTrue(all("worker_id=EMP-PRIMARY" in event.reason for event in events))
         self.assertTrue(all("worker_attempt_id=task-attempt-1" in event.reason for event in events))
         self.assertEqual(resolver.worker_ids, ["EMP-PRIMARY"])
+
+    def test_relay_rejects_actor_resolver_mismatch_for_worker_bound_event(self):
+        item = self.reserve(worker_id="EMP-PRIMARY", worker_attempt_id="task-attempt-1")
+
+        class MismatchedResolver:
+            def resolve_actor_id(self, *, actor_role_id, scope, worker_id=None):
+                return "EMP-OTHER"
+
+        repository = InMemoryRegistryRepository()
+        relay = SQLiteModelUsageAuditOutboxRelay(self.db, repository, MismatchedResolver())
+        with self.assertRaises(ModelUsageActorIdentityError):
+            relay.relay_pending()
+        self.assertEqual(len(relay.pending()), 1)
+        self.assertEqual(repository.list_audit_events(
+            correlation_id="corr-A", resource_type="tia_model_usage", resource_id=item.reservation_id,
+        ), ())
 
     def test_outbox_insert_failure_rolls_back_reservation_and_lifecycle_event(self):
         self.db.execute("""

@@ -15,6 +15,10 @@ from group_operating_systems.strategy.company_factory_workforce_preparation impo
     FoundationD09WorkforcePlanningAuthorizer,
 )
 from group_operating_systems.workforce.agent_repository import SQLiteAgentCapabilityRepository
+from group_operating_systems.workforce.agent_models import (
+    AgentCapabilityEvidence, AgentCapabilityProfile, AgentCapabilityStatus,
+    AgentCompetencyEvidence, AgentEvidenceStatus,
+)
 from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.workforce.competency_taxonomy import (
     CompetencyDefinition, CompetencyTaxonomy, TaxonomyStatus,
@@ -253,6 +257,120 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
             version=1, updated_at=NOW,
         )
         self.human_profiles.create(profile)
+
+    def test_full_company_factory_to_d09_ai_agent_fit_keeps_principal_and_evaluation_evidence_separate(self):
+        self.app.create_employee(
+            "EMP-AGENT-CANDIDATE", "D09 AI Agent Candidate",
+            workforce_type="virtual_agent",
+        )
+        self.app.create_identity(
+            "IDENTITY-AGENT-CANDIDATE", "EMP-AGENT-CANDIDATE",
+            principal_type="virtual_agent", status="active",
+        )
+        self.app.create_assignment(
+            "ASSIGN-AGENT-BUSINESS-LEAD", "EMP-AGENT-CANDIDATE",
+            "ROLE-BUSINESS-LEAD-CANDIDATE",
+            Scope("G-1", company_id="CO-1", business_id="BUS-1"),
+            status=AssignmentStatus.ASSIGNED,
+        )
+        self.app.evidence.register(
+            evidence_id="EV-D09-AGENT-IDENTITY",
+            resource_type="employee", resource_id="EMP-AGENT-CANDIDATE",
+            filename="agent-identity-assignment-review.pdf",
+            declared_media_type="application/pdf",
+            content=b"verified AI-agent principal and exact Company assignment",
+            uploaded_by="EMP-AGENT-CANDIDATE",
+        )
+        self.app.evidence.verify_integrity("EV-D09-AGENT-IDENTITY")
+        self.app.evidence.register(
+            evidence_id="EV-D09-AGENT-SOD",
+            resource_type="employee", resource_id="EMP-AGENT-CANDIDATE",
+            filename="agent-sod-assessment.json",
+            declared_media_type=SOD_EVIDENCE_MEDIA_TYPE,
+            content=b'{"assessment":"no configured incompatible active roles"}',
+            uploaded_by="EMP-AGENT-CANDIDATE",
+        )
+        self.app.evidence.verify_integrity("EV-D09-AGENT-SOD")
+
+        agent_profile = AgentCapabilityProfile(
+            employee_id="EMP-AGENT-CANDIDATE",
+            principal_ref="principal:IDENTITY-AGENT-CANDIDATE",
+            scope=Scope("G-1"),
+            status=AgentCapabilityStatus.ACTIVE,
+            capability_evidence=(AgentCapabilityEvidence(
+                capability_id="commercial_qualification",
+                evaluation_suite_ref="suite:commercial-qualification@1",
+                evaluation_run_ref="run:commercial-qualification:agent-1",
+                evidence_refs=("evidence://agent/commercial-qualification",),
+                status=AgentEvidenceStatus.VERIFIED,
+                evaluated_at="2026-11-30T10:00:00+00:00",
+                expires_at="2027-06-01T00:00:00+00:00",
+            ),),
+            tool_evidence=(),
+            competencies=(AgentCompetencyEvidence(
+                competency_id="business_operations",
+                proficiency=ProficiencyLevel.ADVANCED,
+                evaluation_suite_ref="suite:business-operations@1",
+                evaluation_run_ref="run:business-operations:agent-1",
+                evidence_refs=("evidence://agent/business-operations",),
+                status=AgentEvidenceStatus.VERIFIED,
+                evaluated_at="2026-11-30T10:00:00+00:00",
+                expires_at="2027-06-01T00:00:00+00:00",
+            ),),
+            supported_locales=("en",),
+            max_concurrent_tasks=3,
+            last_evaluated_at="2026-11-30T10:00:00+00:00",
+            updated_at=NOW,
+            version=1,
+        )
+        self.agent_profiles.create(agent_profile)
+        before = (
+            len(self.foundation_repo.employees),
+            len(self.foundation_repo.assignments),
+            len(self.foundation_repo.identities),
+            len(self.foundation_repo.role_permissions),
+            self.agent_profiles.active_task_count(
+                "EMP-AGENT-CANDIDATE", Scope("G-1"),
+            ),
+        )
+        result = self.assessment_service.assess(
+            assessment_id="FIT-CF-D09-AGENT-E2E",
+            preparation_id="CWFP-D09-E2E",
+            role_title="Business Lead",
+            employee_id="EMP-AGENT-CANDIDATE",
+            candidate_kind=CandidateKind.AI_AGENT,
+            taxonomy_id="D09-COMPETENCIES",
+            foundation_evidence_ref="evidence://EV-D09-AGENT-IDENTITY",
+            actor_id="EMP-006",
+            created_at=NOW,
+        )
+        self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY, result.reason_codes)
+        self.assertEqual(result.candidate_kind, CandidateKind.AI_AGENT)
+        self.assertEqual(result.principal_ref, "principal:IDENTITY-AGENT-CANDIDATE")
+        self.assertEqual(result.profile_version, 1)
+        self.assertIn("evidence://EV-D09-AGENT-SOD", result.evidence_refs)
+        self.assertIn(
+            "foundation-sod-policy://SOD-D09-E2E@1.0",
+            result.evidence_refs,
+        )
+        self.assertIn(
+            "evidence://agent/business-operations",
+            result.evidence_refs,
+        )
+        self.assertEqual(
+            self.assessments.get("FIT-CF-D09-AGENT-E2E"),
+            result,
+        )
+        after = (
+            len(self.foundation_repo.employees),
+            len(self.foundation_repo.assignments),
+            len(self.foundation_repo.identities),
+            len(self.foundation_repo.role_permissions),
+            self.agent_profiles.active_task_count(
+                "EMP-AGENT-CANDIDATE", Scope("G-1"),
+            ),
+        )
+        self.assertEqual(before, after)
 
     def test_full_company_factory_to_d09_fit_assessment_persists_exact_source_and_policy_chain(self):
         before = (

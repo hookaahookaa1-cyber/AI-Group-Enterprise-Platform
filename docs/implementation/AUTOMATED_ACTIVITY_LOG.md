@@ -805,3 +805,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5594726766:ee485e6e0fc4921e038735943a695289caa67f76 -->
+
+## 2026-12-01T21:19:05.352Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46747382461
+- Head SHA: ee485e6e0fc4921e038735943a695289caa67f76
+- Branch: feat/sqlite-task-handoff-schema-migration
+- Event: pull_request
+
+<!-- activity-event:workflow_run:46747382461:1:failure -->

@@ -26,8 +26,10 @@ class Executor:
     def __init__(self, *, fail=False):
         self.fail = fail
         self.calls = 0
+        self.context = None
 
     async def run(self, context):
+        self.context = context
         self.calls += 1
         if self.fail:
             raise TimeoutError("sensitive provider details")
@@ -69,6 +71,17 @@ class TIAAgentTaskWorkerTests(unittest.TestCase):
         self.assertEqual((result.claimed, result.succeeded, result.retried), (1, 1, 0))
         self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.SUCCEEDED)
         self.assertEqual((authorizer.calls, executor.calls), (1, 1))
+
+    def test_worker_propagates_fencing_generation_into_execution_context(self):
+        executor = Executor()
+        worker = TIAAgentTaskWorker(self.store, authorizer=Authorizer(), executor=executor)
+        result = asyncio.run(worker.run_once(now=self.now))
+        self.assertEqual(result.succeeded, 1)
+        self.assertEqual(executor.context.fencing_generation, 1)
+        self.assertIs(executor.context.lease_validator, self.store)
+        self.assertFalse(self.store.is_lease_current(
+            self.task.task_id, executor.context.fencing_generation,
+        ))
 
     def test_authorization_denial_dead_letters_without_running_executor(self):
         authorizer, executor = Authorizer(denied=True), Executor()

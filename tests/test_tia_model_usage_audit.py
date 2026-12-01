@@ -14,10 +14,14 @@ from tia.agents.model_usage_audit import (
 
 
 class ActorResolver:
-    def resolve_actor_id(self, *, actor_role_id, scope):
+    def __init__(self):
+        self.worker_ids = []
+
+    def resolve_actor_id(self, *, actor_role_id, scope, worker_id=None):
+        self.worker_ids.append(worker_id)
         if scope.business_id != "BUSINESS-A" or actor_role_id != "researcher":
             raise ValueError("scope/role mismatch")
-        return "workload-actor-1"
+        return worker_id or "workload-actor-1"
 
 
 class AppendThenRaiseRepository(InMemoryRegistryRepository):
@@ -52,7 +56,7 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
-    def reserve(self):
+    def reserve(self, *, worker_id=None, worker_attempt_id=None):
         return self.guard.reserve(
             policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
             business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
@@ -60,6 +64,7 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
             idempotency_key="attempt-A", reservation_id="reservation-A",
             occurred_at=self.now, actor_role_id="researcher",
             target_id="target-local", contract_version="contract-v1",
+            worker_id=worker_id, worker_attempt_id=worker_attempt_id,
         )
 
     def test_reservation_and_payload_free_outbox_are_committed_together(self):
@@ -85,6 +90,27 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
                 "SELECT event_type FROM tia_model_usage_events ORDER BY rowid"
             ).fetchall(),
         )
+
+    def test_worker_identity_is_persisted_and_used_for_foundation_actor_resolution(self):
+        item = self.reserve(worker_id="EMP-PRIMARY", worker_attempt_id="task-attempt-1")
+        self.assertEqual(item.worker_id, "EMP-PRIMARY")
+        self.assertEqual(item.worker_attempt_id, "task-attempt-1")
+        row = self.db.execute(
+            "SELECT worker_id,worker_attempt_id FROM tia_model_usage_audit_outbox WHERE reservation_id=?",
+            (item.reservation_id,),
+        ).fetchone()
+        self.assertEqual(tuple(row), ("EMP-PRIMARY", "task-attempt-1"))
+        repository, resolver = InMemoryRegistryRepository(), ActorResolver()
+        relay = SQLiteModelUsageAuditOutboxRelay(self.db, repository, resolver)
+        relay.relay_pending()
+        events = repository.list_audit_events(
+            correlation_id="corr-A", resource_type="tia_model_usage", resource_id=item.reservation_id,
+        )
+        self.assertTrue(events)
+        self.assertTrue(all(event.actor_id == "EMP-PRIMARY" for event in events))
+        self.assertTrue(all("worker_id=EMP-PRIMARY" in event.reason for event in events))
+        self.assertTrue(all("worker_attempt_id=task-attempt-1" in event.reason for event in events))
+        self.assertEqual(resolver.worker_ids, ["EMP-PRIMARY"])
 
     def test_outbox_insert_failure_rolls_back_reservation_and_lifecycle_event(self):
         self.db.execute("""
@@ -139,7 +165,7 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.assertEqual(actor_id, "workload-actor-1")
 
         class RotatedActorResolver:
-            def resolve_actor_id(self, *, actor_role_id, scope):
+            def resolve_actor_id(self, *, actor_role_id, scope, worker_id=None):
                 raise AssertionError("persisted actor identity must be reused on replay")
 
         relay.actor_resolver = RotatedActorResolver()
@@ -289,7 +315,7 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.reserve()
 
         class DenyingResolver:
-            def resolve_actor_id(self, *, actor_role_id, scope):
+            def resolve_actor_id(self, *, actor_role_id, scope, worker_id=None):
                 return ""
 
         relay = SQLiteModelUsageAuditOutboxRelay(

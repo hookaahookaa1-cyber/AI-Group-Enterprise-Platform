@@ -415,17 +415,14 @@ class InMemoryWorkloadCredentialReplayStore:
 
 
 class SQLiteWorkloadCredentialReplayStore:
-    """SQLite reference replay guard with an adapter-owned commit boundary.
+    """SQLite reference replay guard with an adapter-owned consume boundary.
 
-    The supplied connection must be idle at construction and before every
-    consume call. Do not share it with an active caller-owned transaction.
+    Schema initialization participates in any caller-owned transaction and
+    never commits or rolls it back. Each consume call requires an idle
+    connection so its replay marker can be committed independently.
     """
 
     def __init__(self, connection: sqlite3.Connection) -> None:
-        if connection.in_transaction:
-            raise RuntimeError(
-                "Workload replay store initialization requires an idle connection"
-            )
         self.connection = connection
         self.connection.execute(
             """CREATE TABLE IF NOT EXISTS workload_credential_replays (

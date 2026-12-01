@@ -373,9 +373,9 @@ def _identity_session_schema_migrations():
                    AND SUM(name='expires_at' AND type='INTEGER' AND "notnull"=1 AND pk=0)=1
                    AND SUM(name='revoked_at' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
                    AND SUM(name='revocation_reason' AND type='TEXT' AND "notnull"=1
-                           AND dflt_value="''" AND pk=0)=1
+                           AND dflt_value=quote('') AND pk=0)=1
                    AND SUM(name='csrf_token_digest' AND type='TEXT' AND "notnull"=1
-                           AND dflt_value="''" AND pk=0)=1
+                           AND dflt_value=quote('') AND pk=0)=1
                 FROM pragma_table_info('identity_sessions')
                 """,
                 """

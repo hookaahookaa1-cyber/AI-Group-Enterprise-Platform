@@ -2508,3 +2508,14 @@
 - `3a5daa2760f5` Merge pull request #634 from hookaahookaa1-cyber/feat/d09-competency-taxonomy-schema-migration
 
 <!-- activity-event:push:3a5daa2760f53f6240bc77c887a37b8a18bc403a -->
+
+## 2026-12-01T22:43:46.816Z — PR #634 closed: feat(workforce): migrate D09 competency taxonomy schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8a593a5710e885c88a884af03e84f157a5886bff
+- Base: main
+- Merged: true
+- Merge commit: 3a5daa2760f53f6240bc77c887a37b8a18bc403a
+
+<!-- activity-event:pull_request:closed:5595939100:8a593a5710e885c88a884af03e84f157a5886bff -->

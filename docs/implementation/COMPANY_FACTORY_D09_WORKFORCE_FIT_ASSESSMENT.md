@@ -109,3 +109,10 @@ The D09 immutable fit snapshot now includes the exact `foundation-sod-policy://<
 The D09 Foundation candidate adapter can use this read-only verifier for its employee identity/assignment evidence. The SoD evaluator uses the same verifier for the employee SoD evidence and policy approval evidence. The transactional Company Factory D09 service now rejects a concrete Foundation candidate adapter unless the candidate adapter, SoD evaluator and FoundationApplication share the exact same read-only verifier instance. If no Foundation evidence content store is configured, production candidate-verification composition fails closed.
 
 Acceptance coverage now includes read-only integrity success/tampering with no metadata or audit mutation, verifier identity mismatch, and the D09 service composition guard. These checks are included in the D01-D09 acceptance runner.
+
+
+## Live SQLite Foundation SoD integration scenario
+
+A new integration test composes the real `SQLiteRegistryRepository`, `FoundationApplication`, scoped evidence registry/content store, Owner-reserved permission and authority rule, existing Foundation approval workflow, versioned SoD policy repository, live read-only evidence verifier, canonical SoD evaluator and D09 candidate-verification adapter. It creates an exact Group-scoped policy approval request, submits it through independent review and Owner final approval, registers and verifies the exact policy payload digest, persists/approves the policy version, and then evaluates a candidate with an active incompatible role assignment.
+
+The integration assertion verifies the candidate's exact identity and assignment, negative SoD result, separate employee SoD evidence reference and exact policy version reference. It also snapshots assignments, evidence metadata and audit events before evaluation and confirms that the candidate assessment itself performs no mutations. This is a real SQLite Foundation integration test; it does not yet exercise the complete Company Factory preparation/readiness/profile chain end to end.

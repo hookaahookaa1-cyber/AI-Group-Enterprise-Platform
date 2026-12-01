@@ -120,6 +120,7 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(self.store.get(task.task_id).selected_worker_id, "EMP-PRIMARY")
 
     def test_unmanaged_tasks_are_not_claimed_by_worker_identity_processes(self):
+        self.store.enqueue(self.task, now=self.now)
         self.assertEqual(self.store.claim(now=self.now, worker_id="EMP-PRIMARY"), ())
         self.assertEqual(len(self.store.claim(now=self.now)), 1)
 

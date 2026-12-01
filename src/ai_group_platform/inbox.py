@@ -26,7 +26,12 @@ class SQLiteConsumerInbox:
     def __init__(self, connection: sqlite3.Connection, *,
                  unit_of_work_factory: ConsumerUnitOfWorkFactoryPort | None = None):
         self.db = connection
-        self.unit_of_work_factory = unit_of_work_factory or SQLiteConsumerUnitOfWorkFactory(connection)
+        factory = unit_of_work_factory or SQLiteConsumerUnitOfWorkFactory(connection)
+        if getattr(factory, "connection", None) is not connection:
+            raise ValueError(
+                "SQLite consumer inbox and unit-of-work factory must use the exact same connection"
+            )
+        self.unit_of_work_factory = factory
         self.db.execute(
             "CREATE TABLE IF NOT EXISTS platform_consumer_inbox("
             "consumer_name TEXT NOT NULL,event_id TEXT NOT NULL,business_id TEXT NOT NULL,"

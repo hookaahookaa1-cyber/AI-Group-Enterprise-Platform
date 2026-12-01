@@ -60,6 +60,19 @@ class ConsumerInboxTests(unittest.TestCase):
             self.inbox.process_once("scoring", self.event, self.handler)
         self.db.rollback()
 
+    def test_sqlite_inbox_rejects_uow_factory_bound_to_another_connection(self):
+        other = sqlite3.connect(":memory:")
+        try:
+            factory = SQLiteConsumerUnitOfWorkFactory(other)
+            with self.assertRaisesRegex(ValueError, "inbox and unit-of-work factory"):
+                SQLiteConsumerInbox(self.db, unit_of_work_factory=factory)
+        finally:
+            other.close()
+
+    def test_sqlite_inbox_rejects_factory_without_connection_identity(self):
+        with self.assertRaisesRegex(ValueError, "inbox and unit-of-work factory"):
+            SQLiteConsumerInbox(self.db, unit_of_work_factory=object())
+
     def test_sqlite_uow_rejects_repository_bound_to_another_connection(self):
         other = sqlite3.connect(":memory:")
         try:

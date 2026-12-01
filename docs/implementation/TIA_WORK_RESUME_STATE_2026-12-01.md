@@ -1013,3 +1013,23 @@ Review `reporting_relationships` independently:
 5. Keep it separate from assignment scope triggers and principal identity/authentication.
 
 Last updated: 2026-12-02 after PR #644 merge.
+
+
+
+## Foundation reporting relationship schema migration — PR #645 merged (2026-12-02)
+
+- PR [#645](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/645) merged at `5190f700dba615cb6e45564773b8d9690172eb05`; reviewed head `0f8e445f0f5914a24e1009a669682eed5e45a977`.
+- Added checksummed component `group_foundation.reporting_relationships` v1.
+- Preserves exact six-column order, nullable TEXT PK metadata, INTEGER active field and no-default semantics.
+- Verifies exact PK and manager/report/type unique index, three FKs, exact self-report CHECK, no triggers, row types and employee/group references.
+- Matching legacy rows are adopted without rewriting; drift, missing uniqueness, wrong FK, self-report or orphan references fail closed.
+- Unique key deliberately excludes group_id. relationship_type remains free text. Existing `bool(active)` hydration behavior is preserved; any non-zero integer remains True. No 0/1 constraint added.
+- No employee group-membership rule, reporting authorization, active lifecycle or status policy added. Record+audit Unit-of-Work and central seed atomicity unchanged.
+- Exact reviewed-head acceptance: Foundation reporting-relationship focused **163 tests passed**; Final Enterprise Batch **927 tests, 0 failures, 0 errors, 0 skipped** (run [46771567782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46771567782)); Project Activity Ledger passed (run [46771567793](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46771567793)).
+- No production reporting or authorization policy introduced. SQLite remains reference-only.
+
+### Next execution step — Access-control persistence inventory
+
+Review permission catalog, role permission grants, business permission grants and scoped permission grants. Map exact columns/indexes/FKs/checks/triggers, reserved permission semantics, Owner approval evidence, scope matching, grant active/revocation behavior, AccessController/ScopedAccessController consumers, audit and Unit-of-Work boundaries. Do not implement a migration until each grant family and its scope semantics are separately understood.
+
+Last updated: 2026-12-02 after PR #645 merge.

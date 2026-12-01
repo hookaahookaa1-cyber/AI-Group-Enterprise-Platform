@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #600 at `c984d774a89877124417ff42d4e6ffcd796c35c8`; current `main` was verified identical to this merge commit.
+- Last verified implementation merge: PR #601 at `550786030f7d6a8ea74a469df71e9843b7eb06ff`; current `main` was verified identical to this merge commit.
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -444,3 +444,18 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 ## Next execution step
 
 Extend the local adapter conformance suite with adversarial crash/reopen and multi-connection race cases, then add an explicit runtime composition test proving the adapter remains opt-in and cannot be reached from read-only task policies. Do not enable it in a live runtime or claim production durability. Preserve ToolInvocationLedger as the sole invocation/effect record.
+
+
+## PR #601 — Discovery Candidate crash/recovery and READ_ONLY policy conformance (2026-12-01)
+
+- PR [#601](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/601) merged at `550786030f7d6a8ea74a469df71e9843b7eb06ff`.
+- Added a crash-window conformance test: a destination candidate commit is performed while the ToolInvocationLedger row remains `started`, simulating process loss before broker completion. A persisted SQLite snapshot is reopened; the candidate remains present and a repeated ledger claim raises `ToolReconciliationRequired`. This proves durable ambiguity/no-blind-replay in the SQLite reference implementation, not exactly-once execution.
+- Added a broker policy test proving an `AgentEffectClass.READ_ONLY` task is denied access to the `INTERNAL_WRITE` Discovery Candidate tool before candidate persistence.
+- Updated `.github/workflows/tia-discovery-provider-tests.yml` so the new adapter test module is both a trigger path and part of the focused test command.
+- Final-head focused Discovery/Website workflow [46705779742](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46705779742) passed 38 tests. Final-head Enterprise Batch [46705780020](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46705780020) passed 842 tests with zero failures/errors/skips.
+- The focused workflow initially exposed fixture defects (missing mandatory annual quantity, incomplete Group/Company/Business scope, and undeclared role task contracts); these were corrected before the final passing head. No implementation behavior was weakened to make tests pass.
+- Runtime composition remains unchanged: adapter use is still opt-in through explicit ToolBroker adapter injection; no automatic runtime registration, network access, provider credentials, paid service, production deployment or external outreach was added. Alternate-worker failover remains disabled.
+
+## Next execution step
+
+Add a genuine two-connection, file-backed SQLite concurrency test for the destination natural-key duplicate race, with independent task/invocation contexts sharing the same Business/request candidate identity. Keep it strictly local, assert one persisted candidate, and preserve the existing ambiguity/reconciliation rule. Then review whether the candidate natural-key uniqueness contract should include Group and Company as well as Business/request/name/country; do not change the key without checking the governing data-isolation decision and existing migration compatibility.

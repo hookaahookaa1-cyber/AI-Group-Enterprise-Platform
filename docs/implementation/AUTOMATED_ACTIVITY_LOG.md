@@ -179,3 +179,11 @@
 - `b349efe4873f` feat(tasks): adopt versioned schema baseline for task records
 
 <!-- activity-event:push:b349efe4873fa6d841a2f771c313144b5cbc6c32 -->
+
+## 2026-12-01T20:40:15.716Z — Push to refs/heads/feat/group-task-versioned-schema-adoption: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f54c47e0efc1` test(tasks): verify versioned schema adoption and drift handling
+
+<!-- activity-event:push:f54c47e0efc16e054a201cab48ad94c66fff1795 -->

@@ -17,7 +17,7 @@ from types import MappingProxyType
 from typing import Callable, Mapping, Sequence
 from weakref import WeakKeyDictionary
 
-from .execution import AgentExecutionContext, AgentExecutor
+from .execution import AgentExecutionContext, AgentExecutionDeferred, AgentExecutor
 from .model_invocation_ledger import ModelInvocationLedger
 from .model_routing import ConfiguredModelRouter, DataClassification, ModelSelection, ModelTarget, ModelTier
 from .model_runtime import (
@@ -522,8 +522,8 @@ class RoutedLLMRoleExecutor(AgentExecutor):
 
     async def run(self, context: AgentExecutionContext):
         if context.task.execution_policy is not None:
-            raise ModelUsageControlError(
-                "policy-bound model invocation is disabled until worker identity is recorded in the model-usage audit outbox"
+            raise AgentExecutionDeferred(
+                "policy-bound model invocation is deferred until worker identity is recorded in the model-usage audit outbox"
             )
         prompt = self.prompts.get(context.role.role_id)
         try:

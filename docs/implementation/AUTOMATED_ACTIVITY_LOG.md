@@ -1998,3 +1998,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-ledger-schema-migration:d36c658e9ec807ab963608b5561fdf386685ed3f -->
+
+## 2026-12-01T21:57:48.261Z — Push to refs/heads/feat/sqlite-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1c52b0850d08` feat(platform): add transactional read-only migration preflight
+
+<!-- activity-event:push:1c52b0850d08ff5a44fad41b2a038ba14393fed6 -->

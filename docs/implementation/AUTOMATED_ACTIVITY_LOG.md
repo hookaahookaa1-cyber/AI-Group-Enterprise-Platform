@@ -3787,3 +3787,15 @@
 - Merge commit: c0d75273f9bfa59186d7fa933d62bdfbcf175399
 
 <!-- activity-event:pull_request:edited:5596616142:4c92b3570c351fd97ccf5dfe93afb1ffa92535af -->
+
+## 2026-12-01T23:34:03.994Z — Push to refs/heads/main: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b9e9bea04ac9` feat(foundation): port assignment integrity migration onto current main
+- `2a55ba7a6070` feat(foundation): port assignment integrity migration onto current main
+- `4e18afda649e` feat(foundation): add assignment integrity schema component
+- `4c92b3570c35` test(foundation): add assignment integrity migration tests
+- `3472922a2d68` feat(foundation): migrate assignment integrity schema (#644)
+
+<!-- activity-event:push:3472922a2d6859a107b03732ceba291e3f640880 -->

@@ -244,7 +244,7 @@ This standard is ready for implementation when the canonical task envelope, depa
 
 Every task definition must distinguish:
 - **Required competencies:** the professional skills needed to perform the work.
-- **Minimum proficiency:** the minimum evidence-backed proficiency level for each required competency (novice, basic, intermediate, advanced or expert). Approved tasks must define a threshold for every required competency; no implicit default is permitted.
+- **Minimum proficiency:** the minimum evidence-backed level from 1–5 for each required competency (novice, basic, intermediate, advanced or expert). Level 0 (NOT_ASSESSED) means no evidence and is never a valid task threshold. Approved tasks must define a threshold for every required competency; no implicit default is permitted. The six-point rubric and level definitions are Owner-approved in D09 HR/Talent Management §5 (2026-12-01).
 - **Required qualifications:** exact qualification references where the work is regulated or requires a credential.
 - **Required experience:** minimum verified months in relevant domains where material.
 - **Estimated effort:** positive estimated hours used by capacity planning and reservations. Approved tasks cannot omit this estimate.

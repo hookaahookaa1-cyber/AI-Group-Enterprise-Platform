@@ -61,6 +61,7 @@ class SchemaMigration:
     verification_queries: tuple[str, ...] = ()
     conditional_statements: tuple[tuple[str, str], ...] = ()
     precondition_queries: tuple[str, ...] = ()
+    preflight_name: str | None = None
 
     def __post_init__(self) -> None:
         if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
@@ -68,6 +69,10 @@ class SchemaMigration:
         if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError("migration name is required")
         object.__setattr__(self, "name", self.name.strip())
+        if self.preflight_name is not None:
+            if not isinstance(self.preflight_name, str) or not self.preflight_name.strip():
+                raise ValueError("preflight_name must be a non-empty string when supplied")
+            object.__setattr__(self, "preflight_name", self.preflight_name.strip())
         if not isinstance(self.statements, tuple) or not self.statements:
             raise ValueError("migration statements must be a non-empty tuple")
         if any(not isinstance(statement, str) or not statement.strip() for statement in self.statements):
@@ -116,15 +121,20 @@ class SchemaMigration:
 
     @property
     def checksum(self) -> str:
+        payload_data = {
+            "version": self.version,
+            "name": self.name,
+            "statements": self.statements,
+            "verification_queries": self.verification_queries,
+            "conditional_statements": self.conditional_statements,
+            "precondition_queries": self.precondition_queries,
+        }
+        # Preserve checksums for historical plans that predate the optional
+        # domain-preflight contract.
+        if self.preflight_name is not None:
+            payload_data["preflight_name"] = self.preflight_name
         payload = json.dumps(
-            {
-                "version": self.version,
-                "name": self.name,
-                "statements": self.statements,
-                "verification_queries": self.verification_queries,
-                "conditional_statements": self.conditional_statements,
-                "precondition_queries": self.precondition_queries,
-            },
+            payload_data,
             ensure_ascii=False,
             sort_keys=True,
             separators=(",", ":"),
@@ -236,6 +246,11 @@ class SQLiteSchemaMigrationRunner:
             raise TypeError("preflight must be a read-only callable accepting the SQLite connection")
         component = component.strip()
         plan = self._validate_plan(migrations)
+        requires_preflight = any(item.preflight_name is not None for item in plan)
+        if requires_preflight and preflight is None:
+            raise SchemaMigrationPreconditionError("migration plan requires its declared read-only preflight")
+        if preflight is not None and not requires_preflight:
+            raise ValueError("preflight callback requires a declared preflight_name in the migration plan")
         table = self._connection.execute(
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
             (self._HISTORY_TABLE,),
@@ -296,6 +311,11 @@ class SQLiteSchemaMigrationRunner:
             raise TypeError("preflight must be a read-only callable accepting the SQLite connection")
         component = component.strip()
         plan = self._validate_plan(migrations)
+        requires_preflight = any(item.preflight_name is not None for item in plan)
+        if requires_preflight and preflight is None:
+            raise SchemaMigrationPreconditionError("migration plan requires its declared read-only preflight")
+        if preflight is not None and not requires_preflight:
+            raise ValueError("preflight callback requires a declared preflight_name in the migration plan")
         applied_at = self._timestamp(now)
         if self._connection.in_transaction:
             raise SchemaMigrationTransactionError(

@@ -2952,3 +2952,11 @@
 - `5e4f9437ea1f` feat(foundation): version identity session schema
 
 <!-- activity-event:push:5e4f9437ea1f243033645101b1045544ac0915cd -->
+
+## 2026-12-01T23:04:02.867Z — Push to refs/heads/feat/foundation-identity-session-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ebf8f7e5da2` feat(foundation): prepare session schema before unit of work
+
+<!-- activity-event:push:9ebf8f7e5da26c3a3d434a9cd20f394978d599a3 -->

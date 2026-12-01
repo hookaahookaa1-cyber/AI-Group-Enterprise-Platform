@@ -42,7 +42,7 @@ _EXECUTION_CONTRACT_SCHEMA_MIGRATIONS = (
                AND SUM(name='task_id' AND type='TEXT' AND "notnull"=0 AND pk=1)=1
                AND SUM(name='schema_version' AND type='INTEGER' AND "notnull"=1 AND pk=0)=1
                AND SUM(name='contract_json' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
-               AND SUM(name='idempotency_key' AND type='TEXT' AND "notnull"=0 AND pk=0) IN (0,1)
+               AND COALESCE(SUM(name='idempotency_key' AND type='TEXT' AND "notnull"=0 AND pk=0),0) IN (0,1)
             FROM pragma_table_info('group_task_execution_contracts')
             """,
         ),
@@ -134,14 +134,15 @@ _EXECUTION_CONTRACT_SCHEMA_MIGRATIONS = (
             """
             SELECT COUNT(*)=0
             FROM group_task_execution_contracts
-            WHERE json_valid(contract_json)=0
-               OR (
-                    json_type(contract_json, '$.idempotency_key')='text'
-                    AND (
-                        idempotency_key IS NULL
-                        OR idempotency_key != json_extract(contract_json, '$.idempotency_key')
-                    )
-               )
+            WHERE CASE
+                WHEN json_valid(contract_json)=0 THEN 1
+                WHEN json_type(contract_json, '$.idempotency_key')='text'
+                     AND (
+                         idempotency_key IS NULL
+                         OR idempotency_key != json_extract(contract_json, '$.idempotency_key')
+                     ) THEN 1
+                ELSE 0
+            END=1
             """,
         ),
     ),

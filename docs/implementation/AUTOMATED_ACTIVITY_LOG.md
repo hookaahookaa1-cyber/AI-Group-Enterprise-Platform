@@ -2172,3 +2172,20 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46755359735:1:success -->
+
+## 2026-12-01T22:32:40.668Z — Push to refs/heads/main: 10 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1c52b0850d08` feat(platform): add transactional read-only migration preflight
+- `09da040b646b` feat(platform): checksum required domain preflight contracts
+- `f11468204aaa` test(platform): cover transactional domain preflight runner
+- `c93e21a28bec` docs(platform): specify domain preflight migration contract
+- `9c0db2e2e397` ci(platform): include migration preflight contract tests
+- `82135c9a9f81` fix(platform): expose preflight argument on migration apply
+- `8969fe28c510` test(platform): allow preflight before fresh schema creation
+- `05e90d3fec92` fix(platform): keep SQLite preflight out of provider-neutral port
+- `10cc3fffdcfd` test(platform): require domain preflight for read-only verify
+- `4ea926e0fc84` Merge pull request #631 from hookaahookaa1-cyber/feat/sqlite-ledger-schema-migration
+
+<!-- activity-event:push:4ea926e0fc848e5b9bfc07d9d7d5d15de4bde457 -->

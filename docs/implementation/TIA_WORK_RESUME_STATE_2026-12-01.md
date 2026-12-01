@@ -720,3 +720,15 @@ Task records (#618), execution contracts (#619), outputs (#620), review workflow
 ### Next execution step
 
 Inventory the remaining Group Operating Systems persistence adapters outside tasks (meetings, performance, reports, knowledge, finance, mobile, workforce and related packages). Map each repository's schema, consumers and Unit-of-Work order, then select one bounded component based on dependency and risk. Do not migrate whole departments in one batch.
+## Group Meeting schema adoption merged — PR #623 (2026-12-01)
+
+- PR [#623](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/623) merged to main at 0874ba09a1fe5f1d4d1b0b306f6c425fd3e28d5a (reviewed head 5ec952205d65ca9963ff8ac3be4cfb23445656d5).
+- Focused Group Task/Meeting regression workflow [46748119241](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46748119241) passed on the exact reviewed head: 218 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46748118744](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46748118744) passed on the same head; D01-D09 acceptance succeeded.
+- SQLiteMeetingRepository now uses the shared checksummed v1 baseline, verifying the exact eight-column schema and meeting/scope/schedule/status/version alignment between relational columns and JSON.
+- Matching legacy meetings are adopted without rewriting. Mismatched schema, malformed or inconsistent JSON, and schema drift fail closed. Caller-owned transactions are read-only.
+- The cross-module integration test now composes the meeting repository before task Unit-of-Work writes; meeting lifecycle and transition history semantics remain unchanged. SQLite remains reference/development-only.
+
+### Next execution step — inspect Operational Reports repository
+
+Review SQLiteOperationalReportRepository, its builder/lifecycle consumers and the cross-module integration setup. Map report identity/scope, report type/period/status/version columns, JSON history/source references, schema/index requirements and constructor transaction order before implementing its own migration.

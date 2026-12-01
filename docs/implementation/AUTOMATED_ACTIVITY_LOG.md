@@ -3546,3 +3546,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/foundation-principal-identity-migration:7eb1f31f72dab50e1cd70235c080df0fa2859919 -->
+
+## 2026-12-01T23:25:47.512Z — Push to refs/heads/feat/foundation-principal-identity-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9087b3a0cdc3` feat(foundation): prepare principal identity schema before registry use
+
+<!-- activity-event:push:9087b3a0cdc38b818f953f67240dc8ed20ace165 -->

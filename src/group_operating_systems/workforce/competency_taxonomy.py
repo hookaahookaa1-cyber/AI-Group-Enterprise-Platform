@@ -7,6 +7,7 @@ silently promoted or synonym-mapped.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 
 
@@ -21,6 +22,20 @@ def _text(value: str, name: str, *, limit: int = 512) -> str:
     if not isinstance(value, str) or not value.strip() or len(value.strip()) > limit:
         raise ValueError(f"{name} must be non-empty text <= {limit} characters")
     return value.strip()
+
+
+def _approval_metadata(approved_by: str | None, approved_at: str | None, evidence_ref: str | None) -> None:
+    if not all((approved_by, approved_at, evidence_ref)):
+        raise ValueError("Approval requires approver, timestamp and evidence")
+    timestamp = _text(approved_at, "approved_at")
+    try:
+        parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("approved_at must be ISO-8601") from exc
+    if parsed.tzinfo is None:
+        raise ValueError("approved_at must include a timezone")
+    if not _text(evidence_ref, "approval_evidence_ref").startswith("evidence://"):
+        raise ValueError("approval_evidence_ref must use a registered evidence:// reference")
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,10 +70,8 @@ class CompetencyDefinition:
             value = getattr(self, field)
             if value is not None:
                 object.__setattr__(self, field, _text(value, field))
-        if self.status == TaxonomyStatus.APPROVED and not all(
-            (self.approved_by, self.approved_at, self.approval_evidence_ref)
-        ):
-            raise ValueError("Approved competency definitions require approver, timestamp and evidence")
+        if self.status == TaxonomyStatus.APPROVED:
+            _approval_metadata(self.approved_by, self.approved_at, self.approval_evidence_ref)
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,10 +98,8 @@ class CompetencyAlias:
             value = getattr(self, field)
             if value is not None:
                 object.__setattr__(self, field, _text(value, field))
-        if self.status == TaxonomyStatus.APPROVED and not all(
-            (self.approved_by, self.approved_at, self.approval_evidence_ref)
-        ):
-            raise ValueError("Approved competency aliases require approver, timestamp and evidence")
+        if self.status == TaxonomyStatus.APPROVED:
+            _approval_metadata(self.approved_by, self.approved_at, self.approval_evidence_ref)
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +135,9 @@ class CompetencyTaxonomy:
         alias_ids = [item.alias_id for item in self.aliases]
         if len(alias_ids) != len(set(alias_ids)):
             raise ValueError("alias IDs must be unique within a taxonomy version")
+        alias_keys = [(item.source_system, item.source_value) for item in self.aliases]
+        if len(alias_keys) != len(set(alias_keys)):
+            raise ValueError("each source-system alias value may map only once per taxonomy version")
         for item in self.aliases:
             if (item.taxonomy_id, item.taxonomy_version) != (self.taxonomy_id, self.version):
                 raise ValueError("alias taxonomy identity/version mismatch")
@@ -134,8 +148,7 @@ class CompetencyTaxonomy:
             if value is not None:
                 object.__setattr__(self, field, _text(value, field))
         if self.status == TaxonomyStatus.APPROVED:
-            if not all((self.approved_by, self.approved_at, self.approval_evidence_ref)):
-                raise ValueError("Approved taxonomy requires approver, timestamp and evidence")
+            _approval_metadata(self.approved_by, self.approved_at, self.approval_evidence_ref)
             if not self.definitions or any(item.status != TaxonomyStatus.APPROVED for item in self.definitions):
                 raise ValueError("Approved taxonomy requires all definitions to be approved")
             if any(item.status not in (TaxonomyStatus.APPROVED, TaxonomyStatus.RETIRED) for item in self.aliases):

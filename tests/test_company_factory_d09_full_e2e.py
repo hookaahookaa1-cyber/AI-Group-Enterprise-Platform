@@ -272,7 +272,7 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
             actor_id="EMP-006",
             created_at=NOW,
         )
-        self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY)
+        self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY, result.reason_codes)
         self.assertEqual(result.preparation_id, "CWFP-D09-E2E")
         self.assertEqual(result.role_title, "Business Lead")
         self.assertEqual(result.taxonomy_id, "D09-COMPETENCIES")

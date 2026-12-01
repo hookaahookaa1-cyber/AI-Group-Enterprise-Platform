@@ -21,6 +21,7 @@ from group_operating_systems.tasks import TaskRecord
 from group_operating_systems.tasks.sqlite_repository import (
     SQLiteTaskRepository,
     TaskConcurrencyConflict,
+    TaskScopeChangeRejected,
 )
 from tests.test_tia_trade_requests import sample_request
 from tia.requests.sqlite_repository import (
@@ -147,6 +148,58 @@ class RepositoryConcurrencyConformanceTests(unittest.TestCase):
                 Decimal("150") if winner == "writer-a" else Decimal("175"),
             ),
         )
+
+    def test_group_task_scope_and_creator_are_immutable(self):
+        scope = Scope("GRP-CAS", company_id="COMP-CAS", business_id="BUS-CAS")
+        task = TaskRecord(
+            task_id="TASK-SCOPE-001", scope=scope,
+            title="Immutable scope", created_by="EMP-OWNER",
+        )
+        connection = sqlite3.connect(":memory:")
+        try:
+            repository = SQLiteTaskRepository(connection)
+            repository.create(task)
+            connection.commit()
+            with self.assertRaises(TaskScopeChangeRejected):
+                repository.save(
+                    replace(
+                        task, version=2,
+                        scope=Scope("GRP-CAS", company_id="COMP-CAS", business_id="BUS-OTHER"),
+                    ),
+                    expected_version=1,
+                )
+            with self.assertRaises(TaskScopeChangeRejected):
+                repository.save(
+                    replace(task, version=2, created_by="EMP-OTHER"),
+                    expected_version=1,
+                )
+            self.assertEqual(repository.get(task.task_id), task)
+        finally:
+            connection.close()
+
+    def test_tia_request_scope_and_creator_are_immutable(self):
+        request = sample_request(request_id="REQ-SCOPE-001")
+        connection = sqlite3.connect(":memory:")
+        try:
+            repository = SQLiteTradeRequestRepository(connection)
+            repository.create(request)
+            connection.commit()
+            with self.assertRaises(ValueError):
+                repository.save(
+                    replace(
+                        request, version=2,
+                        scope=Scope("GRP-001", business_id="BUS-OTHER"),
+                    ),
+                    expected_version=1,
+                )
+            with self.assertRaises(ValueError):
+                repository.save(
+                    replace(request, version=2, created_by="EMP-OTHER"),
+                    expected_version=1,
+                )
+            self.assertEqual(repository.get(request.request_id), request)
+        finally:
+            connection.close()
 
     def test_budget_idempotency_replay_and_global_key_conflict_are_explicit(self):
         scope = Scope("GRP-CAS", company_id="COMP-CAS", business_id="BUS-CAS")

@@ -304,6 +304,7 @@ class SQLiteSchemaMigrationRunner:
         migrations: Sequence[SchemaMigration],
         *,
         now: datetime | None = None,
+        preflight: Callable[[sqlite3.Connection], None] | None = None,
     ) -> SchemaMigrationResult:
         if not isinstance(component, str) or not component.strip():
             raise ValueError("migration component is required")

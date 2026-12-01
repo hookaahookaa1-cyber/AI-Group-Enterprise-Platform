@@ -82,16 +82,17 @@ def create_legacy_table(connection, *, composite_primary_key=True):
 class SQLiteLearningRepositoryMigrationTests(unittest.TestCase):
     def setUp(self):
         self.connection = sqlite3.connect(":memory:")
-        self.repository = SQLiteLearningRepository(self.connection)
 
     def tearDown(self):
         self.connection.close()
 
     def test_fresh_install_round_trips_all_five_record_types(self):
         records = learning_records()
+        first = SQLiteLearningRepository(self.connection)
+        second = SQLiteLearningRepository(self.connection)
         for record_type, record in records.items():
-            self.repository.create(record_type, record)
-            self.assertEqual(self.repository.get(record_type, getattr(record, self.repository._KEYS[record_type])), record)
+            first.create(record_type, record)
+            self.assertEqual(second.get(record_type, getattr(record, second._KEYS[record_type])), record)
 
         self.assertEqual(
             self.repository.list_for_scope("module", SCOPE),
@@ -115,24 +116,25 @@ class SQLiteLearningRepositoryMigrationTests(unittest.TestCase):
             learning_records()["assessment"],
             assessment_id=module.module_id,
         )
-        self.repository.create("module", module)
-        self.repository.create("assessment", assessment)
-        self.assertEqual(self.repository.get("assessment", module.module_id), assessment)
+        repository = SQLiteLearningRepository(self.connection)
+        repository.create("module", module)
+        repository.create("assessment", assessment)
+        self.assertEqual(repository.get("assessment", module.module_id), assessment)
         with self.assertRaises(LearningRecordConflict):
-            self.repository.create("module", module)
+            repository.create("module", module)
 
     def test_matching_legacy_table_with_all_record_types_is_adopted_without_rewriting(self):
         records = learning_records()
         create_legacy_table(self.connection)
         rows = []
         for record_type, record in records.items():
-            record_id = getattr(record, self.repository._KEYS[record_type])
+            record_id = getattr(record, SQLiteLearningRepository._KEYS[record_type])
             learner_ref = getattr(record, "learner_ref", None)
             status = getattr(record, "status", None)
             rows.append((
                 record_type, record_id, record.scope.group_id, learner_ref,
                 status.value if status is not None else "recorded",
-                record.version, self.repository._serialize(record),
+                record.version, SQLiteLearningRepository._serialize(record),
             ))
         self.connection.executemany(
             "INSERT INTO group_learning_records VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -148,7 +150,7 @@ class SQLiteLearningRepositoryMigrationTests(unittest.TestCase):
         stored = self.connection.execute(
             "SELECT record_json FROM group_learning_records WHERE record_type='path'"
         ).fetchone()[0]
-        self.assertEqual(stored, self.repository._serialize(records["path"]))
+        self.assertEqual(stored, SQLiteLearningRepository._serialize(records["path"]))
 
     def test_wrong_composite_primary_key_fails_closed_without_rewriting_rows(self):
         create_legacy_table(self.connection, composite_primary_key=False)
@@ -219,6 +221,7 @@ class SQLiteLearningRepositoryMigrationTests(unittest.TestCase):
         )
 
     def test_schema_drift_after_adoption_is_detected(self):
+        SQLiteLearningRepository(self.connection)
         self.connection.execute("ALTER TABLE group_learning_records ADD COLUMN unexpected TEXT")
         self.connection.commit()
 
@@ -229,7 +232,8 @@ class SQLiteLearningRepositoryMigrationTests(unittest.TestCase):
         self.connection.commit()
         self.connection.execute("BEGIN")
         record = learning_records()["assignment"]
-        self.repository.create("assignment", record)
+        repository = SQLiteLearningRepository(self.connection)
+        repository.create("assignment", record)
 
         verified = SQLiteLearningRepository(self.connection)
 
@@ -237,11 +241,9 @@ class SQLiteLearningRepositoryMigrationTests(unittest.TestCase):
         self.assertEqual(verified.get("assignment", record.assignment_id), record)
         self.connection.rollback()
         with self.assertRaises(LearningRecordNotFound):
-            self.repository.get("assignment", record.assignment_id)
+            repository.get("assignment", record.assignment_id)
 
     def test_first_time_adoption_is_rejected_inside_caller_transaction_without_mutation(self):
-        self.connection.close()
-        self.connection = sqlite3.connect(":memory:")
         create_legacy_table(self.connection)
         self.connection.commit()
         self.connection.execute("BEGIN")

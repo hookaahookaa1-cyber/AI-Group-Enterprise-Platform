@@ -2408,3 +2408,25 @@ Next: inspect Invoice/Settlement and Ledger schemas and transaction invariants s
 - No payment execution or bank integration added; SQLite remains reference-only.
 
 Next: inspect Double-Entry Ledger account/journal invariants, posting immutability, reversal and trial-balance behavior before a separate migration.
+
+
+## Double-Entry Ledger schema adoption merged — PR #633 (2026-12-01)
+
+- PR [#633](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/633) merged to main at `0e03fac642218f909afde997d3a13c77a685fe00` (reviewed head `54588331a75a4620ac7372207f3fdb1eadbdb4d9`).
+- The first PR #632 branch was closed as superseded after the append-only activity ledger advanced main; the same changes were replayed on a fresh main-based branch and merged as #633.
+- Focused Group Operating Systems Reference Persistence workflow [46761627468](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46761627468) passed on the exact final head: 368 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46761627519](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46761627519) passed on the same head: 913 tests, 0 failures, 0 errors, 0 skipped.
+- `group_ledger_accounts` and `group_ledger_journals` now use one checksummed v1 migration component because their account references and transaction boundary are shared.
+- Legacy preflight validates relational/JSON identity, exact Decimal debit-credit balance, scoped account references, parent-account invariants and exact reversal semantics. The baseline verifies table shapes and existing unique indexes; matching legacy rows are adopted without rewriting.
+- Existing global journal idempotency-key uniqueness, account-code uniqueness, posting approval, immutable POSTED state, one-direct-reversal rule and Trial Balance semantics were preserved. No accounting policy, settlement or payment behavior changed.
+- SQLite remains reference/development-only; no production database or financial execution was enabled.
+
+### Next execution step — inspect and migrate D09 Competency Taxonomy
+
+Inventory confirmed that the D09 competency taxonomy repository remains an inline-DDL persistence adapter and is a bounded next target:
+- Repository: `src/group_operating_systems/workforce/competency_taxonomy_repository.py`.
+- Table: `group_d09_competency_taxonomies`; secondary latest-version index: `idx_d09_taxonomy_latest`.
+- Preserve append-only taxonomy versions, unique `(taxonomy_id, version)`, AUTOINCREMENT sequence ordering and the rule that a newer DRAFT/IN_REVIEW/RETIRED version blocks fallback to an older APPROVED version.
+- Preflight must validate nested definitions/aliases, approval evidence, relational/JSON identity, sequence and created_at without rewriting existing records.
+- Preserve the D09 assessment service's exact shared Foundation SQLite connection. First-time migration must occur outside caller-owned transactions; already-applied migrations are read-only verified inside them.
+- Do not add taxonomy seeds, synonym mappings, authoring/approval workflows or alter D09 competency policy. Keep domain-owner approval and existing governance unchanged.

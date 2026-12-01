@@ -1720,3 +1720,11 @@
 - `9329ce3dec0c` test(finance): cover finance control record schema migration
 
 <!-- activity-event:push:9329ce3dec0c8b0d37c516e61ccfaadb7d657f03 -->
+
+## 2026-12-01T21:47:18.544Z — Push to refs/heads/feat/sqlite-finance-control-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `906e80e6c311` ci(finance): include finance control repository migration tests
+
+<!-- activity-event:push:906e80e6c311aa86e7efc8b28ad4ffb4a4dbdc1f -->

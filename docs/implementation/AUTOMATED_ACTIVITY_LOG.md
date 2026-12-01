@@ -1728,3 +1728,14 @@
 - `906e80e6c311` ci(finance): include finance control repository migration tests
 
 <!-- activity-event:push:906e80e6c311aa86e7efc8b28ad4ffb4a4dbdc1f -->
+
+## 2026-12-01T21:47:28.662Z — PR #629 opened: feat(finance): migrate Finance Control Records repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 906e80e6c311aa86e7efc8b28ad4ffb4a4dbdc1f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5595154506:906e80e6c311aa86e7efc8b28ad4ffb4a4dbdc1f -->

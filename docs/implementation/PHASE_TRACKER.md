@@ -2161,3 +2161,11 @@ Final-head CI: TIA Runtime 155 tests; Governed Tool Broker 35 tests; Enterprise 
 This transaction ends before adapter execution and is not a downstream atomic effect fence. Lease expiry after invocation claim but before/during adapter entry remains an ambiguous window; no-replay/NEEDS_REVIEW prevents automatic task replay but does not prove the remote effect did not occur. External adapters need their own trusted atomic idempotency/fencing support. ToolInvocationLedger remains the sole effect record; SQLite is reference-only; alternate-worker failover remains disabled.
 
 Next: map tool effect classes to downstream systems and document/enforce adapter-side idempotency/fencing capability. Keep policy-bound effectful adapter execution disabled where the downstream cannot atomically enforce the contract.
+
+
+
+## TIA downstream adapter idempotency/fencing inventory — matrix drafted (2026-12-01)
+
+Added [TIA_TOOL_ADAPTER_EFFECT_FENCING_MATRIX.md](TIA_TOOL_ADAPTER_EFFECT_FENCING_MATRIX.md). Current concrete TIA adapters are Discovery and Website Inspection, both READ_ONLY. Discovery has Business/provider-scoped usage reservation with duplicate reservation rejection, typed receipt and reconciliation; Website Inspection's HTTP fetch occurs before parser usage reservation. Neither adapter interface proves destination-side monotonic task fencing. ToolBroker's INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT classes have no concrete TIA write/send adapter in the current TIA inventory; approval digest binding is not downstream deduplication.
+
+The PR #597 shared-connection lease+invocation transaction is local and ends before adapter execution. The matrix sets the downstream requirements: durable idempotency, canonical payload binding, atomic destination commit, authoritative monotonic fencing, ambiguous-outcome reconciliation and race/duplicate conformance tests. Next: evaluate a concrete provider contract against this matrix. Keep unproven effectful paths disabled/non-replayable; no paid or production activation.

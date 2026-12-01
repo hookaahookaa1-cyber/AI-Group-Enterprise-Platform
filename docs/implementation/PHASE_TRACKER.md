@@ -2131,3 +2131,11 @@ PR [#594](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 Final-head CI: TIA Agent Runtime [46693509610](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46693509610) passed 149 tests; Enterprise Batch [46693509507](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46693509507) passed 842 tests with zero failures/errors/skips. Enterprise CI exposed a circular import from eager workforce imports; the composition path now imports those adapters lazily.
 
 This is opt-in SQLite reference composition only, not production distributed locking or an adapter-side fencing guarantee. Exact worker-specific Foundation authentication remains required at execution. Alternate-worker failover remains disabled. Next: file-backed multi-connection race tests, restart/reservation consistency and recovery checks, then address the check-to-invoke/downstream idempotency gap.
+
+
+
+## TIA file-backed capacity races and restart recovery — PR #595 merged (2026-12-01)
+
+PR [#595](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/595) merged at `ba345304db5c03edbcce93ed6c40730499e9707d`. Added file-backed SQLite multi-connection concurrency coverage: two simultaneous claims cannot overbook one primary worker's single capacity slot; only one task is claimed and both connections observe the same reservation. Added database close/reopen coverage proving expired leases are quarantined to NEEDS_REVIEW, their reservations are released, and they are not automatically reclaimed. TIA Agent Runtime [46694590580](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46694590580) passed 151 tests; Enterprise Batch [46694590740](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46694590740) completed successfully.
+
+This is reference SQLite behavior only, not production distributed locking or downstream adapter fencing. Alternate-worker failover remains disabled. Next: reservation consistency across manual/terminal transitions and crash windows, then inspect ToolBroker check-to-invoke fencing and adapter idempotency. Do not add a parallel effect journal; ToolInvocationLedger/ToolBroker remains the effect record.

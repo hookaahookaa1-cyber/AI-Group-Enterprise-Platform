@@ -43,6 +43,7 @@ jobs:
             tests.test_tia_model_routing \
             tests.test_tia_model_runtime \
             tests.test_tia_model_usage_governance \
+            tests.test_tia_model_usage_audit \
             tests.test_tia_agent_execution \
             tests.test_tia_agent_task_contracts \
             tests.test_tia_agent_task_store \

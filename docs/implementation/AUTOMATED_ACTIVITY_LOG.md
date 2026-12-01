@@ -2128,3 +2128,14 @@
 - `05e90d3fec92` fix(platform): keep SQLite preflight out of provider-neutral port
 
 <!-- activity-event:push:05e90d3fec924add397ad528d5dff67f30d6919a -->
+
+## 2026-12-01T22:01:52.218Z — PR #631 synchronize: feat(platform): add checksum-bound domain migration preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 05e90d3fec924add397ad528d5dff67f30d6919a
+- Base: main
+- Merged: false
+- Merge commit: 90f6e5aa2230e0d41641165c1924c0be88232b92
+
+<!-- activity-event:pull_request:synchronize:5595324479:05e90d3fec924add397ad528d5dff67f30d6919a -->

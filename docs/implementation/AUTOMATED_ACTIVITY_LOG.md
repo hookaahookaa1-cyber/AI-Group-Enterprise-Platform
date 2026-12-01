@@ -685,3 +685,11 @@
 - `cd83518c469c` test(tasks): remove unused review migration import
 
 <!-- activity-event:push:cd83518c469ccdb23e469f7021229899742bf1cd -->
+
+## 2026-12-01T21:16:15.713Z — Push to refs/heads/feat/sqlite-task-review-workflow-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `81798483181c` ci(tasks): include review workflow migration regression tests
+
+<!-- activity-event:push:81798483181cfba3e8347dc6ddd2396d4566efc5 -->

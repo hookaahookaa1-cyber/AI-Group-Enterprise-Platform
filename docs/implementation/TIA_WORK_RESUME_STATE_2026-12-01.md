@@ -623,3 +623,17 @@ TIA production integration remains blocked until the shared AI Group engine exit
 - The automation is proposed in PR #616 and is not active on main until that PR is merged. Each material implementation task must still update this curated resume state, Phase Tracker, README and related issue when its engineering status changes.
 
 **Guardrails unchanged:** free/local first; no paid services or credentials; no production deployment/database; no external outreach or binding commercial action; no blind replay after ambiguous execution; human/Owner approval remains required for critical decisions.
+
+
+## Continuity automation handoff — PR #617 (2026-12-01)
+
+The active consolidated delivery is now [PR #617](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/617), branch `feat/platform-schema-baseline-and-continuity`, based on the then-current main. It carries the migration baseline verification implementation and the automatic continuation/event-ledger workflow.
+
+- Current observed PR head: `3fb05ce39695fccbca768379b9e51b7b06624950` at the time of this checkpoint; refresh before any merge.
+- The migration implementation passed 892 tests on its earlier isolated head `41683a072b8fac33e9806a9e2817e639d843ecb3` (run [46725783559](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46725783559)). This is prior evidence, **not** a pass claim for PR #617's current head.
+- Latest-head CI for PR #617 was not yet visible through the repository workflow-run lookup at this checkpoint; do not merge until a successful run is confirmed for the exact current head.
+- PR #616 is the earlier superseded branch/PR and must not be merged; PR #617 is the consolidated current candidate.
+
+The automatic ledger has already recorded real push and PR synchronization events on the default branch, including commit IDs and timestamps. Continue to verify that new events are appended after future repository actions. The ledger is factual history; the curated resume file remains the authoritative next-step handoff.
+
+**Next:** verify PR #617 latest-head CI and mergeability; after merge, start Group Task migration adoption as a separate tested increment under #521.

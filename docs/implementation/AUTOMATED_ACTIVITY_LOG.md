@@ -1494,3 +1494,14 @@
 - `d017bd4c98a4` ci(finance): include tax evidence migration regression tests
 
 <!-- activity-event:push:d017bd4c98a4f1e9c2ae84fbafd04576621b9a0b -->
+
+## 2026-12-01T21:40:20.002Z — PR #627 opened: feat(finance): migrate tax rule evidence repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d017bd4c98a4f1e9c2ae84fbafd04576621b9a0b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5595050231:d017bd4c98a4f1e9c2ae84fbafd04576621b9a0b -->

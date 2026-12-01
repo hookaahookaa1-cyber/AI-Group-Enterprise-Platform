@@ -560,3 +560,11 @@
 - `920a4461755d` feat(tasks): adopt versioned task output schema
 
 <!-- activity-event:push:920a4461755de3d525be9b01ee2d4985d680c1d5 -->
+
+## 2026-12-01T21:13:21.671Z — Push to refs/heads/feat/sqlite-task-output-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf616b18b65a` test(tasks): cover task output schema migration adoption
+
+<!-- activity-event:push:bf616b18b65ac635b1e595751eecf34b7a63888d -->

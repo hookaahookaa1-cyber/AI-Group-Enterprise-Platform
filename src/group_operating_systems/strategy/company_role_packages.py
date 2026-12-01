@@ -6,6 +6,7 @@ Permission references remain proposals until separately reviewed and Owner-appro
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 from dataclasses import asdict, dataclass
 

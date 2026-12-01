@@ -63,3 +63,10 @@ The service does not discover candidates or create assignments, reservations, id
 ## Separate SoD evidence persistence
 
 Foundation candidate verification now returns two independently verified evidence references: one for the identity/assignment verification context and one from the injected separation-of-duties verifier. Both are preserved in `WorkforceFitAssessment.evidence_refs`, which is part of the append-only assessment JSON snapshot and survives repository round-trip. Integrity status is checked against Foundation's evidence registry for each reference and the same employee scope. This proves stored-byte integrity only; it does not replace semantic review or a canonical SoD evaluator.
+
+
+## Persisted authoritative D09 taxonomy
+
+`SQLiteCompetencyTaxonomyRepository` stores immutable taxonomy snapshots keyed by exact taxonomy ID/version. The latest persisted version governs: if the newest record is DRAFT, IN_REVIEW or RETIRED, `get_latest_approved` fails closed and does not fall back to an older APPROVED version. The transactional D09 assessment service now accepts a taxonomy ID, loads the latest APPROVED taxonomy from this shared-connection repository, and records its exact ID/version in the immutable assessment snapshot. Callers can no longer inject an arbitrary in-memory taxonomy object through the composition service.
+
+This provides an authoritative persisted reference implementation, not an Owner workflow for authoring/approving taxonomy content or a production-grade tamper-proof registry. Approval evidence must still be registered and semantically reviewed under D09 governance.

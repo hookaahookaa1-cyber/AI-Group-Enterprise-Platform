@@ -1546,3 +1546,16 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46751564630:1:success -->
+
+## 2026-12-01T21:42:03.259Z — Push to refs/heads/main: 6 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `26145ffffccd` feat(finance): adopt versioned tax evidence schema
+- `be00bad6031e` fix(finance): strengthen tax evidence preflight assertions
+- `fcf2497c00f6` test(finance): cover tax evidence schema migration
+- `d017bd4c98a4` ci(finance): include tax evidence migration regression tests
+- `cf94baa55ae6` fix(finance): validate tax status from persisted JSON
+- `0247df18bb6d` feat(finance): migrate tax rule evidence repository schema
+
+<!-- activity-event:push:0247df18bb6d3fccfc3c4dd30617ecb8adcb07f3 -->

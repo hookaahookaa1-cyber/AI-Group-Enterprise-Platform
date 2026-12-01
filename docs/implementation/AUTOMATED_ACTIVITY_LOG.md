@@ -3899,3 +3899,11 @@
 - `dc8499032836` feat(foundation): port reporting relationship migration onto current main
 
 <!-- activity-event:push:dc84990328364e9067578d6602c777ae1e9d0fec -->
+
+## 2026-12-01T23:37:48.300Z — Push to refs/heads/feat/foundation-reporting-relationships-migration-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f8e445f0f59` test(foundation): add reporting relationship migration tests
+
+<!-- activity-event:push:0f8e445f0f5914a24e1009a669682eed5e45a977 -->

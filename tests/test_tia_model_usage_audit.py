@@ -1,0 +1,144 @@
+import sqlite3
+import unittest
+from datetime import datetime, timedelta, timezone
+
+from group_foundation.repository import InMemoryRegistryRepository
+from tia.agents.model_usage_governance import ModelUsagePolicy, SQLiteModelUsageGuard
+from tia.agents.model_usage_audit import (
+    ModelUsageAuditRelayError,
+    SQLiteModelUsageAuditOutboxRelay,
+)
+
+
+class ActorResolver:
+    def resolve_actor_id(self, *, actor_role_id, scope):
+        if scope.business_id != "BUSINESS-A" or actor_role_id != "researcher":
+            raise ValueError("scope/role mismatch")
+        return "workload-actor-1"
+
+
+class AppendThenRaiseRepository(InMemoryRegistryRepository):
+    def __init__(self):
+        super().__init__()
+        self.raise_after_append = True
+
+    def append_audit(self, event):
+        super().append_audit(event)
+        if self.raise_after_append:
+            self.raise_after_append = False
+            raise RuntimeError("simulated acknowledgement loss after Foundation commit")
+
+
+class FailingRepository(InMemoryRegistryRepository):
+    def append_audit(self, event):
+        raise RuntimeError("Foundation unavailable")
+
+
+class ModelUsageAuditOutboxTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.guard = SQLiteModelUsageGuard(self.db)
+        self.now = datetime.now(timezone.utc)
+        self.guard.add_policy(ModelUsagePolicy(
+            policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            window_start=self.now - timedelta(minutes=1),
+            window_end=self.now + timedelta(hours=1), invocation_limit=3,
+        ))
+
+    def tearDown(self):
+        self.db.close()
+
+    def reserve(self):
+        return self.guard.reserve(
+            policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            target_tier="local", task_id="TASK-A", correlation_id="corr-A",
+            idempotency_key="attempt-A", reservation_id="reservation-A",
+            occurred_at=self.now, actor_role_id="researcher",
+            target_id="target-local", contract_version="contract-v1",
+        )
+
+    def test_reservation_and_payload_free_outbox_are_committed_together(self):
+        item = self.reserve()
+        row = self.db.execute(
+            "SELECT * FROM tia_model_usage_audit_outbox WHERE reservation_id=?",
+            (item.reservation_id,),
+        ).fetchone()
+        self.assertIsNotNone(row)
+        self.assertEqual(row["delivery_state"], "PENDING")
+        self.assertEqual(row["actor_role_id"], "researcher")
+        self.assertEqual(row["target_id"], "target-local")
+        self.assertEqual(row["contract_version"], "contract-v1")
+        self.assertNotIn("payload", row.keys())
+        self.assertNotIn("tokens", row.keys())
+        self.assertNotIn("cost", row.keys())
+
+    def test_outbox_insert_failure_rolls_back_reservation_and_lifecycle_event(self):
+        self.db.execute("""
+            CREATE TRIGGER reject_model_usage_outbox
+            BEFORE INSERT ON tia_model_usage_audit_outbox
+            BEGIN SELECT RAISE(ABORT, 'outbox unavailable'); END
+        """)
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.reserve()
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM tia_model_usage_reservations").fetchone()[0], 0)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM tia_model_usage_events").fetchone()[0], 0)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM tia_model_usage_audit_outbox").fetchone()[0], 0)
+
+    def test_foundation_append_then_transport_error_is_confirmed_without_duplicate(self):
+        self.reserve()
+        repo = AppendThenRaiseRepository()
+        relay = SQLiteModelUsageAuditOutboxRelay(self.db, repo, ActorResolver())
+        item = relay.pending()[0]
+        self.assertTrue(relay.relay_one(item.outbox_id))
+        self.assertEqual(len(repo.audit_events), 1)
+        self.assertEqual(repo.audit_events[0].action, "tia.model_usage.reservation_created")
+        self.assertEqual(repo.audit_events[0].scope_key, "business:BUSINESS-A")
+        self.assertEqual(relay.pending(), ())
+        self.assertFalse(relay.relay_one(item.outbox_id))
+        self.assertEqual(len(repo.audit_events), 1)
+
+    def test_foundation_unavailable_leaves_outbox_pending(self):
+        self.reserve()
+        relay = SQLiteModelUsageAuditOutboxRelay(self.db, FailingRepository(), ActorResolver())
+        with self.assertRaises(RuntimeError):
+            relay.relay_pending()
+        self.assertEqual(len(relay.pending()), 1)
+
+    def test_ack_failure_replays_by_confirming_existing_foundation_event(self):
+        self.reserve()
+        repo = InMemoryRegistryRepository()
+        relay = SQLiteModelUsageAuditOutboxRelay(self.db, repo, ActorResolver())
+        item = relay.pending()[0]
+        self.db.execute("""
+            CREATE TRIGGER reject_model_usage_ack
+            BEFORE UPDATE OF delivery_state ON tia_model_usage_audit_outbox
+            BEGIN SELECT RAISE(ABORT, 'ack unavailable'); END
+        """)
+        with self.assertRaises(sqlite3.IntegrityError):
+            relay.relay_one(item.outbox_id)
+        self.assertEqual(len(repo.audit_events), 1)
+        self.assertEqual(len(relay.pending()), 1)
+        self.db.execute("DROP TRIGGER reject_model_usage_ack")
+        self.assertTrue(relay.relay_one(item.outbox_id))
+        self.assertEqual(len(repo.audit_events), 1)
+        self.assertEqual(relay.pending(), ())
+
+    def test_actor_identity_must_resolve_for_exact_role_and_business_scope(self):
+        self.reserve()
+
+        class DenyingResolver:
+            def resolve_actor_id(self, *, actor_role_id, scope):
+                return ""
+
+        relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, InMemoryRegistryRepository(), DenyingResolver(),
+        )
+        with self.assertRaises(ModelUsageAuditRelayError):
+            relay.relay_pending()
+        self.assertEqual(len(relay.pending()), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

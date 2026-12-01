@@ -35,6 +35,7 @@ class AgentTaskWorkerRun:
     dead_lettered: int
     lease_lost: int = 0
     needs_review: int = 0
+    failed_over: int = 0
 
 
 class TIAAgentTaskWorker:
@@ -148,7 +149,8 @@ class TIAAgentTaskWorker:
         return AgentTaskWorkerRun(
             claimed=len(leases), succeeded=succeeded,
             completed_other=completed_other, retried=retried,
-            dead_lettered=dead_lettered, lease_lost=lease_lost, needs_review=needs_review,
+            dead_lettered=dead_lettered, lease_lost=lease_lost,
+            needs_review=needs_review, failed_over=failed_over,
         )
 
     async def _execute_with_lease(self, lease: AgentTaskLease):

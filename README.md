@@ -187,3 +187,7 @@ PR #591 adds append-only TIA task-attempt history for claims, renewals, retries,
 
 
 **TIA capacity integrity update — PR #596 merged:** governed claims now reconcile orphan reservations and fail closed if any active governed task lacks a reservation for its exact primary worker and Group scope. This prevents new claims while capacity integrity is uncertain; it does not reassign or replay active tasks. TIA Agent Runtime passed 154 tests; Enterprise Batch completed successfully. Next: inspect ToolBroker check-to-invoke fencing and adapter idempotency. SQLite remains reference-only; alternate-worker failover is disabled.
+
+
+
+**TIA tool-entry governance update — PR #597 merged:** policy-bound ToolBroker calls now require a shared-connection atomic lease check plus claim of the existing ToolInvocationLedger effect record. Stale leases and split-connection setups fail closed; TIA Runtime passed 155 tests, Governed Tool Broker 35 tests, Enterprise Batch 842 tests, and provider/reconciliation workflows passed. Important: the atomic transaction ends before adapter execution and is not a downstream atomic effect fence. Adapter-side idempotency/fencing support remains a separate requirement; alternate-worker failover remains disabled.

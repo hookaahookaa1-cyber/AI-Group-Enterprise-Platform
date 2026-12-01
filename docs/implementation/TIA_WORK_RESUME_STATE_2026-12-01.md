@@ -225,3 +225,13 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - This is policy-only: it does not modify task envelope/store, worker, ToolBroker, runtime composition, credentials, permissions or dispatch. Candidate eligibility is not Foundation authorization.
 - #414 remains Draft/open for the unported integration work. Next safe slice requires fresh-main review of monotonic task lease/fencing and effect-journal boundaries, especially no replay after ambiguous provider/model/tool entry.
 - Issue #414 comment [7304129657](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/414#issuecomment-7304129657); Issue #417 adjacent progress comment [7304130208](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7304130208).
+
+
+## Cross-project foundation progress — PRs #582/#583/#585 (2026-12-01)
+
+- PR #582 merged the host-owned model-usage relay operations contract: bounded batches, non-overlap, retry/restart and payload-free monitoring responsibilities are assigned to the caller/host; no scheduler is deployed.
+- PR #583 merged provider-neutral governed recovery policy contracts and pure candidate eligibility tests ported from stale #414. This does not yet alter task storage or activate failover.
+- PR #585 merged the platform-wide repository unit-of-work ports and SQLite reference adapter. The Consumer UoW API remains compatible; inbox/runtime now use the shared contract. Enterprise Batch [46599125518](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599125518) passed 842 tests.
+- The original PR #584 branch was closed as superseded by #585 after its equivalent patch was reapplied on a fresh current-main branch.
+- PR #414 remains Draft and stale; its remaining task-store/fencing/effect-journal/worker integration must be ported incrementally onto current main, preserving #583 policy contracts and the current TIA runtime. Never merge its old branch wholesale.
+- The next Group-engine slice under #521 should address repository concurrency/idempotency and migration lifecycle contracts without selecting production infrastructure. Production identity, immutable external audit anchoring and persistence remain under #455/#521. No paid services, live credentials or production activation.

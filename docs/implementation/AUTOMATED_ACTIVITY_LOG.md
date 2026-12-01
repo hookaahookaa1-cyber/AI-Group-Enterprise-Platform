@@ -2216,3 +2216,11 @@
 - `16d113fdd51a` feat(finance): adopt versioned double-entry ledger schema
 
 <!-- activity-event:push:16d113fdd51a1ba39677de087df75b5686c3dc05 -->
+
+## 2026-12-01T22:34:41.170Z — Push to refs/heads/feat/finance-double-entry-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `32808c6c1e7c` test(finance): cover double-entry ledger schema adoption
+
+<!-- activity-event:push:32808c6c1e7c02704524f0134d2c25e68902c329 -->

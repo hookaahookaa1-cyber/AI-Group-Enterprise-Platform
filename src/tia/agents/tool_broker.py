@@ -268,7 +268,17 @@ class ToolBroker:
                 raise ToolLeaseFenceRejected("Task lease validator was supplied without a fencing generation")
             return
         validator = context.lease_validator
-        if validator is None or not validator.is_lease_current(
+        if policy is not None:
+            if (
+                validator is None
+                or not callable(getattr(validator, "is_attempt_current", None))
+                or not validator.is_attempt_current(
+                    context.task.task_id, context.worker_id, context.attempt_id,
+                    context.fencing_generation,
+                )
+            ):
+                raise ToolLeaseFenceRejected("Task worker/attempt lease is stale or expired")
+        elif validator is None or not validator.is_lease_current(
             context.task.task_id, context.fencing_generation,
         ):
             raise ToolLeaseFenceRejected("Task lease fencing generation is stale or expired")
@@ -398,6 +408,8 @@ class ToolBroker:
                     allow_completed_replay=(spec.effect == ToolEffect.READ_ONLY),
                     lease_validator=context.lease_validator,
                     fencing_generation=context.fencing_generation,
+                    worker_id=context.worker_id,
+                    attempt_id=context.attempt_id,
                 )
             else:
                 cached = self.invocation_ledger.claim(

@@ -1704,3 +1704,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-finance-control-schema-migration:957dd7b5a9f6ce7e3986a82f09fd680bc730ee72 -->
+
+## 2026-12-01T21:46:54.157Z — Push to refs/heads/feat/sqlite-finance-control-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1a591c276569` feat(finance): adopt versioned finance control record schema
+
+<!-- activity-event:push:1a591c276569657f8604772274568cedede9d0e1 -->

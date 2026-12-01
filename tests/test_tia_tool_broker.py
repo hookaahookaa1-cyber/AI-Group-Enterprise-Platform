@@ -105,6 +105,10 @@ class SequenceLeaseValidator:
         self.calls.append((task_id, fencing_generation))
         return self.outcomes.pop(0) if self.outcomes else False
 
+    def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
+        self.calls.append((task_id, worker_id, attempt_id, fencing_generation))
+        return self.outcomes.pop(0) if self.outcomes else False
+
 
 class FakeCapabilityAuthorizer:
     def __init__(self, accepted=True):

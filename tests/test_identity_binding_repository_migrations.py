@@ -5,6 +5,8 @@ from ai_group_platform.schema_migrations import (
     SchemaMigrationNotApplied,
     SchemaMigrationVerificationError,
 )
+from group_foundation.application import FoundationApplication
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.trusted_identity import ExternalIdentityBinding, SQLiteIdentityBindingStore
 
 
@@ -135,6 +137,23 @@ class IdentityBindingRepositoryMigrationTests(unittest.TestCase):
         self.assertEqual(
             0, self.connection.execute("SELECT COUNT(*) FROM caller_work").fetchone()[0]
         )
+
+    def test_registry_prepares_binding_migration_before_application_unit_of_work(self):
+        repository = SQLiteRegistryRepository(connection=self.connection)
+        with repository.transaction():
+            application = FoundationApplication(repository)
+            self.assertIsNotNone(application.identity_bindings)
+            self.assertTrue(self.connection.in_transaction)
+            self.assertEqual(
+                1,
+                self.connection.execute(
+                    """
+                    SELECT COUNT(*) FROM ai_group_schema_migrations
+                    WHERE component='group_foundation.identity_bindings' AND version=1
+                    """
+                ).fetchone()[0],
+            )
+        self.assertFalse(self.connection.in_transaction)
 
     def test_first_time_adoption_is_rejected_inside_caller_transaction(self):
         self.connection.execute("CREATE TABLE caller_work (value TEXT NOT NULL)")

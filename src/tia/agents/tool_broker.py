@@ -156,6 +156,7 @@ class ToolAuditSink(Protocol):
         approval_ref: str | None,
         payload_digest: str,
         outcome: str,
+        attempt_id: str | None = None,
     ) -> None:
         """Persist a payload-free audit event before/after a side effect."""
         ...

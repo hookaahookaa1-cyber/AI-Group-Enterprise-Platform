@@ -156,10 +156,13 @@ class SQLiteModelUsageGuard:
                 actor_role_id TEXT NOT NULL, target_id TEXT NOT NULL, contract_version TEXT NOT NULL,
                 lifecycle_status TEXT NOT NULL, failure_code TEXT,
                 delivery_state TEXT NOT NULL DEFAULT 'PENDING',
-                delivered_at TEXT, foundation_event_id TEXT,
+                delivered_at TEXT, foundation_event_id TEXT, foundation_actor_id TEXT,
                 FOREIGN KEY(reservation_id) REFERENCES tia_model_usage_reservations(reservation_id)
             )"""
         )
+        outbox_columns = {row["name"] for row in self.connection.execute("PRAGMA table_info(tia_model_usage_audit_outbox)").fetchall()}
+        if "foundation_actor_id" not in outbox_columns:
+            self.connection.execute("ALTER TABLE tia_model_usage_audit_outbox ADD COLUMN foundation_actor_id TEXT")
         self.connection.execute(
             "CREATE INDEX IF NOT EXISTS idx_tia_model_usage_outbox_pending ON tia_model_usage_audit_outbox(delivery_state,event_time)"
         )

@@ -3504,3 +3504,11 @@
 - First line: ## Foundation workforce catalog migration merged — PR #642 (2026-12-02)
 
 <!-- activity-event:comment:7329265552 -->
+
+## 2026-12-01T23:22:47.760Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d6431b3ee9a` docs(tia): record workforce catalog migration checkpoint
+
+<!-- activity-event:push:7d6431b3ee9a482d1894cd631eeedc00b22ce593 -->

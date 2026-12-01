@@ -39,3 +39,8 @@ The reference adapter in `group_operating_systems.workforce.foundation_candidate
 The adapter requires a persisted employee-scoped `evidence://` bundle whose Foundation evidence record is `INTEGRITY_VERIFIED`. It also requires an injected `SeparationOfDutiesVerifier`; there is no canonical Foundation separation-of-duties evidence evaluator yet. The verifier's decision must reference that same verified bundle. Missing verifier/evidence fails closed; a negative SoD result is retained as a conflict and is not overridden. The adapter is read-only and does not create identities, assignments, evidence, permissions, or reservations.
 
 This is a reference integration boundary, not a production identity or SoD service. Evidence integrity proves stored-byte integrity, not the truth of the evidence's assertions; the evidence bundle's semantic review and the independent SoD verifier remain governance responsibilities.
+
+
+## Reuse of the existing matching engines
+
+D09 fit now delegates human competency, qualification, experience and capacity evaluation to `TalentMatchingEngine`, and AI-agent capability, exact tool-version, competency and concurrency checks to `AgentCapabilityMatchingEngine`. These remain separate calls over their original profile types and evidence registries. Before evaluation, the D09 adapter resolves only explicitly approved source-qualified taxonomy IDs to canonical competency IDs; unresolved values remain unmatched. The D09 layer adds its stricter Company Factory assignment, exact workload-demand and conflict gates around the engine decisions. The engines are used in evaluation-only mode: no assignee verifier, capacity reservation, task-slot reservation, dispatch, or audit mutation path is invoked.

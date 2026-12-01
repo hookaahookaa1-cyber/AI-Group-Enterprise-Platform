@@ -23,11 +23,22 @@ class ToolReconciliationRequired(RuntimeError):
     """A previous attempt is incomplete or its outcome must be reconciled."""
 
 
+class ToolInvocationLeaseFenceRejected(RuntimeError):
+    """The task lease was stale or could not be checked in the invocation transaction."""
+
+
 class ToolInvocationLedger(Protocol):
     def claim(
         self, *, task_id: str, scope: Scope, tool_ref: str,
         idempotency_key: str, payload_digest: str, allow_completed_replay: bool,
     ) -> ToolCallResult | None: ...
+    def claim_fenced(
+        self, *, task_id: str, scope: Scope, tool_ref: str,
+        idempotency_key: str, payload_digest: str, allow_completed_replay: bool,
+        lease_validator, fencing_generation: int,
+    ) -> ToolCallResult | None:
+        """Atomically validate a governed task lease and claim its effect record."""
+        ...
     def complete(self, *, task_id: str, tool_ref: str, idempotency_key: str,
                  result: ToolCallResult) -> None: ...
     def mark_unknown(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None: ...
@@ -81,40 +92,86 @@ class SQLiteTIAToolInvocationLedger:
             warnings=tuple(item["warnings"]),
         )
 
+    def _claim_in_transaction(
+        self, *, task_id, scope, tool_ref, idempotency_key, payload_digest,
+        allow_completed_replay,
+    ):
+        inserted = self.connection.execute(
+            """INSERT OR IGNORE INTO tia_tool_invocations
+               (task_id, tool_ref, idempotency_key, group_id, company_id,
+                business_id, payload_digest, status)
+               VALUES (?, ?, ?, ?, ?, ?, ?, 'started')""",
+            (task_id, tool_ref, idempotency_key, scope.group_id,
+             scope.company_id, scope.business_id, payload_digest),
+        ).rowcount
+        if inserted == 1:
+            return None
+        row = self.connection.execute(
+            """SELECT group_id, company_id, business_id, payload_digest,
+                      status, result_json
+               FROM tia_tool_invocations
+               WHERE task_id = ? AND tool_ref = ? AND idempotency_key = ?""",
+            (task_id, tool_ref, idempotency_key),
+        ).fetchone()
+        if row is None:
+            raise ToolReconciliationRequired("Invocation claim could not be read back")
+        stored_scope = Scope(row[0], company_id=row[1], business_id=row[2])
+        if stored_scope != scope or row[3] != payload_digest:
+            raise ToolIdempotencyConflict(
+                "Idempotency key is bound to another scope, contract or payload"
+            )
+        if row[4] == "completed" and row[5] and allow_completed_replay:
+            return self._deserialize(row[5])
+        raise ToolReconciliationRequired(
+            "A prior invocation exists and cannot be replayed without reconciliation"
+        )
+
     def claim(
         self, *, task_id, scope, tool_ref, idempotency_key, payload_digest,
         allow_completed_replay,
     ):
         with self.connection:
-            inserted = self.connection.execute(
-                """INSERT OR IGNORE INTO tia_tool_invocations
-                   (task_id, tool_ref, idempotency_key, group_id, company_id,
-                    business_id, payload_digest, status)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, 'started')""",
-                (task_id, tool_ref, idempotency_key, scope.group_id,
-                 scope.company_id, scope.business_id, payload_digest),
-            ).rowcount
-            if inserted == 1:
-                return None
-            row = self.connection.execute(
-                """SELECT group_id, company_id, business_id, payload_digest,
-                          status, result_json
-                   FROM tia_tool_invocations
-                   WHERE task_id = ? AND tool_ref = ? AND idempotency_key = ?""",
-                (task_id, tool_ref, idempotency_key),
-            ).fetchone()
-            if row is None:
-                raise ToolReconciliationRequired("Invocation claim could not be read back")
-            stored_scope = Scope(row[0], company_id=row[1], business_id=row[2])
-            if stored_scope != scope or row[3] != payload_digest:
-                raise ToolIdempotencyConflict(
-                    "Idempotency key is bound to another scope, contract or payload"
-                )
-            if row[4] == "completed" and row[5] and allow_completed_replay:
-                return self._deserialize(row[5])
-            raise ToolReconciliationRequired(
-                "A prior invocation exists and cannot be replayed without reconciliation"
+            return self._claim_in_transaction(
+                task_id=task_id, scope=scope, tool_ref=tool_ref,
+                idempotency_key=idempotency_key, payload_digest=payload_digest,
+                allow_completed_replay=allow_completed_replay,
             )
+
+    def claim_fenced(
+        self, *, task_id, scope, tool_ref, idempotency_key, payload_digest,
+        allow_completed_replay, lease_validator, fencing_generation,
+    ):
+        """Atomically validate a task lease and claim the sole effect record.
+
+        The task store and invocation ledger must share this exact SQLite
+        connection. The lock covers the lease read and invocation claim only;
+        downstream adapter execution remains outside the transaction.
+        """
+        validator_connection = getattr(lease_validator, "db", None)
+        if validator_connection is not self.connection:
+            raise ToolInvocationLeaseFenceRejected(
+                "Fenced invocation claim requires the task store and invocation ledger to share one connection"
+            )
+        if self.connection.in_transaction:
+            raise ToolInvocationLeaseFenceRejected(
+                "Fenced invocation claim cannot join an unrelated active transaction"
+            )
+        try:
+            self.connection.execute("BEGIN IMMEDIATE")
+            if not lease_validator.is_lease_current(task_id, fencing_generation):
+                raise ToolInvocationLeaseFenceRejected(
+                    "Task lease is stale before the invocation claim was committed"
+                )
+            cached = self._claim_in_transaction(
+                task_id=task_id, scope=scope, tool_ref=tool_ref,
+                idempotency_key=idempotency_key, payload_digest=payload_digest,
+                allow_completed_replay=allow_completed_replay,
+            )
+            self.connection.commit()
+            return cached
+        except Exception:
+            self.connection.rollback()
+            raise
 
     def complete(self, *, task_id, tool_ref, idempotency_key, result):
         with self.connection:

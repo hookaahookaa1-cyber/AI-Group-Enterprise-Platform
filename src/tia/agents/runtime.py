@@ -94,6 +94,10 @@ def build_tia_agent_runtime(
             raise ValueError(
                 "strict workforce composition requires capability profiles and task store to share the exact SQLite connection"
             )
+        if getattr(invocation_ledger, "connection", None) is not store.db:
+            raise ValueError(
+                "strict workforce composition requires tool invocation ledger and task store to share the exact SQLite connection"
+            )
         candidate_resolver = TIAWorkforceCandidateResolver(
             foundation_repository=foundation_repository,
             principal_reference_resolver=FoundationWorkerPrincipalReferenceResolver(

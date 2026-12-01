@@ -156,6 +156,31 @@ class RuntimeCompositionTests(unittest.TestCase):
         finally:
             db.close()
 
+
+    def test_strict_workforce_composition_rejects_split_tool_invocation_ledger(self):
+        db = sqlite3.connect(":memory:", isolation_level=None)
+        other_db = sqlite3.connect(":memory:")
+        try:
+            foundation = FoundationApplication(repository=SQLiteRegistryRepository(connection=db))
+            store = SQLiteAgentTaskStore(db)
+            profiles = SQLiteAgentCapabilityRepository(db)
+            with self.assertRaisesRegex(ValueError, "tool invocation ledger and task store"):
+                build_tia_agent_runtime(
+                    store,
+                    foundation=foundation,
+                    credential_provider=CredentialProvider(),
+                    executor=object(),
+                    tool_registry=ToolRegistry(()),
+                    tool_adapters={},
+                    invocation_ledger=SQLiteTIAToolInvocationLedger(other_db),
+                    model_invocation_ledger=SQLiteModelInvocationLedger(db),
+                    audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
+                    agent_capability_repository=profiles,
+                )
+        finally:
+            other_db.close()
+            db.close()
+
     def test_strict_workforce_composition_rejects_split_foundation_task_and_profile_databases(self):
         db = sqlite3.connect(":memory:", isolation_level=None)
         other_db = sqlite3.connect(":memory:")

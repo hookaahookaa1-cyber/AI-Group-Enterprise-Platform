@@ -74,9 +74,10 @@ class FakeSecretAwareAdapter:
         )
 
 class SequenceLeaseValidator:
-    def __init__(self, outcomes):
+    def __init__(self, outcomes, *, db=None):
         self.outcomes = list(outcomes)
         self.calls = []
+        self.db = db
 
     def is_lease_current(self, task_id, fencing_generation, *, now=None):
         self.calls.append((task_id, fencing_generation))
@@ -201,19 +202,118 @@ class ToolBrokerTests(unittest.TestCase):
             effect_class=AgentEffectClass.READ_ONLY,
         )
         task = replace(context.task, execution_policy=policy)
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True, True, True], db=ledger.connection)
         context = replace(
             context, task=task, worker_id="EMP-PRIMARY", attempt_id="attempt-123",
-            fencing_generation=1, lease_validator=SequenceLeaseValidator([True, True]),
+            fencing_generation=1, lease_validator=validator,
         )
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
         adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
         broker = build_broker(
             ToolRegistry((spec,)), {spec.tool_id: adapter},
             capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
         )
         asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="worker-audit-1"))
         self.assertEqual(audit.events[0]["actor_id"], "EMP-PRIMARY")
         self.assertEqual(audit.events[0]["attempt_id"], "attempt-123")
+
+
+    def test_policy_bound_tool_entry_fails_closed_when_lease_changes_before_atomic_invocation_claim(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True, False], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-stale",
+            fencing_generation=4, lease_validator=validator,
+        )
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="fenced-stale-1"))
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual([event["outcome"] for event in audit.events], ["not_executed_stale_lease"])
+        self.assertIsNone(ledger.connection.execute(
+            "SELECT 1 FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone())
+
+
+    def test_policy_bound_tool_entry_rechecks_lease_after_atomic_claim_before_adapter(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True, True, False], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-final-stale",
+            fencing_generation=5, lease_validator=validator,
+        )
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="fenced-final-stale"))
+        self.assertEqual(adapter.calls, [])
+        row = ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone()
+        self.assertEqual(row[0], "not_executed_before_provider")
+        self.assertEqual(
+            [event["outcome"] for event in audit.events],
+            ["started", "not_executed_stale_lease"],
+        )
+
+    def test_policy_bound_tool_entry_requires_shared_task_and_invocation_connection(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        other_db = sqlite3.connect(":memory:")
+        validator = SequenceLeaseValidator([True], db=other_db)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-123",
+            fencing_generation=1, lease_validator=validator,
+        )
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        try:
+            with self.assertRaises(ToolLeaseFenceRejected):
+                asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="fenced-split-db"))
+            self.assertEqual(adapter.calls, [])
+            self.assertEqual([event["outcome"] for event in audit.events], ["not_executed_stale_lease"])
+        finally:
+            other_db.close()
 
     def test_policy_bound_tool_call_rejects_non_primary_worker(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")

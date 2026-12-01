@@ -22,6 +22,7 @@ from .task_store import SQLiteAgentTaskStore
 from .invocation_ledger import ToolInvocationLedger
 from .model_invocation_ledger import ModelInvocationLedger
 from .model_provider_registry import RoutedLLMRoleExecutor
+from .model_usage_audit import SQLiteModelUsageAuditOutboxRelay
 from .worker import TIAAgentTaskWorker
 from .tool_broker import (
     ToolAdapter,
@@ -41,6 +42,7 @@ class TIAAgentRuntime:
     tool_broker: ToolBroker
     authorizer: FoundationAgentCapabilityAuthorizer
     model_invocation_ledger: ModelInvocationLedger
+    model_usage_audit_relay: SQLiteModelUsageAuditOutboxRelay | None = None
 
 
 def build_tia_agent_runtime(
@@ -88,9 +90,19 @@ def build_tia_agent_runtime(
         secret_gateway=secret_gateway,
         invocation_ledger=invocation_ledger,
     )
+    model_usage_audit_relay = None
+    if isinstance(executor, RoutedLLMRoleExecutor):
+        model_usage_audit_relay = SQLiteModelUsageAuditOutboxRelay(
+            executor.model_usage_guard.connection,
+            foundation.repository,
+            FoundationModelUsageActorResolver(
+                foundation, credential_provider=credential_provider,
+            ),
+        )
     return TIAAgentRuntime(
         worker=worker, tool_broker=broker, authorizer=authorizer,
         model_invocation_ledger=model_invocation_ledger,
+        model_usage_audit_relay=model_usage_audit_relay,
     )
 
 

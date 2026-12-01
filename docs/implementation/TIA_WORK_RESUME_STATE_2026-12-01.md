@@ -90,5 +90,5 @@ Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallb
 
 - Fresh branch `test/tia-model-usage-failure-windows` was created from verified main `e36d691410af363fb832a0d9bdd10ee8c902032b`.
 - Added focused routed-runtime tests for (a) model invocation-ledger start failure after quota reservation but before adapter entry, proving exact pre-entry release and zero adapter calls; and (b) model usage event-write failure after adapter completion, proving the reservation remains quota-consuming and the same task/idempotency attempt cannot invoke the adapter again.
-- PR #576 CI is pending at checkpoint authoring; do not record these tests as passed until the GitHub Actions results are verified.
+- No GitHub Actions workflow run or commit status was returned for the current PR #576 head at checkpoint authoring; validation is unverified and no pass is claimed.
 - This is test-only hardening. No tokenizer, Foundation model-usage outbox, paid target, provider credential, or production activation was introduced.

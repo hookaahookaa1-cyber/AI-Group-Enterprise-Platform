@@ -1390,3 +1390,14 @@
 - `12ac33be26c5` fix(learning): require typed learner discriminator
 
 <!-- activity-event:push:12ac33be26c5437bffdba63c491d462bbcda67fa -->
+
+## 2026-12-01T21:35:10.338Z — PR #626 synchronize: feat(learning): migrate Group learning records repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 12ac33be26c5437bffdba63c491d462bbcda67fa
+- Base: main
+- Merged: false
+- Merge commit: 7350585e4592dede3e9ff74e36dbfdf124da675d
+
+<!-- activity-event:pull_request:synchronize:5594953756:12ac33be26c5437bffdba63c491d462bbcda67fa -->

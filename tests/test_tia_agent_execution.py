@@ -185,7 +185,7 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
             asyncio.run(AgentExecutionService().execute(
                 task, authorizer=WorkerAuthorizer(task.requested_capabilities),
                 executor=FakeExecutor(), worker_id="EMP-ALTERNATE", attempt_id="attempt-2",
-                fencing_generation=1, lease_validator=object(),
+                fencing_generation=1, lease_validator=StaticLeaseValidator(),
             ))
 
     def test_stale_lease_after_authorization_blocks_executor_entry(self):

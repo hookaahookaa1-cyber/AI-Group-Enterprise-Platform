@@ -16,6 +16,7 @@ from .execution import AgentExecutor
 from .foundation_authorizer import (
     AgentWorkloadCredentialProvider,
     FoundationAgentCapabilityAuthorizer,
+    FoundationModelUsageActorResolver,
     FoundationProviderUsageOverrunAuthorizer,
 )
 from .task_store import SQLiteAgentTaskStore

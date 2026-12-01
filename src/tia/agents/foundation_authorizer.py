@@ -96,6 +96,8 @@ class FoundationAgentCapabilityAuthorizer:
                     raise AgentWorkerIdentityDenied("Worker-specific workload credentials are not configured")
                 credential = get_worker_credential(worker_id, role.role_id)
             if not isinstance(credential, str) or not credential.strip():
+                if worker_id is not None:
+                    raise AgentWorkerIdentityDenied("Worker credential provider returned no credential")
                 raise AgentExecutionDenied("Workload credential provider returned no credential")
             context = self.foundation.authenticate_virtual_agent(
                 credential, role_id=role.role_id, scope=task.scope,

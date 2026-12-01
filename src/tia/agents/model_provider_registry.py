@@ -528,6 +528,7 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             or not isinstance(context.worker_id, str) or not context.worker_id.strip()
             or not isinstance(context.attempt_id, str) or not context.attempt_id.strip()
             or context.worker_id != policy.primary_worker_id
+            or context.worker_identity_verified is not True
         ):
             raise AgentExecutionDeferred(
                 "policy-bound model invocation requires the exact claimed primary worker, task attempt and usage audit guard"

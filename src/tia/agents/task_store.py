@@ -54,6 +54,20 @@ class AgentTaskLease:
 
 
 @dataclass(frozen=True, slots=True)
+class AgentTaskAttemptEvent:
+    event_id: str
+    task_id: str
+    attempt_id: str | None
+    attempt_number: int
+    worker_id: str | None
+    fencing_generation: int
+    event_type: str
+    occurred_at: datetime
+    error_code: str | None = None
+    lease_expires_at: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class StoredAgentTask:
     task: AgentTaskEnvelope
     state: StoredTaskState
@@ -234,7 +248,80 @@ class SQLiteAgentTaskStore:
             "CREATE INDEX IF NOT EXISTS idx_tia_agent_tasks_lease "
             "ON tia_agent_tasks(state, lease_expires_at)"
         )
+        self.db.execute("""
+            CREATE TABLE IF NOT EXISTS tia_agent_task_attempt_events (
+                event_id TEXT PRIMARY KEY, task_id TEXT NOT NULL, attempt_id TEXT,
+                attempt_number INTEGER NOT NULL, worker_id TEXT, fencing_generation INTEGER NOT NULL,
+                event_type TEXT NOT NULL, occurred_at TEXT NOT NULL, error_code TEXT,
+                lease_expires_at TEXT,
+                FOREIGN KEY(task_id) REFERENCES tia_agent_tasks(task_id)
+            )
+        """)
+        self.db.execute("CREATE INDEX IF NOT EXISTS idx_tia_agent_attempt_events_task ON tia_agent_task_attempt_events(task_id, occurred_at, event_id)")
+        self.db.execute("CREATE INDEX IF NOT EXISTS idx_tia_agent_attempt_events_attempt ON tia_agent_task_attempt_events(attempt_id, occurred_at)")
+        self.db.execute("""
+            CREATE TRIGGER IF NOT EXISTS tia_agent_attempt_events_no_update
+            BEFORE UPDATE ON tia_agent_task_attempt_events
+            BEGIN SELECT RAISE(ABORT, 'task attempt history is append-only'); END
+        """)
+        self.db.execute("""
+            CREATE TRIGGER IF NOT EXISTS tia_agent_attempt_events_no_delete
+            BEFORE DELETE ON tia_agent_task_attempt_events
+            BEGIN SELECT RAISE(ABORT, 'task attempt history is append-only'); END
+        """)
         self.db.commit()
+
+    def _append_attempt_event(
+        self, task_id: str, event_type: str, *, occurred_at: datetime,
+        error_code: str | None = None, lease_expires_at: datetime | None = None,
+        attempt_id: str | None = None,
+    ) -> None:
+        row = self.db.execute(
+            "SELECT attempts,selected_worker_id,last_attempt_id,fencing_generation FROM tia_agent_tasks WHERE task_id=?",
+            (task_id,),
+        ).fetchone()
+        if row is None:
+            raise AgentTaskStoreError("task attempt event requires an existing task")
+        try:
+            self.db.execute(
+                """INSERT INTO tia_agent_task_attempt_events
+                (event_id,task_id,attempt_id,attempt_number,worker_id,fencing_generation,
+                 event_type,occurred_at,error_code,lease_expires_at)
+                VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                (uuid4().hex, task_id, attempt_id if attempt_id is not None else row["last_attempt_id"],
+                 row["attempts"], row["selected_worker_id"], row["fencing_generation"],
+                 event_type, _timestamp(occurred_at), error_code,
+                 _timestamp(lease_expires_at) if lease_expires_at is not None else None),
+            )
+        except BaseException:
+            if self.db.in_transaction:
+                self.db.rollback()
+            raise
+
+    def list_attempt_events(
+        self, task_id: str, *, attempt_id: str | None = None, limit: int = 100,
+    ) -> tuple[AgentTaskAttemptEvent, ...]:
+        if not isinstance(task_id, str) or not task_id.strip():
+            raise ValueError("task_id must be non-empty text")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        if attempt_id is None:
+            rows = self.db.execute(
+                "SELECT * FROM tia_agent_task_attempt_events WHERE task_id=? ORDER BY rowid LIMIT ?",
+                (task_id, limit),
+            ).fetchall()
+        else:
+            rows = self.db.execute(
+                "SELECT * FROM tia_agent_task_attempt_events WHERE task_id=? AND attempt_id=? ORDER BY rowid LIMIT ?",
+                (task_id, attempt_id, limit),
+            ).fetchall()
+        return tuple(AgentTaskAttemptEvent(
+            event_id=row["event_id"], task_id=row["task_id"], attempt_id=row["attempt_id"],
+            attempt_number=row["attempt_number"], worker_id=row["worker_id"],
+            fencing_generation=row["fencing_generation"], event_type=row["event_type"],
+            occurred_at=datetime.fromisoformat(row["occurred_at"]), error_code=row["error_code"],
+            lease_expires_at=datetime.fromisoformat(row["lease_expires_at"]) if row["lease_expires_at"] else None,
+        ) for row in rows)
 
     def enqueue(
         self, task: AgentTaskEnvelope, *, now: datetime | None = None,
@@ -301,6 +388,8 @@ class SQLiteAgentTaskStore:
                      instant_text, row["task_id"], StoredTaskState.IN_PROGRESS.value,
                      instant_text),
                 )
+                self._append_attempt_event(row["task_id"], "lease_expired_outcome_unknown",
+                                           occurred_at=instant, error_code="LEASE_EXPIRED_OUTCOME_UNKNOWN")
             rows = self.db.execute(
                 """SELECT * FROM tia_agent_tasks WHERE state=? AND available_at<=?
                 ORDER BY created_at,task_id""",
@@ -316,6 +405,8 @@ class SQLiteAgentTaskStore:
                         "UPDATE tia_agent_tasks SET state=?,last_error=?,updated_at=? WHERE task_id=?",
                         (StoredTaskState.DEAD_LETTER.value, "TASK_DEADLINE_EXPIRED", instant_text, task.task_id),
                     )
+                    self._append_attempt_event(task.task_id, "task_deadline_expired",
+                                               occurred_at=instant, error_code="TASK_DEADLINE_EXPIRED")
                     continue
                 policy = task.execution_policy
                 if policy is None:
@@ -329,7 +420,7 @@ class SQLiteAgentTaskStore:
                     if row["selected_worker_id"] not in (None, worker_id):
                         continue
                 token = uuid4().hex
-                attempt_id = uuid4().hex if worker_id is not None else None
+                attempt_id = uuid4().hex
                 expiry = instant + timedelta(seconds=self.lease_seconds)
                 self.db.execute(
                     """UPDATE tia_agent_tasks SET state=?,attempts=attempts+1,claim_token=?,
@@ -339,9 +430,11 @@ class SQLiteAgentTaskStore:
                     (StoredTaskState.IN_PROGRESS.value, token, _timestamp(expiry),
                      worker_id, attempt_id, instant_text, task.task_id, StoredTaskState.PENDING.value),
                 )
+                self._append_attempt_event(task.task_id, "claimed", occurred_at=instant,
+                                           lease_expires_at=expiry, attempt_id=attempt_id)
                 leases.append(AgentTaskLease(
                     task, token, row["attempts"] + 1, expiry, row["fencing_generation"] + 1,
-                    worker_id, attempt_id,
+                    worker_id, attempt_id if worker_id is not None else None,
                 ))
             self.db.commit()
             return tuple(leases)
@@ -376,9 +469,11 @@ class SQLiteAgentTaskStore:
             (_timestamp(expiry), now_text, task_id, StoredTaskState.IN_PROGRESS.value,
              claim_token, now_text, *fence_params),
         )
-        self.db.commit()
         if cursor.rowcount != 1:
+            self.db.rollback()
             raise AgentTaskLeaseError("task lease changed before renewal")
+        self._append_attempt_event(task_id, "lease_renewed", occurred_at=instant, lease_expires_at=expiry)
+        self.db.commit()
         return expiry
 
     def complete(
@@ -404,9 +499,11 @@ class SQLiteAgentTaskStore:
             (StoredTaskState(result.status.value.upper()).value, _encode_result(result), _timestamp(instant),
              task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant), *fence_params),
         )
-        self.db.commit()
         if cursor.rowcount != 1:
+            self.db.rollback()
             raise AgentTaskLeaseError("task lease changed before completion was committed")
+        self._append_attempt_event(task_id, "completed", occurred_at=instant)
+        self.db.commit()
         saved = self.db.execute("SELECT state FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()
         if saved is None or saved["state"] != result.status.value.upper():
             raise AgentTaskLeaseError("task lease changed before completion was committed")
@@ -441,9 +538,14 @@ class SQLiteAgentTaskStore:
             (next_state.value, _timestamp(available), error_code, _timestamp(instant),
              task_id, StoredTaskState.IN_PROGRESS.value, claim_token, *fence_params),
         )
-        self.db.commit()
         if cursor.rowcount != 1:
+            self.db.rollback()
             raise AgentTaskLeaseError("task lease changed before retry was committed")
+        self._append_attempt_event(
+            task_id, "retry_scheduled" if next_state == StoredTaskState.PENDING else "dead_lettered",
+            occurred_at=instant, error_code=error_code,
+        )
+        self.db.commit()
         return next_state
 
     def require_review(
@@ -462,9 +564,11 @@ class SQLiteAgentTaskStore:
             (StoredTaskState.NEEDS_REVIEW.value, error_code, _timestamp(instant),
              task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant), *fence_params),
         )
-        self.db.commit()
         if cursor.rowcount != 1:
+            self.db.rollback()
             raise AgentTaskLeaseError("task lease is not owned by this worker or has expired")
+        self._append_attempt_event(task_id, "needs_review", occurred_at=instant, error_code=error_code)
+        self.db.commit()
 
     def fail_permanently(
         self, task_id: str, claim_token: str, *, error_code: str,
@@ -482,9 +586,11 @@ class SQLiteAgentTaskStore:
             (StoredTaskState.DEAD_LETTER.value, error_code, _timestamp(instant),
              task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant), *fence_params),
         )
-        self.db.commit()
         if cursor.rowcount != 1:
+            self.db.rollback()
             raise AgentTaskLeaseError("task lease is not owned by this worker or has expired")
+        self._append_attempt_event(task_id, "dead_lettered", occurred_at=instant, error_code=error_code)
+        self.db.commit()
 
     def is_lease_current(
         self, task_id: str, fencing_generation: int, *, now: datetime | None = None,

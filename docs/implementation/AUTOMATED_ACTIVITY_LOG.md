@@ -2006,3 +2006,11 @@
 - `1c52b0850d08` feat(platform): add transactional read-only migration preflight
 
 <!-- activity-event:push:1c52b0850d08ff5a44fad41b2a038ba14393fed6 -->
+
+## 2026-12-01T21:58:12.400Z — Push to refs/heads/feat/sqlite-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `09da040b646b` feat(platform): checksum required domain preflight contracts
+
+<!-- activity-event:push:09da040b646bec0d3bd2cb38be8fd62d913278d6 -->

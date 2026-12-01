@@ -20,7 +20,6 @@ from group_operating_systems.knowledge import (
     LearningRecordNotFound,
     LearningResult,
     LearnerType,
-    LearningStatus,
     SQLiteLearningRepository,
 )
 
@@ -95,11 +94,11 @@ class SQLiteLearningRepositoryMigrationTests(unittest.TestCase):
             self.assertEqual(second.get(record_type, getattr(record, second._KEYS[record_type])), record)
 
         self.assertEqual(
-            self.repository.list_for_scope("module", SCOPE),
+            first.list_for_scope("module", SCOPE),
             (records["module"],),
         )
         self.assertEqual(
-            self.repository.list_for_learner("EMP-LEARNER", SCOPE),
+            first.list_for_learner("EMP-LEARNER", SCOPE),
             (records["assignment"],),
         )
         self.assertEqual(
@@ -159,7 +158,7 @@ class SQLiteLearningRepositoryMigrationTests(unittest.TestCase):
             "INSERT INTO group_learning_records VALUES (?, ?, ?, ?, ?, ?, ?)",
             (
                 "module", record.module_id, record.scope.group_id, None,
-                record.status.value, record.version, self.repository._serialize(record),
+                record.status.value, record.version, SQLiteLearningRepository._serialize(record),
             ),
         )
         self.connection.commit()
@@ -204,7 +203,7 @@ class SQLiteLearningRepositoryMigrationTests(unittest.TestCase):
             """,
             (
                 "assignment", record.assignment_id, "GROUP-OTHER", record.learner_ref,
-                record.status.value, record.version, self.repository._serialize(record),
+                record.status.value, record.version, SQLiteLearningRepository._serialize(record),
             ),
         )
         self.connection.commit()
@@ -229,10 +228,10 @@ class SQLiteLearningRepositoryMigrationTests(unittest.TestCase):
             SQLiteLearningRepository(self.connection)
 
     def test_constructor_verifies_only_inside_caller_owned_transaction(self):
+        repository = SQLiteLearningRepository(self.connection)
         self.connection.commit()
         self.connection.execute("BEGIN")
         record = learning_records()["assignment"]
-        repository = SQLiteLearningRepository(self.connection)
         repository.create("assignment", record)
 
         verified = SQLiteLearningRepository(self.connection)

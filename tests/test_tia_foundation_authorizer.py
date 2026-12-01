@@ -208,6 +208,27 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
                 unconfigured_policy_task, unconfigured_role, EMPLOYEE,
             ))
 
+    def test_model_usage_actor_resolver_binds_exact_worker_identity(self):
+        app, task, role, authorizer = build_fixture(rotating=True)
+        provider = WorkerCredentialProvider(authorizer.credential_provider)
+        resolver = FoundationModelUsageActorResolver(app, credential_provider=provider)
+        self.assertEqual(
+            resolver.resolve_actor_id(actor_role_id=ROLE_ID, scope=SCOPE, worker_id=EMPLOYEE),
+            EMPLOYEE,
+        )
+        with self.assertRaises(AgentExecutionDenied):
+            resolver.resolve_actor_id(
+                actor_role_id=ROLE_ID, scope=SCOPE, worker_id="EMPLOYEE-OTHER",
+            )
+
+    def test_model_usage_actor_resolver_fails_closed_without_worker_credentials(self):
+        app, task, role, authorizer = build_fixture()
+        resolver = FoundationModelUsageActorResolver(
+            app, credential_provider=authorizer.credential_provider,
+        )
+        with self.assertRaises(AgentExecutionDenied):
+            resolver.resolve_actor_id(actor_role_id=ROLE_ID, scope=SCOPE, worker_id=EMPLOYEE)
+
     def test_missing_individual_scoped_grant_is_denied(self):
         _, task, role, authorizer = build_fixture(grant=False)
         with self.assertRaises(AgentExecutionDenied):

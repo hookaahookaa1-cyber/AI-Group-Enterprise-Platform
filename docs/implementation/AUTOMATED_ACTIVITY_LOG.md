@@ -3216,3 +3216,11 @@
 - `064ac9623471` ci(foundation): run organization hierarchy migration regression suite
 
 <!-- activity-event:push:064ac9623471cade2d43b3b27660b4a49bea70ee -->
+
+## 2026-12-01T23:14:46.533Z — Push to refs/heads/feat/foundation-organization-registry-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0ae2f5443697` test(foundation): import migration verification error
+
+<!-- activity-event:push:0ae2f5443697ab49e5581371db8778cf7560680e -->

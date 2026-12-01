@@ -249,3 +249,8 @@ The consolidated migration-baseline and cross-conversation activity automation w
 ## Latest verified continuation checkpoint
 
 PR #617 merged at `64c698b38968df205e1f0972188b6d3e73e7c863`; Final Enterprise Batch passed **892 tests, 0 failures, 0 errors, 0 skipped** on merged head `2f87962e9d22c5867b6630273b6a176ac09a0d33` (run 46739442796). GitHub Actions event-ledger automation and the cross-conversation continuation protocol are active on main. The next implementation task is Group Task versioned-schema adoption under #521. Read the canonical TIA resume state and activity ledger before continuing.
+
+
+## Latest verified implementation checkpoint
+
+PR #618 merged at `a6bece778904cd09769b111ff1c51868c6d4b4b6`; Final Enterprise Batch passed **892 tests, 0 failures, 0 errors, 0 skipped** on head `f54c47e0efc16e054a201cab48ad94c66fff1795` (run 46740339035). Group Task records now use the shared versioned schema migration contract with legacy adoption and drift verification. Next: inspect Group Task Execution Contract persistence under #521. The activity ledger automatically records repository events and completed acceptance runs.

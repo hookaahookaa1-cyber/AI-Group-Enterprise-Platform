@@ -2139,3 +2139,14 @@
 - Merge commit: 90f6e5aa2230e0d41641165c1924c0be88232b92
 
 <!-- activity-event:pull_request:synchronize:5595324479:05e90d3fec924add397ad528d5dff67f30d6919a -->
+
+## 2026-12-01T22:01:59.155Z — PR #631 synchronize: feat(platform): add checksum-bound domain migration preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 10cc3fffdcfdbee1cfc5a1016818be6d42972e63
+- Base: main
+- Merged: false
+- Merge commit: a0b4385a2f9f06e642c2b60b26bcdbcf9f8db2ba
+
+<!-- activity-event:pull_request:synchronize:5595324479:10cc3fffdcfdbee1cfc5a1016818be6d42972e63 -->

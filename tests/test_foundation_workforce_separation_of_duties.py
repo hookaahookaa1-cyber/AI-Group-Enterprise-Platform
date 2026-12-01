@@ -86,6 +86,7 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         ))
         self.evaluator = FoundationSeparationOfDutiesEvaluator(
             repository=self.repository, policy=self.policy, owner_id="OWNER",
+            evidence_integrity_verifier=lambda _evidence_id: True,
         )
 
     def test_no_conflict_returns_employee_evidence_and_does_not_mutate_foundation(self):
@@ -165,6 +166,7 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
                 repository=self.repository, policy=self.policy, owner_id="OWNER",
+                evidence_integrity_verifier=lambda _evidence_id: True,
             )
 
     def test_policy_requires_actual_owner_approved_request_and_independent_review(self):
@@ -185,6 +187,13 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
                 repository=self.repository, policy=self.policy, owner_id="OWNER",
+            )
+
+    def test_live_integrity_verifier_failure_blocks_policy_and_employee_evidence(self):
+        with self.assertRaises(FoundationSeparationOfDutiesError):
+            FoundationSeparationOfDutiesEvaluator(
+                repository=self.repository, policy=self.policy, owner_id="OWNER",
+                evidence_integrity_verifier=lambda _evidence_id: False,
             )
 
     def test_policy_rejects_duplicate_and_self_conflict_pairs(self):

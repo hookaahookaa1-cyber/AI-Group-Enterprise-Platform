@@ -2410,3 +2410,11 @@
 - `d927689a9f4e` feat(workforce): adopt versioned D09 taxonomy schema
 
 <!-- activity-event:push:d927689a9f4eebfc3094bb281351790759878bff -->
+
+## 2026-12-01T22:41:13.640Z — Push to refs/heads/feat/d09-competency-taxonomy-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3957f077c86a` test(workforce): cover D09 taxonomy schema adoption
+
+<!-- activity-event:push:3957f077c86a20553d33c20cd59686b7e281b000 -->

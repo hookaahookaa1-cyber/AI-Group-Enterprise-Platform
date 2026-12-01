@@ -1,5 +1,8 @@
 import sqlite3
+import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -393,6 +396,134 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
             self.assertEqual(profiles.active_task_count("EMP-PRIMARY", SCOPE), 1)
         finally:
             connection.close()
+
+
+
+class FileBackedWorkforceCapacityRaceTests(unittest.TestCase):
+    def _stack(self, database_path, *, seed=False):
+        connection = sqlite3.connect(
+            database_path, timeout=10, check_same_thread=False, isolation_level=None,
+        )
+        foundation = SQLiteRegistryRepository(connection=connection)
+        profiles = SQLiteAgentCapabilityRepository(connection)
+        if seed:
+            foundation.add_group(Group("GROUP-1", "Group"))
+            foundation.add_company(Company("COMPANY-1", "GROUP-1", "Company"))
+            foundation.add_business(Business("BUSINESS-1", "GROUP-1", "COMPANY-1", "Business"))
+            foundation.add_department(Department("DEPT-1", "TIA"))
+            foundation.add_employee(Employee("EMP-PRIMARY", "Primary Agent", "virtual"))
+            foundation.add_role(JobRole("tia.agent.discovery", "Discovery Agent", "DEPT-1"))
+            foundation.add_identity(PrincipalIdentity(
+                "IDENTITY-PRIMARY", "EMP-PRIMARY", "virtual_agent", IdentityStatus.ACTIVE,
+            ))
+            foundation.add_assignment(Assignment(
+                "ASSIGNMENT-PRIMARY", "EMP-PRIMARY", "tia.agent.discovery",
+                SCOPE, AssignmentStatus.ASSIGNED,
+            ))
+            profiles.create(make_profile(
+                "EMP-PRIMARY", "principal:IDENTITY-PRIMARY", max_concurrent_tasks=1,
+            ))
+        resolver = TIAWorkforceCandidateResolver(
+            foundation_repository=foundation,
+            principal_reference_resolver=FoundationWorkerPrincipalReferenceResolver(foundation),
+            assignment_verifier=FoundationExactWorkforceAssignmentVerifier(foundation),
+            profile_repository=profiles,
+            matching_engine=AgentCapabilityMatchingEngine(),
+            clock=lambda: NOW,
+        )
+        store = SQLiteAgentTaskStore(
+            connection,
+            lease_seconds=10,
+            max_attempts=3,
+            workforce_candidate_resolver=resolver,
+            require_governed_candidate_resolution=True,
+        )
+        return connection, profiles, store
+
+    def _policy(self):
+        return AgentExecutionPolicy(
+            policy_version="v1",
+            primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(),
+            allowed_role_ids=("tia.agent.discovery",),
+            max_same_worker_retries=1,
+        )
+
+    def test_two_connections_cannot_overbook_one_primary_worker_slot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = f"{directory}/tia-capacity.db"
+            connection1, profiles1, store1 = self._stack(database_path, seed=True)
+            connection2, profiles2, store2 = self._stack(database_path)
+            try:
+                first_task = make_task(self._policy())
+                second_task = replace(
+                    first_task,
+                    task_id="TASK-CANDIDATES-SECOND",
+                    idempotency_key="idem:second",
+                )
+                store1.enqueue(first_task, now=NOW)
+                store1.enqueue(second_task, now=NOW)
+                barrier = Barrier(2)
+
+                def claim(store):
+                    barrier.wait(timeout=5)
+                    return store.claim(now=NOW, worker_id="EMP-PRIMARY")
+
+                with ThreadPoolExecutor(max_workers=2) as pool:
+                    future1 = pool.submit(claim, store1)
+                    future2 = pool.submit(claim, store2)
+                    leases1 = future1.result(timeout=15)
+                    leases2 = future2.result(timeout=15)
+
+                self.assertEqual(len(leases1) + len(leases2), 1)
+                self.assertEqual(profiles1.active_task_count("EMP-PRIMARY", SCOPE), 1)
+                self.assertEqual(profiles2.active_task_count("EMP-PRIMARY", SCOPE), 1)
+                claimed = [
+                    event
+                    for task_id in (first_task.task_id, second_task.task_id)
+                    for event in store1.list_attempt_events(task_id)
+                    if event.event_type == "claimed"
+                ]
+                self.assertEqual(len(claimed), 1)
+            finally:
+                connection2.close()
+                connection1.close()
+
+    def test_expired_lease_releases_reservation_after_database_reopen(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database_path = f"{directory}/tia-restart.db"
+            connection1, profiles1, store1 = self._stack(database_path, seed=True)
+            task = make_task(self._policy())
+            try:
+                store1.enqueue(task, now=NOW)
+                leases = store1.claim(now=NOW, worker_id="EMP-PRIMARY")
+                self.assertEqual(len(leases), 1)
+                self.assertEqual(profiles1.active_task_count("EMP-PRIMARY", SCOPE), 1)
+            finally:
+                connection1.close()
+
+            connection2, profiles2, store2 = self._stack(database_path)
+            try:
+                reclaimed = store2.claim(
+                    now=NOW + timedelta(seconds=11),
+                    worker_id="EMP-PRIMARY",
+                )
+                self.assertEqual(reclaimed, ())
+                self.assertEqual(store2.get(task.task_id).state, StoredTaskState.NEEDS_REVIEW)
+                self.assertEqual(
+                    store2.get(task.task_id).last_error,
+                    "LEASE_EXPIRED_OUTCOME_UNKNOWN",
+                )
+                self.assertEqual(profiles2.active_task_count("EMP-PRIMARY", SCOPE), 0)
+                events = store2.list_attempt_events(task.task_id)
+                self.assertEqual(
+                    [event.event_type for event in events],
+                    ["claimed", "lease_expired_outcome_unknown"],
+                )
+            finally:
+                connection2.close()
+
+
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ from group_operating_systems.workforce.competency_taxonomy import (
 )
 from group_operating_systems.workforce.agent_models import (
     AgentCapabilityEvidence, AgentCapabilityProfile, AgentCapabilityStatus,
-    AgentCompetencyEvidence, AgentEvidenceStatus,
+    AgentCompetencyEvidence, AgentEvidenceStatus, AgentToolEvidence,
 )
 from group_operating_systems.workforce.fit_assessment import (
     CandidateKind, FitStatus, FoundationCandidateVerification,
@@ -31,7 +31,7 @@ NOW = datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc)
 NOW_ISO = "2026-12-01T10:00:00+00:00"
 
 
-def role(*, competency="competency.market_analysis", effort=4.0, slots=1, qualifications=(), experience=()):
+def role(*, competency="competency.market_analysis", effort=4.0, slots=1, qualifications=(), experience=(), agent_capabilities=(), agent_tools=()):
     return CompanyWorkforceRolePreparation(
         role_title="Market Analyst",
         function="Commercial intelligence",
@@ -49,6 +49,8 @@ def role(*, competency="competency.market_analysis", effort=4.0, slots=1, qualif
         required_concurrent_task_slots=slots,
         required_qualification_refs=qualifications,
         required_experience_months=experience,
+        required_agent_capability_ids=agent_capabilities,
+        required_agent_tool_refs=agent_tools,
     )
 
 
@@ -138,7 +140,7 @@ def human_profile(*, status=EvidenceStatus.VERIFIED, review_at="2027-01-01T00:00
     )
 
 
-def agent_profile():
+def agent_profile(*, capability_status=AgentEvidenceStatus.VERIFIED, tool_status=AgentEvidenceStatus.VERIFIED, include_tool=True):
     return AgentCapabilityProfile(
         employee_id="EMP-1",
         principal_ref="principal:employee-1",
@@ -150,12 +152,22 @@ def agent_profile():
                 evaluation_suite_ref="suite:market@1",
                 evaluation_run_ref="run:market:1",
                 evidence_refs=("evidence://agent/capability",),
-                status=AgentEvidenceStatus.VERIFIED,
+                status=capability_status,
                 evaluated_at="2026-11-01T00:00:00+00:00",
                 expires_at="2027-01-01T00:00:00+00:00",
             ),
         ),
-        tool_evidence=(),
+        tool_evidence=(
+            AgentToolEvidence(
+                tool_ref="research.search@1.0.0",
+                evaluation_suite_ref="suite:tool-research@1",
+                evaluation_run_ref="run:tool-research:1",
+                evidence_refs=("evidence://agent/tool-research",),
+                status=tool_status,
+                evaluated_at="2026-11-01T00:00:00+00:00",
+                expires_at="2027-01-01T00:00:00+00:00",
+            ),
+        ) if include_tool else (),
         competencies=(
             AgentCompetencyEvidence(
                 competency_id="competency.market_analysis",
@@ -327,6 +339,52 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
             profile=human_profile(experience=(experience,)),
         )
         self.assertEqual(result.experience_gaps, ("industrial_market",))
+        self.assertEqual(result.status, FitStatus.NOT_FIT)
+
+    def test_agent_requires_exact_verified_capability_and_tool_version_evidence(self):
+        selected_role = role(
+            agent_capabilities=("market_research",),
+            agent_tools=("research.search@1.0.0",),
+        )
+        result = self.evaluate(
+            selected_role=selected_role,
+            kind=CandidateKind.AI_AGENT,
+            profile=agent_profile(),
+            active_agent_task_count=0,
+        )
+        self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY)
+        self.assertEqual(result.agent_capability_gaps, ())
+        self.assertEqual(result.agent_tool_gaps, ())
+        self.assertIn("evidence://agent/capability", result.evidence_refs)
+        self.assertIn("suite:tool-research@1", result.evidence_refs)
+        self.assertIn("run:tool-research:1", result.evidence_refs)
+
+    def test_missing_or_expired_agent_capability_and_tool_evidence_fails_closed(self):
+        selected_role = role(
+            agent_capabilities=("market_research", "crm_automation"),
+            agent_tools=("research.search@1.0.0", "crm.connector@2.0.0"),
+        )
+        result = self.evaluate(
+            selected_role=selected_role,
+            kind=CandidateKind.AI_AGENT,
+            profile=agent_profile(capability_status=AgentEvidenceStatus.EXPIRED, tool_status=AgentEvidenceStatus.EXPIRED),
+            active_agent_task_count=0,
+        )
+        self.assertEqual(result.status, FitStatus.NOT_FIT)
+        self.assertEqual(result.agent_capability_gaps, ("market_research", "crm_automation"))
+        self.assertEqual(result.agent_tool_gaps, ("research.search@1.0.0", "crm.connector@2.0.0"))
+        self.assertIn("required_agent_capability_not_verified", result.reason_codes)
+        self.assertIn("required_agent_tool_version_not_verified", result.reason_codes)
+
+    def test_agent_tool_requirement_never_matches_another_version(self):
+        selected_role = role(agent_tools=("research.search@2.0.0",))
+        result = self.evaluate(
+            selected_role=selected_role,
+            kind=CandidateKind.AI_AGENT,
+            profile=agent_profile(),
+            active_agent_task_count=0,
+        )
+        self.assertEqual(result.agent_tool_gaps, ("research.search@2.0.0",))
         self.assertEqual(result.status, FitStatus.NOT_FIT)
 
     def test_ai_agent_cannot_substitute_for_human_qualification_or_experience(self):

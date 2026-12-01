@@ -87,4 +87,13 @@ A policy no longer carries caller-asserted `approved_by` or `approved_at` fields
 
 The evaluator resolves the current Foundation approval snapshot and requires: exact `foundation.sod.policy.approve` action; exact `group:<group_id>` scope; APPROVED request; Owner principal as final approver; independent reviewer distinct from requester, preparer and Owner; no Owner-linked employee as requester/preparer/reviewer; matching approved ApprovalRecord; active Owner-reserved permission definition; and active OWNER_ONLY authority rule requiring independent review. It also requires an injected live Foundation evidence-integrity verifier to re-read the policy approval evidence and employee SoD evidence. Missing or mismatched approval facts fail closed.
 
-This reuses the existing Foundation approval state machine; no parallel approval workflow is introduced. The remaining governance gap is a dedicated persisted versioned policy registry and policy authoring/revision lifecycle.
+This reuses the existing Foundation approval state machine; no parallel approval workflow is introduced. The versioned policy registry now persists immutable policy payloads and requires explicit DRAFT-to-APPROVED activation through the existing Foundation Owner approval verifier. A newer DRAFT or RETIRED version blocks fallback to an older APPROVED version. Policy authoring remains a controlled API/service operation; a user-facing authoring workflow and retirement approval lifecycle are not yet implemented.
+
+
+## Versioned Foundation SoD policy registry
+
+`SQLiteSeparationOfDutiesPolicyRepository` stores immutable policy payloads by exact policy ID/version and Group. A new version begins as DRAFT. It can transition to APPROVED only when the repository shares the exact Foundation SQLite connection and `FoundationSeparationOfDutiesPolicyVerifier` confirms the matching live Owner approval workflow, evidence binding and live evidence integrity. Approval and audit event are written inside the Foundation transaction boundary. Duplicate versions are rejected.
+
+The latest persisted version is authoritative. If the latest version is DRAFT or RETIRED, `get_latest_approved` fails closed and never falls back to an older APPROVED policy. The evaluator now resolves the latest approved policy by exact policy ID and Group on every assessment and re-verifies the current Foundation Owner approval and evidence integrity. This prevents a long-lived evaluator instance from silently continuing to use an old policy after a newer draft or a changed/revoked approval.
+
+The registry is a reference SQLite persistence adapter. A production database, tamper-evident audit storage, explicit retirement/withdrawal approval lifecycle, and a user-facing policy authoring process remain open.

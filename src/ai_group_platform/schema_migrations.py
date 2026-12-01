@@ -47,6 +47,10 @@ class SchemaMigrationVerificationError(SchemaMigrationError):
     """A post-migration schema/data assertion did not return scalar true."""
 
 
+class SchemaMigrationPreconditionError(SchemaMigrationError):
+    """A migration precondition failed before its data/schema statements ran."""
+
+
 @dataclass(frozen=True, slots=True)
 class SchemaMigration:
     """One immutable migration version expressed as single SQL statements."""
@@ -55,6 +59,8 @@ class SchemaMigration:
     name: str
     statements: tuple[str, ...]
     verification_queries: tuple[str, ...] = ()
+    conditional_statements: tuple[tuple[str, str], ...] = ()
+    precondition_queries: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
@@ -93,6 +99,8 @@ class SchemaMigration:
                 "name": self.name,
                 "statements": self.statements,
                 "verification_queries": self.verification_queries,
+                "conditional_statements": self.conditional_statements,
+                "precondition_queries": self.precondition_queries,
             },
             ensure_ascii=False,
             sort_keys=True,
@@ -311,8 +319,32 @@ class SQLiteSchemaMigrationRunner:
                         f"migration plan has a gap after version {current_version}"
                     )
                 try:
+                    # Conditional DDL is evaluated inside the runner-owned
+                    # transaction, so schema inspection and mutation are atomic.
+                    for condition_query, statement in migration.conditional_statements:
+                        condition_rows = self._connection.execute(condition_query).fetchall()
+                        if (
+                            len(condition_rows) != 1
+                            or len(condition_rows[0]) != 1
+                            or condition_rows[0][0] not in (0, 1, False, True)
+                        ):
+                            raise SchemaMigrationPreconditionError(
+                                f"migration {component!r} v{migration.version} condition must return scalar 0 or 1"
+                            )
+                        if condition_rows[0][0] in (1, True):
+                            self._connection.execute(statement)
+
+                    for query in migration.precondition_queries:
+                        rows = self._connection.execute(query).fetchall()
+                        if len(rows) != 1 or len(rows[0]) != 1 or rows[0][0] not in (1, True):
+                            raise SchemaMigrationPreconditionError(
+                                f"migration {component!r} v{migration.version} ({migration.name}) precondition failed"
+                            )
+
                     for statement in migration.statements:
                         self._connection.execute(statement)
+                except SchemaMigrationPreconditionError:
+                    raise
                 except sqlite3.Error as exc:
                     raise SchemaMigrationExecutionError(
                         f"migration {component!r} v{migration.version} ({migration.name}) failed"

@@ -202,6 +202,8 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         SQLiteAgentTaskStore(legacy)
         columns = {row[1] for row in legacy.execute("PRAGMA table_info(tia_agent_tasks)")}
         self.assertIn("fencing_generation", columns)
+        self.assertIn("selected_worker_id", columns)
+        self.assertIn("last_attempt_id", columns)
         legacy.close()
 
     def test_live_lease_can_be_renewed_but_expired_lease_cannot(self):

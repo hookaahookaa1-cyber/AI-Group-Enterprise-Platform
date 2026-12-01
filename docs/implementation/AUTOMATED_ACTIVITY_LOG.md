@@ -302,3 +302,11 @@
 - `4e2f2f011029` fix(tasks): harden execution contract migration verification
 
 <!-- activity-event:push:4e2f2f0110295ab631fe06164a9699c51e6c0811 -->
+
+## 2026-12-01T21:05:50.755Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ca0c350ca5be` test(tasks): cover execution contract migration edge cases
+
+<!-- activity-event:push:ca0c350ca5be18dba09cacd7922cc273d3dcc86c -->

@@ -155,7 +155,9 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
     def test_migration_cannot_escape_runner_transaction_or_attach_another_database(self):
         for statement in (
             "COMMIT",
+            "; COMMIT",
             "/* transaction control */ ROLLBACK",
+            "PRAGMA journal_mode=WAL",
             "-- comment before control\nATTACH DATABASE 'other.db' AS other",
             "VACUUM",
         ):

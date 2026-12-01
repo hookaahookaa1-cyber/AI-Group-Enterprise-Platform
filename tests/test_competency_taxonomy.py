@@ -115,6 +115,49 @@ class CompetencyTaxonomyContractTests(unittest.TestCase):
                 aliases=(alias,),
             )
 
+    def test_duplicate_source_aliases_are_rejected(self):
+        definition = self.definition(status=TaxonomyStatus.APPROVED)
+        aliases = tuple(
+            CompetencyAlias(
+                alias_id=alias_id,
+                taxonomy_id="AI_GROUP_COMPETENCIES",
+                taxonomy_version="1.0.0",
+                canonical_competency_id="D09.COMP.001",
+                source_system="company_factory",
+                source_value="business_operations",
+                status=TaxonomyStatus.APPROVED,
+                approved_by="OWNER",
+                approved_at="2026-12-01T00:00:00Z",
+                approval_evidence_ref=f"evidence://taxonomy/alias/{alias_id}",
+            )
+            for alias_id in ("ALIAS-001", "ALIAS-002")
+        )
+        with self.assertRaisesRegex(ValueError, "may map only once"):
+            CompetencyTaxonomy(
+                taxonomy_id="AI_GROUP_COMPETENCIES",
+                version="1.0.0",
+                owner_department_id="D09",
+                definitions=(definition,),
+                aliases=aliases,
+            )
+
+    def test_approval_evidence_must_be_timestamped_and_registered(self):
+        with self.assertRaisesRegex(ValueError, "evidence://"):
+            CompetencyDefinition(
+                competency_id="D09.COMP.001",
+                taxonomy_id="AI_GROUP_COMPETENCIES",
+                taxonomy_version="1.0.0",
+                name="Example",
+                family="functional",
+                definition="Test-only.",
+                evidence_criteria=("independent work sample",),
+                owner_department_id="D09",
+                status=TaxonomyStatus.APPROVED,
+                approved_by="OWNER",
+                approved_at="2026-12-01T00:00:00Z",
+                approval_evidence_ref="unregistered://approval",
+            )
+
     def test_approved_taxonomy_rejects_unapproved_definitions(self):
         with self.assertRaisesRegex(ValueError, "all definitions to be approved"):
             CompetencyTaxonomy(

@@ -32,6 +32,7 @@ from tia.requests.sqlite_repository import (
 class RepositoryConcurrencyConformanceTests(unittest.TestCase):
     def _assert_single_compare_and_set_winner(
         self, *, repository_factory, initial_record, record_id, update_record, conflict_type,
+        assert_winner,
     ):
         with tempfile.TemporaryDirectory() as directory:
             path = directory + "/repository.sqlite"
@@ -73,8 +74,7 @@ class RepositoryConcurrencyConformanceTests(unittest.TestCase):
                 repository = repository_factory(verification)
                 current = repository.get(record_id)
                 self.assertEqual(current.version, 2)
-                self.assertEqual(current.title if hasattr(current, "title") else current.description,
-                                 f"updated-{winner}")
+                assert_winner(current, winner)
             finally:
                 verification.close()
 
@@ -95,6 +95,9 @@ class RepositoryConcurrencyConformanceTests(unittest.TestCase):
                 current, version=current.version + 1, description=f"updated-{label}",
             ),
             conflict_type=TaskConcurrencyConflict,
+            assert_winner=lambda current, winner: self.assertEqual(
+                current.description, f"updated-{winner}",
+            ),
         )
 
     def test_tia_trade_request_repository_has_single_winner_for_concurrent_expected_version(self):
@@ -107,6 +110,9 @@ class RepositoryConcurrencyConformanceTests(unittest.TestCase):
                 current, version=current.version + 1, title=f"updated-{label}",
             ),
             conflict_type=TradeRequestConcurrencyConflict,
+            assert_winner=lambda current, winner: self.assertEqual(
+                current.title, f"updated-{winner}",
+            ),
         )
 
     def test_group_budget_repository_has_single_winner_for_concurrent_expected_version(self):
@@ -136,6 +142,10 @@ class RepositoryConcurrencyConformanceTests(unittest.TestCase):
                 ),
             ),
             conflict_type=BudgetConflict,
+            assert_winner=lambda current, winner: self.assertEqual(
+                current.lines[0].budget_amount,
+                Decimal("150") if winner == "writer-a" else Decimal("175"),
+            ),
         )
 
     def test_budget_idempotency_replay_and_global_key_conflict_are_explicit(self):

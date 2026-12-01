@@ -1937,14 +1937,14 @@ The Owner-approved Provider-Agnostic, Pluggable & Replaceable Architecture is no
 - The check is specific to the SQLite inbox/reference adapter. Future non-SQLite inbox implementations must own and prove their corresponding atomic deduplication + repository-write transaction contract.
 
 
-## GitHub reconciliation — 2026-12-01 (superseding update)
+## GitHub reconciliation — 2026-12-01 (model usage governance update)
 
-The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01.md](TIA_WORK_RESUME_STATE_2026-12-01.md). It records the last verified main baseline, merged PRs, open PRs/issues, free-first guardrails and ordered next actions.
+The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01.md](TIA_WORK_RESUME_STATE_2026-12-01.md).
 
-- Current main: `d7945df7df0ad684975355d5bc1c9a9418816ff4`.
-- PR #569 and #570 merged; focused provider usage/integration, ToolBroker/reconciliation, agent runtime and D01–D09 enterprise acceptance workflows passed.
-- PR #446 and #423 closed as superseded; neither stale branch was merged wholesale.
-- Open PRs: #414 (governed failover/recovery, Draft) and #169 (AIMO proposal, Draft).
-- Open blockers: #417 (Business-scoped local/free model usage governance), #444 (remaining adversarial safety acceptance), #455 (production approval/persistence/identity/audit), #521 (shared engine), #510 (Company Factory), #518 (Egypt legal/tax source review), #507 (deferred future venture).
-- No paid service, subscription, credits, live provider credentials, paid fallback or production activation is authorized or enabled.
-- Phase 6 remains In Progress; production readiness is not established. SQLite remains reference/development persistence.
+- Current main: `df4fbb463c060fa3446ff5396d679558681f58db`.
+- PR #573 merged: LOCAL/FREE Business-scoped invocation quota guard with atomic reservation, exact pre-entry release, uncertainty retention, concurrency and restart tests.
+- PR #574 merged: routed model executor enforces the configured quota and runtime composition rejects an ungoverned routed executor. Focused TIA and D01–D09 Enterprise workflows passed (runs #46590693705 and #46590693601).
+- PR #569/#570 remain merged; stale PRs #423/#446 were superseded and closed.
+- Open PRs: #414 and #169 (Draft). Open blockers: #417, #444, #455, #521, #510, #518 and deferred #507.
+- #417 is not complete: token-budget semantics, Foundation audit/outbox, production persistence and crash/audit-failure acceptance remain. PAID targets remain disabled.
+- Phase 6 remains In Progress; SQLite remains reference/development persistence; no paid or production activation.

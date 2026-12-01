@@ -1594,3 +1594,11 @@
 - `60f1835a00b5` feat(finance): adopt versioned budget plan schema
 
 <!-- activity-event:push:60f1835a00b58ecc494d7612b6aa0184c879ac1e -->
+
+## 2026-12-01T21:43:47.843Z — Push to refs/heads/feat/sqlite-budget-plan-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5d084550d95a` test(finance): cover budget plan schema migration
+
+<!-- activity-event:push:5d084550d95a49795828ca854780d8737651d4c7 -->

@@ -257,10 +257,12 @@ class ToolBroker:
                 raise ToolLeaseFenceRejected("Worker identity is not accepted for an ungoverned task")
         else:
             if (
-                context.worker_id != policy.primary_worker_id
+                context.worker_id not in (
+                    policy.primary_worker_id, *policy.allowed_alternate_worker_ids,
+                )
                 or not isinstance(context.attempt_id, str) or not context.attempt_id.strip()
             ):
-                raise ToolLeaseFenceRejected("Policy-bound tool calls require the assigned primary worker and attempt")
+                raise ToolLeaseFenceRejected("Policy-bound tool calls require an approved worker and exact attempt")
             if context.fencing_generation is None:
                 raise ToolLeaseFenceRejected("Policy-bound tool calls require a monotonic lease fence")
         if context.fencing_generation is None:

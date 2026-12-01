@@ -19,6 +19,9 @@ from .foundation_authorizer import (
     FoundationProviderUsageOverrunAuthorizer,
 )
 from .task_store import SQLiteAgentTaskStore
+from .invocation_ledger import ToolInvocationLedger
+from .model_invocation_ledger import ModelInvocationLedger
+from .model_provider_registry import RoutedLLMRoleExecutor
 from .worker import TIAAgentTaskWorker
 from .tool_broker import (
     ToolAdapter,
@@ -37,6 +40,7 @@ class TIAAgentRuntime:
     worker: TIAAgentTaskWorker
     tool_broker: ToolBroker
     authorizer: FoundationAgentCapabilityAuthorizer
+    model_invocation_ledger: ModelInvocationLedger
 
 
 def build_tia_agent_runtime(
@@ -47,14 +51,22 @@ def build_tia_agent_runtime(
     executor: AgentExecutor,
     tool_registry: ToolRegistry,
     tool_adapters: Mapping[str, ToolAdapter],
+    invocation_ledger: ToolInvocationLedger,
+    model_invocation_ledger: ModelInvocationLedger,
+    audit_sink: ToolAuditSink,
     approval_verifier: ToolApprovalVerifier | None = None,
-    audit_sink: ToolAuditSink | None = None,
     capability_permissions: Mapping[str, str] | None = None,
     secret_gateway: TIASecretGateway | None = None,
 ) -> TIAAgentRuntime:
     """Wire task execution and every tool call through the same Foundation gate."""
     if store is None or executor is None or tool_registry is None:
         raise ValueError("task store, executor and tool registry are required")
+    if invocation_ledger is None or audit_sink is None:
+        raise ValueError("durable invocation ledger and payload-free audit sink are required")
+    if model_invocation_ledger is None:
+        raise ValueError("durable model invocation ledger is required")
+    if isinstance(executor, RoutedLLMRoleExecutor) and executor.invocation_ledger is not model_invocation_ledger:
+        raise ValueError("routed model executor and runtime must share the same model invocation ledger")
     authorizer = FoundationAgentCapabilityAuthorizer(
         foundation,
         credential_provider=credential_provider,
@@ -69,8 +81,12 @@ def build_tia_agent_runtime(
         approval_verifier=approval_verifier,
         audit_sink=audit_sink,
         secret_gateway=secret_gateway,
+        invocation_ledger=invocation_ledger,
     )
-    return TIAAgentRuntime(worker=worker, tool_broker=broker, authorizer=authorizer)
+    return TIAAgentRuntime(
+        worker=worker, tool_broker=broker, authorizer=authorizer,
+        model_invocation_ledger=model_invocation_ledger,
+    )
 
 
 def build_sqlite_tia_usage_overrun_service(

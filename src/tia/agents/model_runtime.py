@@ -66,6 +66,28 @@ class PromptRegistry:
 
 
 @dataclass(frozen=True, slots=True)
+class ModelExecutionTargetBinding:
+    target_id: str
+    provider_id: str
+    model_id: str
+    contract_version: str
+    capabilities: tuple[str, ...]
+    configuration_identity: str
+
+    def __post_init__(self) -> None:
+        for name in ("target_id", "provider_id", "model_id", "contract_version", "configuration_identity"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        capabilities = tuple(self.capabilities)
+        if not capabilities or any(not isinstance(item, str) or not item.strip() for item in capabilities):
+            raise ValueError("execution target capabilities must be explicit")
+        if len(set(capabilities)) != len(capabilities):
+            raise ValueError("execution target capabilities must be unique")
+        object.__setattr__(self, "capabilities", capabilities)
+
+
+@dataclass(frozen=True, slots=True)
 class ModelRequest:
     task_id: str
     role_id: str
@@ -77,6 +99,9 @@ class ModelRequest:
     output_contract: str
     max_output_tokens: int
     deadline_at: datetime
+    target_binding: ModelExecutionTargetBinding | None = None
+    attempt_id: str | None = None
+    idempotency_key: str | None = None
 
     def __post_init__(self) -> None:
         if not all((self.task_id, self.role_id, self.correlation_id, self.system_instruction, self.input_contract, self.output_contract)):
@@ -85,10 +110,58 @@ class ModelRequest:
             raise ValueError("Model request token limit is outside the approved bound")
         if self.deadline_at.tzinfo is None or self.deadline_at.utcoffset() is None:
             raise ValueError("Model request deadline must be timezone-aware")
+        if self.attempt_id is not None and not self.attempt_id.strip():
+            raise ValueError("attempt_id must be non-empty when provided")
+        if self.idempotency_key is not None and not self.idempotency_key.strip():
+            raise ValueError("idempotency_key must be non-empty when provided")
         copied = dict(self.input_payload)
         json.dumps(copied, allow_nan=False)
         object.__setattr__(self, "input_payload", MappingProxyType(copied))
         object.__setattr__(self, "constraints", tuple(self.constraints))
+
+
+@dataclass(frozen=True, slots=True)
+class ModelUsageReceipt:
+    """Typed adapter-reported usage evidence; not an authenticity attestation.
+
+    This record is diagnostic/transport data only. It MUST NOT authorize spend
+    settlement until a provider-specific signature or attestation verifier is
+    implemented and bound to the exact execution attempt (Issue #455).
+    """
+
+    provider_id: str
+    model_id: str
+    provider_request_id: str
+    input_tokens: int
+    output_tokens: int
+    actual_cost: str
+    currency: str
+    receipt_reference: str
+    issued_at: datetime
+
+    def __post_init__(self) -> None:
+        for name in ("provider_id", "model_id", "provider_request_id", "currency", "receipt_reference"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        for name in ("input_tokens", "output_tokens"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"{name} must be a non-negative integer")
+        if len(self.currency) != 3 or self.currency.upper() != self.currency:
+            raise ValueError("currency must be a three-letter uppercase code")
+        if not isinstance(self.actual_cost, str) or not self.actual_cost.strip():
+            raise ValueError("actual_cost must be a decimal string")
+        try:
+            from decimal import Decimal
+            cost = Decimal(self.actual_cost)
+        except Exception as exc:
+            raise ValueError("actual_cost must be a valid decimal string") from exc
+        if not cost.is_finite() or cost < 0:
+            raise ValueError("actual_cost must be finite and non-negative")
+        if not isinstance(self.issued_at, datetime) or self.issued_at.tzinfo is None or self.issued_at.utcoffset() is None:
+            raise ValueError("issued_at must be timezone-aware")
+        object.__setattr__(self, "issued_at", self.issued_at.astimezone(timezone.utc))
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,6 +175,7 @@ class ModelResponse:
     latency_ms: int
     usage_metadata: Mapping[str, object]
     warnings: tuple[str, ...] = ()
+    usage_receipt: ModelUsageReceipt | None = None
 
     def __post_init__(self) -> None:
         if not self.provider_id.strip() or not self.model_id.strip() or not self.finish_reason.strip():
@@ -109,8 +183,18 @@ class ModelResponse:
         for name, value in (("input_tokens", self.input_tokens), ("output_tokens", self.output_tokens), ("latency_ms", self.latency_ms)):
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
                 raise ValueError(f"{name} must be a non-negative integer")
-        output = dict(self.output_payload)
         usage = dict(self.usage_metadata)
+        if self.usage_receipt is not None:
+            if not isinstance(self.usage_receipt, ModelUsageReceipt):
+                raise ValueError("usage_receipt must be a ModelUsageReceipt")
+            receipt = self.usage_receipt
+            if receipt.provider_id != self.provider_id or receipt.model_id != self.model_id:
+                raise ValueError("usage receipt provider/model identity must match the model response")
+            if receipt.input_tokens != self.input_tokens or receipt.output_tokens != self.output_tokens:
+                raise ValueError("usage receipt token counts must match the model response")
+            if usage.get("provider_request_id") != receipt.provider_request_id:
+                raise ValueError("usage receipt request identity must match usage_metadata.provider_request_id")
+        output = dict(self.output_payload)
         json.dumps(output, allow_nan=False)
         json.dumps(usage, allow_nan=False)
         object.__setattr__(self, "output_payload", MappingProxyType(output))
@@ -118,6 +202,18 @@ class ModelResponse:
             raise ValueError("Model warnings must be non-empty strings")
         object.__setattr__(self, "usage_metadata", MappingProxyType(usage))
         object.__setattr__(self, "warnings", tuple(self.warnings))
+
+
+@dataclass(frozen=True, slots=True)
+class ModelCancellationAcknowledgement:
+    cancellation_acknowledged: bool
+    confirmed_not_executed: bool = False
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.cancellation_acknowledged, bool) or not isinstance(self.confirmed_not_executed, bool):
+            raise ValueError("cancellation acknowledgement fields must be boolean")
+        if self.confirmed_not_executed and not self.cancellation_acknowledged:
+            raise ValueError("non-execution cannot be confirmed without cancellation acknowledgement")
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,8 +233,16 @@ class ValidatedAgentOutput:
 
 
 class ModelAdapter(Protocol):
+    async def assert_target(self, binding: ModelExecutionTargetBinding) -> bool:
+        """Accept or reject the exact configured execution target before generation."""
+        ...
+
     async def generate(self, request: ModelRequest) -> ModelResponse:
-        """Return one structured response; tool execution is not part of this API."""
+        """Return one structured response within request.deadline_at; do not detach work."""
+        ...
+
+    async def cancel(self, attempt_id: str) -> ModelCancellationAcknowledgement:
+        """Acknowledge bounded cancellation and whether execution is confirmed absent."""
         ...
 
 
@@ -215,6 +319,21 @@ class LLMRoleExecutor(AgentExecutor):
                 "latency_ms": response.latency_ms,
                 "finish_reason": response.finish_reason,
                 "provider_usage": dict(response.usage_metadata),
+                "usage_receipt_trust": "unverified_adapter_reported_diagnostic_only",
+                "usage_receipt": (
+                    {
+                        "provider_id": response.usage_receipt.provider_id,
+                        "model_id": response.usage_receipt.model_id,
+                        "provider_request_id": response.usage_receipt.provider_request_id,
+                        "input_tokens": response.usage_receipt.input_tokens,
+                        "output_tokens": response.usage_receipt.output_tokens,
+                        "actual_cost": response.usage_receipt.actual_cost,
+                        "currency": response.usage_receipt.currency,
+                        "receipt_reference": response.usage_receipt.receipt_reference,
+                        "issued_at": response.usage_receipt.issued_at.isoformat(),
+                    }
+                    if response.usage_receipt is not None else None
+                ),
             },
         )
 

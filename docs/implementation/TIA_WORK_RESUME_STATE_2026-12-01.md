@@ -361,3 +361,14 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - Final-head CI: TIA Agent Runtime [46693509610](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46693509610) passed 149 tests; Enterprise Batch [46693509507](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46693509507) passed 842 tests, 0 failures/errors/skips.
 - Boundary: this remains opt-in and SQLite reference-only. Callers must explicitly supply a shared-connection capability repository; no current production deployment is configured. Exact worker-specific Foundation authentication remains required at execution. Alternate-worker failover remains disabled; SQLite is not a production distributed lock or downstream adapter fence.
 - Next: add multi-connection concurrency/race tests against a file-backed SQLite database, verify reservation recovery/reconciliation after restart and failures, and examine the check-to-invoke gap and downstream adapter idempotency before considering any alternate-worker claim.
+
+
+
+## PR #595 — file-backed multi-connection capacity race and restart recovery tests merged (2026-12-01)
+
+- PR [#595](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/595) merged at `ba345304db5c03edbcce93ed6c40730499e9707d`; final reviewed head `9233b5897f5992dc46044f60d88a72cd7ed0df87`.
+- Added a file-backed SQLite race test with two independent connections and concurrent claim threads. With one primary-worker capacity slot and two pending tasks, exactly one task can reserve/claim; both connections observe one active reservation and exactly one append-only claimed event.
+- Added close/reopen recovery coverage: an expired in-progress task is moved to NEEDS_REVIEW, its capacity reservation is released, and it is not automatically reclaimed. The event history remains `claimed` followed by `lease_expired_outcome_unknown`.
+- Final-head CI: TIA Agent Runtime [46694590580](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46694590580) passed 151 tests; Enterprise Batch [46694590740](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46694590740) completed successfully.
+- Boundary: this validates local file-backed SQLite locking/restart behavior only. It does not establish production distributed coordination, external immutable audit anchoring, or downstream adapter fencing. Alternate-worker failover remains disabled.
+- Next: strengthen reservation consistency for all terminal/manual transitions and crash windows; review whether the task-attempt event history and capacity reservation can be reconciled without creating a parallel effect journal. Then address the ToolBroker check-to-invoke gap and adapter idempotency contract. Keep SQLite reference-only and all paid/live/production paths disabled.

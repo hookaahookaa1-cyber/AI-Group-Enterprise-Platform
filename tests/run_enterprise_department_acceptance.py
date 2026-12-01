@@ -98,6 +98,8 @@ DEPARTMENT_TEST_MODULES = (
     # D09 — HR & Talent Management
     "tests.test_human_talent_registry",
     "tests.test_agent_capability_registry",
+    "tests.test_competency_taxonomy_repository",
+    "tests.test_competency_taxonomy_repository_migrations",
     "tests.test_proficiency_scale",
     "tests.test_hr_lifecycle_workflows",
     "tests.test_foundation_workforce_separation_of_duties",

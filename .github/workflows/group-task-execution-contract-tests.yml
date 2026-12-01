@@ -21,6 +21,10 @@ on:
       - "src/group_operating_systems/finance/sqlite_repository.py"
       - "src/group_operating_systems/finance/invoice_repository.py"
       - "src/group_operating_systems/finance/ledger_repository.py"
+      - "src/group_operating_systems/workforce/competency_taxonomy_repository.py"
+      - "tests/test_competency_taxonomy_repository.py"
+      - "tests/test_competency_taxonomy_repository_migrations.py"
+      - "tests/test_company_factory_d09_full_e2e.py"
       - "tests/test_finance_double_entry_ledger_repository_migrations.py"
       - "src/ai_group_platform/schema_migrations.py"
       - "tests/test_platform_schema_migrations.py"
@@ -104,6 +108,9 @@ jobs:
             tests.test_group_finance_controls \
             tests.test_group_invoice_settlement_repository_migrations \
             tests.test_finance_double_entry_ledger_repository_migrations \
+            tests.test_competency_taxonomy_repository \
+            tests.test_competency_taxonomy_repository_migrations \
+            tests.test_company_factory_d09_full_e2e \
             tests.test_platform_schema_migrations \
             tests.test_finance_invoice_lifecycle \
             tests.test_group_knowledge \

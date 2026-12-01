@@ -921,3 +921,22 @@ Last updated: 2026-12-02 after PR #639 merge.
 Continue the 24-table inventory with the organization/legal hierarchy cluster (`groups`, `companies`, `businesses`, `legal_entities`) as the first candidate only. Verify exact DDL, FK and trigger relationships, all read/write consumers, JSON/read-model reconstruction, transaction and audit coupling, legacy adoption variants, and rollback/reopen tests before deciding whether this cluster is a safe independent migration. Do not begin DDL until atomicity and dependency boundaries are proven.
 
 Last updated: 2026-12-02 after replay inventory.
+
+
+
+## Foundation organization/legal hierarchy schema migration — PR #641 merged (2026-12-02)
+
+- PR [#641](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/641) merged at `7b5edc0f9d6aa3e3f0bc738daa7b0c726971c2fb`; reviewed head `30227e8b476cb8665ddf200d6a296a38696cca98`.
+- Added checksummed component `group_foundation.organization_registry` v1 for `groups`, `companies`, `businesses`, and `legal_entities`, created in parent-first order.
+- Preserves exact column order, historical SQLite TEXT primary-key metadata, companies composite unique key, FK mappings/actions and null/default semantics.
+- Verifies exact indexes/FKs, absence of target-table triggers/CHECK constraints, row types and orphan-free relationships. Matching legacy rows are adopted without rewriting; partial matching parent baselines are completed; schema drift, missing composite uniqueness, wrong FK definitions or orphaned rows fail closed.
+- Downstream tables and `assignments_scope_insert/update` triggers remain in the existing repository initializer. Legal entities remain optional. No operating-status/legal/approval/activation policy changed.
+- Registry read-model hydration and record+audit Unit-of-Work behavior remain unchanged.
+- Exact reviewed-head acceptance: Foundation persistence migration/hierarchy focused step **92 tests passed**; Final Enterprise Batch **927 tests, 0 failures, 0 errors, 0 skipped** (run [46768103345](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768103345)); Project Activity Ledger passed (run [46768104508](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768104508)).
+- No production database, legal/tax policy, credentials, approvals or launch activation was introduced. SQLite remains reference-only.
+
+### Next execution step — Workforce and assignment schema inventory
+
+Review the next Foundation cluster: `departments`, `job_roles`, `employees`, `assignments`, and `reporting_relationships`. Review `principal_identities` separately because it is also an authentication boundary. Map exact columns, PKs, indexes, FKs, enum/status constraints, assignment scope triggers, read-model reconstruction, all write consumers, and record+audit/assignment rollback tests. Do not combine principal identity or assignment triggers into a migration component without proving dependency and transaction boundaries.
+
+Last updated: 2026-12-02 after PR #641 merge.

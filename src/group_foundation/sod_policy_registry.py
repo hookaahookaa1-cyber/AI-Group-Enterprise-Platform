@@ -114,20 +114,34 @@ class SQLiteSeparationOfDutiesPolicyRepository:
             retired_at=row["retired_at"],
         )
 
-    def create_draft(self, policy: SeparationOfDutiesPolicy) -> SoDPolicyVersion:
+    def create_draft(
+        self, policy: SeparationOfDutiesPolicy, *,
+        foundation_repository, actor_id: str,
+    ) -> SoDPolicyVersion:
         if not isinstance(policy, SeparationOfDutiesPolicy):
             raise TypeError("policy must be a SeparationOfDutiesPolicy")
+        if getattr(foundation_repository, "connection", None) is not self.connection:
+            raise ValueError("SoD policy and Foundation repositories must share one SQLite connection")
+        if actor_id not in foundation_repository.employees:
+            raise ValueError("SoD policy draft author must be a registered Foundation employee")
         created_at = datetime.now(timezone.utc).isoformat()
         try:
-            self.connection.execute(
-                """INSERT INTO foundation_sod_policy_versions
-                   (policy_id, version, group_id, status, payload_json, created_at)
-                   VALUES (?, ?, ?, 'draft', ?, ?)""",
-                (
-                    policy.policy_id, policy.version, policy.group_id,
-                    self._serialize(policy), created_at,
-                ),
-            )
+            with foundation_repository.transaction():
+                self.connection.execute(
+                    """INSERT INTO foundation_sod_policy_versions
+                       (policy_id, version, group_id, status, payload_json, created_at)
+                       VALUES (?, ?, ?, 'draft', ?, ?)""",
+                    (
+                        policy.policy_id, policy.version, policy.group_id,
+                        self._serialize(policy), created_at,
+                    ),
+                )
+                foundation_repository.append_audit(AuditEvent(
+                    event_id=f"audit:foundation-sod-policy:draft:{policy.policy_id}:{policy.version}",
+                    actor_id=actor_id, action="foundation.sod_policy.create_draft",
+                    resource_type="foundation_sod_policy", resource_id=f"{policy.policy_id}@{policy.version}",
+                    scope_key=f"group:{policy.group_id}", outcome="draft",
+                ))
         except sqlite3.IntegrityError as exc:
             raise SoDPolicyConflict(
                 f"SoD policy version already exists: {policy.policy_id}@{policy.version}"

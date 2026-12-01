@@ -224,6 +224,27 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
             "SELECT name FROM sqlite_master WHERE type='table' AND name='ai_group_schema_migrations'"
         ).fetchone())
 
+    def test_applied_migration_verification_detects_later_schema_drift(self):
+        baseline = SchemaMigration(
+            1,
+            "baseline_drift_check",
+            ("CREATE TABLE IF NOT EXISTS drift_records(id TEXT NOT NULL)",),
+            verification_queries=(
+                "SELECT COUNT(*)=1 FROM pragma_table_info('drift_records') "
+                "WHERE name='id' AND type='TEXT' AND notnull=1",
+            ),
+        )
+        self.runner.apply("drift_component", (baseline,), now=NOW)
+        self.db.execute("DROP TABLE drift_records")
+        self.db.execute("CREATE TABLE drift_records(wrong_column INTEGER)")
+        self.db.commit()
+        with self.assertRaises(SchemaMigrationVerificationError):
+            self.runner.apply("drift_component", (baseline,), now=NOW)
+        self.assertEqual(
+            self.db.execute("SELECT name FROM pragma_table_info('drift_records')").fetchall(),
+            [("wrong_column",)],
+        )
+
     def test_verification_queries_must_be_read_only_selects(self):
         with self.assertRaisesRegex(ValueError, "read-only SELECT"):
             SchemaMigration(

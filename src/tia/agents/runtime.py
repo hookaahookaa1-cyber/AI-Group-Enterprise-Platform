@@ -11,7 +11,6 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from group_foundation.application import FoundationApplication
-from group_foundation.workforce_identity import FoundationActiveWorkforceAssignmentVerifier
 from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
 from group_operating_systems.workforce.agent_repository import SQLiteAgentCapabilityRepository
 

@@ -101,6 +101,10 @@ class ModelAdapterRegistryError(RuntimeError):
     """Raised when a selected route has no compatible registered adapter."""
 
 
+class ModelAdapterInvocationNotStarted(ModelAdapterRegistryError):
+    """A local pre-entry fence rejected the adapter before external invocation."""
+
+
 class ModelAdapterExecutionTimeout(TimeoutError):
     """Raised when a model adapter does not finish before its request deadline."""
 
@@ -195,6 +199,7 @@ class _TargetBoundAdapter:
         pending_tasks: set[asyncio.Task],
         model_usage_guard: SQLiteModelUsageGuard | None = None,
         model_usage_identity: Mapping[str, str] | None = None,
+        fencing_generation: int | None = None, lease_validator=None,
     ):
         self._registration, self._binding = registration, binding
         self._ledger, self._attempt_id = ledger, attempt_id
@@ -202,10 +207,29 @@ class _TargetBoundAdapter:
         self._pending_tasks = pending_tasks
         self._model_usage_guard = model_usage_guard
         self._model_usage_identity = MappingProxyType(dict(model_usage_identity or {}))
+        self._fencing_generation = fencing_generation
+        self._lease_validator = lease_validator
         if (model_usage_guard is None) != (model_usage_identity is None):
             raise ValueError("model usage guard and exact policy identity must be configured together")
         self._model_usage_reserved = False
         self._task_tracker: _AdapterTaskFactoryTracker | None = None
+
+    def _assert_current_lease(self) -> None:
+        if self._fencing_generation is None:
+            if self._lease_validator is not None:
+                raise ModelAdapterInvocationNotStarted("lease validator was supplied without a fencing generation")
+            return
+        validator = self._lease_validator
+        if validator is None or not callable(getattr(validator, "is_lease_current", None)):
+            raise ModelAdapterInvocationNotStarted("a live task lease validator is required before model adapter entry")
+        try:
+            current = validator.is_lease_current(
+                self._model_usage_identity.get("task_id", ""), self._fencing_generation,
+            )
+        except Exception as exc:
+            raise ModelAdapterInvocationNotStarted("task lease freshness could not be verified") from exc
+        if current is not True:
+            raise ModelAdapterInvocationNotStarted("task lease generation is stale before model adapter entry")
 
     def _track(self, task: asyncio.Task) -> None:
         self._pending_tasks.add(task)
@@ -369,6 +393,7 @@ class _TargetBoundAdapter:
                 raise ModelAdapterRegistryError("adapter rejected the configured execution target")
             if self._registration.readiness_check is None or self._registration.readiness_check() is not True:
                 raise ModelAdapterRegistryError("provider readiness changed before adapter invocation")
+            self._assert_current_lease()
         except BaseException:
             self._ledger.mark_pre_execution_failure(
                 self._attempt_id, failure_code="TARGET_ASSERTION_OR_READINESS_FAILED",
@@ -390,6 +415,7 @@ class _TargetBoundAdapter:
             )
             raise
         try:
+            self._assert_current_lease()
             self._ledger.mark_execution_started(self._attempt_id)
         except BaseException as exc:
             try:
@@ -406,6 +432,7 @@ class _TargetBoundAdapter:
         self._task_tracker = tracker
 
         async def invoke_adapter():
+            self._assert_current_lease()
             return await self._registration.adapter.generate(bound_request)
 
         generation_context = copy_context()
@@ -432,6 +459,20 @@ class _TargetBoundAdapter:
                 raise timeout
             try:
                 response = generation.result()
+            except ModelAdapterInvocationNotStarted as exc:
+                try:
+                    self._ledger.mark_pre_execution_failure(
+                        self._attempt_id, failure_code="TASK_LEASE_STALE_BEFORE_ADAPTER_ENTRY",
+                    )
+                except BaseException as ledger_error:
+                    exc.add_note(f"pre-entry model ledger finalization failed: {ledger_error!r}")
+                usage_error = self._finish_model_usage(
+                    confirmed_not_executed=True,
+                    failure_code="TASK_LEASE_STALE_BEFORE_ADAPTER_ENTRY",
+                )
+                if usage_error is not None:
+                    exc.add_note(f"pre-entry model usage release failed: {usage_error!r}")
+                raise
             except Exception as exc:
                 confirmed_not_executed, cleanup_error = await self._record_interruption(
                     generation, code="ADAPTER_EXECUTION_FAILED",
@@ -600,6 +641,8 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             pending_tasks=self._pending_adapter_tasks,
             model_usage_guard=self.model_usage_guard,
             model_usage_identity=usage_identity,
+            fencing_generation=context.fencing_generation,
+            lease_validator=context.lease_validator,
         )
         result = await LLMRoleExecutor(adapter, self.validator, self.prompts).run(context)
         metadata = dict(result.usage_metadata or {})

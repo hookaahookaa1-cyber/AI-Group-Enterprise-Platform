@@ -309,55 +309,63 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
     def test_file_backed_two_connection_race_persists_one_natural_key_candidate(self):
         with tempfile.TemporaryDirectory() as directory:
             path = directory + "/tia-candidate-race.sqlite"
-            first_connection = sqlite3.connect(path, timeout=10)
-            second_connection = sqlite3.connect(path, timeout=10)
+            initializer = sqlite3.connect(path)
             try:
-                first_repository = SQLiteDiscoveryRepository(first_connection)
-                second_repository = SQLiteDiscoveryRepository(second_connection)
-                first_candidate = DiscoveryCandidate.from_seed(
-                    candidate_id="candidate-race-a",
-                    request=self.request,
-                    seed=CandidateSeed(
-                        legal_name="Pacific Marine Oils S.A.",
-                        country="Peru",
-                        roles=(CounterpartyRole.SUPPLIER,),
-                        source_url="https://example.org/a",
-                        source_name="Public company profile",
-                        discovered_at="2026-12-01T10:05:00Z",
-                    ),
-                )
-                second_candidate = DiscoveryCandidate.from_seed(
-                    candidate_id="candidate-race-b",
-                    request=self.request,
-                    seed=CandidateSeed(
-                        legal_name="  PACIFIC   MARINE OILS S.A. ",
-                        country="Peru",
-                        roles=(CounterpartyRole.SUPPLIER,),
-                        source_url="https://example.org/b",
-                        source_name="Public company profile",
-                        discovered_at="2026-12-01T10:06:00Z",
-                    ),
-                )
-                barrier = Barrier(2)
+                SQLiteDiscoveryRepository(initializer)
+            finally:
+                initializer.close()
 
-                def insert(repository, candidate):
+            first_candidate = DiscoveryCandidate.from_seed(
+                candidate_id="candidate-race-a",
+                request=self.request,
+                seed=CandidateSeed(
+                    legal_name="Pacific Marine Oils S.A.",
+                    country="Peru",
+                    roles=(CounterpartyRole.SUPPLIER,),
+                    source_url="https://example.org/a",
+                    source_name="Public company profile",
+                    discovered_at="2026-12-01T10:05:00Z",
+                ),
+            )
+            second_candidate = DiscoveryCandidate.from_seed(
+                candidate_id="candidate-race-b",
+                request=self.request,
+                seed=CandidateSeed(
+                    legal_name="  PACIFIC   MARINE OILS S.A. ",
+                    country="Peru",
+                    roles=(CounterpartyRole.SUPPLIER,),
+                    source_url="https://example.org/b",
+                    source_name="Public company profile",
+                    discovered_at="2026-12-01T10:06:00Z",
+                ),
+            )
+            barrier = Barrier(2)
+
+            def insert(candidate):
+                # Each worker creates and owns its independent connection.
+                connection = sqlite3.connect(path, timeout=10)
+                try:
+                    repository = SQLiteDiscoveryRepository(connection)
                     barrier.wait(timeout=5)
                     return repository.add(candidate)
+                finally:
+                    connection.close()
 
-                with ThreadPoolExecutor(max_workers=2) as executor:
-                    first = executor.submit(insert, first_repository, first_candidate)
-                    second = executor.submit(insert, second_repository, second_candidate)
-                    outcomes = (first.result(timeout=10), second.result(timeout=10))
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                first = executor.submit(insert, first_candidate)
+                second = executor.submit(insert, second_candidate)
+                outcomes = (first.result(timeout=10), second.result(timeout=10))
 
-                self.assertEqual(sum(outcomes), 1)
-                stored = first_repository.list_for_request(
+            verification = sqlite3.connect(path)
+            try:
+                stored = SQLiteDiscoveryRepository(verification).list_for_request(
                     self.request.request_id, business_id="BUS-TIA",
                 )
+                self.assertEqual(sum(outcomes), 1)
                 self.assertEqual(len(stored), 1)
                 self.assertEqual(stored[0].normalized_name, first_candidate.normalized_name)
             finally:
-                first_connection.close()
-                second_connection.close()
+                verification.close()
 
     def test_all_repositories_must_share_the_exact_connection(self):
         other = sqlite3.connect(":memory:")

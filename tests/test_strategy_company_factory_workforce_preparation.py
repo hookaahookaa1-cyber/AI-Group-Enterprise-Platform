@@ -101,6 +101,7 @@ class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
         business_lead = next(role for role in record.roles if role.role_title == "Business Lead")
         operations = next(role for role in record.roles if role.role_title == "Operations Specialist")
         self.assertEqual(business_lead.accountable_workflow_steps, ("Qualify:Q1", "Qualify:Q2"))
+        self.assertEqual(business_lead.required_competency_levels, (("business_operations", "intermediate"),))
         self.assertEqual(operations.accountable_workflow_steps, ("Deliver:D1",))
         self.assertEqual(business_lead.staffing_status, "not_assessed")
         self.assertEqual(business_lead.candidate_employee_ids, ())

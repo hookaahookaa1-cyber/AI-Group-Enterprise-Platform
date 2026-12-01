@@ -1,0 +1,137 @@
+"""D09-owned, non-activating workforce preparation after exact Owner approval."""
+import unittest
+from dataclasses import replace
+
+from group_foundation.errors import AccessDeniedError
+from group_foundation.organization_baseline import seed_approved_central_organization
+from tests.test_strategy_company_factory_owner_decision import CompanyFactoryOwnerDecisionTests
+from group_operating_systems.strategy.company_factory_owner_decision import (
+    COMPANY_FACTORY_OWNER_DECISION_ACTION,
+)
+from group_operating_systems.strategy.company_factory_workforce_preparation import (
+    CompanyFactoryWorkforcePreparationError,
+    FoundationD09WorkforcePlanningAuthorizer,
+    SQLiteCompanyWorkforcePreparationRepository,
+    CompanyFactoryWorkforcePreparationService,
+)
+
+
+class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
+    def setUp(self):
+        # Reuse the exact persisted source-chain fixture from the preceding lifecycle.
+        CompanyFactoryOwnerDecisionTests.setUp(self)
+        seed_approved_central_organization(self.app, group_id="G-1")
+        self.decision = self.service.create_request(
+            decision_id="CFOD-WFP-1", approval_request_id="APR-CFOD-WFP-1",
+            preflight_id="CFP-1", requester_id="EMP-REQUESTER",
+            preparer_id="EMP-PREPARER",
+        )
+        self.preparation_repository = SQLiteCompanyWorkforcePreparationRepository(
+            self.foundation_repo.connection,
+        )
+        self.preparation_service = CompanyFactoryWorkforcePreparationService(
+            foundation_application=self.app,
+            decision_repository=self.decisions,
+            preparation_repository=self.preparation_repository,
+            source_chain=self.source_chain,
+            authorizer=FoundationD09WorkforcePlanningAuthorizer(self.foundation_repo),
+        )
+
+    def tearDown(self):
+        CompanyFactoryOwnerDecisionTests.tearDown(self)
+
+    def _approve_owner_decision(self):
+        self.service.submit(self.decision.decision_id, actor_id="EMP-REQUESTER")
+        self.service.review(
+            self.decision.decision_id, reviewer_id="EMP-REVIEWER",
+            approved=True, reason="Independent review of exact Company Factory inputs",
+        )
+        return self.service.decide(
+            self.decision.decision_id, approver_id="OWNER", approved=True,
+            reason="Approve only workforce operating-model preparation",
+        )
+
+    def test_requires_final_owner_approval_before_preparation(self):
+        with self.assertRaises(CompanyFactoryWorkforcePreparationError):
+            self.preparation_service.prepare(
+                preparation_id="CWFP-DRAFT", owner_decision_id=self.decision.decision_id,
+                actor_id="EMP-006",
+            )
+        self.assertFalse(self.foundation_repo.assignments.keys() - {"ASN-EMP-001-EXEC"})
+
+    def test_d09_preparation_maps_roles_without_workforce_side_effects(self):
+        self._approve_owner_decision()
+        before = (
+            len(self.foundation_repo.employees), len(self.foundation_repo.assignments),
+            len(self.foundation_repo.identities), len(self.foundation_repo.grants),
+            len(self.foundation_repo.scoped_grants), len(self.foundation_repo.role_permissions),
+        )
+        record = self.preparation_service.prepare(
+            preparation_id="CWFP-1", owner_decision_id=self.decision.decision_id,
+            actor_id="EMP-006",
+        )
+        after = (
+            len(self.foundation_repo.employees), len(self.foundation_repo.assignments),
+            len(self.foundation_repo.identities), len(self.foundation_repo.grants),
+            len(self.foundation_repo.scoped_grants), len(self.foundation_repo.role_permissions),
+        )
+        self.assertEqual(before, after)
+        self.assertEqual(record.status, "draft")
+        self.assertEqual(record.group_id, "G-1")
+        self.assertEqual(record.company_id, "CO-1")
+        self.assertEqual(record.business_id, "BUS-1")
+        self.assertEqual({role.role_title for role in record.roles}, {"Business Lead", "Operations Specialist"})
+        business_lead = next(role for role in record.roles if role.role_title == "Business Lead")
+        operations = next(role for role in record.roles if role.role_title == "Operations Specialist")
+        self.assertEqual(business_lead.accountable_workflow_steps, ("Qualify:Q1", "Qualify:Q2"))
+        self.assertEqual(operations.accountable_workflow_steps, ("Deliver:D1",))
+        self.assertEqual(business_lead.staffing_status, "not_assessed")
+        self.assertEqual(business_lead.candidate_employee_ids, ())
+        self.assertEqual(business_lead.candidate_principal_refs, ())
+        self.assertFalse(record.assignments_created)
+        self.assertFalse(record.identities_created)
+        self.assertFalse(record.permissions_granted)
+        self.assertFalse(record.tools_enabled)
+        self.assertFalse(record.workforce_activated)
+        restored = self.preparation_repository.get("CWFP-1")
+        self.assertEqual(restored, record)
+
+    def test_only_group_scoped_d09_hr_assignment_can_prepare(self):
+        self._approve_owner_decision()
+        with self.assertRaises(CompanyFactoryWorkforcePreparationError):
+            self.preparation_service.prepare(
+                preparation_id="CWFP-WRONG-ACTOR", owner_decision_id=self.decision.decision_id,
+                actor_id="EMP-REQUESTER",
+            )
+
+    def test_superseded_readiness_blocks_preparation(self):
+        self._approve_owner_decision()
+        latest = self.readiness.get_latest_for_operating_plan("COP-1")
+        self.readiness.create(replace(
+            latest, assessment_set_id="CRA-READY-WFP-V2", assessment_version=2,
+            supersedes_assessment_set_id=latest.assessment_set_id,
+            created_at="2026-12-01T00:30:00Z",
+        ))
+        with self.assertRaises(CompanyFactoryWorkforcePreparationError):
+            self.preparation_service.prepare(
+                preparation_id="CWFP-STALE", owner_decision_id=self.decision.decision_id,
+                actor_id="EMP-006",
+            )
+
+    def test_duplicate_preparation_is_rejected_without_second_audit_write(self):
+        self._approve_owner_decision()
+        self.preparation_service.prepare(
+            preparation_id="CWFP-UNIQUE", owner_decision_id=self.decision.decision_id,
+            actor_id="EMP-006",
+        )
+        before = len(self.foundation_repo.audit_events)
+        with self.assertRaises(Exception):
+            self.preparation_service.prepare(
+                preparation_id="CWFP-DUPLICATE", owner_decision_id=self.decision.decision_id,
+                actor_id="EMP-006",
+            )
+        self.assertEqual(len(self.foundation_repo.audit_events), before)
+
+
+if __name__ == "__main__":
+    unittest.main()

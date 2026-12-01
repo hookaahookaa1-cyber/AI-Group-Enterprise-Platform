@@ -984,3 +984,11 @@
 - `94c06a97abea` docs(phase): record Group Meeting migration
 
 <!-- activity-event:push:94c06a97abeabc4591ddbcf692ecd929054547ae -->
+
+## 2026-12-01T21:23:58.282Z — Git ref create: branch feat/sqlite-operational-report-schema-migration
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/sqlite-operational-report-schema-migration:26ccc413cf0a15d0df6b6aaea93abce6b1e6d9fc -->

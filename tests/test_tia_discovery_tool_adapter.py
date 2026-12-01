@@ -2,6 +2,7 @@
 
 import asyncio
 import sqlite3
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -9,11 +10,11 @@ from decimal import Decimal
 from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
-from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
+from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger, ToolReconciliationRequired
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_store import SQLiteAgentTaskStore
 from tia.agents.execution import AgentExecutionContext
-from tia.agents.tool_broker import ToolBroker, ToolRegistry, ToolLeaseFenceRejected
+from tia.agents.tool_broker import ToolBroker, ToolRegistry, ToolLeaseFenceRejected, ToolAccessDenied
 from tia.companies.models import CounterpartyRole
 from tia.discovery import SQLiteDiscoveryRepository
 from tia.discovery.tool_adapter import (
@@ -95,7 +96,7 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         )
         return self.requests.save(discovering, expected_version=2)
 
-    def _make_context(self):
+    def _make_context(self, effect_class=AgentEffectClass.IDEMPOTENT_WRITE):
         now = datetime.now(timezone.utc)
         role = TIA_ROLE_CATALOG.get_role("tia.agent.discovery")
         policy = AgentExecutionPolicy(
@@ -106,7 +107,7 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             max_same_worker_retries=1,
             max_failovers=0,
             retry_backoff_seconds=(0,),
-            effect_class=AgentEffectClass.IDEMPOTENT_WRITE,
+            effect_class=effect_class,
         )
         task = AgentTaskEnvelope(
             task_id="TASK-LOCAL-CANDIDATE",
@@ -219,6 +220,81 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         self.assertEqual(self.candidates.list_for_request(
             self.request.request_id, business_id="BUS-TIA",
         ), ())
+
+
+    def test_read_only_task_policy_cannot_create_discovery_candidate(self):
+        _, read_only_context = self._make_context(
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        with self.assertRaises(ToolAccessDenied):
+            asyncio.run(self.broker.invoke(
+                read_only_context, self.spec.tool_id, self._payload(),
+                idempotency_key="candidate-read-only-denied",
+            ))
+        self.assertEqual(self.candidates.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        ), ())
+
+    def test_crash_after_destination_commit_remains_ambiguous_after_reopen(self):
+        payload = self._payload()
+        import hashlib
+        import json
+        digest = hashlib.sha256(json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        ).encode("utf-8")).hexdigest()
+        tool_ref = (
+            f"{DISCOVERY_CANDIDATE_TOOL_ID}|{DISCOVERY_CANDIDATE_INPUT_CONTRACT}|"
+            f"{DISCOVERY_CANDIDATE_OUTPUT_CONTRACT}"
+        )
+        key = "candidate-crash-after-commit"
+        self.ledger.claim(
+            task_id=self.context.task.task_id,
+            scope=self.context.task.scope,
+            tool_ref=tool_ref,
+            idempotency_key=key,
+            payload_digest=digest,
+            allow_completed_replay=False,
+        )
+        # Simulate process death after destination commit but before ledger completion.
+        result = asyncio.run(self.adapter.invoke_fenced(
+            payload,
+            scope=self.context.task.scope,
+            correlation_id=self.context.task.correlation_id,
+            idempotency_key=key,
+            actor_id=self.context.role.role_id,
+            task_id=self.context.task.task_id,
+            worker_id=self.context.worker_id,
+            attempt_id=self.context.attempt_id,
+            fencing_generation=self.context.fencing_generation,
+        ))
+        self.assertTrue(result.payload["created"])
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = directory + "/tia-crash-recovery.sqlite"
+            persisted = sqlite3.connect(path)
+            self.connection.backup(persisted)
+            persisted.close()
+
+            reopened = sqlite3.connect(path)
+            try:
+                reopened.row_factory = sqlite3.Row
+                recovered_ledger = SQLiteTIAToolInvocationLedger(reopened)
+                recovered_candidates = SQLiteDiscoveryRepository(reopened)
+                rows = recovered_candidates.list_for_request(
+                    self.request.request_id, business_id="BUS-TIA",
+                )
+                self.assertEqual(len(rows), 1)
+                with self.assertRaises(ToolReconciliationRequired):
+                    recovered_ledger.claim(
+                        task_id=self.context.task.task_id,
+                        scope=self.context.task.scope,
+                        tool_ref=tool_ref,
+                        idempotency_key=key,
+                        payload_digest=digest,
+                        allow_completed_replay=False,
+                    )
+            finally:
+                reopened.close()
 
     def test_all_repositories_must_share_the_exact_connection(self):
         other = sqlite3.connect(":memory:")

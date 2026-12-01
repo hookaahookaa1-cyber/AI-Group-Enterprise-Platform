@@ -130,3 +130,6 @@ PRs #573/#574 merged the Business-scoped LOCAL/FREE model invocation quota and r
 ## TIA model usage failure-window tests — 2026-12-01
 
 PR #576 is merged at `088986e5bfb5a534a7179ed16c1272ab96519072`. Focused TIA Agent Runtime CI (run [46592250016](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250016)) and Final Enterprise Batch CI (run [46592250015](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250015)) passed. Next model-governance increment remains the transactional Foundation model-usage audit outbox/relay; PAID targets and production activation remain disabled.
+
+
+The model-usage Foundation audit/outbox increment is being specified separately from provider settlement. The current reservation records still need immutable actor-role, selected-target and adapter-contract identity before a transactional payload-free outbox can be safely integrated. See [the canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md). This remains reference-only; no paid target or production activation is enabled.

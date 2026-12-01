@@ -326,3 +326,11 @@
 - `860cec8efb50` fix(migrations): correct SQL validation patterns
 
 <!-- activity-event:push:860cec8efb500ce6172b138a12d3e2f1cccb05bb -->
+
+## 2026-12-01T21:06:31.611Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7487393ea8be` fix(migrations): correct SQL validation regex escaping
+
+<!-- activity-event:push:7487393ea8be21ec6791107b0c9b86b914fdb2de -->

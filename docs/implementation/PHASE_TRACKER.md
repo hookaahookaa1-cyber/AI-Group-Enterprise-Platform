@@ -1943,3 +1943,16 @@ The Owner-approved Provider-Agnostic, Pluggable & Replaceable Architecture is no
 - Free-first remains mandatory: no paid provider, paid fallback, subscription, credits, live credentials or production activation were enabled.
 - PR #422 merged; superseded PRs #416/#418/#420 closed; Issues #419/#421/#424/#429/#431/#433/#436/#438/#443/#447/#448 closed with completion evidence.
 - Remaining blockers are #417 (model usage governance), #444 (pre-invocation failure fix not yet rebased), #455 (production readiness), #521/#510 (shared engine/Company Factory). Phase 6 and production acceptance remain open.
+
+
+## GitHub reconciliation — 2026-12-01 (superseding update)
+
+The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01.md](TIA_WORK_RESUME_STATE_2026-12-01.md). It records the last verified main baseline, merged PRs, open PRs/issues, free-first guardrails and ordered next actions.
+
+- Current main: `54005f171e83afb92517927e49c40e8311b9d2fc`.
+- PR #569 and #570 merged; focused provider usage/integration, ToolBroker/reconciliation, agent runtime and D01–D09 enterprise acceptance workflows passed.
+- PR #446 and #423 closed as superseded; neither stale branch was merged wholesale.
+- Open PRs: #414 (governed failover/recovery, Draft) and #169 (AIMO proposal, Draft).
+- Open blockers: #417 (Business-scoped local/free model usage governance), #444 (remaining adversarial safety acceptance), #455 (production approval/persistence/identity/audit), #521 (shared engine), #510 (Company Factory), #518 (Egypt legal/tax source review), #507 (deferred future venture).
+- No paid service, subscription, credits, live provider credentials, paid fallback or production activation is authorized or enabled.
+- Phase 6 remains In Progress; production readiness is not established. SQLite remains reference/development persistence.

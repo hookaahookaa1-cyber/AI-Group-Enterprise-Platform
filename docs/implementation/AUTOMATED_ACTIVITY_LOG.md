@@ -1120,3 +1120,11 @@
 - Merge commit: c9977a12b979bfabbf77162b77f56019bca12a6c
 
 <!-- activity-event:pull_request:closed:5594819178:0c340cd9c4d8f7592c307cf50968c8d7713ee61e -->
+
+## 2026-12-01T21:27:14.246Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `24cc6e59f706` docs(tia): record Operational Report migration
+
+<!-- activity-event:push:24cc6e59f70603e01a8f885125a5a8668f820692 -->

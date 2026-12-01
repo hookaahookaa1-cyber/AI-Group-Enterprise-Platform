@@ -27,7 +27,7 @@ from tia.website_intelligence.models import WebsiteInspectionContent
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tests.test_tia_discovery import ready_request, seed
 from tests.test_tia_website_intelligence import counterparty, inspection_result
-from ai_group_platform.provider_execution import GovernedProviderExecutor, ProviderUsageReceipt
+from ai_group_platform.provider_execution import GovernedProviderExecutor, ProviderOperationFailed, ProviderUsageReceipt
 from ai_group_platform.usage import SQLiteProviderUsageGuard, ProviderUsagePolicy
 from tia.provider_tool_adapters import ProviderAdapterResponse, ProviderUsageBinding
 

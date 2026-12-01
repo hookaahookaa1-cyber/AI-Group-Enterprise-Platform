@@ -195,3 +195,7 @@ PR #591 adds append-only TIA task-attempt history for claims, renewals, retries,
 
 
 **TIA downstream adapter review:** added [the effect/idempotency/fencing matrix](docs/implementation/TIA_TOOL_ADAPTER_EFFECT_FENCING_MATRIX.md). It distinguishes local task/ToolInvocationLedger protections from destination-side guarantees. Discovery and Website Inspection are the concrete TIA adapters currently present; neither defines an atomic downstream task-generation fence. No concrete TIA write/send adapter is currently in the TIA adapter inventory. Effectful paths remain gated pending proven destination idempotency/fencing; no paid or production activation.
+
+
+
+**TIA effectful adapter gate — PR #599 merged:** policy-bound internal writes and external side effects now fail closed unless their adapter declares atomic idempotency and monotonic fencing and implements the dedicated fenced call contract. The immutable task effect-class ceiling is enforced. TIA Runtime passed 155 tests, Governed Tool Broker 40 tests, Enterprise Batch 842 tests, and provider/reconciliation workflows passed. No concrete TIA write/send adapter currently implements the destination contract; no external outreach or paid provider was activated.

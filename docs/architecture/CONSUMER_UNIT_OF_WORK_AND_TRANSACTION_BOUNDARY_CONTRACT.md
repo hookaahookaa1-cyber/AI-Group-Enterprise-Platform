@@ -20,7 +20,8 @@ A future non-SQLite adapter must preserve atomicity between inbox deduplication 
 
 1. The factory receives a caller-managed `sqlite3.Connection`.
 2. Every registered repository exposes a `connection` attribute whose object identity is exactly the same connection passed to the factory. A separate connection to the same database file is not accepted.
-3. A unit of work cannot begin inside an already active caller-owned transaction.
+3. The SQLite inbox and its unit-of-work factory must expose and use the exact same connection object. An inbox cannot insert its deduplication marker on one connection while the handler transaction runs on another.
+4. A unit of work cannot begin inside an already active caller-owned transaction.
 4. The factory owns `BEGIN IMMEDIATE`, commit on successful handler completion, and rollback on any exception.
 5. The unit-of-work surface exposes only named repositories and does not expose the SQLite connection.
 6. Inbox deduplication and handler repository writes use that same connection and transaction.
@@ -36,7 +37,8 @@ The platform inbox tests prove:
 - caller-owned transactions are not committed by the inbox;
 - handlers receive a repository-only unit of work;
 - repositories using another connection or exposing no connection contract are rejected;
-- repositories bound to the exact shared connection are accepted.
+- repositories bound to the exact shared connection are accepted;
+- a SQLite inbox rejects a UoW factory bound to another connection or one that does not expose its connection identity.
 
 ## Explicit limits
 

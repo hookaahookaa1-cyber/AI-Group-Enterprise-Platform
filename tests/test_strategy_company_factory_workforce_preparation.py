@@ -130,20 +130,28 @@ class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
             record.roles[0],
             required_qualification_refs=("cert:market-analysis@1.0.0",),
             required_experience_months=(("industrial_market", 24),),
+            required_agent_capability_ids=("market_research",),
+            required_agent_tool_refs=("research.search@1.0.0",),
         )
         enriched = replace(record, roles=(first, *record.roles[1:]))
         encoded = self.preparation_repository._serialize(enriched)
         restored = self.preparation_repository._deserialize(encoded)
         self.assertEqual(restored.roles[0].required_qualification_refs, ("cert:market-analysis@1.0.0",))
         self.assertEqual(restored.roles[0].required_experience_months, (("industrial_market", 24),))
+        self.assertEqual(restored.roles[0].required_agent_capability_ids, ("market_research",))
+        self.assertEqual(restored.roles[0].required_agent_tool_refs, ("research.search@1.0.0",))
 
         legacy = json.loads(encoded)
         for role_data in legacy["roles"]:
             role_data.pop("required_qualification_refs", None)
             role_data.pop("required_experience_months", None)
+            role_data.pop("required_agent_capability_ids", None)
+            role_data.pop("required_agent_tool_refs", None)
         legacy_restored = self.preparation_repository._deserialize(json.dumps(legacy))
         self.assertEqual(legacy_restored.roles[0].required_qualification_refs, ())
         self.assertEqual(legacy_restored.roles[0].required_experience_months, ())
+        self.assertEqual(legacy_restored.roles[0].required_agent_capability_ids, ())
+        self.assertEqual(legacy_restored.roles[0].required_agent_tool_refs, ())
 
     def test_only_group_scoped_d09_hr_assignment_can_prepare(self):
         self._approve_owner_decision()

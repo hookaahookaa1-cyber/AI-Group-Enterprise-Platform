@@ -2778,3 +2778,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46765124719:1:cancelled -->
+
+## 2026-12-01T22:58:32.714Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46765148437
+- Head SHA: 73a1b636384a58db362de9bc70a27e575a8f8d94
+- Branch: feat/foundation-identity-binding-migration-main
+- Event: pull_request
+
+<!-- activity-event:workflow_run:46765148437:1:failure -->

@@ -40,6 +40,7 @@ class GroupOperatingSystemsIntegrationTests(unittest.TestCase):
         # Compose repositories before the integration flow opens its Unit of Work.
         meetings = SQLiteMeetingRepository(connection)
         reports = SQLiteOperationalReportRepository(connection)
+        knowledge_repo = SQLiteKnowledgeRepository(connection)
         task = TaskRecord(
             task_id="TSK-INT-001",
             scope=scope,
@@ -107,7 +108,6 @@ class GroupOperatingSystemsIntegrationTests(unittest.TestCase):
         self.assertEqual(meetings.get(meeting.meeting_id).task_refs, (task.task_id,))
 
         # Knowledge records retain evidence references, not document bytes.
-        knowledge_repo = SQLiteKnowledgeRepository(connection)
         knowledge = KnowledgeRecord(
             record_id="KNW-INT-001", scope=scope,
             title="Supplier Verification Result", category="supplier_intelligence",

@@ -2208,3 +2208,11 @@
 - Head: e1f335c5132d2c15ccf4e00f5933170b94164daa
 
 <!-- activity-event:push:e1f335c5132d2c15ccf4e00f5933170b94164daa -->
+
+## 2026-12-01T22:34:09.339Z — Push to refs/heads/feat/finance-double-entry-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `16d113fdd51a` feat(finance): adopt versioned double-entry ledger schema
+
+<!-- activity-event:push:16d113fdd51a1ba39677de087df75b5686c3dc05 -->

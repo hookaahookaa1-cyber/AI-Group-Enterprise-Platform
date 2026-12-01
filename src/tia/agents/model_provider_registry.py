@@ -25,6 +25,7 @@ from .model_runtime import (
     ModelExecutionTargetBinding, ModelRequest, ModelResponse, PromptRegistry,
     StructuredOutputValidator,
 )
+from .model_usage_governance import ModelUsageControlError, SQLiteModelUsageGuard
 
 
 MODEL_ADAPTER_CLEANUP_TIMEOUT_SECONDS = 1.0
@@ -192,11 +193,18 @@ class _TargetBoundAdapter:
         self, registration: ModelAdapterRegistration, binding: ModelExecutionTargetBinding,
         *, ledger: ModelInvocationLedger, attempt_id: str, task_idempotency_key: str,
         pending_tasks: set[asyncio.Task],
+        model_usage_guard: SQLiteModelUsageGuard | None = None,
+        model_usage_identity: Mapping[str, str] | None = None,
     ):
         self._registration, self._binding = registration, binding
         self._ledger, self._attempt_id = ledger, attempt_id
         self._task_idempotency_key = task_idempotency_key
         self._pending_tasks = pending_tasks
+        self._model_usage_guard = model_usage_guard
+        self._model_usage_identity = MappingProxyType(dict(model_usage_identity or {}))
+        if (model_usage_guard is None) != (model_usage_identity is None):
+            raise ValueError("model usage guard and exact policy identity must be configured together")
+        self._model_usage_reserved = False
         self._task_tracker: _AdapterTaskFactoryTracker | None = None
 
     def _track(self, task: asyncio.Task) -> None:
@@ -210,6 +218,57 @@ class _TargetBoundAdapter:
                 pass
 
         task.add_done_callback(finished)
+
+    def _reserve_model_usage(self) -> None:
+        if self._model_usage_guard is None:
+            return
+        identity = self._model_usage_identity
+        self._model_usage_guard.reserve(
+            policy_id=identity["policy_id"],
+            group_id=identity["group_id"], company_id=identity["company_id"],
+            business_id=identity["business_id"], provider_id=identity["provider_id"],
+            model_id=identity["model_id"], target_tier=identity["target_tier"],
+            task_id=identity["task_id"], correlation_id=identity["correlation_id"],
+            idempotency_key=self._attempt_id, reservation_id=self._attempt_id,
+            occurred_at=datetime.now(timezone.utc),
+        )
+        self._model_usage_reserved = True
+
+    def _release_model_usage_before_entry(self, reason_code: str) -> BaseException | None:
+        if self._model_usage_guard is None or not self._model_usage_reserved:
+            return None
+        identity = self._model_usage_identity
+        try:
+            self._model_usage_guard.release_before_invocation(
+                self._attempt_id,
+                group_id=identity["group_id"], company_id=identity["company_id"],
+                business_id=identity["business_id"], provider_id=identity["provider_id"],
+                model_id=identity["model_id"], task_id=identity["task_id"],
+                correlation_id=identity["correlation_id"], idempotency_key=self._attempt_id,
+                reason_code=reason_code,
+            )
+            self._model_usage_reserved = False
+            return None
+        except BaseException as exc:
+            return exc
+
+    def _finish_model_usage(self, *, confirmed_not_executed: bool, failure_code: str,
+                            provider_request_id: str | None = None) -> BaseException | None:
+        if self._model_usage_guard is None or not self._model_usage_reserved:
+            return None
+        try:
+            if confirmed_not_executed:
+                error = self._release_model_usage_before_entry(failure_code)
+                return error
+            self._model_usage_guard.mark_outcome_uncertain(
+                self._attempt_id, business_id=self._model_usage_identity["business_id"],
+                failure_code=failure_code, provider_request_id=provider_request_id,
+            )
+            self._model_usage_reserved = False
+            return None
+        except BaseException as exc:
+            # RESERVED still consumes quota. Never release if the outcome is ambiguous.
+            return exc
 
     @staticmethod
     def _provider_request_id(response: object) -> str | None:
@@ -319,7 +378,26 @@ class _TargetBoundAdapter:
             )
             raise ModelAdapterExecutionTimeout("model request deadline expired before adapter invocation")
 
-        self._ledger.mark_execution_started(self._attempt_id)
+        try:
+            self._reserve_model_usage()
+        except BaseException:
+            self._ledger.mark_pre_execution_failure(
+                self._attempt_id, failure_code="MODEL_USAGE_RESERVATION_FAILED",
+            )
+            raise
+        try:
+            self._ledger.mark_execution_started(self._attempt_id)
+        except BaseException as exc:
+            try:
+                self._ledger.mark_pre_execution_failure(
+                    self._attempt_id, failure_code="MODEL_LEDGER_START_FAILED",
+                )
+            except BaseException as ledger_error:
+                exc.add_note(f"pre-entry ledger failure could not be finalized: {ledger_error!r}")
+            release_error = self._release_model_usage_before_entry("MODEL_LEDGER_START_FAILED")
+            if release_error is not None:
+                exc.add_note(f"pre-entry model quota release failed; reservation remains counted: {release_error!r}")
+            raise
         tracker = _AdapterTaskFactoryTracker.acquire(asyncio.get_running_loop())
         self._task_tracker = tracker
 
@@ -333,47 +411,79 @@ class _TargetBoundAdapter:
         try:
             done, _ = await asyncio.wait((generation,), timeout=remaining)
             if generation not in done:
-                _, cleanup_error = await self._record_interruption(
+                confirmed_not_executed, cleanup_error = await self._record_interruption(
                     generation, code="MODEL_REQUEST_DEADLINE_EXCEEDED",
+                )
+                usage_error = self._finish_model_usage(
+                    confirmed_not_executed=confirmed_not_executed,
+                    failure_code="MODEL_REQUEST_DEADLINE_EXCEEDED",
                 )
                 timeout = ModelAdapterExecutionTimeout(
                     "model adapter exceeded its deadline; provider outcome may require reconciliation"
                 )
                 if cleanup_error is not None:
                     raise timeout from cleanup_error
+                if usage_error is not None:
+                    raise timeout from usage_error
                 raise timeout
             try:
                 response = generation.result()
             except Exception as exc:
-                _, cleanup_error = await self._record_interruption(
+                confirmed_not_executed, cleanup_error = await self._record_interruption(
                     generation, code="ADAPTER_EXECUTION_FAILED",
+                )
+                usage_error = self._finish_model_usage(
+                    confirmed_not_executed=confirmed_not_executed,
+                    failure_code="ADAPTER_EXECUTION_FAILED",
+                    provider_request_id=self._provider_request_id(None),
                 )
                 if cleanup_error is not None:
                     exc.add_note(f"adapter cancellation cleanup also failed: {cleanup_error!r}")
+                if usage_error is not None:
+                    exc.add_note(f"model usage outcome could not be finalized; reservation remains counted: {usage_error!r}")
                 raise
             detached = self._task_tracker.tasks_for(self._attempt_id)
             if detached:
-                _, cleanup_error = await self._record_interruption(
+                confirmed_not_executed, cleanup_error = await self._record_interruption(
                     generation, code="ADAPTER_LEFT_BACKGROUND_WORK",
+                )
+                usage_error = self._finish_model_usage(
+                    confirmed_not_executed=confirmed_not_executed,
+                    failure_code="ADAPTER_LEFT_BACKGROUND_WORK",
+                    provider_request_id=self._provider_request_id(generation.result()),
                 )
                 error = ModelAdapterRegistryError(
                     "provider adapter returned while detached background work was still active"
                 )
                 if cleanup_error is not None:
                     raise error from cleanup_error
+                if usage_error is not None:
+                    raise error from usage_error
                 raise error
             request_id = self._provider_request_id(response)
             self._ledger.mark_completed(self._attempt_id, provider_request_id=request_id)
+            if self._model_usage_guard is not None and self._model_usage_reserved:
+                self._model_usage_guard.count_invocation(
+                    self._attempt_id, business_id=self._model_usage_identity["business_id"],
+                    provider_request_id=request_id,
+                )
+                self._model_usage_reserved = False
             if datetime.now(timezone.utc) >= bound_request.deadline_at:
                 raise ModelAdapterExecutionTimeout(
                     "model adapter completed after its deadline; completed invocation cannot be retried blindly"
                 )
         except asyncio.CancelledError:
-            _, cleanup_error = await self._record_interruption(
+            confirmed_not_executed, cleanup_error = await self._record_interruption(
                 generation, code="MODEL_EXECUTION_CANCELLED",
+            )
+            usage_error = self._finish_model_usage(
+                confirmed_not_executed=confirmed_not_executed,
+                failure_code="MODEL_EXECUTION_CANCELLED",
             )
             if cleanup_error is not None:
                 raise asyncio.CancelledError() from cleanup_error
+            if usage_error is not None:
+                raise asyncio.CancelledError() from usage_error
             raise
         finally:
             tracker.release()
@@ -392,12 +502,20 @@ class RoutedLLMRoleExecutor(AgentExecutor):
 
     def __init__(self, *, router: ConfiguredModelRouter, registry: ModelProviderAdapterRegistry,
                  validator: StructuredOutputValidator, prompts: PromptRegistry,
-                 invocation_ledger: ModelInvocationLedger):
+                 invocation_ledger: ModelInvocationLedger,
+                 model_usage_guard: SQLiteModelUsageGuard | None = None,
+                 model_usage_policy_ids: Mapping[tuple[str, str, str], str] | None = None):
         if invocation_ledger is None:
             raise ValueError("a durable model invocation ledger is required")
+        if (model_usage_guard is None) != (model_usage_policy_ids is None):
+            raise ValueError("model usage guard and policy map must be configured together")
+        if model_usage_guard is not None and getattr(invocation_ledger, "connection", None) is not model_usage_guard.connection:
+            raise ValueError("model usage guard and invocation ledger must share the exact SQLite connection")
         self.router, self.registry = router, registry
         self.validator, self.prompts = validator, prompts
         self.invocation_ledger = invocation_ledger
+        self.model_usage_guard = model_usage_guard
+        self.model_usage_policy_ids = MappingProxyType(dict(model_usage_policy_ids or {}))
         self._pending_adapter_tasks: set[asyncio.Task] = set()
 
     async def run(self, context: AgentExecutionContext):
@@ -430,6 +548,19 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             capabilities=registration.capabilities,
             configuration_identity=hashlib.sha256(configuration.encode("utf-8")).hexdigest(),
         )
+        usage_identity = None
+        if self.model_usage_guard is not None:
+            scope = context.task.scope
+            policy_key = (scope.business_id, selection.target.provider_id, selection.target.model_id)
+            policy_id = self.model_usage_policy_ids.get(policy_key)
+            if not isinstance(policy_id, str) or not policy_id.strip():
+                raise ModelUsageControlError("no exact Business/provider/model invocation quota policy is configured")
+            usage_identity = {
+                "policy_id": policy_id, "group_id": scope.group_id, "company_id": scope.company_id,
+                "business_id": scope.business_id, "provider_id": selection.target.provider_id,
+                "model_id": selection.target.model_id, "target_tier": selection.target.tier.value,
+                "task_id": context.task.task_id, "correlation_id": context.task.correlation_id,
+            }
         attempt = self.invocation_ledger.create_attempt(
             task_id=context.task.task_id,
             task_idempotency_key=context.task.idempotency_key,
@@ -443,6 +574,8 @@ class RoutedLLMRoleExecutor(AgentExecutor):
             registration, binding, ledger=self.invocation_ledger,
             attempt_id=attempt.attempt_id, task_idempotency_key=context.task.idempotency_key,
             pending_tasks=self._pending_adapter_tasks,
+            model_usage_guard=self.model_usage_guard,
+            model_usage_identity=usage_identity,
         )
         result = await LLMRoleExecutor(adapter, self.validator, self.prompts).run(context)
         metadata = dict(result.usage_metadata or {})

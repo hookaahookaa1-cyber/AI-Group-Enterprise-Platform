@@ -46,6 +46,7 @@ class AgentExecutionContext:
     lease_validator: AgentLeaseValidator | None = None
     worker_id: str | None = None
     attempt_id: str | None = None
+    worker_identity_verified: bool = False
 
 
 class AgentCapabilityAuthorizer(Protocol):
@@ -144,6 +145,7 @@ class AgentExecutionService:
             lease_validator=lease_validator,
             worker_id=worker_id,
             attempt_id=attempt_id,
+            worker_identity_verified=task.execution_policy is not None,
         )
         if fencing_generation is not None and not lease_validator.is_lease_current(
             task.task_id, fencing_generation,

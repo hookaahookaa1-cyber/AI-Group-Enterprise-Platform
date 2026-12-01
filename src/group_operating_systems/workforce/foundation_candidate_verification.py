@@ -35,10 +35,10 @@ class SeparationOfDutiesVerifier(Protocol):
 class FoundationCandidateVerificationAdapter:
     """Resolve one candidate against exact, current Foundation records.
 
-    Evidence is a persisted integrity-verified employee-scoped bundle that
-    records the identity/assignment/SoD verification context. The SoD verifier
-    remains a mandatory independent port because Foundation currently has no
-    canonical SoD evidence evaluator.
+    Identity/assignment evidence and SoD evidence are separate persisted,
+    integrity-verified employee-scoped records. The SoD verifier remains a
+    mandatory independent port because Foundation currently has no canonical
+    SoD evidence evaluator.
     """
 
     ACTIVE_ASSIGNMENT_STATUSES = frozenset({

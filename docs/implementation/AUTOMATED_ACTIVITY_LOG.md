@@ -3049,3 +3049,14 @@
 - `cf90869f388d` test(foundation): port session migration acceptance tests
 
 <!-- activity-event:push:cf90869f388d81b0555c3a1958f5a191a0a997aa -->
+
+## 2026-12-01T23:06:40.336Z — PR #638 edited: feat(foundation): migrate identity session schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 67cb4b9ab865cff2e0294e5692141af26e7577e9
+- Base: main
+- Merged: false
+- Merge commit: 7c32c5a27851f9232c042443329a8719f3920622
+
+<!-- activity-event:pull_request:edited:5596265892:67cb4b9ab865cff2e0294e5692141af26e7577e9 -->

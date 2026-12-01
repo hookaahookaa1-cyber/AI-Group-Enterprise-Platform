@@ -2311,3 +2311,14 @@ Next: inspect the remaining Group Task persistence adapters individually (output
 - SQLite remains a reference adapter; no production persistence gate is closed.
 
 Next: inspect Task Review Workflow repository and its nested transaction/recovery semantics as a separate migration component.
+
+## Group Task Review Workflow schema adoption — PR #621 (2026-12-01)
+
+- Merged to main at 739f43ad0edf1eaa4a2b73d08b0863d4121486f1.
+- Focused Group Task regression workflow 46746952013 passed on reviewed PR head 81798483181cfba3e8347dc6ddd2396d4566efc5: 195 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46746951651 passed on the same head; D01-D09 acceptance succeeded.
+- group_task_review_workflows now uses a checksum-bound v1 baseline verifying six columns, primary key, unique idempotency constraint and relational/JSON checkpoint identity.
+- Legacy adoption preserves checkpoint records; schema/data mismatches and drift fail closed. Caller-owned transactions remain read-only.
+- STARTED → OUTPUT_REVIEWED → COMPLETED checkpoints and retry/recovery semantics remain unchanged. SQLite remains reference-only.
+
+Next: inspect Group Task Handoff repository and its application-service transaction/identity/evidence boundaries as a separate migration component.

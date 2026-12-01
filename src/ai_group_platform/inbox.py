@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import sqlite3
 from typing import Callable
 
-from .consumer_uow import ConsumerUnitOfWorkFactoryPort, SQLiteConsumerUnitOfWorkFactory
+from .unit_of_work import UnitOfWorkFactoryPort, SQLiteRepositoryUnitOfWorkFactory
 from .events import EventEnvelope
 
 
@@ -24,9 +24,9 @@ class SQLiteConsumerInbox:
     """
 
     def __init__(self, connection: sqlite3.Connection, *,
-                 unit_of_work_factory: ConsumerUnitOfWorkFactoryPort | None = None):
+                 unit_of_work_factory: UnitOfWorkFactoryPort | None = None):
         self.db = connection
-        factory = unit_of_work_factory or SQLiteConsumerUnitOfWorkFactory(connection)
+        factory = unit_of_work_factory or SQLiteRepositoryUnitOfWorkFactory(connection)
         if getattr(factory, "connection", None) is not connection:
             raise ValueError(
                 "SQLite consumer inbox and unit-of-work factory must use the exact same connection"

@@ -1,0 +1,93 @@
+import sqlite3
+import unittest
+
+from ai_group_platform.unit_of_work import (
+    RepositoryNotFound,
+    RepositoryUnitOfWorkPort,
+    SQLiteRepositoryUnitOfWorkFactory,
+    UnitOfWorkFactoryPort,
+)
+
+
+class _Repository:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def add(self, value):
+        self.connection.execute("INSERT INTO records(value) VALUES(?)", (value,))
+
+
+class SharedUnitOfWorkContractTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.db.execute("CREATE TABLE records(value TEXT NOT NULL)")
+        self.repository = _Repository(self.db)
+        self.factory = SQLiteRepositoryUnitOfWorkFactory(
+            self.db, repositories={"records": self.repository},
+        )
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_provider_neutral_ports_are_runtime_checkable(self):
+        self.assertIsInstance(self.factory, UnitOfWorkFactoryPort)
+        with self.factory.transaction() as uow:
+            self.assertIsInstance(uow, RepositoryUnitOfWorkPort)
+
+    def test_transaction_commits_repository_writes(self):
+        with self.factory.transaction() as uow:
+            uow.repository("records").add("committed")
+            self.assertEqual(
+                self.db.execute("SELECT COUNT(*) FROM records").fetchone()[0], 1,
+            )
+        self.assertFalse(self.db.in_transaction)
+        self.assertEqual(
+            self.db.execute("SELECT value FROM records").fetchone()[0], "committed",
+        )
+
+    def test_transaction_rolls_back_all_repository_writes_on_failure(self):
+        with self.assertRaisesRegex(RuntimeError, "abort"):
+            with self.factory.transaction() as uow:
+                uow.repository("records").add("rolled-back")
+                raise RuntimeError("abort")
+        self.assertFalse(self.db.in_transaction)
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM records").fetchone()[0], 0,
+        )
+
+    def test_unit_of_work_exposes_only_registered_repositories(self):
+        with self.factory.transaction() as uow:
+            self.assertIs(uow.repository("records"), self.repository)
+            self.assertFalse(hasattr(uow, "connection"))
+            self.assertFalse(hasattr(uow, "db"))
+            with self.assertRaises(RepositoryNotFound):
+                uow.repository("missing")
+
+    def test_factory_rejects_repository_on_different_connection(self):
+        other = sqlite3.connect(":memory:")
+        try:
+            with self.assertRaisesRegex(ValueError, "exact shared connection"):
+                SQLiteRepositoryUnitOfWorkFactory(
+                    self.db, repositories={"records": _Repository(other)},
+                )
+        finally:
+            other.close()
+
+    def test_factory_rejects_repository_without_connection_contract(self):
+        with self.assertRaisesRegex(ValueError, "exact shared connection"):
+            SQLiteRepositoryUnitOfWorkFactory(
+                self.db, repositories={"opaque": object()},
+            )
+
+    def test_factory_rejects_nested_caller_owned_transaction(self):
+        self.db.execute("BEGIN")
+        try:
+            with self.assertRaisesRegex(RuntimeError, "caller-owned transaction"):
+                with self.factory.transaction():
+                    self.fail("nested unit of work must not execute")
+        finally:
+            self.db.rollback()
+
+
+if __name__ == "__main__":
+    unittest.main()

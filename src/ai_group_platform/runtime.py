@@ -8,7 +8,7 @@ from .contracts import EventContractRegistry
 from .events import EventEnvelope, SQLiteEventOutbox
 from .health import HealthRegistry, MetricRegistry
 from .inbox import SQLiteConsumerInbox
-from .consumer_uow import SQLiteConsumerUnitOfWorkFactory
+from .unit_of_work import SQLiteRepositoryUnitOfWorkFactory
 from .probes import SQLiteOutboxHealthProbe
 from .scheduler_probe import SQLiteSchedulerHealthProbe
 from .publisher import ContractAwarePublisher
@@ -75,7 +75,7 @@ class PlatformRuntime:
         if "model_research_sources" in repositories:
             raise ValueError("model_research_sources is a reserved consumer repository name")
         repositories["model_research_sources"] = self.model_research_sources
-        self.consumer_unit_of_work_factory=SQLiteConsumerUnitOfWorkFactory(
+        self.consumer_unit_of_work_factory=SQLiteRepositoryUnitOfWorkFactory(
             connection,repositories=repositories
         )
         self.inbox=SQLiteConsumerInbox(

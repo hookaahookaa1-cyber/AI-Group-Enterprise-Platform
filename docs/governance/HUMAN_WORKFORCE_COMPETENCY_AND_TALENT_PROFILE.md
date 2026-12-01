@@ -33,6 +33,21 @@ A skill/competency entry should distinguish:
 
 Where practical, record source, assessor, verification date, expiry/review date and confidence. Competency levels should use an organization-wide rubric rather than free-form labels alone.
 
+### Owner-approved D09 proficiency scale — 2026-12-01
+
+The shared six-point rubric is Owner-approved for human and virtual AI-agent competency records, while preserving separate evidence methods and workforce profiles:
+
+| Level | Name | Definition |
+|---:|---|---|
+| 0 | NOT_ASSESSED | No evidence / not assessed; absence of an assessed proficiency, not a competence claim. |
+| 1 | NOVICE | Foundational knowledge; requires close guidance. |
+| 2 | BASIC | Performs standard tasks with periodic review. |
+| 3 | INTERMEDIATE | Independently handles routine work and resolves common exceptions. |
+| 4 | ADVANCED | Handles complex work, reviews others and improves practice. |
+| 5 | EXPERT | Recognized specialist/authority; mentors and defines standards. |
+
+Human assessments retain source, assessor, verification date, confidence, expiry/review date and scope. AI-agent assessments retain versioned evaluation suite/run, evidence references, evaluated-at time and expiry. Level 0 is missing evidence and cannot satisfy a task threshold or be recorded as verified proficiency. Human and Agent results are not combined into a cross-population ranking; human employment decisions retain human oversight.
+
 ## 4. Work allocation
 
 Matching people to work should consider:

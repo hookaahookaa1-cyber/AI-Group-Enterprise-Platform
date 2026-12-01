@@ -3714,3 +3714,11 @@
 - `b40148358753` test(foundation): cover assignment integrity migration and triggers
 
 <!-- activity-event:push:b40148358753081453dba94d65dcc57721b51534 -->
+
+## 2026-12-01T23:32:25.592Z — Push to refs/heads/feat/foundation-assignment-integrity-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `099ba0a2f36c` test(foundation): remove unused assignment migration import
+
+<!-- activity-event:push:099ba0a2f36ca331f231fde4198b25b5d4b5c234 -->

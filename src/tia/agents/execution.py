@@ -18,6 +18,10 @@ class AgentExecutionDenied(PermissionError):
     """Raised when Foundation authorization does not match task capability needs."""
 
 
+class AgentWorkerIdentityDenied(AgentExecutionDenied):
+    """Raised when the claimed worker cannot prove the task-bound identity."""
+
+
 class AgentExecutionTimeout(TimeoutError):
     """Raised when a task deadline expires before a result is returned."""
 
@@ -98,12 +102,12 @@ class AgentExecutionService:
                 not isinstance(worker_id, str) or not worker_id.strip()
                 or not isinstance(attempt_id, str) or not attempt_id.strip()
             ):
-                raise AgentExecutionDenied("Policy-bound tasks require an assigned worker and attempt identity")
+                raise AgentWorkerIdentityDenied("Policy-bound tasks require an assigned worker and attempt identity")
             if worker_id != task.execution_policy.primary_worker_id:
-                raise AgentExecutionDenied("Only the policy-bound primary worker is enabled in this recovery increment")
+                raise AgentWorkerIdentityDenied("Only the policy-bound primary worker is enabled in this recovery increment")
             authorize_for_worker = getattr(authorizer, "authorize_for_worker", None)
             if not callable(authorize_for_worker):
-                raise AgentExecutionDenied("Worker-specific Foundation authorization is required for policy-bound tasks")
+                raise AgentWorkerIdentityDenied("Worker-specific Foundation authorization is required for policy-bound tasks")
             granted = await authorize_for_worker(task, role, worker_id)
         if not isinstance(granted, (set, frozenset)) or any(
             not isinstance(item, str) or not item for item in granted

@@ -2355,3 +2355,12 @@ Next: inspect Operational Reports repository and its builder/lifecycle integrati
 - Cross-module integration composes the report repository before Unit-of-Work writes; report review/archive history and builder semantics remain unchanged.
 
 Next: inspect Knowledge metadata and learning repositories, services and transaction boundaries before selecting a bounded migration component.
+
+## Group Knowledge metadata schema adoption — PR #625 (2026-12-01)
+
+- Merged to main at cf36ca24d0a54152649954547c65e3ec3e632951.
+- Focused Group Task/Meeting/Report/Knowledge regression workflow 46749460902 passed on reviewed PR head 50d150497960d684219d436e950fd0ed64d516dd: 246 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46749461293 passed on the same head; D01-D09 acceptance succeeded.
+- group_knowledge_records now uses a checksum-bound v1 baseline verifying exact columns and relational/JSON identity, while preserving optional legacy arrays.
+- Matching metadata is adopted unchanged; malformed/invalid metadata, scope mismatch and schema drift fail closed. Document bytes remain outside this repository.
+- Learning Management storage was not included and remains a separate migration target.

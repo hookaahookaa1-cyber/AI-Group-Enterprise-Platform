@@ -2177,3 +2177,13 @@ The PR #597 shared-connection lease+invocation transaction is local and ends bef
 PR [#598](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/598) merged at `2eb107dc80327935b246dbb6b4ad3eb5be13eaed`. The matrix inventories current TIA provider adapters and distinguishes local ToolInvocationLedger/usage reservations from destination-side idempotency and atomic fencing. Discovery and Website Inspection are READ_ONLY provider adapters; neither defines destination-side monotonic task-generation enforcement. Website HTTP fetch is outside parser usage reservation. ToolBroker's internal/external write classes have no concrete TIA write/send adapter in the current TIA inventory; approval digest binding is not remote deduplication.
 
 Required before a governed adapter performs effects: durable destination idempotency, canonical payload binding, atomic destination commit, authoritative monotonic fencing, ambiguous-outcome reconciliation and duplicate/race conformance tests. Enterprise Batch [46697362462](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46697362462) passed 842 tests with zero failures/errors/skips. Next: validate one concrete downstream provider against this contract; keep unsupported effectful paths disabled/non-replayable.
+
+
+
+## TIA governed effectful destination-fencing gate — PR #599 merged (2026-12-01)
+
+PR [#599](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/599) merged at `161ef264c11d0881d5f8783e84e03a48b801ce38`. Policy-bound INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT calls now require an adapter to declare atomic idempotency and monotonic fencing support and implement the dedicated normal/secret-aware fenced method. The broker passes worker, attempt and fencing generation; unsupported adapters fail closed before the invocation ledger claim. The immutable task effect-class ceiling is enforced (READ_ONLY / IDEMPOTENT_WRITE / EXTERNAL_NON_IDEMPOTENT).
+
+Final-head CI: TIA Runtime 155 tests; Governed Tool Broker 40 tests; Enterprise Batch 842 tests (zero failures/errors/skips); provider integration and reconciliation workflows passed.
+
+No concrete TIA write/send adapter currently implements the destination-fenced contract; capability declarations are not proof and conformance tests are mandatory. Discovery and Website Inspection READ_ONLY adapters remain unaffected. No outbound/paid provider activation. Next: validate an actual free/local downstream adapter with durable idempotency and authoritative fencing, or keep effectful adapters unavailable. Alternate-worker failover remains disabled.

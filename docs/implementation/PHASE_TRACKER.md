@@ -2121,3 +2121,13 @@ PR [#593](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 Final-head CI on `691184ebc75a72054cc66f492f71fd034ec726ed`: TIA Agent Runtime [46692431108](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46692431108) passed 146 tests; Enterprise Batch [46692431061](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46692431061) passed 842 tests, zero failures/errors/skips. The TIA workflow now explicitly includes `tests.test_tia_agent_workforce_candidates`.
 
 This remains an opt-in reference-adapter capability; the current TIA runtime composition has not been switched to strict mode. Shared SQLite connection is required for atomic local reservation; SQLite is not production distributed coordination or a downstream adapter fence. Next: integrate strict mode in runtime composition with verified shared transaction ownership, add multi-connection race/restart/reservation-consistency tests, and address the local check-to-invoke gap/downstream idempotency. No alternate-worker failover or production/paid activation.
+
+
+
+## TIA strict workforce runtime composition — PR #594 merged (2026-12-01)
+
+PR [#594](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/594) merged at `05bd224a73c2f3391cf23a3f287d7be831ba8c34`. The TIA runtime factory now optionally accepts the AI-agent capability repository and composes strict governed claims only when Foundation SQLite registry, task store and capability repository share the exact same connection. Foundation principal references and exactly one active role assignment at the exact Group/Company/Business task scope are resolved from Foundation. A read-only SQLite Foundation cache refresh runs only inside the caller-owned active claim transaction, so workforce checks do not rely on a stale repository cache.
+
+Final-head CI: TIA Agent Runtime [46693509610](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46693509610) passed 149 tests; Enterprise Batch [46693509507](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46693509507) passed 842 tests with zero failures/errors/skips. Enterprise CI exposed a circular import from eager workforce imports; the composition path now imports those adapters lazily.
+
+This is opt-in SQLite reference composition only, not production distributed locking or an adapter-side fencing guarantee. Exact worker-specific Foundation authentication remains required at execution. Alternate-worker failover remains disabled. Next: file-backed multi-connection race tests, restart/reservation consistency and recovery checks, then address the check-to-invoke/downstream idempotency gap.

@@ -2007,3 +2007,11 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 - TIA Agent Runtime [46596660745](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596660745) passed (79 tests); Final Enterprise Batch [46596660782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596660782) passed.
 - Added pending/delivered/oldest-pending outbox health snapshot and persistent two-database restart/replay tests proving one immutable Foundation event and durable acknowledgement.
 - Relay scheduling/alerting remains caller-owned; no background worker starts during runtime composition. SQLite remains reference-only; production identity, persistence and external audit anchoring remain blocked by #455/#521.
+
+
+## TIA model-usage bounded relay batch — PR #581 merged (2026-12-01)
+
+- PR [#581](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/581) merged at `ec5331e788793b5294ce4e859e18675e5c775876`.
+- TIA Agent Runtime [46598091029](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598091029) passed (79 tests); Final Enterprise Batch [46598091033](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598091033) passed (842 tests).
+- Added bounded, failure-isolated `relay_batch(limit)` and payload-free result metrics; failed events stay pending while subsequent events in the same batch can be delivered.
+- `relay_pending()` remains fail-fast for compatibility. No hidden worker/scheduler; caller owns scheduling and alerting. SQLite remains reference-only; #455/#521 still gate production.

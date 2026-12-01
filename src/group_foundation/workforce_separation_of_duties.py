@@ -29,6 +29,7 @@ class FoundationSeparationOfDutiesError(RuntimeError):
 class SeparationOfDutiesResult:
     clear: bool
     evidence_ref: str
+    policy_ref: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,6 +158,14 @@ class FoundationSeparationOfDutiesPolicyVerifier:
         )
 
 
+class SoDPolicyReader(Protocol):
+    connection: object
+
+    def get_latest_approved(
+        self, policy_id: str, *, group_id: str,
+    ) -> SeparationOfDutiesPolicy: ...
+
+
 class EmployeeSoDEvidenceResolver(Protocol):
     def resolve(self, *, employee_id: str, scope: Scope) -> str:
         """Return an existing employee-scoped integrity-verified SoD evidence ref."""
@@ -208,18 +217,29 @@ class FoundationSeparationOfDutiesEvaluator:
         AssignmentStatus.PENDING_APPROVAL,
     })
 
-    def __init__(self, *, repository, policy: SeparationOfDutiesPolicy,
-                 owner_id: str,
+    def __init__(self, *, repository, policy_repository: SoDPolicyReader,
+                 policy_id: str, group_id: str, owner_id: str,
                  evidence_integrity_verifier: Callable[[str], bool],
                  evidence_resolver: EmployeeSoDEvidenceResolver | None = None) -> None:
         if repository is None or not all(hasattr(repository, name) for name in (
             "assignments", "groups", "companies", "businesses", "evidence_records",
         )):
             raise TypeError("Foundation RegistryRepository is required")
-        if not isinstance(policy, SeparationOfDutiesPolicy):
-            raise TypeError("An explicit approved SeparationOfDutiesPolicy is required")
+        if not isinstance(policy_id, str) or not policy_id.strip():
+            raise ValueError("A persisted SoD policy ID is required")
+        if not isinstance(group_id, str) or not group_id.strip():
+            raise ValueError("A policy Group ID is required")
+        if not callable(getattr(policy_repository, "get_latest_approved", None)):
+            raise TypeError("A persisted SoD policy repository is required")
+        foundation_connection = getattr(repository, "connection", None)
+        policy_connection = getattr(policy_repository, "connection", None)
+        if foundation_connection is not None and policy_connection is not foundation_connection:
+            raise ValueError("SoD policy and Foundation repositories must share one transaction connection")
         self.repository = repository
-        self.policy = policy
+        self.policy_repository = policy_repository
+        self.policy_id = policy_id
+        self.group_id = group_id
+        self.owner_id = owner_id
         if not callable(evidence_integrity_verifier):
             raise ValueError("A live Foundation evidence integrity verifier is required")
         self.evidence_resolver = evidence_resolver or FoundationEmployeeSoDEvidenceResolver(
@@ -229,10 +249,22 @@ class FoundationSeparationOfDutiesEvaluator:
             repository, owner_id=owner_id,
             evidence_integrity_verifier=evidence_integrity_verifier,
         )
+        self._current_policy()
+
+    def _current_policy(self) -> SeparationOfDutiesPolicy:
+        try:
+            policy = self.policy_repository.get_latest_approved(
+                self.policy_id, group_id=self.group_id,
+            )
+        except Exception as exc:
+            raise FoundationSeparationOfDutiesError(
+                "Latest persisted SoD policy is missing or not APPROVED"
+            ) from exc
         if not self.policy_verifier.verify(policy):
             raise FoundationSeparationOfDutiesError(
-                "SoD policy is not bound to a current, exact Foundation Owner approval"
+                "Latest SoD policy is not bound to a current, exact Foundation Owner approval"
             )
+        return policy
 
     @staticmethod
     def _scope_overlaps(left: Scope, right: Scope) -> bool:
@@ -245,7 +277,8 @@ class FoundationSeparationOfDutiesEvaluator:
         return True
 
     def verify(self, *, employee_id: str, role_id: str, scope: Scope) -> SeparationOfDutiesResult:
-        if not isinstance(scope, Scope) or scope.group_id != self.policy.group_id:
+        policy = self._current_policy()
+        if not isinstance(scope, Scope) or scope.group_id != policy.group_id:
             raise FoundationSeparationOfDutiesError("SoD policy does not cover the exact candidate Group")
         if scope.company_id not in self.repository.companies or scope.business_id not in self.repository.businesses:
             raise FoundationSeparationOfDutiesError("SoD candidate Company/Business scope does not exist")
@@ -256,7 +289,7 @@ class FoundationSeparationOfDutiesEvaluator:
 
         evidence_ref = self.evidence_resolver.resolve(employee_id=employee_id, scope=scope)
         normalized_pairs = {
-            tuple(sorted(pair)) for pair in self.policy.incompatible_role_pairs
+            tuple(sorted(pair)) for pair in policy.incompatible_role_pairs
         }
         conflicts = []
         for assignment in self.repository.assignments.values():
@@ -274,4 +307,5 @@ class FoundationSeparationOfDutiesEvaluator:
         return SeparationOfDutiesResult(
             clear=not conflicts,
             evidence_ref=evidence_ref,
+            policy_ref=f"foundation-sod-policy://{policy.policy_id}@{policy.version}",
         )

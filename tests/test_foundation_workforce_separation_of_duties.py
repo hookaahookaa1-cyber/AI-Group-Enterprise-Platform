@@ -35,6 +35,19 @@ def evidence(evidence_id, evidence_ref, resource_type, resource_id, media_type,
     )
 
 
+class MemorySoDPolicyRepository:
+    def __init__(self, policy):
+        self.policy = policy
+        self.status = "approved"
+
+    def get_latest_approved(self, policy_id, *, group_id):
+        if self.status != "approved":
+            raise RuntimeError("latest policy is not approved")
+        if self.policy.policy_id != policy_id or self.policy.group_id != group_id:
+            raise KeyError(policy_id)
+        return self.policy
+
+
 class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
     def setUp(self):
         self.repository = InMemoryRegistryRepository()
@@ -84,8 +97,10 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
             "application/json", uploaded_by="EMP-REQUESTER",
             digest=self.policy.content_sha256(),
         ))
+        self.policy_repository = MemorySoDPolicyRepository(self.policy)
         self.evaluator = FoundationSeparationOfDutiesEvaluator(
-            repository=self.repository, policy=self.policy, owner_id="OWNER",
+            repository=self.repository, policy_repository=self.policy_repository,
+            policy_id="POLICY-SOD", group_id="GROUP-1", owner_id="OWNER",
             evidence_integrity_verifier=lambda _evidence_id: True,
         )
 
@@ -165,7 +180,8 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         )
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
-                repository=self.repository, policy=self.policy, owner_id="OWNER",
+                repository=self.repository, policy_repository=self.policy_repository,
+                policy_id="POLICY-SOD", group_id="GROUP-1", owner_id="OWNER",
                 evidence_integrity_verifier=lambda _evidence_id: True,
             )
 
@@ -176,7 +192,8 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         ))
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
-                repository=self.repository, policy=self.policy, owner_id="OWNER",
+                repository=self.repository, policy_repository=self.policy_repository,
+                policy_id="POLICY-SOD", group_id="GROUP-1", owner_id="OWNER",
                 evidence_integrity_verifier=lambda _evidence_id: True,
             )
 
@@ -187,15 +204,24 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         ))
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
-                repository=self.repository, policy=self.policy, owner_id="OWNER",
+                repository=self.repository, policy_repository=self.policy_repository,
+                policy_id="POLICY-SOD", group_id="GROUP-1", owner_id="OWNER",
                 evidence_integrity_verifier=lambda _evidence_id: True,
             )
 
     def test_live_integrity_verifier_failure_blocks_policy_and_employee_evidence(self):
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
-                repository=self.repository, policy=self.policy, owner_id="OWNER",
+                repository=self.repository, policy_repository=self.policy_repository,
+                policy_id="POLICY-SOD", group_id="GROUP-1", owner_id="OWNER",
                 evidence_integrity_verifier=lambda _evidence_id: False,
+            )
+
+    def test_newer_draft_policy_blocks_fallback_to_previous_approved_policy(self):
+        self.policy_repository.status = "draft"
+        with self.assertRaises(FoundationSeparationOfDutiesError):
+            self.evaluator.verify(
+                employee_id="EMP-1", role_id="ROLE-PAYMENT-PREPARER", scope=SCOPE,
             )
 
     def test_policy_rejects_duplicate_and_self_conflict_pairs(self):

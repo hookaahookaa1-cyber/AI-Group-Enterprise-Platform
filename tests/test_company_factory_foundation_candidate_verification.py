@@ -23,6 +23,16 @@ SCOPE = Scope("GROUP-1", company_id="COMPANY-1", business_id="BUSINESS-1")
 EVIDENCE_REF = "evidence://employee/verification-bundle"
 
 
+class MemorySoDPolicyRepository:
+    def __init__(self, policy):
+        self.policy = policy
+
+    def get_latest_approved(self, policy_id, *, group_id):
+        if self.policy.policy_id != policy_id or self.policy.group_id != group_id:
+            raise KeyError(policy_id)
+        return self.policy
+
+
 class ClearSeparationOfDuties:
     def __init__(self, *, clear=True, evidence_ref=EVIDENCE_REF):
         self.clear = clear
@@ -187,7 +197,9 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
             "ASSIGN-2", "EMP-1", "ROLE-2", SCOPE, AssignmentStatus.ASSIGNED,
         ))
         evaluator = FoundationSeparationOfDutiesEvaluator(
-            repository=self.repository, policy=policy, owner_id="OWNER",
+            repository=self.repository,
+            policy_repository=MemorySoDPolicyRepository(policy),
+            policy_id="SOD-1", group_id="GROUP-1", owner_id="OWNER",
             evidence_integrity_verifier=lambda _evidence_id: True,
         )
         adapter = FoundationCandidateVerificationAdapter(
@@ -201,6 +213,10 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
         self.assertEqual(
             result.separation_of_duties_evidence_ref,
             "evidence://employee/sod-review",
+        )
+        self.assertEqual(
+            result.separation_of_duties_policy_ref,
+            "foundation-sod-policy://SOD-1@1",
         )
 
     def test_conflicted_separation_of_duties_is_reported_not_overridden(self):

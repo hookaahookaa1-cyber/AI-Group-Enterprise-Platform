@@ -100,6 +100,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_proficiency_scale",
     "tests.test_hr_lifecycle_workflows",
     "tests.test_foundation_workforce_separation_of_duties",
+    "tests.test_foundation_sod_policy_registry",
     "tests.test_company_factory_foundation_candidate_verification",
     # Shared enterprise acceptance, identity, audit, security and boundaries
     "tests.test_department_capability_catalog",

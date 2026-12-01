@@ -33,13 +33,13 @@ The append-only Company Workforce Provisioning Preparation binds the exact:
 - latest four-dimensional Readiness Assessment Set/version;
 - Group/Company/Business scope.
 
-Each company role is mapped to its declared accountable workflow steps, data domains, systems, integrations and interfaces. Required competencies, proposed permission references and exact versioned tool references remain proposals. The role mapping must be complete and exact; a role without a declared workflow step is rejected.
+Each company role is mapped to its declared accountable workflow steps, data domains, systems, integrations and interfaces. Every required competency now carries one explicit minimum proficiency from the Owner-approved D09 rubric (NOVICE through EXPERT); NOT_ASSESSED is rejected as a threshold. The thresholds are carried unchanged into the immutable workforce-preparation artifact. Proposed permission references and exact versioned tool references remain proposals. The role mapping must be complete and exact; a role without a declared workflow step is rejected.
 
 ## D09 boundary and workforce baseline
 
 D09 owns workforce competency and lifecycle; D02 implements identity/runtime controls; Foundation remains authoritative for identity, exact scope, approvals, permissions and audit.
 
-Staffing remains `NOT_ASSESSED` and unassigned in this increment. Candidate employee/principal lists remain empty until a separate evidence-backed D09 matching stage can verify active identity, current competency evidence, relevant qualifications, assignment eligibility, capacity and separation-of-duties. No title, persona or role package is treated as proof of competence or availability.
+Staffing remains `NOT_ASSESSED` and unassigned in this increment. Explicit role thresholds define demand; they do not establish supply. Candidate employee/principal lists remain empty until a separate evidence-backed D09 matching stage can verify active identity, current competency evidence, relevant qualifications, assignment eligibility, capacity and separation-of-duties. Human assessor evidence and AI-agent evaluation-suite/run evidence remain separate and non-interchangeable. No title, persona or role package is treated as proof of competence or availability.
 
 The approved eight central virtual employees and nine departments remain unchanged. This increment creates no ninth central employee, no central TIA Business Lead, no extra department and no automatic Agent per company role.
 
@@ -51,4 +51,4 @@ All activation flags remain false. The artifact remains DRAFT and is persisted o
 
 ## Limitations
 
-The SQLite repository is a reference adapter, not production-grade durable/tamper-proof audit storage. This increment prepares the role/accountability structure; it does not establish D09 skill/capacity readiness, actual assignment eligibility, Company Factory operational acceptance or TIA production readiness.
+The SQLite repository is a reference adapter, not production-grade durable/tamper-proof audit storage. This increment makes role competency demand measurable but does not yet implement Company Factory candidate discovery/matching or establish D09 skill/capacity readiness, actual assignment eligibility, Company Factory operational acceptance or TIA production readiness.

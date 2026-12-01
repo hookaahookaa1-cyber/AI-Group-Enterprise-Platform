@@ -47,4 +47,5 @@ jobs:
             tests.test_tia_agent_task_contracts \
             tests.test_tia_agent_task_store \
             tests.test_tia_agent_task_worker \
+            tests.test_tia_foundation_authorizer \
             tests.test_tia_runtime_composition

@@ -274,6 +274,25 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
         self.assertEqual(result.qualification_gaps, ("cert:market-analysis@1.0.0",))
         self.assertIn("required_qualification_missing_expired_or_not_applicable", result.reason_codes)
 
+    def test_expired_or_disputed_qualification_never_qualifies(self):
+        selected_role = role(qualifications=("cert:market-analysis@1.0.0",))
+        expired = QualificationEvidence(
+            qualification_ref="cert:market-analysis@1.0.0",
+            title="Market Analysis Certificate",
+            issuer="Approved Institute",
+            status=EvidenceStatus.EXPIRED,
+            evidence_refs=("evidence://hr/qualification/expired",),
+            verified_by="EMP-HR-1",
+            verified_at="2026-11-01T00:00:00+00:00",
+            expires_at="2026-11-30T00:00:00+00:00",
+        )
+        result = self.evaluate(
+            selected_role=selected_role,
+            profile=human_profile(qualifications=(expired,)),
+        )
+        self.assertEqual(result.qualification_gaps, ("cert:market-analysis@1.0.0",))
+        self.assertEqual(result.status, FitStatus.NOT_FIT)
+
     def test_insufficient_or_wrong_domain_experience_fails_closed(self):
         experience = ExperienceEvidence(
             domain_id="general_operations",
@@ -291,6 +310,24 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
         self.assertEqual(result.status, FitStatus.NOT_FIT)
         self.assertEqual(result.experience_gaps, ("industrial_market",))
         self.assertIn("verified_experience_missing_expired_or_insufficient", result.reason_codes)
+
+    def test_expired_experience_does_not_satisfy_minimum_months(self):
+        experience = ExperienceEvidence(
+            domain_id="industrial_market",
+            months=60,
+            status=EvidenceStatus.EXPIRED,
+            evidence_refs=("evidence://hr/experience/expired",),
+            verified_by="EMP-HR-1",
+            verified_at="2026-01-01T00:00:00+00:00",
+            review_at="2026-11-30T00:00:00+00:00",
+        )
+        selected_role = role(experience=(("industrial_market", 24),))
+        result = self.evaluate(
+            selected_role=selected_role,
+            profile=human_profile(experience=(experience,)),
+        )
+        self.assertEqual(result.experience_gaps, ("industrial_market",))
+        self.assertEqual(result.status, FitStatus.NOT_FIT)
 
     def test_ai_agent_cannot_substitute_for_human_qualification_or_experience(self):
         selected_role = role(

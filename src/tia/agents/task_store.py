@@ -311,6 +311,12 @@ class SQLiteAgentTaskStore:
                 if len(leases) >= limit:
                     break
                 task = _decode_task(row["task_json"])
+                if task.deadline_at <= instant:
+                    self.db.execute(
+                        "UPDATE tia_agent_tasks SET state=?,last_error=?,updated_at=? WHERE task_id=?",
+                        (StoredTaskState.DEAD_LETTER.value, "TASK_DEADLINE_EXPIRED", instant_text, task.task_id),
+                    )
+                    continue
                 policy = task.execution_policy
                 if policy is None:
                     if worker_id is not None:
@@ -322,12 +328,6 @@ class SQLiteAgentTaskStore:
                         continue
                     if row["selected_worker_id"] not in (None, worker_id):
                         continue
-                if task.deadline_at <= instant:
-                    self.db.execute(
-                        "UPDATE tia_agent_tasks SET state=?,last_error=?,updated_at=? WHERE task_id=?",
-                        (StoredTaskState.DEAD_LETTER.value, "TASK_DEADLINE_EXPIRED", instant_text, task.task_id),
-                    )
-                    continue
                 token = uuid4().hex
                 attempt_id = uuid4().hex if worker_id is not None else None
                 expiry = instant + timedelta(seconds=self.lease_seconds)

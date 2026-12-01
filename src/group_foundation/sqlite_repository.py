@@ -51,9 +51,10 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         self._connection.execute("PRAGMA foreign_keys = ON")
         # Prepare identity-binding schema before callers can enter a Foundation
         # Unit-of-Work; application facades may be composed inside that UoW.
-        from .trusted_identity import SQLiteIdentityBindingStore
+        from .trusted_identity import SQLiteIdentityBindingStore, SQLiteIdentitySessionStore
 
         SQLiteIdentityBindingStore(self._connection)
+        SQLiteIdentitySessionStore(self._connection)
         self._create_schema()
         self._load_records()
 

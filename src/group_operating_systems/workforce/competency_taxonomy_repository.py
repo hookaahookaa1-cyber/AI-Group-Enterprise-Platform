@@ -7,8 +7,71 @@ from enum import StrEnum
 import json
 import sqlite3
 
+from ai_group_platform.schema_migrations import (
+    SchemaMigration, SchemaMigrationVerificationError, SQLiteSchemaMigrationRunner,
+)
 from .competency_taxonomy import (
     CompetencyAlias, CompetencyDefinition, CompetencyTaxonomy, TaxonomyStatus,
+)
+
+
+_TAXONOMY_SCHEMA_COMPONENT = "group_operating_systems.d09_competency_taxonomies"
+_TAXONOMY_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_group_d09_competency_taxonomies",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS group_d09_competency_taxonomies (
+                sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                taxonomy_id TEXT NOT NULL,
+                version TEXT NOT NULL,
+                status TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                UNIQUE(taxonomy_id, version)
+            )
+            """,
+            """
+            CREATE INDEX IF NOT EXISTS idx_d09_taxonomy_latest
+            ON group_d09_competency_taxonomies(taxonomy_id, sequence DESC)
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*)=6
+               AND SUM(name='sequence' AND type='INTEGER' AND pk=1)=1
+               AND SUM(name='taxonomy_id' AND type='TEXT' AND "notnull"=1)=1
+               AND SUM(name='version' AND type='TEXT' AND "notnull"=1)=1
+               AND SUM(name='status' AND type='TEXT' AND "notnull"=1)=1
+               AND SUM(name='created_at' AND type='TEXT' AND "notnull"=1)=1
+               AND SUM(name='record_json' AND type='TEXT' AND "notnull"=1)=1
+            FROM pragma_table_info('group_d09_competency_taxonomies')
+            """,
+            """
+            SELECT COUNT(*)=1
+            FROM sqlite_master
+            WHERE type='table' AND name='group_d09_competency_taxonomies'
+              AND upper(sql) LIKE '%AUTOINCREMENT%'
+            """,
+            """
+            SELECT COUNT(*)=2
+               AND (SELECT COUNT(*) FROM pragma_index_info('sqlite_autoindex_group_d09_competency_taxonomies_1'))=2
+            FROM pragma_index_info('sqlite_autoindex_group_d09_competency_taxonomies_1')
+            WHERE (seqno=0 AND name='taxonomy_id')
+               OR (seqno=1 AND name='version')
+            """,
+            """
+            SELECT COUNT(*)=2
+               AND (SELECT COUNT(*) FROM pragma_index_xinfo('idx_d09_taxonomy_latest') WHERE "key"=1)=2
+            FROM pragma_index_xinfo('idx_d09_taxonomy_latest')
+            WHERE "key"=1
+              AND ((seqno=0 AND name='taxonomy_id' AND "desc"=0)
+                OR (seqno=1 AND name='sequence' AND "desc"=1))
+            """,
+        ),
+        preflight_name="validate_group_d09_competency_taxonomy_v1",
+    ),
 )
 
 
@@ -39,21 +102,58 @@ class SQLiteCompetencyTaxonomyRepository:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
         self.connection = connection
-        connection.execute(
-            """CREATE TABLE IF NOT EXISTS group_d09_competency_taxonomies (
-                sequence INTEGER PRIMARY KEY AUTOINCREMENT,
-                taxonomy_id TEXT NOT NULL,
-                version TEXT NOT NULL,
-                status TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                record_json TEXT NOT NULL,
-                UNIQUE(taxonomy_id, version)
-            )"""
-        )
-        connection.execute(
-            """CREATE INDEX IF NOT EXISTS idx_d09_taxonomy_latest
-               ON group_d09_competency_taxonomies(taxonomy_id, sequence DESC)"""
-        )
+        runner = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            runner.verify(
+                _TAXONOMY_SCHEMA_COMPONENT,
+                _TAXONOMY_SCHEMA_MIGRATIONS,
+                preflight=self._preflight_existing_taxonomies,
+            )
+        else:
+            runner.apply(
+                _TAXONOMY_SCHEMA_COMPONENT,
+                _TAXONOMY_SCHEMA_MIGRATIONS,
+                preflight=self._preflight_existing_taxonomies,
+            )
+
+    @classmethod
+    def _preflight_existing_taxonomies(cls, connection: sqlite3.Connection) -> None:
+        """Validate append-only taxonomy snapshots before schema adoption."""
+        exists = connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' "
+            "AND name='group_d09_competency_taxonomies'"
+        ).fetchone()
+        if exists is None:
+            return
+
+        rows = connection.execute(
+            "SELECT sequence, taxonomy_id, version, status, created_at, record_json "
+            "FROM group_d09_competency_taxonomies ORDER BY sequence"
+        ).fetchall()
+        for row in rows:
+            sequence, taxonomy_id, version, status, created_at, raw = row
+            if type(sequence) is not int or sequence < 1:
+                raise SchemaMigrationVerificationError(
+                    "taxonomy sequence must be a positive integer"
+                )
+            if not isinstance(created_at, str) or not created_at.strip():
+                raise SchemaMigrationVerificationError(
+                    "taxonomy created_at must be non-empty text"
+                )
+            try:
+                taxonomy = cls._deserialize(raw)
+            except Exception as exc:
+                raise SchemaMigrationVerificationError(
+                    "taxonomy JSON failed nested domain validation"
+                ) from exc
+            if (
+                taxonomy.taxonomy_id != taxonomy_id
+                or taxonomy.version != version
+                or taxonomy.status.value != status
+            ):
+                raise SchemaMigrationVerificationError(
+                    "taxonomy relational identity differs from its JSON record"
+                )
 
     @staticmethod
     def _serialize(taxonomy: CompetencyTaxonomy) -> str:

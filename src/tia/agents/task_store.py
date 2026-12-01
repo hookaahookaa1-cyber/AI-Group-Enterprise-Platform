@@ -49,6 +49,8 @@ class AgentTaskLease:
     attempts: int
     lease_expires_at: datetime
     fencing_generation: int = 0
+    worker_id: str | None = None
+    attempt_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +64,8 @@ class StoredAgentTask:
     updated_at: datetime
     last_error: str | None
     result: AgentTaskResult | None
+    selected_worker_id: str | None = None
+    last_attempt_id: str | None = None
 
 
 def _timestamp(value: datetime) -> str:
@@ -204,6 +208,8 @@ class SQLiteAgentTaskStore:
                 claim_token TEXT,
                 lease_expires_at TEXT,
                 fencing_generation INTEGER NOT NULL DEFAULT 0,
+                selected_worker_id TEXT,
+                last_attempt_id TEXT,
                 result_json TEXT,
                 last_error TEXT,
                 created_at TEXT NOT NULL,
@@ -216,6 +222,10 @@ class SQLiteAgentTaskStore:
             self.db.execute(
                 "ALTER TABLE tia_agent_tasks ADD COLUMN fencing_generation INTEGER NOT NULL DEFAULT 0"
             )
+        if "selected_worker_id" not in columns:
+            self.db.execute("ALTER TABLE tia_agent_tasks ADD COLUMN selected_worker_id TEXT")
+        if "last_attempt_id" not in columns:
+            self.db.execute("ALTER TABLE tia_agent_tasks ADD COLUMN last_attempt_id TEXT")
         self.db.execute(
             "CREATE INDEX IF NOT EXISTS idx_tia_agent_tasks_ready "
             "ON tia_agent_tasks(state, available_at, created_at)"
@@ -262,9 +272,14 @@ class SQLiteAgentTaskStore:
             raise AgentTaskConflict("idempotency key already belongs to a different task")
         return False
 
-    def claim(self, *, limit: int = 1, now: datetime | None = None) -> tuple[AgentTaskLease, ...]:
+    def claim(
+        self, *, limit: int = 1, now: datetime | None = None,
+        worker_id: str | None = None,
+    ) -> tuple[AgentTaskLease, ...]:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
             raise ValueError("claim limit must be between 1 and 100")
+        if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
+            raise ValueError("worker_id must be non-empty text when supplied")
         instant = now or datetime.now(timezone.utc)
         instant_text = _timestamp(instant)
         self.db.execute("BEGIN IMMEDIATE")
@@ -288,12 +303,25 @@ class SQLiteAgentTaskStore:
                 )
             rows = self.db.execute(
                 """SELECT * FROM tia_agent_tasks WHERE state=? AND available_at<=?
-                ORDER BY created_at,task_id LIMIT ?""",
-                (StoredTaskState.PENDING.value, instant_text, limit),
+                ORDER BY created_at,task_id""",
+                (StoredTaskState.PENDING.value, instant_text),
             ).fetchall()
             leases = []
             for row in rows:
+                if len(leases) >= limit:
+                    break
                 task = _decode_task(row["task_json"])
+                policy = task.execution_policy
+                if policy is None:
+                    if worker_id is not None:
+                        continue
+                else:
+                    # Until governed failover is implemented, only the immutable
+                    # primary worker can claim a policy-bound task. Retries stay pinned.
+                    if worker_id != policy.primary_worker_id:
+                        continue
+                    if row["selected_worker_id"] not in (None, worker_id):
+                        continue
                 if task.deadline_at <= instant:
                     self.db.execute(
                         "UPDATE tia_agent_tasks SET state=?,last_error=?,updated_at=? WHERE task_id=?",
@@ -301,16 +329,19 @@ class SQLiteAgentTaskStore:
                     )
                     continue
                 token = uuid4().hex
+                attempt_id = uuid4().hex if worker_id is not None else None
                 expiry = instant + timedelta(seconds=self.lease_seconds)
                 self.db.execute(
                     """UPDATE tia_agent_tasks SET state=?,attempts=attempts+1,claim_token=?,
-                    lease_expires_at=?,fencing_generation=fencing_generation+1,updated_at=?
+                    lease_expires_at=?,fencing_generation=fencing_generation+1,
+                    selected_worker_id=COALESCE(selected_worker_id,?),last_attempt_id=?,updated_at=?
                     WHERE task_id=? AND state=?""",
                     (StoredTaskState.IN_PROGRESS.value, token, _timestamp(expiry),
-                     instant_text, task.task_id, StoredTaskState.PENDING.value),
+                     worker_id, attempt_id, instant_text, task.task_id, StoredTaskState.PENDING.value),
                 )
                 leases.append(AgentTaskLease(
                     task, token, row["attempts"] + 1, expiry, row["fencing_generation"] + 1,
+                    worker_id, attempt_id,
                 ))
             self.db.commit()
             return tuple(leases)
@@ -490,4 +521,6 @@ class SQLiteAgentTaskStore:
             updated_at=datetime.fromisoformat(row["updated_at"]),
             last_error=row["last_error"],
             result=_decode_result(row["result_json"]) if row["result_json"] else None,
+            selected_worker_id=row["selected_worker_id"],
+            last_attempt_id=row["last_attempt_id"],
         )

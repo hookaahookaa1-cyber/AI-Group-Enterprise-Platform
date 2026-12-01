@@ -38,12 +38,14 @@ class SQLiteModelUsageGuardTests(unittest.TestCase):
 
     def reserve(self, *, key="attempt-1", reservation="reservation-1", business="BUSINESS-A",
                 group="GROUP-1", company="COMPANY-1", provider="local-runtime",
-                model="model-small", tier="local", policy="POLICY-BUS-A"):
+                model="model-small", tier="local", policy="POLICY-BUS-A",
+                worker_id=None, worker_attempt_id=None):
         return self.guard.reserve(
             policy_id=policy, group_id=group, company_id=company, business_id=business,
             provider_id=provider, model_id=model, target_tier=tier, task_id="TASK-1",
             correlation_id="corr-1", idempotency_key=key, reservation_id=reservation,
             occurred_at=self.now, actor_role_id="researcher", target_id="local-target", contract_version="v1",
+            worker_id=worker_id, worker_attempt_id=worker_attempt_id,
         )
 
     def release(self, item, **overrides):
@@ -200,6 +202,21 @@ class SQLiteModelUsageGuardTests(unittest.TestCase):
             )
             first_connection.close()
             second_connection.close()
+
+    def test_worker_identity_and_attempt_must_be_persisted_together(self):
+        with self.assertRaises(ValueError):
+            self.reserve(worker_id="EMP-1")
+        item = self.reserve(
+            key="worker-attempt", reservation="worker-reservation",
+            worker_id="EMP-1", worker_attempt_id="task-attempt-1",
+        )
+        self.assertEqual(item.worker_id, "EMP-1")
+        self.assertEqual(item.worker_attempt_id, "task-attempt-1")
+        row = self.connection.execute(
+            "SELECT worker_id,worker_attempt_id FROM tia_model_usage_audit_outbox WHERE reservation_id=?",
+            (item.reservation_id,),
+        ).fetchone()
+        self.assertEqual(tuple(row), ("EMP-1", "task-attempt-1"))
 
     def test_policy_window_and_inactive_policy_fail_closed(self):
         with self.assertRaises(ModelUsageControlError):

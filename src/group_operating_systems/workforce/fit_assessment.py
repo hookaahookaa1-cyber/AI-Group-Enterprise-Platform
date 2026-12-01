@@ -68,6 +68,7 @@ class FoundationCandidateVerification:
     separation_of_duties_clear: bool
     evidence_ref: str
     separation_of_duties_evidence_ref: str | None = None
+    separation_of_duties_policy_ref: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("employee_id", "principal_ref", "evidence_ref"):
@@ -87,6 +88,11 @@ class FoundationCandidateVerification:
             or not self.separation_of_duties_evidence_ref.startswith("evidence://")
         ):
             raise ValueError("Separation-of-duties verification requires a persisted evidence:// reference")
+        if self.separation_of_duties_policy_ref is not None and (
+            not isinstance(self.separation_of_duties_policy_ref, str)
+            or not self.separation_of_duties_policy_ref.startswith("foundation-sod-policy://")
+        ):
+            raise ValueError("Separation-of-duties policy must be bound to an exact Foundation policy version")
 
 
 @dataclass(frozen=True, slots=True)
@@ -323,6 +329,8 @@ def assess_workforce_candidate(
     evidence_refs: list[str] = [foundation.evidence_ref]
     if foundation.separation_of_duties_evidence_ref is not None:
         evidence_refs.append(foundation.separation_of_duties_evidence_ref)
+    if foundation.separation_of_duties_policy_ref is not None:
+        evidence_refs.append(foundation.separation_of_duties_policy_ref)
     # Normalize source-qualified competency aliases into canonical D09 IDs,
     # then delegate evidence/proficiency evaluation to the existing, separate
     # human and AI-agent matching engines.

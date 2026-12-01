@@ -252,3 +252,10 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 2. Port monotonic fencing and attempt identity from #414 in a separate fresh-main increment, including stale-owner rejection under concurrent SQLite connections and restart tests.
 3. Only then consider worker-bound Foundation identity and candidate failover. Candidate eligibility remains distinct from Foundation authorization.
 4. Keep production persistence/identity/audit anchoring gated by #455/#521 and keep all provider/model execution LOCAL/FREE-only.
+
+
+## Architecture review note — existing ToolInvocationLedger vs proposed effect journal (2026-12-01)
+
+- Current `ToolInvocationLedger` + `ToolBroker` already persist `started`, `completed`, and `outcome_unknown`; incomplete/write invocations are not blindly replayed, read-only completed results alone may replay idempotently, and ambiguous adapter entry requires reconciliation.
+- Do not port a second parallel tool-effect journal from stale #414 without a documented gap; it risks competing sources of truth. See #414 review note [7304283099](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/414#issuecomment-7304283099).
+- Next distinct recovery primitive is monotonic task-lease fencing propagated from task-store claim to execution context and checked at ToolBroker adapter-entry. Tests must cover stale-owner rejection, independent connections/races, restart persistence and the check-to-invoke window. A freshness check alone is not a hard external fence; downstream adapters still need idempotency/fence enforcement for strong guarantees.

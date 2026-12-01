@@ -891,3 +891,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-group-meeting-schema-migration:2c2d2680c886574072ca09f4247fddc0e65f6f80 -->
+
+## 2026-12-01T21:21:57.234Z — Push to refs/heads/feat/sqlite-group-meeting-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8374c0072912` feat(meetings): adopt versioned meeting record schema
+
+<!-- activity-event:push:8374c007291296c6d650e045de173511043979b5 -->

@@ -1,0 +1,128 @@
+import unittest
+
+from group_foundation.models import (
+    Assignment, AssignmentStatus, Business, Company, Employee, EvidenceRecord,
+    EvidenceStatus, Group, IdentityStatus, JobRole, PrincipalIdentity, Scope,
+)
+from group_foundation.repository import InMemoryRegistryRepository
+from group_operating_systems.workforce.foundation_candidate_verification import (
+    FoundationCandidateVerificationAdapter, SeparationOfDutiesResult,
+)
+from group_operating_systems.workforce.fit_assessment import WorkforceFitAssessmentError
+
+
+SCOPE = Scope("GROUP-1", company_id="COMPANY-1", business_id="BUSINESS-1")
+EVIDENCE_REF = "evidence://employee/verification-bundle"
+
+
+class ClearSeparationOfDuties:
+    def __init__(self, *, clear=True, evidence_ref=EVIDENCE_REF):
+        self.clear = clear
+        self.evidence_ref = evidence_ref
+        self.calls = []
+
+    def verify(self, *, employee_id, role_id, scope):
+        self.calls.append((employee_id, role_id, scope))
+        return SeparationOfDutiesResult(self.clear, self.evidence_ref)
+
+
+class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.repository = InMemoryRegistryRepository()
+        self.repository.add_group(Group("GROUP-1", "Group"))
+        self.repository.add_company(Company("COMPANY-1", "GROUP-1", "Company"))
+        self.repository.add_business(Business("BUSINESS-1", "GROUP-1", "COMPANY-1", "Business"))
+        self.repository.add_employee(Employee("EMP-1", "Candidate"))
+        self.repository.add_role(JobRole("ROLE-1", "Market Analyst", None))
+        self.repository.add_identity(PrincipalIdentity(
+            "IDENTITY-1", "EMP-1", "human", IdentityStatus.ACTIVE,
+        ))
+        self.repository.add_assignment(Assignment(
+            "ASSIGN-1", "EMP-1", "ROLE-1", SCOPE, AssignmentStatus.ASSIGNED,
+        ))
+        self.repository.add_evidence_record(EvidenceRecord(
+            evidence_id="EV-1", evidence_ref=EVIDENCE_REF,
+            resource_type="employee", resource_id="EMP-1",
+            filename="verification.pdf", declared_media_type="application/pdf",
+            size_bytes=10, sha256="a" * 64, storage_key="evidence/ev-1",
+            uploaded_by="EMP-1", status=EvidenceStatus.INTEGRITY_VERIFIED,
+            created_at="2026-12-01T00:00:00+00:00",
+            verified_at="2026-12-01T00:01:00+00:00",
+        ))
+        self.sod = ClearSeparationOfDuties()
+        self.adapter = FoundationCandidateVerificationAdapter(
+            repository=self.repository, separation_of_duties_verifier=self.sod,
+        )
+
+    def verify(self, **overrides):
+        args = dict(
+            employee_id="EMP-1", role_title="Market Analyst",
+            scope=SCOPE, evidence_ref=EVIDENCE_REF,
+        )
+        args.update(overrides)
+        return self.adapter.verify(**args)
+
+    def test_resolves_active_identity_and_exact_company_assignment_read_only(self):
+        before = (
+            dict(self.repository.identities), dict(self.repository.assignments),
+            dict(self.repository.evidence_records),
+        )
+        result = self.verify()
+        self.assertTrue(result.identity_verified)
+        self.assertTrue(result.active)
+        self.assertTrue(result.role_assignment_active)
+        self.assertEqual(result.principal_ref, "principal:IDENTITY-1")
+        self.assertEqual(result.role_assignment_ref, "ASSIGN-1")
+        self.assertTrue(result.separation_of_duties_clear)
+        self.assertEqual(result.evidence_ref, EVIDENCE_REF)
+        self.assertEqual(before, (
+            self.repository.identities, self.repository.assignments,
+            self.repository.evidence_records,
+        ))
+        self.assertEqual(self.sod.calls, [("EMP-1", "ROLE-1", SCOPE)])
+
+    def test_group_level_assignment_does_not_satisfy_exact_company_scope(self):
+        self.repository.assignments["ASSIGN-1"] = Assignment(
+            "ASSIGN-1", "EMP-1", "ROLE-1", Scope("GROUP-1"),
+            AssignmentStatus.ASSIGNED,
+        )
+        result = self.verify()
+        self.assertFalse(result.role_assignment_active)
+        self.assertIsNone(result.role_assignment_ref)
+
+    def test_inactive_identity_blocks_assignment_eligibility(self):
+        self.repository.identities["IDENTITY-1"] = PrincipalIdentity(
+            "IDENTITY-1", "EMP-1", "human", IdentityStatus.SUSPENDED,
+        )
+        result = self.verify()
+        self.assertFalse(result.active)
+        self.assertFalse(result.role_assignment_active)
+
+    def test_unverified_or_wrong_employee_evidence_fails_closed(self):
+        record = self.repository.evidence_records["EV-1"]
+        from dataclasses import replace
+        self.repository.evidence_records["EV-1"] = replace(
+            record, status=EvidenceStatus.STORED_UNVERIFIED,
+        )
+        with self.assertRaises(WorkforceFitAssessmentError):
+            self.verify()
+
+    def test_unknown_or_ambiguous_role_title_fails_closed(self):
+        self.repository.add_role(JobRole("ROLE-2", "Market Analyst", None))
+        with self.assertRaises(WorkforceFitAssessmentError):
+            self.verify()
+
+    def test_missing_separation_of_duties_port_fails_closed(self):
+        with self.assertRaises(ValueError):
+            FoundationCandidateVerificationAdapter(
+                repository=self.repository, separation_of_duties_verifier=None,
+            )
+
+    def test_conflicted_separation_of_duties_is_reported_not_overridden(self):
+        self.sod.clear = False
+        result = self.verify()
+        self.assertFalse(result.separation_of_duties_clear)
+
+
+if __name__ == "__main__":
+    unittest.main()

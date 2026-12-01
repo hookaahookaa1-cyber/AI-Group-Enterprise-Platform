@@ -30,3 +30,12 @@ The current Company Workforce Provisioning Preparation role contract includes co
 - The caller must implement Foundation identity, role-assignment, separation-of-duties and freshness adapters. This module defines the fail-closed contract, not a production identity-directory integration.
 
 The SQLite store is a reference adapter, not production-grade tamper-proof audit storage. This increment does not establish Company Factory staffing readiness or TIA production readiness.
+
+
+## Foundation candidate verification adapter
+
+The reference adapter in `group_operating_systems.workforce.foundation_candidate_verification` resolves the candidate's single active Foundation principal identity, registered employee, uniquely mapped Foundation role title, and active assignment. It reuses `FoundationActiveWorkforceAssignmentVerifier` and then tightens its broader scope-coverage behavior: D09 fit requires an assignment whose Group, Company and Business scope exactly equals the prepared Company scope.
+
+The adapter requires a persisted employee-scoped `evidence://` bundle whose Foundation evidence record is `INTEGRITY_VERIFIED`. It also requires an injected `SeparationOfDutiesVerifier`; there is no canonical Foundation separation-of-duties evidence evaluator yet. The verifier's decision must reference that same verified bundle. Missing verifier/evidence fails closed; a negative SoD result is retained as a conflict and is not overridden. The adapter is read-only and does not create identities, assignments, evidence, permissions, or reservations.
+
+This is a reference integration boundary, not a production identity or SoD service. Evidence integrity proves stored-byte integrity, not the truth of the evidence's assertions; the evidence bundle's semantic review and the independent SoD verifier remain governance responsibilities.

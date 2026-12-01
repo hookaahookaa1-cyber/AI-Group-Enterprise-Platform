@@ -1867,3 +1867,14 @@
 - `6938123747f5` ci(finance): include invoice settlement migration tests
 
 <!-- activity-event:push:6938123747f502e39468c204a423b566a63f7f96 -->
+
+## 2026-12-01T21:52:42.463Z — PR #630 opened: feat(finance): migrate invoice and settlement repositories together
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6938123747f502e39468c204a423b566a63f7f96
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5595232649:6938123747f502e39468c204a423b566a63f7f96 -->

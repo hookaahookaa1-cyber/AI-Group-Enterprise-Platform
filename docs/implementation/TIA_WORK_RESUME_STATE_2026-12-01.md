@@ -248,10 +248,10 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 
 ## Current continuation priority
 
-1. Continue #414 on fresh main with worker-bound Foundation identity, authoritative candidate resolution and bounded alternate-worker recovery. PR #587 has ported monotonic task-lease generations; do not merge the stale #414 branch wholesale.
-2. Reconcile worker recovery with the existing ToolInvocationLedger/ToolBroker rather than adding a second effect journal. Ambiguous effects remain non-replayable and require evidence-backed reconciliation.
-3. Keep the check-to-invoke limitation explicit: the local ToolBroker freshness check is not a downstream atomic fence. Strong external guarantees require adapter/destination idempotency or fence enforcement.
-4. Continue #521 shared repository concurrency/idempotency and migration-lifecycle contracts without selecting production infrastructure. Keep production persistence, identity and immutable audit anchoring gated by #455/#521; provider/model execution remains LOCAL/FREE-only.
+1. Extend the transactional model-usage audit outbox with worker identity and worker attempt identity; add worker-specific Foundation actor resolution. Policy-bound model invocations remain deliberately deferred until this is complete.
+2. Add an append-only task-attempt history (not just latest_attempt_id), then implement authoritative candidate resolution and bounded alternate-worker failover in fresh-main slices. Approved alternates cannot claim yet.
+3. Preserve #586 no-replay, #587 monotonic fencing and #589 primary-worker pinning. Use the existing ToolInvocationLedger/ToolBroker as the effect record; do not add a second effect journal.
+4. Keep the local check-to-invoke limitation explicit: it is not a downstream atomic fence. Continue #521 shared repository concurrency/idempotency and migration lifecycle. Production persistence, worker credential issuance, immutable audit anchoring and deployment remain gated by #455/#521; paid providers remain disabled.
 
 
 ## Architecture review note — existing ToolInvocationLedger vs proposed effect journal (2026-12-01)
@@ -280,3 +280,14 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - Compatibility: when `execution_policy=None`, the encoder omits the field so the legacy JSON shape and idempotency digest remain unchanged. Policy changes under the same Business/idempotency key are rejected as task conflicts.
 - TIA Agent Runtime [46601369125](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46601369125) passed 102 tests. Enterprise Batch [46601369132](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46601369132) passed 842 tests, 0 failures, 0 errors, 0 skipped.
 - Boundary: policy is now frozen and persisted but not yet used to authenticate or assign worker identities, authorize alternates, activate failover, or reconcile external effects. SQLite remains reference-only. Next: worker-bound claim identity and exact worker-specific Foundation authentication, followed by authoritative candidate resolution.
+
+
+## PR #589 — primary-worker identity-bound claims merged (2026-12-01)
+
+- PR [#589](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/589) merged at `d6e5ffe13af09bb4cbf09f7ad9e4f05e3442fb52`; main was verified identical to the merge commit.
+- Added backward-compatible SQLite columns `selected_worker_id` and `last_attempt_id`. Policy-bound tasks can only be claimed by the immutable primary worker; retries remain pinned to that worker. Ungoverned tasks cannot be claimed by worker-ID processes, and policy-bound tasks cannot be claimed without a worker ID.
+- Every policy-bound claim receives a new attempt ID. Worker and attempt identity flow through `AgentTaskLease` and `AgentExecutionContext`; ToolBroker audit events use the worker as actor and include the attempt ID. Only the latest attempt ID is retained on the task row; a full append-only attempt-history table remains future work.
+- Foundation worker-specific credential lookup is required and the authenticated employee ID must exactly match the claimed worker. Role-only authorization is rejected for policy-bound tasks. Identity mismatch before executor entry is retried using the existing bounded retry policy; Foundation capability denials remain terminal.
+- Policy-bound model invocation is intentionally deferred before adapter entry until the model-usage audit outbox can persist and resolve worker identity. This prevents actor misattribution; the known pre-effect deferral returns the task to bounded retry rather than entering a model adapter.
+- Final-head CI: TIA Agent Runtime [46603731382](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46603731382) passed 131 tests; Governed Provider Integration [46603731357](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46603731357) passed 63; Governed Tool Broker [46603731335](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46603731335) passed 32; Reconciliation [46603731499](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46603731499) passed 52; Final Enterprise Batch [46603731315](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46603731315) passed 842 tests, 0 failures, 0 errors, 0 skipped.
+- Boundary: no alternate-worker failover, candidate resolver, worker credential issuance, production queue or deployment is active. SQLite remains reference-only. No paid services, live credentials or production activation.

@@ -98,6 +98,9 @@ class ModelUsageReservation:
     created_at: datetime
     provider_request_id: str | None = None
     failure_code: str | None = None
+    actor_role_id: str = ""
+    target_id: str = ""
+    contract_version: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,9 +136,35 @@ class SQLiteModelUsageGuard:
                 correlation_id TEXT NOT NULL, idempotency_key TEXT NOT NULL,
                 status TEXT NOT NULL, created_at TEXT NOT NULL,
                 provider_request_id TEXT, failure_code TEXT,
+                actor_role_id TEXT NOT NULL DEFAULT '', target_id TEXT NOT NULL DEFAULT '',
+                contract_version TEXT NOT NULL DEFAULT '',
                 UNIQUE(business_id, idempotency_key),
                 FOREIGN KEY(policy_id) REFERENCES tia_model_usage_policies(policy_id)
             )"""
+        )
+        reservation_columns = {row["name"] for row in self.connection.execute("PRAGMA table_info(tia_model_usage_reservations)").fetchall()}
+        for column in ("actor_role_id", "target_id", "contract_version"):
+            if column not in reservation_columns:
+                self.connection.execute(f"ALTER TABLE tia_model_usage_reservations ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+        self.connection.execute(
+            """CREATE TABLE IF NOT EXISTS tia_model_usage_audit_outbox (
+                outbox_id TEXT PRIMARY KEY, source_event_id TEXT NOT NULL UNIQUE,
+                reservation_id TEXT NOT NULL, event_type TEXT NOT NULL, event_time TEXT NOT NULL,
+                group_id TEXT NOT NULL, company_id TEXT NOT NULL, business_id TEXT NOT NULL,
+                provider_id TEXT NOT NULL, model_id TEXT NOT NULL, task_id TEXT NOT NULL,
+                correlation_id TEXT NOT NULL, idempotency_key TEXT NOT NULL,
+                actor_role_id TEXT NOT NULL, target_id TEXT NOT NULL, contract_version TEXT NOT NULL,
+                lifecycle_status TEXT NOT NULL, failure_code TEXT,
+                delivery_state TEXT NOT NULL DEFAULT 'PENDING',
+                delivered_at TEXT, foundation_event_id TEXT, foundation_actor_id TEXT,
+                FOREIGN KEY(reservation_id) REFERENCES tia_model_usage_reservations(reservation_id)
+            )"""
+        )
+        outbox_columns = {row["name"] for row in self.connection.execute("PRAGMA table_info(tia_model_usage_audit_outbox)").fetchall()}
+        if "foundation_actor_id" not in outbox_columns:
+            self.connection.execute("ALTER TABLE tia_model_usage_audit_outbox ADD COLUMN foundation_actor_id TEXT")
+        self.connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_tia_model_usage_outbox_pending ON tia_model_usage_audit_outbox(delivery_state,event_time)"
         )
         self.connection.execute(
             """CREATE INDEX IF NOT EXISTS idx_tia_model_usage_policy_status
@@ -171,14 +200,36 @@ class SQLiteModelUsageGuard:
             status=ModelUsageReservationStatus(row["status"]),
             created_at=datetime.fromisoformat(row["created_at"]),
             provider_request_id=row["provider_request_id"], failure_code=row["failure_code"],
+            actor_role_id=row["actor_role_id"], target_id=row["target_id"], contract_version=row["contract_version"],
         )
 
     def _event(self, reservation_id: str, event_type: str, details: Mapping[str, object] | None = None) -> None:
+        event_id = str(uuid4())
+        event_time = datetime.now(timezone.utc).isoformat()
         self.connection.execute(
             """INSERT INTO tia_model_usage_events
                (event_id,reservation_id,event_type,event_time,details_json) VALUES (?,?,?,?,?)""",
-            (str(uuid4()), reservation_id, event_type, datetime.now(timezone.utc).isoformat(),
+            (event_id, reservation_id, event_type, event_time,
              json.dumps(dict(details or {}), sort_keys=True, separators=(",", ":"), allow_nan=False)),
+        )
+        row = self.connection.execute(
+            "SELECT * FROM tia_model_usage_reservations WHERE reservation_id=?", (reservation_id,)
+        ).fetchone()
+        if row is None:
+            raise ModelUsageReservationNotFound(reservation_id)
+        if not all(row[name] for name in ("actor_role_id", "target_id", "contract_version")):
+            raise ModelUsageControlError("model usage audit identity is incomplete")
+        outbox_id = f"tia-model-usage:{event_id}"
+        self.connection.execute(
+            """INSERT INTO tia_model_usage_audit_outbox
+            (outbox_id,source_event_id,reservation_id,event_type,event_time,group_id,company_id,
+             business_id,provider_id,model_id,task_id,correlation_id,idempotency_key,
+             actor_role_id,target_id,contract_version,lifecycle_status,failure_code)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (outbox_id,event_id,reservation_id,event_type,event_time,row["group_id"],row["company_id"],
+             row["business_id"],row["provider_id"],row["model_id"],row["task_id"],row["correlation_id"],
+             row["idempotency_key"],row["actor_role_id"],row["target_id"],row["contract_version"],
+             row["status"],row["failure_code"]),
         )
 
     def add_policy(self, policy: ModelUsagePolicy) -> ModelUsagePolicy:
@@ -215,7 +266,7 @@ class SQLiteModelUsageGuard:
         self, *, policy_id: str, group_id: str, company_id: str, business_id: str,
         provider_id: str, model_id: str, target_tier: str, task_id: str,
         correlation_id: str, idempotency_key: str, reservation_id: str,
-        occurred_at: datetime,
+        occurred_at: datetime, actor_role_id: str, target_id: str, contract_version: str,
     ) -> ModelUsageReservation:
         if target_tier not in {"local", "free"}:
             raise ModelUsageControlError("model invocation quota is restricted to LOCAL/FREE targets")
@@ -223,6 +274,9 @@ class SQLiteModelUsageGuard:
         for name,value in zip(("group_id","company_id","business_id","provider_id","model_id","task_id","correlation_id","idempotency_key","reservation_id"),identity):
             _required(value,name,256 if name=="idempotency_key" else 128)
         instant = _aware(occurred_at,"occurred_at")
+        actor_role_id = _required(actor_role_id,"actor_role_id")
+        target_id = _required(target_id,"target_id")
+        contract_version = _required(contract_version,"contract_version")
         if self.connection.in_transaction:
             raise RuntimeError("model usage reservation requires an independent transaction")
         self.connection.execute("BEGIN IMMEDIATE")
@@ -258,11 +312,11 @@ class SQLiteModelUsageGuard:
             self.connection.execute(
                 """INSERT INTO tia_model_usage_reservations
                    (reservation_id,policy_id,group_id,company_id,business_id,provider_id,model_id,
-                    task_id,correlation_id,idempotency_key,status,created_at)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    task_id,correlation_id,idempotency_key,status,created_at,actor_role_id,target_id,contract_version)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (reservation_id,policy_id,group_id,company_id,business_id,provider_id,model_id,
                  task_id,correlation_id,idempotency_key,ModelUsageReservationStatus.RESERVED.value,
-                 instant.isoformat()),
+                 instant.isoformat(),actor_role_id,target_id,contract_version),
             )
             self._event(reservation_id,"reservation_created",{"target_tier":target_tier})
             stored=self.connection.execute(

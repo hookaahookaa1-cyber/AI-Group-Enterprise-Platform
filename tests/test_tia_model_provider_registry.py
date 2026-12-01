@@ -210,7 +210,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
             business_id="BUSINESS-TIA", provider_id="provider-a", model_id="model-a",
             target_tier="local", task_id="TASK-OTHER", correlation_id="corr-other",
             idempotency_key="already-used", reservation_id="already-used",
-            occurred_at=datetime.now(timezone.utc),
+            occurred_at=datetime.now(timezone.utc), actor_role_id="tia.agent.discovery", target_id="target-a", contract_version="1.0.0",
         )
         guard.count_invocation("already-used", business_id="BUSINESS-TIA")
         with self.assertRaises(ModelUsageQuotaExceeded):

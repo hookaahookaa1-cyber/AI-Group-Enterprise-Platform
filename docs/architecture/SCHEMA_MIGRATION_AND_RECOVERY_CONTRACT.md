@@ -12,8 +12,8 @@ The platform contract is provider-neutral. The current `SQLiteSchemaMigrationRun
 
 - Each component owns a migration sequence beginning at version 1.
 - Versions are unique, ordered and contiguous. Migration names are unique within a component.
-- Each migration is an immutable tuple of single SQL statements. Its SHA-256 checksum is derived from the version, name and ordered statements.
-- The runner verifies every previously applied version against the supplied plan before applying any new version.
+- Each migration is an immutable tuple of single SQL statements plus optional scalar `SELECT` verification queries. Its SHA-256 checksum is derived from the version, name, ordered statements and verification queries.
+- The runner verifies every previously applied version against the supplied plan before applying any new version. Post-migration verification queries must each return exactly one scalar value equal to 1.
 - An unknown database version, history gap, name change or checksum drift fails closed.
 - Every apply batch runs inside one runner-owned transaction. SQLite uses `BEGIN IMMEDIATE`; all DDL, data changes and migration-history rows commit together or roll back together.
 - The runner rejects execution inside a caller-owned transaction. It never commits or rolls back unrelated caller work.
@@ -37,7 +37,7 @@ The primary key is component + version; component + name is also unique. Indepen
 - Invalid or non-contiguous plans are rejected before a transaction begins.
 - A database history that is ahead of the supplied code plan is rejected; the runner does not downgrade or delete history.
 - A changed checksum or name for an applied version is rejected; historical migrations must not be edited in place.
-- A failed SQL statement rolls back the full apply batch, including earlier DDL/DML statements and migration-history writes.
+- A failed SQL statement or failed verification query rolls back the full apply batch, including earlier DDL/DML statements and migration-history writes.
 - A caller-owned transaction is left untouched when the runner rejects it.
 
 ## 5. Adoption boundary
@@ -58,7 +58,7 @@ Adoption should proceed component-by-component. Each repository must expose the 
 The reference suite verifies:
 - ordered apply and idempotent repeat;
 - component isolation;
-- checksum drift and history-ahead rejection;
+- checksum drift, history-ahead rejection and checksum-bound verification queries;\n- safe baseline adoption of a matching legacy schema and fail-closed rejection of a mismatched legacy schema;
 - invalid version gaps and duplicate names;
 - atomic rollback of DDL, data and history;
 - caller-owned transaction protection;

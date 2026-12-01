@@ -286,3 +286,11 @@
 - `c089db828066` test(migrations): cover conditional steps and preconditions
 
 <!-- activity-event:push:c089db8280667a5fd05bf2bc0d34071c8c6dc8e5 -->
+
+## 2026-12-01T21:05:15.020Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e7ec059ff867` feat(tasks): migrate execution contract schema safely
+
+<!-- activity-event:push:e7ec059ff867b1681d9df83187253f4780d001a2 -->

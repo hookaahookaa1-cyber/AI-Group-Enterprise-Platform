@@ -2402,3 +2402,11 @@
 - Head: bfaf23c08c31fe83ee3e94055e036f392c985226
 
 <!-- activity-event:push:bfaf23c08c31fe83ee3e94055e036f392c985226 -->
+
+## 2026-12-01T22:40:56.170Z — Push to refs/heads/feat/d09-competency-taxonomy-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d927689a9f4e` feat(workforce): adopt versioned D09 taxonomy schema
+
+<!-- activity-event:push:d927689a9f4eebfc3094bb281351790759878bff -->

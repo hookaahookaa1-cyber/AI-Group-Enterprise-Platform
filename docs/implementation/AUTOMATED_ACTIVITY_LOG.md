@@ -899,3 +899,11 @@
 - `8374c0072912` feat(meetings): adopt versioned meeting record schema
 
 <!-- activity-event:push:8374c007291296c6d650e045de173511043979b5 -->
+
+## 2026-12-01T21:22:15.395Z — Push to refs/heads/feat/sqlite-group-meeting-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e9c33c2dd90f` test(meetings): cover meeting schema migration
+
+<!-- activity-event:push:e9c33c2dd90f9a0acfd03610a45065c62bfe23e8 -->

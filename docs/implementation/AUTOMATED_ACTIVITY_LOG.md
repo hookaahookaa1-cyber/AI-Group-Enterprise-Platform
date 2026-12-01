@@ -3520,3 +3520,13 @@
 - `61b3d17582c6` docs(readme): update workforce catalog continuation pointer
 
 <!-- activity-event:push:61b3d17582c65aeac73a6b251027e42281b91d9e -->
+
+## 2026-12-01T23:25:19.902Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7329321453
+- First line: ## Principal identity persistence inventory — authentication-boundary component identified (2026-12-02)
+
+<!-- activity-event:comment:7329321453 -->

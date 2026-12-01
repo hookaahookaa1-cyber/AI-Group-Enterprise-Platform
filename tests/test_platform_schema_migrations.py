@@ -420,7 +420,11 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
 
         def inspect(connection):
             observed.append(connection.in_transaction)
-            connection.execute("SELECT COUNT(*) FROM preflight_repeat_records").fetchone()
+            exists = connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='preflight_repeat_records'"
+            ).fetchone()
+            if exists is not None:
+                connection.execute("SELECT COUNT(*) FROM preflight_repeat_records").fetchone()
 
         first = self.runner.apply("preflight_repeat_component", (migration,), now=NOW, preflight=inspect)
         second = self.runner.apply("preflight_repeat_component", (migration,), now=NOW, preflight=inspect)

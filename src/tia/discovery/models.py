@@ -4,10 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-import unicodedata
-
 from group_foundation.models import Scope
-from tia.companies.models import CounterpartyRole
+from tia.companies.models import CounterpartyRole, normalize_legal_name
 from tia.requests.models import TradeRequest
 
 
@@ -18,9 +16,16 @@ class DiscoveryCandidateStatus(str, Enum):
     DUPLICATE = "duplicate"
 
 
-def _normalized_name(value: str) -> str:
+def normalize_country_identity(value: str) -> str:
+    """Normalize country spelling conservatively for candidate deduplication.
+
+    This intentionally does not resolve aliases, ISO codes or historical names.
+    For example, "Peru" and " PERU " match, while "PE" remains distinct.
+    """
     if not isinstance(value, str) or not value.strip():
-        raise ValueError("candidate name is required")
+        raise ValueError("country is required")
+    import unicodedata
+
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
 
 
@@ -35,11 +40,12 @@ class CandidateSeed:
     website_url: str | None = None
 
     def __post_init__(self) -> None:
-        _normalized_name(self.legal_name)
+        normalize_legal_name(self.legal_name)
         for name in ("country", "source_url", "source_name", "discovered_at"):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
+        normalize_country_identity(self.country)
         if not self.source_url.startswith(("https://", "http://")):
             raise ValueError("source_url must be HTTP(S)")
         if self.website_url is not None and not self.website_url.startswith(("https://", "http://")):
@@ -72,7 +78,7 @@ class DiscoveryCandidate:
             request_id=request.request_id,
             scope=request.scope,
             legal_name=seed.legal_name.strip(),
-            normalized_name=_normalized_name(seed.legal_name),
+            normalized_name=normalize_legal_name(seed.legal_name),
             country=seed.country.strip(),
             roles=seed.roles,
             source_url=seed.source_url,

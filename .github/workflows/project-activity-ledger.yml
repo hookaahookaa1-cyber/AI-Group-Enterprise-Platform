@@ -1,0 +1,121 @@
+name: Project Activity Ledger
+
+on:
+  push:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, closed]
+  pull_request_review:
+    types: [submitted]
+  issue_comment:
+    types: [created]
+  issues:
+    types: [opened, reopened, closed]
+  workflow_run:
+    workflows: ["Final Enterprise Batch Acceptance Tests"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: read
+  issues: read
+  actions: read
+
+concurrency:
+  group: project-activity-ledger
+  cancel-in-progress: false
+
+jobs:
+  append-event:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Append repository event to the project ledger
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const event = context.eventName;
+            const payload = context.payload;
+            const repository = payload.repository;
+            const branch = repository.default_branch;
+            let eventId = `${event}:${context.sha || ""}:${context.runId || ""}`;
+            let summary = "";
+            let detail = "";
+
+            if (event === "push") {
+              eventId = `push:${payload.after}`;
+              const commits = payload.commits || [];
+              summary = `Push to ${payload.ref}: ${commits.length} commit(s)`;
+              detail = commits.map(c => `- \`${c.id.slice(0, 12)}\` ${(c.message || "").split("\\n")[0]}`).join("\\n");
+              if (!detail) detail = `- Head: ${payload.after}`;
+            } else if (event === "pull_request") {
+              const pr = payload.pull_request;
+              eventId = `pull_request:${payload.action}:${pr.id}:${pr.head.sha}`;
+              summary = `PR #${pr.number} ${payload.action}: ${pr.title}`;
+              detail = `- Head: ${pr.head.sha}\n- Base: ${pr.base.ref}\n- Merged: ${Boolean(pr.merged)}\n- Merge commit: ${pr.merge_commit_sha || "not merged"}`;
+            } else if (event === "pull_request_review") {
+              const pr = payload.pull_request;
+              const review = payload.review;
+              eventId = `review:${review.id}`;
+              summary = `PR #${pr.number} review submitted: ${review.state}`;
+              detail = `- Reviewer: ${review.user.login}\n- Head: ${pr.head.sha}`;
+            } else if (event === "issue_comment") {
+              const issue = payload.issue;
+              const comment = payload.comment;
+              eventId = `comment:${comment.id}`;
+              summary = `${issue.pull_request ? "PR" : "Issue"} #${issue.number} comment created`;
+              detail = `- Author: ${comment.user.login}\n- URL: ${comment.html_url}\n- First line: ${(comment.body || "").split("\\n")[0].slice(0, 240)}`;
+            } else if (event === "issues") {
+              const issue = payload.issue;
+              eventId = `issue:${payload.action}:${issue.id}:${issue.updated_at}`;
+              summary = `Issue #${issue.number} ${payload.action}: ${issue.title}`;
+              detail = `- State: ${issue.state}\n- URL: ${issue.html_url}`;
+            } else if (event === "workflow_run") {
+              const run = payload.workflow_run;
+              eventId = `workflow_run:${run.id}:${run.run_attempt}:${run.conclusion}`;
+              summary = `Workflow completed: ${run.name} — ${run.conclusion}`;
+              detail = `- Run: ${run.html_url}\n- Head SHA: ${run.head_sha}\n- Branch: ${run.head_branch}\n- Event: ${run.event}`;
+            }
+
+            const marker = `<!-- activity-event:${eventId} -->`;
+            const path = "docs/implementation/AUTOMATED_ACTIVITY_LOG.md";
+            let existing = "";
+            let sha;
+            try {
+              const response = await github.rest.repos.getContent({ owner, repo, path, ref: branch });
+              if (!Array.isArray(response.data) && response.data.type === "file") {
+                existing = Buffer.from(response.data.content, "base64").toString("utf8");
+                sha = response.data.sha;
+              }
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+
+            if (existing.includes(marker)) {
+              core.info("This GitHub event is already recorded; skipping duplicate delivery.");
+              return;
+            }
+
+            const actor = context.actor || "unknown";
+            const timestamp = new Date().toISOString();
+            const entry = [
+              "",
+              `## ${timestamp} — ${summary}`,
+              "",
+              `- Actor: ${actor}`,
+              `- Event: ${event}`,
+              detail,
+              "",
+              marker,
+              ""
+            ].join("\\n");
+            const content = existing + entry;
+            const args = {
+              owner,
+              repo,
+              path,
+              branch,
+              message: `docs(activity): record ${event} event`,
+              content: Buffer.from(content, "utf8").toString("base64")
+            };
+            if (sha) args.sha = sha;
+            await github.rest.repos.createOrUpdateFileContents(args);

@@ -243,14 +243,14 @@ Start every new development conversation from `docs/implementation/TIA_WORK_RESU
 
 ## Current continuation candidate
 
-The consolidated migration-baseline and cross-conversation activity automation work is tracked in [PR #617](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/617). Use the canonical TIA resume state and `PROJECT_CONTINUATION_PROTOCOL.md`; confirm the latest PR head and its own CI before merge. PR #616 is superseded.
+PR [#633](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/633) merged the Double-Entry Ledger schema adoption. The next bounded #521 implementation target is the D09 Competency Taxonomy repository migration; preserve append-only taxonomy versions, exact latest-version behavior and the shared Foundation connection. Start from the canonical [TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md), refresh main/PR/CI and follow `PROJECT_CONTINUATION_PROTOCOL.md`.
 
 
 ## Latest verified continuation checkpoint
 
-PR #617 merged at `64c698b38968df205e1f0972188b6d3e73e7c863`; Final Enterprise Batch passed **892 tests, 0 failures, 0 errors, 0 skipped** on merged head `2f87962e9d22c5867b6630273b6a176ac09a0d33` (run 46739442796). GitHub Actions event-ledger automation and the cross-conversation continuation protocol are active on main. The next implementation task is Group Task versioned-schema adoption under #521. Read the canonical TIA resume state and activity ledger before continuing.
+PR #633 merged at `0e03fac642218f909afde997d3a13c77a685fe00`. On reviewed head `54588331a75a4620ac7372207f3fdb1eadbdb4d9`, the Group Operating Systems Reference Persistence workflow passed **368 tests** (run 46761627468) and Final Enterprise Batch passed **913 tests, 0 failures, 0 errors, 0 skipped** (run 46761627519). Activity-ledger automation and the continuation protocol remain active. Next: D09 Competency Taxonomy schema adoption under #521; SQLite remains reference-only.
 
 
 ## Latest verified implementation checkpoint
 
-PR #618 merged at `a6bece778904cd09769b111ff1c51868c6d4b4b6`; Final Enterprise Batch passed **892 tests, 0 failures, 0 errors, 0 skipped** on head `f54c47e0efc16e054a201cab48ad94c66fff1795` (run 46740339035). Group Task records now use the shared versioned schema migration contract with legacy adoption and drift verification. Next: inspect Group Task Execution Contract persistence under #521. The activity ledger automatically records repository events and completed acceptance runs.
+PR #633 merged the Double-Entry Ledger schema adoption at `0e03fac642218f909afde997d3a13c77a685fe00`. The checksummed v1 migration covers both account and journal tables, with exact Decimal and reversal preflight. Final Enterprise Batch passed **913 tests, 0 failures, 0 errors, 0 skipped** on reviewed head `54588331a75a4620ac7372207f3fdb1eadbdb4d9` (run 46761627519); focused Group Operating Systems Reference Persistence passed 368 tests (run 46761627468). Next: inspect D09 Competency Taxonomy persistence and migrate it as a separate component. The activity ledger automatically records repository events and completed acceptance runs.

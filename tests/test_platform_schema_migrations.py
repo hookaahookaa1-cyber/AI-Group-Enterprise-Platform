@@ -152,6 +152,17 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
             0,
         )
 
+    def test_migration_cannot_escape_runner_transaction_or_attach_another_database(self):
+        for statement in (
+            "COMMIT",
+            "/* transaction control */ ROLLBACK",
+            "-- comment before control\nATTACH DATABASE 'other.db' AS other",
+            "VACUUM",
+        ):
+            with self.subTest(statement=statement):
+                with self.assertRaisesRegex(ValueError, "cannot control transactions"):
+                    SchemaMigration(1, "unsafe", (statement,))
+
     def test_timezone_naive_timestamp_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "timezone-aware"):
             self.runner.apply(

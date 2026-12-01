@@ -171,8 +171,14 @@ def build_company_workforce_provisioning_preparation(
         or owner_decision.readiness_assessment_version != readiness.assessment_version
     ):
         raise CompanyFactoryWorkforcePreparationError("Owner decision does not bind every exact source version")
-    if workflow_specs.role_package_set_id != role_packages.package_set_id:
-        raise CompanyFactoryWorkforcePreparationError("Workflow specifications reference a different role package set")
+    if (
+        role_packages.operating_plan_id != operating_plan.plan_id
+        or workflow_specs.operating_plan_id != operating_plan.plan_id
+        or workflow_specs.role_package_set_id != role_packages.package_set_id
+        or environment_plan.operating_plan_id != operating_plan.plan_id
+        or environment_plan.role_package_set_id != role_packages.package_set_id
+    ):
+        raise CompanyFactoryWorkforcePreparationError("Operating Plan, role packages, workflows and environment plan do not share exact artifact bindings")
 
     roles = []
     for package in role_packages.packages:

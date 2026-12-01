@@ -139,11 +139,7 @@ class FoundationAgentCapabilityAuthorizer:
 
 
 class FoundationModelUsageActorResolver:
-    """Resolve the authenticated virtual-agent employee for one exact role/scope.
-
-    The returned employee ID is frozen into the outbox before Foundation audit
-    append, so subsequent retries do not need to re-authenticate or change actor.
-    """
+    """Resolve and freeze the authenticated employee for a role or exact worker."""
 
     def __init__(
         self, foundation: FoundationApplication, *,
@@ -154,7 +150,7 @@ class FoundationModelUsageActorResolver:
         self.foundation = foundation
         self.credential_provider = credential_provider
 
-    def resolve_actor_id(self, *, actor_role_id: str, scope) -> str:
+    def resolve_actor_id(self, *, actor_role_id: str, scope, worker_id: str | None = None) -> str:
         if not isinstance(actor_role_id, str) or not actor_role_id.strip() or not all((
             getattr(scope, "group_id", None),
             getattr(scope, "company_id", None),
@@ -163,8 +159,16 @@ class FoundationModelUsageActorResolver:
             raise AgentExecutionDenied("Exact actor role and Group/Company/Business scope are required")
         context = None
         try:
-            credential = self.credential_provider.get_credential(actor_role_id)
+            if worker_id is None:
+                credential = self.credential_provider.get_credential(actor_role_id)
+            else:
+                get_worker_credential = getattr(self.credential_provider, "get_credential_for_worker", None)
+                if not callable(get_worker_credential):
+                    raise AgentWorkerIdentityDenied("Worker-specific credentials are required for model-usage audit")
+                credential = get_worker_credential(worker_id, actor_role_id)
             if not isinstance(credential, str) or not credential.strip():
+                if worker_id is not None:
+                    raise AgentWorkerIdentityDenied("Worker credential provider returned no credential")
                 raise AgentExecutionDenied("Workload credential provider returned no credential")
             context = self.foundation.authenticate_virtual_agent(
                 credential, role_id=actor_role_id, scope=scope,
@@ -172,10 +176,16 @@ class FoundationModelUsageActorResolver:
             actor_id = context.principal.employee_id
             if not isinstance(actor_id, str) or not actor_id.strip():
                 raise AgentExecutionDenied("Foundation authenticated a workload without an employee identity")
+            if worker_id is not None and actor_id != worker_id:
+                raise AgentWorkerIdentityDenied("Foundation model-usage actor does not match the task worker")
             return actor_id
         except AgentExecutionDenied:
             raise
         except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
+            if worker_id is not None:
+                raise AgentWorkerIdentityDenied(
+                    "Foundation could not authenticate the exact model-usage worker identity"
+                ) from exc
             raise AgentExecutionDenied(
                 "Foundation could not resolve the exact model-usage actor identity"
             ) from exc

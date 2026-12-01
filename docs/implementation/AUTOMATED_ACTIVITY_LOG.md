@@ -353,3 +353,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5594548249:f0f719a37bb25220f3a21ba383bcb64fe372808f -->
+
+## 2026-12-01T21:07:07.500Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f290e7b30af7` fix(tasks): make duplicate-key preflight scalar
+
+<!-- activity-event:push:f290e7b30af78fab74b6c38cf3c1e9c890063284 -->

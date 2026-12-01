@@ -188,7 +188,33 @@ class CompanyFactoryPreflightTests(unittest.TestCase):
         records[1] = replace(records[1], company_created=False)
         result = build_company_factory_preflight(*records, preflight_id="CFP-REGISTRY-MISMATCH")
         self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
-        self.assertTrue(any("Registry Company/Business creation flags" in item for item in result.blockers))
+        self.assertTrue(any("Registry scope mode and Company/Business creation flags" in item for item in result.blockers))
+
+    def test_registry_scope_mode_must_equal_operating_plan_scope_mode(self):
+        records = list(fixture_records())
+        records[0] = replace(records[0], scope_mode=CompanyBlueprintScopeMode.EXISTING_COMPANY)
+        records[1] = replace(records[1], company_created=False)
+        result = build_company_factory_preflight(*records, preflight_id="CFP-REGISTRY-MODE-EQUALITY")
+        self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
+        self.assertNotIn("registry_scope_mode", result.checks_passed)
+
+    def test_all_environment_component_categories_require_a_scoped_role(self):
+        for category in ("data_domains", "systems", "integrations", "interfaces"):
+            with self.subTest(category=category):
+                records = list(fixture_records())
+                environment = records[4]
+                components = getattr(environment, category)
+                malformed = (
+                    replace(components[0], accountable_role_title="Unscoped Role"),
+                    *components[1:],
+                )
+                records[4] = replace(environment, **{category: malformed})
+                result = build_company_factory_preflight(
+                    *records, preflight_id=f"CFP-UNSCOPED-{category.upper()}"
+                )
+                self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
+                self.assertNotIn("environment_role_accountability", result.checks_passed)
+                self.assertTrue(any("outside the scoped role package set" in item for item in result.blockers))
 
     def test_preflight_rejects_wrong_input_types(self):
         records = list(fixture_records())

@@ -142,11 +142,12 @@ def build_company_factory_preflight(
         "Registry provisioning does not match the exact Operating Plan, Blueprint version and Group/Company/Business scope",
     )
     require(
-        provisioning.business_created
+        provisioning.scope_mode == operating_plan.scope_mode
+        and provisioning.business_created
         and (provisioning.company_created if operating_plan.scope_mode.value == "proposed_platform_company"
              else not provisioning.company_created),
         "registry_scope_mode",
-        "Registry Company/Business creation flags do not match the Operating Plan scope mode",
+        "Registry scope mode and Company/Business creation flags do not match the Operating Plan",
     )
     require(
         role_packages.operating_plan_id == plan_identity[0]
@@ -209,6 +210,20 @@ def build_company_factory_preflight(
         and {item.integration_ref for item in environment_plan.integrations} == set(operating_plan.integration_requirements),
         "environment_coverage",
         "Environment system, interface, data-domain or integration coverage differs from the Operating Plan",
+    )
+    require(
+        all(
+            item.accountable_role_title.casefold() in role_names
+            for components in (
+                environment_plan.data_domains,
+                environment_plan.systems,
+                environment_plan.integrations,
+                environment_plan.interfaces,
+            )
+            for item in components
+        ),
+        "environment_role_accountability",
+        "A data domain, system, integration or interface refers to a role outside the scoped role package set",
     )
     ready_dimensions = {
         item.dimension for item in readiness.assessments

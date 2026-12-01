@@ -98,6 +98,8 @@ class CompanyFactoryLifecycleAcceptanceTests(unittest.TestCase):
         self.assertEqual(result.role_package_set_id, packages.package_set_id)
         self.assertEqual(result.workflow_spec_set_id, workflow_set.spec_set_id)
         self.assertEqual(result.environment_plan_id, environment.environment_plan_id)
+        self.assertIn("registry_scope_mode", result.checks_passed)
+        self.assertIn("environment_role_accountability", result.checks_passed)
         self.assertFalse(result.owner_launch_authorization_present)
         self.assertFalse(result.activation_performed)
         self.assertFalse(result.permissions_granted)

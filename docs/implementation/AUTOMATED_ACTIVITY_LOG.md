@@ -786,3 +786,11 @@
 - `9ca4300219ab` test(tasks): cover handoff schema migration
 
 <!-- activity-event:push:9ca4300219ab33419f0d5f2c73470d94e7711ae9 -->
+
+## 2026-12-01T21:18:31.203Z — Push to refs/heads/feat/sqlite-task-handoff-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ee485e6e0fc4` ci(tasks): include handoff migration regression tests
+
+<!-- activity-event:push:ee485e6e0fc4921e038735943a695289caa67f76 -->

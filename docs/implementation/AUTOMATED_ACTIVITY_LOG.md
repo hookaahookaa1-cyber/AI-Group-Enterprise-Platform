@@ -3754,3 +3754,14 @@
 - `4c92b3570c35` test(foundation): add assignment integrity migration tests
 
 <!-- activity-event:push:4c92b3570c351fd97ccf5dfe93afb1ffa92535af -->
+
+## 2026-12-01T23:33:12.810Z — PR #644 opened: feat(foundation): migrate assignment integrity schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4c92b3570c351fd97ccf5dfe93afb1ffa92535af
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5596616142:4c92b3570c351fd97ccf5dfe93afb1ffa92535af -->

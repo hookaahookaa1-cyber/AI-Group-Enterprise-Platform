@@ -2,6 +2,8 @@ import asyncio
 import time
 import unittest
 import sqlite3
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from group_foundation.application import FoundationApplication
@@ -194,6 +196,60 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
             self.assertFalse(replay.consume(ISSUER, "subject", "jti-1", int(time.time()) + 60))
         finally:
             db.close()
+
+
+    def test_sqlite_replay_guard_survives_connection_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = directory + "/workload-replay.sqlite3"
+            first = sqlite3.connect(path, timeout=10)
+            try:
+                replay = SQLiteWorkloadCredentialReplayStore(first)
+                self.assertTrue(
+                    replay.consume(ISSUER, "subject", "restart-jti", int(time.time()) + 120)
+                )
+            finally:
+                first.close()
+
+            second = sqlite3.connect(path, timeout=10)
+            try:
+                replay = SQLiteWorkloadCredentialReplayStore(second)
+                self.assertFalse(
+                    replay.consume(ISSUER, "subject", "restart-jti", int(time.time()) + 120)
+                )
+            finally:
+                second.close()
+
+    def test_sqlite_replay_guard_allows_only_one_concurrent_consumer_across_connections(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = directory + "/workload-replay-race.sqlite3"
+            setup = sqlite3.connect(path, timeout=10)
+            SQLiteWorkloadCredentialReplayStore(setup)
+            setup.close()
+            expires_at = int(time.time()) + 120
+
+            def consume(_):
+                connection = sqlite3.connect(path, timeout=10)
+                try:
+                    replay = SQLiteWorkloadCredentialReplayStore(connection)
+                    return replay.consume(ISSUER, "subject", "concurrent-jti", expires_at)
+                finally:
+                    connection.close()
+
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                results = list(pool.map(consume, range(16)))
+
+            self.assertEqual(results.count(True), 1)
+            self.assertEqual(results.count(False), 15)
+            reader = sqlite3.connect(path, timeout=10)
+            try:
+                count = reader.execute(
+                    """SELECT COUNT(*) FROM workload_credential_replays
+                       WHERE issuer=? AND subject=? AND credential_id=?""",
+                    (ISSUER, "subject", "concurrent-jti"),
+                ).fetchone()[0]
+                self.assertEqual(count, 1)
+            finally:
+                reader.close()
 
 
 if __name__ == "__main__":

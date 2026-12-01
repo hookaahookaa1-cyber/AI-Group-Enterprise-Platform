@@ -32,6 +32,7 @@ class AgentTaskWorkerRun:
     retried: int
     dead_lettered: int
     lease_lost: int = 0
+    needs_review: int = 0
 
 
 class TIAAgentTaskWorker:
@@ -57,7 +58,7 @@ class TIAAgentTaskWorker:
         if isinstance(retry_delay_seconds, bool) or not isinstance(retry_delay_seconds, int) or retry_delay_seconds < 0:
             raise ValueError("retry_delay_seconds must be a non-negative integer")
         leases = self.store.claim(limit=limit, now=now or self.clock())
-        succeeded = completed_other = retried = dead_lettered = lease_lost = 0
+        succeeded = completed_other = retried = dead_lettered = lease_lost = needs_review = 0
         for lease in leases:
             try:
                 result = await self._execute_with_lease(lease)
@@ -71,21 +72,32 @@ class TIAAgentTaskWorker:
                 except AgentTaskLeaseError:
                     lease_lost += 1
             except AgentTaskLeaseError:
-                lease_lost += 1
-            except Exception as exc:
-                code = "EXECUTION_TIMEOUT" if isinstance(exc, TimeoutError) else "EXECUTION_ERROR"
+                # The lease may have been lost while execution was in flight.
+                # Attempt a fenced review transition; if ownership is already
+                # gone, the expiry path will quarantine the task.
                 try:
-                    state = self.store.retry(
+                    self.store.require_review(
                         lease.task.task_id, lease.claim_token,
-                        error_code=code, now=self.clock(), delay_seconds=retry_delay_seconds,
+                        error_code="LEASE_OR_EXECUTION_OUTCOME_UNKNOWN",
+                        now=self.clock(),
                     )
+                    needs_review += 1
+                except AgentTaskLeaseError:
+                    lease_lost += 1
+            except Exception as exc:
+                # Once execution has been entered, an exception does not prove
+                # that no external effect occurred. Preserve the task for review;
+                # do not automatically replay on timeout or transport failure.
+                code = "EXECUTION_TIMEOUT_OUTCOME_UNKNOWN" if isinstance(exc, TimeoutError) else "EXECUTION_ERROR_OUTCOME_UNKNOWN"
+                try:
+                    self.store.require_review(
+                        lease.task.task_id, lease.claim_token,
+                        error_code=code, now=self.clock(),
+                    )
+                    needs_review += 1
                 except AgentTaskLeaseError:
                     lease_lost += 1
                     continue
-                if state == StoredTaskState.DEAD_LETTER:
-                    dead_lettered += 1
-                else:
-                    retried += 1
             else:
                 try:
                     self.store.complete(
@@ -101,7 +113,7 @@ class TIAAgentTaskWorker:
         return AgentTaskWorkerRun(
             claimed=len(leases), succeeded=succeeded,
             completed_other=completed_other, retried=retried,
-            dead_lettered=dead_lettered, lease_lost=lease_lost,
+            dead_lettered=dead_lettered, lease_lost=lease_lost, needs_review=needs_review,
         )
 
     async def _execute_with_lease(self, lease: AgentTaskLease):

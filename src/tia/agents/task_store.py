@@ -226,18 +226,21 @@ class SQLiteAgentTaskStore:
         self.db.execute("BEGIN IMMEDIATE")
         try:
             expired = self.db.execute(
-                """SELECT task_id,attempts,max_attempts,task_json FROM tia_agent_tasks
+                """SELECT task_id FROM tia_agent_tasks
                 WHERE state=? AND lease_expires_at<=?""",
                 (StoredTaskState.IN_PROGRESS.value, instant_text),
             ).fetchall()
             for row in expired:
-                task = _decode_task(row["task_json"])
-                exhausted = row["attempts"] >= row["max_attempts"] or task.deadline_at <= instant
+                # An expired lease may hide an external effect whose outcome is
+                # unknown (worker crash, lost response, or cancellation). Never
+                # return it to PENDING without an explicit reconciliation decision.
                 self.db.execute(
-                    """UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
-                    lease_expires_at=NULL,last_error=?,updated_at=? WHERE task_id=?""",
-                    (StoredTaskState.DEAD_LETTER.value if exhausted else StoredTaskState.PENDING.value,
-                     instant_text, "LEASE_EXPIRED", instant_text, row["task_id"]),
+                    """UPDATE tia_agent_tasks SET state=?,claim_token=NULL,
+                    lease_expires_at=NULL,last_error=?,updated_at=?
+                    WHERE task_id=? AND state=? AND lease_expires_at<=?""",
+                    (StoredTaskState.NEEDS_REVIEW.value, "LEASE_EXPIRED_OUTCOME_UNKNOWN",
+                     instant_text, row["task_id"], StoredTaskState.IN_PROGRESS.value,
+                     instant_text),
                 )
             rows = self.db.execute(
                 """SELECT * FROM tia_agent_tasks WHERE state=? AND available_at<=?
@@ -353,6 +356,25 @@ class SQLiteAgentTaskStore:
         )
         self.db.commit()
         return next_state
+
+    def require_review(
+        self, task_id: str, claim_token: str, *, error_code: str,
+        now: datetime | None = None,
+    ) -> None:
+        """Stop automatic replay when execution may have produced an external effect."""
+        if not isinstance(error_code, str) or not error_code.strip() or len(error_code) > 128:
+            raise ValueError("error_code must be non-empty text <=128 characters")
+        instant = now or datetime.now(timezone.utc)
+        cursor = self.db.execute(
+            """UPDATE tia_agent_tasks SET state=?,claim_token=NULL,lease_expires_at=NULL,
+            last_error=?,updated_at=? WHERE task_id=? AND state=? AND claim_token=?
+            AND lease_expires_at>?""",
+            (StoredTaskState.NEEDS_REVIEW.value, error_code, _timestamp(instant),
+             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant)),
+        )
+        self.db.commit()
+        if cursor.rowcount != 1:
+            raise AgentTaskLeaseError("task lease is not owned by this worker or has expired")
 
     def fail_permanently(
         self, task_id: str, claim_token: str, *, error_code: str,

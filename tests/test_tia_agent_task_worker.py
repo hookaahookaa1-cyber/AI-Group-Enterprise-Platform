@@ -80,14 +80,19 @@ class TIAAgentTaskWorkerTests(unittest.TestCase):
         self.assertEqual(stored.last_error, "AUTHORIZATION_DENIED")
         self.assertEqual(executor.calls, 0)
 
-    def test_transient_execution_failure_retries_without_leaking_exception(self):
-        worker = TIAAgentTaskWorker(self.store, authorizer=Authorizer(), executor=Executor(fail=True))
+    def test_execution_timeout_requires_review_and_is_not_replayed(self):
+        executor = Executor(fail=True)
+        worker = TIAAgentTaskWorker(self.store, authorizer=Authorizer(), executor=executor)
         result = asyncio.run(worker.run_once(now=self.now, retry_delay_seconds=10))
         stored = self.store.get(self.task.task_id)
-        self.assertEqual(result.retried, 1)
-        self.assertEqual(stored.state, StoredTaskState.PENDING)
-        self.assertEqual(stored.last_error, "EXECUTION_TIMEOUT")
+        self.assertEqual(result.needs_review, 1)
+        self.assertEqual(result.retried, 0)
+        self.assertEqual(stored.state, StoredTaskState.NEEDS_REVIEW)
+        self.assertEqual(stored.last_error, "EXECUTION_TIMEOUT_OUTCOME_UNKNOWN")
         self.assertNotIn("sensitive", stored.last_error)
+        later = asyncio.run(worker.run_once(now=self.now + timedelta(seconds=20)))
+        self.assertEqual(later.claimed, 0)
+        self.assertEqual(executor.calls, 1)
 
     def test_worker_renews_lease_during_long_running_execution(self):
         class SlowExecutor(Executor):
@@ -113,11 +118,13 @@ class TIAAgentTaskWorkerTests(unittest.TestCase):
         self.assertEqual(result.lease_lost, 0)
         self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.SUCCEEDED)
 
-    def test_worker_does_not_claim_tasks_before_retry_delay(self):
-        worker = TIAAgentTaskWorker(self.store, authorizer=Authorizer(), executor=Executor(fail=True))
+    def test_execution_failure_is_not_retried_after_any_delay(self):
+        executor = Executor(fail=True)
+        worker = TIAAgentTaskWorker(self.store, authorizer=Authorizer(), executor=executor)
         asyncio.run(worker.run_once(now=self.now, retry_delay_seconds=10))
-        result = asyncio.run(worker.run_once(now=self.now + timedelta(seconds=5)))
+        result = asyncio.run(worker.run_once(now=self.now + timedelta(seconds=30)))
         self.assertEqual(result.claimed, 0)
+        self.assertEqual(executor.calls, 1)
 
 
 if __name__ == "__main__":

@@ -179,7 +179,7 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
 
     def test_policy_bound_task_requires_worker_specific_foundation_identity(self):
         from tia.agents.execution import AgentExecutionContext
-        app, task, role, authorizer = build_fixture()
+        app, task, role, authorizer = build_fixture(rotating=True)
         authorizer.credential_provider = WorkerCredentialProvider(authorizer.credential_provider)
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id=EMPLOYEE,

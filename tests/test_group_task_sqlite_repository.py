@@ -7,6 +7,10 @@ from pathlib import Path
 
 from group_foundation.models import AssignmentStatus, Scope
 from group_operating_systems.tasks import TaskLifecyclePolicy, TaskRecord
+from ai_group_platform.schema_migrations import (
+    SchemaMigrationNotApplied,
+    SchemaMigrationVerificationError,
+)
 from group_operating_systems.tasks.sqlite_repository import (
     SQLiteTaskRepository,
     TaskAlreadyExists,
@@ -31,6 +35,155 @@ class SQLiteTaskRepositoryTests(unittest.TestCase):
 
     def tearDown(self):
         self.connection.close()
+
+    def test_fresh_install_records_verified_versioned_baseline(self):
+        row = self.connection.execute(
+            """
+            SELECT version, name FROM ai_group_schema_migrations
+            WHERE component='group_operating_systems.tasks'
+            """
+        ).fetchone()
+        self.assertEqual(row, (1, "baseline_group_task_records"))
+        columns = self.connection.execute(
+            "SELECT name FROM pragma_table_info('group_task_records') ORDER BY cid"
+        ).fetchall()
+        self.assertEqual(
+            columns,
+            [
+                ("task_id",), ("group_id",), ("company_id",), ("business_id",),
+                ("status",), ("version",), ("record_json",),
+            ],
+        )
+
+    def test_matching_legacy_schema_is_adopted_without_rewriting_task_data(self):
+        legacy = sqlite3.connect(":memory:")
+        try:
+            legacy.execute(
+                """
+                CREATE TABLE group_task_records (
+                    task_id TEXT PRIMARY KEY,
+                    group_id TEXT NOT NULL,
+                    company_id TEXT NULL,
+                    business_id TEXT NULL,
+                    status TEXT NOT NULL,
+                    version INTEGER NOT NULL,
+                    record_json TEXT NOT NULL
+                )
+                """
+            )
+            legacy.execute(
+                """
+                INSERT INTO group_task_records
+                    (task_id, group_id, company_id, business_id, status, version, record_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    self.task.task_id,
+                    self.task.scope.group_id,
+                    self.task.scope.company_id,
+                    self.task.scope.business_id,
+                    AssignmentStatus(self.task.status).value,
+                    self.task.version,
+                    SQLiteTaskRepository._serialize(self.task),
+                ),
+            )
+            legacy.commit()
+
+            adopted = SQLiteTaskRepository(legacy)
+            self.assertEqual(adopted.get(self.task.task_id), self.task)
+            self.assertEqual(
+                legacy.execute(
+                    "SELECT COUNT(*) FROM group_task_records WHERE task_id=?",
+                    (self.task.task_id,),
+                ).fetchone()[0],
+                1,
+            )
+            self.assertEqual(
+                legacy.execute(
+                    """
+                    SELECT version FROM ai_group_schema_migrations
+                    WHERE component='group_operating_systems.tasks'
+                    """
+                ).fetchone()[0],
+                1,
+            )
+        finally:
+            legacy.close()
+
+    def test_mismatched_legacy_schema_fails_closed_and_preserves_existing_rows(self):
+        legacy = sqlite3.connect(":memory:")
+        try:
+            legacy.execute(
+                "CREATE TABLE group_task_records(task_id TEXT PRIMARY KEY, legacy_payload TEXT)"
+            )
+            legacy.execute(
+                "INSERT INTO group_task_records(task_id,legacy_payload) VALUES ('legacy-1','keep-me')"
+            )
+            legacy.commit()
+
+            with self.assertRaises(SchemaMigrationVerificationError):
+                SQLiteTaskRepository(legacy)
+
+            self.assertEqual(
+                legacy.execute(
+                    "SELECT task_id,legacy_payload FROM group_task_records"
+                ).fetchall(),
+                [("legacy-1", "keep-me")],
+            )
+            self.assertIsNone(
+                legacy.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' "
+                    "AND name='ai_group_schema_migrations'"
+                ).fetchone()
+            )
+        finally:
+            legacy.close()
+
+    def test_applied_task_schema_drift_is_detected_on_repository_reopen(self):
+        self.connection.execute("DROP TABLE group_task_records")
+        self.connection.execute(
+            "CREATE TABLE group_task_records(task_id TEXT PRIMARY KEY, wrong_column INTEGER)"
+        )
+        self.connection.commit()
+
+        with self.assertRaises(SchemaMigrationVerificationError):
+            SQLiteTaskRepository(self.connection)
+
+        self.assertEqual(
+            self.connection.execute(
+                "SELECT name FROM pragma_table_info('group_task_records') ORDER BY cid"
+            ).fetchall(),
+            [("task_id",), ("wrong_column",)],
+        )
+
+    def test_repository_initialization_inside_transaction_is_read_only(self):
+        self.connection.execute("BEGIN")
+        self.connection.execute("CREATE TABLE caller_owned_work(value TEXT)")
+        SQLiteTaskRepository(self.connection)
+        self.assertTrue(self.connection.in_transaction)
+        self.connection.rollback()
+        self.assertIsNone(
+            self.connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='caller_owned_work'"
+            ).fetchone()
+        )
+
+    def test_unmigrated_repository_cannot_adopt_schema_inside_caller_transaction(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            connection.execute("BEGIN")
+            with self.assertRaises(SchemaMigrationNotApplied):
+                SQLiteTaskRepository(connection)
+            self.assertTrue(connection.in_transaction)
+            self.assertIsNone(
+                connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' "
+                    "AND name='ai_group_schema_migrations'"
+                ).fetchone()
+            )
+        finally:
+            connection.rollback()
+            connection.close()
 
     def test_create_get_and_duplicate_protection(self):
         self.repository.create(self.task)

@@ -10,9 +10,48 @@ from __future__ import annotations
 import json
 import sqlite3
 
+from ai_group_platform.schema_migrations import (
+    SchemaMigration,
+    SQLiteSchemaMigrationRunner,
+)
 from group_foundation.models import AssignmentStatus, Scope
 
 from .models import TaskRecord, TaskTransitionRecord
+
+
+_TASK_SCHEMA_COMPONENT = "group_operating_systems.tasks"
+_TASK_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_group_task_records",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS group_task_records (
+                task_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT NULL,
+                business_id TEXT NULL,
+                status TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                record_json TEXT NOT NULL
+            )
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*) = 7
+               AND SUM(name='task_id' AND type='TEXT' AND pk=1) = 1
+               AND SUM(name='group_id' AND type='TEXT' AND "notnull"=1) = 1
+               AND SUM(name='company_id' AND type='TEXT' AND "notnull"=0 AND pk=0) = 1
+               AND SUM(name='business_id' AND type='TEXT' AND "notnull"=0 AND pk=0) = 1
+               AND SUM(name='status' AND type='TEXT' AND "notnull"=1) = 1
+               AND SUM(name='version' AND type='INTEGER' AND "notnull"=1) = 1
+               AND SUM(name='record_json' AND type='TEXT' AND "notnull"=1) = 1
+            FROM pragma_table_info('group_task_records')
+            """,
+        ),
+    ),
+)
 
 
 class TaskRepositoryError(RuntimeError):
@@ -40,19 +79,13 @@ class SQLiteTaskRepository:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
         self._connection = connection
-        self._connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS group_task_records (
-                task_id TEXT PRIMARY KEY,
-                group_id TEXT NOT NULL,
-                company_id TEXT NULL,
-                business_id TEXT NULL,
-                status TEXT NOT NULL,
-                version INTEGER NOT NULL,
-                record_json TEXT NOT NULL
-            )
-            """
-        )
+        migrations = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            # Never take ownership of a caller transaction. Existing installations
+            # must be migrated before entering a unit of work.
+            migrations.verify(_TASK_SCHEMA_COMPONENT, _TASK_SCHEMA_MIGRATIONS)
+        else:
+            migrations.apply(_TASK_SCHEMA_COMPONENT, _TASK_SCHEMA_MIGRATIONS)
 
     @staticmethod
     def _serialize(task: TaskRecord) -> str:

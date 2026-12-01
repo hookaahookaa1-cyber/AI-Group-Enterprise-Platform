@@ -50,6 +50,13 @@ class ModelUsageOutboxRecord:
     foundation_actor_id: str | None
 
 
+@dataclass(frozen=True, slots=True)
+class ModelUsageOutboxSnapshot:
+    pending_count: int
+    delivered_count: int
+    oldest_pending_at: datetime | None
+
+
 class SQLiteModelUsageAuditOutboxRelay:
     """Deliver pending usage events to Foundation with append-or-confirm semantics."""
 
@@ -128,6 +135,22 @@ class SQLiteModelUsageAuditOutboxRelay:
         if len(matches) != 1 or not self._same_event(matches[0], expected):
             raise ModelUsageAuditRelayError("Foundation event ID exists with different immutable content")
         return True
+
+    def snapshot(self) -> ModelUsageOutboxSnapshot:
+        """Return payload-free delivery health counters for caller-owned monitoring."""
+        row = self.connection.execute(
+            """SELECT
+                SUM(CASE WHEN delivery_state='PENDING' THEN 1 ELSE 0 END) AS pending_count,
+                SUM(CASE WHEN delivery_state='DELIVERED' THEN 1 ELSE 0 END) AS delivered_count,
+                MIN(CASE WHEN delivery_state='PENDING' THEN event_time END) AS oldest_pending_at
+            FROM tia_model_usage_audit_outbox"""
+        ).fetchone()
+        oldest = row["oldest_pending_at"]
+        return ModelUsageOutboxSnapshot(
+            pending_count=int(row["pending_count"] or 0),
+            delivered_count=int(row["delivered_count"] or 0),
+            oldest_pending_at=datetime.fromisoformat(oldest) if oldest else None,
+        )
 
     def relay_one(self, outbox_id: str) -> bool:
         row = self.connection.execute(

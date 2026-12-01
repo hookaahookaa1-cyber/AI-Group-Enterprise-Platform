@@ -1,8 +1,10 @@
 import sqlite3
 import unittest
+import tempfile
 from datetime import datetime, timedelta, timezone
 
 from group_foundation.repository import InMemoryRegistryRepository
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from tia.agents.model_usage_governance import ModelUsagePolicy, SQLiteModelUsageGuard
 from tia.agents.model_usage_audit import (
@@ -162,6 +164,66 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
             self.assertEqual(relay.pending(), ())
         finally:
             foundation_db.close()
+
+    def test_outbox_and_foundation_delivery_survive_database_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            usage_path = directory + "/model-usage.sqlite3"
+            foundation_path = directory + "/foundation.sqlite3"
+            usage_db = sqlite3.connect(usage_path, timeout=10)
+            guard = SQLiteModelUsageGuard(usage_db)
+            now = datetime.now(timezone.utc)
+            guard.add_policy(ModelUsagePolicy(
+                policy_id="POLICY-RESTART", group_id="GROUP-A", company_id="COMPANY-A",
+                business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+                window_start=now - timedelta(minutes=1), window_end=now + timedelta(hours=1),
+                invocation_limit=3,
+            ))
+            reservation = guard.reserve(
+                policy_id="POLICY-RESTART", group_id="GROUP-A", company_id="COMPANY-A",
+                business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+                target_tier="local", task_id="TASK-RESTART", correlation_id="corr-restart",
+                idempotency_key="attempt-restart", reservation_id="reservation-restart",
+                occurred_at=now, actor_role_id="researcher",
+                target_id="target-local", contract_version="contract-v1",
+            )
+            usage_db.close()
+
+            restarted_usage_db = sqlite3.connect(usage_path, timeout=10)
+            restarted_guard = SQLiteModelUsageGuard(restarted_usage_db)
+            foundation_db = sqlite3.connect(foundation_path, timeout=10)
+            foundation_repository = SQLiteRegistryRepository(connection=foundation_db)
+            relay = SQLiteModelUsageAuditOutboxRelay(
+                restarted_usage_db, foundation_repository, ActorResolver(),
+            )
+            before = relay.snapshot()
+            self.assertEqual(before.pending_count, 1)
+            self.assertEqual(before.delivered_count, 0)
+            self.assertIsNotNone(before.oldest_pending_at)
+            outbox_id = relay.pending()[0].outbox_id
+            self.assertEqual(relay.relay_pending(), 1)
+            after = relay.snapshot()
+            self.assertEqual(after.pending_count, 0)
+            self.assertEqual(after.delivered_count, 1)
+            foundation_db.close()
+            restarted_usage_db.close()
+
+            final_usage_db = sqlite3.connect(usage_path, timeout=10)
+            SQLiteModelUsageGuard(final_usage_db)
+            final_foundation_db = sqlite3.connect(foundation_path, timeout=10)
+            final_repository = SQLiteRegistryRepository(connection=final_foundation_db)
+            final_relay = SQLiteModelUsageAuditOutboxRelay(
+                final_usage_db, final_repository, ActorResolver(),
+            )
+            self.assertEqual(final_relay.snapshot().pending_count, 0)
+            self.assertEqual(final_relay.snapshot().delivered_count, 1)
+            self.assertFalse(final_relay.relay_one(outbox_id))
+            events = final_repository.list_audit_events(
+                resource_type="tia_model_usage", resource_id=reservation.reservation_id,
+            )
+            self.assertEqual(len(events), 1)
+            self.assertEqual(events[0].event_id, outbox_id)
+            final_foundation_db.close()
+            final_usage_db.close()
 
     def test_actor_identity_must_resolve_for_exact_role_and_business_scope(self):
         self.reserve()

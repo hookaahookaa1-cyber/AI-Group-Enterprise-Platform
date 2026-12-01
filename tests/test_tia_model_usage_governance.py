@@ -208,7 +208,7 @@ class SQLiteModelUsageGuardTests(unittest.TestCase):
                 business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
                 target_tier="local", task_id="TASK-2", correlation_id="corr-2",
                 idempotency_key="outside-window", reservation_id="outside-window",
-                occurred_at=self.now + timedelta(days=2),
+                occurred_at=self.now + timedelta(days=2), actor_role_id="researcher", target_id="local-target", contract_version="v1",
             )
         inactive = ModelUsagePolicy(
             policy_id="POLICY-INACTIVE", group_id="GROUP-1", company_id="COMPANY-1",

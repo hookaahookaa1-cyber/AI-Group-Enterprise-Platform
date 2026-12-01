@@ -746,6 +746,44 @@ class SQLiteAgentTaskStore:
             and row["lease_expires_at"] > instant_text
         )
 
+    def is_attempt_current(
+        self, task_id: str, worker_id: str, attempt_id: str,
+        fencing_generation: int, *, now: datetime | None = None,
+    ) -> bool:
+        """Validate the exact active task/worker/attempt/generation tuple.
+
+        This is a local SQLite freshness check. Destination adapters that need
+        stronger guarantees must repeat it inside their own atomic transaction.
+        """
+        if not isinstance(task_id, str) or not task_id.strip():
+            raise ValueError("task_id must be non-empty text")
+        if not isinstance(worker_id, str) or not worker_id.strip():
+            raise ValueError("worker_id must be non-empty text")
+        if not isinstance(attempt_id, str) or not attempt_id.strip():
+            raise ValueError("attempt_id must be non-empty text")
+        if (
+            isinstance(fencing_generation, bool)
+            or not isinstance(fencing_generation, int)
+            or fencing_generation < 1
+        ):
+            raise ValueError("fencing_generation must be a positive integer")
+        instant_text = _timestamp(now or datetime.now(timezone.utc))
+        row = self.db.execute(
+            """SELECT state,selected_worker_id,last_attempt_id,
+                      fencing_generation,lease_expires_at
+               FROM tia_agent_tasks WHERE task_id=?""",
+            (task_id,),
+        ).fetchone()
+        return bool(
+            row is not None
+            and row["state"] == StoredTaskState.IN_PROGRESS.value
+            and row["selected_worker_id"] == worker_id
+            and row["last_attempt_id"] == attempt_id
+            and row["fencing_generation"] == fencing_generation
+            and row["lease_expires_at"] is not None
+            and row["lease_expires_at"] > instant_text
+        )
+
     def get(self, task_id: str) -> StoredAgentTask | None:
         row = self.db.execute("SELECT * FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()
         if row is None:

@@ -1214,3 +1214,11 @@
 - `93d0a8ee04dc` fix(knowledge): validate required metadata and classifications
 
 <!-- activity-event:push:93d0a8ee04dcfca0df587498bc9632a3729813d9 -->
+
+## 2026-12-01T21:29:47.950Z — Push to refs/heads/feat/sqlite-knowledge-metadata-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `50d150497960` test(knowledge): remove unused status import
+
+<!-- activity-event:push:50d150497960d684219d436e950fd0ed64d516dd -->

@@ -194,6 +194,40 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             self.request.request_id, business_id="BUS-TIA",
         )), 1)
 
+    def test_destination_accepts_only_approved_alternate_selected_for_exact_attempt(self):
+        from tia.agents.task_store import _encode_task
+        alternate_policy = replace(
+            self.context.task.execution_policy,
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            max_failovers=1,
+        )
+        alternate_task = replace(
+            self.context.task, execution_policy=alternate_policy,
+        )
+        alternate_attempt = "attempt-approved-alternate"
+        self.connection.execute(
+            """
+            UPDATE tia_agent_tasks
+               SET task_json=?, selected_worker_id=?, last_attempt_id=?
+             WHERE task_id=?
+            """,
+            (_encode_task(alternate_task), "EMP-ALTERNATE", alternate_attempt,
+             alternate_task.task_id),
+        )
+        self.connection.commit()
+        context = replace(
+            self.context, task=alternate_task,
+            worker_id="EMP-ALTERNATE", attempt_id=alternate_attempt,
+        )
+        result = asyncio.run(self.broker.invoke(
+            context, self.spec.tool_id, self._payload(),
+            idempotency_key="candidate-approved-alternate",
+        ))
+        self.assertTrue(result.payload["created"])
+        self.assertEqual(len(self.candidates.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )), 1)
+
     def test_country_case_and_spacing_variants_are_duplicate_candidates(self):
         first = asyncio.run(self.broker.invoke(
             self.context, self.spec.tool_id, self._payload(country="Peru"),

@@ -43,7 +43,7 @@ class SQLiteModelUsageGuardTests(unittest.TestCase):
             policy_id=policy, group_id=group, company_id=company, business_id=business,
             provider_id=provider, model_id=model, target_tier=tier, task_id="TASK-1",
             correlation_id="corr-1", idempotency_key=key, reservation_id=reservation,
-            occurred_at=self.now,
+            occurred_at=self.now, actor_role_id="researcher", target_id="local-target", contract_version="v1",
         )
 
     def release(self, item, **overrides):
@@ -145,7 +145,7 @@ class SQLiteModelUsageGuardTests(unittest.TestCase):
                 business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
                 target_tier="local", task_id="TASK-PERSIST", correlation_id="corr-persist",
                 idempotency_key="attempt-persist", reservation_id="reservation-persist",
-                occurred_at=self.now,
+                occurred_at=self.now, actor_role_id="researcher", target_id="local-target", contract_version="v1",
             )
             guard.mark_outcome_uncertain(
                 item.reservation_id, business_id="BUSINESS-A", failure_code="PROCESS_INTERRUPTED",
@@ -183,7 +183,7 @@ class SQLiteModelUsageGuardTests(unittest.TestCase):
                     business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
                     target_tier="local", task_id=f"TASK-{suffix}", correlation_id=f"corr-{suffix}",
                     idempotency_key=f"attempt-{suffix}", reservation_id=f"reservation-{suffix}",
-                    occurred_at=self.now,
+                    occurred_at=self.now, actor_role_id="researcher", target_id="local-target", contract_version="v1",
                 )
 
             with ThreadPoolExecutor(max_workers=2) as pool:

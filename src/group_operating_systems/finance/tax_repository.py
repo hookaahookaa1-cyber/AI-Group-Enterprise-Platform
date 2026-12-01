@@ -1,9 +1,84 @@
 """SQLite persistence for source-backed jurisdictional tax-rule evidence."""
 from __future__ import annotations
 import json,sqlite3
+from ai_group_platform.schema_migrations import SchemaMigration, SQLiteSchemaMigrationRunner
 from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus, validate_context_transition
 from .tax import TaxRuleEvidence,TaxRuleStatus
+
+
+_TAX_EVIDENCE_SCHEMA_COMPONENT = "group_operating_systems.tax_rule_evidence"
+_TAX_EVIDENCE_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_group_tax_rule_evidence",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS group_tax_rule_evidence (
+                rule_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT,
+                jurisdiction_code TEXT NOT NULL,
+                legal_entity_ref TEXT NOT NULL,
+                tax_period TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                record_json TEXT NOT NULL
+            )
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*)=9
+               AND SUM(name='rule_id' AND type='TEXT' AND "notnull"=0 AND pk=1)=1
+               AND SUM(name='group_id' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='company_id' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+               AND SUM(name='business_id' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+               AND SUM(name='jurisdiction_code' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='legal_entity_ref' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='tax_period' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='version' AND type='INTEGER' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='record_json' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+            FROM pragma_table_info('group_tax_rule_evidence')
+            """,
+            """
+            SELECT COUNT(*)=0
+            FROM group_tax_rule_evidence
+            WHERE CASE
+                WHEN json_valid(record_json)=0 THEN 1
+                WHEN json_type(record_json) IS NOT 'object' THEN 1
+                WHEN json_type(record_json, '$.scope') IS NOT 'object' THEN 1
+                WHEN json_type(record_json, '$.parameters') IS NOT 'array' THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context') IS NOT 'object' THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context.country_codes') IS NOT 'array' THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context.evidence_refs') IS NOT 'array' THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context.cross_border') NOT IN ('true', 'false') THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context.review_status') IS NOT 'text' THEN 1
+                WHEN json_extract(record_json, '$.rule_id') IS NOT rule_id THEN 1
+                WHEN json_extract(record_json, '$.scope.group_id') IS NOT group_id THEN 1
+                WHEN json_extract(record_json, '$.scope.company_id') IS NOT company_id THEN 1
+                WHEN json_extract(record_json, '$.scope.business_id') IS NOT business_id THEN 1
+                WHEN json_extract(record_json, '$.jurisdiction_code') IS NOT jurisdiction_code THEN 1
+                WHEN json_extract(record_json, '$.legal_entity_ref') IS NOT legal_entity_ref THEN 1
+                WHEN json_extract(record_json, '$.tax_period') IS NOT tax_period THEN 1
+                WHEN json_extract(record_json, '$.version') IS NOT version THEN 1
+                WHEN version < 1 THEN 1
+                WHEN status NOT IN ('draft', 'reviewed', 'active', 'superseded') THEN 1
+                WHEN json_extract(record_json, '$.status') IS NOT status THEN 1
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM json_each(record_json, '$.parameters') AS parameter
+                    WHERE json_type(parameter.value) IS NOT 'array'
+                       OR json_array_length(parameter.value)!=2
+                       OR json_type(parameter.value, '$[0]') IS NOT 'text'
+                       OR json_type(parameter.value, '$[1]') IS NOT 'text'
+                ) THEN 1
+                ELSE 0
+            END=1
+            """,
+        ),
+    ),
+)
 
 
 class TaxEvidenceConflict(RuntimeError): pass
@@ -14,10 +89,12 @@ class SQLiteTaxEvidenceRepository:
     def __init__(self,connection:sqlite3.Connection):
         if not isinstance(connection,sqlite3.Connection): raise TypeError("SQLite connection required")
         self.connection=connection
-        connection.execute("""CREATE TABLE IF NOT EXISTS group_tax_rule_evidence (
-            rule_id TEXT PRIMARY KEY, group_id TEXT NOT NULL, company_id TEXT,
-            business_id TEXT, jurisdiction_code TEXT NOT NULL, legal_entity_ref TEXT NOT NULL,
-            tax_period TEXT NOT NULL, version INTEGER NOT NULL, record_json TEXT NOT NULL)""")
+        migration_runner = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            # Tax evidence schema must be verified before caller-owned review/activation UoWs.
+            migration_runner.verify(_TAX_EVIDENCE_SCHEMA_COMPONENT, _TAX_EVIDENCE_SCHEMA_MIGRATIONS)
+        else:
+            migration_runner.apply(_TAX_EVIDENCE_SCHEMA_COMPONENT, _TAX_EVIDENCE_SCHEMA_MIGRATIONS)
 
     @staticmethod
     def _serialize(x):

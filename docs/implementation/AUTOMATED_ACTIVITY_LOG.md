@@ -957,3 +957,14 @@
 - `0874ba09a1fe` feat(meetings): migrate Group meeting repository schema
 
 <!-- activity-event:push:0874ba09a1fe5f1d4d1b0b306f6c425fd3e28d5a -->
+
+## 2026-12-01T21:23:31.293Z — PR #623 closed: feat(meetings): migrate Group meeting repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5ec952205d65ca9963ff8ac3be4cfb23445656d5
+- Base: main
+- Merged: true
+- Merge commit: 0874ba09a1fe5f1d4d1b0b306f6c425fd3e28d5a
+
+<!-- activity-event:pull_request:closed:5594786893:5ec952205d65ca9963ff8ac3be4cfb23445656d5 -->

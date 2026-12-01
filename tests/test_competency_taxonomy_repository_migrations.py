@@ -179,6 +179,10 @@ class CompetencyTaxonomyMigrationTests(unittest.TestCase):
         record = approved_taxonomy()
         bad = json.loads(SQLiteCompetencyTaxonomyRepository._serialize(record))
         bad["version"] = "9.9.9"
+        for definition in bad["definitions"]:
+            definition["taxonomy_version"] = "9.9.9"
+        for alias in bad["aliases"]:
+            alias["taxonomy_version"] = "9.9.9"
         insert_taxonomy(self.connection, 1, record, raw=json.dumps(bad))
         self.connection.commit()
         with self.assertRaisesRegex(SchemaMigrationVerificationError, "relational identity"):

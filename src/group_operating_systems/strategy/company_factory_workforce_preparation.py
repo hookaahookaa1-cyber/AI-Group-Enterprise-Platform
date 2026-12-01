@@ -49,6 +49,8 @@ class CompanyWorkforceRolePreparation:
     accountable_interfaces: tuple[str, ...]
     estimated_effort_hours: float | None = None
     required_concurrent_task_slots: int | None = None
+    required_qualification_refs: tuple[str, ...] = ()
+    required_experience_months: tuple[tuple[str, int], ...] = ()
     staffing_status: str = "not_assessed"
     candidate_employee_ids: tuple[str, ...] = ()
     candidate_principal_refs: tuple[str, ...] = ()
@@ -83,6 +85,21 @@ class CompanyWorkforceRolePreparation:
         if any(level == ProficiencyLevel.NOT_ASSESSED for _, level in normalized_levels):
             raise ValueError("NOT_ASSESSED cannot qualify as a role competency threshold")
         object.__setattr__(self, "required_competency_levels", normalized_levels)
+        if not isinstance(self.required_experience_months, tuple):
+            raise TypeError("required_experience_months must be a tuple of (domain_id, minimum_months) pairs")
+        normalized_experience = []
+        for item in self.required_experience_months:
+            if not isinstance(item, tuple) or len(item) != 2:
+                raise ValueError("Each experience requirement must be a (domain_id, minimum_months) pair")
+            domain_id, months = item
+            if not isinstance(domain_id, str) or not domain_id.strip():
+                raise ValueError("Experience domain IDs must be non-empty exact identifiers")
+            if isinstance(months, bool) or not isinstance(months, int) or months < 1:
+                raise ValueError("Minimum experience months must be a positive integer")
+            normalized_experience.append((domain_id.strip(), months))
+        if len({key for key, _ in normalized_experience}) != len(normalized_experience):
+            raise ValueError("Experience domain requirements must not contain duplicate IDs")
+        object.__setattr__(self, "required_experience_months", tuple(normalized_experience))
         if not self.accountable_workflow_steps:
             raise ValueError("Every prepared role must own at least one declared workflow step")
         if self.estimated_effort_hours is not None and (
@@ -242,6 +259,8 @@ def build_company_workforce_provisioning_preparation(
             accountable_integrations=integrations, accountable_interfaces=interfaces,
             estimated_effort_hours=package.estimated_effort_hours,
             required_concurrent_task_slots=package.required_concurrent_task_slots,
+            required_qualification_refs=package.required_qualification_refs,
+            required_experience_months=package.required_experience_months,
         ))
     return CompanyWorkforceProvisioningPreparation(
         preparation_id=preparation_id, owner_decision_id=owner_decision.decision_id,
@@ -341,7 +360,9 @@ class SQLiteCompanyWorkforcePreparationRepository:
         for item in data["roles"]:
             for field in tuple_fields:
                 item[field] = tuple(item[field])
+            item["required_qualification_refs"] = tuple(item.get("required_qualification_refs", ()))
             item["required_competency_levels"] = tuple((key, ProficiencyLevel(level)) for key, level in item["required_competency_levels"])
+            item["required_experience_months"] = tuple((key, months) for key, months in item.get("required_experience_months", ()))
             roles.append(CompanyWorkforceRolePreparation(**item))
         data["roles"] = tuple(roles)
         return CompanyWorkforceProvisioningPreparation(**data)

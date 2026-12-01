@@ -23,8 +23,7 @@ The reference repository stores immutable assessment JSON with the exact Owner d
 
 ## Current limits / next increments
 
-The current Company Workforce Provisioning Preparation role contract includes competency thresholds, proposed permissions/tools, estimated human effort and required concurrent agent slots. It does not yet carry approved qualification requirements, experience thresholds, required capability IDs, exact approved tool-version requirements, or a canonical conflict/separation-of-duties policy per role. Accordingly:
-- Qualifications and experience are not asserted as satisfied by this increment.
+The current Company Workforce Provisioning Preparation role contract includes competency thresholds, exact qualification references, exact experience-domain minimum months, proposed permissions/tools, estimated human effort and required concurrent agent slots. Human candidates are checked against current VERIFIED qualification and experience evidence. Qualification refs and experience domain IDs are exact; no aliasing or inference is performed. Required qualifications/experience are human-profile requirements and cannot be satisfied by AI-agent evaluation evidence. Remaining limits:
 - Proposed tool references remain proposals and are not treated as approved agent tool requirements.
 - Human active conflicts are conservatively surfaced as a blocker.
 - Agent workload must be supplied by a trusted current-workload adapter; unknown workload blocks a positive result.

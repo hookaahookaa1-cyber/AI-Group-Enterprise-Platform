@@ -116,6 +116,35 @@ class CompanyRolePackageTests(unittest.TestCase):
                 required_concurrent_task_slots=0,
             )
 
+    def test_preserves_qualification_and_experience_requirements_in_repository(self):
+        configured = (
+            replace(
+                packages()[0],
+                required_qualification_refs=("cert:market-analysis@1.0.0",),
+                required_experience_months=(("industrial_market", 24),),
+            ),
+            packages()[1],
+        )
+        record = build_company_role_package_set(
+            operating_plan(), configured, package_set_id="CRP-QUAL",
+            created_by="EMP-D07", created_at="now",
+        )
+        self.assertEqual(record.packages[0].required_qualification_refs, ("cert:market-analysis@1.0.0",))
+        self.assertEqual(record.packages[0].required_experience_months, (("industrial_market", 24),))
+        db = sqlite3.connect(":memory:")
+        try:
+            repo = SQLiteCompanyRolePackageRepository(db)
+            repo.create(record)
+            self.assertEqual(repo.get("CRP-QUAL"), record)
+        finally:
+            db.close()
+
+    def test_rejects_invalid_experience_requirements(self):
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            replace(packages()[0], required_experience_months=(("industrial_market", 0),))
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            replace(packages()[0], required_experience_months=(("industrial_market", 12), ("industrial_market", 24)))
+
     def test_repository_round_trip_and_unique_plan(self):
         db = sqlite3.connect(":memory:")
         try:

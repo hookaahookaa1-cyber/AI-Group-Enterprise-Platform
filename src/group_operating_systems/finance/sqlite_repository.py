@@ -6,11 +6,110 @@ import json
 import sqlite3
 from decimal import Decimal
 
+from ai_group_platform.schema_migrations import SchemaMigration, SQLiteSchemaMigrationRunner
 from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, CrossBorderReviewStatus, validate_context_transition
 
 from .models import (
     FinanceControlRecord, FinanceRecordType, FinanceStatus, FinanceTransitionRecord,
+)
+
+
+_FINANCE_CONTROL_SCHEMA_COMPONENT = "group_operating_systems.finance_control_records"
+_FINANCE_CONTROL_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_group_finance_control_records",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS group_finance_control_records (
+                record_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT NULL,
+                business_id TEXT NULL,
+                record_type TEXT NOT NULL,
+                status TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                record_json TEXT NOT NULL
+            )
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*)=8
+               AND SUM(name='record_id' AND type='TEXT' AND "notnull"=0 AND pk=1)=1
+               AND SUM(name='group_id' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='company_id' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+               AND SUM(name='business_id' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+               AND SUM(name='record_type' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='status' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='version' AND type='INTEGER' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='record_json' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+            FROM pragma_table_info('group_finance_control_records')
+            """,
+            """
+            SELECT COUNT(*)=0
+            FROM group_finance_control_records
+            WHERE CASE
+                WHEN json_valid(record_json)=0 THEN 1
+                WHEN json_type(record_json) IS NOT 'object' THEN 1
+                WHEN json_type(record_json, '$.scope') IS NOT 'object' THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context') IS NOT NULL
+                     AND json_type(record_json, '$.jurisdiction_context') IS NOT 'object' THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context')='object'
+                     AND (
+                         json_type(record_json, '$.jurisdiction_context.cross_border') IS NULL
+                         OR json_type(record_json, '$.jurisdiction_context.cross_border') NOT IN ('true', 'false')
+                     ) THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context')='object'
+                     AND json_type(record_json, '$.jurisdiction_context.country_codes') IS NOT 'array' THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context')='object'
+                     AND json_type(record_json, '$.jurisdiction_context.review_status') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context.evidence_refs') IS NOT NULL
+                     AND json_type(record_json, '$.jurisdiction_context.evidence_refs') IS NOT 'array' THEN 1
+                WHEN json_type(record_json, '$.evidence_refs') IS NOT NULL
+                     AND json_type(record_json, '$.evidence_refs') IS NOT 'array' THEN 1
+                WHEN json_type(record_json, '$.history') IS NOT NULL
+                     AND json_type(record_json, '$.history') IS NOT 'array' THEN 1
+                WHEN json_type(record_json, '$.record_id') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.record_type') IS NOT 'text' THEN 1
+                WHEN json_extract(record_json, '$.record_type') NOT IN ('budget_request', 'commitment_request', 'cost_record') THEN 1
+                WHEN json_type(record_json, '$.description') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.amount') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.currency') IS NOT 'text' THEN 1
+                WHEN length(json_extract(record_json, '$.currency'))!=3
+                     OR upper(json_extract(record_json, '$.currency'))!=json_extract(record_json, '$.currency') THEN 1
+                WHEN json_type(record_json, '$.created_by') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.category') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.status') IS NOT 'text' THEN 1
+                WHEN json_extract(record_json, '$.status') NOT IN ('draft', 'pending_approval', 'approved', 'rejected', 'cancelled', 'recorded') THEN 1
+                WHEN json_extract(record_json, '$.record_type')='cost_record'
+                     AND json_extract(record_json, '$.status') NOT IN ('draft', 'recorded') THEN 1
+                WHEN json_type(record_json, '$.version') IS NOT 'integer' THEN 1
+                WHEN json_extract(record_json, '$.version') < 1 THEN 1
+                WHEN json_extract(record_json, '$.record_id') IS NOT record_id THEN 1
+                WHEN json_extract(record_json, '$.scope.group_id') IS NOT group_id THEN 1
+                WHEN json_extract(record_json, '$.scope.company_id') IS NOT company_id THEN 1
+                WHEN json_extract(record_json, '$.scope.business_id') IS NOT business_id THEN 1
+                WHEN json_extract(record_json, '$.record_type') IS NOT record_type THEN 1
+                WHEN json_extract(record_json, '$.status') IS NOT status THEN 1
+                WHEN json_extract(record_json, '$.version') IS NOT version THEN 1
+                WHEN version < 1 THEN 1
+                WHEN EXISTS (
+                    SELECT 1
+                    FROM json_each(record_json, '$.history') AS transition
+                    WHERE json_type(transition.value) IS NOT 'object'
+                       OR json_type(transition.value, '$.record_id') IS NOT 'text'
+                       OR json_type(transition.value, '$.from_status') IS NOT 'text'
+                       OR json_type(transition.value, '$.to_status') IS NOT 'text'
+                       OR json_type(transition.value, '$.actor_id') IS NOT 'text'
+                       OR json_type(transition.value, '$.occurred_at') IS NOT 'text'
+                ) THEN 1
+                ELSE 0
+            END=1
+            """,
+        ),
+    ),
 )
 
 
@@ -41,20 +140,12 @@ class SQLiteFinanceRepository:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
         self._connection = connection
-        self._connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS group_finance_control_records (
-                record_id TEXT PRIMARY KEY,
-                group_id TEXT NOT NULL,
-                company_id TEXT NULL,
-                business_id TEXT NULL,
-                record_type TEXT NOT NULL,
-                status TEXT NOT NULL,
-                version INTEGER NOT NULL,
-                record_json TEXT NOT NULL
-            )
-            """
-        )
+        migration_runner = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            # Preserve budget reporting and caller-owned finance UoW boundaries.
+            migration_runner.verify(_FINANCE_CONTROL_SCHEMA_COMPONENT, _FINANCE_CONTROL_SCHEMA_MIGRATIONS)
+        else:
+            migration_runner.apply(_FINANCE_CONTROL_SCHEMA_COMPONENT, _FINANCE_CONTROL_SCHEMA_MIGRATIONS)
 
     @staticmethod
     def _serialize(record: FinanceControlRecord) -> str:

@@ -2037,3 +2037,11 @@ PR #414 remains Draft and is not mergeable as-is: its branch is 78 commits ahead
 - Added pure recovery policy/failure/effect classification and exact-scope candidate eligibility contracts with focused tests. This does not yet activate task failover or alter runtime behavior.
 - TIA Agent Runtime [46598725347](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598725347) and Enterprise Batch [46598725359](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598725359) passed.
 - PR #414 remains Draft/open for remaining task-store, fencing, effect-journal and worker/runtime integration; no stale-branch merge.
+
+
+## Shared platform repository unit-of-work contract — PR #585 merged (2026-12-01)
+
+- PR [#585](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/585) merged at `b3550bea084bc18e26b17ec5e4a1ecadf060e0a4`.
+- Enterprise Batch [46599125518](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599125518) passed 842 tests, 0 failures, 0 errors, 0 skipped.
+- Added platform-owned provider-neutral repository UoW/factory ports and SQLite reference adapter; Consumer UoW remains compatible through aliases. Inbox/runtime now use the shared port.
+- This is not production persistence and does not claim repository-wide CAS/idempotency, schema migration governance, cross-database atomicity or production recovery. These remain under #521/#455.

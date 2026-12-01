@@ -70,7 +70,7 @@ Each completed issue was updated with a completion-evidence note against the mai
 
 ## Superseding update — after PRs #569 and #570
 
-The canonical continuation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01.md](TIA_WORK_RESUME_STATE_2026-12-01.md). Current main is `54005f171e83afb92517927e49c40e8311b9d2fc`.
+The canonical continuation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01.md](TIA_WORK_RESUME_STATE_2026-12-01.md). Current main is `d7945df7df0ad684975355d5bc1c9a9418816ff4`.
 
 - PR #569 and #570 are merged; focused provider usage/integration, ToolBroker/reconciliation where applicable, agent runtime and D01–D09 enterprise acceptance workflows passed.
 - PR #446 is closed as superseded by #569/#570. Issue #444 remains open for remaining adversarial identity, concurrency/crash-window and after-entry cancellation acceptance.

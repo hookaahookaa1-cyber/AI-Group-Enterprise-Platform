@@ -487,3 +487,25 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46745708315:1:success -->
+
+## 2026-12-01T21:10:44.610Z — Push to refs/heads/main: 15 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf00812fed7a` feat(migrations): add checksummed conditional schema steps
+- `c089db828066` test(migrations): cover conditional steps and preconditions
+- `e7ec059ff867` feat(tasks): migrate execution contract schema safely
+- `4e2f2f011029` fix(tasks): harden execution contract migration verification
+- `ca0c350ca5be` test(tasks): cover execution contract migration edge cases
+- `b02417d9e2d4` fix(migrations): validate conditional and precondition SQL
+- `860cec8efb50` fix(migrations): correct SQL validation patterns
+- `7487393ea8be` fix(migrations): correct SQL validation regex escaping
+- `f0f719a37bb2` test(tasks): exercise duplicate legacy idempotency values
+- `f290e7b30af7` fix(tasks): make duplicate-key preflight scalar
+- `41da851f20e4` ci(tasks): add focused Group task migration regression suite
+- `a35c4db678b7` ci(tasks): allow manual focused regression runs
+- `a4c7a1c9b750` fix(tasks): reject non-object execution contract JSON
+- `f58772ddb609` test(tasks): separate legacy setup from repository transaction
+- `9749de6e77f3` feat(tasks): migrate execution contract schema safely
+
+<!-- activity-event:push:9749de6e77f3ca3aa449c8c34cfa07cd28c8768a -->

@@ -42,7 +42,7 @@ from group_foundation.workforce_separation_of_duties import (
 )
 
 
-NOW = "2026-12-01T12:00:00+00:00"
+NOW = "2026-12-01T00:30:00+00:00"
 
 
 class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):

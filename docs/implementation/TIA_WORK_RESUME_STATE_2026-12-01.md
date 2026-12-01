@@ -215,3 +215,13 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - PR #414 remains Draft/open. Review checkpoint comment: [7304089065](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/414#issuecomment-7304089065).
 - Next step is a fresh-main, dependency-ordered port with independent tests. First preserve the no-replay invariant for ambiguous model/provider/tool entry; then add fencing/effect journal and candidate failover only after current-main integration points are reconciled. No stale branch merge.
 - `main` branch protection was rechecked and remains disabled (`protected=false`). No branch-protection mutation was attempted.
+
+
+## PR #583 — governed recovery policy contracts ported to fresh main and merged (2026-12-01)
+
+- PR [#583](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/583) merged at `9f05269062e183d577986994a62352d2129f73e9` from fresh main; final reviewed head `7d778eaa7242f471c45c48736e253c7f7a579ea9`.
+- Ported only `src/tia/agents/recovery.py` and `tests/test_tia_agent_recovery_policy.py` from the stale #414 stack: immutable recovery policy limits, failure/effect classifications, candidate evidence shape, pure candidate eligibility and recovery-action mapping.
+- TIA Agent Runtime [46598725347](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598725347) passed; Final Enterprise Batch [46598725359](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598725359) passed.
+- This is policy-only: it does not modify task envelope/store, worker, ToolBroker, runtime composition, credentials, permissions or dispatch. Candidate eligibility is not Foundation authorization.
+- #414 remains Draft/open for the unported integration work. Next safe slice requires fresh-main review of monotonic task lease/fencing and effect-journal boundaries, especially no replay after ambiguous provider/model/tool entry.
+- Issue #414 comment [7304129657](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/414#issuecomment-7304129657); Issue #417 adjacent progress comment [7304130208](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7304130208).

@@ -124,4 +124,9 @@ The latest GitHub cleanup and implementation checkpoint is recorded in [TIA_WORK
 
 ## TIA model usage governance follow-up — 2026-12-01
 
-PRs #573/#574 merged the Business-scoped LOCAL/FREE model invocation quota and routed-runtime enforcement. PR #576 adds focused database-failure-window tests and remains pending CI/review. The canonical continuation record is [TIA_WORK_RESUME_STATE_2026-12-01.md](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md). Token metering is deferred pending a trusted deterministic tokenizer; Foundation audit/outbox integration and production persistence remain gated. No paid model target or production activation is enabled.
+PRs #573/#574 merged the Business-scoped LOCAL/FREE model invocation quota and routed-runtime enforcement. PR #576 adds focused database-failure-window tests and merged at `088986e5bfb5a534a7179ed16c1272ab96519072`; focused TIA run [46592250016](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250016) and Final Enterprise Batch run [46592250015](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250015) both passed. The canonical continuation record is [TIA_WORK_RESUME_STATE_2026-12-01.md](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md). Token metering is deferred pending a trusted deterministic tokenizer; Foundation audit/outbox integration and production persistence remain gated. No paid model target or production activation is enabled.
+
+
+## TIA model usage failure-window tests — 2026-12-01
+
+PR #576 is merged at `088986e5bfb5a534a7179ed16c1272ab96519072`. Focused TIA Agent Runtime CI (run [46592250016](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250016)) and Final Enterprise Batch CI (run [46592250015](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250015)) passed. Next model-governance increment remains the transactional Foundation model-usage audit outbox/relay; PAID targets and production activation remain disabled.

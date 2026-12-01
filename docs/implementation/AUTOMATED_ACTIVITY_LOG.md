@@ -3120,3 +3120,11 @@
 - First line: ## Workload credential replay persistence inventory — completed (2026-12-02)
 
 <!-- activity-event:comment:7328900749 -->
+
+## 2026-12-01T23:09:23.040Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `616213cdcba7` docs(tia): record workload replay persistence boundary
+
+<!-- activity-event:push:616213cdcba7675e788f4a92c9b6f79790b41a18 -->

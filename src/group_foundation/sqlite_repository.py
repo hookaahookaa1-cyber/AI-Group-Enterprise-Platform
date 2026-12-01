@@ -58,10 +58,12 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         from .organization_schema_migrations import prepare_organization_registry_schema
         from .workforce_schema_migrations import prepare_workforce_catalog_schema
         from .principal_identity_schema_migrations import prepare_principal_identity_schema
+        from .assignment_schema_migrations import prepare_assignment_schema
 
         prepare_organization_registry_schema(self._connection)
         prepare_workforce_catalog_schema(self._connection)
         prepare_principal_identity_schema(self._connection)
+        prepare_assignment_schema(self._connection)
         self._create_schema()
         self._load_records()
 

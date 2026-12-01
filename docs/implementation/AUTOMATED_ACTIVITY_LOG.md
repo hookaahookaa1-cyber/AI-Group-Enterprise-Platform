@@ -945,3 +945,15 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46748118744:1:success -->
+
+## 2026-12-01T21:23:22.281Z — Push to refs/heads/main: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8374c0072912` feat(meetings): adopt versioned meeting record schema
+- `e9c33c2dd90f` test(meetings): cover meeting schema migration
+- `b1af78233ebd` test(meetings): compose repository before integration writes
+- `5ec952205d65` ci(meetings): include meeting migration regression tests
+- `0874ba09a1fe` feat(meetings): migrate Group meeting repository schema
+
+<!-- activity-event:push:0874ba09a1fe5f1d4d1b0b306f6c425fd3e28d5a -->

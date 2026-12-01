@@ -159,7 +159,6 @@ class SchemaMigrationRunnerPort(Protocol):
         migrations: Sequence[SchemaMigration],
         *,
         now: datetime | None = None,
-        preflight: Callable[[sqlite3.Connection], None] | None = None,
     ) -> SchemaMigrationResult:
         """Verify history and atomically apply every unapplied migration."""
         ...

@@ -12,6 +12,7 @@ from tia.agents.model_invocation_ledger import SQLiteModelInvocationLedger
 from tia.agents.model_provider_registry import RoutedLLMRoleExecutor, ModelProviderAdapterRegistry
 from tia.agents.model_routing import ConfiguredModelRouter
 from tia.agents.model_runtime import DEFAULT_PROMPTS
+from tia.agents.model_usage_governance import SQLiteModelUsageGuard
 
 
 class CredentialProvider:
@@ -42,6 +43,52 @@ class RuntimeCompositionTests(unittest.TestCase):
             self.assertIs(runtime.worker.authorizer, runtime.authorizer)
             self.assertIs(runtime.tool_broker.capability_authorizer, runtime.authorizer)
             self.assertIs(runtime.tool_broker.invocation_ledger, ledger)
+            self.assertIs(runtime.model_invocation_ledger, model_ledger)
+        finally:
+            db.close()
+
+    def test_routed_executor_requires_model_usage_guard_at_runtime_composition(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            foundation = FoundationApplication()
+            model_ledger = SQLiteModelInvocationLedger(db)
+            executor = RoutedLLMRoleExecutor(
+                router=ConfiguredModelRouter(targets=(), routes=()),
+                registry=ModelProviderAdapterRegistry(()),
+                validator=object(), prompts=DEFAULT_PROMPTS, invocation_ledger=model_ledger,
+            )
+            with self.assertRaisesRegex(ValueError, "requires a Business-scoped LOCAL/FREE model usage guard"):
+                build_tia_agent_runtime(
+                    SQLiteAgentTaskStore(db), foundation=foundation,
+                    credential_provider=CredentialProvider(), executor=executor,
+                    tool_registry=ToolRegistry(()), tool_adapters={},
+                    invocation_ledger=SQLiteTIAToolInvocationLedger(db),
+                    model_invocation_ledger=model_ledger,
+                    audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
+                )
+        finally:
+            db.close()
+
+    def test_routed_executor_accepts_usage_guard_only_on_shared_runtime_connection(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            foundation = FoundationApplication()
+            model_ledger = SQLiteModelInvocationLedger(db)
+            usage_guard = SQLiteModelUsageGuard(db)
+            executor = RoutedLLMRoleExecutor(
+                router=ConfiguredModelRouter(targets=(), routes=()),
+                registry=ModelProviderAdapterRegistry(()),
+                validator=object(), prompts=DEFAULT_PROMPTS, invocation_ledger=model_ledger,
+                model_usage_guard=usage_guard, model_usage_policy_ids={},
+            )
+            runtime = build_tia_agent_runtime(
+                SQLiteAgentTaskStore(db), foundation=foundation,
+                credential_provider=CredentialProvider(), executor=executor,
+                tool_registry=ToolRegistry(()), tool_adapters={},
+                invocation_ledger=SQLiteTIAToolInvocationLedger(db),
+                model_invocation_ledger=model_ledger,
+                audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
+            )
             self.assertIs(runtime.model_invocation_ledger, model_ledger)
         finally:
             db.close()

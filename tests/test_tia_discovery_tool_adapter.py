@@ -9,7 +9,7 @@ from decimal import Decimal
 from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
-from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger, ToolLeaseFenceRejected as _Unused
+from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_store import SQLiteAgentTaskStore
 from tia.agents.execution import AgentExecutionContext

@@ -82,15 +82,37 @@ class SchemaMigration:
                 raise ValueError("migration statements cannot control transactions or attach databases")
         if not isinstance(self.verification_queries, tuple):
             raise ValueError("verification_queries must be a tuple of scalar SELECT statements")
-        for query in self.verification_queries:
-            if not isinstance(query, str) or not query.strip():
-                raise ValueError("verification queries must contain non-empty SQL text")
-            uncommented = re.sub(r"/\*.*?\*/", " ", query, flags=re.DOTALL)
-            uncommented = re.sub(r"--[^\r\n]*", " ", uncommented)
-            match = re.match(r"\s*([A-Za-z]+)", uncommented)
-            if match is None or match.group(1).upper() != "SELECT":
-                raise ValueError("verification queries must be read-only SELECT statements")
+        if not isinstance(self.precondition_queries, tuple):
+            raise ValueError("precondition_queries must be a tuple of scalar SELECT statements")
+        if not isinstance(self.conditional_statements, tuple):
+            raise ValueError("conditional_statements must be a tuple of (SELECT, SQL) pairs")
 
+        def validate_select(query: str, label: str) -> None:
+            if not isinstance(query, str) or not query.strip():
+                raise ValueError(f"{label} must contain non-empty SQL text")
+            uncommented = re.sub(r"/\\*.*?\\*/", " ", query, flags=re.DOTALL)
+            uncommented = re.sub(r"--[^\\r\\n]*", " ", uncommented)
+            match = re.match(r"\\s*([A-Za-z]+)", uncommented)
+            if match is None or match.group(1).upper() != "SELECT":
+                raise ValueError(f"{label} must be read-only SELECT statements")
+
+        for query in self.verification_queries:
+            validate_select(query, "verification queries")
+        for query in self.precondition_queries:
+            validate_select(query, "precondition queries")
+        for item in self.conditional_statements:
+            if not isinstance(item, tuple) or len(item) != 2:
+                raise ValueError("conditional_statements must contain (SELECT, SQL) pairs")
+            condition_query, statement = item
+            validate_select(condition_query, "conditional statement conditions")
+            if not isinstance(statement, str) or not statement.strip():
+                raise ValueError("conditional statements must contain non-empty SQL text")
+            uncommented = re.sub(r"/\\*.*?\\*/", " ", statement, flags=re.DOTALL)
+            uncommented = re.sub(r"--[^\\r\\n]*", " ", uncommented)
+            uncommented = re.sub(r"^\\s*;+"," ",uncommented)
+            match = re.match(r"\\s*([A-Za-z]+)", uncommented)
+            if match and match.group(1).upper() in forbidden:
+                raise ValueError("conditional statements cannot control transactions or attach databases")
     @property
     def checksum(self) -> str:
         payload = json.dumps(

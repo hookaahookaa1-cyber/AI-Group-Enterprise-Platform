@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
-from tia.agents.execution import AgentExecutionDenied
+from tia.agents.execution import AgentExecutionDenied, AgentWorkerIdentityDenied
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_store import SQLiteAgentTaskStore, StoredTaskState
 from tia.agents.worker import TIAAgentTaskWorker
@@ -34,6 +34,12 @@ class WorkerBoundAuthorizer:
     async def authorize_for_worker(self, task, role, worker_id):
         self.worker_ids.append(worker_id)
         return frozenset(task.requested_capabilities)
+
+
+class DeniedWorkerAuthorizer(WorkerBoundAuthorizer):
+    async def authorize_for_worker(self, task, role, worker_id):
+        self.worker_ids.append(worker_id)
+        raise AgentWorkerIdentityDenied("worker credential mismatch")
 
 
 class Executor:
@@ -120,6 +126,25 @@ class TIAAgentTaskWorkerTests(unittest.TestCase):
         stored = self.store.get(task.task_id)
         self.assertEqual(stored.selected_worker_id, "EMP-PRIMARY")
         self.assertEqual(stored.last_attempt_id, executor.context.attempt_id)
+
+    def test_worker_identity_denial_retries_without_entering_executor(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(self.task.role_id,),
+        )
+        task = replace(
+            self.task, task_id="POLICY-WORKER-DENIED", idempotency_key="policy-worker-denied",
+            execution_policy=policy,
+        )
+        self.store.enqueue(task, now=self.now)
+        authorizer, executor = DeniedWorkerAuthorizer(), Executor()
+        worker = TIAAgentTaskWorker(self.store, authorizer=authorizer, executor=executor)
+        result = asyncio.run(worker.run_once(worker_id="EMP-PRIMARY", now=self.now, retry_delay_seconds=3))
+        stored = self.store.get(task.task_id)
+        self.assertEqual(result.retried, 1)
+        self.assertEqual(stored.state, StoredTaskState.PENDING)
+        self.assertEqual(stored.last_error, "WORKER_IDENTITY_DENIED")
+        self.assertEqual(executor.calls, 0)
 
     def test_policy_bound_task_is_not_claimed_without_primary_worker_id(self):
         policy = AgentExecutionPolicy(

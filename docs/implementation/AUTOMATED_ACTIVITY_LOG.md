@@ -552,3 +552,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-task-output-schema-migration:2e4fb3dc972513aab3a38924743a7eb4a4dca864 -->
+
+## 2026-12-01T21:13:04.844Z — Push to refs/heads/feat/sqlite-task-output-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `920a4461755d` feat(tasks): adopt versioned task output schema
+
+<!-- activity-event:push:920a4461755de3d525be9b01ee2d4985d680c1d5 -->

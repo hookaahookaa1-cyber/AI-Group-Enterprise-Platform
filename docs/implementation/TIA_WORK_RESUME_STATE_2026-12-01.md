@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #619 at `9749de6e77f3ca3aa449c8c34cfa07cd28c8768a`; current `main` was verified identical to this merge commit.
+- Last verified implementation merge: PR #620 at `1e66cd2ec29e1db1b44345710cd69132278680d2`; current `main` was verified identical to this merge commit.
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -677,3 +677,16 @@ Inspect `src/group_operating_systems/tasks/sqlite_execution_contracts.py` and it
 ### Next execution step — continue #521 component-by-component
 
 Inspect the remaining Group Task persistence adapters (outputs.py, review_workflow.py, handoffs.py, and related repositories) and their complete consumer/UoW construction order. Inventory tables, indexes, legacy schema variants, and transaction semantics before selecting the next component. Do not migrate them as one batch. For each component, require fresh-install, matching/mismatched legacy, drift, rollback, restart/reapply, caller-transaction, and relevant concurrency evidence before acceptance.
+## Group Task Output schema adoption merged — PR #620 (2026-12-01)
+
+- PR [#620](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/620) merged to main at 1e66cd2ec29e1db1b44345710cd69132278680d2 (reviewed head 53f9db55c845f211c68a9f467d956a539133b70b).
+- Focused Group Task regression workflow [46746481013](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46746481013) passed on the exact reviewed head: 178 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46746481234](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46746481234) passed on the same head; D01-D09 acceptance job succeeded.
+- SQLiteTaskOutputRepository now uses the shared checksummed baseline migration with structural checks for all eight columns, primary key and unique idempotency constraint.
+- Matching legacy rows are adopted without rewriting. Schema mismatch, missing unique idempotency constraint, malformed/non-object JSON, relational/JSON identity mismatch and later schema drift fail closed.
+- Constructor applies outside caller-owned transactions and performs read-only verification inside them. Fresh install, legacy adoption, mismatch, drift, malformed data, rollback ownership and database reopen are covered.
+- SQLite remains reference/development-only; this does not close #521 or authorize production persistence.
+
+### Next execution step — inspect Task Review Workflow repository
+
+Review SQLiteTaskReviewWorkflowRepository and its TaskOutputReviewWorkflowService consumers. Map the workflow record schema, idempotency uniqueness, checkpoint states, nested Unit-of-Work/transaction sequence, retry/reconciliation behavior and every constructor call. Keep it separate from handoff migration until its own baseline and acceptance matrix are established.

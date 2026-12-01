@@ -3867,3 +3867,11 @@
 - `1e056d23a074` feat(foundation): prepare reporting relationship schema before hydration
 
 <!-- activity-event:push:1e056d23a074da5f1f15609c11830b0ea9ed440b -->
+
+## 2026-12-01T23:37:03.460Z — Push to refs/heads/feat/foundation-reporting-relationships-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `04fe71ec75b4` test(foundation): cover reporting relationship schema migration
+
+<!-- activity-event:push:04fe71ec75b4229caab2ab684df3eebbc5babe40 -->

@@ -90,3 +90,14 @@
 - `7688995c86b2` docs: point continuation state to consolidated PR 617
 
 <!-- activity-event:push:7688995c86b2f0bf7701adba78a82246b542d4b1 -->
+
+## 2026-12-01T20:35:42.993Z — PR #617 synchronize: feat(platform): add verifiable migrations and automatic continuation ledger
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2f87962e9d22c5867b6630273b6a176ac09a0d33
+- Base: main
+- Merged: false
+- Merge commit: ebdb743466b74717ee798a80735d9dbcc6edd5c6
+
+<!-- activity-event:pull_request:synchronize:5594031070:2f87962e9d22c5867b6630273b6a176ac09a0d33 -->

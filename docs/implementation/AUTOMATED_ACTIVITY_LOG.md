@@ -1296,3 +1296,11 @@
 - `1f6dc517283f` docs(phase): record Knowledge metadata migration
 
 <!-- activity-event:push:1f6dc517283fb79346a96f840dcf83b910ba957b -->
+
+## 2026-12-01T21:31:58.655Z — Push to refs/heads/feat/sqlite-learning-records-schema-migration: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: af954dea588826d570a2e662bfb815ee3441e5d4
+
+<!-- activity-event:push:af954dea588826d570a2e662bfb815ee3441e5d4 -->

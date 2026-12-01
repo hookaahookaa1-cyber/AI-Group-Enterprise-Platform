@@ -2545,3 +2545,17 @@ Review assignments and both scope triggers as one integrity component: exact sch
 
 ### Next #521 item
 Review `reporting_relationships` independently: self-report CHECK, manager/report/group FKs, unique manager/report/type, active INTEGER hydration, consumers, seed and audit rollback. Keep separate from assignments and principal identities.
+
+
+
+## Foundation reporting relationship migration — PR #645 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.reporting_relationships`.
+- Preserves exact self-report CHECK, manager/report/type unique key (excluding group_id), three FKs and INTEGER active hydration semantics.
+- Matching legacy rows adopted without rewriting; schema drift, missing uniqueness, wrong FK, self-report and orphan references fail closed.
+- relationship_type remains free text; non-zero active integers remain True. No group-membership or reporting authorization policy added.
+- Exact-head validation: 163 focused Foundation reporting tests passed; Final Enterprise Batch 927 passed with 0 failures/errors/skips; Project Activity Ledger passed.
+- Phase 6 remains In Progress; SQLite reference schema adoption is not production authorization or operational acceptance.
+
+### Next #521 item
+Inventory permission catalog, role permission grants, business permission grants and scoped permission grants. Map reserved permission semantics, Owner approvals, scopes, revocation, access-controller consumers and audit transaction boundaries before choosing a bounded migration.

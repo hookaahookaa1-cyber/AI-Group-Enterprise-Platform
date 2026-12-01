@@ -116,73 +116,73 @@ def _identity_binding_schema_migrations():
     from ai_group_platform.schema_migrations import SchemaMigration
 
     return (
-    SchemaMigration(
-        version=1,
-        name="baseline_external_identity_bindings",
-        statements=(
-            """
-            CREATE TABLE IF NOT EXISTS external_identity_bindings (
-                issuer TEXT NOT NULL,
-                subject TEXT NOT NULL,
-                principal_id TEXT NOT NULL UNIQUE,
-                employee_id TEXT NOT NULL UNIQUE,
-                active INTEGER NOT NULL DEFAULT 1,
-                created_at TEXT NOT NULL,
-                PRIMARY KEY (issuer, subject)
-            )
-            """,
+        SchemaMigration(
+            version=1,
+            name="baseline_external_identity_bindings",
+            statements=(
+                """
+                CREATE TABLE IF NOT EXISTS external_identity_bindings (
+                    issuer TEXT NOT NULL,
+                    subject TEXT NOT NULL,
+                    principal_id TEXT NOT NULL UNIQUE,
+                    employee_id TEXT NOT NULL UNIQUE,
+                    active INTEGER NOT NULL DEFAULT 1,
+                    created_at TEXT NOT NULL,
+                    PRIMARY KEY (issuer, subject)
+                )
+                """,
+            ),
+            verification_queries=(
+                """
+                SELECT COUNT(*) = 6
+                   AND SUM(name='issuer' AND type='TEXT' AND "notnull"=1 AND pk=1) = 1
+                   AND SUM(name='subject' AND type='TEXT' AND "notnull"=1 AND pk=2) = 1
+                   AND SUM(name='principal_id' AND type='TEXT' AND "notnull"=1 AND pk=0) = 1
+                   AND SUM(name='employee_id' AND type='TEXT' AND "notnull"=1 AND pk=0) = 1
+                   AND SUM(name='active' AND type='INTEGER' AND "notnull"=1
+                           AND dflt_value='1' AND pk=0) = 1
+                   AND SUM(name='created_at' AND type='TEXT' AND "notnull"=1 AND pk=0) = 1
+                FROM pragma_table_info('external_identity_bindings')
+                """,
+                """
+                SELECT COUNT(*) = 1
+                FROM pragma_index_list('external_identity_bindings') AS indexes
+                WHERE indexes."unique"=1 AND indexes.origin='u'
+                  AND (SELECT COUNT(*) FROM pragma_index_info(indexes.name))=1
+                  AND (SELECT name FROM pragma_index_info(indexes.name))='principal_id'
+                """,
+                """
+                SELECT COUNT(*) = 1
+                FROM pragma_index_list('external_identity_bindings') AS indexes
+                WHERE indexes."unique"=1 AND indexes.origin='u'
+                  AND (SELECT COUNT(*) FROM pragma_index_info(indexes.name))=1
+                  AND (SELECT name FROM pragma_index_info(indexes.name))='employee_id'
+                """,
+                """
+                SELECT COUNT(*) = 3
+                   AND SUM("unique"=1)=3
+                   AND SUM(origin='pk')=1
+                   AND SUM(origin='u')=2
+                FROM pragma_index_list('external_identity_bindings')
+                """,
+                """
+                SELECT COUNT(*)=0
+                FROM pragma_foreign_key_list('external_identity_bindings')
+                """,
+                """
+                SELECT NOT EXISTS (
+                    SELECT 1
+                    FROM external_identity_bindings
+                    WHERE typeof(issuer) <> 'text' OR trim(issuer)=''
+                       OR typeof(subject) <> 'text' OR trim(subject)=''
+                       OR typeof(principal_id) <> 'text' OR trim(principal_id)=''
+                       OR typeof(employee_id) <> 'text' OR trim(employee_id)=''
+                       OR typeof(active) <> 'integer' OR active NOT IN (0, 1)
+                       OR typeof(created_at) <> 'text' OR trim(created_at)=''
+                )
+                """,
+            ),
         ),
-        verification_queries=(
-            """
-            SELECT COUNT(*) = 6
-               AND SUM(name='issuer' AND type='TEXT' AND "notnull"=1 AND pk=1) = 1
-               AND SUM(name='subject' AND type='TEXT' AND "notnull"=1 AND pk=2) = 1
-               AND SUM(name='principal_id' AND type='TEXT' AND "notnull"=1 AND pk=0) = 1
-               AND SUM(name='employee_id' AND type='TEXT' AND "notnull"=1 AND pk=0) = 1
-               AND SUM(name='active' AND type='INTEGER' AND "notnull"=1
-                       AND dflt_value='1' AND pk=0) = 1
-               AND SUM(name='created_at' AND type='TEXT' AND "notnull"=1 AND pk=0) = 1
-            FROM pragma_table_info('external_identity_bindings')
-            """,
-            """
-            SELECT COUNT(*) = 1
-            FROM pragma_index_list('external_identity_bindings') AS indexes
-            WHERE indexes."unique"=1 AND indexes.origin='u'
-              AND (SELECT COUNT(*) FROM pragma_index_info(indexes.name))=1
-              AND (SELECT name FROM pragma_index_info(indexes.name))='principal_id'
-            """,
-            """
-            SELECT COUNT(*) = 1
-            FROM pragma_index_list('external_identity_bindings') AS indexes
-            WHERE indexes."unique"=1 AND indexes.origin='u'
-              AND (SELECT COUNT(*) FROM pragma_index_info(indexes.name))=1
-              AND (SELECT name FROM pragma_index_info(indexes.name))='employee_id'
-            """,
-            """
-            SELECT COUNT(*) = 3
-               AND SUM("unique"=1)=3
-               AND SUM(origin='pk')=1
-               AND SUM(origin='u')=2
-            FROM pragma_index_list('external_identity_bindings')
-            """,
-            """
-            SELECT COUNT(*)=0
-            FROM pragma_foreign_key_list('external_identity_bindings')
-            """,
-            """
-            SELECT NOT EXISTS (
-                SELECT 1
-                FROM external_identity_bindings
-                WHERE typeof(issuer) <> 'text' OR trim(issuer)=''
-                   OR typeof(subject) <> 'text' OR trim(subject)=''
-                   OR typeof(principal_id) <> 'text' OR trim(principal_id)=''
-                   OR typeof(employee_id) <> 'text' OR trim(employee_id)=''
-                   OR typeof(active) <> 'integer' OR active NOT IN (0, 1)
-                   OR typeof(created_at) <> 'text' OR trim(created_at)=''
-            )
-            """,
-        ),
-    ),
     )
 
 

@@ -177,7 +177,7 @@
     },
     "required_competency_levels": {
       "type": "object",
-      "description": "For approved tasks, keys must exactly match required_competencies; no implicit proficiency defaults.",
+      "description": "For approved tasks, keys must exactly match required_competencies; no implicit proficiency defaults. Level 0 (not_assessed) is not a valid minimum threshold; only assessed levels 1-5 may be required.",
       "additionalProperties": {
         "enum": [
           "novice",

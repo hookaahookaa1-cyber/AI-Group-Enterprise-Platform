@@ -1427,3 +1427,14 @@
 - `6ac3ed167d1f` feat(learning): migrate Group learning records schema
 
 <!-- activity-event:push:6ac3ed167d1f33d618b213ba3a71170865af4371 -->
+
+## 2026-12-01T21:36:53.010Z — PR #626 closed: feat(learning): migrate Group learning records repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 12ac33be26c5437bffdba63c491d462bbcda67fa
+- Base: main
+- Merged: true
+- Merge commit: 6ac3ed167d1f33d618b213ba3a71170865af4371
+
+<!-- activity-event:pull_request:closed:5594953756:12ac33be26c5437bffdba63c491d462bbcda67fa -->

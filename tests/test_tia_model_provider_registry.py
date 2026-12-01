@@ -168,6 +168,41 @@ class TIAProviderRegistryTests(unittest.TestCase):
             guard.snapshot("MODEL-POLICY-A", business_id="BUSINESS-TIA").invocations_committed, 1,
         )
 
+    def test_confirmed_pre_execution_cancellation_releases_model_quota(self):
+        class ConfirmingAdapter(FakeAdapter):
+            async def generate(self, request):
+                self.calls += 1
+                await asyncio.Event().wait()
+
+            async def cancel(self, attempt_id):
+                return ModelCancellationAcknowledgement(True, True)
+
+        adapter = ConfirmingAdapter("provider-a", "model-a")
+        executor, guard = self._governed_executor(adapter=adapter, policy_limit=1)
+        deadline_task = replace(
+            self.context.task, deadline_at=datetime.now(timezone.utc)+timedelta(milliseconds=30),
+        )
+        with self.assertRaises(ModelAdapterExecutionTimeout):
+            asyncio.run(executor.run(replace(self.context, task=deadline_task)))
+        attempt = self.ledger.list_attempts(
+            task_id=self.context.task.task_id, task_idempotency_key=self.context.task.idempotency_key,
+        )[0]
+        reservation = guard.get_reservation(attempt.attempt_id, business_id="BUSINESS-TIA")
+        self.assertEqual(attempt.status, "cancelled_not_executed")
+        self.assertEqual(reservation.status, ModelUsageReservationStatus.RELEASED)
+        self.assertEqual(
+            guard.snapshot("MODEL-POLICY-A", business_id="BUSINESS-TIA").invocations_committed, 0,
+        )
+
+    def test_unready_model_target_does_not_reserve_quota(self):
+        executor, guard = self._governed_executor(readiness=lambda: False)
+        with self.assertRaises(NoEligibleModel):
+            asyncio.run(executor.run(self.context))
+        self.assertEqual(
+            guard.snapshot("MODEL-POLICY-A", business_id="BUSINESS-TIA").invocations_committed, 0,
+        )
+        self.assertEqual(self.adapter_a.calls, 0)
+
     def test_quota_exhaustion_prevents_adapter_entry_and_marks_pre_execution_failure(self):
         executor, guard = self._governed_executor(policy_limit=1)
         guard.reserve(

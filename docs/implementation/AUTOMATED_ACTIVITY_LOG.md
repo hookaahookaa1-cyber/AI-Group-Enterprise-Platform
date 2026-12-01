@@ -1438,3 +1438,11 @@
 - Merge commit: 6ac3ed167d1f33d618b213ba3a71170865af4371
 
 <!-- activity-event:pull_request:closed:5594953756:12ac33be26c5437bffdba63c491d462bbcda67fa -->
+
+## 2026-12-01T21:37:18.403Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0ab8888e51c1` docs(phase): record Learning records migration
+
+<!-- activity-event:push:0ab8888e51c178cbb8ffa770816706f6fa013baa -->

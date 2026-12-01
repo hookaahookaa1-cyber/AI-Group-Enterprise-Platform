@@ -96,6 +96,8 @@ class CompetencyEvidence:
             object.__setattr__(self, "assessor_ref", _text(self.assessor_ref, "assessor_ref"))
         for name in ("verified_at", "review_at", "expires_at"):
             object.__setattr__(self, name, _timestamp(getattr(self, name), name, required=False))
+        if self.proficiency == ProficiencyLevel.NOT_ASSESSED:
+            raise ValueError("Level 0 is absence of assessed evidence and cannot be stored as a competency claim")
         if self.status == EvidenceStatus.VERIFIED:
             if not self.evidence_refs or not self.assessor_ref or not self.verified_at:
                 raise ValueError("Verified competency evidence requires source refs, assessor and verification time")

@@ -246,6 +246,36 @@ class ToolBrokerTests(unittest.TestCase):
         self.assertEqual(audit.events[0]["attempt_id"], "attempt-123")
 
 
+    def test_policy_bound_tool_accepts_approved_alternate_worker(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True, True, True], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-ALTERNATE", attempt_id="alternate-attempt-1",
+            fencing_generation=1, lease_validator=validator,
+        )
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        result = asyncio.run(broker.invoke(
+            context, spec.tool_id, {}, idempotency_key="approved-alternate-tool-call",
+        ))
+        self.assertEqual(result.output_contract, "SourcedCandidateSet")
+        self.assertEqual(audit.events[0]["actor_id"], "EMP-ALTERNATE")
+        self.assertEqual(audit.events[0]["attempt_id"], "alternate-attempt-1")
+        self.assertEqual(len(adapter.calls), 1)
+
     def test_policy_bound_tool_entry_rejects_wrong_attempt_before_adapter(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
         policy = AgentExecutionPolicy(

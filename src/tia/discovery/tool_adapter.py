@@ -242,6 +242,10 @@ class SQLiteDiscoveryCandidateToolAdapter:
                 or task_row["fencing_generation"] != fencing_generation
                 or task_data.get("correlation_id") != correlation_id
                 or task_data.get("request_id") != request_id
+                # ToolBroker supplies the declared TIA role ID as actor_id.
+                # This binds metadata to the immutable task role; it is not
+                # a substitute for Foundation authentication at broker entry.
+                or task_data.get("role_id") != actor_id
                 or not isinstance(policy, dict)
                 or policy.get("primary_worker_id") != worker_id
                 or policy.get("effect_class") not in {"idempotent_write", "external_non_idempotent"}

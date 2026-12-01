@@ -493,6 +493,19 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         with self.assertRaises(ToolLeaseFenceRejected):
             asyncio.run(self.adapter.invoke_fenced(
                 self._payload(),
+                scope=self.context.task.scope,
+                correlation_id=self.context.task.correlation_id,
+                idempotency_key="candidate-wrong-actor-role",
+                actor_id="tia.agent.outreach",
+                task_id=self.context.task.task_id,
+                worker_id=self.context.worker_id,
+                attempt_id=self.context.attempt_id,
+                fencing_generation=self.context.fencing_generation,
+            ))
+
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(self.adapter.invoke_fenced(
+                self._payload(),
                 scope=Scope("GRP-TIA", company_id="COMP-TIA", business_id="BUS-OTHER"),
                 correlation_id=self.context.task.correlation_id,
                 idempotency_key="candidate-wrong-business-scope",

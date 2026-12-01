@@ -1610,3 +1610,11 @@
 - `51f30c4b173a` fix(finance): require complete jurisdiction context when present
 
 <!-- activity-event:push:51f30c4b173a96cb05d875ed2218c178658eb7b3 -->
+
+## 2026-12-01T21:44:07.035Z — Push to refs/heads/feat/sqlite-budget-plan-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8b3fa56fbb82` fix(finance): reject missing jurisdiction cross-border flag
+
+<!-- activity-event:push:8b3fa56fbb82aee698cec346d32dd6280e914855 -->

@@ -2,6 +2,8 @@ import sqlite3
 import unittest
 
 from group_foundation.application import FoundationApplication
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
+from group_operating_systems.workforce.agent_repository import SQLiteAgentCapabilityRepository
 from tia.agents.foundation_authorizer import FoundationAgentCapabilityAuthorizer
 from tia.agents.model_usage_audit import SQLiteModelUsageAuditOutboxRelay
 from tia.agents.runtime import build_tia_agent_runtime
@@ -127,6 +129,56 @@ class RuntimeCompositionTests(unittest.TestCase):
             other_db.close()
             db.close()
 
+
+    def test_optional_strict_workforce_composition_requires_and_wires_one_shared_connection(self):
+        db = sqlite3.connect(":memory:", isolation_level=None)
+        try:
+            foundation_repository = SQLiteRegistryRepository(connection=db)
+            foundation = FoundationApplication(repository=foundation_repository)
+            store = SQLiteAgentTaskStore(db)
+            profiles = SQLiteAgentCapabilityRepository(db)
+            runtime = build_tia_agent_runtime(
+                store,
+                foundation=foundation,
+                credential_provider=CredentialProvider(),
+                executor=object(),
+                tool_registry=ToolRegistry(()),
+                tool_adapters={},
+                invocation_ledger=SQLiteTIAToolInvocationLedger(db),
+                model_invocation_ledger=SQLiteModelInvocationLedger(db),
+                audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
+                agent_capability_repository=profiles,
+            )
+            self.assertIs(runtime.worker.store, store)
+            self.assertTrue(store.require_governed_candidate_resolution)
+            self.assertIs(store.workforce_candidate_resolver.profile_repository, profiles)
+            self.assertIs(store.workforce_candidate_resolver.foundation_repository, foundation_repository)
+        finally:
+            db.close()
+
+    def test_strict_workforce_composition_rejects_split_foundation_task_and_profile_databases(self):
+        db = sqlite3.connect(":memory:", isolation_level=None)
+        other_db = sqlite3.connect(":memory:")
+        try:
+            foundation = FoundationApplication(repository=SQLiteRegistryRepository(connection=db))
+            store = SQLiteAgentTaskStore(db)
+            profiles = SQLiteAgentCapabilityRepository(other_db)
+            with self.assertRaisesRegex(ValueError, "capability profiles and task store"):
+                build_tia_agent_runtime(
+                    store,
+                    foundation=foundation,
+                    credential_provider=CredentialProvider(),
+                    executor=object(),
+                    tool_registry=ToolRegistry(()),
+                    tool_adapters={},
+                    invocation_ledger=SQLiteTIAToolInvocationLedger(db),
+                    model_invocation_ledger=SQLiteModelInvocationLedger(db),
+                    audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
+                    agent_capability_repository=profiles,
+                )
+        finally:
+            other_db.close()
+            db.close()
 
 if __name__ == "__main__":
     unittest.main()

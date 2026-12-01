@@ -2045,3 +2045,11 @@ PR #414 remains Draft and is not mergeable as-is: its branch is 78 commits ahead
 - Enterprise Batch [46599125518](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599125518) passed 842 tests, 0 failures, 0 errors, 0 skipped.
 - Added platform-owned provider-neutral repository UoW/factory ports and SQLite reference adapter; Consumer UoW remains compatible through aliases. Inbox/runtime now use the shared port.
 - This is not production persistence and does not claim repository-wide CAS/idempotency, schema migration governance, cross-database atomicity or production recovery. These remain under #521/#455.
+
+
+## TIA ambiguous execution no-replay hardening — PR #586 merged (2026-12-01)
+
+- PR [#586](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/586) merged at `5f7960d6d723cd37a834afdc8ea115f38a2b3105`.
+- Expired IN_PROGRESS task leases now move to `NEEDS_REVIEW`, never back to PENDING automatically. Worker timeout/generic execution exceptions and lease-loss outcomes use a fenced `require_review()` transition; automatic retry after executor entry is disabled.
+- Regression tests cover expired-lease quarantine and prove a timeout does not cause a second executor invocation. TIA Agent Runtime [46599587841](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599587841) and Enterprise Batch [46599587806](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46599587806) passed.
+- This is no-replay hardening, not automatic reconciliation or failover activation. Next: fresh-main monotonic fencing/attempt identity tests, then worker identity/effect journal in separate increments. #414 remains Draft/open.

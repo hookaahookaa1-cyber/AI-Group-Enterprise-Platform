@@ -236,6 +236,7 @@ class CompanyFactoryWorkforceFitServiceTests(unittest.TestCase):
                     preparation_repository=self.preparations,
                     human_profile_repository=self.human_profiles,
                     agent_profile_repository=self.agent_profiles,
+                    taxonomy_repository=self.taxonomies,
                     candidate_verifier=self.candidate_verifier,
                     freshness_verifier=FreshnessVerifier(other),
                     workload_reader=self.workload,

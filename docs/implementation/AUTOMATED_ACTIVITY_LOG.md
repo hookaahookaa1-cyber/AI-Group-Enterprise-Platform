@@ -1750,3 +1750,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46752735947:1:failure -->
+
+## 2026-12-01T21:48:02.826Z — Push to refs/heads/feat/sqlite-finance-control-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4aabaa49884f` test(finance): compose finance repository before integration writes
+
+<!-- activity-event:push:4aabaa49884f79ca72533477eb38a7ac39b1ef6e -->

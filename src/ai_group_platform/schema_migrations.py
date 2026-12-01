@@ -90,9 +90,9 @@ class SchemaMigration:
         def validate_select(query: str, label: str) -> None:
             if not isinstance(query, str) or not query.strip():
                 raise ValueError(f"{label} must contain non-empty SQL text")
-            uncommented = re.sub(r"/\\*.*?\\*/", " ", query, flags=re.DOTALL)
-            uncommented = re.sub(r"--[^\\r\\n]*", " ", uncommented)
-            match = re.match(r"\\s*([A-Za-z]+)", uncommented)
+            uncommented = re.sub(r"/\*.*?\*/", " ", query, flags=re.DOTALL)
+            uncommented = re.sub(r"--[^\r\n]*", " ", uncommented)
+            match = re.match(r"\s*([A-Za-z]+)", uncommented)
             if match is None or match.group(1).upper() != "SELECT":
                 raise ValueError(f"{label} must be read-only SELECT statements")
 
@@ -107,10 +107,10 @@ class SchemaMigration:
             validate_select(condition_query, "conditional statement conditions")
             if not isinstance(statement, str) or not statement.strip():
                 raise ValueError("conditional statements must contain non-empty SQL text")
-            uncommented = re.sub(r"/\\*.*?\\*/", " ", statement, flags=re.DOTALL)
-            uncommented = re.sub(r"--[^\\r\\n]*", " ", uncommented)
-            uncommented = re.sub(r"^\\s*;+"," ",uncommented)
-            match = re.match(r"\\s*([A-Za-z]+)", uncommented)
+            uncommented = re.sub(r"/\*.*?\*/", " ", statement, flags=re.DOTALL)
+            uncommented = re.sub(r"--[^\r\n]*", " ", uncommented)
+            uncommented = re.sub(r"^\s*;+"," ",uncommented)
+            match = re.match(r"\s*([A-Za-z]+)", uncommented)
             if match and match.group(1).upper() in forbidden:
                 raise ValueError("conditional statements cannot control transactions or attach databases")
 

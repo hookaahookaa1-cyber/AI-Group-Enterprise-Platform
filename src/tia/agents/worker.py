@@ -72,7 +72,18 @@ class TIAAgentTaskWorker:
                 except AgentTaskLeaseError:
                     lease_lost += 1
             except AgentTaskLeaseError:
-                lease_lost += 1
+                # The lease may have been lost while execution was in flight.
+                # Attempt a fenced review transition; if ownership is already
+                # gone, the expiry path will quarantine the task.
+                try:
+                    self.store.require_review(
+                        lease.task.task_id, lease.claim_token,
+                        error_code="LEASE_OR_EXECUTION_OUTCOME_UNKNOWN",
+                        now=self.clock(),
+                    )
+                    needs_review += 1
+                except AgentTaskLeaseError:
+                    lease_lost += 1
             except Exception as exc:
                 # Once execution has been entered, an exception does not prove
                 # that no external effect occurred. Preserve the task for review;

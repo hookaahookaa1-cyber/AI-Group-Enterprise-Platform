@@ -181,3 +181,18 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - Detailed exception text is not copied into monitoring output. Failed events remain pending for a later retry. Existing fail-fast `relay_pending()` semantics are preserved.
 - No scheduler or background worker is started. Caller owns schedule, alert thresholds and operational response. SQLite remains reference-only; production persistence/identity/audit anchoring remain gated by #455/#521.
 - Next TIA slice: add a caller-side scheduling/health contract only if it can remain explicit and deterministic; otherwise prioritize production-independent governance/identity review and stale PR #414 rebase. Do not add hidden workers.
+
+
+## PR #582 — caller-owned model-usage relay operations contract merged (2026-12-01)
+
+- PR [#582](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/582) merged at `70ae212a3d6c175770cfbdbfd9a7683f677ade63`; final PR head `c78fed0fbd96cfe5d39e6c7958e37c15c9c5cc79`.
+- Added [TIA_MODEL_USAGE_RELAY_OPERATIONS_CONTRACT.md](../operations/TIA_MODEL_USAGE_RELAY_OPERATIONS_CONTRACT.md), defining host-owned bounded scheduling with `relay_batch(limit)`, non-overlapping ticks, bounded retry, restart behavior, payload-free monitoring, operator-owned alert thresholds and failure recovery.
+- PR workflow [46598330076](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598330076) passed; the D01–D09 enterprise acceptance job completed successfully. Documentation-only PR; no code tests were added or claimed.
+- No scheduler/background worker was introduced or started. The contract sets no numeric SLO/cadence/alert threshold because none is approved. SQLite remains reference-only; production persistence, workload identity/key custody and independent audit anchoring remain under #455/#521.
+- Issue #417 progress comment: [7304061162](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7304061162).
+
+## Current continuation state after PR #582
+
+- #417 now has the bounded batch API (#581) and the explicit host-owned scheduling/monitoring contract (#582). Do not claim an operational scheduler is deployed: a real host scheduler, alert receiver/ownership and production-grade persistence/identity/audit anchor are still absent.
+- Next work should review #414 from a fresh-main perspective. Its historical branch remains stale/diverged and must not be merged wholesale. Port only independently reviewed failover/recovery behavior, with strict no-replay when model/provider entry may have occurred.
+- Production gates #455/#521 remain blockers; no PAID model target, paid service, live credential, paid fallback or production deployment is authorized.

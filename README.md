@@ -211,3 +211,6 @@ PR #591 adds append-only TIA task-attempt history for claims, renewals, retries,
 
 
 **TIA Discovery Candidate runtime opt-in — PR #603 merged:** composition tests now prove the candidate adapter is not auto-enabled by registering its ToolSpec and is available only when explicitly injected. TIA Agent Runtime passed 156 tests; Enterprise Batch passed. No runtime activation or external side effect. Next: harden adapter input validation and cross-scope rejection. See the [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+
+**TIA Discovery Candidate validation — PR #604 merged:** the local adapter now validates required scalar types, role values, HTTP(S) source-reference syntax and timezone-aware ISO-8601 discovery timestamps. Negative tests cover malformed payloads and wrong Business scope. Focused Discovery/Website tests passed 41; Enterprise Batch passed. This validates input shape only, not source authenticity or company identity; no URL is fetched. Next: test cross-Business request-ID isolation. See the [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

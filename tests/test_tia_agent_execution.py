@@ -179,7 +179,7 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
         with self.assertRaises(AgentExecutionDenied):
             asyncio.run(AgentExecutionService().execute(
                 task, authorizer=FakeAuthorizer(task.requested_capabilities),
-                executor=FakeExecutor(), fencing_generation=1, lease_validator=object(),
+                executor=FakeExecutor(), fencing_generation=1, lease_validator=StaticLeaseValidator(),
             ))
         with self.assertRaises(AgentExecutionDenied):
             asyncio.run(AgentExecutionService().execute(

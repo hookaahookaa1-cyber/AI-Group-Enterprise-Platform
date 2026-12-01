@@ -2,14 +2,13 @@
 import unittest
 from dataclasses import replace
 
-from group_foundation.errors import AccessDeniedError
 from group_foundation.organization_baseline import seed_approved_central_organization
 from tests.test_strategy_company_factory_owner_decision import CompanyFactoryOwnerDecisionTests
 from group_operating_systems.strategy.company_factory_owner_decision import (
     COMPANY_FACTORY_OWNER_DECISION_ACTION,
 )
 from group_operating_systems.strategy.company_factory_workforce_preparation import (
-    CompanyFactoryWorkforcePreparationError,
+    CompanyFactoryWorkforcePreparationError, CompanyFactoryWorkforcePreparationConflict,
     FoundationD09WorkforcePlanningAuthorizer,
     SQLiteCompanyWorkforcePreparationRepository,
     CompanyFactoryWorkforcePreparationService,
@@ -52,12 +51,13 @@ class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
         )
 
     def test_requires_final_owner_approval_before_preparation(self):
+        before = (len(self.foundation_repo.assignments), len(self.foundation_repo.identities))
         with self.assertRaises(CompanyFactoryWorkforcePreparationError):
             self.preparation_service.prepare(
                 preparation_id="CWFP-DRAFT", owner_decision_id=self.decision.decision_id,
                 actor_id="EMP-006",
             )
-        self.assertFalse(self.foundation_repo.assignments.keys() - {"ASN-EMP-001-EXEC"})
+        self.assertEqual(before, (len(self.foundation_repo.assignments), len(self.foundation_repo.identities)))
 
     def test_d09_preparation_maps_roles_without_workforce_side_effects(self):
         self._approve_owner_decision()
@@ -125,7 +125,7 @@ class CompanyFactoryWorkforcePreparationTests(unittest.TestCase):
             actor_id="EMP-006",
         )
         before = len(self.foundation_repo.audit_events)
-        with self.assertRaises(Exception):
+        with self.assertRaises(CompanyFactoryWorkforcePreparationConflict):
             self.preparation_service.prepare(
                 preparation_id="CWFP-DUPLICATE", owner_decision_id=self.decision.decision_id,
                 actor_id="EMP-006",

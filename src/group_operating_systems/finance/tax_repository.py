@@ -49,11 +49,22 @@ _TAX_EVIDENCE_SCHEMA_MIGRATIONS = (
                 WHEN json_type(record_json) IS NOT 'object' THEN 1
                 WHEN json_type(record_json, '$.scope') IS NOT 'object' THEN 1
                 WHEN json_type(record_json, '$.parameters') IS NOT 'array' THEN 1
+                WHEN json_array_length(record_json, '$.parameters')=0 THEN 1
                 WHEN json_type(record_json, '$.jurisdiction_context') IS NOT 'object' THEN 1
                 WHEN json_type(record_json, '$.jurisdiction_context.country_codes') IS NOT 'array' THEN 1
                 WHEN json_type(record_json, '$.jurisdiction_context.evidence_refs') IS NOT 'array' THEN 1
-                WHEN json_type(record_json, '$.jurisdiction_context.cross_border') NOT IN ('true', 'false') THEN 1
+                WHEN json_type(record_json, '$.jurisdiction_context.cross_border') IS NULL OR json_type(record_json, '$.jurisdiction_context.cross_border') NOT IN ('true', 'false') THEN 1
                 WHEN json_type(record_json, '$.jurisdiction_context.review_status') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.tax_registration_ref') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.activity_code') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.tax_type') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.rule_reference') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.official_source_ref') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.source_publisher') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.source_retrieved_at') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.effective_from') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.created_by') IS NOT 'text' THEN 1
+                WHEN json_type(record_json, '$.created_at') IS NOT 'text' THEN 1
                 WHEN json_extract(record_json, '$.rule_id') IS NOT rule_id THEN 1
                 WHEN json_extract(record_json, '$.scope.group_id') IS NOT group_id THEN 1
                 WHEN json_extract(record_json, '$.scope.company_id') IS NOT company_id THEN 1

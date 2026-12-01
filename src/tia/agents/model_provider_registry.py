@@ -562,6 +562,8 @@ class RoutedLLMRoleExecutor(AgentExecutor):
                 "business_id": scope.business_id, "provider_id": selection.target.provider_id,
                 "model_id": selection.target.model_id, "target_tier": selection.target.tier.value,
                 "task_id": context.task.task_id, "correlation_id": context.task.correlation_id,
+                "actor_role_id": context.role.role_id, "target_id": selection.target.target_id,
+                "contract_version": registration.contract_version,
             }
         attempt = self.invocation_ledger.create_attempt(
             task_id=context.task.task_id,

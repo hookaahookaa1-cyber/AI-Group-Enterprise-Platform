@@ -29,7 +29,7 @@ from tia.discovery.tool_adapter import (
 )
 from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus
 from tia.requests.lifecycle import TradeRequestLifecycle
-from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+from tia.requests.sqlite_repository import SQLiteTradeRequestRepository, TradeRequestNotFound
 
 
 class _Authorizer:
@@ -100,7 +100,7 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         )
         return self.requests.save(discovering, expected_version=2)
 
-    def _make_context(self, effect_class=AgentEffectClass.IDEMPOTENT_WRITE):
+    def _make_context(self, effect_class=AgentEffectClass.IDEMPOTENT_WRITE, *, task_id="TASK-LOCAL-CANDIDATE", request_id=None):
         now = datetime.now(timezone.utc)
         role = TIA_ROLE_CATALOG.get_role("tia.agent.discovery")
         policy = AgentExecutionPolicy(
@@ -114,15 +114,15 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             effect_class=effect_class,
         )
         task = AgentTaskEnvelope(
-            task_id="TASK-LOCAL-CANDIDATE",
+            task_id=task_id,
             role_id=role.role_id,
             scope=self.request.scope,
-            correlation_id="corr-local-candidate",
-            request_id=self.request.request_id,
+            correlation_id=f"corr-{task_id.lower()}",
+            request_id=request_id or self.request.request_id,
             input_contract="DiscoveryProfile",
             input_payload={},
             expected_output_contract="SourcedCandidateSet",
-            idempotency_key="task-local-candidate",
+            idempotency_key=f"task-{task_id.lower()}",
             created_at=now - timedelta(seconds=1),
             deadline_at=now + timedelta(minutes=5),
             requested_capabilities=("candidate.create",),
@@ -369,6 +369,65 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             finally:
                 verification.close()
 
+
+
+    def test_request_id_existing_only_under_another_business_is_not_retrieved(self):
+        foreign_request = TradeRequest(
+            request_id="REQ-FOREIGN-BUSINESS",
+            scope=Scope("GRP-TIA", company_id="COMP-OTHER", business_id="BUS-OTHER"),
+            title="Foreign business request",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements(
+                product_name="Crude Fish Oil",
+                grade_or_intended_use="Food-grade raw material",
+            ),
+            target_countries=("Peru",),
+            created_by="EMP-OTHER",
+            created_at="2026-12-01T10:00:00Z",
+        )
+        self.requests.create(foreign_request)
+        _, foreign_context = self._make_context(
+            task_id="TASK-CROSS-BUSINESS",
+            request_id=foreign_request.request_id,
+        )
+        payload = self._payload()
+        payload["request_id"] = foreign_request.request_id
+        import hashlib
+        import json
+        digest = hashlib.sha256(json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        ).encode("utf-8")).hexdigest()
+        tool_ref = (
+            f"{DISCOVERY_CANDIDATE_TOOL_ID}|{DISCOVERY_CANDIDATE_INPUT_CONTRACT}|"
+            f"{DISCOVERY_CANDIDATE_OUTPUT_CONTRACT}"
+        )
+        key = "candidate-cross-business-request"
+        self.ledger.claim(
+            task_id=foreign_context.task.task_id,
+            scope=foreign_context.task.scope,
+            tool_ref=tool_ref,
+            idempotency_key=key,
+            payload_digest=digest,
+            allow_completed_replay=False,
+        )
+        with self.assertRaises(TradeRequestNotFound):
+            asyncio.run(self.adapter.invoke_fenced(
+                payload,
+                scope=foreign_context.task.scope,
+                correlation_id=foreign_context.task.correlation_id,
+                idempotency_key=key,
+                actor_id=foreign_context.role.role_id,
+                task_id=foreign_context.task.task_id,
+                worker_id=foreign_context.worker_id,
+                attempt_id=foreign_context.attempt_id,
+                fencing_generation=foreign_context.fencing_generation,
+            ))
+        self.assertEqual(self.candidates.list_for_request(
+            foreign_request.request_id, business_id="BUS-TIA",
+        ), ())
+        self.assertEqual(self.candidates.list_for_request(
+            foreign_request.request_id, business_id="BUS-OTHER",
+        ), ())
 
     def test_malformed_candidate_payload_types_are_rejected_before_transaction(self):
         invalid_values = {

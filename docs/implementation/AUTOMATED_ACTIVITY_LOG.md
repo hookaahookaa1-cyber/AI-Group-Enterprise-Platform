@@ -584,3 +584,14 @@
 - `53f9db55c845` ci(tasks): include task output migration regression tests
 
 <!-- activity-event:push:53f9db55c845f211c68a9f467d956a539133b70b -->
+
+## 2026-12-01T21:13:53.032Z — PR #620 opened: feat(tasks): migrate task output repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 53f9db55c845f211c68a9f467d956a539133b70b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5594654830:53f9db55c845f211c68a9f467d956a539133b70b -->

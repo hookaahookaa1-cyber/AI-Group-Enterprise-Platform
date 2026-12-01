@@ -3961,3 +3961,11 @@
 - First line: ## Reporting relationship schema migration merged — PR #645 (2026-12-02)
 
 <!-- activity-event:comment:7329598433 -->
+
+## 2026-12-01T23:38:57.648Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `49b86a57e5e1` docs(tia): record reporting relationship migration checkpoint
+
+<!-- activity-event:push:49b86a57e5e1f9ced0fb3dbd2e4839e03c765214 -->

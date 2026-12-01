@@ -156,6 +156,21 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
         self.assertEqual(len(sessions), 1)
         self.assertFalse(sessions[0].active)
 
+    def test_model_usage_actor_resolver_requires_exact_worker_credential_identity(self):
+        app, task, role, authorizer = build_fixture()
+        provider = WorkerCredentialProvider(authorizer.credential_provider)
+        resolver = FoundationModelUsageActorResolver(app, credential_provider=provider)
+        self.assertEqual(
+            resolver.resolve_actor_id_for_worker(
+                worker_id=EMPLOYEE, actor_role_id=ROLE_ID, scope=SCOPE,
+            ),
+            EMPLOYEE,
+        )
+        with self.assertRaises(AgentExecutionDenied):
+            resolver.resolve_actor_id_for_worker(
+                worker_id="EMPLOYEE-OTHER", actor_role_id=ROLE_ID, scope=SCOPE,
+            )
+
     def test_model_usage_actor_resolver_rejects_wrong_role_or_scope(self):
         app, task, role, authorizer = build_fixture()
         resolver = FoundationModelUsageActorResolver(

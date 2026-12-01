@@ -2384,3 +2384,13 @@
 - `7273849b7f1e` docs: refresh current continuation pointer after PR 633
 
 <!-- activity-event:push:7273849b7f1e801690b1c300daa597b870f0ec02 -->
+
+## 2026-12-01T22:40:12.559Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7328168292
+- First line: ## Progress — Double-Entry Ledger migration merged (PR #633, 2026-12-01)
+
+<!-- activity-event:comment:7328168292 -->

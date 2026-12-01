@@ -182,6 +182,46 @@ class GovernedProviderExecutionTests(unittest.TestCase):
         self.assertEqual({row["outcome"] for row in self.guard.pending_provider_usage_audit_outbox()},
                          {"reservation_recorded", "released_before_invocation"})
 
+    def test_pre_invocation_audit_cancellation_releases_without_calling_provider(self):
+        called = []
+        async def cancel_audit(outcome, reservation, receipt=None):
+            if outcome == "usage_reserved":
+                raise asyncio.CancelledError()
+        def reserved_event(rid):
+            return {"event_id":f"provider-usage-reserved:{rid}","group_id":"GROUP-1","company_id":"COMPANY-1",
+                    "business_id":"BUS-001","actor_id":"tia.agent.discovery","task_id":"TASK-CANCEL",
+                    "correlation_id":"corr-cancel","provider_id":"SEARCH-01","service_id":"company-search",
+                    "tool_id":"tia.provider.discovery:SEARCH-01@1.0","idempotency_key":"cancel-attempt",
+                    "payload_digest":"digest-cancel","currency":"USD"}
+        def release_event(reservation):
+            return {**reserved_event(reservation.reservation_id),
+                    "event_id":f"provider-usage-not-invoked:{reservation.reservation_id}",
+                    "idempotency_key":reservation.idempotency_key,"currency":reservation.currency}
+        values=self.async_values(reservation_id="RSV-CANCEL-AUDIT",idempotency_key="cancel-attempt",
+            operation=lambda: called.append(True),usage_event=cancel_audit,
+            reservation_audit_event=reserved_event,pre_invocation_release_audit_event=release_event)
+        with self.assertRaises(ProviderInvocationNotStarted):
+            asyncio.run(self.executor.execute_async(**values))
+        self.assertEqual(called,[])
+        self.assertEqual(self.guard.get_reservation("RSV-CANCEL-AUDIT",business_id="BUS-001").status,
+                         UsageReservationStatus.RELEASED)
+
+    def test_pre_invocation_release_rejects_changed_tool_identity(self):
+        base={"group_id":"GROUP-1","company_id":"COMPANY-1","business_id":"BUS-001",
+              "actor_id":"tia.agent.discovery","task_id":"TASK-WRONG","correlation_id":"corr-wrong",
+              "provider_id":"SEARCH-01","service_id":"company-search","tool_id":"tia.provider.discovery:SEARCH-01@1.0",
+              "idempotency_key":"wrong-tool-attempt","payload_digest":"digest-wrong","currency":"USD"}
+        self.guard.reserve(policy_id=self.policy.policy_id,business_id="BUS-001",idempotency_key="wrong-tool-attempt",
+            units=1,reserved_cost=Decimal("0.20"),currency="USD",occurred_at=self.now,
+            reservation_id="RSV-WRONG-TOOL",reject_existing=True,
+            audit_event={**base,"event_id":"provider-usage-reserved:RSV-WRONG-TOOL"})
+        with self.assertRaises(UsageControlError):
+            self.guard.release_before_invocation("RSV-WRONG-TOOL",business_id="BUS-001",
+                audit_event={**base,"tool_id":"tia.provider.website:OTHER@1.0",
+                             "event_id":"provider-usage-not-invoked:RSV-WRONG-TOOL"})
+        self.assertEqual(self.guard.get_reservation("RSV-WRONG-TOOL",business_id="BUS-001").status,
+                         UsageReservationStatus.RESERVED)
+
     def test_async_provider_timeout_retains_reservation_and_blocks_replay(self):
         async def timeout():
             raise TimeoutError("remote response lost")

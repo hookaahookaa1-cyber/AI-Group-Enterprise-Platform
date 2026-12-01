@@ -189,8 +189,9 @@ class GovernedProviderExecutor:
 
         try:
             await emit_usage_event("usage_reserved", reservation)
-        except Exception as exc:
-            # Provider operation has not been entered. Release atomically with its audit event.
+        except (Exception, asyncio.CancelledError) as exc:
+            # The provider operation has not been entered yet. Even cancellation
+            # during the pre-invocation audit gate is safe to release atomically.
             release = getattr(self._usage_guard, "release_before_invocation", None)
             if not callable(release) or pre_invocation_release_audit_event is None:
                 raise ProviderAccountingFailed(reservation.reservation_id) from exc

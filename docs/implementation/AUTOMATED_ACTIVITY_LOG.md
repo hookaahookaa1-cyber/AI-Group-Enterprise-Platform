@@ -1352,3 +1352,11 @@
 - `a96f6a45f73c` test(learning): correct fixture and transaction setup
 
 <!-- activity-event:push:a96f6a45f73c1cf1fce877e595b58bacca63fe59 -->
+
+## 2026-12-01T21:33:32.107Z — Push to refs/heads/feat/sqlite-learning-records-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8154656caaf5` ci(learning): include learning records migration tests
+
+<!-- activity-event:push:8154656caaf5f24a02cf9879099b3263c1192103 -->

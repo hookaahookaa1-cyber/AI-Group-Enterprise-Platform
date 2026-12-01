@@ -172,6 +172,11 @@ def agent_profile():
     )
 
 
+class FreshnessVerifier:
+    def assert_current(self, *, preparation, profile):
+        return None
+
+
 class WorkforceFitAssessmentTests(unittest.TestCase):
     def evaluate(self, *, selected_role=None, taxonomy=None, verified=None, profile=None,
                  kind=CandidateKind.HUMAN, assigned=True, active=True, **kwargs):
@@ -184,6 +189,7 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
             foundation=foundation(assigned=assigned, active=active),
             profile=profile or human_profile(),
             candidate_kind=kind,
+            freshness_verifier=FreshnessVerifier(),
             created_at=NOW_ISO,
             now=NOW,
             **kwargs,

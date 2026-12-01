@@ -18,6 +18,9 @@ on:
       - "src/group_operating_systems/knowledge/learning_repository.py"
       - "src/group_operating_systems/finance/tax_repository.py"
       - "src/group_operating_systems/finance/budget_repository.py"
+      - "src/group_operating_systems/finance/sqlite_repository.py"
+      - "tests/test_group_finance_control_repository_migrations.py"
+      - "tests/test_group_finance_controls.py"
       - "tests/test_group_budget_repository_migrations.py"
       - "tests/test_finance_budget_planning.py"
       - "tests/test_finance_budget_service.py"
@@ -90,6 +93,8 @@ jobs:
             tests.test_group_budget_repository_migrations \
             tests.test_finance_budget_planning \
             tests.test_finance_budget_service \
+            tests.test_group_finance_control_repository_migrations \
+            tests.test_group_finance_controls \
             tests.test_group_knowledge \
             tests.test_knowledge_learning_management \
             tests.test_task_review_workflow \

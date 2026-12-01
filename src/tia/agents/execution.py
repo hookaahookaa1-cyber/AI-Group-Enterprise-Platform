@@ -22,11 +22,20 @@ class AgentExecutionTimeout(TimeoutError):
     """Raised when a task deadline expires before a result is returned."""
 
 
+class AgentLeaseValidator(Protocol):
+    def is_lease_current(
+        self, task_id: str, fencing_generation: int, *, now: datetime | None = None,
+    ) -> bool:
+        """Check whether the exact task lease generation is still current."""
+
+
 @dataclass(frozen=True, slots=True)
 class AgentExecutionContext:
     task: AgentTaskEnvelope
     role: AgentRoleSpec
     authorized_capabilities: frozenset[str]
+    fencing_generation: int | None = None
+    lease_validator: AgentLeaseValidator | None = None
 
 
 class AgentCapabilityAuthorizer(Protocol):
@@ -58,7 +67,16 @@ class AgentExecutionService:
         *,
         authorizer: AgentCapabilityAuthorizer,
         executor: AgentExecutor,
+        fencing_generation: int | None = None,
+        lease_validator: AgentLeaseValidator | None = None,
     ) -> AgentTaskResult:
+        if (fencing_generation is None) != (lease_validator is None):
+            raise AgentExecutionDenied("Task fencing generation and lease validator must be supplied together")
+        if fencing_generation is not None and (
+            isinstance(fencing_generation, bool) or not isinstance(fencing_generation, int)
+            or fencing_generation < 1
+        ):
+            raise AgentExecutionDenied("Task fencing generation must be a positive integer")
         role = self.catalog.get_role(task.role_id)
         granted = await authorizer.authorize(task, role)
         if not isinstance(granted, (set, frozenset)) or any(
@@ -80,6 +98,8 @@ class AgentExecutionService:
             task=task,
             role=role,
             authorized_capabilities=granted,
+            fencing_generation=fencing_generation,
+            lease_validator=lease_validator,
         )
         try:
             result = await asyncio.wait_for(executor.run(context), timeout=remaining)

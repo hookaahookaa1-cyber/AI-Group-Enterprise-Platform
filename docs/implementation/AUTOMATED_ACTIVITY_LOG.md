@@ -3240,3 +3240,11 @@
 - `bdc259d1c42c` feat(foundation): port organization registry migration onto current main
 
 <!-- activity-event:push:bdc259d1c42c565016b6e7c5b3eeb6e39e457148 -->
+
+## 2026-12-01T23:15:20.108Z — Push to refs/heads/feat/foundation-organization-registry-migration-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a8c88bf823fc` test(foundation): port organization schema migration tests
+
+<!-- activity-event:push:a8c88bf823fca4ba3dc3352bf4670b3a32e11373 -->

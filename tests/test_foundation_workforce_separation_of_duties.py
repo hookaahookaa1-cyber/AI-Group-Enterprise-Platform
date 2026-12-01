@@ -1,31 +1,35 @@
 import unittest
+from dataclasses import replace
 
 from group_foundation.models import (
-    Assignment, AssignmentStatus, Business, Company, Employee, EvidenceRecord,
-    EvidenceStatus, Group, Scope,
+    ApprovalAuthorityRule, ApprovalRequestStatus, Assignment, AssignmentStatus,
+    AuthorityRuleStatus, Business, Company, Employee, EvidenceRecord,
+    EvidenceStatus, Group, IdentityStatus, PermissionDefinition,
+    PermissionStatus, PrincipalIdentity, Scope,
 )
-from group_foundation.repository import InMemoryRegistryRepository
+from group_foundation.repository import ApprovalRecord, ApprovalRequest, InMemoryRegistryRepository
 from group_foundation.workforce_separation_of_duties import (
-    FoundationEmployeeSoDEvidenceResolver,
     FoundationSeparationOfDutiesError,
     FoundationSeparationOfDutiesEvaluator,
     SOD_EVIDENCE_MEDIA_TYPE,
+    SOD_POLICY_APPROVAL_ACTION,
     SeparationOfDutiesPolicy,
 )
 
 
 SCOPE = Scope("GROUP-1", company_id="COMPANY-1", business_id="BUSINESS-1")
-POLICY_REF = "evidence://group/sod-policy"
+POLICY_REF = "evidence://approval-request/APR-SOD/policy"
 EMPLOYEE_SOD_REF = "evidence://employee/sod-assessment"
 
 
-def evidence(evidence_id, evidence_ref, resource_type, resource_id, media_type):
+def evidence(evidence_id, evidence_ref, resource_type, resource_id, media_type,
+             *, uploaded_by="EMP-1", digest="a" * 64):
     return EvidenceRecord(
         evidence_id=evidence_id, evidence_ref=evidence_ref,
         resource_type=resource_type, resource_id=resource_id,
         filename=f"{evidence_id}.json", declared_media_type=media_type,
-        size_bytes=20, sha256="a" * 64, storage_key=f"evidence/{evidence_id}",
-        uploaded_by="EMP-1", status=EvidenceStatus.INTEGRITY_VERIFIED,
+        size_bytes=20, sha256=digest, storage_key=f"evidence/{evidence_id}",
+        uploaded_by=uploaded_by, status=EvidenceStatus.INTEGRITY_VERIFIED,
         created_at="2026-12-01T00:00:00+00:00",
         verified_at="2026-12-01T00:01:00+00:00",
     )
@@ -37,23 +41,51 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         self.repository.add_group(Group("GROUP-1", "Group"))
         self.repository.add_company(Company("COMPANY-1", "GROUP-1", "Company"))
         self.repository.add_business(Business("BUSINESS-1", "GROUP-1", "COMPANY-1", "Business"))
-        self.repository.add_employee(Employee("EMP-1", "Candidate"))
-        self.repository.add_evidence_record(evidence(
-            "EV-POLICY", POLICY_REF, "group", "GROUP-1", "application/pdf",
+        for employee_id in ("EMP-1", "EMP-OWNER", "EMP-REQUESTER", "EMP-PREPARER", "EMP-REVIEWER"):
+            self.repository.add_employee(Employee(employee_id, employee_id))
+        self.repository.add_identity(PrincipalIdentity(
+            "OWNER", "EMP-OWNER", "human", IdentityStatus.ACTIVE,
+        ))
+        self.repository.add_permission_definition(PermissionDefinition(
+            SOD_POLICY_APPROVAL_ACTION, "Approve exact Group-scoped SoD policy",
+            True, PermissionStatus.ACTIVE, "OWNER",
+        ))
+        self.repository.add_authority_rule(ApprovalAuthorityRule(
+            "AR-SOD-POLICY", SOD_POLICY_APPROVAL_ACTION, "group:GROUP-1",
+            "OWNER_ONLY", True, AuthorityRuleStatus.ACTIVE, "OWNER",
         ))
         self.repository.add_evidence_record(evidence(
-            "EV-SOD", EMPLOYEE_SOD_REF, "employee", "EMP-1", SOD_EVIDENCE_MEDIA_TYPE,
+            "EV-SOD", EMPLOYEE_SOD_REF, "employee", "EMP-1",
+            SOD_EVIDENCE_MEDIA_TYPE,
         ))
         self.policy = SeparationOfDutiesPolicy(
             policy_id="POLICY-SOD", version="1.0",
             group_id="GROUP-1",
             incompatible_role_pairs=(("ROLE-PAYMENT-APPROVER", "ROLE-PAYMENT-PREPARER"),),
-            approved_by="OWNER",
-            approved_at="2026-12-01T00:00:00+00:00",
+            approval_request_id="APR-SOD",
             approval_evidence_ref=POLICY_REF,
         )
+        request = ApprovalRequest(
+            "APR-SOD", SOD_POLICY_APPROVAL_ACTION, "group:GROUP-1",
+            "EMP-REQUESTER", "EMP-PREPARER", ApprovalRequestStatus.APPROVED,
+            reviewer_id="EMP-REVIEWER", reviewer_outcome="approved",
+            approver_id="OWNER", decision_reason="Owner approved exact policy version",
+            evidence_refs=(POLICY_REF,),
+            created_at="2026-12-01T00:00:00+00:00",
+            updated_at="2026-12-01T00:05:00+00:00",
+        )
+        self.repository.add_approval_request(request)
+        self.repository.add_approval(ApprovalRecord(
+            "approval:APR-SOD", SOD_POLICY_APPROVAL_ACTION, "group:GROUP-1",
+            "OWNER", True, "EMP-PREPARER", "EMP-REVIEWER",
+        ))
+        self.repository.add_evidence_record(evidence(
+            "EV-POLICY", POLICY_REF, "approval_request", "APR-SOD",
+            "application/json", uploaded_by="EMP-REQUESTER",
+            digest=self.policy.content_sha256(),
+        ))
         self.evaluator = FoundationSeparationOfDutiesEvaluator(
-            repository=self.repository, policy=self.policy,
+            repository=self.repository, policy=self.policy, owner_id="OWNER",
         )
 
     def test_no_conflict_returns_employee_evidence_and_does_not_mutate_foundation(self):
@@ -125,13 +157,34 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
                 employee_id="EMP-1", role_id="ROLE-PAYMENT-PREPARER", scope=SCOPE,
             )
 
-    def test_policy_approval_evidence_must_be_verified_and_group_scoped(self):
-        self.repository.evidence_records["EV-POLICY"] = evidence(
-            "EV-POLICY", POLICY_REF, "company", "COMPANY-1", "application/pdf",
+    def test_policy_evidence_must_be_exact_request_evidence_and_match_policy_digest(self):
+        record = self.repository.evidence_records["EV-POLICY"]
+        self.repository.evidence_records["EV-POLICY"] = replace(
+            record, sha256="f" * 64,
         )
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
-                repository=self.repository, policy=self.policy,
+                repository=self.repository, policy=self.policy, owner_id="OWNER",
+            )
+
+    def test_policy_requires_actual_owner_approved_request_and_independent_review(self):
+        request = self.repository.approval_requests["APR-SOD"]
+        self.repository.update_approval_request(replace(
+            request, status=ApprovalRequestStatus.SUBMITTED,
+        ))
+        with self.assertRaises(FoundationSeparationOfDutiesError):
+            FoundationSeparationOfDutiesEvaluator(
+                repository=self.repository, policy=self.policy, owner_id="OWNER",
+            )
+
+    def test_owner_linked_employee_cannot_be_preparer_or_reviewer(self):
+        request = self.repository.approval_requests["APR-SOD"]
+        self.repository.update_approval_request(replace(
+            request, reviewer_id="EMP-OWNER",
+        ))
+        with self.assertRaises(FoundationSeparationOfDutiesError):
+            FoundationSeparationOfDutiesEvaluator(
+                repository=self.repository, policy=self.policy, owner_id="OWNER",
             )
 
     def test_policy_rejects_duplicate_and_self_conflict_pairs(self):
@@ -139,14 +192,14 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
             SeparationOfDutiesPolicy(
                 policy_id="P", version="1", group_id="GROUP-1",
                 incompatible_role_pairs=(("A", "B"), ("B", "A")),
-                approved_by="OWNER", approved_at="2026-12-01T00:00:00+00:00",
+                approval_request_id="APR-SOD",
                 approval_evidence_ref=POLICY_REF,
             )
         with self.assertRaises(ValueError):
             SeparationOfDutiesPolicy(
                 policy_id="P", version="1", group_id="GROUP-1",
                 incompatible_role_pairs=(("A", "A"),),
-                approved_by="OWNER", approved_at="2026-12-01T00:00:00+00:00",
+                approval_request_id="APR-SOD",
                 approval_evidence_ref=POLICY_REF,
             )
 

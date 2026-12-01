@@ -527,3 +527,19 @@ Review the adapter's `actor_id` argument and the broker's authoritative actor/wo
 ## Next execution step
 
 Perform a final adapter contract review against the task and Discovery Candidate domain models, then add any missing tests for country/name normalization and output-contract invariants. Preserve the distinction between syntax/shape validation and external source/company verification. Do not broaden the adapter into a web-fetching or outreach component.
+
+
+## PR #607 — Discovery Candidate contract normalization finalized (2026-12-01)
+
+- PR [#607](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/607) merged to main at `35d543104b08bdab3400a1dc96fc730fd53ed1b4`.
+- Discovery now reuses the existing `normalize_legal_name` implementation from the Counterparty domain (NFKC, casefold and whitespace folding) while preserving the source-facing legal name.
+- Added conservative country identity normalization for Unicode compatibility, case and whitespace only. Country aliases, ISO codes and historical names are not inferred; for example `Peru` and ` PERU ` deduplicate, while `PE` remains distinct. Original country text remains stored unchanged.
+- Added an additive SQLite `normalized_country` migration and unique natural-key index. Existing records are backfilled without rewriting their source country text. If legacy rows collide under the new conservative normalization, initialization fails closed for manual review; it never silently merges records.
+- Locked the Discovery Candidate tool output shape for both create and duplicate outcomes. Added Unicode, country alias/non-alias, legacy migration/collision and output-contract tests.
+- Final-head focused Discovery/Website workflow [46713809725](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46713809725) passed 49 tests. Final Enterprise Batch [46713809709](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46713809709) passed 842 tests with zero failures, errors or skips.
+- Preserved the approved natural-key dimensions `business_id + request_id + normalized_name + country`; no Group/Company/Business isolation decision was changed. SQLite remains reference-only. No provider, network fetching, paid usage, production activation or outreach was enabled.
+
+## Next execution step
+
+Review the remaining stale Draft PR [#414](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/414) against current main and port only missing, independently safe behavior. Its branch is 78 commits ahead and 312 behind/diverged; never merge it wholesale. The next candidate slice is a bounded, opt-in alternate-worker initial claim path using the already-merged authoritative workforce resolver, exact worker-specific Foundation authentication, atomic capacity reservation and append-only attempt history. Permit alternate selection only when the primary is deterministically unavailable or at capacity before any attempt has entered execution. Do not fail over after ambiguous model/provider/tool entry; preserve NEEDS_REVIEW/reconciliation and ToolInvocationLedger as the sole effect record. Keep alternate claims disabled by default and do not activate production dispatch.
+

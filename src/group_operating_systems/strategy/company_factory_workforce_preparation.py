@@ -46,6 +46,8 @@ class CompanyWorkforceRolePreparation:
     accountable_systems: tuple[str, ...]
     accountable_integrations: tuple[str, ...]
     accountable_interfaces: tuple[str, ...]
+    estimated_effort_hours: float | None = None
+    required_concurrent_task_slots: int | None = None
     staffing_status: str = "not_assessed"
     candidate_employee_ids: tuple[str, ...] = ()
     candidate_principal_refs: tuple[str, ...] = ()
@@ -90,6 +92,18 @@ class CompanyWorkforceRolePreparation:
         object.__setattr__(self, "required_competency_levels", tuple(normalized_levels))
         if not self.accountable_workflow_steps:
             raise ValueError("Every prepared role must own at least one declared workflow step")
+        if self.estimated_effort_hours is not None and (
+            isinstance(self.estimated_effort_hours, bool)
+            or not isinstance(self.estimated_effort_hours, (int, float))
+            or self.estimated_effort_hours <= 0
+        ):
+            raise ValueError("estimated_effort_hours must be positive when supplied")
+        if self.required_concurrent_task_slots is not None and (
+            isinstance(self.required_concurrent_task_slots, bool)
+            or not isinstance(self.required_concurrent_task_slots, int)
+            or self.required_concurrent_task_slots < 1
+        ):
+            raise ValueError("required_concurrent_task_slots must be positive when supplied")
         if self.staffing_status != "not_assessed" or self.candidate_employee_ids or self.candidate_principal_refs:
             raise ValueError("Staffing remains NOT_ASSESSED until a separate D09 evidence-backed matching stage")
         if any((self.assignment_created, self.identity_created, self.permissions_granted, self.tools_enabled)):
@@ -232,6 +246,8 @@ def build_company_workforce_provisioning_preparation(
             accountable_workflow_steps=accountable_steps,
             accountable_data_domains=data_domains, accountable_systems=systems,
             accountable_integrations=integrations, accountable_interfaces=interfaces,
+            estimated_effort_hours=package.estimated_effort_hours,
+            required_concurrent_task_slots=package.required_concurrent_task_slots,
         ))
     return CompanyWorkforceProvisioningPreparation(
         preparation_id=preparation_id, owner_decision_id=owner_decision.decision_id,

@@ -3418,3 +3418,11 @@
 - `9edb5420a254` test(foundation): cover workforce catalog schema adoption
 
 <!-- activity-event:push:9edb5420a2548149cbbd0c2ba38eb465a8d15cf2 -->
+
+## 2026-12-01T23:20:50.440Z — Push to refs/heads/feat/foundation-workforce-catalog-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a025400b7362` ci(foundation): run workforce catalog migration regressions
+
+<!-- activity-event:push:a025400b73625d2108f8ac5577b7ee2c5a95fcbe -->

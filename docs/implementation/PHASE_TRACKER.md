@@ -2086,3 +2086,8 @@ Current ToolInvocationLedger/ToolBroker already provide started/completed/outcom
 - Model invocation for policy-bound tasks is deferred before adapter entry until the model-usage audit outbox supports worker identity. The pre-effect deferral is retried within the bounded task retry policy.
 - Final-head CI passed: TIA Agent Runtime 131, Provider Integration 63, Tool Broker 32, Reconciliation 52, Enterprise Batch 842 (0 failures/errors/skips).
 - No alternate-worker failover, candidate resolution, credential issuance or production activation. SQLite remains reference-only.
+
+
+## Fresh TIA recovery continuation audit — 2026-12-01
+
+Current main was re-verified at `01268e35991c6aea2a60479e396cd160ba67e59e`. PRs #586–#589 already provide ambiguous-outcome no-replay, monotonic task-lease fencing, immutable execution-policy persistence and primary-worker identity-bound claims. The next implementation blocker is worker identity binding in the model-usage audit reservation/outbox plus exact worker-specific Foundation actor resolution; policy-bound model execution is intentionally deferred until this exists. Append-only task-attempt history and authoritative workforce candidate resolution/bounded alternate failover follow in that order. The #583 candidate evaluator is a pure policy check, not an authoritative workforce resolver. No code tests were run for this documentation checkpoint. SQLite remains reference-only; no paid or production path is enabled.

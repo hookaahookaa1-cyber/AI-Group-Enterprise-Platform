@@ -112,7 +112,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
             invocation_ledger=self.ledger,
         )
 
-    def _governed_executor(self, *, adapter=None, policy_limit=2, readiness=True):
+    def _governed_executor(self, *, adapter=None, policy_limit=2, readiness=None):
         now = datetime.now(timezone.utc)
         guard = SQLiteModelUsageGuard(self.db)
         guard.add_policy(ModelUsagePolicy(
@@ -125,7 +125,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
         registry = ModelProviderAdapterRegistry((
             ModelAdapterRegistration(
                 "provider-a", "1.0.0", selected_adapter, ("model-a",),
-                readiness_check=readiness,
+                readiness_check=readiness or (lambda: True),
             ),
         ))
         executor = RoutedLLMRoleExecutor(

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Callable, Protocol
 
-from group_foundation.models import IdentityStatus, Scope
+from group_foundation.models import AssignmentStatus, IdentityStatus, Scope
 from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
 from group_operating_systems.workforce.agent_models import AgentCapabilityStatus
 from group_operating_systems.workforce.agent_repository import (
@@ -35,6 +35,70 @@ class WorkerPrincipalReferenceResolver(Protocol):
     def resolve_principal_ref(self, worker_id: str) -> str:
         """Resolve a stable Foundation employee ID to its registered principal ref."""
         ...
+
+
+
+class FoundationWorkerPrincipalReferenceResolver:
+    """Resolve the stable principal reference from the Foundation identity registry."""
+
+    def __init__(self, foundation_repository) -> None:
+        if foundation_repository is None or not hasattr(foundation_repository, "identities"):
+            raise TypeError("A Foundation identity registry is required")
+        self.foundation_repository = foundation_repository
+
+    def resolve_principal_ref(self, worker_id: str) -> str:
+        identities = tuple(
+            item for item in self.foundation_repository.identities.values()
+            if item.employee_id == worker_id
+        )
+        if len(identities) != 1:
+            raise LookupError("Foundation principal identity is missing or ambiguous")
+        return f"principal:{identities[0].identity_id}"
+
+
+class FoundationExactWorkforceAssignmentVerifier:
+    """Require one active role assignment whose Group/Company/Business scope is exact."""
+
+    ACTIVE_ASSIGNMENT_STATUSES = frozenset({
+        AssignmentStatus.ASSIGNED,
+        AssignmentStatus.ACCEPTED,
+        AssignmentStatus.IN_PROGRESS,
+        AssignmentStatus.PENDING_REVIEW,
+        AssignmentStatus.PENDING_APPROVAL,
+    })
+
+    def __init__(self, foundation_repository) -> None:
+        required = ("employees", "assignments", "roles", "groups", "companies", "businesses")
+        if foundation_repository is None or not all(
+            hasattr(foundation_repository, name) for name in required
+        ):
+            raise TypeError("A Foundation workforce registry is required")
+        self.foundation_repository = foundation_repository
+
+    def has_active_assignment(
+        self, employee_id: str, *, scope, allowed_role_ids: tuple[str, ...],
+    ) -> bool:
+        repository = self.foundation_repository
+        if employee_id not in repository.employees or scope.group_id not in repository.groups:
+            return False
+        company = repository.companies.get(scope.company_id)
+        business = repository.businesses.get(scope.business_id)
+        if (
+            company is None or business is None
+            or company.group_id != scope.group_id
+            or business.group_id != scope.group_id
+            or business.company_id != scope.company_id
+        ):
+            return False
+        matches = tuple(
+            assignment for assignment in repository.assignments.values()
+            if assignment.employee_id == employee_id
+            and assignment.role_id in allowed_role_ids
+            and assignment.role_id in repository.roles
+            and AssignmentStatus(assignment.status) in self.ACTIVE_ASSIGNMENT_STATUSES
+            and assignment.scope == scope
+        )
+        return len(matches) == 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,6 +184,15 @@ class TIAWorkforceCandidateResolver:
             raise TIAWorkforceCandidateResolutionError(
                 "Task role is outside the immutable execution-policy allowlist"
             )
+        repository_connection = getattr(self.foundation_repository, "connection", None)
+        refresh_read_model = getattr(self.foundation_repository, "refresh_read_model", None)
+        if repository_connection is not None and repository_connection.in_transaction:
+            if callable(refresh_read_model):
+                refresh_read_model()
+            else:
+                raise TIAWorkforceCandidateResolutionError(
+                    "Transactional Foundation repository must support a read-model refresh"
+                )
         now = self.clock()
         if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
             raise ValueError("candidate resolver clock must return an aware datetime")

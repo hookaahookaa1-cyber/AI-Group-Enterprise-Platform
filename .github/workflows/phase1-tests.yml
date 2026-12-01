@@ -27,6 +27,6 @@ jobs:
       - name: Install project and test dependencies
         run: python -m pip install -e ".[test]"
       - name: Run Foundation trusted identity persistence regression tests
-        run: PYTHONPATH=src:tests python -m unittest tests.test_identity_binding_repository_migrations tests.test_trusted_identity
+        run: PYTHONPATH=src:tests python -m unittest tests.test_identity_binding_repository_migrations tests.test_identity_session_repository_migrations tests.test_trusted_identity tests.test_session_administration_atomicity tests.test_session_csrf
       - name: Run the one-shot D01-D09 enterprise acceptance suite
         run: PYTHONPATH=src:tests python -m tests.run_enterprise_department_acceptance

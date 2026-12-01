@@ -3891,3 +3891,11 @@
 - Head: e179ad22d48f170b87f24a0e4d45dc900719c8ff
 
 <!-- activity-event:push:e179ad22d48f170b87f24a0e4d45dc900719c8ff -->
+
+## 2026-12-01T23:37:33.858Z — Push to refs/heads/feat/foundation-reporting-relationships-migration-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc8499032836` feat(foundation): port reporting relationship migration onto current main
+
+<!-- activity-event:push:dc84990328364e9067578d6602c777ae1e9d0fec -->

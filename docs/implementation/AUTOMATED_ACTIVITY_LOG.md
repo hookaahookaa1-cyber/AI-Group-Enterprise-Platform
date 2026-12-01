@@ -1344,3 +1344,11 @@
 - `b623d72aec7f` test(learning): isolate legacy schema fixtures from fresh installs
 
 <!-- activity-event:push:b623d72aec7f411d5fb43504b558653119598590 -->
+
+## 2026-12-01T21:33:18.677Z — Push to refs/heads/feat/sqlite-learning-records-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a96f6a45f73c` test(learning): correct fixture and transaction setup
+
+<!-- activity-event:push:a96f6a45f73c1cf1fce877e595b58bacca63fe59 -->

@@ -1984,3 +1984,12 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 - Dedicated `tia.model_usage.*` Foundation relay uses a trusted injected actor resolver, freezes resolved actor ID before append, confirms exact event identity/content on replay, and acknowledges only after Foundation append commit. It is separate from provider settlement.
 - Tests cover rollback, lifecycle consistency, append/ack failure, duplicate replay, actor identity stability and SQLite Foundation persistence.
 - Remaining: production workload actor resolver, durable relay scheduling/monitoring, production persistence/audit anchor, and any token budget only with a trusted deterministic meter. #417 stays open; #455/#521 production controls remain blockers. SQLite is reference-only; PAID and production activation remain disabled.
+
+
+## TIA Foundation actor resolver and model-usage relay composition — PR #578 merged (2026-12-01)
+
+- PR [#578](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/578) merged at `25f37ba402f16f3f5aa6a1b6a08ac03b9779224f`.
+- TIA Agent Runtime CI [46595223608](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46595223608) passed (79 focused tests); Final Enterprise Batch [46595223680](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46595223680) passed.
+- Added a Foundation-backed model usage actor resolver that authenticates the exact virtual-agent role and Group/Company/Business scope, returns the authenticated employee ID and revokes its temporary session.
+- Runtime composition exposes the dedicated model-usage audit relay for routed LOCAL/FREE execution. It does not request credentials or start background processing during composition.
+- Caller-owned relay scheduling and monitoring remain open, as do production identity/persistence/audit-anchor controls (#455/#521). No paid or production activation.

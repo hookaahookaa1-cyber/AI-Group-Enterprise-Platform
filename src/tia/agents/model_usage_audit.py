@@ -47,6 +47,7 @@ class ModelUsageOutboxRecord:
     contract_version: str
     lifecycle_status: str
     failure_code: str | None
+    foundation_actor_id: str | None
 
 
 class SQLiteModelUsageAuditOutboxRelay:
@@ -67,6 +68,7 @@ class SQLiteModelUsageAuditOutboxRelay:
         if actor_resolver is None or not callable(getattr(actor_resolver, "resolve_actor_id", None)):
             raise ValueError("a trusted workload actor resolver is required")
         self.connection = connection
+        self.connection.row_factory = sqlite3.Row
         self.repository = repository
         self.actor_resolver = actor_resolver
 
@@ -80,7 +82,7 @@ class SQLiteModelUsageAuditOutboxRelay:
             correlation_id=row["correlation_id"], idempotency_key=row["idempotency_key"],
             actor_role_id=row["actor_role_id"], target_id=row["target_id"],
             contract_version=row["contract_version"], lifecycle_status=row["lifecycle_status"],
-            failure_code=row["failure_code"],
+            failure_code=row["failure_code"], foundation_actor_id=row["foundation_actor_id"],
         )
 
     def pending(self, *, limit: int = 100) -> tuple[ModelUsageOutboxRecord, ...]:
@@ -137,9 +139,35 @@ class SQLiteModelUsageAuditOutboxRelay:
         if row["delivery_state"] == "DELIVERED":
             return False
         scope = Scope(group_id=item.group_id, company_id=item.company_id, business_id=item.business_id)
-        actor_id = self.actor_resolver.resolve_actor_id(actor_role_id=item.actor_role_id, scope=scope)
-        if not isinstance(actor_id, str) or not actor_id.strip():
-            raise ModelUsageActorIdentityError("trusted actor resolver returned no authenticated actor ID")
+        actor_id = item.foundation_actor_id
+        if actor_id is None:
+            candidate_actor_id = self.actor_resolver.resolve_actor_id(
+                actor_role_id=item.actor_role_id, scope=scope,
+            )
+            if not isinstance(candidate_actor_id, str) or not candidate_actor_id.strip():
+                raise ModelUsageActorIdentityError("trusted actor resolver returned no authenticated actor ID")
+            # Freeze the resolved principal before the first external append. A
+            # restart or credential rotation must not change the immutable actor
+            # recorded for this outbox event.
+            self.connection.execute("BEGIN IMMEDIATE")
+            try:
+                self.connection.execute(
+                    """UPDATE tia_model_usage_audit_outbox SET foundation_actor_id=?
+                    WHERE outbox_id=? AND foundation_actor_id IS NULL""",
+                    (candidate_actor_id, item.outbox_id),
+                )
+                stored_actor = self.connection.execute(
+                    "SELECT foundation_actor_id FROM tia_model_usage_audit_outbox WHERE outbox_id=?",
+                    (item.outbox_id,),
+                ).fetchone()
+                if stored_actor is None or not stored_actor["foundation_actor_id"]:
+                    raise ModelUsageAuditRelayError("resolved Foundation actor could not be persisted")
+                actor_id = stored_actor["foundation_actor_id"]
+                self.connection.commit()
+            except BaseException:
+                if self.connection.in_transaction:
+                    self.connection.rollback()
+                raise
         expected = AuditEvent(
             event_id=item.outbox_id, actor_id=actor_id,
             action=f"tia.model_usage.{item.event_type}",
@@ -174,11 +202,11 @@ class SQLiteModelUsageAuditOutboxRelay:
                 if current is None or current["delivery_state"] != "DELIVERED" or current["foundation_event_id"] != item.outbox_id:
                     raise ModelUsageAuditRelayError("outbox acknowledgement compare-and-set failed")
             self.connection.commit()
+            return changed == 1
         except BaseException:
             if self.connection.in_transaction:
                 self.connection.rollback()
             raise
-        return True
 
     def relay_pending(self, *, limit: int = 100) -> int:
         delivered = 0

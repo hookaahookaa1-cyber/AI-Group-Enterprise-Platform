@@ -203,6 +203,7 @@ class ToolBrokerTests(unittest.TestCase):
         task = replace(context.task, execution_policy=policy)
         context = replace(
             context, task=task, worker_id="EMP-PRIMARY", attempt_id="attempt-123",
+            fencing_generation=1, lease_validator=SequenceLeaseValidator([True, True]),
         )
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
         adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()

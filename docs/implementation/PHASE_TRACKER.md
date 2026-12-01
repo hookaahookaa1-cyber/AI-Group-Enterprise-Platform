@@ -1974,3 +1974,13 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 - Delivery must use a separate tia.model_usage.* Foundation action/resource namespace and idempotent append-or-confirm semantics. It must not reuse provider-settlement records or include token, cost, currency, receipt-authenticity or financial-settlement claims.
 - Required adversarial tests: transaction rollback, duplicate delivery, Foundation append failure, acknowledgement failure, restart/replay, exact-scope mismatch and payload-free contract.
 - #417 remains open. SQLite is reference-only; paid targets and production activation remain disabled.
+
+
+## TIA model-usage Foundation audit outbox — PR #577 merged (2026-12-01)
+
+- PR [#577](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/577) merged at `eef7c278074395ec42172a14968d417a7dbb50c4`.
+- TIA Agent Runtime CI [46594546099](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46594546099) passed (79 focused tests); Final Enterprise Batch [46594546068](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46594546068) passed.
+- Model usage reservations now retain immutable actor-role, selected target and adapter contract identity. A payload-free audit outbox row is inserted atomically with each usage lifecycle event.
+- Dedicated `tia.model_usage.*` Foundation relay uses a trusted injected actor resolver, freezes resolved actor ID before append, confirms exact event identity/content on replay, and acknowledges only after Foundation append commit. It is separate from provider settlement.
+- Tests cover rollback, lifecycle consistency, append/ack failure, duplicate replay, actor identity stability and SQLite Foundation persistence.
+- Remaining: production workload actor resolver, durable relay scheduling/monitoring, production persistence/audit anchor, and any token budget only with a trusted deterministic meter. #417 stays open; #455/#521 production controls remain blockers. SQLite is reference-only; PAID and production activation remain disabled.

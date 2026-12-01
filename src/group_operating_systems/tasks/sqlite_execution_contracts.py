@@ -75,6 +75,7 @@ _EXECUTION_CONTRACT_SCHEMA_MIGRATIONS = (
         ),
         precondition_queries=(
             "SELECT COUNT(*)=0 FROM group_task_execution_contracts WHERE json_valid(contract_json)=0",
+            "SELECT COUNT(*)=0 FROM group_task_execution_contracts WHERE json_type(contract_json)!='object'",
             """
             SELECT COUNT(*)=0
             FROM group_task_execution_contracts

@@ -2805,3 +2805,14 @@
 - `2387f9ca6444` test(foundation): port identity migration acceptance tests
 
 <!-- activity-event:push:2387f9ca6444b990330bcbf8cb26ef0ef6b3e380 -->
+
+## 2026-12-01T22:58:57.291Z — PR #636 edited: feat(foundation): migrate external identity binding schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 73a1b636384a58db362de9bc70a27e575a8f8d94
+- Base: main
+- Merged: false
+- Merge commit: 489154ebfa2872cd51449d2d0bd209099bd5fc44
+
+<!-- activity-event:pull_request:edited:5596137377:73a1b636384a58db362de9bc70a27e575a8f8d94 -->

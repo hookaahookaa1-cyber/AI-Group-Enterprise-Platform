@@ -13,7 +13,6 @@ from group_operating_systems.knowledge import (
     KnowledgeLifecyclePolicy,
     KnowledgeNotFound,
     KnowledgeRecord,
-    KnowledgeStatus,
     SQLiteKnowledgeRepository,
 )
 

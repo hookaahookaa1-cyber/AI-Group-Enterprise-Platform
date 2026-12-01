@@ -1470,3 +1470,11 @@
 - `26145ffffccd` feat(finance): adopt versioned tax evidence schema
 
 <!-- activity-event:push:26145ffffccd691b465d1d94be906ad499355379 -->
+
+## 2026-12-01T21:39:40.926Z — Push to refs/heads/feat/sqlite-tax-evidence-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `be00bad6031e` fix(finance): strengthen tax evidence preflight assertions
+
+<!-- activity-event:push:be00bad6031ed33dbeebac52ddd83164864e1573 -->

@@ -188,6 +188,7 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
         ))
         evaluator = FoundationSeparationOfDutiesEvaluator(
             repository=self.repository, policy=policy, owner_id="OWNER",
+            evidence_integrity_verifier=lambda _evidence_id: True,
         )
         adapter = FoundationCandidateVerificationAdapter(
             repository=self.repository, separation_of_duties_verifier=evaluator,

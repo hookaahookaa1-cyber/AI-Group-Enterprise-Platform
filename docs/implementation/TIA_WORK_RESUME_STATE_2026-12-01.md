@@ -651,3 +651,16 @@ The automatic ledger has already recorded real push and PR synchronization event
 Continue Issue #521 with Group Task schema adoption. Inspect the current Group Task SQLite repository and every schema creation/upgrade path on current main. Build a complete baseline migration matching the existing table/index/constraint shape, then verify fresh install and legacy adoption without data loss. Add mismatch/drift fail-closed, checksum, interrupted-upgrade, restart, repeated-apply and independent-connection concurrency tests. Do not modify task lifecycle, CAS/version, scope or creator immutability semantics. Do not migrate another component until Group Task acceptance is complete.
 
 **Production boundary remains unchanged:** SQLite is reference-only; no production database, paid service, live credentials, external outreach, scheduler activation or production deployment is authorized.
+
+
+## Group Task migration adoption merged — PR #618 (2026-12-01)
+
+- PR [#618](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/618) merged to main at `a6bece778904cd09769b111ff1c51868c6d4b4b6` (reviewed head `f54c47e0efc16e054a201cab48ad94c66fff1795`).
+- Final Enterprise Batch [46740339035](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46740339035) passed on that exact head: **892 tests, 0 failures, 0 errors, 0 skipped**.
+- Project Activity Ledger run [46740339336](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46740339336) completed successfully. The activity ledger automatically recorded PR #618 opening, branch pushes and the completed Enterprise Batch result.
+- `SQLiteTaskRepository` now uses component migration `group_operating_systems.tasks` v1 with a checksum-bound schema assertion. Fresh installs create the table through the shared runner; matching legacy tables are adopted without rewriting task rows; mismatched baselines and later drift fail closed.
+- If construction occurs inside a caller-owned transaction, the repository performs read-only migration verification. It never commits/rolls back caller work and rejects first-time migration inside that transaction.
+- Existing task table identity/columns, serialization, exact scope filtering, immutable scope/creator and expected-version CAS behavior are preserved. This is still SQLite reference persistence, not production adoption.
+
+### Next execution step — continue #521 component-by-component
+Inspect `src/group_operating_systems/tasks/sqlite_execution_contracts.py` and its tests. Map its exact existing schema, transaction/UoW construction order and all consumers before migrating it. Then continue with the remaining task-related SQLite repositories only after each component has fresh-install, matching/mismatched legacy, drift, restart, rollback and concurrency evidence. Do not change lifecycle, scope, creator or idempotency semantics while migrating schema.

@@ -715,3 +715,15 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46746951651:1:success -->
+
+## 2026-12-01T21:17:07.198Z — Push to refs/heads/main: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5f0571153a45` feat(tasks): adopt versioned task review workflow schema
+- `b1030cad51d9` test(tasks): cover review workflow schema migration
+- `cd83518c469c` test(tasks): remove unused review migration import
+- `81798483181c` ci(tasks): include review workflow migration regression tests
+- `739f43ad0edf` feat(tasks): migrate task review workflow repository schema
+
+<!-- activity-event:push:739f43ad0edf1eaa4a2b73d08b0863d4121486f1 -->

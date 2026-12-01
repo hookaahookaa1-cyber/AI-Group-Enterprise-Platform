@@ -249,7 +249,11 @@ class SQLiteDiscoveryCandidateToolAdapter:
                 # a substitute for Foundation authentication at broker entry.
                 or task_data.get("role_id") != actor_id
                 or not isinstance(policy, dict)
-                or policy.get("primary_worker_id") != worker_id
+                or not isinstance(policy.get("allowed_alternate_worker_ids"), list)
+                or worker_id not in (
+                    policy.get("primary_worker_id"),
+                    *policy.get("allowed_alternate_worker_ids", []),
+                )
                 or policy.get("effect_class") not in {"idempotent_write", "external_non_idempotent"}
             ):
                 raise ToolLeaseFenceRejected("Destination task, worker, attempt or scope binding does not match")

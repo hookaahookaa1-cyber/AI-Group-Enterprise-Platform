@@ -198,6 +198,7 @@ class SQLiteAgentTaskStore:
         self, connection: sqlite3.Connection, *, lease_seconds: int = 60,
         max_attempts: int = 3, workforce_candidate_resolver=None,
         require_governed_candidate_resolution: bool = False,
+        allow_initial_alternate_claims: bool = False,
     ) -> None:
         if connection is None:
             raise ValueError("a SQLite connection is required")
@@ -209,8 +210,15 @@ class SQLiteAgentTaskStore:
         self.db.row_factory = sqlite3.Row
         if not isinstance(require_governed_candidate_resolution, bool):
             raise TypeError("require_governed_candidate_resolution must be boolean")
+        if not isinstance(allow_initial_alternate_claims, bool):
+            raise TypeError("allow_initial_alternate_claims must be boolean")
+        if allow_initial_alternate_claims and (
+            workforce_candidate_resolver is None or not require_governed_candidate_resolution
+        ):
+            raise ValueError("initial alternate claims require mandatory authoritative workforce resolution")
         self.workforce_candidate_resolver = workforce_candidate_resolver
         self.require_governed_candidate_resolution = require_governed_candidate_resolution
+        self.allow_initial_alternate_claims = allow_initial_alternate_claims
         if workforce_candidate_resolver is not None:
             profile_repository = getattr(workforce_candidate_resolver, "profile_repository", None)
             if profile_repository is None or getattr(profile_repository, "connection", None) is not connection:
@@ -284,10 +292,13 @@ class SQLiteAgentTaskStore:
 
     def configure_workforce_candidate_resolution(
         self, resolver, *, required: bool = True,
+        allow_initial_alternate_claims: bool = False,
     ) -> None:
         """Install the authoritative resolver before any governed task claims."""
-        if not isinstance(required, bool):
-            raise TypeError("required must be boolean")
+        if not isinstance(required, bool) or not isinstance(allow_initial_alternate_claims, bool):
+            raise TypeError("required and allow_initial_alternate_claims must be boolean")
+        if allow_initial_alternate_claims and not required:
+            raise ValueError("initial alternate claims require mandatory workforce resolution")
         if self.db.in_transaction:
             raise AgentTaskStoreError("workforce resolution cannot be configured during an active transaction")
         if resolver is None or getattr(
@@ -296,6 +307,7 @@ class SQLiteAgentTaskStore:
             raise ValueError("workforce resolver must share the exact task-store SQLite connection")
         self.workforce_candidate_resolver = resolver
         self.require_governed_candidate_resolution = required
+        self.allow_initial_alternate_claims = allow_initial_alternate_claims
 
     def _reconcile_capacity_reservations(self, *, occurred_at: datetime) -> None:
         """Release safe orphans and fail closed on any active governed task without its exact slot."""
@@ -328,9 +340,12 @@ class SQLiteAgentTaskStore:
             if task.execution_policy is None:
                 continue
             worker_id = row["selected_worker_id"]
-            if worker_id != task.execution_policy.primary_worker_id:
+            if worker_id not in (
+                task.execution_policy.primary_worker_id,
+                *task.execution_policy.allowed_alternate_worker_ids,
+            ):
                 raise AgentTaskStoreError(
-                    "active governed task worker binding is inconsistent; capacity claims are paused"
+                    "active governed task worker is outside its immutable candidate policy; capacity claims are paused"
                 )
             reservation = self.db.execute(
                 """SELECT employee_id,group_id,status
@@ -495,54 +510,98 @@ class SQLiteAgentTaskStore:
                                                occurred_at=instant, error_code="TASK_DEADLINE_EXPIRED")
                     continue
                 policy = task.execution_policy
+                alternate_selected = False
                 if policy is None:
                     if worker_id is not None:
                         continue
                 else:
-                    # Alternate-worker claims remain disabled. Resolve the primary
-                    # against Foundation and reserve its capacity in this same
-                    # BEGIN IMMEDIATE transaction before committing the task claim.
-                    if worker_id != policy.primary_worker_id:
+                    if not isinstance(worker_id, str) or not worker_id.strip():
                         continue
-                    if row["selected_worker_id"] not in (None, worker_id):
+                    selected_worker = row["selected_worker_id"]
+                    if selected_worker not in (None, worker_id):
                         continue
                     resolver = self.workforce_candidate_resolver
                     if self.require_governed_candidate_resolution and resolver is None:
                         raise AgentTaskStoreError("governed task claim requires authoritative workforce resolution")
+
+                    candidate = None
                     if resolver is not None:
                         resolution = resolver.resolve(task, policy=policy)
-                        primary = next(
+                        candidate = next(
                             (item for item in resolution.eligible_candidates
-                             if item.worker_id == policy.primary_worker_id),
+                             if item.worker_id == worker_id),
                             None,
                         )
-                        if primary is None:
+                        if worker_id == policy.primary_worker_id:
+                            if selected_worker not in (None, policy.primary_worker_id) or candidate is None:
+                                continue
+                        elif worker_id in policy.allowed_alternate_worker_ids:
+                            if candidate is None:
+                                continue
+                            if selected_worker is None:
+                                # A first alternate assignment is permitted only
+                                # before any attempt has entered execution, and
+                                # only when the primary is unavailable or full.
+                                if (
+                                    not self.allow_initial_alternate_claims
+                                    or row["attempts"] != 0
+                                    or policy.max_failovers < 1
+                                ):
+                                    continue
+                                primary_candidate = next(
+                                    (item for item in resolution.eligible_candidates
+                                     if item.worker_id == policy.primary_worker_id),
+                                    None,
+                                )
+                                primary_rejection = next(
+                                    (item.reason_code for item in resolution.rejected_candidates
+                                     if item.worker_id == policy.primary_worker_id),
+                                    None,
+                                )
+                                if primary_candidate is not None or primary_rejection not in {
+                                    "FOUNDATION_EMPLOYEE_NOT_FOUND",
+                                    "FOUNDATION_IDENTITY_NOT_ACTIVE",
+                                    "WORKER_CAPACITY_UNAVAILABLE",
+                                }:
+                                    continue
+                                alternate_selected = True
+                            elif selected_worker != worker_id:
+                                continue
+                        else:
                             continue
+
                         reserved = resolver.profile_repository.reserve_task_slot(
-                            employee_id=policy.primary_worker_id,
+                            employee_id=worker_id,
                             task_id=task.task_id,
                             scope=task.scope,
                             updated_at=instant_text,
                         )
                         if not reserved:
                             continue
-                    prior_primary_attempts = self.db.execute(
+                    elif worker_id != policy.primary_worker_id:
+                        continue
+
+                    prior_worker_attempts = self.db.execute(
                         """SELECT COUNT(DISTINCT attempt_id)
                         FROM tia_agent_task_attempt_events
                         WHERE task_id=? AND worker_id=? AND event_type='claimed'""",
-                        (task.task_id, policy.primary_worker_id),
+                        (task.task_id, worker_id),
                     ).fetchone()[0]
-                    if prior_primary_attempts >= 1 + policy.max_same_worker_retries:
+                    if prior_worker_attempts >= 1 + policy.max_same_worker_retries:
+                        error_code = (
+                            "PRIMARY_WORKER_RETRY_BUDGET_EXHAUSTED"
+                            if worker_id == policy.primary_worker_id
+                            else "ALTERNATE_WORKER_RETRY_BUDGET_EXHAUSTED"
+                        )
                         self.db.execute(
                             """UPDATE tia_agent_tasks SET state=?,last_error=?,updated_at=?
                             WHERE task_id=? AND state=?""",
-                            (StoredTaskState.DEAD_LETTER.value,
-                             "PRIMARY_WORKER_RETRY_BUDGET_EXHAUSTED", instant_text,
+                            (StoredTaskState.DEAD_LETTER.value, error_code, instant_text,
                              task.task_id, StoredTaskState.PENDING.value),
                         )
                         self._append_attempt_event(
                             task.task_id, "dead_lettered", occurred_at=instant,
-                            error_code="PRIMARY_WORKER_RETRY_BUDGET_EXHAUSTED",
+                            error_code=error_code,
                         )
                         self._release_worker_capacity(task.task_id, occurred_at=instant)
                         continue
@@ -557,6 +616,11 @@ class SQLiteAgentTaskStore:
                     (StoredTaskState.IN_PROGRESS.value, token, _timestamp(expiry),
                      worker_id, attempt_id, instant_text, task.task_id, StoredTaskState.PENDING.value),
                 )
+                if alternate_selected:
+                    self._append_attempt_event(
+                        task.task_id, "alternate_worker_selected",
+                        occurred_at=instant, attempt_id=attempt_id,
+                    )
                 self._append_attempt_event(task.task_id, "claimed", occurred_at=instant,
                                            lease_expires_at=expiry, attempt_id=attempt_id)
                 leases.append(AgentTaskLease(

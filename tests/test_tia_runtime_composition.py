@@ -211,11 +211,48 @@ class RuntimeCompositionTests(unittest.TestCase):
             )
             self.assertIs(runtime.worker.store, store)
             self.assertTrue(store.require_governed_candidate_resolution)
+            self.assertFalse(store.allow_initial_alternate_claims)
             self.assertIs(store.workforce_candidate_resolver.profile_repository, profiles)
             self.assertIs(store.workforce_candidate_resolver.foundation_repository, foundation_repository)
+
+            opted_in_store = SQLiteAgentTaskStore(db)
+            build_tia_agent_runtime(
+                opted_in_store,
+                foundation=foundation,
+                credential_provider=CredentialProvider(),
+                executor=object(),
+                tool_registry=ToolRegistry(()),
+                tool_adapters={},
+                invocation_ledger=SQLiteTIAToolInvocationLedger(db),
+                model_invocation_ledger=SQLiteModelInvocationLedger(db),
+                audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
+                agent_capability_repository=profiles,
+                allow_initial_alternate_claims=True,
+            )
+            self.assertTrue(opted_in_store.allow_initial_alternate_claims)
         finally:
             db.close()
 
+
+    def test_runtime_rejects_alternate_claim_opt_in_without_workforce_resolution(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            foundation = FoundationApplication()
+            with self.assertRaisesRegex(ValueError, "require authoritative workforce composition"):
+                build_tia_agent_runtime(
+                    SQLiteAgentTaskStore(db),
+                    foundation=foundation,
+                    credential_provider=CredentialProvider(),
+                    executor=object(),
+                    tool_registry=ToolRegistry(()),
+                    tool_adapters={},
+                    invocation_ledger=SQLiteTIAToolInvocationLedger(db),
+                    model_invocation_ledger=SQLiteModelInvocationLedger(db),
+                    audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
+                    allow_initial_alternate_claims=True,
+                )
+        finally:
+            db.close()
 
     def test_strict_workforce_composition_rejects_split_tool_invocation_ledger(self):
         db = sqlite3.connect(":memory:", isolation_level=None)

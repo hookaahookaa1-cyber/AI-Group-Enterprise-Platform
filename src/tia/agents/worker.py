@@ -35,6 +35,7 @@ class AgentTaskWorkerRun:
     dead_lettered: int
     lease_lost: int = 0
     needs_review: int = 0
+    failed_over: int = 0
 
 
 class TIAAgentTaskWorker:
@@ -62,6 +63,11 @@ class TIAAgentTaskWorker:
         if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
             raise ValueError("worker_id must be non-empty text when supplied")
         leases = self.store.claim(limit=limit, now=now or self.clock(), worker_id=worker_id)
+        failed_over = sum(
+            1 for lease in leases
+            if lease.task.execution_policy is not None
+            and lease.worker_id != lease.task.execution_policy.primary_worker_id
+        )
         succeeded = completed_other = retried = dead_lettered = lease_lost = needs_review = 0
         for lease in leases:
             try:
@@ -148,7 +154,8 @@ class TIAAgentTaskWorker:
         return AgentTaskWorkerRun(
             claimed=len(leases), succeeded=succeeded,
             completed_other=completed_other, retried=retried,
-            dead_lettered=dead_lettered, lease_lost=lease_lost, needs_review=needs_review,
+            dead_lettered=dead_lettered, lease_lost=lease_lost,
+            needs_review=needs_review, failed_over=failed_over,
         )
 
     async def _execute_with_lease(self, lease: AgentTaskLease):

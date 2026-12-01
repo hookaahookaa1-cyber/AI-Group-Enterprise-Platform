@@ -1,0 +1,219 @@
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import sqlite3
+import tempfile
+from threading import Barrier
+import unittest
+
+from ai_group_platform.schema_migrations import (
+    SchemaMigration,
+    SchemaMigrationChecksumMismatch,
+    SchemaMigrationExecutionError,
+    SchemaMigrationHistoryAhead,
+    SchemaMigrationPlanInvalid,
+    SchemaMigrationRunnerPort,
+    SchemaMigrationTransactionError,
+    SQLiteSchemaMigrationRunner,
+)
+
+
+NOW = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
+
+
+def migration_one():
+    return SchemaMigration(
+        version=1,
+        name="create_records",
+        statements=(
+            "CREATE TABLE records(value TEXT NOT NULL)",
+            "INSERT INTO records(value) VALUES ('one')",
+        ),
+    )
+
+
+def migration_two():
+    return SchemaMigration(
+        version=2,
+        name="add_status",
+        statements=(
+            "ALTER TABLE records ADD COLUMN status TEXT NOT NULL DEFAULT 'active'",
+            "UPDATE records SET status='active'",
+        ),
+    )
+
+
+class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.runner = SQLiteSchemaMigrationRunner(self.db)
+
+    def tearDown(self):
+        self.db.close()
+
+    def test_runner_implements_provider_neutral_port(self):
+        self.assertIsInstance(self.runner, SchemaMigrationRunnerPort)
+
+    def test_migrations_apply_in_order_and_repeat_without_reapplying(self):
+        first = self.runner.apply("foundation", (migration_one(), migration_two()), now=NOW)
+        second = self.runner.apply("foundation", (migration_one(), migration_two()), now=NOW)
+
+        self.assertEqual(first.applied_versions, (1, 2))
+        self.assertEqual(first.current_version, 2)
+        self.assertEqual(second.applied_versions, ())
+        self.assertEqual(second.current_version, 2)
+        self.assertEqual(
+            self.db.execute("SELECT value,status FROM records").fetchall(),
+            [("one", "active")],
+        )
+        history = self.db.execute(
+            "SELECT component,version,name,checksum,applied_at "
+            "FROM ai_group_schema_migrations ORDER BY version"
+        ).fetchall()
+        self.assertEqual([row[1] for row in history], [1, 2])
+        self.assertEqual([row[0] for row in history], ["foundation", "foundation"])
+        self.assertTrue(all(len(row[3]) == 64 for row in history))
+        self.assertTrue(all(row[4] == "2026-12-01T12:00:00.000000Z" for row in history))
+
+    def test_migration_history_is_isolated_by_component(self):
+        first = self.runner.apply("foundation", (migration_one(),), now=NOW)
+        other = self.runner.apply(
+            "workforce",
+            (SchemaMigration(1, "create_workforce", ("CREATE TABLE workforce(id TEXT)",)),),
+            now=NOW,
+        )
+        self.assertEqual(first.current_version, 1)
+        self.assertEqual(other.current_version, 1)
+        self.assertEqual(
+            self.db.execute(
+                "SELECT component,version FROM ai_group_schema_migrations ORDER BY component"
+            ).fetchall(),
+            [("foundation", 1), ("workforce", 1)],
+        )
+
+    def test_changed_applied_migration_fails_on_checksum_mismatch(self):
+        self.runner.apply("foundation", (migration_one(),), now=NOW)
+        changed = SchemaMigration(
+            version=1,
+            name="create_records",
+            statements=("CREATE TABLE records(value INTEGER NOT NULL)",),
+        )
+        with self.assertRaises(SchemaMigrationChecksumMismatch):
+            self.runner.apply("foundation", (changed,), now=NOW)
+
+    def test_database_history_ahead_of_code_plan_fails_closed(self):
+        self.runner.apply("foundation", (migration_one(), migration_two()), now=NOW)
+        with self.assertRaises(SchemaMigrationHistoryAhead):
+            self.runner.apply("foundation", (migration_one(),), now=NOW)
+
+    def test_non_contiguous_or_duplicate_migration_plan_is_rejected_before_transaction(self):
+        gap = (
+            migration_one(),
+            SchemaMigration(3, "third", ("CREATE TABLE third(id INTEGER)",)),
+        )
+        with self.assertRaises(SchemaMigrationPlanInvalid):
+            self.runner.apply("foundation", gap, now=NOW)
+        duplicate_names = (
+            migration_one(),
+            SchemaMigration(2, "create_records", ("ALTER TABLE records ADD COLUMN note TEXT",)),
+        )
+        with self.assertRaises(SchemaMigrationPlanInvalid):
+            self.runner.apply("foundation", duplicate_names, now=NOW)
+        self.assertFalse(self.db.in_transaction)
+
+    def test_failed_migration_rolls_back_ddl_data_and_history(self):
+        broken = SchemaMigration(
+            version=1,
+            name="broken_migration",
+            statements=(
+                "CREATE TABLE rolled_back(value TEXT)",
+                "INSERT INTO missing_table(value) VALUES ('must rollback')",
+            ),
+        )
+        with self.assertRaises(SchemaMigrationExecutionError):
+            self.runner.apply("foundation", (broken,), now=NOW)
+        self.assertFalse(self.db.in_transaction)
+        self.assertIsNone(self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='rolled_back'"
+        ).fetchone())
+        self.assertIsNone(self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='ai_group_schema_migrations'"
+        ).fetchone())
+
+    def test_runner_never_commits_or_rolls_back_a_caller_owned_transaction(self):
+        self.db.execute("CREATE TABLE caller_records(value TEXT)")
+        self.db.execute("BEGIN")
+        self.db.execute("INSERT INTO caller_records(value) VALUES ('caller-owned')")
+        with self.assertRaises(SchemaMigrationTransactionError):
+            self.runner.apply("foundation", (migration_one(),), now=NOW)
+        self.assertTrue(self.db.in_transaction)
+        self.db.rollback()
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM caller_records").fetchone()[0],
+            0,
+        )
+
+    def test_migration_cannot_escape_runner_transaction_or_attach_another_database(self):
+        for statement in (
+            "COMMIT",
+            "; COMMIT",
+            "/* transaction control */ ROLLBACK",
+            "PRAGMA journal_mode=WAL",
+            "-- comment before control\nATTACH DATABASE 'other.db' AS other",
+            "VACUUM",
+        ):
+            with self.subTest(statement=statement):
+                with self.assertRaisesRegex(ValueError, "cannot control transactions"):
+                    SchemaMigration(1, "unsafe", (statement,))
+
+    def test_timezone_naive_timestamp_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "timezone-aware"):
+            self.runner.apply(
+                "foundation", (migration_one(),), now=datetime(2026, 12, 1, 12, 0),
+            )
+        self.assertFalse(self.db.in_transaction)
+
+    def test_two_connections_apply_the_same_migration_exactly_once(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = directory + "/migrations.sqlite"
+            initializer = sqlite3.connect(path)
+            initializer.close()
+            barrier = Barrier(2)
+
+            def apply_from_independent_connection():
+                connection = sqlite3.connect(path, timeout=10)
+                try:
+                    connection.execute("PRAGMA busy_timeout=10000")
+                    runner = SQLiteSchemaMigrationRunner(connection)
+                    barrier.wait(timeout=5)
+                    return runner.apply("foundation", (migration_one(),), now=NOW)
+                finally:
+                    connection.close()
+
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                first = executor.submit(apply_from_independent_connection)
+                second = executor.submit(apply_from_independent_connection)
+                results = (first.result(timeout=15), second.result(timeout=15))
+
+            self.assertEqual(
+                sorted(len(result.applied_versions) for result in results),
+                [0, 1],
+            )
+            reopened = sqlite3.connect(path)
+            try:
+                self.assertEqual(
+                    reopened.execute("SELECT COUNT(*) FROM records").fetchone()[0],
+                    1,
+                )
+                self.assertEqual(
+                    reopened.execute(
+                        "SELECT COUNT(*) FROM ai_group_schema_migrations "
+                        "WHERE component='foundation' AND version=1"
+                    ).fetchone()[0],
+                    1,
+                )
+            finally:
+                reopened.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

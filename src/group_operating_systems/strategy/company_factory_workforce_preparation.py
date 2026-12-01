@@ -234,6 +234,7 @@ class FoundationD09WorkforcePlanningAuthorizer:
     """Require the active Group-scoped D09 HR assignment; this grants no Company access."""
 
     HR_DEPARTMENT_ID = "DEP-005"
+    WORKFORCE_PREPARATION_PERMISSION = "company.factory.workforce.prepare"
 
     def __init__(self, foundation_repository) -> None:
         self.repository = foundation_repository
@@ -246,6 +247,9 @@ class FoundationD09WorkforcePlanningAuthorizer:
             raise CompanyFactoryWorkforcePreparationError("D09 planner must be a registered Foundation employee")
         if employee_id in owner_employee_ids:
             raise CompanyFactoryWorkforcePreparationError("Owner-linked workforce identities cannot prepare staffing plans")
+        permission = self.repository.permission_catalog.get(self.WORKFORCE_PREPARATION_PERMISSION)
+        if permission is None or getattr(permission.status, "value", permission.status) != "active":
+            raise CompanyFactoryWorkforcePreparationError("The Owner-approved D09 workforce-preparation permission is not active")
         for assignment in self.repository.assignments.values():
             role = self.repository.roles.get(assignment.role_id)
             if (
@@ -254,8 +258,19 @@ class FoundationD09WorkforcePlanningAuthorizer:
                 and assignment.scope == Scope(group_id)
                 and role is not None and role.department_id == self.HR_DEPARTMENT_ID
             ):
-                return
-        raise CompanyFactoryWorkforcePreparationError("Active Group-scoped D09 HR workforce-planning assignment is required")
+                authorized_mapping = any(
+                    mapping.active
+                    and mapping.role_id == assignment.role_id
+                    and mapping.permission == self.WORKFORCE_PREPARATION_PERMISSION
+                    and mapping.scope == Scope(group_id)
+                    and mapping.approved_by == "OWNER"
+                    for mapping in self.repository.role_permissions.values()
+                )
+                if authorized_mapping:
+                    return
+        raise CompanyFactoryWorkforcePreparationError(
+            "An active Group-scoped D09 HR assignment and Owner-approved role permission mapping are required"
+        )
 
 
 class SQLiteCompanyWorkforcePreparationRepository:

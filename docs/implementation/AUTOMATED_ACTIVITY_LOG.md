@@ -1312,3 +1312,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-learning-records-schema-migration:af954dea588826d570a2e662bfb815ee3441e5d4 -->
+
+## 2026-12-01T21:32:18.777Z — Push to refs/heads/feat/sqlite-learning-records-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3f2052ed1add` feat(learning): adopt versioned learning records schema
+
+<!-- activity-event:push:3f2052ed1add6a2f2321a5d417537f7a4643891c -->

@@ -145,3 +145,6 @@ PR #583 ports the provider-neutral governed recovery policy contracts and pure c
 
 
 PR #585 establishes the platform-wide provider-neutral repository unit-of-work contract (`RepositoryUnitOfWorkPort` / `UnitOfWorkFactoryPort`) with a SQLite reference adapter and backward-compatible Consumer aliases. The 842-test Enterprise Batch passed. This is a transaction-boundary foundation only; production persistence, repository-wide concurrency/idempotency and migration governance remain under #521/#455.
+
+
+PR #586 hardens TIA task execution against duplicate external effects: expired leases and ambiguous worker exceptions/timeouts move to `NEEDS_REVIEW`, never automatic retry. Both TIA Agent Runtime and Enterprise Batch CI passed. This does not yet activate automatic reconciliation or failover. See [the TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

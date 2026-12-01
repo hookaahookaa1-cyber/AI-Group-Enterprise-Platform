@@ -244,6 +244,19 @@ class EvidenceRegistryService:
             self._scope_key(resource_type, resource_id), prefix="evidence/", limit=limit,
         )
 
+    def check_integrity(self, evidence_id: str) -> bool:
+        """Read-only byte-integrity check; does not update metadata or append audit."""
+        record = self.get(evidence_id)
+        scope_key = self._scope_key(record.resource_type, record.resource_id)
+        try:
+            content = self.content_store.get_scoped(scope_key, record.storage_key)
+        except (RecordNotFoundError, InvalidRecordError):
+            return False
+        return (
+            len(content) == record.size_bytes
+            and sha256(content).hexdigest() == record.sha256
+        )
+
     def verify_integrity(self, evidence_id: str, *, actor_id: str = "SYSTEM") -> EvidenceRecord:
         record = self.get(evidence_id)
         scope_key = self._scope_key(record.resource_type, record.resource_id)

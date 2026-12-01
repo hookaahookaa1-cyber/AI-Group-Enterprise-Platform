@@ -19,6 +19,9 @@ from group_operating_systems.hr.repository import SQLiteHumanTalentProfileReposi
 from group_operating_systems.workforce.competency_taxonomy_repository import (
     SQLiteCompetencyTaxonomyRepository,
 )
+from group_operating_systems.workforce.foundation_candidate_verification import (
+    FoundationCandidateVerificationAdapter,
+)
 from group_operating_systems.workforce.fit_assessment import (
     CandidateKind, SQLiteWorkforceFitAssessmentRepository,
     WorkforceFitAssessment, WorkforceFitAssessmentError,
@@ -74,6 +77,25 @@ class CompanyFactoryWorkforceFitAssessmentService:
             raise ValueError("Foundation candidate verifier must use the exact Foundation repository")
         if authorizer.repository is not foundation_application.repository:
             raise ValueError("D09 assessment authorizer must use the exact Foundation repository")
+        if isinstance(candidate_verifier, FoundationCandidateVerificationAdapter):
+            live_integrity_verifier = getattr(
+                foundation_application, "evidence_integrity_verifier", None,
+            )
+            if not callable(live_integrity_verifier):
+                raise ValueError(
+                    "Production Foundation candidate verification requires a configured read-only evidence store"
+                )
+            if candidate_verifier.evidence_integrity_verifier is not live_integrity_verifier:
+                raise ValueError(
+                    "Candidate verification must use the FoundationApplication read-only evidence verifier"
+                )
+            if getattr(
+                candidate_verifier.separation_of_duties_verifier,
+                "evidence_integrity_verifier", None,
+            ) is not live_integrity_verifier:
+                raise ValueError(
+                    "SoD evaluation must use the same FoundationApplication read-only evidence verifier"
+                )
         self.foundation = foundation_application
         self.preparations = preparation_repository
         self.human_profiles = human_profile_repository

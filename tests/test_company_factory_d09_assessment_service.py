@@ -5,6 +5,10 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from group_foundation.models import Scope
+from group_operating_systems.workforce.foundation_candidate_verification import (
+    FoundationCandidateVerificationAdapter,
+)
+from group_foundation.workforce_separation_of_duties import SeparationOfDutiesResult
 from group_operating_systems.workforce.company_factory_fit_service import (
     CompanyFactoryWorkforceFitAssessmentService,
 )
@@ -65,6 +69,17 @@ class ProfileRepository:
         return self.profile
 
 
+class FakeSeparationOfDutiesVerifier:
+    def __init__(self, integrity_verifier):
+        self.evidence_integrity_verifier = integrity_verifier
+
+    def verify(self, **kwargs):
+        return SeparationOfDutiesResult(
+            clear=True, evidence_ref="evidence://employee/sod",
+            policy_ref="foundation-sod-policy://SOD@1",
+        )
+
+
 class CandidateVerifier:
     def __init__(self, repository):
         self.repository = repository
@@ -109,9 +124,15 @@ class CompanyFactoryWorkforceFitServiceTests(unittest.TestCase):
     def setUp(self):
         self.connection = sqlite3.connect(":memory:")
         self.repository = FoundationRepository(self.connection)
+        for name in (
+            "employees", "identities", "assignments", "roles", "groups",
+            "companies", "businesses", "evidence_records",
+        ):
+            setattr(self.repository, name, {})
         self.foundation = SimpleNamespace(
             repository=self.repository,
             access=SimpleNamespace(_owner_employee_ids=lambda: frozenset({"EMP-OWNER"})),
+            evidence_integrity_verifier=None,
         )
         self.role = SimpleNamespace(role_title="Market Analyst")
         self.preparation = SimpleNamespace(
@@ -161,6 +182,59 @@ class CompanyFactoryWorkforceFitServiceTests(unittest.TestCase):
         )
         args.update(overrides)
         return args
+
+    def _service_with_foundation_adapter(self, *, foundation_integrity, candidate_integrity, sod_integrity):
+        self.foundation.evidence_integrity_verifier = foundation_integrity
+        adapter = FoundationCandidateVerificationAdapter(
+            repository=self.repository,
+            separation_of_duties_verifier=FakeSeparationOfDutiesVerifier(sod_integrity),
+            evidence_integrity_verifier=candidate_integrity,
+        )
+        return CompanyFactoryWorkforceFitAssessmentService(
+            foundation_application=self.foundation,
+            preparation_repository=self.preparations,
+            human_profile_repository=self.human_profiles,
+            agent_profile_repository=self.agent_profiles,
+            taxonomy_repository=self.taxonomies,
+            candidate_verifier=adapter,
+            freshness_verifier=self.freshness,
+            workload_reader=self.workload,
+            assessment_repository=self.assessments,
+            authorizer=self.authorizer,
+        )
+
+    def test_real_foundation_adapter_requires_configured_read_only_integrity_verifier(self):
+        with self.assertRaisesRegex(ValueError, "read-only evidence store"):
+            self._service_with_foundation_adapter(
+                foundation_integrity=None,
+                candidate_integrity=lambda _id: True,
+                sod_integrity=lambda _id: True,
+            )
+
+    def test_real_foundation_adapter_requires_same_integrity_verifier_for_candidate_and_sod(self):
+        shared = lambda _id: True
+        other = lambda _id: True
+        with self.assertRaisesRegex(ValueError, "FoundationApplication read-only evidence verifier"):
+            self._service_with_foundation_adapter(
+                foundation_integrity=shared,
+                candidate_integrity=other,
+                sod_integrity=shared,
+            )
+        with self.assertRaisesRegex(ValueError, "same FoundationApplication"):
+            self._service_with_foundation_adapter(
+                foundation_integrity=shared,
+                candidate_integrity=shared,
+                sod_integrity=other,
+            )
+
+    def test_real_foundation_adapter_accepts_one_shared_read_only_integrity_verifier(self):
+        shared = lambda _id: True
+        service = self._service_with_foundation_adapter(
+            foundation_integrity=shared,
+            candidate_integrity=shared,
+            sod_integrity=shared,
+        )
+        self.assertIsInstance(service, CompanyFactoryWorkforceFitAssessmentService)
 
     def test_assessment_composes_all_gates_and_persists_snapshot_and_audit(self):
         with patch(

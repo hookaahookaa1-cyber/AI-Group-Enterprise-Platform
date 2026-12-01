@@ -406,7 +406,6 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
             selected_role=selected_role,
             kind=CandidateKind.AI_AGENT,
             profile=agent_profile(),
-            active_agent_task_count=0,
         )
         self.assertEqual(result.agent_tool_gaps, ("research.search@2.0.0",))
         self.assertEqual(result.status, FitStatus.NOT_FIT)
@@ -420,7 +419,6 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
             selected_role=selected_role,
             kind=CandidateKind.AI_AGENT,
             profile=agent_profile(),
-            active_agent_task_count=0,
         )
         self.assertEqual(result.status, FitStatus.NOT_FIT)
         self.assertEqual(result.qualification_gaps, ("cert:market-analysis@1.0.0",))
@@ -429,7 +427,7 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
     def test_missing_company_role_assignment_is_explicitly_ineligible(self):
         result = self.evaluate(assigned=False)
         self.assertEqual(result.status, FitStatus.ASSIGNMENT_INELIGIBLE)
-        self.assertIn("company_role_assignment_missing", result.reason_codes)
+        self.assertIn("company_role_assignment_missing_or_wrong_role", result.reason_codes)
 
     def test_assignment_for_a_different_company_role_is_ineligible(self):
         result = assess_workforce_candidate(
@@ -483,7 +481,7 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
             )
 
     def test_agent_profile_principal_must_match_foundation_identity(self):
-        with self.assertRaisesRegex(RuntimeError, "principal binding differ"):
+        with self.assertRaisesRegex(RuntimeError, "principal and AI-agent profile binding differ"):
             assess_workforce_candidate(
                 assessment_id="FIT-PRINCIPAL",
                 preparation=preparation(role()),

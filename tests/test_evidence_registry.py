@@ -291,5 +291,49 @@ class EvidenceRegistryTests(unittest.TestCase):
         self.assertEqual(b"external secret", external_file.read_bytes())
 
 
+    def test_foundation_application_exposes_read_only_integrity_verifier_only_with_store(self):
+        self.assertIsNone(self.app.evidence_integrity_verifier)
+        app = FoundationApplication(
+            self.repository, evidence_content_store=self.store,
+        )
+        record = app.evidence.register(
+            evidence_id="EV-APP-VERIFIER", resource_type="business", resource_id="B-1",
+            filename="application.pdf", declared_media_type="application/pdf",
+            content=b"application verifier", uploaded_by="EMP-1",
+        )
+        self.assertTrue(callable(app.evidence_integrity_verifier))
+        before = self.repository.evidence_records[record.evidence_id]
+        audit_before = tuple(self.repository.audit_events)
+        self.assertTrue(app.evidence_integrity_verifier(record.evidence_id))
+        self.assertEqual(self.repository.evidence_records[record.evidence_id], before)
+        self.assertEqual(tuple(self.repository.audit_events), audit_before)
+
+    def test_read_only_integrity_check_does_not_mutate_evidence_or_audit(self):
+        record = self.service.register(
+            evidence_id="EV-READONLY", resource_type="business", resource_id="B-1",
+            filename="read-only.pdf", declared_media_type="application/pdf",
+            content=b"read only evidence", uploaded_by="EMP-1",
+        )
+        before_record = self.repository.evidence_records["EV-READONLY"]
+        before_audit = tuple(self.repository.audit_events)
+        self.assertTrue(self.service.check_integrity("EV-READONLY"))
+        self.assertEqual(self.repository.evidence_records["EV-READONLY"], before_record)
+        self.assertEqual(tuple(self.repository.audit_events), before_audit)
+
+    def test_read_only_integrity_check_detects_tampering_without_mutation(self):
+        record = self.service.register(
+            evidence_id="EV-READONLY-TAMPER", resource_type="business", resource_id="B-1",
+            filename="tamper.pdf", declared_media_type="application/pdf",
+            content=b"original bytes", uploaded_by="EMP-1",
+        )
+        stored, created_at = self.store._objects[("business:B-1", record.storage_key)]
+        self.store._objects[("business:B-1", record.storage_key)] = (b"tampered bytes", created_at)
+        before_record = self.repository.evidence_records["EV-READONLY-TAMPER"]
+        before_audit = tuple(self.repository.audit_events)
+        self.assertFalse(self.service.check_integrity("EV-READONLY-TAMPER"))
+        self.assertEqual(self.repository.evidence_records["EV-READONLY-TAMPER"], before_record)
+        self.assertEqual(tuple(self.repository.audit_events), before_audit)
+
+
 if __name__ == "__main__":
     unittest.main()

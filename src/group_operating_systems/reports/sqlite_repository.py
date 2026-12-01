@@ -54,11 +54,11 @@ _REPORT_SCHEMA_MIGRATIONS = (
                 WHEN json_valid(record_json)=0 THEN 1
                 WHEN json_type(record_json)!='object' THEN 1
                 WHEN json_type(record_json, '$.scope')!='object' THEN 1
-                WHEN json_type(record_json, '$.findings')!='array' THEN 1
-                WHEN json_type(record_json, '$.recommendations')!='array' THEN 1
-                WHEN json_type(record_json, '$.source_refs')!='array' THEN 1
-                WHEN json_type(record_json, '$.quality_notes')!='array' THEN 1
-                WHEN json_type(record_json, '$.history')!='array' THEN 1
+                WHEN json_type(record_json, '$.findings') IS NOT NULL AND json_type(record_json, '$.findings')!='array' THEN 1
+                WHEN json_type(record_json, '$.recommendations') IS NOT NULL AND json_type(record_json, '$.recommendations')!='array' THEN 1
+                WHEN json_type(record_json, '$.source_refs') IS NOT NULL AND json_type(record_json, '$.source_refs')!='array' THEN 1
+                WHEN json_type(record_json, '$.quality_notes') IS NOT NULL AND json_type(record_json, '$.quality_notes')!='array' THEN 1
+                WHEN json_type(record_json, '$.history') IS NOT NULL AND json_type(record_json, '$.history')!='array' THEN 1
                 WHEN json_extract(record_json, '$.report_id') IS NOT report_id THEN 1
                 WHEN json_extract(record_json, '$.scope.group_id') IS NOT group_id THEN 1
                 WHEN json_extract(record_json, '$.scope.company_id') IS NOT company_id THEN 1

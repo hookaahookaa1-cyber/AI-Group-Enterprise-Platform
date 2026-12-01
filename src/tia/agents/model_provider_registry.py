@@ -231,6 +231,8 @@ class _TargetBoundAdapter:
             task_id=identity["task_id"], correlation_id=identity["correlation_id"],
             idempotency_key=self._attempt_id, reservation_id=self._attempt_id,
             occurred_at=datetime.now(timezone.utc),
+            actor_role_id=identity["actor_role_id"], target_id=identity["target_id"],
+            contract_version=identity["contract_version"],
         )
         self._model_usage_reserved = True
 

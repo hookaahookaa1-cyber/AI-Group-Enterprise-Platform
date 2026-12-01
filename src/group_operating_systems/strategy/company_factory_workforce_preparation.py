@@ -331,6 +331,9 @@ class SQLiteCompanyWorkforcePreparationRepository:
         for item in data["roles"]:
             for field in tuple_fields:
                 item[field] = tuple(item[field])
+            item["required_competency_levels"] = tuple(
+                (entry[0], entry[1]) for entry in item["required_competency_levels"]
+            )
             roles.append(CompanyWorkforceRolePreparation(**item))
         data["roles"] = tuple(roles)
         return CompanyWorkforceProvisioningPreparation(**data)

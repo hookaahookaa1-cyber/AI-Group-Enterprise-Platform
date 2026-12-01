@@ -11,8 +11,10 @@ from ai_group_platform.schema_migrations import (
     SchemaMigrationExecutionError,
     SchemaMigrationHistoryAhead,
     SchemaMigrationPlanInvalid,
+    SchemaMigrationNotApplied,
     SchemaMigrationRunnerPort,
     SchemaMigrationTransactionError,
+    SchemaMigrationVerificationError,
     SQLiteSchemaMigrationRunner,
 )
 
@@ -152,6 +154,121 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
             0,
         )
 
+    def test_matching_legacy_schema_can_be_adopted_without_losing_existing_data(self):
+        self.db.execute(
+            "CREATE TABLE legacy_records(id TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)"
+        )
+        self.db.execute("INSERT INTO legacy_records(id,value) VALUES ('legacy-1','preserve')")
+        self.db.commit()
+        baseline = SchemaMigration(
+            1,
+            "baseline_legacy_records",
+            ("CREATE TABLE IF NOT EXISTS legacy_records(id TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)",),
+            verification_queries=(
+                """
+                SELECT COUNT(*)=2
+                   AND SUM(name='id' AND type='TEXT' AND "notnull"=1 AND pk=1)=1
+                   AND SUM(name='value' AND type='TEXT' AND "notnull"=1)=1
+                FROM pragma_table_info('legacy_records')
+                """,
+            ),
+        )
+        result = self.runner.apply("legacy_component", (baseline,), now=NOW)
+        self.assertEqual(result.applied_versions, (1,))
+        self.assertEqual(
+            self.db.execute("SELECT id,value FROM legacy_records").fetchall(),
+            [("legacy-1", "preserve")],
+        )
+        self.assertEqual(
+            self.db.execute(
+                "SELECT version FROM ai_group_schema_migrations WHERE component='legacy_component'"
+            ).fetchone()[0],
+            1,
+        )
+
+    def test_mismatched_legacy_schema_is_not_adopted_or_rewritten(self):
+        self.db.execute("CREATE TABLE legacy_records(id TEXT PRIMARY KEY NOT NULL, old_value TEXT)")
+        self.db.execute("INSERT INTO legacy_records(id,old_value) VALUES ('legacy-1','preserve')")
+        self.db.commit()
+        baseline = SchemaMigration(
+            1,
+            "baseline_legacy_records",
+            ("CREATE TABLE IF NOT EXISTS legacy_records(id TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)",),
+            verification_queries=(
+                "SELECT COUNT(*)=2 FROM pragma_table_info('legacy_records') "
+                "WHERE name IN ('id','value')",
+            ),
+        )
+        with self.assertRaises(SchemaMigrationVerificationError):
+            self.runner.apply("legacy_component", (baseline,), now=NOW)
+        self.assertEqual(
+            self.db.execute("SELECT id,old_value FROM legacy_records").fetchall(),
+            [("legacy-1", "preserve")],
+        )
+        self.assertIsNone(self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='ai_group_schema_migrations'"
+        ).fetchone())
+
+    def test_failed_post_migration_verification_rolls_back_new_schema_and_history(self):
+        invalid = SchemaMigration(
+            1,
+            "create_but_fail_verification",
+            ("CREATE TABLE verification_rollback(id TEXT)",),
+            verification_queries=("SELECT 0",),
+        )
+        with self.assertRaises(SchemaMigrationVerificationError):
+            self.runner.apply("verification_component", (invalid,), now=NOW)
+        self.assertIsNone(self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='verification_rollback'"
+        ).fetchone())
+        self.assertIsNone(self.db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name='ai_group_schema_migrations'"
+        ).fetchone())
+
+    def test_applied_migration_verification_detects_later_schema_drift(self):
+        baseline = SchemaMigration(
+            1,
+            "baseline_drift_check",
+            ("CREATE TABLE IF NOT EXISTS drift_records(id TEXT NOT NULL)",),
+            verification_queries=(
+                "SELECT COUNT(*)=1 FROM pragma_table_info('drift_records') "
+                'WHERE name=\'id\' AND type=\'TEXT\' AND "notnull"=1',
+            ),
+        )
+        self.runner.apply("drift_component", (baseline,), now=NOW)
+        self.db.execute("DROP TABLE drift_records")
+        self.db.execute("CREATE TABLE drift_records(wrong_column INTEGER)")
+        self.db.commit()
+        with self.assertRaises(SchemaMigrationVerificationError):
+            self.runner.apply("drift_component", (baseline,), now=NOW)
+        self.assertEqual(
+            self.db.execute("SELECT name FROM pragma_table_info('drift_records')").fetchall(),
+            [("wrong_column",)],
+        )
+
+    def test_verification_queries_must_be_read_only_selects(self):
+        with self.assertRaisesRegex(ValueError, "read-only SELECT"):
+            SchemaMigration(
+                1, "unsafe_verifier",
+                ("CREATE TABLE safe_table(id TEXT)",),
+                verification_queries=("DELETE FROM safe_table",),
+            )
+
+    def test_verification_query_is_part_of_immutable_migration_checksum(self):
+        first = SchemaMigration(
+            1, "baseline",
+            ("CREATE TABLE baseline_records(id TEXT)",),
+            verification_queries=("SELECT COUNT(*)=1 FROM pragma_table_info('baseline_records')",),
+        )
+        self.runner.apply("baseline_component", (first,), now=NOW)
+        changed = SchemaMigration(
+            1, "baseline",
+            ("CREATE TABLE baseline_records(id TEXT)",),
+            verification_queries=("SELECT COUNT(*)=2 FROM pragma_table_info('baseline_records')",),
+        )
+        with self.assertRaises(SchemaMigrationChecksumMismatch):
+            self.runner.apply("baseline_component", (changed,), now=NOW)
+
     def test_migration_cannot_escape_runner_transaction_or_attach_another_database(self):
         for statement in (
             "COMMIT",
@@ -164,6 +281,27 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
             with self.subTest(statement=statement):
                 with self.assertRaisesRegex(ValueError, "cannot control transactions"):
                     SchemaMigration(1, "unsafe", (statement,))
+
+    def test_read_only_verify_rejects_missing_or_pending_migration_history(self):
+        with self.assertRaises(SchemaMigrationNotApplied):
+            self.runner.verify("foundation", (migration_one(),))
+        self.runner.apply("foundation", (migration_one(),), now=NOW)
+        with self.assertRaises(SchemaMigrationNotApplied):
+            self.runner.verify("foundation", (migration_one(), migration_two()))
+
+    def test_read_only_verify_preserves_caller_owned_transaction(self):
+        self.runner.apply("foundation", (migration_one(),), now=NOW)
+        self.db.execute("BEGIN")
+        self.db.execute("INSERT INTO records(value) VALUES ('caller-owned')")
+        result = self.runner.verify("foundation", (migration_one(),))
+        self.assertEqual(result.current_version, 1)
+        self.assertEqual(result.applied_versions, ())
+        self.assertTrue(self.db.in_transaction)
+        self.db.rollback()
+        self.assertEqual(
+            self.db.execute("SELECT value FROM records").fetchall(),
+            [("one",)],
+        )
 
     def test_timezone_naive_timestamp_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "timezone-aware"):

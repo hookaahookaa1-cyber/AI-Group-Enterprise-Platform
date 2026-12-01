@@ -381,6 +381,17 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             raise DuplicateRecordError(f"Record already exists: {record_id}") from error
         raise error
 
+    def refresh_read_model(self) -> None:
+        """Refresh cached Foundation records from the current SQLite transaction.
+
+        Callers that need a current workforce decision must first acquire their
+        transaction/lock on this same connection. This method is read-only and
+        deliberately never commits or starts a transaction.
+        """
+        if not self._connection.in_transaction:
+            raise RuntimeError("Foundation read-model refresh requires an active caller-owned transaction")
+        self._load_records()
+
     def _load_records(self) -> None:
         for name in (
             "groups", "companies", "businesses", "legal_entities", "departments",

@@ -1524,3 +1524,14 @@
 - `cf94baa55ae6` fix(finance): validate tax status from persisted JSON
 
 <!-- activity-event:push:cf94baa55ae6ad94d67152bc158303d9348b9223 -->
+
+## 2026-12-01T21:41:10.608Z — PR #627 synchronize: feat(finance): migrate tax rule evidence repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cf94baa55ae6ad94d67152bc158303d9348b9223
+- Base: main
+- Merged: false
+- Merge commit: 0733e1f0b55c2b4778555400f6aa104f7642b410
+
+<!-- activity-event:pull_request:synchronize:5595050231:cf94baa55ae6ad94d67152bc158303d9348b9223 -->

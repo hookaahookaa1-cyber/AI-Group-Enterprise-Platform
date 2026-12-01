@@ -3706,3 +3706,11 @@
 - `d1a421b37292` feat(foundation): initialize assignment integrity before repository schema
 
 <!-- activity-event:push:d1a421b3729235c310f8f3ec7708ed6d20c996f8 -->
+
+## 2026-12-01T23:32:06.952Z — Push to refs/heads/feat/foundation-assignment-integrity-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b40148358753` test(foundation): cover assignment integrity migration and triggers
+
+<!-- activity-event:push:b40148358753081453dba94d65dcc57721b51534 -->

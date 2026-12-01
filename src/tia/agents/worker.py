@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from .execution import (
     AgentCapabilityAuthorizer,
     AgentExecutionDenied,
+    AgentExecutionDeferred,
     AgentWorkerIdentityDenied,
     AgentExecutionService,
     AgentExecutor,
@@ -65,6 +66,20 @@ class TIAAgentTaskWorker:
         for lease in leases:
             try:
                 result = await self._execute_with_lease(lease)
+            except AgentExecutionDeferred:
+                try:
+                    state = self.store.retry(
+                        lease.task.task_id, lease.claim_token,
+                        error_code="EXECUTION_DEPENDENCY_NOT_READY", now=self.clock(),
+                        delay_seconds=retry_delay_seconds,
+                        fencing_generation=lease.fencing_generation,
+                    )
+                    if state == StoredTaskState.PENDING:
+                        retried += 1
+                    else:
+                        dead_lettered += 1
+                except AgentTaskLeaseError:
+                    lease_lost += 1
             except AgentWorkerIdentityDenied:
                 try:
                     state = self.store.retry(

@@ -208,3 +208,6 @@ PR #591 adds append-only TIA task-attempt history for claims, renewals, retries,
 
 
 **TIA Discovery Candidate cross-connection race — PR #602 merged:** a file-backed two-connection concurrency test now proves the existing Business/request/name/country natural key allows only one candidate row to persist when two independent writers race. Focused Discovery/Website tests passed 39; Enterprise Batch passed. This is SQLite reference evidence, not a production distributed guarantee. Next: verify explicit-only runtime adapter injection. See the [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+
+**TIA Discovery Candidate runtime opt-in — PR #603 merged:** composition tests now prove the candidate adapter is not auto-enabled by registering its ToolSpec and is available only when explicitly injected. TIA Agent Runtime passed 156 tests; Enterprise Batch passed. No runtime activation or external side effect. Next: harden adapter input validation and cross-scope rejection. See the [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

@@ -55,6 +55,9 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
 
         SQLiteIdentityBindingStore(self._connection)
         SQLiteIdentitySessionStore(self._connection)
+        from .organization_schema_migrations import prepare_organization_registry_schema
+
+        prepare_organization_registry_schema(self._connection)
         self._create_schema()
         self._load_records()
 

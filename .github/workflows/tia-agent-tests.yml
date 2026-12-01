@@ -45,4 +45,5 @@ jobs:
             tests.test_tia_model_usage_governance \
             tests.test_tia_agent_execution \
             tests.test_tia_agent_task_store \
-            tests.test_tia_runtime_composition \
+            tests.test_tia_agent_task_worker \
+            tests.test_tia_runtime_composition

@@ -3208,3 +3208,11 @@
 - `5b51b4fe9986` test(foundation): cover organization registry schema adoption
 
 <!-- activity-event:push:5b51b4fe998694135e793ced15c2cccb1a9c4263 -->
+
+## 2026-12-01T23:14:22.113Z — Push to refs/heads/feat/foundation-organization-registry-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `064ac9623471` ci(foundation): run organization hierarchy migration regression suite
+
+<!-- activity-event:push:064ac9623471cade2d43b3b27660b4a49bea70ee -->

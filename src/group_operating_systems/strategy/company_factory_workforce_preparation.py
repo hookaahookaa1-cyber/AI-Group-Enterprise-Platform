@@ -65,7 +65,7 @@ class CompanyWorkforceRolePreparation:
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{field} is required")
         for field in (
-            "required_competencies", "proposed_permission_refs", "proposed_tool_refs", "required_qualification_refs",
+            "required_competencies", "proposed_permission_refs", "proposed_tool_refs",
             "accountable_workflow_steps", "accountable_data_domains", "accountable_systems",
             "accountable_integrations", "accountable_interfaces", "candidate_employee_ids",
             "candidate_principal_refs",
@@ -360,6 +360,7 @@ class SQLiteCompanyWorkforcePreparationRepository:
         for item in data["roles"]:
             for field in tuple_fields:
                 item[field] = tuple(item[field])
+            item["required_qualification_refs"] = tuple(item.get("required_qualification_refs", ()))
             item["required_competency_levels"] = tuple((key, ProficiencyLevel(level)) for key, level in item["required_competency_levels"])
             item["required_experience_months"] = tuple((key, months) for key, months in item.get("required_experience_months", ()))
             roles.append(CompanyWorkforceRolePreparation(**item))

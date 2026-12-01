@@ -6,9 +6,9 @@ without it, verification fails closed. No records are created or changed.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Protocol
 
+from group_foundation.workforce_separation_of_duties import SeparationOfDutiesResult
 from group_foundation.models import (
     AssignmentStatus, EvidenceStatus, IdentityStatus, Scope,
 )
@@ -16,12 +16,6 @@ from group_foundation.workforce_identity import FoundationActiveWorkforceAssignm
 from group_operating_systems.workforce.fit_assessment import (
     FoundationCandidateVerification, WorkforceFitAssessmentError,
 )
-
-
-@dataclass(frozen=True, slots=True)
-class SeparationOfDutiesResult:
-    clear: bool
-    evidence_ref: str
 
 
 class SeparationOfDutiesVerifier(Protocol):

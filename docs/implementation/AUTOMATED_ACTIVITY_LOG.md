@@ -3305,3 +3305,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5596409844:30227e8b476cb8665ddf200d6a296a38696cca98 -->
+
+## 2026-12-01T23:16:19.530Z — PR #640 edited: feat(foundation): migrate organization registry schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a8c88bf823fca4ba3dc3352bf4670b3a32e11373
+- Base: main
+- Merged: false
+- Merge commit: 895db45a2a32643301c3877ae1b7fae8e141ed12
+
+<!-- activity-event:pull_request:edited:5596400149:a8c88bf823fca4ba3dc3352bf4670b3a32e11373 -->

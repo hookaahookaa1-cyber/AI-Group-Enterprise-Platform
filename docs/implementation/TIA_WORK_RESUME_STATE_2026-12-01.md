@@ -846,3 +846,28 @@ The next #521 target is the shared Foundation persistence layer, not another arb
 - `src/group_foundation/trusted_identity.py` contains separate external-binding, identity-session and workload-replay stores. The session store has an additive `csrf_token_digest` column migration; replay consumption explicitly requires an idle connection and owns its independent commit boundary.
 - Do not bundle the replay store into a Foundation Unit-of-Work migration or alter its consume/commit semantics. Do not silently convert the existing audit backfill into a different policy.
 - Next: inspect Foundation registry table consumers, serialization/deserialization and recovery tests; group only tables with proven shared atomicity, then define checksum-bound baselines and read-only preflight. Keep production persistence, KMS/HSM, external audit anchor and live identity activation Owner-gated.
+
+
+
+## Foundation external identity binding schema adoption — PR #637 merged (2026-12-02)
+
+- PR [#637](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/637) merged at `a2952c62f1dc41a3a7856782a706a13d9c6473d9`; reviewed head `b3e11f1a4ccddbdaf3fc47111076c577a5b38d2c`.
+- `external_identity_bindings` now uses checksummed component `group_foundation.identity_bindings` v1.
+- Baseline verifies exact six-column shape, ordered composite `(issuer, subject)` primary key, unique principal/employee indexes, no foreign keys, and valid non-empty identity/timestamp fields plus active state in {0,1}.
+- Matching legacy rows are adopted without rewriting. Missing uniqueness, malformed legacy state or schema drift fail closed.
+- `SQLiteRegistryRepository` prepares this independent schema component before caller-owned Foundation Unit-of-Work composition. Existing-schema verification inside caller transactions is read-only; first-time migration is rejected there. No caller-owned transaction is committed or rolled back by the identity store or facade.
+- Direct binding add/activate behavior is unchanged. Identity sessions and workload replay were not migrated in this PR; replay's idle-connection and adapter-owned commit boundary remains unchanged.
+- Validation on exact reviewed head: Workload Identity Contract Tests passed (run [46765357473](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46765357473)); focused Foundation trusted identity persistence step passed **45 tests**; Final Enterprise Batch passed **927 tests, 0 failures, 0 errors, 0 skipped** (run [46765357582](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46765357582)); Project Activity Ledger passed (run [46765357347](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46765357347)).
+- Initial CI surfaced an import cycle and a caller-owned transaction initialization edge case. Both were corrected; final exact-head acceptance passed before merge.
+- No live issuer/provider, credentials, permission policy, production database, KMS/HSM, independent audit anchor or production activation was introduced. SQLite remains reference-only.
+
+### Next execution step — Identity Session schema inventory
+
+Review `SQLiteIdentitySessionStore` as its own component:
+1. Map exact current and legacy `identity_sessions` columns, primary key, defaults, and `idx_identity_sessions_principal` index including the additive `csrf_token_digest` history.
+2. Trace every create/get/list/revoke/employee-revoke consumer and the application Unit-of-Work + audit atomicity boundary.
+3. Inspect restart, revocation, bulk revoke rollback, audit-failure rollback and existing caller-owned transaction tests.
+4. Define exact baseline/adoption preflight and constructor ordering before implementing its migration. The registry constructor may pre-initialize the session component before app-level UoW composition, but preserve current session/audit atomicity.
+5. Keep `workload_credential_replays` entirely separate; preserve idle-connection consumption and adapter-owned commit/rollback semantics.
+
+Last updated: 2026-12-02 after PR #637 merge.

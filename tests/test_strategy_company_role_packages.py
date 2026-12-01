@@ -34,9 +34,9 @@ def operating_plan():
 def packages():
     return (
         RolePackageSpec("Business Lead", "Operations", "Coordinate business delivery",
-                        ("business.read",), ("business_operations",)),
+                        ("business.read",), ("business_operations",), required_competency_levels=(("business_operations", "intermediate"),)),
         RolePackageSpec("Operations Specialist", "Operations", "Execute approved service workflows",
-                        ("workflow.execute",), ("service_delivery",), ("task_manager@1.0",)),
+                        ("workflow.execute",), ("service_delivery",), ("task_manager@1.0",), required_competency_levels=(("service_delivery", "basic"),)),
     )
 
 
@@ -49,6 +49,7 @@ class CompanyRolePackageTests(unittest.TestCase):
         )
         self.assertEqual(record.scope, Scope("G-1", "CO-1", "BUS-1"))
         self.assertEqual(record.operating_plan_id, "COP-1")
+        self.assertEqual(record.packages[0].required_competency_levels, (("business_operations", "intermediate"),))
         self.assertFalse(record.assignments_created)
         self.assertFalse(record.identities_created)
         self.assertFalse(record.permissions_granted)
@@ -88,6 +89,15 @@ class CompanyRolePackageTests(unittest.TestCase):
             build_company_role_package_set(
                 operating_plan(), duplicate, package_set_id="CRP-X",
                 created_by="EMP-D07", created_at="now",
+            )
+
+    def test_rejects_missing_or_unassessed_competency_thresholds(self):
+        with self.assertRaisesRegex(ValueError, "exactly one demonstrated minimum proficiency"):
+            RolePackageSpec("Role", "Operations", "Purpose", ("permission",), ("competency",))
+        with self.assertRaisesRegex(ValueError, "NOT_ASSESSED"):
+            RolePackageSpec(
+                "Role", "Operations", "Purpose", ("permission",), ("competency",),
+                required_competency_levels=(("competency", "not_assessed"),),
             )
 
     def test_repository_round_trip_and_unique_plan(self):

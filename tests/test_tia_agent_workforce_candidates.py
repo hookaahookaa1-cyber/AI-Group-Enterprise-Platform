@@ -30,7 +30,7 @@ def make_profile(employee_id, principal_ref, *, max_concurrent_tasks=2):
         status=AgentCapabilityStatus.ACTIVE,
         capability_evidence=(
             AgentCapabilityEvidence(
-                capability_id="market_research",
+                capability_id="approved_source.search",
                 evaluation_suite_ref="suite@1",
                 evaluation_run_ref="run:1",
                 evidence_refs=("evidence:capability:1",),
@@ -59,7 +59,7 @@ def make_profile(employee_id, principal_ref, *, max_concurrent_tasks=2):
     )
 
 
-def make_task(policy, *, requested_capabilities=("market_research",)):
+def make_task(policy, *, requested_capabilities=("approved_source.search",)):
     return AgentTaskEnvelope(
         task_id="TASK-CANDIDATES",
         role_id="tia.agent.discovery",

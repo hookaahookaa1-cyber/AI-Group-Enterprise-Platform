@@ -83,14 +83,14 @@ Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settl
 5. Record exact commit/PR IDs and CI outcomes; distinguish passed, failed, pending and not run.
 6. Continue routine repo work autonomously within the free-first and no-production guardrails.
 
-Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PR #575; PR #576 follow-up is pending review/CI).
+Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PR #576 merge).
 
 
-## Follow-up failure-window tests — PR #576 (pending)
+## Follow-up failure-window tests — PR #576 (merged)
 
-- Fresh branch `test/tia-model-usage-failure-windows` was created from verified main `e36d691410af363fb832a0d9bdd10ee8c902032b`.
+- Fresh branch `test/tia-model-usage-failure-windows` was created from verified main `e36d691410af363fb832a0d9bdd10ee8c902032b`; PR #576 merged to main at `088986e5bfb5a534a7179ed16c1272ab96519072`.
 - Added focused routed-runtime tests for (a) model invocation-ledger start failure after quota reservation but before adapter entry, proving exact pre-entry release and zero adapter calls; and (b) model usage event-write failure after adapter completion, proving the reservation remains quota-consuming and the same task/idempotency attempt cannot invoke the adapter again.
-- No GitHub Actions workflow run or commit status was returned for the current PR #576 head at checkpoint authoring; validation is unverified and no pass is claimed.
+- Focused TIA Agent Runtime workflow [46592250016](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250016) passed; Final Enterprise Batch workflow [46592250015](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250015) passed. Both jobs completed successfully on head `4b9982a3e35f0ad10d815935065765ee2078286e`.
 - This is test-only hardening. No tokenizer, Foundation model-usage outbox, paid target, provider credential, or production activation was introduced.
 
 
@@ -101,3 +101,12 @@ Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallb
 - Model usage therefore needs a distinct transactional, payload-free outbox and relay with deterministic event IDs and exact Group/Company/Business, actor/role, task/correlation, provider/model/contract/target, attempt/reservation, idempotency, lifecycle outcome and timestamp. It must not carry token, price or financial-settlement claims.
 - Reuse only the existing idempotent append-or-confirm relay pattern, not the provider financial event schema. A separate Foundation action/resource namespace (for example `tia.model_usage.*`) is required.
 - This boundary review was recorded on Issue #417 (comment ID `7303133184`). Implementation remains open under #417/#455/#521.
+
+
+## PR #576 merged and verified — 2026-12-01
+
+- Merge commit: `088986e5bfb5a534a7179ed16c1272ab96519072`.
+- TIA Agent Runtime workflow run [46592250016](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250016): passed; all job steps, including focused model/agent runtime tests, succeeded.
+- Final Enterprise Batch workflow run [46592250015](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46592250015): passed; D01-D09 acceptance job succeeded.
+- Current main was verified identical to merge commit `088986e5bfb5a534a7179ed16c1272ab96519072`.
+- #417 remains open. Next implementation slice: transactional model-usage audit outbox with immutable event identity and idempotent Foundation relay, kept separate from provider financial settlement. Continue free/local-only; no token estimates, PAID targets or production activation.

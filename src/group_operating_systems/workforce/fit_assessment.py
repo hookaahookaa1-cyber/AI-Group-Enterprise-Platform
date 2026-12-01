@@ -107,6 +107,8 @@ class WorkforceFitAssessment:
     matched_competencies: tuple[str, ...]
     competency_gaps: tuple[str, ...]
     unresolved_competencies: tuple[str, ...]
+    qualification_gaps: tuple[str, ...]
+    experience_gaps: tuple[str, ...]
     reason_codes: tuple[str, ...]
     evidence_refs: tuple[str, ...]
     role_assignment_ref: str | None
@@ -127,7 +129,7 @@ class WorkforceFitAssessment:
         object.__setattr__(self, "candidate_kind", CandidateKind(self.candidate_kind))
         object.__setattr__(self, "status", FitStatus(self.status))
         for name in ("matched_competencies", "competency_gaps", "unresolved_competencies",
-                     "reason_codes", "evidence_refs"):
+                     "qualification_gaps", "experience_gaps", "reason_codes", "evidence_refs"):
             values = getattr(self, name)
             if not isinstance(values, tuple) or any(not isinstance(v, str) or not v.strip() for v in values):
                 raise ValueError(f"{name} must be a tuple of non-empty strings")
@@ -241,6 +243,8 @@ def assess_workforce_candidate(
 
     matched: list[str] = []
     gaps: list[str] = []
+    qualification_gaps: list[str] = []
+    experience_gaps: list[str] = []
     evidence_refs: list[str] = [foundation.evidence_ref]
     if kind == CandidateKind.HUMAN:
         evidence_by_id = {
@@ -269,9 +273,38 @@ def assess_workforce_candidate(
                 reasons.append("human_capacity_snapshot_stale_or_outside_period")
             if capacity.remaining_hours < role.estimated_effort_hours:
                 reasons.append("human_capacity_insufficient")
+        for qualification_ref in role.required_qualification_refs:
+            qualification = next(
+                (
+                    item for item in profile.qualifications
+                    if item.qualification_ref == qualification_ref
+                    and item.is_currently_verified(now=current)
+                ),
+                None,
+            )
+            if qualification is None:
+                qualification_gaps.append(qualification_ref)
+            else:
+                evidence_refs.extend(qualification.evidence_refs)
+        for domain_id, minimum_months in role.required_experience_months:
+            verified_experience = [
+                item for item in profile.experience
+                if item.domain_id == domain_id and item.is_currently_verified(now=current)
+            ]
+            best_experience = max(verified_experience, key=lambda item: item.months, default=None)
+            if best_experience is None or best_experience.months < minimum_months:
+                experience_gaps.append(domain_id)
+            if best_experience is not None:
+                evidence_refs.extend(best_experience.evidence_refs)
         if any(item.status == ConflictStatus.ACTIVE for item in profile.conflicts):
             reasons.append("active_human_conflict_of_interest")
     else:
+        if role.required_qualification_refs:
+            qualification_gaps.extend(role.required_qualification_refs)
+            reasons.append("human_qualification_requirements_not_applicable_to_agent_profile")
+        if role.required_experience_months:
+            experience_gaps.extend(domain for domain, _ in role.required_experience_months)
+            reasons.append("human_experience_requirements_not_applicable_to_agent_profile")
         for canonical, minimum in canonical_requirements:
             matches = [
                 item for item in profile.competencies
@@ -300,6 +333,10 @@ def assess_workforce_candidate(
         reasons.append("competency_taxonomy_unresolved")
     if gaps:
         reasons.append("verified_competency_or_proficiency_gap")
+    if qualification_gaps:
+        reasons.append("required_qualification_missing_expired_or_not_applicable")
+    if experience_gaps:
+        reasons.append("verified_experience_missing_expired_or_insufficient")
     if not exact_role_assignment:
         status = FitStatus.ASSIGNMENT_INELIGIBLE
     elif unresolved:
@@ -337,6 +374,8 @@ def assess_workforce_candidate(
         matched_competencies=tuple(matched),
         competency_gaps=tuple(gaps),
         unresolved_competencies=tuple(unresolved),
+        qualification_gaps=tuple(qualification_gaps),
+        experience_gaps=tuple(experience_gaps),
         reason_codes=tuple(dict.fromkeys(reasons)),
         evidence_refs=tuple(dict.fromkeys(evidence_refs)),
         role_assignment_ref=foundation.role_assignment_ref,
@@ -405,6 +444,6 @@ class SQLiteWorkforceFitAssessmentRepository:
         data["candidate_kind"] = CandidateKind(data["candidate_kind"])
         data["status"] = FitStatus(data["status"])
         for name in ("matched_competencies", "competency_gaps", "unresolved_competencies",
-                     "reason_codes", "evidence_refs"):
+                     "qualification_gaps", "experience_gaps", "reason_codes", "evidence_refs"):
             data[name] = tuple(data[name])
         return WorkforceFitAssessment(**data)

@@ -1360,3 +1360,14 @@
 - `8154656caaf5` ci(learning): include learning records migration tests
 
 <!-- activity-event:push:8154656caaf5f24a02cf9879099b3263c1192103 -->
+
+## 2026-12-01T21:33:47.008Z — PR #626 opened: feat(learning): migrate Group learning records repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8154656caaf5f24a02cf9879099b3263c1192103
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5594953756:8154656caaf5f24a02cf9879099b3263c1192103 -->

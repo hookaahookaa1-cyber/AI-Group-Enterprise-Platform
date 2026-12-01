@@ -703,3 +703,20 @@ Review SQLiteTaskReviewWorkflowRepository and its TaskOutputReviewWorkflowServic
 ### Next execution step — inspect Task Handoff repository
 
 Review SQLiteHandoffRepository and TaskHandoffApplicationService consumers. Map its full record/transition JSON, unique idempotency constraint, exact Group/Company/Business columns, immutable identity/evidence fields, retry semantics and caller transaction construction order before selecting its migration plan. Keep it separate from the SLA repositories.
+## Group Task Handoff schema adoption merged — PR #622 (2026-12-01)
+
+- PR [#622](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/622) merged to main at 2f69591ed895aeb0b64f29283208c8e7b577eba4 (reviewed head 7621803f10db0c2a042a271b921924c475a91610).
+- Focused Group Task regression workflow [46747533471](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46747533471) passed on the exact reviewed head: 204 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46747533382](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46747533382) passed on the same head; D01-D09 acceptance succeeded.
+- SQLiteHandoffRepository now uses the shared checksummed v1 baseline, verifying eight columns, primary key, unique idempotency constraint, Group/Company/Business relational-to-JSON identity, and evidence/acceptance/history JSON containers.
+- Matching legacy records are adopted without rewriting. Incorrect uniqueness/schema, malformed or inconsistent JSON, and schema drift fail closed. Caller-owned transactions are read-only.
+- D01 integration now composes the handoff repository before task-cycle Unit-of-Work writes. A first-time schema migration attempted inside an active caller transaction is rejected; repository construction must occur during startup/composition.
+- Handoff lifecycle, SLA, sender/recipient authorization, evidence verification, audit and task transition semantics remain unchanged. SQLite remains reference/development-only.
+
+### Group Task persistence migration slice — current status
+
+Task records (#618), execution contracts (#619), outputs (#620), review workflows (#621), and handoffs (#622) now use the shared versioned SQLite migration runner. This completes the current Group Task repository adoption slice only; it does not close #521 or approve production persistence.
+
+### Next execution step
+
+Inventory the remaining Group Operating Systems persistence adapters outside tasks (meetings, performance, reports, knowledge, finance, mobile, workforce and related packages). Map each repository's schema, consumers and Unit-of-Work order, then select one bounded component based on dependency and risk. Do not migrate whole departments in one batch.

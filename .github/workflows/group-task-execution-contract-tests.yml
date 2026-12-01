@@ -10,6 +10,8 @@ on:
       - "tests/test_platform_schema_migrations.py"
       - "tests/test_group_task_execution_contract*.py"
       - "tests/test_group_task_output_repository_migrations.py"
+      - "tests/test_group_task_review_workflow_repository_migrations.py"
+      - "tests/test_task_review_workflow.py"
       - "tests/test_group_task_lifecycle.py"
       - "tests/test_group_task_sqlite_repository.py"
       - "tests/test_task_creation_application_service.py"
@@ -53,6 +55,8 @@ jobs:
             tests.test_group_task_execution_contract \
             tests.test_group_task_execution_contract_repository \
             tests.test_group_task_output_repository_migrations \
+            tests.test_group_task_review_workflow_repository_migrations \
+            tests.test_task_review_workflow \
             tests.test_group_task_lifecycle \
             tests.test_group_task_sqlite_repository \
             tests.test_task_creation_application_service \

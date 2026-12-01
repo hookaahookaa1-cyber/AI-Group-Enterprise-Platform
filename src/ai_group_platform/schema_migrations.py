@@ -57,10 +57,11 @@ class SchemaMigration:
             raise ValueError("migration statements must be a non-empty tuple")
         if any(not isinstance(statement, str) or not statement.strip() for statement in self.statements):
             raise ValueError("migration statements must contain non-empty SQL text")
-        forbidden = {"BEGIN", "COMMIT", "END", "ROLLBACK", "SAVEPOINT", "RELEASE", "ATTACH", "DETACH", "VACUUM"}
+        forbidden = {"BEGIN", "COMMIT", "END", "ROLLBACK", "SAVEPOINT", "RELEASE", "ATTACH", "DETACH", "VACUUM", "PRAGMA"}
         for statement in self.statements:
             uncommented = re.sub(r"/\*.*?\*/", " ", statement, flags=re.DOTALL)
             uncommented = re.sub(r"--[^\r\n]*", " ", uncommented)
+            uncommented = re.sub(r"^\s*;+", " ", uncommented)
             match = re.match(r"\s*([A-Za-z]+)", uncommented)
             if match and match.group(1).upper() in forbidden:
                 raise ValueError("migration statements cannot control transactions or attach databases")

@@ -272,6 +272,7 @@ class SQLiteInvoiceRepositoryMigrationTests(unittest.TestCase):
         invoice = create_posted_invoice(repository, make_invoice())
         settlement = make_settlement(invoice)
         repository.create_settlement(settlement)
+        self.connection.commit()
         verified = replace(
             settlement, status=SettlementStatus.VERIFIED, verified_by="EMP-REVIEWER",
             verified_at="2026-11-30T10:00:00Z", version=2,

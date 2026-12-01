@@ -187,3 +187,14 @@
 - `f54c47e0efc1` test(tasks): verify versioned schema adoption and drift handling
 
 <!-- activity-event:push:f54c47e0efc16e054a201cab48ad94c66fff1795 -->
+
+## 2026-12-01T20:40:33.944Z — PR #618 opened: feat(tasks): adopt versioned schema baseline for Group Task repository
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f54c47e0efc16e054a201cab48ad94c66fff1795
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5594139413:f54c47e0efc16e054a201cab48ad94c66fff1795 -->

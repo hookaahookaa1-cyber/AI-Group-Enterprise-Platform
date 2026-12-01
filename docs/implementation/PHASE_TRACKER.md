@@ -2101,3 +2101,13 @@ PR [#590](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 ## TIA append-only task-attempt history — PR #591 merged (2026-12-01)
 
 PR [#591](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/591) merged at `56674829323b07e69179f0f190fcdb64befe6a48`. Added `tia_agent_task_attempt_events` with immutable attempt lifecycle events for claims, renewals, retries, completion, review quarantine, dead-letter and expiry. UPDATE/DELETE are rejected; bounded reads are available through `list_attempt_events`. State transition + event append are atomic; injected event-write failures roll back the transition. TIA Runtime passed 136 tests; Enterprise Batch passed 842 tests with zero failures/errors/skips. SQLite is reference-only, not externally anchored production audit. Next: derive retry/failover budgets from this history and implement authoritative workforce/capability/concurrency candidate resolution. Alternate-worker failover remains disabled.
+
+
+
+## TIA authoritative workforce candidate resolution — PR #592 merged (2026-12-01)
+
+PR [#592](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/592) merged at `fe8feb20fc9a5b45a26be102ea01fd2976dd0c48`. The new read-only `TIAWorkforceCandidateResolver` evaluates only the immutable primary and approved alternates using Foundation employee/identity state, exact Business-scope role assignment, principal/profile binding, active Group-scoped capability profile, current capability evidence and observed concurrency. It reuses the existing AI-agent capability matcher and pure task-policy evaluator; rejection reasons are explicit and deterministic.
+
+Final-head CI for `3b62946eeed0f7514d795d94a9e7a567b857e1e5`: TIA Agent Runtime [46683287906](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46683287906) passed 136 tests; Enterprise Batch [46683287900](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46683287900) passed 842 tests (0 failures/errors/skips).
+
+This resolver is intentionally read-only: it neither reserves a slot nor claims/dispatches a task. Candidate capacity is a snapshot and can race; task claim must perform atomic capacity reservation/revalidation before execution, then exact worker-specific Foundation authentication. Alternate-worker claims remain disabled. SQLite is reference-only; no paid provider, live credential or production activation.

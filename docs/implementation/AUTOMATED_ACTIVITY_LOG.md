@@ -2049,3 +2049,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5595324479:9c0db2e2e3971953af26d78560d21b192ef53855 -->
+
+## 2026-12-01T21:59:30.492Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46754818422
+- Head SHA: 9c0db2e2e3971953af26d78560d21b192ef53855
+- Branch: feat/sqlite-ledger-schema-migration
+- Event: pull_request
+
+<!-- activity-event:workflow_run:46754818422:1:failure -->

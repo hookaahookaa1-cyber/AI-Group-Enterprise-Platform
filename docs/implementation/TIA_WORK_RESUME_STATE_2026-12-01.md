@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #580 at `5327af9c29b40d0b3eb59f4ef0e2bc35219312e9` (subsequent documentation commits may advance main; always refresh `main` before resuming).
+- Last verified implementation merge: PR #587 at `74c8ce3601af09f59820ff21cc18106353d0ee01`; current `main` was verified identical to this merge commit.
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -248,10 +248,10 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 
 ## Current continuation priority
 
-1. Preserve the #586 no-replay invariant as the baseline. Any future retry/failover must prove no prior external effect or use an independently verified idempotency/effect-journal contract; ambiguous outcomes stay in NEEDS_REVIEW.
-2. Port monotonic fencing and attempt identity from #414 in a separate fresh-main increment, including stale-owner rejection under concurrent SQLite connections and restart tests.
-3. Only then consider worker-bound Foundation identity and candidate failover. Candidate eligibility remains distinct from Foundation authorization.
-4. Keep production persistence/identity/audit anchoring gated by #455/#521 and keep all provider/model execution LOCAL/FREE-only.
+1. Continue #414 on fresh main with worker-bound Foundation identity, authoritative candidate resolution and bounded alternate-worker recovery. PR #587 has ported monotonic task-lease generations; do not merge the stale #414 branch wholesale.
+2. Reconcile worker recovery with the existing ToolInvocationLedger/ToolBroker rather than adding a second effect journal. Ambiguous effects remain non-replayable and require evidence-backed reconciliation.
+3. Keep the check-to-invoke limitation explicit: the local ToolBroker freshness check is not a downstream atomic fence. Strong external guarantees require adapter/destination idempotency or fence enforcement.
+4. Continue #521 shared repository concurrency/idempotency and migration-lifecycle contracts without selecting production infrastructure. Keep production persistence, identity and immutable audit anchoring gated by #455/#521; provider/model execution remains LOCAL/FREE-only.
 
 
 ## Architecture review note — existing ToolInvocationLedger vs proposed effect journal (2026-12-01)
@@ -259,3 +259,14 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - Current `ToolInvocationLedger` + `ToolBroker` already persist `started`, `completed`, and `outcome_unknown`; incomplete/write invocations are not blindly replayed, read-only completed results alone may replay idempotently, and ambiguous adapter entry requires reconciliation.
 - Do not port a second parallel tool-effect journal from stale #414 without a documented gap; it risks competing sources of truth. See #414 review note [7304283099](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/414#issuecomment-7304283099).
 - Next distinct recovery primitive is monotonic task-lease fencing propagated from task-store claim to execution context and checked at ToolBroker adapter-entry. Tests must cover stale-owner rejection, independent connections/races, restart persistence and the check-to-invoke window. A freshness check alone is not a hard external fence; downstream adapters still need idempotency/fence enforcement for strong guarantees.
+
+
+## PR #587 — monotonic task-lease fencing merged (2026-12-01)
+
+- PR [#587](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/587) merged to main at `74c8ce3601af09f59820ff21cc18106353d0ee01`; final reviewed head was `a41f4519a1e90d4402a22fafbc259af4a48c867a`.
+- Added a backwards-compatible SQLite reference-schema migration for `fencing_generation`; every claim increments the task's generation atomically. Lease renew, complete, retry, review and dead-letter transitions accept the generation and enforce it when supplied.
+- Worker execution now carries the exact generation and live store validator in `AgentExecutionContext`. ToolBroker checks the generation at invocation entry and immediately before normal/secret-aware adapter entry. A stale generation is recorded as not executed and audited; the adapter is not entered.
+- Added generation monotonicity/stale-owner/migration tests, worker propagation tests, execution-context contract tests and stale ToolBroker adapter-entry/audit tests. Added worker tests to the TIA Agent Runtime workflow.
+- Final-head CI: TIA Agent Runtime [46600857926](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46600857926) passed 90 tests; Governed Tool Broker [46600857930](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46600857930) passed 28; Reconciliation [46600857995](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46600857995) passed 52; Governed Provider Integration [46600857937](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46600857937) passed 63; Final Enterprise Batch [46600857982](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46600857982) passed 842 tests, 0 failures, 0 errors, 0 skipped.
+- Boundary: this is a local freshness check, not a downstream atomic fence; the check-to-invoke race remains. Downstream adapter idempotency/fence enforcement is required for stronger external guarantees. SQLite remains reference-only; no failover activation, paid service, live credential or production deployment was introduced.
+- PR #414 remains Draft/open. Next port is worker-bound identity and authoritative candidate resolution/failover, not another parallel effect journal.

@@ -323,6 +323,7 @@ class SQLiteProviderUsageGuard:
         self, *, policy_id: str, business_id: str, idempotency_key: str,
         units: int, reserved_cost: Decimal, currency: str,
         occurred_at: datetime, reservation_id: str, reject_existing: bool = False,
+        audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation:
         if not isinstance(reject_existing, bool):
             raise ValueError("reject_existing must be boolean")
@@ -416,6 +417,26 @@ class SQLiteProviderUsageGuard:
                 "SELECT * FROM provider_usage_reservations WHERE reservation_id=?",
                 (reservation_id,),
             ).fetchone()
+            if audit_event is not None:
+                required = ("event_id","group_id","company_id","business_id","actor_id","task_id","correlation_id",
+                            "provider_id","service_id","tool_id","idempotency_key","payload_digest","currency")
+                missing = tuple(k for k in required if not isinstance(audit_event.get(k), str) or not audit_event[k].strip())
+                if missing: raise ValueError("reservation audit event is missing immutable metadata: " + ", ".join(missing))
+                if (audit_event["event_id"] != f"provider-usage-reserved:{reservation_id}" or audit_event["business_id"] != business_id
+                    or audit_event["provider_id"] != policy.provider_id or audit_event["service_id"] != policy.service_id
+                    or audit_event["idempotency_key"] != idempotency_key or audit_event["currency"] != currency):
+                    raise UsageControlError("reservation audit event does not match the exact policy and attempt")
+                self._connection.execute(
+                    """INSERT INTO provider_usage_audit_outbox
+                       (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,correlation_id,
+                        provider_id,service_id,tool_id,idempotency_key,payload_digest,provider_request_id,
+                        provider_receipt_ref,actual_units,actual_cost,currency,outcome,created_at)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (audit_event["event_id"],reservation_id,audit_event["group_id"],audit_event["company_id"],business_id,
+                     audit_event["actor_id"],audit_event["task_id"],audit_event["correlation_id"],policy.provider_id,policy.service_id,
+                     audit_event["tool_id"],idempotency_key,audit_event["payload_digest"],"not_started","not_available",0,"0",currency,
+                     "reservation_recorded",instant.isoformat()),
+                )
             self._connection.commit()
             return self._reservation(row)
         except Exception:
@@ -523,6 +544,52 @@ class SQLiteProviderUsageGuard:
         except Exception:
             self._connection.rollback()
             raise
+
+    def release_before_invocation(self, reservation_id: str, *, business_id: str,
+                                  audit_event: Mapping[str, str]) -> UsageReservation:
+        """Atomically release only an exact reservation before provider entry."""
+        required = ("event_id","group_id","company_id","business_id","actor_id","task_id","correlation_id",
+                    "provider_id","service_id","tool_id","idempotency_key","payload_digest","currency")
+        missing = tuple(k for k in required if not isinstance(audit_event.get(k), str) or not audit_event[k].strip())
+        if missing: raise ValueError("pre-invocation audit metadata is incomplete: " + ", ".join(missing))
+        if audit_event["business_id"] != business_id or audit_event["event_id"] != f"provider-usage-not-invoked:{reservation_id}":
+            raise UsageControlError("pre-invocation release audit does not match exact reservation")
+        if self._connection.in_transaction: raise RuntimeError("pre-invocation release cannot nest inside another transaction")
+        now = datetime.now(timezone.utc)
+        self._connection.execute("BEGIN IMMEDIATE")
+        try:
+            row = self._connection.execute(
+                """SELECT r.*,p.provider_id,p.service_id FROM provider_usage_reservations r
+                   JOIN provider_usage_policies p ON p.policy_id=r.policy_id
+                   WHERE r.reservation_id=? AND r.business_id=?""",(reservation_id,business_id),
+            ).fetchone()
+            if row is None: raise UsageReservationNotFound(reservation_id)
+            item = self._reservation(row)
+            if item.status != UsageReservationStatus.RESERVED: raise UsageControlError("only RESERVED usage can be released before provider invocation")
+            if (item.idempotency_key != audit_event["idempotency_key"] or item.currency != audit_event["currency"]
+                or row["provider_id"] != audit_event["provider_id"] or row["service_id"] != audit_event["service_id"]):
+                raise UsageControlError("pre-invocation audit identity differs from reservation")
+            changed = self._connection.execute(
+                """UPDATE provider_usage_reservations SET status='RELEASED'
+                   WHERE reservation_id=? AND business_id=? AND status='RESERVED'""",(reservation_id,business_id),
+            ).rowcount
+            if changed != 1: raise UsageControlError("pre-invocation release compare-and-set failed")
+            self._connection.execute(
+                """INSERT INTO provider_usage_audit_outbox
+                   (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,correlation_id,
+                    provider_id,service_id,tool_id,idempotency_key,payload_digest,provider_request_id,
+                    provider_receipt_ref,actual_units,actual_cost,currency,outcome,created_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                (audit_event["event_id"],reservation_id,audit_event["group_id"],audit_event["company_id"],business_id,
+                 audit_event["actor_id"],audit_event["task_id"],audit_event["correlation_id"],audit_event["provider_id"],
+                 audit_event["service_id"],audit_event["tool_id"],audit_event["idempotency_key"],audit_event["payload_digest"],
+                 "not_invoked","not_applicable",0,"0",item.currency,"released_before_invocation",now.isoformat()),
+            )
+            updated=self._connection.execute("SELECT * FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",(reservation_id,business_id)).fetchone()
+            self._connection.commit()
+            return self._reservation(updated)
+        except Exception:
+            self._connection.rollback(); raise
 
     def release(self, reservation_id: str, *, business_id: str) -> bool:
         if self._connection.in_transaction:

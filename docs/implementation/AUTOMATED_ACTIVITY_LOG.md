@@ -52,3 +52,14 @@
 - `eacff4acf39c` chore: port reviewed migration and continuation changes onto current main
 
 <!-- activity-event:push:eacff4acf39c987f06321a8d8305e632489d65b6 -->
+
+## 2026-12-01T20:34:01.392Z — PR #617 opened: feat(platform): add verifiable migrations and automatic continuation ledger
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eacff4acf39c987f06321a8d8305e632489d65b6
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5594031070:eacff4acf39c987f06321a8d8305e632489d65b6 -->

@@ -2322,3 +2322,15 @@ Next: inspect Task Review Workflow repository and its nested transaction/recover
 - STARTED → OUTPUT_REVIEWED → COMPLETED checkpoints and retry/recovery semantics remain unchanged. SQLite remains reference-only.
 
 Next: inspect Group Task Handoff repository and its application-service transaction/identity/evidence boundaries as a separate migration component.
+
+## Group Task Handoff schema adoption — PR #622 (2026-12-01)
+
+- Merged to main at 2f69591ed895aeb0b64f29283208c8e7b577eba4.
+- Focused Group Task regression workflow 46747533471 passed on reviewed PR head 7621803f10db0c2a042a271b921924c475a91610: 204 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46747533382 passed on the same head; D01-D09 acceptance succeeded.
+- group_task_handoffs now uses a checksum-bound v1 baseline verifying eight columns, primary key, unique idempotency constraint, scope identity and JSON evidence/acceptance/history structures.
+- Matching legacy data is adopted without rewriting; mismatched schema/data and drift fail closed. Caller-owned transactions remain read-only.
+- D01 integration now composes the repository before task Unit-of-Work writes. Handoff lifecycle/SLA/authorization semantics remain unchanged.
+- The current Group Task persistence adoption slice is complete across task records, execution contracts, outputs, review workflows and handoffs. This does not close #521 or approve production persistence.
+
+Next: inventory other Group Operating Systems persistence adapters and select the next component-by-component migration target.

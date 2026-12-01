@@ -157,6 +157,8 @@ class FoundationModelUsageActorResolver:
             getattr(scope, "business_id", None),
         )):
             raise AgentExecutionDenied("Exact actor role and Group/Company/Business scope are required")
+        if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
+            raise AgentWorkerIdentityDenied("A non-empty exact worker ID is required for model-usage actor resolution")
         context = None
         try:
             if worker_id is None:

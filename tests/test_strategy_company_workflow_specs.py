@@ -38,9 +38,9 @@ def role_set():
         scope=Scope("G-1", "CO-1", "BUS-1"),
         packages=(
             RolePackageSpec("Business Lead", "Operations", "Coordinate delivery",
-                            ("business.read",), ("business_operations",), required_competency_levels=(("business_operations", "intermediate"),)),
+                            ("business.read",), ("business_operations",), required_competency_levels=(("business_operations", "intermediate"),), estimated_effort_hours=20.0, required_concurrent_task_slots=1),
             RolePackageSpec("Operations Specialist", "Operations", "Execute service",
-                            ("workflow.execute",), ("service_delivery",), required_competency_levels=(("service_delivery", "basic"),)),
+                            ("workflow.execute",), ("service_delivery",), required_competency_levels=(("service_delivery", "basic"),), estimated_effort_hours=30.0, required_concurrent_task_slots=2),
         ), created_by="EMP-D07", created_at="now",
     )
 

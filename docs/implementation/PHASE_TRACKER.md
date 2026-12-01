@@ -2058,3 +2058,12 @@ PR #414 remains Draft and is not mergeable as-is: its branch is 78 commits ahead
 ## Recovery integration review — avoid duplicate effect journal; next is task-lease fencing (2026-12-01)
 
 Current ToolInvocationLedger/ToolBroker already provide started/completed/outcome_unknown states, non-blind replay prevention and reconciliation behavior. Do not create a parallel effect journal from stale #414 without proving a missing contract. Next missing slice is monotonic task-lease fencing propagated into execution context and enforced before ToolBroker adapter entry, with stale-owner/race/restart tests and explicit treatment of the check-to-invoke gap. Downstream adapter idempotency remains necessary for strong external guarantees.
+
+
+## TIA monotonic task-lease fencing — PR #587 merged (2026-12-01)
+
+- PR [#587](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/587) merged at `74c8ce3601af09f59820ff21cc18106353d0ee01`.
+- SQLite reference task claims now increment a persisted monotonic `fencing_generation`; generation-aware lease transitions reject stale generations. Worker propagates the generation and validator into `AgentExecutionContext`.
+- ToolBroker checks lease freshness before invocation and immediately before normal/secret-aware adapter entry; stale lease prevents adapter entry and is terminally audited.
+- Final-head CI passed: TIA Agent Runtime 90, Tool Broker 28, Reconciliation 52, Governed Provider Integration 63, Enterprise Batch 842 (0 failures/errors/skips).
+- This is a local freshness check, not a downstream atomic fence; the check-to-invoke race remains and strong external guarantees need adapter/destination idempotency or fence enforcement. SQLite remains reference-only; #414 remains Draft for worker identity/candidate resolver/failover. No paid service, live credential or production activation.

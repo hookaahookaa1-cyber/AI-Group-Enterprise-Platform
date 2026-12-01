@@ -3410,3 +3410,11 @@
 - `ee1517fffd84` feat(foundation): prepare workforce catalog before dependent tables
 
 <!-- activity-event:push:ee1517fffd84f03d279039d5f398ee4064643506 -->
+
+## 2026-12-01T23:20:38.954Z — Push to refs/heads/feat/foundation-workforce-catalog-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9edb5420a254` test(foundation): cover workforce catalog schema adoption
+
+<!-- activity-event:push:9edb5420a2548149cbbd0c2ba38eb465a8d15cf2 -->

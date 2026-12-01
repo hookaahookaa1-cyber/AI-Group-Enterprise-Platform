@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
+import re
 import sqlite3
 from typing import Protocol, Sequence, runtime_checkable
 
@@ -51,10 +52,18 @@ class SchemaMigration:
             raise ValueError("migration version must be a positive integer")
         if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError("migration name is required")
+        object.__setattr__(self, "name", self.name.strip())
         if not isinstance(self.statements, tuple) or not self.statements:
             raise ValueError("migration statements must be a non-empty tuple")
         if any(not isinstance(statement, str) or not statement.strip() for statement in self.statements):
             raise ValueError("migration statements must contain non-empty SQL text")
+        forbidden = {"BEGIN", "COMMIT", "END", "ROLLBACK", "SAVEPOINT", "RELEASE", "ATTACH", "DETACH", "VACUUM"}
+        for statement in self.statements:
+            uncommented = re.sub(r"/\*.*?\*/", " ", statement, flags=re.DOTALL)
+            uncommented = re.sub(r"--[^\r\n]*", " ", uncommented)
+            match = re.match(r"\s*([A-Za-z]+)", uncommented)
+            if match and match.group(1).upper() in forbidden:
+                raise ValueError("migration statements cannot control transactions or attach databases")
 
     @property
     def checksum(self) -> str:

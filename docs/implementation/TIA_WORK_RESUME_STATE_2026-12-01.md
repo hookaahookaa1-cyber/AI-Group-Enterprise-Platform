@@ -744,3 +744,16 @@ Review SQLiteOperationalReportRepository, its builder/lifecycle consumers and th
 ### Next execution step — inspect Knowledge repository
 
 Review SQLiteKnowledgeRepository, KnowledgeApplicationService and KnowledgeLearning consumers. Map metadata-only storage, classification/audience/document/evidence references, retention and replacement fields, lifecycle history, any related learning tables, and all constructor/transaction order before selecting the migration boundary. Keep knowledge records and learning records separate until their shared consumers are understood.
+## Group Knowledge metadata schema adoption merged — PR #625 (2026-12-01)
+
+- PR [#625](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/625) merged to main at cf36ca24d0a54152649954547c65e3ec3e632951 (reviewed head 50d150497960d684219d436e950fd0ed64d516dd).
+- Focused Group Task/Meeting/Report/Knowledge regression workflow [46749460902](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46749460902) passed on the exact reviewed head: 246 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46749461293](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46749461293) passed on the same head; D01-D09 acceptance succeeded.
+- SQLiteKnowledgeRepository now uses a checksummed v1 baseline verifying exact eight-column schema and relational/JSON identity for record ID, Group/Company/Business scope, category, status and version.
+- Matching metadata records are adopted without rewriting. Optional arrays intentionally defaulted by the existing deserializer remain optional; malformed/non-object JSON, invalid required metadata/classification, relational mismatch and schema drift fail closed.
+- Knowledge repository is metadata/reference-only; document bytes remain outside this adapter. Cross-module integration composes it before Unit-of-Work writes.
+- SQLiteLearningRepository and group_learning_records were explicitly not included; Learning Management remains a separate migration target. SQLite remains reference/development-only.
+
+### Next execution step — inspect Learning repository schema
+
+Review SQLiteLearningRepository and all five record types (module, assessment, path, assignment, result). Map composite primary-key semantics, Group-only scope, learner_ref filtering, Decimal/enum/tuple JSON encodings, status/version columns, record-type discriminator, and LearningManagementApplicationService transaction/audit coupling before designing a separate migration. Do not combine learning records with knowledge metadata.

@@ -250,6 +250,41 @@ class ToolBrokerTests(unittest.TestCase):
             (context.task.task_id,),
         ).fetchone())
 
+
+    def test_policy_bound_tool_entry_rechecks_lease_after_atomic_claim_before_adapter(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True, True, False], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-final-stale",
+            fencing_generation=5, lease_validator=validator,
+        )
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="fenced-final-stale"))
+        self.assertEqual(adapter.calls, [])
+        row = ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone()
+        self.assertEqual(row[0], "not_executed_before_provider")
+        self.assertEqual(
+            [event["outcome"] for event in audit.events],
+            ["started", "not_executed_stale_lease"],
+        )
+
     def test_policy_bound_tool_entry_requires_shared_task_and_invocation_connection(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
         policy = AgentExecutionPolicy(

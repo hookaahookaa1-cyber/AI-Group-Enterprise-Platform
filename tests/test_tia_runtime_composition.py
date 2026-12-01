@@ -11,6 +11,13 @@ from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
 from tia.agents.audit_sink import FoundationRegistryToolAuditSink
 from tia.agents.task_store import SQLiteAgentTaskStore
 from tia.agents.tool_broker import ToolRegistry
+from tia.discovery import SQLiteDiscoveryRepository
+from tia.discovery.tool_adapter import (
+    DISCOVERY_CANDIDATE_TOOL_ID,
+    SQLiteDiscoveryCandidateToolAdapter,
+    discovery_candidate_tool_spec,
+)
+from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 from tia.agents.model_invocation_ledger import SQLiteModelInvocationLedger
 from tia.agents.model_provider_registry import RoutedLLMRoleExecutor, ModelProviderAdapterRegistry
 from tia.agents.model_routing import ConfiguredModelRouter
@@ -47,6 +54,59 @@ class RuntimeCompositionTests(unittest.TestCase):
             self.assertIs(runtime.tool_broker.capability_authorizer, runtime.authorizer)
             self.assertIs(runtime.tool_broker.invocation_ledger, ledger)
             self.assertIs(runtime.model_invocation_ledger, model_ledger)
+        finally:
+            db.close()
+
+
+    def test_discovery_candidate_adapter_is_opt_in_and_requires_explicit_injection(self):
+        db = sqlite3.connect(":memory:")
+        try:
+            store = SQLiteAgentTaskStore(db)
+            foundation = FoundationApplication()
+            tool_ledger = SQLiteTIAToolInvocationLedger(db)
+            model_ledger = SQLiteModelInvocationLedger(db)
+            spec = discovery_candidate_tool_spec()
+
+            # A registered contract alone does not cause the composition root
+            # to discover or auto-enable the concrete write adapter.
+            without_adapter = build_tia_agent_runtime(
+                store,
+                foundation=foundation,
+                credential_provider=CredentialProvider(),
+                executor=object(),
+                tool_registry=ToolRegistry((spec,)),
+                tool_adapters={},
+                invocation_ledger=tool_ledger,
+                model_invocation_ledger=model_ledger,
+                audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
+            )
+            self.assertNotIn(
+                DISCOVERY_CANDIDATE_TOOL_ID,
+                without_adapter.tool_broker.adapters,
+            )
+
+            adapter = SQLiteDiscoveryCandidateToolAdapter(
+                db,
+                task_store=store,
+                invocation_ledger=tool_ledger,
+                request_repository=SQLiteTradeRequestRepository(db),
+                candidate_repository=SQLiteDiscoveryRepository(db),
+            )
+            explicitly_injected = build_tia_agent_runtime(
+                store,
+                foundation=foundation,
+                credential_provider=CredentialProvider(),
+                executor=object(),
+                tool_registry=ToolRegistry((spec,)),
+                tool_adapters={DISCOVERY_CANDIDATE_TOOL_ID: adapter},
+                invocation_ledger=tool_ledger,
+                model_invocation_ledger=model_ledger,
+                audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
+            )
+            self.assertIs(
+                explicitly_injected.tool_broker.adapters[DISCOVERY_CANDIDATE_TOOL_ID],
+                adapter,
+            )
         finally:
             db.close()
 

@@ -2346,3 +2346,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46761627519:1:success -->
+
+## 2026-12-01T22:38:08.844Z — PR #633 edited: feat(finance): migrate double-entry ledger schemas
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 54588331a75a4620ac7372207f3fdb1eadbdb4d9
+- Base: main
+- Merged: false
+- Merge commit: 01c0e89c15a8543e28db4eb7e6ecb70f553afc3a
+
+<!-- activity-event:pull_request:edited:5595872000:54588331a75a4620ac7372207f3fdb1eadbdb4d9 -->

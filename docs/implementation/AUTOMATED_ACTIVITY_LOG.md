@@ -2857,3 +2857,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46765357582:1:success -->
+
+## 2026-12-01T23:00:26.006Z — PR #637 closed: feat(foundation): migrate external identity binding schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b3e11f1a4ccddbdaf3fc47111076c577a5b38d2c
+- Base: main
+- Merged: true
+- Merge commit: a2952c62f1dc41a3a7856782a706a13d9c6473d9
+
+<!-- activity-event:pull_request:closed:5596180643:b3e11f1a4ccddbdaf3fc47111076c577a5b38d2c -->

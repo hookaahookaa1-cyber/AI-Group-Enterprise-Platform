@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+import unicodedata
+
 from group_foundation.models import Scope
 from tia.companies.models import CounterpartyRole, normalize_legal_name
 from tia.requests.models import TradeRequest
@@ -24,8 +26,6 @@ def normalize_country_identity(value: str) -> str:
     """
     if not isinstance(value, str) or not value.strip():
         raise ValueError("country is required")
-    import unicodedata
-
     return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
 
 

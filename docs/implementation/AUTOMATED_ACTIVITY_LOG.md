@@ -1160,3 +1160,11 @@
 - `257667e4801d` feat(knowledge): adopt versioned metadata schema
 
 <!-- activity-event:push:257667e4801dc14a18ff14faca1f2651d66ccf77 -->
+
+## 2026-12-01T21:28:20.860Z — Push to refs/heads/feat/sqlite-knowledge-metadata-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `35b5e299ca4c` test(knowledge): cover metadata schema migration
+
+<!-- activity-event:push:35b5e299ca4cb7e0225c2bd94a53da404efd0949 -->

@@ -3875,3 +3875,11 @@
 - `04fe71ec75b4` test(foundation): cover reporting relationship schema migration
 
 <!-- activity-event:push:04fe71ec75b4229caab2ab684df3eebbc5babe40 -->
+
+## 2026-12-01T23:37:15.500Z — Push to refs/heads/feat/foundation-reporting-relationships-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f2b8ec4f4cc0` ci(foundation): run reporting relationship migration regressions
+
+<!-- activity-event:push:f2b8ec4f4cc05a6f8c0237a75e43659845adc109 -->

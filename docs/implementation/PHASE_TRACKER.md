@@ -2375,3 +2375,14 @@ Next: inspect Knowledge metadata and learning repositories, services and transac
 - Learning Management remains separate from Knowledge metadata; SQLite remains reference-only.
 
 Next: inventory Finance Controls persistence and its cross-repository financial/audit transaction boundaries before selecting a single bounded component.
+
+## Group Budget Plan schema adoption — PR #628 (2026-12-01)
+
+- Merged to main at a1f5674dd1795513ede223085da57ad465954183.
+- Focused Group Operating Systems/Finance regression workflow 46752170999 passed on reviewed PR head 0db9bf98e4ed393c46b83f1ea61b94221294378d: 290 tests, 0 failures, 0 errors.
+- Final Enterprise Batch workflow 46752171186 passed on the same head; D01-D09 acceptance succeeded.
+- group_budget_plans now uses a checksum-bound v1 baseline verifying seven columns, primary key, unique idempotency constraint, budget line structure, relational/JSON identity and Decimal string storage.
+- Matching legacy plans are adopted unchanged; mismatch, malformed/inconsistent JSON and drift fail closed. Budget/Finance same-connection transaction contract and approval semantics remain unchanged.
+- No payment, transfer or settlement capability was added; SQLite remains reference-only.
+
+Next: inspect Finance Control Records repository and its budget reporting/UoW coupling before selecting its separate migration.

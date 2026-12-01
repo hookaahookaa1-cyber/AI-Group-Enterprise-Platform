@@ -2098,3 +2098,14 @@
 - `8969fe28c510` test(platform): allow preflight before fresh schema creation
 
 <!-- activity-event:push:8969fe28c510186a69d0432b30d46f2a4cd5870b -->
+
+## 2026-12-01T22:00:51.515Z — PR #631 synchronize: feat(platform): add checksum-bound domain migration preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8969fe28c510186a69d0432b30d46f2a4cd5870b
+- Base: main
+- Merged: false
+- Merge commit: 173da6c899b40296f38ef567aa495bd4ea21c557
+
+<!-- activity-event:pull_request:synchronize:5595324479:8969fe28c510186a69d0432b30d46f2a4cd5870b -->

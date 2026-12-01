@@ -2267,3 +2267,14 @@
 - `33de4c0ba92d` fix(test): correct ledger migration test indentation
 
 <!-- activity-event:push:33de4c0ba92d870bf43453c6501a101f451afd3b -->
+
+## 2026-12-01T22:35:59.948Z — PR #632 synchronize: feat(finance): migrate double-entry ledger schemas
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 33de4c0ba92d870bf43453c6501a101f451afd3b
+- Base: main
+- Merged: false
+- Merge commit: 2c005d294d633c8629c7faaac37b862b476939e4
+
+<!-- activity-event:pull_request:synchronize:5595849359:33de4c0ba92d870bf43453c6501a101f451afd3b -->

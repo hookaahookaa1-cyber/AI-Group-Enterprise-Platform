@@ -1486,3 +1486,11 @@
 - `fcf2497c00f6` test(finance): cover tax evidence schema migration
 
 <!-- activity-event:push:fcf2497c00f6eb83822a7c2d2443ac79d794717c -->
+
+## 2026-12-01T21:40:08.941Z — Push to refs/heads/feat/sqlite-tax-evidence-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d017bd4c98a4` ci(finance): include tax evidence migration regression tests
+
+<!-- activity-event:push:d017bd4c98a4f1e9c2ae84fbafd04576621b9a0b -->

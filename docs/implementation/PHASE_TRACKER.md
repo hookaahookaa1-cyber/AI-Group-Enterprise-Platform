@@ -2504,3 +2504,17 @@ Inventory `SQLiteWorkloadCredentialReplayStore`: exact schema and legacy variant
 
 ### Next #521 item
 Inventory departments, job_roles, employees, assignments and reporting_relationships. Review principal_identities separately. Map FK/trigger relationships, assignment scope, read-model consumers and rollback/rehydration tests before selecting the next bounded component.
+
+
+
+## Foundation workforce catalog migration — PR #642 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.workforce_catalog` for departments, employees and job_roles.
+- Exact column/PK/index/FK semantics preserved; nullable role department retained; matching legacy rows adopted without rewriting; drift and orphaned roles fail closed.
+- Assignments/triggers, principal identities, reporting relationships, evidence and role grants remain separate.
+- Central organization seed and record+audit Unit-of-Work behavior unchanged.
+- Exact-head validation: 102 focused Foundation migration/workforce tests passed; Final Enterprise Batch 927 passed with 0 failures/errors/skips; Project Activity Ledger passed.
+- Phase 6 remains In Progress; this is SQLite reference schema adoption only.
+
+### Next #521 item
+Review `principal_identities` as an authentication boundary: exact schema/unique employee FK, IdentityStatus deserialization, authentication/workload consumers and identity/session/grant revocation atomicity. Keep assignments and reporting relationships separate.

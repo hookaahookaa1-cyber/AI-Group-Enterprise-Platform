@@ -138,6 +138,11 @@ __all__=[
     "CompanyFactoryPreflightError", "CompanyFactoryPreflightConflict",
     "CompanyFactoryPreflightNotFound", "SQLiteCompanyFactoryPreflightRepository",
     "build_company_factory_preflight",
+    "COMPANY_FACTORY_OWNER_DECISION_ACTION", "COMPANY_FACTORY_NEXT_STAGE",
+    "CompanyFactoryOwnerDecision", "CompanyFactoryOwnerDecisionError",
+    "CompanyFactoryOwnerDecisionConflict", "CompanyFactoryOwnerDecisionNotFound",
+    "CompanyFactorySourceChainReader", "SQLiteCompanyFactoryOwnerDecisionRepository",
+    "CompanyFactoryOwnerDecisionService",
 ]
 
 from .company_operating_plan import (
@@ -180,4 +185,12 @@ from .company_factory_preflight import (
     CompanyFactoryPreflightError, CompanyFactoryPreflightConflict,
     CompanyFactoryPreflightNotFound, SQLiteCompanyFactoryPreflightRepository,
     build_company_factory_preflight,
+)
+
+from .company_factory_owner_decision import (
+    COMPANY_FACTORY_OWNER_DECISION_ACTION, COMPANY_FACTORY_NEXT_STAGE,
+    CompanyFactoryOwnerDecision, CompanyFactoryOwnerDecisionError,
+    CompanyFactoryOwnerDecisionConflict, CompanyFactoryOwnerDecisionNotFound,
+    CompanyFactorySourceChainReader, SQLiteCompanyFactoryOwnerDecisionRepository,
+    CompanyFactoryOwnerDecisionService,
 )

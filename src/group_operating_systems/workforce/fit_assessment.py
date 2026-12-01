@@ -441,6 +441,8 @@ class SQLiteWorkforceFitAssessmentRepository:
         if row is None:
             raise KeyError(assessment_id)
         data = json.loads(row[0])
+        data.setdefault("qualification_gaps", [])
+        data.setdefault("experience_gaps", [])
         data["candidate_kind"] = CandidateKind(data["candidate_kind"])
         data["status"] = FitStatus(data["status"])
         for name in ("matched_competencies", "competency_gaps", "unresolved_competencies",

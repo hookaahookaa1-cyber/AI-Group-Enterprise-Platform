@@ -2434,3 +2434,11 @@
 - `0bab9a3a5341` fix(test): isolate taxonomy relational identity mismatch
 
 <!-- activity-event:push:0bab9a3a5341e29fe42114170adf52104e4d9967 -->
+
+## 2026-12-01T22:41:42.219Z — Push to refs/heads/feat/d09-competency-taxonomy-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `657ca554df9e` ci(workforce): run D09 taxonomy migration and assessment tests
+
+<!-- activity-event:push:657ca554df9e87b5cc84a2c76415a078a61a84ff -->

@@ -232,14 +232,12 @@ class FoundationD09WorkforcePlanningAuthorizer:
     def __init__(self, foundation_repository) -> None:
         self.repository = foundation_repository
 
-    def require_authorized_planner(self, employee_id: str, *, group_id: str) -> None:
+    def require_authorized_planner(
+        self, employee_id: str, *, group_id: str, owner_employee_ids: frozenset[str] = frozenset(),
+    ) -> None:
         employee = self.repository.employees.get(employee_id)
         if employee is None:
             raise CompanyFactoryWorkforcePreparationError("D09 planner must be a registered Foundation employee")
-        owner_employee_ids = {
-            identity.employee_id for identity in self.repository.identities.values()
-            if identity.identity_id == "OWNER" or identity.employee_id == "OWNER"
-        }
         if employee_id in owner_employee_ids:
             raise CompanyFactoryWorkforcePreparationError("Owner-linked workforce identities cannot prepare staffing plans")
         for assignment in self.repository.assignments.values():
@@ -339,7 +337,10 @@ class CompanyFactoryWorkforcePreparationService:
     def prepare(self, *, preparation_id: str, owner_decision_id: str, actor_id: str):
         with self.foundation.repository.transaction():
             decision = self.decisions.get(owner_decision_id)
-            self.authorizer.require_authorized_planner(actor_id, group_id=decision.group_id)
+            self.authorizer.require_authorized_planner(
+                actor_id, group_id=decision.group_id,
+                owner_employee_ids=frozenset(self.foundation.access._owner_employee_ids()),
+            )
             request = self.foundation.repository.approval_requests.get(decision.approval_request_id)
             if (
                 request is None

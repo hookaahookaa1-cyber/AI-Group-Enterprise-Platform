@@ -2368,3 +2368,11 @@
 - Merge commit: 0e03fac642218f909afde997d3a13c77a685fe00
 
 <!-- activity-event:pull_request:closed:5595872000:54588331a75a4620ac7372207f3fdb1eadbdb4d9 -->
+
+## 2026-12-01T22:39:56.774Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28bb65931668` docs: record merged ledger migration and next continuation target
+
+<!-- activity-event:push:28bb65931668caa3a7bceb607b2723fdeb38c3ee -->

@@ -136,6 +136,7 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             "VALUES (?, 1, ?)",
             ("TASK-DB-001", json.dumps(legacy_record)),
         )
+        legacy_connection.commit()
         legacy_contracts = SQLiteTaskExecutionContractRepository(legacy_connection, legacy_tasks)
         columns = {
             row[1] for row in legacy_connection.execute(
@@ -173,6 +174,7 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?, ?)",
             ("TASK-DB-001", 1, "idem:TASK-DB-001", raw),
         )
+        legacy.commit()
         migrated = SQLiteTaskExecutionContractRepository(legacy, tasks)
         self.assertEqual(
             legacy.execute(
@@ -206,6 +208,7 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?, ?)",
             ("TASK-DB-001", 1, "idem:TASK-DB-001", raw),
         )
+        legacy.commit()
         SQLiteTaskExecutionContractRepository(legacy, tasks)
         self.assertEqual(
             legacy.execute(
@@ -237,6 +240,7 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
                 ("TASK-DB-002", 1, "duplicate-key", second),
             ),
         )
+        legacy.commit()
         with self.assertRaises(SchemaMigrationPreconditionError):
             SQLiteTaskExecutionContractRepository(legacy, tasks)
         self.assertFalse(legacy.in_transaction)
@@ -273,6 +277,7 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?)",
             (("TASK-DB-001", 1, first), ("TASK-DB-002", 1, second)),
         )
+        legacy.commit()
         with self.assertRaises(SchemaMigrationPreconditionError):
             SQLiteTaskExecutionContractRepository(legacy, tasks)
         columns = {
@@ -298,6 +303,7 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?)",
             ("TASK-BROKEN", 1, "{not-json"),
         )
+        legacy.commit()
         with self.assertRaises(SchemaMigrationPreconditionError):
             SQLiteTaskExecutionContractRepository(legacy, tasks)
         self.assertNotIn(
@@ -324,6 +330,7 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?, ?)",
             ("TASK-DB-001", 1, "existing-different-key", self.contracts._serialize(envelope())),
         )
+        legacy.commit()
         with self.assertRaises(SchemaMigrationPreconditionError):
             SQLiteTaskExecutionContractRepository(legacy, tasks)
         self.assertEqual(
@@ -341,7 +348,7 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
         self.connection.execute(
             "INSERT INTO group_task_execution_contracts "
             "(task_id, schema_version, idempotency_key, contract_json) VALUES (?, ?, ?, ?)",
-            ("TASK-DB-TX", 1, "idem:tx", self.contracts._serialize(replace(envelope(), task_id="TASK-DB-TX"))),
+            ("TASK-DB-TX", 1, "idem:TASK-DB-001", self.contracts._serialize(replace(envelope(), task_id="TASK-DB-TX"))),
         )
         verified = SQLiteTaskExecutionContractRepository(self.connection, self.task_repository)
         self.assertTrue(self.connection.in_transaction)

@@ -2745,3 +2745,14 @@
 - `f4ae8ac96f53` fix(foundation): prepare identity schema before unit of work
 
 <!-- activity-event:push:f4ae8ac96f538821d8e7bf30aa5f1ae7df1d2ce0 -->
+
+## 2026-12-01T22:58:00.430Z — PR #636 synchronize: feat(foundation): migrate external identity binding schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f4ae8ac96f538821d8e7bf30aa5f1ae7df1d2ce0
+- Base: main
+- Merged: false
+- Merge commit: 17ccf154e4bfa05378b5328e31a4c4a63a380edb
+
+<!-- activity-event:pull_request:synchronize:5596137377:f4ae8ac96f538821d8e7bf30aa5f1ae7df1d2ce0 -->

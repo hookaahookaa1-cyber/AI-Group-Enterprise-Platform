@@ -498,6 +498,25 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
         self.assertEqual(result.status, FitStatus.NOT_FIT)
         self.assertIn("agent_concurrency_demand_or_workload_unknown", result.reason_codes)
 
+    def test_live_agent_workload_blocks_when_concurrency_would_be_exceeded(self):
+        selected_role = role(slots=3)
+        result = self.evaluate(
+            selected_role=selected_role,
+            kind=CandidateKind.AI_AGENT,
+            profile=agent_profile(),
+            workload_reader=FakeWorkloadReader(agent_task_count=1),
+        )
+        self.assertEqual(result.status, FitStatus.NOT_FIT)
+        self.assertIn("agent_concurrency_capacity_insufficient", result.reason_codes)
+
+    def test_invalid_live_agent_workload_fails_closed(self):
+        with self.assertRaisesRegex(WorkforceFitAssessmentError, "non-negative integer"):
+            self.evaluate(
+                kind=CandidateKind.AI_AGENT,
+                profile=agent_profile(),
+                workload_reader=FakeWorkloadReader(agent_task_count=-1),
+            )
+
     def test_human_live_reservations_reduce_capacity(self):
         result = self.evaluate(
             selected_role=role(effort=25.0),

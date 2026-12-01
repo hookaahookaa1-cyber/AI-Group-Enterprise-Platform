@@ -14,6 +14,7 @@ from group_operating_systems.tasks.sqlite_execution_contracts import (
     TaskExecutionContractVersionUnsupported,
     TaskExecutionIdempotencyConflict,
 )
+from ai_group_platform.schema_migrations import SchemaMigrationNotApplied, SchemaMigrationPreconditionError
 from group_operating_systems.tasks.sqlite_repository import SQLiteTaskRepository, TaskNotFound
 
 
@@ -135,6 +136,7 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
             "VALUES (?, 1, ?)",
             ("TASK-DB-001", json.dumps(legacy_record)),
         )
+        legacy_connection.commit()
         legacy_contracts = SQLiteTaskExecutionContractRepository(legacy_connection, legacy_tasks)
         columns = {
             row[1] for row in legacy_connection.execute(
@@ -158,6 +160,225 @@ class SQLiteTaskExecutionContractRepositoryTests(unittest.TestCase):
         with self.assertRaises(TaskExecutionIdempotencyConflict):
             legacy_contracts.attach(replace(envelope(), task_id="TASK-DB-002"))
         legacy_connection.close()
+
+    def test_existing_idempotency_column_without_index_is_adopted_and_indexed(self):
+        legacy = sqlite3.connect(":memory:")
+        tasks = SQLiteTaskRepository(legacy)
+        legacy.execute(
+            "CREATE TABLE group_task_execution_contracts "
+            "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, "
+            "idempotency_key TEXT, contract_json TEXT NOT NULL)"
+        )
+        raw = self.contracts._serialize(envelope())
+        legacy.execute(
+            "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?, ?)",
+            ("TASK-DB-001", 1, "idem:TASK-DB-001", raw),
+        )
+        legacy.commit()
+        migrated = SQLiteTaskExecutionContractRepository(legacy, tasks)
+        self.assertEqual(
+            legacy.execute(
+                "SELECT idempotency_key FROM group_task_execution_contracts WHERE task_id=?",
+                ("TASK-DB-001",),
+            ).fetchone()[0],
+            "idem:TASK-DB-001",
+        )
+        index = legacy.execute(
+            "SELECT \"unique\" FROM pragma_index_list('group_task_execution_contracts') "
+            "WHERE name='idx_task_execution_contract_idempotency'"
+        ).fetchone()
+        self.assertEqual(index, (1,))
+        self.assertEqual(migrated.get("TASK-DB-001"), envelope())
+        legacy.close()
+
+    def test_existing_idempotency_column_and_unique_index_are_preserved(self):
+        legacy = sqlite3.connect(":memory:")
+        tasks = SQLiteTaskRepository(legacy)
+        legacy.execute(
+            "CREATE TABLE group_task_execution_contracts "
+            "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, "
+            "idempotency_key TEXT, contract_json TEXT NOT NULL)"
+        )
+        legacy.execute(
+            "CREATE UNIQUE INDEX idx_task_execution_contract_idempotency "
+            "ON group_task_execution_contracts(idempotency_key)"
+        )
+        raw = self.contracts._serialize(envelope())
+        legacy.execute(
+            "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?, ?)",
+            ("TASK-DB-001", 1, "idem:TASK-DB-001", raw),
+        )
+        legacy.commit()
+        SQLiteTaskExecutionContractRepository(legacy, tasks)
+        self.assertEqual(
+            legacy.execute(
+                "SELECT COUNT(*) FROM pragma_index_list('group_task_execution_contracts') "
+                "WHERE name='idx_task_execution_contract_idempotency' AND \"unique\"=1"
+            ).fetchone()[0],
+            1,
+        )
+        legacy.close()
+
+    def test_duplicate_existing_idempotency_values_fail_closed_without_data_loss(self):
+        legacy = sqlite3.connect(":memory:")
+        tasks = SQLiteTaskRepository(legacy)
+        legacy.execute(
+            "CREATE TABLE group_task_execution_contracts "
+            "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, "
+            "idempotency_key TEXT, contract_json TEXT NOT NULL)"
+        )
+        first_record = json.loads(self.contracts._serialize(envelope()))
+        second_record = json.loads(self.contracts._serialize(replace(envelope(), task_id="TASK-DB-002")))
+        first_record["idempotency_key"] = "duplicate-key"
+        second_record["idempotency_key"] = "duplicate-key"
+        first = json.dumps(first_record)
+        second = json.dumps(second_record)
+        legacy.executemany(
+            "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?, ?)",
+            (
+                ("TASK-DB-001", 1, "duplicate-key", first),
+                ("TASK-DB-002", 1, "duplicate-key", second),
+            ),
+        )
+        legacy.commit()
+        with self.assertRaises(SchemaMigrationPreconditionError):
+            SQLiteTaskExecutionContractRepository(legacy, tasks)
+        self.assertFalse(legacy.in_transaction)
+        self.assertEqual(
+            legacy.execute("SELECT COUNT(*) FROM group_task_execution_contracts").fetchone()[0],
+            2,
+        )
+        self.assertIsNone(legacy.execute(
+            "SELECT name FROM sqlite_master WHERE type='index' "
+            "AND name='idx_task_execution_contract_idempotency'"
+        ).fetchone())
+        self.assertNotIn(
+            "group_operating_systems.task_execution_contracts",
+            {
+                row[0] for row in legacy.execute(
+                    "SELECT component FROM ai_group_schema_migrations"
+                ).fetchall()
+            } if legacy.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='ai_group_schema_migrations'"
+            ).fetchone() else set(),
+        )
+        legacy.close()
+
+    def test_duplicate_legacy_json_idempotency_keys_fail_and_rollback_column_addition(self):
+        legacy = sqlite3.connect(":memory:")
+        tasks = SQLiteTaskRepository(legacy)
+        legacy.execute(
+            "CREATE TABLE group_task_execution_contracts "
+            "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, contract_json TEXT NOT NULL)"
+        )
+        first = self.contracts._serialize(envelope())
+        second = self.contracts._serialize(replace(envelope(), task_id="TASK-DB-002"))
+        legacy.executemany(
+            "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?)",
+            (("TASK-DB-001", 1, first), ("TASK-DB-002", 1, second)),
+        )
+        legacy.commit()
+        with self.assertRaises(SchemaMigrationPreconditionError):
+            SQLiteTaskExecutionContractRepository(legacy, tasks)
+        columns = {
+            row[1] for row in legacy.execute(
+                "PRAGMA table_info(group_task_execution_contracts)"
+            ).fetchall()
+        }
+        self.assertNotIn("idempotency_key", columns)
+        self.assertEqual(
+            legacy.execute("SELECT COUNT(*) FROM group_task_execution_contracts").fetchone()[0],
+            2,
+        )
+        legacy.close()
+
+    def test_malformed_legacy_json_fails_closed_before_schema_change(self):
+        legacy = sqlite3.connect(":memory:")
+        tasks = SQLiteTaskRepository(legacy)
+        legacy.execute(
+            "CREATE TABLE group_task_execution_contracts "
+            "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, contract_json TEXT NOT NULL)"
+        )
+        legacy.execute(
+            "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?)",
+            ("TASK-BROKEN", 1, "{not-json"),
+        )
+        legacy.commit()
+        with self.assertRaises(SchemaMigrationPreconditionError):
+            SQLiteTaskExecutionContractRepository(legacy, tasks)
+        self.assertNotIn(
+            "idempotency_key",
+            {row[1] for row in legacy.execute(
+                "PRAGMA table_info(group_task_execution_contracts)"
+            ).fetchall()},
+        )
+        self.assertEqual(
+            legacy.execute("SELECT contract_json FROM group_task_execution_contracts").fetchone()[0],
+            "{not-json",
+        )
+        legacy.close()
+
+    def test_conflicting_existing_key_is_not_overwritten_and_migration_fails(self):
+        legacy = sqlite3.connect(":memory:")
+        tasks = SQLiteTaskRepository(legacy)
+        legacy.execute(
+            "CREATE TABLE group_task_execution_contracts "
+            "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, "
+            "idempotency_key TEXT, contract_json TEXT NOT NULL)"
+        )
+        legacy.execute(
+            "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?, ?)",
+            ("TASK-DB-001", 1, "existing-different-key", self.contracts._serialize(envelope())),
+        )
+        legacy.commit()
+        with self.assertRaises(SchemaMigrationPreconditionError):
+            SQLiteTaskExecutionContractRepository(legacy, tasks)
+        self.assertEqual(
+            legacy.execute(
+                "SELECT idempotency_key FROM group_task_execution_contracts WHERE task_id=?",
+                ("TASK-DB-001",),
+            ).fetchone()[0],
+            "existing-different-key",
+        )
+        legacy.close()
+
+    def test_constructor_only_verifies_migrations_inside_caller_transaction(self):
+        self.connection.commit()
+        self.connection.execute("BEGIN")
+        self.connection.execute(
+            "INSERT INTO group_task_execution_contracts "
+            "(task_id, schema_version, idempotency_key, contract_json) VALUES (?, ?, ?, ?)",
+            ("TASK-DB-TX", 1, "idem:TASK-DB-001", self.contracts._serialize(replace(envelope(), task_id="TASK-DB-TX"))),
+        )
+        verified = SQLiteTaskExecutionContractRepository(self.connection, self.task_repository)
+        self.assertTrue(self.connection.in_transaction)
+        self.assertEqual(verified.get("TASK-DB-TX").task_id, "TASK-DB-TX")
+        self.connection.rollback()
+
+    def test_constructor_rejects_unmigrated_schema_inside_caller_transaction_without_mutation(self):
+        legacy = sqlite3.connect(":memory:")
+        tasks = SQLiteTaskRepository(legacy)
+        legacy.execute(
+            "CREATE TABLE group_task_execution_contracts "
+            "(task_id TEXT PRIMARY KEY, schema_version INTEGER NOT NULL, contract_json TEXT NOT NULL)"
+        )
+        legacy.commit()
+        legacy.execute("BEGIN")
+        legacy.execute(
+            "INSERT INTO group_task_execution_contracts VALUES (?, ?, ?)",
+            ("TASK-DB-001", 1, self.contracts._serialize(envelope())),
+        )
+        with self.assertRaises(SchemaMigrationNotApplied):
+            SQLiteTaskExecutionContractRepository(legacy, tasks)
+        self.assertTrue(legacy.in_transaction)
+        self.assertNotIn(
+            "idempotency_key",
+            {row[1] for row in legacy.execute(
+                "PRAGMA table_info(group_task_execution_contracts)"
+            ).fetchall()},
+        )
+        legacy.rollback()
+        legacy.close()
 
     def test_schema_v1_contracts_without_competencies_remain_readable(self):
         self.task_repository.create(self.task)

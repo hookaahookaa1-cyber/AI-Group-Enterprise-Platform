@@ -1,0 +1,64 @@
+name: Group Task Execution Contract Tests
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "src/ai_group_platform/schema_migrations.py"
+      - "src/group_operating_systems/tasks/**"
+      - "tests/test_platform_schema_migrations.py"
+      - "tests/test_group_task_execution_contract*.py"
+      - "tests/test_group_task_lifecycle.py"
+      - "tests/test_group_task_sqlite_repository.py"
+      - "tests/test_task_creation_application_service.py"
+      - "tests/test_task_lifecycle_application_service.py"
+      - "tests/test_task_output_application_service.py"
+      - "tests/test_task_handoff_workflow.py"
+      - "tests/test_operations_query_service.py"
+      - "tests/test_venture_approved_draft_task_creation.py"
+      - "tests/test_human_talent_registry.py"
+      - "tests/test_agent_capability_registry.py"
+      - "tests/test_d01_integrated_task_cycle.py"
+      - ".github/workflows/group-task-execution-contract-tests.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: group-task-contract-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  group-task-contract-tests:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected commit
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project and test dependencies
+        run: python -m pip install -e ".[test]"
+      - name: Run schema migration and Group task contract regression tests
+        env:
+          PYTHONPATH: src:tests
+        run: |
+          python -m unittest -v \
+            tests.test_platform_schema_migrations \
+            tests.test_group_task_execution_contract \
+            tests.test_group_task_execution_contract_repository \
+            tests.test_group_task_lifecycle \
+            tests.test_group_task_sqlite_repository \
+            tests.test_task_creation_application_service \
+            tests.test_task_lifecycle_application_service \
+            tests.test_task_output_application_service \
+            tests.test_task_handoff_workflow \
+            tests.test_operations_query_service \
+            tests.test_venture_approved_draft_task_creation \
+            tests.test_human_talent_registry \
+            tests.test_agent_capability_registry \
+            tests.test_d01_integrated_task_cycle

@@ -10,10 +10,146 @@ import sqlite3
 from collections.abc import Mapping
 from typing import Any
 
+from ai_group_platform.schema_migrations import (
+    SchemaMigration,
+    SQLiteSchemaMigrationRunner,
+)
 from group_foundation.models import AssignmentStatus, Scope
 
 from .contracts import TaskExecutionEnvelope
 from .sqlite_repository import SQLiteTaskRepository
+
+
+
+_EXECUTION_CONTRACT_SCHEMA_COMPONENT = "group_operating_systems.task_execution_contracts"
+_EXECUTION_CONTRACT_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_group_task_execution_contracts",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS group_task_execution_contracts (
+                task_id TEXT PRIMARY KEY,
+                schema_version INTEGER NOT NULL,
+                idempotency_key TEXT,
+                contract_json TEXT NOT NULL
+            )
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*) BETWEEN 3 AND 4
+               AND SUM(name='task_id' AND type='TEXT' AND "notnull"=0 AND pk=1)=1
+               AND SUM(name='schema_version' AND type='INTEGER' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='contract_json' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND COALESCE(SUM(name='idempotency_key' AND type='TEXT' AND "notnull"=0 AND pk=0),0) IN (0,1)
+            FROM pragma_table_info('group_task_execution_contracts')
+            """,
+        ),
+    ),
+    SchemaMigration(
+        version=2,
+        name="add_and_backfill_execution_contract_idempotency",
+        statements=(
+            """
+            UPDATE group_task_execution_contracts
+               SET idempotency_key = json_extract(contract_json, '$.idempotency_key')
+             WHERE idempotency_key IS NULL
+               AND json_type(contract_json, '$.idempotency_key') = 'text'
+               AND length(trim(json_extract(contract_json, '$.idempotency_key'))) > 0
+            """,
+            """
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_task_execution_contract_idempotency
+            ON group_task_execution_contracts(idempotency_key)
+            """,
+        ),
+        conditional_statements=(
+            (
+                """
+                SELECT COUNT(*)=0
+                FROM pragma_table_info('group_task_execution_contracts')
+                WHERE name='idempotency_key'
+                """,
+                "ALTER TABLE group_task_execution_contracts ADD COLUMN idempotency_key TEXT",
+            ),
+        ),
+        precondition_queries=(
+            "SELECT COUNT(*)=0 FROM group_task_execution_contracts WHERE json_valid(contract_json)=0",
+            "SELECT COUNT(*)=0 FROM group_task_execution_contracts WHERE json_type(contract_json)!='object'",
+            """
+            SELECT COUNT(*)=0
+            FROM group_task_execution_contracts
+            WHERE json_type(contract_json, '$.idempotency_key') NOT IN ('text', 'null')
+               OR (
+                    json_type(contract_json, '$.idempotency_key')='text'
+                    AND length(trim(json_extract(contract_json, '$.idempotency_key')))=0
+               )
+            """,
+            """
+            SELECT COUNT(*)=0
+            FROM group_task_execution_contracts
+            WHERE idempotency_key IS NOT NULL
+              AND (typeof(idempotency_key)!='text' OR length(trim(idempotency_key))=0)
+            """,
+            """
+            SELECT COUNT(*)=0
+            FROM group_task_execution_contracts
+            WHERE idempotency_key IS NOT NULL
+              AND json_type(contract_json, '$.idempotency_key')='text'
+              AND idempotency_key != json_extract(contract_json, '$.idempotency_key')
+            """,
+            """
+            SELECT NOT EXISTS (
+                SELECT 1
+                FROM (
+                    SELECT COALESCE(
+                        idempotency_key,
+                        CASE
+                            WHEN json_type(contract_json, '$.idempotency_key')='text'
+                            THEN json_extract(contract_json, '$.idempotency_key')
+                        END
+                    ) AS effective_key
+                    FROM group_task_execution_contracts
+                )
+                WHERE effective_key IS NOT NULL
+                GROUP BY effective_key
+                HAVING COUNT(*) > 1
+            )
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*)=1
+            FROM pragma_table_info('group_task_execution_contracts')
+            WHERE name='idempotency_key' AND type='TEXT' AND "notnull"=0 AND pk=0
+            """,
+            """
+            SELECT COUNT(*)=1
+            FROM pragma_index_list('group_task_execution_contracts')
+            WHERE name='idx_task_execution_contract_idempotency'
+              AND "unique"=1 AND partial=0
+            """,
+            """
+            SELECT COUNT(*)=1
+            FROM pragma_index_info('idx_task_execution_contract_idempotency')
+            WHERE seqno=0 AND name='idempotency_key'
+            """,
+            """
+            SELECT COUNT(*)=0
+            FROM group_task_execution_contracts
+            WHERE CASE
+                WHEN json_valid(contract_json)=0 THEN 1
+                WHEN json_type(contract_json, '$.idempotency_key')='text'
+                     AND (
+                         idempotency_key IS NULL
+                         OR idempotency_key != json_extract(contract_json, '$.idempotency_key')
+                     ) THEN 1
+                ELSE 0
+            END=1
+            """,
+        ),
+    ),
+)
 
 
 class TaskExecutionContractRepositoryError(RuntimeError):
@@ -58,40 +194,19 @@ class SQLiteTaskExecutionContractRepository:
             raise TypeError("A caller-managed sqlite3.Connection is required")
         self._connection = connection
         self._tasks = task_repository or SQLiteTaskRepository(connection)
-        self._connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS group_task_execution_contracts (
-                task_id TEXT PRIMARY KEY,
-                schema_version INTEGER NOT NULL,
-                idempotency_key TEXT,
-                contract_json TEXT NOT NULL
+        migration_runner = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            # A caller-owned unit of work may only verify an already-migrated
+            # repository; schema changes belong to startup outside that unit.
+            migration_runner.verify(
+                _EXECUTION_CONTRACT_SCHEMA_COMPONENT,
+                _EXECUTION_CONTRACT_SCHEMA_MIGRATIONS,
             )
-            """
-        )
-        columns = {
-            row[1] for row in self._connection.execute(
-                "PRAGMA table_info(group_task_execution_contracts)"
-            ).fetchall()
-        }
-        if "idempotency_key" not in columns:
-            self._connection.execute(
-                "ALTER TABLE group_task_execution_contracts ADD COLUMN idempotency_key TEXT"
+        else:
+            migration_runner.apply(
+                _EXECUTION_CONTRACT_SCHEMA_COMPONENT,
+                _EXECUTION_CONTRACT_SCHEMA_MIGRATIONS,
             )
-        legacy_rows = self._connection.execute(
-            "SELECT task_id, contract_json FROM group_task_execution_contracts WHERE idempotency_key IS NULL"
-        ).fetchall()
-        for legacy_task_id, raw in legacy_rows:
-            legacy_record = json.loads(raw)
-            legacy_key = legacy_record.get("idempotency_key")
-            if legacy_key:
-                self._connection.execute(
-                    "UPDATE group_task_execution_contracts SET idempotency_key = ? WHERE task_id = ?",
-                    (legacy_key, legacy_task_id),
-                )
-        self._connection.execute(
-            "CREATE UNIQUE INDEX IF NOT EXISTS idx_task_execution_contract_idempotency "
-            "ON group_task_execution_contracts(idempotency_key)"
-        )
 
     @staticmethod
     def _serialize(envelope: TaskExecutionEnvelope) -> str:

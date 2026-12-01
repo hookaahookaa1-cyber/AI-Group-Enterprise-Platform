@@ -351,7 +351,7 @@ class SQLiteCompanyWorkforcePreparationRepository:
     def _deserialize(raw: str) -> CompanyWorkforceProvisioningPreparation:
         data = json.loads(raw)
         tuple_fields = (
-            "required_competencies", "proposed_permission_refs", "proposed_tool_refs", "required_qualification_refs",
+            "required_competencies", "proposed_permission_refs", "proposed_tool_refs",
             "accountable_workflow_steps", "accountable_data_domains", "accountable_systems",
             "accountable_integrations", "accountable_interfaces", "candidate_employee_ids",
             "candidate_principal_refs",

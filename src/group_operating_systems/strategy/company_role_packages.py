@@ -27,6 +27,8 @@ class RolePackageSpec:
     required_competencies: tuple[str, ...]
     proposed_tool_refs: tuple[str, ...] = ()
     required_competency_levels: tuple[tuple[str, ProficiencyLevel], ...] = ()
+    estimated_effort_hours: float | None = None
+    required_concurrent_task_slots: int | None = None
 
     def __post_init__(self) -> None:
         for field in ("role_title", "function", "purpose"):
@@ -62,6 +64,21 @@ class RolePackageSpec:
         if {key for key, _ in normalized_levels} != set(self.required_competencies):
             raise ValueError("Every required competency must have exactly one demonstrated minimum proficiency")
         object.__setattr__(self, "required_competency_levels", tuple(normalized_levels))
+        if self.estimated_effort_hours is not None:
+            if (
+                isinstance(self.estimated_effort_hours, bool)
+                or not isinstance(self.estimated_effort_hours, (int, float))
+                or not math.isfinite(self.estimated_effort_hours)
+                or self.estimated_effort_hours <= 0
+            ):
+                raise ValueError("estimated_effort_hours must be a finite positive number")
+        if self.required_concurrent_task_slots is not None:
+            if (
+                isinstance(self.required_concurrent_task_slots, bool)
+                or not isinstance(self.required_concurrent_task_slots, int)
+                or self.required_concurrent_task_slots < 1
+            ):
+                raise ValueError("required_concurrent_task_slots must be a positive integer")
         for ref in self.proposed_tool_refs:
             if "@" not in ref:
                 raise ValueError("Tool references must identify exact tool_id@version values")

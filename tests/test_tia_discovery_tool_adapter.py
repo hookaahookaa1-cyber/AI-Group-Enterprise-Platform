@@ -1,6 +1,7 @@
 """Tests for the local, destination-fenced discovery candidate adapter."""
 
 import asyncio
+from dataclasses import replace
 import sqlite3
 import tempfile
 import unittest
@@ -223,9 +224,14 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
 
 
     def test_read_only_task_policy_cannot_create_discovery_candidate(self):
-        _, read_only_context = self._make_context(
+        read_only_policy = replace(
+            self.context.task.execution_policy,
             effect_class=AgentEffectClass.READ_ONLY,
         )
+        read_only_task = replace(
+            self.context.task, execution_policy=read_only_policy,
+        )
+        read_only_context = replace(self.context, task=read_only_task)
         with self.assertRaises(ToolAccessDenied):
             asyncio.run(self.broker.invoke(
                 read_only_context, self.spec.tool_id, self._payload(),

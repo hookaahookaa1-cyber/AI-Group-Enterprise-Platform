@@ -1,9 +1,11 @@
 import asyncio
 import unittest
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
+from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.execution import (
     AgentExecutionDenied,
     AgentExecutionService,
@@ -16,6 +18,16 @@ class FakeAuthorizer:
         self.granted = frozenset(granted)
 
     async def authorize(self, task, role):
+        return self.granted
+
+
+class WorkerAuthorizer(FakeAuthorizer):
+    def __init__(self, granted):
+        super().__init__(granted)
+        self.worker_ids = []
+
+    async def authorize_for_worker(self, task, role, worker_id):
+        self.worker_ids.append(worker_id)
         return self.granted
 
 
@@ -121,6 +133,49 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
                 authorizer=FakeAuthorizer(task.requested_capabilities),
                 executor=FakeExecutor(),
                 fencing_generation=1,
+            ))
+
+    def test_policy_bound_execution_requires_primary_worker_and_attempt_identity(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=("tia.agent.discovery",),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        task = replace(self._task(), execution_policy=policy)
+        executor, authorizer = FakeExecutor(), WorkerAuthorizer(task.requested_capabilities)
+        asyncio.run(AgentExecutionService().execute(
+            task, authorizer=authorizer, executor=executor,
+            worker_id="EMP-PRIMARY", attempt_id="attempt-1",
+        ))
+        self.assertEqual(authorizer.worker_ids, ["EMP-PRIMARY"])
+        self.assertEqual(executor.context.worker_id, "EMP-PRIMARY")
+        self.assertEqual(executor.context.attempt_id, "attempt-1")
+
+    def test_policy_bound_execution_rejects_missing_or_alternate_worker_identity(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=("tia.agent.discovery",),
+        )
+        task = replace(self._task(), execution_policy=policy)
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(AgentExecutionService().execute(
+                task, authorizer=FakeAuthorizer(task.requested_capabilities),
+                executor=FakeExecutor(),
+            ))
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(AgentExecutionService().execute(
+                task, authorizer=WorkerAuthorizer(task.requested_capabilities),
+                executor=FakeExecutor(), worker_id="EMP-ALTERNATE", attempt_id="attempt-2",
+            ))
+
+    def test_ungoverned_task_rejects_worker_identity(self):
+        task = self._task()
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(AgentExecutionService().execute(
+                task, authorizer=FakeAuthorizer(task.requested_capabilities),
+                executor=FakeExecutor(), worker_id="EMP-PRIMARY", attempt_id="attempt-3",
             ))
 
     def test_execution_rejects_cross_business_result(self):

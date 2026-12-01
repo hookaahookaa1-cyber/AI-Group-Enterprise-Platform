@@ -1336,3 +1336,11 @@
 - `dcc3e9f51d59` test(learning): cover composite learning records migration
 
 <!-- activity-event:push:dcc3e9f51d59c6576a2c664f62db2c0bb4392031 -->
+
+## 2026-12-01T21:33:05.265Z — Push to refs/heads/feat/sqlite-learning-records-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b623d72aec7f` test(learning): isolate legacy schema fixtures from fresh installs
+
+<!-- activity-event:push:b623d72aec7f411d5fb43504b558653119598590 -->

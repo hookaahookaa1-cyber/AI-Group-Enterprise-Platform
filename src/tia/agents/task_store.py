@@ -282,6 +282,21 @@ class SQLiteAgentTaskStore:
         """)
         self.db.commit()
 
+    def configure_workforce_candidate_resolution(
+        self, resolver, *, required: bool = True,
+    ) -> None:
+        """Install the authoritative resolver before any governed task claims."""
+        if not isinstance(required, bool):
+            raise TypeError("required must be boolean")
+        if self.db.in_transaction:
+            raise AgentTaskStoreError("workforce resolution cannot be configured during an active transaction")
+        if resolver is None or getattr(
+            getattr(resolver, "profile_repository", None), "connection", None,
+        ) is not self.db:
+            raise ValueError("workforce resolver must share the exact task-store SQLite connection")
+        self.workforce_candidate_resolver = resolver
+        self.require_governed_candidate_resolution = required
+
     def _release_worker_capacity(self, task_id: str, *, occurred_at: datetime) -> None:
         resolver = self.workforce_candidate_resolver
         if resolver is None:

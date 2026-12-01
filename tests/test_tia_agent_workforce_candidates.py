@@ -4,7 +4,11 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
-from group_foundation.models import IdentityStatus, Scope
+from group_foundation.models import (
+    Assignment, AssignmentStatus, Business, Company, Department, Employee,
+    Group, IdentityStatus, JobRole, PrincipalIdentity, Scope,
+)
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
 from group_operating_systems.workforce.agent_repository import SQLiteAgentCapabilityRepository
 from group_operating_systems.workforce.agent_models import (
@@ -15,7 +19,11 @@ from group_operating_systems.workforce.competency import ProficiencyLevel
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
 from tia.agents.recovery import AgentExecutionPolicy
 from tia.agents.task_store import SQLiteAgentTaskStore, StoredTaskState
-from tia.agents.workforce_candidates import TIAWorkforceCandidateResolver
+from tia.agents.workforce_candidates import (
+    FoundationExactWorkforceAssignmentVerifier,
+    FoundationWorkerPrincipalReferenceResolver,
+    TIAWorkforceCandidateResolver,
+)
 
 
 NOW = datetime(2026, 11, 28, 10, 0, tzinfo=timezone.utc)
@@ -336,6 +344,55 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
                 )
         finally:
             other.close()
+
+
+    def test_sqlite_foundation_read_model_refreshes_inside_atomic_claim(self):
+        connection = sqlite3.connect(":memory:", isolation_level=None)
+        try:
+            foundation = SQLiteRegistryRepository(connection=connection)
+            foundation.add_group(Group("GROUP-1", "Group"))
+            foundation.add_company(Company("COMPANY-1", "GROUP-1", "Company"))
+            foundation.add_business(Business("BUSINESS-1", "GROUP-1", "COMPANY-1", "Business"))
+            foundation.add_department(Department("DEPT-1", "TIA"))
+            foundation.add_employee(Employee("EMP-PRIMARY", "Primary Agent", "virtual"))
+            foundation.add_role(JobRole("tia.agent.discovery", "Discovery Agent", "DEPT-1"))
+            foundation.add_identity(PrincipalIdentity(
+                "IDENTITY-PRIMARY", "EMP-PRIMARY", "virtual_agent", IdentityStatus.ACTIVE,
+            ))
+            foundation.add_assignment(Assignment(
+                "ASSIGNMENT-PRIMARY", "EMP-PRIMARY", "tia.agent.discovery",
+                SCOPE, AssignmentStatus.ASSIGNED,
+            ))
+            profiles = SQLiteAgentCapabilityRepository(connection)
+            profiles.create(make_profile("EMP-PRIMARY", "principal:IDENTITY-PRIMARY", max_concurrent_tasks=1))
+            connection.commit()
+            policy = AgentExecutionPolicy(
+                policy_version="v1",
+                primary_worker_id="EMP-PRIMARY",
+                allowed_alternate_worker_ids=(),
+                allowed_role_ids=("tia.agent.discovery",),
+                max_same_worker_retries=0,
+            )
+            task = make_task(policy)
+            resolver = TIAWorkforceCandidateResolver(
+                foundation_repository=foundation,
+                principal_reference_resolver=FoundationWorkerPrincipalReferenceResolver(foundation),
+                assignment_verifier=FoundationExactWorkforceAssignmentVerifier(foundation),
+                profile_repository=profiles,
+                matching_engine=AgentCapabilityMatchingEngine(),
+                clock=lambda: NOW,
+            )
+            store = SQLiteAgentTaskStore(
+                connection,
+                workforce_candidate_resolver=resolver,
+                require_governed_candidate_resolution=True,
+            )
+            store.enqueue(task, now=NOW)
+            lease = store.claim(now=NOW, worker_id="EMP-PRIMARY")
+            self.assertEqual(len(lease), 1)
+            self.assertEqual(profiles.active_task_count("EMP-PRIMARY", SCOPE), 1)
+        finally:
+            connection.close()
 
 
 if __name__ == "__main__":

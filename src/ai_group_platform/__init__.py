@@ -31,7 +31,7 @@ from .schema_migrations import (
     SchemaMigrationExecutionError, SchemaMigrationHistoryAhead,
     SchemaMigrationPlanInvalid, SchemaMigrationResult,
     SchemaMigrationRunnerPort, SchemaMigrationTransactionError,
-    SQLiteSchemaMigrationRunner,
+    SchemaMigrationVerificationError, SQLiteSchemaMigrationRunner,
 )
 from .usage import (
     PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard,
@@ -66,5 +66,5 @@ __all__ = [
     "SchemaMigrationExecutionError", "SchemaMigrationHistoryAhead",
     "SchemaMigrationPlanInvalid", "SchemaMigrationResult",
     "SchemaMigrationRunnerPort", "SchemaMigrationTransactionError",
-    "SQLiteSchemaMigrationRunner",
+    "SchemaMigrationVerificationError", "SQLiteSchemaMigrationRunner",
 ]

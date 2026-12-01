@@ -123,6 +123,11 @@ After separate approvals, provision in stages: platform registry scope; operatin
 
 Report evidence-backed status for digital platform, operational, commercial and legal/regulatory readiness separately. A green digital status cannot mask an unready or unauthorized business. Launch is a separate Owner-reserved decision.
 
+
+#### 4.6 Non-activating Company Factory preflight
+
+Before any separately governed activation decision, compose the exact planned registry record, Company Operating Plan, company-scoped role package set, workflow specification set, non-production environment plan and evidence-backed readiness snapshot into a cross-artifact preflight. Verify Blueprint/version and Group/Company/Business scope bindings, exact registry scope-mode equality, exact role/workflow/system/data/integration/interface coverage, workflow accountability and role-package accountability for data domains, systems, integrations and interfaces, all four independent READY gates, freshness against the latest persisted readiness snapshot through a provider-neutral read port, and absence of activation side effects. The result is either BLOCKED or READY_FOR_OWNER_DECISION. It is a consistency/readiness result only: Owner launch authorization remains absent, and the preflight itself cannot grant permissions, activate workforce, deploy systems, connect integrations, publish interfaces, create a Legal Entity or launch. The result is stored as an append-only preflight evidence record; it remains non-authorizing. Implementation: `src/group_operating_systems/strategy/company_factory_preflight.py` and `SQLiteCompanyFactoryPreflightRepository`; tests: `tests/test_strategy_company_factory_preflight.py`.
+
 ### W5 — Cross-department end-to-end operating scenarios
 
 Prove the Group can operate as one enterprise, not nine disconnected department modules. Minimum scenarios:

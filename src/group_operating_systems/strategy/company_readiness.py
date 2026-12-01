@@ -181,6 +181,21 @@ class SQLiteCompanyReadinessAssessmentRepository:
     def create(self, record: CompanyReadinessAssessmentSet) -> CompanyReadinessAssessmentSet:
         if not isinstance(record, CompanyReadinessAssessmentSet):
             raise TypeError("record must be a CompanyReadinessAssessmentSet")
+        latest = self.get_latest_for_operating_plan(record.operating_plan_id)
+        if latest is None:
+            if record.assessment_version != 1 or record.supersedes_assessment_set_id:
+                raise CompanyReadinessAssessmentConflict(
+                    "The first readiness snapshot for an Operating Plan must be version 1"
+                )
+        elif (
+            record.assessment_version != latest.assessment_version + 1
+            or record.supersedes_assessment_set_id != latest.assessment_set_id
+            or record.blueprint_id != latest.blueprint_id
+            or record.blueprint_version != latest.blueprint_version
+        ):
+            raise CompanyReadinessAssessmentConflict(
+                "A new readiness snapshot must be the next version and supersede the exact latest snapshot for the same Blueprint"
+            )
         try:
             self.connection.execute(
                 "INSERT INTO group_company_readiness_assessments VALUES (?,?,?,?,?,?)",
@@ -199,6 +214,15 @@ class SQLiteCompanyReadinessAssessmentRepository:
         if row is None:
             raise CompanyReadinessAssessmentNotFound(assessment_set_id)
         return self._deserialize(row[0])
+
+    def get_latest_for_operating_plan(self, operating_plan_id: str) -> CompanyReadinessAssessmentSet | None:
+        """Return the highest persisted assessment version for an Operating Plan."""
+        row = self.connection.execute(
+            """SELECT record_json FROM group_company_readiness_assessments
+               WHERE operating_plan_id=? ORDER BY assessment_version DESC LIMIT 1""",
+            (operating_plan_id,),
+        ).fetchone()
+        return None if row is None else self._deserialize(row[0])
 
     def get_version(self, operating_plan_id: str, version: int) -> CompanyReadinessAssessmentSet:
         row = self.connection.execute(

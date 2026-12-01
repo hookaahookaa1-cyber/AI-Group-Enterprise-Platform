@@ -1559,3 +1559,14 @@
 - `0247df18bb6d` feat(finance): migrate tax rule evidence repository schema
 
 <!-- activity-event:push:0247df18bb6d3fccfc3c4dd30617ecb8adcb07f3 -->
+
+## 2026-12-01T21:42:11.802Z — PR #627 closed: feat(finance): migrate tax rule evidence repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cf94baa55ae6ad94d67152bc158303d9348b9223
+- Base: main
+- Merged: true
+- Merge commit: 0247df18bb6d3fccfc3c4dd30617ecb8adcb07f3
+
+<!-- activity-event:pull_request:closed:5595050231:cf94baa55ae6ad94d67152bc158303d9348b9223 -->

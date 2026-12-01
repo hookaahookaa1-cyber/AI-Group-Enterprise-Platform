@@ -17,6 +17,7 @@ from .invocation_ledger import (
 )
 
 from .execution import AgentExecutionContext
+from .recovery import AgentEffectClass
 
 
 class ToolBrokerError(RuntimeError):
@@ -114,6 +115,39 @@ class SecretAwareToolAdapter(Protocol):
     ) -> ToolCallResult:
         """Use JIT material inside a trusted adapter; never return or persist it."""
         ...
+
+
+class DestinationFencedToolAdapter(ToolAdapter, Protocol):
+    """Adapter contract for governed effectful destinations.
+
+    The adapter must atomically deduplicate the idempotency key, bind it to
+    the canonical payload, and compare the supplied task generation with an
+    authoritative current generation at the same destination commit point.
+    It may raise ToolLeaseFenceRejected only before committing the effect.
+    """
+
+    supports_atomic_idempotency: bool
+    supports_monotonic_fencing: bool
+
+    async def invoke_fenced(
+        self, payload: Mapping[str, object], *, scope: Scope,
+        correlation_id: str, idempotency_key: str, actor_id: str, task_id: str,
+        worker_id: str, attempt_id: str, fencing_generation: int,
+    ) -> ToolCallResult: ...
+
+
+class DestinationFencedSecretAwareToolAdapter(SecretAwareToolAdapter, Protocol):
+    """Secret-aware form of the destination-fenced adapter contract."""
+
+    supports_atomic_idempotency: bool
+    supports_monotonic_fencing: bool
+
+    async def invoke_with_secret_fenced(
+        self, payload: Mapping[str, object], *, secret: SecretMaterial,
+        scope: Scope, correlation_id: str, idempotency_key: str,
+        actor_id: str, task_id: str, worker_id: str,
+        attempt_id: str, fencing_generation: int,
+    ) -> ToolCallResult: ...
 
 
 class TIASecretGateway(Protocol):
@@ -252,6 +286,19 @@ class ToolBroker:
         spec = self.registry.get(tool_id)
         if spec.capability not in context.authorized_capabilities:
             raise ToolAccessDenied("Task is not authorized for this tool capability")
+        policy = context.task.execution_policy
+        if policy is not None:
+            allowed_effects = {
+                AgentEffectClass.READ_ONLY: frozenset({ToolEffect.READ_ONLY}),
+                AgentEffectClass.IDEMPOTENT_WRITE: frozenset({
+                    ToolEffect.READ_ONLY, ToolEffect.INTERNAL_WRITE,
+                }),
+                AgentEffectClass.EXTERNAL_NON_IDEMPOTENT: frozenset(ToolEffect),
+            }
+            if spec.effect not in allowed_effects[AgentEffectClass(policy.effect_class)]:
+                raise ToolAccessDenied(
+                    "Tool effect exceeds the immutable task execution-policy effect class"
+                )
         if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
             raise ToolBrokerError("A bounded idempotency key is required")
         try:
@@ -303,6 +350,30 @@ class ToolBroker:
             payload_digest=payload_digest,
         )
         policy_bound = context.task.execution_policy is not None
+        destination_effect = spec.effect in {
+            ToolEffect.INTERNAL_WRITE, ToolEffect.EXTERNAL_SIDE_EFFECT,
+        }
+        if policy_bound and destination_effect:
+            fenced_method = (
+                "invoke_with_secret_fenced" if spec.secret_alias is not None
+                else "invoke_fenced"
+            )
+            if (
+                getattr(adapter, "supports_atomic_idempotency", False) is not True
+                or getattr(adapter, "supports_monotonic_fencing", False) is not True
+                or not callable(getattr(adapter, fenced_method, None))
+            ):
+                try:
+                    await self.audit_sink.record_attempt(
+                        **audit_event, outcome="not_executed_destination_fence_unavailable",
+                    )
+                except Exception as audit_exc:
+                    raise ToolBrokerError(
+                        "Destination fence is unavailable and its denial audit failed"
+                    ) from audit_exc
+                raise ToolLeaseFenceRejected(
+                    "Policy-bound effectful tools require destination-side atomic idempotency and monotonic fencing"
+                )
         if policy_bound and not callable(getattr(self.invocation_ledger, "claim_fenced", None)):
             try:
                 await self.audit_sink.record_attempt(
@@ -377,28 +448,55 @@ class ToolBroker:
                 secret_bytes = material.value
                 try:
                     self._assert_current_lease(context)
-                    result = await adapter.invoke_with_secret(
+                    if policy_bound and destination_effect:
+                        result = await adapter.invoke_with_secret_fenced(
+                            safe_payload,
+                            secret=material,
+                            scope=context.task.scope,
+                            correlation_id=context.task.correlation_id,
+                            idempotency_key=idempotency_key,
+                            actor_id=context.role.role_id,
+                            task_id=context.task.task_id,
+                            worker_id=context.worker_id,
+                            attempt_id=context.attempt_id,
+                            fencing_generation=context.fencing_generation,
+                        )
+                    else:
+                        result = await adapter.invoke_with_secret(
+                            safe_payload,
+                            secret=material,
+                            scope=context.task.scope,
+                            correlation_id=context.task.correlation_id,
+                            idempotency_key=idempotency_key,
+                            actor_id=context.role.role_id,
+                            task_id=context.task.task_id,
+                        )
+                finally:
+                    # Python bytes cannot be reliably zeroized.
+                    material = None
+            else:
+                self._assert_current_lease(context)
+                if policy_bound and destination_effect:
+                    result = await adapter.invoke_fenced(
                         safe_payload,
-                        secret=material,
+                        scope=context.task.scope,
+                        correlation_id=context.task.correlation_id,
+                        idempotency_key=idempotency_key,
+                        actor_id=context.role.role_id,
+                        task_id=context.task.task_id,
+                        worker_id=context.worker_id,
+                        attempt_id=context.attempt_id,
+                        fencing_generation=context.fencing_generation,
+                    )
+                else:
+                    result = await adapter.invoke(
+                        safe_payload,
                         scope=context.task.scope,
                         correlation_id=context.task.correlation_id,
                         idempotency_key=idempotency_key,
                         actor_id=context.role.role_id,
                         task_id=context.task.task_id,
                     )
-                finally:
-                    # Python bytes cannot be reliably zeroized.
-                    material = None
-            else:
-                self._assert_current_lease(context)
-                result = await adapter.invoke(
-                    safe_payload,
-                    scope=context.task.scope,
-                    correlation_id=context.task.correlation_id,
-                    idempotency_key=idempotency_key,
-                    actor_id=context.role.role_id,
-                    task_id=context.task.task_id,
-                )
             if not isinstance(result, ToolCallResult):
                 raise ToolBrokerError("Tool adapter returned an invalid result record")
             if secret_bytes:

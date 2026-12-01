@@ -17,6 +17,8 @@ The current governed ToolBroker path performs the following checks:
 
 The atomic transaction in step 3 ends before adapter execution. The final local check in step 5 also has a check-to-invoke interval. Therefore neither step is a downstream atomic effect fence. The current no-replay rule and task `NEEDS_REVIEW` quarantine prevent automatic duplicate task execution after ambiguous outcomes; they do not prove that a remote effect did not occur.
 
+For policy-bound `INTERNAL_WRITE` and `EXTERNAL_SIDE_EFFECT` tools, ToolBroker additionally requires an adapter to declare `supports_atomic_idempotency=True` and `supports_monotonic_fencing=True` and implement the dedicated fenced invocation method (including the secret-aware variant where needed). Missing declarations/methods fail closed before the invocation-ledger claim. These declarations are an admission gate, not proof: the adapter implementation and destination conformance tests must establish the guarantees.
+
 ## 2. Adapter inventory and current evidence
 
 | Adapter/effect class | Current implementation | Idempotency evidence | Downstream fencing evidence | Current gate |

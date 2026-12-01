@@ -50,6 +50,28 @@ class FakeToolAdapter:
 
 
 
+class FakeDestinationFencedAdapter(FakeToolAdapter):
+    supports_atomic_idempotency = True
+    supports_monotonic_fencing = True
+
+    def __init__(self, result_contract, *, current_generation):
+        super().__init__(result_contract)
+        self.current_generation = current_generation
+        self.fence_calls = []
+
+    async def invoke_fenced(
+        self, payload, *, scope, correlation_id, idempotency_key,
+        actor_id, task_id, worker_id, attempt_id, fencing_generation,
+    ):
+        self.fence_calls.append((worker_id, attempt_id, fencing_generation))
+        if fencing_generation != self.current_generation:
+            raise ToolLeaseFenceRejected("destination rejected a stale generation before effect commit")
+        return await self.invoke(
+            payload, scope=scope, correlation_id=correlation_id,
+            idempotency_key=idempotency_key, actor_id=actor_id, task_id=task_id,
+        )
+
+
 class FakeSecretGateway:
     def __init__(self, material):
         self.material = material
@@ -314,6 +336,173 @@ class ToolBrokerTests(unittest.TestCase):
             self.assertEqual([event["outcome"] for event in audit.events], ["not_executed_stale_lease"])
         finally:
             other_db.close()
+
+
+
+    def test_task_read_only_effect_class_cannot_invoke_internal_write_even_with_fenced_adapter(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-readonly",
+            fencing_generation=13, lease_validator=validator,
+        )
+        spec = ToolSpec(
+            "tool-under-test", "candidate.create", "DiscoveryProfile",
+            "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE,
+        )
+        adapter, audit = FakeDestinationFencedAdapter("SourcedCandidateSet", current_generation=13), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        with self.assertRaisesRegex(ToolAccessDenied, "exceeds the immutable"):
+            asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="policy-ceiling"))
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(audit.events, [])
+        self.assertIsNone(ledger.connection.execute(
+            "SELECT 1 FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone())
+
+    def test_policy_bound_internal_write_requires_destination_atomic_idempotency_and_fencing(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.IDEMPOTENT_WRITE,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True, True, True], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-write",
+            fencing_generation=8, lease_validator=validator,
+        )
+        spec = ToolSpec(
+            "tool-under-test", "candidate.create", "DiscoveryProfile",
+            "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE,
+        )
+        adapter, audit = FakeDestinationFencedAdapter("SourcedCandidateSet", current_generation=8), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="fenced-write-1"))
+        self.assertEqual(adapter.fence_calls, [("EMP-PRIMARY", "attempt-write", 8)])
+        self.assertEqual(len(adapter.calls), 1)
+        self.assertEqual([event["outcome"] for event in audit.events], ["started", "completed"])
+
+    def test_policy_bound_effectful_adapter_without_destination_fence_is_denied_before_ledger_claim(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.IDEMPOTENT_WRITE,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-no-destination-fence",
+            fencing_generation=9, lease_validator=validator,
+        )
+        spec = ToolSpec(
+            "tool-under-test", "candidate.create", "DiscoveryProfile",
+            "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE,
+        )
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="unfenced-write"))
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual([event["outcome"] for event in audit.events], ["not_executed_destination_fence_unavailable"])
+        self.assertIsNone(ledger.connection.execute(
+            "SELECT 1 FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone())
+
+    def test_human_approval_does_not_replace_destination_fencing_for_governed_external_effect(self):
+        context = self._context("tia.agent.outreach", "ApprovedTradeRequest", "RFQDraft", "message.send.after_approval")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.EXTERNAL_NON_IDEMPOTENT,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-outbound",
+            fencing_generation=10, lease_validator=validator,
+        )
+        spec = ToolSpec(
+            "tool-under-test", "message.send.after_approval", "RFQDraft",
+            "DispatchReceipt", ToolEffect.EXTERNAL_SIDE_EFFECT, True,
+        )
+        adapter, approver, audit = FakeToolAdapter("DispatchReceipt"), FakeApprover(), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            approval_verifier=approver, audit_sink=audit, invocation_ledger=ledger,
+        )
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, {"recipient": "verified@example.test", "body": "approved text"},
+                idempotency_key="unfenced-dispatch", approval_ref="owner-approval-1",
+            ))
+        self.assertEqual(len(approver.calls), 1)
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual([event["outcome"] for event in audit.events], ["not_executed_destination_fence_unavailable"])
+
+    def test_destination_adapter_rejects_stale_generation_before_effect_commit(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "candidate.create")
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(context.role.role_id,),
+            effect_class=AgentEffectClass.IDEMPOTENT_WRITE,
+        )
+        ledger = SQLiteTIAToolInvocationLedger(sqlite3.connect(":memory:"))
+        validator = SequenceLeaseValidator([True, True, True], db=ledger.connection)
+        context = replace(
+            context, task=replace(context.task, execution_policy=policy),
+            worker_id="EMP-PRIMARY", attempt_id="attempt-stale-destination",
+            fencing_generation=11, lease_validator=validator,
+        )
+        spec = ToolSpec(
+            "tool-under-test", "candidate.create", "DiscoveryProfile",
+            "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE,
+        )
+        adapter, audit = FakeDestinationFencedAdapter("SourcedCandidateSet", current_generation=12), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+            invocation_ledger=ledger,
+        )
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(broker.invoke(context, spec.tool_id, {"candidate": "x"}, idempotency_key="stale-destination-write"))
+        self.assertEqual(adapter.calls, [])
+        row = ledger.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id=?",
+            (context.task.task_id,),
+        ).fetchone()
+        self.assertEqual(row[0], "not_executed_before_provider")
+        self.assertEqual(
+            [event["outcome"] for event in audit.events],
+            ["started", "not_executed_stale_lease"],
+        )
 
     def test_policy_bound_tool_call_rejects_non_primary_worker(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")

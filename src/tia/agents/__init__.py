@@ -30,7 +30,7 @@ from .model_routing import (
 from .audit_sink import FoundationRegistryToolAuditSink
 from .invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolIdempotencyConflict,
-    ToolInvocationLedger, ToolReconciliationRequired,
+    ToolInvocationLedger, ToolInvocationLeaseFenceRejected, ToolReconciliationRequired,
 )
 from .reconciliation import (
     CoordinatedResolution, NoExecutionEvidence, ProviderResultEvidence,
@@ -40,8 +40,10 @@ from .reconciliation import (
 )
 from .sqlite_reconciliation import ReconciliationStoreConflict, SQLiteTIAReconciliationStore
 from .tool_broker import (
+    DestinationFencedSecretAwareToolAdapter, DestinationFencedToolAdapter,
     ToolAccessDenied, ToolAdapter, ToolApprovalVerifier, ToolAuditSink,
-    ToolBroker, ToolBrokerError, ToolCallResult, ToolEffect, ToolRegistry, ToolSpec,
+    ToolBroker, ToolBrokerError, ToolCallResult, ToolEffect, ToolLeaseFenceRejected,
+    ToolRegistry, ToolSpec,
 )
 from .foundation_authorizer import FoundationProviderUsageOverrunAuthorizer
 from .runtime import TIAAgentRuntime, build_tia_agent_runtime, build_sqlite_tia_usage_overrun_service

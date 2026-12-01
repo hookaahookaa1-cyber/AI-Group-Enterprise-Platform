@@ -8,6 +8,7 @@ from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Callable
 
+from ai_group_platform.schema_migrations import SchemaMigration, SQLiteSchemaMigrationRunner
 from group_foundation.models import AssignmentStatus
 from group_foundation.trusted_identity import TrustedRequestContext
 from group_operating_systems.tasks.outputs import (
@@ -18,6 +19,63 @@ from group_operating_systems.tasks.outputs import (
 )
 from group_operating_systems.tasks.sqlite_execution_contracts import SQLiteTaskExecutionContractRepository
 from group_operating_systems.tasks.sqlite_repository import SQLiteTaskRepository
+
+
+_TASK_REVIEW_WORKFLOW_SCHEMA_COMPONENT = "group_operating_systems.task_review_workflows"
+_TASK_REVIEW_WORKFLOW_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_group_task_review_workflows",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS group_task_review_workflows (
+                workflow_id TEXT PRIMARY KEY,
+                idempotency_key TEXT NOT NULL UNIQUE,
+                task_id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                record_json TEXT NOT NULL
+            )
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*)=6
+               AND SUM(name='workflow_id' AND type='TEXT' AND "notnull"=0 AND pk=1)=1
+               AND SUM(name='idempotency_key' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='task_id' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='status' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='version' AND type='INTEGER' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='record_json' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+            FROM pragma_table_info('group_task_review_workflows')
+            """,
+            """
+            SELECT COUNT(*)=1
+            FROM pragma_index_list('group_task_review_workflows')
+            WHERE "unique"=1 AND origin='u'
+            """,
+            """
+            SELECT COUNT(*)=1
+            FROM pragma_index_info('sqlite_autoindex_group_task_review_workflows_2')
+            WHERE seqno=0 AND name='idempotency_key'
+            """,
+            """
+            SELECT COUNT(*)=0
+            FROM group_task_review_workflows
+            WHERE CASE
+                WHEN json_valid(record_json)=0 THEN 1
+                WHEN json_type(record_json)!='object' THEN 1
+                WHEN json_extract(record_json, '$.workflow_id') IS NOT workflow_id THEN 1
+                WHEN json_extract(record_json, '$.idempotency_key') IS NOT idempotency_key THEN 1
+                WHEN json_extract(record_json, '$.task_id') IS NOT task_id THEN 1
+                WHEN json_extract(record_json, '$.status') IS NOT status THEN 1
+                WHEN json_extract(record_json, '$.version') IS NOT version THEN 1
+                ELSE 0
+            END=1
+            """,
+        ),
+    ),
+)
 
 
 class TaskReviewWorkflowError(RuntimeError):
@@ -82,18 +140,18 @@ class SQLiteTaskReviewWorkflowRepository:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
         self.connection = connection
-        self.connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS group_task_review_workflows (
-                workflow_id TEXT PRIMARY KEY,
-                idempotency_key TEXT NOT NULL UNIQUE,
-                task_id TEXT NOT NULL,
-                status TEXT NOT NULL,
-                version INTEGER NOT NULL,
-                record_json TEXT NOT NULL
+        migration_runner = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            # Preserve caller-owned workflow/UoW transactions; verify only.
+            migration_runner.verify(
+                _TASK_REVIEW_WORKFLOW_SCHEMA_COMPONENT,
+                _TASK_REVIEW_WORKFLOW_SCHEMA_MIGRATIONS,
             )
-            """
-        )
+        else:
+            migration_runner.apply(
+                _TASK_REVIEW_WORKFLOW_SCHEMA_COMPONENT,
+                _TASK_REVIEW_WORKFLOW_SCHEMA_MIGRATIONS,
+            )
 
     @staticmethod
     def _serialize(record: TaskReviewWorkflowRecord) -> str:

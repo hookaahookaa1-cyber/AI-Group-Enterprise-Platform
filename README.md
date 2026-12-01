@@ -175,3 +175,7 @@ PR #591 adds append-only TIA task-attempt history for claims, renewals, retries,
 
 
 **TIA recovery update — PR #593 merged:** strict governed claims can now opt into authoritative primary-worker revalidation and atomic local capacity reservation when the task store and capability repository share one SQLite connection. Claim, fencing generation and append-only attempt event commit together; reservations are released on completion, retry, review quarantine and lease expiry. Primary same-worker retry budget is derived from immutable claimed-attempt history. TIA Runtime passed 146 tests; Enterprise Batch passed 842 tests with zero failures/errors/skips. This strict mode is opt-in and is not yet wired into the runtime composition; alternate-worker failover remains disabled. SQLite remains reference-only, not production distributed coordination.
+
+
+
+**TIA runtime composition update — PR #594 merged:** when an explicit AI-agent capability repository is supplied, the runtime now requires Foundation registry, task store and capability profiles to share one SQLite connection, then wires strict governed claims with exact Foundation role assignment and a transactional Foundation read-model refresh. TIA Runtime passed 149 tests; Enterprise Batch passed 842 tests with zero failures/errors/skips. This remains opt-in SQLite reference behavior; alternate-worker failover remains disabled and production distributed locking is not provided.

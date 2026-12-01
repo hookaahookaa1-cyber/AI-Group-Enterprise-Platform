@@ -233,6 +233,7 @@ class _TargetBoundAdapter:
             occurred_at=datetime.now(timezone.utc),
             actor_role_id=identity["actor_role_id"], target_id=identity["target_id"],
             contract_version=identity["contract_version"],
+            worker_id=identity.get("worker_id"), task_attempt_id=identity.get("task_attempt_id"),
         )
         self._model_usage_reserved = True
 
@@ -521,9 +522,15 @@ class RoutedLLMRoleExecutor(AgentExecutor):
         self._pending_adapter_tasks: set[asyncio.Task] = set()
 
     async def run(self, context: AgentExecutionContext):
-        if context.task.execution_policy is not None:
+        policy = context.task.execution_policy
+        if policy is not None and (
+            self.model_usage_guard is None
+            or not isinstance(context.worker_id, str) or not context.worker_id.strip()
+            or not isinstance(context.attempt_id, str) or not context.attempt_id.strip()
+            or context.worker_id != policy.primary_worker_id
+        ):
             raise AgentExecutionDeferred(
-                "policy-bound model invocation is deferred until worker identity is recorded in the model-usage audit outbox"
+                "policy-bound model invocation requires the exact claimed primary worker, task attempt and usage audit guard"
             )
         prompt = self.prompts.get(context.role.role_id)
         try:
@@ -569,6 +576,9 @@ class RoutedLLMRoleExecutor(AgentExecutor):
                 "actor_role_id": context.role.role_id, "target_id": selection.target.target_id,
                 "contract_version": registration.contract_version,
             }
+            if policy is not None:
+                usage_identity["worker_id"] = context.worker_id
+                usage_identity["task_attempt_id"] = context.attempt_id
         attempt = self.invocation_ledger.create_attempt(
             task_id=context.task.task_id,
             task_idempotency_key=context.task.idempotency_key,

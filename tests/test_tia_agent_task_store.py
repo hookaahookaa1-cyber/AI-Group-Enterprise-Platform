@@ -78,9 +78,14 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         )
         task = replace(self.task, execution_policy=policy)
         self.store.enqueue(task, now=self.now)
-        lease = self.store.claim(now=self.now)[0]
+        lease = self.store.claim(now=self.now, worker_id="EMP-PRIMARY")[0]
         self.assertEqual(lease.task.execution_policy, policy)
-        self.assertEqual(self.store.get(task.task_id).task.execution_policy, policy)
+        self.assertEqual(lease.worker_id, "EMP-PRIMARY")
+        self.assertTrue(lease.attempt_id)
+        stored = self.store.get(task.task_id)
+        self.assertEqual(stored.task.execution_policy, policy)
+        self.assertEqual(stored.selected_worker_id, "EMP-PRIMARY")
+        self.assertEqual(stored.last_attempt_id, lease.attempt_id)
 
         changed_policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-OTHER",
@@ -88,6 +93,35 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         )
         with self.assertRaises(AgentTaskConflict):
             self.store.enqueue(replace(task, execution_policy=changed_policy), now=self.now)
+
+    def test_policy_bound_claim_requires_primary_and_pins_retries(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=(self.task.role_id,), max_same_worker_retries=1,
+            max_failovers=1, retry_backoff_seconds=(5,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        task = replace(self.task, task_id="TASK-POLICY-CLAIM", idempotency_key="policy-claim", execution_policy=policy)
+        self.store.enqueue(task, now=self.now)
+        self.assertEqual(self.store.claim(now=self.now), ())
+        self.assertEqual(self.store.claim(now=self.now, worker_id="EMP-ALTERNATE"), ())
+        first = self.store.claim(now=self.now, worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(first.worker_id, "EMP-PRIMARY")
+        self.assertTrue(first.attempt_id)
+        self.store.retry(
+            task.task_id, first.claim_token, error_code="SAFE_PRE_ENTRY_RETRY",
+            now=self.now + timedelta(seconds=1), fencing_generation=first.fencing_generation,
+        )
+        self.assertEqual(self.store.claim(now=self.now + timedelta(seconds=2), worker_id="EMP-ALTERNATE"), ())
+        second = self.store.claim(now=self.now + timedelta(seconds=2), worker_id="EMP-PRIMARY")[0]
+        self.assertEqual(second.worker_id, "EMP-PRIMARY")
+        self.assertNotEqual(second.attempt_id, first.attempt_id)
+        self.assertEqual(self.store.get(task.task_id).selected_worker_id, "EMP-PRIMARY")
+
+    def test_unmanaged_tasks_are_not_claimed_by_worker_identity_processes(self):
+        self.assertEqual(self.store.claim(now=self.now, worker_id="EMP-PRIMARY"), ())
+        self.assertEqual(len(self.store.claim(now=self.now)), 1)
 
     def test_legacy_task_json_omits_absent_policy_for_digest_compatibility(self):
         self.store.enqueue(self.task, now=self.now)

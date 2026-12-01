@@ -1648,3 +1648,16 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46752171186:1:success -->
+
+## 2026-12-01T21:45:31.131Z — Push to refs/heads/main: 6 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `60f1835a00b5` feat(finance): adopt versioned budget plan schema
+- `5d084550d95a` test(finance): cover budget plan schema migration
+- `51f30c4b173a` fix(finance): require complete jurisdiction context when present
+- `8b3fa56fbb82` fix(finance): reject missing jurisdiction cross-border flag
+- `0db9bf98e4ed` ci(finance): include budget plan migration regression tests
+- `a1f5674dd179` feat(finance): migrate budget plan repository schema
+
+<!-- activity-event:push:a1f5674dd1795513ede223085da57ad465954183 -->

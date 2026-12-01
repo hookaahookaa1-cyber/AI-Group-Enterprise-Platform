@@ -112,6 +112,67 @@ class SchemaMigrationResult:
 class SchemaMigrationRunnerPort(Protocol):
     """Provider-neutral migration lifecycle boundary."""
 
+    def apply(
+        self,
+        component: str,
+        migrations: Sequence[SchemaMigration],
+        *,
+        now: datetime | None = None,
+    ) -> SchemaMigrationResult:
+        """Verify history and atomically apply every unapplied migration."""
+        ...
+
+    def verify(
+        self,
+        component: str,
+        migrations: Sequence[SchemaMigration],
+    ) -> SchemaMigrationResult:
+        """Read-only verification for callers already inside a transaction."""
+        ...
+
+
+class SQLiteSchemaMigrationRunner:
+    """SQLite reference runner with checksummed, per-component migration history."""
+
+    _HISTORY_TABLE = "ai_group_schema_migrations"
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("a caller-managed sqlite3.Connection is required")
+        self._connection = connection
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """Expose connection identity for composition checks; never close it."""
+        return self._connection
+
+    @staticmethod
+    def _validate_plan(migrations: Sequence[SchemaMigration]) -> tuple[SchemaMigration, ...]:
+        if isinstance(migrations, (str, bytes)):
+            raise TypeError("migrations must be a sequence of SchemaMigration values")
+        try:
+            plan = tuple(migrations)
+        except TypeError as exc:
+            raise TypeError("migrations must be iterable") from exc
+        if not plan:
+            raise SchemaMigrationPlanInvalid("at least one migration is required")
+        if any(not isinstance(item, SchemaMigration) for item in plan):
+            raise TypeError("every migration must be a SchemaMigration")
+        versions = tuple(item.version for item in plan)
+        if versions != tuple(range(1, len(plan) + 1)):
+            raise SchemaMigrationPlanInvalid("migration versions must be unique, ordered and contiguous from 1")
+        names = tuple(item.name for item in plan)
+        if len(set(names)) != len(names):
+            raise SchemaMigrationPlanInvalid("migration names must be unique within a component")
+        return plan
+
+    @staticmethod
+    def _timestamp(value: datetime | None) -> str:
+        instant = value or datetime.now(timezone.utc)
+        if not isinstance(instant, datetime) or instant.tzinfo is None or instant.utcoffset() is None:
+            raise ValueError("migration timestamp must be timezone-aware")
+        return instant.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+
     def _verify_migration(self, component: str, migration: SchemaMigration) -> None:
         for query in migration.verification_queries:
             try:
@@ -179,67 +240,6 @@ class SchemaMigrationRunnerPort(Protocol):
             applied_versions=(),
             current_version=len(plan),
         )
-
-    def apply(
-        self,
-        component: str,
-        migrations: Sequence[SchemaMigration],
-        *,
-        now: datetime | None = None,
-    ) -> SchemaMigrationResult:
-        """Verify history and atomically apply every unapplied migration."""
-        ...
-
-    def verify(
-        self,
-        component: str,
-        migrations: Sequence[SchemaMigration],
-    ) -> SchemaMigrationResult:
-        """Read-only verification for callers already inside a transaction."""
-        ...
-
-
-class SQLiteSchemaMigrationRunner:
-    """SQLite reference runner with checksummed, per-component migration history."""
-
-    _HISTORY_TABLE = "ai_group_schema_migrations"
-
-    def __init__(self, connection: sqlite3.Connection) -> None:
-        if not isinstance(connection, sqlite3.Connection):
-            raise TypeError("a caller-managed sqlite3.Connection is required")
-        self._connection = connection
-
-    @property
-    def connection(self) -> sqlite3.Connection:
-        """Expose connection identity for composition checks; never close it."""
-        return self._connection
-
-    @staticmethod
-    def _validate_plan(migrations: Sequence[SchemaMigration]) -> tuple[SchemaMigration, ...]:
-        if isinstance(migrations, (str, bytes)):
-            raise TypeError("migrations must be a sequence of SchemaMigration values")
-        try:
-            plan = tuple(migrations)
-        except TypeError as exc:
-            raise TypeError("migrations must be iterable") from exc
-        if not plan:
-            raise SchemaMigrationPlanInvalid("at least one migration is required")
-        if any(not isinstance(item, SchemaMigration) for item in plan):
-            raise TypeError("every migration must be a SchemaMigration")
-        versions = tuple(item.version for item in plan)
-        if versions != tuple(range(1, len(plan) + 1)):
-            raise SchemaMigrationPlanInvalid("migration versions must be unique, ordered and contiguous from 1")
-        names = tuple(item.name for item in plan)
-        if len(set(names)) != len(names):
-            raise SchemaMigrationPlanInvalid("migration names must be unique within a component")
-        return plan
-
-    @staticmethod
-    def _timestamp(value: datetime | None) -> str:
-        instant = value or datetime.now(timezone.utc)
-        if not isinstance(instant, datetime) or instant.tzinfo is None or instant.utcoffset() is None:
-            raise ValueError("migration timestamp must be timezone-aware")
-        return instant.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
     def apply(
         self,

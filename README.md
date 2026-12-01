@@ -282,3 +282,13 @@ Next under #521: review `SQLiteWorkloadCredentialReplayStore` schema, expiry cle
 The workload replay store remains unchanged and intentionally has no migration: it is a four-column table with composite `(issuer, subject, credential_id)` primary key. Its constructor participates in caller-owned schema transactions; `consume` requires an idle connection and owns its commit/rollback. Existing tests cover restart, duplicate and concurrent consumption plus transaction ownership. There is no schema evolution to migrate, and changing the constructor contract would break tested behavior.
 
 Trusted identity schema status: bindings migrated in PR #637; sessions migrated in PR #639; workload replay remains separate and unversioned. Next under #521: finish exact dependency/consumer/transaction review of the Foundation registry's 24 tables and assess the organization/legal hierarchy cluster (`groups`, `companies`, `businesses`, `legal_entities`) as the first bounded migration candidate. SQLite remains reference-only.
+
+
+
+## Latest Foundation registry checkpoint — PR #641
+
+PR [#641](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/641) merged checksummed `group_foundation.organization_registry` v1 at `7b5edc0f9d6aa3e3f0bc738daa7b0c726971c2fb`. It covers `groups`, `companies`, `businesses` and `legal_entities` in parent-first order, preserves the composite company key and exact FK semantics, and fails closed on schema drift or orphaned hierarchy. Downstream tables and assignment triggers remain in the original initializer; legal entities remain optional.
+
+On exact reviewed head `30227e8b476cb8665ddf200d6a296a38696cca98`: 92 focused Foundation persistence/hierarchy tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46768103345](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768103345)); Project Activity Ledger passed (run [46768104508](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46768104508)).
+
+Next under #521: inventory departments, job_roles, employees, assignments and reporting_relationships, while reviewing principal_identities separately. SQLite remains reference-only; no legal, tax, production or launch policy was changed.

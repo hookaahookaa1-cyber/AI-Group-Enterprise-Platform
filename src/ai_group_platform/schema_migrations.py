@@ -39,6 +39,10 @@ class SchemaMigrationExecutionError(SchemaMigrationError):
     """A migration statement failed; the complete apply batch was rolled back."""
 
 
+class SchemaMigrationVerificationError(SchemaMigrationError):
+    """A post-migration schema/data assertion did not return scalar true."""
+
+
 @dataclass(frozen=True, slots=True)
 class SchemaMigration:
     """One immutable migration version expressed as single SQL statements."""
@@ -46,6 +50,7 @@ class SchemaMigration:
     version: int
     name: str
     statements: tuple[str, ...]
+    verification_queries: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
@@ -65,6 +70,16 @@ class SchemaMigration:
             match = re.match(r"\s*([A-Za-z]+)", uncommented)
             if match and match.group(1).upper() in forbidden:
                 raise ValueError("migration statements cannot control transactions or attach databases")
+        if not isinstance(self.verification_queries, tuple):
+            raise ValueError("verification_queries must be a tuple of scalar SELECT statements")
+        for query in self.verification_queries:
+            if not isinstance(query, str) or not query.strip():
+                raise ValueError("verification queries must contain non-empty SQL text")
+            uncommented = re.sub(r"/\*.*?\*/", " ", query, flags=re.DOTALL)
+            uncommented = re.sub(r"--[^\r\n]*", " ", uncommented)
+            match = re.match(r"\s*([A-Za-z]+)", uncommented)
+            if match is None or match.group(1).upper() != "SELECT":
+                raise ValueError("verification queries must be read-only SELECT statements")
 
     @property
     def checksum(self) -> str:
@@ -73,6 +88,7 @@ class SchemaMigration:
                 "version": self.version,
                 "name": self.name,
                 "statements": self.statements,
+                "verification_queries": self.verification_queries,
             },
             ensure_ascii=False,
             sort_keys=True,
@@ -220,6 +236,17 @@ class SQLiteSchemaMigrationRunner:
                     raise SchemaMigrationExecutionError(
                         f"migration {component!r} v{migration.version} ({migration.name}) failed"
                     ) from exc
+                for query in migration.verification_queries:
+                    try:
+                        rows = self._connection.execute(query).fetchall()
+                    except sqlite3.Error as exc:
+                        raise SchemaMigrationVerificationError(
+                            f"migration {component!r} v{migration.version} verification query failed"
+                        ) from exc
+                    if len(rows) != 1 or len(rows[0]) != 1 or rows[0][0] not in (1, True):
+                        raise SchemaMigrationVerificationError(
+                            f"migration {component!r} v{migration.version} ({migration.name}) verification failed"
+                        )
                 self._connection.execute(
                     f"""
                     INSERT INTO {self._HISTORY_TABLE}

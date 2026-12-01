@@ -322,3 +322,13 @@ PR [#644](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `4c92b3570c351fd97ccf5dfe93afb1ffa92535af`: 154 focused Foundation assignment-integrity tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46770848021](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46770848021)); Project Activity Ledger passed (run [46770847955](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46770847955)).
 
 Next under #521: review `reporting_relationships` separately for self-report CHECK, FKs, unique relationship key and active INTEGER hydration. SQLite remains reference-only.
+
+
+
+## Latest Foundation reporting relationship checkpoint — PR #645
+
+PR [#645](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/645) merged checksummed `group_foundation.reporting_relationships` v1 at `5190f700dba615cb6e45564773b8d9690172eb05`. It preserves the exact self-report CHECK, manager/report/type unique key (excluding group_id), three FKs and INTEGER active hydration semantics. relationship_type remains free text; any non-zero active integer hydrates True. No reporting authorization or employee group-membership policy was added.
+
+On exact reviewed head `0f8e445f0f5914a24e1009a669682eed5e45a977`: 163 focused Foundation reporting tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46771567782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46771567782)); Project Activity Ledger passed (run [46771567793](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46771567793)).
+
+Next under #521: inventory permission catalog, role permission grants, business permission grants and scoped permission grants. SQLite remains reference-only.

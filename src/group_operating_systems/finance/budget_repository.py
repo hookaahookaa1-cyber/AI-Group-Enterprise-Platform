@@ -59,13 +59,13 @@ _BUDGET_SCHEMA_MIGRATIONS = (
                 WHEN json_array_length(budget_json, '$.lines')=0 THEN 1
                 WHEN json_type(budget_json, '$.jurisdiction_context') IS NOT NULL
                      AND json_type(budget_json, '$.jurisdiction_context') IS NOT 'object' THEN 1
-                WHEN json_type(budget_json, '$.jurisdiction_context.cross_border') IS NOT NULL
+                WHEN json_type(budget_json, '$.jurisdiction_context')='object'
                      AND json_type(budget_json, '$.jurisdiction_context.cross_border') NOT IN ('true', 'false') THEN 1
-                WHEN json_type(budget_json, '$.jurisdiction_context.country_codes') IS NOT NULL
+                WHEN json_type(budget_json, '$.jurisdiction_context')='object'
                      AND json_type(budget_json, '$.jurisdiction_context.country_codes') IS NOT 'array' THEN 1
                 WHEN json_type(budget_json, '$.jurisdiction_context.evidence_refs') IS NOT NULL
                      AND json_type(budget_json, '$.jurisdiction_context.evidence_refs') IS NOT 'array' THEN 1
-                WHEN json_type(budget_json, '$.jurisdiction_context.review_status') IS NOT NULL
+                WHEN json_type(budget_json, '$.jurisdiction_context')='object'
                      AND json_type(budget_json, '$.jurisdiction_context.review_status') IS NOT 'text' THEN 1
                 WHEN json_type(budget_json, '$.budget_id') IS NOT 'text' THEN 1
                 WHEN json_type(budget_json, '$.period_start') IS NOT 'text' THEN 1

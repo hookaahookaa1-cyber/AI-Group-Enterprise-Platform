@@ -669,3 +669,11 @@
 - `5f0571153a45` feat(tasks): adopt versioned task review workflow schema
 
 <!-- activity-event:push:5f0571153a4579642aed815d91a55b60e530c3f1 -->
+
+## 2026-12-01T21:15:55.996Z — Push to refs/heads/feat/sqlite-task-review-workflow-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1030cad51d9` test(tasks): cover review workflow schema migration
+
+<!-- activity-event:push:b1030cad51d9ce5eb17bd77cede9e982f3d28449 -->

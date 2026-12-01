@@ -119,9 +119,4 @@ Cloud Run's native service identity is intended only as bootstrap proof for an i
 
 ## GitHub Reconciliation — 2026-12-01
 
-The current GitHub cleanup and implementation-status reconciliation is recorded in [`docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md`](docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md). The repository remains **free-first**: fake/local adapters by default; no paid provider, paid fallback, subscription, credit purchase or production activation is authorized. Phase 6 and production readiness remain open.
-
-
-## GitHub Reconciliation — 2026-12-01
-
-The latest GitHub cleanup and implementation checkpoint is recorded in [TIA_WORK_RESUME_STATE_2026-12-01.md](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md). The current baseline includes merged PRs #569/#570. The remaining PRs are #414 and #169 (both Draft); open blockers include #417, #444, #455, #510, #521, #518 and deferred #507. Free-first remains mandatory: no paid provider, paid fallback, subscription, credits, live credentials or production activation is authorized. Phase 6 and production readiness remain open.
+The latest GitHub cleanup and implementation checkpoint is recorded in [TIA_WORK_RESUME_STATE_2026-12-01.md](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md), with historical reconciliation detail in [GITHUB_RECONCILIATION_2026-12-01.md](docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md). The current baseline includes merged PRs #569/#570. The remaining PRs are #414 and #169 (both Draft); open blockers include #417, #444, #455, #510, #521, #518 and deferred #507. Free-first remains mandatory: no paid provider, paid fallback, subscription, credits, live credentials or production activation is authorized. Phase 6 and production readiness remain open.

@@ -3327,3 +3327,15 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46768103345:1:success -->
+
+## 2026-12-01T23:17:08.730Z — Push to refs/heads/main: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3f0c50753d3b` feat(foundation): replay organization registry migration on current main
+- `249c58e0b66f` feat(foundation): replay organization registry migration on current main
+- `eb20490145e1` feat(foundation): add organization registry schema component
+- `30227e8b476c` test(foundation): add organization registry migration tests
+- `7b5edc0f9d6a` feat(foundation): migrate organization registry schema (#641)
+
+<!-- activity-event:push:7b5edc0f9d6aa3e3f0bc738daa7b0c726971c2fb -->

@@ -11,8 +11,6 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from group_foundation.application import FoundationApplication
-from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
-from group_operating_systems.workforce.agent_repository import SQLiteAgentCapabilityRepository
 
 from .execution import AgentExecutor
 from .foundation_authorizer import (
@@ -22,11 +20,6 @@ from .foundation_authorizer import (
     FoundationProviderUsageOverrunAuthorizer,
 )
 from .task_store import SQLiteAgentTaskStore
-from .workforce_candidates import (
-    FoundationExactWorkforceAssignmentVerifier,
-    FoundationWorkerPrincipalReferenceResolver,
-    TIAWorkforceCandidateResolver,
-)
 from .invocation_ledger import ToolInvocationLedger
 from .model_invocation_ledger import ModelInvocationLedger
 from .model_provider_registry import RoutedLLMRoleExecutor
@@ -67,7 +60,7 @@ def build_tia_agent_runtime(
     approval_verifier: ToolApprovalVerifier | None = None,
     capability_permissions: Mapping[str, str] | None = None,
     secret_gateway: TIASecretGateway | None = None,
-    agent_capability_repository: SQLiteAgentCapabilityRepository | None = None,
+    agent_capability_repository=None,
 ) -> TIAAgentRuntime:
     """Wire task execution and every tool call through the same Foundation gate."""
     if store is None or executor is None or tool_registry is None:
@@ -84,6 +77,14 @@ def build_tia_agent_runtime(
         if executor.model_usage_guard.connection is not getattr(model_invocation_ledger, "connection", None):
             raise ValueError("routed model usage guard and runtime invocation ledger must share the exact SQLite connection")
     if agent_capability_repository is not None:
+        # Import workforce adapters lazily to avoid the catalog/task-binding
+        # cycle through the broader group_operating_systems package.
+        from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
+        from .workforce_candidates import (
+            FoundationExactWorkforceAssignmentVerifier,
+            FoundationWorkerPrincipalReferenceResolver,
+            TIAWorkforceCandidateResolver,
+        )
         foundation_repository = foundation.repository
         if getattr(foundation_repository, "connection", None) is not store.db:
             raise ValueError(

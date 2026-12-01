@@ -172,6 +172,18 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
                 fencing_generation=1, lease_validator=object(),
             ))
 
+    def test_policy_bound_execution_requires_live_lease_fence(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=("tia.agent.discovery",),
+        )
+        task = replace(self._task(), execution_policy=policy)
+        with self.assertRaises(AgentExecutionDenied):
+            asyncio.run(AgentExecutionService().execute(
+                task, authorizer=WorkerAuthorizer(task.requested_capabilities),
+                executor=FakeExecutor(), worker_id="EMP-PRIMARY", attempt_id="attempt-no-fence",
+            ))
+
     def test_ungoverned_task_rejects_worker_identity(self):
         task = self._task()
         with self.assertRaises(AgentExecutionDenied):

@@ -125,9 +125,9 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         with self.assertRaises(ModelUsageActorIdentityError):
             relay.relay_pending()
         self.assertEqual(len(relay.pending()), 1)
-        self.assertEqual(repository.list_audit_events(
+        self.assertEqual(len(repository.list_audit_events(
             correlation_id="corr-A", resource_type="tia_model_usage", resource_id=item.reservation_id,
-        ), ())
+        )), 0)
 
     def test_outbox_insert_failure_rolls_back_reservation_and_lifecycle_event(self):
         self.db.execute("""

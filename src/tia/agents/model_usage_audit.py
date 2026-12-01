@@ -98,6 +98,10 @@ class SQLiteModelUsageAuditOutboxRelay:
     def _record(row: sqlite3.Row) -> ModelUsageOutboxRecord:
         if (row["worker_id"] is None) != (row["worker_attempt_id"] is None):
             raise ModelUsageAuditIdentityError("model-usage outbox worker identity is incomplete")
+        if row["worker_id"] is not None and (
+            not row["worker_id"].strip() or not row["worker_attempt_id"].strip()
+        ):
+            raise ModelUsageAuditIdentityError("model-usage outbox worker identity is blank")
         return ModelUsageOutboxRecord(
             outbox_id=row["outbox_id"], reservation_id=row["reservation_id"],
             event_type=row["event_type"], event_time=datetime.fromisoformat(row["event_time"]),
@@ -189,6 +193,8 @@ class SQLiteModelUsageAuditOutboxRelay:
             )
             if not isinstance(candidate_actor_id, str) or not candidate_actor_id.strip():
                 raise ModelUsageActorIdentityError("trusted actor resolver returned no authenticated actor ID")
+            if item.worker_id is not None and candidate_actor_id != item.worker_id:
+                raise ModelUsageActorIdentityError("resolved Foundation actor does not match the exact task worker")
             # Freeze the resolved principal before the first external append. A
             # restart or credential rotation must not change the immutable actor
             # recorded for this outbox event.
@@ -211,6 +217,8 @@ class SQLiteModelUsageAuditOutboxRelay:
                 if self.connection.in_transaction:
                     self.connection.rollback()
                 raise
+        if item.worker_id is not None and actor_id != item.worker_id:
+            raise ModelUsageActorIdentityError("frozen Foundation actor does not match the exact task worker")
         expected = AuditEvent(
             event_id=item.outbox_id, actor_id=actor_id,
             action=f"tia.model_usage.{item.event_type}",

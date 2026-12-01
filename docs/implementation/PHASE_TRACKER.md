@@ -2518,3 +2518,16 @@ Inventory departments, job_roles, employees, assignments and reporting_relations
 
 ### Next #521 item
 Review `principal_identities` as an authentication boundary: exact schema/unique employee FK, IdentityStatus deserialization, authentication/workload consumers and identity/session/grant revocation atomicity. Keep assignments and reporting relationships separate.
+
+
+
+## Foundation principal identity schema migration — PR #643 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.principal_identities` after workforce catalog.
+- Preserves exact PK/unique employee/FK schema; validates existing IdentityStatus values and employee references; matching rows adopted without rewriting; drift/unknown status/orphan fails closed.
+- `principal_type` remains free text. Authentication, Owner lifecycle, grant/session revocation and Unit-of-Work behavior unchanged.
+- Exact-head validation: 111 focused Foundation identity-boundary tests passed; Final Enterprise Batch 927 passed with 0 failures/errors/skips; Project Activity Ledger passed.
+- Phase 6 remains In Progress; SQLite identity schema adoption is not production identity infrastructure.
+
+### Next #521 item
+Review assignments and both scope triggers as one integrity component: exact schema/FKs/status enum, insert/update trigger rules, consumers, lifecycle and audit/seed rollback. Keep reporting relationships separate.

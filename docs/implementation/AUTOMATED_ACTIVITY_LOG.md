@@ -318,3 +318,11 @@
 - `b02417d9e2d4` fix(migrations): validate conditional and precondition SQL
 
 <!-- activity-event:push:b02417d9e2d4abdcefe57f4207c9d8110b0182e5 -->
+
+## 2026-12-01T21:06:22.704Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `860cec8efb50` fix(migrations): correct SQL validation patterns
+
+<!-- activity-event:push:860cec8efb500ce6172b138a12d3e2f1cccb05bb -->

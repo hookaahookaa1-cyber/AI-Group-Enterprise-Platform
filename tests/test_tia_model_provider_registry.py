@@ -70,6 +70,10 @@ class Validator:
     def validate(self, output_contract, payload, *, scope):
         return ValidatedAgentOutput(payload=payload, evidence_ids=("E-1",))
 
+class StaticAttemptLeaseValidator:
+    def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
+        return True
+
 
 class TIAProviderRegistryTests(unittest.TestCase):
     def setUp(self):
@@ -168,7 +172,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
         task = replace(self.context.task, execution_policy=policy)
         context = replace(
             self.context, task=task, worker_id="EMP-PRIMARY",
-            attempt_id="task-claim-17", fencing_generation=1, lease_validator=object(),
+            attempt_id="task-claim-17", fencing_generation=1, lease_validator=StaticAttemptLeaseValidator(),
             worker_identity_verified=True,
         )
         executor, guard = self._governed_executor(policy_limit=2)
@@ -194,7 +198,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
         context = replace(
             self.context, task=task, worker_id="EMP-ALTERNATE",
             attempt_id="alternate-attempt-17", fencing_generation=1,
-            lease_validator=object(), worker_identity_verified=True,
+            lease_validator=StaticAttemptLeaseValidator(), worker_identity_verified=True,
         )
         executor, guard = self._governed_executor(policy_limit=2)
         result = asyncio.run(executor.run(context))

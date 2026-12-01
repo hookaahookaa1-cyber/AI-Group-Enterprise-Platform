@@ -36,6 +36,12 @@ class AgentLeaseValidator(Protocol):
     ) -> bool:
         """Check whether the exact task lease generation is still current."""
 
+    def is_attempt_current(
+        self, task_id: str, worker_id: str, attempt_id: str,
+        fencing_generation: int, *, now: datetime | None = None,
+    ) -> bool:
+        """Check the exact active task, worker, attempt and generation tuple."""
+
 
 @dataclass(frozen=True, slots=True)
 class AgentExecutionContext:
@@ -97,19 +103,15 @@ class AgentExecutionService:
             or fencing_generation < 1
         ):
             raise AgentExecutionDenied("Task fencing generation must be a positive integer")
-        if fencing_generation is not None and not callable(
-            getattr(lease_validator, "is_lease_current", None),
-        ):
-            raise AgentExecutionDenied("A live task lease validator is required")
-        if fencing_generation is not None and not lease_validator.is_lease_current(
-            task.task_id, fencing_generation,
-        ):
-            raise AgentExecutionDenied("Task lease is stale before Foundation authorization")
-        role = self.catalog.get_role(task.role_id)
         if task.execution_policy is None:
-            if worker_id is not None or attempt_id is not None:
-                raise AgentExecutionDenied("Worker-bound execution requires an immutable task policy")
-            granted = await authorizer.authorize(task, role)
+            if fencing_generation is not None and not callable(
+                getattr(lease_validator, "is_lease_current", None),
+            ):
+                raise AgentExecutionDenied("A live task lease validator is required")
+            if fencing_generation is not None and not lease_validator.is_lease_current(
+                task.task_id, fencing_generation,
+            ):
+                raise AgentExecutionDenied("Task lease is stale before Foundation authorization")
         else:
             if (
                 not isinstance(worker_id, str) or not worker_id.strip()
@@ -118,6 +120,18 @@ class AgentExecutionService:
                 raise AgentWorkerIdentityDenied("Policy-bound tasks require an assigned worker and attempt identity")
             if worker_id != task.execution_policy.primary_worker_id:
                 raise AgentWorkerIdentityDenied("Only the policy-bound primary worker is enabled in this recovery increment")
+            if not callable(getattr(lease_validator, "is_attempt_current", None)):
+                raise AgentExecutionDenied("Policy-bound execution requires exact worker/attempt lease validation")
+            if not lease_validator.is_attempt_current(
+                task.task_id, worker_id, attempt_id, fencing_generation,
+            ):
+                raise AgentExecutionDenied("Task worker/attempt lease is stale before Foundation authorization")
+        role = self.catalog.get_role(task.role_id)
+        if task.execution_policy is None:
+            if worker_id is not None or attempt_id is not None:
+                raise AgentExecutionDenied("Worker-bound execution requires an immutable task policy")
+            granted = await authorizer.authorize(task, role)
+        else:
             authorize_for_worker = getattr(authorizer, "authorize_for_worker", None)
             if not callable(authorize_for_worker):
                 raise AgentWorkerIdentityDenied("Worker-specific Foundation authorization is required for policy-bound tasks")
@@ -147,10 +161,15 @@ class AgentExecutionService:
             attempt_id=attempt_id,
             worker_identity_verified=task.execution_policy is not None,
         )
-        if fencing_generation is not None and not lease_validator.is_lease_current(
-            task.task_id, fencing_generation,
+        if task.execution_policy is None:
+            if fencing_generation is not None and not lease_validator.is_lease_current(
+                task.task_id, fencing_generation,
+            ):
+                raise AgentExecutionDenied("Task lease is stale before executor entry")
+        elif not lease_validator.is_attempt_current(
+            task.task_id, worker_id, attempt_id, fencing_generation,
         ):
-            raise AgentExecutionDenied("Task lease is stale before executor entry")
+            raise AgentExecutionDenied("Task worker/attempt lease is stale before executor entry")
         try:
             result = await asyncio.wait_for(executor.run(context), timeout=remaining)
         except asyncio.TimeoutError as exc:

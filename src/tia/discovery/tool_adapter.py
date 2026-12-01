@@ -214,8 +214,10 @@ class SQLiteDiscoveryCandidateToolAdapter:
 
             # The authoritative task row, invocation claim and destination write
             # are checked/committed under this same SQLite write lock.
-            if not self._task_store.is_lease_current(task_id, fencing_generation):
-                raise ToolLeaseFenceRejected("Destination rejected a stale or expired task generation")
+            if not self._task_store.is_attempt_current(
+                task_id, worker_id, attempt_id, fencing_generation,
+            ):
+                raise ToolLeaseFenceRejected("Destination rejected a stale worker/attempt lease")
 
             task_row = self._connection.execute(
                 """SELECT task_json,state,selected_worker_id,last_attempt_id,

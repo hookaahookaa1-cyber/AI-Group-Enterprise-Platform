@@ -35,7 +35,7 @@ class ToolInvocationLedger(Protocol):
     def claim_fenced(
         self, *, task_id: str, scope: Scope, tool_ref: str,
         idempotency_key: str, payload_digest: str, allow_completed_replay: bool,
-        lease_validator, fencing_generation: int,
+        lease_validator, fencing_generation: int, worker_id: str, attempt_id: str,
     ) -> ToolCallResult | None:
         """Atomically validate a governed task lease and claim its effect record."""
         ...
@@ -139,7 +139,7 @@ class SQLiteTIAToolInvocationLedger:
 
     def claim_fenced(
         self, *, task_id, scope, tool_ref, idempotency_key, payload_digest,
-        allow_completed_replay, lease_validator, fencing_generation,
+        allow_completed_replay, lease_validator, fencing_generation, worker_id, attempt_id,
     ):
         """Atomically validate a task lease and claim the sole effect record.
 
@@ -158,9 +158,15 @@ class SQLiteTIAToolInvocationLedger:
             )
         try:
             self.connection.execute("BEGIN IMMEDIATE")
-            if not lease_validator.is_lease_current(task_id, fencing_generation):
+            if not callable(getattr(lease_validator, "is_attempt_current", None)):
                 raise ToolInvocationLeaseFenceRejected(
-                    "Task lease is stale before the invocation claim was committed"
+                    "Fenced invocation claim requires exact worker/attempt lease validation"
+                )
+            if not lease_validator.is_attempt_current(
+                task_id, worker_id, attempt_id, fencing_generation,
+            ):
+                raise ToolInvocationLeaseFenceRejected(
+                    "Task worker/attempt lease is stale before the invocation claim was committed"
                 )
             cached = self._claim_in_transaction(
                 task_id=task_id, scope=scope, tool_ref=tool_ref,

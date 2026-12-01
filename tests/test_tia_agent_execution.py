@@ -28,12 +28,18 @@ class StaticLeaseValidator:
     def is_lease_current(self, task_id, fencing_generation, *, now=None):
         return self.current
 
+    def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
+        return self.current
+
 
 class SequenceLeaseValidator:
     def __init__(self, outcomes):
         self.outcomes = list(outcomes)
 
     def is_lease_current(self, task_id, fencing_generation, *, now=None):
+        return self.outcomes.pop(0) if self.outcomes else False
+
+    def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
         return self.outcomes.pop(0) if self.outcomes else False
 
 
@@ -195,6 +201,38 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
                 executor=FakeExecutor(), worker_id="EMP-ALTERNATE", attempt_id="attempt-2",
                 fencing_generation=1, lease_validator=StaticLeaseValidator(),
             ))
+
+    def test_policy_bound_execution_requires_exact_attempt_validator(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=("tia.agent.discovery",),
+        )
+        task = replace(self._task(), execution_policy=policy)
+        class LegacyLeaseValidator:
+            def is_lease_current(self, task_id, fencing_generation, *, now=None):
+                return True
+        with self.assertRaisesRegex(AgentExecutionDenied, "exact worker/attempt"):
+            asyncio.run(AgentExecutionService().execute(
+                task, authorizer=WorkerAuthorizer(task.requested_capabilities),
+                executor=FakeExecutor(), worker_id="EMP-PRIMARY", attempt_id="attempt-1",
+                fencing_generation=1, lease_validator=LegacyLeaseValidator(),
+            ))
+
+    def test_stale_worker_attempt_is_rejected_before_foundation_authorization(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=("tia.agent.discovery",),
+        )
+        task = replace(self._task(), execution_policy=policy)
+        authorizer, executor = WorkerAuthorizer(task.requested_capabilities), FakeExecutor()
+        with self.assertRaisesRegex(AgentExecutionDenied, "worker/attempt lease is stale"):
+            asyncio.run(AgentExecutionService().execute(
+                task, authorizer=authorizer, executor=executor,
+                worker_id="EMP-PRIMARY", attempt_id="stale-attempt",
+                fencing_generation=1, lease_validator=SequenceLeaseValidator([False]),
+            ))
+        self.assertEqual(authorizer.worker_ids, [])
+        self.assertIsNone(executor.context)
 
     def test_stale_lease_after_authorization_blocks_executor_entry(self):
         task = self._task()

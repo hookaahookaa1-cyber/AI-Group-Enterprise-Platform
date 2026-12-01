@@ -208,7 +208,13 @@ class SQLiteAgentTaskStoreTests(unittest.TestCase):
         legacy.close()
 
     def test_attempt_history_is_append_only_and_tracks_retries_and_completion(self):
-        self.store.enqueue(self.task, now=self.now)
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=(self.task.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        governed_task = replace(self.task, execution_policy=policy)
+        self.store.enqueue(governed_task, now=self.now)
         first = self.store.claim(now=self.now, worker_id="EMP-PRIMARY")[0]
         self.store.renew(
             self.task.task_id, first.claim_token,

@@ -44,3 +44,10 @@ This is a reference integration boundary, not a production identity or SoD servi
 ## Reuse of the existing matching engines
 
 D09 fit now delegates human competency, qualification, experience and capacity evaluation to `TalentMatchingEngine`, and AI-agent capability, exact tool-version, competency and concurrency checks to `AgentCapabilityMatchingEngine`. These remain separate calls over their original profile types and evidence registries. Before evaluation, the D09 adapter resolves only explicitly approved source-qualified taxonomy IDs to canonical competency IDs; unresolved values remain unmatched. The D09 layer adds its stricter Company Factory assignment, exact workload-demand and conflict gates around the engine decisions. The engines are used in evaluation-only mode: no assignee verifier, capacity reservation, task-slot reservation, dispatch, or audit mutation path is invoked.
+
+
+## Live source and profile freshness
+
+`CompanyFactoryWorkforceFitFreshnessVerifier` composes the existing `CompanyFactorySourceChainReader` with the persisted workforce-preparation, Owner-decision, Foundation approval, and human/agent profile repositories. It revalidates the exact latest preflight source chain and readiness version, exact immutable preparation and Owner-decision bindings, the final Foundation Owner approval and independent-review authority rule, Foundation Group/Company/Business hierarchy, and the current profile version. All participating repositories must share the Foundation SQLite connection; the caller owns the transaction so the read checks and immutable assessment write can be composed atomically. Stale or unavailable inputs fail closed.
+
+This verifier confirms persisted identity/version equality. It does not replace the separate Foundation candidate identity/assignment adapter, the injected SoD evaluator, or an approved persisted taxonomy registry.

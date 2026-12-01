@@ -7,7 +7,7 @@ from dataclasses import replace
 from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
-from tia.agents.execution import AgentExecutionContext, AgentExecutionDeferred
+from tia.agents.execution import AgentExecutionContext
 from tia.agents.recovery import AgentExecutionPolicy, AgentEffectClass
 from tia.agents.model_provider_registry import (
     ModelAdapterRegistration,
@@ -64,6 +64,11 @@ class FakeAdapter:
     async def cancel(self, attempt_id):
         self.events.append("cancel")
         return self.cancellation
+
+
+class StaticLeaseValidator:
+    def is_lease_current(self, task_id, fencing_generation, *, now=None):
+        return True
 
 
 class Validator:
@@ -136,7 +141,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
         )
         return executor, guard
 
-    def test_policy_bound_model_execution_fails_closed_until_usage_audit_binds_worker(self):
+    def test_policy_bound_model_usage_reservation_and_outbox_bind_worker_identity(self):
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-PRIMARY",
             allowed_alternate_worker_ids=(),
@@ -146,17 +151,22 @@ class TIAProviderRegistryTests(unittest.TestCase):
         context = replace(
             self.context,
             task=replace(self.context.task, execution_policy=policy),
-            worker_id="EMP-PRIMARY", attempt_id="attempt-1",
-            fencing_generation=1, lease_validator=object(),
+            worker_id="EMP-PRIMARY", attempt_id="task-attempt-1",
+            fencing_generation=1, lease_validator=StaticLeaseValidator(),
         )
-        registry = ModelProviderAdapterRegistry((ModelAdapterRegistration(
-            provider_id="provider-a", contract_version="v1", adapter=self.adapter_a,
-            supported_model_ids=("model-a",), capabilities=("structured_output",),
-        ),))
-        executor = self.executor(self.router, registry)
-        with self.assertRaises(AgentExecutionDeferred):
-            asyncio.run(executor.run(context))
-        self.assertEqual(self.adapter_a.calls, 0)
+        executor, guard = self._governed_executor()
+        result = asyncio.run(executor.run(context))
+        model_attempt_id = result.usage_metadata["model_invocation_attempt_id"]
+        reservation = guard.get_reservation(model_attempt_id, business_id="BUSINESS-TIA")
+        self.assertEqual(reservation.status, ModelUsageReservationStatus.COUNTED)
+        self.assertEqual(reservation.worker_id, "EMP-PRIMARY")
+        self.assertEqual(reservation.worker_attempt_id, "task-attempt-1")
+        rows = self.db.execute(
+            "SELECT worker_id,worker_attempt_id FROM tia_model_usage_audit_outbox WHERE reservation_id=?",
+            (model_attempt_id,),
+        ).fetchall()
+        self.assertTrue(rows)
+        self.assertTrue(all(tuple(row) == ("EMP-PRIMARY", "task-attempt-1") for row in rows))
 
     def test_routed_model_execution_reserves_and_counts_business_invocation(self):
         executor, guard = self._governed_executor()

@@ -2240,3 +2240,11 @@
 - `7ddc66fbe1d8` test(finance): correct ledger migration reopen coverage
 
 <!-- activity-event:push:7ddc66fbe1d88536a4522e6fc9a6d9b5473536fb -->
+
+## 2026-12-01T22:35:14.280Z — Push to refs/heads/feat/finance-double-entry-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bd9baab928fb` ci(finance): run double-entry ledger migration tests
+
+<!-- activity-event:push:bd9baab928fb42559f19f5f7398d27ea2b084abc -->

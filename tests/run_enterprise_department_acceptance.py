@@ -78,6 +78,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_strategy_company_readiness",
     "tests.test_strategy_company_factory_preflight",
     "tests.test_strategy_company_factory_lifecycle",
+    "tests.test_strategy_company_factory_owner_decision",
     "tests.test_venture_intake_creator_governance",
     "tests.test_strategy_venture_evaluation",
     "tests.test_strategy_venture_task_draft_preview",

@@ -369,6 +369,84 @@ class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             finally:
                 verification.close()
 
+
+    def test_malformed_candidate_payload_types_are_rejected_before_transaction(self):
+        invalid_values = {
+            "request_id": 17,
+            "legal_name": None,
+            "country": 7,
+            "source_url": "https://",
+            "source_name": [],
+            "discovered_at": "2026-12-01T10:05:00",
+            "website_url": 42,
+            "roles": ["not-a-counterparty-role"],
+        }
+        for field, value in invalid_values.items():
+            with self.subTest(field=field):
+                payload = self._payload()
+                payload[field] = value
+                with self.assertRaises(ValueError):
+                    asyncio.run(self.adapter.invoke_fenced(
+                        payload,
+                        scope=self.context.task.scope,
+                        correlation_id=self.context.task.correlation_id,
+                        idempotency_key=f"candidate-invalid-{field}",
+                        actor_id=self.context.role.role_id,
+                        task_id=self.context.task.task_id,
+                        worker_id=self.context.worker_id,
+                        attempt_id=self.context.attempt_id,
+                        fencing_generation=self.context.fencing_generation,
+                    ))
+        invalid_url = self._payload()
+        invalid_url["website_url"] = "https://user:secret@example.org/profile"
+        with self.assertRaisesRegex(ValueError, "embedded credentials"):
+            asyncio.run(self.adapter.invoke_fenced(
+                invalid_url,
+                scope=self.context.task.scope,
+                correlation_id=self.context.task.correlation_id,
+                idempotency_key="candidate-url-with-credentials",
+                actor_id=self.context.role.role_id,
+                task_id=self.context.task.task_id,
+                worker_id=self.context.worker_id,
+                attempt_id=self.context.attempt_id,
+                fencing_generation=self.context.fencing_generation,
+            ))
+        self.assertEqual(self.candidates.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        ), ())
+
+    def test_non_string_role_entries_and_wrong_business_scope_fail_closed(self):
+        payload = self._payload()
+        payload["roles"] = [1]
+        with self.assertRaisesRegex(ValueError, "role strings"):
+            asyncio.run(self.adapter.invoke_fenced(
+                payload,
+                scope=self.context.task.scope,
+                correlation_id=self.context.task.correlation_id,
+                idempotency_key="candidate-invalid-role-type",
+                actor_id=self.context.role.role_id,
+                task_id=self.context.task.task_id,
+                worker_id=self.context.worker_id,
+                attempt_id=self.context.attempt_id,
+                fencing_generation=self.context.fencing_generation,
+            ))
+
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(self.adapter.invoke_fenced(
+                self._payload(),
+                scope=Scope("GRP-TIA", company_id="COMP-TIA", business_id="BUS-OTHER"),
+                correlation_id=self.context.task.correlation_id,
+                idempotency_key="candidate-wrong-business-scope",
+                actor_id=self.context.role.role_id,
+                task_id=self.context.task.task_id,
+                worker_id=self.context.worker_id,
+                attempt_id=self.context.attempt_id,
+                fencing_generation=self.context.fencing_generation,
+            ))
+        self.assertEqual(self.candidates.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        ), ())
+
     def test_all_repositories_must_share_the_exact_connection(self):
         other = sqlite3.connect(":memory:")
         try:

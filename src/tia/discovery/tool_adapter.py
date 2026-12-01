@@ -9,6 +9,8 @@ from __future__ import annotations
 import hashlib
 import json
 import sqlite3
+from datetime import datetime
+from urllib.parse import urlsplit
 from collections.abc import Mapping
 from uuid import uuid4
 
@@ -32,6 +34,23 @@ from .sqlite_repository import SQLiteDiscoveryRepository
 DISCOVERY_CANDIDATE_TOOL_ID = "tia.discovery.candidate.create"
 DISCOVERY_CANDIDATE_INPUT_CONTRACT = "TIA.DiscoveryCandidateSeed.v1"
 DISCOVERY_CANDIDATE_OUTPUT_CONTRACT = "TIA.DiscoveryCandidate.v1"
+
+
+def _validate_http_reference(value: str, field: str) -> None:
+    if value != value.strip() or any(character.isspace() for character in value):
+        raise ValueError(f"{field} must be a valid HTTP(S) URL without whitespace")
+    try:
+        parsed = urlsplit(value)
+        _ = parsed.port
+    except ValueError as exc:
+        raise ValueError(f"{field} must be a valid HTTP(S) URL") from exc
+    if (
+        parsed.scheme.lower() not in {"http", "https"}
+        or not parsed.hostname
+        or parsed.username is not None
+        or parsed.password is not None
+    ):
+        raise ValueError(f"{field} must be an HTTP(S) URL with a host and no embedded credentials")
 
 
 def discovery_candidate_tool_spec() -> ToolSpec:
@@ -136,11 +155,42 @@ class SQLiteDiscoveryCandidateToolAdapter:
         payload_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
         request_id = safe_payload["request_id"]
         if not isinstance(request_id, str) or not request_id.strip():
-            raise ValueError("request_id is required")
+            raise ValueError("request_id must be a non-empty string")
+
+        for field in (
+            "legal_name", "country", "source_url", "source_name", "discovered_at",
+        ):
+            value = safe_payload[field]
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{field} must be a non-empty string")
+        website_url = safe_payload.get("website_url")
+        if website_url is not None and (
+            not isinstance(website_url, str) or not website_url.strip()
+        ):
+            raise ValueError("website_url must be null or a non-empty string")
+        _validate_http_reference(safe_payload["source_url"], "source_url")
+        if website_url is not None:
+            _validate_http_reference(website_url, "website_url")
+        try:
+            discovered_at = datetime.fromisoformat(
+                safe_payload["discovered_at"].replace("Z", "+00:00")
+            )
+        except ValueError as exc:
+            raise ValueError("discovered_at must be an ISO-8601 timestamp") from exc
+        if discovered_at.tzinfo is None or discovered_at.utcoffset() is None:
+            raise ValueError("discovered_at must include an explicit UTC offset")
+
         roles_raw = safe_payload["roles"]
-        if not isinstance(roles_raw, (list, tuple)) or not roles_raw:
-            raise ValueError("roles must be a non-empty list")
-        roles = tuple(CounterpartyRole(item) for item in roles_raw)
+        if (
+            not isinstance(roles_raw, (list, tuple))
+            or not roles_raw
+            or any(not isinstance(item, str) or not item.strip() for item in roles_raw)
+        ):
+            raise ValueError("roles must be a non-empty list of non-empty role strings")
+        try:
+            roles = tuple(CounterpartyRole(item) for item in roles_raw)
+        except ValueError as exc:
+            raise ValueError("roles contains an unsupported counterparty role") from exc
 
         seed = CandidateSeed(
             legal_name=safe_payload["legal_name"],
@@ -149,7 +199,7 @@ class SQLiteDiscoveryCandidateToolAdapter:
             source_url=safe_payload["source_url"],
             source_name=safe_payload["source_name"],
             discovered_at=safe_payload["discovered_at"],
-            website_url=safe_payload.get("website_url"),
+            website_url=website_url,
         )
 
         tool_ref = (

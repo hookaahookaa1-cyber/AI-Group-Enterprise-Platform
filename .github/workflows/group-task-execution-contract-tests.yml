@@ -12,6 +12,10 @@ on:
       - "tests/test_group_task_output_repository_migrations.py"
       - "tests/test_group_task_review_workflow_repository_migrations.py"
       - "tests/test_group_task_handoff_repository_migrations.py"
+      - "src/group_operating_systems/meetings/**"
+      - "tests/test_group_meeting_repository_migrations.py"
+      - "tests/test_group_meetings.py"
+      - "tests/test_group_operating_systems_integration.py"
       - "tests/test_task_review_workflow.py"
       - "tests/test_group_task_lifecycle.py"
       - "tests/test_group_task_sqlite_repository.py"
@@ -58,6 +62,9 @@ jobs:
             tests.test_group_task_output_repository_migrations \
             tests.test_group_task_review_workflow_repository_migrations \
             tests.test_group_task_handoff_repository_migrations \
+            tests.test_group_meeting_repository_migrations \
+            tests.test_group_meetings \
+            tests.test_group_operating_systems_integration \
             tests.test_task_review_workflow \
             tests.test_group_task_lifecycle \
             tests.test_group_task_sqlite_repository \

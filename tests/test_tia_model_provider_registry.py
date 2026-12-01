@@ -158,6 +158,30 @@ class TIAProviderRegistryTests(unittest.TestCase):
             asyncio.run(executor.run(context))
         self.assertEqual(self.adapter_a.calls, 0)
 
+    def test_policy_bound_model_usage_is_pinned_to_exact_worker_and_task_attempt(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(),
+            allowed_role_ids=(self.context.role.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        task = replace(self.context.task, execution_policy=policy)
+        context = replace(
+            self.context, task=task, worker_id="EMP-PRIMARY",
+            attempt_id="task-claim-17", fencing_generation=1, lease_validator=object(),
+        )
+        executor, guard = self._governed_executor(policy_limit=2)
+        result = asyncio.run(executor.run(context))
+        model_attempt_id = result.usage_metadata["model_invocation_attempt_id"]
+        reservation = guard.get_reservation(model_attempt_id, business_id="BUSINESS-TIA")
+        self.assertEqual(reservation.worker_id, "EMP-PRIMARY")
+        self.assertEqual(reservation.task_attempt_id, "task-claim-17")
+        row = self.db.execute(
+            "SELECT worker_id,task_attempt_id FROM tia_model_usage_audit_outbox WHERE reservation_id=?",
+            (model_attempt_id,),
+        ).fetchone()
+        self.assertEqual(tuple(row), ("EMP-PRIMARY", "task-claim-17"))
+
     def test_routed_model_execution_reserves_and_counts_business_invocation(self):
         executor, guard = self._governed_executor()
         result = asyncio.run(executor.run(self.context))

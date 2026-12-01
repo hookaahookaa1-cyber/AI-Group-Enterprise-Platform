@@ -69,7 +69,7 @@ Still required:
 Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settle a financial amount from unverified adapter data.
 
 ## Recommended next execution order
-1. #417: complete token-budget design only if a trusted tokenizer is available; integrate Foundation audit/outbox and adversarial crash/audit-failure tests. Keep free/local only.
+1. #417: finish operational integration of the new model-usage audit relay (trusted actor resolver and durable relay scheduling), restart/replay and scope-identity acceptance; consider token budgets only if a trusted deterministic tokenizer is available. Keep free/local only.
 2. #444: remaining adversarial identity, concurrency, crash-window and after-entry cancellation tests.
 3. #414: inspect full diff; advance only if recovery is explicit, non-replayable and tested.
 4. #521/#510/#455: continue shared persistence, identity, audit and Company Factory prerequisites; production stays blocked.
@@ -124,3 +124,18 @@ Next implementation slice must:
 - Test rollback atomicity, duplicate delivery, append/ack failure, restart/replay, scope mismatch and payload-free contents.
 
 The current SQLite store remains reference-only. Paid targets and production activation remain disabled.
+
+
+## PR #577 — transactional model-usage Foundation audit outbox merged (2026-12-01)
+
+- PR [#577](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/577) merged to main at `eef7c278074395ec42172a14968d417a7dbb50c4`.
+- Final reviewed head: `873714fb07129e1b5f4129d0f509b64108aa309e`.
+- TIA Agent Runtime workflow [46594546099](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46594546099) passed (79 focused tests); Final Enterprise Batch [46594546068](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46594546068) passed (D01–D09 acceptance).
+- Reservations now persist actor-role ID, selected model target ID and adapter contract version. Each lifecycle event inserts a deterministic-ID, payload-free model-usage outbox record in the same SQLite transaction.
+- Added a dedicated `tia.model_usage.*` Foundation audit relay, separate from provider settlement. It persists the resolved Foundation actor ID before append, verifies exact immutable event content on duplicate delivery, commits SQLite Foundation writes before outbox acknowledgement, and retries acknowledgement failures without duplicate events.
+- Tests cover transactional rollback, lifecycle/outbox correspondence, Foundation unavailable, append-after-commit ambiguity, acknowledgement failure/replay, stable actor identity, payload-free metadata and SQLite Foundation persistence.
+- Important boundary: the relay is an injectable reference component; no production actor resolver or durable relay scheduler is wired into production runtime. SQLite remains reference/development persistence. Token metering remains deferred without a trusted deterministic tokenizer. #417 remains open for remaining operational integration and #455/#521 production controls.
+- No PAID targets, paid services, credentials, credits, fallback or production deployment were activated.
+- Issue #417 evidence comment: [comment 7303507126](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7303507126).
+
+Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. Always fetch current main before the next change.

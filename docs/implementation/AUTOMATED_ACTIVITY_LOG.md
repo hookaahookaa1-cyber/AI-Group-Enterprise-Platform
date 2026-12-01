@@ -1712,3 +1712,11 @@
 - `1a591c276569` feat(finance): adopt versioned finance control record schema
 
 <!-- activity-event:push:1a591c276569657f8604772274568cedede9d0e1 -->
+
+## 2026-12-01T21:47:07.103Z — Push to refs/heads/feat/sqlite-finance-control-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9329ce3dec0c` test(finance): cover finance control record schema migration
+
+<!-- activity-event:push:9329ce3dec0c8b0d37c516e61ccfaadb7d657f03 -->

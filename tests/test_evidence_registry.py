@@ -291,6 +291,23 @@ class EvidenceRegistryTests(unittest.TestCase):
         self.assertEqual(b"external secret", external_file.read_bytes())
 
 
+    def test_foundation_application_exposes_read_only_integrity_verifier_only_with_store(self):
+        self.assertIsNone(self.app.evidence_integrity_verifier)
+        app = FoundationApplication(
+            self.repository, evidence_content_store=self.store,
+        )
+        record = app.evidence.register(
+            evidence_id="EV-APP-VERIFIER", resource_type="business", resource_id="B-1",
+            filename="application.pdf", declared_media_type="application/pdf",
+            content=b"application verifier", uploaded_by="EMP-1",
+        )
+        self.assertTrue(callable(app.evidence_integrity_verifier))
+        before = self.repository.evidence_records[record.evidence_id]
+        audit_before = tuple(self.repository.audit_events)
+        self.assertTrue(app.evidence_integrity_verifier(record.evidence_id))
+        self.assertEqual(self.repository.evidence_records[record.evidence_id], before)
+        self.assertEqual(tuple(self.repository.audit_events), audit_before)
+
     def test_read_only_integrity_check_does_not_mutate_evidence_or_audit(self):
         record = self.service.register(
             evidence_id="EV-READONLY", resource_type="business", resource_id="B-1",

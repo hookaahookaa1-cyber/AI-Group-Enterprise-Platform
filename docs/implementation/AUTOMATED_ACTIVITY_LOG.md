@@ -1382,3 +1382,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46750209031:1:success -->
+
+## 2026-12-01T21:35:02.682Z — Push to refs/heads/feat/sqlite-learning-records-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `12ac33be26c5` fix(learning): require typed learner discriminator
+
+<!-- activity-event:push:12ac33be26c5437bffdba63c491d462bbcda67fa -->

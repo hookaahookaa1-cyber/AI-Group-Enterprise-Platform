@@ -13,7 +13,7 @@ This stage is assessment only. It does not discover candidates, assign people or
 - The service rejects profile-kind mismatches and checks the AI-agent profile's principal binding against Foundation verification.
 - Role competency IDs resolve only through an APPROVED D09 taxonomy. Source-qualified aliases must be explicitly approved. No fuzzy matching, inferred synonyms, or cross-profile evidence conversion is performed.
 - Missing or unapproved mappings return `UNRESOLVED_COMPETENCY`; Level 0 NOT_ASSESSED is not evidence and cannot satisfy a role threshold.
-- Foundation verification is a required input. Missing active Company-scoped role assignment is returned as `ASSIGNMENT_INELIGIBLE`, not silently treated as eligible.
+- Foundation verification is a required input. Missing active Company-scoped role assignment, or an assignment whose exact role title differs from the prepared role, is returned as `ASSIGNMENT_INELIGIBLE`, not silently treated as eligible.
 
 ## Freshness and persistence
 

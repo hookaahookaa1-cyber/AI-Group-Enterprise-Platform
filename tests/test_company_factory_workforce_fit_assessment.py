@@ -89,7 +89,7 @@ def approved_taxonomy():
     )
 
 
-def foundation(*, assigned=True, active=True):
+def foundation(*, assigned=True, active=True, assigned_role_title="Market Analyst"):
     return FoundationCandidateVerification(
         employee_id="EMP-1",
         principal_ref="principal:employee-1",
@@ -97,6 +97,7 @@ def foundation(*, assigned=True, active=True):
         identity_verified=True,
         active=active,
         role_assignment_active=assigned,
+        assigned_role_title=assigned_role_title if assigned else None,
         role_assignment_ref="assignment://EMP-1/market-analyst" if assigned else None,
         separation_of_duties_clear=True,
         evidence_ref="evidence://foundation/identity-and-assignment",
@@ -234,6 +235,22 @@ class WorkforceFitAssessmentTests(unittest.TestCase):
         result = self.evaluate(assigned=False)
         self.assertEqual(result.status, FitStatus.ASSIGNMENT_INELIGIBLE)
         self.assertIn("company_role_assignment_missing", result.reason_codes)
+
+    def test_assignment_for_a_different_company_role_is_ineligible(self):
+        result = assess_workforce_candidate(
+            assessment_id="FIT-WRONG-ROLE",
+            preparation=preparation(role()),
+            role=role(),
+            taxonomy=approved_taxonomy(),
+            foundation=foundation(assigned_role_title="Procurement Lead"),
+            profile=human_profile(),
+            candidate_kind=CandidateKind.HUMAN,
+            freshness_verifier=FreshnessVerifier(),
+            created_at=NOW_ISO,
+            now=NOW,
+        )
+        self.assertEqual(result.status, FitStatus.ASSIGNMENT_INELIGIBLE)
+        self.assertIn("company_role_assignment_missing_or_wrong_role", result.reason_codes)
 
     def test_inactive_foundation_identity_is_not_fit(self):
         result = self.evaluate(active=False)

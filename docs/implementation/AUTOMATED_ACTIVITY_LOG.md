@@ -1462,3 +1462,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-tax-evidence-schema-migration:49c0170004969e5e0e35bf17be64fab8b5382324 -->
+
+## 2026-12-01T21:39:28.881Z — Push to refs/heads/feat/sqlite-tax-evidence-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `26145ffffccd` feat(finance): adopt versioned tax evidence schema
+
+<!-- activity-event:push:26145ffffccd691b465d1d94be906ad499355379 -->

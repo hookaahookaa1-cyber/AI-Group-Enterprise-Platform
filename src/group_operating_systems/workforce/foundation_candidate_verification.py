@@ -6,7 +6,7 @@ without it, verification fails closed. No records are created or changed.
 """
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Callable, Protocol
 
 from group_foundation.workforce_separation_of_duties import SeparationOfDutiesResult
 from group_foundation.models import (
@@ -43,7 +43,11 @@ class FoundationCandidateVerificationAdapter:
         AssignmentStatus.PENDING_APPROVAL,
     })
 
-    def __init__(self, *, repository, separation_of_duties_verifier: SeparationOfDutiesVerifier):
+    def __init__(
+        self, *, repository,
+        separation_of_duties_verifier: SeparationOfDutiesVerifier,
+        evidence_integrity_verifier: Callable[[str], bool] | None = None,
+    ):
         required = (
             "employees", "identities", "assignments", "roles",
             "groups", "companies", "businesses", "evidence_records",
@@ -52,9 +56,12 @@ class FoundationCandidateVerificationAdapter:
             raise TypeError("A Foundation RegistryRepository is required")
         if separation_of_duties_verifier is None:
             raise ValueError("An evidence-backed separation-of-duties verifier is mandatory")
+        if evidence_integrity_verifier is not None and not callable(evidence_integrity_verifier):
+            raise ValueError("Evidence integrity verifier must be callable")
         self.repository = repository
         self.assignment_verifier = FoundationActiveWorkforceAssignmentVerifier(repository)
         self.separation_of_duties_verifier = separation_of_duties_verifier
+        self.evidence_integrity_verifier = evidence_integrity_verifier
 
     def _verified_employee_evidence(self, evidence_ref: str, employee_id: str) -> str:
         if not isinstance(evidence_ref, str) or not evidence_ref.startswith("evidence://"):
@@ -73,6 +80,10 @@ class FoundationCandidateVerificationAdapter:
             or not record.verified_at
         ):
             raise WorkforceFitAssessmentError("Foundation verification evidence is not integrity-verified for this employee")
+        if self.evidence_integrity_verifier is not None and (
+            self.evidence_integrity_verifier(record.evidence_id) is not True
+        ):
+            raise WorkforceFitAssessmentError("Foundation verification evidence failed live read-only integrity verification")
         return evidence_ref
 
     def verify(

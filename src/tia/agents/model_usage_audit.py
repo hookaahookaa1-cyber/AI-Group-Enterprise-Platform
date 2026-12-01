@@ -16,8 +16,10 @@ from group_foundation.repository import AuditEvent, RegistryRepository
 
 
 class ModelUsageActorResolver(Protocol):
-    def resolve_actor_id(self, *, actor_role_id: str, scope: Scope) -> str:
-        """Resolve the authenticated workload actor for this exact role and scope."""
+    def resolve_actor_id(
+        self, *, actor_role_id: str, scope: Scope, worker_id: str | None = None,
+    ) -> str:
+        """Resolve the authenticated actor for this role/scope and optional exact worker."""
 
 
 class ModelUsageAuditRelayError(RuntimeError):
@@ -48,6 +50,8 @@ class ModelUsageOutboxRecord:
     lifecycle_status: str
     failure_code: str | None
     foundation_actor_id: str | None
+    worker_id: str | None = None
+    worker_attempt_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,6 +105,7 @@ class SQLiteModelUsageAuditOutboxRelay:
             actor_role_id=row["actor_role_id"], target_id=row["target_id"],
             contract_version=row["contract_version"], lifecycle_status=row["lifecycle_status"],
             failure_code=row["failure_code"], foundation_actor_id=row["foundation_actor_id"],
+            worker_id=row["worker_id"], worker_attempt_id=row["worker_attempt_id"],
         )
 
     def pending(self, *, limit: int = 100) -> tuple[ModelUsageOutboxRecord, ...]:
@@ -126,6 +131,8 @@ class SQLiteModelUsageAuditOutboxRelay:
             ("idempotency_key", item.idempotency_key), ("actor_role_id", item.actor_role_id),
             ("lifecycle_status", item.lifecycle_status),
         )
+        if item.worker_id is not None:
+            fields += (("worker_id", item.worker_id), ("worker_attempt_id", item.worker_attempt_id or ""))
         if item.failure_code:
             fields += (("failure_code", item.failure_code),)
         return ";".join(f"{key}={value}" for key, value in fields)
@@ -176,7 +183,7 @@ class SQLiteModelUsageAuditOutboxRelay:
         actor_id = item.foundation_actor_id
         if actor_id is None:
             candidate_actor_id = self.actor_resolver.resolve_actor_id(
-                actor_role_id=item.actor_role_id, scope=scope,
+                actor_role_id=item.actor_role_id, scope=scope, worker_id=item.worker_id,
             )
             if not isinstance(candidate_actor_id, str) or not candidate_actor_id.strip():
                 raise ModelUsageActorIdentityError("trusted actor resolver returned no authenticated actor ID")

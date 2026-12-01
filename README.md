@@ -164,3 +164,6 @@ PR #589 binds policy-task claims to the immutable primary worker, pins retries t
 
 
 PR #590 completes worker-bound model-usage audit identity: reservations and transactional outbox events now persist the claimed worker ID and task-attempt ID; Foundation resolves the exact worker using a fresh worker-specific credential and verifies the authenticated employee identity. Policy-bound model execution requires a Foundation-verified execution context and the LOCAL/FREE usage guard. Final checks: TIA Agent Runtime 134 tests OK; Enterprise Batch 842 tests, zero failures/errors/skips. Alternate-worker failover remains disabled. Next: append-only task-attempt history, then authoritative workforce candidate resolution. SQLite remains reference-only; no paid services or production activation.
+
+
+PR #591 adds append-only TIA task-attempt history for claims, renewals, retries, completion, review quarantine and expiry, with SQLite guards against update/delete and atomic state/event writes. TIA Agent Runtime (136 tests) and Enterprise Batch (842 tests; zero failures/errors/skips) passed. Next: authoritative workforce/capability/concurrency candidate resolution; alternate-worker failover remains disabled and SQLite remains reference-only.

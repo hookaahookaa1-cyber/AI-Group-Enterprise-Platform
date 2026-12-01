@@ -1963,3 +1963,14 @@
 - `b85e26403565` feat(finance): migrate invoice and settlement schemas
 
 <!-- activity-event:push:b85e26403565a1ee9c1d7f567a51a716ab461599 -->
+
+## 2026-12-01T21:55:50.862Z — PR #630 closed: feat(finance): migrate invoice and settlement repositories together
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a133594017dcb324850eacdc76c97bc0febbd3c5
+- Base: main
+- Merged: true
+- Merge commit: b85e26403565a1ee9c1d7f567a51a716ab461599
+
+<!-- activity-event:pull_request:closed:5595232649:a133594017dcb324850eacdc76c97bc0febbd3c5 -->

@@ -8,6 +8,7 @@ import sqlite3
 
 from group_foundation.models import AssignmentStatus, Scope
 from group_foundation.repository import AuditEvent
+from group_operating_systems.workforce.competency import ProficiencyLevel
 from .company_factory_owner_decision import (
     COMPANY_FACTORY_NEXT_STAGE, COMPANY_FACTORY_OWNER_DECISION_ACTION,
     CompanyFactoryOwnerDecisionError, CompanyFactorySourceChainReader,
@@ -37,6 +38,7 @@ class CompanyWorkforceRolePreparation:
     function: str
     purpose: str
     required_competencies: tuple[str, ...]
+    required_competency_levels: tuple[tuple[str, ProficiencyLevel], ...]
     proposed_permission_refs: tuple[str, ...]
     proposed_tool_refs: tuple[str, ...]
     accountable_workflow_steps: tuple[str, ...]
@@ -70,6 +72,14 @@ class CompanyWorkforceRolePreparation:
                 raise ValueError(f"{field} must not contain duplicates")
         if not self.required_competencies or not self.proposed_permission_refs:
             raise ValueError("Role preparation must preserve competency and proposed permission requirements")
+        if not isinstance(self.required_competency_levels, tuple):
+            raise TypeError("required_competency_levels must be a tuple")
+        normalized_levels = tuple((key, ProficiencyLevel(level)) for key, level in self.required_competency_levels)
+        if {key for key, _ in normalized_levels} != set(self.required_competencies) or len(normalized_levels) != len(self.required_competencies):
+            raise ValueError("Every required competency must retain exactly one minimum proficiency")
+        if any(level == ProficiencyLevel.NOT_ASSESSED for _, level in normalized_levels):
+            raise ValueError("NOT_ASSESSED cannot qualify as a role competency threshold")
+        object.__setattr__(self, "required_competency_levels", normalized_levels)
         if not self.accountable_workflow_steps:
             raise ValueError("Every prepared role must own at least one declared workflow step")
         if self.staffing_status != "not_assessed" or self.candidate_employee_ids or self.candidate_principal_refs:
@@ -208,6 +218,7 @@ def build_company_workforce_provisioning_preparation(
         roles.append(CompanyWorkforceRolePreparation(
             role_title=package.role_title, function=package.function, purpose=package.purpose,
             required_competencies=package.required_competencies,
+            required_competency_levels=package.required_competency_levels,
             proposed_permission_refs=package.proposed_permission_refs,
             proposed_tool_refs=package.proposed_tool_refs,
             accountable_workflow_steps=accountable_steps,
@@ -312,6 +323,7 @@ class SQLiteCompanyWorkforcePreparationRepository:
         for item in data["roles"]:
             for field in tuple_fields:
                 item[field] = tuple(item[field])
+            item["required_competency_levels"] = tuple((key, ProficiencyLevel(level)) for key, level in item["required_competency_levels"])
             roles.append(CompanyWorkforceRolePreparation(**item))
         data["roles"] = tuple(roles)
         return CompanyWorkforceProvisioningPreparation(**data)

@@ -183,7 +183,7 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
         self.assertEqual(executor.context.worker_id, "EMP-PRIMARY")
         self.assertEqual(executor.context.attempt_id, "attempt-1")
 
-    def test_policy_bound_execution_rejects_missing_or_alternate_worker_identity(self):
+    def test_policy_bound_execution_rejects_missing_or_unapproved_worker_identity(self):
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-PRIMARY",
             allowed_alternate_worker_ids=("EMP-ALTERNATE",),
@@ -198,9 +198,26 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
         with self.assertRaises(AgentExecutionDenied):
             asyncio.run(AgentExecutionService().execute(
                 task, authorizer=WorkerAuthorizer(task.requested_capabilities),
-                executor=FakeExecutor(), worker_id="EMP-ALTERNATE", attempt_id="attempt-2",
+                executor=FakeExecutor(), worker_id="EMP-UNAPPROVED", attempt_id="attempt-2",
                 fencing_generation=1, lease_validator=StaticLeaseValidator(),
             ))
+
+    def test_policy_bound_execution_accepts_approved_alternate_with_exact_attempt(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=("EMP-ALTERNATE",),
+            allowed_role_ids=("tia.agent.discovery",),
+        )
+        task = replace(self._task(), execution_policy=policy)
+        executor, authorizer = FakeExecutor(), WorkerAuthorizer(task.requested_capabilities)
+        asyncio.run(AgentExecutionService().execute(
+            task, authorizer=authorizer, executor=executor,
+            worker_id="EMP-ALTERNATE", attempt_id="alternate-attempt-1",
+            fencing_generation=1, lease_validator=StaticLeaseValidator(),
+        ))
+        self.assertEqual(authorizer.worker_ids, ["EMP-ALTERNATE"])
+        self.assertEqual(executor.context.worker_id, "EMP-ALTERNATE")
+        self.assertEqual(executor.context.attempt_id, "alternate-attempt-1")
 
     def test_policy_bound_execution_requires_exact_attempt_validator(self):
         policy = AgentExecutionPolicy(

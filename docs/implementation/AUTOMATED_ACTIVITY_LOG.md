@@ -661,3 +661,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/sqlite-task-review-workflow-schema-migration:4b5ff26516e5c1651fd93aa48c750584725e3b3d -->
+
+## 2026-12-01T21:15:46.925Z — Push to refs/heads/feat/sqlite-task-review-workflow-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5f0571153a45` feat(tasks): adopt versioned task review workflow schema
+
+<!-- activity-event:push:5f0571153a4579642aed815d91a55b60e530c3f1 -->

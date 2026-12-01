@@ -119,7 +119,7 @@ Cloud Run's native service identity is intended only as bootstrap proof for an i
 
 ## GitHub Reconciliation — 2026-12-01
 
-The latest GitHub cleanup and implementation checkpoint is recorded in [TIA_WORK_RESUME_STATE_2026-12-01.md](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md), with historical detail in [GITHUB_RECONCILIATION_2026-12-01.md](docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md). The current baseline includes merged PRs #569/#570/#573/#574. The remaining PRs are #414 and #169 (both Draft); open blockers include #417, #444, #455, #510, #521, #518 and deferred #507. Free-first remains mandatory; no paid provider, paid fallback, subscription, credits, live credentials or production activation is authorized. Phase 6 and production readiness remain open.
+The latest GitHub cleanup and implementation checkpoint is recorded in [TIA_WORK_RESUME_STATE_2026-12-01.md](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md), with historical detail in [GITHUB_RECONCILIATION_2026-12-01.md](docs/implementation/GITHUB_RECONCILIATION_2026-12-01.md). The current baseline includes merged PRs #569/#570/#573/#574/#577/#578/#579; Issue #444 is closed after adversarial acceptance. The remaining PRs are #414 and #169 (both Draft); open blockers include #417, #455, #510, #521, #518 and deferred #507. Free-first remains mandatory; no paid provider, paid fallback, subscription, credits, live credentials or production activation is authorized. Phase 6 and production readiness remain open.
 
 
 ## TIA model usage governance follow-up — 2026-12-01

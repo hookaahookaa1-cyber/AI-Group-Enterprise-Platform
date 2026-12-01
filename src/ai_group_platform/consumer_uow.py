@@ -66,6 +66,11 @@ class SQLiteConsumerUnitOfWorkFactory:
                     f"SQLite consumer repository {name!r} must expose the exact shared connection"
                 )
 
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """Expose the exact connection for SQLite inbox/UoW composition checks."""
+        return self._connection
+
     @contextmanager
     def transaction(self):
         if self._connection.in_transaction:

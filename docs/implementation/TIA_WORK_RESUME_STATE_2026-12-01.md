@@ -769,3 +769,15 @@ Review SQLiteLearningRepository and all five record types (module, assessment, p
 ### Next execution step — inventory Finance Controls persistence
 
 Inspect all finance repositories together as an inventory only: budget, invoice, ledger, tax and any related settlement/approval/outbox stores. Map their monetary precision, immutable financial events, status transitions, audit coupling, transaction boundaries and cross-repository atomicity before selecting one bounded migration. Do not migrate finance tables as a batch or infer a production settlement contract from SQLite reference code.
+## Group Budget Plan schema adoption merged — PR #628 (2026-12-01)
+
+- PR [#628](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/628) merged to main at a1f5674dd1795513ede223085da57ad465954183 (reviewed head 0db9bf98e4ed393c46b83f1ea61b94221294378d).
+- Focused Group Operating Systems/Finance regression workflow [46752170999](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46752170999) passed on the exact reviewed head: 290 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46752171186](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46752171186) passed on the same head; D01-D09 acceptance succeeded.
+- SQLiteBudgetRepository now uses a checksummed v1 baseline verifying exact seven-column schema, primary key, unique idempotency index, relational/JSON identity, budget line shape/uniqueness, currency, approval-state invariants and Decimal-as-string storage.
+- Matching legacy plans are adopted unchanged. Mismatched schema, malformed/inconsistent JSON and drift fail closed. Optional legacy jurisdiction context remains compatible with the existing deserializer.
+- BudgetApplicationService still composes Budget and Finance repositories on one connection; no audit, approval, variance, payment or settlement behavior changed. SQLite remains reference/development-only.
+
+### Next execution step — inspect Finance Control Records repository
+
+Review SQLiteFinanceRepository as the shared source for cost records and commitment requests. Map record-type/status lifecycle, Decimal amount and currency, evidence refs, jurisdiction context, immutable original terms, transition history, BudgetApplicationService report reads and all caller-owned Unit-of-Work boundaries. Keep this separate from Ledger and Invoice/Settlement stores.

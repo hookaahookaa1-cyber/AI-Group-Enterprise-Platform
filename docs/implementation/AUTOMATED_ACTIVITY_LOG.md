@@ -2868,3 +2868,16 @@
 - Merge commit: a2952c62f1dc41a3a7856782a706a13d9c6473d9
 
 <!-- activity-event:pull_request:closed:5596180643:b3e11f1a4ccddbdaf3fc47111076c577a5b38d2c -->
+
+## 2026-12-01T23:00:34.023Z — Push to refs/heads/main: 6 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f55a99bdc35e` feat(foundation): port identity migration onto current main
+- `09ec54d8376a` feat(foundation): port identity migration onto current main
+- `0aca4a301e49` feat(foundation): port identity migration onto current main
+- `2387f9ca6444` test(foundation): port identity migration acceptance tests
+- `b3e11f1a4ccd` test(foundation): preserve repository caller transaction ownership
+- `a2952c62f1dc` feat(foundation): migrate external identity binding schema (#637)
+
+<!-- activity-event:push:a2952c62f1dc41a3a7856782a706a13d9c6473d9 -->

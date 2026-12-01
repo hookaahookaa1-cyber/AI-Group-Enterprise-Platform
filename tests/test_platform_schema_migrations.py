@@ -451,6 +451,12 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
             "preflight_checksum_component", (first,), now=NOW,
             preflight=lambda connection: connection.execute("SELECT 1").fetchone(),
         )
+        self.db.execute("BEGIN")
+        with self.assertRaises(SchemaMigrationPreconditionError):
+            self.runner.verify("preflight_checksum_component", (first,))
+        self.assertTrue(self.db.in_transaction)
+        self.db.rollback()
+
         changed = SchemaMigration(
             1, "preflight_checksum",
             ("CREATE TABLE preflight_checksum_records(value TEXT)",),

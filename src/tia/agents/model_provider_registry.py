@@ -395,6 +395,11 @@ class _TargetBoundAdapter:
             if self._registration.readiness_check is None or self._registration.readiness_check() is not True:
                 raise ModelAdapterRegistryError("provider readiness changed before adapter invocation")
             self._assert_current_lease()
+        except ModelAdapterInvocationNotStarted:
+            self._ledger.mark_pre_execution_failure(
+                self._attempt_id, failure_code="TASK_LEASE_STALE_BEFORE_MODEL_ENTRY",
+            )
+            raise
         except BaseException:
             self._ledger.mark_pre_execution_failure(
                 self._attempt_id, failure_code="TARGET_ASSERTION_OR_READINESS_FAILED",
@@ -418,6 +423,17 @@ class _TargetBoundAdapter:
         try:
             self._assert_current_lease()
             self._ledger.mark_execution_started(self._attempt_id)
+        except ModelAdapterInvocationNotStarted as exc:
+            try:
+                self._ledger.mark_pre_execution_failure(
+                    self._attempt_id, failure_code="TASK_LEASE_STALE_BEFORE_MODEL_ENTRY",
+                )
+            except BaseException as ledger_error:
+                exc.add_note(f"pre-entry model ledger finalization failed: {ledger_error!r}")
+            release_error = self._release_model_usage_before_entry("TASK_LEASE_STALE_BEFORE_MODEL_ENTRY")
+            if release_error is not None:
+                exc.add_note(f"pre-entry model quota release failed: {release_error!r}")
+            raise
         except BaseException as exc:
             try:
                 self._ledger.mark_pre_execution_failure(
@@ -462,7 +478,7 @@ class _TargetBoundAdapter:
                 response = generation.result()
             except ModelAdapterInvocationNotStarted as exc:
                 try:
-                    self._ledger.mark_pre_execution_failure(
+                    self._ledger.mark_cancelled_not_executed(
                         self._attempt_id, failure_code="TASK_LEASE_STALE_BEFORE_ADAPTER_ENTRY",
                     )
                 except BaseException as ledger_error:

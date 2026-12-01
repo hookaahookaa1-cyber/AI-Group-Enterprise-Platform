@@ -754,3 +754,11 @@
 - `944ba0784a8b` docs(phase): record Task Review Workflow migration
 
 <!-- activity-event:push:944ba0784a8b3cff2a5c1c21906a3832351e6fd0 -->
+
+## 2026-12-01T21:17:45.462Z — Push to refs/heads/feat/sqlite-task-handoff-schema-migration: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: 8037c8735339ef9c7c813bcfda99015fa3d1f962
+
+<!-- activity-event:push:8037c8735339ef9c7c813bcfda99015fa3d1f962 -->

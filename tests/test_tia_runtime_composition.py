@@ -3,6 +3,7 @@ import unittest
 
 from group_foundation.application import FoundationApplication
 from tia.agents.foundation_authorizer import FoundationAgentCapabilityAuthorizer
+from tia.agents.model_usage_audit import SQLiteModelUsageAuditOutboxRelay
 from tia.agents.runtime import build_tia_agent_runtime
 from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
 from tia.agents.audit_sink import FoundationRegistryToolAuditSink
@@ -90,6 +91,9 @@ class RuntimeCompositionTests(unittest.TestCase):
                 audit_sink=FoundationRegistryToolAuditSink(foundation.repository),
             )
             self.assertIs(runtime.model_invocation_ledger, model_ledger)
+            self.assertIsInstance(runtime.model_usage_audit_relay, SQLiteModelUsageAuditOutboxRelay)
+            self.assertIs(runtime.model_usage_audit_relay.connection, db)
+            self.assertEqual(runtime.model_usage_audit_relay.pending(), ())
         finally:
             db.close()
 

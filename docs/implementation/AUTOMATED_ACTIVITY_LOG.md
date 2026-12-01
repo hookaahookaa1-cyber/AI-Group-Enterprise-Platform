@@ -693,3 +693,14 @@
 - `81798483181c` ci(tasks): include review workflow migration regression tests
 
 <!-- activity-event:push:81798483181cfba3e8347dc6ddd2396d4566efc5 -->
+
+## 2026-12-01T21:16:25.169Z — PR #621 opened: feat(tasks): migrate task review workflow repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 81798483181cfba3e8347dc6ddd2396d4566efc5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5594692352:81798483181cfba3e8347dc6ddd2396d4566efc5 -->

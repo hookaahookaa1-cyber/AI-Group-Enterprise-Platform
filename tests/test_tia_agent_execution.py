@@ -28,12 +28,18 @@ class StaticLeaseValidator:
     def is_lease_current(self, task_id, fencing_generation, *, now=None):
         return self.current
 
+    def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
+        return self.current
+
 
 class SequenceLeaseValidator:
     def __init__(self, outcomes):
         self.outcomes = list(outcomes)
 
     def is_lease_current(self, task_id, fencing_generation, *, now=None):
+        return self.outcomes.pop(0) if self.outcomes else False
+
+    def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
         return self.outcomes.pop(0) if self.outcomes else False
 
 

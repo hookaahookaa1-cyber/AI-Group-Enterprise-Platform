@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified main HEAD before this follow-up: `e36d691410af363fb832a0d9bdd10ee8c902032b` (docs-only PR #575; always refresh `main` before resuming).
+- Last verified main HEAD after the model-usage outbox contract refinement: `6492624e502aceb2944f9c5a53cdd334705cf8ae` (docs-only follow-up commits; always refresh `main` before resuming).
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules

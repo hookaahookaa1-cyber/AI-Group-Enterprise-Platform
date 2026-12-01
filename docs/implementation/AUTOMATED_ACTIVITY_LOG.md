@@ -1109,3 +1109,14 @@
 - `c9977a12b979` feat(reports): migrate Group operational report repository schema
 
 <!-- activity-event:push:c9977a12b979bfabbf77162b77f56019bca12a6c -->
+
+## 2026-12-01T21:27:05.161Z — PR #624 closed: feat(reports): migrate Group operational report repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0c340cd9c4d8f7592c307cf50968c8d7713ee61e
+- Base: main
+- Merged: true
+- Merge commit: c9977a12b979bfabbf77162b77f56019bca12a6c
+
+<!-- activity-event:pull_request:closed:5594819178:0c340cd9c4d8f7592c307cf50968c8d7713ee61e -->

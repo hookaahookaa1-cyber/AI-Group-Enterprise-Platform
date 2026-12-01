@@ -637,3 +637,17 @@ The active consolidated delivery is now [PR #617](https://github.com/hookaahooka
 The automatic ledger has already recorded real push and PR synchronization events on the default branch, including commit IDs and timestamps. Continue to verify that new events are appended after future repository actions. The ledger is factual history; the curated resume file remains the authoritative next-step handoff.
 
 **Next:** verify PR #617 latest-head CI and mergeability; after merge, start Group Task migration adoption as a separate tested increment under #521.
+
+
+## Confirmed merge checkpoint — PR #617 (2026-12-01)
+
+- PR [#617](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/617) merged to `main` at `64c698b38968df205e1f0972188b6d3e73e7c863`.
+- Merged head: `2f87962e9d22c5867b6630273b6a176ac09a0d33`.
+- Final Enterprise Batch run [46739442796](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46739442796) passed on that exact head: **892 tests, 0 failures, 0 errors, 0 skipped**.
+- Project Activity Ledger workflow run [46739442714](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46739442714) also completed successfully. The workflow and protocol are now merged into main. The ledger has already recorded push, PR synchronization and PR-close events; verify the merge and workflow-completion entries as they arrive.
+- PR #616 was closed as superseded. PR #617 is the accepted consolidated increment.
+
+### Immediate next action
+Continue Issue #521 with Group Task schema adoption. Inspect the current Group Task SQLite repository and every schema creation/upgrade path on current main. Build a complete baseline migration matching the existing table/index/constraint shape, then verify fresh install and legacy adoption without data loss. Add mismatch/drift fail-closed, checksum, interrupted-upgrade, restart, repeated-apply and independent-connection concurrency tests. Do not modify task lifecycle, CAS/version, scope or creator immutability semantics. Do not migrate another component until Group Task acceptance is complete.
+
+**Production boundary remains unchanged:** SQLite is reference-only; no production database, paid service, live credentials, external outreach, scheduler activation or production deployment is authorized.

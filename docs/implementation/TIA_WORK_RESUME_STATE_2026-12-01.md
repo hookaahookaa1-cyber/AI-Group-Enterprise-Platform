@@ -781,3 +781,16 @@ Inspect all finance repositories together as an inventory only: budget, invoice,
 ### Next execution step — inspect Finance Control Records repository
 
 Review SQLiteFinanceRepository as the shared source for cost records and commitment requests. Map record-type/status lifecycle, Decimal amount and currency, evidence refs, jurisdiction context, immutable original terms, transition history, BudgetApplicationService report reads and all caller-owned Unit-of-Work boundaries. Keep this separate from Ledger and Invoice/Settlement stores.
+## Group Finance Control Records schema adoption merged — PR #629 (2026-12-01)
+
+- PR [#629](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/629) merged to main at 8978c2be76d3b5d4e3b8a3f4f60139c1267b7f04 (reviewed head 4aabaa49884f79ca72533477eb38a7ac39b1ef6e).
+- Focused Group Operating Systems/Finance regression workflow [46752847838](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46752847838) passed on the exact reviewed head: 305 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46752847711](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46752847711) passed on the same head; D01-D09 acceptance succeeded.
+- SQLiteFinanceRepository now uses a checksummed v1 baseline verifying exact eight-column schema and relational/JSON identity for record ID, scope, record type, status and version. Validation covers the three record types, Decimal-as-string amount, currency, evidence refs, jurisdiction context and transition history.
+- Matching legacy control records are adopted unchanged; malformed/inconsistent JSON, invalid type/status and schema drift fail closed.
+- BudgetApplicationService still uses Budget and Finance repositories on the same connection; the cross-module integration test now composes FinanceRepository before Unit-of-Work writes. Audit, approval, budget reporting and immutable financial terms are unchanged.
+- No payment, transfer, settlement or ledger posting behavior was added. SQLite remains reference/development-only.
+
+### Next execution step — inspect Invoice/Settlement and Ledger stores
+
+Review SQLiteInvoiceRepository and SQLiteLedgerRepository as distinct but adjacent financial subsystems. For invoices/settlements, map the two-table atomic update boundary, invoice identity, settlement idempotency, verification evidence, status transitions and audit coupling. For ledger, map account/journal schemas, debit-credit invariants, posting immutability, reversal semantics and trial-balance derivation. Do not merge these domains or migrate both in one PR.

@@ -242,6 +242,7 @@ class FoundationSeparationOfDutiesEvaluator:
         self.owner_id = owner_id
         if not callable(evidence_integrity_verifier):
             raise ValueError("A live Foundation evidence integrity verifier is required")
+        self.evidence_integrity_verifier = evidence_integrity_verifier
         self.evidence_resolver = evidence_resolver or FoundationEmployeeSoDEvidenceResolver(
             repository, evidence_integrity_verifier=evidence_integrity_verifier,
         )

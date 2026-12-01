@@ -60,6 +60,30 @@ class ConsumerInboxTests(unittest.TestCase):
             self.inbox.process_once("scoring", self.event, self.handler)
         self.db.rollback()
 
+    def test_sqlite_uow_rejects_repository_bound_to_another_connection(self):
+        other = sqlite3.connect(":memory:")
+        try:
+            repository = EffectsRepository(other)
+            with self.assertRaisesRegex(ValueError, "exact shared connection"):
+                SQLiteConsumerUnitOfWorkFactory(
+                    self.db, repositories={"effects": repository},
+                )
+        finally:
+            other.close()
+
+    def test_sqlite_uow_rejects_repository_without_connection_contract(self):
+        with self.assertRaisesRegex(ValueError, "exact shared connection"):
+            SQLiteConsumerUnitOfWorkFactory(
+                self.db, repositories={"effects": object()},
+            )
+
+    def test_sqlite_uow_accepts_repository_using_exact_connection(self):
+        factory = SQLiteConsumerUnitOfWorkFactory(
+            self.db, repositories={"effects": self.repository},
+        )
+        with factory.transaction() as unit_of_work:
+            self.assertIs(unit_of_work.repository("effects"), self.repository)
+
     def test_consumer_name_is_validated(self):
         with self.assertRaises(ValueError):
             self.inbox.process_once("", self.event, self.handler)

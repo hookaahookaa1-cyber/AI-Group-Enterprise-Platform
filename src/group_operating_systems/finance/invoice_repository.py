@@ -219,6 +219,7 @@ _INVOICE_SCHEMA_MIGRATIONS = (
                OR settlement.group_id IS NOT invoice.group_id
                OR settlement.company_id IS NOT invoice.company_id
                OR settlement.business_id IS NOT invoice.business_id
+               OR json_extract(invoice.invoice_json, '$.status') NOT IN ('posted', 'partially_settled', 'settled')
                OR json_extract(settlement.settlement_json, '$.currency')
                   IS NOT json_extract(invoice.invoice_json, '$.currency')
             """,

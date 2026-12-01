@@ -44,6 +44,8 @@ The primary key is component + version; component + name is also unique. Indepen
 
 This increment adds the platform-owned `SchemaMigrationRunnerPort`, immutable `SchemaMigration` descriptor, result/error types, and `SQLiteSchemaMigrationRunner`. It includes idempotency, checksum-drift, history-ahead, rollback, caller-transaction and independent-connection concurrency tests.
 
+A baseline migration can use `CREATE TABLE IF NOT EXISTS` plus read-only verification queries over the existing schema. A matching legacy schema is adopted without rewriting existing rows; a mismatched schema fails closed and no migration-history row is recorded. Verification queries are included in the immutable migration checksum.
+
 It does not yet:
 - convert every existing Foundation, workforce, TIA or departmental repository's inline `CREATE TABLE IF NOT EXISTS` / additive `ALTER TABLE` setup into versioned migration plans;
 - define cross-database migration orchestration;

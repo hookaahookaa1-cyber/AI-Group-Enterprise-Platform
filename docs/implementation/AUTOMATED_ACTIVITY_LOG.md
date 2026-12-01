@@ -2068,3 +2068,14 @@
 - `82135c9a9f81` fix(platform): expose preflight argument on migration apply
 
 <!-- activity-event:push:82135c9a9f81029dceda9ed0a37f07bc29d5a5a5 -->
+
+## 2026-12-01T21:59:57.387Z — PR #631 synchronize: feat(platform): add checksum-bound domain migration preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 82135c9a9f81029dceda9ed0a37f07bc29d5a5a5
+- Base: main
+- Merged: false
+- Merge commit: 2a4d42db71f14e2ddd8e5405d65099831ea8f717
+
+<!-- activity-event:pull_request:synchronize:5595324479:82135c9a9f81029dceda9ed0a37f07bc29d5a5a5 -->

@@ -214,6 +214,10 @@ class FoundationCandidateVerificationAdapterTests(unittest.TestCase):
             result.separation_of_duties_evidence_ref,
             "evidence://employee/sod-review",
         )
+        self.assertEqual(
+            result.separation_of_duties_policy_ref,
+            "foundation-sod-policy://SOD-1@1",
+        )
 
     def test_conflicted_separation_of_duties_is_reported_not_overridden(self):
         self.sod.clear = False

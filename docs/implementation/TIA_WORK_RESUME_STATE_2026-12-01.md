@@ -794,3 +794,15 @@ Review SQLiteFinanceRepository as the shared source for cost records and commitm
 ### Next execution step — inspect Invoice/Settlement and Ledger stores
 
 Review SQLiteInvoiceRepository and SQLiteLedgerRepository as distinct but adjacent financial subsystems. For invoices/settlements, map the two-table atomic update boundary, invoice identity, settlement idempotency, verification evidence, status transitions and audit coupling. For ledger, map account/journal schemas, debit-credit invariants, posting immutability, reversal semantics and trial-balance derivation. Do not merge these domains or migrate both in one PR.
+## Group Invoice and Settlement schema adoption merged — PR #630 (2026-12-01)
+
+- PR [#630](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/630) merged to main at b85e26403565a1ee9c1d7f567a51a716ab461599 (reviewed head a133594017dcb324850eacdc76c97bc0febbd3c5).
+- Focused Group Operating Systems/Finance regression workflow [46754028322](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46754028322) passed on the exact reviewed head: 323 tests, 0 failures, 0 errors.
+- Final Enterprise Batch [46754028470](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46754028470) passed on the same head; D01-D09 acceptance succeeded.
+- SQLiteInvoiceRepository now adopts group_finance_invoices and group_finance_settlements together in one checksummed v1 component. It verifies exact schemas, invoice-number and per-invoice external-reference unique constraints, relational/JSON identity, tax/review/approval/journal status prerequisites, settlement identity, and invoice scope/currency linkage.
+- Every settlement must reference an existing posted/partially-settled/settled invoice in the exact Group/Company/Business scope and currency. Matching legacy tables are adopted without rewriting; mismatch, malformed JSON, orphan settlements and schema/index drift fail closed.
+- Invoice and settlement remain one repository/transaction boundary. Tests cover atomic rollback of both updates and Decimal precision across database reopen. No payment execution or bank integration was added. SQLite remains reference/development-only.
+
+### Next execution step — inspect and migrate Double-Entry Ledger
+
+Review SQLiteLedgerRepository and LedgerApplicationService on current main. Map account identity/uniqueness, journal and line JSON, debit-credit balance, currency consistency, account existence and normal-balance rules, posting idempotency, immutable POSTED state, exact reversal semantics, trial-balance derivation and audit/transaction boundaries. Treat accounts and journals as one repository component only if their shared transaction and reference invariants require it; do not change accounting policy or add financial settlement.

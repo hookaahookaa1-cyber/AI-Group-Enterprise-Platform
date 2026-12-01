@@ -531,6 +531,12 @@ class RoutedLLMRoleExecutor(AgentExecutor):
                 policy.primary_worker_id, *policy.allowed_alternate_worker_ids,
             )
             or context.worker_identity_verified is not True
+            or context.fencing_generation is None
+            or not callable(getattr(context.lease_validator, "is_attempt_current", None))
+            or not context.lease_validator.is_attempt_current(
+                context.task.task_id, context.worker_id, context.attempt_id,
+                context.fencing_generation,
+            )
         ):
             raise AgentExecutionDeferred(
                 "policy-bound model invocation requires an approved claimed worker, exact task attempt and usage audit guard"

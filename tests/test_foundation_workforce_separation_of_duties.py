@@ -192,7 +192,8 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         ))
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
-                repository=self.repository, policy=self.policy, owner_id="OWNER",
+                repository=self.repository, policy_repository=self.policy_repository,
+                policy_id="POLICY-SOD", group_id="GROUP-1", owner_id="OWNER",
                 evidence_integrity_verifier=lambda _evidence_id: True,
             )
 
@@ -203,7 +204,8 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
         ))
         with self.assertRaises(FoundationSeparationOfDutiesError):
             FoundationSeparationOfDutiesEvaluator(
-                repository=self.repository, policy=self.policy, owner_id="OWNER",
+                repository=self.repository, policy_repository=self.policy_repository,
+                policy_id="POLICY-SOD", group_id="GROUP-1", owner_id="OWNER",
                 evidence_integrity_verifier=lambda _evidence_id: True,
             )
 

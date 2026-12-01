@@ -8,6 +8,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Callable, Mapping, Protocol
 
+from ai_group_platform.schema_migrations import SchemaMigration, SQLiteSchemaMigrationRunner
 from group_foundation.trusted_identity import TrustedRequestContext
 from group_foundation.models import AssignmentStatus
 from group_operating_systems.catalog.task_binding import TaskEnvelopeCatalogBinder
@@ -104,6 +105,73 @@ class HandoffRecord:
                 raise ValueError("Responded handoffs require responder identity and timestamp")
         if self.status == HandoffStatus.REJECTED and not self.response_reason.strip():
             raise ValueError("Rejected handoffs require a reason")
+
+
+_TASK_HANDOFF_SCHEMA_COMPONENT = "group_operating_systems.task_handoffs"
+_TASK_HANDOFF_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_group_task_handoffs",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS group_task_handoffs (
+                handoff_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT NULL,
+                business_id TEXT NULL,
+                status TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                idempotency_key TEXT NOT NULL UNIQUE,
+                record_json TEXT NOT NULL
+            )
+            """,
+        ),
+        verification_queries=(
+            """
+            SELECT COUNT(*)=8
+               AND SUM(name='handoff_id' AND type='TEXT' AND "notnull"=0 AND pk=1)=1
+               AND SUM(name='group_id' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='company_id' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+               AND SUM(name='business_id' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+               AND SUM(name='status' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='version' AND type='INTEGER' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='idempotency_key' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='record_json' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+            FROM pragma_table_info('group_task_handoffs')
+            """,
+            """
+            SELECT COUNT(*)=1
+            FROM pragma_index_list('group_task_handoffs')
+            WHERE "unique"=1 AND origin='u'
+            """,
+            """
+            SELECT COUNT(*)=1
+            FROM pragma_index_info('sqlite_autoindex_group_task_handoffs_2')
+            WHERE seqno=0 AND name='idempotency_key'
+            """,
+            """
+            SELECT COUNT(*)=0
+            FROM group_task_handoffs
+            WHERE CASE
+                WHEN json_valid(record_json)=0 THEN 1
+                WHEN json_type(record_json)!='object' THEN 1
+                WHEN json_type(record_json, '$.scope')!='object' THEN 1
+                WHEN json_type(record_json, '$.evidence_refs')!='array' THEN 1
+                WHEN json_type(record_json, '$.acceptance_criteria')!='array' THEN 1
+                WHEN json_type(record_json, '$.history')!='array' THEN 1
+                WHEN json_extract(record_json, '$.handoff_id') IS NOT handoff_id THEN 1
+                WHEN json_extract(record_json, '$.scope.group_id') IS NOT group_id THEN 1
+                WHEN json_extract(record_json, '$.scope.company_id') IS NOT company_id THEN 1
+                WHEN json_extract(record_json, '$.scope.business_id') IS NOT business_id THEN 1
+                WHEN json_extract(record_json, '$.status') IS NOT status THEN 1
+                WHEN json_extract(record_json, '$.version') IS NOT version THEN 1
+                WHEN json_extract(record_json, '$.idempotency_key') IS NOT idempotency_key THEN 1
+                ELSE 0
+            END=1
+            """,
+        ),
+    ),
+)
 
 
 class HandoffTransitionError(ValueError):
@@ -208,20 +276,12 @@ class SQLiteHandoffRepository:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
         self._connection = connection
-        self._connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS group_task_handoffs (
-                handoff_id TEXT PRIMARY KEY,
-                group_id TEXT NOT NULL,
-                company_id TEXT NULL,
-                business_id TEXT NULL,
-                status TEXT NOT NULL,
-                version INTEGER NOT NULL,
-                idempotency_key TEXT NOT NULL UNIQUE,
-                record_json TEXT NOT NULL
-            )
-            """
-        )
+        migration_runner = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            # Do not alter the caller's Unit of Work; verify an applied schema only.
+            migration_runner.verify(_TASK_HANDOFF_SCHEMA_COMPONENT, _TASK_HANDOFF_SCHEMA_MIGRATIONS)
+        else:
+            migration_runner.apply(_TASK_HANDOFF_SCHEMA_COMPONENT, _TASK_HANDOFF_SCHEMA_MIGRATIONS)
 
     @staticmethod
     def _serialize(record: HandoffRecord) -> str:

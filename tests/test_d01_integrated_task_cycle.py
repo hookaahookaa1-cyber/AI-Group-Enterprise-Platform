@@ -125,6 +125,8 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
         self.contracts = SQLiteTaskExecutionContractRepository(self.db, self.tasks)
         self.outputs = SQLiteTaskOutputRepository(self.db)
         self.reviews = SQLiteTaskReviewWorkflowRepository(self.db)
+        # Persistence repositories are composed before task-cycle Unit-of-Work writes.
+        self.handoffs = SQLiteHandoffRepository(self.db)
         self.contexts, self.auth, self.audit = ContextVerifier(), Authorizer(), Audit()
         self.synthetic_human_assignees = SyntheticAssignees(self.db)
         self.synthetic_human_assignees.profiles = {"principal:human": ("human", "EMP-HUMAN")}
@@ -304,7 +306,7 @@ class D01IntegratedTaskCycleTests(unittest.TestCase):
         handoff_service=TaskHandoffApplicationService(
             context_verifier=self.contexts,authorizer=self.auth,package_binder=HandoffBinder(),
             task_repository=self.tasks,contract_repository=self.contracts,
-            handoff_repository=SQLiteHandoffRepository(self.db),evidence_verifier=HandoffEvidence(),
+            handoff_repository=self.handoffs,evidence_verifier=HandoffEvidence(),
             audit_sink=self.audit,transaction_context=lambda:self.db,
             permission_refs={HandoffStatus.PROPOSED:"group.task.handoff.create",
                 HandoffStatus.ACCEPTED:"group.task.handoff.accept",

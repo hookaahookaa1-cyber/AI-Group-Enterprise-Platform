@@ -342,12 +342,20 @@ class CompanyFactoryWorkforcePreparationService:
             linked = self.decisions.get_for_request(request.request_id)
             if linked != decision:
                 raise CompanyFactoryWorkforcePreparationError("Foundation request does not bind this exact immutable Owner decision")
+            if request.requester_id != decision.requester_id or request.preparer_id != decision.preparer_id:
+                raise CompanyFactoryWorkforcePreparationError("Foundation approval participants differ from the immutable decision")
+            business = self.foundation.repository.businesses.get(decision.business_id)
+            if business is None or business.group_id != decision.group_id or business.company_id != decision.company_id:
+                raise CompanyFactoryWorkforcePreparationError("Foundation registry hierarchy differs from the immutable decision")
             rule = self.foundation.access._active_authority_rule(
                 COMPANY_FACTORY_OWNER_DECISION_ACTION, request.scope_key,
             )
             if not rule.independent_review_required:
                 raise CompanyFactoryWorkforcePreparationError("Active independent-review Owner authority is required")
-            preflight, readiness = self.source_chain.verify(decision.preflight_id)
+            try:
+                preflight, readiness = self.source_chain.verify(decision.preflight_id)
+            except CompanyFactoryOwnerDecisionError as exc:
+                raise CompanyFactoryWorkforcePreparationError("The exact preflight/source chain is stale or invalid") from exc
             plan = self.source_chain.operating_plans.get(preflight.operating_plan_id)
             packages = self.source_chain.role_packages.get(preflight.role_package_set_id)
             workflows = self.source_chain.workflow_specs.get(preflight.workflow_spec_set_id)

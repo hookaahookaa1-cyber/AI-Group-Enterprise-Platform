@@ -2563,3 +2563,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/foundation-identity-binding-migration:f420d9121aec5e428d87f436131dd78b4251f2c5 -->
+
+## 2026-12-01T22:54:09.495Z — Push to refs/heads/feat/foundation-identity-binding-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bc05f3a28a01` feat(foundation): version external identity binding schema
+
+<!-- activity-event:push:bc05f3a28a01f58713126786054490411f4915ef -->

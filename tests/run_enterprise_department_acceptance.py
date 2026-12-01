@@ -105,6 +105,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_company_factory_foundation_candidate_verification",
     "tests.test_company_factory_workforce_fit_assessment",
     "tests.test_company_factory_d09_assessment_service",
+    "tests.test_company_factory_d09_full_e2e",
     "tests.test_evidence_registry",
     # Shared enterprise acceptance, identity, audit, security and boundaries
     "tests.test_department_capability_catalog",

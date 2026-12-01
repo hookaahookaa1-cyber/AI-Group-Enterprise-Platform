@@ -170,3 +170,14 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - Added persistent restart/replay acceptance across separate usage and Foundation SQLite databases. Pending delivery survives reopen; Foundation event and delivered state persist; replay does not create a duplicate event.
 - No background scheduler is started. Caller-owned scheduling and alerting remain operational work; SQLite remains reference-only. No paid or production activation.
 - Issue #417 evidence comment: [comment 7303819287](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7303819287).
+
+
+## PR #581 — bounded failure-isolated model-usage relay batches merged (2026-12-01)
+
+- PR [#581](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/581) merged to main at `ec5331e788793b5294ce4e859e18675e5c775876`.
+- Final reviewed head: `8536ea0617d147c88db72d4465acc07a0f0bc6c1`.
+- TIA Agent Runtime [46598091029](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598091029) passed (79 tests); Final Enterprise Batch [46598091033](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598091033) passed (842 tests).
+- Added `relay_batch(limit)`: bounded caller-owned relay processing, per-event failure isolation (one bad pending event does not starve later events), and payload-free results with attempted/delivered/failed IDs/pending count/oldest pending timestamp.
+- Detailed exception text is not copied into monitoring output. Failed events remain pending for a later retry. Existing fail-fast `relay_pending()` semantics are preserved.
+- No scheduler or background worker is started. Caller owns schedule, alert thresholds and operational response. SQLite remains reference-only; production persistence/identity/audit anchoring remain gated by #455/#521.
+- Next TIA slice: add a caller-side scheduling/health contract only if it can remain explicit and deterministic; otherwise prioritize production-independent governance/identity review and stale PR #414 rebase. Do not add hidden workers.

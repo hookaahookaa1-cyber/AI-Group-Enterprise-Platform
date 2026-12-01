@@ -3809,3 +3809,11 @@
 - First line: ## Assignment integrity schema migration merged — PR #644 (2026-12-02)
 
 <!-- activity-event:comment:7329505384 -->
+
+## 2026-12-01T23:34:30.106Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9896aaeb3970` docs(tia): record assignment integrity migration checkpoint
+
+<!-- activity-event:push:9896aaeb397079813daaf8cb5fc73f07d950c15d -->

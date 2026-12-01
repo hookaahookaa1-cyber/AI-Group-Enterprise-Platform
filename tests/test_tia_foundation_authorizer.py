@@ -255,10 +255,10 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
     def test_sqlite_replay_guard_refuses_to_commit_caller_owned_transaction(self):
         db = sqlite3.connect(":memory:")
         try:
+            replay = SQLiteWorkloadCredentialReplayStore(db)
             db.execute("CREATE TABLE caller_work (value TEXT NOT NULL)")
             db.execute("INSERT INTO caller_work(value) VALUES ('pending')")
             self.assertTrue(db.in_transaction)
-            replay = SQLiteWorkloadCredentialReplayStore(db)
 
             with self.assertRaisesRegex(RuntimeError, "requires an idle connection"):
                 replay.consume(ISSUER, "subject", "transaction-jti", int(time.time()) + 60)

@@ -312,3 +312,13 @@ PR [#643](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `2b93d4129810ed3d9471a8d2448035b7486a58b9`: 111 focused Foundation identity-boundary tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46769818610](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46769818610)); Project Activity Ledger passed (run [46769818671](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46769818671)).
 
 Next under #521: review assignments and both scope triggers as one integrity component. Reporting relationships remain separate. SQLite remains reference-only.
+
+
+
+## Latest Foundation assignment-integrity checkpoint — PR #644
+
+PR [#644](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/644) merged checksummed `group_foundation.assignments` v1 at `3472922a2d6859a107b03732ceba291e3f640880`. It covers the seven-column assignment table and both group/company/business scope triggers, preserves nullable company/business fields and all five FKs, validates AssignmentStatus and existing scope, and verifies both trigger bodies. Assignment+audit Unit-of-Work and all-or-nothing seed behavior remain unchanged.
+
+On exact reviewed head `4c92b3570c351fd97ccf5dfe93afb1ffa92535af`: 154 focused Foundation assignment-integrity tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46770848021](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46770848021)); Project Activity Ledger passed (run [46770847955](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46770847955)).
+
+Next under #521: review `reporting_relationships` separately for self-report CHECK, FKs, unique relationship key and active INTEGER hydration. SQLite remains reference-only.

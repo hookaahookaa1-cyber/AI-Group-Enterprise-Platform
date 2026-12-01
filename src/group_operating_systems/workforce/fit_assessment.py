@@ -1,0 +1,384 @@
+"""Non-activating D09 workforce fit assessment contracts.
+
+This layer consumes already-resolved, source-specific profiles. It never discovers,
+assigns, reserves, activates, or merges human and AI-agent evidence.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from enum import StrEnum
+import json
+import sqlite3
+
+from group_foundation.models import Scope
+from group_operating_systems.hr.models import (
+    ConflictStatus, EmploymentStatus, EvidenceStatus, HumanTalentProfile,
+)
+from group_operating_systems.workforce.agent_models import (
+    AgentCapabilityProfile, AgentCapabilityStatus,
+)
+from group_operating_systems.workforce.competency import PROFICIENCY_RANK
+from group_operating_systems.workforce.competency_taxonomy import (
+    CompetencyTaxonomy,
+)
+from group_operating_systems.strategy.company_factory_workforce_preparation import (
+    CompanyWorkforceProvisioningPreparation, CompanyWorkforceRolePreparation,
+)
+
+
+class WorkforceFitAssessmentError(RuntimeError):
+    """The assessment inputs are invalid or cannot be safely evaluated."""
+
+
+class WorkforceFitAssessmentConflict(WorkforceFitAssessmentError):
+    """An immutable assessment identifier was already persisted."""
+
+
+class CandidateKind(StrEnum):
+    HUMAN = "human"
+    AI_AGENT = "ai_agent"
+
+
+class FitStatus(StrEnum):
+    UNRESOLVED_COMPETENCY = "unresolved_competency"
+    CAPABILITY_FIT_ONLY = "capability_fit_only"
+    ASSIGNMENT_INELIGIBLE = "assignment_ineligible"
+    NOT_FIT = "not_fit"
+
+
+@dataclass(frozen=True, slots=True)
+class FoundationCandidateVerification:
+    """Result returned by a trusted Foundation identity/assignment adapter."""
+
+    employee_id: str
+    principal_ref: str
+    scope: Scope
+    identity_verified: bool
+    active: bool
+    role_assignment_active: bool
+    role_assignment_ref: str | None
+    separation_of_duties_clear: bool
+    evidence_ref: str
+
+    def __post_init__(self) -> None:
+        for name in ("employee_id", "principal_ref", "evidence_ref"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        if not isinstance(self.scope, Scope):
+            raise TypeError("scope must be a Foundation Scope")
+        if self.role_assignment_ref is not None and not self.role_assignment_ref.strip():
+            raise ValueError("role_assignment_ref cannot be blank")
+        if not self.evidence_ref.startswith("evidence://"):
+            raise ValueError("Foundation verification requires an evidence:// reference")
+
+
+@dataclass(frozen=True, slots=True)
+class WorkforceFitAssessment:
+    assessment_id: str
+    preparation_id: str
+    owner_decision_id: str
+    preflight_id: str
+    blueprint_id: str
+    blueprint_version: int
+    operating_plan_id: str
+    provisioning_id: str
+    role_package_set_id: str
+    workflow_spec_set_id: str
+    environment_plan_id: str
+    readiness_assessment_set_id: str
+    readiness_assessment_version: int
+    group_id: str
+    company_id: str
+    business_id: str
+    role_title: str
+    candidate_kind: CandidateKind
+    employee_id: str
+    principal_ref: str
+    profile_version: int
+    taxonomy_id: str
+    taxonomy_version: str
+    status: FitStatus
+    matched_competencies: tuple[str, ...]
+    competency_gaps: tuple[str, ...]
+    unresolved_competencies: tuple[str, ...]
+    reason_codes: tuple[str, ...]
+    evidence_refs: tuple[str, ...]
+    role_assignment_ref: str | None
+    created_at: str
+
+    def __post_init__(self) -> None:
+        for name in (
+            "assessment_id", "preparation_id", "owner_decision_id", "preflight_id",
+            "blueprint_id", "operating_plan_id", "provisioning_id",
+            "role_package_set_id", "workflow_spec_set_id", "environment_plan_id",
+            "readiness_assessment_set_id", "group_id", "company_id", "business_id",
+            "role_title", "employee_id", "principal_ref", "taxonomy_id",
+            "taxonomy_version", "created_at",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        object.__setattr__(self, "candidate_kind", CandidateKind(self.candidate_kind))
+        object.__setattr__(self, "status", FitStatus(self.status))
+        for name in ("matched_competencies", "competency_gaps", "unresolved_competencies",
+                     "reason_codes", "evidence_refs"):
+            values = getattr(self, name)
+            if not isinstance(values, tuple) or any(not isinstance(v, str) or not v.strip() for v in values):
+                raise ValueError(f"{name} must be a tuple of non-empty strings")
+        if isinstance(self.profile_version, bool) or self.profile_version < 1:
+            raise ValueError("profile_version must be positive")
+        for name in ("blueprint_version", "readiness_assessment_version"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be positive")
+        parsed = datetime.fromisoformat(self.created_at.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            raise ValueError("created_at must include a timezone")
+
+
+def _now(value: datetime | None) -> datetime:
+    result = value or datetime.now(timezone.utc)
+    if result.tzinfo is None:
+        raise ValueError("Assessment clock must be timezone-aware")
+    return result
+
+
+def _source_system(kind: CandidateKind) -> str:
+    return (
+        "human_talent_profile"
+        if kind == CandidateKind.HUMAN
+        else "ai_agent_capability_profile"
+    )
+
+
+def assess_workforce_candidate(
+    *,
+    assessment_id: str,
+    preparation: CompanyWorkforceProvisioningPreparation,
+    role: CompanyWorkforceRolePreparation,
+    taxonomy: CompetencyTaxonomy,
+    foundation: FoundationCandidateVerification,
+    profile: HumanTalentProfile | AgentCapabilityProfile,
+    candidate_kind: CandidateKind,
+    created_at: str,
+    now: datetime | None = None,
+    active_agent_task_count: int | None = None,
+) -> WorkforceFitAssessment:
+    """Evaluate one candidate without side effects or cross-profile evidence conversion."""
+    kind = CandidateKind(candidate_kind)
+    current = _now(now)
+    if role not in preparation.roles:
+        raise WorkforceFitAssessmentError("Role is not part of the exact workforce preparation")
+    expected_scope = Scope(
+        preparation.group_id,
+        company_id=preparation.company_id,
+        business_id=preparation.business_id,
+    )
+    if foundation.employee_id != profile.employee_id:
+        raise WorkforceFitAssessmentError("Foundation identity and profile employee IDs differ")
+    if foundation.scope != expected_scope:
+        raise WorkforceFitAssessmentError("Foundation verification does not match exact Company scope")
+    if profile.scope.group_id != preparation.group_id:
+        raise WorkforceFitAssessmentError("Capability profile Group scope mismatch")
+    if kind == CandidateKind.HUMAN and not isinstance(profile, HumanTalentProfile):
+        raise TypeError("Human candidate requires a HumanTalentProfile")
+    if kind == CandidateKind.AI_AGENT and not isinstance(profile, AgentCapabilityProfile):
+        raise TypeError("AI-agent candidate requires an AgentCapabilityProfile")
+
+    reasons: list[str] = []
+    if not foundation.identity_verified:
+        reasons.append("foundation_identity_unverified")
+    if not foundation.active:
+        reasons.append("foundation_identity_inactive")
+    if kind == CandidateKind.HUMAN:
+        if profile.employment_status != EmploymentStatus.ACTIVE:
+            reasons.append("human_employment_not_active")
+    elif profile.status != AgentCapabilityStatus.ACTIVE:
+        reasons.append("agent_profile_not_active")
+
+    if not foundation.role_assignment_active or not foundation.role_assignment_ref:
+        reasons.append("company_role_assignment_missing")
+    if not foundation.separation_of_duties_clear:
+        reasons.append("separation_of_duties_unverified_or_conflicted")
+
+    unresolved: list[str] = []
+    canonical_requirements: list[tuple[str, object]] = []
+    source_system = _source_system(kind)
+    for competency_id, minimum in role.required_competency_levels:
+        canonical = taxonomy.resolve(competency_id, source_system="company_role_package")
+        if canonical is None:
+            unresolved.append(competency_id)
+        else:
+            canonical_requirements.append((canonical, minimum))
+
+    matched: list[str] = []
+    gaps: list[str] = []
+    evidence_refs: list[str] = [foundation.evidence_ref]
+    if kind == CandidateKind.HUMAN:
+        evidence_by_id = {
+            item.competency_id: item for item in profile.competencies
+        }
+        for canonical, minimum in canonical_requirements:
+            matches = []
+            for evidence in profile.competencies:
+                resolved = taxonomy.resolve(evidence.competency_id, source_system=source_system)
+                if resolved == canonical and evidence.is_currently_verified(now=current):
+                    matches.append(evidence)
+            best = max(matches, key=lambda item: PROFICIENCY_RANK[item.proficiency], default=None)
+            if best is None or PROFICIENCY_RANK[best.proficiency] < PROFICIENCY_RANK[minimum]:
+                gaps.append(canonical)
+            else:
+                matched.append(canonical)
+                evidence_refs.extend(best.evidence_refs)
+        if role.estimated_effort_hours is None:
+            reasons.append("human_capacity_demand_unknown")
+        else:
+            capacity = profile.capacity
+            start = datetime.fromisoformat(capacity.period_start.replace("Z", "+00:00"))
+            end = datetime.fromisoformat(capacity.period_end.replace("Z", "+00:00"))
+            updated = datetime.fromisoformat(capacity.updated_at.replace("Z", "+00:00"))
+            if not start <= current < end or updated > current or updated < start:
+                reasons.append("human_capacity_snapshot_stale_or_outside_period")
+            if capacity.remaining_hours < role.estimated_effort_hours:
+                reasons.append("human_capacity_insufficient")
+        if any(item.status == ConflictStatus.ACTIVE for item in profile.conflicts):
+            reasons.append("active_human_conflict_of_interest")
+    else:
+        for canonical, minimum in canonical_requirements:
+            matches = [
+                item for item in profile.competencies
+                if taxonomy.resolve(item.competency_id, source_system=source_system) == canonical
+                and item.is_currently_verified(now=current)
+            ]
+            best = max(matches, key=lambda item: PROFICIENCY_RANK[item.proficiency], default=None)
+            if best is None or PROFICIENCY_RANK[best.proficiency] < PROFICIENCY_RANK[minimum]:
+                gaps.append(canonical)
+            else:
+                matched.append(canonical)
+                evidence_refs.extend(best.evidence_refs)
+                evidence_refs.extend((best.evaluation_suite_ref, best.evaluation_run_ref))
+        if role.required_concurrent_task_slots is None or active_agent_task_count is None:
+            reasons.append("agent_concurrency_demand_or_workload_unknown")
+        elif (
+            isinstance(active_agent_task_count, bool)
+            or not isinstance(active_agent_task_count, int)
+            or active_agent_task_count < 0
+        ):
+            raise ValueError("active_agent_task_count must be a non-negative integer")
+        elif active_agent_task_count + role.required_concurrent_task_slots > profile.max_concurrent_tasks:
+            reasons.append("agent_concurrency_capacity_insufficient")
+
+    if unresolved:
+        reasons.append("competency_taxonomy_unresolved")
+    if gaps:
+        reasons.append("verified_competency_or_proficiency_gap")
+    if not foundation.role_assignment_active or not foundation.role_assignment_ref:
+        status = FitStatus.ASSIGNMENT_INELIGIBLE
+    elif unresolved:
+        status = FitStatus.UNRESOLVED_COMPETENCY
+    elif gaps or reasons:
+        status = FitStatus.NOT_FIT
+    else:
+        status = FitStatus.CAPABILITY_FIT_ONLY
+
+    return WorkforceFitAssessment(
+        assessment_id=assessment_id,
+        preparation_id=preparation.preparation_id,
+        owner_decision_id=preparation.owner_decision_id,
+        preflight_id=preparation.preflight_id,
+        blueprint_id=preparation.blueprint_id,
+        blueprint_version=preparation.blueprint_version,
+        operating_plan_id=preparation.operating_plan_id,
+        provisioning_id=preparation.provisioning_id,
+        role_package_set_id=preparation.role_package_set_id,
+        workflow_spec_set_id=preparation.workflow_spec_set_id,
+        environment_plan_id=preparation.environment_plan_id,
+        readiness_assessment_set_id=preparation.readiness_assessment_set_id,
+        readiness_assessment_version=preparation.readiness_assessment_version,
+        group_id=preparation.group_id,
+        company_id=preparation.company_id,
+        business_id=preparation.business_id,
+        role_title=role.role_title,
+        candidate_kind=kind,
+        employee_id=profile.employee_id,
+        principal_ref=foundation.principal_ref,
+        profile_version=profile.version,
+        taxonomy_id=taxonomy.taxonomy_id,
+        taxonomy_version=taxonomy.version,
+        status=status,
+        matched_competencies=tuple(matched),
+        competency_gaps=tuple(gaps),
+        unresolved_competencies=tuple(unresolved),
+        reason_codes=tuple(dict.fromkeys(reasons)),
+        evidence_refs=tuple(dict.fromkeys(evidence_refs)),
+        role_assignment_ref=foundation.role_assignment_ref,
+        created_at=created_at,
+    )
+
+
+class SQLiteWorkforceFitAssessmentRepository:
+    """Append-only reference snapshot store; caller owns transaction boundaries."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("A caller-managed sqlite3.Connection is required")
+        self._connection = connection
+        self._connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS company_workforce_fit_assessments (
+                assessment_id TEXT PRIMARY KEY,
+                preparation_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT NOT NULL,
+                business_id TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                record_json TEXT NOT NULL
+            )
+            """
+        )
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        return self._connection
+
+    @staticmethod
+    def _serialize(item: WorkforceFitAssessment) -> str:
+        data = {
+            name: (getattr(item, name).value if isinstance(getattr(item, name), StrEnum)
+                   else list(getattr(item, name)) if isinstance(getattr(item, name), tuple)
+                   else getattr(item, name))
+            for name in item.__dataclass_fields__
+        }
+        return json.dumps(data, sort_keys=True, separators=(",", ":"))
+
+    def create(self, assessment: WorkforceFitAssessment) -> None:
+        try:
+            self._connection.execute(
+                """INSERT INTO company_workforce_fit_assessments
+                (assessment_id, preparation_id, group_id, company_id, business_id, created_at, record_json)
+                VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    assessment.assessment_id, assessment.preparation_id,
+                    assessment.group_id, assessment.company_id, assessment.business_id,
+                    assessment.created_at, self._serialize(assessment),
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise WorkforceFitAssessmentConflict("Assessment ID already exists; snapshots are immutable") from exc
+
+    def get(self, assessment_id: str) -> WorkforceFitAssessment:
+        row = self._connection.execute(
+            "SELECT record_json FROM company_workforce_fit_assessments WHERE assessment_id = ?",
+            (assessment_id,),
+        ).fetchone()
+        if row is None:
+            raise KeyError(assessment_id)
+        data = json.loads(row[0])
+        data["candidate_kind"] = CandidateKind(data["candidate_kind"])
+        data["status"] = FitStatus(data["status"])
+        for name in ("matched_competencies", "competency_gaps", "unresolved_competencies",
+                     "reason_codes", "evidence_refs"):
+            data[name] = tuple(data[name])
+        return WorkforceFitAssessment(**data)

@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #579 at `983f1439f2f1cad2e5859e89e1e2d83ed9db5ca2` (subsequent documentation commits may advance main; always refresh `main` before resuming).
+- Last verified implementation merge: PR #580 at `5327af9c29b40d0b3eb59f4ef0e2bc35219312e9` (subsequent documentation commits may advance main; always refresh `main` before resuming).
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -41,7 +41,7 @@ Wired the guard into `RoutedLLMRoleExecutor` and made Foundation-backed runtime 
 - [#169](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/169) — AIMO architecture proposal; Draft. Do not merge absent explicit Owner architecture decision.
 
 ## Open issues and blockers
-- [#417](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417) P0 — model routing usage governance. LOCAL/FREE quota, transactional model-usage outbox, dedicated Foundation relay, trusted Foundation actor resolver and runtime composition are merged (#573/#574/#577/#578); caller-owned relay scheduling/monitoring, production persistence/audit anchoring and remaining failure-window acceptance remain.
+- [#417](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417) P0 — model routing usage governance. LOCAL/FREE quota, transactional model-usage outbox, dedicated Foundation relay, trusted Foundation actor resolver and runtime composition are merged (#573/#574/#577/#578/#580); payload-free relay health snapshot and persistent restart/replay acceptance are also merged; caller-owned scheduling/alerting and production persistence/audit anchoring remain.
 - [#444](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/444) P1 — completed and closed after PR #579 added exact-identity, atomic outbox rollback, concurrent release and after-entry cancellation/no-replay acceptance tests.
 - [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455) P0 — production approval, persistence, identity and audit controls.
 - [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521) P0 — shared persistence, audit and workload identity engine.
@@ -69,7 +69,7 @@ Still required:
 Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settle a financial amount from unverified adapter data.
 
 ## Recommended next execution order
-1. #417: add bounded caller-owned relay scheduling/monitoring and restart/replay/scope-identity acceptance; production identity/persistence/audit anchoring remain under #455/#521. Consider token budgets only if a trusted deterministic tokenizer is available. Keep free/local only.
+1. #417: define bounded caller-owned relay scheduling/alerting using the new snapshot; production identity/persistence/audit anchoring remain under #455/#521. Consider token budgets only if a trusted deterministic tokenizer is available. Keep free/local only.
 2. #414: inspect full diff; advance only if recovery is explicit, non-replayable and tested.
 3. #521/#510/#455: continue shared persistence, identity, audit and Company Factory prerequisites; production stays blocked.
 4. Recheck branch protection/rulesets. Last observed `main.protected=false`; no successful protection change is recorded.
@@ -82,7 +82,7 @@ Never use diagnostic `ModelUsageReceipt` as a trusted financial receipt or settl
 5. Record exact commit/PR IDs and CI outcomes; distinguish passed, failed, pending and not run.
 6. Continue routine repo work autonomously within the free-first and no-production guardrails.
 
-Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PR #579 merge).
+Phase 6 remains In Progress. No paid provider, subscription, credits, paid fallback, live credentials or production activation was enabled. Last updated: 2026-12-01 (after PR #580 merge).
 
 
 ## Follow-up failure-window tests — PR #576 (merged)
@@ -160,3 +160,13 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - Issue [#444](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/444) was closed as completed after these acceptance tests passed.
 - No live provider, paid usage, credentials, production activation or permission widening. SQLite remains reference-only.
 - Issue #444 evidence comment: [comment 7303724953](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/444#issuecomment-7303724953).
+
+## PR #580 — model-usage outbox restart/replay and monitoring snapshot merged (2026-12-01)
+
+- PR [#580](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/580) merged to main at `5327af9c29b40d0b3eb59f4ef0e2bc35219312e9`.
+- Final reviewed head: `fa245096b2346a743cdd88c2a7cd400d99606b36`.
+- TIA Agent Runtime [46596660745](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596660745) passed (79 focused tests); Final Enterprise Batch [46596660782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596660782) passed.
+- Added payload-free `ModelUsageOutboxSnapshot` with pending/delivered counts and oldest pending timestamp for caller-owned monitoring.
+- Added persistent restart/replay acceptance across separate usage and Foundation SQLite databases. Pending delivery survives reopen; Foundation event and delivered state persist; replay does not create a duplicate event.
+- No background scheduler is started. Caller-owned scheduling and alerting remain operational work; SQLite remains reference-only. No paid or production activation.
+- Issue #417 evidence comment: [comment 7303819287](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/417#issuecomment-7303819287).

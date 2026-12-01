@@ -266,7 +266,7 @@ class ToolBrokerTests(unittest.TestCase):
             fencing_generation=1, lease_validator=validator,
         )
         spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
-        adapter, audit = FakeFencedToolAdapter("SourcedCandidateSet"), FakeAudit()
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
         broker = build_broker(
             ToolRegistry((spec,)), {spec.tool_id: adapter},
             capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,

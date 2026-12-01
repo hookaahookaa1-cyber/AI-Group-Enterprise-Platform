@@ -36,6 +36,8 @@ class AgentExecutionContext:
     authorized_capabilities: frozenset[str]
     fencing_generation: int | None = None
     lease_validator: AgentLeaseValidator | None = None
+    worker_id: str | None = None
+    attempt_id: str | None = None
 
 
 class AgentCapabilityAuthorizer(Protocol):
@@ -43,6 +45,11 @@ class AgentCapabilityAuthorizer(Protocol):
         self, task: AgentTaskEnvelope, role: AgentRoleSpec,
     ) -> frozenset[str]:
         """Return the exact task-scoped capabilities granted by Foundation."""
+
+    async def authorize_for_worker(
+        self, task: AgentTaskEnvelope, role: AgentRoleSpec, worker_id: str,
+    ) -> frozenset[str]:
+        """Authenticate the exact policy-bound worker before task execution."""
 
 
 class AgentExecutor(Protocol):
@@ -69,6 +76,8 @@ class AgentExecutionService:
         executor: AgentExecutor,
         fencing_generation: int | None = None,
         lease_validator: AgentLeaseValidator | None = None,
+        worker_id: str | None = None,
+        attempt_id: str | None = None,
     ) -> AgentTaskResult:
         if (fencing_generation is None) != (lease_validator is None):
             raise AgentExecutionDenied("Task fencing generation and lease validator must be supplied together")
@@ -78,7 +87,22 @@ class AgentExecutionService:
         ):
             raise AgentExecutionDenied("Task fencing generation must be a positive integer")
         role = self.catalog.get_role(task.role_id)
-        granted = await authorizer.authorize(task, role)
+        if task.execution_policy is None:
+            if worker_id is not None or attempt_id is not None:
+                raise AgentExecutionDenied("Worker-bound execution requires an immutable task policy")
+            granted = await authorizer.authorize(task, role)
+        else:
+            if (
+                not isinstance(worker_id, str) or not worker_id.strip()
+                or not isinstance(attempt_id, str) or not attempt_id.strip()
+            ):
+                raise AgentExecutionDenied("Policy-bound tasks require an assigned worker and attempt identity")
+            if worker_id != task.execution_policy.primary_worker_id:
+                raise AgentExecutionDenied("Only the policy-bound primary worker is enabled in this recovery increment")
+            authorize_for_worker = getattr(authorizer, "authorize_for_worker", None)
+            if not callable(authorize_for_worker):
+                raise AgentExecutionDenied("Worker-specific Foundation authorization is required for policy-bound tasks")
+            granted = await authorize_for_worker(task, role, worker_id)
         if not isinstance(granted, (set, frozenset)) or any(
             not isinstance(item, str) or not item for item in granted
         ):
@@ -100,6 +124,8 @@ class AgentExecutionService:
             authorized_capabilities=granted,
             fencing_generation=fencing_generation,
             lease_validator=lease_validator,
+            worker_id=worker_id,
+            attempt_id=attempt_id,
         )
         try:
             result = await asyncio.wait_for(executor.run(context), timeout=remaining)

@@ -6,10 +6,9 @@ from ai_group_platform.schema_migrations import (
     SchemaMigrationVerificationError,
 )
 from group_foundation.application import FoundationApplication
-from group_foundation.errors import AuthenticationError
-from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.trusted_identity import (
+    AuthenticationError,
     ExternalIdentityBinding,
     IdentitySession,
     SQLiteIdentitySessionStore,

@@ -396,3 +396,13 @@ Last verified implementation merge: `eef7c278074395ec42172a14968d417a7dbb50c4`. 
 - Critical limit: the SQLite transaction ends before adapter execution. A lease may still expire after the invocation claim commits and before/during the adapter call. Existing no-replay/NEEDS_REVIEW semantics prevent automatic re-execution, but this is not a downstream atomic effect fence. External adapters must cooperate with a trusted idempotency/fencing contract before stronger claims or alternate-worker failover.
 - No parallel effect journal was added; `ToolInvocationLedger` remains the sole effect record. SQLite remains reference-only; no paid services, live credentials, production deployment or alternate-worker failover.
 - Next: define adapter-side idempotency/fencing contracts per tool effect class and identify which downstream systems can enforce them atomically. For adapters without that capability, policy-bound calls that can create effects must remain disabled or quarantined. Preserve the current no-replay rule and require reconciliation for ambiguous outcomes.
+
+
+
+## TIA downstream adapter effect/fencing review — matrix drafted (2026-12-01)
+
+- Added [TIA_TOOL_ADAPTER_EFFECT_FENCING_MATRIX.md](TIA_TOOL_ADAPTER_EFFECT_FENCING_MATRIX.md) to inventory actual TIA adapter classes and distinguish local ToolInvocationLedger/lease controls from destination-side idempotency/fencing.
+- Current concrete TIA provider adapters are Discovery and Website Inspection, both registered as READ_ONLY. Discovery uses Business/provider/idempotency-derived usage reservation, `reject_existing=True`, typed usage receipt and reconciliation. Website parser use is usage-guarded, but the pinned HTTP fetch happens before that parser reservation. Neither adapter contract defines destination-side monotonic task-generation enforcement.
+- ToolBroker supports INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT policies, but no concrete TIA write/send adapter was found in the TIA adapter inventory; human approval binds a payload digest but is not downstream deduplication.
+- PR #597's atomic shared-connection lease+invocation claim is only a local pre-entry transaction. It ends before adapter execution and is not a remote atomic fence. The matrix defines required downstream idempotency, payload binding, destination commit, monotonic fencing, ambiguity/reconciliation and conformance tests.
+- Next: choose one concrete provider/adapter contract to validate against these requirements. Keep any path lacking proven destination-side deduplication/fencing non-replayable or disabled for effectful operations; no production or paid provider activation.

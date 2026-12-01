@@ -191,3 +191,7 @@ PR #591 adds append-only TIA task-attempt history for claims, renewals, retries,
 
 
 **TIA tool-entry governance update — PR #597 merged:** policy-bound ToolBroker calls now require a shared-connection atomic lease check plus claim of the existing ToolInvocationLedger effect record. Stale leases and split-connection setups fail closed; TIA Runtime passed 155 tests, Governed Tool Broker 35 tests, Enterprise Batch 842 tests, and provider/reconciliation workflows passed. Important: the atomic transaction ends before adapter execution and is not a downstream atomic effect fence. Adapter-side idempotency/fencing support remains a separate requirement; alternate-worker failover remains disabled.
+
+
+
+**TIA downstream adapter review:** added [the effect/idempotency/fencing matrix](docs/implementation/TIA_TOOL_ADAPTER_EFFECT_FENCING_MATRIX.md). It distinguishes local task/ToolInvocationLedger protections from destination-side guarantees. Discovery and Website Inspection are the concrete TIA adapters currently present; neither defines an atomic downstream task-generation fence. No concrete TIA write/send adapter is currently in the TIA adapter inventory. Effectful paths remain gated pending proven destination idempotency/fencing; no paid or production activation.

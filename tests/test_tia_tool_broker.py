@@ -1,4 +1,5 @@
 import asyncio
+from dataclasses import replace
 import hashlib
 import json
 import sqlite3
@@ -24,6 +25,7 @@ from tia.agents.tool_broker import (
     ToolEffect,
     ToolRegistry,
     ToolSpec,
+    ToolLeaseFenceRejected,
 )
 
 
@@ -69,6 +71,16 @@ class FakeSecretAwareAdapter:
             output_contract="ProviderResult",
             payload={"token": secret.value.decode()} if self.leak else {"sent": True},
         )
+
+class SequenceLeaseValidator:
+    def __init__(self, outcomes):
+        self.outcomes = list(outcomes)
+        self.calls = []
+
+    def is_lease_current(self, task_id, fencing_generation, *, now=None):
+        self.calls.append((task_id, fencing_generation))
+        return self.outcomes.pop(0) if self.outcomes else False
+
 
 class FakeCapabilityAuthorizer:
     def __init__(self, accepted=True):
@@ -179,6 +191,41 @@ class ToolBrokerTests(unittest.TestCase):
         self.assertEqual(correlation, context.task.correlation_id)
         self.assertEqual(idem, "call-1")
         self.assertEqual(payload["query"], "fish oil")
+
+    def test_stale_fencing_generation_blocks_adapter_entry_and_is_audited(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        validator = SequenceLeaseValidator([True, False])
+        context = replace(context, fencing_generation=7, lease_validator=validator)
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter, audit = FakeToolAdapter("SourcedCandidateSet"), FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+        )
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="fenced-call-1"))
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(
+            [event["outcome"] for event in audit.events],
+            ["started", "not_executed_stale_lease"],
+        )
+        self.assertEqual(
+            validator.calls,
+            [(context.task.task_id, 7), (context.task.task_id, 7)],
+        )
+
+    def test_fenced_context_without_validator_fails_before_adapter(self):
+        context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")
+        context = replace(context, fencing_generation=3)
+        spec = ToolSpec("tool-under-test", "approved_source.search", "DiscoveryProfile", "SourcedCandidateSet")
+        adapter = FakeToolAdapter("SourcedCandidateSet")
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+        )
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(broker.invoke(context, spec.tool_id, {}, idempotency_key="fenced-call-2"))
+        self.assertEqual(adapter.calls, [])
 
     def test_ungranted_tool_capability_is_denied_before_adapter_call(self):
         context = self._context("tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet", "approved_source.search")

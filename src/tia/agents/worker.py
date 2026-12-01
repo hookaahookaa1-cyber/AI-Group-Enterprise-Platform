@@ -67,6 +67,7 @@ class TIAAgentTaskWorker:
                     self.store.fail_permanently(
                         lease.task.task_id, lease.claim_token,
                         error_code="AUTHORIZATION_DENIED", now=self.clock(),
+                        fencing_generation=lease.fencing_generation,
                     )
                     dead_lettered += 1
                 except AgentTaskLeaseError:
@@ -79,7 +80,7 @@ class TIAAgentTaskWorker:
                     self.store.require_review(
                         lease.task.task_id, lease.claim_token,
                         error_code="LEASE_OR_EXECUTION_OUTCOME_UNKNOWN",
-                        now=self.clock(),
+                        now=self.clock(), fencing_generation=lease.fencing_generation,
                     )
                     needs_review += 1
                 except AgentTaskLeaseError:
@@ -93,6 +94,7 @@ class TIAAgentTaskWorker:
                     self.store.require_review(
                         lease.task.task_id, lease.claim_token,
                         error_code=code, now=self.clock(),
+                        fencing_generation=lease.fencing_generation,
                     )
                     needs_review += 1
                 except AgentTaskLeaseError:
@@ -102,6 +104,7 @@ class TIAAgentTaskWorker:
                 try:
                     self.store.complete(
                         lease.task.task_id, lease.claim_token, result, now=self.clock(),
+                        fencing_generation=lease.fencing_generation,
                     )
                 except AgentTaskLeaseError:
                     lease_lost += 1
@@ -133,6 +136,7 @@ class TIAAgentTaskWorker:
                 try:
                     self.store.renew(
                         lease.task.task_id, lease.claim_token, now=self.clock(),
+                        fencing_generation=lease.fencing_generation,
                     )
                 except Exception:
                     lease_lost = True
@@ -140,6 +144,7 @@ class TIAAgentTaskWorker:
 
         execution = asyncio.create_task(self.execution_service.execute(
             lease.task, authorizer=self.authorizer, executor=self.executor,
+            fencing_generation=lease.fencing_generation, lease_validator=self.store,
         ))
         pulse = asyncio.create_task(heartbeat())
         try:

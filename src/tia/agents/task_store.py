@@ -47,6 +47,7 @@ class AgentTaskLease:
     claim_token: str
     attempts: int
     lease_expires_at: datetime
+    fencing_generation: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +67,14 @@ def _timestamp(value: datetime) -> str:
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError("timestamps must be timezone-aware")
     return value.astimezone(timezone.utc).isoformat(timespec="microseconds")
+
+
+def _fence_predicate(fencing_generation: int | None) -> tuple[str, tuple[int, ...]]:
+    if fencing_generation is None:
+        return "", ()
+    if isinstance(fencing_generation, bool) or not isinstance(fencing_generation, int) or fencing_generation < 1:
+        raise ValueError("fencing_generation must be a positive integer")
+    return " AND fencing_generation=?", (fencing_generation,)
 
 
 def _decode_task(raw: str) -> AgentTaskEnvelope:
@@ -165,6 +174,7 @@ class SQLiteAgentTaskStore:
                 available_at TEXT NOT NULL,
                 claim_token TEXT,
                 lease_expires_at TEXT,
+                fencing_generation INTEGER NOT NULL DEFAULT 0,
                 result_json TEXT,
                 last_error TEXT,
                 created_at TEXT NOT NULL,
@@ -172,6 +182,11 @@ class SQLiteAgentTaskStore:
                 UNIQUE(business_id, idempotency_key)
             )
         """)
+        columns = {row["name"] for row in self.db.execute("PRAGMA table_info(tia_agent_tasks)").fetchall()}
+        if "fencing_generation" not in columns:
+            self.db.execute(
+                "ALTER TABLE tia_agent_tasks ADD COLUMN fencing_generation INTEGER NOT NULL DEFAULT 0"
+            )
         self.db.execute(
             "CREATE INDEX IF NOT EXISTS idx_tia_agent_tasks_ready "
             "ON tia_agent_tasks(state, available_at, created_at)"
@@ -260,11 +275,14 @@ class SQLiteAgentTaskStore:
                 expiry = instant + timedelta(seconds=self.lease_seconds)
                 self.db.execute(
                     """UPDATE tia_agent_tasks SET state=?,attempts=attempts+1,claim_token=?,
-                    lease_expires_at=?,updated_at=? WHERE task_id=? AND state=?""",
+                    lease_expires_at=?,fencing_generation=fencing_generation+1,updated_at=?
+                    WHERE task_id=? AND state=?""",
                     (StoredTaskState.IN_PROGRESS.value, token, _timestamp(expiry),
                      instant_text, task.task_id, StoredTaskState.PENDING.value),
                 )
-                leases.append(AgentTaskLease(task, token, row["attempts"] + 1, expiry))
+                leases.append(AgentTaskLease(
+                    task, token, row["attempts"] + 1, expiry, row["fencing_generation"] + 1,
+                ))
             self.db.commit()
             return tuple(leases)
         except Exception:
@@ -272,7 +290,10 @@ class SQLiteAgentTaskStore:
             raise
 
 
-    def renew(self, task_id: str, claim_token: str, *, now: datetime | None = None) -> datetime:
+    def renew(
+        self, task_id: str, claim_token: str, *, now: datetime | None = None,
+        fencing_generation: int | None = None,
+    ) -> datetime:
         """Extend a live lease, never beyond the task's own deadline."""
         instant = now or datetime.now(timezone.utc)
         row = self.db.execute(
@@ -288,11 +309,12 @@ class SQLiteAgentTaskStore:
         expiry = min(instant + timedelta(seconds=self.lease_seconds), task.deadline_at)
         if expiry <= instant:
             raise AgentTaskLeaseError("task deadline has expired")
+        fence_sql, fence_params = _fence_predicate(fencing_generation)
         cursor = self.db.execute(
-            """UPDATE tia_agent_tasks SET lease_expires_at=?,updated_at=?
-            WHERE task_id=? AND state=? AND claim_token=? AND lease_expires_at>?""",
+            f"""UPDATE tia_agent_tasks SET lease_expires_at=?,updated_at=?
+            WHERE task_id=? AND state=? AND claim_token=? AND lease_expires_at>?{fence_sql}""",
             (_timestamp(expiry), now_text, task_id, StoredTaskState.IN_PROGRESS.value,
-             claim_token, now_text),
+             claim_token, now_text, *fence_params),
         )
         self.db.commit()
         if cursor.rowcount != 1:
@@ -301,7 +323,7 @@ class SQLiteAgentTaskStore:
 
     def complete(
         self, task_id: str, claim_token: str, result: AgentTaskResult, *,
-        now: datetime | None = None,
+        now: datetime | None = None, fencing_generation: int | None = None,
     ) -> None:
         instant = now or datetime.now(timezone.utc)
         row = self.db.execute(
@@ -314,14 +336,17 @@ class SQLiteAgentTaskStore:
             raise AgentTaskLeaseError("task lease has expired")
         task = _decode_task(row["task_json"])
         validate_result_for_task(task, result)
-        self.db.execute(
-            """UPDATE tia_agent_tasks SET state=?,result_json=?,claim_token=NULL,
+        fence_sql, fence_params = _fence_predicate(fencing_generation)
+        cursor = self.db.execute(
+            f"""UPDATE tia_agent_tasks SET state=?,result_json=?,claim_token=NULL,
             lease_expires_at=NULL,last_error=NULL,updated_at=?
-            WHERE task_id=? AND state=? AND claim_token=? AND lease_expires_at>?""",
+            WHERE task_id=? AND state=? AND claim_token=? AND lease_expires_at>?{fence_sql}""",
             (StoredTaskState(result.status.value.upper()).value, _encode_result(result), _timestamp(instant),
-             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant)),
+             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant), *fence_params),
         )
         self.db.commit()
+        if cursor.rowcount != 1:
+            raise AgentTaskLeaseError("task lease changed before completion was committed")
         saved = self.db.execute("SELECT state FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()
         if saved is None or saved["state"] != result.status.value.upper():
             raise AgentTaskLeaseError("task lease changed before completion was committed")
@@ -329,6 +354,7 @@ class SQLiteAgentTaskStore:
     def retry(
         self, task_id: str, claim_token: str, *, error_code: str,
         now: datetime | None = None, delay_seconds: int = 0,
+        fencing_generation: int | None = None,
     ) -> StoredTaskState:
         if not isinstance(error_code, str) or not error_code.strip() or len(error_code) > 128:
             raise ValueError("error_code must be non-empty text <=128 characters")
@@ -347,30 +373,34 @@ class SQLiteAgentTaskStore:
         exhausted = row["attempts"] >= row["max_attempts"] or task.deadline_at <= instant
         next_state = StoredTaskState.DEAD_LETTER if exhausted else StoredTaskState.PENDING
         available = instant if exhausted else instant + timedelta(seconds=delay_seconds)
-        self.db.execute(
-            """UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
+        fence_sql, fence_params = _fence_predicate(fencing_generation)
+        cursor = self.db.execute(
+            f"""UPDATE tia_agent_tasks SET state=?,available_at=?,claim_token=NULL,
             lease_expires_at=NULL,last_error=?,updated_at=?
-            WHERE task_id=? AND state=? AND claim_token=?""",
+            WHERE task_id=? AND state=? AND claim_token=?{fence_sql}""",
             (next_state.value, _timestamp(available), error_code, _timestamp(instant),
-             task_id, StoredTaskState.IN_PROGRESS.value, claim_token),
+             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, *fence_params),
         )
         self.db.commit()
+        if cursor.rowcount != 1:
+            raise AgentTaskLeaseError("task lease changed before retry was committed")
         return next_state
 
     def require_review(
         self, task_id: str, claim_token: str, *, error_code: str,
-        now: datetime | None = None,
+        now: datetime | None = None, fencing_generation: int | None = None,
     ) -> None:
         """Stop automatic replay when execution may have produced an external effect."""
         if not isinstance(error_code, str) or not error_code.strip() or len(error_code) > 128:
             raise ValueError("error_code must be non-empty text <=128 characters")
         instant = now or datetime.now(timezone.utc)
+        fence_sql, fence_params = _fence_predicate(fencing_generation)
         cursor = self.db.execute(
-            """UPDATE tia_agent_tasks SET state=?,claim_token=NULL,lease_expires_at=NULL,
+            f"""UPDATE tia_agent_tasks SET state=?,claim_token=NULL,lease_expires_at=NULL,
             last_error=?,updated_at=? WHERE task_id=? AND state=? AND claim_token=?
-            AND lease_expires_at>?""",
+            AND lease_expires_at>?{fence_sql}""",
             (StoredTaskState.NEEDS_REVIEW.value, error_code, _timestamp(instant),
-             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant)),
+             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant), *fence_params),
         )
         self.db.commit()
         if cursor.rowcount != 1:
@@ -378,22 +408,46 @@ class SQLiteAgentTaskStore:
 
     def fail_permanently(
         self, task_id: str, claim_token: str, *, error_code: str,
-        now: datetime | None = None,
+        now: datetime | None = None, fencing_generation: int | None = None,
     ) -> None:
         """Dead-letter a task immediately after a non-retryable policy failure."""
         if not isinstance(error_code, str) or not error_code.strip() or len(error_code) > 128:
             raise ValueError("error_code must be non-empty text <=128 characters")
         instant = now or datetime.now(timezone.utc)
+        fence_sql, fence_params = _fence_predicate(fencing_generation)
         cursor = self.db.execute(
-            """UPDATE tia_agent_tasks SET state=?,claim_token=NULL,lease_expires_at=NULL,
+            f"""UPDATE tia_agent_tasks SET state=?,claim_token=NULL,lease_expires_at=NULL,
             last_error=?,updated_at=? WHERE task_id=? AND state=? AND claim_token=?
-            AND lease_expires_at>?""",
+            AND lease_expires_at>?{fence_sql}""",
             (StoredTaskState.DEAD_LETTER.value, error_code, _timestamp(instant),
-             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant)),
+             task_id, StoredTaskState.IN_PROGRESS.value, claim_token, _timestamp(instant), *fence_params),
         )
         self.db.commit()
         if cursor.rowcount != 1:
             raise AgentTaskLeaseError("task lease is not owned by this worker or has expired")
+
+    def is_lease_current(
+        self, task_id: str, fencing_generation: int, *, now: datetime | None = None,
+    ) -> bool:
+        """Check the live generation at the local ToolBroker boundary.
+
+        This is a freshness check, not a downstream atomic fence for an adapter
+        that has already entered execution.
+        """
+        if isinstance(fencing_generation, bool) or not isinstance(fencing_generation, int) or fencing_generation < 1:
+            raise ValueError("fencing_generation must be a positive integer")
+        instant_text = _timestamp(now or datetime.now(timezone.utc))
+        row = self.db.execute(
+            "SELECT state,fencing_generation,lease_expires_at FROM tia_agent_tasks WHERE task_id=?",
+            (task_id,),
+        ).fetchone()
+        return bool(
+            row is not None
+            and row["state"] == StoredTaskState.IN_PROGRESS.value
+            and row["fencing_generation"] == fencing_generation
+            and row["lease_expires_at"] is not None
+            and row["lease_expires_at"] > instant_text
+        )
 
     def get(self, task_id: str) -> StoredAgentTask | None:
         row = self.db.execute("SELECT * FROM tia_agent_tasks WHERE task_id=?", (task_id,)).fetchone()

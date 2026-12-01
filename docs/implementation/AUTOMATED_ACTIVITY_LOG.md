@@ -1016,3 +1016,11 @@
 - `3efec772e474` test(reports): compose report repository before integration writes
 
 <!-- activity-event:push:3efec772e474f49ac4d279b4cdffce8ff74919cf -->
+
+## 2026-12-01T21:24:42.879Z — Push to refs/heads/feat/sqlite-operational-report-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `89e0fec31ca7` ci(reports): include operational report migration tests
+
+<!-- activity-event:push:89e0fec31ca7871389146302bd56a074ebc64754 -->

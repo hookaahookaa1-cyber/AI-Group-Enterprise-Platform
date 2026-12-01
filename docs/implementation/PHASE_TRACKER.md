@@ -2029,3 +2029,11 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 ## PR #414 recovery/failover stack — fresh-main review (2026-12-01)
 
 PR #414 remains Draft and is not mergeable as-is: its branch is 78 commits ahead / 211 behind current main and diverged; its associated workflow run is skipped. The diff has useful concepts (worker-bound identity, fencing, candidate eligibility, effect journal and failover) but spans 16 files across task contracts/store, worker, ToolBroker and runtime. Do not merge wholesale. Port in small fresh-main increments with explicit no-replay tests for ambiguous effects. Main branch protection remains disabled; no protection change was attempted.
+
+
+## Governed recovery policy contracts — PR #583 merged (2026-12-01)
+
+- PR [#583](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/583) merged at `9f05269062e183d577986994a62352d2129f73e9`.
+- Added pure recovery policy/failure/effect classification and exact-scope candidate eligibility contracts with focused tests. This does not yet activate task failover or alter runtime behavior.
+- TIA Agent Runtime [46598725347](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598725347) and Enterprise Batch [46598725359](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46598725359) passed.
+- PR #414 remains Draft/open for remaining task-store, fencing, effect-journal and worker/runtime integration; no stale-branch merge.

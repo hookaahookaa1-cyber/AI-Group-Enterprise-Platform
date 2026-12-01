@@ -2464,3 +2464,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46762450814:1:success -->
+
+## 2026-12-01T22:42:34.940Z — Push to refs/heads/feat/d09-competency-taxonomy-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a593a5710e8` fix(ci): correct D09 taxonomy workflow line continuations
+
+<!-- activity-event:push:8a593a5710e885c88a884af03e84f157a5886bff -->

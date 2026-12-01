@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #601 at `550786030f7d6a8ea74a469df71e9843b7eb06ff`; current `main` was verified identical to this merge commit.
+- Last verified implementation merge: PR #602 at `4005db3b2a8f865c58b4e0a9d65787be6e346490`; current `main` was verified identical to this merge commit.
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -459,3 +459,17 @@ Extend the local adapter conformance suite with adversarial crash/reopen and mul
 ## Next execution step
 
 Add a genuine two-connection, file-backed SQLite concurrency test for the destination natural-key duplicate race, with independent task/invocation contexts sharing the same Business/request candidate identity. Keep it strictly local, assert one persisted candidate, and preserve the existing ambiguity/reconciliation rule. Then review whether the candidate natural-key uniqueness contract should include Group and Company as well as Business/request/name/country; do not change the key without checking the governing data-isolation decision and existing migration compatibility.
+
+
+## PR #602 — cross-connection Discovery Candidate duplicate race merged (2026-12-01)
+
+- PR [#602](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/602) merged at `4005db3b2a8f865c58b4e0a9d65787be6e346490`.
+- Added a file-backed SQLite race test using two independent connections created and owned by separate worker threads. Both concurrently insert candidates with distinct candidate IDs/source metadata but the same Business/request/normalized-name/country natural key. Each transaction commits; exactly one insert reports created and exactly one row remains visible after the race.
+- This validates the existing repository uniqueness constraint under concurrent local SQLite writes. It is not a distributed production guarantee and does not test separate broker/task fences across processes.
+- Final-head focused Discovery/Website workflow [46706709089](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46706709089) passed 39 tests. Final-head Enterprise Batch [46706710831](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46706710831) passed.
+- No schema or runtime composition change was made. The adapter remains explicitly injected, local SQLite reference-only, and not production enabled. No paid provider, credentials, outbound outreach or alternate-worker failover.
+- Natural-key isolation dimensions remain `business_id + request_id + normalized_name + country`. Do not change this schema without first reconciling Business identity uniqueness and Group/Company isolation decisions against the governing architecture.
+
+## Next execution step
+
+Inspect and test the actual TIA runtime composition boundary: prove that `build_tia_agent_runtime` does not silently add the Discovery Candidate adapter, that explicit injection is required, and that the READ_ONLY effect ceiling is enforced through the composed broker. Keep any test entirely local and use existing Foundation/runtime test fixtures; do not activate a worker or provider.

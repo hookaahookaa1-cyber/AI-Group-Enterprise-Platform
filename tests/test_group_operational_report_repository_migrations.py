@@ -11,7 +11,6 @@ from group_foundation.models import Scope
 from group_operating_systems.reports import (
     OperationalReport,
     ReportLifecyclePolicy,
-    ReportStatus,
     ReportType,
     ReportNotFound,
     SQLiteOperationalReportRepository,

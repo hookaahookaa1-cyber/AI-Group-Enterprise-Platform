@@ -1095,3 +1095,17 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46748719959:1:success -->
+
+## 2026-12-01T21:26:54.977Z — Push to refs/heads/main: 7 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `76d9a08c27e4` feat(reports): adopt versioned operational report schema
+- `cb8a50ad0a88` test(reports): cover operational report schema migration
+- `3efec772e474` test(reports): compose report repository before integration writes
+- `89e0fec31ca7` ci(reports): include operational report migration tests
+- `98339678c65b` fix(reports): preserve optional legacy report arrays
+- `0c340cd9c4d8` test(reports): remove unused report status import
+- `c9977a12b979` feat(reports): migrate Group operational report repository schema
+
+<!-- activity-event:push:c9977a12b979bfabbf77162b77f56019bca12a6c -->

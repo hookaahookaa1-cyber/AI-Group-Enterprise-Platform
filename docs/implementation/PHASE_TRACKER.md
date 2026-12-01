@@ -2000,3 +2000,10 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 - Async Provider Usage [46596037759](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037759) passed (19 tests); Governed Provider Integration [46596037887](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037887) passed (63 tests); Reconciliation [46596037752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037752) passed; Agent Runtime [46596038725](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596038725) passed (79 tests); Enterprise Batch [46596037761](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596037761) passed (842 tests).
 - Added exact immutable identity mutation, reservation/outbox atomic rollback, concurrent release single-winner and post-entry cancellation/no-replay tests. Pre-entry audit failure/cancellation and outbox retry behavior remain covered.
 - SQLite is reference-only. No live provider, paid usage, credentials, production activation or permission widening.
+
+## TIA model-usage outbox restart/replay and monitoring — PR #580 merged (2026-12-01)
+
+- PR [#580](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/580) merged at `5327af9c29b40d0b3eb59f4ef0e2bc35219312e9`.
+- TIA Agent Runtime [46596660745](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596660745) passed (79 tests); Final Enterprise Batch [46596660782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46596660782) passed.
+- Added pending/delivered/oldest-pending outbox health snapshot and persistent two-database restart/replay tests proving one immutable Foundation event and durable acknowledgement.
+- Relay scheduling/alerting remains caller-owned; no background worker starts during runtime composition. SQLite remains reference-only; production identity, persistence and external audit anchoring remain blocked by #455/#521.

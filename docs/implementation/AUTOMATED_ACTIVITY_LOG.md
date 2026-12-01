@@ -2324,3 +2324,14 @@
 - `54588331a75a` test(finance): add double-entry ledger migration acceptance
 
 <!-- activity-event:push:54588331a75a4620ac7372207f3fdb1eadbdb4d9 -->
+
+## 2026-12-01T22:37:19.809Z — PR #632 closed: feat(finance): migrate double-entry ledger schemas
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 33de4c0ba92d870bf43453c6501a101f451afd3b
+- Base: main
+- Merged: false
+- Merge commit: d6a733e6d6547937a14994ee3ccc55b3f33f5dc9
+
+<!-- activity-event:pull_request:closed:5595849359:33de4c0ba92d870bf43453c6501a101f451afd3b -->

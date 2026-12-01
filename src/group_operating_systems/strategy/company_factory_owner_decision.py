@@ -231,6 +231,13 @@ class CompanyFactoryOwnerDecisionService:
         self, *, decision_id: str, approval_request_id: str, preflight_id: str,
         requester_id: str, preparer_id: str,
     ) -> CompanyFactoryOwnerDecision:
+        if requester_id == preparer_id:
+            raise CompanyFactoryOwnerDecisionError("Requester and preparer must be separate registered principals")
+        owner_employee_ids = self.access._owner_employee_ids()
+        if requester_id == self.access.owner_id or preparer_id == self.access.owner_id:
+            raise CompanyFactoryOwnerDecisionError("The reserved Owner principal cannot act as requester or preparer")
+        if requester_id in owner_employee_ids or preparer_id in owner_employee_ids:
+            raise CompanyFactoryOwnerDecisionError("Owner-linked workforce identities cannot act as requester or preparer")
         with self.foundation.repository.transaction():
             preflight, readiness = self.source_chain.verify(preflight_id)
             scope = self._scope(preflight, self.source_chain)

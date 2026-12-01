@@ -2067,3 +2067,12 @@ Current ToolInvocationLedger/ToolBroker already provide started/completed/outcom
 - ToolBroker checks lease freshness before invocation and immediately before normal/secret-aware adapter entry; stale lease prevents adapter entry and is terminally audited.
 - Final-head CI passed: TIA Agent Runtime 90, Tool Broker 28, Reconciliation 52, Governed Provider Integration 63, Enterprise Batch 842 (0 failures/errors/skips).
 - This is a local freshness check, not a downstream atomic fence; the check-to-invoke race remains and strong external guarantees need adapter/destination idempotency or fence enforcement. SQLite remains reference-only; #414 remains Draft for worker identity/candidate resolver/failover. No paid service, live credential or production activation.
+
+
+## TIA immutable task execution policy — PR #588 merged (2026-12-01)
+
+- PR [#588](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/588) merged at `c20e941eb7834ffeb98d473f62a9c82820ce47b2`.
+- `AgentExecutionPolicy` is now bound to `AgentTaskEnvelope`, validated against the task role allowlist, and persisted/restored through SQLite task JSON.
+- Policy version, primary worker, alternate allowlist, roles, same-worker retry/failover budgets, backoff and effect class are part of the task digest. When policy is absent, legacy JSON is byte-shape compatible and retains the old idempotency digest.
+- TIA Agent Runtime [46601369125](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46601369125) passed 102 tests; Enterprise Batch [46601369132](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46601369132) passed 842 tests (0 failures/errors/skips).
+- Policy is frozen/persisted only; worker-specific identity, Foundation authentication, candidate resolution and failover are not yet activated. SQLite remains reference-only.

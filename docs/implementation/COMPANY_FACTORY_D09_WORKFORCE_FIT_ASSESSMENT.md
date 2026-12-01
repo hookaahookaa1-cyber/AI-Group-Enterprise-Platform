@@ -51,3 +51,10 @@ D09 fit now delegates human competency, qualification, experience and capacity e
 `CompanyFactoryWorkforceFitFreshnessVerifier` composes the existing `CompanyFactorySourceChainReader` with the persisted workforce-preparation, Owner-decision, Foundation approval, and human/agent profile repositories. It revalidates the exact latest preflight source chain and readiness version, exact immutable preparation and Owner-decision bindings, the final Foundation Owner approval and independent-review authority rule, Foundation Group/Company/Business hierarchy, and the current profile version. All participating repositories must share the Foundation SQLite connection; the caller owns the transaction so the read checks and immutable assessment write can be composed atomically. Stale or unavailable inputs fail closed.
 
 This verifier confirms persisted identity/version equality. It does not replace the separate Foundation candidate identity/assignment adapter, the injected SoD evaluator, or an approved persisted taxonomy registry.
+
+
+## Transactional assessment service composition
+
+`CompanyFactoryWorkforceFitAssessmentService` is the composition entry point for one explicitly selected employee/agent and one exact prepared role. It authorizes the D09 planner, reads the immutable preparation and source-specific profile, obtains the Foundation candidate verification, invokes the D09 assessment with the live freshness and workload readers, persists the immutable assessment snapshot, and appends a minimal Foundation audit event. All participating repositories must share the Foundation SQLite connection, and the complete operation runs inside the Foundation transaction boundary. Failed verification/evaluation or failed snapshot persistence produces no audit success event.
+
+The service does not discover candidates or create assignments, reservations, identities, permissions, tool enablement, dispatches, deployments, hires, spend, contracts, legal entities or launches. The existing D09 planner authorization is reused; it requires the active Group-scoped D09 HR assignment and Owner-approved workforce-preparation permission mapping.

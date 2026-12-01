@@ -923,3 +923,14 @@
 - `5ec952205d65` ci(meetings): include meeting migration regression tests
 
 <!-- activity-event:push:5ec952205d65ca9963ff8ac3be4cfb23445656d5 -->
+
+## 2026-12-01T21:22:45.483Z — PR #623 opened: feat(meetings): migrate Group meeting repository schema
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5ec952205d65ca9963ff8ac3be4cfb23445656d5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5594786893:5ec952205d65ca9963ff8ac3be4cfb23445656d5 -->

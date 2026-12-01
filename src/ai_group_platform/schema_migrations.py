@@ -27,6 +27,10 @@ class SchemaMigrationHistoryAhead(SchemaMigrationError):
     """The database has a migration version absent from the supplied code plan."""
 
 
+class SchemaMigrationNotApplied(SchemaMigrationError):
+    """The database has not applied the complete migration plan."""
+
+
 class SchemaMigrationChecksumMismatch(SchemaMigrationError):
     """An already-applied migration no longer matches its immutable checksum."""
 
@@ -39,6 +43,10 @@ class SchemaMigrationExecutionError(SchemaMigrationError):
     """A migration statement failed; the complete apply batch was rolled back."""
 
 
+class SchemaMigrationVerificationError(SchemaMigrationError):
+    """A post-migration schema/data assertion did not return scalar true."""
+
+
 @dataclass(frozen=True, slots=True)
 class SchemaMigration:
     """One immutable migration version expressed as single SQL statements."""
@@ -46,6 +54,7 @@ class SchemaMigration:
     version: int
     name: str
     statements: tuple[str, ...]
+    verification_queries: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
@@ -65,6 +74,16 @@ class SchemaMigration:
             match = re.match(r"\s*([A-Za-z]+)", uncommented)
             if match and match.group(1).upper() in forbidden:
                 raise ValueError("migration statements cannot control transactions or attach databases")
+        if not isinstance(self.verification_queries, tuple):
+            raise ValueError("verification_queries must be a tuple of scalar SELECT statements")
+        for query in self.verification_queries:
+            if not isinstance(query, str) or not query.strip():
+                raise ValueError("verification queries must contain non-empty SQL text")
+            uncommented = re.sub(r"/\*.*?\*/", " ", query, flags=re.DOTALL)
+            uncommented = re.sub(r"--[^\r\n]*", " ", uncommented)
+            match = re.match(r"\s*([A-Za-z]+)", uncommented)
+            if match is None or match.group(1).upper() != "SELECT":
+                raise ValueError("verification queries must be read-only SELECT statements")
 
     @property
     def checksum(self) -> str:
@@ -73,6 +92,7 @@ class SchemaMigration:
                 "version": self.version,
                 "name": self.name,
                 "statements": self.statements,
+                "verification_queries": self.verification_queries,
             },
             ensure_ascii=False,
             sort_keys=True,
@@ -100,6 +120,14 @@ class SchemaMigrationRunnerPort(Protocol):
         now: datetime | None = None,
     ) -> SchemaMigrationResult:
         """Verify history and atomically apply every unapplied migration."""
+        ...
+
+    def verify(
+        self,
+        component: str,
+        migrations: Sequence[SchemaMigration],
+    ) -> SchemaMigrationResult:
+        """Read-only verification for callers already inside a transaction."""
         ...
 
 
@@ -144,6 +172,74 @@ class SQLiteSchemaMigrationRunner:
         if not isinstance(instant, datetime) or instant.tzinfo is None or instant.utcoffset() is None:
             raise ValueError("migration timestamp must be timezone-aware")
         return instant.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+
+    def _verify_migration(self, component: str, migration: SchemaMigration) -> None:
+        for query in migration.verification_queries:
+            try:
+                rows = self._connection.execute(query).fetchall()
+            except sqlite3.Error as exc:
+                raise SchemaMigrationVerificationError(
+                    f"migration {component!r} v{migration.version} verification query failed"
+                ) from exc
+            if len(rows) != 1 or len(rows[0]) != 1 or rows[0][0] not in (1, True):
+                raise SchemaMigrationVerificationError(
+                    f"migration {component!r} v{migration.version} ({migration.name}) verification failed"
+                )
+
+    def verify(
+        self,
+        component: str,
+        migrations: Sequence[SchemaMigration],
+    ) -> SchemaMigrationResult:
+        """Verify a fully-applied plan without opening, committing or rolling back a transaction."""
+        if not isinstance(component, str) or not component.strip():
+            raise ValueError("migration component is required")
+        component = component.strip()
+        plan = self._validate_plan(migrations)
+        table = self._connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
+            (self._HISTORY_TABLE,),
+        ).fetchone()
+        if table is None:
+            raise SchemaMigrationNotApplied(
+                f"component {component!r} has no migration history; apply migrations outside a caller transaction"
+            )
+        history = self._connection.execute(
+            f"""
+            SELECT version, name, checksum
+            FROM {self._HISTORY_TABLE}
+            WHERE component=?
+            ORDER BY version
+            """,
+            (component,),
+        ).fetchall()
+        by_version = {row[0]: (row[1], row[2]) for row in history}
+        if tuple(sorted(by_version)) != tuple(range(1, len(by_version) + 1)):
+            raise SchemaMigrationPlanInvalid(
+                "stored migration history is not contiguous from version 1"
+            )
+        plan_by_version = {item.version: item for item in plan}
+        for version, (stored_name, stored_checksum) in by_version.items():
+            migration = plan_by_version.get(version)
+            if migration is None:
+                raise SchemaMigrationHistoryAhead(
+                    f"database component {component!r} has unknown migration version {version}"
+                )
+            if stored_name != migration.name or stored_checksum != migration.checksum:
+                raise SchemaMigrationChecksumMismatch(
+                    f"applied migration {component!r} v{version} differs from the current immutable plan"
+                )
+        if len(by_version) != len(plan):
+            raise SchemaMigrationNotApplied(
+                f"component {component!r} has unapplied migration versions"
+            )
+        for migration in plan:
+            self._verify_migration(component, migration)
+        return SchemaMigrationResult(
+            component=component,
+            applied_versions=(),
+            current_version=len(plan),
+        )
 
     def apply(
         self,
@@ -208,6 +304,7 @@ class SQLiteSchemaMigrationRunner:
             newly_applied: list[int] = []
             for migration in plan:
                 if migration.version <= current_version:
+                    self._verify_migration(component, migration)
                     continue
                 if migration.version != current_version + 1:
                     raise SchemaMigrationPlanInvalid(
@@ -220,6 +317,7 @@ class SQLiteSchemaMigrationRunner:
                     raise SchemaMigrationExecutionError(
                         f"migration {component!r} v{migration.version} ({migration.name}) failed"
                     ) from exc
+                self._verify_migration(component, migration)
                 self._connection.execute(
                     f"""
                     INSERT INTO {self._HISTORY_TABLE}

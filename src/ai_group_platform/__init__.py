@@ -29,9 +29,10 @@ from .provider_execution import (
 from .schema_migrations import (
     SchemaMigration, SchemaMigrationChecksumMismatch, SchemaMigrationError,
     SchemaMigrationExecutionError, SchemaMigrationHistoryAhead,
+    SchemaMigrationNotApplied,
     SchemaMigrationPlanInvalid, SchemaMigrationResult,
     SchemaMigrationRunnerPort, SchemaMigrationTransactionError,
-    SQLiteSchemaMigrationRunner,
+    SchemaMigrationVerificationError, SQLiteSchemaMigrationRunner,
 )
 from .usage import (
     PaidUsageNotApproved, ProviderUsagePolicy, SQLiteProviderUsageGuard,
@@ -64,7 +65,8 @@ __all__ = [
     "UsageSettlementExceeded", "UsageReservationStatus", "UsageSnapshot",
     "SchemaMigration", "SchemaMigrationChecksumMismatch", "SchemaMigrationError",
     "SchemaMigrationExecutionError", "SchemaMigrationHistoryAhead",
+    "SchemaMigrationNotApplied",
     "SchemaMigrationPlanInvalid", "SchemaMigrationResult",
     "SchemaMigrationRunnerPort", "SchemaMigrationTransactionError",
-    "SQLiteSchemaMigrationRunner",
+    "SchemaMigrationVerificationError", "SQLiteSchemaMigrationRunner",
 ]

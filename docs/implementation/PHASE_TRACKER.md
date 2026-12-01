@@ -2255,3 +2255,20 @@ PR #613 corrected Platform Event Outbox idempotency. The existing `(business_id,
 PR #614 adds a reusable independent-connection compare-and-set conformance probe. Group Task, Group Budget and TIA Trade Request repositories each prove exactly one winner for two concurrent writes using the same expected version. The suite verifies the winning version increments exactly once and retains the winner's payload. Group Task and TIA Trade Request scope/creator immutability are tested. Group Budget exact replay, changed-content conflict and its current global key scope are explicit; no key scope was changed.
 
 Final Enterprise Batch after PR #614 passed **884 tests, 0 failures, 0 errors, 0 skipped**. Next: add verifiable baseline/adoption checks to the schema migration runner, then migrate Group Task's existing inline schema to a versioned migration plan before proceeding component-by-component. Production database, external audit anchor, key custody, retention, deployment and TIA production remain Owner-gated under #510/#521/#455.
+
+
+## Latest shared-engine checkpoint — PR #616 (2026-12-01)
+
+- PR #616 adds checksum-bound schema verification queries, read-only verification for caller-owned transactions, fail-closed legacy baseline adoption and drift detection.
+- Last observed head: `41683a072b8fac33e9806a9e2817e639d843ecb3`; Final Enterprise Batch run [46725783559](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46725783559) passed **892 tests, 0 failures, 0 errors, 0 skipped**. PR was open at the checkpoint; recheck latest head and CI before merge.
+- Next: after PR #616 merge, adopt the migration contract in Group Task first, preserving existing schema identity and concurrency/lifecycle semantics. Do not mark any repository migrated before legacy/fresh install, drift, interrupted-upgrade, restart and concurrency evidence passes.
+- Automatic event ledger and fresh-conversation protocol are being added with PR #616; they become active on main only after merge.
+
+
+## Continuation automation and migration baseline — PR #617 (2026-12-01)
+
+- Consolidated candidate: [PR #617](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/617), branch `feat/platform-schema-baseline-and-continuity`.
+- Migration implementation previously passed 892 tests at head `41683a072b8fac33e9806a9e2817e639d843ecb3` (run 46725783559). This result does not certify the newer PR #617 head; latest-head CI must be confirmed before merge.
+- PR #617 also adds the GitHub Actions event ledger and cross-conversation continuation protocol. The activity log has already received actual push and PR synchronization records on main.
+- Earlier PR #616 is superseded; do not merge it.
+- Next implementation after acceptance: Group Task legacy schema adoption under #521, with explicit baseline verification and fresh/upgrade/recovery/concurrency evidence.

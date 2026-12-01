@@ -592,3 +592,48 @@ Although TIA production remains paused behind #510/#521, the shared-engine prere
 Add verifiable baseline/adoption checks to `SchemaMigrationRunnerPort`, then migrate Group Task's existing inline SQLite schema to a versioned migration plan. Preserve its current table identity, expected-version behavior, scope/creator immutability and task lifecycle semantics. Only after the first adapter passes fresh-install, legacy-baseline, checksum-drift, interrupted-upgrade, restart and concurrent-apply tests should the same migration adoption pattern proceed to other components.
 
 TIA production integration remains blocked until the shared AI Group engine exit criteria and Owner approvals are satisfied. No production database, paid provider, live credentials, external audit anchor, KMS/HSM, outreach or scheduler is enabled.
+
+
+## Latest verified checkpoint — PR #616 / schema baseline verification (2026-12-01)
+
+**Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
+**Active PR:** [#616 — feat(platform): add verifiable schema baseline adoption](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/616)  
+**Branch:** `feat/platform-schema-baseline-verification`  
+**Last observed PR head:** `41683a072b8fac33e9806a9e2817e639d843ecb3`  
+**Status at checkpoint:** PR open, mergeable; Final Enterprise Batch run [46725783559](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46725783559) succeeded: **892 tests, 0 failures, 0 errors, 0 skipped**. Later edits to this PR require a fresh CI result before merge.
+
+### PR #616 contents
+- Immutable migration descriptors now include checksum-bound, read-only scalar SELECT verification queries.
+- Migration application verifies each new migration before recording its history; failed verification rolls back the full batch.
+- Previously applied migration assertions are re-run on subsequent apply calls to detect schema drift.
+- Added read-only `SQLiteSchemaMigrationRunner.verify` for fully applied plans, including use inside a caller-owned transaction without taking transaction ownership.
+- Matching legacy schemas can be adopted through `CREATE TABLE IF NOT EXISTS` plus explicit schema assertions, preserving existing rows. Mismatched baselines fail closed without recording migration history.
+- Added tests for matching/mismatched legacy schemas, verification rollback, drift detection, checksum binding, and caller-owned transaction preservation.
+
+### Current next execution step
+1. Finish PR #616 review and merge only after its latest head has a passing Final Enterprise Batch.
+2. Then begin the first component adoption under #521: Group Task's existing inline SQLite schema. Preserve table identity, expected-version/CAS behavior, scope/creator immutability and task lifecycle semantics.
+3. Require fresh install, matching legacy adoption, mismatched legacy rejection, checksum drift, interrupted upgrade, restart, repeated apply, and independent-connection concurrent apply tests before declaring Group Task migrated.
+4. Continue component-by-component only after evidence. SQLite remains reference-only; no production database or production migration service is selected.
+
+### Automatic continuation record
+- `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` is the append-only event ledger maintained by GitHub Actions for pushes, PR lifecycle events, issue events/comments/reviews and completed workflow runs.
+- `.github/workflows/project-activity-ledger.yml` records repository events automatically using the repository's GitHub Actions token; it does not infer engineering decisions or claim a test passed without a completed workflow result.
+- `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` defines how a fresh conversation resumes: read this checkpoint, inspect the automatic ledger, refresh main/PR/issue state, and continue from the first incomplete acceptance item.
+- The automation is proposed in PR #616 and is not active on main until that PR is merged. Each material implementation task must still update this curated resume state, Phase Tracker, README and related issue when its engineering status changes.
+
+**Guardrails unchanged:** free/local first; no paid services or credentials; no production deployment/database; no external outreach or binding commercial action; no blind replay after ambiguous execution; human/Owner approval remains required for critical decisions.
+
+
+## Continuity automation handoff — PR #617 (2026-12-01)
+
+The active consolidated delivery is now [PR #617](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/617), branch `feat/platform-schema-baseline-and-continuity`, based on the then-current main. It carries the migration baseline verification implementation and the automatic continuation/event-ledger workflow.
+
+- Current observed PR head: `3fb05ce39695fccbca768379b9e51b7b06624950` at the time of this checkpoint; refresh before any merge.
+- The migration implementation passed 892 tests on its earlier isolated head `41683a072b8fac33e9806a9e2817e639d843ecb3` (run [46725783559](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46725783559)). This is prior evidence, **not** a pass claim for PR #617's current head.
+- Latest-head CI for PR #617 was not yet visible through the repository workflow-run lookup at this checkpoint; do not merge until a successful run is confirmed for the exact current head.
+- PR #616 is the earlier superseded branch/PR and must not be merged; PR #617 is the consolidated current candidate.
+
+The automatic ledger has already recorded real push and PR synchronization events on the default branch, including commit IDs and timestamps. Continue to verify that new events are appended after future repository actions. The ledger is factual history; the curated resume file remains the authoritative next-step handoff.
+
+**Next:** verify PR #617 latest-head CI and mergeability; after merge, start Group Task migration adoption as a separate tested increment under #521.

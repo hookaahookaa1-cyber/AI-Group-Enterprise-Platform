@@ -1,0 +1,239 @@
+"""Tests for the local, destination-fenced discovery candidate adapter."""
+
+import asyncio
+import sqlite3
+import unittest
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+
+from group_foundation.models import Scope
+from tia.agents.catalog import TIA_ROLE_CATALOG
+from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
+from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
+from tia.agents.task_store import SQLiteAgentTaskStore
+from tia.agents.execution import AgentExecutionContext
+from tia.agents.tool_broker import ToolBroker, ToolRegistry, ToolLeaseFenceRejected
+from tia.companies.models import CounterpartyRole
+from tia.discovery import SQLiteDiscoveryRepository
+from tia.discovery.tool_adapter import (
+    DISCOVERY_CANDIDATE_TOOL_ID,
+    DISCOVERY_CANDIDATE_INPUT_CONTRACT,
+    DISCOVERY_CANDIDATE_OUTPUT_CONTRACT,
+    SQLiteDiscoveryCandidateToolAdapter,
+    discovery_candidate_tool_spec,
+)
+from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus
+from tia.requests.lifecycle import TradeRequestLifecycle
+from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
+
+
+class _Authorizer:
+    async def authorize_tool(self, context, capability):
+        if capability not in context.authorized_capabilities:
+            raise PermissionError("capability denied")
+
+
+class _Audit:
+    async def record_attempt(self, **event):
+        return None
+
+
+class SQLiteDiscoveryCandidateToolAdapterTests(unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:")
+        self.task_store = SQLiteAgentTaskStore(self.connection)
+        self.ledger = SQLiteTIAToolInvocationLedger(self.connection)
+        self.requests = SQLiteTradeRequestRepository(self.connection)
+        self.candidates = SQLiteDiscoveryRepository(self.connection)
+        self.request = self._make_request()
+        self.lease, self.context = self._make_context()
+        self.adapter = SQLiteDiscoveryCandidateToolAdapter(
+            self.connection,
+            task_store=self.task_store,
+            invocation_ledger=self.ledger,
+            request_repository=self.requests,
+            candidate_repository=self.candidates,
+        )
+        self.spec = discovery_candidate_tool_spec()
+        self.broker = ToolBroker(
+            ToolRegistry((self.spec,)),
+            {DISCOVERY_CANDIDATE_TOOL_ID: self.adapter},
+            capability_authorizer=_Authorizer(),
+            audit_sink=_Audit(),
+            invocation_ledger=self.ledger,
+        )
+
+    def tearDown(self):
+        self.connection.close()
+
+    def _make_request(self):
+        scope = Scope("GRP-TIA", business_id="BUS-TIA")
+        request = TradeRequest(
+            request_id="REQ-LOCAL-CANDIDATE",
+            scope=scope,
+            title="Find fish oil suppliers",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements(
+                product_name="Crude Fish Oil",
+                grade_or_intended_use="Food-grade raw material",
+                epa_dha_min_pct=Decimal("25"),
+            ),
+            target_countries=("Peru",),
+            created_by="EMP-OWNER",
+            created_at="2026-12-01T10:00:00Z",
+        )
+        self.requests.create(request)
+        ready = TradeRequestLifecycle.transition(
+            request, target=TradeRequestStatus.READY_FOR_DISCOVERY,
+            actor_id="EMP-OWNER", occurred_at="2026-12-01T10:01:00Z",
+        )
+        self.requests.save(ready, expected_version=1)
+        discovering = TradeRequestLifecycle.transition(
+            ready, target=TradeRequestStatus.IN_DISCOVERY,
+            actor_id="EMP-OWNER", occurred_at="2026-12-01T10:02:00Z",
+        )
+        return self.requests.save(discovering, expected_version=2)
+
+    def _make_context(self):
+        now = datetime.now(timezone.utc)
+        role = TIA_ROLE_CATALOG.get_role("tia.agent.discovery")
+        policy = AgentExecutionPolicy(
+            policy_version="v1",
+            primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(),
+            allowed_role_ids=(role.role_id,),
+            max_same_worker_retries=1,
+            max_failovers=0,
+            retry_backoff_seconds=(0,),
+            effect_class=AgentEffectClass.IDEMPOTENT_WRITE,
+        )
+        task = AgentTaskEnvelope(
+            task_id="TASK-LOCAL-CANDIDATE",
+            role_id=role.role_id,
+            scope=self.request.scope,
+            correlation_id="corr-local-candidate",
+            request_id=self.request.request_id,
+            input_contract="DiscoveryCandidateTask.v1",
+            input_payload={},
+            expected_output_contract="DiscoveryCandidateResult.v1",
+            idempotency_key="task-local-candidate",
+            created_at=now - timedelta(seconds=1),
+            deadline_at=now + timedelta(minutes=5),
+            requested_capabilities=("candidate.create",),
+            execution_policy=policy,
+        )
+        self.task_store.enqueue(task, now=now)
+        leases = self.task_store.claim(now=now, worker_id="EMP-PRIMARY")
+        self.assertEqual(len(leases), 1)
+        lease = leases[0]
+        context = AgentExecutionContext(
+            task=lease.task,
+            role=role,
+            authorized_capabilities=frozenset({"candidate.create"}),
+            fencing_generation=lease.fencing_generation,
+            lease_validator=self.task_store,
+            worker_id=lease.worker_id,
+            attempt_id=lease.attempt_id,
+            worker_identity_verified=True,
+        )
+        return lease, context
+
+    def _payload(self, *, name="Pacific Marine Oils S.A."):
+        return {
+            "request_id": self.request.request_id,
+            "legal_name": name,
+            "country": "Peru",
+            "roles": [CounterpartyRole.SUPPLIER.value, CounterpartyRole.MANUFACTURER.value],
+            "source_url": "https://example.org/profile",
+            "source_name": "Public company profile",
+            "discovered_at": "2026-12-01T10:05:00Z",
+            "website_url": "https://example.org",
+        }
+
+    def test_broker_creates_candidate_inside_exact_business_scope(self):
+        result = asyncio.run(self.broker.invoke(
+            self.context, self.spec.tool_id, self._payload(),
+            idempotency_key="candidate-create-1",
+        ))
+        self.assertTrue(result.payload["created"])
+        rows = self.candidates.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].scope, self.request.scope)
+        self.assertEqual(rows[0].legal_name, "Pacific Marine Oils S.A.")
+
+    def test_natural_key_duplicate_is_suppressed_for_a_distinct_invocation(self):
+        first = asyncio.run(self.broker.invoke(
+            self.context, self.spec.tool_id, self._payload(),
+            idempotency_key="candidate-create-2a",
+        ))
+        second = asyncio.run(self.broker.invoke(
+            self.context, self.spec.tool_id, self._payload(name="  PACIFIC   MARINE OILS S.A. "),
+            idempotency_key="candidate-create-2b",
+        ))
+        self.assertTrue(first.payload["created"])
+        self.assertFalse(second.payload["created"])
+        self.assertTrue(second.payload["duplicate"])
+        self.assertEqual(len(self.candidates.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )), 1)
+
+    def test_stale_generation_is_rejected_at_destination_transaction(self):
+        payload = self._payload()
+        import hashlib
+        import json
+        digest = hashlib.sha256(json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        ).encode("utf-8")).hexdigest()
+        tool_ref = (
+            f"{DISCOVERY_CANDIDATE_TOOL_ID}|{DISCOVERY_CANDIDATE_INPUT_CONTRACT}|"
+            f"{DISCOVERY_CANDIDATE_OUTPUT_CONTRACT}"
+        )
+        self.ledger.claim(
+            task_id=self.context.task.task_id,
+            scope=self.context.task.scope,
+            tool_ref=tool_ref,
+            idempotency_key="candidate-stale-destination",
+            payload_digest=digest,
+            allow_completed_replay=False,
+        )
+        self.connection.execute(
+            "UPDATE tia_agent_tasks SET fencing_generation=fencing_generation+1 WHERE task_id=?",
+            (self.context.task.task_id,),
+        )
+        self.connection.commit()
+        with self.assertRaises(ToolLeaseFenceRejected):
+            asyncio.run(self.adapter.invoke_fenced(
+                payload,
+                scope=self.context.task.scope,
+                correlation_id=self.context.task.correlation_id,
+                idempotency_key="candidate-stale-destination",
+                actor_id=self.context.role.role_id,
+                task_id=self.context.task.task_id,
+                worker_id=self.context.worker_id,
+                attempt_id=self.context.attempt_id,
+                fencing_generation=self.context.fencing_generation,
+            ))
+        self.assertEqual(self.candidates.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        ), ())
+
+    def test_all_repositories_must_share_the_exact_connection(self):
+        other = sqlite3.connect(":memory:")
+        try:
+            with self.assertRaisesRegex(ValueError, "exact SQLite connection"):
+                SQLiteDiscoveryCandidateToolAdapter(
+                    self.connection,
+                    task_store=self.task_store,
+                    invocation_ledger=self.ledger,
+                    request_repository=self.requests,
+                    candidate_repository=SQLiteDiscoveryRepository(other),
+                )
+        finally:
+            other.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

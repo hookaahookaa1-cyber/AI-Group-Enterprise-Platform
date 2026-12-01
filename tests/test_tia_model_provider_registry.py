@@ -7,7 +7,7 @@ from dataclasses import replace
 from group_foundation.models import Scope
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
-from tia.agents.execution import AgentExecutionContext
+from tia.agents.execution import AgentExecutionContext, AgentExecutionDeferred
 from tia.agents.recovery import AgentExecutionPolicy, AgentEffectClass
 from tia.agents.model_provider_registry import (
     ModelAdapterRegistration,
@@ -26,7 +26,7 @@ from tia.agents.model_invocation_ledger import (
 from tia.agents.model_runtime import ModelCancellationAcknowledgement, ModelExecutionTargetBinding
 from tia.agents.model_usage_governance import (
     ModelUsagePolicy, ModelUsageReservationStatus, ModelUsageQuotaExceeded,
-    ModelUsageControlError, SQLiteModelUsageGuard,
+    SQLiteModelUsageGuard,
 )
 from tia.agents.model_provider_registry import ModelAdapterExecutionTimeout
 
@@ -154,7 +154,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
             supported_model_ids=("model-a",), capabilities=("structured_output",),
         ),))
         executor = self.executor(self.router, registry)
-        with self.assertRaises(ModelUsageControlError):
+        with self.assertRaises(AgentExecutionDeferred):
             asyncio.run(executor.run(context))
         self.assertEqual(self.adapter_a.calls, 0)
 

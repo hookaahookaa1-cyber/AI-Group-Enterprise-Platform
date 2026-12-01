@@ -1168,3 +1168,11 @@
 - `35b5e299ca4c` test(knowledge): cover metadata schema migration
 
 <!-- activity-event:push:35b5e299ca4cb7e0225c2bd94a53da404efd0949 -->
+
+## 2026-12-01T21:28:31.370Z — Push to refs/heads/feat/sqlite-knowledge-metadata-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d7ac60895f33` test(knowledge): compose metadata repository before integration writes
+
+<!-- activity-event:push:d7ac60895f33dae5e8e9c0297289664e11542298 -->

@@ -231,7 +231,7 @@ class SQLiteSchemaMigrationRunnerTests(unittest.TestCase):
             ("CREATE TABLE IF NOT EXISTS drift_records(id TEXT NOT NULL)",),
             verification_queries=(
                 "SELECT COUNT(*)=1 FROM pragma_table_info('drift_records') "
-                "WHERE name='id' AND type='TEXT' AND "notnull"=1",
+                'WHERE name=\'id\' AND type=\'TEXT\' AND "notnull"=1',
             ),
         )
         self.runner.apply("drift_component", (baseline,), now=NOW)

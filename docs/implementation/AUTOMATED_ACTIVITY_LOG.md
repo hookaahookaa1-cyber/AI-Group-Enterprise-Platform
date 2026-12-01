@@ -606,3 +606,15 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46746481234:1:success -->
+
+## 2026-12-01T21:14:44.895Z — Push to refs/heads/main: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `920a4461755d` feat(tasks): adopt versioned task output schema
+- `bf616b18b65a` test(tasks): cover task output schema migration adoption
+- `2f2d1284820e` test(tasks): assert output rollback leaves no record
+- `53f9db55c845` ci(tasks): include task output migration regression tests
+- `1e66cd2ec29e` feat(tasks): migrate task output repository schema
+
+<!-- activity-event:push:1e66cd2ec29e1db1b44345710cd69132278680d2 -->

@@ -23,6 +23,10 @@ from tia.agents.model_invocation_ledger import (
     ModelInvocationReconciliationRequired, SQLiteModelInvocationLedger,
 )
 from tia.agents.model_runtime import ModelCancellationAcknowledgement, ModelExecutionTargetBinding
+from tia.agents.model_usage_governance import (
+    ModelUsagePolicy, ModelUsageReservationStatus, ModelUsageQuotaExceeded,
+    SQLiteModelUsageGuard,
+)
 from tia.agents.model_provider_registry import ModelAdapterExecutionTimeout
 
 
@@ -107,6 +111,96 @@ class TIAProviderRegistryTests(unittest.TestCase):
             router=router, registry=registry, validator=Validator(), prompts=DEFAULT_PROMPTS,
             invocation_ledger=self.ledger,
         )
+
+    def _governed_executor(self, *, adapter=None, policy_limit=2, readiness=True):
+        now = datetime.now(timezone.utc)
+        guard = SQLiteModelUsageGuard(self.db)
+        guard.add_policy(ModelUsagePolicy(
+            policy_id="MODEL-POLICY-A", group_id="GROUP-1", company_id="COMPANY-1",
+            business_id="BUSINESS-TIA", provider_id="provider-a", model_id="model-a",
+            window_start=now-timedelta(minutes=1), window_end=now+timedelta(hours=1),
+            invocation_limit=policy_limit,
+        ))
+        selected_adapter = adapter or self.adapter_a
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration(
+                "provider-a", "1.0.0", selected_adapter, ("model-a",),
+                readiness_check=readiness,
+            ),
+        ))
+        executor = RoutedLLMRoleExecutor(
+            router=self.router, registry=registry, validator=Validator(), prompts=DEFAULT_PROMPTS,
+            invocation_ledger=self.ledger, model_usage_guard=guard,
+            model_usage_policy_ids={("BUSINESS-TIA","provider-a","model-a"):"MODEL-POLICY-A"},
+        )
+        return executor, guard
+
+    def test_routed_model_execution_reserves_and_counts_business_invocation(self):
+        executor, guard = self._governed_executor()
+        result = asyncio.run(executor.run(self.context))
+        attempt_id = result.usage_metadata["model_invocation_attempt_id"]
+        reservation = guard.get_reservation(attempt_id, business_id="BUSINESS-TIA")
+        self.assertEqual(reservation.status, ModelUsageReservationStatus.COUNTED)
+        snapshot = guard.snapshot("MODEL-POLICY-A", business_id="BUSINESS-TIA")
+        self.assertEqual(snapshot.invocations_committed, 1)
+        self.assertEqual(snapshot.invocations_remaining, 1)
+
+    def test_model_timeout_after_adapter_entry_retains_quota_as_uncertain(self):
+        class BlockingAdapter(FakeAdapter):
+            async def generate(self, request):
+                self.calls += 1
+                await asyncio.Event().wait()
+
+        adapter = BlockingAdapter("provider-a", "model-a")
+        executor, guard = self._governed_executor(adapter=adapter, policy_limit=1)
+        deadline_task = replace(
+            self.context.task, deadline_at=datetime.now(timezone.utc)+timedelta(milliseconds=30),
+        )
+        with self.assertRaises(ModelAdapterExecutionTimeout):
+            asyncio.run(executor.run(replace(self.context, task=deadline_task)))
+        attempt = self.ledger.list_attempts(
+            task_id=self.context.task.task_id, task_idempotency_key=self.context.task.idempotency_key,
+        )[0]
+        reservation = guard.get_reservation(attempt.attempt_id, business_id="BUSINESS-TIA")
+        self.assertEqual(attempt.status, "outcome_uncertain")
+        self.assertEqual(reservation.status, ModelUsageReservationStatus.OUTCOME_UNCERTAIN)
+        self.assertEqual(
+            guard.snapshot("MODEL-POLICY-A", business_id="BUSINESS-TIA").invocations_committed, 1,
+        )
+
+    def test_quota_exhaustion_prevents_adapter_entry_and_marks_pre_execution_failure(self):
+        executor, guard = self._governed_executor(policy_limit=1)
+        guard.reserve(
+            policy_id="MODEL-POLICY-A", group_id="GROUP-1", company_id="COMPANY-1",
+            business_id="BUSINESS-TIA", provider_id="provider-a", model_id="model-a",
+            target_tier="local", task_id="TASK-OTHER", correlation_id="corr-other",
+            idempotency_key="already-used", reservation_id="already-used",
+            occurred_at=datetime.now(timezone.utc),
+        )
+        guard.count_invocation("already-used", business_id="BUSINESS-TIA")
+        with self.assertRaises(ModelUsageQuotaExceeded):
+            asyncio.run(executor.run(self.context))
+        self.assertEqual(self.adapter_a.calls, 0)
+        attempt = self.ledger.list_attempts(
+            task_id=self.context.task.task_id, task_idempotency_key=self.context.task.idempotency_key,
+        )[0]
+        self.assertEqual(attempt.status, "failed_before_execution")
+
+    def test_missing_business_provider_model_policy_fails_before_attempt_creation(self):
+        guard = SQLiteModelUsageGuard(self.db)
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration("provider-a","1.0.0",self.adapter_a,("model-a",),readiness_check=lambda:True),
+        ))
+        executor = RoutedLLMRoleExecutor(
+            router=self.router, registry=registry, validator=Validator(), prompts=DEFAULT_PROMPTS,
+            invocation_ledger=self.ledger, model_usage_guard=guard, model_usage_policy_ids={},
+        )
+        with self.assertRaisesRegex(Exception, "no exact Business/provider/model"):
+            asyncio.run(executor.run(self.context))
+        self.assertEqual(self.adapter_a.calls, 0)
+        self.assertEqual(self.ledger.list_attempts(
+            task_id=self.context.task.task_id, task_idempotency_key=self.context.task.idempotency_key,
+        ), ())
 
     def test_registry_snapshot_is_immutable(self):
         registration = ModelAdapterRegistration(

@@ -291,5 +291,32 @@ class EvidenceRegistryTests(unittest.TestCase):
         self.assertEqual(b"external secret", external_file.read_bytes())
 
 
+    def test_read_only_integrity_check_does_not_mutate_evidence_or_audit(self):
+        record = self.service.register(
+            evidence_id="EV-READONLY", resource_type="business", resource_id="B-1",
+            filename="read-only.pdf", declared_media_type="application/pdf",
+            content=b"read only evidence", uploaded_by="EMP-1",
+        )
+        before_record = self.repository.evidence_records["EV-READONLY"]
+        before_audit = tuple(self.repository.audit_events)
+        self.assertTrue(self.service.check_integrity("EV-READONLY"))
+        self.assertEqual(self.repository.evidence_records["EV-READONLY"], before_record)
+        self.assertEqual(tuple(self.repository.audit_events), before_audit)
+
+    def test_read_only_integrity_check_detects_tampering_without_mutation(self):
+        record = self.service.register(
+            evidence_id="EV-READONLY-TAMPER", resource_type="business", resource_id="B-1",
+            filename="tamper.pdf", declared_media_type="application/pdf",
+            content=b"original bytes", uploaded_by="EMP-1",
+        )
+        stored, created_at = self.store._objects[("business:B-1", record.storage_key)]
+        self.store._objects[("business:B-1", record.storage_key)] = (b"tampered bytes", created_at)
+        before_record = self.repository.evidence_records["EV-READONLY-TAMPER"]
+        before_audit = tuple(self.repository.audit_events)
+        self.assertFalse(self.service.check_integrity("EV-READONLY-TAMPER"))
+        self.assertEqual(self.repository.evidence_records["EV-READONLY-TAMPER"], before_record)
+        self.assertEqual(tuple(self.repository.audit_events), before_audit)
+
+
 if __name__ == "__main__":
     unittest.main()

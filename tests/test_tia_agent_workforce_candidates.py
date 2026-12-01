@@ -196,7 +196,7 @@ class WorkforceCandidateResolverTests(unittest.TestCase):
             allowed_alternate_worker_ids=(),
             allowed_role_ids=("tia.agent.verification",),
         )
-        with self.assertRaisesRegex(RuntimeError, "outside the immutable"):
+        with self.assertRaisesRegex(RuntimeError, "differs from the immutable"):
             self.resolver.resolve(self.task, policy=wrong_policy)
 
 
@@ -291,6 +291,7 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
             employee_id="EMP-PRIMARY", task_id="OTHER-TASK",
             scope=SCOPE, updated_at=NOW.isoformat(),
         )
+        self.connection.commit()
         leases = self.store.claim(now=NOW, worker_id="EMP-PRIMARY")
         self.assertEqual(leases, ())
         self.assertEqual(self.store.get(self.task.task_id).state, StoredTaskState.PENDING)
@@ -329,11 +330,10 @@ class AtomicPrimaryCapacityClaimTests(unittest.TestCase):
     def test_governed_claim_fails_closed_without_resolver_when_required(self):
         other = sqlite3.connect(":memory:")
         try:
-            strict_store = SQLiteAgentTaskStore(
-                other, require_governed_candidate_resolution=True,
-            )
             with self.assertRaisesRegex(ValueError, "requires an authoritative workforce resolver"):
-                strict_store.claim(now=NOW, worker_id="EMP-PRIMARY")
+                SQLiteAgentTaskStore(
+                    other, require_governed_candidate_resolution=True,
+                )
         finally:
             other.close()
 

@@ -2579,3 +2579,11 @@
 - `ee433fa7360f` test(foundation): cover identity binding schema adoption
 
 <!-- activity-event:push:ee433fa7360f9bce8fab1bcfa8374e97a1d20377 -->
+
+## 2026-12-01T22:54:29.853Z — Push to refs/heads/feat/foundation-identity-binding-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `978e19f67be9` test(foundation): simplify identity binding migration fixture
+
+<!-- activity-event:push:978e19f67be90b847c1c3f3522cbee37548d6b26 -->

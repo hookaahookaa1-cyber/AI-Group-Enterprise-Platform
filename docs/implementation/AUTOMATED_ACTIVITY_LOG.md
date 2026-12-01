@@ -1478,3 +1478,11 @@
 - `be00bad6031e` fix(finance): strengthen tax evidence preflight assertions
 
 <!-- activity-event:push:be00bad6031ed33dbeebac52ddd83164864e1573 -->
+
+## 2026-12-01T21:40:00.181Z — Push to refs/heads/feat/sqlite-tax-evidence-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fcf2497c00f6` test(finance): cover tax evidence schema migration
+
+<!-- activity-event:push:fcf2497c00f6eb83822a7c2d2443ac79d794717c -->

@@ -1819,3 +1819,11 @@
 - `3fa39e317a57` docs(phase): record Finance Control Records migration
 
 <!-- activity-event:push:3fa39e317a573e723b55ef1b9c90a0e9a4a3690f -->
+
+## 2026-12-01T21:50:38.525Z — Push to refs/heads/feat/sqlite-invoice-settlement-schema-migration: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: ae3593644cf7a9c7c8cfc536a02ce2e40e4d7832
+
+<!-- activity-event:push:ae3593644cf7a9c7c8cfc536a02ce2e40e4d7832 -->

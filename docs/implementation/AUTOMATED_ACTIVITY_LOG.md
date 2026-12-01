@@ -2976,3 +2976,11 @@
 - `6a32309ebf23` fix(foundation): verify empty session defaults portably
 
 <!-- activity-event:push:6a32309ebf23c8d102bc09d87b401c63d621d46e -->
+
+## 2026-12-01T23:05:09.055Z — Push to refs/heads/feat/foundation-identity-session-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `41f759942dc7` ci(foundation): run identity session migration and recovery tests
+
+<!-- activity-event:push:41f759942dc726f8d095b566aacd3c22331020b9 -->

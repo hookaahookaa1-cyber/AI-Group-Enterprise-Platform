@@ -9,6 +9,17 @@ class EventOutboxTests(unittest.TestCase):
     def tearDown(self): self.db.close()
     def test_business_scoped_idempotent_publish(self):
         self.assertTrue(self.outbox.publish(self.event,idempotency_key='request:REQ-1')); self.assertFalse(self.outbox.publish(self.event,idempotency_key='request:REQ-1')); other=EventEnvelope('x','BUS-002',{},'c',occurred_at=self.now); self.assertTrue(self.outbox.publish(other,idempotency_key='request:REQ-1'))
+    def test_same_logical_event_with_regenerated_event_id_is_an_idempotent_replay(self):
+        self.assertTrue(self.outbox.publish(self.event,idempotency_key='event-replay'))
+        regenerated=EventEnvelope(
+            'trade.request.created','BUS-001',{'request_id':'REQ-1'},'corr-1',
+            event_id='regenerated-event-id',occurred_at=self.now,
+        )
+        self.assertFalse(self.outbox.publish(regenerated,idempotency_key='event-replay'))
+        self.assertEqual(self.outbox.get(self.event.event_id).status,EventStatus.PENDING)
+        self.assertIsNone(self.outbox.get('regenerated-event-id'))
+        self.assertEqual(self.db.execute('SELECT COUNT(*) FROM platform_event_outbox').fetchone()[0],1)
+
     def test_same_business_key_with_changed_envelope_fails_closed(self):
         self.assertTrue(self.outbox.publish(self.event,idempotency_key='event-1'))
         changed=EventEnvelope('trade.request.created','BUS-001',{'request_id':'REQ-CHANGED'},'corr-1',event_id='event-2',occurred_at=self.now)

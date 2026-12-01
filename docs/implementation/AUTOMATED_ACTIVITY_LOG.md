@@ -576,3 +576,11 @@
 - `2f2d1284820e` test(tasks): assert output rollback leaves no record
 
 <!-- activity-event:push:2f2d1284820e0225a502dc20f6c370ebc50e7b2e -->
+
+## 2026-12-01T21:13:40.276Z — Push to refs/heads/feat/sqlite-task-output-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `53f9db55c845` ci(tasks): include task output migration regression tests
+
+<!-- activity-event:push:53f9db55c845f211c68a9f467d956a539133b70b -->

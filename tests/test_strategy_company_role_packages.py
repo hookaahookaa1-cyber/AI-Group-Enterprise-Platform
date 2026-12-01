@@ -34,9 +34,9 @@ def operating_plan():
 def packages():
     return (
         RolePackageSpec("Business Lead", "Operations", "Coordinate business delivery",
-                        ("business.read",), ("business_operations",), required_competency_levels=(("business_operations", "intermediate"),)),
+                        ("business.read",), ("business_operations",), required_competency_levels=(("business_operations", "intermediate"),), estimated_effort_hours=20.0, required_concurrent_task_slots=1),
         RolePackageSpec("Operations Specialist", "Operations", "Execute approved service workflows",
-                        ("workflow.execute",), ("service_delivery",), ("task_manager@1.0",), required_competency_levels=(("service_delivery", "basic"),)),
+                        ("workflow.execute",), ("service_delivery",), ("task_manager@1.0",), required_competency_levels=(("service_delivery", "basic"),), estimated_effort_hours=30.0, required_concurrent_task_slots=2),
     )
 
 
@@ -50,6 +50,8 @@ class CompanyRolePackageTests(unittest.TestCase):
         self.assertEqual(record.scope, Scope("G-1", "CO-1", "BUS-1"))
         self.assertEqual(record.operating_plan_id, "COP-1")
         self.assertEqual(record.packages[0].required_competency_levels, (("business_operations", "intermediate"),))
+        self.assertEqual(record.packages[0].estimated_effort_hours, 20.0)
+        self.assertEqual(record.packages[0].required_concurrent_task_slots, 1)
         self.assertFalse(record.assignments_created)
         self.assertFalse(record.identities_created)
         self.assertFalse(record.permissions_granted)
@@ -98,6 +100,20 @@ class CompanyRolePackageTests(unittest.TestCase):
             RolePackageSpec(
                 "Role", "Operations", "Purpose", ("permission",), ("competency",),
                 required_competency_levels=(("competency", "not_assessed"),),
+            )
+
+    def test_rejects_invalid_capacity_demand(self):
+        with self.assertRaisesRegex(ValueError, "finite positive"):
+            RolePackageSpec(
+                "Role", "Operations", "Purpose", ("permission",), ("competency",),
+                required_competency_levels=(("competency", "basic"),),
+                estimated_effort_hours=0,
+            )
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            RolePackageSpec(
+                "Role", "Operations", "Purpose", ("permission",), ("competency",),
+                required_competency_levels=(("competency", "basic"),),
+                required_concurrent_task_slots=0,
             )
 
     def test_repository_round_trip_and_unique_plan(self):

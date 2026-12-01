@@ -4,6 +4,7 @@ import unittest
 from dataclasses import replace
 
 from group_foundation.application import FoundationApplication
+from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_operating_systems.strategy.company_blueprint import (
@@ -172,7 +173,7 @@ class CompanyFactoryOwnerDecisionTests(unittest.TestCase):
         self.assertEqual(decision.readiness_assessment_set_id, "CRA-READY")
         submitted = self.service.submit(decision.decision_id, actor_id="EMP-REQUESTER")
         self.assertEqual(submitted.status.value, "submitted")
-        with self.assertRaises(Exception):
+        with self.assertRaises(AccessDeniedError):
             self.service.decide(decision.decision_id, approver_id="OWNER", approved=True)
         reviewed = self.service.review(
             decision.decision_id, reviewer_id="EMP-REVIEWER",
@@ -214,6 +215,14 @@ class CompanyFactoryOwnerDecisionTests(unittest.TestCase):
         with self.assertRaises(CompanyFactoryOwnerDecisionError):
             self.service.submit(decision.decision_id, actor_id="EMP-REQUESTER")
 
+    def test_requester_and_preparer_must_be_distinct(self):
+        with self.assertRaises(CompanyFactoryOwnerDecisionError):
+            self.service.create_request(
+                decision_id="CFOD-SOD", approval_request_id="APR-CFOD-SOD",
+                preflight_id="CFP-1", requester_id="EMP-REQUESTER",
+                preparer_id="EMP-REQUESTER",
+            )
+
     def test_non_owner_cannot_make_final_decision(self):
         decision = self.service.create_request(
             decision_id="CFOD-NON-OWNER", approval_request_id="APR-CFOD-NON-OWNER",
@@ -225,7 +234,7 @@ class CompanyFactoryOwnerDecisionTests(unittest.TestCase):
             decision.decision_id, reviewer_id="EMP-REVIEWER", approved=True,
             reason="Independent review",
         )
-        with self.assertRaises(Exception):
+        with self.assertRaises(AccessDeniedError):
             self.service.decide(
                 decision.decision_id, approver_id="EMP-REVIEWER", approved=True,
                 reason="Not Owner",

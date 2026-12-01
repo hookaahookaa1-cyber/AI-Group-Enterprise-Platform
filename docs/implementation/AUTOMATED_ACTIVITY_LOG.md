@@ -1927,3 +1927,14 @@
 - `a133594017dc` test(finance): commit setup before rollback transaction assertion
 
 <!-- activity-event:push:a133594017dcb324850eacdc76c97bc0febbd3c5 -->
+
+## 2026-12-01T21:54:44.964Z — PR #630 synchronize: feat(finance): migrate invoice and settlement repositories together
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a133594017dcb324850eacdc76c97bc0febbd3c5
+- Base: main
+- Merged: false
+- Merge commit: 1c10b70f09dff67109ec2380d84209fe68e6d59e
+
+<!-- activity-event:pull_request:synchronize:5595232649:a133594017dcb324850eacdc76c97bc0febbd3c5 -->

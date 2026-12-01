@@ -25,6 +25,9 @@ class RolePackageSpec:
     proposed_permission_refs: tuple[str, ...]
     required_competencies: tuple[str, ...]
     proposed_tool_refs: tuple[str, ...] = ()
+    required_competency_levels: tuple[tuple[str, str], ...] = ()
+    estimated_effort_hours: float | None = None
+    required_concurrent_task_slots: int | None = None
 
     def __post_init__(self) -> None:
         for field in ("role_title", "function", "purpose"):
@@ -42,6 +45,39 @@ class RolePackageSpec:
             raise ValueError("Every role package must state its proposed permission boundary")
         if not self.required_competencies:
             raise ValueError("Every role package must state required competencies")
+        if not isinstance(self.required_competency_levels, tuple):
+            raise ValueError("required_competency_levels must be a tuple of (competency_id, level) pairs")
+        normalized_levels = []
+        for item in self.required_competency_levels:
+            if not isinstance(item, tuple) or len(item) != 2:
+                raise ValueError("Each required competency threshold must be a (competency_id, level) pair")
+            competency_id, raw_level = item
+            if not isinstance(competency_id, str) or not competency_id.strip():
+                raise ValueError("Competency threshold IDs must be non-empty strings")
+            level = ProficiencyLevel(raw_level)
+            if level == ProficiencyLevel.NOT_ASSESSED:
+                raise ValueError("Level 0 cannot be a minimum role competency threshold")
+            normalized_levels.append((competency_id.strip(), level.value))
+        if len({item[0] for item in normalized_levels}) != len(normalized_levels):
+            raise ValueError("Required competency thresholds must not contain duplicate IDs")
+        if {item[0] for item in normalized_levels} != set(self.required_competencies):
+            raise ValueError("Every required role competency must have exactly one explicit proficiency threshold")
+        object.__setattr__(self, "required_competency_levels", tuple(normalized_levels))
+        if self.estimated_effort_hours is not None:
+            if (
+                isinstance(self.estimated_effort_hours, bool)
+                or not isinstance(self.estimated_effort_hours, (int, float))
+                or not math.isfinite(self.estimated_effort_hours)
+                or self.estimated_effort_hours <= 0
+            ):
+                raise ValueError("estimated_effort_hours must be a finite positive number")
+        if self.required_concurrent_task_slots is not None:
+            if (
+                isinstance(self.required_concurrent_task_slots, bool)
+                or not isinstance(self.required_concurrent_task_slots, int)
+                or self.required_concurrent_task_slots < 1
+            ):
+                raise ValueError("required_concurrent_task_slots must be a positive integer")
         for ref in self.proposed_tool_refs:
             if "@" not in ref:
                 raise ValueError("Tool references must identify exact tool_id@version values")
@@ -172,6 +208,7 @@ class SQLiteCompanyRolePackageRepository:
             "proposed_permission_refs": tuple(p["proposed_permission_refs"]),
             "required_competencies": tuple(p["required_competencies"]),
             "proposed_tool_refs": tuple(p["proposed_tool_refs"]),
+            "required_competency_levels": tuple((item[0], item[1]) for item in p["required_competency_levels"]),
         }) for p in data["packages"])
         return CompanyRolePackageSet(**data)
 

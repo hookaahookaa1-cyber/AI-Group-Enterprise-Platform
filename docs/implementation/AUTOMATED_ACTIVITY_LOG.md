@@ -1280,3 +1280,11 @@
 - Merge commit: cf36ca24d0a54152649954547c65e3ec3e632951
 
 <!-- activity-event:pull_request:closed:5594880676:50d150497960d684219d436e950fd0ed64d516dd -->
+
+## 2026-12-01T21:31:16.035Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a8481732590` docs(tia): record Knowledge metadata migration
+
+<!-- activity-event:push:8a8481732590ef5bde0fbf963d262a640a1ce12c -->

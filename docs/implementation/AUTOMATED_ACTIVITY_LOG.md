@@ -846,3 +846,16 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46747533382:1:success -->
+
+## 2026-12-01T21:20:14.908Z — Push to refs/heads/main: 6 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d880c0a6a1a` feat(tasks): adopt versioned task handoff schema
+- `9ca4300219ab` test(tasks): cover handoff schema migration
+- `6c76be7214d9` test(tasks): assert handoff rollback leaves no record
+- `ee485e6e0fc4` ci(tasks): include handoff migration regression tests
+- `7621803f10db` test(tasks): compose handoff repository before unit of work
+- `2f69591ed895` feat(tasks): migrate task handoff repository schema
+
+<!-- activity-event:push:2f69591ed895aeb0b64f29283208c8e7b577eba4 -->

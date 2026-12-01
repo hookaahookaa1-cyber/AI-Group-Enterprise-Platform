@@ -52,6 +52,11 @@ _KNOWLEDGE_SCHEMA_MIGRATIONS = (
                 WHEN json_valid(record_json)=0 THEN 1
                 WHEN json_type(record_json)!='object' THEN 1
                 WHEN json_type(record_json, '$.scope')!='object' THEN 1
+                WHEN json_type(record_json, '$.title')!='text' OR length(trim(json_extract(record_json, '$.title')))=0 THEN 1
+                WHEN json_type(record_json, '$.owner_id')!='text' OR length(trim(json_extract(record_json, '$.owner_id')))=0 THEN 1
+                WHEN status NOT IN ('draft', 'reviewed', 'published', 'superseded', 'archived') THEN 1
+                WHEN json_type(record_json, '$.classification') IS NOT NULL
+                     AND json_extract(record_json, '$.classification') NOT IN ('public', 'internal', 'confidential', 'restricted') THEN 1
                 WHEN json_type(record_json, '$.source_refs') IS NOT NULL AND json_type(record_json, '$.source_refs')!='array' THEN 1
                 WHEN json_type(record_json, '$.evidence_refs') IS NOT NULL AND json_type(record_json, '$.evidence_refs')!='array' THEN 1
                 WHEN json_type(record_json, '$.tags') IS NOT NULL AND json_type(record_json, '$.tags')!='array' THEN 1

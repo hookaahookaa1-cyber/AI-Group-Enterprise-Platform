@@ -457,3 +457,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46745544192:1:success -->
+
+## 2026-12-01T21:09:28.192Z — Push to refs/heads/feat/sqlite-conditional-schema-migrations: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f58772ddb609` test(tasks): separate legacy setup from repository transaction
+
+<!-- activity-event:push:f58772ddb609225347b39d7d91388f4fcad66abd -->

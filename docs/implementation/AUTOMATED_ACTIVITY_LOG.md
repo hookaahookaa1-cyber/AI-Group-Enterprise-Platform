@@ -1851,3 +1851,11 @@
 - `4e46c2b8e97a` fix(finance): verify settlements reference posted invoices
 
 <!-- activity-event:push:4e46c2b8e97afdd464d0e4bbc72b494c7931248a -->
+
+## 2026-12-01T21:52:16.135Z — Push to refs/heads/feat/sqlite-invoice-settlement-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `51cfeb3da102` test(finance): cover invoice settlement schema migration
+
+<!-- activity-event:push:51cfeb3da102082563bbffdb79d3e7fac915cef6 -->

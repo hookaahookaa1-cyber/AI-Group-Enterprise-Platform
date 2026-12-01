@@ -1954,5 +1954,5 @@ The canonical cross-conversation checkpoint is [TIA_WORK_RESUME_STATE_2026-12-01
 
 - Verified current main at `e36d691410af363fb832a0d9bdd10ee8c902032b` (PR #575).
 - PR #573/#574 already implement Business-scoped LOCAL/FREE invocation quota and enforce it in `RoutedLLMRoleExecutor`; #417 remains open for token-meter contract, Foundation audit/outbox integration, production persistence/identity and adversarial acceptance.
-- PR #576 adds tests for pre-entry model-ledger failure releasing the exact reservation without adapter entry, and post-adapter usage-event persistence failure retaining quota and blocking replay. CI is pending; no pass is claimed yet.
+- PR #576 adds tests for pre-entry model-ledger failure releasing the exact reservation without adapter entry, and post-adapter usage-event persistence failure retaining quota and blocking replay. No GitHub Actions workflow run or commit status was returned at this checkpoint; validation is unverified and no pass is claimed.
 - Token quotas remain deferred until a trusted deterministic tokenizer/meter exists. No approximate character-to-token conversion is permitted. PAID targets and production activation remain disabled.

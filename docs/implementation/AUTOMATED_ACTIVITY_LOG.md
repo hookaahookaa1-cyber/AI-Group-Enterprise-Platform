@@ -2232,3 +2232,11 @@
 - `5aa4f0a2dee3` test(finance): include ledger migration in enterprise acceptance
 
 <!-- activity-event:push:5aa4f0a2dee3133a5d22625f5b9f45ce232bafdc -->
+
+## 2026-12-01T22:35:00.761Z — Push to refs/heads/feat/finance-double-entry-ledger-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7ddc66fbe1d8` test(finance): correct ledger migration reopen coverage
+
+<!-- activity-event:push:7ddc66fbe1d88536a4522e6fc9a6d9b5473536fb -->

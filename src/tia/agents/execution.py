@@ -22,6 +22,10 @@ class AgentWorkerIdentityDenied(AgentExecutionDenied):
     """Raised when the claimed worker cannot prove the task-bound identity."""
 
 
+class AgentExecutionDeferred(AgentExecutionDenied):
+    """Raised only when a known pre-effect dependency is not ready for safe execution."""
+
+
 class AgentExecutionTimeout(TimeoutError):
     """Raised when a task deadline expires before a result is returned."""
 

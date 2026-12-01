@@ -1320,3 +1320,11 @@
 - `3f2052ed1add` feat(learning): adopt versioned learning records schema
 
 <!-- activity-event:push:3f2052ed1add6a2f2321a5d417537f7a4643891c -->
+
+## 2026-12-01T21:32:31.950Z — Push to refs/heads/feat/sqlite-learning-records-schema-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `463830f05798` fix(learning): validate typed record payloads and learner identity
+
+<!-- activity-event:push:463830f05798c6d588d4507cb4f784ca621fdab1 -->

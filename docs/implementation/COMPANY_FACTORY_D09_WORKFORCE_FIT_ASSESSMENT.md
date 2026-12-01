@@ -27,7 +27,7 @@ The current Company Workforce Provisioning Preparation role contract includes co
 - Proposed tool references remain proposals and are not treated as approved agent tool requirements.
 - Human active conflicts are conservatively surfaced as a blocker.
 - The SQLite workload adapter is a reference implementation over the current SQLite repositories, not a production distributed workload service. Agent reservations are counted conservatively at Group scope because the current reservation schema stores Group scope only.
-- The caller must implement Foundation identity, role-assignment, separation-of-duties and freshness adapters. This module defines the fail-closed contract, not a production identity-directory integration.
+- The reference implementation now composes Foundation identity/assignment verification, Foundation-owned SoD evaluation, live read-only evidence integrity verification, and source/profile freshness adapters through the transactional D09 service. These remain SQLite/reference adapters rather than production identity-directory or distributed evidence services.
 
 The SQLite store is a reference adapter, not production-grade tamper-proof audit storage. This increment does not establish Company Factory staffing readiness or TIA production readiness.
 
@@ -38,7 +38,7 @@ The reference adapter in `group_operating_systems.workforce.foundation_candidate
 
 The adapter requires a persisted employee-scoped `evidence://` identity/assignment evidence record whose Foundation status is `INTEGRITY_VERIFIED`. It also requires a `SeparationOfDutiesVerifier`. Foundation now provides `FoundationSeparationOfDutiesEvaluator`, which evaluates exact active role assignments against an explicit Group-scoped incompatible-role policy. The policy must carry Owner/approver identity, timezone-aware approval timestamp, and a Group-scoped `INTEGRITY_VERIFIED` approval evidence record. The employee must also have exactly one employee-scoped `INTEGRITY_VERIFIED` SoD assessment evidence record using the dedicated `application/vnd.ai-group.sod-assessment+json` media type. Both references are carried into the immutable D09 assessment evidence list. Missing verifier/evidence fails closed; a negative SoD result is retained as a conflict and is not overridden. The adapter is read-only and does not create identities, assignments, evidence, permissions, or reservations.
 
-The evaluator is deterministic and read-only. It detects only exact role-ID pairs explicitly listed in the supplied approved policy; it does not infer synonyms or role conflicts. Active Group-wide assignments overlap narrower Company/Business scope; conflicting active assignments return `separation_of_duties_clear=false` and are not waived. Cancelled/blocked assignments and assignments in non-overlapping Company/Business scopes do not conflict. Missing or ambiguous policy/employee evidence fails closed. Evidence integrity proves stored-byte integrity, not the truth of the evidence's assertions. The current policy is an explicit immutable input contract backed by Foundation evidence; a governed policy registry and Owner approval lifecycle remain future work.
+The evaluator is deterministic and read-only. It detects only exact role-ID pairs explicitly listed in the latest persisted Owner-approved policy version; it does not infer synonyms or role conflicts. Active Group-wide assignments overlap narrower Company/Business scope; conflicting active assignments return `separation_of_duties_clear=false` and are not waived. Cancelled/blocked assignments and assignments in non-overlapping Company/Business scopes do not conflict. Missing or ambiguous policy/employee evidence fails closed. Live read-only integrity verification re-reads stored bytes and compares registered size/SHA-256 without mutating evidence metadata or audit history; this proves byte integrity, not the truth of the evidence assertions. A user-facing policy authoring workflow and explicit retirement/withdrawal approval lifecycle remain open.
 
 
 ## Reuse of the existing matching engines
@@ -78,7 +78,7 @@ The implementation lives in `group_foundation.workforce_separation_of_duties`, k
 
 An employee-specific SoD assessment evidence record is separately required and resolved by the dedicated media type. The resulting evidence reference is carried into the immutable D09 fit snapshot by the existing adapter. The evaluator itself does not create evidence, mutate assignments, reserve capacity, grant permissions or write audit records. A conflict is returned as a negative SoD result for D09 to report; no override is provided.
 
-Limitations: the incompatible-role policy is currently supplied as an immutable approved configuration object rather than loaded from a governed, versioned Foundation policy registry. The evaluator verifies persisted evidence metadata and integrity status but does not fetch/decrypt evidence bytes or semantically validate the evidence content. Those remain explicit governance and production-hardening requirements.
+Limitations: policy authoring/revision and retirement/withdrawal approval workflows are not yet user-facing. The SQLite registry and evidence store are reference implementations, not production-grade tamper-evident storage. Live byte-integrity checks do not semantically validate the truth of evidence content; independent human review remains required.
 
 
 ## Exact Foundation Owner approval binding for SoD policies
@@ -115,7 +115,7 @@ Acceptance coverage now includes read-only integrity success/tampering with no m
 
 A new integration test composes the real `SQLiteRegistryRepository`, `FoundationApplication`, scoped evidence registry/content store, Owner-reserved permission and authority rule, existing Foundation approval workflow, versioned SoD policy repository, live read-only evidence verifier, canonical SoD evaluator and D09 candidate-verification adapter. It creates an exact Group-scoped policy approval request, submits it through independent review and Owner final approval, registers and verifies the exact policy payload digest, persists/approves the policy version, and then evaluates a candidate with an active incompatible role assignment.
 
-The integration assertion verifies the candidate's exact identity and assignment, negative SoD result, separate employee SoD evidence reference and exact policy version reference. It also snapshots assignments, evidence metadata and audit events before evaluation and confirms that the candidate assessment itself performs no mutations. This is a real SQLite Foundation integration test; it does not yet exercise the complete Company Factory preparation/readiness/profile chain end to end.
+The integration assertions cover the complete Company Factory preparation/readiness/Owner-decision/profile chain for both a human candidate and a separate AI-agent candidate. They verify exact Foundation identity and Company/Business assignment, live SoD policy/evidence, source and profile freshness, taxonomy version, current workload, immutable assessment persistence and no assessment-time activation side effects.
 
 
 ## Full AI-agent Company Factory to D09 integration

@@ -7743,3 +7743,14 @@
 - `ad1ec014e462` docs: point continuation to dependency execution map
 
 <!-- activity-event:push:ad1ec014e46200fcd5b4f4015eb9fa4fba540c7c -->
+
+## 2026-12-02T05:01:18.486Z — PR #676 opened: docs(implementation): add dependency and capability ownership map
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ad1ec014e46200fcd5b4f4015eb9fa4fba540c7c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5600178400:ad1ec014e46200fcd5b4f4015eb9fa4fba540c7c -->

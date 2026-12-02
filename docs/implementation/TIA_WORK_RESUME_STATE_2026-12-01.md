@@ -1224,3 +1224,22 @@ Last updated: 2026-12-02 after PR #654 merge.
 4. Reconcile startup order and CI coverage, then prepare a narrowly scoped implementation PR. Preserve the replay guard's independent consume boundary and evidence compensation semantics.
 
 No source/schema/runtime behavior changed in this checkpoint. SQLite remains reference-only; no production DB, external witness, KMS/HSM, paid provider or launch activation is selected. Last updated 2026-12-02.
+
+
+## Cross-store persistence reconciliation — 2026-12-02
+
+Added [Foundation and TIA Cross-Store Persistence Register](FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md). It distinguishes the 24-table checksummed Foundation registry from separately owned stores and documents why their transactions must not be collapsed:
+
+- `SQLiteIdentityBindingStore` and `SQLiteIdentitySessionStore` use checksummed migrations; `SQLiteWorkloadCredentialReplayStore` remains deliberately unversioned because schema setup joins a caller transaction while `consume` owns an independent idle-connection commit.
+- Group Tool Audit has its own events/outbox, hash-chain backfill, witness and anchor protocol; it is not Foundation `audit_events`.
+- `SQLiteProviderUsageGuard`, `SQLiteModelUsageGuard`, `SQLiteModelInvocationLedger`, and `SQLiteAgentTaskStore` each own different table sets and commit boundaries. Their outbox relays transport events; they are not additional Foundation stores.
+- Evidence content bytes remain outside SQLite behind the content-store adapter; Foundation evidence migration is metadata-only.
+- No new schema or transaction changes were made to these external stores.
+
+Added a dedicated test for expired `workload_credential_replays` cleanup before consuming a new credential. This closes the previously recorded test-coverage gap without changing the store's cleanup or commit semantics.
+
+### Next execution step
+
+Run the TIA Agent tests and Final Enterprise Batch on the exact PR head. Then reconcile the register against the current architecture/implementation master records and ensure the continuation protocol points to this register. Issue #521 remains open for shared persistence and operational acceptance; Phase 6 remains In Progress.
+
+Last updated: 2026-12-02.

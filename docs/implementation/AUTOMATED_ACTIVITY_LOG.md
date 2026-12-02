@@ -12499,3 +12499,11 @@
 - Merge commit: c576d286147b57a853204be6b22f70dbb1802f66
 
 <!-- activity-event:pull_request:edited:5609489458:26007cf4a136cef75fb8204220126646e5848f1b -->
+
+## 2026-12-02T15:28:04.030Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b46af38d74c6` fix(platform): protect model candidate catalog transaction ownership
+
+<!-- activity-event:push:b46af38d74c61cfe21ec7dc3f27b1eadaf5e759f -->

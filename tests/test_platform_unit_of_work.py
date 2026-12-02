@@ -55,6 +55,20 @@ class SharedUnitOfWorkContractTests(unittest.TestCase):
             self.db.execute("SELECT COUNT(*) FROM records").fetchone()[0], 0,
         )
 
+    def test_transaction_rolls_back_on_base_exception(self):
+        class Cancelled(BaseException):
+            pass
+
+        with self.assertRaises(Cancelled):
+            with self.factory.transaction() as uow:
+                uow.repository("records").add("cancelled")
+                raise Cancelled()
+
+        self.assertFalse(self.db.in_transaction)
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM records").fetchone()[0], 0,
+        )
+
     def test_unit_of_work_exposes_only_registered_repositories(self):
         with self.factory.transaction() as uow:
             self.assertIs(uow.repository("records"), self.repository)

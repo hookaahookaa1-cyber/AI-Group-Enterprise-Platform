@@ -346,3 +346,12 @@ Next under #521: design the separate role mapping, legacy Business grant and sco
 ## Next Foundation checkpoint — authorization grant migration design
 
 The second-pass inventory for `role_permission_grants`, legacy Business-scoped `permission_grants`, and `scoped_permission_grants` is recorded in Issue [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7332609813). The candidate `group_foundation.authorization_grants` v1 remains design-only. Existing FK boundaries, separate role/subject authorization gates, `bool(active)` semantics, Owner/scope checks and differing audit transaction boundaries must remain unchanged. No grant migration or authorization policy change has been implemented.
+
+
+## Latest Foundation authorization grant checkpoint — PR #648
+
+PR [#648](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/648) merged checksummed `group_foundation.authorization_grants` v1 at `9ef1eed9994aa1bddb5daef55e2a3532b1d35f32`. It covers role permission mappings, legacy Business-scoped subject grants and Group/Company/Business scoped grants. Exact legacy schema and FK preflight is fail-closed; mixed partial adoption is atomic and does not rewrite rows. Existing nullable IDs/scope fields, non-zero INTEGER active values, service authorization rules and transaction/audit boundaries are preserved.
+
+On exact reviewed head `e16bcb422f303d57110005b21671e816697a20da`: Foundation migration/persistence 189 tests passed; permission catalogue focused 13 passed; authorization grants focused 13 passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46794002070](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46794002070)).
+
+Next under #521: inventory remaining Foundation registry tables and select the next isolated migration component. SQLite remains reference-only; Phase 6 remains In Progress.

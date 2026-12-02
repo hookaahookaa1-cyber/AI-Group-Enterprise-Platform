@@ -5051,3 +5051,11 @@
 - `a71c8da04cc0` test(foundation): cover evidence record migration
 
 <!-- activity-event:push:a71c8da04cc0c1a9e5e7887fba654e6f8343e6b3 -->
+
+## 2026-12-02T02:37:43.487Z — Push to refs/heads/feat/foundation-evidence-records-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ab0173807107` ci(foundation): include evidence record migration tests
+
+<!-- activity-event:push:ab0173807107b9f26a240e3dc4dfcb8e9924ebf7 -->

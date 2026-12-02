@@ -178,12 +178,11 @@ class ProviderUsageOverrunSchemaMigrationTests(unittest.TestCase):
                 prepare_provider_usage_overrun_schema(self.db)
 
     def test_payload_json_must_be_valid_canonical_and_model_valid(self):
+        valid_artifact = self._artifact()
+        valid_payload = json.loads(_canonical_provider_usage_payload(valid_artifact))
         cases = (
             ("malformed", "{not-json"),
-            ("noncanonical", json.dumps({
-                "artifact_id": "ART-1",
-                "approval_request_id": "APR-1",
-            }, indent=2)),
+            ("noncanonical", json.dumps(valid_payload, sort_keys=True, indent=2)),
         )
         for name, payload in cases:
             with self.subTest(name=name):

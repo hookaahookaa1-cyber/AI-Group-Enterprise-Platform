@@ -10066,3 +10066,14 @@
 - `014a125662db` test TIA usage overrun cancellation rollback
 
 <!-- activity-event:push:014a125662dbd0655eb65093f3de73ddec6faf41 -->
+
+## 2026-12-02T06:59:53.362Z — PR #709 opened: fix: roll back TIA usage overrun transactions on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 014a125662dbd0655eb65093f3de73ddec6faf41
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5601519228:014a125662dbd0655eb65093f3de73ddec6faf41 -->

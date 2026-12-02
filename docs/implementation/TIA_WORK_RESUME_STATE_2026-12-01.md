@@ -1087,3 +1087,20 @@ Last updated: 2026-12-02 after authorization-grant second-pass inventory.
 Re-list every remaining table in `SQLiteRegistryRepository._create_schema` against completed migration components. Select the next isolated component only after exact DDL/FK/index/trigger, consumers, read-model hydration, seed behavior and audit/Unit-of-Work boundaries are mapped. Do not assume the remaining tables are independent or combine them solely by naming.
 
 Last updated: 2026-12-02 after PR #648 merge.
+
+
+## Foundation approval authority rule migration — PR #649 merged (2026-12-02)
+
+- PR [#649](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/649) merged at `f8c35640f8b692f4ef284653f8a0265a9dcf1792`; exact reviewed head `dce8cae4851fa89dc3faca8480ad9134e8a7cf34`.
+- Added checksummed component `group_foundation.approval_authority_rules` v1.
+- Exact seven-column DDL, nullable TEXT PK metadata, only-PK index, zero FKs/triggers/defaults/CHECKs, TEXT/INTEGER storage classes and valid AuthorityRuleStatus values are preflighted.
+- Matching legacy rows are adopted without rewriting. NULL rule IDs allowed by SQLite and non-zero INTEGER `independent_review_required` values remain unchanged; current `bool(value)` hydration remains.
+- No approver-type, Owner-only authority, lifecycle, scope validation, independent-review or audit transaction behavior changed.
+- Exact reviewed-head acceptance: Foundation persistence/migration regression **201 passed**; permission catalogue focused **13 passed**; authorization grants focused **13 passed**; approval authority migration + consumer regressions **39 passed**; Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (run [46794480022](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46794480022)).
+- SQLite remains reference-only; no production/launch activation.
+
+### Next execution step — approval request persistence inventory
+
+Review `approval_requests` and `scoped_approval_requests` separately with their shared read-model identity rule, `approvals/scoped_approvals` references, evidence-ref validation, provider usage-overrun artifact coupling, status lifecycle, and request/approval/audit transaction composition. Do not combine the two request stores until their exact FK/scope contracts and partial legacy behavior are proven.
+
+Last updated: 2026-12-02 after PR #649 merge.

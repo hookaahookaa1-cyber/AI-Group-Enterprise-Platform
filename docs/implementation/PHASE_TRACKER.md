@@ -2597,3 +2597,17 @@ Design the authorization grant migration boundary across role_permission_grants,
 ### Next #521 item
 
 Re-inventory remaining Foundation registry tables against the completed migration components; select the next isolated component only after schema, consumers, read-model, seed and audit transaction boundaries are proven.
+
+
+## Foundation approval authority rule migration — PR #649 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.approval_authority_rules`.
+- Exact legacy schema/status/storage preflight; matching rows adopted without rewriting.
+- Preserves nullable TEXT primary-key behavior and non-zero INTEGER `independent_review_required` truthiness.
+- No Owner-only authority, approver-type, rule lifecycle, scope validation, independent-review or audit transaction policy changed.
+- Exact reviewed-head evidence: Foundation persistence/migration 201 passed; permission catalogue focused 13 passed; authorization grants focused 13 passed; authority rule migration + consumer tests 39 passed; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46794480022](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46794480022)).
+- Phase 6 remains In Progress; SQLite remains reference-only.
+
+### Next #521 item
+
+Inventory business and scoped approval request stores, their shared request-ID/read-model contract, approval/evidence/usage-overrun dependencies, and transactional/audit composition before choosing a migration boundary.

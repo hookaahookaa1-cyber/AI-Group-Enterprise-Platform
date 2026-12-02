@@ -492,3 +492,13 @@ This closes one named SQLite/reference constructor ownership window only. It doe
 - Explicitly prohibits manual audit edits, sequence/head rollback, new intent identities after unknown outcomes, bypassing replay protection, and fallback to in-memory test doubles.
 - Does not select production providers, define numeric RTO/RPO/retention/alert thresholds, or authorize live operations.
 - **Status remains draft:** no production alert/on-call integration, independent witness/recovery source, key custody, restore drill or operational acceptance is claimed. W1 1D remains partial until the procedures are exercised and accepted in the approved environment.
+
+
+## 27. TIA model-usage relay preflight read exception — GAP-06 (2026-12-02)
+
+- PR [#768](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/768) merged as `54f4f22775edecdfe946d567d0f0c56060fbadb6`; exact tested head `634a68005762034b6252e20a61114eba42f63254`.
+- The regression forces Foundation `list_audit_events` to raise during the initial deterministic-idempotency read. The relay propagates the exception, does not call `append_audit`, and leaves the source model-usage outbox row `PENDING`.
+- Exact-head TIA Agent Runtime [46966585946](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585946): **171 passed**.
+- Exact-head Final Enterprise Batch [46966585914](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585914): **974 passed, 0 failures, 0 errors, 0 skipped**.
+- This is a test-only reference-path assurance. It does not prove production append durability, independent witness, complete authenticated history, receipt authenticity, anti-rollback or production recovery.
+- Issue #521 and Phase 6 remain open; SQLite remains reference/development/test-only.

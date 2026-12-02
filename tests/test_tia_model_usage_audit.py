@@ -790,5 +790,72 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
             source_db.close()
 
 
+
+    def test_source_ack_commit_failure_rolls_back_and_retry_confirms_foundation_event(self):
+        class InterruptibleConnection(sqlite3.Connection):
+            commit_calls = 0
+            fail_before_commit_call = None
+
+            def commit(self):
+                self.commit_calls += 1
+                if self.commit_calls == self.fail_before_commit_call:
+                    raise RuntimeError("simulated source acknowledgement commit failure")
+                return super().commit()
+
+        source_db = sqlite3.connect(":memory:", factory=InterruptibleConnection)
+        try:
+            guard = SQLiteModelUsageGuard(source_db)
+            guard.add_policy(ModelUsagePolicy(
+                policy_id="POLICY-ACK-ROLLBACK", group_id="GROUP-A", company_id="COMPANY-A",
+                business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+                window_start=self.now - timedelta(minutes=1),
+                window_end=self.now + timedelta(hours=1), invocation_limit=3,
+            ))
+            guard.reserve(
+                policy_id="POLICY-ACK-ROLLBACK", group_id="GROUP-A", company_id="COMPANY-A",
+                business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+                target_tier="local", task_id="TASK-ACK-ROLLBACK", correlation_id="corr-ACK-ROLLBACK",
+                idempotency_key="attempt-ACK-ROLLBACK", reservation_id="reservation-ACK-ROLLBACK",
+                occurred_at=self.now, actor_role_id="researcher",
+                target_id="target-local", contract_version="contract-v1",
+            )
+            source_db.commit_calls = 0
+            # Actor identity persistence commits first; the source outbox
+            # acknowledgement's commit is then interrupted before durability.
+            source_db.fail_before_commit_call = 2
+
+            foundation = InMemoryRegistryRepository()
+            relay = SQLiteModelUsageAuditOutboxRelay(
+                source_db, foundation, ActorResolver(),
+            )
+            item = relay.pending()[0]
+
+            with self.assertRaisesRegex(RuntimeError, "source acknowledgement commit failure"):
+                relay.relay_one(item.outbox_id)
+
+            self.assertFalse(source_db.in_transaction)
+            self.assertEqual(len(foundation.audit_events), 1)
+            self.assertEqual(relay.pending()[0].outbox_id, item.outbox_id)
+            self.assertEqual(relay.snapshot().pending_count, 1)
+            self.assertEqual(relay.snapshot().delivered_count, 0)
+            state = source_db.execute(
+                "SELECT delivery_state,foundation_event_id FROM tia_model_usage_audit_outbox WHERE outbox_id=?",
+                (item.outbox_id,),
+            ).fetchone()
+            self.assertEqual(state["delivery_state"], "PENDING")
+            self.assertIsNone(state["foundation_event_id"])
+
+            # Retry must confirm the existing Foundation event, not append it
+            # again, before committing the source acknowledgement.
+            source_db.fail_before_commit_call = None
+            self.assertTrue(relay.relay_one(item.outbox_id))
+            self.assertEqual(len(foundation.audit_events), 1)
+            self.assertEqual(relay.pending(), ())
+            self.assertEqual(relay.snapshot().delivered_count, 1)
+            self.assertEqual(foundation.audit_events[0].event_id, item.outbox_id)
+        finally:
+            source_db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

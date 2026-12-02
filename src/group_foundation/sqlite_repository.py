@@ -63,6 +63,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         from .permission_catalog_schema_migrations import prepare_permission_catalog_schema
         from .authorization_grants_schema_migrations import prepare_authorization_grants_schema
         from .approval_authority_rule_schema_migrations import prepare_approval_authority_rule_schema
+        from .approval_workflow_record_schema_migrations import prepare_approval_workflow_record_schema
 
         prepare_organization_registry_schema(self._connection)
         prepare_workforce_catalog_schema(self._connection)
@@ -72,6 +73,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         prepare_permission_catalog_schema(self._connection)
         prepare_authorization_grants_schema(self._connection)
         prepare_approval_authority_rule_schema(self._connection)
+        prepare_approval_workflow_record_schema(self._connection)
         self._create_schema()
         self._load_records()
 

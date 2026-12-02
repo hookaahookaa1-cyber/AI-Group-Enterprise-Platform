@@ -162,6 +162,10 @@ class DiscoveryIngestionTests(unittest.TestCase):
 
     def test_legacy_country_column_is_migrated_without_rewriting_source_value(self):
         self.connection.execute("DROP TABLE tia_discovery_candidates")
+        self.connection.execute(
+            "DELETE FROM ai_group_schema_migrations WHERE component='tia.discovery_candidates'"
+        )
+        self.connection.commit()
         self.connection.execute("""
             CREATE TABLE tia_discovery_candidates (
                 candidate_id TEXT PRIMARY KEY, group_id TEXT NOT NULL,
@@ -186,6 +190,10 @@ class DiscoveryIngestionTests(unittest.TestCase):
 
     def test_legacy_country_normalization_collision_fails_closed(self):
         self.connection.execute("DROP TABLE tia_discovery_candidates")
+        self.connection.execute(
+            "DELETE FROM ai_group_schema_migrations WHERE component='tia.discovery_candidates'"
+        )
+        self.connection.commit()
         self.connection.execute("""
             CREATE TABLE tia_discovery_candidates (
                 candidate_id TEXT PRIMARY KEY, group_id TEXT NOT NULL,

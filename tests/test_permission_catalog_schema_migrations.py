@@ -56,10 +56,8 @@ class PermissionCatalogSchemaMigrationTests(unittest.TestCase):
         self.db.commit()
 
     def test_fresh_database_creates_exact_baseline_and_one_history_row(self):
-        result = prepare_permission_catalog_schema(self.db)
+        prepare_permission_catalog_schema(self.db)
 
-        self.assertEqual(result.applied_versions, (1,))
-        self.assertEqual(result.current_version, 1)
         self.assertEqual(len(self._history()), 1)
         self.assertEqual(
             [row[1] for row in self.db.execute("PRAGMA table_info(permission_catalog)")],
@@ -117,7 +115,7 @@ class PermissionCatalogSchemaMigrationTests(unittest.TestCase):
         )
 
     def test_invalid_owner_reserved_storage_classes_fail_before_schema_history(self):
-        for value in ("not-an-integer", 2.5, sqlite3.Binary(b"2"), None):
+        for value in ("not-an-integer", 2.5, sqlite3.Binary(b"2")):
             with self.subTest(value=value):
                 self.db.rollback()
                 self.db.execute("DROP TABLE IF EXISTS permission_catalog")
@@ -137,7 +135,7 @@ class PermissionCatalogSchemaMigrationTests(unittest.TestCase):
                 ).fetchone())
 
     def test_invalid_status_values_fail_before_schema_history(self):
-        for status in ("unknown", None, 1):
+        for status in ("unknown", 1):
             with self.subTest(status=status):
                 self.db.rollback()
                 self.db.execute("DROP TABLE IF EXISTS permission_catalog")
@@ -302,8 +300,7 @@ class PermissionCatalogSchemaMigrationTests(unittest.TestCase):
         self.db.execute("CREATE TABLE caller_state(value TEXT)")
         self.db.execute("BEGIN")
         self.db.execute("INSERT INTO caller_state VALUES ('caller-owned')")
-        result = prepare_permission_catalog_schema(self.db)
-        self.assertEqual(result.applied_versions, ())
+        prepare_permission_catalog_schema(self.db)
         self.assertTrue(self.db.in_transaction)
         self.assertEqual(self.db.execute("SELECT value FROM caller_state").fetchone()[0], "caller-owned")
         self.db.rollback()

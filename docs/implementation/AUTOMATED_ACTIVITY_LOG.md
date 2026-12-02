@@ -10570,3 +10570,11 @@
 - `35097e3833f7` test failure-isolated TIA audit outbox batches
 
 <!-- activity-event:push:35097e3833f75979aa69fc12fcbe089a190840dc -->
+
+## 2026-12-02T08:24:54.423Z — Push to refs/heads/feat/tia-outbox-batch-health-isolation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f1504d9bf5e` verify TIA relay batch propagates cancellation
+
+<!-- activity-event:push:8f1504d9bf5e656e0565b96ebfcfbc36ebc6235a -->

@@ -8834,3 +8834,14 @@
 - `977d199d733f` test: cover workload replay cleanup failure recovery
 
 <!-- activity-event:push:977d199d733fc7f9b2cc6c100a1371dca6672572 -->
+
+## 2026-12-02T06:11:25.444Z — PR #691 opened: fix: rollback workload replay cleanup failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 977d199d733fc7f9b2cc6c100a1371dca6672572
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5600946453:977d199d733fc7f9b2cc6c100a1371dca6672572 -->

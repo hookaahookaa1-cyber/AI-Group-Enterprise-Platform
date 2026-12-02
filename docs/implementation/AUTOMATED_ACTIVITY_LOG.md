@@ -6812,3 +6812,11 @@
 - `6ab15ebcdbad` docs(tasks): clarify SLA review transaction ownership
 
 <!-- activity-event:push:6ab15ebcdbad2c1e6ff9b213f553f1ed1839f0f4 -->
+
+## 2026-12-02T03:38:13.358Z — Push to refs/heads/fix/tia-repository-init-transaction-guards-fresh-main-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1976db9ed78d` test(strategy): preserve caller transaction on constructor rejection
+
+<!-- activity-event:push:1976db9ed78dcc8ccd5e00387c57fb8817abd89c -->

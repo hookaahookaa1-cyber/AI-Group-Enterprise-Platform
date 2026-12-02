@@ -183,11 +183,11 @@ The following constructors execute schema DDL and then call commit() on the supp
 
 | Store | Source | Startup/composition evidence | Transaction boundary note |
 |---|---|---|---|
-| SQLiteEventOutbox | src/ai_group_platform/events.py | Constructed by PlatformRuntime and D01 SLA scan composition | DDL plus additive lease-column migration and indexes, then constructor commit; runtime publish/transaction APIs have separate explicit transaction rules |
+| SQLiteEventOutbox | src/ai_group_platform/events.py | Constructed by PlatformRuntime and D01 SLA scan composition | PR #725 guards constructor initialization against caller-owned transactions; publish/claim/cancel/acknowledge/retry owned transaction paths have cancellation rollback, with caller-owned `commit=False` preserved |
 | SQLiteConsumerInbox | src/ai_group_platform/inbox.py | Constructed by PlatformRuntime and D01 SLA scan composition | PR #728 adds an early active-transaction constructor guard before DDL; `process_once` still rejects an active caller transaction and delegates handler writes to the same-connection UoW |
 | SQLiteRecurringScheduleStore | src/ai_group_platform/schedule_store.py | Default-created by SQLiteRecurringScheduler using the outbox connection | PR #729 adds an early active-transaction constructor guard before `row_factory`/DDL; scheduler tick coordinates schedule advancement and outbox publication through a shared transaction boundary |
-| SQLiteWorkerHeartbeatStore | src/ai_group_platform/worker.py | Constructed by PlatformRuntime | DDL then constructor commit; heartbeat recording owns its own immediate transaction |
-| SQLiteIncidentRegistry | src/ai_group_platform/incidents.py | Constructed by PlatformRuntime | DDL/index then constructor commit; incident lifecycle operations own their own transactions |
+| SQLiteWorkerHeartbeatStore | src/ai_group_platform/worker.py | Constructed by PlatformRuntime | PR #726 guards constructor initialization and cancellation rollback in its owned heartbeat record transaction |
+| SQLiteIncidentRegistry | src/ai_group_platform/incidents.py | Constructed by PlatformRuntime | PR #719 guards constructor initialization and cancellation rollback in its owned incident transactions |
 | SQLiteModelConfigurationStore | src/ai_group_platform/model_registry.py | Constructed by PlatformRuntime | DDL then constructor commit |
 | SQLiteModelCandidateCatalog | src/ai_group_platform/model_catalog.py | Constructed by PlatformRuntime | DDL then constructor commit |
 | SQLiteModelEvaluationReportStore | src/ai_group_platform/model_evaluation_store.py | Constructed by PlatformRuntime | DDL/index then constructor commit |

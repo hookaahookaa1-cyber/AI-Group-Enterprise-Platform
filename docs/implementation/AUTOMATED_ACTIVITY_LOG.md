@@ -4115,3 +4115,14 @@
 - `7e433198f7fd` test(foundation): cover permission catalogue legacy migration
 
 <!-- activity-event:push:7e433198f7fd4c1089ceb76b6e2fb4f4fab0d3eb -->
+
+## 2026-12-02T02:07:31.323Z — PR #647 opened: feat(foundation): migrate permission catalogue with legacy preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7e433198f7fd4c1089ceb76b6e2fb4f4fab0d3eb
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5598379488:7e433198f7fd4c1089ceb76b6e2fb4f4fab0d3eb -->

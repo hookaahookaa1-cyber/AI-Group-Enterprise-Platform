@@ -1,5 +1,7 @@
 import sqlite3
+import tempfile
 import unittest
+from pathlib import Path
 
 from ai_group_platform.schema_migrations import (
     SchemaMigrationNotApplied,
@@ -7,6 +9,7 @@ from ai_group_platform.schema_migrations import (
     SchemaMigrationTransactionError,
     SQLiteSchemaMigrationRunner,
 )
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.permission_catalog_schema_migrations import (
     _permission_catalog_migrations,
     _permission_catalog_preflight,
@@ -250,6 +253,33 @@ class PermissionCatalogSchemaMigrationTests(unittest.TestCase):
                 with self.assertRaises(SchemaMigrationPreconditionError):
                     prepare_permission_catalog_schema(self.db)
                 self.assertEqual(self._history(), ())
+
+
+    def test_repository_startup_and_reopen_preserve_catalogue_hydration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            database = str(Path(directory) / "foundation.sqlite3")
+            repository = SQLiteRegistryRepository(database)
+            repository.connection.execute(
+                "INSERT INTO permission_catalog VALUES (?, ?, ?, ?, ?)",
+                ("permission.legacy", "Legacy permission", 2, "active", "OWNER"),
+            )
+            repository.connection.commit()
+            repository.close()
+
+            reopened = SQLiteRegistryRepository(database)
+            try:
+                definition = reopened.permission_catalog["permission.legacy"]
+                self.assertTrue(definition.owner_reserved)
+                self.assertEqual(definition.status.value, "active")
+                self.assertEqual(
+                    reopened.connection.execute(
+                        "SELECT owner_reserved FROM permission_catalog WHERE permission_id=?",
+                        ("permission.legacy",),
+                    ).fetchone()[0],
+                    2,
+                )
+            finally:
+                reopened.close()
 
     def test_apply_rejects_caller_owned_transaction_without_invoking_preflight(self):
         called = []

@@ -5860,3 +5860,11 @@
 - `5b330db868e6` test(tia): isolate replay expiry regression in runtime suite
 
 <!-- activity-event:push:5b330db868e669b3110533b83dfdbd92d36ba843 -->
+
+## 2026-12-02T03:03:03.962Z — Push to refs/heads/docs/cross-store-register-mainline-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f823d7f374f8` test(tia): cover workload credential replay expiry cleanup
+
+<!-- activity-event:push:f823d7f374f8a0d9ec62641adfb406aa58f10a80 -->

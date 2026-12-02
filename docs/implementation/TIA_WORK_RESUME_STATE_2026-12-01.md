@@ -1104,3 +1104,17 @@ Last updated: 2026-12-02 after PR #648 merge.
 Review `approval_requests` and `scoped_approval_requests` separately with their shared read-model identity rule, `approvals/scoped_approvals` references, evidence-ref validation, provider usage-overrun artifact coupling, status lifecycle, and request/approval/audit transaction composition. Do not combine the two request stores until their exact FK/scope contracts and partial legacy behavior are proven.
 
 Last updated: 2026-12-02 after PR #649 merge.
+
+
+## Approval workflow records — second-pass inventory completed (2026-12-02; design only)
+
+- Recorded candidate v1 design in Issue #521 comment [7332800973](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7332800973).
+- Candidate component `group_foundation.approval_workflow_records` covers `approval_requests`, `scoped_approval_requests`, `approvals`, and `scoped_approvals` in one atomic schema transaction.
+- Request tables hydrate into one read map; approval tables hydrate into another. Preflight must reject cross-store duplicate IDs using NULL-safe equality because repository startup rejects them.
+- Preserve exact Business vs Group/Company single-column FK boundaries, nullable fields, NULL TEXT PK semantics, newline-delimited evidence refs, valid ApprovalRequestStatus values, and non-zero INTEGER `approved` bool hydration.
+- No actor/evidence/catalogue/authority/composite-scope FK added. Scope and evidence validation remain in services.
+- Preserve current request/approval/audit transaction: final decision writes approval record, request transition, optional usage artifact update and audit as one operation. Snapshot reads continue to use a consistent read transaction.
+- `provider_usage_overrun_approvals` remains separate (CHECK/unique/FK/payload contract) and depends on approval_requests; `evidence_records` remains separate.
+- No code/schema change made. Next: validate NULL-ID and cross-store duplicate behavior against the live read model, then finalize exact partial-legacy test matrix before implementation.
+
+Last updated: 2026-12-02 after approval workflow record inventory.

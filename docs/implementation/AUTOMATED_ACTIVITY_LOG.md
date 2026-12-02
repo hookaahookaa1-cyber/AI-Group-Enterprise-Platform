@@ -6126,3 +6126,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-six-store-callsite-review:b5d733cfcded49fed0ea24868d920209932206ec -->
+
+## 2026-12-02T03:10:44.492Z — PR #661 opened: fix(sqlite): reject active transactions in six schema initializers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cd6dad5892d93da302cbdf436c9fc53cfdb3c989
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5599058589:cd6dad5892d93da302cbdf436c9fc53cfdb3c989 -->

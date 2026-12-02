@@ -141,3 +141,52 @@ Acceptance evidence:
 - Audit Append Witness Protocol, Prepared Audit Envelope and Project Activity Ledger workflows passed on the exact PR head.
 
 The earlier proposal-only statements in Sections 8–10 are superseded for these six named constructors: the narrow guard is now approved, implemented and merged. The exclusions remain unchanged: `SQLiteTIAToolInvocationLedger`, `SQLiteProviderUsageGuard`, `SQLiteWorkloadCredentialReplayStore`, and wider platform stores are not included. No migration/schema change or production persistence claim follows from this guard. Issue #521 and Phase 6 remain open.
+
+
+## 12. Wider platform SQLite initializer inventory — first pass (2026-12-02)
+
+This is a separate inventory from the six-store guard in Section 11. It records observed constructor behavior only; it does not authorize a wider guard or transaction-policy change.
+
+### 12.1 Constructors with explicit initialization commits
+
+The following constructors execute schema DDL and then call commit() on the supplied/shared connection:
+
+| Store | Source | Startup/composition evidence | Transaction boundary note |
+|---|---|---|---|
+| SQLiteEventOutbox | src/ai_group_platform/events.py | Constructed by PlatformRuntime and D01 SLA scan composition | DDL plus additive lease-column migration and indexes, then constructor commit; runtime publish/transaction APIs have separate explicit transaction rules |
+| SQLiteConsumerInbox | src/ai_group_platform/inbox.py | Constructed by PlatformRuntime and D01 SLA scan composition | DDL/index then constructor commit; process_once rejects an already-active transaction and delegates handler writes to the same-connection UoW |
+| SQLiteRecurringScheduleStore | src/ai_group_platform/schedule_store.py | Default-created by SQLiteRecurringScheduler using the outbox connection | DDL/index then constructor commit; scheduler tick coordinates schedule advancement and outbox publication through a shared transaction boundary |
+| SQLiteWorkerHeartbeatStore | src/ai_group_platform/worker.py | Constructed by PlatformRuntime | DDL then constructor commit; heartbeat recording owns its own immediate transaction |
+| SQLiteIncidentRegistry | src/ai_group_platform/incidents.py | Constructed by PlatformRuntime | DDL/index then constructor commit; incident lifecycle operations own their own transactions |
+| SQLiteModelConfigurationStore | src/ai_group_platform/model_registry.py | Constructed by PlatformRuntime | DDL then constructor commit |
+| SQLiteModelCandidateCatalog | src/ai_group_platform/model_catalog.py | Constructed by PlatformRuntime | DDL then constructor commit |
+| SQLiteModelEvaluationReportStore | src/ai_group_platform/model_evaluation_store.py | Constructed by PlatformRuntime | DDL/index then constructor commit |
+| SQLiteModelResearchSourceRegistry | src/ai_group_platform/model_research_sources.py | Constructed by PlatformRuntime | DDL/index then constructor commit |
+| SQLiteSLAReviewCaseRepository | src/group_operating_systems/tasks/sla_escalation.py | Constructed by build_sla_scan_reference_runtime before the inbox/UoW | Constructor commits despite its docstring saying the caller's inbox UoW owns commit/rollback; reconcile this contract before changing behavior |
+
+### 12.2 Constructors using executescript without an early active-transaction guard
+
+- SQLiteCatalogApprovalRepository — src/group_operating_systems/catalog/approval_application.py.
+- SQLiteVentureTaskPackageBindingRepository — src/group_operating_systems/strategy/venture_task_binding_application.py.
+
+Both use connection.executescript(...) during construction. SQLite executescript can implicitly commit a pending transaction. Their initialization contract and composition callsites need explicit review; no guard is added here.
+
+### 12.3 Relevant non-committing / caller-transaction participants observed
+
+- SQLiteProviderUsageGuard — src/ai_group_platform/usage.py: constructor DDL uses individual execute calls and does not commit; reserve/settle operations own their explicit transactions.
+- SQLiteSLABreachIncidentInbox — src/group_operating_systems/tasks/sla_incident_linkage.py: constructor DDL and inbox writes participate in the caller-owned incident transaction.
+- SQLiteDeadLetterGovernanceRepository — src/group_operating_systems/tasks/sla_dead_letter_governance.py: constructor DDL does not commit; the repository shares the outbox transaction connection.
+- SQLiteInternalNotificationInbox — src/ai_group_platform/internal_notifications.py: constructor DDL/additive column setup does not commit; its writes can participate in a caller transaction.
+- SQLiteSLAReviewWorkflowRepository — src/group_operating_systems/tasks/sla_review_workflow.py: constructor DDL does not commit; docstring assigns transaction ownership to caller.
+- SQLiteRegistryRepository remains a distinct Foundation composition root: when given an external connection it rejects connection.in_transaction before schema preparation, then prepares versioned components and creates the remaining registry schema. Do not infer that its contract applies to unrelated stores.
+
+### 12.4 Startup composition and CI coverage
+
+- PlatformRuntime.__init__ constructs the outbox, model research source registry, inbox, worker heartbeat, scheduler (which creates the recurring schedule store), incident registry, model configuration store, model candidate catalog, model evaluation report store and provider usage guard on one caller-supplied SQLite connection.
+- build_sla_scan_reference_runtime constructs an outbox, recurring schedule store through the scheduler, SLA review case repository and consumer inbox on one connection. The review repository's explicit constructor commit is inconsistent with its repository-only/UoW docstring and is a priority contract-reconciliation item.
+- .github/workflows/phase1-tests.yml runs the Final Enterprise Batch via tests.run_enterprise_department_acceptance. That runner explicitly includes platform runtime/worker/probe/scheduler-probe/event suites and D01 SLA, catalog and venture-binding suites. It does not explicitly list standalone test_platform_inbox, test_platform_incidents, test_model_registry, test_model_catalog, test_model_evaluation_store or test_model_research_sources modules; this is a runner-list observation, not proof that no other workflow or integration test exercises them.
+- .github/workflows/tia-agent-tests.yml covers TIA task/model runtime modules; .github/workflows/platform-outbox-crash-recovery.yml covers the dedicated outbox crash-recovery test. Neither is a substitute for constructor sentinel tests.
+
+### 12.5 Review disposition and next bounded action
+
+This first pass found multiple independent constructor transaction policies, including a concrete documentation/implementation mismatch in SQLiteSLAReviewCaseRepository. Do not mechanically add the six-store guard to these wider stores. Next, trace each constructor's full callsites and test coverage, resolve the SLA review repository ownership mismatch, and prepare an Owner-reviewed platform-store transaction contract with sentinel-row acceptance tests. Keep migration adoption, runtime operation transactions and Workload Replay boundaries separate. No code, schema, migration, production activation or transaction behavior changed in this inventory.

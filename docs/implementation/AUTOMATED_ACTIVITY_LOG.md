@@ -5649,3 +5649,11 @@
 - `9c7aca44e8ed` test(foundation): cover expired workload replay cleanup
 
 <!-- activity-event:push:9c7aca44e8ed929f1e79cef17ffbe287e6439ce8 -->
+
+## 2026-12-02T02:58:40.184Z — Push to refs/heads/docs/foundation-cross-store-persistence-register: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6a7171c5bbab` docs(foundation): add cross-store persistence register
+
+<!-- activity-event:push:6a7171c5bbab26c09b54534b8cd8f7eb9c921b99 -->

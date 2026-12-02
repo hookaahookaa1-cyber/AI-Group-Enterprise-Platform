@@ -4713,3 +4713,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46795127977:1:failure -->
+
+## 2026-12-02T02:27:38.982Z — Push to refs/heads/feat/foundation-approval-workflow-records-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f244a6a6a4a` test(foundation): escape legacy newline evidence reference
+
+<!-- activity-event:push:0f244a6a6a4ae821556b5cf3078705cdaa2b7a46 -->

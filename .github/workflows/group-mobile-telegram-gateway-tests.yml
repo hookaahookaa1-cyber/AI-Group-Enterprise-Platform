@@ -1,6 +1,12 @@
 name: Group Mobile Telegram Gateway Transaction Tests
 
 on:
+  push:
+    branches: ["w1/**"]
+    paths:
+      - "src/group_operating_systems/mobile/telegram_gateway.py"
+      - "tests/test_group_mobile_telegram_gateway.py"
+      - ".github/workflows/group-mobile-telegram-gateway-tests.yml"
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]

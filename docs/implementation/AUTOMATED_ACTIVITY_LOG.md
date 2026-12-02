@@ -15930,3 +15930,14 @@
 - `75b9db135c66` docs(plan): reconcile W1 matrix and live main baseline
 
 <!-- activity-event:push:75b9db135c667be41cbb98296af543f40d0785a4 -->
+
+## 2026-12-02T22:02:56.105Z — PR #783 opened: docs(w1): refresh dependency map and live evidence baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 75b9db135c667be41cbb98296af543f40d0785a4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5615495057:75b9db135c667be41cbb98296af543f40d0785a4 -->

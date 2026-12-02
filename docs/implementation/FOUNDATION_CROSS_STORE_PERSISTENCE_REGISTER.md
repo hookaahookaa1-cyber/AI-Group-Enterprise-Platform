@@ -128,3 +128,23 @@ Counterexamples that must remain unchanged:
 - Wider platform constructor-commit stores (`SQLiteEventOutbox`, `SQLiteConsumerInbox`, recurring schedule, incident/heartbeat, model configuration/catalog/report and model research source stores) are outside this six-store TIA/Group Tool scope and require a separate platform-wide review.
 
 No constructor guard, migration or transaction behavior is changed by this register.
+
+
+### Runtime composition callsite review (2026-12-02)
+
+The source and test callsites were reviewed for all six proposed transaction-risk constructors:
+
+| Constructor | Repository-owned construction path | Observed initialization order / active-transaction evidence |
+|---|---|---|
+| `SQLiteGroupToolAuditSink` | `build_foundation_group_tool_broker` in `src/group_operating_systems/tools/foundation_context.py` | Factory constructs it from caller-supplied `audit_connection`. The repository test supplies a fresh idle connection. No source-owned callsite starts a transaction around the factory; external callers remain unverified. |
+| `SQLiteAgentTaskStore` | Passed into `build_tia_agent_runtime`; runtime builder does not construct it | Repository callsites construct it before runtime wiring. Tests use fresh idle connections; no active-transaction constructor test exists. |
+| `SQLiteModelInvocationLedger` | Passed into `build_tia_agent_runtime` and the usage-overrun factory | Tests construct it before runtime wiring. Its constructor commits; no active-transaction constructor test exists. |
+| `SQLiteModelUsageGuard` | Supplied to routed model executor and usage-overrun factory | Tests construct it before policy/reservation operations. Setup operations commit before the reconciliation factory is invoked; no active-transaction constructor test exists. |
+| `SQLiteTIAReconciliationStore` | Constructed by `build_sqlite_tia_usage_overrun_service` in `src/tia/agents/runtime.py` | Factory receives the exact shared connection, invocation ledger and usage guard. The usage-overrun tests initialize the ledger/guard and commit policy/reservation setup before calling the factory. No test intentionally calls the factory inside a caller transaction. |
+| `SQLiteTIAUsageOverrunStore` | Constructed internally by `SQLiteTIAReconciliationStore.__init__` | Nested initializer uses the same connection and shared outbox. No separate repository-owned construction path was found. |
+
+`build_tia_agent_runtime` accepts preconstructed task/model stores and does not create them. `build_sqlite_tia_usage_overrun_service` is the only source-owned composition path for the reconciliation/overrun pair. The Group Tool broker factory is the only source-owned construction path found for Group Tool Audit.
+
+**Finding:** no repository-owned callsite intentionally initializes one of the six stores inside a caller-owned transaction. Existing tests exercise idle startup and subsequent operation commits. However, the public constructors/factories accept caller-supplied connections, and no test currently proves fail-closed behavior for an active transaction. This is repository evidence, not a guarantee about external integrations.
+
+The proposed active-transaction guard is therefore technically bounded but remains **unapproved**. Do not implement it without explicit Owner approval. If approval is granted, add one sentinel-row constructor test per store and verify all external composition callsites before changing code.

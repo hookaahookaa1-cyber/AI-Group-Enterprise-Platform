@@ -13342,3 +13342,11 @@
 - `5c446af2553a` Merge latest main into Discovery migration work
 
 <!-- activity-event:push:5c446af2553ae782a02d8929ea26ee9c6472cad1 -->
+
+## 2026-12-02T17:47:33.393Z — Push to refs/heads/tia/discovery-versioned-schema-migration-current-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ff88a90b8fc1` ci: include Discovery migration tests in Phase 1 workflow
+
+<!-- activity-event:push:ff88a90b8fc154bd7e90d20d6fde93a7de965549 -->

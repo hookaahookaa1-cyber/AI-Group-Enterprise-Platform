@@ -2782,3 +2782,14 @@ Reconcile migration components against all repository read/write methods, transa
 - The D01-D09 runner includes selected platform and D01-D09 suites but does not explicitly enumerate standalone inbox/incidents and model registry/catalog/evaluation/research test modules. Separate workflow coverage remains unverified.
 - No code/schema/transaction behavior changed. PR #661's six-store guard remains the only approved constructor guard; no wider guard is authorized by that slice.
 - Next: reconcile standalone test modules against all workflow commands, inspect the two `executescript` repositories, and prepare an Owner-reviewed decision on composition-root idle-connection requirements and per-store initialization contracts. Keep Phase 6 In Progress and SQLite reference-only.
+
+
+## executescript initializer hazards and workflow coverage follow-up (2026-12-02)
+
+- Issue #521 comment [7333935776](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333935776) records the follow-up inspection.
+- SQLiteCatalogApprovalRepository and SQLiteVentureTaskPackageBindingRepository call executescript in constructors. Although neither calls commit() explicitly, SQLite executescript commits a pending transaction before executing the schema script, so both can commit caller-owned active work.
+- Inspected catalog/venture fixtures initialize while idle; venture fixture explicitly commits preceding Foundation/plan setup. Catalog operation tests retain atomicity with connection context managers.
+- The D01-D09 runner includes catalog approval and venture binding suites and selected platform runtime/worker/probe/health/events/UoW/schema suites, but does not enumerate standalone platform inbox/incidents or platform model registry/catalog/evaluation/research-source persistence suites.
+- The inspected TIA Agent and Phase 1 workflows do not explicitly list those distinct platform model persistence suites. Other path-filtered workflows have not been exhaustively enumerated.
+- No source/test/transaction change is authorized by this inventory. Next: Owner-reviewed scope for the two executescript constructors, possible composition-root guards, sentinel-row tests, and the SLA repository schema-vs-operation ownership docstring. PR #661 remains bounded to six stores.
+- Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.

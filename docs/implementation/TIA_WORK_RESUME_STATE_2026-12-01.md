@@ -1373,3 +1373,18 @@ No source, test, schema or transaction behavior changed in this second pass. Do 
 Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference/development persistence. No production activation or readiness claim follows from this inventory.
 
 Last updated: 2026-12-02 after second-pass wider-store callsite reconciliation.
+
+
+## executescript initializer hazards and workflow coverage follow-up (2026-12-02)
+
+Issue #521 comment [7333935776](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333935776) records the follow-up source/test/workflow inspection after PR #665.
+
+- SQLiteCatalogApprovalRepository and SQLiteVentureTaskPackageBindingRepository both call connection.executescript(...) in their constructors. Neither calls commit() explicitly, but SQLite executescript commits any pending transaction before running the script. Thus either constructor can commit caller-owned active work. Their inspected tests construct them on idle connections; the venture test setup explicitly commits preceding Foundation/plan setup first.
+- Catalog and venture data operations use ordinary execute() calls; catalog persistence tests wrap case/event operations in with connection: and verify atomic rollback. The initializer hazard is distinct from operation-level transaction behavior.
+- The D01-D09 runner includes catalog approval and venture binding persistence/application/API suites, and selected platform runtime/worker/probe/health/events/UoW/schema suites. It does not list standalone platform inbox/incidents or platform model registry/catalog/evaluation/research-source persistence suites in its explicit module tuple.
+- The inspected TIA Agent workflow runs TIA-specific model/agent modules, not the distinct platform model persistence modules. The inspected Phase 1 workflow command also does not list those standalone modules. Other path-filtered workflows were not exhaustively enumerated.
+- No production composition root directly constructing the two catalog/venture repositories was identified in this pass; this is a bounded search observation, not proof of no other runtime consumers.
+
+No source/test/schema/transaction behavior changed. Treat both executescript constructors as unsafe with caller-owned active transactions until guarded or redesigned. Next decision: a separate Owner-reviewed scope for (a) early active-transaction guards on these two repositories and possibly the PlatformRuntime and SLA composition roots, (b) sentinel-row transaction-preservation tests, and (c) correcting the SLA review repository's schema-initialization versus operation-UoW docstring. PR #661 remains limited to its original six stores. Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.
+
+Last updated: 2026-12-02 after executescript/workflow coverage follow-up.

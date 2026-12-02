@@ -14752,3 +14752,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:test/tia-model-usage-ambiguous-audit-read-2026-12-02:c6800d00adedfe9b688044af6d993d1c8e564266 -->
+
+## 2026-12-02T20:39:17.691Z — Push to refs/heads/test/tia-model-usage-ambiguous-audit-read-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac4fb581578e` test(tia): fail closed on ambiguous model usage audit reads
+
+<!-- activity-event:push:ac4fb581578e02f268215bf0cda3f043841961b1 -->

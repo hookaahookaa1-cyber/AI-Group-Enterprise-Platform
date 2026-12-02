@@ -1,9 +1,9 @@
 """Checksummed migration adoption for the TIA counterparty repository."""
 
-import json
 import sqlite3
 import unittest
 
+from group_foundation.models import Scope
 from ai_group_platform.schema_migrations import (
     SchemaMigrationChecksumMismatch,
     SchemaMigrationTransactionError,
@@ -15,9 +15,7 @@ from tia.companies import CounterpartyProfile, CounterpartyRole, SQLiteCounterpa
 def party(counterparty_id="CP-MIGRATION-001"):
     return CounterpartyProfile(
         counterparty_id=counterparty_id,
-        scope=__import__("group_foundation.models", fromlist=["Scope"]).Scope(
-            "GRP-001", business_id="BUS-TIA"
-        ),
+        scope=Scope("GRP-001", business_id="BUS-TIA"),
         legal_name="Pacific Marine Oils S.A.",
         country="Peru",
         roles=(CounterpartyRole.SUPPLIER,),

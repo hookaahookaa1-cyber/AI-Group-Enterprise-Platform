@@ -4341,3 +4341,11 @@
 - `36095fede293` docs(implementation): record authorization grant inventory checkpoint
 
 <!-- activity-event:push:36095fede29308e1ff3130bd42c954a38a9c646c -->
+
+## 2026-12-02T02:14:29.526Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c30c488b614f` docs(readme): point to authorization grant migration design
+
+<!-- activity-event:push:c30c488b614f561887125aca7e140d6da7efa6d7 -->

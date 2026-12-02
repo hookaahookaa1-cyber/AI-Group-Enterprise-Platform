@@ -5806,3 +5806,11 @@
 - `6654f1f056f2` test(tia): cover workload credential replay expiry cleanup
 
 <!-- activity-event:push:6654f1f056f22d6a4188df8cf29cce002bf6cba9 -->
+
+## 2026-12-02T03:01:32.747Z — Push to refs/heads/docs/foundation-cross-store-persistence-register: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `809a0f0af222` ci(tia): run workload replay expiry regression
+
+<!-- activity-event:push:809a0f0af22225dea2ca4ad7385b0d4d8bdce06d -->

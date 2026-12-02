@@ -11052,3 +11052,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46883927041:1:success -->
+
+## 2026-12-02T12:44:10.774Z — Push to refs/heads/w1-incident-registry-transaction-safety-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6abdc3a46eb7` test: include platform incident registry in enterprise batch
+
+<!-- activity-event:push:6abdc3a46eb737f1b0bc9960cf4b0166e9e3a1d2 -->

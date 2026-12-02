@@ -13404,3 +13404,11 @@
 - `691299e526e6` Merge latest main into W1 Telegram gateway guard
 
 <!-- activity-event:push:691299e526e69d62a2e636327d70534f644845a1 -->
+
+## 2026-12-02T18:00:56.727Z — Push to refs/heads/w1/mobile-telegram-inbox-transaction-guard-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a130957a7cd5` ci(mobile): run focused tests on W1 branch pushes
+
+<!-- activity-event:push:a130957a7cd537d93313c4a02d465bdebb98bf31 -->

@@ -101,7 +101,7 @@ def _permission_catalog_preflight(connection) -> None:
     )
 
     def normalize(sql: str) -> str:
-        return re.sub(r"\\s+", "", sql).replace("\"", "").replace("`", "").replace("[", "").replace("]", "").rstrip(";").upper()
+        return re.sub(r"\s+", "", sql).replace("\"", "").replace("`", "").replace("[", "").replace("]", "").rstrip(";").upper()
 
     if normalize(table[0]) != normalize(expected):
         raise SchemaMigrationPreconditionError(

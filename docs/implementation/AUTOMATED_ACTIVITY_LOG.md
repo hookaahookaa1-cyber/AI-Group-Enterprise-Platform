@@ -4510,3 +4510,11 @@
 - Head: 3130e5cc333b2b023a6cf84dbd83bc39005bf965
 
 <!-- activity-event:push:3130e5cc333b2b023a6cf84dbd83bc39005bf965 -->
+
+## 2026-12-02T02:21:16.582Z — Push to refs/heads/feat/foundation-approval-authority-rules-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2bdb3be943d7` feat(foundation): add approval authority rule migration
+
+<!-- activity-event:push:2bdb3be943d75cb686dd68a5bdb322cf61a7fcb0 -->

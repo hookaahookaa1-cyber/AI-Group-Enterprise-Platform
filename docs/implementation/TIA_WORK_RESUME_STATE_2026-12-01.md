@@ -1187,3 +1187,21 @@ Last updated: 2026-12-02 after PR #652 merge.
 `audit_events` is the remaining shared Foundation table. It is append-only by repository API but has no database immutability trigger, and retains legacy additive `occurred_at`/`correlation_id` columns plus blank-time backfill. Review all consumers, row ordering, correlation/idempotency semantics, serialization, all legacy column shapes and transaction composition before deciding whether to migrate it or keep the current compatibility path. Do not add triggers or alter historical timestamps without explicit compatibility proof.
 
 Last updated: 2026-12-02 after PR #653 merge.
+
+
+## audit_events baseline adoption — PR #654 merged (2026-12-02)
+
+- PR [#654](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/654) merged at `6a0ee1de5dd270b182472607dfc95546b70d8789`; exact reviewed head `b18c05c664b0486e76a261dae1cf218ca7340f1d`.
+- Added checksummed `group_foundation.audit_events` v1 baseline adoption after existing legacy additive compatibility. The component records/verifies the resulting ten-column schema; it performs no DDL or row mutation (read-only `SELECT 1` runner statement).
+- Existing eight-column creation, additive occurred_at/correlation_id upgrades, both optional-column orders and blank-time backfill remain unchanged.
+- Exact PK/default/index/FK/trigger/storage checks; NULL event_id and correlation_id preserved. No immutability trigger, hash chain, retention, actor FK, correlation index or new uniqueness rule.
+- Preserves rowid insertion order, chronological filtered list order, correlation/resource filters, outbox idempotency, append_audit caller transaction and rollback semantics.
+- Fixed pre-existing undefined exception name in TIA model usage audit relay; now raises defined `ModelUsageAuditIdentityError`.
+- Exact reviewed-head acceptance: Foundation regression **267 passed**; permission catalogue **13 passed**; authorization grants **13 passed**; authority migration + consumers **39 passed**; approval workflow records + consumers **43 passed**; provider usage-overrun migration + workflow **23 passed**; evidence migration + registry/filesystem **49 passed**; governance migration + lifecycle/correlation **31 passed**; audit baseline + consumers **48 passed**; TIA Agent Runtime **168 passed**; Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (runs [46798300741](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46798300741) and [46798300773](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46798300773)).
+- All 24 tables declared by `SQLiteRegistryRepository._create_schema` now have a checksummed migration/baseline verification path or an earlier dedicated migration. This closes the table-schema inventory only; Issue #521 Shared Foundation Engine remains open and Phase 6 remains In Progress. SQLite is still reference-only.
+
+### Next execution step — cross-store foundation reconciliation
+
+Reconcile every repository-owned table and migration component against all read/write methods, Unit-of-Work owners, startup order and CI workflows. Identify any stores outside `SQLiteRegistryRepository._create_schema` (identity, workload credentials, group tool audit, TIA outboxes, evidence object storage) and document their separate persistence/transaction boundaries. Then update the canonical migration register and continuation protocol; do not claim production readiness or close #521 until shared persistence, audit coverage and operational acceptance gates are independently satisfied.
+
+Last updated: 2026-12-02 after PR #654 merge.

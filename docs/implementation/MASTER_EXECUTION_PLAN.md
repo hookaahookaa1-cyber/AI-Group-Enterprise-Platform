@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.19 — W1 source audit and 1A evidence matrix  
+**Version:** 1.18 — W1 source audit and 1A evidence matrix  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current repository tree/path inspection baseline main:** `acafcac22013380367afdfc84398fd39bce7de5d`  
@@ -554,7 +554,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.15 | Recorded PR #733 and exact-head acceptance evidence; closed model-evaluation report constructor/save transaction windows and advanced the bounded W1 review to model research source registry initialization. |
 | 2026-12-02 | 1.16 | Recorded PR #734 and exact-head acceptance evidence; closed model-research-source initialization and selected the D01 SLA review-case constructor's local transaction guard while preserving inbox Unit-of-Work ownership. |
 | 2026-12-02 | 1.17 | Recorded PR #735 and exact-head D01/Group Operating Systems/enterprise acceptance evidence; refreshed the W1 cross-store constructor review and identified the final acceptance-evidence audit as the next bounded task. |
-| 2026-12-02 | 1.19 | Recorded the bounded final W1 source/callsite audit, separate Telegram mobile-adapter follow-up, and linked the W1 1A requirement-to-evidence matrix; production and recovery acceptance gates remain open. |
+| 2026-12-02 | 1.18 | Recorded the bounded final W1 source/callsite audit, separate Telegram mobile-adapter follow-up, and linked the W1 1A requirement-to-evidence matrix; production and recovery acceptance gates remain open. |
 
 **End of canonical Master Execution Plan.**
 

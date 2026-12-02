@@ -556,3 +556,12 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 - Final Enterprise Batch Acceptance run [46817185786](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185786): **936 passed, 0 failures, 0 errors, 0 skipped** across 118 acceptance modules; TIA tests excluded.
 - Project Activity Ledger run [46817185782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185782): success.
 - Tests only; no runtime, schema, migration, provider, credential, permission or production behavior changed. This proves one SQLite reference inbox/Unit-of-Work commit-failure recovery case only; repository-wide adoption, production persistence/recovery and W1/Phase 6 acceptance remain open.
+
+
+## W1 1C workload replay commit-failure recovery — PR #687 (2026-12-02)
+
+- PR #687 merged to `main` as `ec9479754f53cf744df3e2510ee247247022dc13`; exact tested head `52183d4dcd6858664c2bfc823b36521dcdb234a8`.
+- Hardened the independent SQLite workload-credential replay adapter: non-integrity failures during insert/commit now trigger rollback of the adapter-owned transaction before the original exception is propagated.
+- Added a deterministic commit-failure regression proving the replay marker is absent after failure, the connection is idle, and retrying the same credential ID succeeds exactly once.
+- Exact-head Final Enterprise Batch Acceptance run [46818671547](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671547): success. Workload Identity Contract Tests [46818671552](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671552): success. TIA Agent Runtime Tests [46818671701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671701): success. Project Activity Ledger [46818671632](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671632): success.
+- This is one SQLite reference-adapter recovery proof only. It does not establish durable production replay protection, production workload identity, signing/key custody, distributed sessions, repository-wide conformance or W1/Phase 6 acceptance. SQLite remains reference/development/test-only.

@@ -11778,3 +11778,11 @@
 - `553a8a80aa23` test: cover event outbox transaction cancellation windows
 
 <!-- activity-event:push:553a8a80aa234ac7ca268aa91ec37bf8ef9cf4a3 -->
+
+## 2026-12-02T13:08:30.280Z — Push to refs/heads/w1-platform-outbox-transaction-safety-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `86a965cd3b4a` test: protect caller transaction from outbox state methods
+
+<!-- activity-event:push:86a965cd3b4a9b8cabd27c5a58926036488c3349 -->

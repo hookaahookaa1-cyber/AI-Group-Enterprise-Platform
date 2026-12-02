@@ -93,7 +93,7 @@ The original six-store initializer hazard and the subsequently identified wider 
 
 These changes close those specific initializer hazards; they do **not** close the broader W1 persistence, audit, identity or operational acceptance gates.
 
-### Next review priorities — reconciled through PR #715 and current-main source inspection
+### Next review priorities — reconciled through PR #726 and current-main source inspection
 
 The following bounded reference-path gaps have already received focused follow-up evidence in PRs #681, #683, #685, #687, #688, #689, #690, #692, #694, #696, #698, #701, #703, #705, #707, #709, #711, #713 and #715. Do not reopen the same failure window without new evidence:
 
@@ -106,7 +106,7 @@ The following bounded reference-path gaps have already received focused follow-u
 
 These PRs prove only their named SQLite/reference failure windows. They do not establish production durability, distributed atomicity, an independent audit witness, production identity/key custody or operational acceptance.
 
-1. **Next bounded W1 consumer slice — D01 SLA transaction cancellation rollback:** harden the existing `SLABreachIncidentEventHandler.handle` and `SLAIncidentDeadLetterGovernanceService.replay` adapter-owned transactions to roll back on cancellation-like `BaseException`, preserving the incident/inbox/notification atomic write and the outbox/dead-letter operator-action atomic write. Add failure-injection tests for both boundaries and prove the connection is idle before retry. Keep the existing SLA event contract and domain-specific scope; do not create a generic dead-letter queue.
+1. **Next bounded W1 store review — Platform Consumer Inbox constructor ownership:** inspect `SQLiteConsumerInbox.__init__` and all direct constructor callsites. Its DDL/index initialization currently commits the supplied connection, while the Unit-of-Work factory checks transaction ownership only when a transaction is entered. If direct construction remains exposed, add a fail-fast active-transaction guard before row-factory/schema mutation and a sentinel-row preservation regression. Keep the existing inbox/UoW and delivery semantics; do not create another inbox.
 2. Continue repository-by-repository migration and conformance review only for stores/callsites not covered by the merged evidence. Record schema owner, transaction owner, migration contract, retry/unknown-outcome behavior and exact tests before selecting the next increment.
 3. Preserve the workload-credential replay store's intentionally separate inline schema initialization and independent consume transaction. Do not force it into the Foundation migration runner or a universal Unit-of-Work.
 4. Keep witness and recovery-source obligations distinct: authenticated committed-history completeness, cryptographic receipt verification, independent durability/retention, anti-rollback and restore remain open under #521.

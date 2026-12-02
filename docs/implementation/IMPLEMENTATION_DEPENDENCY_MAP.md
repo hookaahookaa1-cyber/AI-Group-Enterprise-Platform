@@ -423,3 +423,11 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - Case creation and coordinated settlement/release roll back active transactions on cancellation-like `BaseException` failures. Tests verify invocation, usage reservation, case and audit-outbox consistency.
 - Exact-head TIA Reconciliation 46828623567, TIA Agent Runtime 46828623588, Enterprise Batch 46828623577 and Activity Ledger 46828623697 succeeded.
 - SQLite reference-only. Production persistence and relay operations remain open.
+
+
+## W1 TIA provider-usage-overrun cancellation recovery — PR #709 (2026-12-02)
+
+- PR [#709](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/709) merged as `5e54a5dc2617bfb40acd92b610c9fc1c5e6a93be`; final exact tested head `f2de23f2f2938c230bba5a875b470be4e6b7d043`.
+- Overrun case creation and Owner-approved settlement now roll back active transactions on cancellation-like `BaseException` failures. The regression verifies usage, invocation, case and audit-outbox consistency.
+- Exact-head TIA Reconciliation 46829307903, TIA Agent Runtime 46829307902, Enterprise Batch 46829307921 and Activity Ledger 46829307982 succeeded.
+- SQLite reference-only; production approval evidence and operational recovery remain open.

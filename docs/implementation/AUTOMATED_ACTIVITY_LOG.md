@@ -12642,3 +12642,11 @@
 - `c1ec098133f5` fix(platform): guard model research source registry init
 
 <!-- activity-event:push:c1ec098133f5925ea72cd6615739d4dbf5a5be5b -->
+
+## 2026-12-02T15:34:30.166Z — Push to refs/heads/fix/w1-model-research-source-registry-transaction-guard-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a41312628a89` ci(platform): run research source registry tests
+
+<!-- activity-event:push:a41312628a892329e4bc429c4cfd6a2a8afacd5d -->

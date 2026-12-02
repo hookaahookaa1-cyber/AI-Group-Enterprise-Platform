@@ -2,7 +2,7 @@
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
 **Version:** 1.6  
-**Repository tree/path-inspection baseline:** `main` at `643907fe18830a93dfb621fca3b2931a50bc6732` (2026-12-02). The W1 evidence update below is a source-backed documentation refresh; it does not claim a new full-tree inventory. The D01–D09 crosswalk below is a verified path-presence inventory at this head, not proof that every representative test ran on this exact head.  
+**Repository tree/path-inspection baseline:** `main` at `a5e54802c10d6a4fed9a34e46f6f31eaf99900c7` (2026-12-02). The W1 evidence update below is a source-backed documentation refresh; it does not claim a new full-tree inventory. The D01–D09 crosswalk below is a verified path-presence inventory at this head, not proof that every representative test ran on this exact head.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)

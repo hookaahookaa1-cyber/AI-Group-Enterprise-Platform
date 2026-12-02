@@ -5990,3 +5990,11 @@
 - `b4e5cd999545` docs(foundation): detail TIA initializer transaction boundaries
 
 <!-- activity-event:push:b4e5cd999545877c2422159249782a12cf2e4895 -->
+
+## 2026-12-02T03:08:12.375Z — Push to refs/heads/docs/tia-initializer-transaction-gate-detail: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `37139aae0360` docs(tia): detail six-store initializer approval gate
+
+<!-- activity-event:push:37139aae03603697cc453ac25346ea1627ea6885 -->

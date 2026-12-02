@@ -4289,3 +4289,11 @@
 - First line: ## Validation evidence — exact reviewed head
 
 <!-- activity-event:comment:7332570165 -->
+
+## 2026-12-02T02:11:46.505Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `58c086a16cc3` feat(foundation): migrate permission catalogue with legacy preflight
+
+<!-- activity-event:push:58c086a16cc3bfd21daad12df5d69e6e5df8c977 -->

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.26 — W1 GAP-10 mixed-outcome relay batch isolation evidence  
+**Version:** 1.27 — W1 GAP-11 ambiguous Foundation read-back rejection  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current documentation baseline main:** `aecef37af2be69b3861dda0b9edee6389504f6a4`  
+**Current documentation baseline main:** `2d8332c4a0354f6a617e0a830d3e1e442e62e2a1`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -816,3 +816,19 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 **Evidence limit:** test-only evidence for per-item failure isolation and retry behavior in the SQLite/reference model-usage relay. It does not prove production cross-database atomicity, production persistence/durability, independent witness, complete authenticated history, receipt verification, anti-rollback, production key custody, retention, restore/DR or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
 
 **Next dependency-safe action:** continue the bounded W1 persistence/audit/identity failure-window review and reconcile the W1 1A/1B/1C/1D acceptance evidence. Keep TIA Discovery PR #744 deferred until Group W7 acceptance.
+
+## W1 GAP-11 — reject ambiguous duplicate Foundation read-back (2026-12-02)
+
+- PR [#779](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/779) merged to `main` as `2d8332c4a0354f6a617e0a830d3e1e442e62e2a1`; exact tested PR head `42e970379891101804172f7e63b59fcdc855db74`.
+- Bounded source fix in `src/tia/agents/reconciliation_outbox.py`: after an append exception, the relay now requires exactly one Foundation read-back record with the deterministic event ID and exact immutable event content. Zero matches, multiple same-ID matches or conflicting content remain unconfirmed.
+- Regression in `tests/test_tia_reconciliation_outbox.py` returns the expected event plus a conflicting duplicate with the same event ID. The relay reports one failed event, zero delivered, and preserves the source outbox row as pending.
+- Exact-head TIA Reconciliation Audit Outbox [46976511373](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46976511373): **15 passed**; includes the new duplicate-ID ambiguity regression.
+- Exact-head TIA Reconciliation [46976511036](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46976511036): **73 passed**.
+- Exact-head TIA Agent Runtime [46976511199](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46976511199): **171 passed**.
+- Exact-head TIA Governed Provider Integration [46976511381](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46976511381): passed.
+- Exact-head Final Enterprise Batch [46976511231](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46976511231): **974 passed, 0 failures, 0 errors, 0 skipped**; the one-shot D01-D09 acceptance step passed.
+- Project Activity Ledger [46976511378](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46976511378) completed successfully; it is event capture, not a test suite.
+
+**Evidence limit:** this is bounded correctness evidence for ambiguous read-back handling in the SQLite/reference reconciliation relay. It does not establish production read consistency, cross-database atomicity, independent witness acceptance, authenticated receipt verification, complete-history proof, anti-rollback, production persistence, key custody, retention, restore/DR or operational acceptance. SQLite remains reference/development/test-only. Issue #521 remains OPEN; Phase 6 remains In Progress; TIA Discovery PR #744 remains deferred until Group W7 acceptance.
+
+**Next dependency-safe action:** reconcile the existing W1 review PRs and the 1B history-proof / 1C workload-credential / 1D operations findings with Architecture, Security and Operations. Continue only bounded, non-duplicative reference conformance work; do not add runtime APIs, cryptographic algorithms, key custody, numeric RTO/RPO/retention thresholds, production providers or activation before the applicable review and Owner decisions.

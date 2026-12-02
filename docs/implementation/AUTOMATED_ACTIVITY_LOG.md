@@ -11855,3 +11855,11 @@
 - `463b07909af1` test: cover worker heartbeat transaction cancellation
 
 <!-- activity-event:push:463b07909af13bf7f60583a8844ab98ff9649bb0 -->
+
+## 2026-12-02T14:26:25.068Z — Push to refs/heads/w1-worker-heartbeat-transaction-safety-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7e954e2779af` test: include platform worker in enterprise batch
+
+<!-- activity-event:push:7e954e2779af76bba5496e9641dba83e791a5b6e -->

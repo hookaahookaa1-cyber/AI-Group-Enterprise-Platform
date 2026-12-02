@@ -628,3 +628,12 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 - Added regression tests proving authentication-failure and audit-history read events survive repository close/reopen, and that the connection is idle when the facade returns.
 - Exact-head Final Enterprise Batch Acceptance [46825027915](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46825027915) and Project Activity Ledger [46825027841](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46825027841) both succeeded.
 - Classification: bounded SQLite reference application-audit transaction hardening. No schema, migration, identity/session policy, provider, credential, permission, deployment or production service changes. SQLite remains reference/development/test-only. Issues #521 and #455 remain open; Phase 6 remains In Progress.
+
+
+## W1 evidence content compensation on cancellation — PR #701 (2026-12-02)
+
+- PR [#701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/701) merged to `main` as `5bdba86d212828b3751b314c9b1e1c5e2c958707`; exact tested head `845b75d7d610b4fc4d3aa2940136eb145c19227a`.
+- Hardened `EvidenceRegistryService.register` compensation: if the metadata/audit Unit-of-Work fails after the content object is written, the service now deletes that object for `BaseException` as well as ordinary exceptions, then re-raises.
+- Added a cancellation-like regression test proving no evidence metadata row, audit event or orphaned content object remains and the SQLite connection is outside a transaction.
+- Exact-head Final Enterprise Batch Acceptance [46826484652](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484652) and Project Activity Ledger [46826484680](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484680) both succeeded.
+- Classification: bounded cross-store compensation hardening for the SQLite/reference metadata repository and injected evidence content-store port. No schema, migration, adapter contract, production storage provider, retention, encryption, deployment or production-readiness claim changed. Durable production evidence storage and operational recovery remain open.

@@ -391,3 +391,11 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - Added regression tests proving authentication-failure and audit-history read events survive repository close/reopen, and that the connection is idle when the facade returns.
 - Exact-head Final Enterprise Batch Acceptance [46825027915](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46825027915) and Project Activity Ledger [46825027841](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46825027841) both succeeded.
 - Classification: bounded SQLite reference application-audit transaction hardening. No schema, migration, identity/session policy, provider, credential, permission, deployment or production service changes. SQLite remains reference/development/test-only. Issues #521 and #455 remain open; Phase 6 remains In Progress.
+
+
+## W1 evidence content compensation on cancellation — PR #701 (2026-12-02)
+
+- PR [#701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/701) merged as `5bdba86d212828b3751b314c9b1e1c5e2c958707`; exact tested head `845b75d7d610b4fc4d3aa2940136eb145c19227a`.
+- Evidence registration now compensates a newly written content object when metadata/audit persistence is interrupted by a cancellation-like `BaseException`, not only ordinary exceptions.
+- Regression coverage proves the object, metadata and audit state are all absent after failure and the transaction is idle. Exact-head Enterprise Batch [46826484652](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484652) and Activity Ledger [46826484680](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484680) succeeded.
+- This is reference-path compensation hardening only; it does not establish durable production evidence storage, production retention/encryption or Group-engine acceptance.

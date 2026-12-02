@@ -2916,3 +2916,11 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Added regression tests proving authentication-failure and audit-history read events survive repository close/reopen, and that the connection is idle when the facade returns.
 - Exact-head Final Enterprise Batch Acceptance [46825027915](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46825027915) and Project Activity Ledger [46825027841](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46825027841) both succeeded.
 - Classification: bounded SQLite reference application-audit transaction hardening. No schema, migration, identity/session policy, provider, credential, permission, deployment or production service changes. SQLite remains reference/development/test-only. Issues #521 and #455 remain open; Phase 6 remains In Progress.
+
+
+## W1 evidence content cross-store compensation — PR #701 (2026-12-02)
+
+- PR [#701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/701) merged as `5bdba86d212828b3751b314c9b1e1c5e2c958707`; exact tested head `845b75d7d610b4fc4d3aa2940136eb145c19227a`.
+- Evidence registration cleanup now runs for cancellation-like `BaseException` failures after object write and during the metadata/audit transaction. The new test verifies object compensation, no metadata/audit residue and an idle connection.
+- Exact-head Enterprise Batch [46826484652](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484652) and Project Activity Ledger [46826484680](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484680) succeeded.
+- Phase status remains In Progress; this increment does not establish durable production evidence storage or operational acceptance.

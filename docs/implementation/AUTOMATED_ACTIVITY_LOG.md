@@ -5641,3 +5641,11 @@
 - Head: 8bae9af2f367720f4ff0fd5c4725f379cd0d427b
 
 <!-- activity-event:push:8bae9af2f367720f4ff0fd5c4725f379cd0d427b -->
+
+## 2026-12-02T02:58:20.763Z — Push to refs/heads/docs/foundation-cross-store-persistence-register: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9c7aca44e8ed` test(foundation): cover expired workload replay cleanup
+
+<!-- activity-event:push:9c7aca44e8ed929f1e79cef17ffbe287e6439ce8 -->

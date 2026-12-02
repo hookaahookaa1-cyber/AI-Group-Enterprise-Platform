@@ -66,6 +66,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         from .approval_workflow_record_schema_migrations import prepare_approval_workflow_record_schema
         from .provider_usage_overrun_schema_migrations import prepare_provider_usage_overrun_schema
         from .evidence_record_schema_migrations import prepare_evidence_record_schema
+        from .governance_record_schema_migrations import prepare_governance_record_schema
 
         prepare_organization_registry_schema(self._connection)
         prepare_workforce_catalog_schema(self._connection)
@@ -78,6 +79,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         prepare_approval_workflow_record_schema(self._connection)
         prepare_provider_usage_overrun_schema(self._connection)
         prepare_evidence_record_schema(self._connection)
+        prepare_governance_record_schema(self._connection)
         self._create_schema()
         self._load_records()
 

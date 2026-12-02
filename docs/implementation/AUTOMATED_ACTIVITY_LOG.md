@@ -8888,3 +8888,14 @@
 - `e64ffc6df29a` test(identity): cover replay cleanup rollback
 
 <!-- activity-event:push:e64ffc6df29ae74484a34331427328556223d4d5 -->
+
+## 2026-12-02T06:14:07.428Z — PR #692 opened: fix: rollback workload replay cleanup failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e64ffc6df29ae74484a34331427328556223d4d5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5600976507:e64ffc6df29ae74484a34331427328556223d4d5 -->

@@ -1253,3 +1253,21 @@ This is a proposed transaction-boundary clarification, not an approved code chan
 - Updated `.github/workflows/tia-agent-tests.yml` path filters so changes to `tests/test_tia_foundation_authorizer.py` trigger the TIA Agent Runtime workflow.
 - The register includes the six constructor transaction-risk stores and the Owner approval gate for an active-transaction rejection guard. No such guard is implemented. Wider platform constructor-commit stores remain a separate scope.
 - CI for this fresh-mainline PR is the acceptance gate; no test result is claimed until workflow runs finish on the exact head SHA. Issue #521 and Phase 6 remain open; SQLite remains reference-only.
+
+
+## Cross-store persistence register — PR #659 merged (2026-12-02)
+
+- PR [#659](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/659) merged at `114c64186f99f24f5a43659fd0ad2dcaa3aee6f0`; exact reviewed head `f5d594df99a62f461e17b3fa51b8e956d5c93ab0`.
+- Added [Foundation and TIA Cross-Store Persistence Register](FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md), distinguishing the 24-table Foundation registry from workload replay, Group Tool Audit, provider/model usage guards and outboxes, model invocation ledger, TIA task leases/attempt history and evidence content bytes.
+- Documents each store's schema initialization and transaction owner; no external store was forced into the Foundation migration runner.
+- Added a dedicated expired workload replay-marker cleanup regression and included it in TIA Agent Runtime workflow.
+- Exact-head TIA Agent Runtime **169 passed** (run [46799662383](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46799662383)); Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (run [46799662117](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46799662117)).
+- No runtime/schema/authorization/replay/transaction behavior changed. SQLite remains reference-only.
+- The six-store initializer active-transaction guard remains a proposal requiring explicit Owner approval; it was not implemented.
+- The 24-table Foundation schema inventory and cross-store register are complete; Issue #521 remains open for shared Foundation completion and operational acceptance. Phase 6 remains In Progress.
+
+### Next execution step
+
+Review the six-store initializer active-transaction guard proposal against the current transaction tests and the newly documented store boundaries. Do not implement or merge that guard without explicit Owner approval. Continue cross-store acceptance and operational-readiness work only within approved boundaries.
+
+Last updated: 2026-12-02 after PR #659 merge.

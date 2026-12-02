@@ -483,3 +483,12 @@ This closes one named SQLite/reference constructor ownership window only. It doe
 | Retention, durability, anti-rollback and acceptance | Related requirements are tracked separately under W1 1B/1C and Issue #521 | Boundaries and missing production evidence are explicit | Open — independent witness/history, authenticated receipts, anti-rollback, key custody, retention, restore/DR, runbooks and Owner acceptance are not satisfied by SQLite tests |
 
 **Interpretation:** this matrix is an evidence inventory, not a pass certificate. SQLite is reference/development/test-only. W1 1A remains partial until per-store conformance and production/operational acceptance gaps are resolved. W1 1B independent witness/history and 1C workload-identity/key-custody obligations remain separate gates.
+
+
+## 26. W1 1D draft Foundation audit/identity/recovery runbook
+
+- Added `docs/implementation/W1_FOUNDATION_AUDIT_IDENTITY_RECOVERY_OPERATIONS_RUNBOOK.md` as a provider-neutral draft covering witness outage, unknown prepare/finalize outcomes, outbox retry/dead-letter, recovery-source integrity conflicts, workload credential replay/revocation, and backup/restore.
+- Defines incident coordinator, executor, evidence custodian, independent reviewer and Owner decision-maker separation; requires fresh Foundation authorization and exact scope for each action.
+- Explicitly prohibits manual audit edits, sequence/head rollback, new intent identities after unknown outcomes, bypassing replay protection, and fallback to in-memory test doubles.
+- Does not select production providers, define numeric RTO/RPO/retention/alert thresholds, or authorize live operations.
+- **Status remains draft:** no production alert/on-call integration, independent witness/recovery source, key custody, restore drill or operational acceptance is claimed. W1 1D remains partial until the procedures are exercised and accepted in the approved environment.

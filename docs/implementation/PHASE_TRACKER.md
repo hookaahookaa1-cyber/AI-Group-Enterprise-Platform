@@ -3072,3 +3072,11 @@ TIA Discovery migration PR #744 is parked as draft until the Group W7 gate is ac
 - This is a proposal only: no runtime API, cryptographic algorithm, trust root, key custody model, provider or production service was selected or implemented.
 - The existing five-operation `AuditAppendWitnessStore` and in-memory test double remain unchanged. Their limitations remain explicit: point reads and unresolved prepared-intent listing do not prove complete committed history or authenticated receipt authenticity.
 - Next: architecture/security review the proposed semantics; only after approval define immutable types and deterministic conformance fakes/tests. Production independent witness, recovery source, retention, anti-rollback, restore/DR and Owner acceptance remain open.
+
+
+## W1 1D draft Foundation audit/identity/recovery runbook (2026-12-02)
+
+- Added `docs/implementation/W1_FOUNDATION_AUDIT_IDENTITY_RECOVERY_OPERATIONS_RUNBOOK.md`.
+- Covers witness and recovery-source outage, unknown append outcomes, outbox retry/dead-letter, workload credential replay/revocation, and isolated backup/restore verification.
+- Defines separation of duties, fresh authorization, evidence preservation, fail-closed rules and explicit Owner decisions.
+- Draft only: no production alerting/on-call, independent witness/recovery source, key custody, numeric RTO/RPO/retention thresholds or restore drill is claimed. W1 1D and W1/#521 remain open.

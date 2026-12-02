@@ -11727,3 +11727,11 @@
 - Merge commit: d6e525ad4131d076ef8528f28a4eb4ed780fa8cb
 
 <!-- activity-event:pull_request:edited:5606972029:9f6fee0568a56690d20ee28b586e2277a01385f7 -->
+
+## 2026-12-02T13:05:17.270Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `11c6cacb2e6d` fix: rollback SLA incident and dead-letter transactions on cancellation
+
+<!-- activity-event:push:11c6cacb2e6de5d05b876d4f3f372e8728c95f33 -->

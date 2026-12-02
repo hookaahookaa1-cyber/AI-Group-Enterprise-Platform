@@ -11131,3 +11131,11 @@
 - Merge commit: 3b44f51cace1d17dc97cbfbd93efd1c0e96cb61a
 
 <!-- activity-event:pull_request:edited:5606613327:68453d3d48049671be5ec0bf20c531939e5fb88e -->
+
+## 2026-12-02T12:45:39.299Z — Push to refs/heads/w1-incident-registry-transaction-safety-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ebed07c2067a` test: preserve caller transaction on incident cancellation
+
+<!-- activity-event:push:ebed07c2067a16bd3f5de91b198df79742d41637 -->

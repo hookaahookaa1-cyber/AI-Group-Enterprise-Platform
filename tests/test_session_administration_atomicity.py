@@ -7,7 +7,7 @@ from unittest.mock import patch
 from group_foundation.application import FoundationApplication
 from group_foundation.models import Employee, IdentityStatus, PrincipalIdentity
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
-from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
+from group_foundation.trusted_identity import AuthenticationError, ExternalIdentityBinding, VerifiedIdentityClaims
 
 
 class SessionAdministrationAtomicityTests(unittest.TestCase):
@@ -65,6 +65,38 @@ class SessionAdministrationAtomicityTests(unittest.TestCase):
     def tearDown(self):
         self.repository.close()
         self.temp.cleanup()
+
+    def test_authentication_failure_audit_commits_before_rejection_returns(self):
+        with self.assertRaises(AuthenticationError):
+            self.owner_app.authenticate("invalid-credential")
+
+        self.assertFalse(self.repository.connection.in_transaction)
+        reopened = SQLiteRegistryRepository(self.db_path)
+        try:
+            self.assertTrue(any(
+                event.action == "identity.authentication.failure"
+                for event in reopened.list_audit_events(
+                    resource_type="authentication_attempt",
+                    resource_id="credential_attempt",
+                )
+            ))
+        finally:
+            reopened.close()
+
+    def test_audit_history_read_event_commits_before_facade_returns(self):
+        self.owner_app.audit_history_as_owner(self.owner_context)
+
+        self.assertFalse(self.repository.connection.in_transaction)
+        reopened = SQLiteRegistryRepository(self.db_path)
+        try:
+            self.assertTrue(any(
+                event.action == "audit_history.read"
+                for event in reopened.list_audit_events(
+                    resource_type="audit_history",
+                )
+            ))
+        finally:
+            reopened.close()
 
     def test_session_inventory_audit_commits_before_return_and_survives_reopen(self):
         self.owner_app.list_employee_sessions_as_owner(

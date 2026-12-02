@@ -36,6 +36,160 @@ class IncidentRegistryTests(unittest.TestCase):
         self.assertTrue(other_created)
         self.assertNotEqual(first.incident_id, other_business.incident_id)
 
+    def test_constructor_rejects_caller_owned_transaction_before_schema_mutation(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            connection.execute("CREATE TABLE sentinel(value TEXT)")
+            connection.execute("INSERT INTO sentinel(value) VALUES('preserve')")
+            self.assertTrue(connection.in_transaction)
+            original_row_factory = connection.row_factory
+
+            with self.assertRaisesRegex(RuntimeError, "active transaction"):
+                SQLiteIncidentRegistry(connection)
+
+            self.assertTrue(connection.in_transaction)
+            self.assertIs(connection.row_factory, original_row_factory)
+            self.assertIsNone(connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='platform_incidents'"
+            ).fetchone())
+            self.assertEqual(
+                connection.execute("SELECT value FROM sentinel").fetchone()[0],
+                "preserve",
+            )
+            connection.rollback()
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM sentinel").fetchone()[0], 0)
+        finally:
+            connection.close()
+
+    def test_open_or_get_rolls_back_on_base_exception_during_commit(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        class InterruptibleConnection(sqlite3.Connection):
+            cancel_next_commit = False
+
+            def commit(self):
+                if self.cancel_next_commit:
+                    self.cancel_next_commit = False
+                    raise SimulatedCancellation("cancel incident creation commit")
+                return super().commit()
+
+        connection = sqlite3.connect(":memory:", factory=InterruptibleConnection)
+        try:
+            registry = SQLiteIncidentRegistry(connection)
+            connection.cancel_next_commit = True
+
+            with self.assertRaisesRegex(SimulatedCancellation, "cancel incident creation"):
+                registry.open_or_get(
+                    business_id="BUS-001",
+                    service_id="event-outbox",
+                    fingerprint="health:event-outbox:CANCELLED",
+                    severity=IncidentSeverity.HIGH,
+                    reason_code="OUTBOX_CANCELLED",
+                    incident_id="INC-CANCELLED",
+                    occurred_at=self.now,
+                )
+
+            self.assertFalse(connection.in_transaction)
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM platform_incidents").fetchone()[0],
+                0,
+            )
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM platform_incident_events").fetchone()[0],
+                0,
+            )
+        finally:
+            connection.close()
+
+    def test_transition_rolls_back_on_base_exception_during_commit(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        class InterruptibleConnection(sqlite3.Connection):
+            cancel_next_commit = False
+
+            def commit(self):
+                if self.cancel_next_commit:
+                    self.cancel_next_commit = False
+                    raise SimulatedCancellation("cancel incident transition commit")
+                return super().commit()
+
+        connection = sqlite3.connect(":memory:", factory=InterruptibleConnection)
+        try:
+            registry = SQLiteIncidentRegistry(connection)
+            incident, created = registry.open_or_get(
+                business_id="BUS-001",
+                service_id="event-outbox",
+                fingerprint="health:event-outbox:TRANSITION",
+                severity=IncidentSeverity.HIGH,
+                reason_code="OUTBOX_DETECTED",
+                incident_id="INC-TRANSITION",
+                occurred_at=self.now,
+            )
+            self.assertTrue(created)
+            connection.cancel_next_commit = True
+
+            with self.assertRaisesRegex(SimulatedCancellation, "cancel incident transition"):
+                registry.transition(
+                    incident.incident_id,
+                    business_id="BUS-001",
+                    target=IncidentStatus.ACKNOWLEDGED,
+                    actor_id="EMP-OPS",
+                    reason_code="OPERATOR_ACKNOWLEDGED",
+                    occurred_at=self.now,
+                )
+
+            self.assertFalse(connection.in_transaction)
+            self.assertEqual(
+                registry.get(incident.incident_id, business_id="BUS-001").status,
+                IncidentStatus.OPEN,
+            )
+            self.assertEqual(
+                [event.action for event in registry.history(
+                    incident.incident_id, business_id="BUS-001"
+                )],
+                ["OPENED"],
+            )
+        finally:
+            connection.close()
+
+    def test_open_or_get_preserves_caller_owned_commit_false_transaction(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            registry = SQLiteIncidentRegistry(connection)
+            connection.execute("BEGIN IMMEDIATE")
+
+            incident, created = registry.open_or_get(
+                business_id="BUS-001",
+                service_id="event-outbox",
+                fingerprint="health:event-outbox:CALLER-OWNED",
+                severity=IncidentSeverity.MEDIUM,
+                reason_code="OUTBOX_PENDING",
+                incident_id="INC-CALLER-OWNED",
+                occurred_at=self.now,
+                commit=False,
+            )
+
+            self.assertTrue(created)
+            self.assertEqual(incident.incident_id, "INC-CALLER-OWNED")
+            self.assertTrue(connection.in_transaction)
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM platform_incidents").fetchone()[0],
+                1,
+            )
+            connection.rollback()
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM platform_incidents").fetchone()[0],
+                0,
+            )
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM platform_incident_events").fetchone()[0],
+                0,
+            )
+        finally:
+            connection.close()
+
     def test_incident_lifecycle_and_audit_history(self):
         incident, _ = self.open()
         acknowledged = self.registry.transition(

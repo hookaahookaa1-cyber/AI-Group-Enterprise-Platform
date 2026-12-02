@@ -10336,3 +10336,13 @@
 - Merge commit: 952a2b199d1885223fe21738b559587da010ffcb
 
 <!-- activity-event:pull_request:closed:5601628801:e165f31efbe6dac3fe9baabfdb41c6509dce1ec8 -->
+
+## 2026-12-02T07:09:32.697Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7337843054
+- First line: TIA audit outbox cancellation/retry conformance: PR #711 merged to main as `c3a2b004af85ed0e1c155b0a8147733bb5bc0013` (exact tested head `5c8103b61309506c5b206be74b0d56da72d999be`). Added cancellation-like BaseException regressions for reco
+
+<!-- activity-event:comment:7337843054 -->

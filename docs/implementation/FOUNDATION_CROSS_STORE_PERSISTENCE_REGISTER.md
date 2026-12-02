@@ -93,13 +93,25 @@ The original six-store initializer hazard and the subsequently identified wider 
 
 These changes close those specific initializer hazards; they do **not** close the broader W1 persistence, audit, identity or operational acceptance gates.
 
-### Next review priorities
+### Next review priorities — reconciled through PR #715
 
-1. Reconcile transaction and recovery ownership for the remaining identity/replay stores, Group Tool audit/witness outbox, TIA model-usage and reconciliation outboxes, provider-usage stores, and evidence content storage.
-2. For every cross-store operation, record the actual commit boundary and tested recovery protocol. A shared SQLite connection does not imply a shared Unit-of-Work or cross-store atomicity.
-3. Keep witness and recovery-source obligations distinct. Current in-memory and SQLite witness implementations are test doubles; the current five-operation witness port does not prove authenticated committed-history completeness, cryptographic receipt authenticity, independent retention or anti-rollback durability.
-4. Coordinate TIA-specific usage reservation/settlement, provider-receipt trust and overrun/reconciliation operations with Issue #455; shared Group controls remain owned by Issue #521.
-5. Inspect each concrete callsite and its tests before proposing another constructor guard or migration change. Any behavioral, schema, transaction or versioned-contract change requires its own bounded scope and applicable Owner approval.
+The following bounded reference-path gaps have already received focused follow-up evidence in PRs #681, #683, #685, #687–#715. Do not reopen the same failure window without new evidence:
+
+- Foundation Unit-of-Work, inbox and repository commit-failure/cancellation rollback: #681, #683, #685, #694.
+- Workload replay commit/cleanup failure recovery: #687, #692.
+- Model-usage, provider-usage and TIA reconciliation outbox append/ack, caller-transaction ownership, cancellation/retry and batch health: #688–#690, #705, #707, #709, #711, #715.
+- Owner session inventory/authentication/audit-history transaction evidence: #696, #698.
+- Evidence content compensation and read-only orphan discovery: #701, #713.
+- Group Tool audit append rollback: #703.
+
+These PRs prove only their named SQLite/reference failure windows. They do not establish production durability, distributed atomicity, an independent audit witness, production identity/key custody or operational acceptance.
+
+1. Continue repository-by-repository migration and conformance review only for stores and callsites not already covered by the merged evidence. Record each store's schema owner, transaction owner, migration contract, retry/unknown-outcome behavior and exact tests before selecting the next bounded increment.
+2. Preserve the workload-credential replay store's intentionally separate inline schema initialization and independent consume transaction. Do not force it into the Foundation migration runner or a universal Unit-of-Work without a compatible, separately tested contract.
+3. Keep witness and recovery-source obligations distinct: authenticated committed-history completeness, cryptographic receipt verification, independent durability/retention, anti-rollback and restore remain open under #521.
+4. Keep production workload issuer/verifier, key lifecycle/custody, distributed session/revocation and unknown credential-issuance reconciliation behind approved provider-neutral contracts and the applicable Owner decision.
+5. Complete the Group-wide operator exception/recovery workflow, independent review, scheduler/alerting/on-call, dead-letter and owner-reviewed remediation, restore drills and runbooks. The #715 relay batch/health API is caller-operated and does not provide these operations.
+6. Coordinate TIA usage reservation/settlement, provider-receipt trust and overrun/reconciliation with #455; keep model-usage controls under #417 as consumers of shared #521 contracts. No paid provider, production database, KMS/HSM, external witness or production activation is selected.
 
 Issue #521 and Phase 6 remain open until shared persistence, identity, independent audit/recovery and operational acceptance are evidenced and accepted. SQLite remains reference/test-only.
 

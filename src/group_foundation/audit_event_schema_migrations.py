@@ -8,7 +8,7 @@ def _audit_event_migrations():
         SchemaMigration(
             version=1,
             name="adopt_legacy_compatible_audit_events_baseline",
-            statements=(),
+            statements=("SELECT 1",),
             verification_queries=(
                 """
                 SELECT COUNT(*)=10

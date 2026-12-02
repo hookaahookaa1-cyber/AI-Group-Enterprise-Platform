@@ -6788,3 +6788,11 @@
 - `7bc31448a3d7` fix(strategy): guard venture binding repository initialization
 
 <!-- activity-event:push:7bc31448a3d7966f672bcd644eeb9488c4115807 -->
+
+## 2026-12-02T03:37:45.328Z — Push to refs/heads/fix/tia-repository-init-transaction-guards-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `72754b75cbd6` test(strategy): preserve caller transaction on constructor rejection
+
+<!-- activity-event:push:72754b75cbd64d6afe3142cded187f85c14681c6 -->

@@ -15662,3 +15662,14 @@
 - `a763511a2e43` docs(w1): record GAP-11 ambiguous readback evidence
 
 <!-- activity-event:push:a763511a2e4317195d5b58c2c1e552c0d351ead2 -->
+
+## 2026-12-02T21:41:08.187Z — PR #780 opened: docs(w1): record GAP-11 ambiguous readback evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c695cabd67e31fc278e59a6c97e44a1c79cc18f4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5615188442:c695cabd67e31fc278e59a6c97e44a1c79cc18f4 -->

@@ -54,6 +54,10 @@ class SQLiteWorkerHeartbeatStore:
             raise ValueError("database connection is required")
         if not isinstance(worker_id, str) or not worker_id.strip() or len(worker_id) > 128:
             raise ValueError("worker_id is required and must be <=128 characters")
+        if db.in_transaction:
+            raise RuntimeError(
+                "worker heartbeat schema initialization cannot run inside an active transaction"
+            )
         self.db = db
         self.worker_id = worker_id
         self.db.row_factory = sqlite3.Row
@@ -91,7 +95,7 @@ class SQLiteWorkerHeartbeatStore:
             """, (self.worker_id, timestamp, result.claimed, result.acknowledged,
                   result.retried, result.dead_lettered))
             self.db.commit()
-        except Exception:
+        except BaseException:
             self.db.rollback()
             raise
         return self.snapshot()

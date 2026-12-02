@@ -10101,3 +10101,14 @@
 - `f2de23f2f293` Merge current main into TIA usage overrun cancellation recovery
 
 <!-- activity-event:push:f2de23f2f2938c230bba5a875b470be4e6b7d043 -->
+
+## 2026-12-02T07:01:56.027Z — PR #709 synchronize: fix: roll back TIA usage overrun transactions on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f2de23f2f2938c230bba5a875b470be4e6b7d043
+- Base: main
+- Merged: false
+- Merge commit: 029e51c3ba9ad82fc6e843ca74e77a87ca4bfe28
+
+<!-- activity-event:pull_request:synchronize:5601519228:f2de23f2f2938c230bba5a875b470be4e6b7d043 -->

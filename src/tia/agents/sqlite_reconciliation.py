@@ -403,10 +403,19 @@ class SQLiteTIAReconciliationStore:
         instant = delivered_at or datetime.now(timezone.utc)
         if instant.tzinfo is None or instant.utcoffset() is None:
             raise ValueError("delivered_at must be timezone-aware")
-        cursor = self.connection.execute(
-            """UPDATE tia_reconciliation_audit_outbox SET delivered_at=?
-               WHERE event_id=? AND delivered_at IS NULL""",
-            (instant.astimezone(timezone.utc).isoformat(), event_id),
-        )
-        if cursor.rowcount not in (0, 1):
-            raise ReconciliationPartialFailure("audit outbox acknowledgement was not unique")
+        if self.connection.in_transaction:
+            raise RuntimeError("TIA reconciliation audit outbox acknowledgement cannot run inside an active transaction")
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            cursor = self.connection.execute(
+                """UPDATE tia_reconciliation_audit_outbox SET delivered_at=?
+                   WHERE event_id=? AND delivered_at IS NULL""",
+                (instant.astimezone(timezone.utc).isoformat(), event_id),
+            )
+            if cursor.rowcount not in (0, 1):
+                raise ReconciliationPartialFailure("audit outbox acknowledgement was not unique")
+            self.connection.commit()
+        except BaseException:
+            if self.connection.in_transaction:
+                self.connection.rollback()
+            raise

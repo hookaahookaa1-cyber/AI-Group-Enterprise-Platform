@@ -165,12 +165,12 @@ class DiscoveryRepositoryMigrationTests(unittest.TestCase):
             ).fetchone()[0],
             "peru",
         )
-        self.assertNotEqual(
+        self.assertEqual(
             self.connection.execute(
                 f"SELECT {_NORMALIZE_COUNTRY_FUNCTION}('PE'), "
                 f"{_NORMALIZE_COUNTRY_FUNCTION}('Peru')"
-            ).fetchone()[0],
-            "peru",
+            ).fetchone(),
+            ("pe", "peru"),
         )
 
 

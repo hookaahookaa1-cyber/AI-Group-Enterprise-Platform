@@ -1224,3 +1224,23 @@ Last updated: 2026-12-02 after PR #654 merge.
 4. Reconcile startup order and CI coverage, then prepare a narrowly scoped implementation PR. Preserve the replay guard's independent consume boundary and evidence compensation semantics.
 
 No source/schema/runtime behavior changed in this checkpoint. SQLite remains reference-only; no production DB, external witness, KMS/HSM, paid provider or launch activation is selected. Last updated 2026-12-02.
+
+
+## Initializer transaction-safety review — second pass (2026-12-02)
+
+- Added a second-pass inventory comment to Issue #521: [7333398405](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333398405).
+- Confirmed additional direct-schema initializers with constructor-owned commits: `SQLiteAgentTaskStore` (task + attempt-event tables, additive fencing columns, indexes/triggers), `SQLiteModelInvocationLedger` (invocation + event tables/index), `SQLiteModelUsageGuard` (policy/reservation/event/audit-outbox tables, additive columns/indexes), and `SQLiteGroupToolAuditSink` (audit/outbox tables, indexes, hash-column backfill). Their constructors commit the supplied connection.
+- `SQLiteTIAReconciliationStore` and `SQLiteTIAUsageOverrunStore` use `executescript` during initialization, which can implicitly commit a pending transaction. The invocation ledger and provider usage guard constructors are counterexamples: they use individual DDL executes without constructor commit.
+- `SQLiteWorkloadCredentialReplayStore` has a deliberately separate contract: schema initialization participates in a caller transaction, but replay consumption requires an idle connection and owns its independent commit. Do not change it.
+- Wider platform stores also exhibit constructor commits (`SQLiteEventOutbox`, `SQLiteConsumerInbox`, recurring schedule, incident/heartbeat, model configuration/catalog/report and model research source stores). They need a separate platform-wide pass; they are not silently included in the immediate TIA/Group Tool slice.
+
+### Proposed change — Owner approval required
+For the six TIA/Group Tool initializers above, add an early active-transaction guard before any DDL/ALTER/index/backfill/executescript. Fail closed if `connection.in_transaction` is true; keep idle startup and existing operation-level transaction boundaries unchanged. Before implementation, verify runtime composition initializes these stores only while idle.
+
+### Required acceptance tests
+- Start a caller transaction, insert a sentinel row, invoke each constructor and assert it fails before target schema mutation.
+- Assert the transaction remains active and rollback removes the sentinel; explicitly test that executescript constructors do not implicitly commit.
+- Retain idle startup/reopen, operation atomicity, outbox idempotency and recovery regressions.
+- If any existing call site intentionally initializes a store inside a transaction, stop and resolve composition rather than weakening the test.
+
+This is a proposed transaction-boundary clarification, not an approved code change. Do not implement until the Owner explicitly approves the fail-closed guard for these six constructors. No source or runtime behavior changed. SQLite remains reference-only.

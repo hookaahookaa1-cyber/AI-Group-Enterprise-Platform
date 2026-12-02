@@ -304,5 +304,75 @@ class ProviderUsageGuardTests(unittest.TestCase):
             reopened_connection.close()
 
 
+    def test_usage_audit_outbox_acknowledgement_owns_and_commits_transaction(self):
+        self.connection.execute(
+            """INSERT INTO provider_usage_audit_outbox
+               (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,
+                correlation_id,provider_id,service_id,tool_id,idempotency_key,payload_digest,
+                provider_request_id,provider_receipt_ref,actual_units,actual_cost,currency,
+                outcome,created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            ("ack-usage-1","RSV-ACK","GRP","COMP","BUS-001","actor","task",
+             "corr","provider","service","tool","idem","digest","request",
+             "receipt",1,"0","USD","usage_settled",self.now.isoformat()),
+        )
+        self.guard.acknowledge_provider_usage_audit_outbox("ack-usage-1")
+        self.assertFalse(self.connection.in_transaction)
+        self.assertEqual(self.guard.pending_provider_usage_audit_outbox(), ())
+        delivered = self.connection.execute(
+            "SELECT delivered_at FROM provider_usage_audit_outbox WHERE event_id=?",
+            ("ack-usage-1",),
+        ).fetchone()["delivered_at"]
+        self.assertIsNotNone(delivered)
+
+    def test_usage_audit_outbox_acknowledgement_rejects_caller_transaction(self):
+        self.connection.execute(
+            """INSERT INTO provider_usage_audit_outbox
+               (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,
+                correlation_id,provider_id,service_id,tool_id,idempotency_key,payload_digest,
+                provider_request_id,provider_receipt_ref,actual_units,actual_cost,currency,
+                outcome,created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            ("ack-usage-2","RSV-ACK","GRP","COMP","BUS-001","actor","task",
+             "corr","provider","service","tool","idem","digest","request",
+             "receipt",1,"0","USD","usage_settled",self.now.isoformat()),
+        )
+        self.connection.commit()
+        self.connection.execute("BEGIN")
+        with self.assertRaisesRegex(RuntimeError, "active transaction"):
+            self.guard.acknowledge_provider_usage_audit_outbox("ack-usage-2")
+        self.assertTrue(self.connection.in_transaction)
+        self.connection.rollback()
+        self.assertIsNone(self.connection.execute(
+            "SELECT delivered_at FROM provider_usage_audit_outbox WHERE event_id=?",
+            ("ack-usage-2",),
+        ).fetchone()["delivered_at"])
+
+    def test_usage_audit_outbox_acknowledgement_rolls_back_on_update_failure(self):
+        self.connection.execute(
+            """INSERT INTO provider_usage_audit_outbox
+               (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,
+                correlation_id,provider_id,service_id,tool_id,idempotency_key,payload_digest,
+                provider_request_id,provider_receipt_ref,actual_units,actual_cost,currency,
+                outcome,created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            ("ack-usage-3","RSV-ACK","GRP","COMP","BUS-001","actor","task",
+             "corr","provider","service","tool","idem","digest","request",
+             "receipt",1,"0","USD","usage_settled",self.now.isoformat()),
+        )
+        self.connection.execute(
+            """CREATE TRIGGER reject_usage_ack BEFORE UPDATE OF delivered_at
+               ON provider_usage_audit_outbox
+               BEGIN SELECT RAISE(ABORT, 'simulated acknowledgement failure'); END"""
+        )
+        self.connection.commit()
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "simulated acknowledgement failure"):
+            self.guard.acknowledge_provider_usage_audit_outbox("ack-usage-3")
+        self.assertFalse(self.connection.in_transaction)
+        self.assertIsNone(self.connection.execute(
+            "SELECT delivered_at FROM provider_usage_audit_outbox WHERE event_id=?",
+            ("ack-usage-3",),
+        ).fetchone()["delivered_at"])
+
 if __name__ == "__main__":
     unittest.main()

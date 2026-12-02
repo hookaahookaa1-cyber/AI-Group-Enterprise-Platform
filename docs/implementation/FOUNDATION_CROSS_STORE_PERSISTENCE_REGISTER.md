@@ -209,3 +209,26 @@ The follow-up trace is recorded in Issue [#521 comment 7333830534](https://githu
 - The D01-D09 runner includes SLA, catalog and venture suites and selected platform runtime/event/worker/probe suites, but does not explicitly list standalone platform inbox/incidents or model registry/catalog/evaluation/research test modules. Coverage by other workflows has not yet been established.
 
 No constructor behavior is changed or approved by this inventory. Next, reconcile each standalone module against all workflow commands, inspect the two `executescript` repositories and prepare a bounded Owner-reviewed decision on active-transaction requirements at `PlatformRuntime` and `build_sla_scan_reference_runtime`, plus per-store schema initialization ownership. Keep PR #661's six-store guard scope separate.
+
+
+## 14. executescript initializer hazards and workflow coverage follow-up (2026-12-02)
+
+Follow-up findings are recorded in Issue [#521 comment 7333935776](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333935776).
+
+### Transaction behavior
+
+- SQLiteCatalogApprovalRepository.__init__ enables foreign keys and calls connection.executescript to create its case and event tables. There is no explicit commit(), but SQLite executescript commits a pending transaction before running the script. Therefore construction inside a caller-owned active transaction can commit caller work.
+- SQLiteVentureTaskPackageBindingRepository.__init__ similarly calls executescript to create proposal/review tables and an index, with the same implicit pre-script commit hazard.
+- Both repositories' inspected data operations use ordinary execute(); catalog persistence tests use connection context managers to keep case/event changes atomic. This operation-level behavior does not remove the constructor hazard.
+- Inspected catalog and venture fixtures initialize the repositories on idle connections. The venture fixture explicitly commits earlier Foundation/plan setup before constructing its binding repository. No sentinel-row initializer test was found in the inspected modules.
+
+### Test workflow coverage
+
+- The D01-D09 runner explicitly lists catalog approval persistence/application and venture binding persistence/application/API suites, as well as selected platform runtime, worker, probes, health, events, Unit of Work and schema migration suites.
+- Its enumerated module tuple does not list standalone platform inbox/incidents or platform model registry/catalog/evaluation/research-source persistence modules.
+- The inspected TIA Agent workflow runs TIA model/agent modules, not the separate platform model persistence modules. The inspected Phase 1 workflow command does not list those modules either. Other path-filtered workflows were not exhaustively enumerated; absence from these inspected commands is not proof of absence from every workflow.
+- No direct production composition root constructing the catalog/venture repositories was identified in this bounded search pass; the classes are injected into application services.
+
+### Disposition
+
+No code, test, schema, migration or transaction behavior changed. Until guarded or redesigned, treat both executescript constructors as unsafe when passed a connection with a caller-owned active transaction. Prepare a separate Owner-reviewed implementation scope covering early guards and sentinel-row tests for these repositories, possible guards at PlatformRuntime and build_sla_scan_reference_runtime, and correction of the SLA review repository's schema-initialization versus operation-UoW docstring. Do not extend PR #661's six-store scope implicitly.

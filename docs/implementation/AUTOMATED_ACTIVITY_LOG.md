@@ -13860,3 +13860,14 @@
 - First line: W1 progress update — evidence consolidation and operating procedure drafts:
 
 <!-- activity-event:comment:7354509841 -->
+
+## 2026-12-02T18:24:28.407Z — PR #750 opened: docs(w1): draft Foundation audit and recovery operations runbook
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d898e51e9d06cbdb279a0f93c22a8b42411f38f3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5612339044:d898e51e9d06cbdb279a0f93c22a8b42411f38f3 -->

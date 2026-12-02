@@ -355,3 +355,12 @@ PR [#648](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `e16bcb422f303d57110005b21671e816697a20da`: Foundation migration/persistence 189 tests passed; permission catalogue focused 13 passed; authorization grants focused 13 passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46794002070](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46794002070)).
 
 Next under #521: inventory remaining Foundation registry tables and select the next isolated migration component. SQLite remains reference-only; Phase 6 remains In Progress.
+
+
+## Latest Foundation approval authority checkpoint — PR #649
+
+PR [#649](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/649) merged checksummed `group_foundation.approval_authority_rules` v1 at `f8c35640f8b692f4ef284653f8a0265a9dcf1792`. It adopts the exact seven-column table without rewriting rows and preserves nullable TEXT rule IDs and non-zero INTEGER independent-review flags. Existing Owner-only authority, rule lifecycle and audit transaction semantics remain unchanged.
+
+On exact reviewed head `dce8cae4851fa89dc3faca8480ad9134e8a7cf34`: Foundation persistence/migration 201 tests passed; permission catalogue 13 passed; authorization grants 13 passed; approval authority migration + consumer tests 39 passed; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46794480022](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46794480022)).
+
+Next under #521: inventory approval request stores and their approval/evidence/usage-overrun dependencies. SQLite remains reference-only; Phase 6 remains In Progress.

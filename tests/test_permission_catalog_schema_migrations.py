@@ -87,7 +87,7 @@ class PermissionCatalogSchemaMigrationTests(unittest.TestCase):
             "FROM permission_catalog ORDER BY permission_id"
         ).fetchall()
         self.assertEqual(after, before)
-        self.assertEqual(after, tuple(sorted(rows)))
+        self.assertEqual(after, sorted(rows))
         self.assertEqual(len(self._history()), 1)
         self.assertEqual(
             self.db.execute(

@@ -9966,3 +9966,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46828623577:1:success -->
+
+## 2026-12-02T06:57:35.294Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e8b08c97c251` fix: roll back TIA reconciliation transactions on cancellation
+
+<!-- activity-event:push:e8b08c97c2510ef4a4ed241d265ad8af73b77751 -->

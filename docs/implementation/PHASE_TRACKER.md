@@ -2972,3 +2972,13 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Evidence registration preserves the primary metadata/audit failure if object compensation also fails. New read-only scoped orphan discovery reports content without a matching metadata record; it does not delete or modify objects.
 - Exact-head Final Enterprise Batch 46830524056 and Activity Ledger 46830524074 succeeded.
 - This is bounded recovery diagnostics, not production storage acceptance.
+
+
+## W1 TIA audit outbox batch isolation and health visibility — PR #715 (2026-12-02)
+
+- PR [#715](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/715) merged to `main` as `a148bc97dbb4674a9be6145c0e0676ac6457d263`; exact tested head `89e01cfbaa22ca55543b11fbe67416ca0230bd75`.
+- Added bounded `relay_batch` and `relay_provider_usage_batch` APIs for the SQLite reference reconciliation and provider-usage audit outboxes. Ordinary per-event failures are reported by event ID and do not prevent later independent events in the same batch from progressing. Cancellation-like `BaseException` is not swallowed; the source remains pending for idempotent retry.
+- Added payload-free health snapshots: pending count, delivered count and oldest pending timestamp. No event payloads or exception details are exposed in batch results.
+- Existing fail-fast relay APIs remain compatible. No scheduler, retry timer, dead-letter schema, monitoring vendor, production persistence, migration or deployment was introduced.
+- Exact-head TIA Reconciliation Audit Outbox [46841133118](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133118), TIA Reconciliation [46841133164](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133164), TIA Governed Provider Integration [46841133149](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133149), TIA Async Provider Usage [46841133202](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133202), TIA Agent Runtime [46841132891](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841132891), Final Enterprise Batch [46841133249](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133249), and Project Activity Ledger [46841133093](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133093) all succeeded.
+- Remaining operational acceptance: durable production stores, a governed scheduler/retry policy, monitored alerting/on-call, dead-letter and owner-reviewed recovery workflow, restart/restore evidence and independent audit witness. SQLite remains reference/development/test-only.

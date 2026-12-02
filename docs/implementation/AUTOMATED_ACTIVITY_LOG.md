@@ -8467,3 +8467,14 @@
 - `52183d4dcd68` test(identity): cover replay guard commit failure recovery
 
 <!-- activity-event:push:52183d4dcd6858664c2bfc823b36521dcdb234a8 -->
+
+## 2026-12-02T05:39:24.863Z — PR #687 opened: fix(identity): recover replay store after commit failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 52183d4dcd6858664c2bfc823b36521dcdb234a8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5600586112:52183d4dcd6858664c2bfc823b36521dcdb234a8 -->

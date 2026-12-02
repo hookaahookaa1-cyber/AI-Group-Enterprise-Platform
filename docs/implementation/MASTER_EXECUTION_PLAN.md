@@ -1,0 +1,483 @@
+# AI Group & TIA — Master Execution Plan
+
+**Document type:** Canonical living execution plan  
+**Version:** 1.0 — initial reconciled baseline  
+**Baseline date:** 2026-12-02  
+**Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
+**Baseline main:** `235f941a8e97030d6d2eb3911669657b3b95c3e1`  
+**Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
+**Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
+**TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
+
+> This is the repository's consolidated execution reference. It reconciles the approved source specifications, Owner decisions, current implementation evidence, open blockers and dependency order. It does not replace the source specifications or decision register, and it does not authorize spending, provider activation, production deployment, external outreach or launch.
+
+---
+
+## 1. Executive direction
+
+Complete the AI Group digital enterprise engine first, including its shared Foundation, operating systems, nine departmental P0 capabilities, Enterprise Company Factory and cross-department acceptance. Then complete TIA's integration and operational acceptance on top of the accepted Group engine. Day-One launch remains a separate Owner decision.
+
+The target is a reusable multi-company / multi-business operating platform. TIA is the first operating business using it, not the only business the architecture may support.
+
+### 1.1 Important organizational/legal distinction
+
+The Group's **digital organizational and platform structure** is being implemented, with TIA represented as its first operating business. This does **not** mean that a legal holding company has been incorporated or registered. Legal entity status, jurisdiction, ownership structure, registrations and licenses remain separate evidence-backed decisions.
+
+The Enterprise Company Factory is a Group capability under existing architecture **AD-066**. It is not a tenth department or an additional central employee. Preserve the approved nine central departments and eight central AI employees.
+
+### 1.2 TIA's approved Day-One business role
+
+TIA's initial role is **Trade Facilitator & Commercial Intelligence System**: discover, verify, analyze and facilitate commercial opportunities. It is not authorized or designed to act as a Principal Trader buying and reselling goods for its own account at Day-One. Future Principal Trading or Strategic Trading Hub models require separate legal, financial, operational and Owner decisions.
+
+---
+
+## 2. Authority and source hierarchy
+
+Use these sources together; do not silently resolve conflicts by inventing requirements.
+
+| Authority | Source | Use |
+|---|---|---|
+| Group organization and leadership | `AI Group – Organizational & Leadership Manual.md` | Owner/CEO authority, nine departments, eight-employee baseline, shared services, legal boundaries |
+| Enterprise architecture | `Architecture_Master_Register.md` | AD-001..AD-073, cross-cutting architecture and scope boundaries |
+| Implementation sequence | `Implementation_Master_Blueprint.md` | Phases, gates, acceptance checklist, requirements and execution sequence |
+| TIA core scope | `01_MASTER_PROJECT_SPEC.md` | TIA purpose, Buyer First, Evidence First, workflow, agents, REQ-0001 |
+| Expanded TIA business scope | `Appendix_A_TIA_Expanded_Business_Vision-1.md` | Commercial models, partner/entity network, contract/entity intelligence and future expansion |
+| Owner decisions | `docs/governance/DECISION_REGISTER.md` | Binding approved decisions and change history |
+| Group completion sequence | `docs/implementation/AI_GROUP_ENGINE_COMPLETION_PROGRAM.md` and Issue #510 | W0-W7 Group engine completion and TIA-after-Group gate |
+| Enterprise capability roadmap | `docs/organization/ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md` | Shared execution model, department P0 capabilities and TIA resumption criteria |
+| Current implementation evidence | `docs/implementation/PHASE_TRACKER.md`, relevant source/tests/workflows, PRs and CI | What exists and what has actually passed |
+| Operational readiness | `docs/implementation/PHASE6_OPERATIONAL_ACCEPTANCE_GAP_MATRIX.md` | Reference-vs-production evidence and Day-One gaps |
+| Persistence and transaction evidence | `docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` | Store ownership, transaction, migration and recovery boundaries |
+| Continuity | `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` and `AUTOMATED_ACTIVITY_LOG.md` | Safe handover and factual event history |
+
+**Conflict rule:** the latest explicit approved Owner decision takes precedence over an older proposal. Record unresolved conflicts and their sources. Do not invent unavailable details for AD-037, AD-043 or AD-044; recover their approved source text before changing the architecture register.
+
+---
+
+## 3. Current verified baseline
+
+### 3.1 Phase status
+
+| Existing Blueprint phase | Current recorded state | Meaning |
+|---|---|---|
+| Phase 0 — Specification & Governance Lock | Accepted; gate closed | Baseline and governance accepted, subject to controlled traceability maintenance |
+| Phase 1 — Holding Foundation | Accepted by Owner; gate closed | Reference Foundation accepted; production identity/persistence still separate |
+| Phase 2 — Core Platform Services | Accepted by Owner; gate closed | Provider-neutral reference service contracts accepted; production adapters/infrastructure still gated |
+| Phase 3 — Group Operating Systems | Accepted as Reference Delivery; gate closed | Reference operating systems accepted, not a claim that every departmental P0 workflow is production-operable |
+| Phase 4 — TIA Core Commercial Systems | Accepted as Reference Delivery; gate closed | Core reference flow accepted; live sources and real operational evidence remain outstanding |
+| Phase 5 — TIA Outreach & Commercial Analysis | Accepted as Reference Delivery; gate closed | Draft/approval and analysis reference flow accepted; live dispatch and operational provider integration remain gated |
+| Phase 6 — Enterprise Integration & Operational Acceptance | **In Progress** | Operational, identity, persistence, security, recovery, provider and end-to-end evidence is incomplete |
+| Phase 7 — Day-One Launch | Not authorized / not started | Requires completion of gates and a separate Owner launch decision |
+| Phase 8 — Expansion & Continuous Improvement | Deferred | Starts only after a stable accepted operating baseline |
+
+The newer Owner direction in **DEC-EXEC-001** and Issue #510 adds a mandatory sequencing rule: complete and accept the AI Group engine (W0-W7) before resuming TIA production integration and operational acceptance. This does not undo the accepted Phase 4/5 Reference Delivery gates; it prevents treating them as production readiness.
+
+### 3.2 Repository snapshot
+
+At baseline `main` commit `235f941a8e97030d6d2eb3911669657b3b95c3e1`, the repository tree contains 778 tracked files: 328 under `src/`, 284 under `tests/`, 130 under `docs/`, 21 workflow files under `.github/`, and 10 under `web/`.
+
+Major code areas present:
+- `src/group_foundation/` — Group registry, identity, access, approvals, workforce, governance, evidence and Foundation services.
+- `src/group_operating_systems/` — departmental systems including operations, technology, research, knowledge, legal, finance, strategy, marketing, HR, tasks, meetings, performance, reports and tools.
+- `src/ai_group_platform/` — shared platform runtime, events, outbox/inbox, scheduling, workers, health, incidents, model registry and usage controls.
+- `src/tia/` — requests, discovery, companies, website intelligence, evidence, verification, outreach, offers, analysis, reporting and agents.
+- `src/ai_group_api/` — API/application routes and opt-in compositions.
+- `web/` — limited frontend footprint; not evidence of a completed Owner dashboard.
+
+This inventory describes repository presence, not operational acceptance of every module.
+
+### 3.3 Completed and evidenced increments relevant to this baseline
+
+- PR #661: six SQLite reference-store constructors gained active-transaction guards and sentinel tests.
+- PRs #665 and #667: documentation inventories clarified transaction ownership, `executescript` hazards and inspected workflow coverage.
+- PR #668: catalog and venture-binding repository constructor guards/tests; SLA repository documentation corrected.
+- PR #669: early active-transaction guards at `PlatformRuntime` and SLA reference-runtime composition roots, with sentinel tests.
+- PR #670: adversarial audit-witness reference tests and focused CI workflow; merged as `b1105a36966927a62f9eb26ea73ca3292795ef76`.
+- PR #670 exact-head focused Audit Witness Conformance workflow run [46806272686](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46806272686): successful; the issue closeout records **38 passed, 0 failures, 0 errors**.
+- PR #670 exact-head Final Enterprise Batch run [46806272600](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46806272600): successful; the issue closeout records **931 passed, 0 failures, 0 errors, 0 skipped**.
+- PR #670 improves reference testing only. It does not establish an independently durable production witness, authenticated external receipts, production anti-rollback or Phase 6 acceptance.
+
+### 3.4 Active repository blockers and deferred work
+
+As of this baseline:
+- Issue #510 is open: complete the AI Group engine and Company Factory before TIA production.
+- Issue #521 is open: shared persistence, audit/witness/outbox and workload identity controls.
+- Issue #455 is open: production approval, persistence, identity, audit and provider-receipt trust controls.
+- Issue #417 is open: model routing usage governance. LOCAL/FREE invocation quota and Foundation relay reference components exist; caller-owned scheduling/monitoring, token metering (only if a trusted meter is justified), production persistence and audit anchoring remain.
+- Issue #518 is open: qualified review of the captured Egypt legal/tax source register before rule activation.
+- Issue #507 is open but deferred: Housing & Property must wait until TIA is accepted/running and separately authorized.
+- PR #169 is open as a draft AIMO architecture proposal; do not merge or treat as an approved new department/architecture without the applicable Owner architecture decision.
+
+The current open-PR inventory showed only PR #169. Recheck live state at every execution session; do not rely on this snapshot.
+
+---
+
+## 4. Non-negotiable execution rules
+
+1. **Provider/model agnostic:** platform-owned, versioned contracts; adapters; configuration/policy-driven selection; capability and readiness checks; conformance tests; controlled switch/rollback; data and security continuity. A new provider still needs an adapter and conformance validation; it is not enabled merely by entering its name.
+2. **Free-first, not free-at-any-cost:** use deterministic local/fake adapters by default. No paid usage, subscriptions, billing, paid fallback or financial commitment without explicit approval.
+3. **No production choice by assumption:** no production database, hosting, cloud, search, browser, AI, notification, KMS/HSM, external audit anchor or monitoring vendor is selected by this plan.
+4. **No live secrets in source:** credentials belong in approved secret storage; never in Git, issue comments, Telegram messages or logs.
+5. **SQLite remains reference/development/test only** until a separate production choice and acceptance process is approved.
+6. **Exact scope and least privilege:** preserve Group/Company/Business scope; do not widen permissions automatically.
+7. **Evidence first:** every business fact must retain source, collection time, verification status and supporting evidence.
+8. **No silent retries:** ambiguous post-entry provider outcomes remain uncertain/reconciliation-required; never infer non-execution or blindly replay.
+9. **Telegram is not a system of record:** it is a future interaction/notification adapter.
+10. **Human approval remains mandatory** for external commercial messages, binding offers, purchases/sales, contracts, transfers, legal/financial decisions and reserved Owner decisions.
+11. **Design ≠ implementation ≠ test ≠ integration ≠ operational acceptance ≠ production activation.** Report each separately.
+12. **No launch by implication:** passing tests or closing a technical issue does not authorize production launch.
+
+---
+
+## 5. Target execution roadmap
+
+The sequence below combines the approved Implementation Master Blueprint, the Enterprise Capability Roadmap and the newer Owner-directed W0-W7 completion program. Work packages may proceed in parallel only where their dependencies and authority boundaries allow.
+
+### Stage 0 — Baseline reconciliation and traceability (W0)
+
+**Objective:** keep one accurate view of source requirements, repository state, open work and evidence.
+
+Work:
+- Reconcile open PRs, replacement branches, issues, exact heads, dependencies and CI.
+- Map approved AD-001..AD-073 and source requirements to capabilities, code, tests, owners and acceptance cases.
+- Reconcile Group `TaskRecord`, TIA `AgentTaskEnvelope/Result` and `EventEnvelope` without creating competing systems of record.
+- Maintain a discrepancy/unknown register; recover missing architecture source text rather than inventing it.
+- Review high-risk security boundaries, especially website fetching/SSRF, identity/scope, secrets, provider usage, audit and persistence.
+
+Deliverables:
+- Current architecture/requirements traceability.
+- Reconciled PR/issue inventory.
+- Explicit gap, risk and decision registers.
+- This living Master Execution Plan, updated from verified repository evidence.
+
+Exit criteria:
+- Every active P0 work package has an owner, dependencies, evidence and next action.
+- No stale PR or old checkpoint is treated as current without refresh.
+
+### Stage 1 — Shared Foundation, persistence, identity and audit (W1; Issues #521 and #455)
+
+**Objective:** make the Group's common trust and data controls safe across all nine departments and every Company Factory-created scope.
+
+Work packages:
+
+**1A. Persistence and transaction contract**
+- Define provider-neutral repository and Unit-of-Work behavior: atomic writes, optimistic concurrency, idempotency, migrations, connection lifecycle and recovery.
+- Reconcile each store's schema-initialization transaction with its operation transaction.
+- Define conformance tests that can run against SQLite reference and future approved adapters.
+- Define migration versioning, backup/restore, retention, export and disaster-recovery obligations.
+- Keep SQLite reference-only.
+
+**Acceptance:** atomicity and rollback tests; concurrency/CAS tests; migration compatibility tests; backup/restore and restart tests; no cross-store atomicity claims unless a real shared transaction or explicit protocol proves them.
+
+**1B. Durable audit, independent witness and outbox**
+- Keep Foundation audit and Group Tool audit distinct unless a governed migration explicitly changes that boundary.
+- Complete append-only event identity, witness and anchor contracts.
+- Define independent trust boundary, authenticated receipts, monotonic anti-rollback history, retention and recovery authority.
+- Complete prepared-intent recovery and outbox append-before-ack, retry-safe relay, idempotent receipt, dead-letter and replay procedures.
+- Preserve payload minimization; never send raw audit payloads, credentials or confidential documents to the witness.
+- Extend tests for crash windows, unknown outcomes, tampering, backup/restore, outage and cross-scope replay.
+
+**Acceptance:** production-grade independent-store conformance evidence is still required. In-memory and SQLite test doubles cannot satisfy independent durability or production acceptance.
+
+**1C. Workload identity and credential lifecycle**
+- Complete issuer/verifier contracts binding stable principal, role, exact scope, capability, audience, expiry, token ID and replay protection.
+- Test rotation, retirement, revocation, session invalidation, key rollover and fail-closed outages.
+- Define KMS/HSM/key custody interfaces without selecting a provider.
+- Keep identity issuance separate from permission grants.
+
+**Acceptance:** wrong-scope, expired, revoked, replayed and stale credentials fail closed; active sessions are invalidated as required; all actions are auditable.
+
+**1D. Operator workflow and separation of duties**
+- Establish least-privilege queues for audit/outbox and authorization exceptions.
+- Separate executor, evidence submitter, independent reviewer and final Owner decision.
+- Require fresh authorization for inspect/retry/resolve.
+- Publish auditable incident, expiry/revocation, restore and recovery procedures.
+
+**Acceptance:** no single actor silently executes, evidences and approves a reserved action; recovery and exception handling are tested.
+
+### Stage 2 — Canonical execution model and shared services (W2)
+
+**Objective:** one consistent enterprise way to define, assign, execute, review and report work.
+
+Work:
+- Reconcile Group work items, TIA agent task envelopes/results and event contracts.
+- Establish service catalogue and accountable service/process owners.
+- Complete task intake, decomposition, dependency graph, scheduling, handoff acceptance/rejection, review, escalation and closure.
+- Connect workforce eligibility, competency, availability and capacity to task assignment.
+- Complete permission-aware evidence/document/knowledge lifecycle.
+- Complete approval/review/audit and operational exception flows.
+- Govern versioned prompt, tool, model and evaluation registries.
+- Provide reporting read models for KPIs, cost/usage and management decisions.
+- Add internal communications only as adapters after native task/decision records exist.
+
+Acceptance:
+- A task can be created, assigned, executed, handed off, reviewed, rejected/reworked, approved and closed with evidence.
+- Identity, scope, audit and idempotency survive restart and retries.
+- No duplicate system of record is introduced.
+
+### Stage 3 — Nine departmental P0 operating capabilities (W3)
+
+Preserve the approved nine departments and eight central AI employees. Implement P0 capabilities in dependency order; advanced departmental products remain deferred unless a proven P0 workflow requires them.
+
+| Department | P0 capability to complete | Minimum acceptance evidence |
+|---|---|---|
+| D01 Operations | Service ownership, work intake, workflow/handoffs, SLA, escalation, process controls and operational reporting | Cross-department task and incident scenarios; authorized handoff/review/recovery |
+| D02 Technology | Architecture traceability, SDLC, security, change/release, service inventory, runtime operations and recovery | Traceable change/release with security and rollback evidence |
+| D03 AI Research | Evidence/source registry, research briefs, tool/provider evaluation, experiments and innovation portfolio | Reproducible research brief with sources, quality/freshness and evaluation |
+| D04 Learning & Knowledge | Document/content lifecycle, SOPs, permission-aware retrieval, prompt knowledge and learning paths | Versioned controlled knowledge item with access and retention evidence |
+| D05 Legal & Governance | Jurisdiction/source evidence, obligations, compliance calendar, contract review and counsel escalation | Evidence-backed obligation with review and escalation; no automated legal conclusion |
+| D06 Finance & Administration | Budget proposals, cost models, usage controls, finance evidence, reconciliation and tax-profile boundaries | Auditable budget/usage decision and reconciliation; no unapproved spend |
+| D07 Strategy & Business Development | Venture intake/classification, evaluation coordination, portfolio and business-case synthesis | Evidence-backed classification and report linked to Owner decision |
+| D08 Marketing & Communications | Audience/market insight, brand/content assets, campaign/lead workflows and controlled publication requests | Draft/publish request with approval, scope and evidence; no unapproved public release |
+| D09 HR & Talent | Stable agent identity/profile, competencies, workforce lifecycle, assignments, eligibility/capacity and human extension points | Authorized lifecycle and capability/capacity match; no automatic permission grant |
+
+Each P0 capability needs owned records, task definitions, access rules, audit events, versioned tools/prompts/evaluations where applicable, and acceptance cases. Advanced HRIS, payroll, LMS, BI and marketing automation are not assumed blockers.
+
+### Stage 4 — Enterprise Company Factory under AD-066 (W4)
+
+**Objective:** allow the Group to design and safely prepare future businesses without confusing a project, a platform Company record and a legal entity.
+
+Required lifecycle:
+1. Classify as Idea, Bounded Project, Continuing Operating Business, Platform Company record or Legal Entity; these are not an automatic linear funnel.
+2. Record evidence, assumptions, unknowns, confidence, rationale and review/Owner override.
+3. Route evaluation under DEC-VENTURE-001: D07 coordinates; D03, D06, D05 and D01 are mandatory; D02/D08/D09/D04 are conditional; independent review is outside the preparation team.
+4. Produce a versioned Company Blueprint before provisioning.
+5. Provision platform scope, operating model, justified roles, explicit permission grants, domain systems, workflows, data and interfaces only after their separate approvals.
+6. Keep digital, operational, commercial and legal/regulatory readiness as four independent gates.
+7. Keep preflight and planning non-activating. Registry provisioning does not create a Legal Entity, assign agents, grant permissions or launch a business.
+
+Acceptance:
+- Idea/project/business/company/legal-entity distinctions are tested.
+- Owner approval binds the exact blueprint version and scope.
+- Reclassification invalidates stale reports/decisions where required.
+- No hidden workforce, permission, spend, system activation or external side effect occurs during planning/preflight.
+
+### Stage 5 — Cross-department enterprise scenarios (W5)
+
+Run and publish evidence for at least these scenarios:
+1. Venture intake → classification → research/finance/legal/operations evaluation → independent review → Owner decision → blueprint → gated provisioning.
+2. Task intake → ownership → capability/capacity match → execution → independent review → approval → evidence/audit → reporting.
+3. Agent onboarding/change/suspension/revocation → assignment recalculation → session revocation → audit.
+4. Budget/usage request → authority check → approval → reservation/settlement or rejection → reconciliation → reporting.
+5. Incident → triage → containment → cross-department escalation → recovery → post-incident review.
+6. Document/evidence intake → classification → access control → review/versioning → retention/export and audit.
+7. Company isolation → shared-service use without cross-company data or permission leakage.
+
+Acceptance:
+- End-to-end scenarios pass on the current accepted integration boundary.
+- Normal, incomplete, ambiguous, conflicting, adversarial, denied, duplicate, outage and recovery cases are represented.
+- Evidence is tied to exact commit, environment, test IDs and results.
+
+### Stage 6 — Operational platform, security and continuity (W6)
+
+**Objective:** prove that the Group engine can be operated and recovered, not merely tested as isolated code.
+
+Work:
+- Configuration and secret lifecycle, environment separation and access review.
+- Health vs readiness, metrics, logs, traces, alerting and service ownership.
+- Backup, restore, retention, export and disaster-recovery drills.
+- Incident handling, escalation, safe pause/resume and degraded-mode procedures.
+- Release/change control, rollback and dependency inventory.
+- Capacity and performance baselines at 5/10/25/50/100/200 concurrent tasks, measuring AI, browser, search, DB, queue, Telegram and end-to-end separately.
+- Establish SLO/RTO/RPO only after measurement and Business Impact Analysis; do not invent targets.
+- Keep hosting, database, messaging, AI, search, browser and monitoring providers undecided until evidence and Owner approval require selection.
+
+Acceptance:
+- Runbooks and operators' evidence exist.
+- Failure injection covers provider/database/queue/identity/audit outages, restart, backup/restore, duplicate/replay and safe degraded operation.
+- No critical unresolved data-integrity, security, legal, financial or operational blocker remains.
+
+### Stage 7 — AI Group enterprise acceptance (W7)
+
+The Group engine is accepted only when:
+- Shared Foundation and required shared services are implemented and integrated.
+- All nine departmental P0 capabilities meet their minimum acceptance criteria.
+- Company Factory classification, blueprint, approval and provisioning boundaries are proven.
+- Identity, exact scope, least privilege, separation of duties, Owner authority and audit pass adversarial tests.
+- Persistence, concurrency, migration, restart, backup/restore, outage and recovery tests pass on the acceptance environment.
+- Cross-department scenarios pass end-to-end with traceable evidence.
+- Operational dashboards, runbooks, incident/escalation and known-risk registers are available.
+- No critical blocker remains.
+- The evidence package is reviewed and the Owner explicitly accepts the Group-engine gate.
+
+A green CI run alone does not equal operational acceptance or production readiness.
+
+### Stage 8 — TIA integration and operational acceptance (after W7)
+
+**Do not resume TIA production integration until the Group-engine gate is accepted.** Then:
+
+**8A. Integrate TIA with Group systems**
+- Consume Group identity, scope, task execution, workforce, evidence, approvals, audit, finance, reporting and knowledge systems.
+- Do not create parallel TIA-specific systems of record where a Group service already owns the capability.
+- Preserve TIA's own commercial-domain data and workflows within its Business scope.
+
+**8B. Complete TIA commercial cycle**
+- Request Manager: manual and discovered requests, normalized specifications, missing information and approval state.
+- Discovery: permitted buyer/supplier/opportunity sources, deduplication and source traceability.
+- Website Intelligence: direct extraction first; browser automation only when required and permitted.
+- Verification: company/factory/role/document checks; explicit confirmed/unverified/conflicting/outdated/rejected evidence states.
+- Outreach: RFQ and correspondence drafts; human approval; approved transport adapter; durable send idempotency; response intake.
+- Commercial Analysis: normalize offers and terms; landed-cost, logistics, duties, margin and risk only from sourced inputs; expose assumptions and missing values.
+- Contract & Entity Intelligence: partner/affiliate/subsidiary/operating/contracting entity distinctions, contract rights, commissions and revenue-share analysis; qualified legal review for material legal questions.
+- REQ-0001 pilot: Crude Fish Oil, Peru/Morocco/Mauritania, 500–1,000 tonne batches, target ~30,000 tonnes/year, Shenzhen/Shanghai; confirm buyer's TOTOX limit and relevant China/GACC/HS-code requirements. The cancelled 30 meq/kg condition must never be restored.
+
+**8C. Provider and channel integrations**
+- Add adapters for AI, search, browser, storage, database, notifications and outbound transport only when each has a concrete use case and approved provider boundary.
+- Telegram bot and notifications: implement authorization, pairing, rate limits, retries, delivery state and audit. Telegram remains a channel, not the system of record.
+- Owner dashboard: implement responsive/mobile-first views for requests, companies, tasks, approvals, offers, reports, incidents and status; dashboard actions must call governed APIs and retain audit.
+- AI APIs: use the provider-neutral model registry/router and adapter contracts; connect only approved credentials and LOCAL/FREE targets initially. No paid fallback.
+- Test capability, health, readiness, rate limits, quota exhaustion, data classification, failover and controlled rollback for each adapter.
+
+Acceptance:
+- TIA request-to-report flow passes with authorized real evidence in a controlled environment.
+- Every source and claim is traceable.
+- Outreach requires approval and duplicate sending is prevented.
+- Offer analysis has reproducible inputs and explicit assumptions.
+- Telegram/dashboard permissions and actions are tested.
+- Provider usage, receipts, quota and audit are reconciled.
+- TIA consumes Group services and does not bypass Group controls.
+
+### Stage 9 — Day-One readiness and launch decision (Phase 7)
+
+Before launch, complete the Day-One checklist:
+- Group registry, Business isolation and Owner/CEO/Director/Employee authority.
+- Workforce/task lifecycle, audit and decision register.
+- Database, queue, events, idempotency and migrations.
+- Secrets/provider configuration, backup/restore and monitoring.
+- Incident, escalation, degraded-mode and recovery runbooks.
+- Telegram authorization and command controls.
+- TIA request-to-report end-to-end flow with source traceability.
+- Human approval and duplicate-send prevention for outreach.
+- Cost/quota controls that block unapproved paid usage.
+- Usable Owner mobile workspace.
+- Known limitations and rollback/stop criteria.
+- Explicit Owner launch decision recorded with evidence.
+
+Launch is not authorized by this plan. It is a reserved Owner decision.
+
+### Stage 10 — Expansion and continuous improvement (Phase 8)
+
+Only after stable TIA operation and a separate go-ahead:
+- Add new business scopes through Company Factory.
+- Improve providers, models, sources and automation based on measured incremental value.
+- Consider future Housing & Property only after TIA is accepted/running and separately authorized.
+- Consider Principal Trading, warehousing, inventory, financing or Strategic Trading Hub only through separate commercial/legal/financial architecture and Owner decisions.
+- Avoid speculative features, duplicate systems and paid tools without demonstrated value.
+
+---
+
+## 6. Owner decisions — escalation only when material
+
+The engineering team should proceed with safe provider-neutral work and return to the Owner only when a decision is actually required.
+
+| Decision category | Examples | When to escalate |
+|---|---|---|
+| Cost/commitment | Paid API, subscription, billing, spending ceiling, paid fallback | Before activation or commitment |
+| Provider/infrastructure | Production DB, hosting, cloud, AI/search/browser, storage, KMS/HSM, external audit anchor, monitoring | When a tested shortlist and cost/security/portability evidence exist |
+| Data/legal | External transfer, data residency, retention/deletion, legal entity, jurisdiction, regulated activity | Before the relevant data or activity is enabled |
+| Authority/security | Permission widening, Owner identity/MFA, production credential issuance, new reserved decision path | Before changing authority or enabling production identity |
+| Commercial | Partner selection, entity signing a transaction, commission/revenue share, RFQ dispatch, offer acceptance, purchase/sale commitment | Before external contact or binding action |
+| Launch | Production cutover, public release, Day-One operation | Only after readiness evidence is complete |
+
+Each decision request must present: the question in plain Arabic, why it is needed now, options, cost/risk, recommended option, reversibility, what happens if deferred, and exact approval boundary.
+
+---
+
+## 7. Work package tracking format
+
+Every executable work package must be represented in GitHub Issues or a linked project tracker and include:
+- Work Package ID and parent stage.
+- Business outcome and scope.
+- Accountable department/role.
+- Dependencies and blocked-by links.
+- In-scope and explicit exclusions.
+- Source requirements and architecture IDs.
+- Acceptance criteria and test IDs.
+- Evidence links: PR, exact commit, workflow run and result.
+- Status: Proposed / Ready / In Progress / Blocked / Implemented / Tested / Integrated / Operationally Accepted / Deferred.
+- Owner decision reference where applicable.
+- Risks, unresolved questions and next action.
+
+Do not use a single percentage to hide blocked gates or mix code completion with operational readiness.
+
+---
+
+## 8. Living-plan update and automation policy
+
+This plan is the canonical **execution sequence and current-status summary**. The following rules keep it synchronized with the repository:
+
+1. At the start of each work session, fetch live `main`, open PRs, active blocker issues and latest required workflow results. Never trust a previous SHA or chat summary without refresh.
+2. The existing GitHub Project Activity Ledger workflow automatically appends factual repository events to `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` (pushes/commit batches, PR lifecycle, issue lifecycle/comments/reviews and completed Final Enterprise Batch runs).
+3. After every material engineering increment, update this plan's affected work package, status, evidence links, exact commit/PR/workflow result and next action in the same documentation closeout PR.
+4. Update `PHASE_TRACKER.md`, the relevant issue and the canonical continuation checkpoint when their status changes. Do not let the activity log silently substitute for semantic status review.
+5. CI success may change a work package from Tested only when the exact-head workflow and test scope are known. It cannot by itself mark Integrated, Operationally Accepted or Production Activated.
+6. Owner decisions are never inferred by automation. The plan may record a decision only when the explicit decision and its scope are evidenced.
+7. If an automatic event conflicts with the plan or an issue, investigate and reconcile; never overwrite history. Keep the activity log append-only.
+8. Record each plan revision in the change history below.
+
+**What is automatic:** factual GitHub activity capture.  
+**What remains controlled:** interpretation of that activity, phase-gate transitions, risk acceptance, provider decisions and Owner approvals. This avoids a bot marking a phase complete merely because a pull request merged.
+
+---
+
+## 9. Current risks and open acceptance gaps
+
+| ID | Risk / gap | Current status | Planned treatment |
+|---|---|---|---|
+| R-01 | Independent audit witness is not independently durable in production | Open; PR #670 adds test-only evidence | Complete independent-store contract, receipt trust, anti-rollback and recovery conformance without selecting provider |
+| R-02 | SQLite reference persistence is not production persistence | Open | Define provider-neutral conformance; choose production store only at Owner gate |
+| R-03 | Workload issuer/key custody and production revocation lifecycle incomplete | Open | Complete provider-neutral contracts and adversarial tests; provider selection deferred |
+| R-04 | Group task and TIA agent execution contracts require canonical reconciliation | Open work under W2 | Map current records/envelopes/events and compatibility plan before consolidation |
+| R-05 | Departmental P0 capability completion/integration is not yet accepted as one Group engine | Open under #510 | Complete W3/W5 and W7 evidence |
+| R-06 | Company Factory is implemented in reference increments but the whole enterprise lifecycle is not yet accepted operationally | Open under #510 | Complete W4, W5 and independent readiness gates |
+| R-07 | TIA AI/search/browser providers and outbound transport are not live-connected | Intentionally deferred | Connect adapters only after Group gate and Owner/provider approvals |
+| R-08 | Telegram bot and Owner dashboard are not complete live operating interfaces | Partial/reference requirements and read models exist | Build after shared authorization/task/notification contracts are accepted |
+| R-09 | External alert delivery, service ownership and production monitoring are incomplete | Open | W6 with runbooks and measured SLO/RTO/RPO |
+| R-10 | Legal/tax source register requires qualified review before rule activation | Open issue #518 | Legal review; no automatic legal conclusions |
+| R-11 | AIMO proposal remains a draft PR | Open PR #169 | Do not merge without explicit architecture decision |
+| R-12 | Future Housing & Property scope is deferred | Open issue #507 | No execution until TIA is running and separately authorized |
+
+---
+
+## 10. Baseline acceptance and progress dashboard
+
+| Gate | Status at baseline | Evidence / tracking |
+|---|---|---|
+| Specification and governance baseline | Accepted | Master specs, Architecture Register, Decision Register |
+| Foundation reference baseline | Accepted | Phase Tracker; #521 remains open for shared production controls |
+| Core platform reference baseline | Accepted | Phase Tracker; production providers/infrastructure not selected |
+| Group Operating Systems Reference Delivery | Accepted | Phase Tracker; W3/W5 Group-engine completion still required |
+| TIA Core Reference Delivery | Accepted | Phase Tracker; live sources and real evidence remain |
+| TIA Outreach/Analysis Reference Delivery | Accepted | Phase Tracker; no live dispatch or binding action |
+| Audit witness adversarial reference tests | Passed | PR #670; focused run #46806272686; 38 passed |
+| Final Enterprise Batch on PR #670 head | Passed | Run #46806272600; 931 passed, 0 failures/errors/skips |
+| Shared Group engine W7 acceptance | Not accepted | Issue #510 |
+| Production persistence/identity/audit gate | Open | Issues #455 and #521 |
+| TIA live provider/channel integration | Deferred behind W7 and approvals | Issue #417 and Phase 6 matrix |
+| Day-One production launch | Not authorized | Separate Owner decision required |
+
+---
+
+## 11. Immediate next execution sequence
+
+1. Reconcile and update stale continuation documentation so it agrees with current `main` and merged PRs #661–#670.
+2. Continue Issue #521 in small provider-neutral slices: independent witness contract obligations, identity/recovery and persistence conformance; do not add a production adapter or provider.
+3. Reconcile Issue #455 with #521 to remove duplicate requirements and establish one ordered acceptance map for production identity, persistence, audit and provider receipt trust.
+4. Continue Issue #417 only within the Group-first sequence and free/local guardrails; no live AI provider, paid usage or token-cost inference.
+5. Perform a capability-by-capability evidence audit for W2/W3 across all nine departments, using the departmental DOS, capability register, task/prompt/tool standard, source code, tests and workflows.
+6. Complete Company Factory W4 traceability and cross-department W5 scenarios.
+7. Complete W6 operations/recovery evidence and present W7 Group-engine acceptance package for Owner review.
+8. Only after W7 acceptance, resume TIA integration, Telegram/dashboard and live-provider decision preparation.
+9. Prepare Day-One readiness evidence; request a separate launch decision only when all gates are satisfied.
+
+No arbitrary calendar estimates are assigned yet. Estimate work only after the detailed W2/W3 capability audit and dependency sizing.
+
+---
+
+## 12. Change history
+
+| Date | Version | Change |
+|---|---|---|
+| 2026-12-02 | 1.0 | Created reconciled Group-first master execution baseline from approved source documents, Owner decisions, live repository tree, issues, PRs and CI evidence. Recorded PR #670 test evidence and separated reference delivery from production/operational acceptance. |
+
+**End of canonical Master Execution Plan.**

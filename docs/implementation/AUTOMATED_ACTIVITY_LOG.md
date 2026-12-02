@@ -4916,3 +4916,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46795860340:1:failure -->
+
+## 2026-12-02T02:33:27.351Z — Push to refs/heads/feat/foundation-provider-usage-overrun-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `960d3cb98c27` ci(foundation): keep provider overrun batch on unittest modules
+
+<!-- activity-event:push:960d3cb98c27641f79b8c1137380b48c0d14af89 -->

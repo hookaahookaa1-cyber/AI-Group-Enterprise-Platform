@@ -13255,3 +13255,11 @@
 - `0fc4014de352` test(tia): assert exact Unicode country normalization semantics
 
 <!-- activity-event:push:0fc4014de3525c8a7f9064e6977f3df67372afc9 -->
+
+## 2026-12-02T17:44:08.669Z — Push to refs/heads/tia/discovery-versioned-schema-migration-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6530cb6b218` test(tia): preserve exact country alias distinction assertion
+
+<!-- activity-event:push:b6530cb6b218c9446bfdefb2feea2006148e0394 -->

@@ -503,5 +503,35 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(outbox.pending_audit_outbox(), ())
 
 
+    def test_duplicate_same_id_foundation_readback_is_ambiguous_and_not_acknowledged(self):
+        outbox = MemoryOutbox()
+        committed = InMemoryRegistryRepository()
+        expected = ReconciliationOutboxRelay._event(outbox.rows[0])
+        committed.append_audit(expected)
+
+        class DuplicateReadbackRepository:
+            def append_audit(self, event):
+                raise RuntimeError("simulated duplicate event ID")
+
+            def list_audit_events(self, **filters):
+                events = committed.list_audit_events(**filters)
+                return (*events, replace(events[0], outcome="CONFLICT"))
+
+        relay = ReconciliationOutboxRelay(
+            outbox_store=outbox,
+            foundation_repository=DuplicateReadbackRepository(),
+        )
+
+        result = relay.relay_batch()
+
+        self.assertEqual(result.attempted_count, 1)
+        self.assertEqual(result.delivered_count, 0)
+        self.assertEqual(result.failed_event_ids, ("evt-001",))
+        self.assertEqual(result.pending_count, 1)
+        self.assertEqual(result.delivered_total, 0)
+        self.assertEqual(len(outbox.pending_audit_outbox()), 1)
+        self.assertEqual(len(committed.audit_events), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

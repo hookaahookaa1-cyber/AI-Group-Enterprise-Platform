@@ -29,7 +29,7 @@ def _audit_event_migrations():
                    AND SUM(name='reason' AND type='TEXT'
                            AND "notnull"=1 AND pk=0 AND dflt_value IS NULL)=1
                    AND SUM(name='occurred_at' AND type='TEXT'
-                           AND "notnull"=1 AND pk=0 AND dflt_value='')=1
+                           AND "notnull"=1 AND pk=0 AND dflt_value='''')=1
                    AND SUM(name='correlation_id' AND type='TEXT'
                            AND "notnull"=0 AND pk=0 AND dflt_value IS NULL)=1
                 FROM pragma_table_info('audit_events')

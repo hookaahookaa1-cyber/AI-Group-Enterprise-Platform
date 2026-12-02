@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from ai_group_platform.schema_migrations import SchemaMigrationPreconditionError
 from group_foundation.errors import DuplicateRecordError
 from group_foundation.repository import AuditEvent
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
@@ -242,7 +243,7 @@ class AuditEventSchemaBaselineTests(unittest.TestCase):
                     )
                 connection.commit()
                 connection.close()
-                with self.assertRaises(Exception):
+                with self.assertRaises(SchemaMigrationPreconditionError):
                     SQLiteRegistryRepository(self.path)
 
         for extra in (
@@ -256,7 +257,7 @@ class AuditEventSchemaBaselineTests(unittest.TestCase):
             connection.execute(extra)
             connection.commit()
             connection.close()
-            with self.assertRaises(Exception):
+            with self.assertRaises(SchemaMigrationPreconditionError):
                 SQLiteRegistryRepository(self.path)
 
     def test_rowid_order_and_filtered_chronological_order_are_preserved(self):

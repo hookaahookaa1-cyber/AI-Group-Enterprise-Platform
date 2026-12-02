@@ -305,3 +305,11 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - Added one test in `tests/test_platform_unit_of_work.py`: a cancellation-like `BaseException` escaping the shared Unit-of-Work transaction rolls back repository writes and closes the transaction.
 - Exact-head Final Enterprise Batch Acceptance run [46816344365](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344365): **935 passed, 0 failures, 0 errors, 0 skipped**; Activity Ledger run [46816344254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344254): success.
 - Evidence is limited to the shared reference Unit of Work and this rollback case. It does not establish repository-wide per-store conformance, production persistence, cross-database atomicity, backup/restore or disaster recovery. SQLite remains reference/test-only; W1 and Phase 6 remain unaccepted.
+
+
+### W1 1A bounded commit-failure evidence — PR #683 (2026-12-02)
+
+- PR #683 merged as `ed09b7b291c508f84399a891172437f874a56f73`; exact tested head `e5fe6dc3a94d59d4bc4289b28e6d08ad961bb0aa`.
+- Added a deferred foreign-key commit-failure test in `tests/test_platform_unit_of_work.py`. It verifies that an integrity error raised by SQLite during commit causes the shared Unit of Work to roll back the write and close the transaction.
+- Exact-head Final Enterprise Batch Acceptance run [46816838810](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838810): **936 passed, 0 failures, 0 errors, 0 skipped**; Activity Ledger run [46816838634](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838634): success.
+- This is one reference-adapter commit-failure proof, not repository-wide per-store conformance or production persistence/recovery. SQLite remains reference/test-only; W1 and Phase 6 remain unaccepted.

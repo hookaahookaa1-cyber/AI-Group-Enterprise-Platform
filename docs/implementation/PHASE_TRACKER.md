@@ -2827,3 +2827,12 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Final Enterprise Batch Acceptance run [46816344365](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344365): **935 passed, 0 failures, 0 errors, 0 skipped**; 118 acceptance modules; TIA tests excluded.
 - Project Activity Ledger run [46816344254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344254): success.
 - Classification: one additional shared-reference contract test; no production acceptance inferred. Repository-wide adoption and production persistence/recovery remain open. Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.
+
+
+## W1 1A Unit-of-Work commit-failure conformance increment — 2026-12-02
+
+- PR #683 merged to main: `ed09b7b291c508f84399a891172437f874a56f73`; exact tested head `e5fe6dc3a94d59d4bc4289b28e6d08ad961bb0aa`.
+- Added a deferred SQLite foreign-key constraint test that forces failure at commit time and verifies rollback removes the pending repository write and closes the transaction.
+- Final Enterprise Batch Acceptance run [46816838810](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838810): **936 passed, 0 failures, 0 errors, 0 skipped**; 118 acceptance modules; TIA tests excluded.
+- Project Activity Ledger run [46816838634](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838634): success.
+- Classification: one additional shared-reference commit-failure rollback test; no production acceptance inferred. Repository-wide adoption and production persistence/recovery remain open. Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.

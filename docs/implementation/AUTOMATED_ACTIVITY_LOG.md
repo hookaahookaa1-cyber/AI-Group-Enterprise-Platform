@@ -13031,3 +13031,11 @@
 - Head: 1e9faa81e8967257e09a7072570b3a7bd66ff13f
 
 <!-- activity-event:push:1e9faa81e8967257e09a7072570b3a7bd66ff13f -->
+
+## 2026-12-02T16:35:00.420Z — Push to refs/heads/docs/tia-schema-migration-inventory-2026-12-02-r2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `723419c015cf` docs: inventory TIA schema migration adoption
+
+<!-- activity-event:push:723419c015cf28c1b51816bc6aa84d7e2d421b8e -->

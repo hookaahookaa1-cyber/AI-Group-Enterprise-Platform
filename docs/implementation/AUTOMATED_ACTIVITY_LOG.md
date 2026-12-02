@@ -8500,3 +8500,11 @@
 - Merge commit: ec9479754f53cf744df3e2510ee247247022dc13
 
 <!-- activity-event:pull_request:closed:5600586112:52183d4dcd6858664c2bfc823b36521dcdb234a8 -->
+
+## 2026-12-02T05:44:56.906Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ec9479754f53` fix(identity): recover replay store after commit failure (#687)
+
+<!-- activity-event:push:ec9479754f53cf744df3e2510ee247247022dc13 -->

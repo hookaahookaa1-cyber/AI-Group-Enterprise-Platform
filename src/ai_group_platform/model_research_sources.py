@@ -219,6 +219,8 @@ class SQLiteModelResearchSourceRegistry:
     def __init__(self, connection: sqlite3.Connection) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("a caller-managed sqlite3.Connection is required")
+        if connection.in_transaction:
+            raise RuntimeError("model research source registry initialization requires an idle connection")
         self.db = connection
         self.db.row_factory = sqlite3.Row
         self.db.execute("""

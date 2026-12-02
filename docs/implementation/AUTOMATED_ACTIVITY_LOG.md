@@ -6664,3 +6664,11 @@
 - Head: 501cd17cef5fb44d429e293e434a06d0ad050ac9
 
 <!-- activity-event:push:501cd17cef5fb44d429e293e434a06d0ad050ac9 -->
+
+## 2026-12-02T03:33:19.459Z — Push to refs/heads/docs/tia-executescript-coverage-fresh-main-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6a93a267c229` docs(tia): record executescript initializer hazards and coverage
+
+<!-- activity-event:push:6a93a267c229226931d53e4f3fe40d530d95014e -->

@@ -14827,3 +14827,11 @@
 - `ea45521ed2b3` test(tia): keep model usage pending on incomplete audit reads
 
 <!-- activity-event:push:ea45521ed2b362b96ed351bfa844a710994451fe -->
+
+## 2026-12-02T20:41:19.631Z — Push to refs/heads/test/tia-model-usage-incomplete-audit-read-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cac6c0a473a5` test(tia): assert duplicate audit append error precisely
+
+<!-- activity-event:push:cac6c0a473a5133c4eb8c537827f1862c264e5c9 -->

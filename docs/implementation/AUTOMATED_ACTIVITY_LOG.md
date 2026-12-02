@@ -11863,3 +11863,14 @@
 - `7e954e2779af` test: include platform worker in enterprise batch
 
 <!-- activity-event:push:7e954e2779af76bba5496e9641dba83e791a5b6e -->
+
+## 2026-12-02T14:26:50.416Z — PR #726 opened: fix: harden worker heartbeat transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7e954e2779af76bba5496e9641dba83e791a5b6e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5608423248:7e954e2779af76bba5496e9641dba83e791a5b6e -->

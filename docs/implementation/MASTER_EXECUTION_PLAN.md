@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.9 — W1 incident read facade and operator/recovery ownership crosswalk  
+**Version:** 1.10 — W1 D01 transaction recovery follow-up  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current repository tree/path inspection baseline main:** `41ba9460decc4fd47ee66896a1975bd6dbeed6ab`  
@@ -504,7 +504,7 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 ## 11. Immediate next execution sequence
 
 1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#721 have added bounded Unit-of-Work, rollback, replay, audit/outbox, evidence-recovery, incident-registry transaction and scoped incident-read evidence. Do not repeat those exact failure-window tests without new evidence.
-2. PR #721 has exposed the existing active incident list through the trusted, exact-Business IncidentApplicationService boundary; the ownership crosswalk is recorded in Dependency Map §5.4. The next bounded W1 consumer slice is cancellation rollback for the existing D01 SLABreachIncidentEventHandler.handle and SLAIncidentDeadLetterGovernanceService.replay transactions, not a new queue.
+2. PR #721 has exposed the existing active incident list through the trusted, exact-Business IncidentApplicationService boundary; the ownership crosswalk is recorded in Dependency Map §5.4 and Cross-Store Register §23. The next bounded W1 consumer slice is cancellation rollback for the existing D01 SLA incident handler and dead-letter replay transactions, not a new queue.
 3. Keep the remaining W1 per-store review bounded to uncovered failure windows in the Cross-Store Persistence Register; do not repeat PR #681–#721 evidence or force independent stores into a universal Unit-of-Work.
 4. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. Production alert delivery/on-call, independent reviewer operations and restore evidence remain open; no provider or production service is selected.
 5. Keep #455 TIA settlement, provider-receipt trust, overrun/reconciliation and outbox controls as consumers of shared #521 contracts. #417's local/free model-usage controls do not authorize paid models or token-cost inference.
@@ -531,6 +531,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.7 | Refreshed the repository tree/path baseline, reconciled PRs #681–#716, added the current-main D01–D09 code/test crosswalk, corrected D08 implementation evidence, and selected a bounded shared incident-registry transaction-safety slice as the next W1 action. |
 | 2026-12-02 | 1.8 | Recorded PR #719's shared Platform Incident Registry transaction-safety and caller-ownership evidence; refreshed the live PR snapshot and set the next W1 1D action to crosswalk existing operator/recovery components without duplicating queues. |
 | 2026-12-02 | 1.9 | Recorded PR #721's bounded trusted active-incident read facade and the source-backed incident/dead-letter/notification/audit-anchor/TIA-relay ownership crosswalk; selected existing D01 SLA transaction cancellation rollback as the next bounded W1 consumer slice. |
+| 2026-12-02 | 1.10 | Tightened the immediate W1 sequence to the two identified D01 SLA transaction owners, preserving their domain-specific source-of-truth and retry boundaries; no generic queue or production service added. |
 
 **End of canonical Master Execution Plan.**
 

@@ -97,7 +97,7 @@ class ApprovalWorkflowRecordSchemaMigrationTests(unittest.TestCase):
         self.db.execute(
             "INSERT INTO approval_requests VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             ("APR-B", "finance.commit", "business:B-1", "B-1", "REQ", "PREP",
-             "draft", None, None, None, "", "external://legacy\\nreference", "created", "updated"),
+             "draft", None, None, None, "", "external://legacy\nreference", "created", "updated"),
         )
         self.db.execute(
             "INSERT INTO scoped_approval_requests VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",

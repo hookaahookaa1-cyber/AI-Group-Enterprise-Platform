@@ -190,3 +190,9 @@ Both use connection.executescript(...) during construction. SQLite executescript
 ### 12.5 Review disposition and next bounded action
 
 This first pass found multiple independent constructor transaction policies, including a concrete documentation/implementation mismatch in SQLiteSLAReviewCaseRepository. Do not mechanically add the six-store guard to these wider stores. Next, trace each constructor's full callsites and test coverage, resolve the SLA review repository ownership mismatch, and prepare an Owner-reviewed platform-store transaction contract with sentinel-row acceptance tests. Keep migration adoption, runtime operation transactions and Workload Replay boundaries separate. No code, schema, migration, production activation or transaction behavior changed in this inventory.
+
+
+
+
+PR #663 merged this first-pass wider-platform initializer inventory at `ad6050b364581770e3e18cd6f5bd392c0a9ce0c4`. Exact-head Final Enterprise Batch and Project Activity Ledger passed (runs 46801752938 and 46801752934). No constructor behavior changed; wider guard approval remains separate.
+

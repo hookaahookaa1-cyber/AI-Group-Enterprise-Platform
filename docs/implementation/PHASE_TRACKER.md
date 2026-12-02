@@ -2845,3 +2845,12 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Final Enterprise Batch Acceptance run [46817185786](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185786): **936 passed, 0 failures, 0 errors, 0 skipped**; 118 acceptance modules; TIA tests excluded.
 - Project Activity Ledger run [46817185782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185782): success.
 - Classification: one reference inbox/Unit-of-Work recovery integration proof; no production acceptance inferred. Repository-wide adoption and production persistence/recovery remain open. Issue #521 remains open; Phase 6 remains In Progress.
+
+
+## W1 1C workload credential replay commit-failure recovery — 2026-12-02
+
+- PR #687 merged to main: `ec9479754f53cf744df3e2510ee247247022dc13`; exact tested head `52183d4dcd6858664c2bfc823b36521dcdb234a8`.
+- Hardened the SQLite reference replay adapter so an unexpected insert/commit failure rolls back its adapter-owned transaction before propagating the original exception.
+- Added a deterministic regression: injected commit failure leaves no replay marker and no active transaction; retrying the same credential ID then succeeds once.
+- Final Enterprise Batch Acceptance [46818671547](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671547): success. Workload Identity Contract Tests [46818671552](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671552): success. TIA Agent Runtime Tests [46818671701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671701): success. Activity Ledger [46818671632](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671632): success.
+- Classification: one independent SQLite reference replay-store recovery proof; no production acceptance inferred. Production durable replay, signing/key custody and distributed identity remain open. Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.

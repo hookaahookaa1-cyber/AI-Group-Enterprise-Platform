@@ -13730,3 +13730,14 @@
 - `3ee85ecdd22d` Merge latest main into W1 witness proof contract proposal
 
 <!-- activity-event:push:3ee85ecdd22d98e3dc9a3b288af51512ea09391b -->
+
+## 2026-12-02T18:20:39.907Z — PR #748 closed: docs(w1): add 1A persistence evidence matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aab6a60e2d02c74c4bd47e68afc5b1989845efa7
+- Base: main
+- Merged: true
+- Merge commit: 6504fe89e8006ccc8d1ca83839eeace81479a54c
+
+<!-- activity-event:pull_request:closed:5612212340:aab6a60e2d02c74c4bd47e68afc5b1989845efa7 -->

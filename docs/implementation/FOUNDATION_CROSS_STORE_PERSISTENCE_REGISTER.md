@@ -1,6 +1,6 @@
 # Foundation and TIA Cross-Store Persistence Register
 
-**Status:** inventory checkpoint, 2026-12-02  
+**Status:** inventory checkpoint, refreshed 2026-12-02  
 **Scope:** shared Foundation persistence and TIA infrastructure stores that interact with identity, audit, task execution, usage accounting, outboxes and evidence. This is not a complete inventory of every TIA business-domain repository (for example, trade requests, discovery and outreach adapters).
 
 ## 1. Shared Foundation registry
@@ -93,7 +93,7 @@ The original six-store initializer hazard and the subsequently identified wider 
 
 These changes close those specific initializer hazards; they do **not** close the broader W1 persistence, audit, identity or operational acceptance gates.
 
-### Next review priorities — reconciled through PR #729 and current-main source inspection
+### Next review priorities — reconciled through PR #731 and current-main source inspection
 
 The following bounded reference-path gaps have already received focused follow-up evidence in PRs #681, #683, #685, #687, #688, #689, #690, #692, #694, #696, #698, #701, #703, #705, #707, #709, #711, #713, #715, #719, #721, #724, #725, #726, #728 and #729. Do not reopen the same failure window without new evidence:
 
@@ -112,13 +112,14 @@ The following bounded reference-path gaps have already received focused follow-u
 
 These PRs prove only their named SQLite/reference failure windows. They do not establish production durability, distributed atomicity, an independent audit witness, production identity/key custody or operational acceptance.
 
-1. **Next bounded W1 store review — model configuration store constructor ownership:** inspect `SQLiteModelConfigurationStore.__init__` and all direct constructor callsites. It changes `row_factory`, creates its version/head/audit tables and commits without first rejecting an active caller-owned transaction. PlatformRuntime has an upstream idle-connection guard, but the public store constructor remains directly callable. Add an early guard and sentinel-row/row-factory preservation regression; keep the existing model-configuration source of truth.
-2. Continue repository-by-repository migration and conformance review only for stores/callsites not covered by the merged evidence. Record schema owner, transaction owner, migration contract, retry/unknown-outcome behavior and exact tests before selecting the next increment.
-3. Preserve the workload-credential replay store's intentionally separate inline schema initialization and independent consume transaction. Do not force it into the Foundation migration runner or a universal Unit-of-Work.
-4. Keep witness and recovery-source obligations distinct: authenticated committed-history completeness, cryptographic receipt verification, independent durability/retention, anti-rollback and restore remain open under #521.
-5. Keep production workload issuer/verifier, key lifecycle/custody, distributed session/revocation and unknown credential-issuance reconciliation behind approved provider-neutral contracts and the applicable Owner decision.
-6. Complete Group-wide operator exception/recovery workflow, independent reviewer operations, scheduler/alerting/on-call, dead-letter and owner-reviewed remediation, restore drills and runbooks. The #715 relay batch/health API is caller-operated and does not provide these operations.
-7. Coordinate TIA usage reservation/settlement, provider-receipt trust and overrun/reconciliation with #455; keep model-usage controls under #417 as consumers of shared #521 contracts. No paid provider, production database, KMS/HSM, external witness or production activation is selected.
+1. **Completed — model configuration store constructor ownership (PR #731):** `SQLiteModelConfigurationStore.__init__` now rejects an active caller transaction before changing `row_factory`, creating its version/head/audit tables or committing. The sentinel regression preserves the caller transaction and original row factory. Exact-head D01–D09 and Activity Ledger runs succeeded.
+2. **Current bounded W1 store review — model candidate catalog constructor ownership:** inspect `SQLiteModelCandidateCatalog.__init__` and its direct callsites. It changes `row_factory`, creates the append-only candidate version/head/audit tables and commits without first rejecting an active caller-owned transaction. Add an early guard and sentinel-row/row-factory preservation regression; preserve candidate versioning, audit and informational-only governance semantics.
+3. Continue repository-by-repository migration and conformance review only for stores/callsites not covered by the merged evidence. Record schema owner, transaction owner, migration contract, retry/unknown-outcome behavior and exact tests before selecting the next increment.
+4. Preserve the workload-credential replay store's intentionally separate inline schema initialization and independent consume transaction. Do not force it into the Foundation migration runner or a universal Unit-of-Work.
+5. Keep witness and recovery-source obligations distinct: authenticated committed-history completeness, cryptographic receipt verification, independent durability/retention, anti-rollback and restore remain open under #521.
+6. Keep production workload issuer/verifier, key lifecycle/custody, distributed session/revocation and unknown credential-issuance reconciliation behind approved provider-neutral contracts and the applicable Owner decision.
+7. Complete Group-wide operator exception/recovery workflow, independent reviewer operations, scheduler/alerting/on-call, dead-letter and owner-reviewed remediation, restore drills and runbooks. The #715 relay batch/health API is caller-operated and does not provide these operations.
+8. Coordinate TIA usage reservation/settlement, provider-receipt trust and overrun/reconciliation with #455; keep model-usage controls under #417 as consumers of shared #521 contracts. No paid provider, production database, KMS/HSM, external witness or production activation is selected.
 
 Issue #521 and Phase 6 remain open until shared persistence, identity, independent audit/recovery and operational acceptance are evidenced and accepted. SQLite remains reference/test-only.
 
@@ -188,8 +189,8 @@ The following constructors execute schema DDL and then call commit() on the supp
 | SQLiteRecurringScheduleStore | src/ai_group_platform/schedule_store.py | Default-created by SQLiteRecurringScheduler using the outbox connection | PR #729 adds an early active-transaction constructor guard before `row_factory`/DDL; scheduler tick coordinates schedule advancement and outbox publication through a shared transaction boundary |
 | SQLiteWorkerHeartbeatStore | src/ai_group_platform/worker.py | Constructed by PlatformRuntime | PR #726 guards constructor initialization and cancellation rollback in its owned heartbeat record transaction |
 | SQLiteIncidentRegistry | src/ai_group_platform/incidents.py | Constructed by PlatformRuntime | PR #719 guards constructor initialization and cancellation rollback in its owned incident transactions |
-| SQLiteModelConfigurationStore | src/ai_group_platform/model_registry.py | Constructed by PlatformRuntime | DDL then constructor commit |
-| SQLiteModelCandidateCatalog | src/ai_group_platform/model_catalog.py | Constructed by PlatformRuntime | DDL then constructor commit |
+| SQLiteModelConfigurationStore | src/ai_group_platform/model_registry.py | Constructed by PlatformRuntime | PR #731 adds an early active-transaction guard before `row_factory`/DDL; append-only versions, head pointer and audit contract preserved |
+| SQLiteModelCandidateCatalog | src/ai_group_platform/model_catalog.py | Constructed by PlatformRuntime and direct store tests | This increment adds an early active-transaction guard before `row_factory`/DDL; append-only candidate versions, head pointer and audit contract preserved |
 | SQLiteModelEvaluationReportStore | src/ai_group_platform/model_evaluation_store.py | Constructed by PlatformRuntime | DDL/index then constructor commit |
 | SQLiteModelResearchSourceRegistry | src/ai_group_platform/model_research_sources.py | Constructed by PlatformRuntime | DDL/index then constructor commit |
 | SQLiteSLAReviewCaseRepository | src/group_operating_systems/tasks/sla_escalation.py | Constructed by build_sla_scan_reference_runtime before the inbox/UoW | Constructor commits despite its docstring saying the caller's inbox UoW owns commit/rollback; reconcile this contract before changing behavior |
@@ -214,7 +215,7 @@ Both use connection.executescript(...) during construction. SQLite executescript
 
 - PlatformRuntime.__init__ constructs the outbox, model research source registry, inbox, worker heartbeat, scheduler (which creates the recurring schedule store), incident registry, model configuration store, model candidate catalog, model evaluation report store and provider usage guard on one caller-supplied SQLite connection.
 - build_sla_scan_reference_runtime constructs an outbox, recurring schedule store through the scheduler, SLA review case repository and consumer inbox on one connection. The review repository's explicit constructor commit is inconsistent with its repository-only/UoW docstring and is a priority contract-reconciliation item.
-- .github/workflows/phase1-tests.yml runs the Final Enterprise Batch via tests.run_enterprise_department_acceptance. The workflow's explicit shared-platform step now lists `tests.test_platform_incidents`, `tests.test_foundation_incident_authorization`, `tests.test_platform_outbox_crash_recovery`, `tests.test_platform_worker`, `tests.test_platform_inbox` (PR #728) and `tests.test_platform_schedule_store_port` (PR #729). It still does not explicitly list standalone `tests.test_model_registry`, `tests.test_model_catalog`, `tests.test_model_evaluation_store` or `tests.test_model_research_sources`; this is a runner-list observation, not proof that no other workflow or integration test exercises them.
+- .github/workflows/phase1-tests.yml runs the Final Enterprise Batch via tests.run_enterprise_department_acceptance. The workflow's explicit shared-platform step now lists `tests.test_platform_incidents`, `tests.test_foundation_incident_authorization`, `tests.test_platform_outbox_crash_recovery`, `tests.test_platform_worker`, `tests.test_platform_inbox` (PR #728) and `tests.test_platform_schedule_store_port` (PR #729), `tests.test_model_registry` and `tests.test_authorized_model_configuration` (PR #731), plus `tests.test_model_catalog` and `tests.test_authorized_model_catalog` (this increment). Standalone model-evaluation and model-research-source modules remain outside that explicit shared-platform list; this is a runner-list observation, not proof that no other workflow or integration test exercises them.
 - .github/workflows/tia-agent-tests.yml covers TIA task/model runtime modules; .github/workflows/platform-outbox-crash-recovery.yml covers the dedicated outbox crash-recovery test. Neither is a substitute for constructor sentinel tests.
 
 ### 12.5 Review disposition and next bounded action
@@ -391,7 +392,7 @@ This section records the storage and transaction boundaries behind Dependency Ma
 | Group Tool audit chain / anchor | D02 Group Tool audit chain plus provider-neutral `AuditAnchorStore` port | `AuditChainAnchorCoordinator` verifies and anchors the chain; `AuditAnchorHealthProbe` writes bounded health to a supplied `HealthRegistry`. Production independent store/trust material remains under #455. | Keep audit integrity history and anchor receipts separate from incident and event-outbox records. |
 | TIA audit outboxes | TIA reconciliation/model-usage source outboxes; Foundation audit events are the append-only destination | PR #715 provides caller-operated batch relay and payload-free pending/delivered/oldest-pending snapshots. | Source outboxes own delivery/ack state. No automatic shared HealthRegistry/incident wiring or production scheduler is established. |
 
-**Next bounded transaction review:** `SQLiteModelConfigurationStore.__init__` creates `ai_model_config_versions`, `ai_model_config_heads` and `ai_model_config_audit`, changes `row_factory` and commits the supplied connection without first rejecting an active caller-owned transaction. PlatformRuntime rejects active connections before composition, but the direct store constructor has no local guard and is used independently by model-configuration tests/services. Add an early guard and sentinel-row/row-factory preservation regression. Preserve the existing model configuration records and versioning contract; do not add a second configuration store.
+**Next bounded transaction review:** `SQLiteModelEvaluationReportStore.__init__` creates its report tables/indexes and commits the supplied connection. Inspect its constructor, direct callsites and existing Unit-of-Work/consumer expectations before selecting a narrow transaction-ownership change. Preserve report identity, immutable history and existing evaluation/approval boundaries; do not add a second report store.
 
 **Non-goals:** no new generic incident/dead-letter/notification table; no new permission; no external alert provider, scheduler, production database, KMS/HSM, anchor provider or production activation. SQLite remains reference/development/test-only.
 

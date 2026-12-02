@@ -27,6 +27,48 @@ class ModelCandidateCatalogTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_constructor_rejects_active_caller_transaction_without_mutation(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            connection.execute(
+                "CREATE TABLE constructor_guard_sentinel (value TEXT PRIMARY KEY)"
+            )
+            connection.commit()
+            original_row_factory = connection.row_factory
+            connection.execute("BEGIN")
+            connection.execute(
+                "INSERT INTO constructor_guard_sentinel (value) VALUES (?)",
+                ("preserve-me",),
+            )
+
+            with self.assertRaisesRegex(RuntimeError, "idle connection"):
+                SQLiteModelCandidateCatalog(connection)
+
+            self.assertTrue(connection.in_transaction)
+            self.assertIs(connection.row_factory, original_row_factory)
+            self.assertEqual(
+                "preserve-me",
+                connection.execute(
+                    "SELECT value FROM constructor_guard_sentinel"
+                ).fetchone()[0],
+            )
+            for table in (
+                "ai_model_candidate_versions",
+                "ai_model_candidate_heads",
+                "ai_model_candidate_audit",
+            ):
+                self.assertIsNone(connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+                    (table,),
+                ).fetchone())
+
+            connection.rollback()
+            self.assertIsNone(connection.execute(
+                "SELECT value FROM constructor_guard_sentinel"
+            ).fetchone())
+        finally:
+            connection.close()
+
     def test_unknown_metadata_remains_unknown_and_round_trips(self):
         saved = self.catalog.save(
             self.candidate, actor_id="OWNER-1", change_reason="initial research",

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.12 — W1 Consumer Inbox and recurring schedule transaction closeout  
+**Version:** 1.13 — W1 model-store constructor transaction closeout  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current repository tree/path inspection baseline main:** `ddc5a439b35bbc45fb7330537dd8367311c067cd`  
+**Current repository tree/path inspection baseline main:** `371465a3f4ef76e3e9d952c03f40fbe6da27b9f6`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -105,6 +105,8 @@ This inventory describes repository presence, not operational acceptance of ever
 - PR #726 merged worker-heartbeat transaction-ownership hardening at `2ddf16068fae9313af55b6cf35c632fd789bbad0`; exact-head Final Enterprise Batch `46902739793` and Activity Ledger `46902739777` succeeded. The batch now explicitly includes `tests.test_platform_worker`.
 - PR #728 merged the shared Consumer Inbox constructor transaction guard at `0630f945dd366e27147133d69898e0d23636b280`; exact-head Final Enterprise Batch `46904253015` passed 944 D01–D09 tests and 46 focused shared-platform tests.
 - PR #729 merged the recurring schedule store constructor transaction guard at `89a54892a021aaf4c08c6681d5b4f51121d42616`; exact-head Final Enterprise Batch `46904657181` passed 944 D01–D09 tests and 49 focused shared-platform tests.
+- PR #730 merged the W1 Consumer Inbox and recurring schedule transaction documentation closeout as `2bdf4bceb8fd92cf42e3199f1944548bd3780730`; exact-head Final Enterprise Batch [46905593057](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46905593057) passed D01–D09 acceptance and Activity Ledger [46905982147](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46905982147) succeeded.
+- PR #731 merged the `SQLiteModelConfigurationStore` active-transaction constructor guard as `371465a3f4ef76e3e9d952c03f40fbe6da27b9f6`; exact-head Final Enterprise Batch [46908868509](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46908868509) passed D01–D09 acceptance and Activity Ledger [46909220861](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46909220861) succeeded.
 - These increments close bounded SQLite/reference failure windows only; they do not close W1/#521, production monitoring, durable production persistence, external witness, scheduler/on-call or restore acceptance.
 
 ### 3.4 Active repository blockers and deferred work
@@ -118,7 +120,7 @@ As of this baseline:
 - Issue #507 is open but deferred: Housing & Property must wait until TIA is accepted/running and separately authorized.
 - PR #169 is open as a draft AIMO architecture proposal; do not merge or treat as an approved new department/architecture without the applicable Owner architecture decision.
 
-PR #717 was closed as superseded. PRs #718–#729 are merged, including the W1 incident, SLA dead-letter, shared event-outbox, worker-heartbeat, Consumer Inbox and recurring schedule transaction increments. The latest live open-PR refresh shows #169 as the only open PR: a draft AIMO architecture proposal that remains unapproved. Do not merge #169 or treat it as a new department/architecture without the applicable Owner decision. Recheck live state at every execution session; do not rely on this snapshot.
+PR #717 was closed as superseded. PRs #718–#731 are merged, including the W1 incident, SLA dead-letter, shared event-outbox, worker-heartbeat, Consumer Inbox, recurring schedule and model-configuration transaction increments. The latest live open-PR refresh shows #169 as the only open PR: a draft AIMO architecture proposal that remains unapproved. Do not merge #169 or treat it as a new department/architecture without the applicable Owner decision. Recheck live state at every execution session; do not rely on this snapshot.
 
 ---
 
@@ -509,9 +511,9 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 
 ## 11. Immediate next execution sequence
 
-1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#729 now include bounded Unit-of-Work, rollback, replay, audit/outbox, evidence-recovery, incident-registry, SLA dead-letter, event-outbox, worker-heartbeat, Consumer Inbox and recurring schedule transaction evidence. Do not repeat those exact failure-window tests without new evidence.
-2. PRs #724–#729 close the D01 SLA incident/dead-letter, shared Platform Event Outbox, worker-heartbeat, Consumer Inbox and recurring schedule store transaction windows. The systems of record remain separate.
-3. The next bounded W1 store review is `SQLiteModelConfigurationStore.__init__`: inspect direct callsites and add a fail-fast active-transaction guard plus sentinel-row/row-factory preservation regression. Preserve its existing version/head/audit records and provider-neutral contract; do not add a second configuration store.
+1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#731 now include bounded Unit-of-Work, rollback, replay, audit/outbox, evidence-recovery, incident-registry, SLA dead-letter, event-outbox, worker-heartbeat, Consumer Inbox and recurring schedule transaction evidence. Do not repeat those exact failure-window tests without new evidence.
+2. PRs #724–#731 close the D01 SLA incident/dead-letter, shared Platform Event Outbox, worker-heartbeat, Consumer Inbox, recurring schedule and model-configuration store constructor transaction windows. The systems of record remain separate.
+3. PR #731 closed the `SQLiteModelConfigurationStore.__init__` constructor transaction window with a fail-fast guard and sentinel-row/row-factory preservation regression. The current bounded review is `SQLiteModelCandidateCatalog.__init__`: preserve its append-only candidate versions, head pointer and audit records while verifying direct callsites and caller-transaction ownership.
 4. Keep the remaining W1 per-store review bounded to uncovered failure windows in the Cross-Store Persistence Register; do not repeat PR #681–#729 evidence or force independent stores into a universal Unit-of-Work.
 5. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. Production alert delivery/on-call, independent reviewer operations and restore evidence remain open; no provider or production service is selected.
 6. Keep #455 TIA settlement, provider-receipt trust, overrun/reconciliation and outbox controls as consumers of shared #521 contracts. #417's local/free model-usage controls do not authorize paid models or token-cost inference.
@@ -541,6 +543,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.10 | Tightened the immediate W1 sequence to the two identified D01 SLA transaction owners, preserving their domain-specific source-of-truth and retry boundaries; no generic queue or production service added. |
 | 2026-12-02 | 1.11 | Recorded PRs #724–#726 exact-head acceptance evidence, closed the D01 SLA, shared Platform Event Outbox and worker-heartbeat reference transaction windows, and selected SQLiteConsumerInbox constructor ownership as the next bounded source-backed W1 review. |
 | 2026-12-02 | 1.12 | Recorded PRs #728–#729 exact-head acceptance evidence, closed Consumer Inbox and recurring schedule store constructor transaction windows, and selected SQLiteModelConfigurationStore constructor ownership as the next bounded W1 review. |
+| 2026-12-02 | 1.13 | Recorded merged PRs #730–#731 and their exact-head D01–D09/Activity Ledger evidence; closed the model-configuration store constructor window and advanced the bounded W1 review to SQLiteModelCandidateCatalog. |
 
 **End of canonical Master Execution Plan.**
 

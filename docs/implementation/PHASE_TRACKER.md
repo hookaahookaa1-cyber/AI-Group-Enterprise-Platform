@@ -2745,3 +2745,13 @@ Reconcile migration components against all repository read/write methods, transa
 - Active-transaction guard remains proposed and requires explicit Owner approval. No code/schema/transaction behavior changed.
 - If approved, acceptance requires fail-before-schema-mutation sentinel tests for all six constructors and proof that caller transaction state and rollback remain intact.
 - Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.
+
+
+## Six-store SQLite initializer transaction guard — PR #661 merged (2026-12-02)
+
+- PR #661 merged at `461c140dfcdab13dff118b987ec5d8c2418fe99d`.
+- Six approved SQLite schema constructors now fail fast on an already-active caller transaction before schema mutation or implicit commit behavior.
+- Six sentinel-row tests verify constructor rejection, no schema mutation, transaction preservation and rollbackability.
+- Exact PR-head validation: TIA Reconciliation **58 passed**; TIA Agent Runtime **169 passed**; Final Enterprise Batch **927 passed, zero failures/errors/skips**; Audit Append Witness Protocol, Prepared Audit Envelope and Project Activity Ledger passed.
+- Scope remains limited to the six named TIA/Group Tool stores. Counterexample stores and wider platform stores remain unchanged and outside this acceptance.
+- This is an implementation hardening increment only. Phase 6 remains **In Progress**; Issue #521 remains open; SQLite remains reference/development persistence. No production readiness or launch gate is closed by this merge.

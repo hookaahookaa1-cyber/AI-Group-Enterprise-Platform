@@ -4830,3 +4830,11 @@
 - First line: ## Provider usage-overrun artifact — second-pass inventory and candidate v1 design (2026-12-02)
 
 <!-- activity-event:comment:7332899529 -->
+
+## 2026-12-02T02:30:42.673Z — Git ref create: branch feat/foundation-provider-usage-overrun-migration
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/foundation-provider-usage-overrun-migration:a43cbe931dfa5e86e0ba17aeb8c0f93ca8764587 -->

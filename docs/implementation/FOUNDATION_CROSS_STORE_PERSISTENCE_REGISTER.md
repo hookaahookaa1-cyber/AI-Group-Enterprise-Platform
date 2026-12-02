@@ -448,3 +448,18 @@ This section records the storage and transaction boundaries behind Dependency Ma
 - No new schedule store, table, schema version, schedule/event contract, permission, scheduler behavior, provider, monitoring service, production database or deployment. SQLite remains reference/development/test-only.
 
 **Next review note:** model configuration, candidate catalog, evaluation report and model research source stores remain separate existing records. Review each constructor and its direct callsites independently; do not combine their schemas or turn the four stores into one new database abstraction.
+
+## 5B. Final W1 source/callsite audit checkpoint — 2026-12-02
+
+The final bounded audit reconciled the following source and test evidence:
+
+- The six TIA/Group Tool constructor hazards from PR #661 remain guarded before schema mutation: SQLiteGroupToolAuditSink, SQLiteAgentTaskStore, SQLiteModelInvocationLedger, SQLiteModelUsageGuard, SQLiteTIAReconciliationStore and SQLiteTIAUsageOverrunStore. The shared sentinel helper verifies the caller transaction remains active, schema objects are unchanged, and caller rollback removes only the sentinel write. Exact test module: tests/test_tia_sqlite_initializer_transaction_guards.py.
+- The intentionally caller-transaction-participating counterexamples remain distinct: SQLiteTIAToolInvocationLedger, SQLiteProviderUsageGuard constructor DDL, SQLiteWorkloadCredentialReplayStore schema setup, SLA incident/dead-letter/inbox participants, and Foundation repository Unit-of-Work composition. Their operation-level transaction boundaries are not normalized into a universal store policy.
+- The wider constructor-commit review is reconciled through PRs #725–#735: event outbox, worker heartbeat, incident registry, consumer inbox, recurring schedule, model configuration, candidate catalog, evaluation report, model research source registry and SLA review-case repository have their scoped guards and focused tests recorded above. SLA case-operation methods remain owned by the consumer-inbox Unit-of-Work.
+- TelegramOwnerCommandGateway (src/group_operating_systems/mobile/telegram_gateway.py) is a separate mobile-adapter follow-up, not a W1 closeout item: its constructor creates telegram_owner_inbox and commits the shared outbox connection without first rejecting an active transaction. The inspected repository search found the adapter export and tests but no production composition callsite. Review and guard it before enabling/composing the mobile integration.
+
+**Disposition:** no additional in-scope W1 initializer transaction-consumption gap was identified in this bounded source/callsite pass. This does not certify every business-domain repository or production adapter. Independent witness, authenticated committed-history completeness, cryptographic receipt verification, independent retention/durability, anti-rollback, restore and operator runbooks remain open. SQLite remains reference/development/test-only; W1/#521 and Phase 6 remain open.
+
+## 6. TIA schema migration adoption inventory
+
+See `docs/implementation/TIA_SCHEMA_MIGRATION_ADOPTION_INVENTORY.md` for the bounded component-level source/test inventory, the unadopted TIA repositories, and the recommended Counterparty baseline increment. This is not a declaration of repository-wide migration adoption.

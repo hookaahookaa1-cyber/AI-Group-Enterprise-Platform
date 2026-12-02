@@ -12688,3 +12688,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46916633618:1:success -->
+
+## 2026-12-02T15:37:31.832Z — PR #734 edited: fix(platform): protect model research source registry initialization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 86ffffcc370e35f8e0c263fe1fb904766d00b331
+- Base: main
+- Merged: false
+- Merge commit: 6ede71799dab4a7462dd81a27632dc084592b451
+
+<!-- activity-event:pull_request:edited:5609691699:86ffffcc370e35f8e0c263fe1fb904766d00b331 -->

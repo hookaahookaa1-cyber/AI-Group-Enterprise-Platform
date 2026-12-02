@@ -4691,3 +4691,14 @@
 - `19d46b2b9008` ci(foundation): include approval workflow record migration tests
 
 <!-- activity-event:push:19d46b2b9008d27d36d839436c898a7d37af4ffc -->
+
+## 2026-12-02T02:27:10.657Z — PR #650 opened: feat(foundation): migrate approval workflow record persistence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 19d46b2b9008d27d36d839436c898a7d37af4ffc
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5598588989:19d46b2b9008d27d36d839436c898a7d37af4ffc -->

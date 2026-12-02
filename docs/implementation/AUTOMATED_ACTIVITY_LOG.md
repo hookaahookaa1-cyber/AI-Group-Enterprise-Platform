@@ -4635,3 +4635,11 @@
 - `3280581d993b` docs(implementation): record approval workflow records inventory
 
 <!-- activity-event:push:3280581d993b625527700a47bbdf481dda8ba56b -->
+
+## 2026-12-02T02:25:09.520Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27ad4524f7b1` docs(readme): point to approval workflow record design
+
+<!-- activity-event:push:27ad4524f7b1346af0fe41d1995ffd474eb2a0e2 -->

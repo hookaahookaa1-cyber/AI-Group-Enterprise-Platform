@@ -9845,3 +9845,13 @@
 - `cb88ad3c208e` fix: roll back model usage audit relay on cancellation
 
 <!-- activity-event:push:cb88ad3c208e8ec97a3894d15c839016908e1c6f -->
+
+## 2026-12-02T06:52:20.286Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7337500943
+- First line: W1 TIA model-usage audit relay follow-up: PR #705 merged to main as `cb88ad3c208e8ec97a3894d15c839016908e1c6f`; final exact tested head `63b210b391ea8fff4e4205dc58364c8f1e777096`. The relay now uses the Foundation Unit-of-Work when its SQLi
+
+<!-- activity-event:comment:7337500943 -->

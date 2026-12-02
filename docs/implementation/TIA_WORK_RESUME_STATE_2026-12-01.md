@@ -1344,3 +1344,13 @@ Last updated: 2026-12-02 after PR #661 merge.
 Trace all callsites and the exact constructor/UoW ownership for the stores listed in Section 12 of the cross-store register. Prioritize SQLiteSLAReviewCaseRepository because its constructor commit contradicts its caller-owned transaction docstring. Establish which standalone tests are run by any workflow, then propose a bounded, Owner-reviewed platform-wide acceptance slice. Do not change constructor semantics until that scope is approved.
 
 Last updated: 2026-12-02 after first-pass wider platform inventory.
+
+
+## Wider platform SQLite initializer inventory — PR #663 merged (2026-12-02)
+
+- PR #663 merged at ad6050b364581770e3e18cd6f5bd392c0a9ce0c4; the first-pass inventory is now on main in FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md Section 12.
+- Exact reviewed head 544e8e2cf6a48dc04fd01a378e3acfd724e904ee: Final Enterprise Batch Acceptance Tests passed (run 46801752938); Project Activity Ledger passed (run 46801752934).
+- No source, tests, schema, migrations or runtime behavior changed. This does not authorize extending the six-store guard to wider platform stores.
+- Next: complete callsite/test reconciliation, prioritize the SQLiteSLAReviewCaseRepository constructor commit versus caller-owned UoW docstring mismatch, and prepare a bounded Owner-reviewed transaction-contract proposal.
+
+Last updated: 2026-12-02 after PR #663 merge.

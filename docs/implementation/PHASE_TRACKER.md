@@ -2763,3 +2763,10 @@ Reconcile migration components against all repository read/write methods, transa
 - Found nine platform runtime store constructors with explicit schema commits, plus SQLiteSLAReviewCaseRepository with a constructor commit that conflicts with its caller-owned UoW docstring, and two Group Operating System repositories using executescript.
 - PlatformRuntime and the D01 SLA reference runtime compose multiple such stores over one supplied SQLite connection. Final Enterprise Batch includes selected runtime/event/SLA/catalog/venture suites; standalone platform/model test module coverage needs reconciliation.
 - No source/schema/runtime behavior changed. This is inventory evidence only; no wider guard is approved. Issue #521 remains open and Phase 6 remains In Progress.
+
+
+## Wider platform SQLite initializer inventory — PR #663 merged (2026-12-02)
+
+- PR #663 merged at ad6050b364581770e3e18cd6f5bd392c0a9ce0c4. Its first-pass inventory is recorded in the cross-store persistence register.
+- Exact PR-head Final Enterprise Batch passed (run 46801752938); Project Activity Ledger passed (run 46801752934).
+- No source/schema/runtime behavior changed and no wider constructor guard is approved. Issue #521 remains open; Phase 6 remains In Progress.

@@ -67,11 +67,11 @@ The SQLite schema migration never accesses the content store. A digest match pro
 
 ## 8. Constructor transaction-ownership risks
 
-The following direct-schema constructors commit the caller-supplied connection: `SQLiteGroupToolAuditSink`, `SQLiteModelUsageGuard`, `SQLiteModelInvocationLedger` and `SQLiteAgentTaskStore`. `SQLiteTIAReconciliationStore` and `SQLiteTIAUsageOverrunStore` use `executescript`, which can implicitly commit a pending transaction.
+The following direct-schema constructors still perform schema initialization that commits the supplied connection when started idle: `SQLiteGroupToolAuditSink`, `SQLiteModelUsageGuard`, `SQLiteModelInvocationLedger` and `SQLiteAgentTaskStore`. `SQLiteTIAReconciliationStore` and `SQLiteTIAUsageOverrunStore` use `executescript`, which can implicitly commit pending work. **PR #661 adds an early active-transaction guard to all six**, so these constructors now fail before schema mutation if the caller already owns a transaction.
 
-The current composition paths inspected construct these stores during runtime/service setup, not inside an application Unit-of-Work. This supports, but does not replace, explicit tests. The proposed narrow guard is to reject an already-active connection before any schema mutation in these six constructors. **This is not approved or implemented**: it changes constructor behavior and requires explicit Owner approval plus sentinel-row tests proving the caller transaction remains active and rollbackable. Preserve the distinct `SQLiteWorkloadCredentialReplayStore` contract.
+The additional `SQLiteCatalogApprovalRepository` and `SQLiteVentureTaskPackageBindingRepository` `executescript` constructors have the same early guard from PR #668. PR #669 adds early active-transaction guards at the `PlatformRuntime` and `build_sla_scan_reference_runtime` composition roots, preventing them from composing commit-owning stores over a caller-owned active transaction. See Sections 11, 14 and Follow-up implementation status.
 
-Wider platform stores (event outbox, consumer inbox, schedules, incidents/heartbeats and model configuration/catalog/report stores) also have constructor commits. They require a separate platform-wide inventory and are not silently included in the six-store TIA/Group Tool scope.
+Wider platform store constructors may still own schema commits when initialized on idle connections; the composition-root guards do not convert every store to a shared Unit-of-Work. Preserve independent operation boundaries and the distinct `SQLiteWorkloadCredentialReplayStore` schema-init/consume contract. Do not infer production persistence or universal cross-store atomicity from these reference guards.
 
 ## 9. Migration and architecture policy
 
@@ -115,7 +115,7 @@ These are two classes sharing one SQLite connection and part of one reconciliati
 
 Connection identity is enforced: invocation ledger, provider usage guard and optional Foundation approval repository must use the exact same `sqlite3.Connection`. The reconciliation store owns construction of the usage-overrun store. Both classes currently use inline DDL and have no Foundation migration-runner component. Do not split the shared outbox into separate tables or move either store's operation transaction into the Foundation registry.
 
-### Shared TIA/Group Tool initializer transaction-safety proposal
+### Shared TIA/Group Tool initializer transaction-safety — implemented
 
 The following six constructors are documented as transaction-risk initializers:
 
@@ -128,15 +128,9 @@ The following six constructors are documented as transaction-risk initializers:
 
 The proposed guard is an early `if connection.in_transaction: raise ...` before any DDL, ALTER, index, backfill, trigger or `executescript`. Its intended effect is fail-closed initialization only; idle startup and operation-level transaction boundaries would remain unchanged.
 
-**This guard is not approved and is not implemented.** Explicit Owner approval is required before changing these six constructors. Before any implementation, verify every runtime composition initializes them only while idle, including `build_foundation_group_tool_broker`, caller construction of the TIA task/model stores, and `build_sqlite_tia_usage_overrun_service` (which creates the reconciliation/overrun stores). Existing tests exercise idle startup, reopen, operation atomicity, outbox idempotency and rollback, but do not yet prove sentinel-row preservation for all six constructors.
+**Status update — implemented:** the six named TIA/Group Tool constructor guards were Owner-approved and merged in PR #661 (see Section 11). The constructors reject an already-active caller transaction before schema mutation; idle startup and operation-level transaction ownership remain unchanged. The additional catalog/venture `executescript` guards and PlatformRuntime/SLA composition-root guards were separately approved and merged in PRs #668/#669 (see Section 14 and Follow-up implementation status).
 
-Required acceptance if approved:
-- Start a caller transaction and insert a sentinel row.
-- Invoke each constructor and assert it fails before target schema mutation.
-- Assert the transaction remains active and rollback removes the sentinel.
-- Explicitly cover `executescript` implicit-commit behavior.
-- Retain idle startup/reopen, operation atomicity, outbox idempotency, retry and recovery tests.
-- If a real call site intentionally constructs a store inside a transaction, stop and resolve composition rather than weakening the guard test.
+**Acceptance delivered:** sentinel-row tests prove fail-before-schema-mutation, caller transaction preservation and rollbackability for the six constructors under PR #661, plus the separately approved constructor/composition-root cases under PRs #668/#669. Exact-head evidence is recorded in Sections 11 and 14. The counterexample stores below remain unchanged.
 
 Counterexamples that must remain unchanged:
 - `SQLiteTIAToolInvocationLedger` uses individual `execute` DDL and does not commit in its constructor; its schema setup participates in the caller's transaction.
@@ -144,7 +138,7 @@ Counterexamples that must remain unchanged:
 - `SQLiteWorkloadCredentialReplayStore` deliberately joins caller transaction during schema setup, while `consume` requires an idle connection and owns its independent commit.
 - Wider platform constructor-commit stores (`SQLiteEventOutbox`, `SQLiteConsumerInbox`, recurring schedule, incident/heartbeat, model configuration/catalog/report and model research source stores) are outside this six-store TIA/Group Tool scope and require a separate platform-wide review.
 
-No constructor guard, migration or transaction behavior is changed by this register.
+This register is documentation only; the guard implementation and its exact scope are recorded in PRs #661, #668 and #669. No migration, schema or operation-level transaction behavior was changed by those guards.
 
 
 ## 11. Implemented six-store initializer active-transaction guard — PR #661
@@ -157,7 +151,7 @@ Acceptance evidence:
 - TIA Reconciliation CI: 58 tests passed; TIA Agent Runtime: 169 passed; Final Enterprise Batch: 927 passed with zero failures/errors/skips.
 - Audit Append Witness Protocol, Prepared Audit Envelope and Project Activity Ledger workflows passed on the exact PR head.
 
-The earlier proposal-only statements in Sections 8–10 are superseded for these six named constructors: the narrow guard is now approved, implemented and merged. The exclusions remain unchanged: `SQLiteTIAToolInvocationLedger`, `SQLiteProviderUsageGuard`, `SQLiteWorkloadCredentialReplayStore`, and wider platform stores are not included. No migration/schema change or production persistence claim follows from this guard. Issue #521 and Phase 6 remain open.
+The earlier proposal-only statements in Sections 5A and 8–10 are superseded for these six named constructors: the narrow guard is now approved, implemented and merged. Sections 12–14 also contain historical pre-PR #668/#669 assessments; the later Follow-up implementation status records their completion. The exclusions remain unchanged: `SQLiteTIAToolInvocationLedger`, `SQLiteProviderUsageGuard`, `SQLiteWorkloadCredentialReplayStore`, and wider platform stores are not included. No migration/schema change or production persistence claim follows from this guard. Issue #521 and Phase 6 remain open.
 
 
 ## 12. Wider platform SQLite initializer inventory — first pass (2026-12-02)
@@ -211,7 +205,7 @@ This first pass found multiple independent constructor transaction policies, inc
 
 
 
-PR #663 merged this first-pass wider-platform initializer inventory at `ad6050b364581770e3e18cd6f5bd392c0a9ce0c4`. Exact-head Final Enterprise Batch and Project Activity Ledger passed (runs 46801752938 and 46801752934). No constructor behavior changed; wider guard approval remains separate.
+PR #663 merged this first-pass wider-platform initializer inventory at `ad6050b364581770e3e18cd6f5bd392c0a9ce0c4`. Exact-head Final Enterprise Batch and Project Activity Ledger passed (runs 46801752938 and 46801752934). **Historical status:** no constructor behavior changed in PR #663 itself. PR #669 later added the approved active-transaction guards at the PlatformRuntime and SLA composition roots; see the Follow-up implementation status below. Individual wider platform store constructors were not all changed.
 
 
 
@@ -225,7 +219,7 @@ The follow-up trace is recorded in Issue [#521 comment 7333830534](https://githu
 - `SQLiteCatalogApprovalRepository` and `SQLiteVentureTaskPackageBindingRepository` are used in injected repository setup/tests in the inspected search; no production source composition callsite was identified. Both use `executescript` and need an explicit initialization-contract review.
 - The D01-D09 runner includes SLA, catalog and venture suites and selected platform runtime/event/worker/probe suites, but does not explicitly list standalone platform inbox/incidents or model registry/catalog/evaluation/research test modules. Coverage by other workflows has not yet been established.
 
-No constructor behavior is changed or approved by this inventory. Next, reconcile each standalone module against all workflow commands, inspect the two `executescript` repositories and prepare a bounded Owner-reviewed decision on active-transaction requirements at `PlatformRuntime` and `build_sla_scan_reference_runtime`, plus per-store schema initialization ownership. Keep PR #661's six-store guard scope separate.
+**Historical disposition, superseded by later approvals:** PR #668 added the two catalog/venture `executescript` constructor guards and PR #669 added the PlatformRuntime/SLA composition-root guards. Their sentinel tests and exact-head evidence are recorded in the Follow-up implementation status below. The inventory findings remain useful; the proposed implementation actions are complete for those named boundaries. Other platform store constructors retain their own schema initialization behavior.
 
 
 ## 14. executescript initializer hazards and workflow coverage follow-up (2026-12-02)
@@ -248,7 +242,7 @@ Follow-up findings are recorded in Issue [#521 comment 7333935776](https://githu
 
 ### Disposition
 
-No code, test, schema, migration or transaction behavior changed. Until guarded or redesigned, treat both executescript constructors as unsafe when passed a connection with a caller-owned active transaction. Prepare a separate Owner-reviewed implementation scope covering early guards and sentinel-row tests for these repositories, possible guards at PlatformRuntime and build_sla_scan_reference_runtime, and correction of the SLA review repository's schema-initialization versus operation-UoW docstring. Do not extend PR #661's six-store scope implicitly.
+**Historical pre-implementation disposition, superseded:** PR #668 subsequently added early active-transaction guards and sentinel tests for both `executescript` constructors and corrected the SLA review repository's schema-initialization versus operation-Unit-of-Work docstring. PR #669 added the approved PlatformRuntime and SLA composition-root guards with sentinel tests. See the Follow-up implementation status below. The underlying SQLite `executescript` implicit-commit behavior remains; the guards reject active caller transactions before reaching it.
 
 ## Follow-up implementation status — PRs #668 and #669 (2026-12-02)
 

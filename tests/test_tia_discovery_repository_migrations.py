@@ -123,6 +123,48 @@ class DiscoveryRepositoryMigrationTests(unittest.TestCase):
             ).fetchone()
         )
 
+    def test_wrong_existing_identity_index_definition_rolls_back_adoption(self):
+        self._legacy_table()
+        self.connection.execute(
+            """
+            CREATE UNIQUE INDEX ux_tia_discovery_candidate_identity
+                ON tia_discovery_candidates(country)
+            """
+        )
+        self.connection.execute(
+            """
+            INSERT INTO tia_discovery_candidates
+                (candidate_id, group_id, business_id, request_id,
+                 normalized_name, country, record_json)
+            VALUES ('legacy-1', 'GRP-001', 'BUS-TIA', 'REQ-1',
+                    'pacific marine oils', 'Peru', '{}')
+            """
+        )
+        self.connection.commit()
+
+        from ai_group_platform.schema_migrations import SchemaMigrationVerificationError
+        with self.assertRaises(SchemaMigrationVerificationError):
+            SQLiteDiscoveryRepository(self.connection)
+
+        self.assertEqual(
+            self.connection.execute(
+                "SELECT COUNT(*) FROM pragma_table_info('tia_discovery_candidates') "
+                "WHERE name='normalized_country'"
+            ).fetchone()[0],
+            0,
+        )
+        self.assertIsNone(
+            self.connection.execute(
+                "SELECT 1 FROM sqlite_master WHERE name='ai_group_schema_migrations'"
+            ).fetchone()
+        )
+        self.assertIsNotNone(
+            self.connection.execute(
+                "SELECT 1 FROM sqlite_master "
+                "WHERE type='index' AND name='ux_tia_discovery_candidate_identity'"
+            ).fetchone()
+        )
+
     def test_read_only_verify_can_run_inside_caller_transaction(self):
         SQLiteDiscoveryRepository(self.connection)
         self.connection.execute("BEGIN")

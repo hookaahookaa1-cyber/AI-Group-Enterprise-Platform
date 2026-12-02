@@ -2770,3 +2770,15 @@ Reconcile migration components against all repository read/write methods, transa
 - PR #663 merged at ad6050b364581770e3e18cd6f5bd392c0a9ce0c4. Its first-pass inventory is recorded in the cross-store persistence register.
 - Exact PR-head Final Enterprise Batch passed (run 46801752938); Project Activity Ledger passed (run 46801752934).
 - No source/schema/runtime behavior changed and no wider constructor guard is approved. Issue #521 remains open; Phase 6 remains In Progress.
+
+
+## Wider platform SQLite initializer inventory — second-pass callsite reconciliation (2026-12-02)
+
+- Issue #521 comment [7333830534](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333830534) records the second-pass source/test trace.
+- `PlatformRuntime` has public caller-supplied-connection composition and no initial active-transaction guard, while its runtime stores include constructor-owned commits. The CLI path opens a fresh connection and calls it while idle.
+- `build_sla_scan_reference_runtime` composes outbox, recurring schedule, SLA review case repository and inbox on one connection. Inspected test fixtures use idle connections; no initializer sentinel test was found in the inspected SLA modules.
+- `SQLiteSLAReviewCaseRepository` commits only during schema/index initialization; its case data methods do not commit, and the inbox Unit of Work owns operation commit/rollback. Clarify this schema-vs-operation boundary rather than changing case-write transaction ownership.
+- Catalog approval and venture task-package binding repositories use `executescript`; the inspected search found injected setup/test use but no production source composition callsite. Their contracts remain to be reviewed.
+- The D01-D09 runner includes selected platform and D01-D09 suites but does not explicitly enumerate standalone inbox/incidents and model registry/catalog/evaluation/research test modules. Separate workflow coverage remains unverified.
+- No code/schema/transaction behavior changed. PR #661's six-store guard remains the only approved constructor guard; no wider guard is authorized by that slice.
+- Next: reconcile standalone test modules against all workflow commands, inspect the two `executescript` repositories, and prepare an Owner-reviewed decision on composition-root idle-connection requirements and per-store initialization contracts. Keep Phase 6 In Progress and SQLite reference-only.

@@ -1,8 +1,8 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 1.3  
-**Repository tree/path-inspection baseline:** `main` at `41ba9460decc4fd47ee66896a1975bd6dbeed6ab` (2026-12-02); 781 tracked files (328 `src/`, 284 `tests/`, 132 `docs/`, 21 workflows, 10 `web/`). The D01–D09 crosswalk below is a verified path-presence inventory at this head, not proof that every representative test ran on this exact head.  
+**Version:** 1.4  
+**Repository tree/path-inspection baseline:** `main` at `cc654dad40e08e6f6b29f9177e66b45e5110db62` (2026-12-02); 781 tracked files (328 `src/`, 284 `tests/`, 132 `docs/`, 21 workflows, 10 `web/`). The D01–D09 crosswalk below is a verified path-presence inventory at this head, not proof that every representative test ran on this exact head.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)
@@ -346,9 +346,10 @@ Statuses must remain distinct: **Designed → Implemented → Tested → Integra
 
 ## 9. Immediate execution sequence
 
-1. Treat this map as the W0 dependency/ownership crosswalk; the current repository tree/path baseline is main `41ba9460decc4fd47ee66896a1975bd6dbeed6ab`.
-2. PR #721 has exposed the existing active incident list through the trusted, exact-Business IncidentApplicationService boundary; the ownership crosswalk is recorded in §5.4. The next bounded W1 consumer slice is cancellation rollback for the existing D01 SLA incident handler and dead-letter replay transactions, not a new queue.
-3. Reconcile any further per-store gaps against the Cross-Store Persistence Register; do not repeat the completed PR #681–#721 failure-window evidence or force independent stores into a universal Unit-of-Work.
+1. Treat this map as the W0 dependency/ownership crosswalk; the current repository tree/path baseline is main `cc654dad40e08e6f6b29f9177e66b45e5110db62`.
+2. PRs #724–#726 close the identified D01 SLA incident/dead-letter, shared Platform Event Outbox and worker-heartbeat transaction windows. Their systems of record remain distinct and their evidence is recorded in §5.4 and the Cross-Store Persistence Register.
+3. The next bounded W1 consumer review is `SQLiteConsumerInbox.__init__`: inspect direct constructor callsites and guard against committing a caller-owned active transaction if the path remains exposed. Preserve the existing inbox and Unit-of-Work; do not create a second inbox.
+4. Reconcile any further per-store gaps against the Cross-Store Persistence Register; do not repeat the completed PR #681–#726 failure-window evidence or force independent stores into a universal Unit-of-Work.
 4. Keep 1B independent witness/recovery-source and 1C production signer/key-custody gaps behind approved versioned contracts and the applicable Owner decision. Keep #455 TIA settlement/receipt/reconciliation and #417 model usage as consumers of shared #521 controls.
 5. Complete W1 acceptance evidence before advancing the phase gate; do not mark W1 complete based on SQLite/reference tests.
 6. After W1 acceptance, complete W2 canonical task/execution reconciliation and shared-service evidence before expanding department-specific workflows.

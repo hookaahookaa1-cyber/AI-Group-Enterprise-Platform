@@ -13058,3 +13058,11 @@
 - Head: 8da9dbc1479996077f955fd8a5dddf800a37c373
 
 <!-- activity-event:push:8da9dbc1479996077f955fd8a5dddf800a37c373 -->
+
+## 2026-12-02T16:38:15.884Z — Push to refs/heads/tia/counterparty-versioned-schema-migration-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `274897708ed3` ci: run TIA counterparty migration compatibility tests
+
+<!-- activity-event:push:274897708ed37313717ca7b04157c01775e2318b -->

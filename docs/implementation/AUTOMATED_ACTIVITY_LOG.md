@@ -9543,3 +9543,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5601304568:e33a473e75b6809b37e766e040da5a750c1d1305 -->
+
+## 2026-12-02T06:42:43.986Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7337319054
+- First line: W1 cross-store evidence follow-up: PR #701 merged to main as `5bdba86d212828b3751b314c9b1e1c5e2c958707` (exact tested head `845b75d7d610b4fc4d3aa2940136eb145c19227a`). `EvidenceRegistryService.register` now compensates the just-written cont
+
+<!-- activity-event:comment:7337319054 -->

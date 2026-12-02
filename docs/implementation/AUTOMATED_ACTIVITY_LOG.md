@@ -12219,3 +12219,14 @@
 - `b0606482fdfa` test: include recurring schedule store in enterprise batch
 
 <!-- activity-event:push:b0606482fdfa16f756b9944a68da2ff32fdf744b -->
+
+## 2026-12-02T14:37:12.916Z — PR #729 opened: fix: guard recurring schedule store initializer transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b0606482fdfa16f756b9944a68da2ff32fdf744b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5608616321:b0606482fdfa16f756b9944a68da2ff32fdf744b -->

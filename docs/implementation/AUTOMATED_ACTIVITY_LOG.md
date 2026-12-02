@@ -4732,3 +4732,14 @@
 - Merge commit: ae80e3d7874314b0af54f160298a82bff43e90c0
 
 <!-- activity-event:pull_request:synchronize:5598588989:0f244a6a6a4ae821556b5cf3078705cdaa2b7a46 -->
+
+## 2026-12-02T02:27:55.262Z — PR #650 synchronize: feat(foundation): migrate approval workflow record persistence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cd62f3659107e245db38bcad8a1e19c0a2ce4d1b
+- Base: main
+- Merged: false
+- Merge commit: a67e4f9b911aa22baaaeb554997d4930b1baf923
+
+<!-- activity-event:pull_request:synchronize:5598588989:cd62f3659107e245db38bcad8a1e19c0a2ce4d1b -->

@@ -13015,3 +13015,11 @@
 - `401387d26bd6` docs: add W1 1A acceptance evidence matrix
 
 <!-- activity-event:push:401387d26bd6f19106f9b998f7466800beb4bd22 -->
+
+## 2026-12-02T16:33:48.540Z — Push to refs/heads/docs/tia-schema-migration-inventory-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8c3152b3c501` docs: inventory TIA schema migration adoption
+
+<!-- activity-event:push:8c3152b3c5018d2488d5bfdfc41b66e9cab07125 -->

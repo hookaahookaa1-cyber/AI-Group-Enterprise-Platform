@@ -12599,3 +12599,11 @@
 - Merge commit: a0f8b3bb9125dd91327b42510bddf607a08c7166
 
 <!-- activity-event:pull_request:edited:5609604806:eb5f6523306a230f0b0daed3f46e70c13cdd6e1c -->
+
+## 2026-12-02T15:33:00.276Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fb15a4db50ae` fix(platform): protect model evaluation report transaction ownership
+
+<!-- activity-event:push:fb15a4db50ae9a5452248a54fe519cf6acd1d3de -->

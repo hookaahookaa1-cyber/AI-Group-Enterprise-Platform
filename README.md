@@ -12,6 +12,7 @@ The authoritative specifications and decisions are maintained in the ChatGPT Pro
 
 - Implementation Master Blueprint
 - Architecture Master Register (AD-001 through AD-073)
+- [Master Execution Plan — canonical living roadmap and current status](docs/implementation/MASTER_EXECUTION_PLAN.md)
 - Master Project Specification
 - AI Group Organizational & Leadership Manual
 - Appendix A — TIA Expanded Business Vision

@@ -225,8 +225,6 @@ The four W1 workstreams have meaningful reference implementation and contract ev
 
 **W1 continuation rule:** finish provider-neutral per-store conformance and adoption work where it can be proved using existing contracts and test doubles. Keep production provider, key custody, independent witness/recovery-source, retention and operational deployment decisions separate. Do not use passing local tests to close a W1 production acceptance gate.
 
-**W1 continuation rule:** finish provider-neutral per-store conformance and adoption work where it can be proved using existing contracts and test doubles. Keep production provider, key custody, independent witness/recovery-source, retention and operational deployment decisions separate. Do not use passing local tests to close a W1 production acceptance gate.
-
 **Current-main W1 follow-up reconciliation through PR #715:** the detailed entries below record the exact bounded changes and workflow evidence. The current summary is:
 
 - **1A — Persistence/transactions:** PRs #681, #683 and #685 add Unit-of-Work, Foundation transaction and inbox commit-failure coverage; PR #694 adds Foundation rollback on cancellation-like failures. These are reference-store conformance improvements, not production persistence or universal cross-store atomicity.

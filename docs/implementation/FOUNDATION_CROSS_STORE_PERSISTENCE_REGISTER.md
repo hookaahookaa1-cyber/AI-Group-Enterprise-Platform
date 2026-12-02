@@ -275,3 +275,12 @@ These increments do not change store schemas, migrations, operation semantics, p
 - Select and approve a durable production `EvidenceContentStore` adapter and its security/retention guarantees.
 - Define and test recovery for a failed compensation delete (including orphan discovery/reconciliation); the current increment proves the normal compensation path, not every object-store outage mode.
 - Preserve the distinction between byte integrity and evidence authenticity, truth, malware status or legal validity.
+
+
+## 17. Group Tool audit append cancellation rollback — PR #703 (2026-12-02)
+
+- PR [#703](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/703) merged to `main` as `a3d39e5254889ba354c10341abcd3c3b9d421180`; exact tested head `5c04987fb0cfb7472c195906dfd215e3d99b3d94`.
+- `SQLiteGroupToolAuditSink.append_prepared` now catches `BaseException` and rolls back the adapter-owned transaction. The local hash-chain event and outbox transition to `LOCAL_COMMITTED` remain atomic when cancellation interrupts commit.
+- The regression uses a SQLite connection subclass that raises a cancellation-like `BaseException` from `commit()`. It verifies the connection is idle, the local event is absent, the outbox remains `WITNESSED`, chain verification passes, and retry commits the same prepared event exactly once.
+- Exact-head Audit Append Witness Protocol [46827014210](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014210), Audit Witness Conformance [46827014105](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014105), Prepared Audit Envelope [46827014093](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014093), Final Enterprise Batch [46827014230](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014230), and Project Activity Ledger [46827014128](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014128) all succeeded.
+- This is local SQLite/reference transaction recovery only. The independent production witness, authenticated complete history, independent retention/restore, cryptographic receipt verification and operational monitoring remain separate acceptance obligations.

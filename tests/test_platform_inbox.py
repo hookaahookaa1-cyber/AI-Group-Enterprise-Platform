@@ -123,6 +123,7 @@ class ConsumerInboxTests(unittest.TestCase):
         self.assertFalse(self.db.in_transaction)
 
         self.db.execute("INSERT INTO parents(id) VALUES(404)")
+        self.db.commit()
         self.assertTrue(inbox.process_once(
             "commit-retry", self.event,
             lambda uow, event: uow.repository("deferred_effects").add(event, 404),

@@ -2636,3 +2636,16 @@ Inventory business and scoped approval request stores, their shared request-ID/r
 ### Next #521 item
 
 Inventory provider usage-overrun approval artifacts and evidence records as separate persistence components, preserving payload integrity, state transitions, evidence ownership/content verification and existing Unit-of-Work boundaries.
+
+
+## Provider usage-overrun artifact migration — PR #651 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.provider_usage_overrun_approvals`.
+- Exact DDL/PK/UNIQUE/FK/CHECK/index preflight; canonical JSON/model validation and indexed artifact/request/state consistency.
+- Existing rows/payloads are not rewritten; usage policy, approval state, provider activation and Unit-of-Work boundaries remain unchanged.
+- Exact reviewed-head evidence: Foundation regression 230 passed; permission catalogue 13; authorization grants 13; authority migration/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46795948593](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46795948593)).
+- Phase 6 remains In Progress; SQLite remains reference-only.
+
+### Next #521 item
+
+Inventory `evidence_records` separately, preserving employee ownership FK, unique evidence/storage keys, positive-size CHECK, status and immutable content metadata, external storage compensation and audit transaction boundaries.

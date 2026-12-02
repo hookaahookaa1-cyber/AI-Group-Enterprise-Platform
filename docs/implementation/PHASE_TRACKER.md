@@ -2932,3 +2932,11 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - `append_prepared` now catches `BaseException` at its adapter-owned transaction boundary and rolls back both the event row and outbox state change. The regression proves the event is absent after injected commit cancellation, the outbox stays `WITNESSED`, and retry succeeds once.
 - Exact-head Audit Append Witness Protocol 46827014210, Audit Witness Conformance 46827014105, Prepared Audit Envelope 46827014093, Final Enterprise Batch 46827014230 and Activity Ledger 46827014128 succeeded.
 - This increment does not prove an independent durable production witness, anti-rollback durability, authenticated complete committed-history enumeration or W1 acceptance.
+
+
+## W1 TIA model-usage audit relay cancellation boundary — PR #705 (2026-12-02)
+
+- PR [#705](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/705) merged as `cb88ad3c208e8ec97a3894d15c839016908e1c6f`; exact tested head `63b210b391ea8fff4e4205dc58364c8f1e777096`.
+- Foundation append now runs through the repository Unit-of-Work when the connection is idle. Cancellation at commit rolls back the Foundation transaction and read model, propagates the cancellation, and leaves the TIA source outbox pending for retry.
+- Exact-head TIA Agent Runtime 46827848124, Enterprise Batch 46827848061 and Activity Ledger 46827848052 succeeded.
+- This increment does not provide production persistence or a production relay scheduler/monitoring service.

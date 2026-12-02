@@ -8976,3 +8976,14 @@
 - First line: Superseded by fresh-main PR #692, which merged successfully at `c33223afe6c2cf576415d5395daeaf5fcabd6cc0` after all four exact-head CI workflows passed. Closing this stale duplicate to keep one canonical implementation record. No code from 
 
 <!-- activity-event:comment:7336898106 -->
+
+## 2026-12-02T06:20:29.016Z — PR #691 closed: fix: rollback workload replay cleanup failures
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 977d199d733fc7f9b2cc6c100a1371dca6672572
+- Base: main
+- Merged: false
+- Merge commit: e7ac1cd710ac7162ab237a43a1c80141a0ed338d
+
+<!-- activity-event:pull_request:closed:5600946453:977d199d733fc7f9b2cc6c100a1371dca6672572 -->

@@ -12385,3 +12385,14 @@
 - `371465a3f4ef` fix(platform): protect model configuration store transaction ownership
 
 <!-- activity-event:push:371465a3f4ef76e3e9d952c03f40fbe6da27b9f6 -->
+
+## 2026-12-02T15:18:34.804Z — PR #731 closed: fix(platform): protect model configuration store transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f92a10304d4ecd8cfef67885a48c6947b1fb5ac1
+- Base: main
+- Merged: true
+- Merge commit: 371465a3f4ef76e3e9d952c03f40fbe6da27b9f6
+
+<!-- activity-event:pull_request:closed:5608925488:f92a10304d4ecd8cfef67885a48c6947b1fb5ac1 -->

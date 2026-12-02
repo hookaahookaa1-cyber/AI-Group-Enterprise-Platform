@@ -11694,3 +11694,14 @@
 - `9f6fee0568a5` test: place SLA cancellation regressions in test class
 
 <!-- activity-event:push:9f6fee0568a56690d20ee28b586e2277a01385f7 -->
+
+## 2026-12-02T13:04:10.165Z — PR #724 opened: fix: rollback SLA incident and dead-letter transactions on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9f6fee0568a56690d20ee28b586e2277a01385f7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5606972029:9f6fee0568a56690d20ee28b586e2277a01385f7 -->

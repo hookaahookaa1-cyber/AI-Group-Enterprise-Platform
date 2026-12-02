@@ -7570,3 +7570,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46809692557:1:success -->
+
+## 2026-12-02T04:26:16.056Z — PR #673 closed: docs: clarify Group dashboard and Telegram delivery gates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a6a3574ccb4d491ab9b0742a2bfdf07c12fe3b42
+- Base: main
+- Merged: true
+- Merge commit: 5aebad0f9a2fe5f256bd22a33d79ec1879a311fc
+
+<!-- activity-event:pull_request:closed:5599802108:a6a3574ccb4d491ab9b0742a2bfdf07c12fe3b42 -->

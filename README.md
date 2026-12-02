@@ -405,3 +405,12 @@ PR [#653](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `085f294f5f2b39757f6f9e36d9a83039468c47e3`: Foundation regression 258 tests passed; permission catalogue 13; authorization grants 13; authority rules/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; evidence migration/registry/filesystem 49; governance migration/decision/policy/correlation 31; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46797087627](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46797087627)).
 
 Next under #521: review the remaining `audit_events` table's legacy additive schema, append-only API, ordering, correlation/idempotency and transaction compatibility. SQLite remains reference-only; Phase 6 remains In Progress.
+
+
+## Latest Foundation audit baseline checkpoint — PR #654
+
+PR [#654](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/654) merged checksummed `group_foundation.audit_events` v1 baseline adoption at `6a0ee1de5dd270b182472607dfc95546b70d8789`. It verifies the final ten-column schema after the existing additive occurred_at/correlation_id compatibility path. Existing blank-time backfill, event ordering, correlation/idempotency and transaction semantics remain unchanged. No DB immutability trigger or hash-chain claim was added.
+
+Exact reviewed head `b18c05c664b0486e76a261dae1cf218ca7340f1d`: Foundation regression 267; permission catalogue 13; authorization grants 13; authority rules/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; evidence migration/registry/filesystem 49; governance migration/lifecycle/correlation 31; audit baseline/consumers 48; TIA Agent Runtime 168; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (runs [46798300741](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46798300741) and [46798300773](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46798300773)).
+
+All 24 tables declared by `SQLiteRegistryRepository._create_schema` now have a checksummed migration/baseline verification path or earlier dedicated migration. This closes the schema inventory only; Issue #521 and Phase 6 remain open. Next: cross-store reconciliation of identity/workload credentials, group tool audit, TIA outboxes and evidence object storage. SQLite remains reference-only.

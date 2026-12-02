@@ -15101,3 +15101,11 @@
 - Head: 73228cc0c160002c60ae11c7a33bf81ad866a62d
 
 <!-- activity-event:push:73228cc0c160002c60ae11c7a33bf81ad866a62d -->
+
+## 2026-12-02T21:09:06.758Z — Push to refs/heads/test/tia-relay-unknown-append-verification-read-failure: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1d3d8045ac1e` test(tia): preserve pending outbox when append confirmation read fails
+
+<!-- activity-event:push:1d3d8045ac1eb741c4cb5de6305cb2ae4ffa05ba -->

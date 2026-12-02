@@ -472,3 +472,13 @@ PR #296 merged as `521d6daa9c77bca2e4eddb859baeefb8dd51532b`. Combined CI [46169
 - Before returning exact-scope metadata, the reader now verifies the complete local SHA-256 audit chain and fails closed if any record is altered or the chain is otherwise invalid.
 - Combined D01–D09 acceptance [46202115305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46202115305): **401/401 passed**.
 - The reader does not itself verify an independent external anchor. Production external anchor provider, immutable retention and archival remain open. Phase 6 remains incomplete; TIA remains paused.
+
+## Audit witness adversarial reference-test update — 2026-12-02
+
+PR [#670](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/670) merged at `b1105a36966927a62f9eb26ea73ca3292795ef76`. It adds deterministic reference tests for local SQLite backup rollback against a retained in-memory witness high-water mark, stable-intent scope rebinding, witness-head truncation, prepared-envelope tampering, witness-unavailable fail-closed recovery, and the current global row-order stream behavior.
+
+Exact tested PR head: `9b4ec976b52d5a61a36cc4adf0b615a78d939f3e`.
+- Focused Audit Witness Conformance run [46806272686](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46806272686): **38 passed, 0 failures, 0 errors**.
+- Final Enterprise Batch run [46806272600](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46806272600): **931 passed, 0 failures, 0 errors, 0 skipped**.
+
+This is reference-test evidence only. The witness used for backup-rollback simulation remains an in-memory test double; the SQLite durable adapter remains test-only. Independent witness durability across service restart/backup restore, authenticated receipt and trust-root/key lifecycle, anti-rollback independent of mutable local state, multi-process production CAS, and a real independent-store conformance environment remain open. No production adapter/provider, credential, schema, runtime, deployment or activation was introduced. Phase 6 remains In Progress; SQLite remains reference-only. See the [Master Execution Plan](MASTER_EXECUTION_PLAN.md).

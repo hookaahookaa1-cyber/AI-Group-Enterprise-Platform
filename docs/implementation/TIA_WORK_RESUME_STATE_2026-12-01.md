@@ -1327,3 +1327,20 @@ Last updated: 2026-12-02 after PR #660 merge.
 Resume Issue #521 from its first remaining incomplete shared-persistence, audit or workload-identity acceptance item. Do not widen the six-store guard to counterexample stores or wider platform stores without a separate inventory and approval. Refresh live `main`, open PRs, issue state and required CI before the next change.
 
 Last updated: 2026-12-02 after PR #661 merge.
+
+
+## Wider platform SQLite initializer inventory — first pass (2026-12-02)
+
+- Began the separate platform-wide review explicitly excluded from PR #661's six-store guard.
+- Identified nine direct-schema constructor commits in platform runtime stores: SQLiteEventOutbox, SQLiteConsumerInbox, SQLiteRecurringScheduleStore, SQLiteWorkerHeartbeatStore, SQLiteIncidentRegistry, SQLiteModelConfigurationStore, SQLiteModelCandidateCatalog, SQLiteModelEvaluationReportStore, and SQLiteModelResearchSourceRegistry. Also identified SQLiteSLAReviewCaseRepository, whose constructor commits despite a docstring assigning commit/rollback to the caller's inbox UoW.
+- Identified two additional executescript constructor risks: SQLiteCatalogApprovalRepository and SQLiteVentureTaskPackageBindingRepository.
+- Recorded non-committing caller-transaction participants and the special Foundation SQLiteRegistryRepository active-transaction rejection boundary in the cross-store register.
+- Startup paths reviewed: PlatformRuntime.__init__ composes the platform stores on one supplied connection; build_sla_scan_reference_runtime composes outbox, schedule, SLA review case repository and inbox on one connection.
+- CI review: Final Enterprise Batch explicitly lists platform runtime/worker/probe/scheduler-probe/event tests and D01 SLA/catalog/venture suites. Several standalone platform/model test modules are not explicitly listed in its module tuple; this is not yet a conclusion about coverage by all other workflows.
+- No source, tests, schema, migration or runtime behavior changed. The wider store set is not covered by the six-store Owner approval and must not receive automatic guards.
+
+### Next execution step — complete wider-store callsite and test reconciliation
+
+Trace all callsites and the exact constructor/UoW ownership for the stores listed in Section 12 of the cross-store register. Prioritize SQLiteSLAReviewCaseRepository because its constructor commit contradicts its caller-owned transaction docstring. Establish which standalone tests are run by any workflow, then propose a bounded, Owner-reviewed platform-wide acceptance slice. Do not change constructor semantics until that scope is approved.
+
+Last updated: 2026-12-02 after first-pass wider platform inventory.

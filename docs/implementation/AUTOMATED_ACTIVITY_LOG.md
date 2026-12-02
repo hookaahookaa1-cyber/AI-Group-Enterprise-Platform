@@ -11139,3 +11139,14 @@
 - `ebed07c2067a` test: preserve caller transaction on incident cancellation
 
 <!-- activity-event:push:ebed07c2067a16bd3f5de91b198df79742d41637 -->
+
+## 2026-12-02T12:45:47.705Z — PR #719 edited: fix: harden shared incident registry transactions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ebed07c2067a16bd3f5de91b198df79742d41637
+- Base: main
+- Merged: false
+- Merge commit: 70463544321c990e40e24a9964efe70f9f53951b
+
+<!-- activity-event:pull_request:edited:5606613327:ebed07c2067a16bd3f5de91b198df79742d41637 -->

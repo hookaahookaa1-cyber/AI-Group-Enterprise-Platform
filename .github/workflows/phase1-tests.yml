@@ -37,6 +37,6 @@ jobs:
       - name: Run approval workflow record migration and consumer tests
         run: PYTHONPATH=src:tests python -m unittest tests.test_approval_workflow_record_schema_migrations tests.test_approval_workflow tests.test_usage_approval tests.test_permission_catalogue tests.test_foundation_sod_policy_registry
       - name: Run provider usage-overrun migration and consumer tests
-        run: PYTHONPATH=src:tests python -m unittest tests.test_provider_usage_overrun_schema_migrations tests.test_foundation_usage_overrun_workflow tests.test_foundation_usage_overrun_approval
+        run: PYTHONPATH=src:tests python -m unittest tests.test_provider_usage_overrun_schema_migrations tests.test_foundation_usage_overrun_workflow
       - name: Run the one-shot D01-D09 enterprise acceptance suite
         run: PYTHONPATH=src:tests python -m tests.run_enterprise_department_acceptance

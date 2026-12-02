@@ -793,7 +793,7 @@ class AuditDurableWitnessAdapterRestartTests(unittest.TestCase):
             reader.close()
 
 
-    def test_concurrent_writers_on_distinct_streams_advance_independently(self):
+    def test_concurrent_writers_on_distinct_streams_keep_independent_heads(self):
         envelopes = (
             {"intent_id":"stream-a-1","event_id":"stream-a-1","stream_id":"stream-a",
              "sequence":1,"previous_hash":"","event_hash":"a"*64},
@@ -819,13 +819,28 @@ class AuditDurableWitnessAdapterRestartTests(unittest.TestCase):
             results = list(pool.map(prepare, envelopes))
 
         self.assertEqual(results, ["accepted", "accepted"])
+
+        def finalize(envelope):
+            connection = sqlite3.connect(self.path, timeout=10)
+            try:
+                store = SQLiteDurableTestAuditAppendWitnessStore(connection)
+                return store.finalize_intent(
+                    intent_id=envelope["intent_id"], event_hash=envelope["event_hash"],
+                )
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            receipts = list(pool.map(finalize, envelopes))
+        self.assertTrue(all(receipt.state == "COMMITTED" for receipt in receipts))
+
         reader = sqlite3.connect(self.path)
         try:
             store = SQLiteDurableTestAuditAppendWitnessStore(reader)
-            self.assertEqual(store.read_head("stream-a"), (0, ""))
-            self.assertEqual(store.read_head("stream-b"), (0, ""))
-            self.assertEqual(len(store.list_prepared("stream-a")), 1)
-            self.assertEqual(len(store.list_prepared("stream-b")), 1)
+            self.assertEqual(store.read_head("stream-a"), (1, "a"*64))
+            self.assertEqual(store.read_head("stream-b"), (1, "b"*64))
+            self.assertEqual(store.list_prepared("stream-a"), ())
+            self.assertEqual(store.list_prepared("stream-b"), ())
         finally:
             reader.close()
 

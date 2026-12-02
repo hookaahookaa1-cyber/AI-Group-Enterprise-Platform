@@ -11770,3 +11770,11 @@
 - `afd92ddf2a64` fix: enforce event outbox transaction ownership
 
 <!-- activity-event:push:afd92ddf2a6496a13324412410138260311b46b6 -->
+
+## 2026-12-02T13:08:11.678Z — Push to refs/heads/w1-platform-outbox-transaction-safety-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `553a8a80aa23` test: cover event outbox transaction cancellation windows
+
+<!-- activity-event:push:553a8a80aa234ac7ca268aa91ec37bf8ef9cf4a3 -->

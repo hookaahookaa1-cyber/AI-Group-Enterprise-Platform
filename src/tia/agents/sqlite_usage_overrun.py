@@ -178,8 +178,9 @@ class SQLiteTIAUsageOverrunStore:
             )
             self.connection.commit()
             return case
-        except Exception:
-            self.connection.rollback()
+        except BaseException:
+            if self.connection.in_transaction:
+                self.connection.rollback()
             raise
 
     async def get(self, case_id: str, *, scope: Scope) -> ProviderUsageOverrunCase:
@@ -372,6 +373,7 @@ class SQLiteTIAUsageOverrunStore:
             )
             self.connection.commit()
             return "reconciled_result"
-        except Exception:
-            self.connection.rollback()
+        except BaseException:
+            if self.connection.in_transaction:
+                self.connection.rollback()
             raise

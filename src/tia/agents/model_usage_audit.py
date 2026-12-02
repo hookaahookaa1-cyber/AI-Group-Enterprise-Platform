@@ -229,19 +229,17 @@ class SQLiteModelUsageAuditOutboxRelay:
             repository_connection = getattr(self.repository, "connection", None)
             try:
                 foundation_transaction = getattr(self.repository, "transaction", None)
-                if isinstance(repository_connection, sqlite3.Connection) and callable(foundation_transaction):
-                    if repository_connection.in_transaction:
-                        raise ModelUsageAuditRelayError(
-                            "Foundation audit delivery requires an idle repository connection"
-                        )
-                    # Let the repository own commit, rollback and read-model refresh.
-                    # Its Unit-of-Work also handles cancellation at COMMIT safely.
+                if (isinstance(repository_connection, sqlite3.Connection)
+                        and callable(foundation_transaction)
+                        and not repository_connection.in_transaction):
+                    # Let the repository own commit, rollback and read-model refresh
+                    # whenever the connection is idle.
                     with foundation_transaction():
                         self.repository.append_audit(expected)
                 else:
+                    # Preserve the established shared-connection behavior for a
+                    # repository that already has its initialization/caller transaction.
                     self.repository.append_audit(expected)
-                    # Compatibility path for adapters that expose a SQLite connection
-                    # but do not provide the Foundation Unit-of-Work contract.
                     if isinstance(repository_connection, sqlite3.Connection) and repository_connection.in_transaction:
                         repository_connection.commit()
             except Exception:

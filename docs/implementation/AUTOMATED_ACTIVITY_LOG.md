@@ -14760,3 +14760,14 @@
 - `ac4fb581578e` test(tia): fail closed on ambiguous model usage audit reads
 
 <!-- activity-event:push:ac4fb581578e02f268215bf0cda3f043841961b1 -->
+
+## 2026-12-02T20:39:27.612Z — PR #766 opened: test(tia): fail closed on ambiguous model usage audit reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ac4fb581578e02f268215bf0cda3f043841961b1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5614310233:ac4fb581578e02f268215bf0cda3f043841961b1 -->

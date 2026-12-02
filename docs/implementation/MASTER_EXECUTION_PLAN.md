@@ -528,3 +528,13 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.6 | Added W1 1A–1D reference-versus-production acceptance status, clarified workload identity issuance/key-lifecycle gaps, and recorded PR #678 ownership reconciliation evidence. |
 
 **End of canonical Master Execution Plan.**
+
+
+## W1 persistence conformance increment — PR #681 (2026-12-02)
+
+- PR #681 merged to `main` as `3160b6e624cce323df6e90f762186192fa5fb3ac`.
+- Exact tested PR head: `b74a599b96ea52a3a8841cf3bc0ff5852b03efc1`.
+- Added a focused Unit-of-Work regression test proving that a cancellation-like `BaseException` escaping the transaction rolls back repository writes and leaves the SQLite connection outside a transaction.
+- Final Enterprise Batch Acceptance run [46816344365](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344365): **935 passed, 0 failures, 0 errors, 0 skipped** across 118 acceptance modules; TIA tests excluded.
+- Project Activity Ledger run [46816344254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344254): success.
+- Tests only; no runtime, schema, migration, provider, credential, permission or production behavior changed. This adds one reference conformance proof only; repository-wide adoption, production persistence/recovery and W1/Phase 6 acceptance remain open. SQLite remains reference/development/test-only.

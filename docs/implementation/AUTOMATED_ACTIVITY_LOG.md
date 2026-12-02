@@ -11786,3 +11786,11 @@
 - `86a965cd3b4a` test: protect caller transaction from outbox state methods
 
 <!-- activity-event:push:86a965cd3b4a9b8cabd27c5a58926036488c3349 -->
+
+## 2026-12-02T13:08:38.108Z — Push to refs/heads/w1-platform-outbox-transaction-safety-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fc32421bf8f2` test: include outbox crash recovery in enterprise batch
+
+<!-- activity-event:push:fc32421bf8f2dad97941d32b7260b01d54e74787 -->

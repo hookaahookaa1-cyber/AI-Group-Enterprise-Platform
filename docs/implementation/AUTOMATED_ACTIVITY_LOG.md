@@ -5726,3 +5726,14 @@
 - `f98dfaef9b14` Merge pull request #658 from hookaahookaa1-cyber/docs/initializer-transaction-safety-review-2026-12-02
 
 <!-- activity-event:push:f98dfaef9b14ecfdf0b8d5d50e72ecbc517b036d -->
+
+## 2026-12-02T02:59:49.916Z — PR #658 closed: docs(foundation): define initializer transaction-safety gate
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 243663d5a00558bf7d3199757ba2e584f20f3a8c
+- Base: main
+- Merged: true
+- Merge commit: f98dfaef9b14ecfdf0b8d5d50e72ecbc517b036d
+
+<!-- activity-event:pull_request:closed:5598927777:243663d5a00558bf7d3199757ba2e584f20f3a8c -->

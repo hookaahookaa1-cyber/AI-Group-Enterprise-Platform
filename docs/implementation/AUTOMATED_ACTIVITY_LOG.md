@@ -12707,3 +12707,14 @@
 - `08a558619643` fix(platform): protect model research source registry initialization
 
 <!-- activity-event:push:08a5586196432e74dc9d5bd3371572564571a0e4 -->
+
+## 2026-12-02T15:38:18.524Z — PR #734 closed: fix(platform): protect model research source registry initialization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 86ffffcc370e35f8e0c263fe1fb904766d00b331
+- Base: main
+- Merged: true
+- Merge commit: 08a5586196432e74dc9d5bd3371572564571a0e4
+
+<!-- activity-event:pull_request:closed:5609691699:86ffffcc370e35f8e0c263fe1fb904766d00b331 -->

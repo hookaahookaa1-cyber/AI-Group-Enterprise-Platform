@@ -5059,3 +5059,14 @@
 - `ab0173807107` ci(foundation): include evidence record migration tests
 
 <!-- activity-event:push:ab0173807107b9f26a240e3dc4dfcb8e9924ebf7 -->
+
+## 2026-12-02T02:37:52.409Z — PR #652 opened: feat(foundation): migrate evidence record metadata
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ab0173807107b9f26a240e3dc4dfcb8e9924ebf7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5598699914:ab0173807107b9f26a240e3dc4dfcb8e9924ebf7 -->

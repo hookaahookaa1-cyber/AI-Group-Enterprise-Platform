@@ -45,5 +45,54 @@ class WorkloadCredentialReplayExpiryTests(unittest.TestCase):
             db.close()
 
 
+    def test_commit_failure_rolls_back_replay_marker_and_allows_retry(self):
+        class FailOnceCommitConnection(sqlite3.Connection):
+            fail_next_commit = True
+
+            def commit(self):
+                if self.fail_next_commit:
+                    self.fail_next_commit = False
+                    raise sqlite3.OperationalError("injected commit failure")
+                return super().commit()
+
+        db = sqlite3.connect(":memory:", factory=FailOnceCommitConnection)
+        try:
+            replay = SQLiteWorkloadCredentialReplayStore(db)
+
+            with self.assertRaisesRegex(sqlite3.OperationalError, "injected commit failure"):
+                replay.consume(
+                    "https://workload.example", "subject-1", "retryable-jti",
+                    int(time.time()) + 60,
+                )
+
+            self.assertFalse(db.in_transaction)
+            self.assertEqual(
+                db.execute(
+                    "SELECT COUNT(*) FROM workload_credential_replays "
+                    "WHERE issuer=? AND subject=? AND credential_id=?",
+                    ("https://workload.example", "subject-1", "retryable-jti"),
+                ).fetchone()[0],
+                0,
+            )
+
+            self.assertTrue(
+                replay.consume(
+                    "https://workload.example", "subject-1", "retryable-jti",
+                    int(time.time()) + 60,
+                )
+            )
+            self.assertFalse(db.in_transaction)
+            self.assertEqual(
+                db.execute(
+                    "SELECT COUNT(*) FROM workload_credential_replays "
+                    "WHERE issuer=? AND subject=? AND credential_id=?",
+                    ("https://workload.example", "subject-1", "retryable-jti"),
+                ).fetchone()[0],
+                1,
+            )
+        finally:
+            db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

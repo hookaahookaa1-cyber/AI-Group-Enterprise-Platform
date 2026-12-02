@@ -5527,3 +5527,11 @@
 - `a73c0dab82ec` docs(implementation): track cross-store persistence risks
 
 <!-- activity-event:push:a73c0dab82ecd31a4b3e4f0c375af7dafbf9fd50 -->
+
+## 2026-12-02T02:56:07.557Z — Push to refs/heads/docs/foundation-cross-store-reconciliation-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c104bb703d81` docs(readme): point to cross-store persistence reconciliation
+
+<!-- activity-event:push:c104bb703d8125db69f3825f9c4f4e5632fdf522 -->

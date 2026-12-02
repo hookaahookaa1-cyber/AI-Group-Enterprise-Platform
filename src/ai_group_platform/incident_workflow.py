@@ -33,7 +33,7 @@ class IncidentApplicationService:
 
     def list_active(self, context, *, scope: Scope, limit: int = 100):
         """List active incidents through the trusted, exact-Business read boundary."""
-        trusted = self._trusted(context, scope, "operations.incident.read")
+        self._trusted(context, scope, "operations.incident.read")
         return self.registry.list_active(
             business_id=scope.business_id,
             limit=limit,

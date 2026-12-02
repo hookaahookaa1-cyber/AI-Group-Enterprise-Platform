@@ -12466,3 +12466,14 @@
 - `26007cf4a136` docs(platform): correct next model catalog review
 
 <!-- activity-event:push:26007cf4a136cef75fb8204220126646e5848f1b -->
+
+## 2026-12-02T15:26:13.544Z — PR #732 synchronize: fix(platform): protect model candidate catalog transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 26007cf4a136cef75fb8204220126646e5848f1b
+- Base: main
+- Merged: false
+- Merge commit: dced1d3f754fab47b8dd7b38b52815fcf959feef
+
+<!-- activity-event:pull_request:synchronize:5609489458:26007cf4a136cef75fb8204220126646e5848f1b -->

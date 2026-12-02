@@ -10388,3 +10388,14 @@
 - `340c94b871ba` test failed evidence compensation orphan discovery
 
 <!-- activity-event:push:340c94b871ba5c72299c9b8fa65be0b09ad7da4d -->
+
+## 2026-12-02T07:10:54.174Z — PR #713 opened: fix: discover evidence orphans after failed compensation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 340c94b871ba5c72299c9b8fa65be0b09ad7da4d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5601661690:340c94b871ba5c72299c9b8fa65be0b09ad7da4d -->

@@ -3,7 +3,7 @@ import unittest
 import tempfile
 from datetime import datetime, timedelta, timezone
 
-from group_foundation.repository import InMemoryRegistryRepository
+from group_foundation.repository import AuditEvent, InMemoryRegistryRepository
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from tia.agents.model_usage_governance import ModelUsagePolicy, SQLiteModelUsageGuard
@@ -148,6 +148,40 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             relay.relay_pending()
         self.assertEqual(len(relay.pending()), 1)
+
+    def test_conflicting_existing_foundation_event_id_is_not_acknowledged(self):
+        self.reserve()
+        repository = InMemoryRegistryRepository()
+        relay = SQLiteModelUsageAuditOutboxRelay(self.db, repository, ActorResolver())
+        item = relay.pending()[0]
+
+        # Model-usage must reject a deterministic event ID whose immutable
+        # content differs, rather than treating ID equality as delivery proof.
+        repository.append_audit(AuditEvent(
+            event_id=item.outbox_id,
+            actor_id="workload-actor-1",
+            action=f"tia.model_usage.{item.event_type}",
+            resource_type="tia_model_usage",
+            resource_id=item.reservation_id,
+            scope_key=f"business:{item.business_id}",
+            outcome="CONFLICTING_OUTCOME",
+            reason=relay._reason(item),
+            occurred_at=item.event_time.isoformat(),
+            correlation_id=item.correlation_id,
+        ))
+
+        with self.assertRaisesRegex(
+            ModelUsageAuditRelayError, "different immutable content",
+        ):
+            relay.relay_one(item.outbox_id)
+
+        self.assertEqual(len(repository.audit_events), 1)
+        self.assertEqual(len(relay.pending()), 1)
+        state = self.db.execute(
+            "SELECT delivery_state FROM tia_model_usage_audit_outbox WHERE outbox_id=?",
+            (item.outbox_id,),
+        ).fetchone()[0]
+        self.assertEqual(state, "PENDING")
 
     def test_ack_failure_replays_by_confirming_existing_foundation_event(self):
         self.reserve()

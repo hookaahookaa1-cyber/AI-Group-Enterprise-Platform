@@ -13074,3 +13074,11 @@
 - `7449ae865dfb` test: simplify counterparty migration fixture
 
 <!-- activity-event:push:7449ae865dfb2cd45711659004f79274dd53deeb -->
+
+## 2026-12-02T16:39:45.169Z — Git ref create: branch docs/tia-schema-migration-inventory-2026-12-02-r2
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-schema-migration-inventory-2026-12-02-r2:723419c015cf28c1b51816bc6aa84d7e2d421b8e -->

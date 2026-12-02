@@ -123,9 +123,9 @@ class AuditEventSchemaBaselineTests(unittest.TestCase):
             self.assertTrue(event.occurred_at)
             self.assertIsNone(event.correlation_id)
             self.assertEqual(
-                repository.connection.execute(
+                tuple(repository.connection.execute(
                     "SELECT event_id, actor_id, action, resource_id, outcome, reason FROM audit_events"
-                ).fetchone(),
+                ).fetchone()),
                 ("legacy-1", "OWNER", "legacy.action", "resource-1", "ok", ""),
             )
             self.assertEqual(len(self._history(repository)), 1)

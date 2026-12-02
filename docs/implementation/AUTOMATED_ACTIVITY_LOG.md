@@ -13589,3 +13589,14 @@
 - `aab6a60e2d02` Merge latest main into W1 1A evidence matrix documentation
 
 <!-- activity-event:push:aab6a60e2d02c74c4bd47e68afc5b1989845efa7 -->
+
+## 2026-12-02T18:14:18.946Z — PR #744 converted_to_draft: feat(tia): adopt checksummed Discovery schema migrations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 34ed1f8554506e98288be6d0c08d5a931a461eea
+- Base: main
+- Merged: false
+- Merge commit: 2e048245f33bb981bf7f978682b0705aec386106
+
+<!-- activity-event:pull_request:converted_to_draft:5611814099:34ed1f8554506e98288be6d0c08d5a931a461eea -->

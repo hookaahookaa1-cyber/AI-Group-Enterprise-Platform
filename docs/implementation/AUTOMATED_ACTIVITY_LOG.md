@@ -8880,3 +8880,11 @@
 - `1c4b7c748da4` fix(identity): rollback replay cleanup failures
 
 <!-- activity-event:push:1c4b7c748da4e7d32e9a28b3e95a3f4738360a9d -->
+
+## 2026-12-02T06:13:59.788Z — Push to refs/heads/fix/w1-workload-replay-cleanup-rollback-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e64ffc6df29a` test(identity): cover replay cleanup rollback
+
+<!-- activity-event:push:e64ffc6df29ae74484a34331427328556223d4d5 -->

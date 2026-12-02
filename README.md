@@ -432,3 +432,8 @@ The canonical [Foundation and TIA Cross-Store Persistence Register](docs/impleme
 
 
 Cross-store register [PR #659](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/659) merged at `114c64186f99f24f5a43659fd0ad2dcaa3aee6f0`. TIA Agent Runtime passed **169 tests** and Final Enterprise Batch passed **927 tests** with zero failures/errors/skips on exact reviewed head `f5d594df99a62f461e17b3fa51b8e956d5c93ab0`. The six-store initializer active-transaction guard remains a proposal requiring explicit Owner approval; no behavior changed.
+
+
+### Six-store initializer transaction-safety gate
+
+The cross-store register now details the six TIA/Group Tool constructors that may commit or implicitly commit a caller transaction, including the reconciliation and usage-overrun stores sharing `tia_reconciliation_audit_outbox`. An early active-transaction guard remains **proposed only** and requires explicit Owner approval. No constructor guard or transaction change has been implemented.

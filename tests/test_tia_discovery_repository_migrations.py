@@ -13,6 +13,7 @@ from tia.discovery.sqlite_repository import (
     _discovery_migrations,
     _discovery_migration_preflight,
     _NORMALIZE_COUNTRY_FUNCTION,
+    normalize_country_identity,
 )
 
 
@@ -155,7 +156,7 @@ class DiscoveryRepositoryMigrationTests(unittest.TestCase):
         self.connection.create_function(
             _NORMALIZE_COUNTRY_FUNCTION,
             1,
-            lambda value: " ".join(__import__("unicodedata").normalize("NFKC", value).casefold().split()),
+            normalize_country_identity,
             deterministic=True,
         )
         self.assertEqual(

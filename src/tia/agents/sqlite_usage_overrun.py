@@ -22,6 +22,8 @@ class SQLiteTIAUsageOverrunStore:
     ):
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("caller-managed sqlite3.Connection is required")
+        if connection.in_transaction:
+            raise RuntimeError("SQLiteTIAUsageOverrunStore cannot initialize schema inside an active transaction")
         if getattr(invocation_ledger, "connection", None) is not connection:
             raise ValueError("invocation ledger must use the exact overrun connection")
         if getattr(usage_guard, "_connection", None) is not connection:

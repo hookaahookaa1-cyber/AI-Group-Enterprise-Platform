@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.17 — W1 cross-store constructor review evidence refresh  
+**Version:** 1.18 — W1 schema migration adoption inventory  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current repository tree/path inspection baseline main:** `acafcac22013380367afdfc84398fd39bce7de5d`  
@@ -191,6 +191,8 @@ Work packages:
 - Keep SQLite reference-only.
 
 **Acceptance:** atomicity and rollback tests; concurrency/CAS tests; migration compatibility tests; backup/restore and restart tests; no cross-store atomicity claims unless a real shared transaction or explicit protocol proves them.
+
+**TIA migration adoption inventory:** see [TIA Schema Migration Adoption Inventory](TIA_SCHEMA_MIGRATION_ADOPTION_INVENTORY.md). This is a bounded source inventory; the next proposed increment is the Counterparty baseline migration, not repository-wide adoption.
 
 **1B. Durable audit, independent witness and outbox**
 - Keep Foundation audit and Group Tool audit distinct unless a governed migration explicitly changes that boundary.
@@ -517,7 +519,7 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 
 1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#735 now include bounded Unit-of-Work, rollback, replay, audit/outbox, evidence-recovery, incident-registry, SLA dead-letter, event-outbox, worker-heartbeat, Consumer Inbox and recurring schedule transaction evidence. Do not repeat those exact failure-window tests without new evidence.
 2. PRs #724–#735 close the D01 SLA incident/dead-letter, shared Platform Event Outbox, worker-heartbeat, Consumer Inbox, recurring schedule, model-configuration, model-candidate-catalog, model-evaluation-report, model-research-source and SLA review-case constructor transaction windows. The systems of record remain separate.
-3. PRs #731–#735 closed the identified model configuration, candidate catalog, evaluation-report, research-source and SLA review-case constructor transaction windows. Constructor guards reject active caller transactions before schema side effects; the SLA case-operation boundary remains owned by the inbox Unit-of-Work. The next bounded task is a final source/callsite audit of any remaining W1 stores and assembly of 1A acceptance evidence; do not infer W1 closure or production durability from SQLite reference tests.
+3. PRs #731–#735 closed the identified model configuration, candidate catalog, evaluation-report, research-source and SLA review-case constructor transaction windows. The bounded final source/callsite audit found no additional in-scope W1 constructor-commit or executescript hazard beyond the guarded stores and documented caller-owned transaction participants. TelegramOwnerCommandGateway remains a separate mobile-adapter follow-up before mobile integration. The W1 1A evidence matrix and TIA migration adoption inventory now distinguish reference evidence from open production gates; the next proposed code increment is a versioned baseline adoption for SQLiteCounterpartyRepository only.
 4. Keep the remaining W1 per-store review bounded to uncovered failure windows in the Cross-Store Persistence Register; do not repeat PR #681–#735 evidence or force independent stores into a universal Unit-of-Work.
 5. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. Production alert delivery/on-call, independent reviewer operations and restore evidence remain open; no provider or production service is selected.
 6. Keep #455 TIA settlement, provider-receipt trust, overrun/reconciliation and outbox controls as consumers of shared #521 contracts. #417's local/free model-usage controls do not authorize paid models or token-cost inference.
@@ -552,6 +554,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.15 | Recorded PR #733 and exact-head acceptance evidence; closed model-evaluation report constructor/save transaction windows and advanced the bounded W1 review to model research source registry initialization. |
 | 2026-12-02 | 1.16 | Recorded PR #734 and exact-head acceptance evidence; closed model-research-source initialization and selected the D01 SLA review-case constructor's local transaction guard while preserving inbox Unit-of-Work ownership. |
 | 2026-12-02 | 1.17 | Recorded PR #735 and exact-head D01/Group Operating Systems/enterprise acceptance evidence; refreshed the W1 cross-store constructor review and identified the final acceptance-evidence audit as the next bounded task. |
+| 2026-12-02 | 1.18 | Recorded the bounded final source/callsite audit, separate Telegram mobile-adapter follow-up, W1 1A evidence matrix and bounded TIA schema migration inventory; selected Counterparty baseline adoption as the next candidate. |
 
 **End of canonical Master Execution Plan.**
 

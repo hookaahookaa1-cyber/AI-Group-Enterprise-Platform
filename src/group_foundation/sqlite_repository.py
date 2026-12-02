@@ -67,7 +67,6 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         from .provider_usage_overrun_schema_migrations import prepare_provider_usage_overrun_schema
         from .evidence_record_schema_migrations import prepare_evidence_record_schema
         from .governance_record_schema_migrations import prepare_governance_record_schema
-        from .governance_record_schema_migrations import prepare_governance_record_schema
 
         prepare_organization_registry_schema(self._connection)
         prepare_workforce_catalog_schema(self._connection)
@@ -80,7 +79,6 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         prepare_approval_workflow_record_schema(self._connection)
         prepare_provider_usage_overrun_schema(self._connection)
         prepare_evidence_record_schema(self._connection)
-        prepare_governance_record_schema(self._connection)
         prepare_governance_record_schema(self._connection)
         self._create_schema()
         self._load_records()
@@ -369,6 +367,8 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             self._connection.execute("ALTER TABLE audit_events ADD COLUMN occurred_at TEXT NOT NULL DEFAULT ''")
         if "correlation_id" not in audit_columns:
             self._connection.execute("ALTER TABLE audit_events ADD COLUMN correlation_id TEXT")
+        from .audit_event_schema_migrations import prepare_audit_event_schema
+        prepare_audit_event_schema(self._connection)
         self._connection.execute("UPDATE audit_events SET occurred_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE occurred_at = ''")
 
     @contextmanager

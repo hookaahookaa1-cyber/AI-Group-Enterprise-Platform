@@ -11678,3 +11678,11 @@
 - `277f0f705bca` fix: rollback SLA incident linkage on cancellation
 
 <!-- activity-event:push:277f0f705bca1b04b89f4b59b9c26f4cc7458600 -->
+
+## 2026-12-02T13:03:25.191Z — Push to refs/heads/w1-sla-deadletter-cancellation-rollback-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `13c175796832` test: cover SLA transaction cancellation rollback
+
+<!-- activity-event:push:13c175796832902ff50946afd1d7a92928ff2efb -->

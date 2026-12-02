@@ -1354,3 +1354,22 @@ Last updated: 2026-12-02 after first-pass wider platform inventory.
 - Next: complete callsite/test reconciliation, prioritize the SQLiteSLAReviewCaseRepository constructor commit versus caller-owned UoW docstring mismatch, and prepare a bounded Owner-reviewed transaction-contract proposal.
 
 Last updated: 2026-12-02 after PR #663 merge.
+
+
+## Wider platform SQLite initializer inventory — second-pass callsite reconciliation (2026-12-02)
+
+Issue #521 comment [7333830534](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333830534) records the second-pass source/test trace after PR #663.
+
+- `PlatformRuntime` is composed by `run_model_research_once`, `scripts/measure_platform_capacity.py` and tests. The CLI opens a fresh SQLite connection and invokes the runtime while idle; the public API accepts a caller-supplied connection, and `PlatformRuntime.__init__` has no initial active-transaction check before constructing commit-owning stores.
+- `build_sla_scan_reference_runtime` composes `SQLiteEventOutbox`, the default `SQLiteRecurringScheduleStore` through `SQLiteRecurringScheduler`, `SQLiteSLAReviewCaseRepository` and `SQLiteConsumerInbox` on one connection. Inspected fixtures use idle in-memory connections; no initializer sentinel test was found in the inspected SLA test modules.
+- `SQLiteSLAReviewCaseRepository` commits its schema DDL/index setup in its constructor. Its case data methods do not commit; the inbox Unit of Work owns case-mutation commit/rollback. The mismatch is the broad repository docstring versus constructor schema initialization, not the case-write transaction.
+- `SQLiteCatalogApprovalRepository` and `SQLiteVentureTaskPackageBindingRepository` were found in injected repository setup/tests; no production source composition callsite was identified in this search pass. Their `executescript` initialization contracts remain to be reviewed.
+- The D01-D09 runner directly includes SLA, catalog and venture suites plus selected platform runtime/event/worker/probe tests. It does not explicitly list standalone platform inbox/incidents or model registry/catalog/evaluation/research test modules. Whether separate workflows run each module remains unverified.
+
+### Disposition and next execution step
+
+No source, test, schema or transaction behavior changed in this second pass. Do not mechanically extend PR #661's six-store guard. First map standalone test modules to all workflows, inspect the two `executescript` repositories and decide whether the two composition roots should reject active caller transactions. Clarify the SLA review repository's schema-initialization commit separately from its caller-owned operation UoW. Any wider guard or transaction-contract change requires its own bounded Owner-reviewed scope and acceptance tests.
+
+Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference/development persistence. No production activation or readiness claim follows from this inventory.
+
+Last updated: 2026-12-02 after second-pass wider-store callsite reconciliation.

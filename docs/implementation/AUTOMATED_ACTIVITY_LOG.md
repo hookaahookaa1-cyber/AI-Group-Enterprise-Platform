@@ -9944,3 +9944,14 @@
 - `344ff3a3221e` test TIA reconciliation cancellation rollback
 
 <!-- activity-event:push:344ff3a3221e0a9abe443b2972ce35d5883c5a1d -->
+
+## 2026-12-02T06:56:52.402Z — PR #707 opened: fix: roll back TIA reconciliation transactions on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 344ff3a3221e0a9abe443b2972ce35d5883c5a1d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5601481307:344ff3a3221e0a9abe443b2972ce35d5883c5a1d -->

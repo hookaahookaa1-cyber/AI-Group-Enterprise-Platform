@@ -149,6 +149,58 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
             relay.relay_pending()
         self.assertEqual(len(relay.pending()), 1)
 
+    def test_ambiguous_duplicate_foundation_read_is_not_acknowledged(self):
+        self.reserve()
+        foundation = InMemoryRegistryRepository()
+        initial_relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, foundation, ActorResolver(),
+        )
+        item = initial_relay.pending()[0]
+
+        # First delivery commits the event. Re-open the source row as PENDING
+        # to model a lost acknowledgement, then make the read adapter return
+        # duplicate rows for the same immutable event ID.
+        self.assertTrue(initial_relay.relay_one(item.outbox_id))
+        self.db.execute(
+            """UPDATE tia_model_usage_audit_outbox
+               SET delivery_state='PENDING', delivered_at=NULL, foundation_event_id=NULL
+               WHERE outbox_id=?""",
+            (item.outbox_id,),
+        )
+        self.db.commit()
+
+        class DuplicateReadRepository:
+            def __init__(self, wrapped):
+                self.wrapped = wrapped
+                self.append_calls = 0
+
+            def append_audit(self, event):
+                self.append_calls += 1
+                self.wrapped.append_audit(event)
+
+            def list_audit_events(self, **filters):
+                events = self.wrapped.list_audit_events(**filters)
+                return events + events if events else events
+
+        ambiguous = DuplicateReadRepository(foundation)
+        retry_relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, ambiguous, ActorResolver(),
+        )
+
+        with self.assertRaisesRegex(
+            ModelUsageAuditRelayError, "different immutable content",
+        ):
+            retry_relay.relay_one(item.outbox_id)
+
+        self.assertEqual(ambiguous.append_calls, 0)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(len(retry_relay.pending()), 1)
+        state = self.db.execute(
+            "SELECT delivery_state FROM tia_model_usage_audit_outbox WHERE outbox_id=?",
+            (item.outbox_id,),
+        ).fetchone()[0]
+        self.assertEqual(state, "PENDING")
+
     def test_conflicting_existing_foundation_event_id_is_not_acknowledged(self):
         self.reserve()
         repository = InMemoryRegistryRepository()

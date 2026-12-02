@@ -5790,3 +5790,11 @@
 - `a6704a733b96` test(tia): move replay expiry case into runtime workflow suite
 
 <!-- activity-event:push:a6704a733b96d67ba259f6f30a8d9b5f069f2f64 -->
+
+## 2026-12-02T03:01:16.972Z — Push to refs/heads/docs/cross-store-register-mainline-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a3cacd53f6ce` docs(implementation): add cross-store persistence register
+
+<!-- activity-event:push:a3cacd53f6cedd9751b5ab1ca08d9c4f6ee7052e -->

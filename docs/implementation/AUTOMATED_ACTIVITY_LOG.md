@@ -5011,3 +5011,11 @@
 - First line: ## Evidence records — second-pass inventory and candidate v1 design (2026-12-02)
 
 <!-- activity-event:comment:7332998845 -->
+
+## 2026-12-02T02:36:15.036Z — Git ref create: branch feat/foundation-evidence-records-migration
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/foundation-evidence-records-migration:7b8d92c7162f9c5fea5660f0de55353ecb62f4f5 -->

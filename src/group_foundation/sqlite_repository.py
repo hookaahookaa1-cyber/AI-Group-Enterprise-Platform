@@ -60,12 +60,14 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
         from .principal_identity_schema_migrations import prepare_principal_identity_schema
         from .assignment_schema_migrations import prepare_assignment_schema
         from .reporting_relationship_schema_migrations import prepare_reporting_relationship_schema
+        from .permission_catalog_schema_migrations import prepare_permission_catalog_schema
 
         prepare_organization_registry_schema(self._connection)
         prepare_workforce_catalog_schema(self._connection)
         prepare_principal_identity_schema(self._connection)
         prepare_assignment_schema(self._connection)
         prepare_reporting_relationship_schema(self._connection)
+        prepare_permission_catalog_schema(self._connection)
         self._create_schema()
         self._load_records()
 

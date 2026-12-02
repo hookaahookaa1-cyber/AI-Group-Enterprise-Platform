@@ -9815,3 +9815,14 @@
 - `84390248da5f` preserve shared connection relay initialization boundary
 
 <!-- activity-event:push:84390248da5f7bc625f82dfc6299a1570f36266f -->
+
+## 2026-12-02T06:50:58.716Z — PR #705 synchronize: fix: roll back model usage audit relay on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 63b210b391ea8fff4e4205dc58364c8f1e777096
+- Base: main
+- Merged: false
+- Merge commit: 03e39a4c5acf5810cf8e38c845baaf9c50de208b
+
+<!-- activity-event:pull_request:synchronize:5601374489:63b210b391ea8fff4e4205dc58364c8f1e777096 -->

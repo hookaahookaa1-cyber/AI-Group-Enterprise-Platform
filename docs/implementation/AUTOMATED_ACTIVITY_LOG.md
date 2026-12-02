@@ -10954,3 +10954,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5606592672:a34eaea27899e7465ce1abce77b1f46f136c89f8 -->
+
+## 2026-12-02T12:41:51.851Z — PR #717 edited: docs: reconcile implementation map with current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 828f66e628af73bf0d4a5a775977f9c6249cf658
+- Base: main
+- Merged: false
+- Merge commit: 31dafe6f2556a09c6d48398d4b299084951c8a11
+
+<!-- activity-event:pull_request:edited:5602891942:828f66e628af73bf0d4a5a775977f9c6249cf658 -->

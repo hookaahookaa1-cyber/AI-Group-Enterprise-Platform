@@ -5782,3 +5782,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/cross-store-register-mainline-2026-12-02:88cf1ac51d00e510981c0c6f5b6723340150b32d -->
+
+## 2026-12-02T03:01:06.247Z — Push to refs/heads/docs/foundation-cross-store-persistence-register: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a6704a733b96` test(tia): move replay expiry case into runtime workflow suite
+
+<!-- activity-event:push:a6704a733b96d67ba259f6f30a8d9b5f069f2f64 -->

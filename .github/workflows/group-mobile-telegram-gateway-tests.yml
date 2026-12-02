@@ -42,3 +42,4 @@ jobs:
         run: python -m unittest -v tests.test_group_mobile_telegram_gateway
 
 # Focused reference-adapter conformance only; no production activation.
+# This W1 branch workflow is also enabled for push-triggered exact-head validation.

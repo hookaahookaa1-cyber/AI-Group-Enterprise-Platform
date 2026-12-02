@@ -15984,3 +15984,11 @@
 - `faa39fabd72e` docs(plan): reconcile W1 matrix and live main baseline
 
 <!-- activity-event:push:faa39fabd72eb58f779a7af189a6770947274195 -->
+
+## 2026-12-02T22:05:16.511Z — Push to refs/heads/docs/w1-map-v1-8-live-baseline-2026-12-03-r2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7564f617ae86` docs(plan): correct live-main baseline and version history
+
+<!-- activity-event:push:7564f617ae864fcb79234247f75867cff8ceb5f2 -->

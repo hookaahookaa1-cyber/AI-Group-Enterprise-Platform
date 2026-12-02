@@ -378,3 +378,12 @@ PR [#650](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `cd62f3659107e245db38bcad8a1e19c0a2ce4d1b`: Foundation regression 217 tests passed; permission catalogue 13; authorization grants 13; authority rules/consumers 39; approval workflow records/consumers 43; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46795217161](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46795217161)).
 
 Next under #521: review provider usage-overrun artifacts and evidence records separately. SQLite remains reference-only; Phase 6 remains In Progress.
+
+
+## Latest Foundation provider usage-overrun checkpoint — PR #651
+
+PR [#651](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/651) merged checksummed `group_foundation.provider_usage_overrun_approvals` v1 at `b75ff97eeca8cd9d905c40f83c56c74e0957d7b9`. It validates exact schema/FK/UNIQUE/CHECK/index contracts and canonical immutable payload/index consistency without rewriting artifacts or changing usage/approval policy.
+
+On exact reviewed head `960d3cb98c27641f79b8c1137380b48c0d14af89`: Foundation regression 230 tests passed; permission catalogue 13; authorization grants 13; authority rules/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46795948593](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46795948593)).
+
+Next under #521: inventory `evidence_records` separately, including content storage, immutable metadata, integrity verification and compensation. SQLite remains reference-only; Phase 6 remains In Progress.

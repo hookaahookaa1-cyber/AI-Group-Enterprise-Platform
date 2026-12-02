@@ -13247,3 +13247,11 @@
 - `119ca1b66cb7` ci: run TIA Discovery migration compatibility tests
 
 <!-- activity-event:push:119ca1b66cb70f185f165d9e92dc7d5c7843336f -->
+
+## 2026-12-02T17:44:00.130Z — Push to refs/heads/tia/discovery-versioned-schema-migration-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0fc4014de352` test(tia): assert exact Unicode country normalization semantics
+
+<!-- activity-event:push:0fc4014de3525c8a7f9064e6977f3df67372afc9 -->

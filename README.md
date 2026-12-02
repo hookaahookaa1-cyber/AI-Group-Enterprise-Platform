@@ -13,6 +13,7 @@ The authoritative specifications and decisions are maintained in the ChatGPT Pro
 - Implementation Master Blueprint
 - Architecture Master Register (AD-001 through AD-073)
 - [Master Execution Plan — canonical living roadmap and current status](docs/implementation/MASTER_EXECUTION_PLAN.md)
+- [Implementation Dependency Map — shared capability ownership, dependency order and acceptance gates](docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md)
 - Master Project Specification
 - AI Group Organizational & Leadership Manual
 - Appendix A — TIA Expanded Business Vision
@@ -239,7 +240,7 @@ Next under #521/#510: add verifiable baseline/adoption checks to the schema migr
 
 ## Continuation and automatic activity record
 
-Start every new development conversation from `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md`. The append-only `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` records repository pushes, pull-request and issue events, reviews/comments, and completed CI workflow outcomes through GitHub Actions. Follow `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` to refresh the live main/PR/issue state and continue from the first incomplete acceptance gate. The event ledger is factual activity history; it does not replace Owner decisions or the curated engineering status in the resume file and Phase Tracker.
+Start every new development conversation from `docs/implementation/MASTER_EXECUTION_PLAN.md` and its linked `docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md`. Treat `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md` as a historical checkpoint only. The append-only `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` records repository pushes, pull-request and issue events, reviews/comments, and completed CI workflow outcomes through GitHub Actions. Follow `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` to refresh the live main/PR/issue state and continue from the first incomplete acceptance gate. The event ledger is factual activity history; it does not replace Owner decisions or the curated engineering status in the resume file and Phase Tracker.
 
 
 ## Current continuation candidate

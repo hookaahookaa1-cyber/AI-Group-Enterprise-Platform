@@ -13611,3 +13611,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5612212340:aab6a60e2d02c74c4bd47e68afc5b1989845efa7 -->
+
+## 2026-12-02T18:14:44.763Z — PR #746 closed: fix(mobile): guard Telegram gateway constructor transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7330a4f2b1ae45366210f483cc4c6bbf01b1e995
+- Base: main
+- Merged: true
+- Merge commit: ab1c02eac2f512be449c1b1f7f0925306508bc7b
+
+<!-- activity-event:pull_request:closed:5612108005:7330a4f2b1ae45366210f483cc4c6bbf01b1e995 -->

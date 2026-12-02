@@ -5216,3 +5216,11 @@
 - First line: ## Validation evidence — exact reviewed head
 
 <!-- activity-event:comment:7333131437 -->
+
+## 2026-12-02T02:43:44.271Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c735d18199ff` feat(foundation): migrate decision and policy records
+
+<!-- activity-event:push:c735d18199ff8388239bf239fc1619ed6697eae0 -->

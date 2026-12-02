@@ -6691,3 +6691,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5599289621:2ec38dab7b46e77b4c097b55c1ceb1632908b397 -->
+
+## 2026-12-02T03:33:56.542Z — PR #666 closed: docs(tia): record executescript initializer hazards and coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eb4aa79715979cfcd9c30ece66eed11e26bfba75
+- Base: main
+- Merged: false
+- Merge commit: 712482afc17cdbd7dbf4fc5b2ce1452363ef95b2
+
+<!-- activity-event:pull_request:closed:5599258952:eb4aa79715979cfcd9c30ece66eed11e26bfba75 -->

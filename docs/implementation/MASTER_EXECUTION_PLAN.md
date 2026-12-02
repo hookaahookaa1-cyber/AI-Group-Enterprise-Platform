@@ -538,3 +538,12 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 - Final Enterprise Batch Acceptance run [46816344365](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344365): **935 passed, 0 failures, 0 errors, 0 skipped** across 118 acceptance modules; TIA tests excluded.
 - Project Activity Ledger run [46816344254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344254): success.
 - Tests only; no runtime, schema, migration, provider, credential, permission or production behavior changed. This adds one reference conformance proof only; repository-wide adoption, production persistence/recovery and W1/Phase 6 acceptance remain open. SQLite remains reference/development/test-only.
+
+
+## W1 persistence conformance increment — PR #683 (2026-12-02)
+
+- PR #683 merged to `main` as `ed09b7b291c508f84399a891172437f874a56f73`; exact tested head `e5fe6dc3a94d59d4bc4289b28e6d08ad961bb0aa`.
+- Added a deferred SQLite foreign-key regression proving that when the Unit-of-Work commit itself raises `sqlite3.IntegrityError`, the factory rolls back the pending repository write and leaves the connection outside a transaction.
+- Final Enterprise Batch Acceptance run [46816838810](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838810): **936 passed, 0 failures, 0 errors, 0 skipped** across 118 acceptance modules; TIA tests excluded.
+- Project Activity Ledger run [46816838634](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838634): success.
+- Tests only; no runtime, schema, migration, provider, credential, permission or production behavior changed. This proves one commit-failure rollback case only; repository-wide adoption, production persistence/recovery and W1/Phase 6 acceptance remain open. SQLite remains reference/development/test-only.

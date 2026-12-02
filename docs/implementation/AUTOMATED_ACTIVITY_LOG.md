@@ -11501,3 +11501,14 @@
 - `90df0ff506bb` docs: select next D01 W1 transaction recovery slice
 
 <!-- activity-event:push:90df0ff506bbdf874f5c319c95ee08de69f10eb5 -->
+
+## 2026-12-02T12:57:55.573Z — PR #722 opened: docs: map W1 incident and operator recovery ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 90df0ff506bbdf874f5c319c95ee08de69f10eb5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5606871152:90df0ff506bbdf874f5c319c95ee08de69f10eb5 -->

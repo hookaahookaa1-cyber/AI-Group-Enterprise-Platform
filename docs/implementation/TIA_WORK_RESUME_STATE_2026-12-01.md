@@ -1388,3 +1388,19 @@ Issue #521 comment [7333935776](https://github.com/hookaahookaa1-cyber/AI-Group-
 No source/test/schema/transaction behavior changed. Treat both executescript constructors as unsafe with caller-owned active transactions until guarded or redesigned. Next decision: a separate Owner-reviewed scope for (a) early active-transaction guards on these two repositories and possibly the PlatformRuntime and SLA composition roots, (b) sentinel-row transaction-preservation tests, and (c) correcting the SLA review repository's schema-initialization versus operation-UoW docstring. PR #661 remains limited to its original six stores. Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.
 
 Last updated: 2026-12-02 after executescript/workflow coverage follow-up.
+
+
+## Current live continuation update — 2026-12-02
+
+This section supersedes older checkpoint status only where the live repository evidence below is newer. The earlier sections remain historical context.
+
+- Current implementation merge at this update: PR #768, merge commit `54f4f22775edecdfe946d567d0f0c56060fbadb6`.
+- Exact tested PR head: `634a68005762034b6252e20a61114eba42f63254`.
+- GAP-06: Foundation audit preflight `list_audit_events` exception propagates without append or source-outbox acknowledgement; the source remains `PENDING`.
+- Exact-head TIA Agent Runtime [46966585946](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585946): **171 passed**.
+- Exact-head Final Enterprise Batch [46966585914](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585914): **974 passed, 0 failures, 0 errors, 0 skipped**.
+- Project Activity Ledger [46966586026](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966586026): success.
+- Current live main immediately after merge was verified as `54f4f22775edecdfe946d567d0f0c56060fbadb6`; documentation refresh is now being prepared on a fresh main-based branch.
+- Issue #521 remains OPEN; Phase 6 remains In Progress; no production provider/database/witness/KMS/HSM was selected or activated; SQLite remains reference/test-only.
+- Next: refresh the W1 evidence matrix and continue the next bounded relay/recovery failure window. Keep TIA Discovery PR #744 deferred until W7 acceptance.
+

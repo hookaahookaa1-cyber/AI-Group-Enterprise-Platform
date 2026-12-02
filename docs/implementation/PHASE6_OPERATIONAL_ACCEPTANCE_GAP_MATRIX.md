@@ -482,3 +482,16 @@ Exact tested PR head: `9b4ec976b52d5a61a36cc4adf0b615a78d939f3e`.
 - Final Enterprise Batch run [46806272600](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46806272600): **931 passed, 0 failures, 0 errors, 0 skipped**.
 
 This is reference-test evidence only. The witness used for backup-rollback simulation remains an in-memory test double; the SQLite durable adapter remains test-only. Independent witness durability across service restart/backup restore, authenticated receipt and trust-root/key lifecycle, anti-rollback independent of mutable local state, multi-process production CAS, and a real independent-store conformance environment remain open. No production adapter/provider, credential, schema, runtime, deployment or activation was introduced. Phase 6 remains In Progress; SQLite remains reference-only. See the [Master Execution Plan](MASTER_EXECUTION_PLAN.md).
+
+
+## TIA model-usage audit relay — Foundation preflight read exception (GAP-06, 2026-12-02)
+
+PR [#768](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/768) merged as `54f4f22775edecdfe946d567d0f0c56060fbadb6`; exact tested head `634a68005762034b6252e20a61114eba42f63254`.
+
+A test-only regression forces Foundation `list_audit_events` to raise during the relay's initial idempotency preflight. It verifies the exception propagates, `append_audit` is not called, and the source outbox remains `PENDING`.
+
+- TIA Agent Runtime [46966585946](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585946): **171 passed, 0 failures, 0 errors**.
+- Final Enterprise Batch [46966585914](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585914): **974 passed, 0 failures, 0 errors, 0 skipped**.
+- This validates the reference relay's preflight failure behavior only. It does not prove production durability, independent witness/history, cryptographic receipts, anti-rollback, production key custody, retention, restore/DR or operational acceptance.
+
+Phase 6 remains In Progress; TIA remains behind the Group W7 gate; Issue #521 remains open.

@@ -1,8 +1,8 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 1.6  
-**Repository tree/path-inspection baseline:** `main` at `a5e54802c10d6a4fed9a34e46f6f31eaf99900c7` (2026-12-02). The W1 evidence update below is a source-backed documentation refresh; it does not claim a new full-tree inventory. The D01–D09 crosswalk below is a verified path-presence inventory at this head, not proof that every representative test ran on this exact head.  
+**Version:** 1.7 — live baseline and GAP-06 evidence refresh  
+**Repository documentation baseline:** `main` at `8e884d9fb1bf17a91461c63ffea40dad142f9a50` (2026-12-02). The implementation inventory is grounded in the live repository paths and the exact PR/workflow evidence linked below; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)
@@ -557,3 +557,70 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - This completes the currently identified constructor-ownership follow-up from the bounded W1 source/callsite audit; it does not certify every repository or close W1.
 
 Next: consolidate the W1 1A evidence matrix and maintain separate open acceptance work for independent witness/complete history/anti-rollback, production identity/key custody, retention/durability, restore/DR and operator acceptance. TIA Discovery schema work is parked behind W7 per the Group-first sequence.
+
+
+## 10. Live implementation and evidence refresh — 2026-12-02 (main 8e884d9fb1bf17a91461c63ffea40dad142f9a50)
+
+This refresh reconciles the existing dependency/ownership map with the current main-based repository state. It does not replace the source specifications or change architecture ownership.
+
+### 10.1 Source set rechecked
+
+- `AGENTS.md` and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`: startup, evidence and closeout rules.
+- `docs/implementation/MASTER_EXECUTION_PLAN.md`, `PHASE_TRACKER.md`, `AUTOMATED_ACTIVITY_LOG.md`, `AI_GROUP_ENGINE_COMPLETION_PROGRAM.md` and `ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md`.
+- `docs/implementation/PHASE6_OPERATIONAL_ACCEPTANCE_GAP_MATRIX.md` and `FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md`.
+- Original project sources: `01_MASTER_PROJECT_SPEC.md`, `Appendix_A_TIA_Expanded_Business_Vision-1.md`, `AI Group – Organizational & Leadership Manual.md`, `Implementation_Master_Blueprint.md`, and `Architecture_Master_Register.md`.
+- Live main, open PRs, Issues #510/#521/#455/#417 and exact-head CI for PR #768.
+
+### 10.2 Department ownership and first delivery order
+
+The nine central departments remain the approved set; the eight-central-employee baseline is unchanged. The implementation sequence below is a dependency-based delivery order, not a change to the reporting structure:
+
+1. **D01 Operations & Organizational Management** — own service/process catalogue, operational workflow, task/handoff/SLA/escalation and operational reporting. This is the first vertical-slice integrator because it consumes and exposes the shared work lifecycle.
+2. **D02 Technology & AI Systems** — own architecture/SDLC/security/release/runtime/recovery implementation and technical conformance. It provides the engineering and runtime control surface; it does not own Group identity or task policy.
+3. **D09 HR & Talent Management** — own workforce lifecycle, competency, assignment eligibility and capacity; consume Foundation identity and the shared task-demand contract.
+4. **D04 Learning, Development & Knowledge Management** — own document/content/SOP/knowledge lifecycle and permission-aware retrieval; consume Foundation evidence, identity and access.
+5. **D05 Legal & Governance** — own legal/compliance interpretations, obligations and review criteria; consume shared evidence, approvals, audit and workflow.
+6. **D06 Finance & Administration** — own budget, cost, finance records, reconciliation and tax-profile boundaries; consume legal-entity facts and shared approval/evidence.
+7. **D03 AI Research, Innovation & Technology Intelligence** — own research/source evidence, briefs, experiments and provider/tool evaluation; depend on D04 knowledge, D02 technology, D06 finance and D05 legal.
+8. **D07 Strategy & Business Development** — own venture intake/classification, portfolio/business-case synthesis and Company Factory coordination; depend on D03/D06/D05/D01.
+9. **D08 Marketing & Communications** — own audience/brand/content/campaign/lead workflows and controlled publication requests; depend on D07 strategy, D05 legal, D06 finance, evidence and approvals.
+
+This order permits bounded parallel work where listed shared contracts already exist. It does not mean that each department is built as a separate platform, nor does it imply a separate database, service or central employee.
+
+### 10.3 Current component classification
+
+| Capability | Existing repository evidence | Current classification / remaining gate |
+|---|---|---|
+| Group registry, identity, access, workforce and governance | `src/group_foundation/`; Foundation registry, trusted identity/session, access, approvals, governance and evidence tests | Implemented reference capabilities; production persistence, issuer/key custody, external durability and operational acceptance remain open |
+| Shared runtime, event/outbox/inbox, scheduler, workers, health/incidents, usage and model registry | `src/ai_group_platform/`; dedicated tests under `tests/test_platform_*.py` and related platform suites | Substantial reference implementation; reconcile remaining store transaction/conformance coverage and prove production operations |
+| Shared operating systems | `src/group_operating_systems/`; D01-D09 systems, task/meeting/knowledge/finance/legal/HR/marketing/strategy/technology modules | Existing functional modules; department P0 integration and owner-accepted end-to-end slices remain the gate, not module presence |
+| TIA business domain | `src/tia/`; request/discovery/counterparty/website/evidence/verification/outreach/offers/analysis/reporting/agents | Reference implementation exists; Group W7 must precede deferred TIA production integration; live providers and external dispatch remain gated |
+| API and UI | `src/ai_group_api/`, `web/` | API/application surfaces exist; do not infer a completed executive/mobile dashboard from limited frontend footprint |
+| Company Factory | `src/group_operating_systems/strategy/` and related Company Blueprint/preflight/workforce tests | Reference lifecycle/planning capabilities exist; full gated provisioning, four independent readiness dimensions and operational acceptance remain required |
+| Cross-store persistence/audit | `FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md`, migration suites, audit/witness/outbox tests | 24 Foundation registry tables have checksummed migration/baseline coverage; distinct stores and independent durability remain separate gaps |
+| Operations/security/recovery | Phase 6 gap matrix, platform health/incidents/backup, audit witness and runbook drafts | Partial/reference verified; production monitoring/on-call, independent witness, restore drills, key custody and measured service objectives remain open |
+
+### 10.4 Vertical-slice delivery contract
+
+Every vertical slice must pass these gates before it is considered accepted:
+
+1. **Traceability:** approved source/AD/requirement/Owner decision and issue are identified.
+2. **Ownership:** one functional owner, one data owner/system of record, explicit consumers and no duplicate authority.
+3. **Contract:** versioned input/output/state/error/idempotency/scope semantics; provider boundary where replaceability applies.
+4. **Security:** trusted actor, exact Group/Company/Business scope, least privilege, SoD and secret/data handling.
+5. **Persistence:** transaction owner, migration, concurrency/CAS, retry/unknown-outcome and recovery semantics documented and tested.
+6. **Evidence:** immutable source/evidence/audit linkage and observable outcome.
+7. **Tests:** focused unit/contract/adversarial tests plus relevant integrated suite on the exact PR head.
+8. **Operations:** health/readiness, alerts, ownership, runbook and restore/recovery proof where the component is operationally relevant.
+9. **Acceptance:** consumer integration, negative/cross-scope cases, explicit owner acceptance and a separate production gate where applicable.
+
+### 10.5 W1 GAP-06 — exact evidence
+
+PR [#768](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/768) merged to main as `54f4f22775edecdfe946d567d0f0c56060fbadb6`. Exact tested PR head: `634a68005762034b6252e20a61114eba42f63254`.
+
+- Regression: Foundation `list_audit_events` throws during the initial idempotency preflight; the relay propagates the exception, performs no `append_audit`, and leaves the source outbox `PENDING`.
+- TIA Agent Runtime [46966585946](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585946): **171 passed, 0 failures, 0 errors**.
+- Final Enterprise Batch [46966585914](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585914): **974 passed, 0 failures, 0 errors, 0 skipped**; audit baseline/idempotency and D01-D09 acceptance steps passed.
+- Project Activity Ledger [46966586026](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966586026): success; event capture only, not a test suite.
+
+This is a test-only reference-path result. It does not establish production persistence, independent witness, complete authenticated history, cryptographic receipt verification, anti-rollback, production key custody, retention/DR or Phase 6 acceptance. Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference/development/test-only.

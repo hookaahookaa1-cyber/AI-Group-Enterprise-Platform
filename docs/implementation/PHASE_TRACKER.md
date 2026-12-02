@@ -3080,3 +3080,14 @@ TIA Discovery migration PR #744 is parked as draft until the Group W7 gate is ac
 - Covers witness and recovery-source outage, unknown append outcomes, outbox retry/dead-letter, workload credential replay/revocation, and isolated backup/restore verification.
 - Defines separation of duties, fresh authorization, evidence preservation, fail-closed rules and explicit Owner decisions.
 - Draft only: no production alerting/on-call, independent witness/recovery source, key custody, numeric RTO/RPO/retention thresholds or restore drill is claimed. W1 1D and W1/#521 remain open.
+
+
+## W1 GAP-06 — Foundation audit preflight read exception (2026-12-02)
+
+- PR [#768](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/768) merged as `54f4f22775edecdfe946d567d0f0c56060fbadb6`; exact tested head `634a68005762034b6252e20a61114eba42f63254`.
+- Added a test-only regression proving Foundation `list_audit_events` read exceptions fail closed before append and leave the source model-usage outbox pending.
+- TIA Agent Runtime [46966585946](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585946): **171 passed**.
+- Final Enterprise Batch [46966585914](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585914): **974 passed, 0 failures, 0 errors, 0 skipped**.
+- Project Activity Ledger [46966586026](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966586026): success (not a test suite).
+- Classification: test-only reference relay evidence; no production runtime behavior changed.
+- Issue #521 remains OPEN; Phase 6 remains In Progress; W1 1B independent witness/history/anti-rollback, W1 1C signer/key custody, W1 1D operational exercise, production persistence/retention/restore and Owner acceptance remain open.

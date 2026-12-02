@@ -55,6 +55,10 @@ class PlatformRuntime:
                  consumer_repositories: Mapping[str, object] | None = None):
         if connection is None or contracts is None:
             raise ValueError("database connection and contract registry are required")
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("a shared sqlite3.Connection is required")
+        if connection.in_transaction:
+            raise RuntimeError("PlatformRuntime initialization requires an idle connection")
         if not consumer_name or len(consumer_name)>128:
             raise ValueError("consumer_name is required and must be <=128 characters")
         unknown_handlers={event_type for event_type in handlers if not contracts.supports_event_type(event_type)}

@@ -13263,3 +13263,11 @@
 - `b6530cb6b218` test(tia): preserve exact country alias distinction assertion
 
 <!-- activity-event:push:b6530cb6b218c9446bfdefb2feea2006148e0394 -->
+
+## 2026-12-02T17:44:27.642Z — Push to refs/heads/tia/discovery-versioned-schema-migration-mainline-2026-12-02: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: eda32d0407461c90d4ca965ceab92950ff93c217
+
+<!-- activity-event:push:eda32d0407461c90d4ca965ceab92950ff93c217 -->

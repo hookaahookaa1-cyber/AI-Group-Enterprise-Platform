@@ -2964,3 +2964,11 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Added deterministic cancellation-like `BaseException` tests for both reconciliation and provider-usage audit outbox relays. Cancellation after the immutable Foundation event append but before source acknowledgement propagates while leaving the source event pending; retry confirms the exact Foundation event without duplication.
 - Exact-head TIA Reconciliation Audit Outbox [46830001081](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46830001081), TIA Reconciliation [46830001042](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46830001042), Governed Provider Integration [46830001150](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46830001150), Final Enterprise Batch [46830001201](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46830001201), and Project Activity Ledger [46830001072](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46830001072) all succeeded.
 - Classification: test-only conformance evidence for the existing idempotent append-or-confirm relay. No runtime, schema, migration, approval policy, provider, credential or deployment changes. Durable production persistence, relay scheduling/monitoring and independent recovery remain open acceptance obligations; SQLite remains reference/development/test-only.
+
+
+## W1 evidence compensation failure and orphan discovery — PR #713 (2026-12-02)
+
+- PR [#713](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/713) merged as `10df0ec1ba7f3babece52e827ee8ebdc7f2d307e`; exact tested head `340c94b871ba5c72299c9b8fa65be0b09ad7da4d`.
+- Evidence registration preserves the primary metadata/audit failure if object compensation also fails. New read-only scoped orphan discovery reports content without a matching metadata record; it does not delete or modify objects.
+- Exact-head Final Enterprise Batch 46830524056 and Activity Ledger 46830524074 succeeded.
+- This is bounded recovery diagnostics, not production storage acceptance.

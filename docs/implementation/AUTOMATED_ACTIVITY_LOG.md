@@ -10502,3 +10502,13 @@
 - `9116a9e0a1fa` docs: record evidence orphan recovery diagnostics
 
 <!-- activity-event:push:9116a9e0a1fa6b6f99e09b5284f5291bc9ab170b -->
+
+## 2026-12-02T07:13:49.038Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7337927971
+- First line: Evidence cross-store compensation/orphan-discovery increment: PR #713 merged to main as `10df0ec1ba7f3babece52e827ee8ebdc7f2d307e`; exact tested head `340c94b871ba5c72299c9b8fa65be0b09ad7da4d`. If metadata/audit persistence fails and the co
+
+<!-- activity-event:comment:7337927971 -->

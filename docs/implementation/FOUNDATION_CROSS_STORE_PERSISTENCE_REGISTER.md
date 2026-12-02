@@ -93,13 +93,26 @@ The original six-store initializer hazard and the subsequently identified wider 
 
 These changes close those specific initializer hazards; they do **not** close the broader W1 persistence, audit, identity or operational acceptance gates.
 
-### Next review priorities
+### Next review priorities — reconciled through PR #715 and current-main source inspection
 
-1. Reconcile transaction and recovery ownership for the remaining identity/replay stores, Group Tool audit/witness outbox, TIA model-usage and reconciliation outboxes, provider-usage stores, and evidence content storage.
-2. For every cross-store operation, record the actual commit boundary and tested recovery protocol. A shared SQLite connection does not imply a shared Unit-of-Work or cross-store atomicity.
-3. Keep witness and recovery-source obligations distinct. Current in-memory and SQLite witness implementations are test doubles; the current five-operation witness port does not prove authenticated committed-history completeness, cryptographic receipt authenticity, independent retention or anti-rollback durability.
-4. Coordinate TIA-specific usage reservation/settlement, provider-receipt trust and overrun/reconciliation operations with Issue #455; shared Group controls remain owned by Issue #521.
-5. Inspect each concrete callsite and its tests before proposing another constructor guard or migration change. Any behavioral, schema, transaction or versioned-contract change requires its own bounded scope and applicable Owner approval.
+The following bounded reference-path gaps have already received focused follow-up evidence in PRs #681, #683, #685, #687, #688, #689, #690, #692, #694, #696, #698, #701, #703, #705, #707, #709, #711, #713 and #715. Do not reopen the same failure window without new evidence:
+
+- Foundation Unit-of-Work, inbox and repository commit-failure/cancellation rollback: #681, #683, #685, #694.
+- Workload replay commit/cleanup failure recovery: #687, #692.
+- Model-usage, provider-usage and TIA reconciliation outbox append/ack, caller-transaction ownership, cancellation/retry and batch health: #688–#690, #705, #707, #709, #711, #715.
+- Owner session inventory/authentication/audit-history transaction evidence: #696, #698.
+- Evidence content compensation and read-only orphan discovery: #701, #713.
+- Group Tool audit append rollback: #703.
+
+These PRs prove only their named SQLite/reference failure windows. They do not establish production durability, distributed atomicity, an independent audit witness, production identity/key custody or operational acceptance.
+
+1. **Next bounded 1D reference slice — Platform Incident Registry:** inspect and harden `SQLiteIncidentRegistry` in `src/ai_group_platform/incidents.py`. Its constructor creates the incident/event tables and indexes then commits the supplied connection without an active-transaction guard. `open_or_get(commit=True)` and `transition` own explicit transactions but currently roll back only for `Exception`, not cancellation-like `BaseException`. Preserve `open_or_get(commit=False)` as a caller-owned transaction path. Add focused constructor-sentinel and cancellation/commit-failure tests before changing any schema or service contract.
+2. Continue repository-by-repository migration and conformance review only for stores/callsites not covered by the merged evidence. Record schema owner, transaction owner, migration contract, retry/unknown-outcome behavior and exact tests before selecting the next increment.
+3. Preserve the workload-credential replay store's intentionally separate inline schema initialization and independent consume transaction. Do not force it into the Foundation migration runner or a universal Unit-of-Work.
+4. Keep witness and recovery-source obligations distinct: authenticated committed-history completeness, cryptographic receipt verification, independent durability/retention, anti-rollback and restore remain open under #521.
+5. Keep production workload issuer/verifier, key lifecycle/custody, distributed session/revocation and unknown credential-issuance reconciliation behind approved provider-neutral contracts and the applicable Owner decision.
+6. Complete Group-wide operator exception/recovery workflow, independent reviewer operations, scheduler/alerting/on-call, dead-letter and owner-reviewed remediation, restore drills and runbooks. The #715 relay batch/health API is caller-operated and does not provide these operations.
+7. Coordinate TIA usage reservation/settlement, provider-receipt trust and overrun/reconciliation with #455; keep model-usage controls under #417 as consumers of shared #521 contracts. No paid provider, production database, KMS/HSM, external witness or production activation is selected.
 
 Issue #521 and Phase 6 remain open until shared persistence, identity, independent audit/recovery and operational acceptance are evidenced and accepted. SQLite remains reference/test-only.
 
@@ -339,3 +352,16 @@ These increments do not change store schemas, migrations, operation semantics, p
 - Existing fail-fast relay APIs remain compatible. No scheduler, retry timer, dead-letter schema, monitoring vendor, production persistence, migration or deployment was introduced.
 - Exact-head TIA Reconciliation Audit Outbox [46841133118](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133118), TIA Reconciliation [46841133164](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133164), TIA Governed Provider Integration [46841133149](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133149), TIA Async Provider Usage [46841133202](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133202), TIA Agent Runtime [46841132891](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841132891), Final Enterprise Batch [46841133249](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133249), and Project Activity Ledger [46841133093](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133093) all succeeded.
 - Remaining operational acceptance: durable production stores, a governed scheduler/retry policy, monitored alerting/on-call, dead-letter and owner-reviewed recovery workflow, restart/restore evidence and independent audit witness. SQLite remains reference/development/test-only.
+
+
+## 22. Platform incident registry transaction ownership — current-main review (2026-12-02)
+
+Current-main source inspection of `src/ai_group_platform/incidents.py` and `tests/test_platform_incidents.py` identified an additional shared operational-store boundary not previously listed in this register.
+
+- `SQLiteIncidentRegistry` owns `platform_incidents` and `platform_incident_events`, plus the active-fingerprint and Business/status indexes. This is a Platform Runtime incident store, separate from Foundation `audit_events`, Group Tool hash-chain audit and the D01 SLA dead-letter operator-action ledger.
+- The constructor creates its schema and calls `connection.commit()`. It currently does not reject a caller-owned active transaction before changing `row_factory` or creating schema. The `PlatformRuntime` composition-root guard does not replace a direct-constructor guard for other consumers.
+- `open_or_get(commit=True)` owns `BEGIN IMMEDIATE`; `commit=False` explicitly requires a caller-owned transaction and must preserve caller commit/rollback ownership. The method currently rolls back its owned transaction for `Exception` only.
+- `transition` owns `BEGIN IMMEDIATE` for the incident status update and corresponding `platform_incident_events` append; it currently rolls back for `Exception` only.
+- `IncidentApplicationService` already verifies a `TrustedRequestContext`, exact Business scope and action-specific Foundation permission before lifecycle transitions. This slice must preserve that authority boundary and add no new incident/exception service.
+
+**Next bounded conformance change:** add an early active-transaction guard to the direct SQLite constructor; make the two adapter-owned transaction paths roll back and re-raise cancellation-like `BaseException`; prove sentinel preservation, no partial incident/event write, idle connection and caller-owned `commit=False` semantics. No schema migration, notification provider, scheduler, production database or deployment is implied. SQLite remains reference/development/test-only.

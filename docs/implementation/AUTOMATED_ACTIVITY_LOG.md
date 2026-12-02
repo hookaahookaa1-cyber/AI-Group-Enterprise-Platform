@@ -13763,3 +13763,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46938003645:1:success -->
+
+## 2026-12-02T18:22:21.871Z — PR #745 closed: fix(mobile): guard Telegram gateway constructor transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7330a4f2b1ae45366210f483cc4c6bbf01b1e995
+- Base: main
+- Merged: false
+- Merge commit: f19d2c2e70b9daa0d81ff13671e4cf892e41e983
+
+<!-- activity-event:pull_request:closed:5612016155:7330a4f2b1ae45366210f483cc4c6bbf01b1e995 -->

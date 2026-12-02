@@ -12750,3 +12750,11 @@
 - `02b51fc30c30` ci(d01): run SLA review transaction regression in shared batch
 
 <!-- activity-event:push:02b51fc30c30b245df59f01ee6269cb754a95d8e -->
+
+## 2026-12-02T15:42:27.416Z — Push to refs/heads/fix/w1-sla-review-case-store-transaction-guard-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0931a4680ff8` docs(platform): record research source registry closeout
+
+<!-- activity-event:push:0931a4680ff86f02e23489f6e46dbf4277cc7656 -->

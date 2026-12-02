@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.2 — Department maturity and execution gate clarification  
+**Version:** 1.3 — Dependency map and capability ownership crosswalk  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Baseline main:** `ea7c04d4a3ca29091ec2404fd6a258f88c0cc1a0`  
@@ -132,6 +132,8 @@ The pre-plan reconciliation snapshot showed only PR #169 open. PR #671, the firs
 ## 5. Target execution roadmap
 
 The sequence below combines the approved Implementation Master Blueprint, the Enterprise Capability Roadmap and the newer Owner-directed W0-W7 completion program. Work packages may proceed in parallel only where their dependencies and authority boundaries allow.
+
+**Detailed implementation crosswalk:** [IMPLEMENTATION_DEPENDENCY_MAP.md](IMPLEMENTATION_DEPENDENCY_MAP.md) defines the dependency graph, shared capability ownership, D01-D09 prerequisite order, existing-code inventory, vertical-slice pattern and universal acceptance gates. It clarifies this roadmap; it does not replace approved source documents or create new architecture.
 
 ### Stage 0 — Baseline reconciliation and traceability (W0)
 
@@ -492,15 +494,16 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 
 ## 11. Immediate next execution sequence
 
-1. Reconcile and update stale continuation documentation so it agrees with current `main` and merged PRs #661–#670.
-2. Continue Issue #521 in small provider-neutral slices: independent witness contract obligations, identity/recovery and persistence conformance; do not add a production adapter or provider.
-3. Reconcile Issue #455 with #521 to remove duplicate requirements and establish one ordered acceptance map for production identity, persistence, audit and provider receipt trust.
-4. Continue Issue #417 only within the Group-first sequence and free/local guardrails; no live AI provider, paid usage or token-cost inference.
-5. Perform a capability-by-capability evidence audit for W2/W3 across all nine departments, using the departmental DOS, capability register, task/prompt/tool standard, source code, tests and workflows.
-6. Complete Company Factory W4 traceability and cross-department W5 scenarios.
-7. Complete W6 operations/recovery evidence and present W7 Group-engine acceptance package for Owner review.
-8. Only after W7 acceptance, resume TIA integration, Telegram/dashboard and live-provider decision preparation.
-9. Prepare Day-One readiness evidence; request a separate launch decision only when all gates are satisfied.
+1. Maintain the dependency/ownership crosswalk in [IMPLEMENTATION_DEPENDENCY_MAP.md](IMPLEMENTATION_DEPENDENCY_MAP.md) against current source, code and acceptance evidence; do not re-plan for routine changes.
+2. Reconcile and update stale continuation documentation so it agrees with current `main` and merged PRs #661–#674.
+3. Continue Issue #521 in small provider-neutral slices: independent witness contract obligations, identity/recovery and persistence conformance; do not add a production adapter or provider.
+4. Reconcile Issue #455 with #521 to remove duplicate requirements and establish one ordered acceptance map for production identity, persistence, audit and provider receipt trust.
+5. Continue Issue #417 only within the Group-first sequence and free/local guardrails; no live AI provider, paid usage or token-cost inference.
+6. Perform a capability-by-capability evidence audit for W2/W3 across all nine departments, using the departmental DOS, capability register, task/prompt/tool standard, source code, tests and workflows.
+7. Complete Company Factory W4 traceability and cross-department W5 scenarios.
+8. Complete W6 operations/recovery evidence and present W7 Group-engine acceptance package for Owner review.
+9. Only after W7 acceptance, resume TIA integration, Telegram/dashboard and live-provider decision preparation.
+10. Prepare Day-One readiness evidence; request a separate launch decision only when all gates are satisfied.
 
 No arbitrary calendar estimates are assigned yet. Estimate work only after the detailed W2/W3 capability audit and dependency sizing.
 
@@ -513,5 +516,6 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.0 | Created reconciled Group-first master execution baseline from approved source documents, Owner decisions, live repository tree, issues, PRs and CI evidence. Recorded PR #670 test evidence and separated reference delivery from production/operational acceptance. |
 | 2026-12-02 | 1.1 | Clarified that the minimum Group Owner dashboard and governed Group Telegram/notification adapter are W3/W6/W7 capabilities; only TIA-specific commercial views and commands are deferred until after the Group gate. Reasserted Buyer First, Evidence First and Real Commercial Value in the TIA cycle. |
 | 2026-12-02 | 1.2 | Added the preliminary D01-D09 maturity snapshot and explicit status of DOS, task/prompt catalogues, proposed schemas, shared catalog and cross-department scenarios, preserving the audit's evidence limitations. |
+| 2026-12-02 | 1.3 | Added the linked implementation dependency and capability ownership map, current-code sample inventory, vertical-slice pattern and universal acceptance gates; preserved W0-W7 and existing architecture boundaries. |
 
 **End of canonical Master Execution Plan.**

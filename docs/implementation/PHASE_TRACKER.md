@@ -2793,3 +2793,28 @@ Reconcile migration components against all repository read/write methods, transa
 - The inspected TIA Agent and Phase 1 workflows do not explicitly list those distinct platform model persistence suites. Other path-filtered workflows have not been exhaustively enumerated.
 - No source/test/transaction change is authorized by this inventory. Next: Owner-reviewed scope for the two executescript constructors, possible composition-root guards, sentinel-row tests, and the SLA repository schema-vs-operation ownership docstring. PR #661 remains bounded to six stores.
 - Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.
+
+## Master execution baseline reconciliation — 2026-12-02
+
+The canonical consolidated execution sequence and current-status summary is now `docs/implementation/MASTER_EXECUTION_PLAN.md`. It reconciles the approved source documents, Owner decisions, the W0-W7 AI Group completion program, Phase Tracker, Phase 6 gap matrix, live issues/PRs and exact-head CI evidence.
+
+### Verified mainline updates
+
+- Baseline `main`: `235f941a8e97030d6d2eb3911669657b3b95c3e1`.
+- PR #668 merged: `5220011c263cc748847ca08e028debd9e2264fe7`; catalog and venture-binding repository constructors reject active caller transactions before initialization, with sentinel tests; SLA repository schema-vs-operation transaction documentation corrected.
+- PR #669 merged: `ce813d5320cd547a52abd68399ee2e37d4ff90e3`; PlatformRuntime and SLA reference-runtime composition reject active caller transactions before composing commit-owning stores; public runner and composition-root sentinel tests added.
+- PR #670 merged: `b1105a36966927a62f9eb26ea73ca3292795ef76`; added adversarial audit-witness reference tests and focused workflow. Exact tested head `9b4ec976b52d5a61a36cc4adf0b615a78d939f3e`.
+- Audit Witness Conformance workflow run [46806272686](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46806272686): success; **38 passed, 0 failures, 0 errors**.
+- Final Enterprise Batch run [46806272600](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46806272600): success; **931 passed, 0 failures, 0 errors, 0 skipped**.
+
+### Current gate status
+
+- Phases 0-2 remain accepted with their documented reference/production boundaries.
+- Phases 3-5 remain accepted by the Owner as Reference Delivery only.
+- Phase 6 remains **In Progress**.
+- The newer DEC-EXEC-001 / Issue #510 order remains controlling: complete and accept the AI Group engine W0-W7 before TIA production integration and operational acceptance.
+- Issues #510, #521, #455 and #417 remain open; #518 is awaiting qualified legal/tax source review; #507 remains deferred until TIA is accepted/running.
+- Current open PR inventory at reconciliation contained PR #169 only, still Draft; no architecture approval is inferred.
+- SQLite remains reference/development/test persistence. No production provider, paid usage, live credentials, production cutover, outbound commercial outreach or launch is authorized.
+
+PR #670 closes only the bounded adversarial **reference-test** increment. It does not prove independent witness durability, authenticated production receipts, production anti-rollback, W7 Group-engine acceptance or Phase 6 operational acceptance.

@@ -440,13 +440,14 @@ class FoundationApplication:
             raise RecordNotFoundError("Employee not found")
         sessions = self.sessions.list_for_employee(employee_id)
         from .repository import AuditEvent
-        self.repository.append_audit(AuditEvent(
-            event_id=f"audit:session:inventory:{uuid4().hex}",
-            actor_id=context.principal.employee_id,
-            action="identity_session.inventory", resource_type="employee",
-            resource_id=employee_id, scope_key=f"employee:{employee_id}",
-            outcome="read",
-        ))
+        with self.repository.transaction():
+            self.repository.append_audit(AuditEvent(
+                event_id=f"audit:session:inventory:{uuid4().hex}",
+                actor_id=context.principal.employee_id,
+                action="identity_session.inventory", resource_type="employee",
+                resource_id=employee_id, scope_key=f"employee:{employee_id}",
+                outcome="read",
+            ))
         return tuple(IdentitySessionSummary(
             session_id=item.session_id, principal_id=item.principal_id,
             employee_id=item.employee_id, authenticated_at=item.authenticated_at,

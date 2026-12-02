@@ -85,3 +85,46 @@ Wider platform stores (event outbox, consumer inbox, schedules, incidents/heartb
 ## 10. Next review
 
 Complete service-owned store inventory and CI/startup reconciliation. Then, subject to explicit Owner approval, implement and test the six-store active-transaction guard as an isolated change. Keep the wider platform-store review separate. Issue #521 and Phase 6 remain open until shared persistence and operational acceptance are independently satisfied.
+
+
+## 5A. TIA reconciliation and usage-overrun case stores
+
+These are two classes sharing one SQLite connection and part of one reconciliation transaction boundary; they are not part of the 24-table Foundation registry.
+
+| Store | Tables | Constructor behavior | Operation boundary |
+|---|---|---|---|
+| `SQLiteTIAReconciliationStore` (`src/tia/agents/sqlite_reconciliation.py`) | `tia_reconciliation_cases`, `tia_reconciliation_audit_outbox` | Calls `connection.executescript` to create both tables, then constructs `SQLiteTIAUsageOverrunStore` on the same connection. `executescript` can implicitly commit a pending caller transaction. | `settle_both` coordinates case, invocation ledger, provider usage reservation and outbox in one explicit immediate transaction with commit/rollback. |
+| `SQLiteTIAUsageOverrunStore` (`src/tia/agents/sqlite_usage_overrun.py`) | `tia_provider_usage_overruns` and the same `tia_reconciliation_audit_outbox` created by the reconciliation store | Also calls `executescript`; no explicit constructor commit, but pending caller transactions can still be implicitly committed. It can also be instantiated from the reconciliation store's constructor. | Owner-approved overrun resolution coordinates case, invocation, usage settlement and audit outbox in one explicit immediate transaction, with Foundation approval revalidation on the exact shared connection. |
+
+Connection identity is enforced: invocation ledger, provider usage guard and optional Foundation approval repository must use the exact same `sqlite3.Connection`. The reconciliation store owns construction of the usage-overrun store. Both classes currently use inline DDL and have no Foundation migration-runner component. Do not split the shared outbox into separate tables or move either store's operation transaction into the Foundation registry.
+
+### Shared TIA/Group Tool initializer transaction-safety proposal
+
+The following six constructors are documented as transaction-risk initializers:
+
+1. `SQLiteGroupToolAuditSink` — executes DDL/index creation, additive hash-column migration/backfill, then commits the supplied connection.
+2. `SQLiteAgentTaskStore` — creates task/attempt tables, additive fencing/worker columns, indexes and append-only triggers, then commits.
+3. `SQLiteModelInvocationLedger` — creates invocation/event tables and index, then commits.
+4. `SQLiteModelUsageGuard` — creates policy/reservation/event/outbox tables, applies additive actor/target/contract/worker columns and indexes, then commits.
+5. `SQLiteTIAReconciliationStore` — executes scripts that may implicitly commit; also initializes the overrun store.
+6. `SQLiteTIAUsageOverrunStore` — executes scripts that may implicitly commit and shares the reconciliation audit outbox.
+
+The proposed guard is an early `if connection.in_transaction: raise ...` before any DDL, ALTER, index, backfill, trigger or `executescript`. Its intended effect is fail-closed initialization only; idle startup and operation-level transaction boundaries would remain unchanged.
+
+**This guard is not approved and is not implemented.** Explicit Owner approval is required before changing these six constructors. Before any implementation, verify every runtime composition initializes them only while idle, including `build_foundation_group_tool_broker`, caller construction of the TIA task/model stores, and `build_sqlite_tia_usage_overrun_service` (which creates the reconciliation/overrun stores). Existing tests exercise idle startup, reopen, operation atomicity, outbox idempotency and rollback, but do not yet prove sentinel-row preservation for all six constructors.
+
+Required acceptance if approved:
+- Start a caller transaction and insert a sentinel row.
+- Invoke each constructor and assert it fails before target schema mutation.
+- Assert the transaction remains active and rollback removes the sentinel.
+- Explicitly cover `executescript` implicit-commit behavior.
+- Retain idle startup/reopen, operation atomicity, outbox idempotency, retry and recovery tests.
+- If a real call site intentionally constructs a store inside a transaction, stop and resolve composition rather than weakening the guard test.
+
+Counterexamples that must remain unchanged:
+- `SQLiteTIAToolInvocationLedger` uses individual `execute` DDL and does not commit in its constructor; its schema setup participates in the caller's transaction.
+- `SQLiteProviderUsageGuard` also uses individual `execute` DDL without a constructor commit; its reserve/settle methods own their operation transactions.
+- `SQLiteWorkloadCredentialReplayStore` deliberately joins caller transaction during schema setup, while `consume` requires an idle connection and owns its independent commit.
+- Wider platform constructor-commit stores (`SQLiteEventOutbox`, `SQLiteConsumerInbox`, recurring schedule, incident/heartbeat, model configuration/catalog/report and model research source stores) are outside this six-store TIA/Group Tool scope and require a separate platform-wide review.
+
+No constructor guard, migration or transaction behavior is changed by this register.

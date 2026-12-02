@@ -5091,3 +5091,14 @@
 - First line: ## Validation evidence — exact reviewed head
 
 <!-- activity-event:comment:7333052756 -->
+
+## 2026-12-02T02:39:08.722Z — PR #652 closed: feat(foundation): migrate evidence record metadata
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ab0173807107b9f26a240e3dc4dfcb8e9924ebf7
+- Base: main
+- Merged: true
+- Merge commit: 1be808f4fbf9c4bd914be12d857d78286f44fc31
+
+<!-- activity-event:pull_request:closed:5598699914:ab0173807107b9f26a240e3dc4dfcb8e9924ebf7 -->

@@ -6110,3 +6110,11 @@
 - `ffe3f12f75d1` fix(sqlite): guard task_store.py schema initialization
 
 <!-- activity-event:push:ffe3f12f75d1cca183db0304c215438f90efbd18 -->
+
+## 2026-12-02T03:10:25.352Z — Push to refs/heads/fix/tia-six-store-active-transaction-guard-mainline-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cd6dad5892d9` test(sqlite): cover six initializer transaction guards
+
+<!-- activity-event:push:cd6dad5892d93da302cbdf436c9fc53cfdb3c989 -->

@@ -437,3 +437,6 @@ Cross-store register [PR #659](https://github.com/hookaahookaa1-cyber/AI-Group-E
 ### Six-store initializer transaction-safety gate
 
 The cross-store register now details the six TIA/Group Tool constructors that may commit or implicitly commit a caller transaction, including the reconciliation and usage-overrun stores sharing `tia_reconciliation_audit_outbox`. An early active-transaction guard remains **proposed only** and requires explicit Owner approval. No constructor guard or transaction change has been implemented.
+
+
+Six-store initializer transaction gate detail [PR #660](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/660) merged at `12c2c7f4113b25c9030e77985587617e6c028c76`. The active-transaction guard remains proposed and requires explicit Owner approval; no constructor behavior has changed.

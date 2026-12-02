@@ -9974,3 +9974,14 @@
 - `e8b08c97c251` fix: roll back TIA reconciliation transactions on cancellation
 
 <!-- activity-event:push:e8b08c97c2510ef4a4ed241d265ad8af73b77751 -->
+
+## 2026-12-02T06:57:42.905Z — PR #707 closed: fix: roll back TIA reconciliation transactions on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 344ff3a3221e0a9abe443b2972ce35d5883c5a1d
+- Base: main
+- Merged: true
+- Merge commit: e8b08c97c2510ef4a4ed241d265ad8af73b77751
+
+<!-- activity-event:pull_request:closed:5601481307:344ff3a3221e0a9abe443b2972ce35d5883c5a1d -->

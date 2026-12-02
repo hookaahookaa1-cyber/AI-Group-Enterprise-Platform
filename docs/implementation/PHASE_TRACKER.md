@@ -2727,3 +2727,12 @@ Reconcile migration components against all repository read/write methods, transa
 - Added expired workload replay cleanup test; TIA Agent Runtime **169 passed**, Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (runs [46799662383](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46799662383), [46799662117](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46799662117)).
 - Six-store initializer active-transaction guard remains proposed and requires explicit Owner approval; not implemented.
 - Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.
+
+
+## Six-store initializer transaction-safety proposal — review checkpoint (2026-12-02)
+
+- Expanded cross-store register with `SQLiteTIAReconciliationStore` and `SQLiteTIAUsageOverrunStore`, their shared `tia_reconciliation_audit_outbox`, `executescript` startup behavior, exact shared-connection identity and operation-level atomic settlement.
+- Enumerated six transaction-risk constructors: Group Tool Audit, TIA Agent Task Store, Model Invocation Ledger, Model Usage Guard, TIA Reconciliation Store and TIA Usage Overrun Store.
+- Proposed early active-transaction guard is **not approved and not implemented**. Explicit Owner approval is required. Review callsites and sentinel-row tests before any code change.
+- `SQLiteTIAToolInvocationLedger`, `SQLiteProviderUsageGuard` and `SQLiteWorkloadCredentialReplayStore` retain distinct caller-transaction behavior and are not included in the six-store guard.
+- No code, schema or transaction behavior changed. Issue #521 remains open; Phase 6 remains In Progress.

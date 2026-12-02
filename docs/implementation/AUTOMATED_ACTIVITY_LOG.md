@@ -8802,3 +8802,11 @@
 - `fb48b1130307` test: cover model usage outbox caller transaction ownership (#690)
 
 <!-- activity-event:push:fb48b1130307d8447293d00ca85a529788a87cda -->
+
+## 2026-12-02T06:08:39.409Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6f9f3fc55f6c` docs: record PR 690 model usage outbox evidence in dependency map
+
+<!-- activity-event:push:6f9f3fc55f6c593d016615e2b68d7e20389bf092 -->

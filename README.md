@@ -424,3 +424,8 @@ The 24-table Foundation registry schema inventory is closed after PR #654. The n
 ## Next #521 decision gate — schema initializer transaction ownership
 
 The second-pass review found four TIA/Group Tool store constructors that commit their supplied connection and two that use `executescript` (implicit pre-commit). A proposed fail-closed active-transaction guard would protect caller-owned work, but this changes initialization behavior and is not implemented pending explicit Owner approval. See the [resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md) and [Issue #521 review](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333398405). Wider platform stores remain a separate review scope.
+
+
+## Cross-store persistence register
+
+The canonical [Foundation and TIA Cross-Store Persistence Register](docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md) now distinguishes Foundation's 24-table schema inventory from workload replay, Group Tool audit/witness, provider/model usage, invocation/task, reconciliation and evidence content stores. It records their separate commit and recovery boundaries. A dedicated workload replay expiry-cleanup regression is included in the TIA Agent Runtime workflow. The separate six-store initializer transaction guard remains pending explicit Owner approval; no transaction behavior changed.

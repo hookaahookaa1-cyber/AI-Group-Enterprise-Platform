@@ -32,6 +32,52 @@ class ModelResearchSourceRegistryTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_constructor_rejects_active_caller_transaction_without_mutation(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            connection.execute(
+                "CREATE TABLE constructor_guard_sentinel (value TEXT PRIMARY KEY)"
+            )
+            connection.commit()
+            original_row_factory = connection.row_factory
+            connection.execute("BEGIN")
+            connection.execute(
+                "INSERT INTO constructor_guard_sentinel (value) VALUES (?)",
+                ("preserve-me",),
+            )
+
+            with self.assertRaisesRegex(RuntimeError, "idle connection"):
+                SQLiteModelResearchSourceRegistry(connection)
+
+            self.assertTrue(connection.in_transaction)
+            self.assertIs(connection.row_factory, original_row_factory)
+            self.assertEqual(
+                "preserve-me",
+                connection.execute(
+                    "SELECT value FROM constructor_guard_sentinel"
+                ).fetchone()[0],
+            )
+            for table in (
+                "ai_model_research_source_versions",
+                "ai_model_research_source_heads",
+                "ai_model_research_observations",
+            ):
+                self.assertIsNone(connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+                    (table,),
+                ).fetchone())
+            self.assertIsNone(connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='index' "
+                "AND name='idx_model_research_observations_source_time'"
+            ).fetchone())
+
+            connection.rollback()
+            self.assertIsNone(connection.execute(
+                "SELECT value FROM constructor_guard_sentinel"
+            ).fetchone())
+        finally:
+            connection.close()
+
     def register(self):
         return self.registry.save_source(
             self.source, actor_id="OWNER", change_reason="initial source registration",
@@ -174,6 +220,48 @@ class ModelResearchSourceRegistryTests(unittest.TestCase):
             self.registry.freshness(self.source.source_id, now=self.now).status,
             SourceFreshnessStatus.DISABLED,
         )
+
+    def test_record_observation_joins_caller_transaction_without_committing(self):
+        self.register()
+        self.db.execute(
+            "CREATE TABLE observation_guard_sentinel (value TEXT PRIMARY KEY)"
+        )
+        self.db.commit()
+        self.db.execute("BEGIN")
+        self.db.execute(
+            "INSERT INTO observation_guard_sentinel (value) VALUES (?)",
+            ("caller-owned",),
+        )
+        observation = ModelResearchObservation(
+            observation_id="obs-caller-owned",
+            source_id=self.source.source_id,
+            checked_at=self.now,
+            retrieved_at=self.now + timedelta(seconds=1),
+            outcome=ObservationOutcome.SUCCESS,
+            http_status=200,
+        )
+
+        self.registry.record_observation(observation)
+
+        self.assertTrue(self.db.in_transaction)
+        self.assertEqual(
+            "caller-owned",
+            self.db.execute(
+                "SELECT value FROM observation_guard_sentinel"
+            ).fetchone()["value"],
+        )
+        self.assertEqual(
+            "obs-caller-owned",
+            self.db.execute(
+                "SELECT observation_id FROM ai_model_research_observations"
+            ).fetchone()["observation_id"],
+        )
+        self.db.rollback()
+        self.assertIsNone(self.db.execute(
+            "SELECT value FROM observation_guard_sentinel"
+        ).fetchone())
+        with self.assertRaises(ModelResearchSourceNotFound):
+            self.registry.get_observation("obs-caller-owned")
 
     def test_observations_are_append_only_and_validate_provenance(self):
         self.register()

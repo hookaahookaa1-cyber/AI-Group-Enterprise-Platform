@@ -632,6 +632,11 @@ class SQLiteWorkloadCredentialReplayStore:
         except sqlite3.IntegrityError:
             self.connection.rollback()
             return False
+        except BaseException:
+            # A failed commit can leave SQLite's transaction active. Release
+            # the adapter-owned boundary before propagating the failure.
+            self.connection.rollback()
+            raise
 
 
 class _BoundedWorkloadCredentialVerifier:

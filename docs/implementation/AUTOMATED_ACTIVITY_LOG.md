@@ -13271,3 +13271,11 @@
 - Head: eda32d0407461c90d4ca965ceab92950ff93c217
 
 <!-- activity-event:push:eda32d0407461c90d4ca965ceab92950ff93c217 -->
+
+## 2026-12-02T17:44:34.511Z — Push to refs/heads/tia/discovery-versioned-schema-migration-mainline-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d24c58050ee0` ci: run TIA Discovery migration compatibility tests
+
+<!-- activity-event:push:d24c58050ee0ccfb22f48dea7e551f3e6405ad9b -->

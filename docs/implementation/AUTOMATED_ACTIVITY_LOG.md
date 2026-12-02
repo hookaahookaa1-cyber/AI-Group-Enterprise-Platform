@@ -5693,3 +5693,14 @@
 - First line: ## Cross-store persistence reconciliation — 2026-12-02
 
 <!-- activity-event:comment:7333404011 -->
+
+## 2026-12-02T02:59:26.798Z — PR #657 opened: docs(foundation): register cross-store persistence boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c296386a6f6f1dae9ee7f171a56191787f176c4d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5598926480:c296386a6f6f1dae9ee7f171a56191787f176c4d -->

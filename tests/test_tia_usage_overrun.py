@@ -250,6 +250,10 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
     def test_reference_runtime_factory_wires_the_same_live_foundation_verifier(self):
         repository = SQLiteRegistryRepository(connection=self.connection)
         foundation = FoundationApplication(repository)
+        # The Foundation repository may leave its documented caller-owned
+        # initialization/backfill transaction open. Commit setup explicitly
+        # before composing the independent TIA schema store.
+        self.connection.commit()
 
         class Credentials:
             def get_credential(self, role_id):
@@ -365,6 +369,9 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
             "APR-OVR-FOUNDATION", approver_id="OWNER", approved=True,
             reason="Owner approves exact overrun ceiling",
         )
+        # Finalize the caller-owned Foundation setup transaction explicitly;
+        # TIA schema initialization must not commit it as a side effect.
+        self.connection.commit()
         foundation_verifier = FoundationProviderUsageOverrunApprovalVerifier(
             repository, owner_id="OWNER",
         )

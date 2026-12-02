@@ -1033,3 +1033,26 @@ Last updated: 2026-12-02 after PR #644 merge.
 Review permission catalog, role permission grants, business permission grants and scoped permission grants. Map exact columns/indexes/FKs/checks/triggers, reserved permission semantics, Owner approval evidence, scope matching, grant active/revocation behavior, AccessController/ScopedAccessController consumers, audit and Unit-of-Work boundaries. Do not implement a migration until each grant family and its scope semantics are separately understood.
 
 Last updated: 2026-12-02 after PR #645 merge.
+
+
+## Foundation permission catalogue migration — PR #647 merged (2026-12-02)
+
+- PR [#647](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/647) merged at `58c086a16cc3bfd21daad12df5d69e6e5df8c977`; exact reviewed head `3359a6a76860f3b8ba90f692be6a29f8fac1e470`.
+- Added checksummed component `group_foundation.permission_catalog` v1 and initialized it before the legacy repository schema bootstrap.
+- Exact legacy DDL, five-column order/type/nullability/PK metadata, only-PK index, zero FKs/triggers, no defaults/CHECK constraints, TEXT/INTEGER storage classes and valid `PermissionStatus` values are checked before adoption and during verification.
+- Matching legacy rows are adopted without rewriting. Non-zero INTEGER `owner_reserved` values remain unchanged; current `bool(value)` hydration is preserved.
+- Migration apply remains runner-owned outside caller transactions; existing caller-owned transactions use read-only verification. No transaction ownership changes.
+- Exact reviewed-head acceptance: Foundation persistence/migration regression **176 passed**; permission catalogue focused **13 passed**; Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (run [46792940148](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46792940148)).
+- PR #646 was closed without merge after its branch divergence was detected. PR #647 was rebuilt on the then-current mainline. The 21 commits later appended to main after its recorded base were verified to change only `docs/implementation/AUTOMATED_ACTIVITY_LOG.md`; no implementation files overlapped.
+- No grant tables, authorization policy, Owner authority, scope rules, audit semantics, production persistence, provider activation or launch state changed. SQLite remains reference-only.
+
+### Next execution step — authorization grant persistence design (design only)
+
+Recheck the three existing grant-table contracts and callers before selecting a migration:
+1. `role_permission_grants` — role mapping gate, role/group/company/business FKs, nullable company/business scope, Owner approval, active/revocation behavior.
+2. `permission_grants` — legacy Business-scoped subject grant and its employee/identity/assignment/catalogue checks in services; database FK remains Business-only.
+3. `scoped_permission_grants` — Group/Company/Business scope FKs and service-level hierarchy checks; no new composite scope or subject/catalogue FK.
+
+Preserve the independent role-mapping and subject-grant authorization gates, current `bool(active)` hydration semantics, exact scope coverage, Owner approval, and existing audit/Unit-of-Work boundaries. In particular, do not assume `ScopedAccessMixin` mutation+audit is wrapped by a local explicit transaction; trace caller composition first. Keep the three grant families separate unless dependency and preflight evidence proves a safe shared migration boundary. Do not implement until the full Legacy Preflight and test matrix is reviewed.
+
+Last updated: 2026-12-02 after PR #647 merge.

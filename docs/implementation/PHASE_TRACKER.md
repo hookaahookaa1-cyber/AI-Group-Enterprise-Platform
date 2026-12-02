@@ -2583,3 +2583,17 @@ Design the authorization grant migration boundary across role_permission_grants,
 - Preserve service-level scope/Owner approval checks and the distinct audit transaction boundaries, especially the scoped grant methods' lack of a local explicit transaction wrapper.
 - No code or schema migration implemented. Next: detailed exact DDL/preflight/verification design and partial legacy adoption test matrix.
 - Phase 6 remains In Progress; SQLite remains reference-only.
+
+
+## Foundation authorization grant migration — PR #648 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.authorization_grants` for role mappings, legacy Business grants and scoped grants.
+- Exact legacy DDL/FK/index/nullability and row storage preflight; atomic partial-legacy adoption without row rewrites.
+- Preserves nullable TEXT primary-key behavior, nullable scope fields, non-zero INTEGER `active` values and current `bool(active)` hydration.
+- No employee/subject, permission-catalogue or composite scope FK; no authorization or audit transaction policy changes.
+- Exact reviewed-head evidence: Foundation persistence/migration 189 passed; permission catalogue focused 13 passed; authorization grants focused 13 passed; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46794002070](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46794002070)).
+- Phase 6 remains In Progress. SQLite remains reference-only; no production or launch activation.
+
+### Next #521 item
+
+Re-inventory remaining Foundation registry tables against the completed migration components; select the next isolated component only after schema, consumers, read-model, seed and audit transaction boundaries are proven.

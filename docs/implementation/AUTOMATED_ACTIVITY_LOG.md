@@ -11442,3 +11442,14 @@
 - `7d197cfa17b5` feat: expose scoped active incident reads
 
 <!-- activity-event:push:7d197cfa17b5d4c3b24a8065d4dd88e4343b2ed3 -->
+
+## 2026-12-02T12:55:48.153Z — PR #721 closed: feat: expose scoped active incident reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dc51110610f3e5e2f15c5fa311c3f9e1eebcd6f7
+- Base: main
+- Merged: true
+- Merge commit: 7d197cfa17b5d4c3b24a8065d4dd88e4343b2ed3
+
+<!-- activity-event:pull_request:closed:5606812535:dc51110610f3e5e2f15c5fa311c3f9e1eebcd6f7 -->

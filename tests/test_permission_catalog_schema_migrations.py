@@ -1,9 +1,8 @@
 import sqlite3
-import tempfile
 import unittest
-from pathlib import Path
 
 from ai_group_platform.schema_migrations import (
+    SchemaMigrationNotApplied,
     SchemaMigrationPreconditionError,
     SchemaMigrationTransactionError,
     SQLiteSchemaMigrationRunner,
@@ -115,7 +114,7 @@ class PermissionCatalogSchemaMigrationTests(unittest.TestCase):
         )
 
     def test_invalid_owner_reserved_storage_classes_fail_before_schema_history(self):
-        for value in ("2", 2.5, sqlite3.Binary(b"2"), None):
+        for value in ("not-an-integer", 2.5, sqlite3.Binary(b"2"), None):
             with self.subTest(value=value):
                 self.db.rollback()
                 self.db.execute("DROP TABLE IF EXISTS permission_catalog")
@@ -284,7 +283,7 @@ class PermissionCatalogSchemaMigrationTests(unittest.TestCase):
         self.db.execute("CREATE TABLE caller_state(value TEXT)")
         self.db.execute("BEGIN")
         self.db.execute("INSERT INTO caller_state VALUES ('caller-owned')")
-        with self.assertRaises(Exception):
+        with self.assertRaises(SchemaMigrationNotApplied):
             prepare_permission_catalog_schema(self.db)
         self.assertTrue(self.db.in_transaction)
         self.assertEqual(self.db.execute("SELECT value FROM caller_state").fetchone()[0], "caller-owned")

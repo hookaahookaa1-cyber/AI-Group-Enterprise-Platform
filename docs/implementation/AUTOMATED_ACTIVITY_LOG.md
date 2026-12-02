@@ -15463,3 +15463,13 @@
 - `a272cd8b6fb8` docs: record W1 GAP-09 source acknowledgement rollback evidence
 
 <!-- activity-event:push:a272cd8b6fb83395d265604da3d971c0d08a21ee -->
+
+## 2026-12-02T21:20:17.509Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7359131713
+- First line: ## W1 GAP-09 — source acknowledgement commit failure before durability (PR #775 merged)
+
+<!-- activity-event:comment:7359131713 -->

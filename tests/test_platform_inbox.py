@@ -54,6 +54,52 @@ class ConsumerInboxTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM effects").fetchone()[0], 0)
         self.assertTrue(self.inbox.process_once("scoring", self.event, self.handler))
 
+    def test_commit_failure_rolls_back_inbox_marker_and_allows_retry(self):
+        self.db.execute("PRAGMA foreign_keys = ON")
+        self.db.execute("CREATE TABLE parents(id INTEGER PRIMARY KEY)")
+        self.db.execute(
+            "CREATE TABLE deferred_effects(event_id TEXT NOT NULL, parent_id INTEGER NOT NULL, "
+            "FOREIGN KEY(parent_id) REFERENCES parents(id) DEFERRABLE INITIALLY DEFERRED)"
+        )
+
+        class DeferredEffectsRepository:
+            def __init__(self, connection):
+                self.connection = connection
+
+            def add(self, event, parent_id):
+                self.connection.execute(
+                    "INSERT INTO deferred_effects(event_id,parent_id) VALUES(?,?)",
+                    (event.event_id, parent_id),
+                )
+
+        repository = DeferredEffectsRepository(self.db)
+        factory = SQLiteConsumerUnitOfWorkFactory(
+            self.db, repositories={"deferred_effects": repository},
+        )
+        inbox = SQLiteConsumerInbox(self.db, unit_of_work_factory=factory)
+
+        def fail_at_commit(unit_of_work, event):
+            unit_of_work.repository("deferred_effects").add(event, 404)
+
+        with self.assertRaises(sqlite3.IntegrityError):
+            inbox.process_once("commit-retry", self.event, fail_at_commit)
+
+        self.assertFalse(inbox.was_processed("commit-retry", self.event.event_id))
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM deferred_effects").fetchone()[0], 0,
+        )
+        self.assertFalse(self.db.in_transaction)
+
+        self.db.execute("INSERT INTO parents(id) VALUES(404)")
+        self.assertTrue(inbox.process_once(
+            "commit-retry", self.event,
+            lambda uow, event: uow.repository("deferred_effects").add(event, 404),
+        ))
+        self.assertTrue(inbox.was_processed("commit-retry", self.event.event_id))
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM deferred_effects").fetchone()[0], 1,
+        )
+
     def test_caller_owned_transaction_is_not_committed(self):
         self.db.execute("BEGIN")
         with self.assertRaises(InboxError):

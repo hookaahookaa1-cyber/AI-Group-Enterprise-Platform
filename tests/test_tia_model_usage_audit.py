@@ -3,6 +3,7 @@ import unittest
 import tempfile
 from datetime import datetime, timedelta, timezone
 
+from group_foundation.errors import DuplicateRecordError
 from group_foundation.repository import AuditEvent, InMemoryRegistryRepository
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
@@ -188,7 +189,7 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
 
         # The append adapter detects the duplicate deterministic ID. The relay
         # must propagate the unresolved outcome and leave the source pending.
-        with self.assertRaisesRegex(Exception, "Audit event already exists"):
+        with self.assertRaisesRegex(DuplicateRecordError, "Audit event already exists"):
             retry_relay.relay_one(item.outbox_id)
 
         self.assertEqual(incomplete.append_calls, 1)

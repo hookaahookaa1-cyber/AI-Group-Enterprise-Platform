@@ -11191,3 +11191,14 @@
 - Merge commit: 70463544321c990e40e24a9964efe70f9f53951b
 
 <!-- activity-event:pull_request:synchronize:5606613327:eb178506bf1accc0306c66df8e87ce611f84bf47 -->
+
+## 2026-12-02T12:47:08.157Z — PR #719 edited: fix: harden shared incident registry transactions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eb178506bf1accc0306c66df8e87ce611f84bf47
+- Base: main
+- Merged: false
+- Merge commit: f2dff28d409ef835692feeee061b49af19f64034
+
+<!-- activity-event:pull_request:edited:5606613327:eb178506bf1accc0306c66df8e87ce611f84bf47 -->

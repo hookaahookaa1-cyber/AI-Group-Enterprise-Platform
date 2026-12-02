@@ -401,6 +401,22 @@ class SQLiteTIAReconciliationStore:
         ).fetchall()
         return tuple(dict(row) for row in rows)
 
+    def audit_outbox_health(self) -> tuple[int, int, datetime | None]:
+        """Return payload-free pending/delivered counts and oldest pending time."""
+        row = self.connection.execute(
+            """SELECT
+                SUM(CASE WHEN delivered_at IS NULL THEN 1 ELSE 0 END) AS pending_count,
+                SUM(CASE WHEN delivered_at IS NOT NULL THEN 1 ELSE 0 END) AS delivered_count,
+                MIN(CASE WHEN delivered_at IS NULL THEN created_at END) AS oldest_pending_at
+            FROM tia_reconciliation_audit_outbox"""
+        ).fetchone()
+        oldest = row["oldest_pending_at"]
+        return (
+            int(row["pending_count"] or 0),
+            int(row["delivered_count"] or 0),
+            datetime.fromisoformat(oldest) if oldest else None,
+        )
+
     def acknowledge_audit_outbox(self, event_id: str, *, delivered_at: datetime | None = None) -> None:
         instant = delivered_at or datetime.now(timezone.utc)
         if instant.tzinfo is None or instant.utcoffset() is None:

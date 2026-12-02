@@ -4468,3 +4468,11 @@
 - First line: ## Authorization grant migration — PR #648 merged (2026-12-02)
 
 <!-- activity-event:comment:7332711055 -->
+
+## 2026-12-02T02:19:43.679Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `097783f30426` docs(tia): record authorization grants migration checkpoint
+
+<!-- activity-event:push:097783f30426882467eaa6029d4c4955c63a6616 -->

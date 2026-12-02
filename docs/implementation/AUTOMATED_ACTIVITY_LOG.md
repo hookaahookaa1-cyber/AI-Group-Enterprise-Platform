@@ -11686,3 +11686,11 @@
 - `13c175796832` test: cover SLA transaction cancellation rollback
 
 <!-- activity-event:push:13c175796832902ff50946afd1d7a92928ff2efb -->
+
+## 2026-12-02T13:03:43.159Z — Push to refs/heads/w1-sla-deadletter-cancellation-rollback-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9f6fee0568a5` test: place SLA cancellation regressions in test class
+
+<!-- activity-event:push:9f6fee0568a56690d20ee28b586e2277a01385f7 -->

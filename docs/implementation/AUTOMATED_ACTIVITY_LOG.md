@@ -12972,3 +12972,11 @@
 - `d7f6acb74df3` docs: align W1 execution plan version
 
 <!-- activity-event:push:d7f6acb74df3c2941f701cc85cc8a8eca75b827c -->
+
+## 2026-12-02T16:26:04.444Z — Push to refs/heads/docs/w1-1a-evidence-matrix-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d53d607cad20` docs: clarify local backup and restore reference evidence
+
+<!-- activity-event:push:d53d607cad2076bffe15c77ffeeb00b49e26476e -->

@@ -3103,3 +3103,16 @@ TIA Discovery migration PR #744 is parked as draft until the Group W7 gate is ac
 
 **Evidence limit:** reference relay test only. It does not prove production persistence, independent witness, complete authenticated history, cryptographic receipt verification, anti-rollback, production key custody, retention, disaster recovery, multi-process conformance or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
 
+
+
+
+## W1 GAP-08 — source outbox acknowledgement commit with lost response (2026-12-02)
+
+- PR [#773](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/773) merged as `2166a05d75ca14742b791b8bcabf75eb92cfb789`; exact tested PR head `f973ea0ab6f510633c98b6a758a25ffb06609196`.
+- Test-only regression in `tests/test_tia_model_usage_audit.py`: Foundation append succeeds; the source outbox acknowledgement transaction commits `DELIVERED`, but the commit response is lost and the relay call raises.
+- The test verifies the persisted source row is `DELIVERED`, the Foundation event remains singular, and retry observes the delivered state and returns without appending again.
+- Exact-head TIA Agent Runtime [46971990210](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46971990210): **171 passed, 0 failures, 0 errors**.
+- Exact-head Final Enterprise Batch [46971990329](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46971990329): **974 passed, 0 failures, 0 errors, 0 skipped**; D01-D09 enterprise acceptance step passed.
+
+**Evidence limit:** this is a test-only result for the SQLite/reference source acknowledgement path. It does not prove production cross-database atomicity, production durability, independent witness, complete authenticated history, receipt verification, anti-rollback, key custody, retention, disaster recovery or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
+

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.23 — W1 GAP-07 append-confirmation failure evidence  
+**Version:** 1.24 — W1 GAP-08 source acknowledgement unknown-outcome evidence  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current documentation baseline main:** `6f997f9e735ed42b35ac64d111c56da66fedc144`  
+**Current documentation baseline main:** `2166a05d75ca14742b791b8bcabf75eb92cfb789`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -773,4 +773,19 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 **Evidence limit:** this proves the tested reference relay's behavior for this simulated unknown-append/confirmation-read failure window only. It does not prove production database durability, independent witness, complete authenticated history, cryptographic receipt verification, anti-rollback, production key custody, retention, disaster recovery, multi-process conformance or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
 
 **Next dependency-safe action:** continue the bounded relay failure-window matrix and reconcile W1 1A/1B/1C/1D evidence; do not resume TIA Discovery integration PR #744 before Group W7 acceptance.
+
+
+
+
+## W1 GAP-08 — source outbox acknowledgement commit with lost response (2026-12-02)
+
+- PR [#773](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/773) merged as `2166a05d75ca14742b791b8bcabf75eb92cfb789`; exact tested PR head `f973ea0ab6f510633c98b6a758a25ffb06609196`.
+- Test-only regression in `tests/test_tia_model_usage_audit.py`: Foundation append succeeds; the source outbox acknowledgement transaction commits `DELIVERED`, but the commit response is lost and the relay call raises.
+- The test verifies the persisted source row is `DELIVERED`, the Foundation event remains singular, and retry observes the delivered state and returns without appending again.
+- Exact-head TIA Agent Runtime [46971990210](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46971990210): **171 passed, 0 failures, 0 errors**.
+- Exact-head Final Enterprise Batch [46971990329](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46971990329): **974 passed, 0 failures, 0 errors, 0 skipped**; D01-D09 enterprise acceptance step passed.
+
+**Evidence limit:** this is a test-only result for the SQLite/reference source acknowledgement path. It does not prove production cross-database atomicity, production durability, independent witness, complete authenticated history, receipt verification, anti-rollback, key custody, retention, disaster recovery or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
+
+**Next dependency-safe action:** continue the bounded relay/recovery failure-window matrix, then reconcile the full W1 1A/1B/1C/1D evidence and production gaps. Keep TIA Discovery PR #744 deferred until Group W7 acceptance.
 

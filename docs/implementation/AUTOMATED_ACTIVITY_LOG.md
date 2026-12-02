@@ -15922,3 +15922,11 @@
 - `76a1fdb5872f` docs(map): refresh W1 dependency map to v1.8
 
 <!-- activity-event:push:76a1fdb5872f4648e40ce85b2fc27c3b3e871cbe -->
+
+## 2026-12-02T22:02:43.210Z — Push to refs/heads/docs/w1-map-v1-8-live-baseline-2026-12-03: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `75b9db135c66` docs(plan): reconcile W1 matrix and live main baseline
+
+<!-- activity-event:push:75b9db135c667be41cbb98296af543f40d0785a4 -->

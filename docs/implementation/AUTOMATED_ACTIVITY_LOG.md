@@ -7548,3 +7548,14 @@
 - `a6a3574ccb4d` docs: add departmental maturity evidence baseline
 
 <!-- activity-event:push:a6a3574ccb4d491ab9b0742a2bfdf07c12fe3b42 -->
+
+## 2026-12-02T04:25:12.968Z — PR #673 edited: docs: clarify Group dashboard and Telegram delivery gates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a6a3574ccb4d491ab9b0742a2bfdf07c12fe3b42
+- Base: main
+- Merged: false
+- Merge commit: 2725043538bdb833e0aeed06f7eaec6382069406
+
+<!-- activity-event:pull_request:edited:5599802108:a6a3574ccb4d491ab9b0742a2bfdf07c12fe3b42 -->

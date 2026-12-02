@@ -12,6 +12,10 @@ from decimal import Decimal
 import sqlite3
 
 
+class SimulatedCancellation(BaseException):
+    pass
+
+
 class MemoryOutbox:
     def __init__(self):
         self.rows = [{
@@ -28,11 +32,15 @@ class MemoryOutbox:
             "delivered_at": None,
         }]
         self.fail_ack_once = False
+        self.cancel_ack_once = False
 
     def pending_audit_outbox(self, *, limit=100):
         return tuple(dict(row) for row in self.rows if row["delivered_at"] is None)[:limit]
 
     def acknowledge_audit_outbox(self, event_id):
+        if self.cancel_ack_once:
+            self.cancel_ack_once = False
+            raise SimulatedCancellation("simulated cancellation before acknowledgement")
         if self.fail_ack_once:
             self.fail_ack_once = False
             raise RuntimeError("simulated process interruption before acknowledgement")
@@ -70,6 +78,23 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         )
 
         with self.assertRaisesRegex(RuntimeError, "process interruption"):
+            relay.relay_pending()
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(len(outbox.pending_audit_outbox()), 1)
+
+        self.assertEqual(relay.relay_pending(), 1)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(outbox.pending_audit_outbox(), ())
+
+    def test_cancellation_after_foundation_append_keeps_reconciliation_event_pending_for_retry(self):
+        outbox = MemoryOutbox()
+        outbox.cancel_ack_once = True
+        foundation = InMemoryRegistryRepository()
+        relay = ReconciliationOutboxRelay(
+            outbox_store=outbox, foundation_repository=foundation,
+        )
+
+        with self.assertRaises(SimulatedCancellation):
             relay.relay_pending()
         self.assertEqual(len(foundation.audit_events), 1)
         self.assertEqual(len(outbox.pending_audit_outbox()), 1)
@@ -123,10 +148,10 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             def acknowledge_provider_usage_audit_outbox(self, event_id):
                 if self.fail:
                     self.fail = False
-                    raise RuntimeError("ack interruption")
+                    raise SimulatedCancellation("ack cancellation")
                 self.wrapped.acknowledge_provider_usage_audit_outbox(event_id)
         retry_store = FailAckStore(guard)
-        with self.assertRaisesRegex(RuntimeError, "ack interruption"):
+        with self.assertRaisesRegex(SimulatedCancellation, "ack cancellation"):
             relay.relay_provider_usage_pending(usage_outbox_store=retry_store)
         self.assertEqual(len(foundation.audit_events), 1)
         self.assertEqual(len(retry_store.pending_provider_usage_audit_outbox()), 1)

@@ -4534,3 +4534,11 @@
 - `0cac35e76394` test(foundation): cover approval authority rule migration
 
 <!-- activity-event:push:0cac35e76394c058dbaadd36dfb1cf1b0fc7f48b -->
+
+## 2026-12-02T02:21:59.626Z — Push to refs/heads/feat/foundation-approval-authority-rules-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dce8cae4851f` ci(foundation): include approval authority rule migration tests
+
+<!-- activity-event:push:dce8cae4851fa89dc3faca8480ad9134e8a7cf34 -->

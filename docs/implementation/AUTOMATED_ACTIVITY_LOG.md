@@ -5982,3 +5982,11 @@
 - Head: 4e902c7e0098df14c3c257a1f3ecb47311396287
 
 <!-- activity-event:push:4e902c7e0098df14c3c257a1f3ecb47311396287 -->
+
+## 2026-12-02T03:07:49.249Z — Push to refs/heads/docs/tia-initializer-transaction-gate-detail: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b4e5cd999545` docs(foundation): detail TIA initializer transaction boundaries
+
+<!-- activity-event:push:b4e5cd999545877c2422159249782a12cf2e4895 -->

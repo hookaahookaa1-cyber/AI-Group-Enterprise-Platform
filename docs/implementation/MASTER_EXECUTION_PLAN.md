@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.7 — current-main W1 reconciliation and D01-D09 implementation crosswalk  
+**Version:** 1.8 — W1 incident-registry transaction safety and operator ownership follow-up  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current repository tree/path inspection baseline main:** `41ba9460decc4fd47ee66896a1975bd6dbeed6ab`  
@@ -98,6 +98,7 @@ This inventory describes repository presence, not operational acceptance of ever
 - PR #670 improves reference testing only. It does not establish an independently durable production witness, authenticated external receipts, production anti-rollback or Phase 6 acceptance.
 - PRs #681, #683, #685, #687, #688, #689, #690, #692, #694, #696, #698, #701, #703, #705, #707, #709, #711, #713 and #715 added bounded W1 transaction, rollback, replay, audit/outbox and evidence-recovery conformance. These are SQLite/reference-path improvements, not production acceptance; exact-head evidence and limits are recorded in the map and increment log.
 - PR #716 merged a documentation-only closeout at `f4d8b420b4308b1f2b3508d1d881cb435058e5dd`, synchronizing the execution records with PR #715.
+- PR #719 merged the shared Platform Incident Registry transaction-safety increment at `35233ed7ecc42ba91b9d2c99bf8e3f49b210acd9`; exact-head run `46884545034` passed 12 focused incident/authorization tests and the 939-test D01–D09 acceptance suite. This is reference-path conformance only, not W1 or production acceptance.
 
 ### 3.4 Active repository blockers and deferred work
 
@@ -110,7 +111,7 @@ As of this baseline:
 - Issue #507 is open but deferred: Housing & Property must wait until TIA is accepted/running and separately authorized.
 - PR #169 is open as a draft AIMO architecture proposal; do not merge or treat as an approved new department/architecture without the applicable Owner architecture decision.
 
-At the start of this reconciliation, live open PRs were #717 (an unreviewed documentation-only branch, 7 commits ahead and 14 behind current `main`) and #169 (draft AIMO proposal). PR #717 has since been closed as superseded by this fresh-main documentation reconciliation; PR #169 remains unapproved and must not be merged or treated as a new department/architecture without the applicable Owner decision. Recheck live state at every execution session; do not rely on this snapshot.
+PR #717 was closed as superseded. PR #718 (current-main dependency-map reconciliation) and PR #719 (shared incident-registry transaction safety) are merged. The latest open-PR refresh after those merges shows #169 as the remaining unrelated draft AIMO architecture proposal; it remains unapproved and must not be merged or treated as a new department/architecture without the applicable Owner decision. Recheck live state at every execution session; do not rely on this snapshot.
 
 ---
 
@@ -502,9 +503,9 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 ## 11. Immediate next execution sequence
 
 1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#715 have already added bounded Unit-of-Work, rollback, replay, audit/outbox and evidence-recovery evidence. Do not repeat those exact failure-window tests without new evidence.
-2. Continue W1/#521 with the newly identified shared Platform Incident Registry transaction-safety gap in `src/ai_group_platform/incidents.py`: reject schema initialization inside a caller-owned transaction and prove rollback on cancellation-like failures while preserving the explicit `commit=False` caller-owned path. Do not create a second incident or exception service.
-3. Update the Cross-Store Persistence Register with the Incident Registry's table, schema and transaction ownership, then inspect only the remaining uncovered stores/callsites for distinct failure windows.
-4. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. W1 1D still needs the governed Group-wide exception/recovery operations, alerting/on-call and restore evidence; no provider or production service is selected.
+2. PR #719 has closed the bounded SQLite reference transaction-safety gap in `src/ai_group_platform/incidents.py`. The next W1 1D action is a source-backed ownership crosswalk of the existing Platform Incident Registry/HealthIncidentBridge, D01 SLA dead-letter governance, audit-anchor health probes and outbox relay health. Reuse their current systems of record; do not create a parallel exception queue.
+3. Keep the remaining W1 per-store review bounded to uncovered failure windows in the Cross-Store Persistence Register; do not repeat PR #681–#719 evidence or force independent stores into a universal Unit-of-Work.
+4. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. Production alert delivery/on-call, independent reviewer operations and restore evidence remain open; no provider or production service is selected.
 5. Keep #455 TIA settlement, provider-receipt trust, overrun/reconciliation and outbox controls as consumers of shared #521 contracts. #417's local/free model-usage controls do not authorize paid models or token-cost inference.
 6. Complete W1 acceptance evidence before advancing the phase gate; do not mark W1 complete based on SQLite/reference tests.
 7. After W1 acceptance, complete W2 canonical task/execution reconciliation and shared-service evidence before expanding department-specific workflows.
@@ -527,6 +528,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.5 | Reconciled shared Group ownership under #521 with TIA-specific controls under #455, including the stale historical #522 reference; recorded PR #677 exact-head acceptance evidence. |
 | 2026-12-02 | 1.6 | Added W1 1A–1D reference-versus-production acceptance status, clarified workload identity issuance/key-lifecycle gaps, and recorded PR #678 ownership reconciliation evidence. |
 | 2026-12-02 | 1.7 | Refreshed the repository tree/path baseline, reconciled PRs #681–#716, added the current-main D01–D09 code/test crosswalk, corrected D08 implementation evidence, and selected a bounded shared incident-registry transaction-safety slice as the next W1 action. |
+| 2026-12-02 | 1.8 | Recorded PR #719's shared Platform Incident Registry transaction-safety and caller-ownership evidence; refreshed the live PR snapshot and set the next W1 1D action to crosswalk existing operator/recovery components without duplicating queues. |
 
 **End of canonical Master Execution Plan.**
 

@@ -4542,3 +4542,14 @@
 - `dce8cae4851f` ci(foundation): include approval authority rule migration tests
 
 <!-- activity-event:push:dce8cae4851fa89dc3faca8480ad9134e8a7cf34 -->
+
+## 2026-12-02T02:22:07.120Z — PR #649 opened: feat(foundation): migrate approval authority rule persistence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dce8cae4851fa89dc3faca8480ad9134e8a7cf34
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5598536455:dce8cae4851fa89dc3faca8480ad9134e8a7cf34 -->

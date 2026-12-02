@@ -1,8 +1,8 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 1.7 — live baseline and GAP-06 evidence refresh  
-**Repository documentation baseline:** `main` at `8e884d9fb1bf17a91461c63ffea40dad142f9a50` (2026-12-02). The implementation inventory is grounded in the live repository paths and the exact PR/workflow evidence linked below; path presence remains distinct from test execution and operational acceptance.  
+**Version:** 1.8 — live-main reconciliation, W1 GAP-12 and evidence-gap matrix alignment  
+**Repository documentation baseline at refresh:** `main` at `0595270004777511b1628b570c1426110de58e00` (2026-12-02; latest Activity Ledger-only commit). **Latest code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PR #782 subsequently added documentation evidence). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)
@@ -350,15 +350,16 @@ Statuses must remain distinct: **Designed → Implemented → Tested → Integra
 
 ## 9. Immediate execution sequence
 
-1. Treat this map as the W0 dependency/ownership crosswalk; the current repository tree/path baseline is main `ddc5a439b35bbc45fb7330537dd8367311c067cd`.
-2. PRs #724–#729 close the identified D01 SLA incident/dead-letter, shared Platform Event Outbox, worker-heartbeat, Consumer Inbox and recurring schedule store constructor transaction windows; PRs #731–#735 and #746 close the later model-store and Group Mobile Telegram constructor windows. Their systems of record remain distinct and their evidence is recorded in the Cross-Store Persistence Register.
-3. The bounded constructor/callsite review through PR #746 is recorded in the Cross-Store Persistence Register. The next W1 action is evidence consolidation: complete the 1A matrix and maintain explicit residual gaps rather than opening another constructor patch without new source evidence.
-4. Reconcile any further per-store gaps against the Cross-Store Persistence Register; do not repeat the completed PR #681–#746 failure-window evidence or force independent stores into a universal Unit-of-Work.
-4. Keep 1B independent witness/recovery-source and 1C production signer/key-custody gaps behind approved versioned contracts and the applicable Owner decision. Keep #455 TIA settlement/receipt/reconciliation and #417 model usage as consumers of shared #521 controls.
-5. Complete W1 acceptance evidence before advancing the phase gate; do not mark W1 complete based on SQLite/reference tests.
-6. After W1 acceptance, complete W2 canonical task/execution reconciliation and shared-service evidence before expanding department-specific workflows.
-7. Use §5.3 to trace each D01–D09 DOS requirement to its current code path, tests, consumer and acceptance evidence.
-8. Complete Company Factory W4, cross-department W5, operational W6 and explicit Owner acceptance of W7; only then resume TIA production integration and keep launch separately gated.
+1. Treat this map as the W0 dependency/ownership crosswalk. The live documentation HEAD at refresh is `main` at `0595270004777511b1628b570c1426110de58e00`; this last commit records an Activity Ledger event only. The latest implementation/code baseline remains `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781). No push workflow runs or combined status checks were returned for the Activity Ledger-only HEAD; do not infer a CI result for it.
+2. PRs #781 and #782 are merged. PR #781 adds test-only durable SQLite witness PREPARE/FINALIZE lost-response recovery; PR #782 synchronizes its evidence across the Master Plan, Phase Tracker, continuation checkpoint, Phase 6 gap matrix, persistence register and README. Exact-head Audit Witness (43), Append Witness Protocol (72) and Final Enterprise Batch (976, zero failures/errors/skips) passed on PR #781. These results do not establish independent production witness durability or W1 acceptance.
+3. PR [#761](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/761) remains an open Draft review of [W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md](W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md). Its current matrix marks GAP-01–GAP-05 covered by existing current-main tests and PRs #779/#781. Do not duplicate these scenarios without a new failure hypothesis.
+4. Next design/review items are GAP-06 (Foundation-to-witness event-class bridge) and GAP-07 (cross-store completeness/reconciliation inventory). GAP-08 (authenticated receipt/history proof) and GAP-09 (restore/checkpoint skew) remain gated by the proposed history-proof and recovery contract reviews. GAP-10 (relay/witness health-to-incident and operator lifecycle) remains operationally gated. Do not add bridge runtime, cryptographic algorithms, key custody, alert delivery, numeric RTO/RPO/retention thresholds or production services before the applicable Architecture/Security/Operations review and Owner decisions.
+5. Continue W1 1A per-store evidence only when a new source/callsite or failure hypothesis justifies it; use the Cross-Store Persistence Register and avoid repeating PR #681–#746 evidence or forcing independent stores into a universal Unit-of-Work.
+6. Keep #455 TIA settlement, provider-receipt trust, overrun/reconciliation and outbox controls as consumers of shared #521 contracts. #417 local/free model-usage controls do not authorize paid models or token-cost inference.
+7. Complete W1 acceptance evidence before advancing the phase gate; do not mark W1/#521 complete based on SQLite/reference tests or a test-only witness adapter.
+8. After W1 acceptance, complete W2 canonical task/execution reconciliation and shared-service evidence before expanding department-specific workflows.
+9. Use §5.3 to trace each D01–D09 DOS requirement to its current code path, tests, consumer and acceptance evidence; then complete Company Factory W4, cross-department W5, operational W6 and explicit Owner acceptance of W7.
+10. Only after W7 acceptance, resume TIA integration and operational acceptance. Keep production providers, outbound outreach, Day-One readiness and launch separately gated.
 
 ## 10. Change control
 
@@ -559,7 +560,7 @@ Any proposed dependency or ownership change must include: source/decision basis,
 Next: consolidate the W1 1A evidence matrix and maintain separate open acceptance work for independent witness/complete history/anti-rollback, production identity/key custody, retention/durability, restore/DR and operator acceptance. TIA Discovery schema work is parked behind W7 per the Group-first sequence.
 
 
-## 10. Live implementation and evidence refresh — 2026-12-02 (main 8e884d9fb1bf17a91461c63ffea40dad142f9a50)
+## 10. Live implementation and evidence refresh — 2026-12-02 (main 0595270004777511b1628b570c1426110de58e00)
 
 This refresh reconciles the existing dependency/ownership map with the current main-based repository state. It does not replace the source specifications or change architecture ownership.
 
@@ -624,3 +625,13 @@ PR [#768](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 - Project Activity Ledger [46966586026](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966586026): success; event capture only, not a test suite.
 
 This is a test-only reference-path result. It does not establish production persistence, independent witness, complete authenticated history, cryptographic receipt verification, anti-rollback, production key custody, retention/DR or Phase 6 acceptance. Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
+
+
+### 10.6 W1 GAP-12 and conformance-matrix reconciliation — live main refresh 2026-12-03
+
+- Repository documentation HEAD at refresh: `0595270004777511b1628b570c1426110de58e00`. This is an Activity Ledger-only commit; the latest code baseline remains PR #781 merge `e1ce0620b42ca17cd74874a016f01964d275bd32`. Subsequent event-ledger-only commits do not alter the implementation baseline.
+- PR [#781](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/781) merged the test-only durable SQLite witness PREPARE/FINALIZE unknown-response tests. Exact-head Audit Witness: 43 passed; Append Witness Protocol: 72 passed; Final Enterprise Batch: 976 passed, 0 failures, 0 errors, 0 skipped. The test adapter is defined in the test module and is not a production witness service.
+- PR [#782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/782) merged the synchronized documentation update. Its exact-head Final Enterprise Batch run [46978131591](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46978131591) succeeded.
+- PR [#761](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/761) remains open as a Draft for independent Architecture/Security/W1 acceptance review. Its [W1 conformance evidence-gap matrix](W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md) records GAP-01–GAP-05 as covered; GAP-06/GAP-07 as next design/review items; GAP-08/GAP-09 as contract-gated; and GAP-10 as operationally gated.
+- Issue [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521), Issue #510, Issue #455 and Issue #417 remain open. W1 and Phase 6 remain unaccepted/in progress. No CI pass is inferred for an Activity Ledger-only main commit.
+- Evidence boundary: PR #781 is test-only SQLite witness-adapter conformance. It does not establish independent production durability, separate failure-domain custody, authenticated cryptographic receipts, complete-history enumeration, anti-rollback, production key custody, retention, restore/DR or operational acceptance. TIA Discovery PR #744 remains deferred until Group W7 acceptance.

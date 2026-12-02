@@ -2924,3 +2924,11 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Evidence registration cleanup now runs for cancellation-like `BaseException` failures after object write and during the metadata/audit transaction. The new test verifies object compensation, no metadata/audit residue and an idle connection.
 - Exact-head Enterprise Batch [46826484652](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484652) and Project Activity Ledger [46826484680](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484680) succeeded.
 - Phase status remains In Progress; this increment does not establish durable production evidence storage or operational acceptance.
+
+
+## W1 Group Tool audit cross-store append rollback — PR #703 (2026-12-02)
+
+- PR [#703](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/703) merged as `a3d39e5254889ba354c10341abcd3c3b9d421180`; exact tested head `5c04987fb0cfb7472c195906dfd215e3d99b3d94`.
+- `append_prepared` now catches `BaseException` at its adapter-owned transaction boundary and rolls back both the event row and outbox state change. The regression proves the event is absent after injected commit cancellation, the outbox stays `WITNESSED`, and retry succeeds once.
+- Exact-head Audit Append Witness Protocol 46827014210, Audit Witness Conformance 46827014105, Prepared Audit Envelope 46827014093, Final Enterprise Batch 46827014230 and Activity Ledger 46827014128 succeeded.
+- This increment does not prove an independent durable production witness, anti-rollback durability, authenticated complete committed-history enumeration or W1 acceptance.

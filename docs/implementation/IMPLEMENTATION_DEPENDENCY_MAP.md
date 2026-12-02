@@ -399,3 +399,11 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - Evidence registration now compensates a newly written content object when metadata/audit persistence is interrupted by a cancellation-like `BaseException`, not only ordinary exceptions.
 - Regression coverage proves the object, metadata and audit state are all absent after failure and the transaction is idle. Exact-head Enterprise Batch [46826484652](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484652) and Activity Ledger [46826484680](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484680) succeeded.
 - This is reference-path compensation hardening only; it does not establish durable production evidence storage, production retention/encryption or Group-engine acceptance.
+
+
+## W1 Group Tool audit append cancellation rollback — PR #703 (2026-12-02)
+
+- PR [#703](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/703) merged as `a3d39e5254889ba354c10341abcd3c3b9d421180`; exact tested head `5c04987fb0cfb7472c195906dfd215e3d99b3d94`.
+- The Group Tool audit sink now rolls back the local chain append and matching outbox transition for cancellation-like `BaseException` failures at commit. Regression coverage proves the outbox stays `WITNESSED`, the chain remains valid, and retry commits exactly once.
+- Exact-head Audit Append Witness Protocol [46827014210](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014210), Audit Witness Conformance [46827014105](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014105), Prepared Audit Envelope [46827014093](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014093), Enterprise Batch [46827014230](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014230) and Activity Ledger [46827014128](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014128) succeeded.
+- Reference transaction recovery only; independent durable witness, authenticated complete history and production operational acceptance remain open.

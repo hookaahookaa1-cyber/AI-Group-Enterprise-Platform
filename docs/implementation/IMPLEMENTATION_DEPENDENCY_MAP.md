@@ -1,0 +1,265 @@
+# AI Group Implementation Dependency & Capability Ownership Map
+
+**Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
+**Version:** 1.0  
+**Audit baseline:** repository `main` at `5f8724ac6502600ac59a9911cc1600b560e8efc9` (2026-12-02)  
+**Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
+**Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
+**Shared Foundation blocker:** [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)
+
+> This map makes the existing approved sequence more executable. It does not replace the Organizational Manual, Architecture Master Register, Implementation Master Blueprint, Owner decisions, department specifications, issue acceptance criteria or source code. It does not create new services, departments, agents, systems of record or provider decisions. A capability area is a logical ownership boundary; it does not imply a separate microservice or database.
+
+## 1. Why this map exists
+
+The Master Execution Plan defines W0-W7 and the Group-first gate. The Enterprise Capability Roadmap defines dependency-ordered shared services and department dependencies. This document connects those directions to implementation ownership, current repository evidence and reusable delivery slices so that a department does not rebuild a capability already owned elsewhere.
+
+The governing rule is **Build Once, Reuse Everywhere**:
+
+- Shared capabilities have one accountable functional owner and one governed contract.
+- Departments consume shared capabilities and own only their specialist business rules, records and workflows.
+- TIA owns trade-specific commercial behavior; it does not replace Group identity, task, approval, evidence, audit, knowledge, finance or reporting authorities.
+- Existing implementations must be inspected and classified before a new implementation is proposed.
+- "Present in source" is not equivalent to integrated, accepted, production-ready or activated.
+
+## 2. Authority and interpretation
+
+Apply sources in this order, subject to the latest explicit Owner decision:
+
+1. Organizational & Leadership Manual — nine departments, shared-services model and operating-business boundaries.
+2. Architecture Master Register — AD-001..AD-073, architecture relationships, data ownership and cross-cutting boundaries.
+3. Implementation Master Blueprint — Foundation, shared platform services, TIA business systems, records, integration and original phase gates.
+4. Master Execution Plan and Issue #510 — W0-W7 Group-first sequence and acceptance gates.
+5. Enterprise Capability Implementation Roadmap — shared-service workstreams and D01-D09 dependencies.
+6. Issue #521 / #455 / #417 / #518 — active blocker scope and approval boundaries.
+7. Department Operating Specifications, source code, tests, workflows, PRs and current CI — implementation evidence.
+
+**Important source constraints**
+
+- Architecture Master Register §§5-9 explicitly separate data, identity/security, workflow/integration, operations and business architecture responsibilities. One architecture ID is not automatically one deployable service.
+- AD-066 is the Company Factory / venture-development architecture. It is not a tenth department or an automatic legal-entity creation path.
+- AD-073 is the shared-services architecture; central services must not be duplicated inside each operating business without a documented operational reason.
+- The Architecture Master Register says not to invent details for AD-037, AD-043 or AD-044. This map does not assign them new implementation behavior.
+- The Organizational Manual §20 assigns central shared-service responsibilities and specialist operating-business consumption. The Appendix A TIA commercial vision remains subordinate to approved current TIA role boundaries and Owner decisions.
+- SQLite modules described below are reference/development/test implementations only. No production database, KMS/HSM, independent audit witness, monitoring vendor, AI provider or deployment target is selected here.
+
+## 3. Dependency graph
+
+The graph below is the default order. Parallel work is allowed only when the named prerequisites, contracts and authority boundaries are already satisfied.
+
+```mermaid
+flowchart TD
+  W0["W0 — source, code, issue and evidence reconciliation"]
+  W1["W1 — shared Foundation trust and persistence"]
+  W2["W2 — canonical enterprise execution model and shared services"]
+  W3["W3 — nine departmental P0 capabilities"]
+  W4["W4 — Company Factory under AD-066"]
+  W5["W5 — cross-department scenarios"]
+  W6["W6 — operational platform, security and recovery"]
+  W7["W7 — Group-engine acceptance"]
+  TIA["TIA integration and operational acceptance"]
+  LAUNCH["Separate Day-One launch decision"]
+  W0 --> W1 --> W2 --> W3 --> W4 --> W5 --> W6 --> W7 --> TIA --> LAUNCH
+  W3 -. "D07 coordinates; D03/D06/D05/D01 mandatory; others conditional" .-> W4
+```
+
+### 3.1 W0 — establish the actual baseline
+
+Before changing a capability:
+
+- Reconcile current `main`, open PRs, blockers, exact-head CI and stale continuation notes.
+- Map source responsibility and architecture decision to capability, code, tests, accountable owner and acceptance evidence.
+- Reconcile Group `TaskRecord`, TIA `AgentTaskEnvelope/Result` and platform `EventEnvelope`; do not create a second system of record.
+- Keep discrepancies and unknowns explicit.
+
+**Gate:** each active P0 work package has source traceability, one accountable owner, prerequisites, scope, acceptance evidence and next action.
+
+### 3.2 W1 — shared Foundation (Issue #521; coordinate with #455)
+
+Order the work by data and trust dependencies, not by department:
+
+1. **Persistence/transaction boundaries:** inventory each store and its actual transaction owner; define provider-neutral repository/Unit-of-Work and migration contracts; preserve independent commit boundaries where they exist.
+2. **Identity and exact-scope authority:** resolve trusted principals, workforce status, assignments, role permissions, Business scope and revocation; credentials and permission grants remain separate.
+3. **Audit, witness and outbox:** preserve existing audit boundaries; define event identity, integrity, independent witness/anchor obligations, append-before-ack, idempotent receipts and recovery.
+4. **Operator/recovery controls:** least-privilege exception queues, separation of duties, fresh authorization, incident and restore procedures.
+
+These workstreams can overlap only where their contracts are stable. Do not claim atomicity across stores unless the same transaction or an explicit tested protocol proves it.
+
+**Gate:** rollback, concurrency/CAS, migration, restart, backup/restore, wrong-scope, revocation, replay, tamper, outage and recovery evidence. Test doubles do not satisfy independent production durability.
+
+### 3.3 W2 — canonical execution and shared services
+
+After the Foundation authority and persistence seams are clear:
+
+1. Reconcile canonical work/task/execution/result/event contracts.
+2. Complete service catalogue, process ownership and task intake/decomposition/dependencies.
+3. Complete assignment eligibility, competency/capacity interfaces and handoff acceptance/rejection.
+4. Complete evidence/document/knowledge lifecycle and permission-aware retrieval.
+5. Complete approval, review, escalation, audit and exception workflows.
+6. Complete versioned prompt/tool/model/evaluation registries and governed runtime binding.
+7. Complete reporting/KPI/usage read models.
+8. Add internal communication adapters only after native task and decision records are authoritative.
+
+**Gate:** one work item can be created, assigned, executed, handed off, reviewed, rejected/reworked, approved and closed with evidence; scope, audit and idempotency survive retries and restart.
+
+**Canonical-record rule:** the existing Group task record and TIA agent execution envelope must be reconciled through explicit references/adapters and a migration/compatibility plan. Neither may be silently declared the universal replacement for the other.
+
+### 3.4 W3 — departmental P0 capabilities
+
+The nine departments are not nine independent platforms. Their P0 work is ordered by shared-service dependencies:
+
+| Department | P0 responsibility | Prerequisites / dependencies | Shared capability consumed; specialist ownership retained |
+|---|---|---|---|
+| D01 Operations | Service catalogue, service/process ownership, work intake, handoffs, SLA, escalation and operational reporting | W1 authority/audit; W2 task, workflow, handoff and reporting contracts | Consumes Foundation, task/workflow, evidence, audit and reports; owns operating process and service ownership |
+| D02 Technology & AI Systems | Architecture traceability, SDLC, security/change/release, service inventory, runtime operations and recovery | W1 identity/persistence/audit; W2 service/task/catalogue contracts | Owns technical implementation and runtime operations; does not create a parallel identity, task or audit authority |
+| D09 HR & Talent | Workforce lifecycle, verified competency, assignment eligibility/capacity, development and agent presentation | Foundation identity/assignment; W2 task demand; D04 knowledge; D05 privacy/legal controls | Consumes Foundation identity and task/capacity contracts; owns talent and competency records |
+| D04 Learning & Knowledge | Document/content lifecycle, controlled SOPs, permission-aware retrieval, learning paths and effectiveness | Evidence/storage, permissions, W2 knowledge contracts and D09 workforce context | Owns knowledge/content lifecycle; consumes common identity, evidence, records and audit |
+| D05 Legal & Governance | Jurisdiction/source evidence, obligations, contract review, compliance calendar and counsel escalation | W1 identity/evidence/approval/audit; W2 workflow; D01 operational processes; D06 financial context | Owns legal/compliance interpretation and review; consumes shared records and approval, not a parallel permission engine |
+| D06 Finance & Administration | Budget/forecast, cost models, finance evidence, usage controls, reconciliation and tax-profile boundaries | W1 persistence/authority/audit; W2 workflow/reporting; verified legal-entity facts and D05 legal context | Owns finance controls and financial records; TIA consumes deal-analysis inputs but does not duplicate the Group finance ledger |
+| D03 AI Research & Innovation | Evidence/source registry, research briefs, provider/tool evaluation, experiments and innovation portfolio | D04 knowledge, D02 technology, D06 finance and D05 legal | Owns research evidence and recommendations; cannot activate providers, spend or data transfers |
+| D07 Strategy & Business Development | Opportunity/venture intake, evidence-backed classification, business cases, portfolio and Company Factory coordination | D03 research, D06 finance, D05 legal, D01 operations; Foundation/approval and W2 workflow | Owns strategy and venture coordination; Company Factory remains a Group capability under AD-066 |
+| D08 Marketing & Communications | Audience/market insight, brand/content, campaign/lead workflows and controlled publication requests | D07 strategy, D05 legal, D06 finance, evidence/knowledge and approvals | Owns marketing workflows and assets; consumes shared approval, evidence, knowledge and reporting |
+
+This is a dependency order, not a claim that one department must be fully finished before any work in the next can start. A department may deliver a bounded vertical slice as soon as its listed contracts are ready. The D01-D09 DOS and capability audit remain the detailed acceptance sources.
+
+### 3.5 W4 — Company Factory (AD-066)
+
+Company Factory follows the Group Foundation, canonical execution services and the required departmental P0 capabilities. Per Issue #510:
+
+- D07 coordinates the venture lifecycle.
+- D03, D06, D05 and D01 are mandatory evaluation participants.
+- D02, D08, D09 and D04 participate conditionally according to the proposed business.
+- A versioned Company Blueprint precedes provisioning.
+- Company/business/platform record/legal entity remain distinct.
+- Provisioning, workforce, permission grants, systems, data and readiness are separate gated actions.
+
+**Gate:** exact blueprint version and scope are approved; reclassification invalidates stale decisions where required; planning/preflight creates no hidden workforce, permission, spend, legal entity or activation.
+
+### 3.6 W5-W7 and TIA
+
+- **W5:** execute the approved cross-department scenarios for venture lifecycle, task lifecycle, workforce revocation, budget/usage, incident recovery, document/evidence and company isolation.
+- **W6:** prove operations, security, monitoring, backup/restore, incident response, degraded mode, capacity and runbooks. Do not invent SLO/RTO/RPO values before measurement.
+- **W7:** accept the Group engine only with all shared services, nine departmental P0 capabilities, Company Factory, end-to-end scenarios and operational evidence. Owner acceptance is explicit.
+- **TIA:** only after W7, integrate TIA with Group identity, tasks, workforce, evidence, approvals, audit, finance, reporting and knowledge. TIA retains trade-specific records and workflows; no parallel Group system of record.
+- **Day-One launch:** remains a separate Owner decision after readiness evidence.
+
+## 4. Shared capability ownership matrix
+
+"Owner" below means accountable functional owner for the capability, not necessarily a single code directory or an authorization to create a new service.
+
+| Shared capability / record family | Accountable owner | Canonical implementation boundary / evidence to inspect | Consumers and non-duplication rule |
+|---|---|---|---|
+| Group, Company, Business scope and organization | Foundation / Group governance; D01 operational stewardship, D07 venture lifecycle | `src/group_foundation/`; registry models/repositories; AD-001/002/073 | All departments and Company Factory. No department-owned duplicate Group/Company/Business register |
+| Principal identity, workforce identity, assignments, roles and permissions | Foundation; D09 owns workforce/talent domain; D05 governs policy | `src/group_foundation/trusted_identity.py`, `workforce_identity.py`, registry/access/governance modules; AD-004/005/031/033 | All services must resolve trusted identity and exact scope through governed Foundation contracts; no local permission authority |
+| Owner decisions, approvals, policy and separation of duties | Foundation governance; D05 policy ownership; Owner reserved authority | Foundation governance/approval modules; AD-016/017/040 | Every department consumes shared approval/decision records; domain-specific review criteria stay in the owning department |
+| Persistence, transactions, migrations and store conformance | Platform/Foundation technical owner D02; data ownership remains with each domain | Foundation repository and platform Unit-of-Work/migration contracts; Issue #521; persistence register | Shared contract, domain-owned repositories. Do not merge stores or transaction boundaries without evidence |
+| Audit, witness, outbox, event and idempotency | Platform/Foundation technical owner D02; control policy under D05/Owner | `src/ai_group_platform/events.py`, Foundation audit modules, witness/outbox contracts; Issue #521 | Every domain emits/consumes governed events and audit references; do not create independent departmental audit ledgers as authority |
+| Task, workflow, execution, handoff, review and escalation | D01 process ownership; D02 technical implementation; Foundation supplies authorization | `src/group_operating_systems/tasks/`; `src/tia/agents/contracts.py`; task reconciliation document; AD-009/073 | One reconciled Group execution contract with explicit TIA adapter/boundary; no duplicate task engine per department |
+| Workforce competency and capacity | D09 | Foundation workforce identity plus `src/group_operating_systems/hr/` and performance; AD-004/031 | Task assignment consumes eligibility/capacity; departments declare required skills, not separate workforce registries |
+| Evidence, documents, knowledge and retention | D04 records/knowledge ownership; D05 legal retention policy; domain Data Owners own domain facts | Foundation evidence, D04 knowledge/records modules, TIA evidence/verification modules; AD-003/036/038 | Common provenance, version, access and retention controls; domain-specific evidence schemas remain in their domain |
+| Service catalogue and service levels | D01 | Operations/service catalogue and platform health/incident interfaces; AD-034/073 | All departments register services and owners in the common catalogue; no private competing service inventory |
+| Runtime, event delivery, scheduler, worker, health, backup and recovery | D02 | `src/ai_group_platform/runtime.py`, `events.py`, worker/scheduler/health/backup modules; AD-006/011/013/034 | Shared operational primitives; departments supply handlers and service-specific runbooks |
+| Provider/model catalogue, routing, evaluation and usage controls | D02 technical runtime; D03 research/evaluation; D06 cost governance; Owner provider/spend approval | `src/ai_group_platform/` model/usage modules and `src/tia/agents/` routed execution; Issue #417 | Shared provider-neutral contracts and controls. TIA/business agents do not import provider SDKs or self-authorize paid usage |
+| Finance, budget, ledger, cost and commitment controls | D06; Owner for reserved approvals | `src/group_operating_systems/finance/`, Foundation usage/approval interfaces; AD-015/029/050 | TIA Commercial Analyst calculates transaction economics from sourced inputs; authoritative Group finance/commitment records remain with D06 |
+| Legal entity, contract, obligation and compliance records | D05; Owner/qualified counsel for reserved determinations | Legal/Governance OS and Foundation legal-entity/evidence records; AD-017/030 | TIA keeps trade transaction context and contract analysis; legal interpretations/approvals remain with D05 and qualified reviewers |
+| Strategy, opportunity and venture portfolio / Company Factory | D07; D03/D06/D05/D01 required contributors | `src/group_operating_systems/strategy/`, Company Factory docs and AD-066 | TIA trade opportunities remain TIA-owned; Group venture classification and Company Factory lifecycle remain D07/AD-066 |
+| Department-specific commercial TIA records | TIA domain owner / relevant operating responsibility | `src/tia/` requests, discovery, counterparties, evidence, outreach, offers, analysis and agents; Master TIA Spec and Appendix A | TIA owns trade requests, buyers/suppliers, offers, RFQs and opportunity pipeline. It consumes Group services and does not duplicate them |
+
+### 4.1 Data ownership guardrail
+
+The Architecture Master Register §6 and Blueprint §6 require a Data Owner, Data Steward and Data Custodian by dataset, an explicit System of Record, provenance, history and company/business isolation. The matrix above assigns functional accountability only. It does not override dataset-level ownership or invent a new System of Record. Where code or source documents do not establish the exact record owner, mark it **TBD / source decision required** rather than guessing.
+
+## 5. Current implementation inventory — verified sample, not a completion claim
+
+The following paths were checked on the audit baseline. They demonstrate that reusable foundations already exist and must be extended/reconciled rather than recreated. This is a focused inventory, not an exhaustive audit of every module.
+
+| Area | Existing repository evidence | Correct interpretation / remaining work |
+|---|---|---|
+| Foundation persistence | `src/group_foundation/sqlite_repository.py` | SQLite reference repository with related registry/governance records. Map schema clusters, migrations and transaction boundaries before refactoring |
+| Trusted identity | `src/group_foundation/trusted_identity.py` | Resolves externally verified claims to internal principals; explicitly does not implement JWT/OIDC cryptography |
+| Workforce lifecycle | `src/group_foundation/workforce_identity.py` | Owner-controlled identity lifecycle; not a credential issuer or deployed-agent provisioner |
+| Group task lifecycle | `src/group_operating_systems/tasks/lifecycle_application.py`, `handoffs.py` | Governed reference task transitions and evidence-backed handoffs exist; integration/operational acceptance remains distinct |
+| Platform runtime | `src/ai_group_platform/runtime.py` | Provider-neutral local/reference composition for events, scheduler, workers, health, usage, backup and related stores; does not select production providers or start live processes by itself |
+| Platform event outbox | `src/ai_group_platform/events.py` | SQLite reference outbox with idempotency, lease/retry/dead-letter semantics; not proof of production broker durability |
+| TIA task contract | `src/tia/agents/contracts.py` | Framework-independent TIA task/result records; do not silently replace Group task records |
+| TIA runtime | `src/tia/agents/runtime.py` | Foundation-backed reference composition; does not select a model, start a worker process or activate tools |
+
+### 5.1 Known inspection cautions
+
+- The Phase Tracker records Foundation repository complexity and separate stores in `trusted_identity.py`; notably, replay consumption owns an independent transaction boundary. Do not fold it into a shared Unit-of-Work migration or alter its commit semantics without a dedicated approved, tested work package.
+- Existing department audit statements are bounded by their inspected paths and dates. "Not identified" in an earlier audit is not proof of absence. Recheck current source/tests before marking a capability missing.
+- The master plan's initial D01-D09 maturity table is preliminary; use the current department DOS, capability audit, source code and tests for final work-package status.
+- PR #169 (AIMO) is a draft proposal, not an approved architecture decision. This map does not depend on or approve it.
+- Issue #518 is a legal/tax source review gate; captured or indexed sources must not be activated as legal/tax rules without qualified review and Owner approval.
+
+## 6. Vertical-slice delivery pattern
+
+A vertical slice is one small business capability implemented end-to-end across its necessary layers, with a real consumer and evidence. It is not a horizontal build of all database tables followed by all APIs and all screens.
+
+Every slice follows this sequence:
+
+1. **Source and outcome:** cite requirement, AD, department responsibility and expected business result.
+2. **Ownership and records:** name functional owner, Data Owner/Steward/Custodian where known, System of Record and exact scope.
+3. **Contract first:** define/version request, response, event and failure contracts; record compatibility with existing records.
+4. **Authority first:** bind trusted identity, Business scope, permissions and approval requirements before side effects.
+5. **Implementation:** reuse the owning shared capability; add only the specialist domain logic.
+6. **Evidence and operations:** audit/correlation/idempotency, bounded retries, safe failure and recovery.
+7. **Tests:** unit/component, integration, cross-scope/denial, duplicate/concurrency, outage/restart and relevant end-to-end case.
+8. **Consumer integration:** demonstrate at least one real department/business consumer through the governed contract.
+9. **Acceptance:** attach exact commit, PR, test IDs, workflow run, result, limitations and reviewer/Owner acceptance where required.
+
+### 6.1 Recommended first vertical slices
+
+| Slice | End-to-end outcome | Shared foundations exercised | First consumer / acceptance focus |
+|---|---|---|---|
+| VS-01 Governed work item | Create → assign → execute → handoff → review/rework → approve/close with evidence | Identity/scope, task contract, workforce eligibility, evidence, audit/event, reporting | D01 plus one second department; reconcile Group TaskRecord and TIA envelope without duplicate SoR |
+| VS-02 Evidence/document lifecycle | Register source/document → classify → authorize → review/version → retrieve/export/retain | Identity, evidence provenance, document/knowledge lifecycle, audit, retention | D04 with D05/legal review and a TIA evidence consumer |
+| VS-03 Governed usage/commitment | Request → authority check → approval → reserve → execute → receipt/reconcile or safe uncertainty | Foundation approval, exact scope, usage guard, audit/outbox, finance reporting | D06 and D02; keep all provider calls fake/local and zero-cost unless separately approved |
+| VS-04 Venture/Company Blueprint | Intake → classify → cross-functional evaluation → independent review → Owner decision → versioned blueprint | Task/handoff, evidence, knowledge, finance/legal, approval, Company/Business scope | D07 with mandatory D03/D06/D05/D01 contributors under #510; planning must not activate anything |
+
+The sequence of slices is a recommended proof strategy, not a new architecture dependency. Start with the first slice whose prerequisite contracts are actually ready and whose scope can be accepted independently.
+
+## 7. Universal acceptance gates
+
+A component or slice is not "done" until its applicable gates are evidenced:
+
+- **G0 Source traceability:** source requirement, AD, owner responsibility and scope are linked.
+- **G1 Ownership/data:** one accountable capability owner; dataset owner/steward/custodian and System of Record are explicit or marked unresolved.
+- **G2 Contract:** versioned schema/API/event; compatibility and failure semantics defined.
+- **G3 Authority:** trusted principal, exact Group/Company/Business scope, least privilege, separation of duties and approval stops tested.
+- **G4 Integrity:** atomicity boundaries, idempotency, audit, provenance and no-duplicate behavior demonstrated.
+- **G5 Tests:** normal, incomplete, ambiguous, conflicting, denied, adversarial, duplicate, concurrent, outage and recovery cases appropriate to risk.
+- **G6 Integration:** at least one consumer uses the governed contract; no parallel record/permission/workflow authority created.
+- **G7 Operations:** health/readiness, logs/metrics, runbook, backup/restore and incident behavior where the component is operationally relevant.
+- **G8 Acceptance evidence:** exact branch/commit/PR, test IDs, workflow run/result, limitations and explicit acceptance state recorded.
+- **G9 Activation boundary:** production provider, paid usage, live credential, external outreach, deployment and launch remain separately approved actions.
+
+Statuses must remain distinct: **Designed → Implemented → Tested → Integrated → Operationally Accepted → Production Activated**. Never skip a status by implication.
+
+## 8. Rework-prevention rules
+
+1. Search current source, tests, docs, PRs and issues before creating a new module or record.
+2. Extend the existing accountable capability unless evidence shows it is unsuitable and an approved change authorizes replacement.
+3. One authoritative record per data domain; cross-domain consumers use stable IDs/contracts, not copied editable records.
+4. One identity/authorization authority; no department-local role or permission engine.
+5. One governed task/execution contract family with explicit adapters; no department-specific task engine clones.
+6. One shared audit/event/notification/operations boundary; domain events carry references, not duplicate business truth.
+7. Domain owners retain specialist logic: D06 owns finance policy, D05 legal review, D09 workforce, D04 knowledge, D07 venture, TIA trade workflows.
+8. Keep provider-neutral ports and deterministic fakes; never embed a provider SDK or secret into a business domain.
+9. A passing test suite is evidence for its tested scope only; it does not prove production or phase acceptance.
+10. Reopen this map only when a source decision, verified code finding, acceptance failure or Owner-approved scope change materially changes a dependency. Record the reason and affected rows; do not re-plan the whole project for routine implementation changes.
+
+## 9. Immediate execution sequence
+
+1. Treat this map as the W0 dependency/ownership crosswalk, and reconcile any conflicts against the live source register and Owner decisions.
+2. Continue the first dependency-safe Issue #521 persistence/identity/audit slice using current-main evidence; preserve existing independent transaction boundaries.
+3. Reconcile #455 with #521 into one ordered acceptance map; avoid duplicate implementation of shared Foundation controls.
+4. Complete W2 canonical task/execution reconciliation and shared-service evidence before expanding departmental clones.
+5. Refresh D01-D09 DOS and code/test evidence, then execute bounded P0 slices according to §3.4.
+6. Complete Company Factory W4, cross-department W5, operational W6 and Group W7 acceptance.
+7. Resume TIA integration only after W7 Owner acceptance; keep launch separately gated.
+
+## 10. Change control
+
+Any proposed dependency or ownership change must include: source/decision basis, current implementation evidence, affected consumers, data/authority impact, migration/compatibility plan, tests, rollback and required Owner decision. This map may clarify sequencing but cannot silently change approved architecture.
+
+**End of Implementation Dependency & Capability Ownership Map.**

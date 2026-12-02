@@ -4,7 +4,7 @@
 **Version:** 1.7 — current-main W1 reconciliation and D01-D09 implementation crosswalk  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current documentation baseline main:** `82f1743ef06c2bda6851d7b82ef7fef4f1511fc1`  
+**Current documentation baseline main:** `194f83bd7b1175e84050198d425f4de2382c4e4a`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -74,7 +74,7 @@ The newer Owner direction in **DEC-EXEC-001** and Issue #510 adds a mandatory se
 
 ### 3.2 Repository snapshot
 
-At current `main` head `82f1743ef06c2bda6851d7b82ef7fef4f1511fc1` (2026-12-02 08:28 UTC), the repository tree contains **781 tracked files**: 328 under `src/`, 284 under `tests/`, 132 under `docs/`, 21 under `.github/workflows/`, and 10 under `web/`. The latest code-bearing merge in the inspected range is PR #715 at `a148bc97dbb4674a9be6145c0e0676ac6457d263`; PR #716 (`f4d8b420b4308b1f2b3508d1d881cb435058e5dd`) and the subsequent main commits are documentation/activity-ledger changes only. The latest code-bearing PR #715 exact-head Final Enterprise Batch run [46841133249](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133249) succeeded. The current main head itself has no attached check runs; do not describe the activity-ledger runs as code-test evidence.
+At current `main` head `194f83bd7b1175e84050198d425f4de2382c4e4a` (2026-12-02), the repository tree contains **781 tracked files**: 328 under `src/`, 284 under `tests/`, 132 under `docs/`, 21 under `.github/workflows/`, and 10 under `web/`. The five commits since the source-code inspection point `82f1743ef06c2bda6851d7b82ef7fef4f1511fc1` changed only the automated activity ledger. The latest code-bearing merge in the inspected range is PR #715 at `a148bc97dbb4674a9be6145c0e0676ac6457d263`; PR #716 (`f4d8b420b4308b1f2b3508d1d881cb435058e5dd`) and the subsequent main commits are documentation/activity-ledger changes only. The latest code-bearing PR #715 exact-head Final Enterprise Batch run [46841133249](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133249) succeeded. The current main head itself has no attached check runs; do not describe the activity-ledger runs as code-test evidence.
 
 Major code areas present:
 - `src/group_foundation/` — Group registry, identity, access, approvals, workforce, governance, evidence and Foundation services.
@@ -502,7 +502,7 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 
 ## 11. Immediate next execution sequence
 
-1. The live baseline is main at `82f1743ef06c2bda6851d7b82ef7fef4f1511fc1`. The dependency/ownership map already exists and has been refreshed in this documentation increment; do not create a parallel map or reuse the stale dependency-map branch that is 389 commits behind and diverged.
+1. The live baseline is main at `194f83bd7b1175e84050198d425f4de2382c4e4a`. The dependency/ownership map already exists and has been refreshed in this documentation increment; do not create a parallel map or reuse the stale dependency-map branch that is 389 commits behind and diverged.
 2. Continue W1 under #521 with repository-by-repository migration/conformance and recovery proof. PRs #681–#715 already add bounded Unit-of-Work, rollback, replay, audit/outbox and evidence recovery tests. Select the next store only after inspecting its current transaction owner, migration contract and tests in [FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md](FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md).
 3. Preserve distinct transaction boundaries. In particular, the workload-credential replay store intentionally has a separate inline schema/consume contract; do not force it into the Foundation migration runner or a universal Unit-of-Work. A shared SQLite connection is not proof of cross-store atomicity.
 4. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. W1 1D still needs production operator workflow, alerting, restore drills and runbooks.

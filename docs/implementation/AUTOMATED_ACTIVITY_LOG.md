@@ -4061,3 +4061,11 @@
 - `b24710e65dc8` fix(foundation): qualify primary-key verification columns
 
 <!-- activity-event:push:b24710e65dc8567a59a17b10c5520f695c34b026 -->
+
+## 2026-12-02T02:06:33.751Z — Push to refs/heads/feat/foundation-permission-catalog-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b3cf17b338b8` test(foundation): tighten permission catalogue preflight assertions
+
+<!-- activity-event:push:b3cf17b338b8b9627a07388098f715c732aceb01 -->

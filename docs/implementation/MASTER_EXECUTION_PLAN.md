@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.17 — W1 cross-store constructor review evidence refresh  
+**Version:** 1.18 — W1 final source/callsite audit checkpoint  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current repository tree/path inspection baseline main:** `acafcac22013380367afdfc84398fd39bce7de5d`  
@@ -517,7 +517,7 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 
 1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#735 now include bounded Unit-of-Work, rollback, replay, audit/outbox, evidence-recovery, incident-registry, SLA dead-letter, event-outbox, worker-heartbeat, Consumer Inbox and recurring schedule transaction evidence. Do not repeat those exact failure-window tests without new evidence.
 2. PRs #724–#735 close the D01 SLA incident/dead-letter, shared Platform Event Outbox, worker-heartbeat, Consumer Inbox, recurring schedule, model-configuration, model-candidate-catalog, model-evaluation-report, model-research-source and SLA review-case constructor transaction windows. The systems of record remain separate.
-3. PRs #731–#735 closed the identified model configuration, candidate catalog, evaluation-report, research-source and SLA review-case constructor transaction windows. Constructor guards reject active caller transactions before schema side effects; the SLA case-operation boundary remains owned by the inbox Unit-of-Work. The next bounded task is a final source/callsite audit of any remaining W1 stores and assembly of 1A acceptance evidence; do not infer W1 closure or production durability from SQLite reference tests.
+3. PRs #731–#735 closed the identified model configuration, candidate catalog, evaluation-report, research-source and SLA review-case constructor transaction windows. The final source/callsite audit found no additional in-scope W1 constructor-commit or executescript hazard beyond the already guarded stores and documented caller-owned transaction participants. TelegramOwnerCommandGateway remains a separate mobile-adapter follow-up: its constructor creates telegram_owner_inbox and commits the shared connection without an active-transaction guard; no production composition callsite was identified in this audit, so it is excluded from W1 and must be reviewed before mobile integration. The remaining W1 work is assembly and acceptance of the 1A evidence package plus independent production/recovery gates; do not infer W1 closure or production durability from SQLite reference tests.
 4. Keep the remaining W1 per-store review bounded to uncovered failure windows in the Cross-Store Persistence Register; do not repeat PR #681–#735 evidence or force independent stores into a universal Unit-of-Work.
 5. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. Production alert delivery/on-call, independent reviewer operations and restore evidence remain open; no provider or production service is selected.
 6. Keep #455 TIA settlement, provider-receipt trust, overrun/reconciliation and outbox controls as consumers of shared #521 contracts. #417's local/free model-usage controls do not authorize paid models or token-cost inference.
@@ -552,6 +552,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.15 | Recorded PR #733 and exact-head acceptance evidence; closed model-evaluation report constructor/save transaction windows and advanced the bounded W1 review to model research source registry initialization. |
 | 2026-12-02 | 1.16 | Recorded PR #734 and exact-head acceptance evidence; closed model-research-source initialization and selected the D01 SLA review-case constructor's local transaction guard while preserving inbox Unit-of-Work ownership. |
 | 2026-12-02 | 1.17 | Recorded PR #735 and exact-head D01/Group Operating Systems/enterprise acceptance evidence; refreshed the W1 cross-store constructor review and identified the final acceptance-evidence audit as the next bounded task. |
+| 2026-12-02 | 1.18 | Recorded the final W1 source/callsite audit disposition: no new in-scope initializer gap; retained Telegram gateway as a separate mobile-adapter follow-up; 1A evidence assembly and independent production/recovery gates remain open. |
 
 **End of canonical Master Execution Plan.**
 

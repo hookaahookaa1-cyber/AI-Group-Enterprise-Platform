@@ -11423,3 +11423,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46885847923:1:success -->
+
+## 2026-12-02T12:55:26.407Z — PR #721 edited: feat: expose scoped active incident reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dc51110610f3e5e2f15c5fa311c3f9e1eebcd6f7
+- Base: main
+- Merged: false
+- Merge commit: 1b3761b3b711260f900bfdcda03337f7ad26c23d
+
+<!-- activity-event:pull_request:edited:5606812535:dc51110610f3e5e2f15c5fa311c3f9e1eebcd6f7 -->

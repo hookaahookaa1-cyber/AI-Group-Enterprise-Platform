@@ -10410,3 +10410,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46830524056:1:success -->
+
+## 2026-12-02T07:11:43.385Z — PR #713 closed: fix: discover evidence orphans after failed compensation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 340c94b871ba5c72299c9b8fa65be0b09ad7da4d
+- Base: main
+- Merged: true
+- Merge commit: 10df0ec1ba7f3babece52e827ee8ebdc7f2d307e
+
+<!-- activity-event:pull_request:closed:5601661690:340c94b871ba5c72299c9b8fa65be0b09ad7da4d -->

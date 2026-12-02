@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.0 — initial reconciled baseline  
+**Version:** 1.2 — Department maturity and execution gate clarification  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Baseline main:** `ea7c04d4a3ca29091ec2404fd6a258f88c0cc1a0`  
@@ -233,6 +233,34 @@ Preserve the approved nine departments and eight central AI employees. Implement
 
 Each P0 capability needs owned records, task definitions, access rules, audit events, versioned tools/prompts/evaluations where applicable, and acceptance cases. Advanced HRIS, payroll, LMS, BI and marketing automation are not assumed blockers.
 
+#### Initial departmental maturity evidence (revalidation required)
+
+The repository's initial Departmental Capability Audit (as-of 2026-11-28) gives this starting point. These are **preliminary evidence states**, not final verdicts; the audit explicitly limits its inspected paths and must be refreshed against current source, tests, workflows and merged PRs.
+
+| Department | Existing reference evidence identified | Main gaps recorded by the initial audit |
+|---|---|---|
+| D01 Operations | Task, meeting, report, performance and dashboard reference modules | Complete service catalogue, full task/handoff contract, capacity, bottleneck/escalation and live integration |
+| D02 Technology | Tool Broker, runtime, events/queues, usage, backup, health, incidents, secrets, identity and API components | Production identity/providers/runtime, complete SDLC/security controls, deployment, observability and disaster-recovery acceptance |
+| D03 AI Research | Official model-source registry/fetcher, one-shot research runner and model evaluation/report store | Broad market/sector research, experiment/benefit portfolio and wider source coverage |
+| D04 Learning & Knowledge | Scoped knowledge metadata, review/evidence lifecycle | Content ingestion, permission-aware retrieval, SOP/prompt registry, learning paths and effectiveness metrics |
+| D05 Legal & Governance | Foundation decisions, policies, permissions and approval controls | Jurisdictional research, contract lifecycle, obligation tracking, compliance calendar and counsel workflow |
+| D06 Finance & Administration | Finance controls, ledger, budget/variance, tax-evidence, AP/AR reference lifecycle and venture scenario calculator | Production entity/jurisdiction accounting, live tax/FX sources, banking/ERP, reconciliations and integrated cash/forecast reporting |
+| D07 Strategy & Business Development | Reference OS for objectives, evidence-backed opportunities, TAM/SAM/SOM, reviewed business cases, Owner approval, revenue evidence and venture intake | Live market/competitor providers, full investment cash-flow/sensitivity, dynamic cross-department review, partnership diligence and subsidiary portfolio KPIs |
+| D08 Marketing & Communications | Generic platform/TIA records; no dedicated department OS identified in the inspected tree | Audience research, brand/creative, campaigns, marketplace listings, lead/CRM and analytics |
+| D09 HR & Talent | Foundation workforce/identity/assignment references and target talent model | HRIS, verified competency/capacity matching, performance/development and agent presentation management |
+
+The audit's wording “not identified in inspected tree” is not proof that no implementation exists elsewhere. Every row must be rechecked before a work package is marked Not Started or Implemented.
+
+#### Specification artifacts are not runtime completion
+
+- D01-D09 Department Operating Specifications (DOS) remain drafts until source traceability, schemas, tools, prompts, evaluation cases, implementation mapping and acceptance are complete.
+- Initial department task/prompt catalogues are draft definitions, not registered runtime task types or enabled prompts.
+- The proposed Work Item, Execution Run/Result, Task Definition, Prompt Package, Tool Manifest and Evaluation Suite JSON Schemas are proposals only; full schema validation, compatibility review, runtime registry and Owner approval remain.
+- The shared catalog increment (PR #212) is an in-memory declarative reference. It does not itself provide persistence, API, Foundation authorization, prompt execution, tool invocation, department seed data or production integration.
+- SCN-001 through SCN-006 are draft cross-department test designs; the scenario pack explicitly records that no live workflow execution has yet been accepted.
+
+**Group-level Owner interface:** the minimum mobile-first Owner workspace and governed Group notifications/Telegram adapter belong to the Group operating/operational capability, not to TIA production integration. Build only after native task, approval and decision records are authoritative. The interface must read/write through governed Group APIs; Telegram remains a channel, never a system of record. Acceptance includes authenticated pairing, exact-scope authorization, command allowlists, rate limits, delivery/retry state, audit and safe handling of approval requests.
+
 ### Stage 4 — Enterprise Company Factory under AD-066 (W4)
 
 **Objective:** allow the Group to design and safely prepare future businesses without confusing a project, a platform Company record and a legal entity.
@@ -275,6 +303,7 @@ Acceptance:
 Work:
 - Configuration and secret lifecycle, environment separation and access review.
 - Health vs readiness, metrics, logs, traces, alerting and service ownership.
+- Minimum Group Owner/operations dashboard for system health, readiness, incidents, approval queues, task exceptions and executive status; it is part of W6/W7 and does not wait for TIA-specific commercial screens.
 - Backup, restore, retention, export and disaster-recovery drills.
 - Incident handling, escalation, safe pause/resume and degraded-mode procedures.
 - Release/change control, rollback and dependency inventory.
@@ -312,6 +341,8 @@ A green CI run alone does not equal operational acceptance or production readine
 - Preserve TIA's own commercial-domain data and workflows within its Business scope.
 
 **8B. Complete TIA commercial cycle**
+- Preserve the approved principles: **Buyer First**, **Evidence First** and **Real Commercial Value**. Manual requests and automatically discovered requests enter the same processing engine; a company discovery or price difference alone is not a qualified opportunity.
+- A commercial opportunity requires real counterparties, product/specification match, feasible quantity, a genuine quote, deliverable logistics/landed-cost inputs, verifiable documents/terms and a supportable margin/risk view. Missing inputs must remain explicit; never invent them.
 - Request Manager: manual and discovered requests, normalized specifications, missing information and approval state.
 - Discovery: permitted buyer/supplier/opportunity sources, deduplication and source traceability.
 - Website Intelligence: direct extraction first; browser automation only when required and permitted.
@@ -321,10 +352,11 @@ A green CI run alone does not equal operational acceptance or production readine
 - Contract & Entity Intelligence: partner/affiliate/subsidiary/operating/contracting entity distinctions, contract rights, commissions and revenue-share analysis; qualified legal review for material legal questions.
 - REQ-0001 pilot: Crude Fish Oil, Peru/Morocco/Mauritania, 500–1,000 tonne batches, target ~30,000 tonnes/year, Shenzhen/Shanghai; confirm buyer's TOTOX limit and relevant China/GACC/HS-code requirements. The cancelled 30 meq/kg condition must never be restored.
 
-**8C. Provider and channel integrations**
-- Add adapters for AI, search, browser, storage, database, notifications and outbound transport only when each has a concrete use case and approved provider boundary.
-- Telegram bot and notifications: implement authorization, pairing, rate limits, retries, delivery state and audit. Telegram remains a channel, not the system of record.
-- Owner dashboard: implement responsive/mobile-first views for requests, companies, tasks, approvals, offers, reports, incidents and status; dashboard actions must call governed APIs and retain audit.
+**8C. TIA-specific provider and channel extensions**
+- Extend the already accepted Group-level interface with TIA commercial views and workflows; do not postpone the minimum Group Owner dashboard or Group notification/Telegram foundation until this stage.
+- Add TIA-specific Telegram commands and notifications for trade requests, discovery progress, verified companies, supplier replies, offers, reports and approval requests. Enforce authenticated pairing, exact Business scope, allowlisted commands, rate limits, delivery/retry state and audit. Telegram remains a channel, not the system of record.
+- Extend the Owner dashboard with TIA request, company, evidence, verification, outreach approval, offer comparison, commercial report and opportunity-pipeline views. All actions call governed APIs and retain audit.
+- Add adapters for AI, search, browser, storage, database and outbound transport only when each has a concrete use case and approved provider boundary.
 - AI APIs: use the provider-neutral model registry/router and adapter contracts; connect only approved credentials and LOCAL/FREE targets initially. No paid fallback.
 - Test capability, health, readiness, rate limits, quota exhaustion, data classification, failover and controlled rollback for each adapter.
 
@@ -479,5 +511,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | Date | Version | Change |
 |---|---|---|
 | 2026-12-02 | 1.0 | Created reconciled Group-first master execution baseline from approved source documents, Owner decisions, live repository tree, issues, PRs and CI evidence. Recorded PR #670 test evidence and separated reference delivery from production/operational acceptance. |
+| 2026-12-02 | 1.1 | Clarified that the minimum Group Owner dashboard and governed Group Telegram/notification adapter are W3/W6/W7 capabilities; only TIA-specific commercial views and commands are deferred until after the Group gate. Reasserted Buyer First, Evidence First and Real Commercial Value in the TIA cycle. |
+| 2026-12-02 | 1.2 | Added the preliminary D01-D09 maturity snapshot and explicit status of DOS, task/prompt catalogues, proposed schemas, shared catalog and cross-department scenarios, preserving the audit's evidence limitations. |
 
 **End of canonical Master Execution Plan.**

@@ -13741,3 +13741,14 @@
 - Merge commit: 6504fe89e8006ccc8d1ca83839eeace81479a54c
 
 <!-- activity-event:pull_request:closed:5612212340:aab6a60e2d02c74c4bd47e68afc5b1989845efa7 -->
+
+## 2026-12-02T18:20:50.084Z — PR #749 closed: docs(w1): propose witness history proof and receipt verification
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3ee85ecdd22d98e3dc9a3b288af51512ea09391b
+- Base: main
+- Merged: true
+- Merge commit: 1030cd1f917a7003024ad22c218d2910d5fdfa3d
+
+<!-- activity-event:pull_request:closed:5612279772:3ee85ecdd22d98e3dc9a3b288af51512ea09391b -->

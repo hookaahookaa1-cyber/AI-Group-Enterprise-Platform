@@ -1,7 +1,7 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 1.1  
+**Version:** 1.2  
 **Repository tree/path-inspection baseline:** `main` at `41ba9460decc4fd47ee66896a1975bd6dbeed6ab` (2026-12-02); 781 tracked files (328 `src/`, 284 `tests/`, 132 `docs/`, 21 workflows, 10 `web/`). The D01–D09 crosswalk below is a verified path-presence inventory at this head, not proof that every representative test ran on this exact head.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
@@ -230,8 +230,10 @@ The four W1 workstreams have meaningful reference implementation and contract ev
 - **1A — Persistence/transactions:** PRs #681, #683 and #685 add Unit-of-Work, Foundation transaction and inbox commit-failure coverage; PR #694 adds Foundation rollback on cancellation-like failures. These are reference-store conformance improvements, not production persistence or universal cross-store atomicity.
 - **1B — Audit/witness/outbox:** PR #703 hardens Group Tool audit append rollback; PR #711 verifies append-or-confirm cancellation/retry for TIA reconciliation and provider-usage outboxes. Independent durable witness, authenticated complete-history proof, anti-rollback durability and production recovery remain open.
 - **1C — Workload identity/replay:** PRs #687 and #692 add replay-store commit-failure and cleanup-failure recovery tests. Production signer/verifier, key custody/rotation, distributed revocation and unknown-issuance reconciliation remain open.
-- **1D — Operator/audit workflow:** PRs #696 and #698 make Owner session inventory, authentication failure and audit-history events durable within the Foundation reference transaction boundary. Shared platform incident transaction safety still needs direct review; consolidated production exception queues, independent reviewer operations, alerting/on-call and restore drills remain open.
+- **1D — Operator/audit workflow:** PRs #696 and #698 make Owner session inventory, authentication failure and audit-history events durable within the Foundation reference transaction boundary. PR #719 hardens the existing shared Platform Incident Registry's direct schema-initialization guard and adapter-owned rollback on cancellation-like failures. Consolidated production exception queues, independent reviewer operations, alerting/on-call and restore drills remain open.
 - **TIA-specific #455/#417 consumers:** PRs #688–#690 and #705, #707, #709, #711, #713 and #715 add bounded model-usage, reconciliation and provider-usage outbox transaction/retry/health evidence. PR #715 adds failure-isolated batch relay and payload-free health snapshots; it does not add a scheduler, alerting, dead-letter operations, production persistence or provider receipt trust.
+
+**PR #719 exact evidence:** merged to main as `35233ed7ecc42ba91b9d2c99bf8e3f49b210acd9` from exact tested head `eb178506bf1accc0306c66df8e87ce611f84bf47`. The Final Enterprise Batch ran `tests.test_platform_incidents` and `tests.test_foundation_incident_authorization` explicitly (**12 passed**) and the D01–D09 acceptance suite (**939 passed, 0 failures, 0 errors, 0 skipped**) in run [46884545034](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46884545034); Activity Ledger [46884559631](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46884559631) succeeded.
 
 All these increments remain reference/test evidence. They do not close #521, #455, #417, W1, Phase 6 or W7.
 
@@ -316,8 +318,8 @@ Statuses must remain distinct: **Designed → Implemented → Tested → Integra
 ## 9. Immediate execution sequence
 
 1. Treat this map as the W0 dependency/ownership crosswalk; the current repository tree/path baseline is main `41ba9460decc4fd47ee66896a1975bd6dbeed6ab`.
-2. Continue W1/#521 with the bounded shared Platform Incident Registry transaction-safety review identified in the current-main source: preserve caller-owned transactions, reject unsafe schema initialization inside an active transaction, and prove rollback on cancellation-like failures. Do not create a second incident or exception service.
-3. Reconcile any further per-store gaps against the Cross-Store Persistence Register; do not repeat the completed PR #681–#715 failure-window evidence or force independent stores into a universal Unit-of-Work.
+2. PR #719 has closed the bounded SQLite reference transaction-safety gap in the shared Platform Incident Registry. The next 1D task is an ownership crosswalk of existing incident, SLA dead-letter, audit-anchor health and outbox-relay operations; reuse their current systems of record and do not create a parallel exception queue.
+3. Reconcile any further per-store gaps against the Cross-Store Persistence Register; do not repeat the completed PR #681–#719 failure-window evidence or force independent stores into a universal Unit-of-Work.
 4. Keep 1B independent witness/recovery-source and 1C production signer/key-custody gaps behind approved versioned contracts and the applicable Owner decision. Keep #455 TIA settlement/receipt/reconciliation and #417 model usage as consumers of shared #521 controls.
 5. Complete W1 acceptance evidence before advancing the phase gate; do not mark W1 complete based on SQLite/reference tests.
 6. After W1 acceptance, complete W2 canonical task/execution reconciliation and shared-service evidence before expanding department-specific workflows.
@@ -490,3 +492,13 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - Existing fail-fast relay APIs remain compatible. No scheduler, retry timer, dead-letter schema, monitoring vendor, production persistence, migration or deployment was introduced.
 - Exact-head TIA Reconciliation Audit Outbox [46841133118](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133118), TIA Reconciliation [46841133164](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133164), TIA Governed Provider Integration [46841133149](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133149), TIA Async Provider Usage [46841133202](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133202), TIA Agent Runtime [46841132891](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841132891), Final Enterprise Batch [46841133249](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133249), and Project Activity Ledger [46841133093](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133093) all succeeded.
 - Remaining operational acceptance: durable production stores, a governed scheduler/retry policy, monitored alerting/on-call, dead-letter and owner-reviewed recovery workflow, restart/restore evidence and independent audit witness. SQLite remains reference/development/test-only.
+
+
+## W1 1D shared Platform Incident Registry transaction-safety increment — PR #719 (2026-12-02)
+
+- PR [#719](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/719) merged to main as `35233ed7ecc42ba91b9d2c99bf8e3f49b210acd9`; exact tested head `eb178506bf1accc0306c66df8e87ce611f84bf47`.
+- `SQLiteIncidentRegistry` now rejects direct schema initialization when the supplied connection already has a caller-owned transaction, before changing row factory or creating tables/indexes.
+- Its adapter-owned `open_or_get(commit=True)` and `transition` transactions now roll back and re-raise cancellation-like `BaseException`. The explicit `commit=False` caller-owned path is preserved, including when cancellation occurs between the incident-row and event-row writes.
+- Added five focused regressions and corrected a pre-existing brittle health-incident assertion to verify per-service deduplication rather than assuming only one unhealthy probe exists.
+- Exact-head Final Enterprise Batch [46884545034](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46884545034): focused incident and Foundation authorization tests **12 passed**; D01–D09 suite **939 passed, 0 failures, 0 errors, 0 skipped**. Project Activity Ledger [46884559631](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46884559631) succeeded.
+- Classification: shared Platform reference transaction hardening only. No schema, migration, permission, identity, event, provider, notification, scheduler, production persistence, deployment or production acceptance change. SQLite remains reference/development/test-only; Issue #521, Issue #455, Phase 6 and W1 acceptance remain open.

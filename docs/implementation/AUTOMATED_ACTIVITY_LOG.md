@@ -4197,3 +4197,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46792770495:1:failure -->
+
+## 2026-12-02T02:09:17.723Z — Push to refs/heads/feat/foundation-permission-catalog-migration-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68c51859c984` test(foundation): align migration wrapper assertions and legacy nullability
+
+<!-- activity-event:push:68c51859c9849f300d5149b69f940bb39a568886 -->

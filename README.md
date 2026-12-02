@@ -341,3 +341,8 @@ PR [#647](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `3359a6a76860f3b8ba90f692be6a29f8fac1e470`: Foundation persistence/migration regression 176 tests passed; permission catalogue focused 13 tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46792940148](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46792940148)).
 
 Next under #521: design the separate role mapping, legacy Business grant and scoped grant migration boundary. SQLite remains reference-only; Phase 6 remains In Progress and no production/launch activation is claimed.
+
+
+## Next Foundation checkpoint — authorization grant migration design
+
+The second-pass inventory for `role_permission_grants`, legacy Business-scoped `permission_grants`, and `scoped_permission_grants` is recorded in Issue [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7332609813). The candidate `group_foundation.authorization_grants` v1 remains design-only. Existing FK boundaries, separate role/subject authorization gates, `bool(active)` semantics, Owner/scope checks and differing audit transaction boundaries must remain unchanged. No grant migration or authorization policy change has been implemented.

@@ -47,6 +47,33 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_reference_runtime_rejects_caller_transaction_before_composition(self):
+        self.db.execute(
+            "CREATE TABLE IF NOT EXISTS constructor_guard_sentinel (value TEXT PRIMARY KEY)"
+        )
+        self.db.commit()
+        self.db.execute("BEGIN")
+        self.db.execute(
+            "INSERT INTO constructor_guard_sentinel (value) VALUES (?)", ("preserve-me",)
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "idle connection"):
+            build_sla_scan_reference_runtime(
+                connection=self.db, scope=self.scope,
+            )
+
+        self.assertTrue(self.db.in_transaction)
+        self.assertEqual(
+            ("preserve-me",),
+            self.db.execute(
+                "SELECT value FROM constructor_guard_sentinel"
+            ).fetchone(),
+        )
+        self.db.rollback()
+        self.assertIsNone(self.db.execute(
+            "SELECT value FROM constructor_guard_sentinel"
+        ).fetchone())
+
     def add_sla(self, sla_id, *, due, escalation, status="on_track"):
         record = TaskSLARecord(
             sla_id=sla_id, task_id="TASK-" + sla_id, scope=self.scope,

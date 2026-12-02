@@ -11558,3 +11558,14 @@
 - `59c189678a51` docs: carry operator ownership crosswalk onto latest main
 
 <!-- activity-event:push:59c189678a516600dc900e58b489b3a296fbcb67 -->
+
+## 2026-12-02T12:59:55.407Z — PR #723 opened: docs: map W1 incident and operator recovery ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 59c189678a516600dc900e58b489b3a296fbcb67
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5606901033:59c189678a516600dc900e58b489b3a296fbcb67 -->

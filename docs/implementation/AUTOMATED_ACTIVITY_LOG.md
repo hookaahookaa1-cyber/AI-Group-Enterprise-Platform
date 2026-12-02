@@ -6118,3 +6118,11 @@
 - `cd6dad5892d9` test(sqlite): cover six initializer transaction guards
 
 <!-- activity-event:push:cd6dad5892d93da302cbdf436c9fc53cfdb3c989 -->
+
+## 2026-12-02T03:10:36.360Z — Git ref create: branch docs/tia-six-store-callsite-review
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-six-store-callsite-review:b5d733cfcded49fed0ea24868d920209932206ec -->

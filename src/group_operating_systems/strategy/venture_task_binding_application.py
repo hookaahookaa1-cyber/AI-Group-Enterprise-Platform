@@ -74,6 +74,8 @@ class SQLiteVentureTaskPackageBindingRepository:
     def __init__(self, connection: sqlite3.Connection) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A shared Foundation SQLite connection is required")
+        if connection.in_transaction:
+            raise RuntimeError("SQLite repository initialization requires an idle connection")
         self.connection = connection
         connection.execute("PRAGMA foreign_keys = ON")
         connection.executescript("""

@@ -242,6 +242,12 @@ class SQLiteModelUsageAuditOutboxRelay:
                     repository_connection.rollback()
                 if not self._confirm_existing(expected):
                     raise
+            except BaseException:
+                # Cancellation must never leave a Foundation transaction open or
+                # allow the source outbox to be acknowledged on an uncommitted row.
+                if isinstance(repository_connection, sqlite3.Connection) and repository_connection.in_transaction:
+                    repository_connection.rollback()
+                raise
         # Ack is deliberately after Foundation append/confirmation. If this write
         # fails, the next relay re-confirms the deterministic Foundation event.
         self.connection.execute("BEGIN IMMEDIATE")

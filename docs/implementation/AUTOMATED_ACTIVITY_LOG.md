@@ -7006,3 +7006,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46804624768:1:failure -->
+
+## 2026-12-02T03:44:14.004Z — Push to refs/heads/fix/tia-platform-composition-transaction-guards-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `506e33572366` test: compare sentinel value across sqlite row factories
+
+<!-- activity-event:push:506e335723666ca2ef103b9d7b5d5679da0e743e -->

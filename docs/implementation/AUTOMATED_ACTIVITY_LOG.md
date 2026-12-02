@@ -4956,3 +4956,14 @@
 - First line: ## Validation evidence — exact reviewed head
 
 <!-- activity-event:comment:7332971463 -->
+
+## 2026-12-02T02:34:40.172Z — PR #651 closed: feat(foundation): migrate provider usage overrun artifacts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 960d3cb98c27641f79b8c1137380b48c0d14af89
+- Base: main
+- Merged: true
+- Merge commit: b75ff97eeca8cd9d905c40f83c56c74e0957d7b9
+
+<!-- activity-event:pull_request:closed:5598647108:960d3cb98c27641f79b8c1137380b48c0d14af89 -->

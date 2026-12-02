@@ -453,3 +453,8 @@ The post-PR #661 review has started a separate inventory of platform-owned SQLit
 
 
 Platform initializer inventory [PR #663](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/663) merged at `ad6050b364581770e3e18cd6f5bd392c0a9ce0c4`; Final Enterprise Batch and Project Activity Ledger passed on exact reviewed head `544e8e2cf6a48dc04fd01a378e3acfd724e904ee` (runs [46801752938](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46801752938) and [46801752934](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46801752934)). Wider constructor changes remain unapproved.
+
+
+### Wider SQLite initializer review — second-pass status
+
+The second-pass callsite/test reconciliation is recorded in [the cross-store persistence register](docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md#13-wider-store-callsite-reconciliation--second-pass-2026-12-02) and [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333830534). It distinguishes the SLA review repository's constructor schema commit from its caller-owned case-operation Unit of Work, and identifies unresolved test-workflow mapping plus the two `executescript` repositories. This is inventory only: PR #661's six-store guard is not extended, and no wider transaction behavior is approved or changed. Phase 6 remains In Progress; SQLite remains reference-only.

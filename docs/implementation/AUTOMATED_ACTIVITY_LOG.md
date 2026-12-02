@@ -5890,3 +5890,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46799636062:1:cancelled -->
+
+## 2026-12-02T03:03:29.755Z — PR #659 edited: docs(foundation): register cross-store persistence boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f5d594df99a62f461e17b3fa51b8e956d5c93ab0
+- Base: main
+- Merged: false
+- Merge commit: d96bddf64678d89294604663bc621e46f5901cdc
+
+<!-- activity-event:pull_request:edited:5598953266:f5d594df99a62f461e17b3fa51b8e956d5c93ab0 -->

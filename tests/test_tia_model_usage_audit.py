@@ -857,5 +857,83 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
             source_db.close()
 
 
+    def test_relay_batch_isolates_failures_and_retries_only_pending_rows(self):
+        reservations = []
+        for index in range(3):
+            reservations.append(self.guard.reserve(
+                policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+                business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+                target_tier="local", task_id=f"TASK-BATCH-{index}",
+                correlation_id=f"corr-BATCH-{index}", idempotency_key=f"attempt-BATCH-{index}",
+                reservation_id=f"reservation-BATCH-{index}",
+                occurred_at=self.now + timedelta(seconds=index), actor_role_id="researcher",
+                target_id="target-local", contract_version="contract-v1",
+            ))
+
+        failed_id = self.db.execute(
+            "SELECT outbox_id FROM tia_model_usage_audit_outbox WHERE reservation_id=?",
+            ("reservation-BATCH-0",),
+        ).fetchone()[0]
+
+        class FailOneAppendOnceRepository(InMemoryRegistryRepository):
+            def __init__(self):
+                super().__init__()
+                self.failed_once = False
+                self.append_attempts = []
+
+            def append_audit(self, event):
+                self.append_attempts.append(event.event_id)
+                if event.event_id == failed_id and not self.failed_once:
+                    self.failed_once = True
+                    raise RuntimeError("simulated per-event Foundation outage")
+                return super().append_audit(event)
+
+        repository = FailOneAppendOnceRepository()
+        relay = SQLiteModelUsageAuditOutboxRelay(self.db, repository, ActorResolver())
+
+        result = relay.relay_batch(limit=3)
+
+        self.assertEqual(result.attempted_count, 3)
+        self.assertEqual(result.delivered_count, 2)
+        self.assertEqual(result.failed_outbox_ids, (failed_id,))
+        self.assertEqual(result.pending_count, 1)
+        self.assertEqual(len(repository.audit_events), 2)
+        self.assertEqual(set(repository.append_attempts), {
+            failed_id,
+            self.db.execute(
+                "SELECT outbox_id FROM tia_model_usage_audit_outbox WHERE reservation_id=?",
+                ("reservation-BATCH-1",),
+            ).fetchone()[0],
+            self.db.execute(
+                "SELECT outbox_id FROM tia_model_usage_audit_outbox WHERE reservation_id=?",
+                ("reservation-BATCH-2",),
+            ).fetchone()[0],
+        })
+
+        states = self.db.execute(
+            "SELECT reservation_id,delivery_state FROM tia_model_usage_audit_outbox ORDER BY event_time"
+        ).fetchall()
+        self.assertEqual(
+            [(row["reservation_id"], row["delivery_state"]) for row in states],
+            [
+                ("reservation-BATCH-0", "PENDING"),
+                ("reservation-BATCH-1", "DELIVERED"),
+                ("reservation-BATCH-2", "DELIVERED"),
+            ],
+        )
+
+        retry = relay.relay_batch(limit=3)
+
+        self.assertEqual(retry.attempted_count, 1)
+        self.assertEqual(retry.delivered_count, 1)
+        self.assertEqual(retry.failed_outbox_ids, ())
+        self.assertEqual(retry.pending_count, 0)
+        self.assertEqual(len(repository.audit_events), 3)
+        self.assertEqual(len({event.event_id for event in repository.audit_events}), 3)
+        self.assertEqual(repository.append_attempts.count(failed_id), 2)
+        self.assertEqual(relay.snapshot().pending_count, 0)
+        self.assertEqual(relay.snapshot().delivered_count, 3)
+
+
 if __name__ == "__main__":
     unittest.main()

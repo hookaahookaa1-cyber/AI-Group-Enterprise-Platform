@@ -5573,3 +5573,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46798798963:1:success -->
+
+## 2026-12-02T02:57:00.038Z — Push to refs/heads/docs/foundation-cross-store-mainline-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e34dbf71108` docs(readme): point to cross-store persistence reconciliation
+
+<!-- activity-event:push:9e34dbf71108211fdee15006e84686c8f8f250de -->

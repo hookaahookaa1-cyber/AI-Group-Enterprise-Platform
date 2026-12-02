@@ -4021,3 +4021,11 @@
 - `63308c01212a` feat(foundation): add permission catalogue migration baseline
 
 <!-- activity-event:push:63308c01212a4aa57a2f5b28a436efa017ae7e47 -->
+
+## 2026-12-02T02:05:19.664Z — Push to refs/heads/feat/foundation-permission-catalog-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `132d289ac053` fix(foundation): normalize permission catalogue DDL preflight
+
+<!-- activity-event:push:132d289ac053bfae624741dea3c824389b930101 -->

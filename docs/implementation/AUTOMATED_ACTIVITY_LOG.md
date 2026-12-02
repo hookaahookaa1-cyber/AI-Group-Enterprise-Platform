@@ -11926,3 +11926,14 @@
 - Merge commit: 61215fd63db3d07c34f64d5cad863bd3c063de01
 
 <!-- activity-event:pull_request:edited:5608423248:90c9bd04ae70ec5d4e6e7c10e927b25ee5886d13 -->
+
+## 2026-12-02T14:28:23.181Z — PR #726 closed: fix: harden worker heartbeat transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 90c9bd04ae70ec5d4e6e7c10e927b25ee5886d13
+- Base: main
+- Merged: true
+- Merge commit: 2ddf16068fae9313af55b6cf35c632fd789bbad0
+
+<!-- activity-event:pull_request:closed:5608423248:90c9bd04ae70ec5d4e6e7c10e927b25ee5886d13 -->

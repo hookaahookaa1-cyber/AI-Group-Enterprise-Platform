@@ -177,6 +177,41 @@ class TelegramOwnerGatewayTests(unittest.TestCase):
             )
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM platform_event_outbox").fetchone()[0], 0)
 
+    def test_constructor_rejects_active_caller_transaction_before_schema_or_commit(self):
+        self.db.execute(
+            "CREATE TABLE constructor_guard_sentinel(value TEXT NOT NULL)"
+        )
+        self.db.commit()
+        self.db.execute("BEGIN")
+        self.db.execute(
+            "INSERT INTO constructor_guard_sentinel(value) VALUES ('preserve-me')"
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "active caller transaction"):
+            TelegramOwnerCommandGateway(
+                authenticator=TelegramWebhookAuthenticator(SECRET),
+                pairing=Pairing(self.principal),
+                authorizer=self.authorizer,
+                inbox_connection=self.db,
+                outbox=self.outbox,
+                document_intake=self.documents,
+            )
+
+        self.assertTrue(self.db.in_transaction)
+        self.assertEqual(
+            self.db.execute(
+                "SELECT value FROM constructor_guard_sentinel"
+            ).fetchone()[0],
+            "preserve-me",
+        )
+        self.assertIsNone(
+            self.db.execute(
+                "SELECT 1 FROM sqlite_master "
+                "WHERE type='table' AND name='telegram_owner_inbox'"
+            ).fetchone()
+        )
+        self.db.rollback()
+
 
 if __name__ == "__main__":
     unittest.main()

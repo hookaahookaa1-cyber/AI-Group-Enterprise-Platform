@@ -15992,3 +15992,14 @@
 - `7564f617ae86` docs(plan): correct live-main baseline and version history
 
 <!-- activity-event:push:7564f617ae864fcb79234247f75867cff8ceb5f2 -->
+
+## 2026-12-02T22:05:26.714Z — PR #784 opened: docs(w1): refresh dependency map and live evidence baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7564f617ae864fcb79234247f75867cff8ceb5f2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5615526574:7564f617ae864fcb79234247f75867cff8ceb5f2 -->

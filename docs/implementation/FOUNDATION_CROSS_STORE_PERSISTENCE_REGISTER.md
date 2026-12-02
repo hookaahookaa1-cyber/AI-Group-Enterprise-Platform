@@ -128,3 +128,16 @@ Counterexamples that must remain unchanged:
 - Wider platform constructor-commit stores (`SQLiteEventOutbox`, `SQLiteConsumerInbox`, recurring schedule, incident/heartbeat, model configuration/catalog/report and model research source stores) are outside this six-store TIA/Group Tool scope and require a separate platform-wide review.
 
 No constructor guard, migration or transaction behavior is changed by this register.
+
+
+## 11. Implemented six-store initializer active-transaction guard — PR #661
+
+PR #661 merged on 2026-12-02 at `461c140dfcdab13dff118b987ec5d8c2418fe99d`. The six constructors listed in the transaction-ownership risk inventory now check `connection.in_transaction` and raise before changing row factory or mutating schema when the caller already owns an active transaction.
+
+Acceptance evidence:
+- Six sentinel-row tests cover all six constructors.
+- Each test verifies fail-fast behavior, no target schema mutation, active caller transaction preservation and rollback of the sentinel row.
+- TIA Reconciliation CI: 58 tests passed; TIA Agent Runtime: 169 passed; Final Enterprise Batch: 927 passed with zero failures/errors/skips.
+- Audit Append Witness Protocol, Prepared Audit Envelope and Project Activity Ledger workflows passed on the exact PR head.
+
+The earlier proposal-only statements in Sections 8–10 are superseded for these six named constructors: the narrow guard is now approved, implemented and merged. The exclusions remain unchanged: `SQLiteTIAToolInvocationLedger`, `SQLiteProviderUsageGuard`, `SQLiteWorkloadCredentialReplayStore`, and wider platform stores are not included. No migration/schema change or production persistence claim follows from this guard. Issue #521 and Phase 6 remain open.

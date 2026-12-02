@@ -11401,3 +11401,14 @@
 - `dc51110610f3` test: cover scoped incident queue read facade
 
 <!-- activity-event:push:dc51110610f3e5e2f15c5fa311c3f9e1eebcd6f7 -->
+
+## 2026-12-02T12:54:30.908Z — PR #721 opened: feat: expose scoped active incident reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dc51110610f3e5e2f15c5fa311c3f9e1eebcd6f7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5606812535:dc51110610f3e5e2f15c5fa311c3f9e1eebcd6f7 -->

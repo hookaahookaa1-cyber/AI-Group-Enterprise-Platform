@@ -5657,3 +5657,11 @@
 - `6a7171c5bbab` docs(foundation): add cross-store persistence register
 
 <!-- activity-event:push:6a7171c5bbab26c09b54534b8cd8f7eb9c921b99 -->
+
+## 2026-12-02T02:58:52.418Z — Push to refs/heads/docs/foundation-cross-store-persistence-register: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e1736fd116d3` docs(readme): link cross-store persistence register
+
+<!-- activity-event:push:e1736fd116d36c51a84e3908a713e8fb26f65bf7 -->

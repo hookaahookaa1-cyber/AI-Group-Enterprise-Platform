@@ -1428,3 +1428,15 @@ This section supersedes older checkpoint status only where the live repository e
 - Issue #521 remains OPEN; Phase 6 remains In Progress. No production provider/database/witness/KMS/HSM was selected or activated; SQLite remains reference/test-only.
 - Next: continue remaining W1 relay/recovery failure windows and reconcile independent witness, authenticated history, key custody, retention, restore/DR and Owner acceptance. TIA Discovery PR #744 remains deferred until Group W7 acceptance.
 
+
+
+
+## Current continuation checkpoint — 2026-12-02 (after GAP-09)
+
+- Current verified `main`: `cdb2dd23fabbad827b71bd6fcbe084dd6bfe200a`.
+- PR #775 merged: test-only regression for source acknowledgement commit failure before durability; transaction rollback leaves source outbox `PENDING`, and retry confirms the existing Foundation event without duplicate append before acknowledging.
+- Exact-head TIA Agent Runtime [46972599244](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46972599244): **171 passed**.
+- Exact-head Final Enterprise Batch [46972599285](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46972599285): **974 passed, 0 failures, 0 errors, 0 skipped**.
+- Issue #521 remains OPEN; Phase 6 remains In Progress. No production provider/database/witness/KMS/HSM was selected or activated; SQLite remains reference/test-only.
+- Next: reconcile the remaining W1 1A/1B/1C/1D production gaps, including independent witness/history proof, key custody, retention, restore/DR and Owner acceptance. TIA Discovery PR #744 remains deferred until Group W7 acceptance.
+

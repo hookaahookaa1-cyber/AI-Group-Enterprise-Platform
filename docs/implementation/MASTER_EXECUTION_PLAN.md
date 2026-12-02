@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.24 — W1 GAP-08 source acknowledgement unknown-outcome evidence  
+**Version:** 1.25 — W1 GAP-09 source acknowledgement commit rollback evidence  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current documentation baseline main:** `2166a05d75ca14742b791b8bcabf75eb92cfb789`  
+**Current documentation baseline main:** `cdb2dd23fabbad827b71bd6fcbe084dd6bfe200a`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -788,4 +788,19 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 **Evidence limit:** this is a test-only result for the SQLite/reference source acknowledgement path. It does not prove production cross-database atomicity, production durability, independent witness, complete authenticated history, receipt verification, anti-rollback, key custody, retention, disaster recovery or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
 
 **Next dependency-safe action:** continue the bounded relay/recovery failure-window matrix, then reconcile the full W1 1A/1B/1C/1D evidence and production gaps. Keep TIA Discovery PR #744 deferred until Group W7 acceptance.
+
+
+
+
+## W1 GAP-09 — source acknowledgement commit failure before durability (2026-12-02)
+
+- PR [#775](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/775) merged as `cdb2dd23fabbad827b71bd6fcbe084dd6bfe200a`; exact tested PR head `4f2a52ecbb009c3f72aa75b8d6278910b9da0160`.
+- Test-only regression in `tests/test_tia_model_usage_audit.py`: Foundation append succeeds, the source acknowledgement UPDATE executes, but the source commit fails before durability.
+- The test proves the source transaction is rolled back, the outbox remains `PENDING`, and a retry confirms the existing Foundation event without a duplicate append before acknowledging the source.
+- Exact-head TIA Agent Runtime [46972599244](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46972599244): **171 passed, 0 failures, 0 errors**.
+- Exact-head Final Enterprise Batch [46972599285](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46972599285): **974 passed, 0 failures, 0 errors, 0 skipped**; D01-D09 enterprise acceptance step passed.
+
+**Evidence limit:** this is test-only evidence for the SQLite/reference source acknowledgement path. It does not prove production cross-database atomicity, production persistence, independent witness, complete authenticated history, receipt verification, anti-rollback, production key custody, retention, restore/DR or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
+
+**Next dependency-safe action:** continue the bounded relay/recovery failure-window matrix, then reconcile W1 1A/1B/1C/1D production evidence and Owner acceptance. Keep TIA Discovery PR #744 deferred until Group W7 acceptance.
 

@@ -388,7 +388,9 @@ class SQLiteGroupToolAuditSink:
                        WHERE event_id=?""", (now, event.event_id),
                 )
             self.connection.commit()
-        except Exception:
+        except BaseException:
+            # The local chain row and its outbox transition share this adapter-owned
+            # transaction. Cancellation must roll both back before recovery retries.
             self.connection.rollback()
             raise
 

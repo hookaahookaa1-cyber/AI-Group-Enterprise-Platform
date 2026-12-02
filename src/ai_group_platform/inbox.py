@@ -25,6 +25,12 @@ class SQLiteConsumerInbox:
 
     def __init__(self, connection: sqlite3.Connection, *,
                  unit_of_work_factory: UnitOfWorkFactoryPort | None = None):
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("a caller-managed sqlite3.Connection is required")
+        if connection.in_transaction:
+            raise RuntimeError(
+                "consumer inbox schema initialization cannot run inside an active transaction"
+            )
         self.db = connection
         factory = unit_of_work_factory or SQLiteRepositoryUnitOfWorkFactory(connection)
         if getattr(factory, "connection", None) is not connection:

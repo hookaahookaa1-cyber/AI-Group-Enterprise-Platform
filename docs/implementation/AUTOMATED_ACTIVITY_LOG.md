@@ -5184,3 +5184,14 @@
 - `085f294f5f2b` ci(foundation): include governance record migration tests
 
 <!-- activity-event:push:085f294f5f2b39757f6f9e36d9a83039468c47e3 -->
+
+## 2026-12-02T02:42:38.911Z — PR #653 opened: feat(foundation): migrate decision and policy records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 085f294f5f2b39757f6f9e36d9a83039468c47e3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5598748317:085f294f5f2b39757f6f9e36d9a83039468c47e3 -->

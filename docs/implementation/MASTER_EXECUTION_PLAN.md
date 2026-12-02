@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.20 — W1 witness proof proposal and 1D recovery runbook draft  
+**Version:** 1.21 — W1 evidence and draft runbook status refresh  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current repository tree/path inspection baseline main:** `643907fe18830a93dfb621fca3b2931a50bc6732`  
+**Current repository tree/path inspection baseline main:** `a5e54802c10d6a4fed9a34e46f6f31eaf99900c7`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -124,7 +124,7 @@ As of this baseline:
 - Issue #507 is open but deferred: Housing & Property must wait until TIA is accepted/running and separately authorized.
 - PR #169 is open as a draft AIMO architecture proposal; do not merge or treat as an approved new department/architecture without the applicable Owner architecture decision.
 
-PR #717 was closed as superseded. PRs #718–#735 and #746 are merged, including the W1 incident, SLA dead-letter, shared event-outbox, worker-heartbeat, Consumer Inbox, recurring schedule, model-store and Group Mobile constructor transaction increments. PR #747 merged the four-document W1 audit closeout. PR #744 remains open as a draft Discovery migration proposal explicitly parked until the Group W7 gate; do not merge it during W1. PR #169 remains a draft AIMO architecture proposal and is not an approved new department or architecture. Recheck live state at every execution session; do not rely on this snapshot.
+PR #717 was closed as superseded. PRs #718–#735 and #746 are merged, including the W1 incident, SLA dead-letter, shared event-outbox, worker-heartbeat, Consumer Inbox, recurring schedule, model-store and Group Mobile constructor transaction increments. PRs #747 and #748 merged the W1 audit closeout and 1A evidence matrix; PR #749 merged the proposed 1B history-proof contract; PR #750 merged the draft 1D operations runbook. PR #745 was closed as superseded. PR #744 remains open as a draft Discovery migration proposal explicitly parked until the Group W7 gate; do not merge it during W1. PR #169 remains a draft AIMO architecture proposal and is not an approved new department or architecture. Recheck live state at every execution session; do not rely on this snapshot.
 
 ---
 
@@ -555,6 +555,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.18 | Recorded PR #746's Group Mobile constructor transaction guard and focused 12-test evidence; refreshed the bounded W1 source/callsite audit, added the 1A persistence/transaction evidence matrix and selected evidence consolidation as the next action. |
 | 2026-12-02 | 1.19 | Published the W1 1A persistence/transaction evidence matrix and proposed a separate provider-neutral 1B history-proof/receipt-verification contract; kept runtime API, cryptographic scheme and provider decisions gated for architecture/security review. |
 | 2026-12-02 | 1.20 | Added the draft W1 Foundation audit/identity/recovery operations runbook and linked the 1B proof proposal; documented separation of duties, fail-closed response, unknown outcomes, restore checks and unapproved operational thresholds. |
+| 2026-12-02 | 1.21 | Refreshed the repository baseline and live PR snapshot after PRs #747–#750; retained the W1 1B proposal and 1D runbook as drafts pending review/exercises and Owner acceptance. |
 
 **End of canonical Master Execution Plan.**
 

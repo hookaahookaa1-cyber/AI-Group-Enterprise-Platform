@@ -111,7 +111,7 @@ As of this baseline:
 - Issue #507 is open but deferred: Housing & Property must wait until TIA is accepted/running and separately authorized.
 - PR #169 is open as a draft AIMO architecture proposal; do not merge or treat as an approved new department/architecture without the applicable Owner architecture decision.
 
-PR #717 was closed as superseded. PR #718 (current-main dependency-map reconciliation) and PR #719 (shared incident-registry transaction safety) are merged. The latest open-PR refresh after those merges shows #169 as the remaining unrelated draft AIMO architecture proposal; it remains unapproved and must not be merged or treated as a new department/architecture without the applicable Owner decision. Recheck live state at every execution session; do not rely on this snapshot.
+PR #717 was closed as superseded. PR #718 (current-main dependency-map reconciliation) and PR #719 (shared incident-registry transaction safety) are merged. The open-PR refresh immediately after those merges showed #169 as the only unrelated draft AIMO architecture proposal; it remains unapproved. PR #720 is the subsequent documentation closeout for PR #719. Do not merge #169 or treat it as a new department/architecture without the applicable Owner decision. Recheck live state at every execution session; do not rely on this snapshot.
 
 ---
 
@@ -502,7 +502,7 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 
 ## 11. Immediate next execution sequence
 
-1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#715 have already added bounded Unit-of-Work, rollback, replay, audit/outbox and evidence-recovery evidence. Do not repeat those exact failure-window tests without new evidence.
+1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#719 have added bounded Unit-of-Work, rollback, replay, audit/outbox, evidence-recovery and incident-registry transaction evidence. Do not repeat those exact failure-window tests without new evidence.
 2. PR #719 has closed the bounded SQLite reference transaction-safety gap in `src/ai_group_platform/incidents.py`. The next W1 1D action is a source-backed ownership crosswalk of the existing Platform Incident Registry/HealthIncidentBridge, D01 SLA dead-letter governance, audit-anchor health probes and outbox relay health. Reuse their current systems of record; do not create a parallel exception queue.
 3. Keep the remaining W1 per-store review bounded to uncovered failure windows in the Cross-Store Persistence Register; do not repeat PR #681–#719 evidence or force independent stores into a universal Unit-of-Work.
 4. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. Production alert delivery/on-call, independent reviewer operations and restore evidence remain open; no provider or production service is selected.

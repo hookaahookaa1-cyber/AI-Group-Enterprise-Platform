@@ -7664,3 +7664,14 @@
 - `0c140660da37` docs(implementation): link dependency map from master plan
 
 <!-- activity-event:push:0c140660da37baa697919d000b65104beafc3fd4 -->
+
+## 2026-12-02T04:53:42.042Z — PR #675 opened: docs(implementation): add dependency and capability ownership map
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0c140660da37baa697919d000b65104beafc3fd4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5600095986:0c140660da37baa697919d000b65104beafc3fd4 -->

@@ -196,6 +196,54 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         finally:
             foundation_db.close()
 
+    def test_sqlite_foundation_commit_cancellation_rolls_back_and_keeps_source_pending(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        class InterruptibleConnection(sqlite3.Connection):
+            fail_commit = False
+
+            def execute(self, sql, parameters=()):
+                if self.fail_commit and sql.strip().upper() == "COMMIT":
+                    raise SimulatedCancellation("cancel Foundation audit commit")
+                return super().execute(sql, parameters)
+
+            def commit(self):
+                if self.fail_commit:
+                    raise SimulatedCancellation("cancel Foundation audit commit")
+                return super().commit()
+
+        self.reserve()
+        foundation_db = sqlite3.connect(":memory:", factory=InterruptibleConnection)
+        try:
+            repository = SQLiteRegistryRepository(connection=foundation_db)
+            relay = SQLiteModelUsageAuditOutboxRelay(
+                self.db, repository, ActorResolver(),
+            )
+            item = relay.pending()[0]
+            foundation_db.fail_commit = True
+
+            with self.assertRaises(SimulatedCancellation):
+                relay.relay_one(item.outbox_id)
+
+            self.assertFalse(foundation_db.in_transaction)
+            self.assertEqual(1, len(relay.pending()))
+            self.assertEqual((), repository.list_audit_events(
+                resource_type="tia_model_usage", resource_id=item.reservation_id,
+            ))
+
+            foundation_db.fail_commit = False
+            self.assertTrue(relay.relay_one(item.outbox_id))
+            self.assertFalse(foundation_db.in_transaction)
+            self.assertEqual((), relay.pending())
+            events = repository.list_audit_events(
+                resource_type="tia_model_usage", resource_id=item.reservation_id,
+            )
+            self.assertEqual(1, len(events))
+            self.assertEqual(events[0].event_id, item.outbox_id)
+        finally:
+            foundation_db.close()
+
     def test_outbox_and_foundation_delivery_survive_database_restart(self):
         with tempfile.TemporaryDirectory() as directory:
             usage_path = directory + "/model-usage.sqlite3"

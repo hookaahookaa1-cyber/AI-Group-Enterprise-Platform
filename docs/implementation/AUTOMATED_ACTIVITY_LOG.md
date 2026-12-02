@@ -6180,3 +6180,14 @@
 - `3705fb955fbe` test(tia): commit Foundation setup before TIA store composition
 
 <!-- activity-event:push:3705fb955fbe3bce863cbeecd66cffb2cc66329c -->
+
+## 2026-12-02T03:12:41.550Z — PR #661 synchronize: fix(sqlite): reject active transactions in six schema initializers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b4078b86d687097b58520264395ddb9e747c9f80
+- Base: main
+- Merged: false
+- Merge commit: 614a2da893f99fd685ad474cd83262c806e89ae2
+
+<!-- activity-event:pull_request:synchronize:5599058589:b4078b86d687097b58520264395ddb9e747c9f80 -->

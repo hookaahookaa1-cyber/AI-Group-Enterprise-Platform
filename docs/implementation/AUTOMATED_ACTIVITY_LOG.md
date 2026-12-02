@@ -12172,3 +12172,15 @@
 - Merge commit: 24a06c7f692895ea5120f79d01bcd2da7c8c176c
 
 <!-- activity-event:pull_request:edited:5608557107:fee2887ff2a787413182a427f5fe5f79e308c195 -->
+
+## 2026-12-02T14:36:09.712Z — Push to refs/heads/main: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3097fca8242d` fix: guard consumer inbox schema transaction ownership
+- `ee4c6765dcf1` test: preserve caller transaction on inbox initialization
+- `744919b8de08` test: include consumer inbox in enterprise batch
+- `fee2887ff2a7` test: commit retry fixture before inbox processing
+- `0630f945dd36` Merge pull request #728 from hookaahookaa1-cyber/w1-consumer-inbox-initializer-ownership-2026-12-02
+
+<!-- activity-event:push:0630f945dd366e27147133d69898e0d23636b280 -->

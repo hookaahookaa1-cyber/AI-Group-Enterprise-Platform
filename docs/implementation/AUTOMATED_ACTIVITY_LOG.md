@@ -12566,3 +12566,14 @@
 - `eb5f6523306a` docs(platform): advance model evaluation store review
 
 <!-- activity-event:push:eb5f6523306a230f0b0daed3f46e70c13cdd6e1c -->
+
+## 2026-12-02T15:31:24.082Z — PR #733 opened: fix(platform): protect model evaluation report transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eb5f6523306a230f0b0daed3f46e70c13cdd6e1c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5609604806:eb5f6523306a230f0b0daed3f46e70c13cdd6e1c -->

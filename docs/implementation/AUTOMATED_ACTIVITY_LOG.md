@@ -11874,3 +11874,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5608423248:7e954e2779af76bba5496e9641dba83e791a5b6e -->
+
+## 2026-12-02T14:27:11.999Z — Push to refs/heads/w1-worker-heartbeat-transaction-safety-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `90c9bd04ae70` fix: preserve original heartbeat cancellation
+
+<!-- activity-event:push:90c9bd04ae70ec5d4e6e7c10e927b25ee5886d13 -->

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.22 — live execution-map and W1 GAP-06 evidence refresh  
+**Version:** 1.23 — W1 GAP-07 append-confirmation failure evidence  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current documentation baseline main:** `8e884d9fb1bf17a91461c63ffea40dad142f9a50`  
+**Current documentation baseline main:** `6f997f9e735ed42b35ac64d111c56da66fedc144`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -758,3 +758,19 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 **Evidence limit:** this proves the tested relay's reference-path fail-closed behavior for a preflight read exception. It does not prove production durability, complete authenticated audit history, independent witness, cryptographic receipt verification, anti-rollback, production key custody, retention, disaster recovery or operational acceptance.
 
 **Next dependency-safe action:** continue the bounded W1 relay/recovery failure-window review, then reconcile the full W1 1A evidence matrix and 1B/1C/1D production gaps. Do not resume TIA Discovery integration PR #744 before the Group W7 gate.
+
+
+
+## W1 GAP-07 — committed Foundation append with unavailable confirmation read (2026-12-02)
+
+- PR [#771](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/771) merged as `6f997f9e735ed42b35ac64d111c56da66fedc144`; exact tested PR head `1d3d8045ac1eb741c4cb5de6305cb2ae4ffa05ba`.
+- Added a test-only regression in `tests/test_tia_model_usage_audit.py` for this failure window: Foundation's deterministic event append commits, the append response is lost, and the immediate confirmation read raises an exception.
+- The test proves the source outbox remains `PENDING` and reports one pending / zero delivered after the unavailable confirmation read. A retry then confirms the already committed immutable event, performs no second append, and only then acknowledges the source row.
+- Exact-head TIA Agent Runtime [46971157223](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46971157223): **171 passed, 0 failures, 0 errors**.
+- Exact-head Final Enterprise Batch [46971157615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46971157615): **974 passed, 0 failures, 0 errors, 0 skipped**; audit baseline/idempotency consumer and D01-D09 enterprise acceptance steps succeeded.
+- Project Activity Ledger is event capture only and is not counted as a test suite.
+
+**Evidence limit:** this proves the tested reference relay's behavior for this simulated unknown-append/confirmation-read failure window only. It does not prove production database durability, independent witness, complete authenticated history, cryptographic receipt verification, anti-rollback, production key custody, retention, disaster recovery, multi-process conformance or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
+
+**Next dependency-safe action:** continue the bounded relay failure-window matrix and reconcile W1 1A/1B/1C/1D evidence; do not resume TIA Discovery integration PR #744 before Group W7 acceptance.
+

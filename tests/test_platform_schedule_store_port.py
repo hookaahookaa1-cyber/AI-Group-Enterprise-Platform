@@ -16,6 +16,38 @@ class RecurringScheduleStorePortTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_constructor_rejects_caller_owned_transaction_before_schema_mutation(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            connection.execute("CREATE TABLE sentinel(value TEXT)")
+            connection.execute("BEGIN")
+            connection.execute("INSERT INTO sentinel(value) VALUES('preserve')")
+            self.assertTrue(connection.in_transaction)
+            original_row_factory = connection.row_factory
+
+            with self.assertRaisesRegex(RuntimeError, "active transaction"):
+                SQLiteRecurringScheduleStore(connection)
+
+            self.assertTrue(connection.in_transaction)
+            self.assertIs(connection.row_factory, original_row_factory)
+            for table in ("platform_recurring_schedules", "platform_schedule_control_actions"):
+                self.assertIsNone(connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+                    (table,),
+                ).fetchone())
+            self.assertEqual(
+                connection.execute("SELECT value FROM sentinel").fetchone()[0],
+                "preserve",
+            )
+            connection.rollback()
+            self.assertFalse(connection.in_transaction)
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM sentinel").fetchone()[0],
+                0,
+            )
+        finally:
+            connection.close()
+
     def test_sqlite_adapter_satisfies_schedule_store_port(self):
         self.assertIsInstance(self.store, RecurringScheduleStorePort)
 

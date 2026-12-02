@@ -15109,3 +15109,14 @@
 - `1d3d8045ac1e` test(tia): preserve pending outbox when append confirmation read fails
 
 <!-- activity-event:push:1d3d8045ac1eb741c4cb5de6305cb2ae4ffa05ba -->
+
+## 2026-12-02T21:09:18.843Z — PR #771 opened: test(tia): fail closed when append confirmation read is unavailable
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1d3d8045ac1eb741c4cb5de6305cb2ae4ffa05ba
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5614745462:1d3d8045ac1eb741c4cb5de6305cb2ae4ffa05ba -->

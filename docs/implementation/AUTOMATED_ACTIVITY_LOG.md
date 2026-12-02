@@ -7629,3 +7629,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46811032512:1:success -->
+
+## 2026-12-02T04:37:17.785Z — PR #674 closed: docs: add repository-wide AI agent instructions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 483dee903487fd284886664fca339e9dcbfffec4
+- Base: main
+- Merged: true
+- Merge commit: 21d6b2eb9bd6311b10f4bc94af45b2d3d308b676
+
+<!-- activity-event:pull_request:closed:5599923230:483dee903487fd284886664fca339e9dcbfffec4 -->

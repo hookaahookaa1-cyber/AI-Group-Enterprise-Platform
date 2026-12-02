@@ -450,3 +450,6 @@ PR [#661](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 ### Wider platform SQLite initializer review — first pass
 
 The post-PR #661 review has started a separate inventory of platform-owned SQLite stores. It identified constructor commits in the event outbox, consumer inbox, recurring schedule, worker heartbeat, incident registry, model configuration/catalog/evaluation/research stores and SLA review case repository, plus two Group Operating System repositories using executescript. The SLA review repository's constructor commit conflicts with its caller-owned UoW docstring and requires a focused ownership review. This is inventory only: no broader guard is approved or implemented. See the cross-store persistence register and canonical TIA resume state.
+
+
+Platform initializer inventory [PR #663](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/663) merged at `ad6050b364581770e3e18cd6f5bd392c0a9ce0c4`; Final Enterprise Batch and Project Activity Ledger passed on exact reviewed head `544e8e2cf6a48dc04fd01a378e3acfd724e904ee` (runs [46801752938](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46801752938) and [46801752934](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46801752934)). Wider constructor changes remain unapproved.

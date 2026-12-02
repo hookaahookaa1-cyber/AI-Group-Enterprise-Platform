@@ -2649,3 +2649,17 @@ Inventory provider usage-overrun approval artifacts and evidence records as sepa
 ### Next #521 item
 
 Inventory `evidence_records` separately, preserving employee ownership FK, unique evidence/storage keys, positive-size CHECK, status and immutable content metadata, external storage compensation and audit transaction boundaries.
+
+
+## Evidence record metadata migration — PR #652 merged (2026-12-02)
+
+- Merged checksummed metadata-only v1 component `group_foundation.evidence_records`.
+- Exact DDL/nullable metadata/PK + unique indexes/uploader FK/positive size CHECK/status/storage preflight.
+- Existing metadata rows adopted without rewrite; no content-store I/O, digest recomputation, status transition or audit event.
+- Existing registration compensation and integrity verification Unit-of-Work boundaries unchanged.
+- Exact reviewed-head evidence: Foundation regression 244 passed; permission catalogue 13; authorization grants 13; authority migration/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; evidence migration/registry/filesystem-store 49; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46796496979](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46796496979)).
+- Phase 6 remains In Progress; SQLite remains reference-only and no production evidence store is selected.
+
+### Next #521 item
+
+Re-inventory `audit_events`, `decisions`, and `policies`. Audit event persistence is high-risk shared append-only infrastructure and requires full consumer/ordering/transaction/immutability review before migration.

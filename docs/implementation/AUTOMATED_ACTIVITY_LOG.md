@@ -14792,3 +14792,14 @@
 - First line: W1 follow-up — PR #766 adds a test-only GAP-04 regression for ambiguous Foundation audit lookup results.
 
 <!-- activity-event:comment:7358122882 -->
+
+## 2026-12-02T20:40:40.148Z — PR #766 closed: test(tia): fail closed on ambiguous model usage audit reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ac4fb581578e02f268215bf0cda3f043841961b1
+- Base: main
+- Merged: true
+- Merge commit: ac41746239722084e9711271d80c4c6d5d13cf02
+
+<!-- activity-event:pull_request:closed:5614310233:ac4fb581578e02f268215bf0cda3f043841961b1 -->

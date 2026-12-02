@@ -7705,3 +7705,14 @@
 - Merge commit: c0d354fa7956c1df9e4806dfc061941afc6b1531
 
 <!-- activity-event:pull_request:synchronize:5600095986:26c0968b57b64ae0662abc9b5872cf19376cb0b6 -->
+
+## 2026-12-02T04:54:56.906Z — PR #675 edited: docs(implementation): add dependency and capability ownership map
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 26c0968b57b64ae0662abc9b5872cf19376cb0b6
+- Base: main
+- Merged: false
+- Merge commit: b52c172f77ae73ca8d478da24f0200781cafdb2d
+
+<!-- activity-event:pull_request:edited:5600095986:26c0968b57b64ae0662abc9b5872cf19376cb0b6 -->

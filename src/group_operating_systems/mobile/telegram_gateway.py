@@ -122,6 +122,8 @@ _ALLOWED_COMMANDS = frozenset({
     "new_request", "file", "ceo", "legal", "marketing", "commercial",
     "technical", "to", "help",
 })
+
+
 def _route_command(command: MobileCommand) -> tuple[str, tuple[str, ...], str | None]:
     """Return normalized action, arguments and optional department target."""
     name, args = command.command_name, command.arguments
@@ -158,6 +160,10 @@ class TelegramOwnerCommandGateway:
     ) -> None:
         if inbox_connection is not outbox.db:
             raise ValueError("Telegram inbox and event outbox must share one database connection")
+        if inbox_connection.in_transaction:
+            raise RuntimeError(
+                "Telegram gateway schema initialization cannot join an active caller transaction"
+            )
         self.authenticator = authenticator
         self.pairing = pairing
         self.authorizer = authorizer

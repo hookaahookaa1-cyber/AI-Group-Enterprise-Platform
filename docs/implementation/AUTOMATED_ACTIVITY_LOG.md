@@ -4775,3 +4775,14 @@
 - First line: ## Validation evidence — exact reviewed head
 
 <!-- activity-event:comment:7332870633 -->
+
+## 2026-12-02T02:28:51.981Z — PR #650 closed: feat(foundation): migrate approval workflow record persistence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cd62f3659107e245db38bcad8a1e19c0a2ce4d1b
+- Base: main
+- Merged: true
+- Merge commit: 8234a8860a11861aecd5f0467489119ef0beea81
+
+<!-- activity-event:pull_request:closed:5598588989:cd62f3659107e245db38bcad8a1e19c0a2ce4d1b -->

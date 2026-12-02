@@ -6231,3 +6231,14 @@
 - `461c140dfcda` fix(sqlite): reject active transactions in six schema initializers
 
 <!-- activity-event:push:461c140dfcdab13dff118b987ec5d8c2418fe99d -->
+
+## 2026-12-02T03:15:41.152Z — PR #661 closed: fix(sqlite): reject active transactions in six schema initializers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b4078b86d687097b58520264395ddb9e747c9f80
+- Base: main
+- Merged: true
+- Merge commit: 461c140dfcdab13dff118b987ec5d8c2418fe99d
+
+<!-- activity-event:pull_request:closed:5599058589:b4078b86d687097b58520264395ddb9e747c9f80 -->

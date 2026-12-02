@@ -12347,3 +12347,14 @@
 - `f92a10304d4e` ci(platform): run authorized model config tests in shared batch
 
 <!-- activity-event:push:f92a10304d4ecd8cfef67885a48c6947b1fb5ac1 -->
+
+## 2026-12-02T15:16:17.310Z — PR #731 edited: fix(platform): protect model configuration store transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f92a10304d4ecd8cfef67885a48c6947b1fb5ac1
+- Base: main
+- Merged: false
+- Merge commit: dfbc6f26793be46cd0e375e36c3b84c7c0cf712c
+
+<!-- activity-event:pull_request:edited:5608925488:f92a10304d4ecd8cfef67885a48c6947b1fb5ac1 -->

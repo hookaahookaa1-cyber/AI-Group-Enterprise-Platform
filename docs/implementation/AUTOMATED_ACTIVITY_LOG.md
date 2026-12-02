@@ -13139,3 +13139,11 @@
 - Head: 9a19c8abfd704c55921220f897626d5977950365
 
 <!-- activity-event:push:9a19c8abfd704c55921220f897626d5977950365 -->
+
+## 2026-12-02T16:52:06.968Z — Push to refs/heads/tia/counterparty-versioned-schema-migration-2026-12-02-rebased: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `04aad8b8d2d8` test: cover counterparty schema migration compatibility
+
+<!-- activity-event:push:04aad8b8d2d8cf27064254628115755453ba9af2 -->

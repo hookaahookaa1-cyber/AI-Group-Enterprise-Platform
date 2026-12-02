@@ -120,6 +120,8 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_group_tool_broker",
     "tests.test_model_registry",
     "tests.test_authorized_model_configuration",
+    "tests.test_model_catalog",
+    "tests.test_authorized_model_catalog",
     "tests.test_platform_unit_of_work",
     "tests.test_platform_schema_migrations",
     "tests.test_platform_events",

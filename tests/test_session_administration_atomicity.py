@@ -13,9 +13,8 @@ from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedI
 class SessionAdministrationAtomicityTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        self.repository = SQLiteRegistryRepository(
-            Path(self.temp.name) / "session-administration.sqlite3"
-        )
+        self.db_path = Path(self.temp.name) / "session-administration.sqlite3"
+        self.repository = SQLiteRegistryRepository(self.db_path)
         self.repository.add_employee(Employee("EMP-OWNER", "Owner"))
         self.repository.add_identity(PrincipalIdentity(
             "OWNER", "EMP-OWNER", status=IdentityStatus.ACTIVE,
@@ -66,6 +65,56 @@ class SessionAdministrationAtomicityTests(unittest.TestCase):
     def tearDown(self):
         self.repository.close()
         self.temp.cleanup()
+
+    def test_session_inventory_audit_commits_before_return_and_survives_reopen(self):
+        self.owner_app.list_employee_sessions_as_owner(
+            self.owner_context, employee_id="EMP-1",
+        )
+
+        self.assertFalse(self.repository.connection.in_transaction)
+        self.assertTrue(any(
+            event.action == "identity_session.inventory"
+            and event.resource_id == "EMP-1"
+            for event in self.repository.list_audit_events(
+                resource_type="employee", resource_id="EMP-1",
+            )
+        ))
+
+        reopened = SQLiteRegistryRepository(self.db_path)
+        try:
+            self.assertTrue(any(
+                event.action == "identity_session.inventory"
+                and event.resource_id == "EMP-1"
+                for event in reopened.list_audit_events(
+                    resource_type="employee", resource_id="EMP-1",
+                )
+            ))
+        finally:
+            reopened.close()
+
+    def test_session_inventory_audit_failure_rolls_back_and_leaves_connection_idle(self):
+        append_audit = self.repository.append_audit
+
+        def fail_after_append(event):
+            if event.action == "identity_session.inventory":
+                append_audit(event)
+                raise RuntimeError("simulated inventory audit acknowledgement failure")
+            return append_audit(event)
+
+        with patch.object(self.repository, "append_audit", side_effect=fail_after_append):
+            with self.assertRaisesRegex(RuntimeError, "inventory audit acknowledgement failure"):
+                self.owner_app.list_employee_sessions_as_owner(
+                    self.owner_context, employee_id="EMP-1",
+                )
+
+        self.assertFalse(self.repository.connection.in_transaction)
+        self.assertFalse(any(
+            event.action == "identity_session.inventory"
+            and event.resource_id == "EMP-1"
+            for event in self.repository.list_audit_events(
+                resource_type="employee", resource_id="EMP-1",
+            )
+        ))
 
     def test_bulk_revoke_failure_rolls_back_all_sessions_and_audit(self):
         original_revoke = self.owner_app.sessions.revoke

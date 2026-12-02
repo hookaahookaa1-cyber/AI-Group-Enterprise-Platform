@@ -11060,3 +11060,14 @@
 - `6abdc3a46eb7` test: include platform incident registry in enterprise batch
 
 <!-- activity-event:push:6abdc3a46eb737f1b0bc9960cf4b0166e9e3a1d2 -->
+
+## 2026-12-02T12:44:20.297Z — PR #719 synchronize: fix: harden shared incident registry transactions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6abdc3a46eb737f1b0bc9960cf4b0166e9e3a1d2
+- Base: main
+- Merged: false
+- Merge commit: cfb1b287fe2f457e385a25128bade85b702ad83d
+
+<!-- activity-event:pull_request:synchronize:5606613327:6abdc3a46eb737f1b0bc9960cf4b0166e9e3a1d2 -->

@@ -8327,3 +8327,14 @@
 - `0f35c385bdcd` test(platform): prove inbox marker rolls back on commit failure
 
 <!-- activity-event:push:0f35c385bdcdcf43c657d5dd727bc35d89f5c1c7 -->
+
+## 2026-12-02T05:27:14.587Z — PR #685 opened: test(platform): prove inbox atomicity when commit fails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0f35c385bdcdcf43c657d5dd727bc35d89f5c1c7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5600460043:0f35c385bdcdcf43c657d5dd727bc35d89f5c1c7 -->

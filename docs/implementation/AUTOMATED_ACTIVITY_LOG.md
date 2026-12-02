@@ -13376,3 +13376,11 @@
 - `a8460dfb6f80` fix(mobile): guard Telegram inbox schema transaction ownership
 
 <!-- activity-event:push:a8460dfb6f80d305e98f67b378ddb9a84487419a -->
+
+## 2026-12-02T17:59:23.736Z — Push to refs/heads/w1/mobile-telegram-inbox-transaction-guard-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8453527a3232` test(mobile): preserve caller transaction on Telegram gateway construction
+
+<!-- activity-event:push:8453527a32321a5fa78c974ef78419798ac958a7 -->

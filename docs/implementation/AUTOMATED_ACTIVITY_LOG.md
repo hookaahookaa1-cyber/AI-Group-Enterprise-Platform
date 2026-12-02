@@ -11180,3 +11180,14 @@
 - `eb178506bf1a` test: assert per-service incident deduplication
 
 <!-- activity-event:push:eb178506bf1accc0306c66df8e87ce611f84bf47 -->
+
+## 2026-12-02T12:46:58.150Z — PR #719 synchronize: fix: harden shared incident registry transactions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eb178506bf1accc0306c66df8e87ce611f84bf47
+- Base: main
+- Merged: false
+- Merge commit: 70463544321c990e40e24a9964efe70f9f53951b
+
+<!-- activity-event:pull_request:synchronize:5606613327:eb178506bf1accc0306c66df8e87ce611f84bf47 -->

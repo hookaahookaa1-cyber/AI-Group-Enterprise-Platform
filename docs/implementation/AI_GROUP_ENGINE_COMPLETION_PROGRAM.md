@@ -5,6 +5,8 @@
 **Tracking issue:** #510  
 **Architecture boundary:** Preserve AD-001 through AD-073. The Enterprise Company Factory is implemented under AD-066; it is not a tenth department or additional central employee.
 
+> **Canonical execution reference:** [`docs/implementation/MASTER_EXECUTION_PLAN.md`](MASTER_EXECUTION_PLAN.md). This program defines the W0-W7 Group-engine gate; the Master Execution Plan reconciles it with the wider Blueprint, current repository evidence and TIA-after-Group sequence.
+
 ## 1. Objective
 
 Complete the AI Group as a functioning, governed, multi-company enterprise operating engine before completing TIA production operational acceptance. The target is not merely a collection of reference contracts or documents: required capabilities must be implemented, integrated, tested, operable and supported by acceptance evidence.

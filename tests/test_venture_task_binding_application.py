@@ -174,6 +174,31 @@ class VentureTaskBindingApplicationTests(unittest.TestCase):
     def tearDown(self):
         self.connection.close()
 
+    def test_constructor_rejects_caller_owned_transaction_without_committing_it(self):
+        self.connection.execute(
+            "CREATE TABLE constructor_guard_sentinel (value TEXT PRIMARY KEY)"
+        )
+        self.connection.commit()
+        self.connection.execute("BEGIN")
+        self.connection.execute(
+            "INSERT INTO constructor_guard_sentinel (value) VALUES (?)", ("preserve-me",)
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "idle connection"):
+            SQLiteVentureTaskPackageBindingRepository(self.connection)
+
+        self.assertTrue(self.connection.in_transaction)
+        self.assertEqual(
+            ("preserve-me",),
+            self.connection.execute(
+                "SELECT value FROM constructor_guard_sentinel"
+            ).fetchone(),
+        )
+        self.connection.rollback()
+        self.assertIsNone(self.connection.execute(
+            "SELECT value FROM constructor_guard_sentinel"
+        ).fetchone())
+
     def mapping_inputs(self, package_id):
         package = next(item for item in self.plan.work_packages if item.package_id == package_id)
         deliverables = tuple((item, self.task.output_contract_ref) for item in package.deliverable_contracts)

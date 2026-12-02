@@ -29,6 +29,34 @@ class PlatformRuntimeTests(unittest.TestCase):
         )
         self.now=datetime(2026,11,27,12,0,tzinfo=timezone.utc)
     def tearDown(self): self.db.close()
+    def test_runtime_rejects_caller_transaction_before_composing_stores(self):
+        self.db.execute(
+            "CREATE TABLE IF NOT EXISTS constructor_guard_sentinel (value TEXT PRIMARY KEY)"
+        )
+        self.db.commit()
+        self.db.execute("BEGIN")
+        self.db.execute(
+            "INSERT INTO constructor_guard_sentinel (value) VALUES (?)", ("preserve-me",)
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "idle connection"):
+            PlatformRuntime(
+                self.db, consumer_name="transaction-guard",
+                contracts=self.runtime.contracts, handlers={},
+            )
+
+        self.assertTrue(self.db.in_transaction)
+        self.assertEqual(
+            "preserve-me",
+            self.db.execute(
+                "SELECT value FROM constructor_guard_sentinel"
+            ).fetchone()[0],
+        )
+        self.db.rollback()
+        self.assertIsNone(self.db.execute(
+            "SELECT value FROM constructor_guard_sentinel"
+        ).fetchone())
+
     def test_runtime_wires_publish_worker_and_inbox_end_to_end(self):
         event=EventEnvelope("platform.task","TIA",{"task":"verify"},"corr-runtime")
         self.assertTrue(self.runtime.publish(event,idempotency_key="task-1",available_at=self.now))

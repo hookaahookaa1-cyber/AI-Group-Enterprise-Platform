@@ -91,6 +91,8 @@ def build_sla_scan_reference_runtime(
     """
     if not isinstance(connection, sqlite3.Connection):
         raise TypeError("a shared sqlite3.Connection is required")
+    if connection.in_transaction:
+        raise RuntimeError("SLA scan runtime initialization requires an idle connection")
     if not isinstance(scope, Scope) or not scope.business_id:
         raise ValueError("an exact Foundation Business scope is required")
     if not isinstance(consumer_name, str) or not consumer_name.strip():

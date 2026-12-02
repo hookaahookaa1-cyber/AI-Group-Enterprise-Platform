@@ -390,5 +390,50 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
                 reopened_foundation_db.close()
 
 
+    def test_ack_rejects_caller_transaction_without_rolling_it_back_or_losing_event(self):
+        self.reserve()
+        foundation = InMemoryRegistryRepository()
+        source_db = self.db
+
+        class BeginCallerTransactionAfterAppend:
+            def __init__(self, wrapped):
+                self.wrapped = wrapped
+                self.started = False
+
+            def append_audit(self, event):
+                self.wrapped.append_audit(event)
+                if not self.started:
+                    self.started = True
+                    source_db.execute("BEGIN IMMEDIATE")
+
+            def list_audit_events(self, **filters):
+                return self.wrapped.list_audit_events(**filters)
+
+        repository = BeginCallerTransactionAfterAppend(foundation)
+        relay = SQLiteModelUsageAuditOutboxRelay(
+            source_db, repository, ActorResolver(),
+        )
+        item = relay.pending()[0]
+
+        # The Foundation event is appended first. A caller-owned source
+        # transaction then appears before acknowledgement; the relay must
+        # reject its own BEGIN without rolling back that caller transaction.
+        with self.assertRaises(sqlite3.OperationalError):
+            relay.relay_one(item.outbox_id)
+
+        self.assertTrue(source_db.in_transaction)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(len(relay.pending()), 1)
+        source_db.rollback()
+        self.assertFalse(source_db.in_transaction)
+
+        # Retry confirms the exact immutable Foundation event and only then
+        # acknowledges the source outbox; it must not append a duplicate.
+        self.assertTrue(relay.relay_one(item.outbox_id))
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(relay.pending(), ())
+        self.assertFalse(source_db.in_transaction)
+
+
 if __name__ == "__main__":
     unittest.main()

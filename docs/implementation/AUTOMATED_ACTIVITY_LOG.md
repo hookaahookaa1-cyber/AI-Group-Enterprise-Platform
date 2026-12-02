@@ -4846,3 +4846,11 @@
 - Head: a43cbe931dfa5e86e0ba17aeb8c0f93ca8764587
 
 <!-- activity-event:push:a43cbe931dfa5e86e0ba17aeb8c0f93ca8764587 -->
+
+## 2026-12-02T02:31:05.925Z — Push to refs/heads/feat/foundation-provider-usage-overrun-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `491c308f9660` feat(foundation): add provider usage overrun migration
+
+<!-- activity-event:push:491c308f966010e4544514ff5b2f3c21910b0b83 -->

@@ -4886,3 +4886,11 @@
 - `e0f257da599a` ci(foundation): include provider usage overrun migration tests
 
 <!-- activity-event:push:e0f257da599a1bd907a118104371d7d19d5f6c2d -->
+
+## 2026-12-02T02:32:40.634Z — Push to refs/heads/feat/foundation-provider-usage-overrun-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `932c01fcef40` test(foundation): exercise valid but noncanonical provider payload
+
+<!-- activity-event:push:932c01fcef4025ec901acaf1b3a71d0ad5d341cf -->

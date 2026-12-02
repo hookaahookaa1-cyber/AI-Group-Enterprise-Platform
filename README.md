@@ -429,3 +429,6 @@ The second-pass review found four TIA/Group Tool store constructors that commit 
 ## Cross-store persistence register
 
 The canonical [Foundation and TIA Cross-Store Persistence Register](docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md) now distinguishes Foundation's 24-table schema inventory from workload replay, Group Tool audit/witness, provider/model usage, invocation/task, reconciliation and evidence content stores. It records their separate commit and recovery boundaries. A dedicated workload replay expiry-cleanup regression is included in the TIA Agent Runtime workflow. The separate six-store initializer transaction guard remains pending explicit Owner approval; no transaction behavior changed.
+
+
+Cross-store register [PR #659](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/659) merged at `114c64186f99f24f5a43659fd0ad2dcaa3aee6f0`. TIA Agent Runtime passed **169 tests** and Final Enterprise Batch passed **927 tests** with zero failures/errors/skips on exact reviewed head `f5d594df99a62f461e17b3fa51b8e956d5c93ab0`. The six-store initializer active-transaction guard remains a proposal requiring explicit Owner approval; no behavior changed.

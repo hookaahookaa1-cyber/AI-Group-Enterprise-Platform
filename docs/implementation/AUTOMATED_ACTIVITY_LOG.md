@@ -8195,3 +8195,11 @@
 - Head: 53ce4dcde74b4c7a456c1e9cda746358784cfef9
 
 <!-- activity-event:push:53ce4dcde74b4c7a456c1e9cda746358784cfef9 -->
+
+## 2026-12-02T05:24:13.299Z — Push to refs/heads/test/w1-uow-commit-failure-rollback: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e5fe6dc3a94d` test(platform): cover rollback when unit-of-work commit fails
+
+<!-- activity-event:push:e5fe6dc3a94d59d4bc4289b28e6d08ad961bb0aa -->

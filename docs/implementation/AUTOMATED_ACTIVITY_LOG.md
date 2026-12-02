@@ -12758,3 +12758,11 @@
 - `0931a4680ff8` docs(platform): record research source registry closeout
 
 <!-- activity-event:push:0931a4680ff86f02e23489f6e46dbf4277cc7656 -->
+
+## 2026-12-02T15:42:40.508Z — Push to refs/heads/fix/w1-sla-review-case-store-transaction-guard-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e994583841e9` docs(platform): reconcile SLA review store transaction ownership
+
+<!-- activity-event:push:e994583841e987269839f562281f7046a224a188 -->

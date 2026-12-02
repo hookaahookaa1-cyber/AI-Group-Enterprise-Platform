@@ -4721,3 +4721,14 @@
 - `0f244a6a6a4a` test(foundation): escape legacy newline evidence reference
 
 <!-- activity-event:push:0f244a6a6a4ae821556b5cf3078705cdaa2b7a46 -->
+
+## 2026-12-02T02:27:47.129Z — PR #650 synchronize: feat(foundation): migrate approval workflow record persistence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0f244a6a6a4ae821556b5cf3078705cdaa2b7a46
+- Base: main
+- Merged: false
+- Merge commit: ae80e3d7874314b0af54f160298a82bff43e90c0
+
+<!-- activity-event:pull_request:synchronize:5598588989:0f244a6a6a4ae821556b5cf3078705cdaa2b7a46 -->

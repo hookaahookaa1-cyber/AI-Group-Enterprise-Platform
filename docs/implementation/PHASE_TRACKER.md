@@ -2948,3 +2948,11 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - `create_open` and coordinated settle/release now roll back an active SQLite transaction on cancellation-like `BaseException` and propagate the cancellation. Regression coverage proves case, invocation, usage reservation and outbox remain consistent.
 - Exact-head TIA Reconciliation 46828623567, TIA Agent Runtime 46828623588, Enterprise Batch 46828623577 and Activity Ledger 46828623697 succeeded.
 - This is reference adapter hardening only; no production readiness is inferred.
+
+
+## W1 TIA usage-overrun cancellation boundary — PR #709 (2026-12-02)
+
+- PR [#709](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/709) merged as `5e54a5dc2617bfb40acd92b610c9fc1c5e6a93be`; final exact tested head `f2de23f2f2938c230bba5a875b470be4e6b7d043`.
+- `create_open` and Owner-approved `settle_overrun` now roll back an active SQLite transaction on cancellation-like `BaseException` and propagate the cancellation. Regression coverage proves usage reservation, invocation, overrun case and audit outbox remain consistent.
+- Exact-head TIA Reconciliation 46829307903, TIA Agent Runtime 46829307902, Enterprise Batch 46829307921 and Activity Ledger 46829307982 succeeded.
+- This is reference adapter hardening only; no production readiness is inferred.

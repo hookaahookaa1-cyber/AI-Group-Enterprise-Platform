@@ -1293,3 +1293,19 @@ The proposed early `connection.in_transaction` fail-closed guard is **not approv
 Counterexamples remain deliberately outside the guard: `SQLiteTIAToolInvocationLedger` and `SQLiteProviderUsageGuard` use individual DDL statements without constructor commit; `SQLiteWorkloadCredentialReplayStore` joins caller transaction for schema setup and commits only its idle-connection consume operation. Wider platform outbox/inbox/schedule/incident/model stores are a separate review scope.
 
 No code or transaction behavior changed in this review.
+
+
+## Six-store initializer transaction gate detail — PR #660 merged (2026-12-02)
+
+- PR [#660](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/660) merged at `12c2c7f4113b25c9030e77985587617e6c028c76`.
+- Cross-store register now covers `SQLiteTIAReconciliationStore` and `SQLiteTIAUsageOverrunStore`, shared `tia_reconciliation_audit_outbox`, `executescript` implicit-commit risk, exact shared connection identity and operation-level atomic settlement.
+- Six transaction-risk constructors are enumerated: Group Tool Audit Sink, TIA Agent Task Store, Model Invocation Ledger, Model Usage Guard, TIA Reconciliation Store and TIA Usage Overrun Store.
+- Counterexamples remain excluded: `SQLiteTIAToolInvocationLedger`, `SQLiteProviderUsageGuard`, `SQLiteWorkloadCredentialReplayStore`; wider platform outbox/inbox/schedule/incident/model stores are separate scope.
+- The early active-transaction guard remains **proposed, not implemented**. Explicit Owner approval is required. If approved, each constructor needs a caller-transaction sentinel test proving fail-before-schema-mutation, transaction preservation and rollback.
+- No code/schema/transaction behavior changed. Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.
+
+### Next execution step
+
+Do not implement the six-store guard until explicit Owner approval is given. Meanwhile, review runtime composition and tests for all six constructors to establish whether every real callsite initializes while idle. Any discovered callsite that intentionally constructs inside a transaction must be resolved as an architecture decision before a guard is considered.
+
+Last updated: 2026-12-02 after PR #660 merge.

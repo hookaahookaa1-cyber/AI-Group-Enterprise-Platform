@@ -5128,3 +5128,11 @@
 - First line: ## Decision and policy persistence — second-pass inventory and candidate v1 design (2026-12-02)
 
 <!-- activity-event:comment:7333087445 -->
+
+## 2026-12-02T02:41:12.511Z — Git ref create: branch feat/foundation-governance-records-migration
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/foundation-governance-records-migration:ffe7042b2339ac805c7cc282f930a34147e09157 -->

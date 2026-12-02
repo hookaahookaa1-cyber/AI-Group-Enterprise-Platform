@@ -653,13 +653,22 @@ class SQLiteProviderUsageGuard:
         self, event_id: str, *, delivered_at: datetime | None = None,
     ) -> None:
         instant = _aware(delivered_at or datetime.now(timezone.utc), "delivered_at")
-        cursor = self._connection.execute(
-            """UPDATE provider_usage_audit_outbox SET delivered_at=?
-               WHERE event_id=? AND delivered_at IS NULL""",
-            (instant.isoformat(), event_id),
-        )
-        if cursor.rowcount not in (0, 1):
-            raise UsageControlError("provider usage audit outbox acknowledgement was not unique")
+        if self._connection.in_transaction:
+            raise RuntimeError("provider usage audit outbox acknowledgement cannot run inside an active transaction")
+        self._connection.execute("BEGIN IMMEDIATE")
+        try:
+            cursor = self._connection.execute(
+                """UPDATE provider_usage_audit_outbox SET delivered_at=?
+                   WHERE event_id=? AND delivered_at IS NULL""",
+                (instant.isoformat(), event_id),
+            )
+            if cursor.rowcount not in (0, 1):
+                raise UsageControlError("provider usage audit outbox acknowledgement was not unique")
+            self._connection.commit()
+        except BaseException:
+            if self._connection.in_transaction:
+                self._connection.rollback()
+            raise
 
     def snapshot(self, policy_id: str, *, business_id: str) -> UsageSnapshot:
         policy = self.get_policy(policy_id, business_id=business_id)

@@ -224,5 +224,70 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
             await self.store.get("CASE-1", scope=Scope("GROUP-1", "COMPANY-OTHER", "BUSINESS-TIA"))
 
 
+    async def test_audit_outbox_acknowledgement_owns_and_commits_transaction(self):
+        self.connection.execute(
+            """INSERT INTO tia_reconciliation_audit_outbox
+               (event_id,case_id,group_id,company_id,business_id,actor_role_id,
+                action,outcome,evidence_digest,created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?)""",
+            ("ack-case-1","CASE-ACK","GROUP-1","COMPANY-1",SCOPE.business_id,
+             "tia.agent.reviewer","SETTLE_CONFIRMED_RESULT","RESOLVED_SETTLED",
+             "a"*64,datetime.now(timezone.utc).isoformat()),
+        )
+        self.connection.commit()
+        self.store.acknowledge_audit_outbox("ack-case-1")
+        self.assertFalse(self.connection.in_transaction)
+        self.assertEqual(self.store.pending_audit_outbox(), ())
+        delivered = self.connection.execute(
+            "SELECT delivered_at FROM tia_reconciliation_audit_outbox WHERE event_id=?",
+            ("ack-case-1",),
+        ).fetchone()["delivered_at"]
+        self.assertIsNotNone(delivered)
+
+    async def test_audit_outbox_acknowledgement_rejects_caller_transaction(self):
+        self.connection.execute(
+            """INSERT INTO tia_reconciliation_audit_outbox
+               (event_id,case_id,group_id,company_id,business_id,actor_role_id,
+                action,outcome,evidence_digest,created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?)""",
+            ("ack-case-2","CASE-ACK","GROUP-1","COMPANY-1",SCOPE.business_id,
+             "tia.agent.reviewer","SETTLE_CONFIRMED_RESULT","RESOLVED_SETTLED",
+             "b"*64,datetime.now(timezone.utc).isoformat()),
+        )
+        self.connection.commit()
+        self.connection.execute("BEGIN")
+        with self.assertRaisesRegex(RuntimeError, "active transaction"):
+            self.store.acknowledge_audit_outbox("ack-case-2")
+        self.assertTrue(self.connection.in_transaction)
+        self.connection.rollback()
+        self.assertIsNone(self.connection.execute(
+            "SELECT delivered_at FROM tia_reconciliation_audit_outbox WHERE event_id=?",
+            ("ack-case-2",),
+        ).fetchone()["delivered_at"])
+
+    async def test_audit_outbox_acknowledgement_rolls_back_on_update_failure(self):
+        self.connection.execute(
+            """INSERT INTO tia_reconciliation_audit_outbox
+               (event_id,case_id,group_id,company_id,business_id,actor_role_id,
+                action,outcome,evidence_digest,created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?)""",
+            ("ack-case-3","CASE-ACK","GROUP-1","COMPANY-1",SCOPE.business_id,
+             "tia.agent.reviewer","SETTLE_CONFIRMED_RESULT","RESOLVED_SETTLED",
+             "c"*64,datetime.now(timezone.utc).isoformat()),
+        )
+        self.connection.execute(
+            """CREATE TRIGGER reject_reconciliation_ack BEFORE UPDATE OF delivered_at
+               ON tia_reconciliation_audit_outbox
+               BEGIN SELECT RAISE(ABORT, 'simulated acknowledgement failure'); END"""
+        )
+        self.connection.commit()
+        with self.assertRaisesRegex(sqlite3.IntegrityError, "simulated acknowledgement failure"):
+            self.store.acknowledge_audit_outbox("ack-case-3")
+        self.assertFalse(self.connection.in_transaction)
+        self.assertIsNone(self.connection.execute(
+            "SELECT delivered_at FROM tia_reconciliation_audit_outbox WHERE event_id=?",
+            ("ack-case-3",),
+        ).fetchone()["delivered_at"])
+
 if __name__ == "__main__":
     unittest.main()

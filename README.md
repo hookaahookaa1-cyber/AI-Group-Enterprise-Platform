@@ -445,3 +445,8 @@ Six-store initializer transaction gate detail [PR #660](https://github.com/hooka
 ### Six-store SQLite initializer transaction guard — PR #661 merged
 
 PR [#661](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/661) merged to main at `461c140dfcdab13dff118b987ec5d8c2418fe99d`. The six approved Group Tool/TIA SQLite schema constructors now reject already-active caller transactions before schema mutation. Six sentinel-row regressions verify transaction preservation and rollbackability. Exact PR-head CI: TIA Reconciliation 58 passed, TIA Agent Runtime 169 passed, Final Enterprise Batch 927 passed (zero failures/errors/skips); Audit Append Witness Protocol, Prepared Audit Envelope and Project Activity Ledger passed. This does not close Issue #521 or Phase 6, expand guard scope to other stores, or authorize production activation. Continue from [the canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+
+### Wider platform SQLite initializer review — first pass
+
+The post-PR #661 review has started a separate inventory of platform-owned SQLite stores. It identified constructor commits in the event outbox, consumer inbox, recurring schedule, worker heartbeat, incident registry, model configuration/catalog/evaluation/research stores and SLA review case repository, plus two Group Operating System repositories using executescript. The SLA review repository's constructor commit conflicts with its caller-owned UoW docstring and requires a focused ownership review. This is inventory only: no broader guard is approved or implemented. See the cross-store persistence register and canonical TIA resume state.

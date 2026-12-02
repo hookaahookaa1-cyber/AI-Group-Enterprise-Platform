@@ -92,9 +92,17 @@ def _discovery_migrations() -> tuple[SchemaMigration, ...]:
                 """,
                 """
                 SELECT COUNT(*) = 1
-                  FROM sqlite_master
-                 WHERE type = 'index'
-                   AND name = 'ux_tia_discovery_candidate_identity'
+                  FROM pragma_index_list('tia_discovery_candidates')
+                 WHERE name = 'ux_tia_discovery_candidate_identity'
+                   AND "unique" = 1
+                """,
+                """
+                SELECT COUNT(*) = 4
+                   AND SUM(CASE WHEN seqno = 0 AND name = 'business_id' THEN 1 ELSE 0 END) = 1
+                   AND SUM(CASE WHEN seqno = 1 AND name = 'request_id' THEN 1 ELSE 0 END) = 1
+                   AND SUM(CASE WHEN seqno = 2 AND name = 'normalized_name' THEN 1 ELSE 0 END) = 1
+                   AND SUM(CASE WHEN seqno = 3 AND name = 'normalized_country' THEN 1 ELSE 0 END) = 1
+                  FROM pragma_index_info('ux_tia_discovery_candidate_identity')
                 """,
                 f"""
                 SELECT COUNT(*) = 0

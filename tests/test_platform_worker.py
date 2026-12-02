@@ -68,6 +68,65 @@ class EventWorkerTests(unittest.TestCase):
         self.assertEqual(stale.snapshot.state, HealthState.UNHEALTHY)
         self.assertEqual(stale.snapshot.checks[0].reason_code, "WORKER_HEARTBEAT_STALE")
 
+    def test_heartbeat_constructor_rejects_caller_owned_transaction_before_schema_mutation(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            connection.execute("CREATE TABLE sentinel(value TEXT)")
+            connection.execute("INSERT INTO sentinel(value) VALUES('preserve')")
+            self.assertTrue(connection.in_transaction)
+            original_row_factory = connection.row_factory
+
+            with self.assertRaisesRegex(RuntimeError, "active transaction"):
+                SQLiteWorkerHeartbeatStore(connection, "worker-a")
+
+            self.assertTrue(connection.in_transaction)
+            self.assertIs(connection.row_factory, original_row_factory)
+            self.assertIsNone(connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' "
+                "AND name='platform_worker_heartbeats'"
+            ).fetchone())
+            self.assertEqual(
+                connection.execute("SELECT value FROM sentinel").fetchone()[0],
+                "preserve",
+            )
+            connection.rollback()
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM sentinel").fetchone()[0],
+                0,
+            )
+        finally:
+            connection.close()
+
+    def test_heartbeat_record_rolls_back_on_base_exception_during_commit(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        class InterruptibleConnection(sqlite3.Connection):
+            cancel_next_commit = False
+
+            def commit(self):
+                if self.cancel_next_commit:
+                    self.cancel_next_commit = False
+                    raise SimulatedCancellation("cancel worker heartbeat commit")
+                return super().commit()
+
+        connection = sqlite3.connect(":memory:", factory=InterruptibleConnection)
+        try:
+            store = SQLiteWorkerHeartbeatStore(connection, "worker-a")
+            connection.cancel_next_commit = True
+
+            with self.assertRaisesRegex(SimulatedCancellation, "worker heartbeat commit"):
+                store.record(self.now, WorkerRun(1, 1, 0, 0, 0, 0))
+
+            self.assertFalse(connection.in_transaction)
+            self.assertEqual(store.snapshot().completed_runs, 0)
+
+            store.record(self.now, WorkerRun(1, 1, 0, 0, 0, 0))
+            self.assertFalse(connection.in_transaction)
+            self.assertEqual(store.snapshot().completed_runs, 1)
+        finally:
+            connection.close()
+
     def test_sqlite_heartbeat_survives_connection_reopen(self):
         with tempfile.TemporaryDirectory() as directory:
             path = os.path.join(directory, "heartbeat.sqlite")

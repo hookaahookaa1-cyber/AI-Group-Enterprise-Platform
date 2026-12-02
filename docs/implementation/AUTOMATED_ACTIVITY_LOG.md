@@ -5798,3 +5798,11 @@
 - `a3cacd53f6ce` docs(implementation): add cross-store persistence register
 
 <!-- activity-event:push:a3cacd53f6cedd9751b5ab1ca08d9c4f6ee7052e -->
+
+## 2026-12-02T03:01:25.220Z — Push to refs/heads/docs/foundation-cross-store-persistence-register: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6654f1f056f2` test(tia): cover workload credential replay expiry cleanup
+
+<!-- activity-event:push:6654f1f056f22d6a4188df8cf29cce002bf6cba9 -->

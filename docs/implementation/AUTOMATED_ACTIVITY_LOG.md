@@ -11735,3 +11735,14 @@
 - `11c6cacb2e6d` fix: rollback SLA incident and dead-letter transactions on cancellation
 
 <!-- activity-event:push:11c6cacb2e6de5d05b876d4f3f372e8728c95f33 -->
+
+## 2026-12-02T13:05:27.215Z — PR #724 closed: fix: rollback SLA incident and dead-letter transactions on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9f6fee0568a56690d20ee28b586e2277a01385f7
+- Base: main
+- Merged: true
+- Merge commit: 11c6cacb2e6de5d05b876d4f3f372e8728c95f33
+
+<!-- activity-event:pull_request:closed:5606972029:9f6fee0568a56690d20ee28b586e2277a01385f7 -->

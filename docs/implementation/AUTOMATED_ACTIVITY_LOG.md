@@ -6191,3 +6191,14 @@
 - Merge commit: 614a2da893f99fd685ad474cd83262c806e89ae2
 
 <!-- activity-event:pull_request:synchronize:5599058589:b4078b86d687097b58520264395ddb9e747c9f80 -->
+
+## 2026-12-02T03:13:11.077Z — PR #661 edited: fix(sqlite): reject active transactions in six schema initializers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b4078b86d687097b58520264395ddb9e747c9f80
+- Base: main
+- Merged: false
+- Merge commit: d66d0a5bf89540ae93839001b4e2cc762fdf734a
+
+<!-- activity-event:pull_request:edited:5599058589:b4078b86d687097b58520264395ddb9e747c9f80 -->

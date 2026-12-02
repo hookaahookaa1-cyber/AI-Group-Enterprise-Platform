@@ -3001,3 +3001,31 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Added regression coverage for permission enforcement, Business isolation, ordering and invalid limits.
 - Exact-head Final Enterprise Batch Acceptance [46885847923](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46885847923): **940 passed, 0 failures, 0 errors, 0 skipped**. Project Activity Ledger [46885766223](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46885766223) succeeded.
 - Classification: bounded shared Platform reference read facade only. No new queue, schema, permission, notification provider, scheduler, production database or deployment. Issue #521 and #455 remain open; Phase 6 remains In Progress; W1 is not accepted.
+
+
+## W1 1D D01 SLA incident and dead-letter cancellation rollback — PR #724 (2026-12-02)
+
+- PR [#724](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/724) merged to main as `11c6cacb2e6de5d05b876d4f3f372e8728c95f33`; exact tested head `9f6fee0568a56690d20ee28b586e2277a01385f7`.
+- `SLABreachIncidentEventHandler.handle` and `SLAIncidentDeadLetterGovernanceService.replay` now roll back and re-raise cancellation-like `BaseException` across their existing adapter-owned transactions.
+- Failure-injection tests prove atomic incident/inbox/notification writes and atomic outbox/replay-action writes, idle connections and successful retry.
+- Exact-head Final Enterprise Batch [46887540664](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46887540664): **942 passed, 0 failures, 0 errors, 0 skipped**. Group Operating Systems Reference Persistence [46887540586](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46887540586) and Activity Ledger [46887465297](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46887465297) succeeded.
+- No schema, permission, event contract, queue, provider, scheduler, production database or deployment changed. SQLite remains reference/development/test-only; #521 and W1 remain open.
+
+
+## W1 1A shared Platform Event Outbox transaction ownership — PR #725 (2026-12-02)
+
+- PR [#725](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/725) merged to main as `36b664b27728a8590a2dd6f0fa72280e048473e4`; exact tested head `fc32421bf8f2dad97941d32b7260b01d54e74787`.
+- The existing `SQLiteEventOutbox` now guards schema initialization against caller-owned transactions and rolls back cancellation-like failures in its owned transaction context, publish, claim, cancel, acknowledge and retry paths.
+- Explicit caller-owned `commit=False` behavior remains caller-owned; state methods do not commit transactions opened by another caller.
+- Exact-head Platform Outbox Crash Recovery [46888415451](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46888415451), Final Enterprise Batch [46888415472](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46888415472) and Activity Ledger [46888415455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46888415455) succeeded.
+- No new table, schema version, broker, scheduler, provider, production persistence or deployment. SQLite remains reference/development/test-only; #521 and W1 remain open.
+
+
+## W1 1D shared worker heartbeat transaction ownership — PR #726 (2026-12-02)
+
+- PR [#726](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/726) merged to main as `2ddf16068fae9313af55b6cf35c632fd789bbad0`; exact tested head `90c9bd04ae70ec5d4e6e7c10e927b25ee5886d13`.
+- `SQLiteWorkerHeartbeatStore` now rejects schema initialization inside a caller-owned transaction before changing connection row factory or creating schema.
+- Its adapter-owned `record()` transaction rolls back on cancellation-like `BaseException` only while the transaction remains active, preserving the original exception if commit has already completed.
+- Added sentinel-row constructor preservation and commit-interruption/retry tests. `tests.test_platform_worker` is now explicitly included in the Final Enterprise Batch.
+- Exact-head Final Enterprise Batch [46902739793](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46902739793) and Activity Ledger [46902739777](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46902739777) succeeded.
+- No new schema, heartbeat contract, scheduler, incident queue, monitoring vendor, production database or deployment. SQLite remains reference/development/test-only; #521, Phase 6 and W1 remain open.

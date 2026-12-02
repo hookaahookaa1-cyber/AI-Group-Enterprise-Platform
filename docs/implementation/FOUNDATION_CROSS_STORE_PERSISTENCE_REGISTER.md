@@ -93,9 +93,9 @@ The original six-store initializer hazard and the subsequently identified wider 
 
 These changes close those specific initializer hazards; they do **not** close the broader W1 persistence, audit, identity or operational acceptance gates.
 
-### Next review priorities — reconciled through PR #715 and current-main source inspection
+### Next review priorities — reconciled through PR #726 and current-main source inspection
 
-The following bounded reference-path gaps have already received focused follow-up evidence in PRs #681, #683, #685, #687, #688, #689, #690, #692, #694, #696, #698, #701, #703, #705, #707, #709, #711, #713 and #715. Do not reopen the same failure window without new evidence:
+The following bounded reference-path gaps have already received focused follow-up evidence in PRs #681, #683, #685, #687, #688, #689, #690, #692, #694, #696, #698, #701, #703, #705, #707, #709, #711, #713, #715, #719, #721, #724, #725 and #726. Do not reopen the same failure window without new evidence:
 
 - Foundation Unit-of-Work, inbox and repository commit-failure/cancellation rollback: #681, #683, #685, #694.
 - Workload replay commit/cleanup failure recovery: #687, #692.
@@ -103,10 +103,14 @@ The following bounded reference-path gaps have already received focused follow-u
 - Owner session inventory/authentication/audit-history transaction evidence: #696, #698.
 - Evidence content compensation and read-only orphan discovery: #701, #713.
 - Group Tool audit append rollback: #703.
+- Shared Platform Incident Registry transaction ownership and trusted active-list read: #719, #721.
+- D01 SLA incident/dead-letter cancellation rollback: #724.
+- Shared Platform Event Outbox transaction ownership and crash recovery: #725.
+- Shared worker-heartbeat constructor and record transaction recovery: #726.
 
 These PRs prove only their named SQLite/reference failure windows. They do not establish production durability, distributed atomicity, an independent audit witness, production identity/key custody or operational acceptance.
 
-1. **Next bounded W1 consumer slice — D01 SLA transaction cancellation rollback:** harden the existing `SLABreachIncidentEventHandler.handle` and `SLAIncidentDeadLetterGovernanceService.replay` adapter-owned transactions to roll back on cancellation-like `BaseException`, preserving the incident/inbox/notification atomic write and the outbox/dead-letter operator-action atomic write. Add failure-injection tests for both boundaries and prove the connection is idle before retry. Keep the existing SLA event contract and domain-specific scope; do not create a generic dead-letter queue.
+1. **Next bounded W1 store review — Platform Consumer Inbox constructor ownership:** inspect `SQLiteConsumerInbox.__init__` and all direct constructor callsites. Its DDL/index initialization currently commits the supplied connection, while the Unit-of-Work factory checks transaction ownership only when a transaction is entered. If direct construction remains exposed, add a fail-fast active-transaction guard before row-factory/schema mutation and a sentinel-row preservation regression. Keep the existing inbox/UoW and delivery semantics; do not create another inbox.
 2. Continue repository-by-repository migration and conformance review only for stores/callsites not covered by the merged evidence. Record schema owner, transaction owner, migration contract, retry/unknown-outcome behavior and exact tests before selecting the next increment.
 3. Preserve the workload-credential replay store's intentionally separate inline schema initialization and independent consume transaction. Do not force it into the Foundation migration runner or a universal Unit-of-Work.
 4. Keep witness and recovery-source obligations distinct: authenticated committed-history completeness, cryptographic receipt verification, independent durability/retention, anti-rollback and restore remain open under #521.
@@ -377,13 +381,44 @@ This section records the storage and transaction boundaries behind Dependency Ma
 |---|---|---|---|
 | Incident state | Platform Runtime `platform_incidents` and `platform_incident_events`; `SQLiteIncidentRegistry` | PR #719 protects constructor and adapter-owned transaction rollback. PR #721 exposes a 1–100 Business-scoped active list through `IncidentApplicationService` and existing `operations.incident.read`. | This is the incident lifecycle record. Do not copy incident state into D01 notifications or dead-letter actions. |
 | Health-to-incident projection | `HealthIncidentBridge` over the shared `HealthRegistry` snapshot | Opens/deduplicates non-healthy checks by Business/service/reason; it does not auto-close incidents on a healthy snapshot. | Reuse the incident registry for state; manual close/resolve remains an authorized transition. |
-| Event delivery state | Platform `platform_event_outbox`; `SQLiteEventOutbox` | Owns pending/in-flight/acknowledged/dead-letter state, attempts and leases. The D01 worker claims and acknowledges through this outbox. | The outbox remains the source of truth for event delivery, separate from incident lifecycle. |
-| SLA incident inbox | D01 `operations_sla_incident_inbox`; `SQLiteSLABreachIncidentInbox` | `SLABreachIncidentEventHandler.handle` owns one `BEGIN IMMEDIATE` spanning incident creation, inbox marker and optional notification. It currently catches `Exception` only. | Preserve the event ID and atomic idempotent linkage; next slice adds cancellation rollback. |
-| SLA dead-letter operator actions | D01 `platform_dead_letter_operator_actions`; `SQLiteDeadLetterGovernanceRepository` | `SLAIncidentDeadLetterGovernanceService.replay` owns a transaction spanning the event-outbox status reset and replay-action insert; it currently catches `Exception` only. | Keep this ledger as the audit trail for SLA-specific replay; do not replace it with a generic queue. |
+| Event delivery state | Platform `platform_event_outbox`; `SQLiteEventOutbox` | PR #725 hardens schema initialization, owned transaction boundaries, publish/claim/cancel/acknowledge/retry rollback and caller-owned `commit=False` behavior. Owns pending/in-flight/acknowledged/dead-letter state, attempts and leases. | The outbox remains the source of truth for event delivery, separate from incident lifecycle. |
+| Worker heartbeat | Platform Runtime `platform_worker_heartbeats`; `SQLiteWorkerHeartbeatStore` | PR #726 rejects schema initialization inside a caller-owned transaction and rolls back its owned `record()` transaction on cancellation-like `BaseException`. Stores bounded worker completion counters/timestamp only. | Health probes may consume the heartbeat; it is not an incident queue, process supervisor, delivery record or production monitoring service. |
+| SLA incident inbox | D01 `operations_sla_incident_inbox`; `SQLiteSLABreachIncidentInbox` | PR #724 hardens `SLABreachIncidentEventHandler.handle` to roll back and re-raise cancellation-like `BaseException` across incident creation, inbox marker and optional notification. | Preserve the event ID and atomic idempotent linkage; do not duplicate the shared incident registry or notification inbox. |
+| SLA dead-letter operator actions | D01 `platform_dead_letter_operator_actions`; `SQLiteDeadLetterGovernanceRepository` | PR #724 hardens `SLAIncidentDeadLetterGovernanceService.replay` to roll back and re-raise cancellation-like `BaseException` across the outbox status reset and replay-action insert. | Keep this ledger as the audit trail for SLA-specific replay; do not replace it with a generic queue. |
 | Internal notifications | D01 `platform_internal_notifications` and `platform_internal_notification_actions` | `InternalNotificationService` requires exact Business scope, read/ack/resolve permissions and Foundation active-role membership for role queues. | This is work assignment/notification state, not incident state or delivery state. |
 | Group Tool audit chain / anchor | D02 Group Tool audit chain plus provider-neutral `AuditAnchorStore` port | `AuditChainAnchorCoordinator` verifies and anchors the chain; `AuditAnchorHealthProbe` writes bounded health to a supplied `HealthRegistry`. Production independent store/trust material remains under #455. | Keep audit integrity history and anchor receipts separate from incident and event-outbox records. |
 | TIA audit outboxes | TIA reconciliation/model-usage source outboxes; Foundation audit events are the append-only destination | PR #715 provides caller-operated batch relay and payload-free pending/delivered/oldest-pending snapshots. | Source outboxes own delivery/ack state. No automatic shared HealthRegistry/incident wiring or production scheduler is established. |
 
-**Confirmed next transaction gaps:** `SLABreachIncidentEventHandler.handle` and `SLAIncidentDeadLetterGovernanceService.replay` both start an adapter-owned transaction but catch ordinary `Exception` only. Cancellation-like `BaseException` can therefore leave a connection transaction open. The bounded fix should preserve their existing schema and business rules, roll back only their owned transaction, re-raise the original cancellation, and prove that the same event can be retried once after cleanup.
+**Next bounded transaction review:** `SQLiteConsumerInbox.__init__` creates the inbox schema/indexes and commits on the supplied connection without first rejecting an active caller-owned transaction. The default `SQLiteRepositoryUnitOfWorkFactory` checks ownership when `transaction()` is entered, not when the factory is constructed, so it does not protect this constructor path. Inspect all constructor callsites and add an early guard plus sentinel-row/row-factory preservation regression if the path remains unprotected. Preserve the existing inbox table and UoW; do not create another delivery/inbox store.
+
+**Non-goals:** no new generic incident/dead-letter/notification table; no new permission; no external alert provider, scheduler, production database, KMS/HSM, anchor provider or production activation. SQLite remains reference/development/test-only.
+
+
+## 24. D01 SLA incident and dead-letter cancellation rollback — PR #724 (2026-12-02)
+
+- PR #724 merged to main as `11c6cacb2e6de5d05b876d4f3f372e8728c95f33`; exact tested head `9f6fee0568a56690d20ee28b586e2277a01385f7`.
+- `SLABreachIncidentEventHandler.handle` now rolls back and re-raises cancellation-like `BaseException` across its existing transaction containing incident state, SLA inbox marker and optional internal notification.
+- `SLAIncidentDeadLetterGovernanceService.replay` now rolls back and re-raises cancellation-like `BaseException` across its existing transaction containing the source outbox status reset and operator replay-action record.
+- Failure-injection tests prove no partial incident/inbox/notification writes, no partial outbox/replay-action update, idle connections and successful retry.
+- Final Enterprise Batch [46887540664](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46887540664): **942 passed, 0 failures, 0 errors, 0 skipped**. Group Operating Systems Reference Persistence [46887540586](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46887540586) and Activity Ledger [46887465297](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46887465297) succeeded.
+- No schema, permission, event contract, queue, provider, scheduler, production database or deployment changed. SQLite remains reference/development/test-only.
+
+## 25. Shared Platform Event Outbox transaction ownership — PR #725 (2026-12-02)
+
+- PR #725 merged to main as `36b664b27728a8590a2dd6f0fa72280e048473e4`; exact tested head `fc32421bf8f2dad97941d32b7260b01d54e74787`.
+- `SQLiteEventOutbox` rejects schema initialization inside a caller-owned transaction before changing connection row factory/schema; schema initialization uses an owned transaction and rolls back on cancellation.
+- Owned transaction context, `publish(commit=True)`, `claim`, `cancel(commit=True)`, `acknowledge` and `retry` roll back and re-raise cancellation-like `BaseException`.
+- Explicit caller-owned `publish(commit=False)` and `cancel(commit=False)` remain caller-owned; state methods do not commit transactions opened by another caller.
+- Platform Outbox Crash Recovery [46888415451](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46888415451), Final Enterprise Batch [46888415472](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46888415472) and Activity Ledger [46888415455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46888415455) all succeeded.
+- No new table, schema version, broker, scheduler, provider, production persistence or deployment. Existing outbox remains the source of truth for delivery state.
+
+## 26. Shared worker heartbeat transaction ownership — PR #726 (2026-12-02)
+
+- PR #726 merged to main as `2ddf16068fae9313af55b6cf35c632fd789bbad0`; exact tested head `90c9bd04ae70ec5d4e6e7c10e927b25ee5886d13`.
+- `SQLiteWorkerHeartbeatStore` rejects constructor schema initialization inside an active caller-owned transaction before changing `row_factory` or creating schema.
+- Its adapter-owned `record()` transaction now rolls back only while a transaction remains active and re-raises cancellation-like `BaseException`, preserving the original failure if commit has already completed.
+- Added sentinel-row constructor preservation and commit-interruption/retry tests. The Final Enterprise Batch now explicitly includes `tests.test_platform_worker`.
+- Exact-head Final Enterprise Batch [46902739793](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46902739793) and Activity Ledger [46902739777](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46902739777) succeeded.
+- No new schema, heartbeat contract, scheduler, incident queue, monitoring vendor, production database or deployment. `platform_worker_heartbeats` remains a metadata-only reference store, not an external process supervisor or production monitoring service.
 
 **Non-goals:** no new generic incident/dead-letter/notification table; no new permission; no external alert provider, scheduler, production database, KMS/HSM, anchor provider or production activation. SQLite remains reference/development/test-only.

@@ -11716,3 +11716,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46887540664:1:success -->
+
+## 2026-12-02T13:05:05.027Z — PR #724 edited: fix: rollback SLA incident and dead-letter transactions on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9f6fee0568a56690d20ee28b586e2277a01385f7
+- Base: main
+- Merged: false
+- Merge commit: d6e525ad4131d076ef8528f28a4eb4ed780fa8cb
+
+<!-- activity-event:pull_request:edited:5606972029:9f6fee0568a56690d20ee28b586e2277a01385f7 -->

@@ -20,6 +20,7 @@ from group_foundation.repository import ApprovalRequest
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.usage_overrun_approval import (
     ProviderUsageOverrunApproval,
+    USAGE_OVERRUN_APPROVAL_ACTION,
     UsageOverrunApprovalState,
 )
 from group_foundation.provider_usage_overrun_schema_migrations import (
@@ -320,7 +321,7 @@ class ProviderUsageOverrunSchemaMigrationTests(unittest.TestCase):
             repository.add_company(Company("C-1", "G-1", "Company"))
             repository.add_business(Business("B-1", "G-1", "C-1", "Business"))
             repository.add_approval_request(ApprovalRequest(
-                "APR-1", "usage.overrun.approve", "business:B-1", "REQ", "PREP",
+                "APR-1", USAGE_OVERRUN_APPROVAL_ACTION, "business:B-1", "REQ", "PREP",
                 ApprovalRequestStatus.DRAFT,
             ))
             artifact = self._artifact()

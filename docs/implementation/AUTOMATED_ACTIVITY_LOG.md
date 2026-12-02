@@ -12650,3 +12650,11 @@
 - `a41312628a89` ci(platform): run research source registry tests
 
 <!-- activity-event:push:a41312628a892329e4bc429c4cfd6a2a8afacd5d -->
+
+## 2026-12-02T15:36:06.193Z — Push to refs/heads/fix/w1-model-research-source-registry-transaction-guard-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8b22563e6402` docs(platform): record evaluation store transaction closeout
+
+<!-- activity-event:push:8b22563e6402c897e4fdfcfcd4034db141cb5aac -->

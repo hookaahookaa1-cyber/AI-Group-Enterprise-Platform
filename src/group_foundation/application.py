@@ -122,7 +122,7 @@ class FoundationApplication:
             context = self.authentication.authenticate(credential)
         except AuthenticationError:
             from .repository import AuditEvent
-            self.repository.append_audit(AuditEvent(
+            self._append_audit_in_transaction(AuditEvent(
                 event_id=f"audit:authentication:failure:{uuid4().hex}",
                 actor_id="SYSTEM", action="identity.authentication.failure",
                 resource_type="authentication_attempt", resource_id="credential_attempt",
@@ -139,7 +139,7 @@ class FoundationApplication:
         )
         if employee is None or identity is None or IdentityStatus(identity.status) != IdentityStatus.ACTIVE:
             from .repository import AuditEvent
-            self.repository.append_audit(AuditEvent(
+            self._append_audit_in_transaction(AuditEvent(
                 event_id=f"audit:authentication:workforce-denied:{uuid4().hex}",
                 actor_id="SYSTEM", action="identity.authentication.denied",
                 resource_type="principal_identity", resource_id=principal.principal_id,
@@ -183,7 +183,7 @@ class FoundationApplication:
             context = self.workload_authentication.authenticate(credential)
         except AuthenticationError as exc:
             from .repository import AuditEvent
-            self.repository.append_audit(AuditEvent(
+            self._append_audit_in_transaction(AuditEvent(
                 event_id=f"audit:workload-authentication:failure:{uuid4().hex}",
                 actor_id="SYSTEM", action="identity.workload.authentication.failure",
                 resource_type="workload_credential", resource_id="credential_attempt",
@@ -204,7 +204,7 @@ class FoundationApplication:
             or IdentityStatus(identity.status) != IdentityStatus.ACTIVE
         ):
             from .repository import AuditEvent
-            self.repository.append_audit(AuditEvent(
+            self._append_audit_in_transaction(AuditEvent(
                 event_id=f"audit:workload-authentication:principal-denied:{uuid4().hex}",
                 actor_id="SYSTEM", action="identity.workload.authentication.denied",
                 resource_type="workload_identity", resource_id=principal.principal_id,
@@ -228,7 +228,7 @@ class FoundationApplication:
         )
         if not assigned:
             from .repository import AuditEvent
-            self.repository.append_audit(AuditEvent(
+            self._append_audit_in_transaction(AuditEvent(
                 event_id=f"audit:workload-authentication:assignment-denied:{uuid4().hex}",
                 actor_id=principal.employee_id, action="identity.workload.assignment.denied",
                 resource_type="workload_identity", resource_id=principal.principal_id,
@@ -255,6 +255,11 @@ class FoundationApplication:
             ))
         self._track_context(context)
         return context
+
+    def _append_audit_in_transaction(self, event) -> None:
+        """Persist a standalone audit event while joining any caller-owned transaction."""
+        with self.repository.transaction():
+            self.repository.append_audit(event)
 
     def _track_context(self, context: TrustedRequestContext) -> None:
         context_id = id(context)
@@ -938,7 +943,7 @@ class FoundationApplication:
         employee_id = self._trusted_employee_id(context)
         from .repository import AuditEvent
         is_owner = context.principal.principal_id == self.access.owner_id
-        self.repository.append_audit(AuditEvent(
+        self._append_audit_in_transaction(AuditEvent(
             event_id=f"audit:audit-history:read:{uuid4().hex}",
             actor_id=employee_id, action="audit_history.read",
             resource_type="audit_history", resource_id=resource_id or "*",

@@ -144,6 +144,47 @@ class InternalNotificationAndIncidentWorkflowTests(unittest.TestCase):
         self.assertEqual(self.notification_service.list_inbox(actor(),scope=wrong,
             recipient_kind="ROLE_QUEUE",recipient_ref="D01_OPERATIONS_REVIEW"),())
 
+    def test_incident_list_is_authorized_bounded_and_business_scoped(self):
+        self.incidents.open_or_get(
+            business_id="BUS-001", service_id="OPS-SVC-001",
+            fingerprint="sla-breach:SLA-001", severity=IncidentSeverity.HIGH,
+            reason_code="SLA_BREACH_CONFIRMED",
+            incident_id="INC-001",
+            occurred_at=datetime(2026, 11, 28, 10, 0, tzinfo=timezone.utc),
+        )
+        self.incidents.open_or_get(
+            business_id="BUS-001", service_id="OPS-SVC-002",
+            fingerprint="sla-breach:SLA-002", severity=IncidentSeverity.MEDIUM,
+            reason_code="SLA_BREACH_CONFIRMED",
+            incident_id="INC-002",
+            occurred_at=datetime(2026, 11, 28, 10, 1, tzinfo=timezone.utc),
+        )
+        self.incidents.open_or_get(
+            business_id="BUS-OTHER", service_id="OPS-SVC-003",
+            fingerprint="sla-breach:SLA-003", severity=IncidentSeverity.CRITICAL,
+            reason_code="SLA_BREACH_CONFIRMED",
+            incident_id="INC-OTHER",
+            occurred_at=datetime(2026, 11, 28, 10, 2, tzinfo=timezone.utc),
+        )
+
+        items = self.incident_service.list_active(actor(), scope=self.scope, limit=2)
+        self.assertEqual([item.incident_id for item in items], ["INC-001", "INC-002"])
+        self.assertEqual(
+            self.authorizer.calls[-1],
+            ("EMP-OPS", "operations.incident.read", self.scope),
+        )
+        self.assertNotIn("INC-OTHER", [item.incident_id for item in items])
+
+        for invalid_limit in (0, 101, True):
+            with self.assertRaises(ValueError):
+                self.incident_service.list_active(
+                    actor(), scope=self.scope, limit=invalid_limit,
+                )
+
+        self.authorizer.denied = True
+        with self.assertRaises(PermissionError):
+            self.incident_service.list_active(actor(), scope=self.scope)
+
     def test_incident_lifecycle_requires_trusted_scope_permission_and_reason(self):
         incident,_=self.incidents.open_or_get(
             business_id="BUS-001",service_id="OPS-SVC-001",

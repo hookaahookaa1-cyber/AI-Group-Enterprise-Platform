@@ -3063,3 +3063,12 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - SQLite remains reference/development/test-only. This increment does not satisfy independent witness, complete authenticated history, cryptographic receipt verification, anti-rollback, production retention/durability, restore/DR, production identity/key custody or operator acceptance. W1/#521 and Phase 6 remain open.
 
 TIA Discovery migration PR #744 is parked as draft until the Group W7 gate is accepted; it is outside the shared Foundation W1 register's current scope.
+
+
+## W1 1B proposed witness history-proof extension (2026-12-02)
+
+- Added `docs/architecture/AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md` as a proposed provider-neutral extension for authenticated complete-history manifests/pages, cryptographic receipt verification, and monotonic anti-rollback checkpoints.
+- Cross-referenced it from the production witness and independent recovery-source contracts.
+- This is a proposal only: no runtime API, cryptographic algorithm, trust root, key custody model, provider or production service was selected or implemented.
+- The existing five-operation `AuditAppendWitnessStore` and in-memory test double remain unchanged. Their limitations remain explicit: point reads and unresolved prepared-intent listing do not prove complete committed history or authenticated receipt authenticity.
+- Next: architecture/security review the proposed semantics; only after approval define immutable types and deterministic conformance fakes/tests. Production independent witness, recovery source, retention, anti-rollback, restore/DR and Owner acceptance remain open.

@@ -4045,3 +4045,11 @@
 - `7e93c2be7042` feat(foundation): initialize permission catalogue through migration runner
 
 <!-- activity-event:push:7e93c2be70429031889db094e7f0d129a16d06f9 -->
+
+## 2026-12-02T02:06:04.863Z — Push to refs/heads/feat/foundation-permission-catalog-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `971928db3386` test(foundation): cover permission catalogue legacy migration
+
+<!-- activity-event:push:971928db33864e2bb9ef8ebda10b94dca518b449 -->

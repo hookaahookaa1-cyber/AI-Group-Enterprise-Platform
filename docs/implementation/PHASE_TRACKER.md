@@ -2701,3 +2701,12 @@ Reconcile migration components against all repository read/write methods, transa
 - The Group Tool independent witness adapter currently includes only an in-memory test store; no production independent witness is implemented. Evidence bytes and Foundation metadata are separate stores coordinated by compensation, not a distributed transaction.
 - Next: complete service-owned store inventory (including `SQLiteTIAUsageOverrunStore`, task/invocation ledgers); add caller-transaction ownership tests/design; map source/outbox/relay/ack/recovery boundaries; reconcile startup order and CI before a narrow implementation PR.
 - No source/schema changes in this checkpoint. Phase 6 remains In Progress; Shared Foundation Engine and Production/Operational Readiness are not accepted. SQLite remains reference-only.
+
+
+## Initializer transaction-safety review — second pass (2026-12-02)
+
+- Issue #521 second-pass source inventory: [comment 7333398405](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333398405).
+- Confirmed constructors that commit caller-supplied connections: `SQLiteAgentTaskStore`, `SQLiteModelInvocationLedger`, `SQLiteModelUsageGuard`, and `SQLiteGroupToolAuditSink`. `SQLiteTIAReconciliationStore` and `SQLiteTIAUsageOverrunStore` use `executescript`, which can implicitly commit pending work.
+- Wider platform stores (event outbox, consumer inbox, schedules, incidents/heartbeats and model registries) need a separate inventory. `SQLiteWorkloadCredentialReplayStore` retains its explicitly separate schema-init/consume contract.
+- Proposed narrow change is to reject active caller transactions before schema initialization in the six TIA/Group Tool stores, after verifying no runtime call site depends on nested initialization. Acceptance requires sentinel-row rollback tests, no target DDL mutation, transaction still active, and idle-startup regression coverage.
+- **Owner approval required before implementation** because this clarifies transaction-boundary behavior. No source changes in this checkpoint; Phase 6 remains In Progress and SQLite remains reference-only.

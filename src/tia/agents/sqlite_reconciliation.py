@@ -184,8 +184,9 @@ class SQLiteTIAReconciliationStore:
             )
             self.connection.commit()
             return case
-        except Exception:
-            self.connection.rollback()
+        except BaseException:
+            if self.connection.in_transaction:
+                self.connection.rollback()
             raise
 
     async def get(self, case_id: str, *, scope: Scope):
@@ -364,8 +365,9 @@ class SQLiteTIAReconciliationStore:
             )
             self.connection.commit()
             return CoordinatedResolution(target_invocation, target_usage, case.usage_reservation_id, target_case.value)
-        except Exception:
-            self.connection.rollback()
+        except BaseException:
+            if self.connection.in_transaction:
+                self.connection.rollback()
             raise
 
     async def settle_both(

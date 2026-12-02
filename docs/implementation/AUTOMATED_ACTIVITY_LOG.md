@@ -13384,3 +13384,11 @@
 - `8453527a3232` test(mobile): preserve caller transaction on Telegram gateway construction
 
 <!-- activity-event:push:8453527a32321a5fa78c974ef78419798ac958a7 -->
+
+## 2026-12-02T17:59:31.304Z — Push to refs/heads/w1/mobile-telegram-inbox-transaction-guard-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `439822b3c763` ci(mobile): add focused Telegram gateway transaction tests
+
+<!-- activity-event:push:439822b3c763510db3ca92525ca4712336e52575 -->

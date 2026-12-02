@@ -15713,3 +15713,11 @@
 - First line: ## GAP-11 — reject ambiguous duplicate Foundation read-back (2026-12-02)
 
 <!-- activity-event:comment:7359661131 -->
+
+## 2026-12-02T21:43:25.540Z — Push to refs/heads/review/w1-audit-relay-witness-conformance-gap-matrix-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d1ad1b413b75` docs(w1): reconcile relay witness gap matrix after GAP-11
+
+<!-- activity-event:push:d1ad1b413b753f66c988eb8ace7b25bd9d3089c4 -->

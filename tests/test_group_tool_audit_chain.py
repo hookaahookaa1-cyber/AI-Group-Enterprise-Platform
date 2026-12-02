@@ -133,6 +133,54 @@ class GroupToolAuditHashChainTests(unittest.TestCase):
         self.assertEqual(self.sink.chain_head(), (1, event.event_hash))
         self.assertTrue(self.sink.verify_chain().valid)
 
+    def test_append_prepared_rolls_back_event_and_outbox_on_base_exception(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        class InterruptibleConnection(sqlite3.Connection):
+            fail_commit = False
+
+            def commit(self):
+                if self.fail_commit:
+                    raise SimulatedCancellation("cancel audit append commit")
+                return super().commit()
+
+        connection = sqlite3.connect(":memory:", factory=InterruptibleConnection)
+        self.addCleanup(connection.close)
+        sink = SQLiteGroupToolAuditSink(connection, clock=self.clock)
+        event = sink.prepare_attempt(
+            principal_id="P-1", employee_id="EMP-1", task_id="TASK-CANCEL",
+            correlation_id="corr:TASK-CANCEL", scope=self.scope,
+            tool_ref="ops.service_catalog.read@1.0.0",
+            idempotency_key="idem:TASK-CANCEL", payload_digest="c" * 64,
+            outcome="completed", approval_ref=None,
+        )
+        sink.stage_prepared_event(event)
+        sink.set_outbox_state(
+            event.event_id, expected_state="PENDING_WITNESS", new_state="WITNESSED",
+        )
+
+        connection.fail_commit = True
+        with self.assertRaises(SimulatedCancellation):
+            sink.append_prepared(event)
+
+        self.assertFalse(connection.in_transaction)
+        self.assertEqual((0, ""), sink.chain_head())
+        self.assertTrue(sink.verify_chain().valid)
+        self.assertEqual(
+            "WITNESSED",
+            sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+        )
+
+        connection.fail_commit = False
+        sink.append_prepared(event)
+        self.assertEqual((1, event.event_hash), sink.chain_head())
+        self.assertEqual(
+            "LOCAL_COMMITTED",
+            sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+        )
+        self.assertTrue(sink.verify_chain().valid)
+
     def test_prepared_envelope_rejects_hash_tampering(self):
         event = self.sink.prepare_attempt(
             principal_id="P-1", employee_id="EMP-1", task_id="TASK-PREP",

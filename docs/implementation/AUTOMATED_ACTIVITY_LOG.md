@@ -15692,3 +15692,14 @@
 - `50184abf6109` docs(w1): record GAP-11 ambiguous readback evidence
 
 <!-- activity-event:push:50184abf610939a1c88a81095921d1229c11d08b -->
+
+## 2026-12-02T21:42:11.116Z — PR #780 closed: docs(w1): record GAP-11 ambiguous readback evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c695cabd67e31fc278e59a6c97e44a1c79cc18f4
+- Base: main
+- Merged: true
+- Merge commit: 50184abf610939a1c88a81095921d1229c11d08b
+
+<!-- activity-event:pull_request:closed:5615188442:c695cabd67e31fc278e59a6c97e44a1c79cc18f4 -->

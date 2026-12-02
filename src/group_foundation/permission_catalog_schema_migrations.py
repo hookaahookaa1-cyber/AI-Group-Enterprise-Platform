@@ -45,7 +45,7 @@ def _permission_catalog_migrations():
                 """,
                 """
                 SELECT COUNT(*)=1
-                   AND SUM(seqno=0 AND name='permission_id')=1
+                   AND SUM(columns.seqno=0 AND columns.name='permission_id')=1
                 FROM pragma_index_list('permission_catalog') AS indexes
                 JOIN pragma_index_info(indexes.name) AS columns
                 WHERE indexes.origin='pk'

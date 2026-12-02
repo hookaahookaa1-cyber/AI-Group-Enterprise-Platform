@@ -13,7 +13,7 @@ The audit witness/anchor and the recovery source solve different problems:
 - The **witness/anchor** provides independently controlled ordering, monotonicity, checkpoint/receipt evidence, and detection of divergence or rollback.
 - The **recovery source** retains the complete permitted payload-free event metadata needed to reconstruct and verify an audit stream when the local audit database or its outbox is lost, corrupted, or restored from an older backup.
 
-A digest, event hash, witness intent, or checkpoint receipt is not a substitute for the event metadata itself. The recovery source MUST NOT be assumed to exist merely because an independent witness is available.
+A digest, event hash, witness intent, or checkpoint receipt is not a substitute for the event metadata itself. The recovery source MUST NOT be assumed to exist merely because an independent witness is available. The witness-side complete-history and receipt-authentication gap is described in the proposed [Audit Witness History-Proof and Receipt-Verification Contract](AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md); that proposal is not an approved runtime API and does not replace this recovery-source contract.
 
 The recovery source MUST have a failure, rollback, and administrative trust boundary independent of the local SQLite audit sink and its backup domain. Whether it shares infrastructure with the witness is a separate risk decision and MUST NOT be assumed safe; common-mode dependencies and administrators must be explicitly assessed and approved.
 

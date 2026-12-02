@@ -2940,3 +2940,11 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Foundation append now runs through the repository Unit-of-Work when the connection is idle. Cancellation at commit rolls back the Foundation transaction and read model, propagates the cancellation, and leaves the TIA source outbox pending for retry.
 - Exact-head TIA Agent Runtime 46827848124, Enterprise Batch 46827848061 and Activity Ledger 46827848052 succeeded.
 - This increment does not provide production persistence or a production relay scheduler/monitoring service.
+
+
+## W1 TIA reconciliation cancellation boundary — PR #707 (2026-12-02)
+
+- PR [#707](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/707) merged as `e8b08c97c2510ef4a4ed241d265ad8af73b77751`; exact tested head `344ff3a3221e0a9abe443b2972ce35d5883c5a1d`.
+- `create_open` and coordinated settle/release now roll back an active SQLite transaction on cancellation-like `BaseException` and propagate the cancellation. Regression coverage proves case, invocation, usage reservation and outbox remain consistent.
+- Exact-head TIA Reconciliation 46828623567, TIA Agent Runtime 46828623588, Enterprise Batch 46828623577 and Activity Ledger 46828623697 succeeded.
+- This is reference adapter hardening only; no production readiness is inferred.

@@ -202,6 +202,8 @@ class SQLiteAgentTaskStore:
     ) -> None:
         if connection is None:
             raise ValueError("a SQLite connection is required")
+        if connection.in_transaction:
+            raise RuntimeError("SQLiteAgentTaskStore cannot initialize schema inside an active transaction")
         if isinstance(lease_seconds, bool) or not isinstance(lease_seconds, int) or lease_seconds < 1:
             raise ValueError("lease_seconds must be a positive integer")
         if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or not 1 <= max_attempts <= 10:

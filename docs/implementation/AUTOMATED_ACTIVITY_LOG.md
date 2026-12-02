@@ -8451,3 +8451,11 @@
 - Head: 16a37e5fe91ca49bee80a87040f3a2ae318d383e
 
 <!-- activity-event:push:16a37e5fe91ca49bee80a87040f3a2ae318d383e -->
+
+## 2026-12-02T05:39:08.203Z — Push to refs/heads/test/w1-workload-replay-commit-failure: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `67814ce42a3e` fix(identity): roll back replay marker when commit fails
+
+<!-- activity-event:push:67814ce42a3edcd6125b65d7cd942277653d970d -->

@@ -10206,3 +10206,14 @@
 - `276d3c2c4dcc` docs: record TIA usage overrun cancellation recovery
 
 <!-- activity-event:push:276d3c2c4dcc15ecc6db3b69a358a21890177449 -->
+
+## 2026-12-02T07:04:33.962Z — PR #710 closed: docs: record TIA usage overrun cancellation recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e10cc864fe1ed1e953d6963505b2d2876a0d5d9b
+- Base: main
+- Merged: true
+- Merge commit: 276d3c2c4dcc15ecc6db3b69a358a21890177449
+
+<!-- activity-event:pull_request:closed:5601567468:e10cc864fe1ed1e953d6963505b2d2876a0d5d9b -->

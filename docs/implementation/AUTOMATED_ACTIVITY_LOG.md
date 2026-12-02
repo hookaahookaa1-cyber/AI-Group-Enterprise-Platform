@@ -5001,3 +5001,13 @@
 - `a6604ac79590` docs(readme): record provider usage overrun migration checkpoint
 
 <!-- activity-event:push:a6604ac795905c74c2c6255d1b7d1a83af0f4ceb -->
+
+## 2026-12-02T02:35:56.433Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7332998845
+- First line: ## Evidence records — second-pass inventory and candidate v1 design (2026-12-02)
+
+<!-- activity-event:comment:7332998845 -->

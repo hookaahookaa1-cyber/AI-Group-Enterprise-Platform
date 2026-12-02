@@ -12588,3 +12588,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46915599476:1:success -->
+
+## 2026-12-02T15:32:28.380Z — PR #733 edited: fix(platform): protect model evaluation report transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eb5f6523306a230f0b0daed3f46e70c13cdd6e1c
+- Base: main
+- Merged: false
+- Merge commit: a0f8b3bb9125dd91327b42510bddf607a08c7166
+
+<!-- activity-event:pull_request:edited:5609604806:eb5f6523306a230f0b0daed3f46e70c13cdd6e1c -->

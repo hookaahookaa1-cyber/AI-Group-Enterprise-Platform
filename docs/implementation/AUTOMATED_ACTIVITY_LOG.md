@@ -12488,3 +12488,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46914519372:1:success -->
+
+## 2026-12-02T15:27:22.945Z — PR #732 edited: fix(platform): protect model candidate catalog transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 26007cf4a136cef75fb8204220126646e5848f1b
+- Base: main
+- Merged: false
+- Merge commit: c576d286147b57a853204be6b22f70dbb1802f66
+
+<!-- activity-event:pull_request:edited:5609489458:26007cf4a136cef75fb8204220126646e5848f1b -->

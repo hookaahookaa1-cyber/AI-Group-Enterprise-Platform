@@ -13646,3 +13646,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:w1/mobile-telegram-inbox-transaction-guard-2026-12-02:7330a4f2b1ae45366210f483cc4c6bbf01b1e995 -->
+
+## 2026-12-02T18:17:31.012Z — PR #746 opened: fix(mobile): guard Telegram gateway constructor transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7330a4f2b1ae45366210f483cc4c6bbf01b1e995
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5612108005:7330a4f2b1ae45366210f483cc4c6bbf01b1e995 -->

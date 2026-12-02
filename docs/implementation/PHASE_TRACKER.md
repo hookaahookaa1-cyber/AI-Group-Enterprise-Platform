@@ -2818,3 +2818,12 @@ The canonical consolidated execution sequence and current-status summary is now 
 - SQLite remains reference/development/test persistence. No production provider, paid usage, live credentials, production cutover, outbound commercial outreach or launch is authorized.
 
 PR #670 closes only the bounded adversarial **reference-test** increment. It does not prove independent witness durability, authenticated production receipts, production anti-rollback, W7 Group-engine acceptance or Phase 6 operational acceptance.
+
+
+## W1 1A Unit-of-Work rollback conformance increment — 2026-12-02
+
+- PR #681 merged to main: `3160b6e624cce323df6e90f762186192fa5fb3ac`; exact tested head `b74a599b96ea52a3a8841cf3bc0ff5852b03efc1`.
+- Added test `test_transaction_rolls_back_on_base_exception` to `tests/test_platform_unit_of_work.py`. It verifies rollback of a repository write when a cancellation-like `BaseException` escapes, and verifies the connection is no longer in a transaction.
+- Final Enterprise Batch Acceptance run [46816344365](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344365): **935 passed, 0 failures, 0 errors, 0 skipped**; 118 acceptance modules; TIA tests excluded.
+- Project Activity Ledger run [46816344254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344254): success.
+- Classification: one additional shared-reference contract test; no production acceptance inferred. Repository-wide adoption and production persistence/recovery remain open. Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.

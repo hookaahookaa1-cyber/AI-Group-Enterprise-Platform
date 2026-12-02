@@ -12012,3 +12012,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5608496244:8616cfcb3deddc2acaf3b3ba54957ba0c094b364 -->
+
+## 2026-12-02T14:31:08.256Z — Push to refs/heads/docs/w1-transaction-ownership-closeout-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bb12bbd1b213` docs: align cross-store evidence list through PR 726
+
+<!-- activity-event:push:bb12bbd1b2130972e1ce5e5c9e63a2ee121b9670 -->

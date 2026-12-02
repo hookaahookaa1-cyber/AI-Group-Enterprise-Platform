@@ -13066,3 +13066,11 @@
 - `274897708ed3` ci: run TIA counterparty migration compatibility tests
 
 <!-- activity-event:push:274897708ed37313717ca7b04157c01775e2318b -->
+
+## 2026-12-02T16:39:14.526Z — Push to refs/heads/tia/counterparty-versioned-schema-migration-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7449ae865dfb` test: simplify counterparty migration fixture
+
+<!-- activity-event:push:7449ae865dfb2cd45711659004f79274dd53deeb -->

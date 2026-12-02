@@ -179,7 +179,7 @@ class SLAIncidentDeadLetterGovernanceService:
                 replay_count=replay_count + 1,
             )
             self.db.commit()
-        except Exception:
+        except BaseException:
             self.db.rollback()
             raise
         return GovernedDeadLetter(event_id, scope.business_id, 0, None,

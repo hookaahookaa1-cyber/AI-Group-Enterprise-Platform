@@ -129,6 +129,6 @@ class SLABreachIncidentEventHandler:
                     incident_id=incident.incident_id, created_at=processed_at_text)
             self.db.commit()
             return incident.incident_id
-        except Exception:
+        except BaseException:
             self.db.rollback()
             raise

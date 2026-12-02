@@ -127,6 +127,125 @@ class SLADeadLetterGovernanceTests(unittest.TestCase):
                 reason="Exceeded retries",correlation_id="corr-final")
 
 
+    def test_handler_rolls_back_incident_inbox_and_notification_on_base_exception(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        class InterruptibleNotifications:
+            def __init__(self, connection):
+                self.db = connection
+                self.fail_after_write = True
+
+            def create_incident_notification(self, *, source_event_id, business_id,
+                                             group_id, company_id, incident_id, created_at):
+                self.db.execute(
+                    "INSERT INTO test_incident_notifications VALUES (?,?,?)",
+                    (source_event_id, business_id, incident_id),
+                )
+                if self.fail_after_write:
+                    self.fail_after_write = False
+                    raise SimulatedCancellation("cancel notification append")
+
+        db = sqlite3.connect(":memory:")
+        try:
+            incidents = SQLiteIncidentRegistry(db)
+            inbox = SQLiteSLABreachIncidentInbox(db)
+            db.execute(
+                """CREATE TABLE test_incident_notifications (
+                    event_id TEXT PRIMARY KEY, business_id TEXT NOT NULL,
+                    incident_id TEXT NOT NULL)"""
+            )
+            db.commit()
+            notifications = InterruptibleNotifications(db)
+            handler = SLABreachIncidentEventHandler(
+                incidents=incidents, inbox=inbox, connection=db,
+                clock=lambda: self.now.isoformat(), notifications=notifications,
+            )
+            event = self.envelope("evt-cancel-handler")
+
+            with self.assertRaisesRegex(SimulatedCancellation, "notification append"):
+                handler.handle(event)
+
+            self.assertFalse(db.in_transaction)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM platform_incidents").fetchone()[0], 0)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM platform_incident_events").fetchone()[0], 0)
+            self.assertFalse(inbox.has(event.event_id))
+            self.assertEqual(
+                db.execute("SELECT COUNT(*) FROM test_incident_notifications").fetchone()[0],
+                0,
+            )
+
+            incident_id = handler.handle(event)
+            self.assertEqual(incident_id, "INC-SLA-SLA-001")
+            self.assertFalse(db.in_transaction)
+            self.assertTrue(inbox.has(event.event_id))
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM platform_incidents").fetchone()[0], 1)
+            self.assertEqual(
+                db.execute("SELECT COUNT(*) FROM test_incident_notifications").fetchone()[0],
+                1,
+            )
+        finally:
+            db.close()
+
+    def test_dead_letter_replay_rolls_back_outbox_and_action_on_base_exception(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        class InterruptibleConnection(sqlite3.Connection):
+            cancel_action_insert = False
+
+            def execute(self, sql, parameters=()):
+                if self.cancel_action_insert and "INSERT INTO platform_dead_letter_operator_actions" in sql:
+                    self.cancel_action_insert = False
+                    raise SimulatedCancellation("cancel replay action append")
+                return super().execute(sql, parameters)
+
+        db = sqlite3.connect(":memory:", factory=InterruptibleConnection)
+        try:
+            outbox = SQLiteEventOutbox(db, max_attempts=1, base_backoff_seconds=0)
+            SQLiteIncidentRegistry(db)
+            SQLiteSLABreachIncidentInbox(db)
+            repository = SQLiteDeadLetterGovernanceRepository(db)
+            service = SLAIncidentDeadLetterGovernanceService(
+                connection=db, context_verifier=ContextVerifier(),
+                authorizer=Authorizer(), repository=repository,
+                clock=lambda: self.now.isoformat(),
+            )
+            event = self.envelope("evt-cancel-replay")
+            outbox.publish(event, idempotency_key="key-"+event.event_id)
+            db.execute(
+                """UPDATE platform_event_outbox SET status='DEAD_LETTER',
+                attempts=5,last_error='FIXTURE_FAILURE' WHERE event_id=?""",
+                (event.event_id,),
+            )
+            db.commit()
+            db.cancel_action_insert = True
+
+            with self.assertRaisesRegex(SimulatedCancellation, "replay action append"):
+                service.replay(
+                    actor(), event.event_id, scope=self.scope,
+                    reason="Reviewed replay", correlation_id="operator-cancel-1",
+                )
+
+            self.assertFalse(db.in_transaction)
+            delivery = outbox.get(event.event_id)
+            self.assertEqual(delivery.status, EventStatus.DEAD_LETTER)
+            self.assertEqual(delivery.attempts, 5)
+            self.assertEqual(delivery.last_error, "FIXTURE_FAILURE")
+            self.assertEqual(repository.replay_count(event.event_id), 0)
+
+            replayed = service.replay(
+                actor(), event.event_id, scope=self.scope,
+                reason="Reviewed replay after cancellation", correlation_id="operator-retry-1",
+            )
+            self.assertEqual(replayed.replay_count, 1)
+            self.assertEqual(outbox.get(event.event_id).status, EventStatus.PENDING)
+            self.assertEqual(repository.replay_count(event.event_id), 1)
+            self.assertFalse(db.in_transaction)
+        finally:
+            db.close()
+
+
 MAX_REPLAYS=2
 
 

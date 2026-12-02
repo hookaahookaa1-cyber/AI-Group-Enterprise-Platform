@@ -5830,3 +5830,14 @@
 - `f328de4d10cc` docs(implementation): track canonical cross-store register
 
 <!-- activity-event:push:f328de4d10cc142e9f08488504715de8dc55468d -->
+
+## 2026-12-02T03:01:56.256Z — PR #659 opened: docs(foundation): register cross-store persistence boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f328de4d10cc142e9f08488504715de8dc55468d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5598953266:f328de4d10cc142e9f08488504715de8dc55468d -->

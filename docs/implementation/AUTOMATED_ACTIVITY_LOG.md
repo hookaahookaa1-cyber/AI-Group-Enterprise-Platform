@@ -13327,3 +13327,18 @@
 - `1bcf910c91b3` test(tia): reject mismatched Discovery identity index adoption
 
 <!-- activity-event:push:1bcf910c91b3bc3a374270fb94eff3005d9ffb4e -->
+
+## 2026-12-02T17:47:23.167Z — Push to refs/heads/tia/discovery-versioned-schema-migration-current-2026-12-02: 8 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `db42e70f6cdb` docs(activity): record push event
+- `f1901fbd2483` docs(activity): record push event
+- `3fbe52f5e80e` docs(activity): record push event
+- `898dd369e52c` docs(activity): record push event
+- `2b9c3cc86ee6` docs(activity): record push event
+- `8872297b69c7` docs(activity): record push event
+- `942129963c6e` docs(activity): record push event
+- `5c446af2553a` Merge latest main into Discovery migration work
+
+<!-- activity-event:push:5c446af2553ae782a02d8929ea26ee9c6472cad1 -->

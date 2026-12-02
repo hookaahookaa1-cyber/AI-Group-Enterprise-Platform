@@ -4595,3 +4595,11 @@
 - First line: ## Approval authority rule migration — PR #649 merged (2026-12-02)
 
 <!-- activity-event:comment:7332774641 -->
+
+## 2026-12-02T02:23:24.539Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6e6a860c027c` docs(tia): record approval authority migration checkpoint
+
+<!-- activity-event:push:6e6a860c027c91b6eb21ce2f5e5cd4b7865ad878 -->

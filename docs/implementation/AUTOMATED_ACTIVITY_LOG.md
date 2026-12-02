@@ -15654,3 +15654,11 @@
 - Head: 0d32db5d46af49473d1bc1165784b523630beaa9
 
 <!-- activity-event:push:0d32db5d46af49473d1bc1165784b523630beaa9 -->
+
+## 2026-12-02T21:40:57.004Z — Push to refs/heads/docs/w1-gap11-ambiguous-readback-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a763511a2e43` docs(w1): record GAP-11 ambiguous readback evidence
+
+<!-- activity-event:push:a763511a2e4317195d5b58c2c1e552c0d351ead2 -->

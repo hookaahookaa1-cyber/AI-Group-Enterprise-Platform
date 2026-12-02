@@ -11434,3 +11434,11 @@
 - Merge commit: 1b3761b3b711260f900bfdcda03337f7ad26c23d
 
 <!-- activity-event:pull_request:edited:5606812535:dc51110610f3e5e2f15c5fa311c3f9e1eebcd6f7 -->
+
+## 2026-12-02T12:55:38.631Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d197cfa17b5` feat: expose scoped active incident reads
+
+<!-- activity-event:push:7d197cfa17b5d4c3b24a8065d4dd88e4343b2ed3 -->

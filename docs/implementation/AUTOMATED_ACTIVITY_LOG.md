@@ -11120,3 +11120,14 @@
 - `68453d3d4804` test: include incident authorization conformance
 
 <!-- activity-event:push:68453d3d48049671be5ec0bf20c531939e5fb88e -->
+
+## 2026-12-02T12:45:21.129Z — PR #719 edited: fix: harden shared incident registry transactions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 68453d3d48049671be5ec0bf20c531939e5fb88e
+- Base: main
+- Merged: false
+- Merge commit: 3b44f51cace1d17dc97cbfbd93efd1c0e96cb61a
+
+<!-- activity-event:pull_request:edited:5606613327:68453d3d48049671be5ec0bf20c531939e5fb88e -->

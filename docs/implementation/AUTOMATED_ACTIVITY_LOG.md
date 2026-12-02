@@ -8783,3 +8783,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46822137199:1:success -->
+
+## 2026-12-02T06:07:56.313Z — PR #690 closed: test: cover model usage outbox caller transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6f8782c75d51054983b2a3432c6918d72b74275d
+- Base: main
+- Merged: true
+- Merge commit: fb48b1130307d8447293d00ca85a529788a87cda
+
+<!-- activity-event:pull_request:closed:5600896614:6f8782c75d51054983b2a3432c6918d72b74275d -->

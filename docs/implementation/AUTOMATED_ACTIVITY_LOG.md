@@ -12607,3 +12607,14 @@
 - `fb15a4db50ae` fix(platform): protect model evaluation report transaction ownership
 
 <!-- activity-event:push:fb15a4db50ae9a5452248a54fe519cf6acd1d3de -->
+
+## 2026-12-02T15:33:08.866Z — PR #733 closed: fix(platform): protect model evaluation report transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eb5f6523306a230f0b0daed3f46e70c13cdd6e1c
+- Base: main
+- Merged: true
+- Merge commit: fb15a4db50ae9a5452248a54fe519cf6acd1d3de
+
+<!-- activity-event:pull_request:closed:5609604806:eb5f6523306a230f0b0daed3f46e70c13cdd6e1c -->

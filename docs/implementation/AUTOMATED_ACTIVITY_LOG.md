@@ -4325,3 +4325,11 @@
 - First line: ## Authorization grant persistence — second-pass design inventory (2026-12-02)
 
 <!-- activity-event:comment:7332609813 -->
+
+## 2026-12-02T02:14:08.645Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df6312c2c17b` docs(tia): record authorization grant migration design inventory
+
+<!-- activity-event:push:df6312c2c17b4da1dcaa51b79d0f4aff6802579e -->

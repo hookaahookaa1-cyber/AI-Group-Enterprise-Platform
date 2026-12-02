@@ -5998,3 +5998,11 @@
 - `37139aae0360` docs(tia): detail six-store initializer approval gate
 
 <!-- activity-event:push:37139aae03603697cc453ac25346ea1627ea6885 -->
+
+## 2026-12-02T03:08:20.520Z — Push to refs/heads/docs/tia-initializer-transaction-gate-detail: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `74de3fcfc720` docs(implementation): record six-store initializer approval gate
+
+<!-- activity-event:push:74de3fcfc7202990fdf0ea8b313523220a1d930f -->

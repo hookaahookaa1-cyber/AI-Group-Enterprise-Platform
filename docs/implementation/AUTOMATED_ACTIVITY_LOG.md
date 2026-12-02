@@ -7518,3 +7518,14 @@
 - `ef9d55c5c1b7` docs: clarify Group interface and TIA integration gates
 
 <!-- activity-event:push:ef9d55c5c1b7841771e8d54147497b1cd9cbe0ba -->
+
+## 2026-12-02T04:24:02.944Z — PR #673 opened: docs: clarify Group dashboard and Telegram delivery gates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ef9d55c5c1b7841771e8d54147497b1cd9cbe0ba
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5599802108:ef9d55c5c1b7841771e8d54147497b1cd9cbe0ba -->

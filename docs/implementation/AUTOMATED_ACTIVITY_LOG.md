@@ -10131,3 +10131,14 @@
 - `5e54a5dc2617` fix: roll back TIA usage overrun transactions on cancellation
 
 <!-- activity-event:push:5e54a5dc2617bfb40acd92b610c9fc1c5e6a93be -->
+
+## 2026-12-02T07:02:53.167Z — PR #709 closed: fix: roll back TIA usage overrun transactions on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f2de23f2f2938c230bba5a875b470be4e6b7d043
+- Base: main
+- Merged: true
+- Merge commit: 5e54a5dc2617bfb40acd92b610c9fc1c5e6a93be
+
+<!-- activity-event:pull_request:closed:5601519228:f2de23f2f2938c230bba5a875b470be4e6b7d043 -->

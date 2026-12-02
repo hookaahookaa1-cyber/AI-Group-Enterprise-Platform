@@ -6796,3 +6796,11 @@
 - `72754b75cbd6` test(strategy): preserve caller transaction on constructor rejection
 
 <!-- activity-event:push:72754b75cbd64d6afe3142cded187f85c14681c6 -->
+
+## 2026-12-02T03:37:55.997Z — Push to refs/heads/fix/tia-repository-init-transaction-guards-fresh-main-2026-12-02: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: ddbfb31e55796e7c540d349b43990dcd1a9db9cf
+
+<!-- activity-event:push:ddbfb31e55796e7c540d349b43990dcd1a9db9cf -->

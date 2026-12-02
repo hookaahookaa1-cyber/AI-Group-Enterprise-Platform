@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.4 — Dependency map merged; next Foundation conformance slice recorded  
+**Version:** 1.5 — #521/#455 ownership boundary reconciled  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current documentation baseline main:** `c36421cf33e3b4dca29244120f21cd71a513817f`  
+**Current documentation baseline main:** `13b43dabb7668183f453646128d83e38b6bed41d`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -157,6 +157,9 @@ Exit criteria:
 - No stale PR or old checkpoint is treated as current without refresh.
 
 ### Stage 1 — Shared Foundation, persistence, identity and audit (W1; Issues #521 and #455)
+
+**Issue ownership boundary:** Issue #521 owns the reusable Group-wide persistence, identity, audit/witness/outbox and operator-recovery controls. Issue #455 retains the TIA-specific usage reservation/settlement, provider-receipt authenticity, reconciliation/overrun and TIA outbox integration requirements. The detailed crosswalk is in [Implementation Dependency Map §3.2.1](IMPLEMENTATION_DEPENDENCY_MAP.md#321-issue-ownership-boundary-521-and-455). Shared controls must be implemented once under #521 and consumed by TIA; #455 must not duplicate them. TIA production integration remains after W7 acceptance. A historical #455 comment cites #522 for shared-engine work, but live #522 is the Company Factory issue; live #521 is the current shared Foundation blocker.
+
 
 **Objective:** make the Group's common trust and data controls safe across all nine departments and every Company Factory-created scope.
 
@@ -495,9 +498,9 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 ## 11. Immediate next execution sequence
 
 1. The dependency/ownership map is merged in PR #676 at `58be023a8bf70a54527cbbde8f6452b4e850ebd2`; its exact-head Final Enterprise Batch run `46814029778` succeeded. Preserve W0–W7 and use the map for component-level sequencing.
-2. Continue Issue #521 with a bounded provider-neutral witness-conformance test slice: distinct-stream CAS, stream-rebinding rejection, and restart recovery after a lost finalize response; keep test doubles explicitly non-production.
-3. Record the current witness-port limitation: point reads and prepared-intent listing do not prove complete authenticated committed-history integrity, and typed receipt checks do not authenticate receipts. Define any required companion contract before a production adapter is proposed.
-4. Reconcile Issue #455 with #521 into one ordered acceptance map for production identity, persistence, audit, recovery-source and provider-receipt trust, avoiding duplicate implementation.
+2. The bounded #521 witness-conformance test slice is merged in PR #677 at `c50f2eee5a91380b86b3b3537b5fdfa60f1b59e7`; Audit Witness Conformance `46814411785`, Audit Append Witness Protocol `46814411747` and Final Enterprise Batch `46814411741` all succeeded on exact head `52fc93c75e6be5bd3637f6958ff47e1dc71fea7c`.
+3. Apply the #521/#455 ownership crosswalk in [Implementation Dependency Map §3.2.1](IMPLEMENTATION_DEPENDENCY_MAP.md#321-issue-ownership-boundary-521-and-455): #521 owns shared Group controls; #455 owns TIA-specific settlement, provider-receipt, reconciliation and outbox integration requirements.
+4. Continue the first incomplete W1 acceptance item under #521. Preserve existing transaction boundaries and test-double limitations. Any new versioned witness/receipt/history API, trust mechanism, production provider or irreversible architecture change must be separately reviewed and escalated before implementation.
 5. Complete W2 canonical task/execution reconciliation and shared-service evidence before expanding departmental capabilities.
 6. Refresh D01–D09 DOS and code/test evidence, then execute bounded P0 vertical slices according to the Implementation Dependency Map.
 7. Complete Company Factory W4 traceability and cross-department W5 scenarios.
@@ -518,5 +521,6 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.2 | Added the preliminary D01-D09 maturity snapshot and explicit status of DOS, task/prompt catalogues, proposed schemas, shared catalog and cross-department scenarios, preserving the audit's evidence limitations. |
 | 2026-12-02 | 1.3 | Added the linked implementation dependency and capability ownership map, current-code inventory, vertical-slice pattern and universal acceptance gates; preserved W0-W7 and existing architecture boundaries. |
 | 2026-12-02 | 1.4 | Recorded PR #676 merge and exact-head enterprise workflow evidence; selected the next bounded Issue #521 witness-conformance test slice and documented current receipt/history verification limits. |
+| 2026-12-02 | 1.5 | Reconciled shared Group ownership under #521 with TIA-specific controls under #455, including the stale historical #522 reference; recorded PR #677 exact-head acceptance evidence. |
 
 **End of canonical Master Execution Plan.**

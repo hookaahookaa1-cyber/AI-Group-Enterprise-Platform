@@ -82,9 +82,26 @@ Wider platform stores (event outbox, consumer inbox, schedules, incidents/heartb
 5. Preserve outbox idempotency, audit ordering, hash-chain/witness semantics, lease fencing, replay protection and evidence compensation.
 6. Do not claim production readiness: paid API credits, live external providers, production database, production KMS/HSM, independent external audit witness deployment, durable evidence provider and production deployment remain separate approvals/gates.
 
-## 10. Next review
+## 10. Next review — refreshed 2026-12-02
 
-Complete service-owned store inventory and CI/startup reconciliation. Then, subject to explicit Owner approval, implement and test the six-store active-transaction guard as an isolated change. Keep the wider platform-store review separate. Issue #521 and Phase 6 remain open until shared persistence and operational acceptance are independently satisfied.
+The original six-store initializer hazard and the subsequently identified wider composition-root hazards have been addressed in bounded increments:
+
+- PR #661 added early active-transaction guards and sentinel tests for the six initially identified stores.
+- PR #668 added the separately approved catalog-approval and venture-binding constructor guards and clarified SLA schema-initialization versus operation Unit-of-Work ownership.
+- PR #669 added early guards at `PlatformRuntime` and `build_sla_scan_reference_runtime`, with sentinel coverage for both and the delegated `run_model_research_once` entry point.
+- PR #670 and PR #677 strengthened deterministic audit-witness reference/conformance tests; neither creates an independent production trust domain.
+
+These changes close those specific initializer hazards; they do **not** close the broader W1 persistence, audit, identity or operational acceptance gates.
+
+### Next review priorities
+
+1. Reconcile transaction and recovery ownership for the remaining identity/replay stores, Group Tool audit/witness outbox, TIA model-usage and reconciliation outboxes, provider-usage stores, and evidence content storage.
+2. For every cross-store operation, record the actual commit boundary and tested recovery protocol. A shared SQLite connection does not imply a shared Unit-of-Work or cross-store atomicity.
+3. Keep witness and recovery-source obligations distinct. Current in-memory and SQLite witness implementations are test doubles; the current five-operation witness port does not prove authenticated committed-history completeness, cryptographic receipt authenticity, independent retention or anti-rollback durability.
+4. Coordinate TIA-specific usage reservation/settlement, provider-receipt trust and overrun/reconciliation operations with Issue #455; shared Group controls remain owned by Issue #521.
+5. Inspect each concrete callsite and its tests before proposing another constructor guard or migration change. Any behavioral, schema, transaction or versioned-contract change requires its own bounded scope and applicable Owner approval.
+
+Issue #521 and Phase 6 remain open until shared persistence, identity, independent audit/recovery and operational acceptance are evidenced and accepted. SQLite remains reference/test-only.
 
 
 ## 5A. TIA reconciliation and usage-overrun case stores
@@ -241,3 +258,11 @@ The previously recorded proposed constructor/composition-root guards have now be
 - PR #669 merged at `ce813d5320cd547a52abd68399ee2e37d4ff90e3`: early active-transaction guards in `PlatformRuntime` and `build_sla_scan_reference_runtime`, plus sentinel tests for those composition roots and the `run_model_research_once` entry point.
 
 These increments do not change store schemas, migrations, operation semantics, production database selection or production activation. SQLite remains reference/development persistence. See the [Master Execution Plan](MASTER_EXECUTION_PLAN.md) for the consolidated current sequence and status.
+
+
+## 15. Audit-witness conformance follow-up — PRs #670 and #677 (2026-12-02)
+
+- PR #670 added adversarial reference tests for local SQLite backup rollback against a retained in-memory witness high-water mark, stable-intent scope rebinding, witness-head truncation, prepared-envelope tampering and witness-unavailable recovery. Its exact-head Audit Witness Conformance run `46806272686` passed 38 tests; Final Enterprise Batch run `46806272600` passed 931 tests. These are reference tests only.
+- PR #677 added explicit stream-ID rebinding rejection, recovery after a lost finalize response following local commit, and concurrent prepare/finalize coverage across distinct stream IDs using the SQLite test-only adapter. Exact-head Audit Witness Conformance run `46814411785`, Audit Append Witness Protocol run `46814411747`, and Final Enterprise Batch run `46814411741` all succeeded.
+- The production adapter contract now explicitly records that the current five-operation port provides point reads and unresolved-intent listing only; it does not expose authenticated complete committed-history enumeration or cryptographic receipt verification. Those production obligations remain open and must be addressed through an approved, versioned provider-neutral contract and independent recovery-source design.
+- No production witness, recovery source, database, KMS/HSM, provider, credential or deployment has been selected or activated. SQLite and in-memory witness stores remain test doubles.

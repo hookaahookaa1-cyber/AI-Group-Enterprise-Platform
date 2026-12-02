@@ -86,6 +86,24 @@ These workstreams can overlap only where their contracts are stable. Do not clai
 
 **Gate:** rollback, concurrency/CAS, migration, restart, backup/restore, wrong-scope, revocation, replay, tamper, outage and recovery evidence. Test doubles do not satisfy independent production durability.
 
+
+### 3.2.1 Issue ownership boundary: #521 and #455
+
+These issues overlap in their historical wording, but they serve different acceptance scopes. Use the following crosswalk to prevent duplicate implementation:
+
+| Control area | Shared Group owner — Issue #521 | TIA-specific owner — Issue #455 | Dependency / rule |
+|---|---|---|---|
+| Persistence and transactions | Provider-neutral repository/Unit-of-Work, schema migration, transaction ownership, concurrency, backup/restore and recovery contracts across Group scopes | Atomicity and recovery for TIA usage reservation, ToolBroker invocation, reconciliation case, overrun resolution and TIA outbox | TIA must consume the shared persistence contract; it must not create a second transaction framework or assume cross-database atomicity |
+| Audit, witness and outbox | Group/Foundation audit boundaries, append-witness/anchor obligations, integrity, retention/recovery-source requirements and generic outbox guarantees | TIA provider-usage and reconciliation outbox relays, settlement audit linkage and TIA-specific event/receipt mapping | TIA relays publish into the governed shared audit boundary; they do not create another audit authority or claim independent witness durability |
+| Workload identity | Group-wide principal/role/scope identity, issuer/verifier contracts, revocation, credential lifecycle and fail-closed behavior | TIA runtime binding of the authorized actor to exact Business, capability, provider/model/tool and execution attempt | TIA consumes Foundation identity and revalidates the exact scope; it does not implement a separate identity issuer or widen permissions |
+| Receipt trust | Generic witness/anchor receipt integrity, authenticated history and recovery evidence requirements | Provider-specific usage receipt authenticity, provider/version/request/receipt identity, units, cost/currency, idempotency and response-digest binding | Provider receipt settlement remains TIA-specific; adapter diagnostics or typed records alone are not authenticated proof |
+| Operator recovery | Group-wide least-privilege exception queues, separation of duties, fresh authorization, incident and restore procedures | TIA OPEN overrun/reconciliation cases, ambiguous provider outcomes, reservation resolution and TIA-specific operator evidence | TIA cases use shared authority and audit controls; unknown outcomes are never blindly replayed |
+| Acceptance order | Group-wide W1/W7 controls and evidence across all departments and Company Factory scopes | TIA production integration and operational acceptance against the accepted Group engine | Complete and accept W7 before TIA production integration; Day-One launch remains a separate Owner decision |
+
+**Issue-reference reconciliation:** a historical comment on #455 referred to #522 as the dedicated shared-engine issue. The live #522 is now the Company Factory operating-plan issue, while live #521 is explicitly titled and scoped as the Group shared persistence, audit and workload-identity engine. For current execution, treat #521 as the shared Foundation blocker and #455 as the TIA-specific production-control issue. Preserve the historical comment; do not silently retarget or close either issue.
+
+This crosswalk clarifies ownership only. It does not change architecture, authorize TIA production integration, select a provider, or waive any #455 acceptance criterion.
+
 ### 3.3 W2 — canonical execution and shared services
 
 After the Foundation authority and persistence seams are clear:

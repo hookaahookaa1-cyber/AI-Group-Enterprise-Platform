@@ -208,6 +208,11 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
                     raise SimulatedCancellation("cancel Foundation audit commit")
                 return super().execute(sql, parameters)
 
+            def commit(self):
+                if self.fail_commit:
+                    raise SimulatedCancellation("cancel Foundation audit commit")
+                return super().commit()
+
         self.reserve()
         foundation_db = sqlite3.connect(":memory:", factory=InterruptibleConnection)
         try:

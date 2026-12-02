@@ -110,7 +110,7 @@ As of this baseline:
 - Issue #507 is open but deferred: Housing & Property must wait until TIA is accepted/running and separately authorized.
 - PR #169 is open as a draft AIMO architecture proposal; do not merge or treat as an approved new department/architecture without the applicable Owner architecture decision.
 
-At the start of this reconciliation, live open PRs were #717 (an unreviewed documentation-only branch, 7 commits ahead and 14 behind current `main`) and #169 (draft AIMO proposal). PR #717 is being superseded by this fresh-main documentation reconciliation; PR #169 remains unapproved and must not be merged or treated as a new department/architecture without the applicable Owner decision. Recheck live state at every execution session; do not rely on this snapshot.
+At the start of this reconciliation, live open PRs were #717 (an unreviewed documentation-only branch, 7 commits ahead and 14 behind current `main`) and #169 (draft AIMO proposal). PR #717 has since been closed as superseded by this fresh-main documentation reconciliation; PR #169 remains unapproved and must not be merged or treated as a new department/architecture without the applicable Owner decision. Recheck live state at every execution session; do not rely on this snapshot.
 
 ---
 

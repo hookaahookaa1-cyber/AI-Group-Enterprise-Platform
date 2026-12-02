@@ -11882,3 +11882,14 @@
 - `90c9bd04ae70` fix: preserve original heartbeat cancellation
 
 <!-- activity-event:push:90c9bd04ae70ec5d4e6e7c10e927b25ee5886d13 -->
+
+## 2026-12-02T14:27:21.767Z — PR #726 synchronize: fix: harden worker heartbeat transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 90c9bd04ae70ec5d4e6e7c10e927b25ee5886d13
+- Base: main
+- Merged: false
+- Merge commit: 1cdfb378c6e2f07641a883f385eb4699787bb2a7
+
+<!-- activity-event:pull_request:synchronize:5608423248:90c9bd04ae70ec5d4e6e7c10e927b25ee5886d13 -->

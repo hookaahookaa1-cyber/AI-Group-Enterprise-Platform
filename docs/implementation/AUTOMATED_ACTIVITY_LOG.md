@@ -10317,3 +10317,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5601628801:e165f31efbe6dac3fe9baabfdb41c6509dce1ec8 -->
+
+## 2026-12-02T07:09:12.404Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `952a2b199d18` docs: record TIA outbox cancellation retry conformance
+
+<!-- activity-event:push:952a2b199d1885223fe21738b559587da010ffcb -->

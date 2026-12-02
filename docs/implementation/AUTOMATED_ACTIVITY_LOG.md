@@ -15867,3 +15867,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46978131591:1:success -->
+
+## 2026-12-02T21:48:32.905Z — PR #782 closed: docs(w1): record GAP-12 durable witness recovery evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3e1dee4e2ec46e89b2733dfb0a267c1d53bc30e1
+- Base: main
+- Merged: true
+- Merge commit: 81734e08b678384e0603144577af694529114429
+
+<!-- activity-event:pull_request:closed:5615283153:3e1dee4e2ec46e89b2733dfb0a267c1d53bc30e1 -->

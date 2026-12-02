@@ -4407,3 +4407,11 @@
 - `4cdf3eb8de00` test(foundation): cover authorization grant reopen semantics
 
 <!-- activity-event:push:4cdf3eb8de0051384628e047c5b6389da8e7fb6e -->
+
+## 2026-12-02T02:17:58.749Z — Push to refs/heads/feat/foundation-authorization-grants-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e16bcb422f30` ci(foundation): include authorization grant migration tests
+
+<!-- activity-event:push:e16bcb422f303d57110005b21671e816697a20da -->

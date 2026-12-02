@@ -724,6 +724,88 @@ class AuditDurableWitnessAdapterRestartTests(unittest.TestCase):
 
 
 
+
+    def test_prepare_response_lost_after_durable_commit_reopens_and_confirms_same_intent(self):
+        envelope = {"intent_id":"lost-prepare","event_id":"lost-prepare",
+                    "stream_id":"lost-prepare-stream","sequence":1,
+                    "previous_hash":"","event_hash":"e"*64}
+
+        class CommitThenLosePrepareResponse:
+            def __init__(self, wrapped):
+                self.wrapped = wrapped
+                self.lose_once = True
+
+            def prepare_intent(self, **kwargs):
+                result = self.wrapped.prepare_intent(**kwargs)
+                if self.lose_once:
+                    self.lose_once = False
+                    raise TimeoutError("simulated lost prepare response after durable commit")
+                return result
+
+        uncertain = CommitThenLosePrepareResponse(self.store)
+        with self.assertRaisesRegex(TimeoutError, "lost prepare response"):
+            uncertain.prepare_intent(
+                intent_id="lost-prepare", envelope=envelope,
+                expected_sequence=0, expected_hash="",
+            )
+
+        self.restart()
+        persisted = self.store.read_intent("lost-prepare")
+        self.assertIsNotNone(persisted)
+        self.assertEqual(persisted.state, "PREPARED")
+        self.assertEqual(self.store.read_head("lost-prepare-stream"), (0, ""))
+
+        retry = self.store.prepare_intent(
+            intent_id="lost-prepare", envelope=envelope,
+            expected_sequence=0, expected_hash="",
+        )
+        self.assertEqual(retry, persisted)
+        self.assertEqual(len(self.store.list_prepared("lost-prepare-stream")), 1)
+
+    def test_finalize_response_lost_after_durable_commit_reopens_and_confirms_same_receipt(self):
+        envelope = {"intent_id":"lost-finalize","event_id":"lost-finalize",
+                    "stream_id":"lost-finalize-stream","sequence":1,
+                    "previous_hash":"","event_hash":"d"*64}
+        self.store.prepare_intent(
+            intent_id="lost-finalize", envelope=envelope,
+            expected_sequence=0, expected_hash="",
+        )
+
+        class CommitThenLoseFinalizeResponse:
+            def __init__(self, wrapped):
+                self.wrapped = wrapped
+                self.lose_once = True
+
+            def finalize_intent(self, **kwargs):
+                receipt = self.wrapped.finalize_intent(**kwargs)
+                if self.lose_once:
+                    self.lose_once = False
+                    raise TimeoutError("simulated lost finalize response after durable commit")
+                return receipt
+
+        uncertain = CommitThenLoseFinalizeResponse(self.store)
+        with self.assertRaisesRegex(TimeoutError, "lost finalize response"):
+            uncertain.finalize_intent(
+                intent_id="lost-finalize", event_hash="d"*64,
+            )
+
+        self.restart()
+        persisted = self.store.read_intent("lost-finalize")
+        self.assertIsNotNone(persisted)
+        self.assertEqual(persisted.state, "COMMITTED")
+        self.assertEqual(self.store.read_head("lost-finalize-stream"), (1, "d"*64))
+
+        receipt = self.store.finalize_intent(
+            intent_id="lost-finalize", event_hash="d"*64,
+        )
+        self.assertEqual(
+            receipt,
+            AuditAppendWitnessReceipt(
+                "lost-finalize", "lost-finalize-stream", 1, "d"*64, "COMMITTED", 2,
+            ),
+        )
+        self.assertEqual(self.store.read_head("lost-finalize-stream"), (1, "d"*64))
+
     def test_concurrent_writers_on_separate_connections_have_one_stream_winner(self):
         first_envelope = {"intent_id":"race-1","event_id":"race-1","stream_id":"shared-stream",
                           "sequence":1,"previous_hash":"","event_hash":"1"*64}

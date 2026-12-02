@@ -2701,3 +2701,13 @@ Reconcile migration components against all repository read/write methods, transa
 - The Group Tool independent witness adapter currently includes only an in-memory test store; no production independent witness is implemented. Evidence bytes and Foundation metadata are separate stores coordinated by compensation, not a distributed transaction.
 - Next: complete service-owned store inventory (including `SQLiteTIAUsageOverrunStore`, task/invocation ledgers); add caller-transaction ownership tests/design; map source/outbox/relay/ack/recovery boundaries; reconcile startup order and CI before a narrow implementation PR.
 - No source/schema changes in this checkpoint. Phase 6 remains In Progress; Shared Foundation Engine and Production/Operational Readiness are not accepted. SQLite remains reference-only.
+
+
+## Cross-store persistence reconciliation — 2026-12-02
+
+- Added `docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` to separate the 24-table Foundation registry from identity replay, Group Tool hash-chain audit, provider/model usage guards and outboxes, model invocation ledger, agent task leases/attempt history, and evidence content bytes.
+- Confirmed the workload replay store remains unversioned by design: schema setup participates in caller transaction; consume requires idle connection and owns commit/rollback. Added dedicated expired-marker cleanup regression test; no runtime behavior changed.
+- Group Tool Audit remains a separate hash-chain/witness system, not Foundation audit_events.
+- Provider/model usage, model invocation and task stores retain their own schema and transaction owners. TIA outbox relays transport to Foundation; they do not own additional Foundation tables.
+- Evidence bytes remain outside SQLite; metadata migration remains isolated from content-store I/O.
+- No external-store schema or transaction changes made. Issue #521 remains open; Phase 6 remains In Progress.

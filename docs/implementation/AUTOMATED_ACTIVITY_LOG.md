@@ -8489,3 +8489,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46818671547:1:success -->
+
+## 2026-12-02T05:44:48.023Z — PR #687 closed: fix(identity): recover replay store after commit failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 52183d4dcd6858664c2bfc823b36521dcdb234a8
+- Base: main
+- Merged: true
+- Merge commit: ec9479754f53cf744df3e2510ee247247022dc13
+
+<!-- activity-event:pull_request:closed:5600586112:52183d4dcd6858664c2bfc823b36521dcdb234a8 -->

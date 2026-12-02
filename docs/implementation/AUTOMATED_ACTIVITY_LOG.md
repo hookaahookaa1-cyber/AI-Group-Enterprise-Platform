@@ -9050,3 +9050,14 @@
 - `f527cfa4f9e2` test(foundation): cover session rollback on BaseException
 
 <!-- activity-event:push:f527cfa4f9e2e087830c98c278edeabb298c227f -->
+
+## 2026-12-02T06:22:43.810Z — PR #694 opened: fix: rollback Foundation transactions on BaseException
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f527cfa4f9e2e087830c98c278edeabb298c227f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5601078418:f527cfa4f9e2e087830c98c278edeabb298c227f -->

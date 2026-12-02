@@ -321,3 +321,11 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - Added an integration test proving a deferred-constraint commit failure rolls back both the inbox deduplication marker and handler repository effect; after repairing the prerequisite, the same event can be retried successfully exactly once.
 - Exact-head Final Enterprise Batch Acceptance run [46817185786](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185786): **936 passed, 0 failures, 0 errors, 0 skipped**; Activity Ledger run [46817185782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185782): success.
 - Evidence is limited to the SQLite reference inbox and shared Unit of Work. It does not establish repository-wide per-store conformance or production persistence/recovery. SQLite remains reference/test-only; W1 and Phase 6 remain unaccepted.
+
+
+### W1 1C workload replay commit-failure evidence — PR #687 (2026-12-02)
+
+- PR #687 merged as `ec9479754f53cf744df3e2510ee247247022dc13`; exact tested head `52183d4dcd6858664c2bfc823b36521dcdb234a8`.
+- The independent SQLite workload-credential replay store now rolls back its adapter-owned transaction on non-integrity insert/commit failures and re-raises the original error. A deterministic regression verifies no marker remains, the connection is idle, and retrying the same credential ID records one marker.
+- Exact-head Final Enterprise Batch Acceptance [46818671547](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671547), Workload Identity Contract Tests [46818671552](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671552), TIA Agent Runtime Tests [46818671701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671701), and Activity Ledger [46818671632](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46818671632) all succeeded.
+- Scope remains reference-only: production durable replay storage, signer/verifier and key lifecycle, KMS/HSM custody, distributed session deployment, and safe unknown-issuance reconciliation remain open. SQLite remains reference/test-only; W1 and Phase 6 remain unaccepted.

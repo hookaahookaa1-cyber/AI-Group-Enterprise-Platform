@@ -440,3 +440,8 @@ The cross-store register now details the six TIA/Group Tool constructors that ma
 
 
 Six-store initializer transaction gate detail [PR #660](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/660) merged at `12c2c7f4113b25c9030e77985587617e6c028c76`. The active-transaction guard remains proposed and requires explicit Owner approval; no constructor behavior has changed.
+
+
+### Six-store SQLite initializer transaction guard — PR #661 merged
+
+PR [#661](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/661) merged to main at `461c140dfcdab13dff118b987ec5d8c2418fe99d`. The six approved Group Tool/TIA SQLite schema constructors now reject already-active caller transactions before schema mutation. Six sentinel-row regressions verify transaction preservation and rollbackability. Exact PR-head CI: TIA Reconciliation 58 passed, TIA Agent Runtime 169 passed, Final Enterprise Batch 927 passed (zero failures/errors/skips); Audit Append Witness Protocol, Prepared Audit Envelope and Project Activity Ledger passed. This does not close Issue #521 or Phase 6, expand guard scope to other stores, or authorize production activation. Continue from [the canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

@@ -1309,3 +1309,21 @@ No code or transaction behavior changed in this review.
 Do not implement the six-store guard until explicit Owner approval is given. Meanwhile, review runtime composition and tests for all six constructors to establish whether every real callsite initializes while idle. Any discovered callsite that intentionally constructs inside a transaction must be resolved as an architecture decision before a guard is considered.
 
 Last updated: 2026-12-02 after PR #660 merge.
+
+
+## Six-store SQLite initializer transaction guard — PR #661 merged (2026-12-02)
+
+- PR [#661](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/661) merged to `main` with squash merge commit `461c140dfcdab13dff118b987ec5d8c2418fe99d`; verified `main` points to this commit immediately after merge.
+- The six approved constructors now reject a supplied SQLite connection when `connection.in_transaction` is true, before row-factory changes or any schema mutation / DDL / additive ALTER / index / trigger / `executescript`.
+- Scope: `SQLiteGroupToolAuditSink`, `SQLiteModelUsageGuard`, `SQLiteModelInvocationLedger`, `SQLiteAgentTaskStore`, `SQLiteTIAReconciliationStore`, and `SQLiteTIAUsageOverrunStore`.
+- Added six sentinel-row regressions. Each proves rejection before schema mutation, preservation of the caller-owned active transaction, and successful rollback of the sentinel row.
+- Foundation fixture setup now explicitly commits its own work before TIA store composition; no TIA initializer is used as an implicit commit boundary.
+- Exact PR head `b4078b86d687097b58520264395ddb9e747c9f80`: TIA Reconciliation **58 passed**; TIA Agent Runtime **169 passed**; Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped**; Audit Append Witness Protocol, Prepared Audit Envelope and Project Activity Ledger workflows passed.
+- No schema migration, authorization/provider behavior, paid service, production activation, or Workload Replay behavior was changed. Independent runtime operation transactions remain unchanged. SQLite remains reference/development persistence.
+- Issue #521 remains open; Phase 6 remains In Progress. This merge closes only the six-constructor initializer transaction-safety item, not the shared persistence / audit / workload identity program.
+
+### Next execution step
+
+Resume Issue #521 from its first remaining incomplete shared-persistence, audit or workload-identity acceptance item. Do not widen the six-store guard to counterexample stores or wider platform stores without a separate inventory and approval. Refresh live `main`, open PRs, issue state and required CI before the next change.
+
+Last updated: 2026-12-02 after PR #661 merge.

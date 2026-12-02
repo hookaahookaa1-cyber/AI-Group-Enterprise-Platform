@@ -8459,3 +8459,11 @@
 - `67814ce42a3e` fix(identity): roll back replay marker when commit fails
 
 <!-- activity-event:push:67814ce42a3edcd6125b65d7cd942277653d970d -->
+
+## 2026-12-02T05:39:16.383Z — Push to refs/heads/test/w1-workload-replay-commit-failure: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `52183d4dcd68` test(identity): cover replay guard commit failure recovery
+
+<!-- activity-event:push:52183d4dcd6858664c2bfc823b36521dcdb234a8 -->

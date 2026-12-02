@@ -1118,3 +1118,20 @@ Last updated: 2026-12-02 after PR #649 merge.
 - No code/schema change made. Next: validate NULL-ID and cross-store duplicate behavior against the live read model, then finalize exact partial-legacy test matrix before implementation.
 
 Last updated: 2026-12-02 after approval workflow record inventory.
+
+
+## Approval workflow record migration — PR #650 merged (2026-12-02)
+
+- PR [#650](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/650) merged at `8234a8860a11861aecd5f0467489119ef0beea81`; exact reviewed head `cd62f3659107e245db38bcad8a1e19c0a2ce4d1b`.
+- Added checksummed component `group_foundation.approval_workflow_records` v1 for Business/scoped request and approval tables.
+- Exact schema/column/PK/index/FK/nullability/storage/status preflight; mixed partial-legacy adoption is atomic; declared FK integrity and NULL-safe cross-store duplicate IDs are verified.
+- Preserves NULL TEXT PKs and optional fields, newline evidence refs, valid request statuses, non-zero INTEGER `approved` truthiness, and existing service/read-snapshot semantics.
+- No actor/evidence/catalogue/authority/composite-scope FK added. Approval record + request transition + optional usage artifact update + audit remain one final-decision Unit-of-Work.
+- Exact reviewed-head acceptance: Foundation persistence/migration regression **217 passed**; permission catalogue focused **13 passed**; authorization grants focused **13 passed**; approval authority migration + consumers **39 passed**; approval workflow records + consumers **43 passed**; Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (run [46795217161](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46795217161)).
+- Provider usage-overrun artifacts and evidence records remain separate components. SQLite remains reference-only; no production/launch activation.
+
+### Next execution step — provider usage and evidence inventory
+
+Review `provider_usage_overrun_approvals` and `evidence_records` independently. Trace JSON payload/state-index integrity, exact-case request binding, unique/FK/CHECK constraints and transaction boundaries for usage artifacts; trace evidence ownership, unique evidence_ref, immutable metadata, external storage and content re-verification. Do not combine these components or change approval/evidence policy.
+
+Last updated: 2026-12-02 after PR #650 merge.

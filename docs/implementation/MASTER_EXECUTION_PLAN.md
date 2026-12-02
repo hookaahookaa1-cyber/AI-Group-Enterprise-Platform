@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.21 — W1 evidence and draft runbook status refresh  
+**Version:** 1.22 — live execution-map and W1 GAP-06 evidence refresh  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current repository tree/path inspection baseline main:** `a5e54802c10d6a4fed9a34e46f6f31eaf99900c7`  
+**Current documentation baseline main:** `8e884d9fb1bf17a91461c63ffea40dad142f9a50`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -743,3 +743,18 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 - Classification: one bounded Group mobile SQLite reference-path constructor guard. No production persistence, Telegram webhook, credential, provider, permission, deployment or operational activation.
 
 The bounded constructor/callsite audit increment is now recorded through PRs #731–#735 and #746. Continue W1 by assembling the 1A evidence matrix and keeping 1B independent witness/history/anti-rollback, 1C production signer/key custody, production persistence/restore, operator runbooks and Owner acceptance open. Do not close #521 or Phase 6 from these SQLite results.
+
+
+## W1 GAP-06 — Foundation audit preflight read exception (PR #768; 2026-12-02)
+
+- PR [#768](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/768) merged to `main` as `54f4f22775edecdfe946d567d0f0c56060fbadb6`; the merge was verified against the live PR and `main`.
+- Exact tested PR head: `634a68005762034b6252e20a61114eba42f63254`.
+- Test-only change in `tests/test_tia_model_usage_audit.py`: a Foundation `list_audit_events` exception during the relay's initial idempotency preflight must propagate; no append is attempted; the source outbox remains `PENDING`.
+- TIA Agent Runtime [46966585946](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585946): **171 passed, 0 failures, 0 errors**.
+- Final Enterprise Batch [46966585914](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585914): **974 passed, 0 failures, 0 errors, 0 skipped**. The audit baseline/idempotency consumer step and one-shot D01-D09 acceptance suite both passed.
+- Project Activity Ledger [46966586026](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966586026): success; this is factual event capture, not a test suite.
+- Issue [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521) remains OPEN. Phase 6 remains In Progress. SQLite remains reference/development/test-only.
+
+**Evidence limit:** this proves the tested relay's reference-path fail-closed behavior for a preflight read exception. It does not prove production durability, complete authenticated audit history, independent witness, cryptographic receipt verification, anti-rollback, production key custody, retention, disaster recovery or operational acceptance.
+
+**Next dependency-safe action:** continue the bounded W1 relay/recovery failure-window review, then reconcile the full W1 1A evidence matrix and 1B/1C/1D production gaps. Do not resume TIA Discovery integration PR #744 before the Group W7 gate.

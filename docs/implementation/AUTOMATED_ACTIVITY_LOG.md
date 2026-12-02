@@ -12436,3 +12436,14 @@
 - `2dc5f567d834` docs(platform): advance cross-store persistence review
 
 <!-- activity-event:push:2dc5f567d83486cd5e2f37e8a528037688a7d1fa -->
+
+## 2026-12-02T15:24:55.421Z — PR #732 opened: fix(platform): protect model candidate catalog transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2dc5f567d83486cd5e2f37e8a528037688a7d1fa
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5609489458:2dc5f567d83486cd5e2f37e8a528037688a7d1fa -->

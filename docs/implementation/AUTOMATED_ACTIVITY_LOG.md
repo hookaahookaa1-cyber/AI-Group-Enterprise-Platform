@@ -4224,3 +4224,14 @@
 - `5bd48cab48d4` test(foundation): fix ordered legacy row assertion
 
 <!-- activity-event:push:5bd48cab48d4c57b0f9b7be444b9f76a9ba2066d -->
+
+## 2026-12-02T02:09:47.827Z — PR #647 synchronize: feat(foundation): migrate permission catalogue with legacy preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5bd48cab48d4c57b0f9b7be444b9f76a9ba2066d
+- Base: main
+- Merged: false
+- Merge commit: 777414f341cd3b0a5002c70322230f37003378a8
+
+<!-- activity-event:pull_request:synchronize:5598379488:5bd48cab48d4c57b0f9b7be444b9f76a9ba2066d -->

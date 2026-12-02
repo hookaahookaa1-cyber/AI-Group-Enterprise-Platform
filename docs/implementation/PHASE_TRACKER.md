@@ -2663,3 +2663,17 @@ Inventory `evidence_records` separately, preserving employee ownership FK, uniqu
 ### Next #521 item
 
 Re-inventory `audit_events`, `decisions`, and `policies`. Audit event persistence is high-risk shared append-only infrastructure and requires full consumer/ordering/transaction/immutability review before migration.
+
+
+## Decision and policy migration — PR #653 merged (2026-12-02)
+
+- Merged checksummed `group_foundation.governance_records` v1 for decisions and policies.
+- Exact schema/nullable/PK/index/storage/status preflight; exact/partial adoption without row rewrite.
+- Preserves NULL IDs, optional fields, newline refs, integer versions including non-positive values and status enums.
+- No actor/scope/evidence/supersedes FK or new constraints; lifecycle, Owner/SoD, supersedes/versioning and audit Unit-of-Work unchanged.
+- Exact reviewed-head evidence: Foundation regression 258 passed; permission catalogue 13; authorization grants 13; authority migration/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; evidence migration/registry/filesystem 49; governance migration/decision/policy/correlation 31; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46797087627](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46797087627)).
+- Phase 6 remains In Progress; SQLite remains reference-only.
+
+### Next #521 item — audit_events compatibility review
+
+Review append-only API behavior, absent DB immutability trigger, legacy additive `occurred_at`/`correlation_id` migration, blank-time backfill, ordering, correlation/idempotency consumers and transaction coupling. No migration design or code change until all legacy shapes are understood.

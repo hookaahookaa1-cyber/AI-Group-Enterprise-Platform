@@ -2622,3 +2622,17 @@ Inventory business and scoped approval request stores, their shared request-ID/r
 - Preserve final decision atomicity across approval record, request transition, optional usage-overrun artifact update and audit.
 - Provider usage-overrun artifact and evidence records remain separate components. No code implemented.
 - Phase 6 remains In Progress; SQLite remains reference-only.
+
+
+## Approval workflow record migration — PR #650 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.approval_workflow_records` for Business/scoped requests and approvals.
+- Exact schema/FK/nullability/status/storage preflight; atomic partial-legacy adoption; FK integrity and NULL-safe cross-store duplicate ID checks.
+- Preserves NULL TEXT PKs, optional fields, newline evidence refs and non-zero INTEGER approved truthiness.
+- No actor/evidence/catalogue/authority/composite-scope FK or workflow/audit transaction change.
+- Exact reviewed-head evidence: Foundation persistence/migration 217 passed; permission catalogue 13 passed; authorization grants 13 passed; authority migration/consumers 39 passed; approval workflow records/consumers 43 passed; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46795217161](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46795217161)).
+- Phase 6 remains In Progress; SQLite remains reference-only.
+
+### Next #521 item
+
+Inventory provider usage-overrun approval artifacts and evidence records as separate persistence components, preserving payload integrity, state transitions, evidence ownership/content verification and existing Unit-of-Work boundaries.

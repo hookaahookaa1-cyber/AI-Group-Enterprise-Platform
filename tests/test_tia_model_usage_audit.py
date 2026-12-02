@@ -657,5 +657,72 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.assertEqual(len(relay.pending()), 1)
         self.assertEqual(relay.snapshot().pending_count, 1)
 
+
+    def test_commit_then_lost_response_and_verification_read_failure_stays_pending_until_retry(self):
+        self.reserve()
+        with tempfile.TemporaryDirectory() as directory:
+            foundation_path = directory + "/foundation.sqlite3"
+            foundation_db = sqlite3.connect(foundation_path)
+            base_repository = SQLiteRegistryRepository(connection=foundation_db)
+
+            class CommitThenRaiseAndFailVerificationRead:
+                def __init__(self, wrapped):
+                    self.wrapped = wrapped
+                    self.connection = wrapped.connection
+                    self.append_calls = 0
+                    self.read_calls = 0
+
+                def append_audit(self, event):
+                    self.append_calls += 1
+                    self.wrapped.append_audit(event)
+                    # Simulate the Foundation commit succeeding while its
+                    # acknowledgement is lost to the caller.
+                    self.connection.commit()
+                    raise RuntimeError("simulated lost response after Foundation commit")
+
+                def list_audit_events(self, **filters):
+                    self.read_calls += 1
+                    if self.read_calls == 2:
+                        # The preflight found no event; the post-append
+                        # confirmation read is unavailable/ambiguous.
+                        raise RuntimeError("Foundation confirmation read unavailable")
+                    return self.wrapped.list_audit_events(**filters)
+
+            repository = CommitThenRaiseAndFailVerificationRead(base_repository)
+            relay = SQLiteModelUsageAuditOutboxRelay(
+                self.db, repository, ActorResolver(),
+            )
+            item = relay.pending()[0]
+
+            with self.assertRaisesRegex(RuntimeError, "Foundation confirmation read unavailable"):
+                relay.relay_one(item.outbox_id)
+
+            # The Foundation event committed, but the failed verification
+            # read means the source outbox must not be acknowledged.
+            self.assertEqual(repository.read_calls, 2)
+            self.assertEqual(repository.append_calls, 1)
+            self.assertTrue(relay.pending())
+            self.assertEqual(relay.pending()[0].outbox_id, item.outbox_id)
+            self.assertEqual(relay.snapshot().pending_count, 1)
+            self.assertEqual(relay.snapshot().delivered_count, 0)
+
+            # On retry, the exact committed event is confirmed. No second
+            # append is allowed, and only then may the source row be acked.
+            self.assertTrue(relay.relay_one(item.outbox_id))
+            self.assertEqual(repository.append_calls, 1)
+            self.assertEqual(repository.read_calls, 3)
+            self.assertEqual(relay.pending(), ())
+            self.assertEqual(relay.snapshot().pending_count, 0)
+            self.assertEqual(relay.snapshot().delivered_count, 1)
+
+            persisted = base_repository.list_audit_events(
+                resource_type="tia_model_usage", resource_id=item.reservation_id,
+            )
+            self.assertEqual(len(persisted), 1)
+            self.assertEqual(persisted[0].event_id, item.outbox_id)
+            self.assertEqual(persisted[0].actor_id, "workload-actor-1")
+            foundation_db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

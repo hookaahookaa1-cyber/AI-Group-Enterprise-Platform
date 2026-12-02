@@ -196,3 +196,16 @@ This first pass found multiple independent constructor transaction policies, inc
 
 PR #663 merged this first-pass wider-platform initializer inventory at `ad6050b364581770e3e18cd6f5bd392c0a9ce0c4`. Exact-head Final Enterprise Batch and Project Activity Ledger passed (runs 46801752938 and 46801752934). No constructor behavior changed; wider guard approval remains separate.
 
+
+
+## 13. Wider-store callsite reconciliation — second pass (2026-12-02)
+
+The follow-up trace is recorded in Issue [#521 comment 7333830534](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333830534).
+
+- `PlatformRuntime` is called by the model-research one-shot runner, the platform-capacity script and tests. The CLI path opens a fresh connection and invokes it while idle. The public `run_model_research_once` API accepts a caller-supplied connection, and `PlatformRuntime` does not reject an active transaction before composing stores whose constructors commit.
+- `build_sla_scan_reference_runtime` is the D01 SLA composition root. It constructs `SQLiteEventOutbox`, `SQLiteRecurringScheduleStore` via `SQLiteRecurringScheduler`, `SQLiteSLAReviewCaseRepository` and `SQLiteConsumerInbox` on the same connection. Inspected fixtures use idle in-memory connections; no constructor sentinel test was found in the inspected SLA test modules.
+- `SQLiteSLAReviewCaseRepository` performs a constructor commit after schema DDL/index setup. Its data methods do not commit; the Inbox Unit of Work owns the case mutation transaction. The documentation mismatch is therefore schema-initialization ownership versus operation-level UoW ownership.
+- `SQLiteCatalogApprovalRepository` and `SQLiteVentureTaskPackageBindingRepository` are used in injected repository setup/tests in the inspected search; no production source composition callsite was identified. Both use `executescript` and need an explicit initialization-contract review.
+- The D01-D09 runner includes SLA, catalog and venture suites and selected platform runtime/event/worker/probe suites, but does not explicitly list standalone platform inbox/incidents or model registry/catalog/evaluation/research test modules. Coverage by other workflows has not yet been established.
+
+No constructor behavior is changed or approved by this inventory. Next, reconcile each standalone module against all workflow commands, inspect the two `executescript` repositories and prepare a bounded Owner-reviewed decision on active-transaction requirements at `PlatformRuntime` and `build_sla_scan_reference_runtime`, plus per-store schema initialization ownership. Keep PR #661's six-store guard scope separate.

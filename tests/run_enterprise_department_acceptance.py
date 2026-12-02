@@ -123,6 +123,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_model_catalog",
     "tests.test_authorized_model_catalog",
     "tests.test_model_evaluation_store",
+    "tests.test_model_research_sources",
     "tests.test_platform_unit_of_work",
     "tests.test_platform_schema_migrations",
     "tests.test_platform_events",

@@ -655,3 +655,12 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 - Added a regression injecting cancellation at Foundation commit. It verifies no Foundation audit row is persisted, the Foundation connection is idle, the TIA source outbox remains pending, and retry delivers the immutable event exactly once.
 - Exact-head TIA Agent Runtime [46827848124](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827848124), Final Enterprise Batch [46827848061](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827848061), and Project Activity Ledger [46827848052](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827848052) all succeeded.
 - Classification: bounded SQLite/reference relay recovery. No usage policy, event schema, provider, credential, scheduler, deployment or production persistence change; no production readiness is inferred.
+
+
+## W1 TIA reconciliation cancellation rollback — PR #707 (2026-12-02)
+
+- PR [#707](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/707) merged to `main` as `e8b08c97c2510ef4a4ed241d265ad8af73b77751`; exact tested head `344ff3a3221e0a9abe443b2972ce35d5883c5a1d`.
+- `SQLiteTIAReconciliationStore.create_open` and coordinated settlement/release now catch cancellation-like `BaseException`, roll back only if the adapter transaction remains active, and re-raise.
+- Deterministic regressions inject cancellation during case insertion and during invocation-state transition after usage update. They verify an idle connection, unchanged OPEN case, `outcome_unknown` invocation, RESERVED usage and no audit-outbox event.
+- Exact-head TIA Reconciliation [46828623567](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46828623567), TIA Agent Runtime [46828623588](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46828623588), Final Enterprise Batch [46828623577](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46828623577), and Project Activity Ledger [46828623697](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46828623697) all succeeded.
+- Classification: bounded SQLite/reference transaction recovery. No schema, migration, approval policy, provider contract, credential, production persistence or deployment change. Production persistence and operational recovery remain open.

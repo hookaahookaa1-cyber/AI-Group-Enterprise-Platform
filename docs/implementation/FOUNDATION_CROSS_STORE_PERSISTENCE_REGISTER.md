@@ -293,3 +293,12 @@ These increments do not change store schemas, migrations, operation semantics, p
 - Added `test_sqlite_foundation_commit_cancellation_rolls_back_and_keeps_source_pending`, proving the Foundation audit event is absent after rollback, the connection is idle, the source outbox remains pending, and retry delivers the event exactly once.
 - Exact-head TIA Agent Runtime [46827848124](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827848124), Final Enterprise Batch [46827848061](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827848061), and Project Activity Ledger [46827848052](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827848052) all succeeded.
 - Remaining: durable production persistence, production actor resolution, relay scheduling, alerting/on-call and independent audit/recovery acceptance. SQLite remains reference/development/test-only.
+
+
+## 19. TIA reconciliation case and settlement cancellation recovery — PR #707 (2026-12-02)
+
+- PR [#707](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/707) merged to `main` as `e8b08c97c2510ef4a4ed241d265ad8af73b77751`; exact tested head `344ff3a3221e0a9abe443b2972ce35d5883c5a1d`.
+- `SQLiteTIAReconciliationStore.create_open` and `_resolve` now catch `BaseException`, roll back an active adapter transaction, and re-raise. This protects case creation and coordinated case/invocation/usage/outbox transitions from cancellation leaving partial state.
+- Added tests inject cancellation at case insertion and invocation-state transition after the usage update; both prove the connection is idle and no partial business-state/outbox transition remains.
+- Exact-head TIA Reconciliation [46828623567](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46828623567), TIA Agent Runtime [46828623588](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46828623588), Final Enterprise Batch [46828623577](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46828623577), and Project Activity Ledger [46828623697](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46828623697) all succeeded.
+- Remaining: production database adapter, distributed transaction/recovery semantics, durable relay operations, monitoring/on-call and independent recovery acceptance. SQLite remains reference/development/test-only.

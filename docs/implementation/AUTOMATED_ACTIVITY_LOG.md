@@ -4924,3 +4924,14 @@
 - `960d3cb98c27` ci(foundation): keep provider overrun batch on unittest modules
 
 <!-- activity-event:push:960d3cb98c27641f79b8c1137380b48c0d14af89 -->
+
+## 2026-12-02T02:33:35.791Z — PR #651 synchronize: feat(foundation): migrate provider usage overrun artifacts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 960d3cb98c27641f79b8c1137380b48c0d14af89
+- Base: main
+- Merged: false
+- Merge commit: ffaa64cf5eecba5a0db376c0df897b065f89b164
+
+<!-- activity-event:pull_request:synchronize:5598647108:960d3cb98c27641f79b8c1137380b48c0d14af89 -->

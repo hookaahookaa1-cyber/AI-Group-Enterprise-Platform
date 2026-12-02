@@ -120,6 +120,8 @@ class SQLiteModelUsageGuard:
     def __init__(self, connection: sqlite3.Connection) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
+        if connection.in_transaction:
+            raise RuntimeError("SQLiteModelUsageGuard cannot initialize schema inside an active transaction")
         self.connection = connection
         self.connection.row_factory = sqlite3.Row
         self.connection.execute(

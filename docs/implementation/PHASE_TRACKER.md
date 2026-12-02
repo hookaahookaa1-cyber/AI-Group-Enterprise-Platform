@@ -2718,3 +2718,12 @@ Reconcile migration components against all repository read/write methods, transa
 - Added expired workload replay-marker cleanup regression and included its test file in the TIA Agent Runtime workflow path filters.
 - The six-store constructor transaction guard remains a proposed behavior clarification requiring explicit Owner approval; no transaction code changed. Wider platform store initialization is separate scope.
 - See Issue #521 comments [7333398405](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333398405) and [7333417410](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333417410). Phase 6 remains In Progress; SQLite remains reference-only.
+
+
+## Cross-store persistence register — PR #659 merged (2026-12-02)
+
+- Merged canonical `FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` at [PR #659](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/659), commit `114c64186f99f24f5a43659fd0ad2dcaa3aee6f0`.
+- The 24-table Foundation registry is distinguished from independent workload replay, Group Tool Audit, provider/model usage, model invocation, agent task and evidence content-store boundaries. No separate store's commit owner was centralized.
+- Added expired workload replay cleanup test; TIA Agent Runtime **169 passed**, Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (runs [46799662383](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46799662383), [46799662117](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46799662117)).
+- Six-store initializer active-transaction guard remains proposed and requires explicit Owner approval; not implemented.
+- Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.

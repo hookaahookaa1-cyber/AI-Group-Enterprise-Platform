@@ -40,3 +40,5 @@ jobs:
         env:
           PYTHONPATH: src:tests
         run: python -m unittest -v tests.test_group_mobile_telegram_gateway
+
+# Focused reference-adapter conformance only; no production activation.

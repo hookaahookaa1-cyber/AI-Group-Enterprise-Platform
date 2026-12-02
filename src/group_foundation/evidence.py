@@ -224,7 +224,10 @@ class EvidenceRegistryService:
                     resource_type="evidence", resource_id=evidence_id,
                     scope_key=scope_key, outcome="stored_unverified",
                 ))
-        except Exception:
+        except BaseException:
+            # Object storage and registry metadata have separate commit boundaries.
+            # Compensate even when cancellation or another BaseException interrupts
+            # the metadata/audit Unit-of-Work after the object has been written.
             self.content_store.delete_scoped(scope_key, storage_key)
             raise
         return record

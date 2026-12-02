@@ -5168,3 +5168,11 @@
 - `ab95ccb15087` test(foundation): cover decision and policy migration
 
 <!-- activity-event:push:ab95ccb150875c6980b98a8cad2618561cdb6ec3 -->
+
+## 2026-12-02T02:42:18.548Z — Push to refs/heads/feat/foundation-governance-records-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5180d465d0bb` feat(foundation): initialize governance record migration
+
+<!-- activity-event:push:5180d465d0bbc45939cb67e01a21689b276e852d -->

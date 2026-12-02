@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.11 — W1 shared outbox and worker-heartbeat transaction closeout  
+**Version:** 1.12 — W1 Consumer Inbox and recurring schedule transaction closeout  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current repository tree/path inspection baseline main:** `cc654dad40e08e6f6b29f9177e66b45e5110db62`  
+**Current repository tree/path inspection baseline main:** `ddc5a439b35bbc45fb7330537dd8367311c067cd`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -103,6 +103,8 @@ This inventory describes repository presence, not operational acceptance of ever
 - PR #724 merged D01 SLA incident/dead-letter cancellation rollback at `11c6cacb2e6de5d05b876d4f3f372e8728c95f33`; exact-head Final Enterprise Batch `46887540664` passed **942 tests, 0 failures, 0 errors, 0 skipped**.
 - PR #725 merged shared Platform Event Outbox transaction-ownership hardening at `36b664b27728a8590a2dd6f0fa72280e048473e4`; exact-head Outbox Crash Recovery `46888415451` and Final Enterprise Batch `46888415472` succeeded.
 - PR #726 merged worker-heartbeat transaction-ownership hardening at `2ddf16068fae9313af55b6cf35c632fd789bbad0`; exact-head Final Enterprise Batch `46902739793` and Activity Ledger `46902739777` succeeded. The batch now explicitly includes `tests.test_platform_worker`.
+- PR #728 merged the shared Consumer Inbox constructor transaction guard at `0630f945dd366e27147133d69898e0d23636b280`; exact-head Final Enterprise Batch `46904253015` passed 944 D01–D09 tests and 46 focused shared-platform tests.
+- PR #729 merged the recurring schedule store constructor transaction guard at `89a54892a021aaf4c08c6681d5b4f51121d42616`; exact-head Final Enterprise Batch `46904657181` passed 944 D01–D09 tests and 49 focused shared-platform tests.
 - These increments close bounded SQLite/reference failure windows only; they do not close W1/#521, production monitoring, durable production persistence, external witness, scheduler/on-call or restore acceptance.
 
 ### 3.4 Active repository blockers and deferred work
@@ -116,7 +118,7 @@ As of this baseline:
 - Issue #507 is open but deferred: Housing & Property must wait until TIA is accepted/running and separately authorized.
 - PR #169 is open as a draft AIMO architecture proposal; do not merge or treat as an approved new department/architecture without the applicable Owner architecture decision.
 
-PR #717 was closed as superseded. PRs #718–#726 are merged, including the W1 incident, SLA dead-letter, shared event-outbox and worker-heartbeat transaction increments. The latest live open-PR refresh shows #169 as the only open PR: a draft AIMO architecture proposal that remains unapproved. Do not merge #169 or treat it as a new department/architecture without the applicable Owner decision. Recheck live state at every execution session; do not rely on this snapshot.
+PR #717 was closed as superseded. PRs #718–#729 are merged, including the W1 incident, SLA dead-letter, shared event-outbox, worker-heartbeat, Consumer Inbox and recurring schedule transaction increments. The latest live open-PR refresh shows #169 as the only open PR: a draft AIMO architecture proposal that remains unapproved. Do not merge #169 or treat it as a new department/architecture without the applicable Owner decision. Recheck live state at every execution session; do not rely on this snapshot.
 
 ---
 
@@ -507,16 +509,16 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 
 ## 11. Immediate next execution sequence
 
-1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#726 now include bounded Unit-of-Work, rollback, replay, audit/outbox, evidence-recovery, incident-registry, SLA dead-letter, event-outbox and worker-heartbeat transaction evidence. Do not repeat those exact failure-window tests without new evidence.
-2. PR #724 closes cancellation rollback for D01 SLA incident linkage and operator replay; PR #725 closes shared Platform Event Outbox constructor and owned-operation transaction windows; PR #726 closes the shared worker-heartbeat constructor and record transaction windows. The systems of record remain separate.
-3. The next bounded W1 consumer review is `SQLiteConsumerInbox.__init__`: inspect direct constructor callsites and add a fail-fast active-transaction guard plus sentinel regression if the current DDL/commit path is still exposed. Preserve its existing table and UoW; do not create a second inbox.
-4. Keep the remaining W1 per-store review bounded to uncovered failure windows in the Cross-Store Persistence Register; do not repeat PR #681–#726 evidence or force independent stores into a universal Unit-of-Work.
-4. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. Production alert delivery/on-call, independent reviewer operations and restore evidence remain open; no provider or production service is selected.
-5. Keep #455 TIA settlement, provider-receipt trust, overrun/reconciliation and outbox controls as consumers of shared #521 contracts. #417's local/free model-usage controls do not authorize paid models or token-cost inference.
-6. Complete W1 acceptance evidence before advancing the phase gate; do not mark W1 complete based on SQLite/reference tests.
-7. After W1 acceptance, complete W2 canonical task/execution reconciliation and shared-service evidence before expanding department-specific workflows.
-8. Use the D01–D09 crosswalk to trace each DOS requirement to code, tests, consumers and acceptance evidence; then complete Company Factory W4, cross-department W5, operational W6 and explicit Owner acceptance of W7.
-9. Only after W7 acceptance, resume TIA integration and operational acceptance. Keep production providers, outbound outreach, Day-One readiness and launch separately gated.
+1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#729 now include bounded Unit-of-Work, rollback, replay, audit/outbox, evidence-recovery, incident-registry, SLA dead-letter, event-outbox, worker-heartbeat, Consumer Inbox and recurring schedule transaction evidence. Do not repeat those exact failure-window tests without new evidence.
+2. PRs #724–#729 close the D01 SLA incident/dead-letter, shared Platform Event Outbox, worker-heartbeat, Consumer Inbox and recurring schedule store transaction windows. The systems of record remain separate.
+3. The next bounded W1 store review is `SQLiteModelConfigurationStore.__init__`: inspect direct callsites and add a fail-fast active-transaction guard plus sentinel-row/row-factory preservation regression. Preserve its existing version/head/audit records and provider-neutral contract; do not add a second configuration store.
+4. Keep the remaining W1 per-store review bounded to uncovered failure windows in the Cross-Store Persistence Register; do not repeat PR #681–#729 evidence or force independent stores into a universal Unit-of-Work.
+5. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. Production alert delivery/on-call, independent reviewer operations and restore evidence remain open; no provider or production service is selected.
+6. Keep #455 TIA settlement, provider-receipt trust, overrun/reconciliation and outbox controls as consumers of shared #521 contracts. #417's local/free model-usage controls do not authorize paid models or token-cost inference.
+7. Complete W1 acceptance evidence before advancing the phase gate; do not mark W1 complete based on SQLite/reference tests.
+8. After W1 acceptance, complete W2 canonical task/execution reconciliation and shared-service evidence before expanding department-specific workflows.
+9. Use the D01–D09 crosswalk to trace each DOS requirement to code, tests, consumers and acceptance evidence; then complete Company Factory W4, cross-department W5, operational W6 and explicit Owner acceptance of W7.
+10. Only after W7 acceptance, resume TIA integration and operational acceptance. Keep production providers, outbound outreach, Day-One readiness and launch separately gated.
 
 No arbitrary calendar estimates are assigned yet. Estimate work only after the detailed W2/W3 capability audit and dependency sizing.
 
@@ -538,6 +540,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.9 | Recorded PR #721's bounded trusted active-incident read facade and the source-backed incident/dead-letter/notification/audit-anchor/TIA-relay ownership crosswalk; selected existing D01 SLA transaction cancellation rollback as the next bounded W1 consumer slice. |
 | 2026-12-02 | 1.10 | Tightened the immediate W1 sequence to the two identified D01 SLA transaction owners, preserving their domain-specific source-of-truth and retry boundaries; no generic queue or production service added. |
 | 2026-12-02 | 1.11 | Recorded PRs #724–#726 exact-head acceptance evidence, closed the D01 SLA, shared Platform Event Outbox and worker-heartbeat reference transaction windows, and selected SQLiteConsumerInbox constructor ownership as the next bounded source-backed W1 review. |
+| 2026-12-02 | 1.12 | Recorded PRs #728–#729 exact-head acceptance evidence, closed Consumer Inbox and recurring schedule store constructor transaction windows, and selected SQLiteModelConfigurationStore constructor ownership as the next bounded W1 review. |
 
 **End of canonical Master Execution Plan.**
 

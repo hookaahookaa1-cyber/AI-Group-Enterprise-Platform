@@ -3029,3 +3029,22 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Added sentinel-row constructor preservation and commit-interruption/retry tests. `tests.test_platform_worker` is now explicitly included in the Final Enterprise Batch.
 - Exact-head Final Enterprise Batch [46902739793](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46902739793) and Activity Ledger [46902739777](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46902739777) succeeded.
 - No new schema, heartbeat contract, scheduler, incident queue, monitoring vendor, production database or deployment. SQLite remains reference/development/test-only; #521, Phase 6 and W1 remain open.
+
+
+## W1 1A shared Platform Consumer Inbox constructor transaction ownership — PR #728 (2026-12-02)
+
+- PR [#728](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/728) merged to main as `0630f945dd366e27147133d69898e0d23636b280`; exact tested head `fee2887ff2a787413182a427f5fe5f79e308c195`.
+- `SQLiteConsumerInbox.__init__` now rejects a caller-owned active SQLite transaction before assigning the connection or creating inbox schema/indexes.
+- The sentinel regression verifies the transaction remains open, `row_factory` is unchanged, the inbox table is not created and caller rollback removes only the caller's sentinel write.
+- The Final Enterprise Batch explicitly includes `tests.test_platform_inbox`. Exact-head Final Enterprise Batch [46904253015](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46904253015): **944 D01–D09 acceptance tests passed**; the explicit shared-platform incident/authorization/outbox/worker/inbox step passed **46 tests**. Activity Ledger [46904241419](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46904241419) succeeded.
+- A pre-existing commit-failure retry fixture was corrected to commit its parent-row setup before retrying through the inbox's idle-connection API. The fail-fast guard was not weakened.
+- No new inbox, schema version, event contract, permission, delivery behavior, provider, scheduler, production database or deployment. SQLite remains reference/development/test-only; #521, W1 and Phase 6 remain open.
+
+
+## W1 1A shared recurring schedule store constructor transaction ownership — PR #729 (2026-12-02)
+
+- PR [#729](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/729) merged to main as `89a54892a021aaf4c08c6681d5b4f51121d42616`; exact tested head `b0606482fdfa16f756b9944a68da2ff32fdf744b`.
+- `SQLiteRecurringScheduleStore.__init__` now rejects a caller-owned active transaction before changing `row_factory` or creating the schedule/control-action tables.
+- The sentinel regression verifies the caller transaction remains open, original `row_factory` and sentinel data remain intact, neither schedule table is created and rollback removes only the sentinel write.
+- The Final Enterprise Batch explicitly includes `tests.test_platform_schedule_store_port`. Exact-head Final Enterprise Batch [46904657181](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46904657181): **944 D01–D09 acceptance tests passed**; the explicit shared-platform incident/authorization/outbox/worker/inbox/schedule-store step passed **49 tests**. Activity Ledger [46904590009](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46904590009) succeeded.
+- No new schedule store, table, schema version, schedule/event contract, permission, scheduler behavior, provider, monitoring service, production database or deployment. SQLite remains reference/development/test-only; #521, W1 and Phase 6 remain open.

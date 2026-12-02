@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.6 — W1 acceptance status and identity gaps recorded  
+**Version:** 1.7 — current-main W1 reconciliation and D01-D09 implementation crosswalk  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current documentation baseline main:** `9fe7b9cc863707630631cec4255c50d078e08b05`  
+**Current documentation baseline main:** `26ee954ef280fb04634b0564d91893c0cf0a4eca`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -74,7 +74,7 @@ The newer Owner direction in **DEC-EXEC-001** and Issue #510 adds a mandatory se
 
 ### 3.2 Repository snapshot
 
-At baseline `main` commit `235f941a8e97030d6d2eb3911669657b3b95c3e1`, the repository tree contains 778 tracked files: 328 under `src/`, 284 under `tests/`, 130 under `docs/`, 21 workflow files under `.github/`, and 10 under `web/`.
+At current `main` head `26ee954ef280fb04634b0564d91893c0cf0a4eca` (2026-12-02 08:28 UTC), the repository tree contains **781 tracked files**: 328 under `src/`, 284 under `tests/`, 132 under `docs/`, 21 under `.github/workflows/`, and 10 under `web/`. The latest code-bearing merge in the inspected range is PR #715 at `a148bc97dbb4674a9be6145c0e0676ac6457d263`; PR #716 (`f4d8b420b4308b1f2b3508d1d881cb435058e5dd`) and the subsequent main commits are documentation/activity-ledger changes only. The latest code-bearing PR #715 exact-head Final Enterprise Batch run [46841133249](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46841133249) succeeded. The current main head itself has no attached check runs; do not describe the activity-ledger runs as code-test evidence.
 
 Major code areas present:
 - `src/group_foundation/` — Group registry, identity, access, approvals, workforce, governance, evidence and Foundation services.
@@ -97,6 +97,9 @@ This inventory describes repository presence, not operational acceptance of ever
 - PR #670 exact-head Final Enterprise Batch run [46806272600](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46806272600): successful; the issue closeout records **931 passed, 0 failures, 0 errors, 0 skipped**.
 - PR #670 improves reference testing only. It does not establish an independently durable production witness, authenticated external receipts, production anti-rollback or Phase 6 acceptance.
 
+- PRs #681, #683, #685, #687, #688, #689, #690, #692, #694, #696, #698, #701, #703, #705, #707, #709, #711, #713 and #715 added bounded W1 transaction, rollback, replay, audit/outbox and evidence-recovery conformance. Their exact-head workflow evidence and limitations are recorded in the Implementation Dependency Map and this plan's increment log. These are SQLite/reference-path improvements, not production acceptance.
+- PR #716 merged documentation-only closeout at `f4d8b420b4308b1f2b3508d1d881cb435058e5dd`, synchronizing the Master Plan, Dependency Map, Phase Tracker and Cross-Store Persistence Register with PR #715.
+
 ### 3.4 Active repository blockers and deferred work
 
 As of this baseline:
@@ -108,7 +111,7 @@ As of this baseline:
 - Issue #507 is open but deferred: Housing & Property must wait until TIA is accepted/running and separately authorized.
 - PR #169 is open as a draft AIMO architecture proposal; do not merge or treat as an approved new department/architecture without the applicable Owner architecture decision.
 
-The pre-plan reconciliation snapshot showed only PR #169 open. PR #671, the first documentation-plan PR, was closed as superseded after main advanced through automated activity-ledger commits; PR #672 is the fresh-main delivery PR for this plan. Recheck live state at every execution session; do not rely on this snapshot.
+Live open-PR refresh on 2026-12-02 returns only PR #169, a draft AIMO architecture proposal; it remains unapproved and must not be merged or treated as a new department/architecture without the applicable Owner decision. PR #414 is closed unmerged as superseded. PR #671 was closed as superseded; PR #672 and the subsequent documentation closeouts are merged. Recheck live state at every execution session; do not rely on this snapshot.
 
 ---
 
@@ -253,7 +256,7 @@ The repository's initial Departmental Capability Audit (as-of 2026-11-28) gives 
 | D05 Legal & Governance | Foundation decisions, policies, permissions and approval controls | Jurisdictional research, contract lifecycle, obligation tracking, compliance calendar and counsel workflow |
 | D06 Finance & Administration | Finance controls, ledger, budget/variance, tax-evidence, AP/AR reference lifecycle and venture scenario calculator | Production entity/jurisdiction accounting, live tax/FX sources, banking/ERP, reconciliations and integrated cash/forecast reporting |
 | D07 Strategy & Business Development | Reference OS for objectives, evidence-backed opportunities, TAM/SAM/SOM, reviewed business cases, Owner approval, revenue evidence and venture intake | Live market/competitor providers, full investment cash-flow/sensitivity, dynamic cross-department review, partnership diligence and subsidiary portfolio KPIs |
-| D08 Marketing & Communications | Generic platform/TIA records; no dedicated department OS identified in the inspected tree | Audience research, brand/creative, campaigns, marketplace listings, lead/CRM and analytics |
+| D08 Marketing & Communications | Current-main revalidation finds `src/group_operating_systems/marketing/` models, repository and application service; `tests/test_marketing_communications_workflows.py` exists | Prove the complete DOS, approved publication lifecycle, campaign/lead outcomes and channel controls; no external publication is authorized |
 | D09 HR & Talent | Foundation workforce/identity/assignment references and target talent model | HRIS, verified competency/capacity matching, performance/development and agent presentation management |
 
 The audit's wording “not identified in inspected tree” is not proof that no implementation exists elsewhere. Every row must be rechecked before a work package is marked Not Started or Implemented.
@@ -499,17 +502,15 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 
 ## 11. Immediate next execution sequence
 
-1. The dependency/ownership map is merged in PR #676 at `58be023a8bf70a54527cbbde8f6452b4e850ebd2`; its exact-head Final Enterprise Batch run `46814029778` succeeded. Preserve W0–W7 and use the map for component-level sequencing.
-2. The bounded #521 witness-conformance test slice is merged in PR #677 at `c50f2eee5a91380b86b3b3537b5fdfa60f1b59e7`; Audit Witness Conformance `46814411785`, Audit Append Witness Protocol `46814411747` and Final Enterprise Batch `46814411741` all succeeded on exact head `52fc93c75e6be5bd3637f6958ff47e1dc71fea7c`.
-3. The #521/#455 ownership crosswalk is merged in PR #678 at `de1621236f9843ee4241d68c46c26fcbd30a5ce5`; exact-head Final Enterprise Batch `46814734228` succeeded.
-4. Use the W1 acceptance status in [Implementation Dependency Map §5.2](IMPLEMENTATION_DEPENDENCY_MAP.md#52-w1-acceptance-status-current-reference-evidence-not-gate-closure) to continue provider-neutral per-store conformance/adoption under #521. Do not repeat the completed registry inventory or initializer-guard work.
-5. Keep 1B independent witness/recovery-source and 1C production signer/key-custody gaps behind separately reviewed, Owner-approved versioned contracts; no provider, KMS/HSM or production activation is selected.
-6. Complete W2 canonical task/execution reconciliation and shared-service evidence before expanding departmental capabilities.
-7. Refresh D01–D09 DOS and code/test evidence, then execute bounded P0 vertical slices according to the Implementation Dependency Map.
-8. Complete Company Factory W4 traceability and cross-department W5 scenarios.
-9. Complete W6 operations/recovery evidence and present W7 Group-engine acceptance package for Owner review.
-10. Only after W7 acceptance, resume TIA integration, Telegram/dashboard and live-provider decision preparation.
-11. Prepare Day-One readiness evidence; request a separate launch decision only when all gates are satisfied.
+1. The live baseline is main at `26ee954ef280fb04634b0564d91893c0cf0a4eca`. The dependency/ownership map already exists and has been refreshed in this documentation increment; do not create a parallel map or reuse the stale dependency-map branch that is 389 commits behind and diverged.
+2. Continue W1 under #521 with repository-by-repository migration/conformance and recovery proof. PRs #681–#715 already add bounded Unit-of-Work, rollback, replay, audit/outbox and evidence recovery tests. Select the next store only after inspecting its current transaction owner, migration contract and tests in [FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md](FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md).
+3. Preserve distinct transaction boundaries. In particular, the workload-credential replay store intentionally has a separate inline schema/consume contract; do not force it into the Foundation migration runner or a universal Unit-of-Work. A shared SQLite connection is not proof of cross-store atomicity.
+4. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. W1 1D still needs production operator workflow, alerting, restore drills and runbooks.
+5. Keep #455 TIA settlement, provider-receipt trust, overrun/reconciliation and outbox controls as consumers of shared #521 contracts; do not duplicate Foundation identity, audit or transaction frameworks. #417's local/free model-usage controls do not authorize paid models or token-cost inference.
+6. Complete W2 canonical task/execution reconciliation and shared-service evidence before expanding department-specific workflows.
+7. Use [Implementation Dependency Map §5.3](IMPLEMENTATION_DEPENDENCY_MAP.md#53-w3-departmental-p0-implementation-crosswalk-current-main-path-inspection) to refresh D01–D09 DOS-to-code-to-test traceability. All nine have identifiable reference code and representative tests; none is thereby accepted as a complete P0 operating capability.
+8. Complete Company Factory W4, cross-department W5, operational W6 and explicit Owner acceptance of W7.
+9. Only after W7 acceptance, resume TIA integration and operational acceptance. Keep production providers, outbound outreach, Day-One readiness and launch separately gated.
 
 No arbitrary calendar estimates are assigned yet. Estimate work only after the detailed W2/W3 capability audit and dependency sizing.
 
@@ -526,6 +527,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.4 | Recorded PR #676 merge and exact-head enterprise workflow evidence; selected the next bounded Issue #521 witness-conformance test slice and documented current receipt/history verification limits. |
 | 2026-12-02 | 1.5 | Reconciled shared Group ownership under #521 with TIA-specific controls under #455, including the stale historical #522 reference; recorded PR #677 exact-head acceptance evidence. |
 | 2026-12-02 | 1.6 | Added W1 1A–1D reference-versus-production acceptance status, clarified workload identity issuance/key-lifecycle gaps, and recorded PR #678 ownership reconciliation evidence. |
+| 2026-12-02 | 1.7 | Refreshed the repository baseline to current main, reconciled PRs #681–#716 and exact-head CI limitations, added the current-main D01–D09 code/test crosswalk, corrected the D08 implementation snapshot, and replaced the stale immediate-next-step list with the current W1/W2/W3 sequence. |
 
 **End of canonical Master Execution Plan.**
 

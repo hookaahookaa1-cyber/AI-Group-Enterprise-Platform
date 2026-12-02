@@ -2710,3 +2710,11 @@ Reconcile migration components against all repository read/write methods, transa
 - Wider platform stores (event outbox, consumer inbox, schedules, incidents/heartbeats and model registries) need a separate inventory. `SQLiteWorkloadCredentialReplayStore` retains its explicitly separate schema-init/consume contract.
 - Proposed narrow change is to reject active caller transactions before schema initialization in the six TIA/Group Tool stores, after verifying no runtime call site depends on nested initialization. Acceptance requires sentinel-row rollback tests, no target DDL mutation, transaction still active, and idle-startup regression coverage.
 - **Owner approval required before implementation** because this clarifies transaction-boundary behavior. No source changes in this checkpoint; Phase 6 remains In Progress and SQLite remains reference-only.
+
+
+## Canonical cross-store persistence register — 2026-12-02
+
+- Added `docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` to record separate identity/replay, Group Tool audit/witness, provider/model usage, model invocation/task, reconciliation/overrun, relay and evidence-content boundaries.
+- Added expired workload replay-marker cleanup regression and included its test file in the TIA Agent Runtime workflow path filters.
+- The six-store constructor transaction guard remains a proposed behavior clarification requiring explicit Owner approval; no transaction code changed. Wider platform store initialization is separate scope.
+- See Issue #521 comments [7333398405](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333398405) and [7333417410](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333417410). Phase 6 remains In Progress; SQLite remains reference-only.

@@ -9774,3 +9774,14 @@
 - `b172bebea3ee` use Foundation unit of work for model audit append
 
 <!-- activity-event:push:b172bebea3ee172b156ddf60bddbcdd4ebe5e09c -->
+
+## 2026-12-02T06:49:37.296Z — PR #705 synchronize: fix: roll back model usage audit relay on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b4ed38da71a144fc2f9e2f894f62a160e952671a
+- Base: main
+- Merged: false
+- Merge commit: 8c67fc2d70adb0d508f860d448fea56db2b84ad3
+
+<!-- activity-event:pull_request:synchronize:5601374489:b4ed38da71a144fc2f9e2f894f62a160e952671a -->

@@ -234,6 +234,7 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
              "tia.agent.reviewer","SETTLE_CONFIRMED_RESULT","RESOLVED_SETTLED",
              "a"*64,datetime.now(timezone.utc).isoformat()),
         )
+        self.connection.commit()
         self.store.acknowledge_audit_outbox("ack-case-1")
         self.assertFalse(self.connection.in_transaction)
         self.assertEqual(self.store.pending_audit_outbox(), ())

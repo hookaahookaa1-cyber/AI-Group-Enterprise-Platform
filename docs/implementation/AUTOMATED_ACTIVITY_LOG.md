@@ -11816,3 +11816,15 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46888415472:1:success -->
+
+## 2026-12-02T14:24:56.305Z — Push to refs/heads/main: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `afd92ddf2a64` fix: enforce event outbox transaction ownership
+- `553a8a80aa23` test: cover event outbox transaction cancellation windows
+- `86a965cd3b4a` test: protect caller transaction from outbox state methods
+- `fc32421bf8f2` test: include outbox crash recovery in enterprise batch
+- `36b664b27728` Merge pull request #725 from hookaahookaa1-cyber/w1-platform-outbox-transaction-safety-2026-12-02
+
+<!-- activity-event:push:36b664b27728a8590a2dd6f0fa72280e048473e4 -->

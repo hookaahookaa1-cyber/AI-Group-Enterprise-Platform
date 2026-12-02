@@ -185,7 +185,7 @@ class SQLiteModelUsageAuditOutboxRelay:
             if item.worker_id is not None:
                 resolve_worker_actor = getattr(self.actor_resolver, "resolve_actor_id_for_worker", None)
                 if not callable(resolve_worker_actor) or not item.task_attempt_id:
-                    raise ModelUsageActorIdentityError("worker-bound model usage requires an exact worker actor resolver and task attempt ID")
+                    raise ModelUsageAuditIdentityError("worker-bound model usage requires an exact worker actor resolver and task attempt ID")
                 candidate_actor_id = resolve_worker_actor(
                     worker_id=item.worker_id, actor_role_id=item.actor_role_id, scope=scope,
                 )
@@ -194,7 +194,7 @@ class SQLiteModelUsageAuditOutboxRelay:
                     actor_role_id=item.actor_role_id, scope=scope,
                 )
             if not isinstance(candidate_actor_id, str) or not candidate_actor_id.strip():
-                raise ModelUsageActorIdentityError("trusted actor resolver returned no authenticated actor ID")
+                raise ModelUsageAuditIdentityError("trusted actor resolver returned no authenticated actor ID")
             # Freeze the resolved principal before the first external append. A
             # restart or credential rotation must not change the immutable actor
             # recorded for this outbox event.

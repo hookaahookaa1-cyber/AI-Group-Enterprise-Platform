@@ -13209,3 +13209,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-schema-migration-inventory-2026-12-02-rebased:fb2e3c9ebde0ecc416d51f81ba247c6505384c55 -->
+
+## 2026-12-02T17:10:15.609Z — PR #743 opened: docs: inventory TIA schema migration adoption
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fb2e3c9ebde0ecc416d51f81ba247c6505384c55
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5611000679:fb2e3c9ebde0ecc416d51f81ba247c6505384c55 -->

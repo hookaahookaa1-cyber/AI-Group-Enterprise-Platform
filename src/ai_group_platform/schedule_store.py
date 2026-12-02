@@ -81,6 +81,12 @@ class SQLiteRecurringScheduleStore:
     """SQLite reference adapter. Must share the outbox transaction connection."""
 
     def __init__(self, connection: sqlite3.Connection):
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("a caller-managed sqlite3.Connection is required")
+        if connection.in_transaction:
+            raise RuntimeError(
+                "recurring schedule schema initialization cannot run inside an active transaction"
+            )
         self.db = connection
         self.db.row_factory = sqlite3.Row
         self.db.execute(

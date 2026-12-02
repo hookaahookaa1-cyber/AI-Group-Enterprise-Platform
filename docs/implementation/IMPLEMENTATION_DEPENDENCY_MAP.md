@@ -546,3 +546,14 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - Added regression coverage for permission enforcement, Business isolation, deterministic ordering and invalid limits.
 - Exact-head Final Enterprise Batch [46885847923](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46885847923): **940 passed, 0 failures, 0 errors, 0 skipped**; Activity Ledger [46885766223](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46885766223) succeeded.
 - Classification: shared Platform reference application/read-path increment only. It does not establish a production operator console, alert delivery, scheduling, incident auto-resolution, or production acceptance. W1/#521, #455, Phase 6 and W7 remain open.
+
+
+## W1 bounded source/callsite audit closeout addendum — PR #746
+
+- PR [#746](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/746) merged as `ab1c02eac2f512be449c1b1f7f0925306508bc7b`.
+- The bounded final audit found and guarded the `TelegramOwnerCommandGateway.__init__` commit hazard. The constructor now fails closed when the shared inbox/outbox connection is already in a caller-owned transaction, before schema side effects.
+- The regression proves caller transaction and sentinel preservation and absence of a newly created Telegram inbox table. Focused workflow [46935471055](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46935471055): **12 passed, 0 failures, 0 errors**.
+- No production composition callsite was found in the bounded search; Telegram mobile remains an unactivated reference adapter.
+- This completes the currently identified constructor-ownership follow-up from the bounded W1 source/callsite audit; it does not certify every repository or close W1.
+
+Next: consolidate the W1 1A evidence matrix and maintain separate open acceptance work for independent witness/complete history/anti-rollback, production identity/key custody, retention/durability, restore/DR and operator acceptance. TIA Discovery schema work is parked behind W7 per the Group-first sequence.

@@ -448,3 +448,19 @@ This section records the storage and transaction boundaries behind Dependency Ma
 - No new schedule store, table, schema version, schedule/event contract, permission, scheduler behavior, provider, monitoring service, production database or deployment. SQLite remains reference/development/test-only.
 
 **Next review note:** model configuration, candidate catalog, evaluation report and model research source stores remain separate existing records. Review each constructor and its direct callsites independently; do not combine their schemas or turn the four stores into one new database abstraction.
+
+
+## 24. Final bounded W1 source/callsite audit — Group Mobile Telegram inbox (PR #746)
+
+**Status:** bounded reference-path constructor transaction window closed; no production mobile composition identified.
+
+- PR [#746](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/746) merged as `ab1c02eac2f512be449c1b1f7f0925306508bc7b`.
+- `TelegramOwnerCommandGateway` receives the exact same SQLite connection as `SQLiteEventOutbox`. Its constructor creates `telegram_owner_inbox` and commits schema initialization.
+- The bounded audit identified a caller-transaction hazard: a transaction could be started after outbox construction and before gateway construction; the gateway's constructor commit would then commit unrelated caller work.
+- The constructor now rejects `inbox_connection.in_transaction` immediately after the exact-connection identity check and before assigning state or changing schema.
+- The runtime `receive` operation remains unchanged: inbox deduplication marker and outbox publication still share one `BEGIN IMMEDIATE` transaction and one connection.
+- Added a sentinel-row regression proving the constructor raises, preserves the caller's active transaction and its uncommitted sentinel row, and does not create `telegram_owner_inbox`.
+- Focused workflow [46935471055](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46935471055) passed **12 tests, 0 failures, 0 errors** for the exact source/test/workflow blobs merged by PR #746.
+- Bounded callsite search found the implementation, package export and unit-test usage; no production composition callsite was found. Keep mobile integration unactivated pending its own integration and operational gates.
+
+This closes one named SQLite/reference constructor ownership window only. It does not establish a production Telegram adapter, production persistence, independent audit durability or W1 acceptance.

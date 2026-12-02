@@ -5176,3 +5176,11 @@
 - `5180d465d0bb` feat(foundation): initialize governance record migration
 
 <!-- activity-event:push:5180d465d0bbc45939cb67e01a21689b276e852d -->
+
+## 2026-12-02T02:42:27.306Z — Push to refs/heads/feat/foundation-governance-records-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `085f294f5f2b` ci(foundation): include governance record migration tests
+
+<!-- activity-event:push:085f294f5f2b39757f6f9e36d9a83039468c47e3 -->

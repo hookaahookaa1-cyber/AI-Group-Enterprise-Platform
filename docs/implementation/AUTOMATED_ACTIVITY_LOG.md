@@ -4399,3 +4399,11 @@
 - `420f657fc280` test(foundation): cover authorization grant legacy migration
 
 <!-- activity-event:push:420f657fc28080cc82ba8c6080008a7912611367 -->
+
+## 2026-12-02T02:17:49.827Z — Push to refs/heads/feat/foundation-authorization-grants-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4cdf3eb8de00` test(foundation): cover authorization grant reopen semantics
+
+<!-- activity-event:push:4cdf3eb8de0051384628e047c5b6389da8e7fb6e -->

@@ -10992,3 +10992,11 @@
 - `c207361b7973` fix: guard incident registry transaction ownership
 
 <!-- activity-event:push:c207361b7973eafb01d9db00445d8ef63c526e9f -->
+
+## 2026-12-02T12:42:33.191Z — Push to refs/heads/w1-incident-registry-transaction-safety-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a4efd35b30a8` test: cover incident registry cancellation rollback
+
+<!-- activity-event:push:a4efd35b30a81d5de047d96725a41fca5f0e96c7 -->

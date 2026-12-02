@@ -4820,3 +4820,13 @@
 - `f4af4edb07b2` docs(readme): record approval workflow migration checkpoint
 
 <!-- activity-event:push:f4af4edb07b255577ff515f4133f19dcd32bc9e0 -->
+
+## 2026-12-02T02:30:26.524Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7332899529
+- First line: ## Provider usage-overrun artifact — second-pass inventory and candidate v1 design (2026-12-02)
+
+<!-- activity-event:comment:7332899529 -->

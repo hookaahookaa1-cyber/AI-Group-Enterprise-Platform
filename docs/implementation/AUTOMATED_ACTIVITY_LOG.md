@@ -12241,3 +12241,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46904657181:1:success -->
+
+## 2026-12-02T14:38:17.581Z — PR #729 edited: fix: guard recurring schedule store initializer transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b0606482fdfa16f756b9944a68da2ff32fdf744b
+- Base: main
+- Merged: false
+- Merge commit: 5c7044987d270a2d749aaf6c22b211e56b35ffde
+
+<!-- activity-event:pull_request:edited:5608616321:b0606482fdfa16f756b9944a68da2ff32fdf744b -->

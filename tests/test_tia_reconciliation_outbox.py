@@ -267,6 +267,9 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         )
         self.assertEqual(settlement.status.value, "SETTLED")
         self.assertEqual(len(guard.pending_provider_usage_audit_outbox()), 1)
+        pending_count, delivered_count, oldest_pending = guard.provider_usage_audit_outbox_health()
+        self.assertEqual((pending_count, delivered_count), (1, 0))
+        self.assertIsNotNone(oldest_pending)
 
         foundation = InMemoryRegistryRepository()
         relay = ReconciliationOutboxRelay(
@@ -291,6 +294,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(relay.relay_provider_usage_pending(usage_outbox_store=retry_store), 1)
         self.assertEqual(len(foundation.audit_events), 1)
         self.assertEqual(retry_store.pending_provider_usage_audit_outbox(), ())
+        self.assertEqual(guard.provider_usage_audit_outbox_health(), (0, 1, None))
         self.assertEqual(
             guard.get_reservation("reservation-1", business_id="BUS-TIA").status.value,
             "SETTLED",

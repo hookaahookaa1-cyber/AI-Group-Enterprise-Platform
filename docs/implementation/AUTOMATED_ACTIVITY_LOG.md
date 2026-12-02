@@ -9421,3 +9421,14 @@
 - `169a06e80d14` fix evidence object compensation on cancellation
 
 <!-- activity-event:push:169a06e80d143414fd00c0dd78097d9cac65a6d0 -->
+
+## 2026-12-02T06:39:20.634Z — PR #700 opened: fix: compensate evidence objects on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e97d0b3aa7cbc03bcf8cf597d3d258b76340674f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5601269672:e97d0b3aa7cbc03bcf8cf597d3d258b76340674f -->

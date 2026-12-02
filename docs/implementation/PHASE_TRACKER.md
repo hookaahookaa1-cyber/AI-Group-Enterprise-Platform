@@ -2897,3 +2897,12 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Added a session-administration regression test that injects a cancellation-like `BaseException` during the administrative revocation audit append, after the session update. It verifies the session remains active, no revocation audit event remains, and the connection is idle after rollback.
 - Exact-head Final Enterprise Batch Acceptance [46824142120](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46824142120) and Project Activity Ledger [46824142153](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46824142153) both succeeded.
 - Classification: bounded SQLite reference transaction hardening. No schema, migration, identity/session policy, production database, provider, credential, permission, deployment or production service changes. SQLite remains reference/development/test-only. This does not complete shared Foundation acceptance or Phase 6; Issue #521 and Issue #455 remain open.
+
+
+## W1 1D Owner session inventory audit transaction — PR #696 (2026-12-02)
+
+- PR [#696](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/696) merged to `main` as `eaf08f7447c45a72154b849562126001a6e5cb6b`; exact tested head `345475cb443da46f6c45dcf53b33d83cef3f7f2c`.
+- The Owner-only `list_employee_sessions_as_owner` facade now appends its inventory audit event within the Foundation repository transaction boundary. When it owns the transaction, the event is committed before the method returns; when a caller transaction already exists, the method preserves caller ownership.
+- Added regression tests proving the inventory audit survives repository close/reopen, and that an injected failure after the audit append rolls the event back and leaves the connection idle.
+- Exact-head Final Enterprise Batch Acceptance [46824520803](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46824520803) and Project Activity Ledger [46824520879](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46824520879) both succeeded.
+- Classification: bounded SQLite reference session-audit transaction hardening. No schema, migration, session policy, identity provider, credential, permission, deployment or production service changes. SQLite remains reference/development/test-only. Issue #521 and Issue #455 remain open; Phase 6 remains In Progress.

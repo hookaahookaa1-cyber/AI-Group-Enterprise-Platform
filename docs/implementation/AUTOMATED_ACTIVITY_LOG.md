@@ -5704,3 +5704,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5598926480:c296386a6f6f1dae9ee7f171a56191787f176c4d -->
+
+## 2026-12-02T02:59:34.425Z — PR #658 opened: docs(foundation): define initializer transaction-safety gate
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 243663d5a00558bf7d3199757ba2e584f20f3a8c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5598927777:243663d5a00558bf7d3199757ba2e584f20f3a8c -->

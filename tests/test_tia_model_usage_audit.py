@@ -621,5 +621,41 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.assertFalse(source_db.in_transaction)
 
 
+
+    def test_foundation_read_exception_fails_closed_before_append(self):
+        self.reserve()
+        foundation = InMemoryRegistryRepository()
+
+        class ReadFailureRepository:
+            def __init__(self, wrapped):
+                self.wrapped = wrapped
+                self.append_calls = 0
+                self.read_calls = 0
+
+            def append_audit(self, event):
+                self.append_calls += 1
+                self.wrapped.append_audit(event)
+
+            def list_audit_events(self, **filters):
+                self.read_calls += 1
+                raise RuntimeError("Foundation audit read unavailable")
+
+        repository = ReadFailureRepository(foundation)
+        relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, repository, ActorResolver(),
+        )
+        item = relay.pending()[0]
+
+        # The initial idempotency preflight read is part of the safety gate.
+        # If Foundation cannot answer it, the relay must neither append nor ack.
+        with self.assertRaisesRegex(RuntimeError, "Foundation audit read unavailable"):
+            relay.relay_one(item.outbox_id)
+
+        self.assertEqual(repository.read_calls, 1)
+        self.assertEqual(repository.append_calls, 0)
+        self.assertEqual(foundation.audit_events, [])
+        self.assertEqual(len(relay.pending()), 1)
+        self.assertEqual(relay.snapshot().pending_count, 1)
+
 if __name__ == "__main__":
     unittest.main()

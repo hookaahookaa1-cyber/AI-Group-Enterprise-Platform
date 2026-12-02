@@ -34,6 +34,38 @@ class ConsumerInboxTests(unittest.TestCase):
     def handler(self, unit_of_work, event):
         unit_of_work.repository("effects").add(event)
 
+    def test_constructor_rejects_caller_owned_transaction_before_schema_mutation(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            connection.execute("CREATE TABLE sentinel(value TEXT)")
+            factory = SQLiteConsumerUnitOfWorkFactory(connection)
+            connection.execute("BEGIN")
+            connection.execute("INSERT INTO sentinel(value) VALUES('preserve')")
+            self.assertTrue(connection.in_transaction)
+            original_row_factory = connection.row_factory
+
+            with self.assertRaisesRegex(RuntimeError, "active transaction"):
+                SQLiteConsumerInbox(connection, unit_of_work_factory=factory)
+
+            self.assertTrue(connection.in_transaction)
+            self.assertIs(connection.row_factory, original_row_factory)
+            self.assertIsNone(connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' "
+                "AND name='platform_consumer_inbox'"
+            ).fetchone())
+            self.assertEqual(
+                connection.execute("SELECT value FROM sentinel").fetchone()[0],
+                "preserve",
+            )
+            connection.rollback()
+            self.assertFalse(connection.in_transaction)
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM sentinel").fetchone()[0],
+                0,
+            )
+        finally:
+            connection.close()
+
     def test_duplicate_delivery_commits_effect_once(self):
         self.assertTrue(self.inbox.process_once("scoring", self.event, self.handler))
         self.assertFalse(self.inbox.process_once("scoring", self.event, self.handler))

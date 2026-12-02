@@ -4069,3 +4069,14 @@
 - `b3cf17b338b8` test(foundation): tighten permission catalogue preflight assertions
 
 <!-- activity-event:push:b3cf17b338b8b9627a07388098f715c732aceb01 -->
+
+## 2026-12-02T02:06:42.531Z — PR #646 opened: feat(foundation): migrate permission catalogue with legacy preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b3cf17b338b8b9627a07388098f715c732aceb01
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5598369091:b3cf17b338b8b9627a07388098f715c732aceb01 -->

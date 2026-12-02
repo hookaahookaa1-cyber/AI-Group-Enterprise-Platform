@@ -12742,3 +12742,11 @@
 - `ffa5e2ee92b7` fix(d01): guard SLA review case schema initialization
 
 <!-- activity-event:push:ffa5e2ee92b7d289189478f7c499aa88ed5b4186 -->
+
+## 2026-12-02T15:41:23.631Z — Push to refs/heads/fix/w1-sla-review-case-store-transaction-guard-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `02b51fc30c30` ci(d01): run SLA review transaction regression in shared batch
+
+<!-- activity-event:push:02b51fc30c30b245df59f01ee6269cb754a95d8e -->

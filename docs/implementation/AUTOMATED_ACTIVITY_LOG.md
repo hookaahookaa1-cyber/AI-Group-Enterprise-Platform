@@ -9467,3 +9467,14 @@
 - `845b75d7d610` test evidence compensation on BaseException
 
 <!-- activity-event:push:845b75d7d610b4fc4d3aa2940136eb145c19227a -->
+
+## 2026-12-02T06:40:33.037Z — PR #701 opened: fix: compensate evidence objects on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 845b75d7d610b4fc4d3aa2940136eb145c19227a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5601284490:845b75d7d610b4fc4d3aa2940136eb145c19227a -->

@@ -2,7 +2,7 @@
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
 **Version:** 1.0  
-**Code-inspection baseline:** repository `main` at `194f83bd7b1175e84050198d425f4de2382c4e4a` (2026-12-02). The five commits since the source-code inspection point `82f1743ef06c2bda6851d7b82ef7fef4f1511fc1` changed only the automated activity ledger. The latest code-bearing merge remains PR #715 at `a148bc97dbb4674a9be6145c0e0676ac6457d263`; PR #716 and subsequent main commits changed documentation/activity records only. The exact-head code CI for PR #715 is recorded below.  
+**Code-inspection baseline:** repository `main` at `194f83bd7b1175e84050198d425f4de2382c4e4a` (2026-12-02). The live main head at final refresh is `44094747e5a1cac8da4c14c4650eda5cc00f8d2b`; comparison from the source-code inspection point shows that intervening commits changed only AUTOMATED_ACTIVITY_LOG.md. The latest code-bearing merge remains PR #715 at `a148bc97dbb4674a9be6145c0e0676ac6457d263`; PR #716 and subsequent main commits changed documentation/activity records only. The exact-head code CI for PR #715 is recorded below.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)

@@ -1400,7 +1400,7 @@ This section supersedes older checkpoint status only where the live repository e
 - Exact-head TIA Agent Runtime [46966585946](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585946): **171 passed**.
 - Exact-head Final Enterprise Batch [46966585914](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966585914): **974 passed, 0 failures, 0 errors, 0 skipped**.
 - Project Activity Ledger [46966586026](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966586026): success.
-- Current live main immediately after merge was verified as `54f4f22775edecdfe946d567d0f0c56060fbadb6`; documentation refresh is now being prepared on a fresh main-based branch.
+- Current live main immediately after PR #768 was verified as `54f4f22775edecdfe946d567d0f0c56060fbadb6`. The documentation refresh was completed and merged through PR #769 as `74bae57aa58c26a75557c271c95fbcc90a02696c` (exact documentation PR head `e03a94c2bdbbfaa8c024d988ff3aa4daa026cb86`).
 - Issue #521 remains OPEN; Phase 6 remains In Progress; no production provider/database/witness/KMS/HSM was selected or activated; SQLite remains reference/test-only.
 - Next: refresh the W1 evidence matrix and continue the next bounded relay/recovery failure window. Keep TIA Discovery PR #744 deferred until W7 acceptance.
 

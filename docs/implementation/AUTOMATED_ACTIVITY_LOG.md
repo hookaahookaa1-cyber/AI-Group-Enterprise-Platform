@@ -10594,3 +10594,14 @@
 - `89e01cfbaa22` assert provider usage outbox health lifecycle
 
 <!-- activity-event:push:89e01cfbaa22ca55543b11fbe67416ca0230bd75 -->
+
+## 2026-12-02T08:25:31.228Z — PR #715 opened: feat: add failure-isolated TIA audit relay batches
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 89e01cfbaa22ca55543b11fbe67416ca0230bd75
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5602667743:89e01cfbaa22ca55543b11fbe67416ca0230bd75 -->

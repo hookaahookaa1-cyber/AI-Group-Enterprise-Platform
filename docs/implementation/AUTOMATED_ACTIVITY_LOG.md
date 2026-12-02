@@ -13311,3 +13311,11 @@
 - `fd2a3dffa327` test(tia): reset Discovery migration history for collision fixture
 
 <!-- activity-event:push:fd2a3dffa327761a2f9874d5e3aab8c0c982a17b -->
+
+## 2026-12-02T17:46:39.383Z — Push to refs/heads/tia/discovery-versioned-schema-migration-current-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fcbe4ab1edc8` fix(tia): verify Discovery identity index definition
+
+<!-- activity-event:push:fcbe4ab1edc8d2b3294640f305e97e0d5332d4ef -->

@@ -4315,3 +4315,13 @@
 - `340c87ddc659` docs(readme): record permission catalogue migration checkpoint
 
 <!-- activity-event:push:340c87ddc6592b0e6f9c4604ad0434c49ac371ad -->
+
+## 2026-12-02T02:13:52.576Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7332609813
+- First line: ## Authorization grant persistence — second-pass design inventory (2026-12-02)
+
+<!-- activity-event:comment:7332609813 -->

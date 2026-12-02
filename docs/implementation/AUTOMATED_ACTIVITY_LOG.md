@@ -4205,3 +4205,14 @@
 - `68c51859c984` test(foundation): align migration wrapper assertions and legacy nullability
 
 <!-- activity-event:push:68c51859c9849f300d5149b69f940bb39a568886 -->
+
+## 2026-12-02T02:09:29.677Z — PR #647 synchronize: feat(foundation): migrate permission catalogue with legacy preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 68c51859c9849f300d5149b69f940bb39a568886
+- Base: main
+- Merged: false
+- Merge commit: aa61a27cb701eb8f363f2e8237e34785ddd7b171
+
+<!-- activity-event:pull_request:synchronize:5598379488:68c51859c9849f300d5149b69f940bb39a568886 -->

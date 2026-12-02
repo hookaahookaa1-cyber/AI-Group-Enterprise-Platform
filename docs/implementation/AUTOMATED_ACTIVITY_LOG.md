@@ -11000,3 +11000,14 @@
 - `a4efd35b30a8` test: cover incident registry cancellation rollback
 
 <!-- activity-event:push:a4efd35b30a81d5de047d96725a41fca5f0e96c7 -->
+
+## 2026-12-02T12:42:47.766Z — PR #719 opened: fix: harden shared incident registry transactions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a4efd35b30a81d5de047d96725a41fca5f0e96c7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5606613327:a4efd35b30a81d5de047d96725a41fca5f0e96c7 -->

@@ -4246,3 +4246,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46792871155:1:cancelled -->
+
+## 2026-12-02T02:10:04.512Z — PR #647 synchronize: feat(foundation): migrate permission catalogue with legacy preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3359a6a76860f3b8ba90f692be6a29f8fac1e470
+- Base: main
+- Merged: false
+- Merge commit: f720c8393120a36ed622ff95c950a3645e4e7f4a
+
+<!-- activity-event:pull_request:synchronize:5598379488:3359a6a76860f3b8ba90f692be6a29f8fac1e470 -->

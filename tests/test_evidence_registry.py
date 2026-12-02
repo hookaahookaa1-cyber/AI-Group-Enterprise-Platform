@@ -109,6 +109,51 @@ class EvidenceRegistryTests(unittest.TestCase):
         ))
         self.assertFalse(self.repository.connection.in_transaction)
 
+    def test_failed_compensation_preserves_primary_error_and_reports_scoped_orphan(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        class FailsDeleteStore(InMemoryEvidenceContentStore):
+            def delete_scoped(self, scope_key, storage_key):
+                raise RuntimeError("simulated object-store delete outage")
+
+        failing_store = FailsDeleteStore()
+        service = EvidenceRegistryService(self.repository, failing_store, max_bytes=128)
+        original_add = self.repository.add_evidence_record
+
+        def fail_metadata_write(record):
+            raise SimulatedCancellation("cancel metadata persistence")
+
+        self.repository.add_evidence_record = fail_metadata_write
+        try:
+            with self.assertRaises(SimulatedCancellation) as raised:
+                service.register(
+                    evidence_id="EV-ORPHAN", resource_type="business",
+                    resource_id="B-1", filename="orphan.pdf",
+                    declared_media_type="application/pdf",
+                    content=b"content requiring failed compensation", uploaded_by="EMP-1",
+                )
+        finally:
+            self.repository.add_evidence_record = original_add
+
+        self.assertIsInstance(raised.exception.__cause__, RuntimeError)
+        self.assertIn("simulated object-store delete outage", str(raised.exception.__cause__))
+        self.assertNotIn("EV-ORPHAN", self.repository.evidence_records)
+        self.assertFalse(self.repository.connection.in_transaction)
+        orphans = service.list_orphaned_content_objects(
+            resource_type="business", resource_id="B-1",
+        )
+        self.assertEqual(1, len(orphans))
+        self.assertEqual("evidence/", orphans[0].storage_key.rsplit("/", 1)[0] + "/")
+        self.assertEqual((), service.list_orphaned_content_objects(
+            resource_type="company", resource_id="C-1",
+        ))
+        # Discovery is diagnostic only; the object remains untouched for review.
+        self.assertEqual(
+            orphans[0].sha256,
+            failing_store.list_scoped("business:B-1", prefix="evidence/")[0].sha256,
+        )
+
     def test_register_records_digest_and_starts_unverified(self):
         record = self.service.register(
             evidence_id="EV-1", resource_type="business",

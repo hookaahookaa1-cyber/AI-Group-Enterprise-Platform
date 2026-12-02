@@ -224,11 +224,17 @@ class EvidenceRegistryService:
                     resource_type="evidence", resource_id=evidence_id,
                     scope_key=scope_key, outcome="stored_unverified",
                 ))
-        except BaseException:
+        except BaseException as registration_error:
             # Object storage and registry metadata have separate commit boundaries.
             # Compensate even when cancellation or another BaseException interrupts
             # the metadata/audit Unit-of-Work after the object has been written.
-            self.content_store.delete_scoped(scope_key, storage_key)
+            try:
+                self.content_store.delete_scoped(scope_key, storage_key)
+            except BaseException as compensation_error:
+                # Preserve the metadata/audit failure as the primary exception while
+                # retaining the cleanup failure as its explicit cause. The object
+                # may now require read-only orphan discovery and operator review.
+                raise registration_error from compensation_error
             raise
         return record
 
@@ -246,6 +252,27 @@ class EvidenceRegistryService:
         return self.content_store.list_scoped(
             self._scope_key(resource_type, resource_id), prefix="evidence/", limit=limit,
         )
+
+    def list_orphaned_content_objects(
+        self, *, resource_type: str, resource_id: str, limit: int = 100,
+    ) -> tuple[EvidenceObjectMetadata, ...]:
+        """Find scoped content objects that have no matching evidence metadata.
+
+        This is a read-only diagnostic. Run it against a quiescent scope before
+        treating results as orphans; concurrent registrations can temporarily
+        expose content before their metadata Unit-of-Work commits. No object is
+        deleted or otherwise modified by this method.
+        """
+        objects = self.list_content_objects(
+            resource_type=resource_type, resource_id=resource_id, limit=limit,
+        )
+        registered_keys = {
+            record.storage_key
+            for record in self.repository.evidence_records.values()
+            if record.resource_type == resource_type.strip()
+            and record.resource_id == resource_id.strip()
+        }
+        return tuple(item for item in objects if item.storage_key not in registered_keys)
 
     def check_integrity(self, evidence_id: str) -> bool:
         """Read-only byte-integrity check; does not update metadata or append audit."""

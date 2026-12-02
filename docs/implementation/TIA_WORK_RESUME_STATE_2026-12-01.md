@@ -1153,3 +1153,20 @@ Last updated: 2026-12-02 after PR #650 merge.
 Review `evidence_records` as a separate component. Trace uploaded_by employee FK, unique evidence_ref/storage key indexes, positive size CHECK, status hydration/lifecycle, immutable metadata/content verification, external storage adapter writes/deletes and compensation, and audit/Unit-of-Work boundaries. Do not add evidence FKs to approval requests or modify stored content during schema adoption.
 
 Last updated: 2026-12-02 after PR #651 merge.
+
+
+## Evidence record metadata migration — PR #652 merged (2026-12-02)
+
+- PR [#652](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/652) merged at `1be808f4fbf9c4bd914be12d857d78286f44fc31`; exact reviewed head `ab0173807107b9f26a240e3dc4dfcb8e9924ebf7`.
+- Added checksummed metadata-only component `group_foundation.evidence_records` v1.
+- Exact 14-column DDL, nullable evidence_id/verified_at, PK + unique evidence_ref/storage_key indexes, employee uploader FK, positive size CHECK, status enum and storage classes are preflighted.
+- Matching metadata rows are adopted without rewriting. No resource/approval/evidence-ref FK, digest-format, MIME, storage-path or authenticity constraint added.
+- Migration never calls content storage, reads/writes/deletes bytes, recalculates digest, changes status or appends audit. Existing registration compensation and integrity-verification transaction boundaries remain unchanged.
+- Exact reviewed-head acceptance: Foundation persistence/migration regression **244 passed**; permission catalogue **13 passed**; authorization grants **13 passed**; authority migration + consumers **39 passed**; approval workflow records + consumers **43 passed**; provider usage-overrun migration + workflow **23 passed**; evidence migration + registry/filesystem-store **49 passed**; Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (run [46796496979](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46796496979)).
+- SQLite remains reference-only; no durable production evidence store or production/launch readiness is claimed.
+
+### Next execution step — remaining shared Foundation tables
+
+Re-inventory `audit_events`, `decisions` and `policies` independently. Treat audit_events as high-risk append-only shared infrastructure; inspect serialization, ordering, retention/immutability, all consumers and transaction coupling before any migration design.
+
+Last updated: 2026-12-02 after PR #652 merge.

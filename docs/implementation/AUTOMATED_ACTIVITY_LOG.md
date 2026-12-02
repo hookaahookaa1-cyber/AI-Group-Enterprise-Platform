@@ -5822,3 +5822,11 @@
 - `ea898edd79a9` docs(readme): link canonical cross-store persistence register
 
 <!-- activity-event:push:ea898edd79a9192b49c5f95e3249092cf82a71fa -->
+
+## 2026-12-02T03:01:48.869Z — Push to refs/heads/docs/cross-store-register-mainline-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f328de4d10cc` docs(implementation): track canonical cross-store register
+
+<!-- activity-event:push:f328de4d10cc142e9f08488504715de8dc55468d -->

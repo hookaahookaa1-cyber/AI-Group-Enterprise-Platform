@@ -381,3 +381,13 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - Added regression tests proving the inventory audit survives repository close/reopen, and that an injected failure after the audit append rolls the event back and leaves the connection idle.
 - Exact-head Final Enterprise Batch Acceptance [46824520803](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46824520803) and Project Activity Ledger [46824520879](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46824520879) both succeeded.
 - Classification: bounded SQLite reference session-audit transaction hardening. No schema, migration, session policy, identity provider, credential, permission, deployment or production service changes. SQLite remains reference/development/test-only. Issue #521 and Issue #455 remain open; Phase 6 remains In Progress.
+
+
+## W1 1D standalone authentication and audit-history event durability — PR #698 (2026-12-02)
+
+- PR [#698](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/698) merged to `main` as `2d830471d525542aaed3e5158f818c63c56e2bd5`; exact tested head `e695a44a665f4dd1a46b379a8f4cc61c5bc4209f`.
+- Added `FoundationApplication._append_audit_in_transaction` for standalone security audit events. It commits when it owns the repository transaction and joins an existing caller-owned transaction without committing it.
+- Applied the helper to human authentication failure/workforce denial, workload authentication failure/principal/assignment denial, and Owner audit-history reads.
+- Added regression tests proving authentication-failure and audit-history read events survive repository close/reopen, and that the connection is idle when the facade returns.
+- Exact-head Final Enterprise Batch Acceptance [46825027915](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46825027915) and Project Activity Ledger [46825027841](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46825027841) both succeeded.
+- Classification: bounded SQLite reference application-audit transaction hardening. No schema, migration, identity/session policy, provider, credential, permission, deployment or production service changes. SQLite remains reference/development/test-only. Issues #521 and #455 remain open; Phase 6 remains In Progress.

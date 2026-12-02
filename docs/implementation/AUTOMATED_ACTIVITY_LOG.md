@@ -7364,3 +7364,14 @@
 - `af51c20063ce` docs: reconcile cross-store register with merged transaction guards
 
 <!-- activity-event:push:af51c20063ce96e69bd3a5bdab8189394fbfa712 -->
+
+## 2026-12-02T04:20:19.715Z — PR #671 opened: docs: establish canonical Group and TIA master execution plan
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: af51c20063ce96e69bd3a5bdab8189394fbfa712
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5599765040:af51c20063ce96e69bd3a5bdab8189394fbfa712 -->

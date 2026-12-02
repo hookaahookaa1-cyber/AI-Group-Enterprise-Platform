@@ -8319,3 +8319,11 @@
 - Head: 6efb622324a680c75505ef701467c6f71c68876a
 
 <!-- activity-event:push:6efb622324a680c75505ef701467c6f71c68876a -->
+
+## 2026-12-02T05:27:05.567Z — Push to refs/heads/test/inbox-commit-failure-atomicity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f35c385bdcd` test(platform): prove inbox marker rolls back on commit failure
+
+<!-- activity-event:push:0f35c385bdcdcf43c657d5dd727bc35d89f5c1c7 -->

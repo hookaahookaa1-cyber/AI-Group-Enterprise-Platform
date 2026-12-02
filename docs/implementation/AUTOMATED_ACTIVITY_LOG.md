@@ -12252,3 +12252,14 @@
 - Merge commit: 5c7044987d270a2d749aaf6c22b211e56b35ffde
 
 <!-- activity-event:pull_request:edited:5608616321:b0606482fdfa16f756b9944a68da2ff32fdf744b -->
+
+## 2026-12-02T14:38:26.185Z — PR #729 closed: fix: guard recurring schedule store initializer transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b0606482fdfa16f756b9944a68da2ff32fdf744b
+- Base: main
+- Merged: true
+- Merge commit: 89a54892a021aaf4c08c6681d5b4f51121d42616
+
+<!-- activity-event:pull_request:closed:5608616321:b0606482fdfa16f756b9944a68da2ff32fdf744b -->

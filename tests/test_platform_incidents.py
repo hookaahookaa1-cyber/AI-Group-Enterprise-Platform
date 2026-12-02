@@ -190,6 +190,55 @@ class IncidentRegistryTests(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_open_or_get_commit_false_preserves_caller_transaction_on_base_exception(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        class InterruptibleConnection(sqlite3.Connection):
+            cancel_event_insert = False
+
+            def execute(self, sql, parameters=()):
+                if self.cancel_event_insert and "INSERT INTO platform_incident_events" in sql:
+                    self.cancel_event_insert = False
+                    raise SimulatedCancellation("cancel caller-owned incident event append")
+                return super().execute(sql, parameters)
+
+        connection = sqlite3.connect(":memory:", factory=InterruptibleConnection)
+        try:
+            registry = SQLiteIncidentRegistry(connection)
+            connection.execute("BEGIN IMMEDIATE")
+            connection.cancel_event_insert = True
+
+            with self.assertRaisesRegex(SimulatedCancellation, "caller-owned incident event"):
+                registry.open_or_get(
+                    business_id="BUS-001",
+                    service_id="event-outbox",
+                    fingerprint="health:event-outbox:CALLER-CANCELLED",
+                    severity=IncidentSeverity.MEDIUM,
+                    reason_code="OUTBOX_PENDING",
+                    incident_id="INC-CALLER-CANCELLED",
+                    occurred_at=self.now,
+                    commit=False,
+                )
+
+            self.assertTrue(connection.in_transaction)
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM platform_incidents").fetchone()[0],
+                1,
+            )
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM platform_incident_events").fetchone()[0],
+                0,
+            )
+            connection.rollback()
+            self.assertFalse(connection.in_transaction)
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM platform_incidents").fetchone()[0],
+                0,
+            )
+        finally:
+            connection.close()
+
     def test_incident_lifecycle_and_audit_history(self):
         incident, _ = self.open()
         acknowledged = self.registry.transition(

@@ -178,6 +178,7 @@ class TelegramOwnerGatewayTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM platform_event_outbox").fetchone()[0], 0)
 
     def test_constructor_rejects_active_caller_transaction_before_schema_or_commit(self):
+        self.db.execute("DROP TABLE telegram_owner_inbox")
         self.db.execute(
             "CREATE TABLE constructor_guard_sentinel(value TEXT NOT NULL)"
         )

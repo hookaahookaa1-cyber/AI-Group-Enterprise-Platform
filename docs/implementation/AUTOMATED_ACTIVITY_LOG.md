@@ -13542,3 +13542,11 @@
 - `35b7adaa799e` docs(w1): refresh 1A evidence and next action
 
 <!-- activity-event:push:35b7adaa799e6bea14b66e15c32255524863377e -->
+
+## 2026-12-02T18:12:34.465Z — Git ref create: branch tia/discovery-versioned-schema-migration-current-2026-12-02
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:tia/discovery-versioned-schema-migration-current-2026-12-02:34ed1f8554506e98288be6d0c08d5a931a461eea -->

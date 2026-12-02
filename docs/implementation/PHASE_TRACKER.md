@@ -3091,3 +3091,15 @@ TIA Discovery migration PR #744 is parked as draft until the Group W7 gate is ac
 - Project Activity Ledger [46966586026](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46966586026): success (not a test suite).
 - Classification: test-only reference relay evidence; no production runtime behavior changed.
 - Issue #521 remains OPEN; Phase 6 remains In Progress; W1 1B independent witness/history/anti-rollback, W1 1C signer/key custody, W1 1D operational exercise, production persistence/retention/restore and Owner acceptance remain open.
+
+
+
+## W1 GAP-07 — committed Foundation append with unavailable confirmation read (2026-12-02)
+
+- PR [#771](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/771) merged as `6f997f9e735ed42b35ac64d111c56da66fedc144`; exact tested PR head `1d3d8045ac1eb741c4cb5de6305cb2ae4ffa05ba`.
+- Test-only regression in `tests/test_tia_model_usage_audit.py`: Foundation commits the deterministic event, the append response is lost, and the immediate confirmation read raises. The source outbox remains `PENDING`; retry confirms the committed immutable event, does not append again, and only then acknowledges the source.
+- Exact-head TIA Agent Runtime [46971157223](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46971157223): **171 passed, 0 failures, 0 errors**.
+- Exact-head Final Enterprise Batch [46971157615](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46971157615): **974 passed, 0 failures, 0 errors, 0 skipped**; audit baseline/idempotency and D01-D09 acceptance steps succeeded.
+
+**Evidence limit:** reference relay test only. It does not prove production persistence, independent witness, complete authenticated history, cryptographic receipt verification, anti-rollback, production key custody, retention, disaster recovery, multi-process conformance or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
+

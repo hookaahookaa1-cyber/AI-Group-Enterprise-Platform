@@ -332,3 +332,12 @@ PR [#645](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `0f8e445f0f5914a24e1009a669682eed5e45a977`: 163 focused Foundation reporting tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46771567782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46771567782)); Project Activity Ledger passed (run [46771567793](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46771567793)).
 
 Next under #521: inventory permission catalog, role permission grants, business permission grants and scoped permission grants. SQLite remains reference-only.
+
+
+## Latest Foundation permission catalogue checkpoint — PR #647
+
+PR [#647](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/647) merged checksummed `group_foundation.permission_catalog` v1 at `58c086a16cc3bfd21daad12df5d69e6e5df8c977`. Exact legacy schema and stored-value preflight is fail-closed; matching rows are adopted without rewriting, and non-zero INTEGER `owner_reserved` values retain their existing truthiness semantics. No authorization grant tables or permission policy were changed.
+
+On exact reviewed head `3359a6a76860f3b8ba90f692be6a29f8fac1e470`: Foundation persistence/migration regression 176 tests passed; permission catalogue focused 13 tests passed; Final Enterprise Batch passed 927 tests with 0 failures, 0 errors and 0 skipped (run [46792940148](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46792940148)).
+
+Next under #521: design the separate role mapping, legacy Business grant and scoped grant migration boundary. SQLite remains reference-only; Phase 6 remains In Progress and no production/launch activation is claimed.

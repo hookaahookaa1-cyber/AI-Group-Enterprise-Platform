@@ -297,3 +297,11 @@ Statuses must remain distinct: **Designed → Implemented → Tested → Integra
 Any proposed dependency or ownership change must include: source/decision basis, current implementation evidence, affected consumers, data/authority impact, migration/compatibility plan, tests, rollback and required Owner decision. This map may clarify sequencing but cannot silently change approved architecture.
 
 **End of Implementation Dependency & Capability Ownership Map.**
+
+
+### W1 1A bounded conformance evidence — PR #681 (2026-12-02)
+
+- PR #681 merged as `3160b6e624cce323df6e90f762186192fa5fb3ac`; exact tested head `b74a599b96ea52a3a8841cf3bc0ff5852b03efc1`.
+- Added one test in `tests/test_platform_unit_of_work.py`: a cancellation-like `BaseException` escaping the shared Unit-of-Work transaction rolls back repository writes and closes the transaction.
+- Exact-head Final Enterprise Batch Acceptance run [46816344365](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344365): **935 passed, 0 failures, 0 errors, 0 skipped**; Activity Ledger run [46816344254](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816344254): success.
+- Evidence is limited to the shared reference Unit of Work and this rollback case. It does not establish repository-wide per-store conformance, production persistence, cross-database atomicity, backup/restore or disaster recovery. SQLite remains reference/test-only; W1 and Phase 6 remain unaccepted.

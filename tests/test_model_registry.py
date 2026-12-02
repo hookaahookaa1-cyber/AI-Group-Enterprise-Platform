@@ -24,6 +24,40 @@ class SQLiteModelConfigurationStoreTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_constructor_rejects_caller_owned_transaction_before_schema_or_row_factory_change(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            connection.execute("CREATE TABLE sentinel(value TEXT)")
+            connection.execute("INSERT INTO sentinel(value) VALUES('preserve')")
+            self.assertTrue(connection.in_transaction)
+            original_row_factory = connection.row_factory
+
+            with self.assertRaisesRegex(RuntimeError, "idle connection"):
+                SQLiteModelConfigurationStore(connection)
+
+            self.assertTrue(connection.in_transaction)
+            self.assertIs(connection.row_factory, original_row_factory)
+            for table in (
+                "ai_model_config_versions",
+                "ai_model_config_heads",
+                "ai_model_config_audit",
+            ):
+                self.assertIsNone(connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name=?",
+                    (table,),
+                ).fetchone())
+            self.assertEqual(
+                connection.execute("SELECT value FROM sentinel").fetchone()[0],
+                "preserve",
+            )
+            connection.rollback()
+            self.assertEqual(
+                connection.execute("SELECT COUNT(*) FROM sentinel").fetchone()[0],
+                0,
+            )
+        finally:
+            connection.close()
+
     def save(self, expected=0, reason="initial config"):
         return self.store.save(
             scope_id="GROUP-1", targets=self.targets, routes=self.routes,

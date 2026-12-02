@@ -430,5 +430,80 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(len(outbox.pending_audit_outbox()), 1)
 
 
+    def test_reconciliation_append_committed_then_response_lost_is_confirmed_before_ack(self):
+        outbox = MemoryOutbox()
+        committed = InMemoryRegistryRepository()
+
+        class CommitThenRaiseRepository:
+            def __init__(self, wrapped):
+                self.wrapped = wrapped
+                self.raised = False
+
+            def append_audit(self, event):
+                self.wrapped.append_audit(event)
+                if not self.raised:
+                    self.raised = True
+                    raise RuntimeError("simulated lost response after durable append")
+
+            def list_audit_events(self, **filters):
+                return self.wrapped.list_audit_events(**filters)
+
+        foundation = CommitThenRaiseRepository(committed)
+        relay = ReconciliationOutboxRelay(
+            outbox_store=outbox, foundation_repository=foundation,
+        )
+
+        self.assertEqual(relay.relay_pending(), 1)
+        self.assertEqual(len(committed.audit_events), 1)
+        self.assertEqual(outbox.pending_audit_outbox(), ())
+        self.assertEqual(
+            committed.audit_events[0].event_id,
+            "tia-reconciliation-outbox:evt-001",
+        )
+        self.assertEqual(relay.relay_pending(), 0)
+        self.assertEqual(len(committed.audit_events), 1)
+
+    def test_reconciliation_append_and_readback_unknown_outcome_stays_pending(self):
+        outbox = MemoryOutbox()
+        committed = InMemoryRegistryRepository()
+
+        class CommitThenReadbackUnavailable:
+            def append_audit(self, event):
+                committed.append_audit(event)
+                raise RuntimeError("simulated lost append response")
+
+            def list_audit_events(self, **filters):
+                raise RuntimeError("simulated read-back outage")
+
+        relay = ReconciliationOutboxRelay(
+            outbox_store=outbox,
+            foundation_repository=CommitThenReadbackUnavailable(),
+        )
+
+        result = relay.relay_batch()
+        self.assertEqual(result.attempted_count, 1)
+        self.assertEqual(result.delivered_count, 0)
+        self.assertEqual(result.failed_event_ids, ("evt-001",))
+        self.assertEqual(result.pending_count, 1)
+        self.assertEqual(len(committed.audit_events), 1)
+        self.assertEqual(len(outbox.pending_audit_outbox()), 1)
+
+        # Once exact read-back becomes available, retry confirms the same
+        # deterministic event and acknowledges it without appending a duplicate.
+        class ReadbackRestored:
+            def append_audit(self, event):
+                committed.append_audit(event)
+
+            def list_audit_events(self, **filters):
+                return committed.list_audit_events(**filters)
+
+        relay.foundation_repository = ReadbackRestored()
+        retry = relay.relay_batch()
+        self.assertEqual(retry.delivered_count, 1)
+        self.assertEqual(retry.pending_count, 0)
+        self.assertEqual(len(committed.audit_events), 1)
+        self.assertEqual(outbox.pending_audit_outbox(), ())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -724,5 +724,71 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
             foundation_db.close()
 
 
+
+    def test_source_ack_commit_then_lost_response_is_confirmed_on_retry(self):
+        class CommitThenRaiseConnection(sqlite3.Connection):
+            commit_calls = 0
+            raise_after_commit_call = None
+
+            def commit(self):
+                super().commit()
+                self.commit_calls += 1
+                if self.commit_calls == self.raise_after_commit_call:
+                    raise RuntimeError("simulated lost source acknowledgement after commit")
+
+        source_db = sqlite3.connect(":memory:", factory=CommitThenRaiseConnection)
+        try:
+            guard = SQLiteModelUsageGuard(source_db)
+            guard.add_policy(ModelUsagePolicy(
+                policy_id="POLICY-ACK-UNKNOWN", group_id="GROUP-A", company_id="COMPANY-A",
+                business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+                window_start=self.now - timedelta(minutes=1),
+                window_end=self.now + timedelta(hours=1), invocation_limit=3,
+            ))
+            reservation = guard.reserve(
+                policy_id="POLICY-ACK-UNKNOWN", group_id="GROUP-A", company_id="COMPANY-A",
+                business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+                target_tier="local", task_id="TASK-ACK-UNKNOWN", correlation_id="corr-ACK-UNKNOWN",
+                idempotency_key="attempt-ACK-UNKNOWN", reservation_id="reservation-ACK-UNKNOWN",
+                occurred_at=self.now, actor_role_id="researcher",
+                target_id="target-local", contract_version="contract-v1",
+            )
+            # The first relay commit freezes the resolved actor; the second
+            # commits the DELIVERED acknowledgement and then loses its response.
+            source_db.commit_calls = 0
+            source_db.raise_after_commit_call = 2
+
+            foundation = InMemoryRegistryRepository()
+            relay = SQLiteModelUsageAuditOutboxRelay(
+                source_db, foundation, ActorResolver(),
+            )
+            item = relay.pending()[0]
+
+            with self.assertRaisesRegex(RuntimeError, "lost source acknowledgement after commit"):
+                relay.relay_one(item.outbox_id)
+
+            # The method reports an unknown outcome, but SQLite committed the
+            # acknowledgement. The source row is delivered, not pending.
+            self.assertFalse(source_db.in_transaction)
+            self.assertEqual(relay.pending(), ())
+            self.assertEqual(relay.snapshot().pending_count, 0)
+            self.assertEqual(relay.snapshot().delivered_count, 1)
+            self.assertEqual(len(foundation.audit_events), 1)
+            self.assertEqual(foundation.audit_events[0].event_id, item.outbox_id)
+
+            # A retry observes DELIVERED and returns without a second append.
+            self.assertFalse(relay.relay_one(item.outbox_id))
+            self.assertEqual(len(foundation.audit_events), 1)
+            state = source_db.execute(
+                "SELECT delivery_state,foundation_event_id FROM tia_model_usage_audit_outbox WHERE outbox_id=?",
+                (item.outbox_id,),
+            ).fetchone()
+            self.assertEqual(state["delivery_state"], "DELIVERED")
+            self.assertEqual(state["foundation_event_id"], item.outbox_id)
+            self.assertEqual(reservation.reservation_id, item.reservation_id)
+        finally:
+            source_db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

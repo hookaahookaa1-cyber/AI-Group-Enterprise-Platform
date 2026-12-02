@@ -77,8 +77,8 @@ class ReconciliationOutboxRelay:
             existing = self.foundation_repository.list_audit_events(
                 resource_type=event.resource_type, resource_id=event.resource_id,
             )
-            match = next((item for item in existing if item.event_id == event.event_id), None)
-            if match is None or match != event:
+            matches = [item for item in existing if item.event_id == event.event_id]
+            if len(matches) != 1 or matches[0] != event:
                 raise RuntimeError(
                     "Foundation audit append was not confirmed; outbox remains pending"
                 ) from append_error

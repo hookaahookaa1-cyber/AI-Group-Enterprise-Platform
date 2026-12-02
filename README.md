@@ -387,3 +387,12 @@ PR [#651](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `960d3cb98c27641f79b8c1137380b48c0d14af89`: Foundation regression 230 tests passed; permission catalogue 13; authorization grants 13; authority rules/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46795948593](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46795948593)).
 
 Next under #521: inventory `evidence_records` separately, including content storage, immutable metadata, integrity verification and compensation. SQLite remains reference-only; Phase 6 remains In Progress.
+
+
+## Latest Foundation evidence metadata checkpoint — PR #652
+
+PR [#652](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/652) merged checksummed `group_foundation.evidence_records` v1 at `1be808f4fbf9c4bd914be12d857d78286f44fc31`. It adopts metadata only, preserving nullable evidence IDs, unique evidence/storage keys, uploader FK, positive size and status contract. It performs no content-store I/O, digest recalculation, status transition or audit append.
+
+On exact reviewed head `ab0173807107b9f26a240e3dc4dfcb8e9924ebf7`: Foundation regression 244 tests passed; permission catalogue 13; authorization grants 13; authority rules/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; evidence migration/registry/filesystem-store 49; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46796496979](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46796496979)).
+
+Next under #521: inventory `audit_events`, `decisions` and `policies`; treat audit events as high-risk shared append-only infrastructure. SQLite remains reference-only; Phase 6 remains In Progress.

@@ -3,6 +3,7 @@ import unittest
 import tempfile
 from datetime import datetime, timedelta, timezone
 
+from group_foundation.errors import DuplicateRecordError
 from group_foundation.repository import AuditEvent, InMemoryRegistryRepository
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
@@ -148,6 +149,57 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             relay.relay_pending()
         self.assertEqual(len(relay.pending()), 1)
+
+    def test_incomplete_foundation_read_does_not_acknowledge_existing_event(self):
+        self.reserve()
+        foundation = InMemoryRegistryRepository()
+        initial_relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, foundation, ActorResolver(),
+        )
+        item = initial_relay.pending()[0]
+
+        # Seed the committed Foundation event, then model a lost source ack.
+        self.assertTrue(initial_relay.relay_one(item.outbox_id))
+        self.db.execute(
+            """UPDATE tia_model_usage_audit_outbox
+               SET delivery_state='PENDING', delivered_at=NULL, foundation_event_id=NULL
+               WHERE outbox_id=?""",
+            (item.outbox_id,),
+        )
+        self.db.commit()
+
+        class IncompleteReadRepository:
+            def __init__(self, wrapped):
+                self.wrapped = wrapped
+                self.append_calls = 0
+
+            def append_audit(self, event):
+                self.append_calls += 1
+                self.wrapped.append_audit(event)
+
+            def list_audit_events(self, **filters):
+                # Simulate a stale/incomplete read model that cannot see the
+                # already committed event. Absence is not delivery proof.
+                return ()
+
+        incomplete = IncompleteReadRepository(foundation)
+        retry_relay = SQLiteModelUsageAuditOutboxRelay(
+            self.db, incomplete, ActorResolver(),
+        )
+
+        # The append adapter detects the duplicate deterministic ID. The relay
+        # must propagate the unresolved outcome and leave the source pending.
+        with self.assertRaisesRegex(DuplicateRecordError, "Audit event already exists"):
+            retry_relay.relay_one(item.outbox_id)
+
+        self.assertEqual(incomplete.append_calls, 1)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(len(retry_relay.pending()), 1)
+        state = self.db.execute(
+            "SELECT delivery_state FROM tia_model_usage_audit_outbox WHERE outbox_id=?",
+            (item.outbox_id,),
+        ).fetchone()[0]
+        self.assertEqual(state, "PENDING")
 
     def test_ambiguous_duplicate_foundation_read_is_not_acknowledged(self):
         self.reserve()

@@ -5737,3 +5737,11 @@
 - Merge commit: f98dfaef9b14ecfdf0b8d5d50e72ecbc517b036d
 
 <!-- activity-event:pull_request:closed:5598927777:243663d5a00558bf7d3199757ba2e584f20f3a8c -->
+
+## 2026-12-02T02:59:59.173Z — Push to refs/heads/docs/foundation-cross-store-persistence-register: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `148da920f4cf` ci(tia): run agent suite for foundation authorizer changes
+
+<!-- activity-event:push:148da920f4cf93b98df0118eeef8c7a0f33266dd -->

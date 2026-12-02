@@ -13412,3 +13412,11 @@
 - `a130957a7cd5` ci(mobile): run focused tests on W1 branch pushes
 
 <!-- activity-event:push:a130957a7cd537d93313c4a02d465bdebb98bf31 -->
+
+## 2026-12-02T18:01:44.087Z — Push to refs/heads/w1/mobile-telegram-inbox-transaction-guard-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `46b8c00c21db` test(mobile): isolate Telegram constructor guard fixture
+
+<!-- activity-event:push:46b8c00c21db38347db7b23eead1a4a2c2415a73 -->

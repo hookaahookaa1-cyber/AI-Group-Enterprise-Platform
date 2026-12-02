@@ -79,15 +79,48 @@ class EventDelivery:
 class SQLiteEventOutbox:
     """Development/reference adapter; production broker and worker topology remain open."""
     def __init__(self, connection: sqlite3.Connection, *, max_attempts=5, base_backoff_seconds=2, lease_seconds=60):
-        if max_attempts < 1 or base_backoff_seconds < 0 or lease_seconds < 1: raise ValueError("invalid retry or lease policy")
-        self.db=connection; self.db.row_factory=sqlite3.Row; self.max_attempts=max_attempts; self.base_backoff_seconds=base_backoff_seconds; self.lease_seconds=lease_seconds
-        self.db.execute("CREATE TABLE IF NOT EXISTS platform_event_outbox(event_id TEXT PRIMARY KEY,business_id TEXT NOT NULL,idempotency_key TEXT NOT NULL,envelope_json TEXT NOT NULL,status TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,available_at TEXT NOT NULL,last_error TEXT,created_at TEXT NOT NULL,claim_token TEXT,lease_expires_at TEXT,UNIQUE(business_id,idempotency_key))")
-        columns={row["name"] for row in self.db.execute("PRAGMA table_info(platform_event_outbox)")}
-        if "claim_token" not in columns: self.db.execute("ALTER TABLE platform_event_outbox ADD COLUMN claim_token TEXT")
-        if "lease_expires_at" not in columns: self.db.execute("ALTER TABLE platform_event_outbox ADD COLUMN lease_expires_at TEXT")
-        self.db.execute("CREATE INDEX IF NOT EXISTS idx_platform_outbox_ready ON platform_event_outbox(status,available_at,created_at)")
-        self.db.execute("CREATE INDEX IF NOT EXISTS idx_platform_outbox_lease ON platform_event_outbox(status,lease_expires_at)")
-        self.db.commit()
+        if max_attempts < 1 or base_backoff_seconds < 0 or lease_seconds < 1:
+            raise ValueError("invalid retry or lease policy")
+        if connection.in_transaction:
+            raise RuntimeError(
+                "event outbox schema initialization cannot run inside an active transaction"
+            )
+        original_row_factory = connection.row_factory
+        self.db = connection
+        self.db.row_factory = sqlite3.Row
+        self.max_attempts = max_attempts
+        self.base_backoff_seconds = base_backoff_seconds
+        self.lease_seconds = lease_seconds
+        try:
+            self.db.execute("BEGIN IMMEDIATE")
+            self.db.execute(
+                "CREATE TABLE IF NOT EXISTS platform_event_outbox("
+                "event_id TEXT PRIMARY KEY,business_id TEXT NOT NULL,idempotency_key TEXT NOT NULL,"
+                "envelope_json TEXT NOT NULL,status TEXT NOT NULL,attempts INTEGER NOT NULL DEFAULT 0,"
+                "available_at TEXT NOT NULL,last_error TEXT,created_at TEXT NOT NULL,"
+                "claim_token TEXT,lease_expires_at TEXT,UNIQUE(business_id,idempotency_key))"
+            )
+            columns = {
+                row["name"] for row in self.db.execute("PRAGMA table_info(platform_event_outbox)")
+            }
+            if "claim_token" not in columns:
+                self.db.execute("ALTER TABLE platform_event_outbox ADD COLUMN claim_token TEXT")
+            if "lease_expires_at" not in columns:
+                self.db.execute("ALTER TABLE platform_event_outbox ADD COLUMN lease_expires_at TEXT")
+            self.db.execute(
+                "CREATE INDEX IF NOT EXISTS idx_platform_outbox_ready "
+                "ON platform_event_outbox(status,available_at,created_at)"
+            )
+            self.db.execute(
+                "CREATE INDEX IF NOT EXISTS idx_platform_outbox_lease "
+                "ON platform_event_outbox(status,lease_expires_at)"
+            )
+            self.db.commit()
+        except BaseException:
+            if self.db.in_transaction:
+                self.db.rollback()
+            self.db.row_factory = original_row_factory
+            raise
     @contextmanager
     def transaction(self):
         """Share one SQLite transaction between a business write and outbox publish."""
@@ -96,7 +129,7 @@ class SQLiteEventOutbox:
         try:
             yield self
             self.db.commit()
-        except Exception:
+        except BaseException:
             self.db.rollback()
             raise
     def publish(self, envelope: EventEnvelope, *, idempotency_key: str, available_at=None, commit=True) -> bool:
@@ -169,17 +202,28 @@ class SQLiteEventOutbox:
             raise EventOutboxIdempotencyConflict(
                 "event id or business-scoped idempotency key is already bound to a different envelope"
             )
-        except Exception:
+        except BaseException:
             if commit and self.db.in_transaction:
                 self.db.rollback()
             raise
     def cancel(self,event_id,*,commit=True):
         """Cancel a not-yet-claimed event; in-flight delivery cannot be cancelled here."""
-        if commit and self.db.in_transaction: raise RuntimeError("cancel(commit=True) cannot run inside an active transaction")
-        if not commit and not self.db.in_transaction: raise RuntimeError("cancel(commit=False) requires an active transaction")
-        cur=self.db.execute("UPDATE platform_event_outbox SET status=?,last_error=NULL WHERE event_id=? AND status=?",(EventStatus.CANCELLED.value,event_id,EventStatus.PENDING.value))
-        if commit: self.db.commit()
-        return cur.rowcount==1
+        if commit and self.db.in_transaction:
+            raise RuntimeError("cancel(commit=True) cannot run inside an active transaction")
+        if not commit and not self.db.in_transaction:
+            raise RuntimeError("cancel(commit=False) requires an active transaction")
+        try:
+            cur=self.db.execute(
+                "UPDATE platform_event_outbox SET status=?,last_error=NULL WHERE event_id=? AND status=?",
+                (EventStatus.CANCELLED.value,event_id,EventStatus.PENDING.value),
+            )
+            if commit:
+                self.db.commit()
+            return cur.rowcount==1
+        except BaseException:
+            if commit and self.db.in_transaction:
+                self.db.rollback()
+            raise
     def _recover_expired(self, instant):
         expired=self.db.execute("SELECT event_id,attempts FROM platform_event_outbox WHERE status=? AND lease_expires_at IS NOT NULL AND lease_expires_at<=?",(EventStatus.IN_FLIGHT.value,_iso(instant))).fetchall()
         for row in expired:
@@ -188,7 +232,10 @@ class SQLiteEventOutbox:
             else: status=EventStatus.PENDING; due=_iso(instant+timedelta(seconds=self.base_backoff_seconds*(2**(attempts-1))))
             self.db.execute("UPDATE platform_event_outbox SET status=?,attempts=?,available_at=?,last_error=?,claim_token=NULL,lease_expires_at=NULL WHERE event_id=? AND status=? AND lease_expires_at<=?",(status.value,attempts,due,"LEASE_EXPIRED",row["event_id"],EventStatus.IN_FLIGHT.value,_iso(instant)))
     def claim(self, *, limit=1, now=None):
-        if limit < 1: raise ValueError("limit must be positive")
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            raise ValueError("limit must be positive")
+        if self.db.in_transaction:
+            raise RuntimeError("claim cannot run inside an active transaction")
         instant=now or _now(); instant_text=_iso(instant); self.db.execute("BEGIN IMMEDIATE")
         try:
             self._recover_expired(instant)
@@ -199,19 +246,40 @@ class SQLiteEventOutbox:
                 cur=self.db.execute("UPDATE platform_event_outbox SET status=?,claim_token=?,lease_expires_at=? WHERE event_id=? AND status=?",(EventStatus.IN_FLIGHT.value,token,expiry,row["event_id"],EventStatus.PENDING.value))
                 if cur.rowcount==1: deliveries.append(EventDelivery(EventEnvelope.decode(row["envelope_json"]),EventStatus.IN_FLIGHT,row["attempts"],datetime.fromisoformat(row["available_at"]),row["last_error"],token))
             self.db.commit()
-        except Exception: self.db.rollback(); raise
+        except BaseException:
+            if self.db.in_transaction:
+                self.db.rollback()
+            raise
         return deliveries
     def acknowledge(self,event_id,claim_token,*,now=None):
-        cur=self.db.execute("UPDATE platform_event_outbox SET status=?,last_error=NULL,claim_token=NULL,lease_expires_at=NULL WHERE event_id=? AND status=? AND claim_token=? AND lease_expires_at>?",(EventStatus.ACKNOWLEDGED.value,event_id,EventStatus.IN_FLIGHT.value,claim_token,_iso(now or _now()))); self.db.commit(); return cur.rowcount==1
+        if self.db.in_transaction:
+            raise RuntimeError("acknowledge cannot run inside an active transaction")
+        try:
+            cur=self.db.execute("UPDATE platform_event_outbox SET status=?,last_error=NULL,claim_token=NULL,lease_expires_at=NULL WHERE event_id=? AND status=? AND claim_token=? AND lease_expires_at>?",(EventStatus.ACKNOWLEDGED.value,event_id,EventStatus.IN_FLIGHT.value,claim_token,_iso(now or _now())))
+            self.db.commit()
+            return cur.rowcount==1
+        except BaseException:
+            if self.db.in_transaction:
+                self.db.rollback()
+            raise
     def retry(self,event_id,*,claim_token,error_code,now=None):
-        if not error_code.strip(): raise ValueError("error_code is required")
+        if not isinstance(error_code,str) or not error_code.strip():
+            raise ValueError("error_code is required")
+        if self.db.in_transaction:
+            raise RuntimeError("retry cannot run inside an active transaction")
         instant=now or _now(); row=self.db.execute("SELECT attempts,status,claim_token,lease_expires_at FROM platform_event_outbox WHERE event_id=?",(event_id,)).fetchone()
         if row is None or row["status"]!=EventStatus.IN_FLIGHT.value or row["claim_token"]!=claim_token: raise ValueError("event claim is no longer valid")
         if row["lease_expires_at"]<=_iso(instant): raise ValueError("event lease has expired")
         attempts=row["attempts"]+1
         if attempts>=self.max_attempts: status=EventStatus.DEAD_LETTER; due=_iso(instant)
         else: status=EventStatus.PENDING; due=_iso(instant+timedelta(seconds=self.base_backoff_seconds*(2**(attempts-1))))
-        cur=self.db.execute("UPDATE platform_event_outbox SET status=?,attempts=?,available_at=?,last_error=?,claim_token=NULL,lease_expires_at=NULL WHERE event_id=? AND status=? AND claim_token=? AND lease_expires_at>?",(status.value,attempts,due,error_code[:128],event_id,EventStatus.IN_FLIGHT.value,claim_token,_iso(instant))); self.db.commit()
+        try:
+            cur=self.db.execute("UPDATE platform_event_outbox SET status=?,attempts=?,available_at=?,last_error=?,claim_token=NULL,lease_expires_at=NULL WHERE event_id=? AND status=? AND claim_token=? AND lease_expires_at>?",(status.value,attempts,due,error_code[:128],event_id,EventStatus.IN_FLIGHT.value,claim_token,_iso(instant)))
+            self.db.commit()
+        except BaseException:
+            if self.db.in_transaction:
+                self.db.rollback()
+            raise
         if cur.rowcount!=1: raise ValueError("event claim is no longer valid")
         return status
     def get(self,event_id):

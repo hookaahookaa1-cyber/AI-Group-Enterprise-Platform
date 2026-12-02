@@ -2755,3 +2755,11 @@ Reconcile migration components against all repository read/write methods, transa
 - Exact PR-head validation: TIA Reconciliation **58 passed**; TIA Agent Runtime **169 passed**; Final Enterprise Batch **927 passed, zero failures/errors/skips**; Audit Append Witness Protocol, Prepared Audit Envelope and Project Activity Ledger passed.
 - Scope remains limited to the six named TIA/Group Tool stores. Counterexample stores and wider platform stores remain unchanged and outside this acceptance.
 - This is an implementation hardening increment only. Phase 6 remains **In Progress**; Issue #521 remains open; SQLite remains reference/development persistence. No production readiness or launch gate is closed by this merge.
+
+
+## Wider platform SQLite initializer inventory — first pass (2026-12-02)
+
+- Recorded a separate platform-wide constructor transaction inventory in FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md; this is outside PR #661's six-store guard.
+- Found nine platform runtime store constructors with explicit schema commits, plus SQLiteSLAReviewCaseRepository with a constructor commit that conflicts with its caller-owned UoW docstring, and two Group Operating System repositories using executescript.
+- PlatformRuntime and the D01 SLA reference runtime compose multiple such stores over one supplied SQLite connection. Final Enterprise Batch includes selected runtime/event/SLA/catalog/venture suites; standalone platform/model test module coverage needs reconciliation.
+- No source/schema/runtime behavior changed. This is inventory evidence only; no wider guard is approved. Issue #521 remains open and Phase 6 remains In Progress.

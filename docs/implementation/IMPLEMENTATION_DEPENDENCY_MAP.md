@@ -289,7 +289,7 @@ This crosswalk records the current source-of-truth boundaries found in code. It 
 
 **Ownership rule:** incident lifecycle state, event-delivery state, internal notification state, audit-integrity history and TIA source-outbox state remain separate systems of record. Consumers may correlate them through stable event/incident references; they must not duplicate or merge their state tables.
 
-**Next bounded code candidate:** inspect `SQLiteConsumerInbox.__init__` and all direct constructor callsites. Its DDL/index initialization commits the supplied connection, while the default `SQLiteRepositoryUnitOfWorkFactory` checks transaction ownership only when a Unit of Work is entered. If the constructor remains exposed to an active caller transaction, add an early guard before schema/row-factory mutation and a sentinel-row preservation regression. Preserve the existing inbox and Unit-of-Work contracts; do not create another delivery inbox.
+**Next bounded code candidate:** inspect `SQLiteModelConfigurationStore.__init__` and all direct constructor callsites. It changes `row_factory`, creates its version/head/audit tables and commits without first rejecting an active caller-owned transaction. PlatformRuntime has an upstream idle-connection guard, but the public store constructor remains directly callable. Add an early guard and sentinel-row/row-factory preservation regression. Preserve the existing model-configuration source of truth and versioning contract; do not add a second configuration store.
 
 ## 6. Vertical-slice delivery pattern
 

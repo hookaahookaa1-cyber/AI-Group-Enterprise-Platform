@@ -1205,3 +1205,22 @@ Last updated: 2026-12-02 after PR #653 merge.
 Reconcile every repository-owned table and migration component against all read/write methods, Unit-of-Work owners, startup order and CI workflows. Identify any stores outside `SQLiteRegistryRepository._create_schema` (identity, workload credentials, group tool audit, TIA outboxes, evidence object storage) and document their separate persistence/transaction boundaries. Then update the canonical migration register and continuation protocol; do not claim production readiness or close #521 until shared persistence, audit coverage and operational acceptance gates are independently satisfied.
 
 Last updated: 2026-12-02 after PR #654 merge.
+
+
+## Cross-store persistence reconciliation — first pass (2026-12-02)
+
+- Recorded the post-PR #654 inventory/risk review on Issue #521 (comment [7333337418](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333337418)). The 24-table `SQLiteRegistryRepository._create_schema` migration inventory is closed; this does not close #521 or Phase 6.
+- Trusted identity stores `external_identity_bindings` and `identity_sessions` have dedicated checksummed runner components and share the Foundation connection; `workload_credential_replays` remains direct DDL with an independent consume/commit boundary and rejects active transactions.
+- Group Tool audit events/outbox remain direct DDL plus additive hash-column backfill, outside the shared migration runner. `SQLiteGroupToolAuditSink.__init__` unconditionally commits its supplied connection. The included independent witness implementation is in-memory/test-only; no durable production witness is present.
+- TIA model-usage policies/reservations/events/outbox remain direct DDL/ALTER/index initialization. `SQLiteModelUsageGuard.__init__` unconditionally commits its supplied connection; reserve/release/settlement own independent transactions. The model-usage relay freezes actor identity, appends/confirms Foundation audit, then acknowledges the source outbox.
+- TIA reconciliation cases/outbox are initialized through `executescript` (which can implicitly commit an active transaction); the store enforces exact connection identity for invocation ledger, usage guard and optional Foundation approval revalidator. Case/resolution paths own independent transactions. `SQLiteTIAUsageOverrunStore` still needs its own detailed pass.
+- Evidence metadata is Foundation-persisted, but content bytes are a separate `EvidenceContentStore`. Registration writes content first, then metadata+audit in the repository UoW, compensating by deleting the object if the repository transaction fails; this is not a distributed atomic transaction.
+- Consumer Unit-of-Work guarantees exact same-connection atomicity only. It does not provide cross-database transactions, production storage, backup/restore or disaster recovery.
+
+### Next bounded work
+1. Complete inventory of service-owned SQLite stores, including `SQLiteTIAUsageOverrunStore`, invocation/task ledgers and remaining runtime-local stores.
+2. Design tests for constructor/schema initialization transaction ownership: Group Tool audit, model-usage guard and reconciliation `executescript` must either preserve a caller transaction or reject it before mutation; do not change current semantics until the tests and compatibility boundaries are approved.
+3. Map each outbox source transaction, relay transaction, Foundation append/confirm, acknowledgement, retry and recovery boundary. Keep model-usage, provider settlement and Group Tool witness streams distinct.
+4. Reconcile startup order and CI coverage, then prepare a narrowly scoped implementation PR. Preserve the replay guard's independent consume boundary and evidence compensation semantics.
+
+No source/schema/runtime behavior changed in this checkpoint. SQLite remains reference-only; no production DB, external witness, KMS/HSM, paid provider or launch activation is selected. Last updated 2026-12-02.

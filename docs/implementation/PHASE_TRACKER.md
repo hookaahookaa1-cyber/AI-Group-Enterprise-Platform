@@ -2572,3 +2572,14 @@ Inventory permission catalog, role permission grants, business permission grants
 ### Next #521 item
 
 Design the authorization grant migration boundary across role_permission_grants, legacy Business permission_grants and scoped_permission_grants. Revalidate their separate gates, exact scope/FK/index/nullability contracts, current bool(active) hydration, Owner approval, and differing audit transaction boundaries before any implementation.
+
+
+## Authorization grant persistence — second-pass inventory completed (2026-12-02; design only)
+
+- Mapped the three existing grant tables and their current service/caller boundaries under Issue #521.
+- Candidate schema component: `group_foundation.authorization_grants` v1; role mappings, legacy Business grants and scoped grants remain separate authorization gates.
+- Preserve exact current FKs only; do not add employee/subject, permission-catalogue or composite scope FKs. Preserve nullable company/business fields and only-PK indexes.
+- Preserve `active INTEGER` and `bool(active)` hydration for every non-zero integer; no 0/1 constraint or normalization.
+- Preserve service-level scope/Owner approval checks and the distinct audit transaction boundaries, especially the scoped grant methods' lack of a local explicit transaction wrapper.
+- No code or schema migration implemented. Next: detailed exact DDL/preflight/verification design and partial legacy adoption test matrix.
+- Phase 6 remains In Progress; SQLite remains reference-only.

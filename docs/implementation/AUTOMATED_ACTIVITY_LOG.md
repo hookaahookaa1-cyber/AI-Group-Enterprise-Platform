@@ -13568,3 +13568,11 @@
 - `4893502235df` docs(w1): reconcile current PR status and execution sequence
 
 <!-- activity-event:push:4893502235dfe9a1060ab38663ae2cc972468d92 -->
+
+## 2026-12-02T18:13:58.682Z — Push to refs/heads/docs/w1-1a-evidence-matrix-refresh-2026-12-02-b: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `467d3840c83e` docs(w1): link dependency map to 1A evidence matrix
+
+<!-- activity-event:push:467d3840c83e6fb5b66769642bf1917b42e5fbaf -->

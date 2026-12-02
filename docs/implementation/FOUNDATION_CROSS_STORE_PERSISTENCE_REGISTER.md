@@ -93,7 +93,7 @@ The original six-store initializer hazard and the subsequently identified wider 
 
 These changes close those specific initializer hazards; they do **not** close the broader W1 persistence, audit, identity or operational acceptance gates.
 
-### Next review priorities — reconciled through PR #729 and current-main source inspection
+### Next review priorities — reconciled through PR #731 and current-main source inspection
 
 The following bounded reference-path gaps have already received focused follow-up evidence in PRs #681, #683, #685, #687, #688, #689, #690, #692, #694, #696, #698, #701, #703, #705, #707, #709, #711, #713, #715, #719, #721, #724, #725, #726, #728 and #729. Do not reopen the same failure window without new evidence:
 
@@ -112,7 +112,8 @@ The following bounded reference-path gaps have already received focused follow-u
 
 These PRs prove only their named SQLite/reference failure windows. They do not establish production durability, distributed atomicity, an independent audit witness, production identity/key custody or operational acceptance.
 
-1. **Next bounded W1 store review — model configuration store constructor ownership:** inspect `SQLiteModelConfigurationStore.__init__` and all direct constructor callsites. It changes `row_factory`, creates its version/head/audit tables and commits without first rejecting an active caller-owned transaction. PlatformRuntime has an upstream idle-connection guard, but the public store constructor remains directly callable. Add an early guard and sentinel-row/row-factory preservation regression; keep the existing model-configuration source of truth.
+1. **Completed — model configuration store constructor ownership (PR #731):** `SQLiteModelConfigurationStore.__init__` now rejects an active caller transaction before changing `row_factory`, creating its version/head/audit tables or committing. The sentinel regression preserves the caller transaction and original row factory. Exact-head D01–D09 and Activity Ledger runs succeeded.
+2. **Current bounded W1 store review — model candidate catalog constructor ownership:** inspect `SQLiteModelCandidateCatalog.__init__` and its direct callsites. It changes `row_factory`, creates the append-only candidate version/head/audit tables and commits without first rejecting an active caller-owned transaction. Add an early guard and sentinel-row/row-factory preservation regression; preserve candidate versioning, audit and informational-only governance semantics.
 3. Continue repository-by-repository migration and conformance review only for stores/callsites not covered by the merged evidence. Record schema owner, transaction owner, migration contract, retry/unknown-outcome behavior and exact tests before selecting the next increment.
 4. Preserve the workload-credential replay store's intentionally separate inline schema initialization and independent consume transaction. Do not force it into the Foundation migration runner or a universal Unit-of-Work.
 5. Keep witness and recovery-source obligations distinct: authenticated committed-history completeness, cryptographic receipt verification, independent durability/retention, anti-rollback and restore remain open under #521.

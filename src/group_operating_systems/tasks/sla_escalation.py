@@ -39,7 +39,12 @@ class SLAReviewCase:
 
 
 class SQLiteSLAReviewCaseRepository:
-    """Repository-only writes; caller's inbox UoW owns commit/rollback."""
+    """Persist SLA review cases with explicit schema and operation transaction ownership.
+
+    Construction creates the case table and index and commits that schema
+    initialization. Case-operation methods do not commit; the caller's inbox
+    Unit of Work owns each operation's commit and rollback.
+    """
 
     def __init__(self, connection: sqlite3.Connection):
         if not isinstance(connection, sqlite3.Connection):

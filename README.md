@@ -396,3 +396,12 @@ PR [#652](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `ab0173807107b9f26a240e3dc4dfcb8e9924ebf7`: Foundation regression 244 tests passed; permission catalogue 13; authorization grants 13; authority rules/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; evidence migration/registry/filesystem-store 49; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46796496979](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46796496979)).
 
 Next under #521: inventory `audit_events`, `decisions` and `policies`; treat audit events as high-risk shared append-only infrastructure. SQLite remains reference-only; Phase 6 remains In Progress.
+
+
+## Latest Foundation governance-record checkpoint — PR #653
+
+PR [#653](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/653) merged checksummed `group_foundation.governance_records` v1 at `c735d18199ff8388239bf239fc1619ed6697eae0`. It covers decisions and policies with exact/partial legacy schema preflight and no row rewrites. Existing nullable IDs, integer versions, status enums, lifecycle, Owner/SoD and audit transaction semantics remain unchanged.
+
+On exact reviewed head `085f294f5f2b39757f6f9e36d9a83039468c47e3`: Foundation regression 258 tests passed; permission catalogue 13; authorization grants 13; authority rules/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; evidence migration/registry/filesystem 49; governance migration/decision/policy/correlation 31; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46797087627](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46797087627)).
+
+Next under #521: review the remaining `audit_events` table's legacy additive schema, append-only API, ordering, correlation/idempotency and transaction compatibility. SQLite remains reference-only; Phase 6 remains In Progress.

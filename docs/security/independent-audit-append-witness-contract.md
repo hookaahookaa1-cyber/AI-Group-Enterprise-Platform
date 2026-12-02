@@ -108,3 +108,25 @@ Tests must include process restart, crash boundaries, concurrency, unknown netwo
 This contract does not select a provider, database, KMS/HSM, hosting platform, or paid service. It does not authorize credentials, subscriptions, live external calls, permission widening, confidential-data transfer, production cutover, or activation.
 
 A provider-neutral append-witness protocol, a local SQLite recovery outbox, and deterministic in-memory conformance tests are implemented in the current reference branch. The independent witness store is still an in-memory test double, the local outbox is in the same SQLite database as the audit chain, and the runtime integration is not production-deployed. These components therefore do **not** establish independent durability or production readiness. Tail loss following rollback of the local database remains detectable only when a separately durable independent witness implementation is deployed and verified.
+
+
+## 11. Adversarial reference-test increment (2026-12-02)
+
+The adversarial test module `tests/test_group_tool_audit_witness_adversarial.py` adds deterministic checks for:
+
+- Restoring a local SQLite backup older than the in-memory witness high-water mark and proving the next append is rejected rather than silently reusing the old sequence.
+- Rebinding an existing stable intent to a different Group scope and rejecting the replay.
+- Truncating the in-memory witness head and rejecting a subsequent append against the stale head.
+- Mutating the stored prepared-envelope bytes and failing closed before local append.
+- Preserving the current reference model's single global row-order stream: events from different Groups do not receive independent per-Group sequence heads.
+- Witness unavailability during outbox recovery, leaving the local event pending and the local chain unchanged.
+
+These are protocol/reference tests, not proof of an independently durable witness. In particular:
+
+- The backup-rollback scenario retains an in-memory witness object across local database restoration; it does not prove persistence, authenticated read-after-write, or anti-rollback behavior across witness-service restart or backup restoration.
+- The test double's private state is deliberately mutated to simulate truncation/tampering. A real adapter needs independently verifiable authenticated history and must detect those conditions without trusting local mutable state.
+- The current receipt type is a plain data record. The protocol surface does not yet expose cryptographic receipt verification or a trust-root/key-rotation contract; authenticated receipt acceptance therefore remains unproven.
+- The current reference sink uses a global chain. Cross-Group scope binding is tested, but independent per-Group stream concurrency and isolation are not claimed.
+- The SQLite durable witness adapter remains test-only and shares local SQLite semantics; it is not an independent trust domain.
+
+Accordingly, this increment improves deterministic adversarial coverage but does not close the production acceptance criteria in sections 7–10. A future independent adapter conformance environment must supply durable monotonic history, authenticated receipts, restart/restore tests, multi-process CAS, and independently retained evidence before any production-readiness claim.

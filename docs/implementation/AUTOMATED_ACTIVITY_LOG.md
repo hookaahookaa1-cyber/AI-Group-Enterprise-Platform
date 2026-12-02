@@ -11221,3 +11221,14 @@
 - `35233ed7ecc4` fix: harden shared incident registry transactions
 
 <!-- activity-event:push:35233ed7ecc42ba91b9d2c99bf8e3f49b210acd9 -->
+
+## 2026-12-02T12:48:19.831Z — PR #719 closed: fix: harden shared incident registry transactions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eb178506bf1accc0306c66df8e87ce611f84bf47
+- Base: main
+- Merged: true
+- Merge commit: 35233ed7ecc42ba91b9d2c99bf8e3f49b210acd9
+
+<!-- activity-event:pull_request:closed:5606613327:eb178506bf1accc0306c66df8e87ce611f84bf47 -->

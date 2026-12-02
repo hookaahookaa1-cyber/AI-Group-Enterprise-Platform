@@ -8071,3 +8071,11 @@
 - Head: ab7910bde0bca64702ee391f33979e539925c149
 
 <!-- activity-event:push:ab7910bde0bca64702ee391f33979e539925c149 -->
+
+## 2026-12-02T05:20:09.457Z — Push to refs/heads/test/w1-uow-baseexception-rollback: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b74a599b96ea` test(platform): cover unit-of-work rollback on BaseException
+
+<!-- activity-event:push:b74a599b96ea52a3a8841cf3bc0ff5852b03efc1 -->

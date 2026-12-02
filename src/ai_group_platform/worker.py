@@ -96,7 +96,8 @@ class SQLiteWorkerHeartbeatStore:
                   result.retried, result.dead_lettered))
             self.db.commit()
         except BaseException:
-            self.db.rollback()
+            if self.db.in_transaction:
+                self.db.rollback()
             raise
         return self.snapshot()
 

@@ -69,6 +69,38 @@ class SharedUnitOfWorkContractTests(unittest.TestCase):
             self.db.execute("SELECT COUNT(*) FROM records").fetchone()[0], 0,
         )
 
+    def test_transaction_rolls_back_when_commit_fails(self):
+        self.db.execute("PRAGMA foreign_keys = ON")
+        self.db.execute("CREATE TABLE parents(id INTEGER PRIMARY KEY)")
+        self.db.execute(
+            "CREATE TABLE children(parent_id INTEGER NOT NULL, "
+            "FOREIGN KEY(parent_id) REFERENCES parents(id) "
+            "DEFERRABLE INITIALLY DEFERRED)"
+        )
+
+        class ChildRepository:
+            def __init__(self, connection):
+                self.connection = connection
+
+            def add(self, parent_id):
+                self.connection.execute(
+                    "INSERT INTO children(parent_id) VALUES(?)", (parent_id,),
+                )
+
+        repository = ChildRepository(self.db)
+        factory = SQLiteRepositoryUnitOfWorkFactory(
+            self.db, repositories={"children": repository},
+        )
+
+        with self.assertRaises(sqlite3.IntegrityError):
+            with factory.transaction() as uow:
+                uow.repository("children").add(404)
+
+        self.assertFalse(self.db.in_transaction)
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM children").fetchone()[0], 0,
+        )
+
     def test_unit_of_work_exposes_only_registered_repositories(self):
         with self.factory.transaction() as uow:
             self.assertIs(uow.repository("records"), self.repository)

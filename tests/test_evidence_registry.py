@@ -80,6 +80,35 @@ class EvidenceRegistryTests(unittest.TestCase):
                 evidence_require_retention_enforcement=True,
             )
 
+    def test_register_compensates_content_object_on_base_exception(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        original_add = self.repository.add_evidence_record
+
+        def fail_before_metadata_write(record):
+            raise SimulatedCancellation("cancel metadata persistence")
+
+        self.repository.add_evidence_record = fail_before_metadata_write
+        audit_before = tuple(self.repository.audit_events)
+        try:
+            with self.assertRaises(SimulatedCancellation):
+                self.service.register(
+                    evidence_id="EV-CANCELLED", resource_type="business",
+                    resource_id="B-1", filename="cancelled.pdf",
+                    declared_media_type="application/pdf",
+                    content=b"content requiring compensation", uploaded_by="EMP-1",
+                )
+        finally:
+            self.repository.add_evidence_record = original_add
+
+        self.assertNotIn("EV-CANCELLED", self.repository.evidence_records)
+        self.assertEqual(audit_before, tuple(self.repository.audit_events))
+        self.assertEqual((), self.store.list_scoped(
+            "business:B-1", prefix="evidence/",
+        ))
+        self.assertFalse(self.repository.connection.in_transaction)
+
     def test_register_records_digest_and_starts_unverified(self):
         record = self.service.register(
             evidence_id="EV-1", resource_type="business",

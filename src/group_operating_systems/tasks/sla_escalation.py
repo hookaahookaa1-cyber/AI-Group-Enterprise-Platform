@@ -49,6 +49,8 @@ class SQLiteSLAReviewCaseRepository:
     def __init__(self, connection: sqlite3.Connection):
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("a shared sqlite3.Connection is required")
+        if connection.in_transaction:
+            raise RuntimeError("SLA review case schema initialization requires an idle connection")
         self.db = connection
         self.db.row_factory = sqlite3.Row
         self.db.execute(

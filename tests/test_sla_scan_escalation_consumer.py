@@ -47,6 +47,47 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_review_case_constructor_rejects_active_caller_transaction_without_mutation(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            connection.execute(
+                "CREATE TABLE constructor_guard_sentinel (value TEXT PRIMARY KEY)"
+            )
+            connection.commit()
+            original_row_factory = connection.row_factory
+            connection.execute("BEGIN")
+            connection.execute(
+                "INSERT INTO constructor_guard_sentinel (value) VALUES (?)",
+                ("preserve-me",),
+            )
+
+            with self.assertRaisesRegex(RuntimeError, "idle connection"):
+                SQLiteSLAReviewCaseRepository(connection)
+
+            self.assertTrue(connection.in_transaction)
+            self.assertIs(connection.row_factory, original_row_factory)
+            self.assertEqual(
+                "preserve-me",
+                connection.execute(
+                    "SELECT value FROM constructor_guard_sentinel"
+                ).fetchone()[0],
+            )
+            self.assertIsNone(connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' "
+                "AND name='operations_sla_review_cases'"
+            ).fetchone())
+            self.assertIsNone(connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='index' "
+                "AND name='idx_sla_review_cases_business_status'"
+            ).fetchone())
+
+            connection.rollback()
+            self.assertIsNone(connection.execute(
+                "SELECT value FROM constructor_guard_sentinel"
+            ).fetchone())
+        finally:
+            connection.close()
+
     def test_reference_runtime_rejects_caller_transaction_before_composition(self):
         self.db.execute(
             "CREATE TABLE IF NOT EXISTS constructor_guard_sentinel (value TEXT PRIMARY KEY)"

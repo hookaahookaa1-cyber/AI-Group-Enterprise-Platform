@@ -6102,3 +6102,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-six-store-active-transaction-guard-mainline-2026-12-02:be2bd094f28035e5f65eb8a3ef8b40168f507df5 -->
+
+## 2026-12-02T03:10:17.562Z — Push to refs/heads/fix/tia-six-store-active-transaction-guard-mainline-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ffe3f12f75d1` fix(sqlite): guard task_store.py schema initialization
+
+<!-- activity-event:push:ffe3f12f75d1cca183db0304c215438f90efbd18 -->

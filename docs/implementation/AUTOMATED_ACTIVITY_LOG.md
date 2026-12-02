@@ -11393,3 +11393,11 @@
 - `39f2bfb8187c` refactor: keep incident list authorization explicit
 
 <!-- activity-event:push:39f2bfb8187c04684e4d639ea9f46aed9bc38d2c -->
+
+## 2026-12-02T12:54:10.698Z — Push to refs/heads/w1-incident-operator-read-facade-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc51110610f3` test: cover scoped incident queue read facade
+
+<!-- activity-event:push:dc51110610f3e5e2f15c5fa311c3f9e1eebcd6f7 -->

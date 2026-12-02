@@ -4643,3 +4643,11 @@
 - `27ad4524f7b1` docs(readme): point to approval workflow record design
 
 <!-- activity-event:push:27ad4524f7b1346af0fe41d1995ffd474eb2a0e2 -->
+
+## 2026-12-02T02:25:18.259Z — Git ref create: branch feat/foundation-approval-workflow-records-migration
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/foundation-approval-workflow-records-migration:310af8614b1b2def75eb201efc852b6396f2b3ae -->

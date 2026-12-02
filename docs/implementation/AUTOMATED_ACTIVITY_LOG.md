@@ -13303,3 +13303,11 @@
 - `990186ad2e9d` test(tia): reset migration history in legacy Discovery fixtures
 
 <!-- activity-event:push:990186ad2e9d3a6ae8468eda9a46f97b4ed2fc65 -->
+
+## 2026-12-02T17:45:59.347Z — Push to refs/heads/tia/discovery-versioned-schema-migration-current-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fd2a3dffa327` test(tia): reset Discovery migration history for collision fixture
+
+<!-- activity-event:push:fd2a3dffa327761a2f9874d5e3aab8c0c982a17b -->

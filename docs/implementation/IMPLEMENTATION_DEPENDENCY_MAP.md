@@ -415,3 +415,11 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - The relay uses the Foundation Unit-of-Work for idle SQLite connections and rolls back/re-raises cancellation-like `BaseException` failures before source-outbox acknowledgement. The regression verifies pending-source preservation and exactly-once retry.
 - Exact-head TIA Agent Runtime 46827848124, Enterprise Batch 46827848061 and Activity Ledger 46827848052 succeeded.
 - Reference-only recovery; production persistence, relay scheduler/monitoring and W1 acceptance remain open.
+
+
+## W1 TIA reconciliation cancellation rollback — PR #707 (2026-12-02)
+
+- PR [#707](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/707) merged as `e8b08c97c2510ef4a4ed241d265ad8af73b77751`; exact tested head `344ff3a3221e0a9abe443b2972ce35d5883c5a1d`.
+- Case creation and coordinated settlement/release roll back active transactions on cancellation-like `BaseException` failures. Tests verify invocation, usage reservation, case and audit-outbox consistency.
+- Exact-head TIA Reconciliation 46828623567, TIA Agent Runtime 46828623588, Enterprise Batch 46828623577 and Activity Ledger 46828623697 succeeded.
+- SQLite reference-only. Production persistence and relay operations remain open.

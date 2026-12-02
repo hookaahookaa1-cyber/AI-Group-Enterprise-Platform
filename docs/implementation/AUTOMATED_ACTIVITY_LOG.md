@@ -4297,3 +4297,13 @@
 - `58c086a16cc3` feat(foundation): migrate permission catalogue with legacy preflight
 
 <!-- activity-event:push:58c086a16cc3bfd21daad12df5d69e6e5df8c977 -->
+
+## 2026-12-02T02:12:03.006Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7332577777
+- First line: ## Permission catalogue migration — PR #647 merged (2026-12-02)
+
+<!-- activity-event:comment:7332577777 -->

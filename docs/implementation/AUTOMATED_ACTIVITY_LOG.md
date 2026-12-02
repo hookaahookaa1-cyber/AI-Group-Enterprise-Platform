@@ -7581,3 +7581,11 @@
 - Merge commit: 5aebad0f9a2fe5f256bd22a33d79ec1879a311fc
 
 <!-- activity-event:pull_request:closed:5599802108:a6a3574ccb4d491ab9b0742a2bfdf07c12fe3b42 -->
+
+## 2026-12-02T04:26:24.987Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5aebad0f9a2f` docs: clarify Group dashboard and Telegram delivery gates (#673)
+
+<!-- activity-event:push:5aebad0f9a2fe5f256bd22a33d79ec1879a311fc -->

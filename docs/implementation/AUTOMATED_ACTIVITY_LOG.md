@@ -8508,3 +8508,11 @@
 - `ec9479754f53` fix(identity): recover replay store after commit failure (#687)
 
 <!-- activity-event:push:ec9479754f53cf744df3e2510ee247247022dc13 -->
+
+## 2026-12-02T05:45:20.427Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bd91d7f75d1c` docs(w1): record workload replay recovery evidence
+
+<!-- activity-event:push:bd91d7f75d1c7ecb439d328b1270ff4f1d93f7f4 -->

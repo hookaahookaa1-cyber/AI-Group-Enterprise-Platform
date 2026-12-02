@@ -478,6 +478,26 @@ class AuditAppendWitnessProtocolTests(unittest.TestCase):
         self.assertEqual(self.store.list_prepared(event.stream_id), ())
 
 
+    def test_existing_intent_cannot_be_rebound_to_another_stream(self):
+        event = self.event("TASK-STREAM-REBIND")
+        original = event.canonical_envelope()
+        self.store.prepare_intent(
+            intent_id=event.event_id, envelope=original,
+            expected_sequence=0, expected_hash="",
+        )
+
+        changed = dict(original, stream_id="attacker-selected-stream")
+        with self.assertRaises(AuditWitnessConflict):
+            self.store.prepare_intent(
+                intent_id=event.event_id, envelope=changed,
+                expected_sequence=0, expected_hash="",
+            )
+
+        self.assertEqual(self.store.read_head(event.stream_id), (0, ""))
+        self.assertEqual(self.store.read_head("attacker-selected-stream"), (0, ""))
+
+
+
 
 class AuditDurableOutboxRecoveryTests(unittest.TestCase):
     def setUp(self):
@@ -625,6 +645,37 @@ class AuditDurableOutboxRecoveryTests(unittest.TestCase):
             self.sink.stage_prepared_event(altered)
 
 
+    def test_restart_recovers_lost_finalize_response_from_local_committed_state(self):
+        event = self.make_event("TASK-LOST-FINALIZE-RESPONSE")
+        self.sink.stage_prepared_event(event)
+        self.store.prepare_intent(
+            intent_id=event.event_id, envelope=event.canonical_envelope(),
+            expected_sequence=0, expected_hash="",
+        )
+        self.sink.set_outbox_state(
+            event.event_id, expected_state="PENDING_WITNESS", new_state="WITNESSED",
+        )
+        self.sink.append_prepared(event)
+        self.assertEqual(
+            self.sink.list_outbox_events(event.stream_id)[0][1], "LOCAL_COMMITTED",
+        )
+
+        # The witness commits, but the response is lost after the local process restarts.
+        self.store.lose_finalize_response_once = True
+        self.restart()
+        completed = self.coordinator.reconcile_outbox(self.context, event.stream_id)
+
+        self.assertEqual(completed, (event.event_id,))
+        self.assertEqual(self.store.read_intent(event.event_id).state, "COMMITTED")
+        self.assertEqual(self.store.read_head(event.stream_id), (1, event.event_hash))
+        self.assertEqual(
+            self.sink.list_outbox_events(event.stream_id, include_completed=True)[0][1],
+            "COMPLETED",
+        )
+        self.assertEqual(self.sink.chain_head(), (1, event.event_hash))
+
+
+
 class AuditDurableWitnessAdapterRestartTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -740,6 +791,44 @@ class AuditDurableWitnessAdapterRestartTests(unittest.TestCase):
             self.assertEqual(persisted.list_prepared("finalize-stream"), ())
         finally:
             reader.close()
+
+
+    def test_concurrent_writers_on_distinct_streams_advance_independently(self):
+        envelopes = (
+            {"intent_id":"stream-a-1","event_id":"stream-a-1","stream_id":"stream-a",
+             "sequence":1,"previous_hash":"","event_hash":"a"*64},
+            {"intent_id":"stream-b-1","event_id":"stream-b-1","stream_id":"stream-b",
+             "sequence":1,"previous_hash":"","event_hash":"b"*64},
+        )
+
+        def prepare(envelope):
+            connection = sqlite3.connect(self.path, timeout=10)
+            try:
+                store = SQLiteDurableTestAuditAppendWitnessStore(connection)
+                store.prepare_intent(
+                    intent_id=envelope["intent_id"], envelope=envelope,
+                    expected_sequence=0, expected_hash="",
+                )
+                return "accepted"
+            except AuditWitnessConflict:
+                return "conflict"
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(prepare, envelopes))
+
+        self.assertEqual(results, ["accepted", "accepted"])
+        reader = sqlite3.connect(self.path)
+        try:
+            store = SQLiteDurableTestAuditAppendWitnessStore(reader)
+            self.assertEqual(store.read_head("stream-a"), (0, ""))
+            self.assertEqual(store.read_head("stream-b"), (0, ""))
+            self.assertEqual(len(store.list_prepared("stream-a")), 1)
+            self.assertEqual(len(store.list_prepared("stream-b")), 1)
+        finally:
+            reader.close()
+
 
 
 

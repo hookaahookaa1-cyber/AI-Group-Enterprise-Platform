@@ -2736,3 +2736,12 @@ Reconcile migration components against all repository read/write methods, transa
 - Proposed early active-transaction guard is **not approved and not implemented**. Explicit Owner approval is required. Review callsites and sentinel-row tests before any code change.
 - `SQLiteTIAToolInvocationLedger`, `SQLiteProviderUsageGuard` and `SQLiteWorkloadCredentialReplayStore` retain distinct caller-transaction behavior and are not included in the six-store guard.
 - No code, schema or transaction behavior changed. Issue #521 remains open; Phase 6 remains In Progress.
+
+
+## Six-store initializer transaction gate detail — PR #660 merged (2026-12-02)
+
+- Expanded cross-store register with reconciliation/usage-overrun stores, their shared audit outbox, `executescript` implicit-commit risk and exact connection identity.
+- Six constructor transaction-risk stores are documented; three counterexample stores and wider platform scope remain excluded.
+- Active-transaction guard remains proposed and requires explicit Owner approval. No code/schema/transaction behavior changed.
+- If approved, acceptance requires fail-before-schema-mutation sentinel tests for all six constructors and proof that caller transaction state and rollback remain intact.
+- Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.

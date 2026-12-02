@@ -5035,3 +5035,11 @@
 - `ba9cf7e994df` feat(foundation): add evidence record migration
 
 <!-- activity-event:push:ba9cf7e994df0dcedebb8d3f3885fdb668872f57 -->
+
+## 2026-12-02T02:36:43.707Z — Push to refs/heads/feat/foundation-evidence-records-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `96beabb4985b` feat(foundation): initialize evidence record migration
+
+<!-- activity-event:push:96beabb4985be57de0cbdd34f4b16041fbb8da58 -->

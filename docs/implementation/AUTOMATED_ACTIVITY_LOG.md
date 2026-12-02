@@ -7607,3 +7607,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/add-agents-project-operating-instructions-2026-12-02:16222dd206f492680e3d101a6ee8389d24c325ce -->
+
+## 2026-12-02T04:36:13.530Z — PR #674 opened: docs: add repository-wide AI agent instructions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 483dee903487fd284886664fca339e9dcbfffec4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5599923230:483dee903487fd284886664fca339e9dcbfffec4 -->

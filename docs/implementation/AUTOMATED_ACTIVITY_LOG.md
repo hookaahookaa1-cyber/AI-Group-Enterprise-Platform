@@ -9744,3 +9744,14 @@
 - `ad767d757eb9` test model usage relay cancellation recovery
 
 <!-- activity-event:push:ad767d757eb994e8a70e1904f3ea08cd125772e2 -->
+
+## 2026-12-02T06:48:03.532Z — PR #705 opened: fix: roll back model usage audit relay on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ad767d757eb994e8a70e1904f3ea08cd125772e2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5601374489:ad767d757eb994e8a70e1904f3ea08cd125772e2 -->

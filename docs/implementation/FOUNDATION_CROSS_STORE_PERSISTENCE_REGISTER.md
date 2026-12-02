@@ -232,3 +232,12 @@ Follow-up findings are recorded in Issue [#521 comment 7333935776](https://githu
 ### Disposition
 
 No code, test, schema, migration or transaction behavior changed. Until guarded or redesigned, treat both executescript constructors as unsafe when passed a connection with a caller-owned active transaction. Prepare a separate Owner-reviewed implementation scope covering early guards and sentinel-row tests for these repositories, possible guards at PlatformRuntime and build_sla_scan_reference_runtime, and correction of the SLA review repository's schema-initialization versus operation-UoW docstring. Do not extend PR #661's six-store scope implicitly.
+
+## Follow-up implementation status — PRs #668 and #669 (2026-12-02)
+
+The previously recorded proposed constructor/composition-root guards have now been implemented in bounded, Owner-approved increments:
+
+- PR #668 merged at `5220011c263cc748847ca08e028debd9e2264fe7`: early active-transaction guards and sentinel tests for `SQLiteCatalogApprovalRepository` and `SQLiteVentureTaskPackageBindingRepository`; corrected the SLA review repository docstring to distinguish schema initialization commit from inbox Unit-of-Work operation ownership.
+- PR #669 merged at `ce813d5320cd547a52abd68399ee2e37d4ff90e3`: early active-transaction guards in `PlatformRuntime` and `build_sla_scan_reference_runtime`, plus sentinel tests for those composition roots and the `run_model_research_once` entry point.
+
+These increments do not change store schemas, migrations, operation semantics, production database selection or production activation. SQLite remains reference/development persistence. See the [Master Execution Plan](MASTER_EXECUTION_PLAN.md) for the consolidated current sequence and status.

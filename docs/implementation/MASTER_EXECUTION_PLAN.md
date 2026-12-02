@@ -108,7 +108,7 @@ As of this baseline:
 - Issue #507 is open but deferred: Housing & Property must wait until TIA is accepted/running and separately authorized.
 - PR #169 is open as a draft AIMO architecture proposal; do not merge or treat as an approved new department/architecture without the applicable Owner architecture decision.
 
-The current open-PR inventory showed only PR #169. Recheck live state at every execution session; do not rely on this snapshot.
+The pre-plan reconciliation snapshot showed only PR #169 open. PR #671, the first documentation-plan PR, was closed as superseded after main advanced through automated activity-ledger commits; PR #672 is the fresh-main delivery PR for this plan. Recheck live state at every execution session; do not rely on this snapshot.
 
 ---
 

@@ -2992,3 +2992,12 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Added five focused regressions and corrected the pre-existing per-service health-incident deduplication assertion.
 - Final Enterprise Batch Acceptance [46884545034](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46884545034): focused incident and Foundation authorization tests **12 passed**; D01–D09 acceptance **939 passed, 0 failures, 0 errors, 0 skipped**. Project Activity Ledger [46884559631](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46884559631) succeeded.
 - Classification: bounded shared Platform SQLite reference transaction hardening only. No schema, migration, identity policy, permission, provider, notification, scheduler, production database, deployment or production readiness change. SQLite remains reference/development/test-only. Issue #521 and Issue #455 remain open; Phase 6 remains In Progress; W1 is not accepted.
+
+
+## W1 1D trusted active-incident read facade — PR #721 (2026-12-02)
+
+- PR [#721](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/721) merged to main as `7d197cfa17b5d4c3b24a8065d4dd88e4343b2ed3`; exact tested head `dc51110610f3e5e2f15c5fa311c3f9e1eebcd6f7`.
+- Added `IncidentApplicationService.list_active`, authorized by the existing `operations.incident.read` permission and exact Business scope. The underlying `SQLiteIncidentRegistry.list_active` query is bounded to 1–100 records and ordered deterministically.
+- Added regression coverage for permission enforcement, Business isolation, ordering and invalid limits.
+- Exact-head Final Enterprise Batch Acceptance [46885847923](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46885847923): **940 passed, 0 failures, 0 errors, 0 skipped**. Project Activity Ledger [46885766223](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46885766223) succeeded.
+- Classification: bounded shared Platform reference read facade only. No new queue, schema, permission, notification provider, scheduler, production database or deployment. Issue #521 and #455 remain open; Phase 6 remains In Progress; W1 is not accepted.

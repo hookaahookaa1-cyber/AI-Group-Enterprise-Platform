@@ -208,13 +208,16 @@ class SQLiteIncidentRegistry:
             raise IncidentNotFound(incident_id)
         return self._from_row(row)
 
-    def list_active(self, *, business_id: str) -> tuple[Incident, ...]:
+    def list_active(self, *, business_id: str, limit: int = 100) -> tuple[Incident, ...]:
         if not isinstance(business_id, str) or not business_id.strip():
             raise ValueError("business_id is required")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 100:
+            raise ValueError("Incident list limit must be between 1 and 100")
         rows = self.db.execute(
             """SELECT * FROM platform_incidents WHERE business_id=?
-               AND status IN ('OPEN','ACKNOWLEDGED','MITIGATING') ORDER BY opened_at,incident_id""",
-            (business_id,),
+               AND status IN ('OPEN','ACKNOWLEDGED','MITIGATING')
+               ORDER BY opened_at,incident_id LIMIT ?""",
+            (business_id, limit),
         ).fetchall()
         return tuple(self._from_row(row) for row in rows)
 

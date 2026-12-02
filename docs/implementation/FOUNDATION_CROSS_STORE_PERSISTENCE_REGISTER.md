@@ -260,3 +260,18 @@ These increments do not change store schemas, migrations, operation semantics, p
 - PR #677 added explicit stream-ID rebinding rejection, recovery after a lost finalize response following local commit, and concurrent prepare/finalize coverage across distinct stream IDs using the SQLite test-only adapter. Exact-head Audit Witness Conformance run `46814411785`, Audit Append Witness Protocol run `46814411747`, and Final Enterprise Batch run `46814411741` all succeeded.
 - The production adapter contract now explicitly records that the current five-operation port provides point reads and unresolved-intent listing only; it does not expose authenticated complete committed-history enumeration or cryptographic receipt verification. Those production obligations remain open and must be addressed through an approved, versioned provider-neutral contract and independent recovery-source design.
 - No production witness, recovery source, database, KMS/HSM, provider, credential or deployment has been selected or activated. SQLite and in-memory witness stores remain test doubles.
+
+
+## 16. Evidence object compensation on cancellation — PR #701 (2026-12-02)
+
+- PR [#701](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/701) merged to `main` as `5bdba86d212828b3751b314c9b1e1c5e2c958707`; exact tested head `845b75d7d610b4fc4d3aa2940136eb145c19227a`.
+- `EvidenceRegistryService.register` writes the content object before the Foundation metadata/audit Unit-of-Work. Its compensation handler now catches `BaseException`, deletes the just-written object, and re-raises if metadata/audit persistence is interrupted by cancellation-like failures.
+- Added `test_register_compensates_content_object_on_base_exception`, which injects a cancellation-like failure before metadata persistence and verifies: no evidence metadata row, no audit event, no content object in the resource scope, and no open SQLite transaction.
+- Exact-head Final Enterprise Batch Acceptance [46826484652](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484652) and Project Activity Ledger [46826484680](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46826484680) both succeeded.
+- This closes only the identified reference-path cancellation-compensation gap. It does not select or provide durable production content storage, encryption, retention enforcement, independent backup/restore or production evidence acceptance.
+
+### Remaining evidence-storage obligations
+
+- Select and approve a durable production `EvidenceContentStore` adapter and its security/retention guarantees.
+- Define and test recovery for a failed compensation delete (including orphan discovery/reconciliation); the current increment proves the normal compensation path, not every object-store outage mode.
+- Preserve the distinction between byte integrity and evidence authenticity, truth, malware status or legal validity.

@@ -4053,3 +4053,11 @@
 - `971928db3386` test(foundation): cover permission catalogue legacy migration
 
 <!-- activity-event:push:971928db33864e2bb9ef8ebda10b94dca518b449 -->
+
+## 2026-12-02T02:06:26.260Z — Push to refs/heads/feat/foundation-permission-catalog-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b24710e65dc8` fix(foundation): qualify primary-key verification columns
+
+<!-- activity-event:push:b24710e65dc8567a59a17b10c5520f695c34b026 -->

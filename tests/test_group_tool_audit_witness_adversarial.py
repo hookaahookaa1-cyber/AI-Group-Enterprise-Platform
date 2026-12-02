@@ -10,7 +10,6 @@ import shutil
 import sqlite3
 import tempfile
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -151,26 +150,30 @@ class AuditWitnessAdversarialContractTests(unittest.TestCase):
             self.coordinator.append(self.context, event)
         self.assertEqual(self.sink.chain_head(), (0, ""))
 
-    def test_concurrent_prepares_on_distinct_streams_do_not_share_a_head(self):
-        first = self.make_event("TASK-STREAM-A", group_id="G-STREAM-A")
-        second = self.make_event("TASK-STREAM-B", group_id="G-STREAM-B")
+    def test_cross_group_events_remain_bound_to_the_reference_global_chain(self):
+        first = self.make_event("TASK-GROUP-A", group_id="G-STREAM-A")
+        second = self.make_event("TASK-GROUP-B", group_id="G-STREAM-B")
 
-        def prepare(event):
-            return self.witness.prepare_intent(
-                intent_id=event.event_id,
-                envelope=event.canonical_envelope(),
+        # The current reference sink is one global row-order chain, not
+        # independently sequenced per-group streams.
+        self.assertEqual(first.stream_id, second.stream_id)
+        self.coordinator.append(self.context, first)
+        with self.assertRaises(AuditWitnessConflict):
+            self.witness.prepare_intent(
+                intent_id=second.event_id,
+                envelope=second.canonical_envelope(),
                 expected_sequence=0,
                 expected_hash="",
             )
 
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            intents = list(pool.map(prepare, (first, second)))
-
-        self.assertEqual({item.stream_id for item in intents}, {first.stream_id, second.stream_id})
-        self.assertEqual(self.witness.read_head(first.stream_id), (0, ""))
-        self.assertEqual(self.witness.read_head(second.stream_id), (0, ""))
-        self.assertEqual(len(self.witness.list_prepared(first.stream_id)), 1)
-        self.assertEqual(len(self.witness.list_prepared(second.stream_id)), 1)
+        accepted = self.witness.prepare_intent(
+            intent_id=second.event_id,
+            envelope=second.canonical_envelope(),
+            expected_sequence=1,
+            expected_hash=first.event_hash,
+        )
+        self.assertEqual(accepted.envelope()["group_id"], "G-STREAM-B")
+        self.assertEqual(self.witness.read_head(first.stream_id), (1, first.event_hash))
 
     def test_witness_unavailable_during_recovery_does_not_complete_local_outbox(self):
         event = self.make_event("TASK-WITNESS-OUTAGE")

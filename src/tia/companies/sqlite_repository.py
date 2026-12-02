@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
+from ai_group_platform.schema_migrations import SchemaMigration, SQLiteSchemaMigrationRunner
 from group_foundation.models import Scope
 
 from .models import CounterpartyProfile, CounterpartyRole, CounterpartyStatus
@@ -22,14 +23,12 @@ class CounterpartyNotFound(CounterpartyRepositoryError):
     pass
 
 
-class SQLiteCounterpartyRepository:
-    """Persists external party profiles; authorization is enforced by the caller."""
-
-    def __init__(self, connection: sqlite3.Connection) -> None:
-        if not isinstance(connection, sqlite3.Connection):
-            raise TypeError("A caller-managed sqlite3.Connection is required")
-        self._connection = connection
-        self._connection.execute(
+_COUNTERPARTY_SCHEMA_COMPONENT = "tia.counterparties"
+_COUNTERPARTY_SCHEMA_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="baseline_tia_counterparties",
+        statements=(
             """
             CREATE TABLE IF NOT EXISTS tia_counterparties (
                 counterparty_id TEXT PRIMARY KEY,
@@ -41,8 +40,70 @@ class SQLiteCounterpartyRepository:
                 record_json TEXT NOT NULL,
                 UNIQUE (business_id, normalized_name, country)
             )
+            """,
+        ),
+        verification_queries=(
             """
-        )
+            SELECT COUNT(*)=7
+               AND SUM(name='counterparty_id' AND type='TEXT' AND "notnull"=0 AND pk=1)=1
+               AND SUM(name='group_id' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='company_id' AND type='TEXT' AND "notnull"=0 AND pk=0)=1
+               AND SUM(name='business_id' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='normalized_name' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='country' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+               AND SUM(name='record_json' AND type='TEXT' AND "notnull"=1 AND pk=0)=1
+            FROM pragma_table_info('tia_counterparties')
+            """,
+            """
+            SELECT COUNT(*)=1
+            FROM pragma_index_list('tia_counterparties')
+            WHERE "unique"=1 AND origin='u'
+            """,
+            """
+            SELECT COUNT(*)=3
+               AND SUM(seqno=0 AND name='business_id')=1
+               AND SUM(seqno=1 AND name='normalized_name')=1
+               AND SUM(seqno=2 AND name='country')=1
+            FROM pragma_index_info('sqlite_autoindex_tia_counterparties_2')
+            """,
+            """
+            SELECT COUNT(*)=0
+            FROM tia_counterparties
+            WHERE CASE
+                WHEN json_valid(record_json)=0 THEN 1
+                WHEN json_type(record_json)!='object' THEN 1
+                WHEN json_extract(record_json, '$.counterparty_id') IS NOT counterparty_id THEN 1
+                WHEN json_extract(record_json, '$.scope.group_id') IS NOT group_id THEN 1
+                WHEN json_extract(record_json, '$.scope.company_id') IS NOT company_id THEN 1
+                WHEN json_extract(record_json, '$.scope.business_id') IS NOT business_id THEN 1
+                WHEN json_extract(record_json, '$.normalized_name') IS NOT normalized_name THEN 1
+                WHEN json_extract(record_json, '$.country') IS NOT country THEN 1
+                ELSE 0
+            END=1
+            """,
+        ),
+    ),
+)
+
+class SQLiteCounterpartyRepository:
+    """Persists external party profiles; authorization is enforced by the caller."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        if not isinstance(connection, sqlite3.Connection):
+            raise TypeError("A caller-managed sqlite3.Connection is required")
+        self._connection = connection
+        migration_runner = SQLiteSchemaMigrationRunner(connection)
+        if connection.in_transaction:
+            # Only verify an already-adopted schema inside a caller-owned UoW.
+            migration_runner.verify(
+                _COUNTERPARTY_SCHEMA_COMPONENT,
+                _COUNTERPARTY_SCHEMA_MIGRATIONS,
+            )
+        else:
+            migration_runner.apply(
+                _COUNTERPARTY_SCHEMA_COMPONENT,
+                _COUNTERPARTY_SCHEMA_MIGRATIONS,
+            )
 
     @staticmethod
     def _dump(item: CounterpartyProfile) -> str:

@@ -13295,3 +13295,11 @@
 - `d6d580e453f3` ci: run TIA Discovery migration compatibility tests
 
 <!-- activity-event:push:d6d580e453f319e7d91b0744e853b59a7702c745 -->
+
+## 2026-12-02T17:45:50.967Z — Push to refs/heads/tia/discovery-versioned-schema-migration-current-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `990186ad2e9d` test(tia): reset migration history in legacy Discovery fixtures
+
+<!-- activity-event:push:990186ad2e9d3a6ae8468eda9a46f97b4ed2fc65 -->

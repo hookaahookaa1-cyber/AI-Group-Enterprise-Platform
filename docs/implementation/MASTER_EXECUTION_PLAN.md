@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.27 — W1 GAP-11 ambiguous Foundation read-back rejection  
+**Version:** 1.28 — W1 GAP-12 durable test-witness unknown-response recovery  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current documentation baseline main:** `2d8332c4a0354f6a617e0a830d3e1e442e62e2a1`  
+**Current documentation baseline main:** `e1ce0620b42ca17cd74874a016f01964d275bd32`  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -832,3 +832,17 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 **Evidence limit:** this is bounded correctness evidence for ambiguous read-back handling in the SQLite/reference reconciliation relay. It does not establish production read consistency, cross-database atomicity, independent witness acceptance, authenticated receipt verification, complete-history proof, anti-rollback, production persistence, key custody, retention, restore/DR or operational acceptance. SQLite remains reference/development/test-only. Issue #521 remains OPEN; Phase 6 remains In Progress; TIA Discovery PR #744 remains deferred until Group W7 acceptance.
 
 **Next dependency-safe action:** reconcile the existing W1 review PRs and the 1B history-proof / 1C workload-credential / 1D operations findings with Architecture, Security and Operations. Continue only bounded, non-duplicative reference conformance work; do not add runtime APIs, cryptographic algorithms, key custody, numeric RTO/RPO/retention thresholds, production providers or activation before the applicable review and Owner decisions.
+
+## W1 GAP-12 — durable test-witness PREPARE/FINALIZE unknown-response recovery (2026-12-02)
+
+- PR [#781](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/781) merged to `main` as `e1ce0620b42ca17cd74874a016f01964d275bd32`; exact tested PR head `f2915bfdb1b32e37767b2014447c3b5d5ee819c6`.
+- Test-only extension in `tests/test_group_tool_audit_witness.py` exercises the SQLite durable *test adapter*: PREPARE commits but its response is lost; after database reopen the same PREPARED intent is found and the same request is safely retried.
+- A parallel FINALIZE case commits the COMMITTED receipt/head but loses the response; after reopen the same receipt is returned and the stream head remains at sequence 1, with no second advance.
+- Existing tests also cover prepared/committed restart, independent-connection prepare/finalize concurrency, one-winner stream ordering and independent stream heads.
+- Exact-head Audit Witness [46977716637](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46977716637): **43 passed**.
+- Exact-head Append Witness Protocol [46977716651](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46977716651): **72 passed**.
+- Exact-head Final Enterprise Batch [46977716569](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46977716569): **976 passed, 0 failures, 0 errors, 0 skipped**; D01-D09 acceptance step passed.
+
+**Evidence limit:** this is a deterministic test-only SQLite witness-adapter conformance result. It does not establish independent production durability, separate failure-domain custody, authenticated cryptographic receipts, complete-history enumeration, anti-rollback, production key custody, retention, restore/DR or operational acceptance. The helper is defined in the test module and is not a production witness service. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite and in-memory witness components remain reference/development/test-only; TIA Discovery PR #744 remains deferred until Group W7 acceptance.
+
+**Next dependency-safe action:** reconcile the existing W1 1B history-proof and 1D operations review drafts with Architecture, Security and Operations. Define the Foundation-to-witness event-class coverage and reconciliation boundary (matrix GAP-06/GAP-07) before any bridge runtime or production claim. Do not choose cryptographic algorithms, trust roots, providers, KMS/HSM, retention/RTO/RPO thresholds or production activation without the applicable review and Owner decisions.

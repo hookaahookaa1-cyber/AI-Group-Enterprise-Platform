@@ -15743,3 +15743,13 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46977392811:1:skipped -->
+
+## 2026-12-02T21:44:10.487Z — PR #761 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/761#issuecomment-7359703341
+- First line: Updated the draft evidence-gap matrix on this PR branch against current main after GAP-11. GAP-01 and GAP-02 are covered by the existing reconciliation commit-then-lost-response and read-back-unavailable tests; GAP-03 is covered by model-us
+
+<!-- activity-event:comment:7359703341 -->

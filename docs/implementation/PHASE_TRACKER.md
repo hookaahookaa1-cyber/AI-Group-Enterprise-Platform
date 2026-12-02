@@ -2745,3 +2745,11 @@ Reconcile migration components against all repository read/write methods, transa
 - Active-transaction guard remains proposed and requires explicit Owner approval. No code/schema/transaction behavior changed.
 - If approved, acceptance requires fail-before-schema-mutation sentinel tests for all six constructors and proof that caller transaction state and rollback remain intact.
 - Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.
+
+
+## Six-store initializer callsite review — 2026-12-02
+
+- Reviewed all six proposed transaction-risk constructors and repository-owned composition paths.
+- No repository-owned callsite intentionally constructs one of the six inside a caller transaction; current tests use idle initialization and subsequent operation commits.
+- Public constructors accept caller-supplied connections; external integrations are not covered, and no sentinel-row active-transaction tests exist yet.
+- Active-transaction guard remains unapproved; explicit Owner approval required before code changes. No code or transaction behavior changed.

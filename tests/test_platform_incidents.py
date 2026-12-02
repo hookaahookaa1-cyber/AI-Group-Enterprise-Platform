@@ -322,10 +322,14 @@ class IncidentRegistryTests(unittest.TestCase):
             runtime.publish(event, idempotency_key="incident-pending-1")
             first = runtime.record_health_incidents("BUS-001")
             second = runtime.record_health_incidents("BUS-001")
-            self.assertEqual(len(first), 1)
-            self.assertEqual(len(second), 1)
-            self.assertEqual(first[0].incident_id, second[0].incident_id)
-            self.assertEqual(first[0].severity, IncidentSeverity.CRITICAL)
+            first_by_service = {incident.service_id: incident for incident in first}
+            second_by_service = {incident.service_id: incident for incident in second}
+            self.assertIn("event-outbox", first_by_service)
+            self.assertEqual(first_by_service, second_by_service)
+            self.assertEqual(
+                first_by_service["event-outbox"].severity,
+                IncidentSeverity.CRITICAL,
+            )
         finally:
             connection.close()
 

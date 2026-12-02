@@ -1135,3 +1135,21 @@ Last updated: 2026-12-02 after approval workflow record inventory.
 Review `provider_usage_overrun_approvals` and `evidence_records` independently. Trace JSON payload/state-index integrity, exact-case request binding, unique/FK/CHECK constraints and transaction boundaries for usage artifacts; trace evidence ownership, unique evidence_ref, immutable metadata, external storage and content re-verification. Do not combine these components or change approval/evidence policy.
 
 Last updated: 2026-12-02 after PR #650 merge.
+
+
+## Provider usage-overrun artifact migration — PR #651 merged (2026-12-02)
+
+- PR [#651](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/651) merged at `b75ff97eeca8cd9d905c40f83c56c74e0957d7b9`; exact reviewed head `960d3cb98c27641f79b8c1137380b48c0d14af89`.
+- Added checksummed component `group_foundation.provider_usage_overrun_approvals` v1 after approval workflow records.
+- Exact schema/column/PK/UNIQUE/FK/CHECK/index/trigger metadata and parent request presence are preflighted.
+- Existing payload JSON must parse, satisfy `ProviderUsageOverrunApproval` model invariants, be canonical, and match indexed artifact_id/request_id/state exactly. Migration never rewrites rows.
+- No request/artifact creation, audit append, state transition, provider activation or usage policy change occurs during migration.
+- Existing artifact add/update/revoke transaction boundaries and request/final-decision Unit-of-Work composition remain unchanged.
+- Exact reviewed-head acceptance: Foundation persistence/migration regression **230 passed**; permission catalogue focused **13 passed**; authorization grants focused **13 passed**; authority migration + consumers **39 passed**; approval workflow records + consumers **43 passed**; provider usage-overrun migration + workflow **23 passed**; Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (run [46795948593](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46795948593)).
+- SQLite remains reference-only; no production/launch activation.
+
+### Next execution step — evidence record inventory
+
+Review `evidence_records` as a separate component. Trace uploaded_by employee FK, unique evidence_ref/storage key indexes, positive size CHECK, status hydration/lifecycle, immutable metadata/content verification, external storage adapter writes/deletes and compensation, and audit/Unit-of-Work boundaries. Do not add evidence FKs to approval requests or modify stored content during schema adoption.
+
+Last updated: 2026-12-02 after PR #651 merge.

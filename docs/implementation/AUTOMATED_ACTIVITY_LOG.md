@@ -10306,3 +10306,14 @@
 - `e165f31efbe6` docs: record TIA outbox cancellation retry conformance
 
 <!-- activity-event:push:e165f31efbe6dac3fe9baabfdb41c6509dce1ec8 -->
+
+## 2026-12-02T07:08:24.486Z — PR #712 opened: docs: record TIA outbox cancellation retry conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e165f31efbe6dac3fe9baabfdb41c6509dce1ec8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5601628801:e165f31efbe6dac3fe9baabfdb41c6509dce1ec8 -->

@@ -5814,3 +5814,11 @@
 - `809a0f0af222` ci(tia): run workload replay expiry regression
 
 <!-- activity-event:push:809a0f0af22225dea2ca4ad7385b0d4d8bdce06d -->
+
+## 2026-12-02T03:01:40.854Z — Push to refs/heads/docs/cross-store-register-mainline-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea898edd79a9` docs(readme): link canonical cross-store persistence register
+
+<!-- activity-event:push:ea898edd79a9192b49c5f95e3249092cf82a71fa -->

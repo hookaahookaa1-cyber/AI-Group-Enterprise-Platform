@@ -5224,3 +5224,13 @@
 - `c735d18199ff` feat(foundation): migrate decision and policy records
 
 <!-- activity-event:push:c735d18199ff8388239bf239fc1619ed6697eae0 -->
+
+## 2026-12-02T02:43:52.148Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333135347
+- First line: ## Decision and policy migration — PR #653 merged (2026-12-02)
+
+<!-- activity-event:comment:7333135347 -->

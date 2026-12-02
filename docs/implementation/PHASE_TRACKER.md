@@ -2559,3 +2559,16 @@ Review `reporting_relationships` independently: self-report CHECK, manager/repor
 
 ### Next #521 item
 Inventory permission catalog, role permission grants, business permission grants and scoped permission grants. Map reserved permission semantics, Owner approvals, scopes, revocation, access-controller consumers and audit transaction boundaries before choosing a bounded migration.
+
+
+## Foundation permission catalogue migration — PR #647 merged (2026-12-02)
+
+- Merged checksummed v1 component `group_foundation.permission_catalog`; legacy adoption preserves existing rows and non-zero INTEGER `owner_reserved` values without normalization.
+- Exact schema and stored-value preflight is fail-closed; caller-owned transaction verification remains read-only.
+- Exact reviewed-head evidence: Foundation migration/persistence 176 passed; focused permission catalogue tests 13 passed; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46792940148](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46792940148)).
+- No grant-table migration, permission policy change, production persistence selection or launch activation.
+- Phase 6 remains In Progress. SQLite remains a reference/development adapter, not production persistence.
+
+### Next #521 item
+
+Design the authorization grant migration boundary across role_permission_grants, legacy Business permission_grants and scoped_permission_grants. Revalidate their separate gates, exact scope/FK/index/nullability contracts, current bool(active) hydration, Owner approval, and differing audit transaction boundaries before any implementation.

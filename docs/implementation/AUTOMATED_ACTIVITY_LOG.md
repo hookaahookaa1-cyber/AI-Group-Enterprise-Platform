@@ -6086,3 +6086,11 @@
 - `cc80871339ea` test(sqlite): cover six initializer transaction guards
 
 <!-- activity-event:push:cc80871339ea88d2c84e247ee2e4b7cdfc2b4da6 -->
+
+## 2026-12-02T03:09:44.758Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bc48cd0a803c` docs(readme): record six-store initializer gate detail
+
+<!-- activity-event:push:bc48cd0a803cfede113f147954191c7ee2493a76 -->

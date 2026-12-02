@@ -5868,3 +5868,14 @@
 - `f823d7f374f8` test(tia): cover workload credential replay expiry cleanup
 
 <!-- activity-event:push:f823d7f374f8a0d9ec62641adfb406aa58f10a80 -->
+
+## 2026-12-02T03:03:13.943Z — PR #659 synchronize: docs(foundation): register cross-store persistence boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f5d594df99a62f461e17b3fa51b8e956d5c93ab0
+- Base: main
+- Merged: false
+- Merge commit: 83fa071cb74bfc2b32628c3f1c2b018ce5258fbf
+
+<!-- activity-event:pull_request:synchronize:5598953266:f5d594df99a62f461e17b3fa51b8e956d5c93ab0 -->

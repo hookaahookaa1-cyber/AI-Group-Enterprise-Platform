@@ -10554,3 +10554,11 @@
 - `4ec8fa0efb5e` expose payload-free reconciliation outbox health
 
 <!-- activity-event:push:4ec8fa0efb5eefa31428f8775f782b33b35fa476 -->
+
+## 2026-12-02T08:23:50.459Z — Push to refs/heads/feat/tia-outbox-batch-health-isolation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0aeafb2b8c87` expose payload-free provider usage outbox health
+
+<!-- activity-event:push:0aeafb2b8c872f8d4334256c934d2eb1173f1619 -->

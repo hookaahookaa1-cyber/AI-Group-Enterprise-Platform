@@ -11172,3 +11172,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46884349072:1:failure -->
+
+## 2026-12-02T12:46:49.780Z — Push to refs/heads/w1-incident-registry-transaction-safety-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eb178506bf1a` test: assert per-service incident deduplication
+
+<!-- activity-event:push:eb178506bf1accc0306c66df8e87ce611f84bf47 -->

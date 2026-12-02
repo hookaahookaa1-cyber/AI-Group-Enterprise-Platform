@@ -13465,3 +13465,11 @@
 - `7330a4f2b1ae` Merge latest main into W1 Telegram gateway guard
 
 <!-- activity-event:push:7330a4f2b1ae45366210f483cc4c6bbf01b1e995 -->
+
+## 2026-12-02T18:06:42.958Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ab1c02eac2f5` fix(mobile): guard Telegram gateway constructor transaction ownership (#746)
+
+<!-- activity-event:push:ab1c02eac2f512be449c1b1f7f0925306508bc7b -->

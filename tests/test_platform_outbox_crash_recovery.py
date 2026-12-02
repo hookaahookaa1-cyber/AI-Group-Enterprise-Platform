@@ -315,6 +315,11 @@ class PlatformOutboxCrashRecoveryTests(unittest.TestCase):
             ack_event = self.event(event_id="event-ack")
             outbox.publish(ack_event, idempotency_key="state:ack", available_at=self.now)
             ack_claim = outbox.claim(now=self.now)[0]
+            db.execute("BEGIN IMMEDIATE")
+            with self.assertRaisesRegex(RuntimeError, "active transaction"):
+                outbox.acknowledge(ack_event.event_id, ack_claim.claim_token, now=self.now)
+            self.assertTrue(db.in_transaction)
+            db.rollback()
             db.cancel_next_commit = True
             with self.assertRaisesRegex(SimulatedCancellation, "state commit"):
                 outbox.acknowledge(ack_event.event_id, ack_claim.claim_token, now=self.now)
@@ -325,6 +330,14 @@ class PlatformOutboxCrashRecoveryTests(unittest.TestCase):
             retry_event = self.event(event_id="event-retry")
             outbox.publish(retry_event, idempotency_key="state:retry", available_at=self.now)
             retry_claim = outbox.claim(now=self.now)[0]
+            db.execute("BEGIN IMMEDIATE")
+            with self.assertRaisesRegex(RuntimeError, "active transaction"):
+                outbox.retry(
+                    retry_event.event_id, claim_token=retry_claim.claim_token,
+                    error_code="FIXTURE_FAILURE", now=self.now,
+                )
+            self.assertTrue(db.in_transaction)
+            db.rollback()
             db.cancel_next_commit = True
             with self.assertRaisesRegex(SimulatedCancellation, "state commit"):
                 outbox.retry(

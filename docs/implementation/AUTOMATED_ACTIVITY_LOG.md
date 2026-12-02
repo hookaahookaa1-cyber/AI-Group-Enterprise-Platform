@@ -4349,3 +4349,13 @@
 - `c30c488b614f` docs(readme): point to authorization grant migration design
 
 <!-- activity-event:push:c30c488b614f561887125aca7e140d6da7efa6d7 -->
+
+## 2026-12-02T02:15:16.154Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7332635450
+- First line: ## Authorization grant v1 — exact DDL/preflight design (2026-12-02; no implementation)
+
+<!-- activity-event:comment:7332635450 -->

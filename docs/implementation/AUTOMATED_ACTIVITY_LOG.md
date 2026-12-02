@@ -4977,3 +4977,11 @@
 - First line: ## Provider usage-overrun artifact migration — PR #651 merged (2026-12-02)
 
 <!-- activity-event:comment:7332975656 -->
+
+## 2026-12-02T02:34:55.271Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5bb4a3bc7b1b` docs(tia): record provider usage overrun migration checkpoint
+
+<!-- activity-event:push:5bb4a3bc7b1b8c291345d96253bca50aea12ce8b -->

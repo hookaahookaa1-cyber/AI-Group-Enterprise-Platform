@@ -9489,3 +9489,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46826484652:1:success -->
+
+## 2026-12-02T06:41:16.874Z — PR #701 closed: fix: compensate evidence objects on cancellation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 845b75d7d610b4fc4d3aa2940136eb145c19227a
+- Base: main
+- Merged: true
+- Merge commit: 5bdba86d212828b3751b314c9b1e1c5e2c958707
+
+<!-- activity-event:pull_request:closed:5601284490:845b75d7d610b4fc4d3aa2940136eb145c19227a -->

@@ -12699,3 +12699,11 @@
 - Merge commit: 6ede71799dab4a7462dd81a27632dc084592b451
 
 <!-- activity-event:pull_request:edited:5609691699:86ffffcc370e35f8e0c263fe1fb904766d00b331 -->
+
+## 2026-12-02T15:38:10.647Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `08a558619643` fix(platform): protect model research source registry initialization
+
+<!-- activity-event:push:08a5586196432e74dc9d5bd3371572564571a0e4 -->

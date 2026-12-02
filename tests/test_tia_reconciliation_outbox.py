@@ -95,6 +95,22 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(len(foundation.audit_events), 1)
         self.assertEqual(outbox.pending_audit_outbox(), ())
 
+    def test_reconciliation_batch_propagates_cancellation_and_keeps_event_pending(self):
+        outbox = MemoryOutbox()
+        outbox.cancel_ack_once = True
+        foundation = InMemoryRegistryRepository()
+        relay = ReconciliationOutboxRelay(
+            outbox_store=outbox, foundation_repository=foundation,
+        )
+        with self.assertRaises(SimulatedCancellation):
+            relay.relay_batch()
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(len(outbox.pending_audit_outbox()), 1)
+        retry = relay.relay_batch()
+        self.assertEqual(retry.delivered_count, 1)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(retry.pending_count, 0)
+
     def test_reconciliation_batch_isolates_failed_event_and_reports_oldest_pending(self):
         outbox = MemoryOutbox()
         second = dict(outbox.rows[0])

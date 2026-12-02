@@ -11477,3 +11477,11 @@
 - `4711966d04a2` docs: update master plan for incident operator read
 
 <!-- activity-event:push:4711966d04a204ac004e141618843ff0b77c60f4 -->
+
+## 2026-12-02T12:56:55.002Z — Push to refs/heads/docs/w1-operator-recovery-ownership-crosswalk-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b0762988d362` docs: crosswalk incident and recovery store ownership
+
+<!-- activity-event:push:b0762988d362333d32037007c3676e7202190417 -->

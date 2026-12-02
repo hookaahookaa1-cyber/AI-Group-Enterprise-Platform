@@ -12666,3 +12666,14 @@
 - `86ffffcc370e` docs(platform): advance research source registry review
 
 <!-- activity-event:push:86ffffcc370e35f8e0c263fe1fb904766d00b331 -->
+
+## 2026-12-02T15:36:27.421Z — PR #734 opened: fix(platform): protect model research source registry initialization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 86ffffcc370e35f8e0c263fe1fb904766d00b331
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5609691699:86ffffcc370e35f8e0c263fe1fb904766d00b331 -->

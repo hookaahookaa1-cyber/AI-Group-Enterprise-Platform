@@ -152,12 +152,12 @@ class AuditWitnessAdversarialContractTests(unittest.TestCase):
 
     def test_cross_group_events_remain_bound_to_the_reference_global_chain(self):
         first = self.make_event("TASK-GROUP-A", group_id="G-STREAM-A")
-        second = self.make_event("TASK-GROUP-B", group_id="G-STREAM-B")
 
         # The current reference sink is one global row-order chain, not
         # independently sequenced per-group streams.
-        self.assertEqual(first.stream_id, second.stream_id)
         self.coordinator.append(self.context, first)
+        second = self.make_event("TASK-GROUP-B", group_id="G-STREAM-B")
+        self.assertEqual(first.stream_id, second.stream_id)
         with self.assertRaises(AuditWitnessConflict):
             self.witness.prepare_intent(
                 intent_id=second.event_id,

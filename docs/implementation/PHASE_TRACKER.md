@@ -2677,3 +2677,17 @@ Re-inventory `audit_events`, `decisions`, and `policies`. Audit event persistenc
 ### Next #521 item — audit_events compatibility review
 
 Review append-only API behavior, absent DB immutability trigger, legacy additive `occurred_at`/`correlation_id` migration, blank-time backfill, ordering, correlation/idempotency consumers and transaction coupling. No migration design or code change until all legacy shapes are understood.
+
+
+## audit_events baseline adoption — PR #654 merged (2026-12-02)
+
+- Merged checksummed `group_foundation.audit_events` v1 baseline adoption after the legacy additive compatibility path.
+- Existing occurred_at/correlation_id ALTERs, both optional column orders and blank-time backfill unchanged; baseline itself performs no DDL or row mutation.
+- Preserves append-only repository API, rowid and chronological ordering, correlation/resource filters, TIA outbox idempotency and caller-owned audit Unit-of-Work. No DB immutability trigger/hash chain/retention or new FK/index.
+- Fixed pre-existing undefined ModelUsageAudit identity exception name; focused TIA consumer and runtime tests now pass.
+- Exact reviewed-head evidence: Foundation regression 267; permission catalogue 13; authorization grants 13; authority migration/consumers 39; approval workflow records/consumers 43; provider usage-overrun migration/workflow 23; evidence migration/registry/filesystem 49; governance migration/lifecycle/correlation 31; audit baseline/consumers 48; TIA Agent Runtime 168; Final Enterprise Batch 927 passed, 0 failures, 0 errors, 0 skipped (runs [46798300741](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46798300741) and [46798300773](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46798300773)).
+- All 24 tables declared by SQLiteRegistryRepository now have checksummed migration/baseline verification or earlier dedicated migration. Schema inventory is complete; Shared Foundation Engine and Phase 6 are not closed. SQLite remains reference-only.
+
+### Next #521 item — cross-store reconciliation
+
+Reconcile migration components against all repository read/write methods, transaction owners, startup order and CI. Separately account for identity/workload credential stores, group tool audit, TIA outboxes and evidence object storage. Update canonical migration register and continuation protocol; do not close #521 or claim production readiness until shared persistence and operational gates are independently accepted.

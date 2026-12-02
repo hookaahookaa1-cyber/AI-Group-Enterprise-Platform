@@ -95,7 +95,7 @@ These changes close those specific initializer hazards; they do **not** close th
 
 ### Next review priorities — reconciled through PR #726 and current-main source inspection
 
-The following bounded reference-path gaps have already received focused follow-up evidence in PRs #681, #683, #685, #687, #688, #689, #690, #692, #694, #696, #698, #701, #703, #705, #707, #709, #711, #713 and #715. Do not reopen the same failure window without new evidence:
+The following bounded reference-path gaps have already received focused follow-up evidence in PRs #681, #683, #685, #687, #688, #689, #690, #692, #694, #696, #698, #701, #703, #705, #707, #709, #711, #713, #715, #719, #721, #724, #725 and #726. Do not reopen the same failure window without new evidence:
 
 - Foundation Unit-of-Work, inbox and repository commit-failure/cancellation rollback: #681, #683, #685, #694.
 - Workload replay commit/cleanup failure recovery: #687, #692.
@@ -103,6 +103,10 @@ The following bounded reference-path gaps have already received focused follow-u
 - Owner session inventory/authentication/audit-history transaction evidence: #696, #698.
 - Evidence content compensation and read-only orphan discovery: #701, #713.
 - Group Tool audit append rollback: #703.
+- Shared Platform Incident Registry transaction ownership and trusted active-list read: #719, #721.
+- D01 SLA incident/dead-letter cancellation rollback: #724.
+- Shared Platform Event Outbox transaction ownership and crash recovery: #725.
+- Shared worker-heartbeat constructor and record transaction recovery: #726.
 
 These PRs prove only their named SQLite/reference failure windows. They do not establish production durability, distributed atomicity, an independent audit witness, production identity/key custody or operational acceptance.
 

@@ -228,18 +228,31 @@ class SQLiteModelUsageAuditOutboxRelay:
         if not self._confirm_existing(expected):
             repository_connection = getattr(self.repository, "connection", None)
             try:
-                self.repository.append_audit(expected)
-                # SQLiteRegistryRepository may use a caller-managed connection
-                # with implicit transactions. Commit the Foundation append before
-                # acknowledging the independent outbox record.
-                if isinstance(repository_connection, sqlite3.Connection) and repository_connection.in_transaction:
-                    repository_connection.commit()
+                foundation_transaction = getattr(self.repository, "transaction", None)
+                if isinstance(repository_connection, sqlite3.Connection) and callable(foundation_transaction):
+                    if repository_connection.in_transaction:
+                        raise ModelUsageAuditRelayError(
+                            "Foundation audit delivery requires an idle repository connection"
+                        )
+                    # Let the repository own commit, rollback and read-model refresh.
+                    # Its Unit-of-Work also handles cancellation at COMMIT safely.
+                    with foundation_transaction():
+                        self.repository.append_audit(expected)
+                else:
+                    self.repository.append_audit(expected)
+                    # Compatibility path for adapters that expose a SQLite connection
+                    # but do not provide the Foundation Unit-of-Work contract.
+                    if isinstance(repository_connection, sqlite3.Connection) and repository_connection.in_transaction:
+                        repository_connection.commit()
             except Exception:
                 # If the repository still has an open transaction, the append was
                 # not durably confirmed. Roll it back before checking for a prior
                 # commit (the commit itself may have succeeded before an error).
                 if isinstance(repository_connection, sqlite3.Connection) and repository_connection.in_transaction:
                     repository_connection.rollback()
+                    reload_read_model = getattr(self.repository, "_load_records", None)
+                    if callable(reload_read_model):
+                        reload_read_model()
                 if not self._confirm_existing(expected):
                     raise
             except BaseException:
@@ -247,6 +260,9 @@ class SQLiteModelUsageAuditOutboxRelay:
                 # allow the source outbox to be acknowledged on an uncommitted row.
                 if isinstance(repository_connection, sqlite3.Connection) and repository_connection.in_transaction:
                     repository_connection.rollback()
+                    reload_read_model = getattr(self.repository, "_load_records", None)
+                    if callable(reload_read_model):
+                        reload_read_model()
                 raise
         # Ack is deliberately after Foundation append/confirmation. If this write
         # fails, the next relay re-confirms the deterministic Foundation event.

@@ -4,7 +4,7 @@
 **Version:** 1.29 — W1 GAP-12 matrix reconciliation and live-main refresh  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at refresh:** `${base}` (Activity Ledger-only commit)  
+**Current main HEAD at refresh:** `0595270004777511b1628b570c1426110de58e00` (Activity Ledger-only commit)  
 **Latest code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PR #782 is documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  

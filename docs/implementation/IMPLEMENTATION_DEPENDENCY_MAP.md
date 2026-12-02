@@ -407,3 +407,11 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - The Group Tool audit sink now rolls back the local chain append and matching outbox transition for cancellation-like `BaseException` failures at commit. Regression coverage proves the outbox stays `WITNESSED`, the chain remains valid, and retry commits exactly once.
 - Exact-head Audit Append Witness Protocol [46827014210](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014210), Audit Witness Conformance [46827014105](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014105), Prepared Audit Envelope [46827014093](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014093), Enterprise Batch [46827014230](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014230) and Activity Ledger [46827014128](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46827014128) succeeded.
 - Reference transaction recovery only; independent durable witness, authenticated complete history and production operational acceptance remain open.
+
+
+## W1 TIA model-usage relay cancellation recovery — PR #705 (2026-12-02)
+
+- PR [#705](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/705) merged as `cb88ad3c208e8ec97a3894d15c839016908e1c6f`; exact tested head `63b210b391ea8fff4e4205dc58364c8f1e777096`.
+- The relay uses the Foundation Unit-of-Work for idle SQLite connections and rolls back/re-raises cancellation-like `BaseException` failures before source-outbox acknowledgement. The regression verifies pending-source preservation and exactly-once retry.
+- Exact-head TIA Agent Runtime 46827848124, Enterprise Batch 46827848061 and Activity Ledger 46827848052 succeeded.
+- Reference-only recovery; production persistence, relay scheduler/monitoring and W1 acceptance remain open.

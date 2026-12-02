@@ -12161,3 +12161,14 @@
 - Merge commit: 0ffb1cb5af7fcc30aeff2dcdba668fce24ec95ef
 
 <!-- activity-event:pull_request:synchronize:5608557107:fee2887ff2a787413182a427f5fe5f79e308c195 -->
+
+## 2026-12-02T14:36:01.369Z — PR #728 edited: fix: guard consumer inbox initializer transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fee2887ff2a787413182a427f5fe5f79e308c195
+- Base: main
+- Merged: false
+- Merge commit: 24a06c7f692895ea5120f79d01bcd2da7c8c176c
+
+<!-- activity-event:pull_request:edited:5608557107:fee2887ff2a787413182a427f5fe5f79e308c195 -->

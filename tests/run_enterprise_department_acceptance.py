@@ -118,6 +118,7 @@ DEPARTMENT_TEST_MODULES = (
     "tests.test_group_operational_reports",
     "tests.test_group_task_performance",
     "tests.test_group_tool_broker",
+    "tests.test_model_registry",
     "tests.test_platform_unit_of_work",
     "tests.test_platform_schema_migrations",
     "tests.test_platform_events",

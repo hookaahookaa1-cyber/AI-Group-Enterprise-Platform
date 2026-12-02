@@ -12507,3 +12507,14 @@
 - `b46af38d74c6` fix(platform): protect model candidate catalog transaction ownership
 
 <!-- activity-event:push:b46af38d74c61cfe21ec7dc3f27b1eadaf5e759f -->
+
+## 2026-12-02T15:28:12.455Z — PR #732 closed: fix(platform): protect model candidate catalog transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 26007cf4a136cef75fb8204220126646e5848f1b
+- Base: main
+- Merged: true
+- Merge commit: b46af38d74c61cfe21ec7dc3f27b1eadaf5e759f
+
+<!-- activity-event:pull_request:closed:5609489458:26007cf4a136cef75fb8204220126646e5848f1b -->

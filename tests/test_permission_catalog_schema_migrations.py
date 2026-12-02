@@ -12,7 +12,6 @@ from ai_group_platform.schema_migrations import (
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.permission_catalog_schema_migrations import (
     _permission_catalog_migrations,
-    _permission_catalog_preflight,
     prepare_permission_catalog_schema,
 )
 
@@ -88,7 +87,7 @@ class PermissionCatalogSchemaMigrationTests(unittest.TestCase):
             "FROM permission_catalog ORDER BY permission_id"
         ).fetchall()
         self.assertEqual(after, before)
-        self.assertEqual(after, sorted(rows))
+        self.assertEqual(after, tuple(sorted(rows)))
         self.assertEqual(len(self._history()), 1)
         self.assertEqual(
             self.db.execute(

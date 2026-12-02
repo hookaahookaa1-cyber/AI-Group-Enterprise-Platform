@@ -13120,3 +13120,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/counterparty-versioned-schema-migration-2026-12-02:7449ae865dfb2cd45711659004f79274dd53deeb -->
+
+## 2026-12-02T16:47:57.781Z — PR #741 synchronize: feat: adopt checksummed TIA counterparty schema migration
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7449ae865dfb2cd45711659004f79274dd53deeb
+- Base: main
+- Merged: false
+- Merge commit: 825974dbaa39c52d5cb8ea6dace68ff6d4b3c050
+
+<!-- activity-event:pull_request:synchronize:5610764665:7449ae865dfb2cd45711659004f79274dd53deeb -->

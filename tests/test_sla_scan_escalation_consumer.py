@@ -64,10 +64,10 @@ class SLAScanEscalationConsumerAcceptanceTests(unittest.TestCase):
 
         self.assertTrue(self.db.in_transaction)
         self.assertEqual(
-            ("preserve-me",),
+            "preserve-me",
             self.db.execute(
                 "SELECT value FROM constructor_guard_sentinel"
-            ).fetchone(),
+            ).fetchone()[0],
         )
         self.db.rollback()
         self.assertIsNone(self.db.execute(

@@ -12910,3 +12910,11 @@
 - Head: 8f0b8b57633201c49d307480a6c5e67fdd383229
 
 <!-- activity-event:push:8f0b8b57633201c49d307480a6c5e67fdd383229 -->
+
+## 2026-12-02T16:01:54.967Z — Push to refs/heads/docs/w1-final-source-callsite-audit-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1cd891d673a6` docs: record final W1 source and callsite audit
+
+<!-- activity-event:push:1cd891d673a6f75871284ab0a4bf69f41ff24cbe -->

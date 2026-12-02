@@ -12120,3 +12120,14 @@
 - `744919b8de08` test: include consumer inbox in enterprise batch
 
 <!-- activity-event:push:744919b8de0896e86452fc8bdb44068c8fe9f1e1 -->
+
+## 2026-12-02T14:34:02.388Z — PR #728 opened: fix: guard consumer inbox initializer transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 744919b8de0896e86452fc8bdb44068c8fe9f1e1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5608557107:744919b8de0896e86452fc8bdb44068c8fe9f1e1 -->

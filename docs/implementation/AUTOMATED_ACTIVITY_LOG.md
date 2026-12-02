@@ -13155,3 +13155,11 @@
 - Head: e986a302dffc04cb9c3cd6d8f8c55fd00828c4f3
 
 <!-- activity-event:push:e986a302dffc04cb9c3cd6d8f8c55fd00828c4f3 -->
+
+## 2026-12-02T16:52:30.787Z — Push to refs/heads/docs/tia-schema-migration-inventory-2026-12-02-rebased: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7e1b1733d1b0` docs: update master execution plan for TIA migrations
+
+<!-- activity-event:push:7e1b1733d1b00166570051427e340231a4317550 -->

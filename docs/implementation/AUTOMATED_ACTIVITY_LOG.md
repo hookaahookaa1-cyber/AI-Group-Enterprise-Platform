@@ -5118,3 +5118,13 @@
 - `b4d5f4119617` docs(readme): record evidence metadata migration checkpoint
 
 <!-- activity-event:push:b4d5f411961705756b5a5d29b21b90a7f540f408 -->
+
+## 2026-12-02T02:41:03.166Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333087445
+- First line: ## Decision and policy persistence — second-pass inventory and candidate v1 design (2026-12-02)
+
+<!-- activity-event:comment:7333087445 -->

@@ -4307,3 +4307,11 @@
 - First line: ## Permission catalogue migration — PR #647 merged (2026-12-02)
 
 <!-- activity-event:comment:7332577777 -->
+
+## 2026-12-02T02:12:27.723Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `340c87ddc659` docs(readme): record permission catalogue migration checkpoint
+
+<!-- activity-event:push:340c87ddc6592b0e6f9c4604ad0434c49ac371ad -->

@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.21 — W1 evidence and draft runbook status refresh  
+**Version:** 1.22 — W1 workload identity, witness-history and operations review refresh  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current repository tree/path inspection baseline main:** `a5e54802c10d6a4fed9a34e46f6f31eaf99900c7`  
@@ -743,3 +743,14 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 - Classification: one bounded Group mobile SQLite reference-path constructor guard. No production persistence, Telegram webhook, credential, provider, permission, deployment or operational activation.
 
 The bounded constructor/callsite audit increment is now recorded through PRs #731–#735 and #746. Continue W1 by assembling the 1A evidence matrix and keeping 1B independent witness/history/anti-rollback, 1C production signer/key custody, production persistence/restore, operator runbooks and Owner acceptance open. Do not close #521 or Phase 6 from these SQLite results.
+
+
+## W1 source-backed architecture and operations review refresh — PRs #752–#756 (2026-12-02)
+
+- Draft PR [#752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/752) records the first-pass workload credential issuance reconciliation gap: bootstrap replay is consumed before the issuer call, while the issuer port has no stable request identity, idempotency or status reconciliation operation. Documentation-only; no runtime change.
+- Draft PR [#753](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/753) records the bounded operations/runbook source review. Local SQLite backup, incident and in-process probe evidence does not establish independent production recovery, external alerting/on-call or production restore acceptance.
+- Draft PR [#754](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/754) records first-pass review questions for the proposed history-proof extension: manifest snapshot semantics, trust bootstrap, checkpoint namespace/epoch, historical key revocation, canonical bytes/domain separation, pagination completeness, receipt coverage and common-mode failure domains.
+- Draft PR [#755](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/755) deepens W1 1C review with the post-issuer audit-failure ambiguity, conceptual stable-intent state model, bearer-recovery and replay-interaction decisions, and future conformance scenarios. The state model is a proposal, not an approved runtime contract.
+- Draft PR [#756](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/756) adds a bounded source-backed W1 1B/1D review. The current anchor coordinator verifies local-chain consistency against a latest anchor but does not prove complete authenticated history; the anchor CAS contract lacks explicit stable-candidate reconciliation semantics for unknown outcomes. Health/metrics primitives are in-process and do not prove external alert delivery, paging, escalation or on-call. Backup/restore and role-separation production evidence remain open.
+- All five PRs are documentation-only drafts awaiting appropriate Architecture/Security/Operations review. No runtime API, provider, cryptographic profile, production database, KMS/HSM, numeric SLO/RTO/RPO/retention threshold or production activation was selected. No implementation CI success is claimed for these review commits; PR #755 and #756 returned no workflow runs at the time of review.
+- W1/#521 remains open. W1 1A is partial; 1B history proof/independent checkpoint, 1C issuer idempotency/key custody, 1D exercised operations/restore/alerting, production persistence and Owner acceptance remain open. TIA Discovery production integration stays gated behind the Group W0–W7 acceptance order.

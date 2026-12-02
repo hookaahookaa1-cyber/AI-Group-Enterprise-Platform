@@ -193,7 +193,7 @@ The following paths were checked on the audit baseline. They demonstrate that re
 | Area | Existing repository evidence | Correct interpretation / remaining work |
 |---|---|---|
 | Foundation persistence | `src/group_foundation/sqlite_repository.py` | SQLite reference repository with related registry/governance records. Map schema clusters, migrations and transaction boundaries before refactoring |
-| Trusted identity | `src/group_foundation/trusted_identity.py` | Resolves externally verified claims to internal principals; explicitly does not implement JWT/OIDC cryptography |
+| Trusted identity and workload credentials | `src/group_foundation/trusted_identity.py`, `cloud_run_identity.py`, `cloud_run_workload_identity.py`; production credential contract; focused identity/workload tests | Provider-neutral principal/session/replay boundary and a Cloud Run bootstrap-exchange reference exist; internal signing is an injected protocol, and production key custody/issuer/deployment are not implemented |
 | Workforce lifecycle | `src/group_foundation/workforce_identity.py` | Owner-controlled identity lifecycle; not a credential issuer or deployed-agent provisioner |
 | Group task lifecycle | `src/group_operating_systems/tasks/lifecycle_application.py`, `handoffs.py` | Governed reference task transitions and evidence-backed handoffs exist; integration/operational acceptance remains distinct |
 | Platform runtime | `src/ai_group_platform/runtime.py` | Provider-neutral local/reference composition for events, scheduler, workers, health, usage, backup and related stores; does not select production providers or start live processes by itself |
@@ -208,6 +208,22 @@ The following paths were checked on the audit baseline. They demonstrate that re
 - The master plan's initial D01-D09 maturity table is preliminary; use the current department DOS, capability audit, source code and tests for final work-package status.
 - PR #169 (AIMO) is a draft proposal, not an approved architecture decision. This map does not depend on or approve it.
 - Issue #518 is a legal/tax source review gate; captured or indexed sources must not be activated as legal/tax rules without qualified review and Owner approval.
+
+
+### 5.2 W1 acceptance status — current reference evidence, not gate closure
+
+The four W1 workstreams have meaningful reference implementation and contract evidence, but **none is thereby accepted as production-ready**. Use this table to choose the next bounded work without rebuilding existing foundations.
+
+| W1 workstream | Existing shared capability and evidence | Current status | Remaining acceptance gap |
+|---|---|---|---|
+| **1A — Persistence / transactions** | Provider-neutral repository Unit-of-Work contract and SQLite reference adapter (PR #585); checksummed schema migration contract/runner (PR #611); event-outbox idempotency and independent-connection CAS increments (PRs #613/#614); 24-table Foundation registry migration inventory/adoption through PR #654; cross-store ownership register and bounded initializer guards (PRs #659, #661, #668, #669) | **Partial — reference contracts and selected store adoption** | Repository-wide conformance/adoption and recovery evidence across every independently owned store; production database, cross-database atomicity, remote backup/restore, retention and disaster recovery remain unselected/unaccepted |
+| **1B — Audit / witness / outbox** | Separate Foundation audit and Group Tool hash-chain audit boundaries; prepared append coordinator and local outbox recovery; adversarial/reference tests in PRs #670 and #677 | **Partial — local/reference protocol** | Independent durable witness and recovery source, authenticated receipt verification, complete monotonic history evidence, independent retention/restore and production monitoring remain open. The current five-operation witness port cannot prove committed-history completeness or cryptographic receipt authenticity |
+| **1C — Workload identity / credentials** | `src/group_foundation/trusted_identity.py` provides verified-claim resolution, external bindings, sessions and replay protection; Cloud Run bootstrap verifier/exchange is a reference adapter with an injected internal issuer; contract and tests exist in `PRODUCTION_WORKLOAD_CREDENTIAL_ISSUER_VERIFIER_CONTRACT.md` | **Partial — provider-neutral reference boundary** | Production internal signer/verifier, approved algorithm/profile and key lifecycle, KMS/HSM custody, durable production registration/replay stores, distributed session/middleware deployment, and safe idempotent reconciliation of unknown credential-issuance outcomes remain open |
+| **1D — Operator workflow / recovery** | Foundation Owner-only approvals and separation-of-duties checks; platform incident/health and audit/outbox recovery contracts and reference components | **Partial — governed reference workflows** | Consolidated Group-wide exception queue ownership, production alert delivery/on-call, independent reviewer operations, restore drills, evidence retention and end-to-end operational runbooks remain unaccepted |
+
+**Workload identity detail (1C):** the current `InternalWorkloadCredentialIssuer.issue(...)` port accepts issuer, subject, audience and lifetime, but has no stable request/idempotency correlation for an unknown issuance outcome. The production contract explicitly requires safe reconciliation rather than blind re-issuance. The current `VerifiedIdentityClaims` record and reference tests do not constitute a production signing-key lifecycle or cryptographic trust-root implementation. Do not add a new issuer API, credential profile, key store, KMS/HSM adapter or production composition without the required contract/security review and separate Owner decision.
+
+**W1 continuation rule:** finish provider-neutral per-store conformance and adoption work where it can be proved using existing contracts and test doubles. Keep production provider, key custody, independent witness/recovery-source, retention and operational deployment decisions separate. Do not use passing local tests to close a W1 production acceptance gate.
 
 ## 6. Vertical-slice delivery pattern
 

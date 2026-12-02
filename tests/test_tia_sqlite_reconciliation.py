@@ -29,9 +29,23 @@ IDEMPOTENCY = "task-1:provider-call-1"
 PAYLOAD_DIGEST = "sha256:payload"
 
 
+class CancellationConnection(sqlite3.Connection):
+    fail_sql = None
+
+    def execute(self, sql, parameters=()):
+        if self.fail_sql is not None and sql.lstrip().startswith(self.fail_sql):
+            self.fail_sql = None
+            raise SimulatedCancellation("injected cancellation during reconciliation transaction")
+        return super().execute(sql, parameters)
+
+
+class SimulatedCancellation(BaseException):
+    pass
+
+
 class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.connection = sqlite3.connect(":memory:")
+        self.connection = sqlite3.connect(":memory:", factory=CancellationConnection)
         self.ledger = SQLiteTIAToolInvocationLedger(self.connection)
         self.usage = SQLiteProviderUsageGuard(self.connection)
         now = datetime.now(timezone.utc)
@@ -161,6 +175,39 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
             await self.store.settle_both(
                 closed_case, conflicting, actor_role_id="tia.agent.compliance",
             )
+
+    async def test_baseexception_during_case_creation_rolls_back_transaction(self):
+        duplicate = self.case
+        self.connection.fail_sql = "INSERT INTO tia_reconciliation_cases"
+        with self.assertRaises(SimulatedCancellation):
+            self.store.create_open(duplicate)
+        self.assertFalse(self.connection.in_transaction)
+        self.assertEqual(
+            (await self.store.get("CASE-1", scope=SCOPE)).status,
+            ReconciliationStatus.OPEN,
+        )
+        self.assertEqual(self.store.pending_audit_outbox(), ())
+
+    async def test_baseexception_during_resolution_rolls_back_all_state_changes(self):
+        self.connection.fail_sql = "UPDATE tia_tool_invocations SET status"
+        with self.assertRaises(SimulatedCancellation):
+            await self.store.settle_both(
+                self.case, self.result, actor_role_id="tia.agent.compliance",
+            )
+        self.assertFalse(self.connection.in_transaction)
+        self.assertEqual(
+            self.usage.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+            UsageReservationStatus.RESERVED,
+        )
+        self.assertEqual(
+            (await self.store.get("CASE-1", scope=SCOPE)).status,
+            ReconciliationStatus.OPEN,
+        )
+        row = self.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id='TASK-1'"
+        ).fetchone()
+        self.assertEqual(row["status"], "outcome_unknown")
+        self.assertEqual(self.store.pending_audit_outbox(), ())
 
     async def test_sql_failure_rolls_back_all_three_state_changes(self):
         self.connection.execute(

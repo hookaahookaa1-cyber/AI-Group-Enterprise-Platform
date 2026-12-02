@@ -14867,3 +14867,14 @@
 - First line: W1 follow-up — PR #767 adds a test-only GAP-05 regression for an incomplete/stale Foundation audit lookup.
 
 <!-- activity-event:comment:7358171949 -->
+
+## 2026-12-02T20:42:32.169Z — PR #767 closed: test(tia): keep model usage pending on incomplete audit reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cac6c0a473a5133c4eb8c537827f1862c264e5c9
+- Base: main
+- Merged: true
+- Merge commit: b9af6ca6624abbb4e4bbb3632a6c73c54675b475
+
+<!-- activity-event:pull_request:closed:5614339546:cac6c0a473a5133c4eb8c537827f1862c264e5c9 -->

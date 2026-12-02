@@ -12412,3 +12412,11 @@
 - `bbca63a99567` fix(platform): guard model candidate catalog initialization
 
 <!-- activity-event:push:bbca63a995672945414e74f8f189592f4a66da66 -->
+
+## 2026-12-02T15:22:24.089Z — Push to refs/heads/fix/w1-model-candidate-catalog-transaction-guard-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ecb85f4e5001` ci(platform): run model catalog transaction tests in shared batch
+
+<!-- activity-event:push:ecb85f4e50017bb2b8a3503818e9c3d05b5bc7b7 -->

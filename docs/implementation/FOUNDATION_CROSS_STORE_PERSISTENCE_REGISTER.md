@@ -1,0 +1,87 @@
+# Foundation and TIA Cross-Store Persistence Register
+
+**Status:** inventory checkpoint, 2026-12-02  
+**Scope:** shared Foundation persistence and TIA infrastructure stores that interact with identity, audit, task execution, usage accounting, outboxes and evidence. This is not a complete inventory of every TIA business-domain repository (for example, trade requests, discovery and outreach adapters).
+
+## 1. Shared Foundation registry
+
+`SQLiteRegistryRepository` declares 24 tables in `src/group_foundation/sqlite_repository.py`. All 24 now have a checksummed migration/baseline verification path or an earlier dedicated migration. The current registry components include organization/workforce/assignment/identity/reporting, access-control catalogue and grants, approval authority and workflow records, provider usage-overrun artifacts, evidence metadata, governance records and audit events.
+
+Key contracts:
+
+- Foundation repository transactions own the shared `BEGIN IMMEDIATE` Unit-of-Work for record mutation plus `audit_events` append.
+- Nested service calls join the repository transaction; rollback reloads the read model.
+- Migration runner `apply` owns its own transaction and rejects caller-owned transactions. In a caller-owned transaction, components perform read-only `verify` only.
+- `audit_events` v1 is a checksummed post-compatibility baseline. The existing additive `occurred_at`/`correlation_id` path and blank-time backfill remain unchanged. The baseline itself has no DDL or row mutation.
+- SQLite is a reference/development adapter, not production persistence.
+
+## 2. Identity and workload credential stores
+
+| Store | Persistence | Schema/transaction boundary | Decision |
+|---|---|---|---|
+| `SQLiteIdentityBindingStore` | `external_identity_bindings` | Checksummed migration runner; exact composite issuer/subject PK and unique principal/employee bindings; apply before caller Unit-of-Work, verify read-only inside it | Migrated; keep identity resolution and link/revoke policy unchanged |
+| `SQLiteIdentitySessionStore` | `identity_sessions` | Checksummed migration runner, including additive `csrf_token_digest`; session lifecycle and audit composition remain service-owned | Migrated; no session lifecycle or CSRF policy change |
+| `SQLiteWorkloadCredentialReplayStore` | `workload_credential_replays` | Four columns; composite PK `(issuer, subject, credential_id)`; no secondary indexes/FKs/triggers. Constructor schema setup participates in a caller transaction and never commits/rolls it back. `consume` requires an idle connection, deletes expired markers, inserts the replay key, commits on success and rolls back uniqueness conflicts | Intentionally remains a separate inline initializer with no migration. A migration-runner first-time apply would conflict with its tested caller-transaction schema-setup contract. Preserve the independent consume commit boundary |
+
+The replay store's expired-marker cleanup has a dedicated regression test. It does not change cleanup timing or replay semantics.
+
+## 3. Separate audit systems
+
+| Store | Persistence | Boundary | Decision |
+|---|---|---|---|
+| Foundation audit | `audit_events` in the 24-table registry | Append-only repository API; mutation + append join caller Unit-of-Work; rowid insertion order and chronological filtered listing are distinct contracts | Checksummed baseline adopted after legacy compatibility; no DB immutability trigger, hash chain, retention or tamper-proof claim |
+| Group Tool audit | `group_tool_audit_events`, `group_tool_audit_outbox` plus three indexes | Separate metadata-only hash chain; legacy `prev_hash`/`event_hash` backfill; constructor commits; staged outbox/witness protocol and local append have their own durable steps; external witness and anchor workflows are separate | Keep separate from Foundation audit. Do not fold into Foundation migration runner or treat a second table/file under the same boundary as an independent witness |
+
+Group Tool Audit's hash chain and external-witness protocol do not make Foundation `audit_events` hash-chained. The two audit systems have different schemas, readers, authority and durability contracts.
+
+## 4. Provider and model usage accounting
+
+| Store | Tables | Schema/transaction boundary | Relay |
+|---|---|---|---|
+| `SQLiteProviderUsageGuard` (`src/ai_group_platform/usage.py`) | `provider_usage_policies`, `provider_usage_reservations`, `provider_usage_audit_outbox` | Caller-managed connection; constructor DDL participates in caller transaction and does not commit. Policy registration commits independently. Reserve/settle own immediate transactions; usage state and corresponding outbox event are written atomically. | `ReconciliationOutboxRelay` transports pending provider-usage audit rows to Foundation using append-or-confirm, then acknowledges through the store |
+| `SQLiteModelUsageGuard` (`src/tia/agents/model_usage_governance.py`) | `tia_model_usage_policies`, `tia_model_usage_reservations`, `tia_model_usage_audit_outbox`, `tia_model_usage_events` | Constructor creates tables/indexes, applies additive identity columns and commits. Reservation/event/outbox creation is atomic; reserve requires an independent transaction. | `SQLiteModelUsageAuditOutboxRelay` delivers to Foundation with append-or-confirm semantics |
+| `SQLiteModelInvocationLedger` | `tia_model_invocations`, `tia_model_invocation_events` | Constructor creates tables/index and commits; each invocation lifecycle transition commits atomically. It is a separate effect ledger, not the usage quota ledger. | No Foundation audit outbox; it records model attempt lifecycle and uncertainty locally |
+| `SQLiteTIAReconciliationStore` | `tia_reconciliation_cases`, `tia_reconciliation_audit_outbox` | Uses `executescript` during schema setup; SQLite implicitly commits pending work before executing the script. Case creation/resolution own explicit immediate transactions. Enforces exact connection identity with invocation ledger, usage guard and optional Foundation approval revalidator. | `ReconciliationOutboxRelay` appends/confirms the exact Foundation event before source acknowledgement |
+| `SQLiteTIAUsageOverrunStore` | `tia_provider_usage_overruns`, shared `tia_reconciliation_audit_outbox` | Uses `executescript` during initialization; created by the reconciliation store with the same connection. Settlement owns explicit immediate transactions and revalidates Foundation approval in the transaction. | Same reconciliation outbox transport; it is not the provider-usage reservation ledger |
+
+Do not merge provider usage accounting, LOCAL/FREE model quotas, model invocation effects and provider overrun reconciliation into one table or one transaction owner. Their policy, idempotency, uncertainty, approval and commit boundaries differ.
+
+## 5. TIA agent task store
+
+`SQLiteAgentTaskStore` owns `tia_agent_tasks` and `tia_agent_task_attempt_events`, plus ready/lease/attempt indexes. It supports additive `fencing_generation`, `selected_worker_id` and `last_attempt_id` columns. Its constructor commits schema setup. Task claims and lifecycle changes own their immediate transactions. Attempt history is protected by explicit no-update/no-delete triggers. Workforce capacity reservations are a separate joined store with its own authoritative resolver requirements.
+
+Do not replace task lease/fencing/attempt-history transactions with the Foundation repository Unit-of-Work. Do not infer that task attempt events are Foundation audit events.
+
+## 6. Evidence content storage
+
+Foundation `evidence_records` stores metadata only. Bytes live behind the injected `EvidenceContentStore` adapter (in-memory test/development or filesystem reference implementation). Registration writes content before metadata/audit transaction and deletes the object as compensation if metadata/audit persistence fails. Integrity verification reads bytes, compares size/SHA-256, then updates only allowed metadata and audit within the repository transaction.
+
+The SQLite schema migration never accesses the content store. A digest match proves byte integrity only; it does not prove evidence truth, authenticity, malware-free status, legal validity or production retention. No durable production content provider is selected.
+
+## 7. TIA outbox relays are transport, not stores
+
+- `ReconciliationOutboxRelay` reads `provider_usage_audit_outbox` from `SQLiteProviderUsageGuard` and reconciliation audit rows from their source store.
+- `SQLiteModelUsageAuditOutboxRelay` reads `tia_model_usage_audit_outbox` from `SQLiteModelUsageGuard`.
+- Relays deliver to Foundation `audit_events` using append-or-confirm semantics and preserve source outbox identity for retries.
+- Relays do not own a new Foundation table. Their acknowledgement behavior belongs to the source store and must not be silently moved into Foundation transactions.
+
+## 8. Constructor transaction-ownership risks
+
+The following direct-schema constructors commit the caller-supplied connection: `SQLiteGroupToolAuditSink`, `SQLiteModelUsageGuard`, `SQLiteModelInvocationLedger` and `SQLiteAgentTaskStore`. `SQLiteTIAReconciliationStore` and `SQLiteTIAUsageOverrunStore` use `executescript`, which can implicitly commit a pending transaction.
+
+The current composition paths inspected construct these stores during runtime/service setup, not inside an application Unit-of-Work. This supports, but does not replace, explicit tests. The proposed narrow guard is to reject an already-active connection before any schema mutation in these six constructors. **This is not approved or implemented**: it changes constructor behavior and requires explicit Owner approval plus sentinel-row tests proving the caller transaction remains active and rollbackable. Preserve the distinct `SQLiteWorkloadCredentialReplayStore` contract.
+
+Wider platform stores (event outbox, consumer inbox, schedules, incidents/heartbeats and model configuration/catalog/report stores) also have constructor commits. They require a separate platform-wide inventory and are not silently included in the six-store TIA/Group Tool scope.
+
+## 9. Migration and architecture policy
+
+1. The 24-table Foundation registry inventory is complete; this does not imply that every SQLite table in the repository belongs to Foundation.
+2. Keep stores with independent commit boundaries independent. A shared connection does not imply a shared Unit-of-Work.
+3. Use the Foundation migration runner only where its runner-owned apply / read-only verify contract matches the store's initialization boundary.
+4. If an external store schema evolves, design and test its migration at that store's own boundary. Do not centralize it by weakening caller transaction ownership or silently committing.
+5. Preserve outbox idempotency, audit ordering, hash-chain/witness semantics, lease fencing, replay protection and evidence compensation.
+6. Do not claim production readiness: paid API credits, live external providers, production database, production KMS/HSM, independent external audit witness deployment, durable evidence provider and production deployment remain separate approvals/gates.
+
+## 10. Next review
+
+Complete service-owned store inventory and CI/startup reconciliation. Then, subject to explicit Owner approval, implement and test the six-store active-transaction guard as an isolated change. Keep the wider platform-store review separate. Issue #521 and Phase 6 remain open until shared persistence and operational acceptance are independently satisfied.

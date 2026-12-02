@@ -127,9 +127,6 @@ class SLADeadLetterGovernanceTests(unittest.TestCase):
                 reason="Exceeded retries",correlation_id="corr-final")
 
 
-MAX_REPLAYS=2
-
-
     def test_handler_rolls_back_incident_inbox_and_notification_on_base_exception(self):
         class SimulatedCancellation(BaseException):
             pass
@@ -247,6 +244,9 @@ MAX_REPLAYS=2
             self.assertFalse(db.in_transaction)
         finally:
             db.close()
+
+
+MAX_REPLAYS=2
 
 
 if __name__=="__main__": unittest.main()

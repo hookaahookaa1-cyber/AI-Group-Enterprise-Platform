@@ -11794,3 +11794,14 @@
 - `fc32421bf8f2` test: include outbox crash recovery in enterprise batch
 
 <!-- activity-event:push:fc32421bf8f2dad97941d32b7260b01d54e74787 -->
+
+## 2026-12-02T13:09:06.974Z — PR #725 opened: fix: harden shared event outbox transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fc32421bf8f2dad97941d32b7260b01d54e74787
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5607054765:fc32421bf8f2dad97941d32b7260b01d54e74787 -->

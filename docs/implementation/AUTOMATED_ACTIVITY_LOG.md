@@ -4683,3 +4683,11 @@
 - `4de52d6d807a` test(foundation): cover approval workflow record migration
 
 <!-- activity-event:push:4de52d6d807a44bc1736936a46ac57bca2d46c58 -->
+
+## 2026-12-02T02:27:00.393Z — Push to refs/heads/feat/foundation-approval-workflow-records-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `19d46b2b9008` ci(foundation): include approval workflow record migration tests
+
+<!-- activity-event:push:19d46b2b9008d27d36d839436c898a7d37af4ffc -->

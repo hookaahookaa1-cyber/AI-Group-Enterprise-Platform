@@ -31,6 +31,31 @@ class SQLiteCatalogApprovalRepositoryTests(unittest.TestCase):
     def tearDown(self):
         self.connection.close()
 
+    def test_constructor_rejects_caller_owned_transaction_without_committing_it(self):
+        self.connection.execute(
+            "CREATE TABLE constructor_guard_sentinel (value TEXT PRIMARY KEY)"
+        )
+        self.connection.commit()
+        self.connection.execute("BEGIN")
+        self.connection.execute(
+            "INSERT INTO constructor_guard_sentinel (value) VALUES (?)", ("preserve-me",)
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "idle connection"):
+            SQLiteCatalogApprovalRepository(self.connection)
+
+        self.assertTrue(self.connection.in_transaction)
+        self.assertEqual(
+            ("preserve-me",),
+            self.connection.execute(
+                "SELECT value FROM constructor_guard_sentinel"
+            ).fetchone(),
+        )
+        self.connection.rollback()
+        self.assertIsNone(self.connection.execute(
+            "SELECT value FROM constructor_guard_sentinel"
+        ).fetchone())
+
     def test_case_and_event_are_persisted_and_reloaded(self):
         with self.connection:
             self.repository.create(self.case, "AGENT-PREPARER", "2026-11-29T10:00:00Z")

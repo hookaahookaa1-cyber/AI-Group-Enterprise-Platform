@@ -4391,3 +4391,11 @@
 - `a7a48230ffd5` feat(foundation): initialize authorization grant migration
 
 <!-- activity-event:push:a7a48230ffd535fb23013bdbba205068e9b68175 -->
+
+## 2026-12-02T02:17:27.897Z — Push to refs/heads/feat/foundation-authorization-grants-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `420f657fc280` test(foundation): cover authorization grant legacy migration
+
+<!-- activity-event:push:420f657fc28080cc82ba8c6080008a7912611367 -->

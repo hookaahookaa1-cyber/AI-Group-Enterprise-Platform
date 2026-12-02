@@ -14036,3 +14036,14 @@
 - Head: 61e85fc8df40672f886d421b0226988bceb3ac39
 
 <!-- activity-event:push:61e85fc8df40672f886d421b0226988bceb3ac39 -->
+
+## 2026-12-02T18:32:07.853Z — PR #752 opened: W1: document workload credential issuance reconciliation gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c006dfd27080da789aac4d88c0f830f4b00a1864
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5612451521:c006dfd27080da789aac4d88c0f830f4b00a1864 -->

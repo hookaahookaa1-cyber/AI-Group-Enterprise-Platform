@@ -105,6 +105,8 @@ class SQLiteGroupToolAuditSink:
     def __init__(self, connection: sqlite3.Connection, *, clock=None) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
+        if connection.in_transaction:
+            raise RuntimeError("SQLiteGroupToolAuditSink cannot initialize schema inside an active transaction")
         self.connection = connection
         self.clock = clock or (lambda: datetime.now(timezone.utc))
         self.connection.execute("""

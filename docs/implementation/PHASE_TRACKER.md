@@ -2611,3 +2611,14 @@ Re-inventory remaining Foundation registry tables against the completed migratio
 ### Next #521 item
 
 Inventory business and scoped approval request stores, their shared request-ID/read-model contract, approval/evidence/usage-overrun dependencies, and transactional/audit composition before choosing a migration boundary.
+
+
+## Approval workflow records — second-pass inventory completed (2026-12-02; design only)
+
+- Candidate `group_foundation.approval_workflow_records` v1 contains Business/scoped request tables and Business/scoped approval tables.
+- Preserve the paired shared read maps and NULL-safe cross-store duplicate-ID rejection; preserve nullable TEXT PKs and fields.
+- Preserve Business vs Group/Company FK sets, status enum, newline evidence-ref storage, and non-zero INTEGER approved truthiness.
+- No new actor/evidence/permission/authority/composite-scope FKs; service scope/evidence validation remains unchanged.
+- Preserve final decision atomicity across approval record, request transition, optional usage-overrun artifact update and audit.
+- Provider usage-overrun artifact and evidence records remain separate components. No code implemented.
+- Phase 6 remains In Progress; SQLite remains reference-only.

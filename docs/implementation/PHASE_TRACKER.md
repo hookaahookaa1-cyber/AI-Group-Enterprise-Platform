@@ -2691,3 +2691,13 @@ Review append-only API behavior, absent DB immutability trigger, legacy additive
 ### Next #521 item — cross-store reconciliation
 
 Reconcile migration components against all repository read/write methods, transaction owners, startup order and CI. Separately account for identity/workload credential stores, group tool audit, TIA outboxes and evidence object storage. Update canonical migration register and continuation protocol; do not close #521 or claim production readiness until shared persistence and operational gates are independently accepted.
+
+
+## Cross-store persistence reconciliation — first pass (2026-12-02)
+
+- PR #654 closed the 24-table `SQLiteRegistryRepository` schema inventory with checksummed `audit_events` baseline adoption. Exact-head CI: Foundation 267; audit baseline/consumers 48; TIA Agent Runtime 168; Final Enterprise Batch 927 passed, zero failures/errors/skips. See Issue #521 comment [7333337418](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333337418) for the separate-store inventory.
+- Separate persistence surfaces remain: trusted identity binding/session components; independent workload credential replay guard; Group Tool audit event/outbox plus witness protocol; TIA model-usage ledger/outbox; TIA reconciliation/provider-usage stores; Foundation evidence metadata plus external content store.
+- Initial transaction-risk findings: Group Tool audit sink constructor commits its supplied connection; model-usage guard constructor commits its supplied connection; reconciliation store schema setup uses `executescript`, which can implicitly commit pending work. These are review/test targets, not approved behavior changes.
+- The Group Tool independent witness adapter currently includes only an in-memory test store; no production independent witness is implemented. Evidence bytes and Foundation metadata are separate stores coordinated by compensation, not a distributed transaction.
+- Next: complete service-owned store inventory (including `SQLiteTIAUsageOverrunStore`, task/invocation ledgers); add caller-transaction ownership tests/design; map source/outbox/relay/ack/recovery boundaries; reconcile startup order and CI before a narrow implementation PR.
+- No source/schema changes in this checkpoint. Phase 6 remains In Progress; Shared Foundation Engine and Production/Operational Readiness are not accepted. SQLite remains reference-only.

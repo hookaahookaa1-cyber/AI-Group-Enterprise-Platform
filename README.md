@@ -419,3 +419,10 @@ All 24 tables declared by `SQLiteRegistryRepository._create_schema` now have a c
 ## Latest #521 checkpoint — cross-store persistence reconciliation
 
 The 24-table Foundation registry schema inventory is closed after PR #654. The next #521 work is broader than registry migrations: reconcile trusted identity/replay stores, Group Tool audit/witness outbox, TIA model-usage and reconciliation outboxes, provider-usage stores, and evidence object storage against their transaction owners and recovery paths. The first pass identified caller-transaction risks in Group Tool audit and model-usage schema constructors (unconditional commits) and reconciliation schema setup (`executescript`); these require focused tests/design before code changes. See the [canonical resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md), [Phase Tracker](docs/implementation/PHASE_TRACKER.md), and [Issue #521 reconciliation evidence](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7333337418). SQLite remains reference-only; Phase 6 is In Progress, and production readiness/launch are not claimed.
+
+
+## Cross-store persistence register — 2026-12-02
+
+The 24-table Foundation registry schema inventory is complete, but the platform has separate persistence boundaries for workload replay, Group Tool hash-chain audit, provider/model usage guards and outboxes, model invocation ledger, agent task leases/attempt history, and evidence content bytes. These stores must not be forced into the Foundation migration runner when their constructor or operation owns a different commit boundary.
+
+See [Foundation and TIA Cross-Store Persistence Register](docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md) for exact store ownership, migration choices and transaction boundaries. The workload replay expiry-cleanup behavior now has a dedicated regression test. Issue #521 and Phase 6 remain open; SQLite remains reference-only.

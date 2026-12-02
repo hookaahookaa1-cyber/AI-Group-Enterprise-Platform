@@ -540,3 +540,15 @@ This closes one named SQLite/reference constructor ownership window only. It doe
 
 **Evidence limit:** this is test-only evidence for the SQLite/reference source acknowledgement path. It does not prove production cross-database atomicity, production persistence, independent witness, complete authenticated history, receipt verification, anti-rollback, production key custody, retention, restore/DR or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
 
+## 28. TIA model-usage relay mixed batch failure isolation — GAP-10 (2026-12-02)
+
+- PR [#777](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/777) merged to `main` as `aecef37af2be69b3861dda0b9edee6389504f6a4`; exact tested PR head `055b721a3493e30f77c11cd170d46ac56549aabd`.
+- Test-only regression in `tests/test_tia_model_usage_audit.py`: a three-item `relay_batch` experiences a per-item Foundation append failure for the first event while later independent items still deliver.
+- The test verifies `attempted_count=3`, `delivered_count=2`, the exact failed ID, one pending row, and two delivered rows. A later batch attempts only the pending row, delivers it once, and leaves three unique Foundation events with zero pending rows.
+- Exact-head TIA Agent Runtime [46975404766](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46975404766): **171 passed, 0 failures, 0 errors**.
+- Exact-head Final Enterprise Batch [46975404786](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46975404786): **974 passed, 0 failures, 0 errors, 0 skipped**; the one-shot D01-D09 enterprise acceptance step passed.
+- Project Activity Ledger [46975404751](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46975404751) completed successfully; it is event capture, not a test suite.
+
+**Evidence limit:** test-only evidence for per-item failure isolation and retry behavior in the SQLite/reference model-usage relay. It does not prove production cross-database atomicity, production persistence/durability, independent witness, complete authenticated history, receipt verification, anti-rollback, production key custody, retention, restore/DR or operational acceptance. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite remains reference/development/test-only.
+
+**Next dependency-safe action:** continue the bounded W1 persistence/audit/identity failure-window review and reconcile the W1 1A/1B/1C/1D acceptance evidence. Keep TIA Discovery PR #744 deferred until Group W7 acceptance.

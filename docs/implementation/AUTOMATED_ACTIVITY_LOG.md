@@ -8079,3 +8079,14 @@
 - `b74a599b96ea` test(platform): cover unit-of-work rollback on BaseException
 
 <!-- activity-event:push:b74a599b96ea52a3a8841cf3bc0ff5852b03efc1 -->
+
+## 2026-12-02T05:20:16.461Z — PR #681 opened: test(platform): cover Unit of Work BaseException rollback
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b74a599b96ea52a3a8841cf3bc0ff5852b03efc1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5600387533:b74a599b96ea52a3a8841cf3bc0ff5852b03efc1 -->

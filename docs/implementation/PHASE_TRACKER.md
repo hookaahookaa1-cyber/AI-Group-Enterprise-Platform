@@ -2956,3 +2956,11 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - `create_open` and Owner-approved `settle_overrun` now roll back an active SQLite transaction on cancellation-like `BaseException` and propagate the cancellation. Regression coverage proves usage reservation, invocation, overrun case and audit outbox remain consistent.
 - Exact-head TIA Reconciliation 46829307903, TIA Agent Runtime 46829307902, Enterprise Batch 46829307921 and Activity Ledger 46829307982 succeeded.
 - This is reference adapter hardening only; no production readiness is inferred.
+
+
+## W1 TIA audit outbox cancellation/retry conformance — PR #711 (2026-12-02)
+
+- PR [#711](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/711) merged to `main` as `c3a2b004af85ed0e1c155b0a8147733bb5bc0013`; exact tested head `5c8103b61309506c5b206be74b0d56da72d999be`.
+- Added deterministic cancellation-like `BaseException` tests for both reconciliation and provider-usage audit outbox relays. Cancellation after the immutable Foundation event append but before source acknowledgement propagates while leaving the source event pending; retry confirms the exact Foundation event without duplication.
+- Exact-head TIA Reconciliation Audit Outbox [46830001081](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46830001081), TIA Reconciliation [46830001042](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46830001042), Governed Provider Integration [46830001150](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46830001150), Final Enterprise Batch [46830001201](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46830001201), and Project Activity Ledger [46830001072](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46830001072) all succeeded.
+- Classification: test-only conformance evidence for the existing idempotent append-or-confirm relay. No runtime, schema, migration, approval policy, provider, credential or deployment changes. Durable production persistence, relay scheduling/monitoring and independent recovery remain open acceptance obligations; SQLite remains reference/development/test-only.

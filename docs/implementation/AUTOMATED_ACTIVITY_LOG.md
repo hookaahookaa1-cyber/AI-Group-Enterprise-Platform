@@ -4415,3 +4415,14 @@
 - `e16bcb422f30` ci(foundation): include authorization grant migration tests
 
 <!-- activity-event:push:e16bcb422f303d57110005b21671e816697a20da -->
+
+## 2026-12-02T02:18:20.947Z — PR #648 opened: feat(foundation): migrate authorization grant persistence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e16bcb422f303d57110005b21671e816697a20da
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5598497788:e16bcb422f303d57110005b21671e816697a20da -->

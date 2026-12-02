@@ -12766,3 +12766,14 @@
 - `e994583841e9` docs(platform): reconcile SLA review store transaction ownership
 
 <!-- activity-event:push:e994583841e987269839f562281f7046a224a188 -->
+
+## 2026-12-02T15:42:50.062Z — PR #735 opened: fix(d01): protect SLA review case schema transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e994583841e987269839f562281f7046a224a188
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5609800203:e994583841e987269839f562281f7046a224a188 -->

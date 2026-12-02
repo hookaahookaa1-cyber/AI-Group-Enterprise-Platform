@@ -13,6 +13,7 @@ The authoritative specifications and decisions are maintained in the ChatGPT Pro
 - Implementation Master Blueprint
 - Architecture Master Register (AD-001 through AD-073)
 - [Master Execution Plan — canonical living roadmap and current status](docs/implementation/MASTER_EXECUTION_PLAN.md)
+- [Implementation Dependency Map — shared capability ownership, dependency order and acceptance gates](docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md)
 - Master Project Specification
 - AI Group Organizational & Leadership Manual
 - Appendix A — TIA Expanded Business Vision
@@ -239,12 +240,12 @@ Next under #521/#510: add verifiable baseline/adoption checks to the schema migr
 
 ## Continuation and automatic activity record
 
-Start every new development conversation from `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md`. The append-only `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` records repository pushes, pull-request and issue events, reviews/comments, and completed CI workflow outcomes through GitHub Actions. Follow `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` to refresh the live main/PR/issue state and continue from the first incomplete acceptance gate. The event ledger is factual activity history; it does not replace Owner decisions or the curated engineering status in the resume file and Phase Tracker.
+Start every new development conversation from `docs/implementation/MASTER_EXECUTION_PLAN.md` and its linked `docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md`. Treat `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md` as a historical checkpoint only; reconcile it against live repository evidence. The append-only `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` records factual repository and workflow events. Follow `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` to refresh live main/PR/issue/CI state and continue from the first incomplete dependency-safe acceptance gate. The event ledger does not replace Owner decisions or curated semantic status.
 
 
 ## Current continuation candidate
 
-PRs [#633](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/633) and [#634](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/634) merged the Double-Entry Ledger and D09 Competency Taxonomy schema adoptions. The next #521 task is to map Foundation registry persistence, its additive approval/audit migrations and trusted-identity transaction boundaries before selecting a bounded schema component. Start from the canonical [TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md), refresh main/PR/CI and follow `PROJECT_CONTINUATION_PROTOCOL.md`.
+The dependency/ownership crosswalk is maintained in [IMPLEMENTATION_DEPENDENCY_MAP.md](docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md), linked from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md). The next execution work remains Issue #521: continue the first dependency-safe persistence/identity/audit slice, preserving existing independent transaction boundaries; reconcile #455 with #521 before implementing overlapping controls. Refresh main/PR/issue/CI and follow `PROJECT_CONTINUATION_PROTOCOL.md` before each work increment.
 
 
 ## Latest verified continuation checkpoint

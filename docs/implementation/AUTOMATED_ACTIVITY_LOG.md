@@ -12150,3 +12150,14 @@
 - `fee2887ff2a7` test: commit retry fixture before inbox processing
 
 <!-- activity-event:push:fee2887ff2a787413182a427f5fe5f79e308c195 -->
+
+## 2026-12-02T14:35:08.030Z — PR #728 synchronize: fix: guard consumer inbox initializer transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fee2887ff2a787413182a427f5fe5f79e308c195
+- Base: main
+- Merged: false
+- Merge commit: 0ffb1cb5af7fcc30aeff2dcdba668fce24ec95ef
+
+<!-- activity-event:pull_request:synchronize:5608557107:fee2887ff2a787413182a427f5fe5f79e308c195 -->

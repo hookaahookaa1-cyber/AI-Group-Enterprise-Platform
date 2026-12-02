@@ -247,7 +247,7 @@ The four W1 workstreams have meaningful reference implementation and contract ev
 
 **PR #729 exact evidence:** merged to main as `89a54892a021aaf4c08c6681d5b4f51121d42616` from exact tested head `b0606482fdfa16f756b9944a68da2ff32fdf744b`. Final Enterprise Batch [46904657181](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46904657181) passed **944 D01–D09 acceptance tests**; the explicit shared Platform incident/authorization/outbox/worker/inbox/schedule-store step passed **49 tests**. Activity Ledger [46904590009](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46904590009) succeeded.
 
-**Next W1 evidence action:** consolidate the 1A persistence/transaction matrix in the Cross-Store Persistence Register §25. The bounded constructor/callsite review now includes PRs #731–#735 and #746; `SQLiteConsumerInbox` is already guarded by PR #728. Do not reopen these stores without new source evidence. Keep production persistence, cross-database atomicity, remote backup/restore, retention and DR explicitly open.
+**Next W1 evidence action:** use the 1A persistence/transaction matrix in the Cross-Store Persistence Register §25 as the shared review baseline, then close any remaining per-store conformance gaps only where new source evidence justifies them. The bounded constructor/callsite review includes PRs #731–#735 and #746; `SQLiteConsumerInbox` is already guarded by PR #728. Do not reopen these stores without new source evidence. Keep production persistence, cross-database atomicity, remote backup/restore, retention and DR explicitly open.
 
 All these increments remain reference/test evidence. They do not close #521, #455, #417, W1, Phase 6 or W7.
 

@@ -13560,3 +13560,11 @@
 - First line: W1 bounded final source/callsite audit follow-up — PR #746 merged:
 
 <!-- activity-event:comment:7353962315 -->
+
+## 2026-12-02T18:13:39.237Z — Push to refs/heads/docs/w1-1a-evidence-matrix-refresh-2026-12-02-b: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4893502235df` docs(w1): reconcile current PR status and execution sequence
+
+<!-- activity-event:push:4893502235dfe9a1060ab38663ae2cc972468d92 -->

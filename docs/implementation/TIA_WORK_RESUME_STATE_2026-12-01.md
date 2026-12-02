@@ -1309,3 +1309,19 @@ No code or transaction behavior changed in this review.
 Do not implement the six-store guard until explicit Owner approval is given. Meanwhile, review runtime composition and tests for all six constructors to establish whether every real callsite initializes while idle. Any discovered callsite that intentionally constructs inside a transaction must be resolved as an architecture decision before a guard is considered.
 
 Last updated: 2026-12-02 after PR #660 merge.
+
+
+## Six-store initializer callsite review — 2026-12-02
+
+Reviewed repository-owned construction paths and current tests for all six transaction-risk initializers:
+
+- `SQLiteGroupToolAuditSink`: only source construction path found is `build_foundation_group_tool_broker`; test uses a fresh idle audit connection.
+- `SQLiteAgentTaskStore`: passed into `build_tia_agent_runtime`; builder does not construct it. Tests construct before runtime wiring on fresh idle connections.
+- `SQLiteModelInvocationLedger`: passed into runtime/factory; tests construct before runtime wiring.
+- `SQLiteModelUsageGuard`: supplied to routed executor and usage-overrun factory; test setup commits policy/reservation operations before factory construction.
+- `SQLiteTIAReconciliationStore`: only source construction path is `build_sqlite_tia_usage_overrun_service`; usage-overrun tests initialize ledger/guard and commit setup before calling it.
+- `SQLiteTIAUsageOverrunStore`: constructed internally by `SQLiteTIAReconciliationStore`; no separate source-owned constructor callsite found.
+
+No repository-owned callsite intentionally initializes one of the six inside a caller-owned transaction. This is source/test evidence only; constructors accept caller-supplied connections and external integrations are not covered. Existing tests do not yet prove active-transaction fail-closed behavior with sentinel rows.
+
+**Decision gate:** the early active-transaction guard remains unapproved. Do not implement without explicit Owner approval. If approved, add one sentinel-row constructor test per store and verify external composition callsites. No code or transaction behavior changed.

@@ -331,5 +331,64 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.assertEqual(len(relay.pending()), 1)
 
 
+    def test_sqlite_foundation_commit_then_lost_response_is_confirmed_before_ack(self):
+        self.reserve()
+        with tempfile.TemporaryDirectory() as directory:
+            foundation_path = directory + "/foundation.sqlite3"
+            foundation_db = sqlite3.connect(foundation_path)
+            base_repository = SQLiteRegistryRepository(connection=foundation_db)
+
+            class CommitThenRaiseRepository:
+                def __init__(self, wrapped):
+                    self.wrapped = wrapped
+                    self.connection = wrapped.connection
+                    self.raised = False
+
+                def append_audit(self, event):
+                    self.wrapped.append_audit(event)
+                    self.connection.commit()
+                    if not self.raised:
+                        self.raised = True
+                        raise RuntimeError("simulated lost response after durable commit")
+
+                def list_audit_events(self, **filters):
+                    return self.wrapped.list_audit_events(**filters)
+
+            uncertain_repository = CommitThenRaiseRepository(base_repository)
+            relay = SQLiteModelUsageAuditOutboxRelay(
+                self.db, uncertain_repository, ActorResolver(),
+            )
+            item = relay.pending()[0]
+
+            # The Foundation write is durable, but its success response is lost.
+            # Relay must confirm exact immutable content before acknowledging
+            # the source outbox, rather than appending a second event.
+            self.assertTrue(relay.relay_one(item.outbox_id))
+            self.assertFalse(foundation_db.in_transaction)
+            self.assertEqual(relay.pending(), ())
+            events = base_repository.list_audit_events(
+                resource_type="tia_model_usage", resource_id=item.reservation_id,
+            )
+            self.assertEqual(len(events), 1)
+            self.assertEqual(events[0].event_id, item.outbox_id)
+            self.assertEqual(events[0].actor_id, "workload-actor-1")
+
+            foundation_db.close()
+            reopened_foundation_db = sqlite3.connect(foundation_path)
+            try:
+                reopened_repository = SQLiteRegistryRepository(
+                    connection=reopened_foundation_db,
+                )
+                persisted = reopened_repository.list_audit_events(
+                    resource_type="tia_model_usage", resource_id=item.reservation_id,
+                )
+                self.assertEqual(len(persisted), 1)
+                self.assertEqual(persisted[0].event_id, item.outbox_id)
+                self.assertFalse(relay.relay_one(item.outbox_id))
+                self.assertEqual(len(persisted), 1)
+            finally:
+                reopened_foundation_db.close()
+
+
 if __name__ == "__main__":
     unittest.main()

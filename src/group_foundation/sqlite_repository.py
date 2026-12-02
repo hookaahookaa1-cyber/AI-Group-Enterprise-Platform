@@ -381,7 +381,7 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             yield
             if owns_transaction:
                 self._connection.execute("COMMIT")
-        except Exception:
+        except BaseException:
             if owns_transaction and self._connection.in_transaction:
                 self._connection.execute("ROLLBACK")
                 self.groups.clear()

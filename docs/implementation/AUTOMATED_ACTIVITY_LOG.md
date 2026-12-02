@@ -11633,3 +11633,14 @@
 - `cc05893d7c36` docs: map W1 incident and operator recovery ownership
 
 <!-- activity-event:push:cc05893d7c363ad2f58440afe0196af05b853754 -->
+
+## 2026-12-02T13:02:25.371Z — PR #723 closed: docs: map W1 incident and operator recovery ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9ea3ed6d4bcdb6b529d524e052a928025ddfce16
+- Base: main
+- Merged: true
+- Merge commit: cc05893d7c363ad2f58440afe0196af05b853754
+
+<!-- activity-event:pull_request:closed:5606901033:9ea3ed6d4bcdb6b529d524e052a928025ddfce16 -->

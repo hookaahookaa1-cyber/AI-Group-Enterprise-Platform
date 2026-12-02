@@ -2,7 +2,7 @@
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
 **Version:** 1.0  
-**Code-inspection baseline:** repository `main` at `5f8724ac6502600ac59a9911cc1600b560e8efc9` (2026-12-02); the eight subsequent commits through `9219511df522864fe0740d2c2605cbf319fae41e` are verified activity-ledger-only commits.  
+**Code-inspection baseline:** repository `main` at `82f1743ef06c2bda6851d7b82ef7fef4f1511fc1` (2026-12-02). The latest code-bearing merge in the inspected range is PR #715 at `a148bc97dbb4674a9be6145c0e0676ac6457d263`; PR #716 and the subsequent main commits through this baseline changed documentation/activity records only. The exact-head code CI for PR #715 is recorded below.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)
@@ -225,6 +225,37 @@ The four W1 workstreams have meaningful reference implementation and contract ev
 
 **W1 continuation rule:** finish provider-neutral per-store conformance and adoption work where it can be proved using existing contracts and test doubles. Keep production provider, key custody, independent witness/recovery-source, retention and operational deployment decisions separate. Do not use passing local tests to close a W1 production acceptance gate.
 
+**Current-main W1 follow-up reconciliation (through PR #715):** the detailed entries below record the exact bounded changes and workflow evidence. The current summary is:
+
+- **1A — Persistence/transactions:** PRs #681, #683 and #685 add Unit-of-Work, Foundation transaction and inbox commit-failure coverage; PR #694 adds Foundation rollback on cancellation-like failures. These are reference-store conformance improvements, not production persistence or universal cross-store atomicity.
+- **1B — Audit/witness/outbox:** PR #703 hardens Group Tool audit append rollback; PR #711 verifies append-or-confirm cancellation/retry for TIA reconciliation and provider-usage outboxes. Independent durable witness, authenticated complete-history proof, anti-rollback durability and production recovery remain open.
+- **1C — Workload identity/replay:** PR #687 and #692 add replay-store commit-failure and cleanup-failure recovery tests. Production signer/verifier, key custody/rotation, distributed revocation and unknown-issuance reconciliation remain open.
+- **1D — Operator/audit workflow:** PRs #696 and #698 make Owner session inventory, authentication failure and audit-history events durable within the Foundation reference transaction boundary. A consolidated production exception queue, independent reviewer operations, alerting/on-call and restore drills remain open.
+- **TIA-specific #455/#417 consumers:** PRs #688–#690 and #705, #707, #709, #711, #713 and #715 add bounded model-usage, reconciliation and provider-usage outbox transaction/retry/health evidence. PR #715 adds failure-isolated batch relay and payload-free health snapshots; it does not add a scheduler, alerting, dead-letter operations, production persistence or provider receipt trust.
+
+All of these increments remain reference/test evidence. They do not close #521, #455, #417, W1, Phase 6 or W7.
+
+
+
+### 5.3 W3 departmental P0 implementation crosswalk — current-main path inspection
+
+The following is a current-main **code/test presence inventory** for the nine departmental P0 domains. It corrects the gap between the high-level W3 sequence and the actual repository paths. A path or test file proves that a reference implementation or test exists; it does not prove that the complete DOS, cross-department integration, operational controls or W3 acceptance gate has passed. The listed tests are representative evidence pointers, not a claim that they all ran on the current main head.
+
+| Department / governing source | Existing code on current main | Representative existing tests | Still required before W3 acceptance |
+|---|---|---|---|
+| **D01 Operations** — D01_OPERATIONS_ORGANIZATIONAL_MANAGEMENT_DOS.md; AD-002/009/011/020/034/041 | src/group_operating_systems/operations/, tasks/, meetings/, reports/, performance/; shared task and SLA services remain the common workflow boundary | test_d01_integrated_task_cycle.py, test_operations_query_service.py, test_group_task_lifecycle.py, test_group_task_handoff_repository_migrations.py, test_sla_review_operational_reporting.py, test_group_meetings.py, test_group_operational_reports.py | Prove service ownership/catalogue, cross-department intake and handoff acceptance/rejection, SLA escalation/recovery, incident linkage and operational reporting in W5 scenarios; do not create another task engine |
+| **D02 Technology & AI Systems** — D02_TECHNOLOGY_AI_SYSTEMS_DOS.md; AD-005/006/007/011/012/013/014/033/034/035 | src/group_operating_systems/technology/, tools/; shared runtime, events, workers, scheduler, health, incidents, backup and usage under src/ai_group_platform/ | test_technology_operations_workflows.py, test_group_tool_broker.py, test_group_tool_audit_witness_adversarial.py, test_platform_runtime.py, test_platform_backup.py, test_platform_incidents.py, test_platform_health.py | Prove traceable SDLC/change/release/security operations, service inventory, incident/restore drills and measured observability. Production identity, infrastructure and providers remain separate Owner decisions |
+| **D03 AI Research & Innovation** — D03_AI_RESEARCH_INNOVATION_TECH_INTELLIGENCE_DOS.md; AD-018/035/036/041 | src/group_operating_systems/research/, evaluation/; model research/catalogue capabilities also consume shared platform contracts | test_research_intelligence_workflows.py, test_department_evaluation_runner.py, test_model_research_sources.py, test_model_research_runner.py, test_model_evaluation_store.py | Prove reproducible, source-backed research briefs, source freshness, provider/tool evaluation, experiment records and innovation-portfolio outcomes; evaluation must not activate a provider or spend |
+| **D04 Learning & Knowledge** — D04_LEARNING_DEVELOPMENT_KNOWLEDGE_DOS.md; AD-003/018/036/038 | src/group_operating_systems/knowledge/ including knowledge lifecycle, learning modules, paths and assignments; Foundation evidence remains shared | test_group_knowledge.py, test_knowledge_learning_management.py, test_group_knowledge_repository_migrations.py, test_group_learning_repository_migrations.py | Prove permission-aware retrieval, controlled/versioned SOP and content lifecycle, retention/export rules and learning-effectiveness evidence with D05 and workforce consumers |
+| **D05 Legal & Governance** — D05_LEGAL_GOVERNANCE_DOS.md; AD-016/017/030/033/039/040 | src/group_operating_systems/legal/, jurisdiction/; Foundation decision, approval, permission and audit authorities remain shared | test_legal_governance_workflows.py, test_group_jurisdiction_context.py, test_department_activity_jurisdiction_context.py, test_approval_workflow.py | Prove evidence-backed obligation/contract review, compliance calendar and counsel escalation. Issue #518 requires qualified review before Egypt legal/tax source activation; no automated legal conclusion is accepted |
+| **D06 Finance & Administration** — D06_FINANCE_ADMINISTRATION_DOS.md; AD-015/029/050/060 | src/group_operating_systems/finance/ includes budgets, ledger, invoices, tax evidence and venture financial models | test_finance_budget_service.py, test_finance_double_entry_ledger.py, test_finance_invoice_lifecycle.py, test_finance_tax_evidence.py, test_group_finance_controls.py | Prove auditable budget/usage decisions, ledger and reconciliation controls, finance evidence and tax-profile boundaries. Production accounting, banking/ERP, live tax/FX and unapproved spending remain gated |
+| **D07 Strategy & Business Development** — D07_STRATEGY_BUSINESS_DEVELOPMENT_DOS.md; AD-001/019/066/073 | src/group_operating_systems/strategy/ includes venture intake/classification/evaluation, Company Blueprint, provisioning plans, preflight, Owner decision and readiness artifacts | test_strategy_business_development_workflows.py, test_strategy_venture_classification.py, test_strategy_company_blueprint.py, test_strategy_company_factory_preflight.py, test_strategy_company_factory_owner_decision.py, test_strategy_company_provisioning.py | Prove the full #510 Company Factory lifecycle and W4/W5 cross-functional participation; exact blueprint/scope binding and separate readiness gates must hold, with no hidden provisioning or activation |
+| **D08 Marketing & Communications** — D08_MARKETING_COMMUNICATIONS_DOS.md; AD-021/022/032/069 | src/group_operating_systems/marketing/ contains models, repository and MarketingApplicationService for brand, product briefs, creative assets, campaigns, listings, leads and performance | test_marketing_communications_workflows.py | A dedicated marketing OS does exist on current main; this supersedes the 2026-11-28 preliminary audit statement that one was not identified. Still prove end-to-end approval/publication evidence, campaign/lead outcomes and channel controls; no external publication is authorized by this map |
+| **D09 HR & Talent** — D09_HR_TALENT_MANAGEMENT_DOS.md; AD-004/031/035/073 | src/group_operating_systems/hr/ and workforce/ include onboarding/offboarding, training/performance, competency taxonomy, matching and Company Factory fit assessment | test_hr_lifecycle_workflows.py, test_competency_taxonomy.py, test_foundation_gated_workforce_assignment.py, test_company_factory_workforce_fit_assessment.py, test_tia_agent_workforce_candidates.py | Prove workforce lifecycle, verified competency/eligibility/capacity and assignment freshness across departments; no HR or Company Factory workflow may grant permissions automatically |
+
+**Crosswalk interpretation:** all nine departments have identifiable reference code and representative tests in the current tree. This corrects the earlier tendency to equate an old audit's limited search scope with absence of implementation. It does **not** mean all nine P0 capability sets are complete. The next W3 step is to trace each DOS requirement to its exact code path, test case, consumer and acceptance evidence; keep unresolved requirements explicit rather than labelling a whole department complete or missing.
+
+
 ## 6. Vertical-slice delivery pattern
 
 A vertical slice is one small business capability implemented end-to-end across its necessary layers, with a real consumer and evidence. It is not a horizontal build of all database tables followed by all APIs and all screens.
@@ -284,13 +315,14 @@ Statuses must remain distinct: **Designed → Implemented → Tested → Integra
 
 ## 9. Immediate execution sequence
 
-1. Treat this map as the W0 dependency/ownership crosswalk, and reconcile any conflicts against the live source register and Owner decisions.
-2. Continue the first dependency-safe Issue #521 persistence/identity/audit slice using current-main evidence; preserve existing independent transaction boundaries.
-3. Reconcile #455 with #521 into one ordered acceptance map; avoid duplicate implementation of shared Foundation controls.
-4. Complete W2 canonical task/execution reconciliation and shared-service evidence before expanding departmental clones.
-5. Refresh D01-D09 DOS and code/test evidence, then execute bounded P0 slices according to §3.4.
-6. Complete Company Factory W4, cross-department W5, operational W6 and Group W7 acceptance.
-7. Resume TIA integration only after W7 Owner acceptance; keep launch separately gated.
+1. Treat this map as the W0 dependency/ownership crosswalk; the current code baseline is main `82f1743ef06c2bda6851d7b82ef7fef4f1511fc1`.
+2. Continue #521 W1 with repository-by-repository migration/conformance and recovery proof. Do not repeat the completed 24-table Foundation inventory, constructor guards or PR #681–#715 failure-window tests; select the next store only after inspecting its transaction owner and tests in the Cross-Store Persistence Register.
+3. Preserve independent transaction contracts, especially the workload-credential replay store; a shared SQLite connection does not imply a shared Unit-of-Work. Keep independent witness, production key custody and production persistence behind separate review/Owner gates.
+4. Keep #455 TIA settlement/receipt/reconciliation work as a consumer of shared #521 controls; do not build a second Foundation identity, audit or transaction framework.
+5. Complete W2 canonical task/execution reconciliation and shared-service evidence before expanding department-specific workflows.
+6. Use §5.3 to refresh D01-D09 DOS-to-code-to-test traceability, then execute bounded P0 vertical slices with a real second-department consumer.
+7. Complete Company Factory W4, cross-department W5, operational W6 and explicit Owner acceptance of W7.
+8. Resume TIA integration only after W7 Owner acceptance; keep production providers, outreach and Day-One launch separately gated.
 
 ## 10. Change control
 

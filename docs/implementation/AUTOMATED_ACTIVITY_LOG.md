@@ -4878,3 +4878,11 @@
 - `279f2f30e667` test(foundation): bind artifact fixture to canonical approval action
 
 <!-- activity-event:push:279f2f30e667ab3fa8252dafa9ef94bb090e0b0b -->
+
+## 2026-12-02T02:32:33.435Z — Push to refs/heads/feat/foundation-provider-usage-overrun-migration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e0f257da599a` ci(foundation): include provider usage overrun migration tests
+
+<!-- activity-event:push:e0f257da599a1bd907a118104371d7d19d5f6c2d -->

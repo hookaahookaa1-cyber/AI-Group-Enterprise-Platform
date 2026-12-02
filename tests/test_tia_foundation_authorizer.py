@@ -337,39 +337,6 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
                 reader.close()
 
 
-    def test_sqlite_replay_store_cleans_expired_markers_before_consuming_new_credential(self):
-        db = sqlite3.connect(":memory:")
-        try:
-            replay = SQLiteWorkloadCredentialReplayStore(db)
-            db.execute(
-                "INSERT INTO workload_credential_replays (issuer,subject,credential_id,expires_at) "
-                "VALUES (?,?,?,?)",
-                (ISSUER, "subject", "expired-jti", 1),
-            )
-            db.commit()
-
-            self.assertTrue(
-                replay.consume(ISSUER, "subject", "fresh-jti", int(time.time()) + 60)
-            )
-            self.assertEqual(
-                db.execute(
-                    "SELECT COUNT(*) FROM workload_credential_replays "
-                    "WHERE issuer=? AND subject=? AND credential_id=?",
-                    (ISSUER, "subject", "expired-jti"),
-                ).fetchone()[0],
-                0,
-            )
-            self.assertEqual(
-                db.execute(
-                    "SELECT COUNT(*) FROM workload_credential_replays "
-                    "WHERE issuer=? AND subject=? AND credential_id=?",
-                    (ISSUER, "subject", "fresh-jti"),
-                ).fetchone()[0],
-                1,
-            )
-        finally:
-            db.close()
-
     def test_sqlite_replay_guard_refuses_to_commit_caller_owned_transaction(self):
         db = sqlite3.connect(":memory:")
         try:

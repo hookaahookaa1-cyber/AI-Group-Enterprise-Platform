@@ -5912,3 +5912,20 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46799662117:1:success -->
+
+## 2026-12-02T03:04:08.316Z — Push to refs/heads/main: 10 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a3cacd53f6ce` docs(implementation): add cross-store persistence register
+- `70af2dfa3193` test(tia): cover expired workload replay cleanup
+- `943780999f82` ci(tia): watch foundation authorizer test changes
+- `ea898edd79a9` docs(readme): link canonical cross-store persistence register
+- `0d853132bb21` docs(implementation): link cross-store persistence register
+- `f328de4d10cc` docs(implementation): track canonical cross-store register
+- `5b330db868e6` test(tia): isolate replay expiry regression in runtime suite
+- `f823d7f374f8` test(tia): cover workload credential replay expiry cleanup
+- `f5d594df99a6` ci(tia): run workload replay expiry regression
+- `114c64186f99` Merge pull request #659 from hookaahookaa1-cyber/docs/cross-store-register-mainline-2026-12-02
+
+<!-- activity-event:push:114c64186f99f24f5a43659fd0ad2dcaa3aee6f0 -->

@@ -1069,3 +1069,21 @@ Last updated: 2026-12-02 after PR #647 merge.
 - No grant migration or code change has been made. Next: specify exact v1 DDL, preflight, verification queries and atomic partial-legacy adoption behavior; do not implement before design review.
 
 Last updated: 2026-12-02 after authorization-grant second-pass inventory.
+
+
+## Foundation authorization grant migration — PR #648 merged (2026-12-02)
+
+- PR [#648](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/648) merged at `9ef1eed9994aa1bddb5daef55e2a3532b1d35f32`; exact reviewed head `e16bcb422f303d57110005b21671e816697a20da`.
+- Added checksummed component `group_foundation.authorization_grants` v1 for `role_permission_grants`, legacy Business-scoped `permission_grants`, and `scoped_permission_grants`.
+- Supports exact all-legacy and mixed partial-legacy adoption atomically. Exact DDL/columns/PK/index/FK metadata, parent presence, no triggers/defaults/CHECKs, TEXT/INTEGER storage classes and declared FK integrity are checked.
+- Preserves NULL TEXT primary-key values permitted by SQLite, nullable company/business scope, and all INTEGER `active` values including non-zero values; existing `bool(active)` hydration remains unchanged.
+- No subject/employee, permission-catalogue or composite scope FK added. Service-level scope hierarchy and separate role-mapping/subject-grant authorization gates remain unchanged.
+- Role mapping and legacy Business grant mutation+audit retain explicit Unit-of-Work boundaries. Scoped grant mutation+audit remain sequential without a new local transaction wrapper.
+- Exact reviewed-head acceptance: Foundation persistence/migration regression **189 passed**; permission catalogue focused **13 passed**; authorization grants focused **13 passed**; Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (run [46794002070](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46794002070)).
+- No production persistence, external provider activation, authorization policy change or launch readiness is claimed. SQLite remains reference-only.
+
+### Next execution step — remaining Foundation registry inventory
+
+Re-list every remaining table in `SQLiteRegistryRepository._create_schema` against completed migration components. Select the next isolated component only after exact DDL/FK/index/trigger, consumers, read-model hydration, seed behavior and audit/Unit-of-Work boundaries are mapped. Do not assume the remaining tables are independent or combine them solely by naming.
+
+Last updated: 2026-12-02 after PR #648 merge.

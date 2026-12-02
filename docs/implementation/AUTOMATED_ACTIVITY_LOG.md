@@ -10142,3 +10142,13 @@
 - Merge commit: 5e54a5dc2617bfb40acd92b610c9fc1c5e6a93be
 
 <!-- activity-event:pull_request:closed:5601519228:f2de23f2f2938c230bba5a875b470be4e6b7d043 -->
+
+## 2026-12-02T07:03:05.475Z — Issue #455 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455#issuecomment-7337709316
+- First line: TIA usage-overrun cancellation recovery: PR #709 merged as `5e54a5dc2617bfb40acd92b610c9fc1c5e6a93be` (final exact tested head `f2de23f2f2938c230bba5a875b470be4e6b7d043`). Cancellation during overrun settlement rolls back the usage reservat
+
+<!-- activity-event:comment:7337709316 -->

@@ -6,7 +6,22 @@ previous append succeeded before a process interruption.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+from datetime import datetime
+
 from group_foundation.repository import AuditEvent, RegistryRepository
+
+
+@dataclass(frozen=True, slots=True)
+class AuditOutboxRelayBatchResult:
+    """Payload-free result for one bounded, failure-isolated relay batch."""
+
+    attempted_count: int
+    delivered_count: int
+    failed_event_ids: tuple[str, ...]
+    pending_count: int
+    delivered_total: int
+    oldest_pending_at: datetime | None
 
 
 class ReconciliationOutboxRelay:
@@ -81,6 +96,71 @@ class ReconciliationOutboxRelay:
             delivered += 1
         return delivered
 
+    def relay_batch(self, *, limit: int = 100) -> AuditOutboxRelayBatchResult:
+        """Attempt each reconciliation event independently; cancellation propagates."""
+        entries = self.outbox_store.pending_audit_outbox(limit=limit)
+        delivered = 0
+        failed: list[str] = []
+        for entry in entries:
+            try:
+                self._append_or_confirm(self._event(entry))
+                self.outbox_store.acknowledge_audit_outbox(entry["event_id"])
+                delivered += 1
+            except Exception:
+                # Keep the failed event pending, but do not let one poison row
+                # prevent later independent events in this bounded batch.
+                failed.append(entry["event_id"])
+        health = self.outbox_store.audit_outbox_health()
+        return AuditOutboxRelayBatchResult(
+            attempted_count=len(entries),
+            delivered_count=delivered,
+            failed_event_ids=tuple(failed),
+            pending_count=health[0],
+            delivered_total=health[1],
+            oldest_pending_at=health[2],
+        )
+
+    @staticmethod
+    def _provider_usage_event(entry: dict[str, str]) -> AuditEvent:
+        required = (
+            "event_id", "reservation_id", "group_id", "company_id", "business_id",
+            "actor_id", "task_id", "correlation_id", "provider_id", "service_id",
+            "tool_id", "idempotency_key", "payload_digest", "provider_request_id",
+            "provider_receipt_ref", "actual_units", "actual_cost", "currency",
+            "outcome", "created_at",
+        )
+        if any(entry.get(key) is None or str(entry[key]).strip() == "" for key in required):
+            raise ValueError("provider usage audit outbox row is missing immutable metadata")
+        usage_actions = {
+            "usage_settled": "tia.provider_usage.settled",
+            "reservation_recorded": "tia.provider_usage.reservation_recorded",
+            "released_before_invocation": "tia.provider_usage.released_before_invocation",
+        }
+        action = usage_actions.get(entry["outcome"])
+        if action is None:
+            raise ValueError("unsupported provider usage audit outbox outcome")
+        return AuditEvent(
+            event_id=f"tia-provider-usage-outbox:{entry['event_id']}",
+            actor_id=entry["actor_id"],
+            action=action,
+            resource_type="tia_provider_usage",
+            resource_id=entry["reservation_id"],
+            scope_key=f"business:{entry['business_id']}",
+            outcome=entry["outcome"],
+            reason=(
+                f"task_id={entry['task_id']};provider_id={entry['provider_id']};"
+                f"service_id={entry['service_id']};tool_id={entry['tool_id']};"
+                f"idempotency_key={entry['idempotency_key']};"
+                f"payload_digest={entry['payload_digest']};"
+                f"provider_request_id={entry['provider_request_id']};"
+                f"provider_receipt_ref={entry['provider_receipt_ref']};"
+                f"actual_units={entry['actual_units']};"
+                f"actual_cost={entry['actual_cost']};currency={entry['currency']}"
+            ),
+            occurred_at=entry["created_at"],
+            correlation_id=entry["correlation_id"],
+        )
+
     def relay_provider_usage_pending(self, *, usage_outbox_store, limit: int = 100) -> int:
         """Relay atomically committed provider-settlement events to Foundation.
 
@@ -94,41 +174,37 @@ class ReconciliationOutboxRelay:
         entries = pending(limit=limit)
         delivered = 0
         for entry in entries:
-            required = (
-                "event_id", "reservation_id", "group_id", "company_id", "business_id",
-                "actor_id", "task_id", "correlation_id", "provider_id", "service_id",
-                "tool_id", "idempotency_key", "payload_digest", "provider_request_id",
-                "provider_receipt_ref", "actual_units", "actual_cost", "currency",
-                "outcome", "created_at",
-            )
-            if any(entry.get(key) is None or str(entry[key]).strip() == "" for key in required):
-                raise ValueError("provider usage audit outbox row is missing immutable metadata")
-            usage_actions={"usage_settled":"tia.provider_usage.settled","reservation_recorded":"tia.provider_usage.reservation_recorded",
-                           "released_before_invocation":"tia.provider_usage.released_before_invocation"}
-            action=usage_actions.get(entry["outcome"])
-            if action is None: raise ValueError("unsupported provider usage audit outbox outcome")
-            event = AuditEvent(
-                event_id=f"tia-provider-usage-outbox:{entry['event_id']}",
-                actor_id=entry["actor_id"],
-                action=action,
-                resource_type="tia_provider_usage",
-                resource_id=entry["reservation_id"],
-                scope_key=f"business:{entry['business_id']}",
-                outcome=entry["outcome"],
-                reason=(
-                    f"task_id={entry['task_id']};provider_id={entry['provider_id']};"
-                    f"service_id={entry['service_id']};tool_id={entry['tool_id']};"
-                    f"idempotency_key={entry['idempotency_key']};"
-                    f"payload_digest={entry['payload_digest']};"
-                    f"provider_request_id={entry['provider_request_id']};"
-                    f"provider_receipt_ref={entry['provider_receipt_ref']};"
-                    f"actual_units={entry['actual_units']};"
-                    f"actual_cost={entry['actual_cost']};currency={entry['currency']}"
-                ),
-                occurred_at=entry["created_at"],
-                correlation_id=entry["correlation_id"],
-            )
+            event = self._provider_usage_event(entry)
             self._append_or_confirm(event)
             acknowledge(entry["event_id"])
             delivered += 1
         return delivered
+
+    def relay_provider_usage_batch(
+        self, *, usage_outbox_store, limit: int = 100,
+    ) -> AuditOutboxRelayBatchResult:
+        """Attempt each provider-usage event independently; cancellation propagates."""
+        pending = getattr(usage_outbox_store, "pending_provider_usage_audit_outbox", None)
+        acknowledge = getattr(usage_outbox_store, "acknowledge_provider_usage_audit_outbox", None)
+        health_snapshot = getattr(usage_outbox_store, "provider_usage_audit_outbox_health", None)
+        if not callable(pending) or not callable(acknowledge) or not callable(health_snapshot):
+            raise TypeError("usage_outbox_store must expose pending, acknowledge and health methods")
+        entries = pending(limit=limit)
+        delivered = 0
+        failed: list[str] = []
+        for entry in entries:
+            try:
+                self._append_or_confirm(self._provider_usage_event(entry))
+                acknowledge(entry["event_id"])
+                delivered += 1
+            except Exception:
+                failed.append(entry["event_id"])
+        health = health_snapshot()
+        return AuditOutboxRelayBatchResult(
+            attempted_count=len(entries),
+            delivered_count=delivered,
+            failed_event_ids=tuple(failed),
+            pending_count=health[0],
+            delivered_total=health[1],
+            oldest_pending_at=health[2],
+        )

@@ -336,5 +336,21 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
             ("ack-case-3",),
         ).fetchone()["delivered_at"])
 
+    async def test_audit_outbox_health_reports_pending_and_delivered_without_payload(self):
+        pending, delivered, oldest = self.store.audit_outbox_health()
+        self.assertEqual((pending, delivered, oldest), (0, 0, None))
+
+        await self.store.settle_both(
+            self.case, self.result, actor_role_id="tia.agent.reconciliation_reviewer",
+        )
+        pending, delivered, oldest = self.store.audit_outbox_health()
+        self.assertEqual((pending, delivered), (1, 0))
+        self.assertIsNotNone(oldest)
+
+        event_id = self.store.pending_audit_outbox()[0]["event_id"]
+        self.store.acknowledge_audit_outbox(event_id)
+        pending, delivered, oldest = self.store.audit_outbox_health()
+        self.assertEqual((pending, delivered, oldest), (0, 1, None))
+
 if __name__ == "__main__":
     unittest.main()

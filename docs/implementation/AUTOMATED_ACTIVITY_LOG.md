@@ -13279,3 +13279,11 @@
 - `d24c58050ee0` ci: run TIA Discovery migration compatibility tests
 
 <!-- activity-event:push:d24c58050ee0ccfb22f48dea7e551f3e6405ad9b -->
+
+## 2026-12-02T17:44:47.887Z — Push to refs/heads/tia/discovery-versioned-schema-migration-current-2026-12-02: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: dc40c58282e5bff275cf69668baa5a00eec40988
+
+<!-- activity-event:push:dc40c58282e5bff275cf69668baa5a00eec40988 -->

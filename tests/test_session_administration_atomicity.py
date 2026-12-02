@@ -112,6 +112,33 @@ class SessionAdministrationAtomicityTests(unittest.TestCase):
 
         self.assertTrue(self.owner_app.sessions.get(context.session_id).active)
 
+    def test_admin_revoke_baseexception_rolls_back_session_and_audit(self):
+        class SimulatedCancellation(BaseException):
+            pass
+
+        context = self.employee_contexts[0]
+        append_audit = self.repository.append_audit
+
+        def cancel_admin_event(event):
+            if event.action == "identity_session.revoke_admin":
+                raise SimulatedCancellation("simulated cancellation during audit append")
+            return append_audit(event)
+
+        with patch.object(self.repository, "append_audit", side_effect=cancel_admin_event):
+            with self.assertRaisesRegex(SimulatedCancellation, "simulated cancellation"):
+                self.owner_app.revoke_session_as_owner(
+                    self.owner_context, session_id=context.session_id,
+                    reason="containment",
+                )
+
+        self.assertFalse(self.repository.connection.in_transaction)
+        self.assertTrue(self.owner_app.sessions.get(context.session_id).active)
+        self.assertFalse(any(
+            event.action == "identity_session.revoke_admin"
+            and event.resource_id == context.session_id
+            for event in self.repository.audit_events
+        ))
+
     def test_self_logout_audit_failure_rolls_back_session(self):
         session_id = self.owner_context.session_id
         append_audit = self.repository.append_audit

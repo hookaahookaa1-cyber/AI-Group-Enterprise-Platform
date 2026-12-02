@@ -5234,3 +5234,11 @@
 - First line: ## Decision and policy migration — PR #653 merged (2026-12-02)
 
 <!-- activity-event:comment:7333135347 -->
+
+## 2026-12-02T02:43:59.325Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fbbd5aa90552` docs(tia): record governance record migration checkpoint
+
+<!-- activity-event:push:fbbd5aa905525f7c8dce2c89099fcb4a7d038bb2 -->

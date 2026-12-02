@@ -4175,3 +4175,14 @@
 - `ec343abec43d` ci(foundation): run acceptance batch for ready pull requests
 
 <!-- activity-event:push:ec343abec43d6f552028ca47c3b06d0ea211cba5 -->
+
+## 2026-12-02T02:09:03.520Z — PR #647 synchronize: feat(foundation): migrate permission catalogue with legacy preflight
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ec343abec43d6f552028ca47c3b06d0ea211cba5
+- Base: main
+- Merged: false
+- Merge commit: acace2000324714cf54f15bd4f8024d8e8db42d6
+
+<!-- activity-event:pull_request:synchronize:5598379488:ec343abec43d6f552028ca47c3b06d0ea211cba5 -->

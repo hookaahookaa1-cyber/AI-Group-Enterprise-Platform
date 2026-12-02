@@ -618,9 +618,15 @@ class SQLiteWorkloadCredentialReplayStore:
                 "the replay guard owns its atomic commit boundary"
             )
         now = int(datetime.now(timezone.utc).timestamp())
-        self.connection.execute(
-            "DELETE FROM workload_credential_replays WHERE expires_at<=?", (now,),
-        )
+        try:
+            self.connection.execute(
+                "DELETE FROM workload_credential_replays WHERE expires_at<=?", (now,),
+            )
+        except BaseException:
+            # Cleanup is part of this adapter-owned consume boundary too.
+            # A failed DELETE can leave SQLite's implicit transaction active.
+            self.connection.rollback()
+            raise
         try:
             self.connection.execute(
                 """INSERT INTO workload_credential_replays

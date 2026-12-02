@@ -364,3 +364,8 @@ PR [#649](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 On exact reviewed head `dce8cae4851fa89dc3faca8480ad9134e8a7cf34`: Foundation persistence/migration 201 tests passed; permission catalogue 13 passed; authorization grants 13 passed; approval authority migration + consumer tests 39 passed; Final Enterprise Batch 927 passed with 0 failures, 0 errors and 0 skipped (run [46794480022](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46794480022)).
 
 Next under #521: inventory approval request stores and their approval/evidence/usage-overrun dependencies. SQLite remains reference-only; Phase 6 remains In Progress.
+
+
+## Next Foundation design checkpoint — approval workflow records
+
+Candidate `group_foundation.approval_workflow_records` v1 covers the paired Business/scoped request and approval tables. Its design is recorded in Issue [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7332800973). It must preserve shared read-map identity, NULL-safe cross-store duplicate rejection, exact FK boundaries, nullable IDs/fields, status and bool hydration, evidence-ref storage, and final decision/audit atomicity. Provider usage-overrun artifacts and evidence records remain separate. This checkpoint is design-only; no request/approval migration has been implemented.

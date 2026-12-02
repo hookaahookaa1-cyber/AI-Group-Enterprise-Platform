@@ -1170,3 +1170,20 @@ Last updated: 2026-12-02 after PR #651 merge.
 Re-inventory `audit_events`, `decisions` and `policies` independently. Treat audit_events as high-risk append-only shared infrastructure; inspect serialization, ordering, retention/immutability, all consumers and transaction coupling before any migration design.
 
 Last updated: 2026-12-02 after PR #652 merge.
+
+
+## Decision and policy migration — PR #653 merged (2026-12-02)
+
+- PR [#653](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/653) merged at `c735d18199ff8388239bf239fc1619ed6697eae0`; exact reviewed head `085f294f5f2b39757f6f9e36d9a83039468c47e3`.
+- Added checksummed component `group_foundation.governance_records` v1 for `decisions` and `policies`.
+- Exact ordered DDL/column/nullability/PK/index/FK/default/trigger and TEXT/INTEGER storage/status enum preflight; exact/partial legacy adoption without row rewrites.
+- Preserves NULL TEXT IDs, optional fields, newline-delimited evidence/requirement refs, integer versions including non-positive values and current status enums.
+- No actor/scope/evidence/supersedes FK or new CHECK/UNIQUE constraint; lifecycle, Owner authority, SoD, supersedes/versioning and mutation+audit Unit-of-Work unchanged.
+- Exact reviewed-head acceptance: Foundation regression **258 passed**; permission catalogue **13 passed**; authorization grants **13 passed**; authority migration + consumers **39 passed**; approval workflow records + consumers **43 passed**; provider usage-overrun migration + workflow **23 passed**; evidence migration + registry/filesystem **49 passed**; governance migration + decision/policy/correlation **31 passed**; Final Enterprise Batch **927 passed, 0 failures, 0 errors, 0 skipped** (run [46797087627](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46797087627)).
+- SQLite remains reference-only; Phase 6 remains In Progress.
+
+### Next execution step — audit_events compatibility review
+
+`audit_events` is the remaining shared Foundation table. It is append-only by repository API but has no database immutability trigger, and retains legacy additive `occurred_at`/`correlation_id` columns plus blank-time backfill. Review all consumers, row ordering, correlation/idempotency semantics, serialization, all legacy column shapes and transaction composition before deciding whether to migrate it or keep the current compatibility path. Do not add triggers or alter historical timestamps without explicit compatibility proof.
+
+Last updated: 2026-12-02 after PR #653 merge.

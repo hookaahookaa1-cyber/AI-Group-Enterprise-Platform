@@ -10984,3 +10984,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:46883633691:1:success -->
+
+## 2026-12-02T12:42:25.097Z — Push to refs/heads/w1-incident-registry-transaction-safety-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c207361b7973` fix: guard incident registry transaction ownership
+
+<!-- activity-event:push:c207361b7973eafb01d9db00445d8ef63c526e9f -->

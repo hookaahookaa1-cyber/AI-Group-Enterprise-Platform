@@ -3048,3 +3048,18 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - The sentinel regression verifies the caller transaction remains open, original `row_factory` and sentinel data remain intact, neither schedule table is created and rollback removes only the sentinel write.
 - The Final Enterprise Batch explicitly includes `tests.test_platform_schedule_store_port`. Exact-head Final Enterprise Batch [46904657181](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46904657181): **944 D01–D09 acceptance tests passed**; the explicit shared-platform incident/authorization/outbox/worker/inbox/schedule-store step passed **49 tests**. Activity Ledger [46904590009](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46904590009) succeeded.
 - No new schedule store, table, schema version, schedule/event contract, permission, scheduler behavior, provider, monitoring service, production database or deployment. SQLite remains reference/development/test-only; #521, W1 and Phase 6 remain open.
+
+
+## W1 bounded source/callsite audit — Group Mobile Telegram gateway (PR #746)
+
+**Date:** 2026-12-02  
+**Status:** merged; focused SQLite reference-path tests passed; W1 remains open.
+
+- PR [#746](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/746) merged as `ab1c02eac2f512be449c1b1f7f0925306508bc7b`.
+- Guarded `TelegramOwnerCommandGateway.__init__` against committing a caller-owned active transaction before creating `telegram_owner_inbox`.
+- Added a regression for active transaction, sentinel-row preservation and no schema side effect.
+- Exact source/test/workflow content validated by focused run [46935471055](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46935471055): **12 passed, 0 failures, 0 errors**.
+- Bounded callsite search found no production composition callsite. No Telegram webhook, credentials, network integration or production mobile activation was added.
+- SQLite remains reference/development/test-only. This increment does not satisfy independent witness, complete authenticated history, cryptographic receipt verification, anti-rollback, production retention/durability, restore/DR, production identity/key custody or operator acceptance. W1/#521 and Phase 6 remain open.
+
+TIA Discovery migration PR #744 is parked as draft until the Group W7 gate is accepted; it is outside the shared Foundation W1 register's current scope.

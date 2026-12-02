@@ -2,6 +2,7 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from pathlib import Path
 
 from ai_group_platform.schema_migrations import (
     SchemaMigrationNotApplied,
@@ -19,12 +20,11 @@ from group_foundation.models import (
     Company,
     Group,
     JobRole,
-    PermissionGrant,
     RolePermissionGrant,
     Scope,
 )
-from group_foundation.repository import PermissionGrant as LegacyPermissionGrant
-from group_foundation.repository import ScopedPermissionGrant
+from group_foundation.repository import PermissionGrant, ScopedPermissionGrant
+from group_foundation.sqlite_repository import SQLiteRegistryRepository
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
 
@@ -88,7 +88,7 @@ class AuthorizationGrantsSchemaMigrationTests(unittest.TestCase):
             columns = self.db.execute(f"PRAGMA table_info({table})").fetchall()
             self.assertEqual([row[1] for row in columns], [item[0] for item in spec["columns"]])
             self.assertEqual(len(self.db.execute(f"PRAGMA index_list({table})").fetchall()), 1)
-            self.assertEqual(self.db.execute(f"PRAGMA foreign_key_list({table})").fetchall().__len__(), len(spec["foreign_keys"]))
+            self.assertEqual(len(self.db.execute(f"PRAGMA foreign_key_list({table})").fetchall()), len(spec["foreign_keys"]))
             self.assertEqual(
                 self.db.execute(
                     "SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND tbl_name=?",
@@ -305,6 +305,46 @@ class AuthorizationGrantsSchemaMigrationTests(unittest.TestCase):
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
                 (spec["table"],),
             ).fetchone())
+
+
+    def test_repository_reopen_preserves_null_ids_subjects_and_active_truthiness(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "foundation.sqlite3"
+            repository = SQLiteRegistryRepository(path)
+            repository.add_group(Group("G-1", "Group"))
+            repository.add_company(Company("C-1", "G-1", "Company"))
+            repository.add_business(Business("B-1", "G-1", "C-1", "Business"))
+            repository.add_role(JobRole("R-1", "Role", None))
+            repository.add_role_permission(
+                RolePermissionGrant(None, "R-1", "free.role.permission", Scope("G-1"), "OWNER", 2)
+            )
+            repository.add_grant(
+                PermissionGrant(None, "EMP-NOT-REGISTERED", "free.business.permission", "B-1", "OWNER", -1)
+            )
+            repository.add_scoped_grant(
+                ScopedPermissionGrant(None, "EMP-NOT-REGISTERED", "free.scoped.permission", Scope("G-1"), "OWNER", 7)
+            )
+            repository.close()
+
+            reopened = SQLiteRegistryRepository(path)
+            try:
+                self.assertTrue(reopened.role_permissions[None].active)
+                self.assertTrue(reopened.grants[None].active)
+                self.assertTrue(reopened.scoped_grants[None].active)
+                self.assertEqual(
+                    reopened.connection.execute("SELECT active FROM role_permission_grants").fetchone()[0],
+                    2,
+                )
+                self.assertEqual(
+                    reopened.connection.execute("SELECT active FROM permission_grants").fetchone()[0],
+                    -1,
+                )
+                self.assertEqual(
+                    reopened.connection.execute("SELECT active FROM scoped_permission_grants").fetchone()[0],
+                    7,
+                )
+            finally:
+                reopened.close()
 
     def test_apply_rejects_caller_transaction_without_invoking_preflight(self):
         called = []

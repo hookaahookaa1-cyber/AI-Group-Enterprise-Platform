@@ -1244,3 +1244,12 @@ For the six TIA/Group Tool initializers above, add an early active-transaction g
 - If any existing call site intentionally initializes a store inside a transaction, stop and resolve composition rather than weakening the test.
 
 This is a proposed transaction-boundary clarification, not an approved code change. Do not implement until the Owner explicitly approves the fail-closed guard for these six constructors. No source or runtime behavior changed. SQLite remains reference-only.
+
+
+## Canonical cross-store persistence register — 2026-12-02
+
+- Added `docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` as the focused register for Foundation registry vs. identity/replay, Group Tool audit/witness, provider/model usage, model invocation, task leases, reconciliation/overrun, outbox relay and evidence content boundaries.
+- Added `test_sqlite_replay_store_cleans_expired_markers_before_consuming_new_credential` to `tests/test_tia_foundation_authorizer.py`; it proves expired markers are deleted before a fresh credential is consumed, without changing cleanup or commit semantics.
+- Updated `.github/workflows/tia-agent-tests.yml` path filters so changes to `tests/test_tia_foundation_authorizer.py` trigger the TIA Agent Runtime workflow.
+- The register includes the six constructor transaction-risk stores and the Owner approval gate for an active-transaction rejection guard. No such guard is implemented. Wider platform constructor-commit stores remain a separate scope.
+- CI for this fresh-mainline PR is the acceptance gate; no test result is claimed until workflow runs finish on the exact head SHA. Issue #521 and Phase 6 remain open; SQLite remains reference-only.

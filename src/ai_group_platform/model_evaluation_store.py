@@ -95,6 +95,8 @@ class SQLiteModelEvaluationReportStore:
     def __init__(self, connection: sqlite3.Connection) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("a caller-managed sqlite3.Connection is required")
+        if connection.in_transaction:
+            raise RuntimeError("evaluation report store initialization requires an idle connection")
         self.db = connection
         self.db.row_factory = sqlite3.Row
         self.db.execute("""
@@ -127,6 +129,8 @@ class SQLiteModelEvaluationReportStore:
     def save(self, report: ModelEvaluationReport, *, recorded_by: str) -> ModelEvaluationReport:
         if not isinstance(report, ModelEvaluationReport):
             raise TypeError("report must be a ModelEvaluationReport")
+        if self.db.in_transaction:
+            raise RuntimeError("evaluation report save requires an idle connection")
         actor = self._required(recorded_by, "recorded_by")
         if not report.results:
             raise ValueError("evaluation report must contain case results")

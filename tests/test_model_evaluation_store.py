@@ -36,6 +36,79 @@ class ModelEvaluationReportStoreTests(unittest.TestCase):
     def tearDown(self):
         self.db.close()
 
+    def test_constructor_rejects_active_caller_transaction_without_mutation(self):
+        connection = sqlite3.connect(":memory:")
+        try:
+            connection.execute(
+                "CREATE TABLE constructor_guard_sentinel (value TEXT PRIMARY KEY)"
+            )
+            connection.commit()
+            original_row_factory = connection.row_factory
+            connection.execute("BEGIN")
+            connection.execute(
+                "INSERT INTO constructor_guard_sentinel (value) VALUES (?)",
+                ("preserve-me",),
+            )
+
+            with self.assertRaisesRegex(RuntimeError, "idle connection"):
+                SQLiteModelEvaluationReportStore(connection)
+
+            self.assertTrue(connection.in_transaction)
+            self.assertIs(connection.row_factory, original_row_factory)
+            self.assertEqual(
+                "preserve-me",
+                connection.execute(
+                    "SELECT value FROM constructor_guard_sentinel"
+                ).fetchone()[0],
+            )
+            self.assertIsNone(connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' "
+                "AND name='ai_model_evaluation_reports'"
+            ).fetchone())
+            self.assertIsNone(connection.execute(
+                "SELECT name FROM sqlite_master WHERE type='index' "
+                "AND name='idx_model_evaluation_candidate_time'"
+            ).fetchone())
+
+            connection.rollback()
+            self.assertIsNone(connection.execute(
+                "SELECT value FROM constructor_guard_sentinel"
+            ).fetchone())
+        finally:
+            connection.close()
+
+    def test_save_rejects_active_caller_transaction_without_committing_it(self):
+        self.db.execute(
+            "CREATE TABLE save_guard_sentinel (value TEXT PRIMARY KEY)"
+        )
+        self.db.commit()
+        self.db.execute("BEGIN")
+        self.db.execute(
+            "INSERT INTO save_guard_sentinel (value) VALUES (?)",
+            ("preserve-me",),
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "idle connection"):
+            self.store.save(self.report, recorded_by="OWNER-1")
+
+        self.assertTrue(self.db.in_transaction)
+        self.assertEqual(
+            "preserve-me",
+            self.db.execute(
+                "SELECT value FROM save_guard_sentinel"
+            ).fetchone()["value"],
+        )
+        self.assertEqual(
+            0,
+            self.db.execute(
+                "SELECT COUNT(*) FROM ai_model_evaluation_reports"
+            ).fetchone()[0],
+        )
+        self.db.rollback()
+        self.assertIsNone(self.db.execute(
+            "SELECT value FROM save_guard_sentinel"
+        ).fetchone())
+
     def test_report_round_trips_without_precision_loss(self):
         saved = self.store.save(self.report, recorded_by="OWNER-1")
         self.assertEqual(saved.evaluation_id, self.report.evaluation_id)

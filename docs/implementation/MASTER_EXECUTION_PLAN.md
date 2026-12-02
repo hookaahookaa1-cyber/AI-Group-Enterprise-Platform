@@ -547,3 +547,12 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 - Final Enterprise Batch Acceptance run [46816838810](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838810): **936 passed, 0 failures, 0 errors, 0 skipped** across 118 acceptance modules; TIA tests excluded.
 - Project Activity Ledger run [46816838634](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838634): success.
 - Tests only; no runtime, schema, migration, provider, credential, permission or production behavior changed. This proves one commit-failure rollback case only; repository-wide adoption, production persistence/recovery and W1/Phase 6 acceptance remain open. SQLite remains reference/development/test-only.
+
+
+## W1 1A inbox commit-failure atomicity — PR #685 (2026-12-02)
+
+- PR #685 merged to `main` as `47f2f4b31f05cf4fa93897d3421faac8c753321b`; exact tested head `0f35c385bdcdcf43c657d5dd727bc35d89f5c1c7`.
+- Added an integration regression that forces a deferred foreign-key failure at commit time and proves both the inbox deduplication marker and handler repository write roll back. After repairing the missing parent record, retrying the same event succeeds and records exactly one effect.
+- Final Enterprise Batch Acceptance run [46817185786](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185786): **936 passed, 0 failures, 0 errors, 0 skipped** across 118 acceptance modules; TIA tests excluded.
+- Project Activity Ledger run [46817185782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185782): success.
+- Tests only; no runtime, schema, migration, provider, credential, permission or production behavior changed. This proves one SQLite reference inbox/Unit-of-Work commit-failure recovery case only; repository-wide adoption, production persistence/recovery and W1/Phase 6 acceptance remain open.

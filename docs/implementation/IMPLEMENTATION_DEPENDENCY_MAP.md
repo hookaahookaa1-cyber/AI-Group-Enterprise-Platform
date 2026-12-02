@@ -313,3 +313,11 @@ Any proposed dependency or ownership change must include: source/decision basis,
 - Added a deferred foreign-key commit-failure test in `tests/test_platform_unit_of_work.py`. It verifies that an integrity error raised by SQLite during commit causes the shared Unit of Work to roll back the write and close the transaction.
 - Exact-head Final Enterprise Batch Acceptance run [46816838810](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838810): **936 passed, 0 failures, 0 errors, 0 skipped**; Activity Ledger run [46816838634](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838634): success.
 - This is one reference-adapter commit-failure proof, not repository-wide per-store conformance or production persistence/recovery. SQLite remains reference/test-only; W1 and Phase 6 remain unaccepted.
+
+
+### W1 1A inbox/Unit-of-Work commit-failure integration evidence — PR #685 (2026-12-02)
+
+- PR #685 merged as `47f2f4b31f05cf4fa93897d3421faac8c753321b`; exact tested head `0f35c385bdcdcf43c657d5dd727bc35d89f5c1c7`.
+- Added an integration test proving a deferred-constraint commit failure rolls back both the inbox deduplication marker and handler repository effect; after repairing the prerequisite, the same event can be retried successfully exactly once.
+- Exact-head Final Enterprise Batch Acceptance run [46817185786](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185786): **936 passed, 0 failures, 0 errors, 0 skipped**; Activity Ledger run [46817185782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185782): success.
+- Evidence is limited to the SQLite reference inbox and shared Unit of Work. It does not establish repository-wide per-store conformance or production persistence/recovery. SQLite remains reference/test-only; W1 and Phase 6 remain unaccepted.

@@ -2836,3 +2836,12 @@ PR #670 closes only the bounded adversarial **reference-test** increment. It doe
 - Final Enterprise Batch Acceptance run [46816838810](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838810): **936 passed, 0 failures, 0 errors, 0 skipped**; 118 acceptance modules; TIA tests excluded.
 - Project Activity Ledger run [46816838634](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46816838634): success.
 - Classification: one additional shared-reference commit-failure rollback test; no production acceptance inferred. Repository-wide adoption and production persistence/recovery remain open. Issue #521 remains open; Phase 6 remains In Progress; SQLite remains reference-only.
+
+
+## W1 1A inbox commit-failure atomicity increment — 2026-12-02
+
+- PR #685 merged to main: `47f2f4b31f05cf4fa93897d3421faac8c753321b`; exact tested head `0f35c385bdcdcf43c657d5dd727bc35d89f5c1c7`.
+- Added an inbox integration test that forces commit-time deferred foreign-key failure, verifies the deduplication marker and handler write are both rolled back, then repairs the prerequisite and successfully retries the same event exactly once.
+- Final Enterprise Batch Acceptance run [46817185786](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185786): **936 passed, 0 failures, 0 errors, 0 skipped**; 118 acceptance modules; TIA tests excluded.
+- Project Activity Ledger run [46817185782](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46817185782): success.
+- Classification: one reference inbox/Unit-of-Work recovery integration proof; no production acceptance inferred. Repository-wide adoption and production persistence/recovery remain open. Issue #521 remains open; Phase 6 remains In Progress.

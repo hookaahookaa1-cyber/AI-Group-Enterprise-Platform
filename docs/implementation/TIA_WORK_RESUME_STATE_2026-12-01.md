@@ -1056,3 +1056,16 @@ Recheck the three existing grant-table contracts and callers before selecting a 
 Preserve the independent role-mapping and subject-grant authorization gates, current `bool(active)` hydration semantics, exact scope coverage, Owner approval, and existing audit/Unit-of-Work boundaries. In particular, do not assume `ScopedAccessMixin` mutation+audit is wrapped by a local explicit transaction; trace caller composition first. Keep the three grant families separate unless dependency and preflight evidence proves a safe shared migration boundary. Do not implement until the full Legacy Preflight and test matrix is reviewed.
 
 Last updated: 2026-12-02 after PR #647 merge.
+
+
+## Authorization grant persistence — second-pass inventory completed (2026-12-02; design only)
+
+- Recorded the second-pass table/caller inventory in Issue #521 comment [7332609813](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7332609813).
+- Candidate component is `group_foundation.authorization_grants` v1, with three existing tables: `role_permission_grants`, legacy Business-scoped `permission_grants`, and `scoped_permission_grants`. They remain distinct domain gates even if adopted in one atomic schema component.
+- Reconfirmed exact current FK boundaries: role grants reference role/group/company/business; legacy Business grants reference Business only; scoped grants reference group/company/business only. No employee/subject or permission-catalogue FKs; no composite scope FKs.
+- All three have only their PK index, no defaults/CHECK/triggers; `active INTEGER NOT NULL` is hydrated using `bool(active)`. Non-zero integer values must remain unchanged.
+- Service checks, Owner approval, role-mapping/subject-grant independence and Group/Company/Business scope coverage remain unchanged.
+- Transaction distinction remains material: role mapping and legacy Business grant mutation+audit are explicitly grouped in `repository.transaction()`; scoped grant mutation+audit are sequential calls without a local explicit transaction wrapper, and the application Owner wrappers add no transaction.
+- No grant migration or code change has been made. Next: specify exact v1 DDL, preflight, verification queries and atomic partial-legacy adoption behavior; do not implement before design review.
+
+Last updated: 2026-12-02 after authorization-grant second-pass inventory.

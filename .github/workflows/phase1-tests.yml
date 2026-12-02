@@ -44,5 +44,7 @@ jobs:
         run: PYTHONPATH=src:tests python -m unittest tests.test_governance_record_schema_migrations tests.test_decision_policy_governance tests.test_sqlite_persistence tests.test_correlation_context
       - name: Run audit event baseline and idempotency consumer tests
         run: PYTHONPATH=src:tests python -m unittest tests.test_audit_event_schema_migrations tests.test_decision_policy_governance tests.test_sqlite_persistence tests.test_correlation_context tests.test_tia_reconciliation_outbox tests.test_tia_model_usage_audit tests.test_tia_foundation_audit_sink
+      - name: Run shared Platform Incident Registry and Foundation authorization tests
+        run: PYTHONPATH=src:tests python -m unittest tests.test_platform_incidents tests.test_foundation_incident_authorization
       - name: Run the one-shot D01-D09 enterprise acceptance suite
         run: PYTHONPATH=src:tests python -m tests.run_enterprise_department_acceptance

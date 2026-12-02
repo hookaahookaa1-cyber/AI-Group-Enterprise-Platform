@@ -77,6 +77,10 @@ class SQLiteIncidentRegistry:
     def __init__(self, connection: sqlite3.Connection) -> None:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("a caller-managed sqlite3.Connection is required")
+        if connection.in_transaction:
+            raise RuntimeError(
+                "incident registry schema initialization cannot run inside an active transaction"
+            )
         self.db = connection
         self.db.row_factory = sqlite3.Row
         self.db.execute(
@@ -190,7 +194,7 @@ class SQLiteIncidentRegistry:
             if commit:
                 self.db.commit()
             return self._from_row(row), True
-        except Exception:
+        except BaseException:
             if commit:
                 self.db.rollback()
             raise
@@ -253,7 +257,7 @@ class SQLiteIncidentRegistry:
             updated = self.get(incident_id, business_id=business_id)
             self.db.commit()
             return updated
-        except Exception:
+        except BaseException:
             self.db.rollback()
             raise
 

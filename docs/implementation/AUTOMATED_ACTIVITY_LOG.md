@@ -13689,3 +13689,14 @@
 - `972ca828cadb` docs(w1): cross-reference witness history proof proposal
 
 <!-- activity-event:push:972ca828cadbaf350649c6bfc5b224b68e8a9e28 -->
+
+## 2026-12-02T18:18:48.966Z — PR #745 ready_for_review: fix(mobile): guard Telegram gateway constructor transaction ownership
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 691299e526e69d62a2e636327d70534f644845a1
+- Base: main
+- Merged: false
+- Merge commit: 9d1131759accc37d65d6ac3f28d3c8ee76623716
+
+<!-- activity-event:pull_request:ready_for_review:5612016155:691299e526e69d62a2e636327d70534f644845a1 -->

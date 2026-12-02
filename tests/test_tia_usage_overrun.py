@@ -72,9 +72,23 @@ class Audit:
         self.events.append(event)
 
 
+class SimulatedCancellation(BaseException):
+    pass
+
+
+class CancellationConnection(sqlite3.Connection):
+    fail_sql = None
+
+    def execute(self, sql, parameters=()):
+        if self.fail_sql is not None and sql.lstrip().startswith(self.fail_sql):
+            self.fail_sql = None
+            raise SimulatedCancellation("injected cancellation during overrun transaction")
+        return super().execute(sql, parameters)
+
+
 class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.connection = sqlite3.connect(":memory:")
+        self.connection = sqlite3.connect(":memory:", factory=CancellationConnection)
         self.ledger = SQLiteTIAToolInvocationLedger(self.connection)
         self.guard = SQLiteProviderUsageGuard(
             self.connection, approval_verifier=lambda policy: True,
@@ -443,6 +457,24 @@ class UsageOverrunTests(unittest.IsolatedAsyncioTestCase):
             self.guard.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
         )
         self.assertEqual("OPEN", (await store.get(self.case.case_id, scope=SCOPE)).status)
+
+    async def test_baseexception_during_overrun_settlement_rolls_back_all_state(self):
+        self.connection.fail_sql = "UPDATE tia_tool_invocations SET status"
+        with self.assertRaises(SimulatedCancellation):
+            await self.store.settle_overrun(
+                self.case, self.approval(), actor_role_id="tia.agent.finance",
+            )
+        self.assertFalse(self.connection.in_transaction)
+        self.assertEqual(
+            self.guard.get_reservation("RSV-1", business_id=SCOPE.business_id).status,
+            UsageReservationStatus.RECONCILIATION_REQUIRED,
+        )
+        self.assertEqual((await self.store.get("OVR-1", scope=SCOPE)).status, "OPEN")
+        invocation = self.connection.execute(
+            "SELECT status FROM tia_tool_invocations WHERE task_id='TASK-1'"
+        ).fetchone()
+        self.assertEqual(invocation["status"], "outcome_unknown")
+        self.assertEqual(len(self.store.pending_audit_outbox()), 1)
 
     async def test_sql_failure_rolls_back_usage_invocation_case_and_audit(self):
         self.connection.execute(

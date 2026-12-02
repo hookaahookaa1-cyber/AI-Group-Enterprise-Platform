@@ -13220,3 +13220,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5611000679:fb2e3c9ebde0ecc416d51f81ba247c6505384c55 -->
+
+## 2026-12-02T17:13:40.351Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46931069268
+- Head SHA: 04aad8b8d2d8cf27064254628115755453ba9af2
+- Branch: tia/counterparty-versioned-schema-migration-2026-12-02-rebased
+- Event: pull_request
+
+<!-- activity-event:workflow_run:46931069268:1:failure -->

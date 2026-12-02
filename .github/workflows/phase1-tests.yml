@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   enterprise-batch-tests:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     steps:
       - name: Check out selected commit

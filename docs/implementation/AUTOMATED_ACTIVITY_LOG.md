@@ -15802,3 +15802,11 @@
 - Merge commit: e1ce0620b42ca17cd74874a016f01964d275bd32
 
 <!-- activity-event:pull_request:closed:5615250648:f2915bfdb1b32e37767b2014447c3b5d5ee819c6 -->
+
+## 2026-12-02T21:46:44.439Z — Push to refs/heads/review/w1-audit-relay-witness-conformance-gap-matrix-2026-12-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1add6bc52b92` docs(w1): reconcile durable witness gap after PR 781
+
+<!-- activity-event:push:1add6bc52b928df366a8eb4cf971aa1e1d14e3e1 -->

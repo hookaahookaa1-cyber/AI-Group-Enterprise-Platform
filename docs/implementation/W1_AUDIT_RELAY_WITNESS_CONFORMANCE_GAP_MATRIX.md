@@ -1,8 +1,8 @@
 # W1 audit relay and witness conformance evidence-gap matrix
 
-**Status:** Bounded source/test inventory reconciled against current main after GAP-11; remaining gaps are proposals for Architecture, Security and W1 acceptance review  
+**Status:** Bounded source/test inventory reconciled against current main after GAP-12; GAP-06–GAP-10 design reviews are documented, while the underlying gaps and W1 acceptance remain open  
 **Review date:** 2026-12-03  
-**Documentation baseline:** `main` at `5953f27878e6d5ce934deee405582bba0361b784` (2026-12-03). **Latest implementation/code baseline:** PR #781 merge `e1ce0620b42ca17cd74874a016f01964d275bd32`; intervening main commits since the prior review base affect only the automated activity ledger.  
+**Documentation baseline:** `main` at `ff15b797985606f09f2e6089e6d18a44f0f8cfb3` (2026-12-03; review-start snapshot before this documentation branch). **Latest implementation/code baseline:** PR #781 merge `e1ce0620b42ca17cd74874a016f01964d275bd32`; intervening main commits since the prior review base affect only the automated activity ledger.  
 **Scope:** Existing TIA reconciliation/model-usage relay tests, Group Tool witness protocol tests, adversarial witness tests and anchor tests  
 **Non-goals:** Runtime changes, new cryptographic profile, production adapter certification, provider selection, or W1 acceptance
 
@@ -52,13 +52,13 @@ The following are candidate additions only. They should be implemented after rev
 Recommended order, subject to Architecture/Security review:
 
 1. **GAP-01 through GAP-05 are covered on current main** by reconciliation/model-usage reference tests, PR #779 and PR #781. Do not duplicate these scenarios without a new failure hypothesis.
-2. **GAP-06 and GAP-07:** next design/review items — decide event-class coverage and the Foundation-to-witness bridge/reconciliation inventory. Do not silently assume every Foundation event is witnessed.
-3. **GAP-08 and GAP-09:** implement only after the proposed history-proof, receipt and recovery contracts are reviewed and approved.
-4. **GAP-10:** leave operational wiring gated until operator roles, permissions, retention, alert delivery and incident lifecycle are approved.
+2. **GAP-06 and GAP-07:** bounded design reviews are documented in PR #787; both remain open pending approved event-class/bridge/reconciliation contracts and evidence. Do not silently assume every Foundation event is witnessed.
+3. **GAP-08 and GAP-09:** bounded contract review is documented in PR #788; both remain open pending formal contract approval, trust/recovery boundaries and production/independent conformance evidence.
+4. **GAP-10:** bounded operational design review is documented in Section 8; it remains open pending scoped health evidence, governed severity/escalation policy, lifecycle/idempotency, role ownership and approved operational evidence. No alerting runtime is authorized.
 
 ## 5. Non-authorization and status
 
-This inventory does not assert that the listed gaps are exhaustive across the repository; it is bounded to the named files and source paths inspected. GAP-01 through GAP-05 are now covered by the named current-main tests/PRs #779 and #781. GAP-06 through GAP-10 remain candidate work and are not claimed as implemented or run.
+This inventory does not assert that the listed gaps are exhaustive across the repository; it is bounded to the named files and source paths inspected. GAP-01 through GAP-05 are now covered by the named current-main tests/PRs #779 and #781. GAP-06 through GAP-10 have bounded design/contract reviews recorded in Sections 6–8, but remain open and are not claimed as implemented, operationally accepted, or run as production exercises.
 
 No runtime, schema, provider, cryptographic algorithm, signer/verifier, key custody, production database, alerting provider, retention service, scheduler, credential, or deployment is selected or authorized. SQLite and in-memory components remain reference/development/test-only. W1/#521 and Phase 6 remain open. TIA production integration remains gated by the Group-first execution sequence.
 
@@ -156,3 +156,64 @@ No runtime, schema, provider, cryptographic algorithm, signer/verifier, key cust
 - The existing five-operation `AuditAppendWitnessStore` remains unchanged; the History-Proof extension remains proposed.
 - Issue #521/W1, Issue #455/Phase 6 and Group W7 acceptance remain open/gated. TIA production integration and outbound outreach remain prohibited until the required Group W7 acceptance.
 - This review is not independent assurance. Formal Architecture/Security review, independent restore evidence where required, operational acceptance and reserved Owner decisions remain prerequisites.
+
+
+## 8. Architecture/Security/Operations design review — GAP-10 (2026-12-03)
+
+**Review disposition:** bounded operational/design review by the project technical assistant; not independent assurance, formal Architecture/Security/Operations approval, production certification, W1 acceptance, or Owner authorization. Reviewed this matrix, `AUDIT_ANCHOR_OPERATIONS_MONITORING_RECOVERY_CONTRACT.md`, the W1 draft runbook, the shared incident/health/workflow source and tests, and the TIA model-usage relay operations contract.
+
+### 8.1 Existing reusable capabilities and their limits
+
+**Finding:** the repository already has reusable shared building blocks; GAP-10 does not justify a second incident registry, alert table, notification API, or scheduler.
+
+- `HealthRegistry` and `HealthSnapshot` retain the latest bounded health check per `service_id`, aggregate readiness, and turn stale checks into `UNKNOWN`. `MetricRegistry` accepts bounded low-cardinality labels.
+- `PlatformRuntime.check_all_health()` currently composes the event-outbox, scheduler, and worker-heartbeat probes. `AuditAnchorHealthProbe` exists separately and requires a trusted context plus caller-supplied warning/critical thresholds; it is not included in that runtime aggregate.
+- `PlatformRuntime.record_health_incidents(business_id)` is caller-invoked; runtime composition starts no monitoring loop or background worker. The method passes a caller-supplied Business ID to the bridge, while the health snapshot itself does not carry Group/Company/Business scope. `HealthRegistry` is keyed by service ID, so a shared registry cannot safely distinguish the same service across multiple Businesses without an explicit scope-binding rule.
+- `HealthIncidentBridge` converts non-healthy checks into incidents in the existing `SQLiteIncidentRegistry`. Active incidents are deduplicated by Business + service + fingerprint; the current fingerprint is derived from service ID and reason code. Current severity mapping is implementation behavior (critical unhealthy → CRITICAL; other critical non-healthy → HIGH; non-critical non-healthy → MEDIUM), not an approved escalation policy.
+- Healthy checks are skipped by `HealthIncidentBridge`; they do not resolve or close an existing incident. An existing active fingerprint is returned as-is, so a later higher severity or changed condition does not update that incident's severity or lifecycle.
+- `SQLiteIncidentRegistry` already records OPENED/ACKNOWLEDGED/MITIGATING/RESOLVED/CLOSED transitions and actor/reason/time history. `IncidentApplicationService` enforces trusted identity and exact Business-scope permissions for reads and transitions. Its current transition interface has no explicit expected-version or idempotency-key argument, so ambiguous transition-response recovery is not yet specified.
+- The shared internal notification inbox supports Business/Company/Group scope, employee or role-queue recipients, active Foundation role-membership checks, and idempotent acknowledgement/resolution. The inspected integrated producer is the D01 SLA-breach workflow; no health/anchor-to-notification path was identified.
+- The audit-anchor health/recovery GitHub workflows inspected are pull-request test workflows, not production probes, scheduled monitoring, alert delivery, or on-call escalation. The TIA model-usage relay contract explicitly leaves scheduling and monitoring to its caller.
+
+### 8.2 Contract-level gaps
+
+1. **Scope binding:** every observation, incident fingerprint, notification, and action must be attributable to one exact Group/Company/Business plus service and, where relevant, stream/epoch. The current health registry's service-only key and `record_health_incidents(business_id)` call boundary do not prove this mapping for a multi-Business runtime.
+2. **Detection versus incident lifecycle:** repeated health snapshots must not create alert floods; deduplication, correlation, condition recovery, recurrence, and incident generation boundaries need explicit rules. A HEALTHY observation is recovery evidence, not automatic permission to resolve or close an incident.
+3. **Severity and escalation authority:** governed policy must own severity mapping, age/count thresholds, retry/backoff, escalation schedule, blocked operations, acknowledgement authority, and recovery authority. The contract deliberately supplies no numeric defaults. Missing, stale, malformed, or unavailable policy must fail closed where an operation requires a healthy anchor, while alerting remains active.
+4. **Ownership and separation of duties:** incident acknowledgement, assignment/ownership, mitigation, resolution, and closure need explicit role/permission and handoff rules. The current incident record has no assignment/escalation fields; do not add a parallel staffing or assignment system. Reuse existing Foundation workforce/role assignment and canonical task ownership where appropriate. High-impact recovery still requires a different executor and independent reviewer, with reserved Owner decisions preserved.
+5. **Unknown transition outcomes:** incident lifecycle writes need a stable retry/read-back contract. The current notification inbox has request idempotency/versioning, but the incident transition service does not expose equivalent caller-supplied idempotency/version controls. Do not infer that a timeout means the transition failed or blindly repeat a non-idempotent action.
+6. **Evidence and audit linkage:** incident history currently records actor, action, reason code and time, but the reviewed path does not bind the source health observation, probe/check timestamp, policy version, source watermark, correlation reference, evidence package, or notification delivery outcome. Link bounded stable references through the existing governed evidence/audit path; never copy raw provider payloads, secrets, personal data, or commercial content.
+7. **Notification boundary:** if operator notifications are required, use the existing internal notification inbox and event/outbox contracts after defining its health-incident producer and retry semantics. External email/SMS/chat delivery, provider choice, schedules, on-call rosters, and delivery guarantees remain separate approvals; do not add a parallel notification service.
+
+### 8.3 Design recommendations before implementation
+
+- Keep one flow: authoritative source probes → scoped health observation → existing health-to-incident bridge → shared Platform Incident Registry → optional existing role-queue inbox through the governed event/outbox path. Preserve separate health, incident, notification, and evidence responsibilities.
+- Decide whether health registries are instantiated per Business or become explicitly scope-keyed. In either case, prove exact scope binding at the observation source; do not trust an arbitrary Business ID supplied only when persisting the incident.
+- Define a stable incident fingerprint/correlation policy that distinguishes one continuing condition from a genuinely new recurrence. Preserve repeated observations as bounded evidence/last-seen state without opening duplicate active incidents.
+- Define recovery semantics: record when the condition is observed healthy again, retain the incident until an authorized operator verifies remediation, then use the existing RESOLVED → CLOSED lifecycle. Unknown or unavailable probe results must never clear an incident.
+- Define a versioned policy owner and change authority for severity, thresholds, retry/backoff, escalation, silence/maintenance, acknowledgement windows, and operation gates. No numeric values are proposed in this review.
+- Specify idempotent incident transition/read-back semantics for lost responses, and role separation for assignment, mitigation, resolution, and closure. Reuse existing identity, permission, workforce, task, event, notification, and evidence contracts rather than adding duplicate records.
+- Preserve payload-minimized evidence: exact scope, service, stream/epoch where relevant, probe and observation times, health state/reason code, policy version, source watermark, stable correlation/evidence references, incident/action IDs, actor, and result.
+
+### 8.4 Acceptance evidence required
+
+Before any operational acceptance, deterministic tests and then approved-environment exercises must cover:
+
+1. Same condition repeated across snapshots creates one active Business-scoped incident; another Business remains isolated.
+2. Same service/reason in two Businesses cannot overwrite or misattribute health state; scope mismatch fails closed.
+3. Severity escalation and reason changes follow a versioned policy and produce an auditable lifecycle event without duplicate active incidents.
+4. Healthy recovery observation is recorded but does not auto-resolve/close; UNKNOWN, stale, unavailable, or incomplete probes never clear an incident.
+5. A new recurrence after authorized closure follows the defined generation/fingerprint rule.
+6. Trusted actor, exact Business permission, role membership, assignment/ownership and executor/reviewer separation are enforced for each lifecycle action.
+7. Lost acknowledgement/mitigation/resolution/closure responses are resolved by exact idempotent read-back; conflicting retries are rejected.
+8. Internal role-queue notification creation, duplicate delivery/retry, acknowledgement, resolution, and recipient isolation are tested through the existing inbox/outbox path.
+9. Alert delivery outage, retry/dead-letter, escalation handoff, silence/maintenance expiry, and evidence retention are exercised once an approved delivery design exists.
+10. Policy version and every threshold/operation gate are traceable; no false-green status is emitted when probe, read-back, receipt verification, or policy is unavailable.
+
+### 8.5 Disposition and non-authorization
+
+- GAP-10 is now decomposed into scope, lifecycle, policy, ownership, idempotency, evidence, and notification decisions; it remains OPEN.
+- No runtime/API/schema, new incident or notification store, scheduler, alert-delivery provider, on-call integration, threshold, retention period, permission, deployment, or production activation is approved.
+- Existing `HealthRegistry`, `HealthIncidentBridge`, `SQLiteIncidentRegistry`, `IncidentApplicationService`, internal notification inbox, and audit-anchor operations contract remain the reuse path. Any extension must be reconciled with those existing contracts.
+- Reference SQLite/in-memory components and PR-triggered tests do not establish production durability, monitoring, delivery, independent assurance, restore capability, or W1 acceptance.
+- Issue #521/W1, Issue #455/Phase 6, Group W7 acceptance, and TIA production integration/outbound outreach remain open/gated. This review is not independent assurance or formal Architecture/Security/Operations approval.

@@ -3179,3 +3179,11 @@ TIA Discovery migration PR #744 is parked as draft until the Group W7 gate is ac
 - The dependency map v2.0, Master Execution Plan, TIA continuation checkpoint and W1 GAP matrix are synchronized with PR #801 reference-schema evidence and current W1 GAP-06/GAP-07 boundaries.
 - Exact-head Final Enterprise Batch [47200473635](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47200473635): **976 passed, 0 failures, 0 errors, 0 skipped**; D01-D09 acceptance passed. Activity Ledger PR run [47200473095](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47200473095) and post-merge main run [47200661480](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47200661480) succeeded.
 - Documentation-only closeout; no runtime, provider, permission, production or phase-gate change. W1/#521 and Phase 6/#455 remain open.
+
+
+## W1 GAP-07 source enumeration boundary — 2026-12-03
+
+- Current-main review found that Foundation `list_audit_events` exposes only correlation/resource filters and no bounded pagination, cursor, snapshot token, high-water mark or completeness assertion.
+- The Foundation event envelope has no explicit event-class/schema version, source-outbox identity, stream/epoch, sequence or witness receipt. Group Tool witnessed audit remains a separate event model and sink; TIA relays currently append to Foundation only.
+- Therefore, missing rows from the current filtered listing cannot be classified as confirmed gaps; incomplete enumeration must remain UNKNOWN/NOT_PROVABLE.
+- No runtime/API/schema/permission/provider change. GAP-06/GAP-07, W1/#521 and Phase 6 remain open pending applicable Architecture/Security/Operations review.

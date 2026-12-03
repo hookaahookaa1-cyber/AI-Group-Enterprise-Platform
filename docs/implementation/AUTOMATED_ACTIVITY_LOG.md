@@ -17377,3 +17377,14 @@
 - Merge commit: bc37351d194debceacfb30d53e926188a26f97be
 
 <!-- activity-event:pull_request:edited:5621504828:a05285efdb0aa982fe25a37668002edaaad0d939 -->
+
+## 2026-12-03T06:50:57.886Z — PR #796 closed: W1: consolidate 1C workload credential issuance deep review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a05285efdb0aa982fe25a37668002edaaad0d939
+- Base: main
+- Merged: true
+- Merge commit: b370552a36b35dd345ecabdc50413c8c973f6313
+
+<!-- activity-event:pull_request:closed:5621504828:a05285efdb0aa982fe25a37668002edaaad0d939 -->

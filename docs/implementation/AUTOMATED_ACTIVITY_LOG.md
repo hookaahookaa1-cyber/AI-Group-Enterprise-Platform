@@ -17934,3 +17934,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47055682124:1:success -->
+
+## 2026-12-03T07:11:20.932Z — Push to refs/heads/fix/tia-counterparty-migration-adoption-2026-12-03: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5ac901c287e6` fix(tia): validate adopted counterparty JSON records
+
+<!-- activity-event:push:5ac901c287e6a8093669cff1d7587af884d68587 -->

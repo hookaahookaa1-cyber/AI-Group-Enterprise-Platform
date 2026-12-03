@@ -17442,3 +17442,11 @@
 - `2932712f036c` docs(w1): refresh operations evidence review
 
 <!-- activity-event:push:2932712f036ce0a9eca6d3d9d35ff0f882826add -->
+
+## 2026-12-03T06:53:39.137Z — Push to refs/heads/docs/w1-1d-operations-evidence-review-2026-12-03: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b3c78ee4d0be` docs(runbook): clarify internal inbox boundary
+
+<!-- activity-event:push:b3c78ee4d0be9707cb7e0b10239c1cc137b258ca -->

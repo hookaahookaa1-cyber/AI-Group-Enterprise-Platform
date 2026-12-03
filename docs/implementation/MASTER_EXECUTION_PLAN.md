@@ -4,7 +4,7 @@
 **Version:** 1.43 — record PR #801 TIA reference schema adoption and current-main baseline  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `4dbaa7ac233c1c777f24f3d5402d3834d71b9cd2` (2026-12-03; after PR #801 merge and four Activity Ledger-only commits beyond `b4bc8ef54ea5a7f055f69c0c6379095fddc5982c`)  
+**Main review base:** `b4bc8ef54ea5a7f055f69c0c6379095fddc5982c` (2026-12-03; after PR #801 merge). **Main HEAD at final review:** `804610cfe80602b41e92609a8ddd100c08707c68` (five later commits changed only the automated Activity Ledger)  
 **Latest application-code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801; PR #801 is a bounded TIA Counterparty SQLite reference-schema migration adoption, not TIA production integration. PRs #791/#794 are CI workflow-only; W1 PRs #784–#790, #792–#800 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  

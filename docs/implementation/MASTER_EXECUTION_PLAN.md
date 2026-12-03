@@ -975,3 +975,14 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - No runtime/API/schema/provider/credential/permission/database/infrastructure/production behavior changed. W1/#521, Phase 6/#455 and W7 remain open/gated; GAP-06/GAP-07 remain design/contract review items.
 
 **Next dependency-safe action:** continue the bounded Architecture/Security/Operations review of the existing GAP-06/GAP-07 decision inventory. Record approved decisions only in the governing contracts; do not implement a Foundation-to-witness bridge or reconciliation runtime before those approvals.
+
+
+## W1 GAP-07 — Foundation enumeration source-boundary review (2026-12-03)
+
+- Current-main source review confirms that Foundation `AuditEvent` has no explicit event-class/schema version, source-outbox identity, stream/epoch, sequence or witness receipt fields. The existing `RegistryRepository.list_audit_events` filters only by correlation/resource type/resource ID; it has no bounded pagination, cursor, snapshot token, high-water mark or completeness assertion.
+- In-memory ordering is by `occurred_at`; SQLite ordering is by `occurred_at, rowid`. Neither is a cross-store completeness proof or stable snapshot boundary.
+- The Group Tool witness path is a separate `PreparedGroupToolAuditEvent` / `SQLiteGroupToolAuditSink` / `AuditAppendWitnessCoordinator` path. TIA reconciliation and model-usage relays append/confirm Foundation events but do not call that witness coordinator.
+- Consequence: a read-only GAP-07 inventory cannot treat absence from current Foundation listing results as a confirmed gap. Without approved complete enumeration and per-source high-water evidence, classify it as UNKNOWN/NOT_PROVABLE.
+- This is source-backed design evidence only. No API, schema, runtime reader, bridge, reconciler, event-class policy, provider or permission change is approved. GAP-06/GAP-07 and W1/#521 remain open.
+
+**Next dependency-safe action:** reconcile this source-boundary evidence with the existing matrix §10 decisions and the governing Foundation/witness/recovery contracts; keep all inventory work design-only until Architecture/Security approve the enumeration and event-coverage contracts.

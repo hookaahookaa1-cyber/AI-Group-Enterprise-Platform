@@ -1643,3 +1643,12 @@ This section supersedes older checkpoint status only where the live repository e
 - PR #807 is closed unmerged as superseded. Its four-file documentation reconciliation was refreshed and merged through #808; the Activity Ledger remains automation-owned.
 - The dependency map v2.0, Master Execution Plan, continuation checkpoint and W1 matrix are synchronized. GAP-06/GAP-07 remain design/contract review items; W1/#521, Phase 6/#455 and W7 remain open/gated.
 - Next action: continue Architecture/Security/Operations review of the existing GAP-06/GAP-07 decision inventory. No bridge/reconciliation runtime, provider, cryptographic profile, trust root, KMS/HSM, production database, alert provider or permission change is authorized before the applicable reviews and Owner gates.
+
+
+## Current continuation checkpoint — 2026-12-03 (GAP-07 source enumeration review)
+
+- Current main baseline at review start: `937fae1e76e331220a6dbd1a559aed8746238a96`; latest application-code baseline remains PR #801 merge `0e728569359279a1685e715b32d3441da48a9d3a`.
+- Source review of Foundation `AuditEvent` / `RegistryRepository.list_audit_events` confirms there is no explicit event-class/schema version, source-outbox identity, stream/epoch, sequence, bounded pagination, cursor, snapshot token, high-water mark or completeness assertion.
+- The Group Tool witness coordinator operates on its own `PreparedGroupToolAuditEvent` and `SQLiteGroupToolAuditSink`; it is not a Foundation audit bridge. TIA relays still append/confirm Foundation events only.
+- GAP-07 read-only inventory must classify absent rows as UNKNOWN/NOT_PROVABLE unless a separately approved complete-enumeration contract and per-source watermark evidence exist. No runtime reader or API change is authorized.
+- Next action: continue Architecture/Security review of matrix §10 and reconcile the read-only inventory requirements with existing Foundation, witness and recovery-source contracts. W1/#521 remains open; Phase 6/#455 and W7 remain gated.

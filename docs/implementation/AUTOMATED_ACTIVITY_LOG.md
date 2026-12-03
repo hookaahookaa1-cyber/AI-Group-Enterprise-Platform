@@ -17994,3 +17994,11 @@
 - Merge commit: 0e728569359279a1685e715b32d3441da48a9d3a
 
 <!-- activity-event:pull_request:closed:5621754058:59c703e5b4656905b1494dc8901086800d4be0f2 -->
+
+## 2026-12-03T07:12:56.958Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0e7285693592` feat(tia): adopt checksummed counterparty schema migration (#801)
+
+<!-- activity-event:push:0e728569359279a1685e715b32d3441da48a9d3a -->

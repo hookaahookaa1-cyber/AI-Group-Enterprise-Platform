@@ -17396,3 +17396,14 @@
 - `b370552a36b3` W1: consolidate 1C workload credential issuance deep review (#796)
 
 <!-- activity-event:push:b370552a36b35dd345ecabdc50413c8c973f6313 -->
+
+## 2026-12-03T06:51:10.705Z — PR #752 closed: W1: document workload credential issuance reconciliation gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c006dfd27080da789aac4d88c0f830f4b00a1864
+- Base: main
+- Merged: false
+- Merge commit: 9794598cc5051d5b1298db8ccb7f8f296bd73026
+
+<!-- activity-event:pull_request:closed:5612451521:c006dfd27080da789aac4d88c0f830f4b00a1864 -->

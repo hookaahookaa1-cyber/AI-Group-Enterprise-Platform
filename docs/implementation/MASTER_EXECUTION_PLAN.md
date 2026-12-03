@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.32 — reconcile the W1 review stack after GAP-10 and PR #789  
+**Version:** 1.33 — harden Project Activity Ledger optimistic-write conflict recovery  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `da27b774b0b0745f67eed63cb926556f4d432f42` (2026-12-03; after PR #789 merge and Activity Ledger updates)  
-**Latest code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; later W1 PRs #784–#789 are documentation-only)  
+**Current main HEAD at review start:** `a6d48878f53459eaf30702f9f768e9835dd0b31c` (2026-12-03; after PR #790 merge and Activity Ledger updates)  
+**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PR #791 is CI workflow-only, not application/runtime code; W1 PRs #784–#790 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -872,3 +872,13 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - These draft review PRs are documentation/review artifacts, not approved runtime contracts. Do not merge them wholesale from their stale branch bases. Reconcile their unique findings with the canonical contracts, cross-store register §31 and W1 matrix before deciding whether to refresh, consolidate, merge or close each one.
 
 **Next dependency-safe action:** review the remaining W1 draft PRs #752–#760 against current `main` and the canonical contracts/register, starting with the W1 1A cross-store/backup boundaries and W1 1C issuance reconciliation. Preserve unique findings, avoid parallel contracts, and merge only refreshed documentation with exact-head CI; no runtime/provider/permission/production changes are authorized.
+
+## Project Activity Ledger — bounded optimistic-write conflict recovery (2026-12-03)
+
+- Observed Project Activity Ledger run [47050675804](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47050675804) fail on a `pull_request` event associated with PR #790. The append step received HTTP 409 because the default branch moved between reading the current ledger content and writing the updated file.
+- The subsequent PR lifecycle event was captured successfully by run [47050697826](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47050697826), but the earlier 409 event was not automatically retried. Existing workflow-level concurrency is retained.
+- Implemented in [PR #791](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/791), branch `fix/project-activity-ledger-409-retry-2026-12-03`, exact head `31860d265d73bce458b134bb524582394a7977f4`: on HTTP 409, re-fetch the current ledger file and SHA, re-check the stable event marker, and retry the append with bounded exponential backoff (six attempts). Other errors remain fail-fast. Event IDs, entry format, permissions and destination path are unchanged.
+- No event is declared delivered until the append succeeds or the exact marker is found. No production service, permission, credential, external provider or paid dependency is added.
+- Exact-head Final Enterprise Batch Acceptance Tests [47051094926](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051094926): success on `31860d265d73bce458b134bb524582394a7977f4`; all steps completed, including the one-shot D01-D09 acceptance suite. The push-triggered Activity Ledger run [47051087111](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051087111) also succeeded using the updated workflow file on this branch. This confirms YAML/script execution and the ordinary append path, but does not force the HTTP 409 retry branch. The ledger remains event capture, not a test suite or proof of semantic event completeness.
+
+**Next dependency-safe action:** verify the retry behavior through the PR-open/edit/merge event sequence, then continue the W1 review-draft reconciliation in dependency order (#759/#758, #752/#755, #753/#756, #754/#760). Keep TIA production integration and W7 acceptance gates unchanged.

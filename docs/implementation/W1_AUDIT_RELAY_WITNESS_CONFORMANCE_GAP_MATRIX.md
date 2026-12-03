@@ -88,6 +88,20 @@ No runtime, schema, provider, cryptographic algorithm, signer/verifier, key cust
 
 **Finding:** current relay health reports source-side pending/delivered state, while anchor health reports local-chain and anchor state. These are useful component signals, but neither is proof that all events expected from a source outbox exist exactly once in Foundation and, where required by event-class policy, in committed witness history. A successful relay health check cannot establish end-to-end completeness.
 
+### 6.2.1 Current-main source enumeration and event-shape evidence
+
+A focused source inspection on current `main` establishes an additional implementation boundary for GAP-07:
+
+- **Foundation event envelope:** `src/group_foundation/repository.py` defines `AuditEvent` with `event_id`, `actor_id`, `action`, `resource_type`, `resource_id`, `scope_key`, `outcome`, `reason`, `occurred_at` and `correlation_id`. It has no explicit event-class ID, event-schema version, source-outbox identity, stream/epoch, sequence, witness-intent or receipt field. Event class is currently implicit in producer-defined `action` / `resource_type` values; `scope_key` is one string rather than separately typed Group/Company/Business identifiers.
+- **Foundation read contract:** `RegistryRepository.list_audit_events` accepts only `correlation_id`, `resource_type` and `resource_id`. It has no event-ID or scope filter, bounded limit, cursor, snapshot token, high-water mark or completeness assertion. The in-memory implementation sorts by `occurred_at`; `SQLiteRegistryRepository` orders by `occurred_at, rowid`. Neither exposes a stable pagination boundary or proves a complete cross-store snapshot.
+- **SQLite row shape:** `src/group_foundation/sqlite_repository.py` stores the Foundation audit row fields and enforces the event ID primary key, but the current row model does not carry the Group Tool stream sequence/hash chain or an independently verified witness receipt. The repository's filtered listing is a read convenience, not a complete-history proof interface.
+- **Separate Group Tool witness model:** `PreparedGroupToolAuditEvent` in `src/group_operating_systems/tools/audit.py` carries its own scope, stream ID, sequence, previous hash and event hash. `FoundationWitnessedGroupToolAuditSink` in `src/group_operating_systems/tools/foundation_context.py` requires `SQLiteGroupToolAuditSink` plus `AuditAppendWitnessCoordinator`, then prepares and appends that Group Tool event. It does not wrap or witness Foundation `audit_events`.
+- **TIA delivery boundary:** `ReconciliationOutboxRelay` and `SQLiteModelUsageAuditOutboxRelay` construct Foundation `AuditEvent` records and use append/confirm plus source acknowledgement. The inspected paths do not invoke `AuditAppendWitnessCoordinator`, obtain a witness intent/receipt, or prove inclusion in a complete witnessed-history manifest.
+
+A bounded repository search also found Foundation audit producers across access/permission governance, authentication/request boundaries, workforce identity, approvals/SoD, evidence, registry lifecycle, Company Factory, catalog/venture workflows and TIA. This is an initial producer-path inventory, **not** an exhaustive event-class catalogue; dynamic action/resource values mean that string matching alone is not an approved classification policy.
+
+**GAP-07 consequence:** the existing Foundation listing API cannot currently serve as the completeness-guaranteeing source reader for a cross-store inventory. Absence from its filtered result cannot be promoted to `CONFIRMED_GAP` without a separately approved enumeration contract and source watermark/completeness evidence; otherwise the result is `UNKNOWN/NOT_PROVABLE`. This review does not add that API or authorize a runtime reader.
+
 **Design recommendation (read-only evidence first):**
 
 1. Define a bounded reconciliation scope: exact Group/Company/Business, source system/store, event class and schema version, stream/epoch where relevant, and a declared time or sequence interval with explicit high-water marks. Every report must state its scope and the completeness limitations of each source query.

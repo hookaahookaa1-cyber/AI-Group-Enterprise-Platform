@@ -889,7 +889,7 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - Refreshed two source-backed review notes: `W1_1A_CROSS_STORE_ATOMICITY_BOUNDARY_REVIEW.md` and `W1_1A_BACKUP_RESTORE_PRODUCTION_ACCEPTANCE_REVIEW.md`. The first records the single-connection local transaction boundary and unknown external outcomes; the second records local SQLite backup/restore evidence and missing production DR controls.
 - Updated `FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` §25 with both review references and a bounded disposition. No new contract, API, schema, transaction coordinator, backup provider, encryption, retention or runtime behavior was added.
 - W1 1A remains Partial; Issue #521 remains OPEN. No production adapter, distributed transaction, remote/immutable backup, numeric RPO/RTO, provider, key custody or Owner acceptance is established.
-- The stale original review branches PR #759/#758 are to be closed only after this refreshed documentation is merged, with historical comments retained.
+- The stale original review branches PR #759/#758 were closed as superseded after PR #793 merged; historical comments are retained.
 
 **Next dependency-safe action:** continue with W1 1C workload-credential issuance review PRs #752/#755, then W1 1D operations PRs #753/#756 and W1 1B/history-witness PRs #754/#760. Keep all findings design-only until the applicable Architecture/Security/Operations/Owner gates are satisfied.
 

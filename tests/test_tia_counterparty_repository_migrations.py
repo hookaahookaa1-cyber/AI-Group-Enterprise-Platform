@@ -1,5 +1,6 @@
 """Checksummed migration adoption for the TIA counterparty repository."""
 
+import json
 import sqlite3
 import unittest
 
@@ -143,6 +144,27 @@ class CounterpartySchemaMigrationTests(unittest.TestCase):
         self.create_legacy_table(self.connection)
         self.connection.execute(
             "INSERT INTO tia_counterparties VALUES ('legacy', 'GRP-001', NULL, 'BUS-TIA', 'name', 'Peru', '{bad')"
+        )
+        self.connection.commit()
+        with self.assertRaises(SchemaMigrationVerificationError):
+            SQLiteCounterpartyRepository(self.connection)
+        self.assertIsNone(self.connection.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='ai_group_schema_migrations'"
+        ).fetchone())
+
+    def test_valid_json_with_invalid_counterparty_payload_fails_closed(self):
+        self.create_legacy_table(self.connection)
+        item = party()
+        self.insert_legacy_party(self.connection, item)
+        raw = json.loads(self.connection.execute(
+            "SELECT record_json FROM tia_counterparties WHERE counterparty_id=?",
+            (item.counterparty_id,),
+        ).fetchone()[0])
+        raw["roles"] = []
+        raw["status"] = "not-a-counterparty-status"
+        self.connection.execute(
+            "UPDATE tia_counterparties SET record_json=? WHERE counterparty_id=?",
+            (json.dumps(raw), item.counterparty_id),
         )
         self.connection.commit()
         with self.assertRaises(SchemaMigrationVerificationError):

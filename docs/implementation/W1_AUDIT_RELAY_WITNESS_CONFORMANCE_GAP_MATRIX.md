@@ -217,3 +217,9 @@ Before any operational acceptance, deterministic tests and then approved-environ
 - Existing `HealthRegistry`, `HealthIncidentBridge`, `SQLiteIncidentRegistry`, `IncidentApplicationService`, internal notification inbox, and audit-anchor operations contract remain the reuse path. Any extension must be reconciled with those existing contracts.
 - Reference SQLite/in-memory components and PR-triggered tests do not establish production durability, monitoring, delivery, independent assurance, restore capability, or W1 acceptance.
 - Issue #521/W1, Issue #455/Phase 6, Group W7 acceptance, and TIA production integration/outbound outreach remain open/gated. This review is not independent assurance or formal Architecture/Security/Operations approval.
+
+## 9. W1 1B source-backed review references — 2026-12-03
+
+- `W1_AUDIT_WITNESS_HISTORY_PROOF_FIRST_PASS_REVIEW.md` records Architecture/Security questions for the proposed complete-history proof extension: immutable manifest snapshot, trust bootstrap, checkpoint namespace/epoch, historical key revocation, canonicalization/domain separation, pagination non-omission, receipt/manifest binding, unknown checkpoint outcomes, failure-domain independence and proof-artifact privacy/retention.
+- `W1_TIA_AUDIT_DELIVERY_WITNESS_BOUNDARY_REVIEW.md` confirms that TIA reconciliation/model-usage relays establish append-or-confirm to Foundation only; they do not establish independent witness acceptance, authenticated receipts, complete-history inclusion or recovery-source retention. It distinguishes the in-memory witness test double and in-memory anchor tests from production durability.
+- These are source-backed review artifacts, not new GAP identifiers, implementation approvals or independent assurance. GAP-08/GAP-09 dispositions remain as recorded in §7; W1 1B and Issue #521 remain OPEN. No crypto algorithm, provider, trust root, KMS/HSM, key custody, runtime API or production service is selected.

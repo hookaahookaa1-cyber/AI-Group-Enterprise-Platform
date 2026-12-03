@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.42 — record W1 1B Architecture/Security decision inventory  
+**Version:** 1.43 — reconcile current W1 reviews and PR #801 reference migration evidence  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `4b1d2696da821bcd6440cc7baee3daaf6a33b2e3` (2026-12-03; after PR #799 merge and post-merge Activity Ledger capture)  
-**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790, #792–#793 and #795–#799 are documentation-only)  
+**Current main HEAD at review start:** `22daf338db4760fbce480523892b4b0880ce2674` (2026-12-03; fresh documentation branch based on live main)  
+**Latest application-code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801; bounded TIA Counterparty SQLite reference-schema migration adoption using the existing shared runner; PRs #791/#794 are CI workflow-only; PRs #786/#797/#798/#800 are documentation/review-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -113,6 +113,7 @@ This inventory describes repository presence, not operational acceptance of ever
 - PR #734 merged the `SQLiteModelResearchSourceRegistry` constructor guard as `08a5586196432e74dc9d5bd3371572564571a0e4`; exact-head Final Enterprise Batch [46916633618](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46916633618) and Activity Ledger [46916633692](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46916633692) succeeded. The regression preserves `record_observation`'s intentional caller-owned Unit-of-Work participation.
 - PR #735 merged the D01 `SQLiteSLAReviewCaseRepository` constructor guard as `b6305416fd9a7878eebd4def012498ceef5ba735`; exact-head Final Enterprise Batch [46917914138](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46917914138), Group Operating Systems Reference Persistence [46917913544](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46917913544), and Activity Ledger [46917913398](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/46917913398) succeeded. Case operations remain owned by the inbox Unit-of-Work.
 - These increments close bounded SQLite/reference failure windows only; they do not close W1/#521, production monitoring, durable production persistence, external witness, scheduler/on-call or restore acceptance.
+- PR #801 merged as `0e728569359279a1685e715b32d3441da48a9d3a`: TIA Counterparty SQLite reference repository adopts the existing shared checksummed `SQLiteSchemaMigrationRunner`; matching legacy schema is adopted without rewriting rows and schema drift fails closed. Exact PR head `59c703e5b4656905b1494dc8901086800d4be0f2` passed focused counterparty migration/repository tests and Final Enterprise Batch run [47055894752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47055894752). This is reference-adapter schema adoption only, not production persistence, TIA integration or W7 acceptance.
 
 ### 3.4 Active repository blockers and deferred work
 
@@ -125,7 +126,7 @@ As of this baseline:
 - Issue #507 is open but deferred: Housing & Property must wait until TIA is accepted/running and separately authorized.
 - PR #169 is open as a draft AIMO architecture proposal; do not merge or treat as an approved new department/architecture without the applicable Owner architecture decision.
 
-PR [#761](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/761) remains open as a Draft W1 conformance-matrix review; PRs #781 and #782 are merged. The matrix records GAP-01–GAP-05 covered and GAP-06–GAP-10 still requiring design, contract or operational review. No W1 acceptance is implied. PR #717 was closed as superseded. PRs #718–#735 and #746 are merged, including the W1 incident, SLA dead-letter, shared event-outbox, worker-heartbeat, Consumer Inbox, recurring schedule, model-store and Group Mobile constructor transaction increments. PRs #747 and #748 merged the W1 audit closeout and 1A evidence matrix; PR #749 merged the proposed 1B history-proof contract; PR #750 merged the draft 1D operations runbook. PR #745 was closed as superseded. PR #744 remains open as a draft Discovery migration proposal explicitly parked until the Group W7 gate; do not merge it during W1. PR #169 remains a draft AIMO architecture proposal and is not an approved new department or architecture. Recheck live state at every execution session; do not rely on this snapshot.
+The refreshed W1 matrix successor PR [#786](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/786) is merged; historical PR #761 is closed as superseded. Matrix GAP-01–GAP-05 are covered by named reference tests; GAP-06/GAP-07 remain design/contract review items; GAP-08/GAP-09 remain history-proof/recovery-contract gated; GAP-10 remains operationally gated. PR #800 adds the W1 1B Architecture/Security decision inventory but does not approve a contract or implementation. PR #801 is a bounded TIA Counterparty SQLite reference-schema adoption using the existing shared migration runner. Issue #510, #521, #455 and #417 remain open. PR #743 is a documentation inventory; PR #744 remains parked until Group W7; PR #169 remains a Draft AIMO proposal and is not an approved architecture or department. Recheck live state at every execution session; do not rely on this snapshot.
 
 ---
 
@@ -516,21 +517,20 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 
 ## 11. Immediate next execution sequence
 
-1. Use the current-main dependency/ownership map and cross-store register; PRs #681–#735 and #746 now include bounded Unit-of-Work, rollback, replay, audit/outbox, evidence-recovery, incident-registry, SLA dead-letter, event-outbox, worker-heartbeat, Consumer Inbox, recurring schedule, model-store and Group Mobile constructor transaction evidence. Do not repeat those exact failure-window tests without new evidence.
-2. PRs #724–#735 and #746 close the D01 SLA incident/dead-letter, shared Platform Event Outbox, worker-heartbeat, Consumer Inbox, recurring schedule, model-configuration, model-candidate-catalog, model-evaluation-report, model-research-source, SLA review-case and Group Mobile Telegram gateway constructor transaction windows. The systems of record remain separate.
-3. PRs #731–#735 and #746 closed the identified bounded constructor/callsite transaction windows; the 1A evidence matrix remains in Cross-Store Persistence Register §25. PRs #781 and #782 then closed GAP-12 test-only durable SQLite witness unknown-response coverage and synchronized the documentation. PR #761 remains an open Draft review of the W1 audit-relay/witness matrix. **Numbering clarification:** `Issue #521 chronological GAP-06` refers to the Foundation audit preflight-read exception (PR #768), and `Issue #521 chronological GAP-07` refers to the committed-append/unavailable-confirmation-read case (PR #771). These are historical test-evidence labels. Separately, `PR #761 matrix GAP-06` means the Foundation-to-witness event-class bridge design, and `PR #761 matrix GAP-07` means the cross-store completeness/reconciliation inventory. The latter two remain design/review items; they were not closed by PRs #768/#771. Matrix GAP-01–GAP-05 are marked covered; matrix GAP-08/GAP-09 remain history-proof/recovery-contract gated; matrix GAP-10 remains operationally gated. Do not add runtime APIs, cryptographic algorithms, key custody, numeric RTO/RPO/retention thresholds or production activation before the applicable Architecture/Security/Operations review and Owner decisions. Reference tests and draft procedures do not close W1.
-4. Keep the remaining W1 per-store review bounded to uncovered failure windows in the Cross-Store Persistence Register; do not repeat PR #681–#746 evidence or force independent stores into a universal Unit-of-Work.
-5. Keep W1 1B independent witness/complete-history/anti-rollback and 1C production signer/key-custody gaps behind separately reviewed provider-neutral contracts and the applicable Owner decision. Production alert delivery/on-call, independent reviewer operations and restore evidence remain open; no provider or production service is selected.
-6. Keep #455 TIA settlement, provider-receipt trust, overrun/reconciliation and outbox controls as consumers of shared #521 contracts. #417's local/free model-usage controls do not authorize paid models or token-cost inference.
-7. Complete W1 acceptance evidence before advancing the phase gate; do not mark W1 complete based on SQLite/reference tests.
-8. After W1 acceptance, complete W2 canonical task/execution reconciliation and shared-service evidence before expanding department-specific workflows.
-9. Use the D01–D09 crosswalk to trace each DOS requirement to code, tests, consumers and acceptance evidence; then complete Company Factory W4, cross-department W5, operational W6 and explicit Owner acceptance of W7.
-10. Only after W7 acceptance, resume TIA integration and operational acceptance. Keep production providers, outbound outreach, Day-One readiness and launch separately gated.
+1. Do not jump to W2/VS-01 yet. Current main still records W1 as open and Issue #521 as a P0 blocker. W2 task/execution reconciliation and its first vertical slice depend on W1 acceptance.
+2. Use the current W1 audit relay/witness matrix as the canonical gap inventory. PR #786 supersedes PR #761; PR #800 adds the bounded 1B Architecture/Security decision inventory. Do not reopen covered GAP-01–GAP-05 without a new failure hypothesis.
+3. GAP-06 — Foundation-to-witness event-class bridge: current TIA relays append to Foundation audit only. `FoundationWitnessedGroupToolAuditSink` wraps the separate Group Tool audit sink; it is not a bridge for Foundation `audit_events`. Before runtime work, Architecture/Security must approve event-class coverage ownership, immutable cross-store correlation, source-acknowledgement states, stream/epoch mapping, receipt/history verification and quarantine/replay authority.
+4. GAP-07 — cross-store completeness: keep the first reconciler read-only. Define complete enumeration/high-water semantics and classifications for confirmed match, confirmed gap, conflict and unknown/not-provable. Incomplete pages, permission limits, retention gaps or inconsistent snapshots must never produce a false healthy result.
+5. GAP-08/GAP-09: keep authenticated history proof, receipt binding, checkpoint monotonicity, recovery-source independence and restore skew behind the existing proposed contracts and Architecture/Security/Operations review. Do not select cryptographic algorithms, trust roots, providers, KMS/HSM or key custody.
+6. GAP-10 / W1 1D: reuse the existing HealthRegistry, HealthIncidentBridge, Incident Registry and internal notification inbox. External alert delivery, paging, on-call, operational thresholds, independent reviewer separation and restore exercises remain unaccepted; do not create another incident/notification store.
+7. Continue W1 1A/1C only for new source-backed failure windows. Preserve separate store transaction owners and existing identity contracts; no universal Unit-of-Work or generic constructor sweep.
+8. Keep #455 TIA settlement, provider-receipt authenticity, reconciliation and overrun controls as consumers of shared #521 contracts. #417 LOCAL/FREE model usage controls do not authorize paid targets or token-cost inference.
+9. After W1 acceptance only: complete W2 canonical Group task/execution/result/event reconciliation and shared-service acceptance, then deliver VS-01 as a real end-to-end work lifecycle through existing Group and TIA adapters without replacing either source of truth.
+10. Continue W3 D01–D09 P0 traceability, W4 Company Factory under AD-066, W5 cross-department scenarios, W6 operational/security/recovery acceptance and explicit Owner W7 acceptance. Resume TIA production integration only after W7; Day-One launch remains a separate Owner decision.
 
-No arbitrary calendar estimates are assigned yet. Estimate work only after the detailed W2/W3 capability audit and dependency sizing.
+No arbitrary calendar estimates are assigned. The next work is a contract/design review, not an unapproved runtime bridge or production-provider selection.
 
 ---
-
 ## 12. Change history
 
 | Date | Version | Change |
@@ -559,6 +559,7 @@ No arbitrary calendar estimates are assigned yet. Estimate work only after the d
 | 2026-12-02 | 1.21 | Refreshed the repository baseline and live PR snapshot after PRs #747–#750; retained the W1 1B proposal and 1D runbook as drafts pending review/exercises and Owner acceptance. |
 | 2026-12-03 | 1.29 | Refreshed the live main HEAD and distinct latest code baseline; reconciled PR #781/#782 GAP-12 evidence and PR #761's GAP-01–GAP-10 review matrix; kept W1, #521 and Phase 6 open and preserved production/cryptographic/operational approval boundaries. |
 | 2026-12-03 | 1.30 | Disambiguated Issue #521 chronological GAP-06/GAP-07 test-evidence labels from PR #761 matrix GAP-06/GAP-07 architecture-review labels; clarified that the test PRs do not close the matrix design gaps. |
+| 2026-12-03 | 1.43 | Reconciled PR #786 supersession, PR #800 W1 1B decision inventory, PR #801 shared migration-runner reuse and the W1-before-W2/VS-01 dependency gate against live main. |
 
 **End of canonical Master Execution Plan.**
 

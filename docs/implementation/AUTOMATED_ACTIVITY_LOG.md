@@ -17104,3 +17104,11 @@
 - `2de748b3964b` fix(ci): preserve distinct Activity Ledger events
 
 <!-- activity-event:push:2de748b3964b4921d3d461596df7fa75e1cded32 -->
+
+## 2026-12-03T06:44:03.503Z — Push to refs/heads/fix/project-activity-ledger-preserve-pending-events-2026-12-03: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f5201a936357` docs(readme): record Activity Ledger event preservation
+
+<!-- activity-event:push:f5201a936357d14b311f44d7811e489935bd5a03 -->

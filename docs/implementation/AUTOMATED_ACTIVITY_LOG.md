@@ -17080,3 +17080,11 @@
 - Head: 96b427d8741b6d4bb2e8b7799081cf3c24214450
 
 <!-- activity-event:push:96b427d8741b6d4bb2e8b7799081cf3c24214450 -->
+
+## 2026-12-03T06:43:56.168Z — Push to refs/heads/fix/project-activity-ledger-preserve-pending-events-2026-12-03: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2a7d6c4bcf52` docs(plan): record Activity Ledger event cancellation
+
+<!-- activity-event:push:2a7d6c4bcf52f8e8f531bd42c8aafd18a94b6b5c -->

@@ -17912,3 +17912,14 @@
 - `f9bf15957e5b` feat(tia): verify complete counterparty schema inventory
 
 <!-- activity-event:push:f9bf15957e5b417395cca41ab3a326c97d7abc4a -->
+
+## 2026-12-03T07:09:53.192Z — PR #801 opened: feat(tia): adopt checksummed counterparty schema migration
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f9bf15957e5b417395cca41ab3a326c97d7abc4a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5621754058:f9bf15957e5b417395cca41ab3a326c97d7abc4a -->

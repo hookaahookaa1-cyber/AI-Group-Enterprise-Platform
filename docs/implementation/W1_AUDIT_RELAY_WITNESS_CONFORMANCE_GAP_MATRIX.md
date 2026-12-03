@@ -2,7 +2,7 @@
 
 **Status:** Bounded source/test inventory reconciled against current main after GAP-12; GAP-06–GAP-10 design reviews are documented, while the underlying gaps and W1 acceptance remain open  
 **Review date:** 2026-12-03  
-**Documentation baseline:** `main` at `ff15b797985606f09f2e6089e6d18a44f0f8cfb3` (2026-12-03; review-start snapshot before this documentation branch). **Latest implementation/code baseline:** PR #781 merge `e1ce0620b42ca17cd74874a016f01964d275bd32`; intervening main commits since the prior review base affect only the automated activity ledger.  
+**Documentation baseline:** `main` at `7f0a027d030f9d8649af6c6fe31dbce1f9be193b` (2026-12-03; fresh documentation branch from live main). **Latest implementation/code baseline:** PR #801 merge `0e728569359279a1685e715b32d3441da48a9d3a`; PR #801 is a bounded TIA Counterparty SQLite reference-schema adoption, not a W1 bridge or production change.  
 **Scope:** Existing TIA reconciliation/model-usage relay tests, Group Tool witness protocol tests, adversarial witness tests and anchor tests  
 **Non-goals:** Runtime changes, new cryptographic profile, production adapter certification, provider selection, or W1 acceptance
 
@@ -246,3 +246,11 @@ Before any operational acceptance, deterministic tests and then approved-environ
 **Resolution rule:** record each decision and its evidence in the existing governing contract(s), with explicit scope and authority. Do not create parallel contracts/APIs or implement a provider, cryptographic profile, trust root, checkpoint service, recovery adapter or key-custody mechanism while these decisions remain open.
 
 **Governance boundary:** W1 1B and Issue #521 remain OPEN. Issue #455/Phase 6 remains gated. Any provider selection, paid service, legal/contractual commitment, ownership transfer, material key-custody or critical-permission change remains subject to the applicable Owner approval. This inventory does not request or imply Owner approval.
+
+
+## 11. Current-main reconciliation — PR #786, #800 and #801
+
+- PR #786 is the refreshed successor to PR #761; PR #761 is closed as superseded. Do not treat #761 as an active review branch.
+- PR #800 adds the decision inventory in §10; it remains a review inventory, not an approved contract or implementation authorization.
+- PR #801 reuses the existing shared `SQLiteSchemaMigrationRunner` for TIA Counterparty SQLite reference persistence. Its exact-head Final Enterprise Batch run [47055894752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47055894752) passed. This does not change the GAP-06/GAP-07 bridge/reconciliation status or satisfy W1 acceptance.
+- Latest application-code baseline is `0e728569359279a1685e715b32d3441da48a9d3a`; live-main documentation baseline at branch creation is `7f0a027d030f9d8649af6c6fe31dbce1f9be193b`.

@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.39 — consolidate W1 1D operations and internal-notification evidence  
+**Version:** 1.40 — consolidate W1 1B History-Proof and audit-delivery reviews  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at review start:** `79bd9e829151b945612dc07eb80aa3466ecc3d0a` (2026-12-03; after PR #797 merge and Activity Ledger capture)  

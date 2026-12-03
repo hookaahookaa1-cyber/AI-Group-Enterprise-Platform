@@ -538,3 +538,8 @@ PR #798 merged the refreshed History-Proof first-pass review and TIA audit-deliv
 ## W1 1B Architecture/Security decision inventory — 2026-12-03
 
 Matrix §10 now lists the unresolved W1 1B decisions: trust bootstrap, immutable manifest snapshot, canonicalization/domain separation, pagination completeness, receipt binding, checkpoint monotonicity, historical key lifecycle, recovery-source independence, failure-domain separation, proof privacy/retention and adversarial acceptance. This is a decision inventory, not a new contract or approval. No provider, algorithm, trust root, KMS/HSM, key custody or production witness/recovery service is selected.
+
+
+## Latest TIA schema migration checkpoint — Counterparty v1 adopted (2026-12-03)
+
+PR #801 adopted the first bounded TIA schema migration for `SQLiteCounterpartyRepository` using the shared checksummed migration runner. Exact-head Final Enterprise Batch run [47055894752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47055894752) passed, including the dedicated migration/repository tests. Matching legacy rows are preserved; schema and record drift fail closed. This is SQLite reference/development/test evidence only. W1 1A remains Partial; Discovery remains deferred until Group W7 acceptance.

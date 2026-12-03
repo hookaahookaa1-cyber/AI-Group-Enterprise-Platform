@@ -17244,3 +17244,14 @@
 - `981d8178dee3` docs: correct W1 review-stack status
 
 <!-- activity-event:push:981d8178dee323fbc5069d7c0a3aa9bc28c77a7b -->
+
+## 2026-12-03T06:46:53.204Z — PR #795 opened: docs(plan): close out Activity Ledger event preservation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 981d8178dee323fbc5069d7c0a3aa9bc28c77a7b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5621468349:981d8178dee323fbc5069d7c0a3aa9bc28c77a7b -->

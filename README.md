@@ -55,6 +55,10 @@ The phase gate status below follows `docs/implementation/PHASE_TRACKER.md`, not 
 
 Commit `f46b25667551d1866a23c0a9059bf0018ec044ff` (2026-11-27) adds request-scoped, business-isolated, traceable TIA report generation, including structured report records, evidence references, open items and limitations. Its GitHub Actions run [45971488312](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/45971488312) completed successfully.
 
+### Latest TIA reference-persistence increment — PR #801 (2026-12-03)
+
+PR [#801](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/801) adopts the existing shared checksummed schema migration runner for the TIA Counterparty SQLite reference repository. Exact-head Final Enterprise Batch run [47055894752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47055894752) passed, including focused migration/repository tests. This is a bounded reference-adapter schema change only; it does not activate production persistence, resume TIA production integration before Group W7, or establish Day-One readiness.
+
 Earlier feature increments used “Phase 6” in a commit/feature label; that label was not the operational acceptance gate. The distinct Phase 6 — Enterprise Integration & Operational Acceptance gate was formally started by the Owner on 2026-11-27 and remains In Progress.
 
 PR #118 adds a software-level acceptance scenario spanning the trusted request-to-report path: discovery, evidence, verification, RFQ approval submission, offer intake, explicit-input commercial analysis, manual risk review and persisted report retrieval. It uses deterministic fake adapters and test values; it does not establish live commercial operation. The Phase 6 gate is now In Progress following Owner acceptance of Phases 3–5 as Reference Delivery. This software scenario still does not establish live commercial operation.

@@ -4,8 +4,8 @@
 **Version:** 1.39 — consolidate W1 1D operations and internal-notification evidence  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `f9188895c76d9c325cac1c886a192f4d0d53ecbf` (2026-12-03; after PR #796 merge and Activity Ledger capture)  
-**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790, #792–#793 and #795–#796 are documentation-only)  
+**Current main HEAD at review start:** `79bd9e829151b945612dc07eb80aa3466ecc3d0a` (2026-12-03; after PR #797 merge and Activity Ledger capture)  
+**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790, #792–#793 and #795–#797 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -927,6 +927,19 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - The internal inbox is not external alert delivery, paging, escalation or on-call ownership. It does not enforce executor/reviewer/Owner separation. Health/metrics remain in-process; anchor operations contract remains Proposed; runbook remains Draft and no independent restore drill is evidenced.
 - Updated the runbook's current operating boundary to acknowledge the local internal inbox without upgrading it to a production notification service.
 - No alert provider, scheduler, numeric threshold, retention, RTO/RPO, production database, runtime API or deployment change is proposed. W1 1D remains open; Issue #521 remains OPEN.
-- The refreshed review is a bounded source-backed engineering review, not independent assurance or formal Architecture/Security/Operations/Owner approval. Original PRs #753/#756 are to be closed as superseded only after this refreshed review is merged.
+- The refreshed review is a bounded source-backed engineering review, not independent assurance or formal Architecture/Security/Operations/Owner approval. PR #797 merged this review as `27df7e1fc25f669e1401e3566f9b43f4c7cd7e63`; PRs #753/#756 were closed as superseded with their historical review trails retained.
 
 **Next dependency-safe action:** reconcile W1 1B history/witness review PRs #754/#760 against the current proposed History-Proof, production witness and recovery-source contracts. Keep trust roots, algorithms, key custody, providers and runtime changes gated.
+
+
+## W1 1B — History-Proof and TIA audit-delivery/witness review consolidation (2026-12-03)
+
+- Refreshed the first-pass `W1_AUDIT_WITNESS_HISTORY_PROOF_FIRST_PASS_REVIEW.md` and the TIA audit-delivery boundary review against current-main contracts, relay/coordinator source and focused tests.
+- The History-Proof proposal remains separate from the five-operation `AuditAppendWitnessStore` and remains Proposed. The first-pass review records trust bootstrap, immutable manifest snapshot, checkpoint namespace/epoch, historical key revocation, canonical bytes/domain separation, pagination completeness, receipt/manifest binding, unknown checkpoint outcomes, failure-domain independence and privacy/retention questions.
+- The TIA delivery review confirms deterministic append-or-confirm to Foundation and source acknowledgement after exact confirmation. It does not prove independent witness acceptance, authenticated receipt, complete committed-history inclusion or independent recovery-source retention.
+- Current witness and anchor tests are strong reference-protocol tests, but the witness store and anchor store used in tests are not production independent providers. The proposed History-Proof, recovery-source and anchor-operations contracts remain distinct and unapproved.
+- Updated the W1 matrix with links to both reviews; no new GAP IDs or runtime/API/schema/crypto/provider/key-custody changes.
+- This is source-backed engineering review, not independent assurance or formal Architecture/Security/Operations/Owner approval. W1 1B and Issue #521 remain open; Phase 6/Issue #455 remains gated.
+- Original PRs #754/#760 are to be closed as superseded only after this refreshed review is merged, with historical review trails retained.
+
+**Next dependency-safe action:** review remaining W1 1B contract gaps and reconcile the W1 matrix with the proposed History-Proof/recovery-source contracts; do not implement cryptographic profiles, trust roots, checkpoint providers or production witness services before Architecture/Security and Owner gates.

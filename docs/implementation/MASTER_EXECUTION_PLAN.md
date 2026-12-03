@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.38 — consolidate W1 1C workload-credential issuance review  
+**Version:** 1.39 — consolidate W1 1D operations and internal-notification evidence  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `92d56b08d254c98ab02777e0a745cb0ab185e9a0` (2026-12-03; after PR #795 merge and Activity Ledger capture)  
-**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790, #792–#793 and #795 are documentation-only)  
+**Current main HEAD at review start:** `f9188895c76d9c325cac1c886a192f4d0d53ecbf` (2026-12-03; after PR #796 merge and Activity Ledger capture)  
+**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790, #792–#793 and #795–#796 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -915,6 +915,18 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - Existing tests establish bounded success/replay/registration/lifetime/key-lifecycle behavior only. They do not establish issuer commit-with-lost-response recovery, post-issue audit failure handling, same-intent concurrency, restart reconciliation, authoritative issuer status or secure bearer recovery.
 - The existing `PRODUCTION_WORKLOAD_CREDENTIAL_ISSUER_VERIFIER_CONTRACT.md` remains the governing contract. The candidate state model in the review is not approved; no parallel contract, runtime API, issuance store, token escrow, crypto profile, signer, database, KMS/HSM or provider is added.
 - This is a source-backed engineering review, not independent security assessment, formal Architecture/Security approval or Owner acceptance. W1 1C and Issue #521 remain open; production credential issuance remains unauthorized.
-- The refreshed deep review supersedes the first-pass PR #752 only after this replacement is merged; close #752 then with its historical review trail retained.
+- The refreshed deep review merged in PR #796 (`b370552a36b35dd345ecabdc50413c8c973f6313`); PRs #752/#755 were closed as superseded with their historical review trails retained.
 
 **Next dependency-safe action:** reconcile W1 1D operations/runbook reviews (#753/#756), then W1 1B history/witness reviews (#754/#760). Keep workload credential issuance design-only until Architecture/Security decide the stable intent, idempotency, replay, audit-truthfulness and bearer-recovery semantics.
+
+
+## W1 1D — operations runbook, incident workflow and internal notification review consolidation (2026-12-03)
+
+- Refreshed the W1 1B/1D evidence review against current-main source and tests, consolidating the runbook source review previously carried in PR #753 and the broader audit-witness/operations review in PR #756.
+- Current reference evidence now includes `HealthIncidentBridge`, Business-scoped `IncidentApplicationService`, and `SQLiteInternalNotificationInbox`/`InternalNotificationService` with role queues, trusted scope authorization, idempotent acknowledge/resolve and rollback/replay tests.
+- The internal inbox is not external alert delivery, paging, escalation or on-call ownership. It does not enforce executor/reviewer/Owner separation. Health/metrics remain in-process; anchor operations contract remains Proposed; runbook remains Draft and no independent restore drill is evidenced.
+- Updated the runbook's current operating boundary to acknowledge the local internal inbox without upgrading it to a production notification service.
+- No alert provider, scheduler, numeric threshold, retention, RTO/RPO, production database, runtime API or deployment change is proposed. W1 1D remains open; Issue #521 remains OPEN.
+- The refreshed review is a bounded source-backed engineering review, not independent assurance or formal Architecture/Security/Operations/Owner approval. Original PRs #753/#756 are to be closed as superseded only after this refreshed review is merged.
+
+**Next dependency-safe action:** reconcile W1 1B history/witness review PRs #754/#760 against the current proposed History-Proof, production witness and recovery-source contracts. Keep trust roots, algorithms, key custody, providers and runtime changes gated.

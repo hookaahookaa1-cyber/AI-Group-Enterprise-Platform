@@ -10,7 +10,7 @@
 
 The current repository provides SQLite reference persistence, a local audit sink/outbox, an in-memory witness conformance double, local SQLite backup/restore utilities, Foundation identity/session primitives, and reference incident/recovery workflows.
 
-These are engineering and test capabilities only. The current environment does **not** establish:
+These are engineering and test capabilities only. The internal inbox is a local reference capability; it does not change the following production gaps. The current environment does **not** establish:
 - an independently durable production audit witness;
 - an independent production recovery source;
 - cryptographically authenticated production witness receipts or complete-history manifests;
@@ -18,6 +18,10 @@ These are engineering and test capabilities only. The current environment does *
 - a production credential signer/verifier or KMS/HSM custody;
 - production alert delivery, on-call scheduling, or distributed replay/session durability;
 - an approved production database, retention policy, RTO/RPO, or restore service.
+
+The repository also includes a local Business-scoped SQLite internal notification inbox with personal/role-queue recipients and idempotent acknowledge/resolve actions. It can be composed with incident creation in a reference transaction, but it is not an external alert transport, pager, on-call rota, escalation service or delivery receipt. A local inbox status must not be reported as proof that an external responder was notified.
+
+
 
 Accordingly, use this runbook for design review, reference exercises, and preparation only. Do not treat any procedure as authorization to operate production services.
 

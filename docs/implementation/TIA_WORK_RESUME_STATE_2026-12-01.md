@@ -1580,3 +1580,14 @@ This section supersedes older checkpoint status only where the live repository e
 - W1 1C remains design-only; Issue #521 remains OPEN; Phase 6 and Group W7 gates remain unchanged.
 
 **Next dependency-safe action:** reconcile W1 1D operations (#753/#756), then W1 1B history/witness (#754/#760). Do not implement credential issuance reconciliation before Architecture/Security review of the existing governing contract.
+
+
+## Current continuation checkpoint — 2026-12-03 (W1 1C and 1D review consolidation)
+
+- PR #796 merged the refreshed W1 1C deep review as `b370552a36b35dd345ecabdc50413c8c973f6313`; PRs #752/#755 are closed as superseded. W1 1C remains design-only: stable issuance intent/idempotency/reconciliation and truthful post-issue audit outcomes are unresolved.
+- Current W1 1D review now recognizes the local Business-scoped SQLite internal notification inbox and incident lifecycle service. It supports role queues, trusted scope permissions, idempotent acknowledge/resolve and tested rollback/replay; it is not external alert delivery, paging, escalation, on-call ownership or enforced executor/reviewer/Owner separation.
+- The runbook remains Draft; anchor operations contract remains Proposed; no independent restore drill or production alert-delivery exercise is evidenced. No runtime/provider/threshold/retention/deployment changes.
+- PRs #753/#756 remain open until the refreshed consolidated review merges; close them only as superseded after confirming the merged replacement, preserving history.
+- W1 1A remains Partial; W1 1C/1D remain design-only; GAP-10 remains open; Issues #521/#455/#510 remain open; Phase 6 remains In Progress; Group W7 acceptance remains pending.
+
+**Next dependency-safe action:** review W1 1B history/witness PRs #754/#760 against the current History-Proof, production witness and recovery-source contracts. No runtime crypto, key custody, provider or production service changes before the applicable gates.

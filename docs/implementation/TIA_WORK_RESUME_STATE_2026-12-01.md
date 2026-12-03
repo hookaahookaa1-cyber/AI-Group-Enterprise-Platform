@@ -1508,3 +1508,13 @@ This section supersedes older checkpoint status only where the live repository e
 - Issue #521 and #455 remain OPEN; Issue #510 remains OPEN; Phase 6 remains In Progress; Group W7 acceptance remains pending. SQLite/in-memory components remain reference/test-only; TIA production integration, outbound outreach and Day-One readiness remain gated.
 
 **Next dependency-safe action:** reconcile remaining W1 1A/1B/1C/1D acceptance evidence and dependencies; inspect PR #761 references before deciding whether it can safely be closed as superseded. Do not introduce production alerting, scheduler/provider, new permissions, numeric thresholds or paid services.
+
+## Current continuation checkpoint — 2026-12-03 (after PR #789 and W1 review-stack reconciliation)
+
+- PR #789 merged as `a11f5fc800c2a1353cf3a4b4d8536b60cd3c966d`; exact head `733781bf9d4c2d5cebbed3f269a28259d3761502`; Final Enterprise Batch run `47050058696` succeeded.
+- GAP-10 operational design review is recorded in W1 matrix Section 8. It remains open; no alert service, scheduler, provider, threshold, retention, new API/schema, or production activation is approved.
+- PR #761 closed as superseded by merged PR #786; its comments/history are preserved. PR #757's plan-only refresh was superseded by the current Master Execution Plan v1.32 and closed; its summary of PRs #752–#756 is retained there.
+- Remaining W1 review drafts #752–#756 and #758–#760 remain open for individual evidence reconciliation; they are not approvals or production contracts. PRs #742/#743 remain open and #744 remains deferred until Group W7 acceptance.
+- Issue #521, #455 and #510 remain open; Phase 6 remains In Progress; W1 and Group W7 are not accepted. TIA production integration, outbound outreach and Day-One readiness remain gated.
+
+**Next dependency-safe action:** reconcile PRs #752–#760 against current contracts and register §31, beginning with W1 1A cross-store/backup and W1 1C credential issuance. Do not merge stale branches wholesale or add runtime/provider/permission/production changes.

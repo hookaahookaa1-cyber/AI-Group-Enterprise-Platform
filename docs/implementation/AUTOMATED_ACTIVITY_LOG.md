@@ -17972,3 +17972,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47055894752:1:success -->
+
+## 2026-12-03T07:12:34.759Z — PR #801 edited: feat(tia): adopt checksummed counterparty schema migration
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 59c703e5b4656905b1494dc8901086800d4be0f2
+- Base: main
+- Merged: false
+- Merge commit: eca1690285c0564ffd25e36c873aadd33c70ea5a
+
+<!-- activity-event:pull_request:edited:5621754058:59c703e5b4656905b1494dc8901086800d4be0f2 -->

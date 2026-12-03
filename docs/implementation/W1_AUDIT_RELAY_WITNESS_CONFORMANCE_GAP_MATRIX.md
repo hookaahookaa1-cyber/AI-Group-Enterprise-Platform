@@ -100,6 +100,28 @@ A focused source inspection on current `main` establishes an additional implemen
 
 A bounded repository search also found Foundation audit producers across access/permission governance, authentication/request boundaries, workforce identity, approvals/SoD, evidence, registry lifecycle, Company Factory, catalog/venture workflows and TIA. This is an initial producer-path inventory, **not** an exhaustive event-class catalogue; dynamic action/resource values mean that string matching alone is not an approved classification policy.
 
+### 6.2.2 Initial Foundation audit producer-family inventory — unclassified
+
+The following source paths were identified in the bounded current-main `AuditEvent(` search. Representative actions are examples from the inspected call sites, not a complete event vocabulary. **Every family remains UNASSIGNED** until the versioned event-class policy owner and Architecture/Security approve `witness-required`, `Foundation-only` or `excluded` coverage.
+
+| Producer family | Current source paths | Representative action/resource examples | Classification |
+|---|---|---|---|
+| Foundation identity, authentication, access and workforce | `src/group_foundation/access_control.py`; `scoped_access.py`; `request_boundary.py`; `application.py`; `workforce_identity.py` | `identity.authentication.success/failure`; `access.revoke`; scoped authorization allowed/denied; `identity.lifecycle.transition`; session revocation | **UNASSIGNED** |
+| Foundation permission, governance, approvals and SoD | `src/group_foundation/permission_governance.py`; `approval_workflow.py`; `governance.py`; `sod_policy_registry.py` | `permission_catalog.create`; `authority_rule.create`; `approval.record`; approval-request lifecycle; `foundation.sod_policy.approve` | **UNASSIGNED** |
+| Foundation evidence and registry lifecycle | `src/group_foundation/evidence.py`; `registry_service.py` | `evidence.register`; evidence-integrity update; dynamic `registry.create.{resource_type}` | **UNASSIGNED** |
+| Group Operating Systems / Company Factory / venture workflows | `src/group_operating_systems/catalog/approval_application.py`; `strategy/venture_task_binding_application.py`; `strategy/company_provisioning.py`; `workforce/company_factory_fit_service.py`; `strategy/company_factory_owner_decision.py`; `strategy/company_factory_workforce_preparation.py` | catalog-approval read/events; venture task-binding create/review/read; `company_factory.provision`; workforce-fit assessment; Owner decision and workforce-preparation lifecycle | **UNASSIGNED** |
+| TIA application and commercial-control audit | `src/tia/application.py`; `src/tia/agents/audit_sink.py`; `agents/reconciliation_outbox.py`; `agents/model_usage_audit.py` | `tia.tool.invoke`; application-defined TIA actions; provider reconciliation; provider-usage and model-usage lifecycle | **UNASSIGNED** |
+| Separate audit-like records that must not be silently conflated with Foundation `AuditEvent` | `src/group_operating_systems/tools/audit.py`; `tools/audit_witness.py`; `src/group_foundation/secrets.py` | `PreparedGroupToolAuditEvent` with its own stream/sequence/hash fields; `SecretAccessAuditEvent` | **SEPARATE MODEL — coverage relationship requires an explicit decision** |
+
+**Decision questions for Architecture/Security:**
+
+1. Which producer families, and which sub-events within each family, are witness-required versus Foundation-only or excluded? In particular, decide how security/authentication, privileged approvals, evidence changes, Company Factory lifecycle, TIA commercial events and read-only audit-history access are treated.
+2. Does the Group Tool witness stream satisfy only its own prepared-event coverage, or is any explicit cross-reference required for selected Foundation events? Do not count a Group Tool receipt as proof of a Foundation `audit_events` record.
+3. Are `SecretAccessAuditEvent` and other audit-like domain records in the same policy, a separate governed stream, or explicitly excluded? The source inventory alone does not decide this.
+4. What stable, versioned event-class registry and owner mapping governs dynamic action/resource values and new producer call sites so coverage drift is detectable?
+
+This inventory is intentionally **not** a proposed classification policy and does not assign event classes, change acknowledgement behavior, or authorize runtime work.
+
 **GAP-07 consequence:** the existing Foundation listing API cannot currently serve as the completeness-guaranteeing source reader for a cross-store inventory. Absence from its filtered result cannot be promoted to `CONFIRMED_GAP` without a separately approved enumeration contract and source watermark/completeness evidence; otherwise the result is `UNKNOWN/NOT_PROVABLE`. This review does not add that API or authorize a runtime reader.
 
 **Design recommendation (read-only evidence first):**

@@ -61,3 +61,50 @@ Recommended order, subject to Architecture/Security review:
 This inventory does not assert that the listed gaps are exhaustive across the repository; it is bounded to the named files and source paths inspected. GAP-01 through GAP-05 are now covered by the named current-main tests/PRs #779 and #781. GAP-06 through GAP-10 remain candidate work and are not claimed as implemented or run.
 
 No runtime, schema, provider, cryptographic algorithm, signer/verifier, key custody, production database, alerting provider, retention service, scheduler, credential, or deployment is selected or authorized. SQLite and in-memory components remain reference/development/test-only. W1/#521 and Phase 6 remain open. TIA production integration remains gated by the Group-first execution sequence.
+
+
+## 6. Architecture/Security design review — GAP-06 and GAP-07 (2026-12-03)
+
+**Review disposition:** design-only review by the project technical assistant; not independent assurance, formal Security sign-off, contract approval, W1 acceptance, or production authorization. The review is bounded to the current-main matrix, the cross-store persistence register, the existing production witness contract, the proposed history-proof contract, the recovery-source contract, and the anchor operations contract.
+
+### 6.1 GAP-06 — Foundation-to-witness event-class bridge
+
+**Finding:** the current architecture has two deliberately separate audit authorities. Foundation `audit_events` is append-only within the Foundation repository Unit-of-Work, while Group Tool audit has its own local hash chain, outbox, witness coordinator and anchor path. The persistence register explicitly says that the Group Tool hash chain does not make Foundation audit hash-chained, and the existing witness port's five operations do not prove complete committed-history enumeration or cryptographic receipt authenticity. A generic statement that “Foundation events are witnessed” would therefore be unsupported.
+
+**Design recommendation (not an approved runtime contract):**
+
+1. Maintain an explicit, versioned *event-class coverage policy* as the authority for which Foundation event classes require independent witnessing, which remain Foundation-audited only, and which are excluded. Each entry should identify the owning producer/domain, event schema/version, scope requirements, data-minimization classification, required terminal evidence, and policy version. Absence from the policy must not imply witnessed coverage.
+2. Preserve the producer's stable source event ID as the end-to-end idempotency identity. Derive or persist one immutable bridge correlation record that binds, without changing the source event, the source store/outbox identity, Foundation event identity, canonical envelope digest, exact Group/Company/Business scope, stream/epoch, and witness intent/receipt identity. A retry must resolve these same identities; it must not mint a replacement event or intent to escape an unknown outcome.
+3. Keep ownership boundaries explicit: the source outbox owns source acknowledgement; Foundation owns its audit record and its transaction; the witness adapter owns PREPARED/COMMITTED intent state; the history-proof/recovery boundary owns independent completeness and monotonic checkpoint evidence. Do not claim a single cross-store transaction. Use a durable, retryable state machine with explicit unknown states and exact read-back at every separately committed boundary.
+4. For event classes marked witness-required, the source must not reach its terminal acknowledged state until the exact Foundation event and the exact committed witness evidence have both been confirmed under the approved receipt/history-verification contract. Foundation-only classes may retain the existing append-or-confirm acknowledgement rule. This is a candidate policy distinction, not a change to current relay behavior.
+5. Treat witness outage, unavailable read-back, incomplete history, invalid receipt, scope mismatch, or conflicting immutable content as pending/quarantined and fail closed for the witness-required class. Never downgrade a required class to Foundation-only at runtime. Any exception must be an explicit, versioned, authorized policy decision with an auditable record.
+6. Keep payloads out of the bridge and witness metadata. Correlation records should carry stable IDs, schema/policy versions, scope, digests, lifecycle state and bounded failure classification only.
+
+**Required design decisions before implementation:** the authoritative event-class catalogue owner and change authority; the canonical envelope/correlation schema and versioning; the exact source-acknowledgement state machine and crash boundaries; the permitted mapping from Foundation event to witness stream/epoch; the receipt/history verifier boundary; and the operational owner for quarantine/replay. These decisions must be reconciled with the existing append-witness and recovery-source contracts, not introduced as a parallel audit or outbox system.
+
+**Traceability:** Issue #521 shared audit/witness/outbox and workload-scope obligations; Issue #455 TIA-specific settlement/provider receipt obligations; `PRODUCTION_INDEPENDENT_AUDIT_WITNESS_CONTRACT.md`; `AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md`; `INDEPENDENT_AUDIT_RECOVERY_SOURCE_CONTRACT.md`; `AUDIT_ANCHOR_OPERATIONS_MONITORING_RECOVERY_CONTRACT.md`; and the separate-store/relay boundaries in `FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md`. The proposal is consistent with the Architecture Master Register's separation-of-duties and shared-services constraints (including AD-040 and AD-073); it does not create a new service or system of record.
+
+### 6.2 GAP-07 — Cross-store completeness and reconciliation inventory
+
+**Finding:** current relay health reports source-side pending/delivered state, while anchor health reports local-chain and anchor state. These are useful component signals, but neither is proof that all events expected from a source outbox exist exactly once in Foundation and, where required by event-class policy, in committed witness history. A successful relay health check cannot establish end-to-end completeness.
+
+**Design recommendation (read-only evidence first):**
+
+1. Define a bounded reconciliation scope: exact Group/Company/Business, source system/store, event class and schema version, stream/epoch where relevant, and a declared time or sequence interval with explicit high-water marks. Every report must state its scope and the completeness limitations of each source query.
+2. Build an inventory by stable source event ID and immutable content digest, then correlate to the Foundation event ID and (only for witness-required classes) witness intent/receipt and authenticated manifest/page evidence. Compare exact scope and immutable fields, not just counts or timestamps.
+3. Classify at least: source pending; source terminal but Foundation record absent; Foundation record present but source state pending/unknown; duplicate source identity; duplicate destination identity; same identity with conflicting content; Foundation event not witnessed despite policy requiring it; witness entry without a corresponding Foundation/source record; manifest/page gap or unverifiable range; scope/version mismatch; and query/permission/retention limitation that prevents a conclusion.
+4. Distinguish **confirmed gap**, **confirmed match**, **conflict**, and **unknown/not provable**. A missing row from a non-complete listing, expired retention window, denied query, stale snapshot, or unavailable store must never be reported as a confirmed missing event or as healthy completeness.
+5. Make the first implementation of reconciliation evidence read-only. It must not acknowledge source outboxes, synthesize events, rewrite Foundation records, advance witness heads, repair manifests, delete duplicates, or create a new epoch. Remediation should be a separately authorized operator workflow using the original stable identities and the existing retry/recovery contracts.
+6. Require deterministic pagination and high-water capture per source. If sources cannot provide a consistent snapshot, record the observed read interval and watermark per source and report cross-store skew as uncertainty rather than pretending the inventory is atomic.
+7. Emit payload-free evidence: scope, policy/schema versions, source watermarks, counts by classification, stable record references/digests, query completeness, verifier version, observation interval and report digest. Restrict access by exact scope and preserve the report in the existing governed evidence/audit path.
+
+**Acceptance evidence for a future implementation:** fixtures for exact matches; delayed relay; source acknowledgement before/after destination commit; duplicate and conflicting IDs; missing Foundation records; missing required witness entries; incomplete/overlapping pages; stale or inconsistent watermarks; retention/query gaps; wrong-scope records; and recovery after an unknown append response. Tests must prove that incomplete source enumeration yields UNKNOWN, not a false pass, and that the reconciler is observational only.
+
+### 6.3 Review outcome and gates
+
+- GAP-06 and GAP-07 are now decomposed into explicit design questions and testable assertions; neither is closed.
+- No new API, schema, event bridge, reconciler, scheduler, alert delivery, cryptographic profile, trust root, provider, key custody, retention value, RTO/RPO, or production service is approved by this review.
+- The existing five-operation `AuditAppendWitnessStore` remains unchanged. The history-proof extension remains proposed and must be reviewed before any runtime port change.
+- Contract review, formal Architecture/Security approval, operational ownership and any applicable Owner decisions remain prerequisites. Do not interpret this design review as independent assurance.
+- W1/#521, Phase 6/#455, Group W7 acceptance and TIA production integration remain open/gated.
+

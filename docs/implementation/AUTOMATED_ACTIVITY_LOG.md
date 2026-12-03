@@ -17950,3 +17950,14 @@
 - `59c703e5b465` test(tia): reject invalid legacy counterparty payloads
 
 <!-- activity-event:push:59c703e5b4656905b1494dc8901086800d4be0f2 -->
+
+## 2026-12-03T07:11:27.951Z — PR #801 synchronize: feat(tia): adopt checksummed counterparty schema migration
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 59c703e5b4656905b1494dc8901086800d4be0f2
+- Base: main
+- Merged: false
+- Merge commit: b9192ec31bfa6871c0a84a7e3a93613938e4580a
+
+<!-- activity-event:pull_request:synchronize:5621754058:59c703e5b4656905b1494dc8901086800d4be0f2 -->

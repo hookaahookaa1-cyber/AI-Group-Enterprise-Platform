@@ -17588,3 +17588,11 @@
 - `c7deb905e213` docs(w1): refresh history proof first pass review
 
 <!-- activity-event:push:c7deb905e213b1ce97d24294b867d5691a1bb7ec -->
+
+## 2026-12-03T06:57:55.869Z — Push to refs/heads/docs/w1-1b-history-proof-recovery-review-2026-12-03-r2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `26cb71029215` docs(w1): link 1B review artifacts in matrix
+
+<!-- activity-event:push:26cb71029215509c810b7f0ce864d57f01723f5c -->

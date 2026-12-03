@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.30 — disambiguate chronological W1 evidence IDs from PR #761 matrix IDs  
+**Version:** 1.31 — record GAP-08/GAP-09 contract review and GAP-10 operational design review  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at refresh:** `588fadf196085ffe9e0348c341873caf5ccd0401` (2026-12-03; Activity Ledger-only movement since the 2026-12-02 documentation baseline)  
+**Current main HEAD at review start:** `ff15b797985606f09f2e6089e6d18a44f0f8cfb3` (2026-12-03; before the documentation-only GAP-10 review branch)  
 **Latest code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PR #782 is documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -849,3 +849,15 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 **Evidence limit:** this is a deterministic test-only SQLite witness-adapter conformance result. It does not establish independent production durability, separate failure-domain custody, authenticated cryptographic receipts, complete-history enumeration, anti-rollback, production key custody, retention, restore/DR or operational acceptance. The helper is defined in the test module and is not a production witness service. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite and in-memory witness components remain reference/development/test-only; TIA Discovery PR #744 remains deferred until Group W7 acceptance.
 
 **Next dependency-safe action:** reconcile the existing W1 1B history-proof and 1D operations review drafts with Architecture, Security and Operations. Define the Foundation-to-witness event-class coverage and reconciliation boundary (`PR #761 matrix GAP-06/GAP-07`) before any bridge runtime or production claim. These matrix IDs are distinct from the historical Issue #521 chronological GAP-06/GAP-07 test labels documented above. Do not choose cryptographic algorithms, trust roots, providers, KMS/HSM, retention/RTO/RPO thresholds or production activation without the applicable review and Owner decisions.
+
+
+## W1 GAP-10 — health-to-incident lifecycle and operator escalation design review (2026-12-03)
+
+- Reviewed the existing anchor operations contract, W1 draft runbook, shared health probes/registry, `HealthIncidentBridge`, `SQLiteIncidentRegistry`, trusted `IncidentApplicationService`, internal notification inbox and TIA model-usage relay operations contract.
+- Confirmed the reuse path already exists: health observations → health-to-incident bridge → shared Business-scoped incident registry; trusted incident lifecycle operations and a Business/role-scoped internal notification inbox also exist.
+- Identified unresolved boundaries: service-only health registry keys do not themselves bind observations to Business scope; anchor health probe is not composed into `PlatformRuntime.check_all_health`; health-to-incident recording is caller-triggered; healthy observations do not resolve incidents; current dedup does not update severity; incident transition calls lack explicit idempotency/version read-back; generic health-to-notification and alert-delivery paths are not established.
+- Recorded policy and operational decisions needed for severity/escalation, exact scope, incident ownership, separation of duties, recovery/closure, notification retry, and evidence linkage in `W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md` §8.
+- No runtime/API/schema, scheduler, alerting provider, notification delivery, numeric threshold, retention, permission, deployment or production change. GAP-10 remains open; the review is not independent assurance or formal Architecture/Security/Operations approval.
+- Issue #521 remains open; Issue #455 remains open; Phase 6 remains In Progress; Group W7 and TIA production integration remain gated.
+
+**Next dependency-safe action:** reconcile remaining W1 1A/1B/1C/1D evidence and acceptance dependencies against the current contracts. Revisit PR #761 only after checking its historical references and supersession by #786. Do not add runtime alert delivery, scheduler, provider, thresholds, retention or production activation before formal review and applicable Owner decisions.

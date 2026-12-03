@@ -1543,7 +1543,7 @@ This section supersedes older checkpoint status only where the live repository e
 - Revalidated current-main Unit-of-Work/TIA SQLite adapters and backup manager/tests against snapshot `12224c7a1db7f45a4519b02f25bd7632a1f3ace8`.
 - Refreshed two source-backed review notes: cross-store atomicity (single-connection SQLite local transaction only; no distributed/multi-database atomicity) and backup/restore (local SQLite evidence only; no production encryption, remote retention, independent custody, multi-store recovery or DR drill).
 - Updated Cross-Store Persistence Register §25. W1 1A remains Partial; Issue #521 remains OPEN. No runtime/API/schema/provider/retention/key/deployment change.
-- Original PRs #759/#758 remain open until the refreshed docs merge; close them only as superseded after confirming the merged replacements.
+- Original PRs #759/#758 were closed as superseded after PR #793 merged; historical comments are retained.
 
 **Next dependency-safe action:** review W1 1C credential issuance (#752/#755), then W1 1D (#753/#756) and W1 1B (#754/#760), preserving each distinct evidence boundary.
 

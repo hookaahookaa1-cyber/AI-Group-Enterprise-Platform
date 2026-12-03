@@ -17904,3 +17904,11 @@
 - `407ae546b10c` ci: run counterparty migration adoption tests
 
 <!-- activity-event:push:407ae546b10c8e3a9071095d1dffbcafb2613c46 -->
+
+## 2026-12-03T07:09:20.395Z — Push to refs/heads/fix/tia-counterparty-migration-adoption-2026-12-03: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f9bf15957e5b` feat(tia): verify complete counterparty schema inventory
+
+<!-- activity-event:push:f9bf15957e5b417395cca41ab3a326c97d7abc4a -->

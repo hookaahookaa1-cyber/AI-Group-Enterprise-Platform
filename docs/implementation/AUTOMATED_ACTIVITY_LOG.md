@@ -16489,3 +16489,14 @@
 - `8342b7d5b672` docs(w1): add decision and acceptance matrix (#785)
 
 <!-- activity-event:push:8342b7d5b6728ec825dd55a2e0227890d9b4cb88 -->
+
+## 2026-12-03T06:03:26.888Z — PR #784 closed: docs(w1): refresh dependency map and live evidence baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 928797c152e0a61d4e6fc35d55bb89dab1e34250
+- Base: main
+- Merged: true
+- Merge commit: 4eab68fe63ea1ce796407292bddd6526afbca20e
+
+<!-- activity-event:pull_request:closed:5615526574:928797c152e0a61d4e6fc35d55bb89dab1e34250 -->

@@ -518,3 +518,8 @@ PR #794 merged as `8957518357ef92c97b2935b68cb954fdf1fe996d`. Exact-head Final E
 ## Latest W1 1C review checkpoint — workload credential issuance (2026-12-03)
 
 The deep W1 1C review now consolidates the first-pass PR #752 and revalidates the current issuer exchange, replay store, registration store, governing contract and tests. It records the missing stable issuance intent/idempotency/reconciliation surface and the post-issue audit-failure case that may mislabel a possibly issued credential as denied. This is design review only; no issuer, API, state store, cryptographic profile, provider or production credential issuance is approved. W1 1C and Issue #521 remain open.
+
+
+## Latest W1 1D operations review checkpoint — 2026-12-03
+
+The refreshed W1 1B/1D review now includes the local Business-scoped SQLite internal notification inbox and incident lifecycle service. It supports role queues, trusted scope permissions and idempotent acknowledge/resolve, but is not external alert delivery, paging, escalation or on-call ownership, and does not enforce executor/reviewer/Owner separation. The runbook remains Draft and the anchor operations contract Proposed; W1 1D remains open. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md) and [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

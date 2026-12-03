@@ -1518,3 +1518,12 @@ This section supersedes older checkpoint status only where the live repository e
 - Issue #521, #455 and #510 remain open; Phase 6 remains In Progress; W1 and Group W7 are not accepted. TIA production integration, outbound outreach and Day-One readiness remain gated.
 
 **Next dependency-safe action:** reconcile PRs #752–#760 against current contracts and register §31, beginning with W1 1A cross-store/backup and W1 1C credential issuance. Do not merge stale branches wholesale or add runtime/provider/permission/production changes.
+
+## Current continuation checkpoint — 2026-12-03 (Project Activity Ledger 409 hardening)
+
+- Observed Activity Ledger run `47050675804` fail on a PR event with HTTP 409 when main advanced between file read and update. The next lifecycle event run `47050697826` succeeded; the failed event was not automatically retried.
+- New bounded fix is on branch `fix/project-activity-ledger-409-retry-2026-12-03`: re-read latest file/SHA and stable event marker after HTTP 409, retry up to six times with bounded backoff, and fail fast on non-409 errors. Existing workflow concurrency and event identity are preserved.
+- This is CI/event-capture hardening only. No TIA runtime, provider, credential, permission, production or paid-service changes.
+- Previous increments remain merged: PR #789 (GAP-10 design review) and PR #790 (W1 review-stack reconciliation); PRs #761 and #757 remain closed as superseded. W1 GAP-10 remains open; Issues #521/#455/#510 remain open; Group W7 acceptance remains pending.
+
+**Next dependency-safe action:** validate the Activity Ledger conflict-retry change on its exact PR head and event lifecycle, then resume W1 review-draft reconciliation. No production activation or outbound outreach.

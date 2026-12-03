@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.31 — record GAP-08/GAP-09 contract review and GAP-10 operational design review  
-**Baseline date:** 2026-12-02  
+**Version:** 1.32 — reconcile the W1 review stack after GAP-10 and PR #789  
+**Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `ff15b797985606f09f2e6089e6d18a44f0f8cfb3` (2026-12-03; before the documentation-only GAP-10 review branch)  
-**Latest code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PR #782 is documentation-only)  
+**Current main HEAD at review start:** `da27b774b0b0745f67eed63cb926556f4d432f42` (2026-12-03; after PR #789 merge and Activity Ledger updates)  
+**Latest code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; later W1 PRs #784–#789 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -861,3 +861,14 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - Issue #521 remains open; Issue #455 remains open; Phase 6 remains In Progress; Group W7 and TIA production integration remain gated.
 
 **Next dependency-safe action:** reconcile remaining W1 1A/1B/1C/1D evidence and acceptance dependencies against the current contracts. Revisit PR #761 only after checking its historical references and supersession by #786. Do not add runtime alert delivery, scheduler, provider, thresholds, retention or production activation before formal review and applicable Owner decisions.
+
+## W1 review-stack reconciliation — 2026-12-03
+
+- PR [#789](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/789) merged to `main` as `a11f5fc800c2a1353cf3a4b4d8536b60cd3c966d`. Exact-head Final Enterprise Batch run [47050058696](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47050058696) succeeded; Activity Ledger checks completed successfully. It documents the bounded GAP-10 health-to-incident/operator lifecycle review and updates the canonical matrix, plan, resume checkpoint and README. No runtime or production alerting changes.
+- PR [#761](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/761) was closed as superseded by refreshed current-main successor PR #786 (merged as `551bdd8acf212ab16672056775bd0bc1b319211e`). Its comments/review agenda remain in GitHub history; no submitted independent review or inline review threads existed. The matrix-local GAP IDs remain traceable in the merged successor.
+- The remaining W1 review drafts are not one interchangeable stack and must be assessed by their own evidence before merging/closing: PRs #752/#755 cover W1 1C workload-credential issuance reconciliation (the deep review #755 extends the first-pass #752); #753/#756 cover W1 1D runbook, anchor, health, backup and operations evidence; #754 is a first-pass W1 1B history-proof review; #758 covers W1 1A backup/restore production acceptance; #759 covers W1 1A cross-store atomicity/unknown outcomes; and #760 covers the TIA audit-delivery versus independent-witness boundary.
+- PR #757 was a stale, documentation-only Master Execution Plan refresh that summarized #752–#756. Its useful summary is now preserved in this canonical plan section; the PR has been closed as superseded by the current living plan. The underlying review documents #752–#756 remain individually open for disposition; no Architecture/Security/Operations approval is inferred.
+- PRs #742 and #743 (TIA counterparty schema migration) and #744 (TIA Discovery migration) remain open and outside this W1 review-stack closeout. PR #744 remains explicitly deferred until Group W7 acceptance; do not treat this inventory as permission to resume TIA production integration.
+- These draft review PRs are documentation/review artifacts, not approved runtime contracts. Do not merge them wholesale from their stale branch bases. Reconcile their unique findings with the canonical contracts, cross-store register §31 and W1 matrix before deciding whether to refresh, consolidate, merge or close each one.
+
+**Next dependency-safe action:** review the remaining W1 draft PRs #752–#760 against current `main` and the canonical contracts/register, starting with the W1 1A cross-store/backup boundaries and W1 1C issuance reconciliation. Preserve unique findings, avoid parallel contracts, and merge only refreshed documentation with exact-head CI; no runtime/provider/permission/production changes are authorized.

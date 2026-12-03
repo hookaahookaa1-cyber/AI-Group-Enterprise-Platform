@@ -1522,7 +1522,7 @@ This section supersedes older checkpoint status only where the live repository e
 ## Current continuation checkpoint — 2026-12-03 (Project Activity Ledger 409 hardening)
 
 - Observed Activity Ledger run `47050675804` fail on a PR event with HTTP 409 when main advanced between file read and update. The next lifecycle event run `47050697826` succeeded; the failed event was not automatically retried.
-- New bounded fix is on branch `fix/project-activity-ledger-409-retry-2026-12-03`: re-read latest file/SHA and stable event marker after HTTP 409, retry up to six times with bounded backoff, and fail fast on non-409 errors. Existing workflow concurrency and event identity are preserved.
+- New bounded fix is in PR #791, branch `fix/project-activity-ledger-409-retry-2026-12-03`, exact head `31860d265d73bce458b134bb524582394a7977f4`: re-read latest file/SHA and stable event marker after HTTP 409, retry up to six times with bounded backoff, and fail fast on non-409 errors. Exact-head Final Enterprise Batch run `47051094926` passed; push-triggered Activity Ledger run `47051087111` succeeded with the updated script. The forced-409 retry branch itself has not yet been deterministically exercised. Existing workflow concurrency and event identity are preserved.
 - This is CI/event-capture hardening only. No TIA runtime, provider, credential, permission, production or paid-service changes.
 - Previous increments remain merged: PR #789 (GAP-10 design review) and PR #790 (W1 review-stack reconciliation); PRs #761 and #757 remain closed as superseded. W1 GAP-10 remains open; Issues #521/#455/#510 remain open; Group W7 acceptance remains pending.
 

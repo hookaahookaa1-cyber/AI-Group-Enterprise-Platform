@@ -17407,3 +17407,14 @@
 - Merge commit: 9794598cc5051d5b1298db8ccb7f8f296bd73026
 
 <!-- activity-event:pull_request:closed:5612451521:c006dfd27080da789aac4d88c0f830f4b00a1864 -->
+
+## 2026-12-03T06:51:11.361Z — PR #752 edited: W1: document workload credential issuance reconciliation gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c006dfd27080da789aac4d88c0f830f4b00a1864
+- Base: main
+- Merged: false
+- Merge commit: 9794598cc5051d5b1298db8ccb7f8f296bd73026
+
+<!-- activity-event:pull_request:edited:5612451521:c006dfd27080da789aac4d88c0f830f4b00a1864 -->

@@ -16173,3 +16173,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5618545939:9373c8f6d8a393467ea63e44e23be7124a0f47a1 -->
+
+## 2026-12-03T02:21:02.564Z — PR #761 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/761#issuecomment-7365362510
+- First line: W1 decision/acceptance cross-reference: I have added the consolidated decision matrix to the existing canonical cross-store persistence register in draft PR [#785](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/785
+
+<!-- activity-event:comment:7365362510 -->

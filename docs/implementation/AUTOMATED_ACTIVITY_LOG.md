@@ -17983,3 +17983,14 @@
 - Merge commit: eca1690285c0564ffd25e36c873aadd33c70ea5a
 
 <!-- activity-event:pull_request:edited:5621754058:59c703e5b4656905b1494dc8901086800d4be0f2 -->
+
+## 2026-12-03T07:12:52.912Z — PR #801 closed: feat(tia): adopt checksummed counterparty schema migration
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 59c703e5b4656905b1494dc8901086800d4be0f2
+- Base: main
+- Merged: true
+- Merge commit: 0e728569359279a1685e715b32d3441da48a9d3a
+
+<!-- activity-event:pull_request:closed:5621754058:59c703e5b4656905b1494dc8901086800d4be0f2 -->

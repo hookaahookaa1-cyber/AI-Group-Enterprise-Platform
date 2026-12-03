@@ -16440,3 +16440,14 @@
 - Merge commit: 69ecb5f7a606f3a8cf8e858da7b4b0d2bec79699
 
 <!-- activity-event:pull_request:synchronize:5615526574:928797c152e0a61d4e6fc35d55bb89dab1e34250 -->
+
+## 2026-12-03T06:02:37.535Z — PR #784 edited: docs(w1): refresh dependency map and live evidence baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 928797c152e0a61d4e6fc35d55bb89dab1e34250
+- Base: main
+- Merged: false
+- Merge commit: d8d5af41057a0aef716631c571ec523ecadd749d
+
+<!-- activity-event:pull_request:edited:5615526574:928797c152e0a61d4e6fc35d55bb89dab1e34250 -->

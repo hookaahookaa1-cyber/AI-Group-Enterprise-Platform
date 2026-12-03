@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.42 — record W1 1B Architecture/Security decision inventory  
+**Version:** 1.43 — record Counterparty schema migration adoption  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `4b1d2696da821bcd6440cc7baee3daaf6a33b2e3` (2026-12-03; after PR #799 merge and post-merge Activity Ledger capture)  
-**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790, #792–#793 and #795–#799 are documentation-only)  
+**Current main HEAD at review start:** `3b8e6e004b1d511397c71993dd5ef79d705aec8b` (2026-12-03; after PR #801 merge and post-merge Activity Ledger capture)  
+**Latest application-code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801 — bounded SQLite Counterparty schema migration; PRs #791 and #794 are CI workflow-only; W1 PRs #784–#790, #792–#800 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -963,3 +963,13 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - W1 1B remains OPEN pending the decisions and evidence in matrix §10. This inventory is not approval and does not authorize implementation.
 
 **Next dependency-safe action:** review matrix §10 with the Architecture/Security functions, resolve questions in the existing contracts, and defer all production witness/recovery/key-custody/provider implementation until the relevant gates are satisfied.
+
+
+## W1 1A — first bounded TIA schema migration adoption (Counterparty) — 2026-12-03
+
+- PR #801 merged as `0e728569359279a1685e715b32d3441da48a9d3a`; exact tested head `59c703e5b4656905b1494dc8901086800d4be0f2`.
+- `SQLiteCounterpartyRepository` now uses the shared checksummed migration runner for version 1. Matching legacy rows are preserved; mismatched schema, unexpected indexes/triggers/foreign keys, invalid record JSON shape and post-adoption drift fail closed. Active caller transactions use read-only verification; first-time adoption is not attempted inside them.
+- Focused counterparty migration/repository tests passed in the dedicated workflow step. Exact-head Final Enterprise Batch run `47055894752` succeeded. Activity Ledger branch-push/PR runs `47055888989` and `47055894717`, plus post-merge main push `47056084725`, succeeded.
+- Original PR #742 was closed as superseded with its historical failing test run retained. The corrected test expects `SchemaMigrationNotApplied` from the runner's read-only verify path when migration history is absent inside a caller-owned transaction.
+- Updated `TIA_SCHEMA_MIGRATION_ADOPTION_INVENTORY.md` marks Counterparty v1 adopted and keeps other repositories distinct. Discovery remains deferred until Group W7 acceptance; no production database, TIA integration or Day-One readiness is implied.
+- W1 1A remains **Partial**; broader repository migration coverage, independent recovery and production persistence acceptance remain open.

@@ -87,6 +87,20 @@ _COUNTERPARTY_SCHEMA_MIGRATIONS = (
             WHERE CASE
                 WHEN json_valid(record_json)=0 THEN 1
                 WHEN json_type(record_json)!='object' THEN 1
+                WHEN json_type(record_json, '$.scope')!='object' THEN 1
+                WHEN json_type(record_json, '$.counterparty_id')!='text' OR length(trim(json_extract(record_json, '$.counterparty_id')))=0 THEN 1
+                WHEN json_type(record_json, '$.scope.group_id')!='text' OR length(trim(json_extract(record_json, '$.scope.group_id')))=0 THEN 1
+                WHEN json_type(record_json, '$.scope.business_id')!='text' OR length(trim(json_extract(record_json, '$.scope.business_id')))=0 THEN 1
+                WHEN json_type(record_json, '$.scope.company_id') NOT IN ('text', 'null') THEN 1
+                WHEN json_type(record_json, '$.legal_name')!='text' OR length(trim(json_extract(record_json, '$.legal_name')))=0 THEN 1
+                WHEN json_type(record_json, '$.country')!='text' OR length(trim(json_extract(record_json, '$.country')))=0 THEN 1
+                WHEN json_type(record_json, '$.normalized_name')!='text' OR length(trim(json_extract(record_json, '$.normalized_name')))=0 THEN 1
+                WHEN json_type(record_json, '$.roles')!='array' OR json_array_length(record_json, '$.roles')=0 THEN 1
+                WHEN EXISTS (SELECT 1 FROM json_each(record_json, '$.roles') WHERE type!='text' OR value NOT IN ('buyer', 'supplier', 'manufacturer', 'exporter', 'importer', 'distributor', 'logistics_provider')) THEN 1
+                WHEN json_type(record_json, '$.source_refs')!='array' OR json_array_length(record_json, '$.source_refs')=0 THEN 1
+                WHEN EXISTS (SELECT 1 FROM json_each(record_json, '$.source_refs') WHERE type!='text' OR length(trim(value))=0) THEN 1
+                WHEN json_type(record_json, '$.status')!='text' OR json_extract(record_json, '$.status') NOT IN ('discovered', 'under_review', 'verified', 'rejected', 'archived') THEN 1
+                WHEN json_type(record_json, '$.website_url')='text' AND NOT (json_extract(record_json, '$.website_url') LIKE 'http://%' OR json_extract(record_json, '$.website_url') LIKE 'https://%') THEN 1
                 WHEN json_extract(record_json, '$.counterparty_id') IS NOT counterparty_id THEN 1
                 WHEN json_extract(record_json, '$.scope.group_id') IS NOT group_id THEN 1
                 WHEN json_extract(record_json, '$.scope.company_id') IS NOT company_id THEN 1

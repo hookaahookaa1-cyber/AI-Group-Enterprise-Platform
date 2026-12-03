@@ -17888,3 +17888,11 @@
 - Head: 210393cc7b0638e2e6746be39a01c3fd50484ef6
 
 <!-- activity-event:push:210393cc7b0638e2e6746be39a01c3fd50484ef6 -->
+
+## 2026-12-03T07:08:57.357Z — Push to refs/heads/fix/tia-counterparty-migration-adoption-2026-12-03: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a0fbeb807e90` test(tia): cover counterparty schema drift and transaction guard
+
+<!-- activity-event:push:a0fbeb807e909d6e6c898e62a4226456f35ad2e9 -->

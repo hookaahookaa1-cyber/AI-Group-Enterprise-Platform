@@ -5,7 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
-- Last verified implementation merge: PR #620 at `1e66cd2ec29e1db1b44345710cd69132278680d2`; current `main` was verified identical to this merge commit.
+- Latest verified application-code merge: PR #801 at `0e728569359279a1685e715b32d3441da48a9d3a` (TIA Counterparty SQLite reference-schema adoption using the existing shared migration runner). Current `main` review base for this checkpoint: `00ad42d5909a1d27e6bd4826827ef246640cab32` (later main commits are documentation/activity-ledger updates).
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
 ## Non-negotiable operating rules
@@ -1624,3 +1624,13 @@ This section supersedes older checkpoint status only where the live repository e
 - PR #742/#743 remain open for TIA schema-migration adoption; PR #744 remains deferred pending Group W7 acceptance. Issues #510/#521/#455/#417 remain open.
 
 **Next dependency-safe action:** review matrix §10 with Architecture/Security, record decisions in existing contracts only, and preserve all production integration and outbound outreach gates.
+
+
+## Current continuation checkpoint — 2026-12-03 (W1 source boundary and PR #801)
+
+- Live main review base: `00ad42d5909a1d27e6bd4826827ef246640cab32`; latest application-code baseline: PR #801 merge `0e728569359279a1685e715b32d3441da48a9d3a`.
+- PR #786 is the refreshed W1 audit relay/witness matrix successor; PR #761 is closed as superseded. PR #800 adds the W1 1B Architecture/Security decision inventory. PR #801 reuses the existing shared checksummed migration runner for TIA Counterparty SQLite reference persistence; its exact-head Final Enterprise Batch run [47055894752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47055894752) passed.
+- Current source inspection confirms the TIA reconciliation and model-usage relays append/confirm Foundation audit events and acknowledge their own outboxes; the Foundation-witnessed Group Tool adapter uses a separate Group Tool audit sink and is not a bridge for Foundation `audit_events`.
+- W1 matrix GAP-06 (event-class bridge) and GAP-07 (cross-store completeness/reconciliation) remain design/contract review items. GAP-08/GAP-09 remain contract-gated; GAP-10 remains operationally gated. W1 and Issue #521 remain open; Issue #455/Phase 6 and Group W7 remain gated.
+- Do not start W2/VS-01 before W1 acceptance. Do not add a bridge, reconciler runtime, API, crypto profile, trust root, provider, KMS/HSM, production database, external alerting, credentials or paid service without the required Architecture/Security/Operations review and any applicable Owner approval.
+- Next dependency-safe action: complete the bounded Architecture/Security/Operations review of matrix GAP-06/GAP-07 and record any approved decisions in the existing contracts only. No runtime change is authorized by this checkpoint.

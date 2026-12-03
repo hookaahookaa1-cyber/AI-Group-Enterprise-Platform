@@ -5,7 +5,7 @@
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at review start:** `a6d48878f53459eaf30702f9f768e9835dd0b31c` (2026-12-03; after PR #790 merge and Activity Ledger updates)  
-**Latest code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; later W1 PRs #784–#789 are documentation-only)  
+**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PR #791 is CI workflow-only, not application/runtime code; W1 PRs #784–#790 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -877,8 +877,8 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 
 - Observed Project Activity Ledger run [47050675804](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47050675804) fail on a `pull_request` event associated with PR #790. The append step received HTTP 409 because the default branch moved between reading the current ledger content and writing the updated file.
 - The subsequent PR lifecycle event was captured successfully by run [47050697826](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47050697826), but the earlier 409 event was not automatically retried. Existing workflow-level concurrency is retained.
-- Proposed workflow-only fix: on HTTP 409, re-fetch the current ledger file and SHA, re-check the stable event marker, and retry the append with bounded exponential backoff (six attempts). Other errors remain fail-fast. Event IDs, entry format, permissions and destination path are unchanged.
+- Implemented in [PR #791](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/791), branch `fix/project-activity-ledger-409-retry-2026-12-03`, exact head `31860d265d73bce458b134bb524582394a7977f4`: on HTTP 409, re-fetch the current ledger file and SHA, re-check the stable event marker, and retry the append with bounded exponential backoff (six attempts). Other errors remain fail-fast. Event IDs, entry format, permissions and destination path are unchanged.
 - No event is declared delivered until the append succeeds or the exact marker is found. No production service, permission, credential, external provider or paid dependency is added.
-- Exact-head Final Enterprise Batch tests will validate the repository acceptance suite; the Activity Ledger workflow itself must also be observed on the PR and merge lifecycle. This does not make the ledger a test suite or establish semantic event completeness.
+- Exact-head Final Enterprise Batch Acceptance Tests [47051094926](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051094926): success on `31860d265d73bce458b134bb524582394a7977f4`; all steps completed, including the one-shot D01-D09 acceptance suite. The push-triggered Activity Ledger run [47051087111](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051087111) also succeeded using the updated workflow file on this branch. This confirms YAML/script execution and the ordinary append path, but does not force the HTTP 409 retry branch. The ledger remains event capture, not a test suite or proof of semantic event completeness.
 
 **Next dependency-safe action:** verify the retry behavior through the PR-open/edit/merge event sequence, then continue the W1 review-draft reconciliation in dependency order (#759/#758, #752/#755, #753/#756, #754/#760). Keep TIA production integration and W7 acceptance gates unchanged.

@@ -18114,3 +18114,11 @@
 - `dd2518de44c4` docs: pin current main activity-ledger baseline
 
 <!-- activity-event:push:dd2518de44c4fa5af5557587b9741320db0b9ec9 -->
+
+## 2026-12-03T15:31:59.919Z — Push to refs/heads/docs/implementation-dependency-map-v2-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `08102c742925` docs: distinguish review base from automated main activity
+
+<!-- activity-event:push:08102c74292501b0e639d23fe28b50eafa1e3bc1 -->

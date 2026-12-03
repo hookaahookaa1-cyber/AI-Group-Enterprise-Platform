@@ -18331,3 +18331,14 @@
 - `2e38fd263a92` docs: reconcile current W1 baseline and PR 801 evidence
 
 <!-- activity-event:push:2e38fd263a92d53f7aae09dd21c95580aaa6ac62 -->
+
+## 2026-12-03T15:43:57.291Z — PR #804 opened: docs: reconcile W1 dependency map with current main and PR 801
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2e38fd263a92d53f7aae09dd21c95580aaa6ac62
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5629797685:2e38fd263a92d53f7aae09dd21c95580aaa6ac62 -->

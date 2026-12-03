@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.34 — close out merged Activity Ledger 409 recovery  
+**Version:** 1.35 — consolidate W1 1A cross-store and backup/restore reviews  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `a0ba7de2e95135a3b8548d54901ed61ee9ba1440` (2026-12-03; after PR #791 merge and post-merge Activity Ledger capture)  
+**Current main HEAD at review start:** `12224c7a1db7f45a4519b02f25bd7632a1f3ace8` (2026-12-03; after PR #792 merge and Activity Ledger updates)  
 **Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PR #791 is CI workflow-only, not application/runtime code; W1 PRs #784–#790 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -882,3 +882,13 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - Exact-head Final Enterprise Batch Acceptance Tests [47051251643](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051251643): success on final head `b5819448285205b976db8b1f586fc693a4eb5f6f`; all steps completed, including the one-shot D01-D09 acceptance suite. The updated-workflow push run [47051087111](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051087111) succeeded on the workflow-code commit, and the post-merge main push run [47051367314](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051367314) succeeded after PR #791 merged. These validate YAML/script execution and the ordinary append path, but do not force the HTTP 409 retry branch. The ledger remains event capture, not a test suite or proof of semantic event completeness.
 
 **Next dependency-safe action:** continue W1 review-draft reconciliation in dependency order (#759/#758, #752/#755, #753/#756, #754/#760). Monitor the bounded retry if a future 409 occurs; no forced-409 integration test is claimed. Keep TIA production integration and W7 acceptance gates unchanged.
+
+## W1 1A — cross-store atomicity and backup/restore review consolidation (2026-12-03)
+
+- Revalidated the existing SQLite Unit-of-Work, TIA reconciliation/usage-overrun adapters, audit outbox, backup manager, backup/runtime tests and schema-migration/recovery contract against current main.
+- Refreshed two source-backed review notes: `W1_1A_CROSS_STORE_ATOMICITY_BOUNDARY_REVIEW.md` and `W1_1A_BACKUP_RESTORE_PRODUCTION_ACCEPTANCE_REVIEW.md`. The first records the single-connection local transaction boundary and unknown external outcomes; the second records local SQLite backup/restore evidence and missing production DR controls.
+- Updated `FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` §25 with both review references and a bounded disposition. No new contract, API, schema, transaction coordinator, backup provider, encryption, retention or runtime behavior was added.
+- W1 1A remains Partial; Issue #521 remains OPEN. No production adapter, distributed transaction, remote/immutable backup, numeric RPO/RTO, provider, key custody or Owner acceptance is established.
+- The stale original review branches PR #759/#758 are to be closed only after this refreshed documentation is merged, with historical comments retained.
+
+**Next dependency-safe action:** continue with W1 1C workload-credential issuance review PRs #752/#755, then W1 1D operations PRs #753/#756 and W1 1B/history-witness PRs #754/#760. Keep all findings design-only until the applicable Architecture/Security/Operations/Owner gates are satisfied.

@@ -4,7 +4,7 @@
 **Version:** 1.30 — disambiguate chronological W1 evidence IDs from PR #761 matrix IDs  
 **Baseline date:** 2026-12-02  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at refresh:** `0595270004777511b1628b570c1426110de58e00` (Activity Ledger-only commit)  
+**Current main HEAD at refresh:** `2ee28d82acf17a9ee5e9d9759552505663a04906` (2026-12-03; Activity Ledger-only movement since the 2026-12-02 documentation baseline)  
 **Latest code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PR #782 is documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  

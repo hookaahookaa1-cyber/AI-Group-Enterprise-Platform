@@ -508,3 +508,8 @@ Two source-backed W1 1A review notes are refreshed against current main: `W1_1A_
 ## Latest Activity Ledger event-preservation checkpoint — 2026-12-03
 
 PR #793's branch-push Activity Ledger run [47051965749](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051965749) was cancelled while the separate PR lifecycle run [47051968952](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051968952) succeeded. PR #794 removes the shared concurrency group so distinct event records are not silently replaced; the bounded HTTP 409 retry from PR #791 remains. Validate both event runs before treating the ledger as reliable.
+
+
+## Latest Activity Ledger event-preservation result — PR #794 merged (2026-12-03)
+
+PR #794 merged as `8957518357ef92c97b2935b68cb954fdf1fe996d`. Exact-head Final Enterprise Batch run [47052351359](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052351359) passed. The push and pull_request Activity Ledger events both completed; the pull_request event hit HTTP 409, re-read the ledger, retried on attempt 2/6 and succeeded. Post-merge push [47052502443](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052502443) and PR close [47052503041](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052503041) also succeeded without cancellation. The ledger's distinct event capture is validated for this event sequence, not guaranteed unbounded.

@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.36 — preserve distinct Project Activity Ledger events  
+**Version:** 1.37 — close out Activity Ledger event-preservation validation  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `96b427d8741b6d4bb2e8b7799081cf3c24214450` (2026-12-03; after PR #793 merge and Activity Ledger updates)  
-**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#793 are documentation-only)  
+**Current main HEAD at review start:** `46a041f1430a59b762a9ffa58c6ba077cd99da9c` (2026-12-03; after PR #794 merge and post-merge event capture)  
+**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790 and #792–#793 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -898,8 +898,10 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 
 - After the 409 retry change, PR #793 produced a successful `pull_request` Activity Ledger run [47051968952](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051968952), while its separate branch `push` run [47051965749](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051965749) was cancelled.
 - The workflow still had one shared concurrency group with `cancel-in-progress: false`. GitHub concurrency retains only one pending run per group and can replace an older pending run when another event queues. The observed cancellation is consistent with that behavior and means distinct event records can be lost even when the active run succeeds.
-- The fix in PR #794 removes the shared concurrency group. Distinct event runs may proceed concurrently; the stable event marker plus PR #791's bounded HTTP 409 re-read/retry is the serialization/idempotency mechanism. Event IDs, ledger format, branch, permissions and destination remain unchanged.
-- No event is claimed recorded merely because its workflow started. A cancelled or failed run remains an evidence gap; post-merge validation must confirm the distinct push and PR events both complete. The retry path remains bounded at six attempts and fails closed after exhaustion.
+- PR #794 merged to `main` as `8957518357ef92c97b2935b68cb954fdf1fe996d`; final tested head `1eb4d46df7764fe8c289a35521ab004895c1780d`. The shared concurrency group is removed. Distinct event runs proceed concurrently; the stable event marker plus PR #791's bounded HTTP 409 re-read/retry handles optimistic-write conflicts. Event IDs, ledger format, branch, permissions and destination remain unchanged.
+- Exact-head Final Enterprise Batch Acceptance Tests [47052351359](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052351359): success. Branch-push Activity Ledger run [47052334944](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052334944) succeeded. Pull-request run [47052351353](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052351353) encountered HTTP 409, re-read the latest ledger, retried on attempt 2/6, and recorded the event. Post-merge main push run [47052502443](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052502443) and PR close run [47052503041](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052503041) both succeeded; neither was cancelled.
+- This validates distinct push/PR capture and one real 409 retry under concurrency. It does not prove unbounded delivery, semantic event completeness, TIA business audit-witness durability or phase acceptance.
 - This is CI event-capture reliability only. It does not change TIA runtime, production monitoring, business audit-witness semantics, phase acceptance or Owner gates.
 
-**Next dependency-safe action:** verify PR #794's push and pull-request Activity Ledger runs both complete without cancellation, then resume W1 1C credential-issuance review (#752/#755), followed by W1 1D (#753/#756) and W1 1B (#754/#760).
+**Next dependency-safe action:** resume W1 1C credential-issuance review (#752/#755), followed by W1 1D (#753/#756) and W1 1B (#754/#760). Keep all findings design-only until applicable Architecture/Security/Operations/Owner gates are satisfied.
+

@@ -1557,3 +1557,15 @@ This section supersedes older checkpoint status only where the live repository e
 - W1 1A remains Partial; W1 GAP-10 remains open; Issues #521/#455/#510 remain open; Phase 6 remains In Progress; Group W7 acceptance remains pending. No TIA production integration, outbound outreach or Day-One readiness is authorized.
 
 **Next dependency-safe action:** validate both distinct Activity Ledger event runs on PR #794 and after merge; then continue W1 1C (#752/#755), W1 1D (#753/#756) and W1 1B (#754/#760).
+
+
+## Current continuation checkpoint — 2026-12-03 (PR #794 merged)
+
+- PR #794 merged as `8957518357ef92c97b2935b68cb954fdf1fe996d`; final tested head `1eb4d46df7764fe8c289a35521ab004895c1780d`.
+- Final Enterprise Batch run `47052351359` succeeded on the exact head. Branch-push Activity Ledger run `47052334944` succeeded. Pull-request Activity Ledger run `47052351353` encountered HTTP 409, re-read and retried on attempt 2/6, then recorded successfully.
+- Post-merge main push run `47052502443` and PR close run `47052503041` both succeeded. No event run was cancelled during this PR lifecycle.
+- Project Activity Ledger now has no shared concurrency group; bounded 409 retry remains. This validates the observed distinct push/PR event path, not unbounded delivery or semantic completeness.
+- PR #793 merged W1 1A review notes; PRs #759/#758 are closed as superseded. PRs #789/#790/#791/#792/#793/#794 are merged. PRs #752–#756 and #760 remain open; PRs #757–#759 and #761 are closed as superseded. W1 1C/1D/1B reviews remain to be reconciled.
+- W1 1A remains Partial; GAP-10 remains open; Issues #521/#455/#510 remain open; Phase 6 remains In Progress; Group W7 acceptance remains pending. No TIA production integration, outbound outreach or Day-One readiness is authorized.
+
+**Next dependency-safe action:** review W1 1C credential issuance (#752/#755), then W1 1D operations (#753/#756) and W1 1B history/witness (#754/#760), using current-main sources and preserving each distinct evidence boundary.

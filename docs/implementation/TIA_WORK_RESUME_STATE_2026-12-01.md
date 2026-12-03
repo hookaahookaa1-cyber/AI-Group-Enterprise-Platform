@@ -1591,3 +1591,14 @@ This section supersedes older checkpoint status only where the live repository e
 - W1 1A remains Partial; W1 1C/1D remain design-only; GAP-10 remains open; Issues #521/#455/#510 remain open; Phase 6 remains In Progress; Group W7 acceptance remains pending.
 
 **Next dependency-safe action:** review W1 1B history/witness PRs #754/#760 against the current History-Proof, production witness and recovery-source contracts. No runtime crypto, key custody, provider or production service changes before the applicable gates.
+
+
+## Current continuation checkpoint — 2026-12-03 (W1 1B history-proof and audit-delivery review)
+
+- PR #796 merged the W1 1C deep review as `b370552a36b35dd345ecabdc50413c8c973f6313`; PRs #752/#755 are closed as superseded. PR #797 merged the W1 1D operations review as `27df7e1fc25f669e1401e3566f9b43f4c7cd7e63`; PRs #753/#756 are closed as superseded.
+- Current W1 1B review refresh covers the proposed History-Proof contract and TIA audit-delivery/witness boundary. It preserves the distinction between Foundation append confirmation, independent witness receipt, complete-history proof, trusted checkpoint and recovery-source retention.
+- TIA reconciliation/model-usage relays have strong local append-or-confirm and failure-injection tests. The witness coordinator uses an in-memory test double; the anchor coordinator uses a port with in-memory tests. No production witness, independent anchor, authenticated receipt, complete-history provider or recovery-source adapter is established.
+- PRs #754/#760 remain open until the refreshed review merges; close them only as superseded after confirming the replacement, retaining history.
+- W1 1B remains open; Issue #521 remains OPEN; Issue #455/Phase 6 remains gated; Group W7 acceptance remains pending. No crypto/provider/key custody/runtime/production service decision.
+
+**Next dependency-safe action:** merge the refreshed W1 1B source-backed reviews after exact-head acceptance, close PRs #754/#760 as superseded, then continue only with design-level reconciliation of remaining History-Proof/recovery-source decisions. Do not implement a provider or crypto profile.

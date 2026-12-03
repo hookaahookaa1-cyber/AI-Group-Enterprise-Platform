@@ -1652,3 +1652,13 @@ This section supersedes older checkpoint status only where the live repository e
 - The Group Tool witness coordinator operates on its own `PreparedGroupToolAuditEvent` and `SQLiteGroupToolAuditSink`; it is not a Foundation audit bridge. TIA relays still append/confirm Foundation events only.
 - GAP-07 read-only inventory must classify absent rows as UNKNOWN/NOT_PROVABLE unless a separately approved complete-enumeration contract and per-source watermark evidence exist. No runtime reader or API change is authorized.
 - Next action: continue Architecture/Security review of matrix §10 and reconcile the read-only inventory requirements with existing Foundation, witness and recovery-source contracts. W1/#521 remains open; Phase 6/#455 and W7 remain gated.
+
+
+## Current continuation checkpoint — 2026-12-03 (PR #810 closeout)
+
+- Main closeout baseline: `3dc3cda79f690748fec62af0d3a89b9a5b45e9b0`; latest application-code baseline remains PR #801 merge `0e728569359279a1685e715b32d3441da48a9d3a`.
+- PR #810 merged as `e70145a644b4990dd8f9339e2ccc74c25dda2789` from exact head `2bfabefda6c273842cab4451bc055b2b74948b00`. Final Enterprise Batch run `47201648968`: 976 passed, zero failures/errors/skips. PR Activity Ledger run `47201648808` succeeded; post-merge run `47201850171` succeeded after retrying a transient GitHub API 500.
+- Matrix §6.2.1 now records the Foundation audit enumeration boundary: no pagination/cursor/snapshot/high-water/completeness contract. Missing Foundation records remain UNKNOWN/NOT_PROVABLE absent approved complete-enumeration evidence.
+- The Group Tool witness adapter is still a separate event model and sink; TIA relays append/confirm Foundation audit only. No bridge or reconciler runtime was added.
+- GAP-06/GAP-07 remain open design/contract items; W1/#521, Phase 6/#455 and W7 remain open/gated.
+- Next action: continue Architecture/Security review of matrix §10 and resolve event-class coverage, stable correlation identity, read-only inventory completeness and quarantine/replay ownership in the existing contracts only.

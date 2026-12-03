@@ -533,3 +533,8 @@ Two refreshed source-backed reviews cover the proposed History-Proof contract an
 ## Latest W1 1B review closeout — PR #798 merged (2026-12-03)
 
 PR #798 merged the refreshed History-Proof first-pass review and TIA audit-delivery/witness boundary review. Exact-head Final Enterprise Batch run [47054156898](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47054156898) passed; Activity Ledger push/PR runs [47054139358](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47054139358) and [47054156943](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47054156943) succeeded. PRs #754/#760 are closed as superseded. W1 1B remains an open Architecture/Security decision boundary; no production witness, crypto profile, trust root, provider or key custody is approved.
+
+
+## W1 1B Architecture/Security decision inventory — 2026-12-03
+
+Matrix §10 now lists the unresolved W1 1B decisions: trust bootstrap, immutable manifest snapshot, canonicalization/domain separation, pagination completeness, receipt binding, checkpoint monotonicity, historical key lifecycle, recovery-source independence, failure-domain separation, proof privacy/retention and adversarial acceptance. This is a decision inventory, not a new contract or approval. No provider, algorithm, trust root, KMS/HSM, key custody or production witness/recovery service is selected.

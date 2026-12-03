@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.42 — record W1 1B Architecture/Security decision inventory  
+**Version:** 1.43 — record PR #801 TIA reference schema adoption and current-main baseline  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `4b1d2696da821bcd6440cc7baee3daaf6a33b2e3` (2026-12-03; after PR #799 merge and post-merge Activity Ledger capture)  
-**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790, #792–#793 and #795–#799 are documentation-only)  
+**Main review base:** `e9695a31dcd3b99d1a8fc61e1f4ac4e10163f319` (2026-12-03; fresh main ref after PR #801 merge)  
+**Latest application-code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801; bounded TIA Counterparty SQLite reference-schema migration adoption, not TIA production integration. PRs #791/#794 are CI workflow-only; W1 PRs #784–#790, #792–#800 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -90,6 +90,7 @@ This inventory describes repository presence, not operational acceptance of ever
 ### 3.3 Completed and evidenced increments relevant to this baseline
 
 - PR #661: six SQLite reference-store constructors gained active-transaction guards and sentinel tests.
+- PR #801: TIA Counterparty persistence adopts the existing shared `SQLiteSchemaMigrationRunner` through a checksummed `tia.counterparties` baseline; matching legacy schemas are adopted without rewriting rows and drift fails closed. Exact PR head `59c703e5b4656905b1494dc8901086800d4be0f2` passed focused counterparty migration/repository tests and Final Enterprise Batch run [47055894752](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47055894752); Activity Ledger runs [47055888989](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47055888989) and [47055894717](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47055894717) succeeded. This is SQLite reference-adapter schema adoption only; no production database migration, TIA production integration, W7 acceptance or Day-One readiness is claimed.
 - PRs #665 and #667: documentation inventories clarified transaction ownership, `executescript` hazards and inspected workflow coverage.
 - PR #668: catalog and venture-binding repository constructor guards/tests; SLA repository documentation corrected.
 - PR #669: early active-transaction guards at `PlatformRuntime` and SLA reference-runtime composition roots, with sentinel tests.

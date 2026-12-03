@@ -523,3 +523,8 @@ The deep W1 1C review now consolidates the first-pass PR #752 and revalidates th
 ## Latest W1 1D operations review checkpoint — 2026-12-03
 
 The refreshed W1 1B/1D review now includes the local Business-scoped SQLite internal notification inbox and incident lifecycle service. It supports role queues, trusted scope permissions and idempotent acknowledge/resolve, but is not external alert delivery, paging, escalation or on-call ownership, and does not enforce executor/reviewer/Owner separation. The runbook remains Draft and the anchor operations contract Proposed; W1 1D remains open. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md) and [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+
+## Latest W1 1B review checkpoint — History-Proof and TIA audit delivery (2026-12-03)
+
+Two refreshed source-backed reviews cover the proposed History-Proof contract and the TIA audit-delivery/witness boundary. They distinguish Foundation append-or-confirm from independent witness acceptance, authenticated receipts, complete-history proof, trusted checkpoint and recovery-source retention. The History-Proof and operations contracts remain Proposed; witness/anchor tests use reference stores, not production independent providers. W1 1B and Issue #521 remain open; Phase 6/Issue #455 remains gated. No provider, crypto algorithm, trust root, KMS/HSM, key custody or production service is selected.

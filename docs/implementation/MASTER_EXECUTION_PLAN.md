@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.37 — close out Activity Ledger event-preservation validation  
+**Version:** 1.38 — consolidate W1 1C workload-credential issuance review  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `46a041f1430a59b762a9ffa58c6ba077cd99da9c` (2026-12-03; after PR #794 merge and post-merge event capture)  
-**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790 and #792–#793 are documentation-only)  
+**Current main HEAD at review start:** `92d56b08d254c98ab02777e0a745cb0ab185e9a0` (2026-12-03; after PR #795 merge and Activity Ledger capture)  
+**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790, #792–#793 and #795 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -905,3 +905,16 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 
 **Next dependency-safe action:** resume W1 1C credential-issuance review (#752/#755), followed by W1 1D (#753/#756) and W1 1B (#754/#760). Keep all findings design-only until applicable Architecture/Security/Operations/Owner gates are satisfied.
 
+
+
+## W1 1C — workload credential issuance reconciliation review (2026-12-03)
+
+- Refreshed the deep review note `W1_WORKLOAD_CREDENTIAL_ISSUANCE_RECONCILIATION_DEEP_REVIEW.md` against current-main source, the existing production issuer/verifier contract and focused tests. It consolidates the first-pass findings from PR #752 and adds the concrete post-issue audit-append failure window.
+- Confirmed the issuer Protocol has no stable intent ID, claims fingerprint, idempotency or status/reconciliation operation; bootstrap replay consumption commits before issuer invocation; the registration store is not an issuance ledger; and the audit sink cannot represent unknown/reconciled outcomes.
+- Confirmed the `issued` audit append occurs after the issuer side effect inside the same broad exception handler that attempts a generic `denied` append. If the issued audit fails after credential creation, the caller can receive an error and a misleading denial record while a credential may exist.
+- Existing tests establish bounded success/replay/registration/lifetime/key-lifecycle behavior only. They do not establish issuer commit-with-lost-response recovery, post-issue audit failure handling, same-intent concurrency, restart reconciliation, authoritative issuer status or secure bearer recovery.
+- The existing `PRODUCTION_WORKLOAD_CREDENTIAL_ISSUER_VERIFIER_CONTRACT.md` remains the governing contract. The candidate state model in the review is not approved; no parallel contract, runtime API, issuance store, token escrow, crypto profile, signer, database, KMS/HSM or provider is added.
+- This is a source-backed engineering review, not independent security assessment, formal Architecture/Security approval or Owner acceptance. W1 1C and Issue #521 remain open; production credential issuance remains unauthorized.
+- The refreshed deep review supersedes the first-pass PR #752 only after this replacement is merged; close #752 then with its historical review trail retained.
+
+**Next dependency-safe action:** reconcile W1 1D operations/runbook reviews (#753/#756), then W1 1B history/witness reviews (#754/#760). Keep workload credential issuance design-only until Architecture/Security decide the stable intent, idempotency, replay, audit-truthfulness and bearer-recovery semantics.

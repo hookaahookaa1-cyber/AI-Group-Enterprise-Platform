@@ -1543,6 +1543,17 @@ This section supersedes older checkpoint status only where the live repository e
 - Revalidated current-main Unit-of-Work/TIA SQLite adapters and backup manager/tests against snapshot `12224c7a1db7f45a4519b02f25bd7632a1f3ace8`.
 - Refreshed two source-backed review notes: cross-store atomicity (single-connection SQLite local transaction only; no distributed/multi-database atomicity) and backup/restore (local SQLite evidence only; no production encryption, remote retention, independent custody, multi-store recovery or DR drill).
 - Updated Cross-Store Persistence Register §25. W1 1A remains Partial; Issue #521 remains OPEN. No runtime/API/schema/provider/retention/key/deployment change.
-- Original PRs #759/#758 remain open until the refreshed docs merge; close them only as superseded after confirming the merged replacements.
+- Original PRs #759/#758 were closed as superseded after PR #793 merged; historical comments are retained.
 
 **Next dependency-safe action:** review W1 1C credential issuance (#752/#755), then W1 1D (#753/#756) and W1 1B (#754/#760), preserving each distinct evidence boundary.
+
+
+## Current continuation checkpoint — 2026-12-03 (preserve distinct Activity Ledger events)
+
+- PR #793 merged as `a68033f007c996bf9d115d67121e309fd5511bcc`; refreshed W1 1A cross-store and backup/restore reviews are in main and Register §25. Original PRs #759/#758 are closed as superseded with history retained.
+- PR #791's six-attempt HTTP 409 re-read/retry is merged; the ordinary append path succeeded on branch and main, but no forced 409 retry is claimed.
+- A separate branch-push Activity Ledger run `47051965749` was cancelled while the PR lifecycle run `47051968952` succeeded. The workflow's shared concurrency group can replace pending runs, risking loss of distinct events.
+- PR #794 removes that shared concurrency group; distinct events may run concurrently and rely on stable event markers plus the bounded 409 retry. Exact-head acceptance and post-merge push/PR event completion remain to be verified.
+- W1 1A remains Partial; W1 GAP-10 remains open; Issues #521/#455/#510 remain open; Phase 6 remains In Progress; Group W7 acceptance remains pending. No TIA production integration, outbound outreach or Day-One readiness is authorized.
+
+**Next dependency-safe action:** validate both distinct Activity Ledger event runs on PR #794 and after merge; then continue W1 1C (#752/#755), W1 1D (#753/#756) and W1 1B (#754/#760).

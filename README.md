@@ -503,3 +503,8 @@ PR [#791](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pu
 ## Latest W1 1A review checkpoint — cross-store and backup/restore (2026-12-03)
 
 Two source-backed W1 1A review notes are refreshed against current main: `W1_1A_CROSS_STORE_ATOMICITY_BOUNDARY_REVIEW.md` (single-connection SQLite local atomicity only) and `W1_1A_BACKUP_RESTORE_PRODUCTION_ACCEPTANCE_REVIEW.md` (local SQLite backup/restore only; production DR gaps remain). Cross-Store Persistence Register §25 now records both. W1 1A remains Partial and Issue #521 remains open; no distributed transaction, backup provider, encryption, retention, RPO/RTO or production recovery is approved. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md) and [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+
+## Latest Activity Ledger event-preservation checkpoint — 2026-12-03
+
+PR #793's branch-push Activity Ledger run [47051965749](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051965749) was cancelled while the separate PR lifecycle run [47051968952](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051968952) succeeded. PR #794 removes the shared concurrency group so distinct event records are not silently replaced; the bounded HTTP 409 retry from PR #791 remains. Validate both event runs before treating the ledger as reliable.

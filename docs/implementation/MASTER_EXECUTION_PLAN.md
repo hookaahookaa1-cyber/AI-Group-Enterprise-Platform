@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.35 — consolidate W1 1A cross-store and backup/restore reviews  
+**Version:** 1.36 — preserve distinct Project Activity Ledger events  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `12224c7a1db7f45a4519b02f25bd7632a1f3ace8` (2026-12-03; after PR #792 merge and Activity Ledger updates)  
-**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PR #791 is CI workflow-only, not application/runtime code; W1 PRs #784–#790 are documentation-only)  
+**Current main HEAD at review start:** `96b427d8741b6d4bb2e8b7799081cf3c24214450` (2026-12-03; after PR #793 merge and Activity Ledger updates)  
+**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#793 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -889,6 +889,17 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - Refreshed two source-backed review notes: `W1_1A_CROSS_STORE_ATOMICITY_BOUNDARY_REVIEW.md` and `W1_1A_BACKUP_RESTORE_PRODUCTION_ACCEPTANCE_REVIEW.md`. The first records the single-connection local transaction boundary and unknown external outcomes; the second records local SQLite backup/restore evidence and missing production DR controls.
 - Updated `FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` §25 with both review references and a bounded disposition. No new contract, API, schema, transaction coordinator, backup provider, encryption, retention or runtime behavior was added.
 - W1 1A remains Partial; Issue #521 remains OPEN. No production adapter, distributed transaction, remote/immutable backup, numeric RPO/RTO, provider, key custody or Owner acceptance is established.
-- The stale original review branches PR #759/#758 are to be closed only after this refreshed documentation is merged, with historical comments retained.
+- The stale original review branches PR #759/#758 were closed as superseded after PR #793 merged; historical comments are retained.
 
 **Next dependency-safe action:** continue with W1 1C workload-credential issuance review PRs #752/#755, then W1 1D operations PRs #753/#756 and W1 1B/history-witness PRs #754/#760. Keep all findings design-only until the applicable Architecture/Security/Operations/Owner gates are satisfied.
+
+
+## Project Activity Ledger — preserve distinct pending event runs (2026-12-03)
+
+- After the 409 retry change, PR #793 produced a successful `pull_request` Activity Ledger run [47051968952](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051968952), while its separate branch `push` run [47051965749](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47051965749) was cancelled.
+- The workflow still had one shared concurrency group with `cancel-in-progress: false`. GitHub concurrency retains only one pending run per group and can replace an older pending run when another event queues. The observed cancellation is consistent with that behavior and means distinct event records can be lost even when the active run succeeds.
+- The fix in PR #794 removes the shared concurrency group. Distinct event runs may proceed concurrently; the stable event marker plus PR #791's bounded HTTP 409 re-read/retry is the serialization/idempotency mechanism. Event IDs, ledger format, branch, permissions and destination remain unchanged.
+- No event is claimed recorded merely because its workflow started. A cancelled or failed run remains an evidence gap; post-merge validation must confirm the distinct push and PR events both complete. The retry path remains bounded at six attempts and fails closed after exhaustion.
+- This is CI event-capture reliability only. It does not change TIA runtime, production monitoring, business audit-witness semantics, phase acceptance or Owner gates.
+
+**Next dependency-safe action:** verify PR #794's push and pull-request Activity Ledger runs both complete without cancellation, then resume W1 1C credential-issuance review (#752/#755), followed by W1 1D (#753/#756) and W1 1B (#754/#760).

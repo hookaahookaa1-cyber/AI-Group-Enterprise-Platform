@@ -1624,3 +1624,13 @@ This section supersedes older checkpoint status only where the live repository e
 - PR #742/#743 remain open for TIA schema-migration adoption; PR #744 remains deferred pending Group W7 acceptance. Issues #510/#521/#455/#417 remain open.
 
 **Next dependency-safe action:** review matrix §10 with Architecture/Security, record decisions in existing contracts only, and preserve all production integration and outbound outreach gates.
+
+
+## Current continuation checkpoint — 2026-12-03 (Counterparty schema migration adopted)
+
+- PR #801 merged as `0e728569359279a1685e715b32d3441da48a9d3a`; exact-head Final Enterprise Batch run `47055894752` passed, including the dedicated counterparty migration/repository tests. Activity Ledger branch-push/PR runs `47055888989`/`47055894717` and post-merge main push `47056084725` succeeded.
+- `SQLiteCounterpartyRepository` is the first bounded TIA schema-migration adoption using the shared checksummed runner. Matching legacy rows are preserved; schema/index/trigger/FK and JSON-shape drift fail closed; active caller transactions use read-only verification.
+- PR #742 closed as superseded with history retained. PR #743 remains open for the refreshed schema-adoption inventory; PR #744 Discovery remains deferred until Group W7 acceptance.
+- W1 1A remains Partial. SQLite is reference/development/test-only; no production DB, TIA production integration or Day-One readiness is established.
+
+**Next dependency-safe action:** refresh the TIA schema adoption inventory to record Counterparty v1 adoption, preserve Discovery's W7 gate, and avoid selecting another repository migration without its own schema/history/callsite review.

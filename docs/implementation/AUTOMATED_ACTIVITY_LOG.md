@@ -17896,3 +17896,11 @@
 - `a0fbeb807e90` test(tia): cover counterparty schema drift and transaction guard
 
 <!-- activity-event:push:a0fbeb807e909d6e6c898e62a4226456f35ad2e9 -->
+
+## 2026-12-03T07:08:59.528Z — Push to refs/heads/fix/tia-counterparty-migration-adoption-2026-12-03: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `407ae546b10c` ci: run counterparty migration adoption tests
+
+<!-- activity-event:push:407ae546b10c8e3a9071095d1dffbcafb2613c46 -->

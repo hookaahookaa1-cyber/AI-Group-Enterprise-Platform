@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.41 — close out W1 1B review consolidation  
+**Version:** 1.42 — record W1 1B Architecture/Security decision inventory  
 **Baseline date:** 2026-12-03  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review start:** `79a14aabc3f1e6b6944e790bb44c9919cef57b8a` (2026-12-03; after PR #798 merge and Activity Ledger capture)  
-**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790, #792–#793 and #795–#798 are documentation-only)  
+**Current main HEAD at review start:** `4b1d2696da821bcd6440cc7baee3daaf6a33b2e3` (2026-12-03; after PR #799 merge and post-merge Activity Ledger capture)  
+**Latest application-code baseline:** `e1ce0620b42ca17cd74874a016f01964d275bd32` (PR #781; PRs #791 and #794 are CI workflow-only, not application/runtime code; W1 PRs #784–#790, #792–#793 and #795–#799 are documentation-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -952,4 +952,14 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - PRs #754/#760 were closed as superseded; their historical review trails remain available. The refreshed History-Proof and TIA audit-delivery reviews are in main and linked from the W1 conformance matrix §9.
 - W1 1B remains **open** as an Architecture/Security decision boundary. The current reviews do not approve complete-history proof, authenticated receipts, independent checkpoint custody, recovery-source implementation, cryptographic profiles, trust roots, providers or key custody.
 
-**Next dependency-safe action:** prepare a bounded Architecture/Security decision register from the open History-Proof and recovery-source questions; preserve the no-runtime/no-provider boundary until those decisions are approved. Recheck Group W7 and Owner gates before any TIA production integration.
+**Next dependency-safe action:** review the bounded W1 1B Architecture/Security decision inventory in matrix §10 and record decisions only in the existing governing contracts. Preserve the no-runtime/no-provider boundary until those decisions are approved; recheck Group W7 and Owner gates before any TIA production integration.
+
+
+## PR #799 closeout and W1 1B decision inventory — 2026-12-03
+
+- PR #799 merged as `9823881941b5f0b6d2a82d42d11d235d04f4fcf0`; exact-head Final Enterprise Batch run `47054443684` succeeded. Activity Ledger push/PR runs `47054418995` and `47054443819` succeeded; post-merge main push run `47054618724` succeeded.
+- W1 1B source-backed review documents and matrix §9 are in main. Matrix §10 now records the unresolved Architecture/Security decision inventory without selecting providers, algorithms, trust roots, key custody or production behavior.
+- PRs #754/#760 are closed as superseded with historical trails retained. PRs #752/#755, #753/#756, #758/#759 were also closed after their refreshed reviews merged.
+- W1 1B remains OPEN pending the decisions and evidence in matrix §10. This inventory is not approval and does not authorize implementation.
+
+**Next dependency-safe action:** review matrix §10 with the Architecture/Security functions, resolve questions in the existing contracts, and defer all production witness/recovery/key-custody/provider implementation until the relevant gates are satisfied.

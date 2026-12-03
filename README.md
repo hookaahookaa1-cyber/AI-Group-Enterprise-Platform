@@ -513,3 +513,8 @@ PR #793's branch-push Activity Ledger run [47051965749](https://github.com/hooka
 ## Latest Activity Ledger event-preservation result — PR #794 merged (2026-12-03)
 
 PR #794 merged as `8957518357ef92c97b2935b68cb954fdf1fe996d`. Exact-head Final Enterprise Batch run [47052351359](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052351359) passed. The push and pull_request Activity Ledger events both completed; the pull_request event hit HTTP 409, re-read the ledger, retried on attempt 2/6 and succeeded. Post-merge push [47052502443](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052502443) and PR close [47052503041](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47052503041) also succeeded without cancellation. The ledger's distinct event capture is validated for this event sequence, not guaranteed unbounded.
+
+
+## Latest W1 1C review checkpoint — workload credential issuance (2026-12-03)
+
+The deep W1 1C review now consolidates the first-pass PR #752 and revalidates the current issuer exchange, replay store, registration store, governing contract and tests. It records the missing stable issuance intent/idempotency/reconciliation surface and the post-issue audit-failure case that may mislabel a possibly issued credential as denied. This is design review only; no issuer, API, state store, cryptographic profile, provider or production credential issuance is approved. W1 1C and Issue #521 remain open.

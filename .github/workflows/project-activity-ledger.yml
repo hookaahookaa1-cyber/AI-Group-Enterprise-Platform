@@ -26,9 +26,8 @@ permissions:
   issues: read
   actions: read
 
-concurrency:
-  group: project-activity-ledger
-  cancel-in-progress: false
+# Intentionally no shared concurrency group: GitHub retains only one pending run per group
+# and can replace older pending runs when new events arrive. Distinct ledger events must not be dropped.
 
 jobs:
   append-event:

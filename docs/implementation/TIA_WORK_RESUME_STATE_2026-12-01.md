@@ -1527,3 +1527,13 @@ This section supersedes older checkpoint status only where the live repository e
 - Previous increments remain merged: PR #789 (GAP-10 design review) and PR #790 (W1 review-stack reconciliation); PRs #761 and #757 remain closed as superseded. W1 GAP-10 remains open; Issues #521/#455/#510 remain open; Group W7 acceptance remains pending.
 
 **Next dependency-safe action:** validate the Activity Ledger conflict-retry change on its exact PR head and event lifecycle, then resume W1 review-draft reconciliation. No production activation or outbound outreach.
+
+## Current continuation checkpoint — 2026-12-03 (PR #791 merged)
+
+- PR #791 merged to `main` as `3dba4728ed2eff2bdf33948ec2079c27e1c790c9`; final exact head `b5819448285205b976db8b1f586fc693a4eb5f6f`.
+- Final Enterprise Batch Acceptance Tests passed on the exact final head: run `47051251643`. Updated-workflow branch push run `47051087111` succeeded; post-merge `main` push run `47051367314` succeeded and recorded the merge commit.
+- The bounded six-attempt HTTP 409 re-read/retry is merged. The ordinary append path is verified on branch and main; a forced 409 retry was not directly induced, so keep that evidence limitation explicit.
+- PRs #789/#790/#791 are merged. PRs #757/#761 are closed as superseded. Remaining W1 draft PRs #752–#756 and #758–#760 remain open and require individual review; #742/#743 remain open and #744 remains deferred until Group W7 acceptance.
+- W1 GAP-10 remains open; Issues #521/#455/#510 remain open; Phase 6 remains In Progress; Group W7 acceptance is pending. No TIA production integration, outbound outreach or Day-One readiness is authorized.
+
+**Next dependency-safe action:** reconcile W1 draft PRs #759/#758 first against the current cross-store and backup/restore contracts, then #752/#755, #753/#756, and #754/#760. Do not merge stale branches wholesale or create parallel contracts.

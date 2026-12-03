@@ -16787,3 +16787,14 @@
 - `31860d265d73` fix(ci): correct Activity Ledger retry script indentation
 
 <!-- activity-event:push:31860d265d73bce458b134bb524582394a7977f4 -->
+
+## 2026-12-03T06:34:49.100Z — PR #791 synchronize: fix(ci): retry Project Activity Ledger writes after 409 conflicts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 31860d265d73bce458b134bb524582394a7977f4
+- Base: main
+- Merged: false
+- Merge commit: b08dc9ae4ebbe1ce741b23e212af621007e3333e
+
+<!-- activity-event:pull_request:synchronize:5621323181:31860d265d73bce458b134bb524582394a7977f4 -->

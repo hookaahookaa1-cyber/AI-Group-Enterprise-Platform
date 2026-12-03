@@ -1598,10 +1598,10 @@ This section supersedes older checkpoint status only where the live repository e
 - PR #796 merged the W1 1C deep review as `b370552a36b35dd345ecabdc50413c8c973f6313`; PRs #752/#755 are closed as superseded. PR #797 merged the W1 1D operations review as `27df7e1fc25f669e1401e3566f9b43f4c7cd7e63`; PRs #753/#756 are closed as superseded.
 - Current W1 1B review refresh covers the proposed History-Proof contract and TIA audit-delivery/witness boundary. It preserves the distinction between Foundation append confirmation, independent witness receipt, complete-history proof, trusted checkpoint and recovery-source retention.
 - TIA reconciliation/model-usage relays have strong local append-or-confirm and failure-injection tests. The witness coordinator uses an in-memory test double; the anchor coordinator uses a port with in-memory tests. No production witness, independent anchor, authenticated receipt, complete-history provider or recovery-source adapter is established.
-- PRs #754/#760 remain open until the refreshed review merges; close them only as superseded after confirming the replacement, retaining history.
+- PR #798 merged the refreshed W1 1B reviews; PRs #754/#760 were closed as superseded with history retained.
 - W1 1B remains open; Issue #521 remains OPEN; Issue #455/Phase 6 remains gated; Group W7 acceptance remains pending. No crypto/provider/key custody/runtime/production service decision.
 
-**Next dependency-safe action:** merge the refreshed W1 1B source-backed reviews after exact-head acceptance, close PRs #754/#760 as superseded, then continue only with design-level reconciliation of remaining History-Proof/recovery-source decisions. Do not implement a provider or crypto profile.
+**Next dependency-safe action:** review the W1 1B Architecture/Security decision inventory in matrix §10 and resolve questions only in the existing governing contracts. Do not implement a provider or crypto profile.
 
 
 ## Current continuation checkpoint — 2026-12-03 (W1 1B reviews merged)
@@ -1613,3 +1613,14 @@ This section supersedes older checkpoint status only where the live repository e
 - Issue #521 remains OPEN; Issue #455/Phase 6 remains gated; Group W7 acceptance remains pending. No production witness, recovery source, cryptographic profile, provider, key custody or TIA production integration is authorized.
 
 **Next dependency-safe action:** prepare the decision register for Architecture/Security review, then re-evaluate any implementation only after the applicable approval gates. No runtime change is needed to complete this documentation increment.
+
+
+## Current continuation checkpoint — 2026-12-03 (W1 1B decision inventory)
+
+- PR #799 merged as `9823881941b5f0b6d2a82d42d11d235d04f4fcf0`; exact-head Final Enterprise Batch run `47054443684` succeeded. Activity Ledger push/PR runs `47054418995`/`47054443819` and post-merge push run `47054618724` succeeded.
+- Matrix §10 now inventories the open Architecture/Security decisions for trust bootstrap, immutable snapshot, canonicalization/domain separation, pagination completeness, receipt binding, checkpoint monotonicity, historical key lifecycle, recovery-source independence, failure-domain separation, privacy/retention and adversarial acceptance.
+- The inventory is not a new contract or approval. W1 1B and Issue #521 remain OPEN; Issue #455/Phase 6 remains gated. No provider, algorithm, trust root, KMS/HSM, key custody, checkpoint service or recovery adapter is selected.
+- PRs #754/#760 are closed as superseded; PRs #752/#755 and #753/#756 are also closed after refreshed reviews merged. Their historical review trails remain.
+- PR #742/#743 remain open for TIA schema-migration adoption; PR #744 remains deferred pending Group W7 acceptance. Issues #510/#521/#455/#417 remain open.
+
+**Next dependency-safe action:** review matrix §10 with Architecture/Security, record decisions in existing contracts only, and preserve all production integration and outbound outreach gates.

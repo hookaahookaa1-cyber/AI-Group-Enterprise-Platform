@@ -1602,3 +1602,14 @@ This section supersedes older checkpoint status only where the live repository e
 - W1 1B remains open; Issue #521 remains OPEN; Issue #455/Phase 6 remains gated; Group W7 acceptance remains pending. No crypto/provider/key custody/runtime/production service decision.
 
 **Next dependency-safe action:** merge the refreshed W1 1B source-backed reviews after exact-head acceptance, close PRs #754/#760 as superseded, then continue only with design-level reconciliation of remaining History-Proof/recovery-source decisions. Do not implement a provider or crypto profile.
+
+
+## Current continuation checkpoint — 2026-12-03 (W1 1B reviews merged)
+
+- PR #798 merged as `80e41ffeace0cbcc7c339792b8446ceaad5e1edc`; exact-head Final Enterprise Batch run `47054156898` succeeded. Activity Ledger push and PR event runs `47054139358`/`47054156943` succeeded.
+- PRs #754/#760 closed as superseded with history retained. Refreshed History-Proof and TIA audit-delivery review documents are in main and linked from W1 matrix §9.
+- W1 1A cross-store/backup reviews, W1 1C workload-credential issuance review and W1 1D operations/notification review are documented. These are source-backed engineering reviews, not independent assurance or formal acceptance.
+- W1 1B remains open for Architecture/Security decisions: trust bootstrap, immutable manifest snapshot, checkpoint namespace/epoch, historical key revocation, canonicalization/domain separation, pagination completeness, receipt binding, unknown checkpoint outcomes, common-mode independence, proof privacy/retention, and the bridge between Foundation append, witness acceptance and recovery-source retention.
+- Issue #521 remains OPEN; Issue #455/Phase 6 remains gated; Group W7 acceptance remains pending. No production witness, recovery source, cryptographic profile, provider, key custody or TIA production integration is authorized.
+
+**Next dependency-safe action:** prepare the decision register for Architecture/Security review, then re-evaluate any implementation only after the applicable approval gates. No runtime change is needed to complete this documentation increment.

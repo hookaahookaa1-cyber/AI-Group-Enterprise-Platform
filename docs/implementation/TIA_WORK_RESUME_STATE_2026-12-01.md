@@ -1569,3 +1569,14 @@ This section supersedes older checkpoint status only where the live repository e
 - W1 1A remains Partial; GAP-10 remains open; Issues #521/#455/#510 remain open; Phase 6 remains In Progress; Group W7 acceptance remains pending. No TIA production integration, outbound outreach or Day-One readiness is authorized.
 
 **Next dependency-safe action:** review W1 1C credential issuance (#752/#755), then W1 1D operations (#753/#756) and W1 1B history/witness (#754/#760), using current-main sources and preserving each distinct evidence boundary.
+
+
+## Current continuation checkpoint — 2026-12-03 (W1 1C workload-credential issuance review)
+
+- Revalidated `CloudRunWorkloadCredentialExchange`, `WorkloadCredentialReplayStore`, registration storage, the governing issuer/verifier contract and focused identity/key-lifecycle tests against current main snapshot `92d56b08d254c98ab02777e0a745cb0ab185e9a0`.
+- Refreshed the deep W1 1C review to consolidate PR #752 and document the post-issue audit failure case: issuer may have created a credential, `issued` audit append can fail, and the broad exception path may then record a misleading `denied` event.
+- Stable issuance intent, exact-claims fingerprint, issuer idempotency/status reconciliation, bootstrap replay interaction, truthful audit states and secure bearer recovery remain unresolved. No runtime/API/schema/crypto/provider/database/key-custody changes.
+- PR #752 remains open until refreshed deep-review documentation merges; close it only as superseded after the replacement is merged, retaining history.
+- W1 1C remains design-only; Issue #521 remains OPEN; Phase 6 and Group W7 gates remain unchanged.
+
+**Next dependency-safe action:** reconcile W1 1D operations (#753/#756), then W1 1B history/witness (#754/#760). Do not implement credential issuance reconciliation before Architecture/Security review of the existing governing contract.

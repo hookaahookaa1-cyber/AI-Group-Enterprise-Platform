@@ -19682,3 +19682,14 @@
 - `14aa4906abf7` docs(security): pin History-Proof reference profile identifiers
 
 <!-- activity-event:push:14aa4906abf76a38593b66933ed193d62a3c1bff -->
+
+## 2026-12-04T02:22:52.518Z — PR #815 opened: feat(audit): validate signed History-Proof manifests and pages
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 14aa4906abf76a38593b66933ed193d62a3c1bff
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5638850266:14aa4906abf76a38593b66933ed193d62a3c1bff -->

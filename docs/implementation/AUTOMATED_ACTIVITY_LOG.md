@@ -23640,3 +23640,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5651543431:9c21b4d9d5614ff2f0330fa39198e3a132baf972 -->
+
+## 2026-12-04T17:51:52.284Z — PR #853 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/853#issuecomment-7419564063
+- First line: Superseded by PR #854, which carries the same isolated dependency-compatibility guard from a newer main baseline. Closing this older branch to avoid parallel copies; no changes were merged.
+
+<!-- activity-event:comment:7419564063 -->

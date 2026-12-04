@@ -216,11 +216,11 @@ These tests prove protocol behavior in the reference conformance harness only. T
 
 Recommended sequence:
 
-1. Architecture/security review this proposal and approve or reject the versioned extension semantics.
+1. The provider-neutral reference profile is selected in §7.1 under delegated project technical authority. Adversarial Architecture/Security review must challenge the concrete data types, canonical bytes, trust-policy edge cases and verifier behavior during conformance implementation; any profile change must be explicitly versioned.
 2. Define the exact immutable data types, canonicalization, versioning and verifier/checkpoint ports.
 3. Implement deterministic reference test doubles and adversarial conformance tests.
 4. Update the append-witness and recovery-source contracts with the approved extension.
 5. Evaluate candidate production failure domains and trust/key custody separately; no provider is selected by this document.
 6. Require production adapter conformance, independent restore/rollback exercises, operational runbooks and explicit Owner acceptance under #521/#455 before activation.
 
-This proposal does not modify runtime APIs, grant permissions, create credentials, select a provider or algorithm, authorize paid usage, move confidential data, or permit production deployment. W1 1B remains open until complete-history proof, authenticated receipts, independent monotonicity, independent recovery evidence and operational acceptance are demonstrated.
+This proposal does not modify runtime APIs, grant permissions, create credentials, select a provider or production key-custody model, authorize paid usage, move confidential data, or permit production deployment. The selected algorithms apply only to provider-neutral reference conformance. W1 1B remains open until complete-history proof, authenticated receipts, independent monotonicity, independent recovery evidence and operational acceptance are demonstrated.

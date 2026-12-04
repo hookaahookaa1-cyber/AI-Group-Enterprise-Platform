@@ -9,7 +9,8 @@ from group_operating_systems.tools.audit_witness_history import (
     TrustedCheckpoint,
     VerifiedHistory,
 )
-from group_operating_systems.tools.audit_witness_proof import ed25519_key_id
+from group_operating_systems.tools.audit_witness_proof import ProofDomain, ed25519_key_id, sign_record
+from group_operating_systems.tools.audit_witness_trust import EpochTransition, verify_epoch_transition
 from group_operating_systems.tools.audit_recovery_source import (
     RecoveryLookupState,
     RecoveryPackage,
@@ -17,14 +18,17 @@ from group_operating_systems.tools.audit_recovery_source import (
     RecoverySourceConflict,
     RecoverySourceError,
     RecoveryWriteResolutionState,
+    RecoveryCheckpoint,
     RestoreState,
     assess_restore_state,
+    create_recovery_checkpoint,
     create_recovery_manifest,
     create_recovery_record,
     create_recovery_write_receipt,
     reconcile_recovery_with_witness,
     recovery_write_idempotency_key,
     resolve_recovery_write_outcome,
+    verify_recovery_checkpoint,
     verify_recovery_package,
     verify_recovery_write_receipt,
 )
@@ -133,6 +137,9 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
         self.private_key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
         self.public_key = self.private_key.public_key()
         self.key_id = ed25519_key_id(self.public_key)
+        self.root_private = Ed25519PrivateKey.from_private_bytes(bytes(range(10, 42)))
+        self.root_public = self.root_private.public_key()
+        self.root_key_id = ed25519_key_id(self.root_public)
         self.start = TrustedCheckpoint("cp-0", "G-1", "group-tool-audit/global-v1", 1, 0, "")
 
     def event(self, sequence, previous_hash, event_id):
@@ -631,6 +638,147 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
         )
         self.assertEqual(tuple(x.sequence for x in old_second_page.records), (2,))
         self.assertTrue(old_second_page.end_of_range)
+
+    def epoch_transition(self, prior):
+        unsigned = EpochTransition(
+            schema_version=1,
+            transition_id="recovery-epoch-transition-2",
+            group_id=prior.group_id,
+            stream_id=prior.stream_id,
+            prior_epoch=prior.epoch,
+            new_epoch=prior.epoch + 1,
+            prior_checkpoint_id=prior.checkpoint_id,
+            prior_sequence=prior.sequence,
+            prior_hash=prior.event_hash,
+            new_epoch_start_sequence=0,
+            new_epoch_start_hash=prior.event_hash,
+            reason_code="RECOVERY_EPOCH_ROTATION",
+            authority_id="root-recovery-authority",
+            effective_at="2026-12-04T04:30:00Z",
+            root_key_id=self.root_key_id,
+            signature_algorithm="ed25519-v1",
+            signature=bytes(64),
+        )
+        return replace(
+            unsigned,
+            signature=sign_record(
+                self.root_private, unsigned.body(), ProofDomain.EPOCH_TRANSITION,
+            ),
+        )
+
+    def test_signed_recovery_checkpoint_advances_monotonically(self):
+        package = self.package()
+        verified = self.verify(package)
+        checkpoint = create_recovery_checkpoint(
+            package.manifest, self.start, checkpoint_id="recovery-cp-2",
+            issued_at="2026-12-04T04:10:00Z", signing_private_key=self.private_key,
+        )
+        trusted = verify_recovery_checkpoint(
+            checkpoint, package.manifest, verified, self.start, self.public_key,
+            expected_signing_key_id=self.key_id,
+        )
+        self.assertEqual((trusted.epoch, trusted.sequence, trusted.event_hash),
+                         (1, 2, package.manifest.final_event_hash))
+
+    def test_recovery_checkpoint_rejects_rollback_to_older_start_checkpoint(self):
+        package = self.package()
+        later = TrustedCheckpoint(
+            "recovery-cp-later", "G-1", "group-tool-audit/global-v1",
+            1, 3, "f" * 64,
+        )
+        with self.assertRaises(RecoverySourceError):
+            create_recovery_checkpoint(
+                package.manifest, later, checkpoint_id="rollback-cp",
+                issued_at="2026-12-04T04:10:00Z", signing_private_key=self.private_key,
+            )
+
+    def test_recovery_checkpoint_signature_tampering_is_rejected(self):
+        package = self.package()
+        verified = self.verify(package)
+        checkpoint = create_recovery_checkpoint(
+            package.manifest, self.start, checkpoint_id="recovery-cp-2",
+            issued_at="2026-12-04T04:10:00Z", signing_private_key=self.private_key,
+        )
+        changed = replace(checkpoint, sequence=1)
+        with self.assertRaises(RecoverySourceError):
+            verify_recovery_checkpoint(
+                changed, package.manifest, verified, self.start, self.public_key,
+                expected_signing_key_id=self.key_id,
+            )
+
+    def test_recovery_checkpoint_requires_exact_resolved_public_key(self):
+        package = self.package()
+        verified = self.verify(package)
+        checkpoint = create_recovery_checkpoint(
+            package.manifest, self.start, checkpoint_id="recovery-cp-2",
+            issued_at="2026-12-04T04:10:00Z", signing_private_key=self.private_key,
+        )
+        other = Ed25519PrivateKey.from_private_bytes(bytes(range(2, 34))).public_key()
+        with self.assertRaises(RecoverySourceError):
+            verify_recovery_checkpoint(
+                checkpoint, package.manifest, verified, self.start, other,
+                expected_signing_key_id=self.key_id,
+            )
+
+    def test_new_epoch_checkpoint_requires_separately_verified_transition(self):
+        prior_hash = "a" * 64
+        prior = TrustedCheckpoint(
+            "recovery-cp-9", "G-1", "group-tool-audit/global-v1", 1, 9, prior_hash,
+        )
+        transition = self.epoch_transition(prior)
+        transition_checkpoint = verify_epoch_transition(
+            transition, self.root_public, expected_root_key_id=self.root_key_id,
+            trusted_prior_checkpoint=prior,
+        )
+        event = self.event(1, prior_hash, "event-epoch-2")
+        record = create_recovery_record(
+            event, epoch=2, source_id="recovery-authority-A",
+            created_at="2026-12-04T04:31:00Z",
+        )
+        manifest = create_recovery_manifest(
+            (record,), manifest_id="manifest-epoch-2",
+            trusted_start=transition_checkpoint, issued_at="2026-12-04T04:32:00Z",
+            signing_private_key=self.private_key,
+        )
+        package = RecoveryPackage(manifest, (record,))
+        verified = verify_recovery_package(
+            package, self.public_key, transition_checkpoint,
+            expected_signing_key_id=self.key_id,
+        )
+        checkpoint = create_recovery_checkpoint(
+            manifest, prior, checkpoint_id="recovery-cp-epoch-2",
+            issued_at="2026-12-04T04:33:00Z", signing_private_key=self.private_key,
+            transition_checkpoint=transition_checkpoint,
+        )
+        trusted = verify_recovery_checkpoint(
+            checkpoint, manifest, verified, prior, self.public_key,
+            expected_signing_key_id=self.key_id,
+            transition_checkpoint=transition_checkpoint,
+        )
+        self.assertEqual((trusted.epoch, trusted.sequence), (2, 1))
+
+    def test_new_epoch_checkpoint_without_transition_is_rejected(self):
+        prior = TrustedCheckpoint(
+            "recovery-cp-9", "G-1", "group-tool-audit/global-v1", 1, 9, "a" * 64,
+        )
+        event = self.event(1, prior.event_hash, "event-epoch-2")
+        record = create_recovery_record(
+            event, epoch=2, source_id="recovery-authority-A",
+            created_at="2026-12-04T04:31:00Z",
+        )
+        manifest = create_recovery_manifest(
+            (record,), manifest_id="manifest-epoch-2",
+            trusted_start=TrustedCheckpoint(
+                "unverified-transition", "G-1", "group-tool-audit/global-v1",
+                2, 0, prior.event_hash,
+            ),
+            issued_at="2026-12-04T04:32:00Z", signing_private_key=self.private_key,
+        )
+        with self.assertRaises(RecoverySourceError):
+            create_recovery_checkpoint(
+                manifest, prior, checkpoint_id="recovery-cp-epoch-2",
+                issued_at="2026-12-04T04:33:00Z", signing_private_key=self.private_key,
+            )
 
     def test_manifest_builder_rejects_a_gap_before_signing(self):
         event = self.event(2, "f" * 64, "event-2")

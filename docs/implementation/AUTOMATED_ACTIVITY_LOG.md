@@ -25355,3 +25355,14 @@
 - `e0c1533b770d` docs(governance): record delegated departmental decision protocol
 
 <!-- activity-event:push:e0c1533b770d96e5b20b19c2b6fb87e90c43a7ae -->
+
+## 2026-12-04T19:08:25.622Z — PR #873 opened: docs(governance): record delegated departmental decision protocol
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e0c1533b770d96e5b20b19c2b6fb87e90c43a7ae
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5652686231:e0c1533b770d96e5b20b19c2b6fb87e90c43a7ae -->

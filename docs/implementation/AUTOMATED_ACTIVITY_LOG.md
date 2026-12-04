@@ -24890,3 +24890,14 @@
 - `b60d000bb84f` Rebase recovery package reader onto latest main
 
 <!-- activity-event:push:b60d000bb84f51872639d879c85f57569c95f761 -->
+
+## 2026-12-04T18:34:54.342Z — PR #867 synchronize: Add read-only manifest-pinned recovery package loader
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b60d000bb84f51872639d879c85f57569c95f761
+- Base: main
+- Merged: false
+- Merge commit: 81e0bcafd3b77fceab895b751cf323e48436c97c
+
+<!-- activity-event:pull_request:synchronize:5652102530:b60d000bb84f51872639d879c85f57569c95f761 -->

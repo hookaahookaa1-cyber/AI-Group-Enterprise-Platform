@@ -172,7 +172,7 @@ This draft does not select or procure providers, grant permissions, create crede
 
 
 
-## 10. Current reference evidence boundary — 2026-12-04
+## 12. Current reference evidence boundary — 2026-12-04
 
 PRs #814–#830 now provide reference-only History-Proof and recovery semantics: canonicalization/signature primitives; signed manifest/page/receipt verification; delegated key and epoch validation; recovery package/write-receipt verification; restore-state assessment; recovery-write outcome resolution; test-only crash/snapshot injection; and signed monotonic checkpoint lineage.
 

@@ -26125,3 +26125,14 @@
 - `fbf89653768e` docs(plan): include Foundation denial finding in EC-12 review
 
 <!-- activity-event:push:fbf89653768e9b43859f846b3690242d7163dbd0 -->
+
+## 2026-12-04T19:46:34.601Z — PR #881 synchronize: docs(architecture): record EC-12 architecture security review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9a7e1074028de07183d4072895c3ed1303c49e3e
+- Base: main
+- Merged: false
+- Merge commit: f002f21efaeec94b6cfea838abf0462632c2d98a
+
+<!-- activity-event:pull_request:synchronize:5653223614:9a7e1074028de07183d4072895c3ed1303c49e3e -->

@@ -19940,3 +19940,11 @@
 - `ae825a140fdb` ci(audit): avoid duplicate trust test discovery
 
 <!-- activity-event:push:ae825a140fdbe4bea5947986ce3e2fe3015e32d8 -->
+
+## 2026-12-04T02:27:30.959Z — Push to refs/heads/feat/w1-1b-key-trust-and-epoch-transition-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0802a261fe29` docs(security): clarify full key identifier domain label
+
+<!-- activity-event:push:0802a261fe2993665411cbeb7e301e4c6a2be05a -->

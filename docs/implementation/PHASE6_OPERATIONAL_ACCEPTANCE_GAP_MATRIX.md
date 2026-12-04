@@ -575,3 +575,22 @@ Phase 6 remains In Progress; TIA remains behind the Group W7 gate; Issue #521 re
 **Evidence limit:** this is a deterministic test-only SQLite witness-adapter conformance result. It does not establish independent production durability, separate failure-domain custody, authenticated cryptographic receipts, complete-history enumeration, anti-rollback, production key custody, retention, restore/DR or operational acceptance. The helper is defined in the test module and is not a production witness service. Issue #521 remains OPEN; Phase 6 remains In Progress; SQLite and in-memory witness components remain reference/development/test-only; TIA Discovery PR #744 remains deferred until Group W7 acceptance.
 
 **Next dependency-safe action:** reconcile the existing W1 1B history-proof and 1D operations review drafts with Architecture, Security and Operations. Define the Foundation-to-witness event-class coverage and reconciliation boundary (matrix GAP-06/GAP-07) before any bridge runtime or production claim. Do not choose cryptographic algorithms, trust roots, providers, KMS/HSM, retention/RTO/RPO thresholds or production activation without the applicable review and Owner decisions.
+
+
+
+## W1 audit/witness reference evidence refresh — 2026-12-04
+
+PRs #814–#830 have expanded the provider-neutral reference evidence for History-Proof and recovery:
+
+- #814–#817: RFC 8785 JCS / SHA-256 domain-separated / Ed25519 reference primitives, signed manifest/page/receipt validation, root-signed key delegation/revocation and epoch-transition checks.
+- #820/#822: recovery-source port and signed recovery package/write-receipt verification with cross-check against separately verified witness history.
+- #824/#826/#828/#830: fail-closed restore-state classification, recovery-write outcome resolution, test-only crash/snapshot fault injection and signed monotonic recovery checkpoint lineage.
+
+Exact PR #830 head evidence: Audit Witness Conformance run 47275105184 — **139 passed**; Final Enterprise Batch run 47275105132 — **976 passed, 0 failures, 0 errors, 0 skipped**.
+
+**Operational acceptance remains open.** These are reference semantics and tests only. The reference recovery record factory consumes PreparedGroupToolAuditEvent (the separate Group Tool audit model), not Foundation AuditEvent. The existing five-operation append-witness port and TIA→Foundation relays are not wired to the History-Proof verifier. No independent durable witness/recovery/checkpoint adapter, production trust-root/key custody, retention proof, restore execution, restore drill, alerting/on-call service or authorized cutover exists. A signed DURABLE receipt authenticates the source assertion; it does not prove physical durability or administrative independence.
+
+Phase 6 remains **In Progress**. Issue #521/W1 remains OPEN; Issue #455 retains TIA-specific production settlement/provider-receipt controls; Group W7 remains unaccepted and TIA production integration remains deferred until W7. No production provider, credential, database, retention value, RTO/RPO, paid service or launch is selected or authorized.
+
+See the W1 audit relay/witness conformance gap matrix and Master Execution Plan for the current dependency-safe next action.
+

@@ -25436,3 +25436,11 @@
 - First line: Superseded by PR #873, which carries the D05 EC-12 decision record together with the Owner-delegated cross-department decision protocol, DEC-AUTH-001, the updated continuation protocol and Master Execution Plan v1.62. PR #873 merged success
 
 <!-- activity-event:comment:7421471521 -->
+
+## 2026-12-04T19:13:16.841Z — Git ref create: branch docs/explicit-resume-command
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/explicit-resume-command:ba4bdd549b01f849a2b19e08279069bab9514992 -->

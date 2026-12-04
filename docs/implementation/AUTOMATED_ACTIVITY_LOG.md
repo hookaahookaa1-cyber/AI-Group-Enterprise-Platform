@@ -21111,3 +21111,11 @@
 - `9a1b249a1b96` docs(resume): record recovery write outcome checkpoint
 
 <!-- activity-event:push:9a1b249a1b96bead706a1dc77ca7ee7bd5fd9762 -->
+
+## 2026-12-04T05:28:10.366Z — Push to refs/heads/docs/w1-recovery-write-outcome-closeout-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `65a53efed36c` docs(readme): point to recovery write crash-window continuation
+
+<!-- activity-event:push:65a53efed36cc37f5cea12828aff175f020c77b1 -->

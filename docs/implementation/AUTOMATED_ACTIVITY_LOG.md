@@ -21267,3 +21267,11 @@
 - `34cf37d4ae42` docs(phase): record recovery source fault injection
 
 <!-- activity-event:push:34cf37d4ae4202a09f7ea7b36df82ec02d119903 -->
+
+## 2026-12-04T05:32:23.876Z — Push to refs/heads/docs/w1-recovery-fault-injection-closeout-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `02f658d04038` docs(readme): point to recovery fault injection checkpoint
+
+<!-- activity-event:push:02f658d04038f7e49b43958f3011e5e6f3d7396a -->

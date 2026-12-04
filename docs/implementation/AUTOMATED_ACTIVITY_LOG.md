@@ -23629,3 +23629,14 @@
 - `9c21b4d9d561` fix(deps): constrain OpenTelemetry API for FastAPI telemetry compatibility
 
 <!-- activity-event:push:9c21b4d9d5614ff2f0330fa39198e3a132baf972 -->
+
+## 2026-12-04T17:51:45.629Z — PR #854 opened: fix(deps): constrain OpenTelemetry API for FastAPI telemetry compatibility
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9c21b4d9d5614ff2f0330fa39198e3a132baf972
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5651543431:9c21b4d9d5614ff2f0330fa39198e3a132baf972 -->

@@ -20604,3 +20604,11 @@
 - `6c7a929202b2` fix(audit): bind recovery signatures to resolved public keys
 
 <!-- activity-event:push:6c7a929202b2b566b179a76d4610f94f85e560f1 -->
+
+## 2026-12-04T05:16:11.240Z — Push to refs/heads/feat/w1-recovery-receipt-reconciliation-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `55fcf3e5b7a8` test(audit): reject recovery key substitution and mixed witness snapshots
+
+<!-- activity-event:push:55fcf3e5b7a8a7abe95f357e9998a22334f600c6 -->

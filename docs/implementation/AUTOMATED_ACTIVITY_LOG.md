@@ -965,3 +965,14 @@
 - `6920f2f01ca6` docs(tia): map EC-05 evidence source paths and test gaps
 
 <!-- activity-event:push:6920f2f01ca6ea75ed1fd5dee4e2f737b55ee00c -->
+
+## 2026-12-04T21:08:21.490Z — PR #903 opened: TIA EC-05: map evidence call paths and exact-scope test gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6920f2f01ca6ea75ed1fd5dee4e2f737b55ee00c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5654400652:6920f2f01ca6ea75ed1fd5dee4e2f737b55ee00c -->

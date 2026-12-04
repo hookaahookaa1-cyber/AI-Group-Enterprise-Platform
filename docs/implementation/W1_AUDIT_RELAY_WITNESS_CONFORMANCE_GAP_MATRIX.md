@@ -408,3 +408,15 @@ PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb` from exact tested h
 Exact-head evidence: Audit Witness Conformance run `47275105184` — **139 passed**; Final Enterprise Batch run `47275105132` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47275263238` succeeded.
 
 **Limits:** reference anti-rollback semantics only; no independent checkpoint database, WORM/TPM/HSM, separate administrative domain, provider, durable service or production integration. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.
+
+
+## 20. Monotonic recovery checkpoint / anti-rollback — PR #830
+
+
+## Monotonic recovery checkpoint / anti-rollback reference — PR #830 merged (2026-12-04)
+
+PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb` from exact tested head `abb9f3f89dccaf7ced59dd7bb0b2befef7b94732`. Added a domain-separated source-signed checkpoint bound to the exact recovery manifest ID/root, terminal sequence/hash, source/scope and prior checkpoint lineage. Same-epoch advancement must strictly increase sequence from the exact prior checkpoint; a new epoch requires a separately verified root-authorized transition checkpoint, advances exactly one epoch and carries the prior terminal hash at sequence zero. Rollback, skipped epochs, checkpoint/manifest substitution and public-key/key-ID mismatch fail closed.
+
+Exact-head evidence: Audit Witness Conformance run `47275105184` — **139 passed**; Final Enterprise Batch run `47275105132` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Activity Ledger run `47275521070` succeeded; the PR Activity Ledger run `47275521386` succeeded on retry attempt 2 after transient GitHub API conflict/anti-abuse responses.
+
+**Limits:** reference anti-rollback semantics only; no independent checkpoint database, WORM/TPM/HSM, separate administrative domain, provider, durable service or production integration. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.

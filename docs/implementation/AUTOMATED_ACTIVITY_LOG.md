@@ -22923,3 +22923,11 @@
 - Head: ddb3a69b20441655ad4b6504717d6add6da782e2
 
 <!-- activity-event:push:ddb3a69b20441655ad4b6504717d6add6da782e2 -->
+
+## 2026-12-04T17:01:01.234Z — Push to refs/heads/docs/w1-d05-disposition-matrix-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f8d2b5f4ae70` docs(w1): add D05 event-class disposition matrix
+
+<!-- activity-event:push:f8d2b5f4ae70dc78c1f0420734aa16b58f5b175a -->

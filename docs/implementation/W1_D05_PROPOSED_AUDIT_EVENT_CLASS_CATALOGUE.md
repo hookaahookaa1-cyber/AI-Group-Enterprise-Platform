@@ -111,7 +111,7 @@ The following values were verified from current-main producer call sites and are
 | Provider usage outcome map | `tia.provider_usage.settled`, `tia.provider_usage.reservation_recorded`, `tia.provider_usage.released_before_invocation` | `src/tia/agents/reconciliation_outbox.py` | Fixed allowlist mapping from outbox outcomes; does not establish external provider receipt authenticity |
 | `tia.model_usage.{event_type}` | `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain` | `src/tia/agents/model_usage_governance.py`, `src/tia/agents/model_usage_audit.py` | Payload-minimized Foundation relay; does not prove independent witness anchoring or production durability |
 
-**Explicit unresolved item:** the concrete `registry.owner_write.{resource_type}` values were not exhaustively enumerated in this pass. Other dynamic actions may exist outside the inspected modules. Treat the above as bounded evidence, not a complete action registry.
+**Explicit scope limit:** the ten `registry.owner_write.{resource_type}` values above are enumerated for the inspected Owner-only creation methods in `src/group_foundation/application.py`, including `create_company_and_business_as_owner()`. This does not establish that every registry-write path across the repository uses this helper or that no additional resource types exist elsewhere. Other dynamic actions may exist outside the inspected modules. Treat the list as bounded evidence, not a complete repository-wide action registry.
 
 
 ## 3.2 Separate secret-access audit model — source-backed addition

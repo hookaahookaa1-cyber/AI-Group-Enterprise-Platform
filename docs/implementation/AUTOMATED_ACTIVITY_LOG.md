@@ -1021,3 +1021,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47425591953:1:success -->
+
+## 2026-12-04T21:09:05.478Z — PR #904 opened: [Draft] TIA EC-05: executable exact-scope evidence authorization probe
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cb94dc09e4970a70c7f093f01b2d36cd16643c62
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5654410940:cb94dc09e4970a70c7f093f01b2d36cd16643c62 -->

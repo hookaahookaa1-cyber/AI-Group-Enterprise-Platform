@@ -19429,3 +19429,11 @@
 - `47ba7cbbea41` build(audit): declare optional history-proof dependencies
 
 <!-- activity-event:push:47ba7cbbea41531aaeb7ed301aa57d9f5892c3cc -->
+
+## 2026-12-04T02:17:29.555Z — Push to refs/heads/feat/w1-1b-proof-primitives-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f63490f0e609` ci(audit): run history-proof primitive conformance tests
+
+<!-- activity-event:push:f63490f0e6099a9468db2b8c1dd458bc902dbd12 -->

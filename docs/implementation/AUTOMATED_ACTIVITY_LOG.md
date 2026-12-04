@@ -25347,3 +25347,11 @@
 - Head: 6de856cec786dbe69fb6753474eb3670dc010691
 
 <!-- activity-event:push:6de856cec786dbe69fb6753474eb3670dc010691 -->
+
+## 2026-12-04T19:08:12.175Z — Push to refs/heads/docs/delegated-departmental-decision-continuity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e0c1533b770d` docs(governance): record delegated departmental decision protocol
+
+<!-- activity-event:push:e0c1533b770d96e5b20b19c2b6fb87e90c43a7ae -->

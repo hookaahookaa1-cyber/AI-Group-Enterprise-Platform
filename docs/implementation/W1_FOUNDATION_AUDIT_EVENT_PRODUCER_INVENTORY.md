@@ -113,3 +113,17 @@ Current-main call-site inspection confirmed the following values:
 - Model usage: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
 
 The `registry.owner_write.{resource_type}` helper's current callers in `src/group_foundation/application.py` were enumerated and use the same ten resource types as registry creation: `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship`. The Owner-only wrappers include the atomic `create_company_and_business_as_owner()` path. This is bounded to the inspected module and does not prove repository-wide completeness.
+
+
+## 4.1 Separate Foundation secret-access audit model
+
+The inspected `src/group_foundation/secrets.py` defines `SecretAccessAuditEvent`, not the Foundation repository's `AuditEvent` and not the Group Tool witnessed event type. It records `actor_id`, `secret_id`, `scope_key`, `action`, `outcome`, optional `version_id` and `occurred_at`.
+
+Observed action values:
+- `secret.write` — outcome `staged`;
+- `secret.activate` — outcome `active`;
+- `secret.read` — outcomes `allowed`, `not_found` or `denied`;
+- `secret.list_versions` — outcome `allowed`;
+- `secret.retire` — outcome `retired`.
+
+Authorization failures are audited as `denied`. The module exposes a separate `SecretAuditPort` and an `InMemorySecretAuditStore` described as test-only; this is not evidence of durable production audit anchoring. D05 must decide its policy-class relationship and D02 must separately assess the evidence-path integration, if required.

@@ -300,3 +300,17 @@ Before any operational acceptance, deterministic tests and then approved-environ
 - The source review establishes that current Foundation audit enumeration has no bounded pagination, cursor, snapshot token, high-water mark or completeness assertion. Absence from current filtered results is therefore not a confirmed gap; classify UNKNOWN/NOT_PROVABLE without separately approved complete-enumeration evidence.
 - Group Tool witness remains a distinct event/sink/coordinator path; TIA relays append/confirm Foundation events only. No API, schema, runtime, bridge, reconciler, provider, cryptographic or permission change is approved.
 - GAP-06/GAP-07 and W1/#521 remain open; Phase 6/#455 and Group W7 remain gated.
+
+
+## 13. Selected History-Proof reference profile — 2026-12-04
+
+The delegated project technical authority has selected the provider-neutral reference-conformance profile recorded in `docs/architecture/AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md` §7.1:
+
+- RFC 8785 JCS over constrained I-JSON values for proof serialization; SHA-256 for domain-separated digests; Ed25519 for manifest and final-receipt signatures.
+- Ordered SHA-256 page-digest chain committed by the signed manifest; strict page/count/range continuity checks.
+- Initial verifier trust material is pinned through an independently controlled deployment/release channel. Root-signed, scope- and sequence-bound key delegation/rotation/revocation is the reference trust model.
+- Checkpoints are monotonic within the Group + stream + epoch namespace; epoch changes require an authenticated transition from the prior trusted checkpoint.
+
+This resolves the algorithm/canonicalization design choice for deterministic reference conformance. It does **not** select production root-key custody, KMS/HSM, signer provider, checkpoint/recovery provider, hosting, retention values or administrative operators. It does not change the existing append-witness runtime port or its Python JSON serialization. No production key, provider or deployment is authorized.
+
+**Remaining W1 1B work:** implement RFC 8785 and Ed25519 test vectors with reviewed dependencies; add manifest/page/receipt and sequence-bound key lifecycle adversarial conformance; reconcile recovery-source independence and operational acceptance. W1/#521, Phase 6/#455 and Group W7 remain open/gated.

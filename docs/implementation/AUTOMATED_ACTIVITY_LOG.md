@@ -26777,3 +26777,11 @@
 - `1f25429bc821` docs(d05): record EC-04 policy control disposition
 
 <!-- activity-event:push:1f25429bc821e2596b9ed5ac1cf5020ca916162c -->
+
+## 2026-12-04T20:01:28.520Z — Push to refs/heads/docs/d05-ec04-policy-control-configuration-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bbabedd0b25d` docs(d05): add EC-04 policy control decision
+
+<!-- activity-event:push:bbabedd0b25df01e2d4ffd2052b04be119bcf5de -->

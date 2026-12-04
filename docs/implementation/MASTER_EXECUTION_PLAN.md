@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.48 — close out PR #810 GAP-07 source enumeration review  
+**Version:** 1.49 — close out PR #810 GAP-07 source enumeration review  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at closeout baseline:** `26726d7ccb710aa7d18a72521b087a37da7f176f` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
+**Current main HEAD at closeout baseline:** `9a3cb65bf8e8e6ef8c3b7541178f2a653c3a5473` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
 **Latest application-code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801; bounded TIA Counterparty SQLite reference-schema migration adoption using the existing shared runner; PRs #791/#794 are CI workflow-only; PRs #786/#797/#798/#800 are documentation/review-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1065,3 +1065,12 @@ PR #824 merged as `25d5384a7b89cfba46220d7ee05aaa20ab5c69fe` from exact tested h
 Exact-head evidence: Audit Witness Conformance run `47273232452` — **117 passed**; Final Enterprise Batch run `47273232466` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47273369809` succeeded.
 
 **Limits:** reference diagnostic policy only; no database restore mutation, append-gate integration, durable recovery adapter, independent admin/failure domain, retention, anti-rollback storage, backup/restore service, provider or production activation. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.
+
+
+## Recovery write crash-window resolver — PR #826 merged (2026-12-04)
+
+PR #826 merged as `e78aad8858da7c67ebeccfbd19f65b4c442c9c78` from exact tested head `d47c64688d525d5bc3a7c67595e11c2c450fab73`. The reference layer now derives deterministic idempotency keys from immutable recovery identity and record digest, then resolves uncertain writes with FOUND / NOT_FOUND / UNAVAILABLE semantics. Only authoritative NOT_FOUND permits retry using the same key and exact record; FOUND without a verified receipt requires receipt verification; conflicting/contradictory evidence is quarantined; unavailable outcomes remain unknown. A valid signed DURABLE receipt acknowledges the source assertion, but every result keeps `append_blocked=true`.
+
+Exact-head evidence: Audit Witness Conformance run `47273846168` — **128 passed**; Final Enterprise Batch run `47273846053` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47273972792` succeeded.
+
+**Limits:** reference state machine only; no retry scheduler, durable adapter, outbox transaction, provider idempotency, runtime append coordination, restore execution or production activation. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.

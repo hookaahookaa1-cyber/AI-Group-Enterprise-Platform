@@ -3231,3 +3231,8 @@ PR #822 merged as `771c3fb6788bd8230fe9468932ca9009908cfec4`. Exact-head CI: 109
 ## W1 restore-state assessment checkpoint — 2026-12-04
 
 PR #824 merged as `25d5384a7b89cfba46220d7ee05aaa20ab5c69fe`. Exact-head CI: 117 focused Audit Witness Conformance tests passed; Final Enterprise Batch passed 976 tests with zero failures/errors/skips. Reference classifications always keep append blocked; no restore or append release is authorized. W1/#521, Phase 6/#455 and Group W7 remain OPEN/gated.
+
+
+## W1 recovery write outcome checkpoint — 2026-12-04
+
+PR #826 merged as `e78aad8858da7c67ebeccfbd19f65b4c442c9c78`. Exact-head CI: 128 focused Audit Witness Conformance tests passed; Final Enterprise Batch passed 976 tests with zero failures/errors/skips. Unknown outcomes retain the original idempotency key; blind retries are prohibited; append remains blocked. W1/#521, Phase 6/#455 and Group W7 remain OPEN/gated.

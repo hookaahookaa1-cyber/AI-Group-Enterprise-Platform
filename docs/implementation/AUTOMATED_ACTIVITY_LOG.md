@@ -26995,3 +26995,11 @@
 - `78a051354c25` docs(d05): record EC-06 registry event-class disposition
 
 <!-- activity-event:push:78a051354c258f251fd75ab11104382a95414fd1 -->
+
+## 2026-12-04T20:10:00.122Z — Push to refs/heads/docs/d05-ec06-registry-ownership-entity-changes-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3580c5ee1309` docs(plan): record D05 EC-06 disposition v1.75
+
+<!-- activity-event:push:3580c5ee13092e76622243fbe6c98e3939c1a661 -->

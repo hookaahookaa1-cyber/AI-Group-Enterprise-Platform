@@ -986,3 +986,11 @@
 - First line: ## TIA progress — EC-05 source map and EC-12 fault probes — 2026-12-04
 
 <!-- activity-event:comment:7424284354 -->
+
+## 2026-12-04T21:08:47.676Z — Push to refs/heads/tests/tia-ec05-evidence-exact-scope-probes: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: 99fc370daf62651f8e5eb2028ce56465eb77ae00
+
+<!-- activity-event:push:99fc370daf62651f8e5eb2028ce56465eb77ae00 -->

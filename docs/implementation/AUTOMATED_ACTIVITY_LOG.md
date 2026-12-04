@@ -20160,3 +20160,11 @@
 - `a2540a01d7f5` refactor(audit): simplify recovery manifest construction
 
 <!-- activity-event:push:a2540a01d7f57b149111fc32aae1cbaed7c22dc1 -->
+
+## 2026-12-04T05:03:17.053Z — Push to refs/heads/feat/w1-recovery-package-verifier-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `65e47fff776a` feat(audit): bind recovery source and witness receipt provenance
+
+<!-- activity-event:push:65e47fff776a2f0e4903d55385bcd9f6cc617363 -->

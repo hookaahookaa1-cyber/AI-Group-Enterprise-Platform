@@ -19499,3 +19499,14 @@
 - `624e4cc94472` docs(plan): record History-Proof primitive implementation
 
 <!-- activity-event:push:624e4cc9447201fd9628f062efc463bc15a00b3c -->
+
+## 2026-12-04T02:19:19.718Z — PR #814 synchronize: feat(audit): add History-Proof canonicalization and Ed25519 primitives
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cf43819f6c00ed9c6861726358d28a296f37db92
+- Base: main
+- Merged: false
+- Merge commit: 463e6b105b67d1a8cb946eea3a09c792345a3611
+
+<!-- activity-event:pull_request:synchronize:5638802851:cf43819f6c00ed9c6861726358d28a296f37db92 -->

@@ -25609,3 +25609,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47406876874:1:success -->
+
+## 2026-12-04T19:19:09.996Z — PR #876 closed: docs(d02): define EC-12 secret audit technical contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 55aa07ac5205e1a1d0440ee3499f3268c39d8643
+- Base: main
+- Merged: true
+- Merge commit: fcf49e2154cd17c2938067ee137b8331d0748b49
+
+<!-- activity-event:pull_request:closed:5652829626:55aa07ac5205e1a1d0440ee3499f3268c39d8643 -->

@@ -156,5 +156,11 @@ class AuditWitnessProofPrimitiveTests(unittest.TestCase):
             verify_record(private_key.public_key(), record, signature, ProofDomain.RECEIPT)
 
 
+def load_tests(loader, standard_tests, pattern):
+    """Keep trust-policy tests in the established focused workflow entry point."""
+    standard_tests.addTests(loader.loadTestsFromName("tests.test_group_tool_audit_witness_trust"))
+    return standard_tests
+
+
 if __name__ == "__main__":
     unittest.main()

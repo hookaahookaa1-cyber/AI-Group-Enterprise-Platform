@@ -23,6 +23,7 @@ class ProofDomain(str, Enum):
     EPOCH_TRANSITION = "AI-GROUP/AUDIT-WITNESS/EPOCH-TRANSITION/v1"
     KEY_DELEGATION = "AI-GROUP/AUDIT-WITNESS/KEY-DELEGATION/v1"
     KEY_REVOCATION = "AI-GROUP/AUDIT-WITNESS/KEY-REVOCATION/v1"
+    KEY_ID = "AI-GROUP/AUDIT-WITNESS/KEY-ID/v1"
 
 
 class ProofCanonicalizationError(ValueError):
@@ -160,3 +161,17 @@ def verify_record(
         public_key.verify(signature, domain_separated_message(record, domain))
     except InvalidSignature as exc:
         raise ProofVerificationError("Ed25519 proof signature is invalid") from exc
+
+
+def ed25519_key_id(public_key: object) -> str:
+    """Return a stable domain-separated identifier for an Ed25519 public key."""
+    try:
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    except ImportError as exc:  # pragma: no cover - depends on installation extra
+        raise ProofDependencyError("install the 'audit-proof' extra for Ed25519 support") from exc
+    if not isinstance(public_key, Ed25519PublicKey):
+        raise TypeError("public_key must be an Ed25519PublicKey")
+    raw = public_key.public_bytes(Encoding.Raw, PublicFormat.Raw)
+    prefix = ProofDomain.KEY_ID.value.encode("ascii") + b"\\x00"
+    return "ed25519-sha256:" + hashlib.sha256(prefix + raw).hexdigest()

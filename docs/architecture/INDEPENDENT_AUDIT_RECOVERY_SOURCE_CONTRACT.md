@@ -94,6 +94,18 @@ The reference module also classifies a local restore candidate against a verifie
 
 The assessment is diagnostic only. Its `append_blocked` result is always true, including for a `VERIFIED_MATCH`; it cannot authorize a restore, lower a checkpoint, or release the append gate. A separate governed recovery decision and its evidence record remain mandatory. These reference classifications do not replace the full isolated restore procedure in Section 6 or the production acceptance evidence in Section 9.
 
+## 4C. Recovery write crash-window resolution reference
+
+The reference implementation derives one stable idempotency key from the immutable recovery identity and record digest. After a timeout, lost response or process crash, the caller must resolve the original write using that same identity:
+
+- `FOUND` with exact canonical content but no verified signed write receipt is `RECEIPT_REQUIRED`; it is not treated as a durable acknowledgement.
+- `FOUND` with conflicting content, malformed data, or a receipt that fails signature/key/record binding is `QUARANTINED`.
+- Authoritative `NOT_FOUND` with no contradictory evidence permits retry only with the exact same idempotency key and record.
+- `UNAVAILABLE` without a verifiable signed receipt remains `OUTCOME_UNKNOWN`; blind retry and creation of a new identity are prohibited.
+- A valid signed `DURABLE` receipt resolves the write acknowledgement for the exact record, but append remains blocked pending local/witness reconciliation and the separate governed recovery decision.
+
+All resolution results keep `append_blocked=true`. This state machine is a pure reference policy; it does not implement retry scheduling, a durable adapter, outbox transactions, provider idempotency, or runtime append coordination.
+
 ## 5. Write ordering and acknowledgement
 
 The production append protocol MUST document and test the exact atomicity boundary across local outbox, recovery source, witness prepare/finalize, and local audit commit.

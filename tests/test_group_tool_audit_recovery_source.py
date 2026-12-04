@@ -11,14 +11,18 @@ from group_operating_systems.tools.audit_witness_history import (
 )
 from group_operating_systems.tools.audit_witness_proof import ed25519_key_id
 from group_operating_systems.tools.audit_recovery_source import (
+    RecoveryLookupState,
     RecoveryPackage,
     RecoverySourceError,
+    RecoveryWriteResolutionState,
     RestoreState,
     assess_restore_state,
     create_recovery_manifest,
     create_recovery_record,
     create_recovery_write_receipt,
     reconcile_recovery_with_witness,
+    recovery_write_idempotency_key,
+    resolve_recovery_write_outcome,
     verify_recovery_package,
     verify_recovery_write_receipt,
 )
@@ -329,6 +333,140 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
         result = self.assess(package, (local[0], local[0]))
         self.assertEqual(result.classification, RestoreState.LOCAL_DUPLICATE)
         self.assertTrue(result.append_blocked)
+
+    def test_recovery_write_idempotency_key_is_stable_and_record_bound(self):
+        record = self.package().records[0]
+        key = recovery_write_idempotency_key(record)
+        self.assertEqual(key, recovery_write_idempotency_key(record))
+        changed_event = self.event(1, "", "different-event")
+        changed_record = create_recovery_record(
+            changed_event, epoch=1, source_id="recovery-authority-A",
+            created_at="2026-12-04T03:01:00Z",
+        )
+        self.assertNotEqual(key, recovery_write_idempotency_key(changed_record))
+
+    def test_authoritative_not_found_allows_only_same_identity_retry(self):
+        record = self.package().records[0]
+        key = recovery_write_idempotency_key(record)
+        result = resolve_recovery_write_outcome(
+            record, idempotency_key=key, lookup_state=RecoveryLookupState.NOT_FOUND,
+        )
+        self.assertEqual(result.state, RecoveryWriteResolutionState.RETRY_SAME_IDENTITY)
+        self.assertTrue(result.retry_same_identity)
+        self.assertEqual(result.idempotency_key, key)
+        self.assertTrue(result.append_blocked)
+
+    def test_unavailable_lookup_preserves_unknown_outcome_without_retry(self):
+        record = self.package().records[0]
+        result = resolve_recovery_write_outcome(
+            record, idempotency_key=recovery_write_idempotency_key(record),
+            lookup_state=RecoveryLookupState.UNAVAILABLE,
+        )
+        self.assertEqual(result.state, RecoveryWriteResolutionState.OUTCOME_UNKNOWN)
+        self.assertFalse(result.retry_same_identity)
+        self.assertTrue(result.append_blocked)
+
+    def test_exact_found_record_requires_signed_durable_receipt(self):
+        record = self.package().records[0]
+        result = resolve_recovery_write_outcome(
+            record, idempotency_key=recovery_write_idempotency_key(record),
+            lookup_state=RecoveryLookupState.FOUND, lookup_record=record,
+        )
+        self.assertEqual(result.state, RecoveryWriteResolutionState.RECEIPT_REQUIRED)
+        self.assertFalse(result.durable_acknowledged)
+        self.assertTrue(result.append_blocked)
+
+    def test_exact_signed_receipt_resolves_found_write(self):
+        record = self.package().records[0]
+        receipt = create_recovery_write_receipt(
+            record, receipt_id="write-receipt-1",
+            issued_at="2026-12-04T03:03:00Z", signing_private_key=self.private_key,
+        )
+        result = resolve_recovery_write_outcome(
+            record, idempotency_key=recovery_write_idempotency_key(record),
+            lookup_state=RecoveryLookupState.FOUND, lookup_record=record,
+            receipt=receipt, receipt_public_key=self.public_key,
+            expected_signing_key_id=self.key_id,
+        )
+        self.assertEqual(result.state, RecoveryWriteResolutionState.DURABLE_ACKNOWLEDGED)
+        self.assertTrue(result.durable_acknowledged)
+        self.assertTrue(result.append_blocked)
+
+    def test_signed_receipt_can_resolve_temporarily_unavailable_lookup(self):
+        record = self.package().records[0]
+        receipt = create_recovery_write_receipt(
+            record, receipt_id="write-receipt-1",
+            issued_at="2026-12-04T03:03:00Z", signing_private_key=self.private_key,
+        )
+        result = resolve_recovery_write_outcome(
+            record, idempotency_key=recovery_write_idempotency_key(record),
+            lookup_state=RecoveryLookupState.UNAVAILABLE,
+            receipt=receipt, receipt_public_key=self.public_key,
+            expected_signing_key_id=self.key_id,
+        )
+        self.assertEqual(result.state, RecoveryWriteResolutionState.DURABLE_ACKNOWLEDGED)
+        self.assertTrue(result.append_blocked)
+
+    def test_conflicting_found_record_is_quarantined(self):
+        record = self.package().records[0]
+        conflicting_event = self.event(1, "", "different-event")
+        conflicting = create_recovery_record(
+            conflicting_event, epoch=1, source_id="recovery-authority-A",
+            created_at="2026-12-04T03:01:00Z",
+        )
+        result = resolve_recovery_write_outcome(
+            record, idempotency_key=recovery_write_idempotency_key(record),
+            lookup_state=RecoveryLookupState.FOUND, lookup_record=conflicting,
+        )
+        self.assertEqual(result.state, RecoveryWriteResolutionState.QUARANTINED)
+        self.assertTrue(result.append_blocked)
+
+    def test_changed_idempotency_key_is_quarantined(self):
+        record = self.package().records[0]
+        result = resolve_recovery_write_outcome(
+            record, idempotency_key="recovery-write-v1:wrong",
+            lookup_state=RecoveryLookupState.NOT_FOUND,
+        )
+        self.assertEqual(result.state, RecoveryWriteResolutionState.QUARANTINED)
+        self.assertFalse(result.retry_same_identity)
+
+    def test_invalid_durable_receipt_is_quarantined(self):
+        record = self.package().records[0]
+        receipt = create_recovery_write_receipt(
+            record, receipt_id="write-receipt-1",
+            issued_at="2026-12-04T03:03:00Z", signing_private_key=self.private_key,
+        )
+        receipt = replace(receipt, durability_state="PENDING")
+        result = resolve_recovery_write_outcome(
+            record, idempotency_key=recovery_write_idempotency_key(record),
+            lookup_state=RecoveryLookupState.FOUND, lookup_record=record,
+            receipt=receipt, receipt_public_key=self.public_key,
+            expected_signing_key_id=self.key_id,
+        )
+        self.assertEqual(result.state, RecoveryWriteResolutionState.QUARANTINED)
+        self.assertTrue(result.append_blocked)
+
+    def test_not_found_conflicting_with_receipt_is_quarantined(self):
+        record = self.package().records[0]
+        receipt = create_recovery_write_receipt(
+            record, receipt_id="write-receipt-1",
+            issued_at="2026-12-04T03:03:00Z", signing_private_key=self.private_key,
+        )
+        result = resolve_recovery_write_outcome(
+            record, idempotency_key=recovery_write_idempotency_key(record),
+            lookup_state=RecoveryLookupState.NOT_FOUND,
+            receipt=receipt, receipt_public_key=self.public_key,
+            expected_signing_key_id=self.key_id,
+        )
+        self.assertEqual(result.state, RecoveryWriteResolutionState.QUARANTINED)
+
+    def test_found_without_record_is_quarantined(self):
+        record = self.package().records[0]
+        result = resolve_recovery_write_outcome(
+            record, idempotency_key=recovery_write_idempotency_key(record),
+            lookup_state=RecoveryLookupState.FOUND,
+        )
+        self.assertEqual(result.state, RecoveryWriteResolutionState.QUARANTINED)
 
     def test_manifest_builder_rejects_a_gap_before_signing(self):
         event = self.event(2, "f" * 64, "event-2")

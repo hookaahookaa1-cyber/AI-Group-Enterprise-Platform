@@ -1698,3 +1698,12 @@ This section supersedes older checkpoint status only where the live repository e
 - Exact-head CI: focused Audit Witness Conformance 87 passed; Final Enterprise Batch 976 passed, 0 failures/errors/skips.
 - The verifier receives a pinned root public key from its caller. No root private-key custody/rotation, production signer/provider, independent checkpoint/recovery service, source retention/complete-history guarantee, append coordinator/TIA integration or deployment.
 - Next: independent monotonic checkpoint and recovery-source reference conformance, including failure-domain separation, backup rollback, restore verification and explicit completeness evidence. W1/#521 and W7 remain open/gated.
+
+
+## Continuation checkpoint — 2026-12-04 (independent recovery package verifier)
+
+- PR #820 merged to main: `56b8d490516a28f97751ed5a44e975454fd5146a`.
+- Added `src/group_operating_systems/tools/audit_recovery_source.py`: provider-neutral recovery-source port, canonical payload-free event recovery records, signed manifests, manifest-pinned enumeration type and strict package verification against an exact trusted checkpoint.
+- Exact-head Audit Witness Conformance: run `47271608635`, 99 passed. Final Enterprise Batch: run `47271608643`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47271751124`, success.
+- No independent durable adapter, independent administrative/failure domain, retention, anti-rollback storage, backup/restore service, authenticated witness receipt integration, production credentials/provider or activation.
+- Next: recovery write-receipt and restore-state reconciliation reference semantics, with crash/unknown-outcome/duplicate/conflict tests. Keep W1/#521, Phase 6/#455 and Group W7 open/gated.

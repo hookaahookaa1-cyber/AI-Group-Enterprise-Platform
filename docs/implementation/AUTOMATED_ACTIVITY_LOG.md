@@ -21463,3 +21463,11 @@
 - `8b08efd99f8a` docs(plan): record monotonic recovery checkpoint merge
 
 <!-- activity-event:push:8b08efd99f8aaf14ca7ee9bd22c210e3d5e927f1 -->
+
+## 2026-12-04T05:38:28.663Z — Push to refs/heads/docs/w1-recovery-checkpoint-closeout-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6496931b390a` docs(w1): record recovery checkpoint anti-rollback evidence
+
+<!-- activity-event:push:6496931b390a53db579cccd2afbfd07742520a55 -->

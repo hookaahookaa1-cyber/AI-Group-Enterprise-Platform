@@ -27157,3 +27157,11 @@
 - `928036554881` docs(d05): reconcile catalog approval boundary under EC-03
 
 <!-- activity-event:push:928036554881eca838c77d3f9b1d710915aa5421 -->
+
+## 2026-12-04T20:14:33.226Z — Push to refs/heads/docs/d05-ec03-catalog-approval-and-ec07-workflow-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c5f9b04a5631` docs(d05): align EC-04 catalogue row with EC-03 decision
+
+<!-- activity-event:push:c5f9b04a5631f121418247cf4e5892d609cdec00 -->

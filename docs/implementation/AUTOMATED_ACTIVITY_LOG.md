@@ -26761,3 +26761,11 @@
 - Head: 3b1cb2eab35c6ebd09691bef6218382a2be38b8c
 
 <!-- activity-event:push:3b1cb2eab35c6ebd09691bef6218382a2be38b8c -->
+
+## 2026-12-04T20:01:20.983Z — Push to refs/heads/docs/d05-ec04-policy-control-configuration-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f2c13d0747ff` docs(d05): record EC-04 policy control disposition
+
+<!-- activity-event:push:f2c13d0747ff2eb8bff951140f11b81da9e7dec4 -->

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.47 — close out PR #810 GAP-07 source enumeration review  
+**Version:** 1.48 — close out PR #810 GAP-07 source enumeration review  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at closeout baseline:** `df91a75ddd642599e106eb120bcf33cd6ada82cf` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
+**Current main HEAD at closeout baseline:** `26726d7ccb710aa7d18a72521b087a37da7f176f` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
 **Latest application-code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801; bounded TIA Counterparty SQLite reference-schema migration adoption using the existing shared runner; PRs #791/#794 are CI workflow-only; PRs #786/#797/#798/#800 are documentation/review-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1056,3 +1056,12 @@ PR #822 merged as `771c3fb6788bd8230fe9468932ca9009908cfec4` from exact tested h
 Exact-head evidence: Audit Witness Conformance run `47272639635` — **109 passed**; Final Enterprise Batch run `47272639535` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47272782086` succeeded.
 
 **Limit:** signed `DURABLE` receipt authenticates a source assertion; it does not prove physical durability or independent administration. No durable adapter, independent failure/admin domain, retention, anti-rollback storage, backup/restore service, scheduler, provider or production restore integration exists. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.
+
+
+## Fail-closed restore-state assessment — PR #824 merged (2026-12-04)
+
+PR #824 merged as `25d5384a7b89cfba46220d7ee05aaa20ab5c69fe` from exact tested head `3cbfb5ff89126a80317f74d51e556b980e9d7f60`. The recovery reference layer now classifies local restore candidates against independently verified recovery and witness histories: verified match, local backup behind/ahead of trusted high-water, local sequence gap/duplicate, local/recovery conflict, witness/recovery high-water mismatch, and recovery/witness conflict. **Every result retains `append_blocked=true`**, including VERIFIED_MATCH; the assessment cannot authorize restore or resume append.
+
+Exact-head evidence: Audit Witness Conformance run `47273232452` — **117 passed**; Final Enterprise Batch run `47273232466` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47273369809` succeeded.
+
+**Limits:** reference diagnostic policy only; no database restore mutation, append-gate integration, durable recovery adapter, independent admin/failure domain, retention, anti-rollback storage, backup/restore service, provider or production activation. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.

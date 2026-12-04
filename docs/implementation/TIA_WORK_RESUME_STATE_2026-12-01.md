@@ -1716,3 +1716,12 @@ This section supersedes older checkpoint status only where the live repository e
 - Exact-head Audit Witness Conformance: run `47272639635`, 109 passed. Final Enterprise Batch: run `47272639535`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47272782086`, success.
 - No durable recovery-source adapter, independent administration/failure domain, retention, anti-rollback store, backup/restore service, provider or runtime restore integration. Signed DURABLE receipt is an authenticated source assertion, not independent proof of physical durability.
 - Next: restore-state classification and quarantine/append-blocking reference policy, then failure-window conformance; keep production source/provider and restore activation gated.
+
+
+## Continuation checkpoint — 2026-12-04 (restore-state assessment)
+
+- PR #824 merged to main as `25d5384a7b89cfba46220d7ee05aaa20ab5c69fe`.
+- Added diagnostic restore-state classifications across local, recovery and witness history. Every classification, including VERIFIED_MATCH, returns `append_blocked=true`; a separate governed restore decision remains mandatory.
+- Exact-head Audit Witness Conformance: run `47273232452`, 117 passed. Final Enterprise Batch: run `47273232466`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47273369809`, success.
+- No restore mutation, append-gate integration, durable adapter/provider, production credentials or activation. W1/#521, Phase 6/#455 and Group W7 remain open/gated.
+- Next: crash-window and restore-drill conformance for recovery source/write receipt states, still reference-only and fail-closed.

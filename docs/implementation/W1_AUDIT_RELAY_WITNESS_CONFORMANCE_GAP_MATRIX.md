@@ -360,3 +360,15 @@ PR #822 merged as `771c3fb6788bd8230fe9468932ca9009908cfec4` from exact tested h
 Exact-head evidence: Audit Witness Conformance run `47272639635` — **109 passed**; Final Enterprise Batch run `47272639535` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47272782086` succeeded.
 
 **Limit:** signed `DURABLE` receipt authenticates a source assertion; it does not prove physical durability or independent administration. No durable adapter, independent failure/admin domain, retention, anti-rollback storage, backup/restore service, scheduler, provider or production restore integration exists. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.
+
+
+## 16. Fail-closed restore-state assessment — PR #824
+
+
+## Fail-closed restore-state assessment — PR #824 merged (2026-12-04)
+
+PR #824 merged as `25d5384a7b89cfba46220d7ee05aaa20ab5c69fe` from exact tested head `3cbfb5ff89126a80317f74d51e556b980e9d7f60`. The recovery reference layer now classifies local restore candidates against independently verified recovery and witness histories: verified match, local backup behind/ahead of trusted high-water, local sequence gap/duplicate, local/recovery conflict, witness/recovery high-water mismatch, and recovery/witness conflict. **Every result retains `append_blocked=true`**, including VERIFIED_MATCH; the assessment cannot authorize restore or resume append.
+
+Exact-head evidence: Audit Witness Conformance run `47273232452` — **117 passed**; Final Enterprise Batch run `47273232466` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47273369809` succeeded.
+
+**Limits:** reference diagnostic policy only; no database restore mutation, append-gate integration, durable recovery adapter, independent admin/failure domain, retention, anti-rollback storage, backup/restore service, provider or production activation. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.

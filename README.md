@@ -568,3 +568,8 @@ PR #820 adds provider-neutral independent recovery package verification. It is r
 ## Latest W1 continuation — 2026-12-04
 
 PR #822 adds signed recovery write receipts and cross-checks between independently verified recovery and witness histories. This remains reference conformance, not proof of production storage durability or administrative independence. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md), [W1 conformance matrix](docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md), and [TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+
+## Latest W1 continuation — 2026-12-04
+
+PR #824 adds fail-closed restore-state assessment; even a verified match cannot release append without a separate governed recovery decision. No production recovery source or restore execution is enabled. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md), [W1 conformance matrix](docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md), and [TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

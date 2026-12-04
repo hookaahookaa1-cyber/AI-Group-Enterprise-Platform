@@ -86,7 +86,7 @@ The signed recovery manifest binds source ID, scope, stream/epoch, the exact tru
 
 The verifier rejects missing, duplicated, reordered, out-of-scope, non-canonical, hash-disconnected or altered records, invalid signatures, untrusted signing-key IDs and checkpoint substitution. A witness receipt digest is provenance binding only: this verifier does not authenticate the witness receipt or prove that the source is operationally independent.
 
-The port declares write/read/event lookup/ordered enumeration/manifest/export operations. There is deliberately no local SQLite or in-memory implementation presented as an independent recovery source. The module does not establish durable acknowledgement, independent administrators, retention, anti-rollback storage, backup/restore, restore authorization or production readiness. Those require a concrete separately governed adapter and the Phase 6/#455 acceptance evidence below.
+The port declares write/read/event lookup/ordered enumeration/manifest/export operations. Enumeration is pinned to a specific manifest ID and uses an explicit after-sequence cursor, preventing a later append from silently changing the logical export snapshot. There is deliberately no local SQLite or in-memory implementation presented as an independent recovery source. The module does not establish durable acknowledgement, independent administrators, retention, anti-rollback storage, backup/restore, restore authorization or production readiness. Those require a concrete separately governed adapter and the Phase 6/#455 acceptance evidence below.
 
 ## 5. Write ordering and acknowledgement
 

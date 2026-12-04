@@ -27357,3 +27357,11 @@
 - `ec613c7efe9c` docs(d05): record EC-09 provider and model usage accounting boundary
 
 <!-- activity-event:push:ec613c7efe9c824ca888289eba956add4fecca7a -->
+
+## 2026-12-04T20:20:22.843Z — Push to refs/heads/docs/d05-ec09-provider-model-usage-accounting-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `786536f8f609` docs(governance): record D05 EC-09 usage accounting boundary
+
+<!-- activity-event:push:786536f8f609c00cdbf9fa470219b8ad5841519e -->

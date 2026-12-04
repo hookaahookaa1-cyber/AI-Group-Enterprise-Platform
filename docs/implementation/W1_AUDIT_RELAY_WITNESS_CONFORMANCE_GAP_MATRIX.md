@@ -516,3 +516,16 @@ The detailed boundary is maintained in `docs/implementation/W1_AUDIT_EVENT_CLASS
 4. D04/D05/D02 to complete records-lifecycle, legal-retention and technical-control review without selecting a retention period.
 5. Architecture/Security review the combined GAP-06/GAP-07 contracts; AD-040 independently assesses evidence and separation of duties.
 6. Keep GAP-06/GAP-07, W1/#521, Phase 6/#455 and Group W7 open/gated until their full exit criteria are evidenced and accepted.
+
+
+### 21.8 Source-backed producer inventory for D05 — 2026-12-04
+
+A bounded current-main source inventory is recorded in `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`. It groups representative Foundation audit producers and their observed `action` values/templates, TIA audit/outbox relay families, and the separate Group Tool `PreparedGroupToolAuditEvent` model. The inventory is descriptive source evidence only.
+
+- Foundation `AuditEvent.action` is currently producer-defined; the inspected model has no explicit policy-class ID or schema-version field.
+- TIA reconciliation/provider-usage/model-usage relays append Foundation `AuditEvent` records; this does not make those events witnessed by the separate Group Tool coordinator.
+- Group Tool witnessed events use a distinct immutable envelope with stream/sequence/hash fields and payload-free tool metadata; this is not the Foundation `AuditEvent` schema.
+- Dynamic action templates and implementation-specific names must not be promoted automatically to policy classes.
+- D05 must derive policy classes from approved control objectives and source specifications; this inventory does not select taxonomy values or event coverage requirements.
+
+**Boundary:** the inventory is bounded to the listed inspected source paths and current-main revisions; it is not asserted to be a complete repository-wide census. No runtime/API/schema, bridge, reconciler, retention value, permission, provider or production change is authorized. GAP-06/GAP-07 and W1/#521 remain open.

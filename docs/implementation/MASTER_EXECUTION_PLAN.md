@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.55 — record Owner-approved W1 responsibility allocation and contract sequence  
+**Version:** 1.56 — add source-backed Foundation audit event producer inventory for D05  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review baseline:** `ecd816456b102c6fb9d18daf5c518fb7d90aa6b8` (2026-12-04; refreshed live default branch after PR #837 and Activity Ledger update)
+**Current main HEAD at review baseline:** `eb8417503554e19ca362d5352908ffea962c9e81` (2026-12-04; refreshed live default branch after PR #839 and Activity Ledger retry)
 **Latest application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed monotonic recovery checkpoint and anti-rollback reference semantics; no independent storage provider or production activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -560,7 +560,7 @@ No arbitrary calendar estimates are assigned. The next work is a contract/design
 | 2026-12-03 | 1.29 | Refreshed the live main HEAD and distinct latest code baseline; reconciled PR #781/#782 GAP-12 evidence and PR #761's GAP-01–GAP-10 review matrix; kept W1, #521 and Phase 6 open and preserved production/cryptographic/operational approval boundaries. |
 | 2026-12-03 | 1.30 | Disambiguated Issue #521 chronological GAP-06/GAP-07 test-evidence labels from PR #761 matrix GAP-06/GAP-07 architecture-review labels; clarified that the test PRs do not close the matrix design gaps. |
 | 2026-12-03 | 1.43 | Reconciled PR #786 supersession, PR #800 W1 1B decision inventory, PR #801 shared migration-runner reuse and the W1-before-W2/VS-01 dependency gate against live main. |
-| 2026-12-04 | 1.54 | Reconciled current-main GAP-06/GAP-07 source boundaries and reclassified GAP-08/GAP-09 after PRs #814–#830; preserved W1, Phase 6, W7 and TIA-after-W7 gates. |\n| 2026-12-04 | 1.55 | Recorded Owner approval of the W1 responsibility allocation (D05 policy, D02 technical, D01 operations, D04 records consultation, AD-040 independent assurance); linked the controlled event-classification contract and preserved all implementation/production/phase gates. |
+| 2026-12-04 | 1.54 | Reconciled current-main GAP-06/GAP-07 source boundaries and reclassified GAP-08/GAP-09 after PRs #814–#830; preserved W1, Phase 6, W7 and TIA-after-W7 gates. |\n| 2026-12-04 | 1.55 | Recorded Owner approval of the W1 responsibility allocation (D05 policy, D02 technical, D01 operations, D04 records consultation, AD-040 independent assurance); linked the controlled event-classification contract and preserved all implementation/production/phase gates. |\n| 2026-12-04 | 1.56 | Added a bounded, source-backed inventory of existing Foundation and Group Tool audit event producers/actions to support D05's event-class catalogue draft; did not define policy classes or change runtime behavior. |
 
 
 ## 13. Current-main W1 technical reconciliation after PRs #814–#830 — 2026-12-04
@@ -1163,3 +1163,10 @@ The Owner explicitly approved the responsibility allocation recorded as **DEC-W1
 6. Only after those contracts are approved may a separate implementation proposal be raised. GAP-06/GAP-07 and W1/#521 remain OPEN; GAP-08/GAP-09 remain open for runtime/independent durability/operational acceptance; GAP-10 remains gated. Phase 6/#455, Group W7 and TIA-after-W7 sequencing are unchanged.
 
 No runtime bridge, read-only reconciler, new API/schema, provider, key custody, retention period, credential, permission, scheduler, alert delivery, restore operation or deployment is authorized by DEC-W1-001.
+
+
+## 15. W1 source-backed audit event producer inventory — 2026-12-04
+
+The source inventory in `docs/implementation/W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md` records representative current-main Foundation `AuditEvent` producers, producer-defined action names/templates, TIA relay event families and the separate Group Tool witnessed event model. It is an input to D05's policy work, not an approved event-class catalogue.
+
+**Next action:** D05 uses the inventory and governing source requirements to draft policy classes/control objectives. D02 then maps the approved classes to a versioned envelope/correlation proposal; D01 defines operational acknowledgement and exception states. Preserve the separate Foundation and Group Tool paths until the bridge contract is reviewed. No event class, runtime field, schema/API, bridge, reconciler, permission or production service is authorized by this inventory.

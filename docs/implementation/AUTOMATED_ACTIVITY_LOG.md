@@ -24667,3 +24667,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47396909451:1:success -->
+
+## 2026-12-04T18:24:58.255Z — PR #866 synchronize: Add read-only manifest-pinned witness history reader
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 57cc7a9f55de1ae1a808d4bb1cc3641ae2285702
+- Base: main
+- Merged: false
+- Merge commit: 1dc7c5a27979b082afc9a3e06391427a9228f837
+
+<!-- activity-event:pull_request:synchronize:5651997867:57cc7a9f55de1ae1a808d4bb1cc3641ae2285702 -->

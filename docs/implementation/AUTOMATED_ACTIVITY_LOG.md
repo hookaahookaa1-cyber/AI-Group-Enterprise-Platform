@@ -24738,3 +24738,11 @@
 - Merge commit: c16817c0c1ce00e0ad119f74acee07122bfc3c7b
 
 <!-- activity-event:pull_request:closed:5651997867:a401935ff6585b6e2e09a470df5d76e80b88e757 -->
+
+## 2026-12-04T18:27:34.180Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c16817c0c1ce` Add read-only manifest-pinned witness history reader
+
+<!-- activity-event:push:c16817c0c1ce00e0ad119f74acee07122bfc3c7b -->

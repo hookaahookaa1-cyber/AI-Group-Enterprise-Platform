@@ -321,3 +321,10 @@ This resolves the algorithm/canonicalization design choice for deterministic ref
 The first isolated reference implementation now exists in `src/group_operating_systems/tools/audit_witness_proof.py`: strict JSON parsing, RFC 8785 JCS canonicalization, fixed domain-separated SHA-256 digests, and Ed25519 sign/verify. The implementation is not connected to the current append-witness coordinator or TIA/Foundation relay. It uses an optional `audit-proof` dependency extra; no production key material or provider is involved.
 
 Exact PR head `1b3b4220cfec6b7b7342e8ca6407bc1a463b0958` passed 58 focused Audit Witness Conformance tests and the 976-test Final Enterprise Batch Acceptance. The focused vectors cover RFC 8785 number and UTF-16 sorting behavior, RFC 8032 Ed25519, domain separation, invalid signatures and strict JSON rejection. This does not yet implement or prove manifest/page/receipt completeness, independent checkpoints, recovery-source independence or production trust/key custody. W1/#521 remains OPEN.
+
+
+### 13.2 Manifest/page/receipt validation merged — PR #815
+
+PR #815 merged as `3a47389f3bb3b6887ad23c04014adf04c596acc0`. The reference layer verifies the signed manifest against an explicitly resolved key ID and exact trusted checkpoint; validates page-chain digest, manifest binding, page numbering, cursor/end marker, count/range continuity, event uniqueness, sequence/previous-hash continuity, terminal hash and root; and verifies signed final receipts against exact event/intent/scope/sequence/hash/state/witness-version/manifest/checkpoint values.
+
+Exact-head results: 72 focused conformance tests and 976 enterprise acceptance tests passed. This does not implement key delegation/revocation trust resolution, epoch transitions, independent checkpoint/recovery services, production adapters or operational acceptance. W1/#521 remains OPEN.

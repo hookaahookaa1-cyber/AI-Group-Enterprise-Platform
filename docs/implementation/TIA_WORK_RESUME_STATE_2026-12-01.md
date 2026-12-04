@@ -1680,3 +1680,12 @@ This section supersedes older checkpoint status only where the live repository e
 - Optional `audit-proof` extra contains `cryptography` and `rfc8785`; the focused witness workflow installs it. No base-install change.
 - The primitive module is not wired into `AuditAppendWitnessCoordinator`, current Python witness envelope JSON, Foundation audit relay or TIA. No provider, production keys, trust-root custody, checkpoint/recovery adapter, schema/API/permission or deployment changed.
 - Next: add versioned manifest/page/receipt record models, exact page-chain and range/count validation, signed root delegation/revocation records and adversarial sequence/epoch tests. Keep independent recovery/checkpoint and W7 production gates closed.
+
+
+## Current continuation checkpoint — 2026-12-04 (manifest/page/receipt validation)
+
+- PR #815 merged to main as `3a47389f3bb3b6887ad23c04014adf04c596acc0`.
+- Added reference models/verification for trusted checkpoint, committed entries, paginated pages, signed manifest and final receipt. Validation binds the exact trusted checkpoint and signing key ID, rejects missing/reordered/duplicate pages or events, checks counts/ranges/cursors/hash links/terminal root, and verifies exact receipt bindings.
+- Exact-head CI: focused Audit Witness Conformance 72 passed; Final Enterprise Batch 976 passed, 0 failures/errors/skips.
+- Still isolated from the existing append coordinator and TIA/Foundation relay. No production key trust store, delegation/revocation policy, epoch transition, independent checkpoint/recovery provider, API/schema/permission or deployment.
+- Next: sequence-bound root-signed key delegation/revocation and explicit epoch-transition validation, then independent checkpoint/recovery conformance. W1/#521 and W7 remain open/gated.

@@ -1020,3 +1020,12 @@ PR #814 adds an isolated provider-neutral reference module `group_operating_syst
 - No integration into the existing append coordinator, Foundation audit relay or TIA. Existing witness envelope serialization remains unchanged. No production keys, trust root, checkpoint persistence, recovery adapter, provider or deployment.
 
 **Next:** implement immutable manifest/page/receipt models and validation over these primitives, including page-chain completeness and sequence-bound key delegation/rotation/revocation tests. Keep the production trust-root custody, independent recovery/checkpoint and W7 gates closed.
+
+
+## W1 1B — manifest/page/receipt reference validation merged (2026-12-04)
+
+PR #815 merged as `3a47389f3bb3b6887ad23c04014adf04c596acc0`. The isolated History-Proof record layer now models trusted checkpoints, committed entries, pages, signed manifests and final receipts. It verifies trusted checkpoint binding, signer key ID, manifest signature, page digest-chain continuity, stable cursor/end-of-range metadata, exact counts/ranges, event sequence and previous-hash links, uniqueness, terminal head/root and receipt-to-entry binding.
+
+Exact-head evidence: focused Audit Witness Conformance run `47251135005` — 72 passed; Final Enterprise Batch run `47251135024` — 976 passed, 0 failures/errors/skips. The PR Activity Ledger and post-merge push Activity Ledger runs also succeeded.
+
+**Status remains OPEN:** this is reference validation only. It is not wired into the existing append coordinator, Foundation relay or TIA. Key delegation/revocation trust resolution, explicit epoch-transition verification, independent checkpoint persistence, recovery-source independence, operational acceptance and W7 remain. Next bounded increment: sequence-bound root-signed delegation/revocation and epoch-transition validation; no provider or production key custody selection.

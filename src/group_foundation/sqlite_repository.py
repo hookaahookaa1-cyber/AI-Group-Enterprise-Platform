@@ -18,6 +18,7 @@ from .models import (Assignment, AssignmentStatus, Business, Company, Department
 from .usage_overrun_approval import ProviderUsageOverrunApproval, UsageOverrunApprovalState
 from .repository import (
     ApprovalRecord, ApprovalRequest, ApprovalVerificationSnapshot, AuditEvent,
+    AuditEventSnapshot, AuditEventSnapshotPage,
     InMemoryRegistryRepository, PermissionGrant, ScopedPermissionGrant, RolePermissionGrant,
 )
 
@@ -1101,6 +1102,74 @@ class SQLiteRegistryRepository(InMemoryRegistryRepository):
             row["resource_id"], row["scope_key"], row["outcome"], row["reason"],
             row["occurred_at"] or "", row["correlation_id"],
         ) for row in rows)
+
+    def create_audit_event_snapshot(
+        self, *, correlation_id: str | None = None, resource_type: str | None = None,
+        resource_id: str | None = None, scope_key: str | None = None,
+    ) -> AuditEventSnapshot:
+        """Materialize one consistent SQLite read view for deterministic paging.
+
+        The high-water mark is SQLite rowid at snapshot capture. Pages read only
+        the immutable in-process snapshot, so later appends cannot shift pages.
+        This does not establish historical completeness or production immutability.
+        """
+        owns_transaction = not self._connection.in_transaction
+        if owns_transaction:
+            self._connection.execute("BEGIN")
+        try:
+            high_water = self._connection.execute(
+                "SELECT COALESCE(MAX(rowid), 0) AS high_water FROM audit_events"
+            ).fetchone()["high_water"]
+            clauses = ["rowid <= ?"]
+            values = [high_water]
+            for column, value in (
+                ("correlation_id", correlation_id),
+                ("resource_type", resource_type),
+                ("resource_id", resource_id),
+                ("scope_key", scope_key),
+            ):
+                if value is not None:
+                    clauses.append(f"{column} = ?")
+                    values.append(value)
+            rows = self._connection.execute(
+                "SELECT rowid AS source_rowid, * FROM audit_events WHERE "
+                + " AND ".join(clauses) + " ORDER BY rowid",
+                values,
+            ).fetchall()
+            events = tuple(AuditEvent(
+                row["event_id"], row["actor_id"], row["action"], row["resource_type"],
+                row["resource_id"], row["scope_key"], row["outcome"], row["reason"],
+                row["occurred_at"] or "", row["correlation_id"],
+            ) for row in rows)
+            row_ids = tuple(int(row["source_rowid"]) for row in rows)
+            if owns_transaction:
+                self._connection.execute("COMMIT")
+            from uuid import uuid4
+            return AuditEventSnapshot(str(uuid4()), int(high_water), row_ids, events)
+        except Exception:
+            if owns_transaction and self._connection.in_transaction:
+                self._connection.execute("ROLLBACK")
+            raise
+
+    @staticmethod
+    def read_audit_event_snapshot_page(
+        snapshot: AuditEventSnapshot, *, after_cursor: int = 0, limit: int = 100,
+    ) -> AuditEventSnapshotPage:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be an integer between 1 and 1000")
+        if not isinstance(after_cursor, int) or isinstance(after_cursor, bool) or after_cursor < 0:
+            raise ValueError("after_cursor must be a non-negative integer")
+        selected = [
+            (row_id, event) for row_id, event in zip(snapshot.row_ids, snapshot.events)
+            if row_id > after_cursor
+        ][:limit]
+        has_more = any(row_id > selected[-1][0] for row_id in snapshot.row_ids) if selected else False
+        return AuditEventSnapshotPage(
+            snapshot.snapshot_id, snapshot.high_water_mark,
+            tuple(event for _, event in selected),
+            selected[-1][0] if has_more and selected else None,
+            snapshot.enumeration_status, not has_more,
+        )
 
     def refresh(self) -> None:
         """Reload the in-memory read model from the latest committed SQLite state."""

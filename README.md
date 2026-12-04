@@ -543,3 +543,8 @@ Matrix §10 now lists the unresolved W1 1B decisions: trust bootstrap, immutable
 ## Latest W1 1B continuation checkpoint — 2026-12-04
 
 The History-Proof contract now selects the provider-neutral reference profile: RFC 8785 JCS, SHA-256 domain-separated digests, Ed25519 manifest/receipt signatures, signed-manifest page-chain completeness, and monotonic Group/stream/epoch checkpoints with sequence-bound key delegation. Production key custody, providers, independent recovery/checkpoint services and W1 acceptance remain gated. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md), [W1 conformance matrix](docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md), and [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+
+## Latest W1 1B implementation checkpoint — 2026-12-04
+
+PR #814 adds isolated History-Proof JCS/SHA-256/Ed25519 reference primitives and conformance vectors. Existing append-witness and TIA relay behavior is unchanged; production keys, providers and independent recovery/checkpoint services remain gated. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md), [W1 conformance matrix](docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md), and [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

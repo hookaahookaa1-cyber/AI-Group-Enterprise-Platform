@@ -469,6 +469,8 @@ def verify_recovery_package(
         raise RecoverySourceError("unsupported recovery manifest signature profile")
     if manifest.signing_key_id != expected_signing_key_id:
         raise RecoverySourceError("recovery manifest signing key ID is not trusted")
+    if ed25519_key_id(public_key) != expected_signing_key_id:
+        raise RecoverySourceError("recovery manifest public key does not match its trusted key ID")
     try:
         verify_record(public_key, manifest.body(), manifest.signature, ProofDomain.RECOVERY_MANIFEST)
     except ProofVerificationError as exc:
@@ -572,6 +574,8 @@ def verify_recovery_write_receipt(
     _require_text(expected_signing_key_id, "expected_signing_key_id")
     if receipt.signing_key_id != expected_signing_key_id:
         raise RecoverySourceError("recovery write receipt signing key ID is not trusted")
+    if ed25519_key_id(public_key) != expected_signing_key_id:
+        raise RecoverySourceError("recovery receipt public key does not match its trusted key ID")
     expected = (
         record.source_id, record.group_id, record.company_id, record.business_id,
         record.stream_id, record.epoch, record.sequence, record.event_id, _record_digest(record),
@@ -620,6 +624,7 @@ def reconcile_recovery_with_witness(
         or verified_recovery.first_sequence != manifest.first_sequence
         or verified_recovery.last_sequence != manifest.last_sequence
         or verified_recovery.record_count != manifest.record_count
+        or verified_recovery.ordered_records_root != manifest.ordered_records_root
         or verified_recovery.terminal_event_hash != manifest.final_event_hash
     ):
         raise RecoverySourceError("verified recovery result does not match the supplied package")
@@ -635,6 +640,12 @@ def reconcile_recovery_with_witness(
         raise RecoverySourceError("witness and recovery high-water evidence do not describe the same range")
     if len(witness_entries) != len(package.records):
         raise RecoverySourceError("witness entry count does not match recovery records")
+    witness_manifest_ids = {
+        entry.manifest_id for entry in witness_entries
+        if isinstance(entry, CommittedHistoryEntry)
+    }
+    if len(witness_manifest_ids) != 1 or len(witness_manifest_ids) == 0:
+        raise RecoverySourceError("witness entries must belong to one immutable manifest")
     for record, entry in zip(package.records, witness_entries, strict=True):
         validate_recovery_record(record)
         if not isinstance(entry, CommittedHistoryEntry):

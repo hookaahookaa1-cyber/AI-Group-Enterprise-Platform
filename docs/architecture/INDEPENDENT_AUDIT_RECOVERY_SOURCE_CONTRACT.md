@@ -71,6 +71,23 @@ Names are illustrative contract operations, not a commitment to a specific imple
 
 The source MUST enforce uniqueness for the stable logical identity (scope, stream, epoch, event ID, sequence). It MUST reject a duplicate identity with different canonical content, a sequence collision, a broken previous-hash link, and an unauthorized scope. Concurrent identical writes must converge on one durable record; conflicting writes must fail closed.
 
+## 4A. Provider-neutral reference verification profile
+
+The reference verifier is implemented in `src/group_operating_systems/tools/audit_recovery_source.py`. It is intentionally a pure verification/model layer and a provider-port declaration, not a recovery-source service or durable adapter.
+
+The v1 reference record:
+
+- Preserves the complete permitted `PreparedGroupToolAuditEvent` envelope using the existing `group-tool-audit-json-v1` serialization so the existing event hash remains verifiable; it does not silently migrate or rewrite the runtime audit hash format.
+- Binds source ID, exact Group/Company/Business scope, stream, epoch, sequence, event ID, previous/current hash, creation time, and the exact canonical event-envelope digest.
+- When a witnessed append is present, binds witness intent ID, receipt digest, witness protocol version and witness signing-key ID together; partial witness provenance is rejected.
+- Excludes tool payloads, provider response bodies, credentials, secret aliases and source documents.
+
+The signed recovery manifest binds source ID, scope, stream/epoch, the exact trusted starting checkpoint, contiguous sequence range/count, terminal event hash, ordered record-digest root, issue time and signing-key ID. Record digests and the ordered record chain use RFC 8785 JCS, SHA-256 and the dedicated `AI-GROUP/AUDIT-RECOVERY/RECORD/v1` domain; the manifest signature uses Ed25519 and `AI-GROUP/AUDIT-RECOVERY/MANIFEST/v1`. The verifier requires the caller to supply an independently resolved trusted public key and exact trusted starting checkpoint. Recovery-source signing keys must be delegated for the distinct `recovery-source-signing` purpose; witness signing keys are not implicitly interchangeable.
+
+The verifier rejects missing, duplicated, reordered, out-of-scope, non-canonical, hash-disconnected or altered records, invalid signatures, untrusted signing-key IDs and checkpoint substitution. A witness receipt digest is provenance binding only: this verifier does not authenticate the witness receipt or prove that the source is operationally independent.
+
+The port declares write/read/event lookup/ordered enumeration/manifest/export operations. There is deliberately no local SQLite or in-memory implementation presented as an independent recovery source. The module does not establish durable acknowledgement, independent administrators, retention, anti-rollback storage, backup/restore, restore authorization or production readiness. Those require a concrete separately governed adapter and the Phase 6/#455 acceptance evidence below.
+
 ## 5. Write ordering and acknowledgement
 
 The production append protocol MUST document and test the exact atomicity boundary across local outbox, recovery source, witness prepare/finalize, and local audit commit.

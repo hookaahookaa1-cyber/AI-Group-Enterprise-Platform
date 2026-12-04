@@ -40,3 +40,11 @@
 - `0bb737696e27` docs(d05): record EC-11 recovery proof disposition
 
 <!-- activity-event:push:0bb737696e27fd3dc10a8ed0db465a4946ea9c4b -->
+
+## 2026-12-04T20:27:17.702Z — Push to refs/heads/docs/d05-ec11-recovery-reconciliation-completeness-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a704a2c011cf` docs(d05): reconcile EC-11 recovery proof catalogue
+
+<!-- activity-event:push:a704a2c011cf6cb093c10cd3dc7a3a2cea4ce266 -->

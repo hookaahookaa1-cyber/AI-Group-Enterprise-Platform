@@ -99,3 +99,17 @@ The inventory does not propose or select actual policy-class values. D05 must no
 - GAP-06/GAP-07 and W1/#521 remain open; Phase 6/#455 and Group W7 remain gated.
 
 **Next:** D05 prepares the draft event-class catalogue using the source inventory and approved requirements. D02 maps the resulting policy classes to a versioned envelope proposal; D01 specifies the operational acknowledgement/quarantine/replay lifecycle; D04 reviews records lifecycle; AD-040 independently reviews the resulting control/evidence design.
+
+
+## 2.1 Bounded concrete values for selected dynamic templates
+
+Current-main call-site inspection confirmed the following values:
+- Registry creation: `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship`.
+- Evidence helper: `metadata_read`, `integrity_verify`; fixed evidence producers also emit `evidence.register` and `evidence.integrity_check`.
+- Catalog approval: `case.created`, `case.read`, `events.read`, `submitted`, `reviewed`, `ceo_decision`, `director_decision`, `withdrawn`.
+- Task output review: `accepted`, `rejected`; fixed actions include `output.submit`, `output.submit.replay`, `output.review_queue.read`.
+- TIA provider reconciliation: `settle_confirmed_result`, `release_confirmed_not_executed`.
+- Provider usage: `tia.provider_usage.settled`, `tia.provider_usage.reservation_recorded`, `tia.provider_usage.released_before_invocation`.
+- Model usage: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
+
+The `registry.owner_write.{resource_type}` template remains open: this pass verified the dynamic helper but did not enumerate every concrete caller value. The above list is bounded to inspected producer paths and does not prove repository-wide completeness.

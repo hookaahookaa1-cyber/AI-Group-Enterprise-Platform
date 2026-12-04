@@ -25452,3 +25452,11 @@
 - Head: ba4bdd549b01f849a2b19e08279069bab9514992
 
 <!-- activity-event:push:ba4bdd549b01f849a2b19e08279069bab9514992 -->
+
+## 2026-12-04T19:13:24.296Z — Push to refs/heads/docs/explicit-resume-command: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2459b246315f` docs(continuity): define explicit project resume command
+
+<!-- activity-event:push:2459b246315f22c251bca6bfd932e9aa9d9143c7 -->

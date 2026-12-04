@@ -99,3 +99,40 @@ The inventory does not propose or select actual policy-class values. D05 must no
 - GAP-06/GAP-07 and W1/#521 remain open; Phase 6/#455 and Group W7 remain gated.
 
 **Next:** D05 prepares the draft event-class catalogue using the source inventory and approved requirements. D02 maps the resulting policy classes to a versioned envelope proposal; D01 specifies the operational acknowledgement/quarantine/replay lifecycle; D04 reviews records lifecycle; AD-040 independently reviews the resulting control/evidence design.
+
+
+## 2.1 Bounded concrete values for selected dynamic templates
+
+Current-main call-site inspection confirmed the following values:
+- Registry creation: `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship`.
+- Evidence helper: `metadata_read`, `integrity_verify`; fixed evidence producers also emit `evidence.register` and `evidence.integrity_check`.
+- Catalog approval: `case.created`, `case.read`, `events.read`, `submitted`, `reviewed`, `ceo_decision`, `director_decision`, `withdrawn`.
+- Task output review: `accepted`, `rejected`; fixed actions include `output.submit`, `output.submit.replay`, `output.review_queue.read`.
+- TIA provider reconciliation: `settle_confirmed_result`, `release_confirmed_not_executed`.
+- Provider usage: `tia.provider_usage.settled`, `tia.provider_usage.reservation_recorded`, `tia.provider_usage.released_before_invocation`.
+- Model usage: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
+
+The `registry.owner_write.{resource_type}` helper's current callers in `src/group_foundation/application.py` were enumerated and use the same ten resource types as registry creation: `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship`. The Owner-only wrappers include the atomic `create_company_and_business_as_owner()` path. This is bounded to the inspected module and does not prove repository-wide completeness.
+
+
+## 4.1 Separate Foundation secret-access audit model
+
+The inspected `src/group_foundation/secrets.py` defines `SecretAccessAuditEvent`, not the Foundation repository's `AuditEvent` and not the Group Tool witnessed event type. It records `actor_id`, `secret_id`, `scope_key`, `action`, `outcome`, optional `version_id` and `occurred_at`.
+
+Observed action values:
+- `secret.write` — outcome `staged`;
+- `secret.activate` — outcome `active`;
+- `secret.read` — outcomes `allowed`, `not_found` or `denied`;
+- `secret.list_versions` — outcome `allowed`;
+- `secret.retire` — outcome `retired`.
+
+Authorization failures are audited as `denied`. The module exposes a separate `SecretAuditPort` and an `InMemorySecretAuditStore` described as test-only; this is not evidence of durable production audit anchoring. D05 must decide its policy-class relationship and D02 must separately assess the evidence-path integration, if required.
+
+
+## 3.1 TIA application action values — current call-site inventory
+
+The inspected `src/tia/application.py` shared `_audit()` helper appends Foundation `AuditEvent` for these current fixed call-site actions:
+
+`tia.request.create`, `tia.request.read`, `tia.counterparty.create`, `tia.counterparty.read`, `tia.evidence.add`, `tia.evidence.add.website_inspection`, `tia.website.inspect`, `tia.discovery.run`, `tia.verification.record`, `tia.rfq.create`, `tia.rfq.read`, `tia.rfq.submit_for_approval`, `tia.rfq.dispatch`, `tia.offer.receive`, `tia.offer.read`, `tia.analysis.run`, `tia.risk.review`, `tia.report.generate`.
+
+This list is bounded to the inspected `src/tia/application.py` call sites. The event records reflect the application operation being audited; external delivery must not be inferred solely from the presence of an action named `dispatch`.

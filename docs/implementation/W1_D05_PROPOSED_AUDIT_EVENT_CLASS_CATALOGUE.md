@@ -1,0 +1,95 @@
+# W1 D05 Proposed Audit Event-Class Catalogue
+
+**Document type:** Policy-class proposal for review — not an approved policy  
+**Policy steward:** D05 Legal & Governance  
+**Technical custodian:** D02 Technology & AI Systems  
+**Operational workflow owner:** D01 Operations & Organizational Management  
+**Records lifecycle consultation:** D04 Learning, Development & Knowledge Management  
+**Independent assurance:** AD-040  
+**Decision basis:** Owner-approved responsibility allocation DEC-W1-001  
+**Review date:** 2026-12-04  
+**Source baseline:** bounded producer inventory `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`; project source documents and current-main producer paths inspected for this draft.
+
+> **Status warning:** All class IDs, names, boundaries and control objectives below are proposals for D05 review. They are not approved taxonomy values. No severity, sensitivity, retention, legal-hold, deletion, exception or mandatory witness rule is selected here.
+
+## 1. Design rules
+
+1. A **policy event class** is a governed control category. A producer's `action` string is an implementation identifier and must not be treated as the policy class itself.
+2. Preserve the difference between source event, Foundation `AuditEvent`, source outbox, Group Tool `PreparedGroupToolAuditEvent`, witness proof and recovery evidence.
+3. Classification must retain source provenance: producer/component, action identifier, actor, resource, scope, outcome, occurrence time and correlation where available.
+4. The project Blueprint describes a common event contract with Event ID, Correlation ID, Entity ID, Business ID, time, source, event type and schema version, plus idempotency, retry, dead-letter, acknowledgement, ordering where needed, transactional outbox where needed, controlled replay and audit log. This is a design requirement, not proof that the Foundation envelope currently contains every field.
+5. Human approval and reserved Owner decisions remain in force. No classification may imply delegated authority to accept a binding commercial/financial/legal commitment or change critical permissions.
+6. Where source completeness, history enumeration or witness evidence cannot be proven, the result must remain unknown/not provable rather than inferred complete.
+
+## 2. Candidate policy classes
+
+| Proposed ID | Proposed class name | Included source/action families (illustrative, not exhaustive) | Draft control objective | Known source/evidence path | Open D05 disposition |
+|---|---|---|---|---|---|
+| W1-EC-01 | Identity, Authentication & Session | `identity.*`, `identity_session.*`, `external_identity.*` | Preserve attributable records of authentication outcomes, identity lifecycle and session revocation, including denied/failed outcomes | Foundation `AuditEvent` producers in application, request-boundary and workforce-identity modules | Confirm class boundary; decide which events are control-significant and whether separate sub-classes are required |
+| W1-EC-02 | Access, Permission & Authority Changes | `access.grant/revoke`, `permission.*`, `role_permission.*`, `authority_rule.*`, `permission_catalog.*` | Make grants, revocations and authority-rule transitions traceable to actor, target, scope, decision basis and outcome | Foundation `AuditEvent` in access-control, scoped-access and permission-governance modules | Confirm treatment of denied attempts, privileged changes, temporary grants and emergency revocation |
+| W1-EC-03 | Approval, Decision & Reserved Authority | `approval_request.*`, `approval.record`, `decision.*`, provider-usage-overrun approval/revocation | Preserve who requested, reviewed and decided; connect approval evidence to the resulting action and preserve Owner-reserved decision boundaries | Foundation approval-workflow and governance producers; approval records and attached evidence | Confirm which approvals require independent evidence and how Owner approval is referenced |
+| W1-EC-04 | Policy, Governance & Control Configuration | `policy.*`, `foundation.sod_policy.*`, catalog approval events | Trace creation, approval and lifecycle transitions of policies, segregation-of-duties rules and governed catalog records | Foundation governance/SoD and Group Operating Systems catalog approval producers | Confirm whether policy changes and operational catalog approvals remain one class or split |
+| W1-EC-05 | Evidence, Records & Audit-History Access | `evidence.*`, `metadata_read`, `integrity_verify`, `audit_history.read` | Preserve evidence registration/integrity activity and access to audit/evidence history, with source and integrity context | Foundation evidence and application producers; evidence/records stores | Confirm access-event coverage, integrity-check outcomes and records-lifecycle linkage |
+| W1-EC-06 | Registry, Ownership & Entity Changes | `registry.create.{resource_type}`, `registry.owner_write.{resource_type}`, external identity bind/state | Trace material changes to governed registry records and ownership/identity bindings | Foundation registry service and application producers; dynamic values require call-site enumeration | Define the in-scope resource types and distinguish ordinary writes from sensitive owner/authority changes |
+| W1-EC-07 | Workflow, Task & Operational Output | `venture.task_binding.*`, `company_factory.*`, `output.*`, catalog case read/write actions | Trace material workflow transitions, task bindings, provisioning decisions and reviewed outputs across actor, task, scope and outcome | Group Operating Systems producers; some paths use Foundation audit, others need per-producer confirmation | Confirm which read/list actions are audit events vs operational telemetry; enumerate all output review targets |
+| W1-EC-08 | TIA Commercial Process & Tool Activity | `tia.tool.invoke`, `tia.rfq.dispatch` | Preserve attributable evidence of tool execution and commercial dispatch workflow, including approvals and correlation to the underlying request/recipient | TIA tool audit sink and TIA application append to Foundation audit | Confirm required coverage for discovery, verification, RFQ drafting/dispatch and outbound communication; distinguish draft from dispatched actions |
+| W1-EC-09 | Provider, Model & Usage Accounting | `tia.provider_reconciliation.*`, `tia.provider_usage.*`, `tia.model_usage.*` | Preserve source-outbox delivery, usage/settlement/release outcomes and model/provider accounting with minimized payloads and idempotent correlation | TIA reconciliation, provider-usage and model-usage outbox relays append Foundation `AuditEvent` | Confirm whether accounting, provider execution and model usage require separate policy classes; retain payload minimization |
+| W1-EC-10 | Group Tool Execution & Witness Proof | Group Tool `PreparedGroupToolAuditEvent` outcomes: started/completed/idempotent_replay/failed/outcome_unknown; PREPARED/COMMITTED witness intents and receipts | Preserve ordered, integrity-verifiable evidence of Group Tool execution and witness commit status, including unknown outcomes | Separate Group Tool stream/hash/witness protocol; not the Foundation `AuditEvent` model | Confirm witness control objectives and coverage boundaries; do not assume it witnesses Foundation events |
+| W1-EC-11 | Recovery, Reconciliation & Evidence-Completeness Operations | History-Proof, recovery-source, checkpoint, restore-state and reconciler outcomes (where/when operationally implemented) | Distinguish verified, incomplete, conflicting, unavailable and not-provable evidence; prevent unsupported loss/completeness claims | Current reference implementations/tests plus runbook/contracts; production independent durability and runtime reconciliation remain open | Confirm whether these are audit event classes, evidence/control states, or both; no production source is assumed |
+
+## 3. Mapping rules and unresolved producer details
+
+- The source inventory is bounded to inspected paths, not a repository-wide census. It must not be represented as complete coverage.
+- Dynamic templates require concrete call-site enumeration: `registry.create.{resource_type}`, `registry.owner_write.{resource_type}`, `evidence.{action}`, `catalog.approval.{event}`, `output.review.{target.value}`, `tia.provider_reconciliation.{action.lower()}` and `tia.model_usage.{event_type}`.
+- The class mapping is many-to-many where necessary: one policy class may include multiple producer actions; a single producer family may require separate classes after D05 reviews control purpose.
+- Read/list/metadata events must not automatically be treated as equivalent to state-changing or approval events. D05 must decide their policy treatment from requirements and risk context.
+- The TIA business source requires Evidence First, traceability to source/date/verification and a historical record of decisions/changes. It does not itself define this enterprise audit taxonomy.
+- The Group Blueprint requires event identifiers, correlation/entity/business scope, time/source/type/schema version, idempotency, bounded retry, dead-letter, acknowledgement, ordering where needed, transactional outbox where needed and controlled replay. Map these as control requirements; do not claim the current Foundation schema implements all of them.
+
+## 4. Coverage decision register — intentionally open
+
+For each proposed class, D05 must record a decision for each of the following; this draft does not preselect an answer:
+
+1. Required source actions and known producer call sites.
+2. Required actor/resource/scope/correlation attribution.
+3. Required evidence path: Foundation audit, source outbox, Group Tool witness, document/record evidence, or combination.
+4. Whether independent witness is required, optional, not applicable or unresolved, with rationale.
+5. Required outcome coverage, including denied, failed, replayed and outcome-unknown cases where applicable.
+6. Data sensitivity and payload minimization constraints.
+7. Retention, legal hold, deletion and access constraints, after applicable legal/compliance review.
+8. Exception, unavailable-source and incomplete-history treatment.
+9. Monitoring, operational acknowledgement and escalation requirements.
+10. Acceptance evidence and independent assurance method.
+
+## 5. Responsibility and approval sequence
+
+| Step | Accountable / responsible party | Required output | Gate |
+|---|---|---|---|
+| 1 | D05 | Review class boundaries, source requirements and draft control objectives; record unresolved legal/compliance questions | D05 policy draft review |
+| 2 | D02 | Validate each proposed producer/action mapping; enumerate dynamic call sites; document current envelope gaps and versioned contract options | No schema implementation before policy disposition |
+| 3 | D01 | Define operational event lifecycle, acknowledgement, quarantine, incident, retry/replay and escalation states | No replay/restore permission implied |
+| 4 | D04 with D05/D02 | Review records lifecycle, provenance, retention constraints and technical control feasibility | No retention period selected by this draft |
+| 5 | AD-040 | Independently review control design, evidence completeness and segregation from authors/implementers/operators | Independent assurance record |
+| 6 | Owner/CEO where reserved | Decide matters reserved under the authority framework | Explicit approval required where applicable |
+
+## 6. Source alignment
+
+- **TIA Master Project Spec:** Evidence First; every commercial fact linked to source/date/confidence/verification; decision/change history; human approval for binding financial/legal/commercial actions.
+- **AI Group Organizational & Leadership Manual:** D05 governance policies, authority/approval framework, legal/regulatory risk, compliance, decision/approval records; reserved Owner authority; important approvals and decisions recorded for review.
+- **Architecture Master Register:** AD-003 data ownership/provenance/lifecycle; AD-016 risk and internal controls; AD-038 document/content/records lifecycle; AD-040 independent audit and assurance; AD-073 shared services.
+- **Implementation Master Blueprint:** shared audit/log/metrics/tracing; event identity/correlation/entity/business/time/source/type/schema version; idempotency, retry, dead-letter, acknowledgement, ordering, outbox, controlled replay and audit log.
+
+These source requirements support the draft control objectives but do not define the proposed class IDs/names. Those remain D05 proposals.
+
+## 7. Explicit non-decisions and implementation boundary
+
+This draft does **not**:
+- approve any proposed class ID/name or final taxonomy;
+- assign severity, sensitivity, mandatory witness coverage or exception status;
+- set retention periods, deletion rules, legal holds or records-storage provider;
+- authorize new fields, schema/API versions, Foundation-to-witness bridge or reconciler implementation;
+- grant permissions or authorize replay, restore, append release or deployment;
+- certify complete Foundation history enumeration or independent production durability;
+- change GAP-06/GAP-07, W1/#521, Phase 6/#455, Group W7 or TIA production sequencing.
+
+**Requested D05 disposition:** review each candidate class and return Approved / Revise / Reject / Defer with rationale and source references. Until then, treat all candidate IDs and mappings as Proposed.

@@ -2,7 +2,7 @@
 
 **Status:** Current-main W1 audit/witness gap inventory; PRs #814–#830 add reference proof/recovery conformance, while integration, independent durability and W1 acceptance remain open  
 **Review date:** 2026-12-04  
-**Documentation baseline:** `main` at `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e` (2026-12-04; live main head at review). **Latest relevant application-code baseline:** PR #830 merge `e07269f3210a96fb6fb7a2316c6f9a55422499eb`; reference recovery checkpoint/anti-rollback semantics only, not an independent production service.  
+**Documentation baseline:** `main` at `7d83490f60c6254cd77d3a10052688e392e4417a` (2026-12-04; refreshed live main head at catalogue review). **Latest relevant application-code baseline:** PR #830 merge `e07269f3210a96fb6fb7a2316c6f9a55422499eb`; reference recovery checkpoint/anti-rollback semantics only, not an independent production service.  
 **Scope:** Existing Foundation/TIA relay and Group Tool witness paths, History-Proof and recovery-source reference implementations/tests through PR #830, cross-store contracts and operations evidence  
 **Non-goals:** Runtime changes, new cryptographic profile, production adapter certification, provider selection, or W1 acceptance
 
@@ -529,3 +529,14 @@ A bounded current-main source inventory is recorded in `W1_FOUNDATION_AUDIT_EVEN
 - D05 must derive policy classes from approved control objectives and source specifications; this inventory does not select taxonomy values or event coverage requirements.
 
 **Boundary:** the inventory is bounded to the listed inspected source paths and current-main revisions; it is not asserted to be a complete repository-wide census. No runtime/API/schema, bridge, reconciler, retention value, permission, provider or production change is authorized. GAP-06/GAP-07 and W1/#521 remain open.
+
+
+### 21.9 D05 proposed event-class catalogue — 2026-12-04
+
+A review-only candidate catalogue is recorded in `W1_D05_PROPOSED_AUDIT_EVENT_CLASS_CATALOGUE.md`. It proposes policy-class groupings over the bounded producer/action inventory, with draft control objectives and explicit source/evidence-path distinctions.
+
+- The candidate taxonomy is **Proposed**, not approved. D05 must review class boundaries and control objectives against source requirements and applicable legal/compliance constraints.
+- D02 validates producer/action mapping and drafts technical schema only after D05 disposition; D01 reviews operational states; D04 reviews records lifecycle; AD-040 independently assures the control design.
+- No severity/sensitivity levels, mandatory witness coverage, retention/deletion/legal-hold rules, exceptions or production controls are assigned.
+- Dynamic action templates and the bounded producer list remain incomplete pending repository-wide call-site enumeration.
+- GAP-06/GAP-07 and W1/#521 remain open; all Phase 6, Group W7 and TIA-after-W7 gates remain unchanged.

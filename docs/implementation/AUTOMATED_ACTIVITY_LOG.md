@@ -24365,3 +24365,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5651800248:f12e4a7d80c765ccb5c5c46a5a11ed54a5276843 -->
+
+## 2026-12-04T18:08:39.356Z — PR #862 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/862#issuecomment-7419976047
+- First line: Superseded by PR #864, which carries the snapshot enumeration implementation forward together with the read-only reconciler on a fresher main baseline. Closing this stale PR; no merge.
+
+<!-- activity-event:comment:7419976047 -->

@@ -540,3 +540,29 @@ A review-only candidate catalogue is recorded in `W1_D05_PROPOSED_AUDIT_EVENT_CL
 - No severity/sensitivity levels, mandatory witness coverage, retention/deletion/legal-hold rules, exceptions or production controls are assigned.
 - Dynamic action templates and the bounded producer list remain incomplete pending repository-wide call-site enumeration.
 - GAP-06/GAP-07 and W1/#521 remain open; all Phase 6, Group W7 and TIA-after-W7 gates remain unchanged.
+
+
+### 21.10 Dynamic audit action values — bounded call-site enumeration
+
+The D05 catalogue now lists observed concrete values for selected dynamic producer templates, based on current-main call-site inspection:
+- Registry creation and Owner-attributed registry writes: `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship`.
+- Evidence actions: `register`, `integrity_check`, `metadata_read`, `integrity_verify`.
+- Catalog approval: `case.created`, `case.read`, `events.read`, `submitted`, `reviewed`, `ceo_decision`, `director_decision`, `withdrawn`.
+- Task output review: `accepted`, `rejected`; related fixed actions include `output.submit`, `output.submit.replay`, `output.review_queue.read`.
+- TIA provider reconciliation: `settle_confirmed_result`, `release_confirmed_not_executed`.
+- TIA provider usage: `settled`, `reservation_recorded`, `released_before_invocation`.
+- TIA model usage: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
+
+This is a bounded current-call-site enumeration, including the ten current Owner-write resource types routed through `_audit_owner_registry_write()`. It is not a repository-wide census. It does not assign policy class, risk/severity, sensitivity, witness coverage or retention. Dynamic action families outside the inspected producers remain open. D05 disposition and D02 source validation are still required.
+
+
+### 21.11 Separate secret-access audit model
+
+Current-main source review identified `SecretAccessAuditEvent` in `src/group_foundation/secrets.py` as a third distinct audit-like model alongside Foundation `AuditEvent` and Group Tool `PreparedGroupToolAuditEvent`. It records secret reference, scope, actor, action, outcome, optional version and time. Its actions include `secret.write`, `secret.activate`, `secret.read`, `secret.list_versions`, and `secret.retire`; its included in-memory audit store is test/development only. D05 must decide its policy-class relationship; no durable evidence bridge or production secret service is inferred.
+
+
+### 21.12 TIA commercial application actions
+
+The current `src/tia/application.py` call sites emit Foundation audit actions for request, counterparty, evidence, discovery, website inspection, verification, RFQ creation/read/submission/dispatch, offer receive/read, analysis, risk review and report generation. The exact action list is recorded in §3.3 of `W1_D05_PROPOSED_AUDIT_EVENT_CLASS_CATALOGUE.md` and §3.1 of `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`.
+
+D05 should review lifecycle boundaries and whether read actions are control-significant. A recorded `tia.rfq.dispatch` application action is not by itself proof of successful external delivery; delivery evidence must be separately established. No outbound automation or external dispatch authority is changed by this inventory.

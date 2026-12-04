@@ -32,10 +32,11 @@
 | W1-EC-05 | Evidence, Records & Audit-History Access | `evidence.*`, `metadata_read`, `integrity_verify`, `audit_history.read` | Preserve evidence registration/integrity activity and access to audit/evidence history, with source and integrity context | Foundation evidence and application producers; evidence/records stores | Confirm access-event coverage, integrity-check outcomes and records-lifecycle linkage |
 | W1-EC-06 | Registry, Ownership & Entity Changes | `registry.create.{resource_type}`, `registry.owner_write.{resource_type}`, external identity bind/state | Trace material changes to governed registry records and ownership/identity bindings | Foundation registry service and application producers; dynamic values require call-site enumeration | Define the in-scope resource types and distinguish ordinary writes from sensitive owner/authority changes |
 | W1-EC-07 | Workflow, Task & Operational Output | `venture.task_binding.*`, `company_factory.*`, `output.*`, catalog case read/write actions | Trace material workflow transitions, task bindings, provisioning decisions and reviewed outputs across actor, task, scope and outcome | Group Operating Systems producers; some paths use Foundation audit, others need per-producer confirmation | Confirm which read/list actions are audit events vs operational telemetry; enumerate all output review targets |
-| W1-EC-08 | TIA Commercial Process & Tool Activity | `tia.tool.invoke`, `tia.rfq.dispatch` | Preserve attributable evidence of tool execution and commercial dispatch workflow, including approvals and correlation to the underlying request/recipient | TIA tool audit sink and TIA application append to Foundation audit | Confirm required coverage for discovery, verification, RFQ drafting/dispatch and outbound communication; distinguish draft from dispatched actions |
+| W1-EC-08 | TIA Commercial Process & Tool Activity | `tia.request.create/read`, `tia.counterparty.create/read`, `tia.evidence.add`, `tia.discovery.run`, `tia.evidence.add.website_inspection`, `tia.website.inspect`, `tia.verification.record`, `tia.rfq.create/read/submit_for_approval/dispatch`, `tia.offer.receive/read`, `tia.analysis.run`, `tia.risk.review`, `tia.report.generate`, `tia.tool.invoke` | Preserve attributable evidence of the commercial lifecycle from request/counterparty intake through discovery, evidence/verification, RFQ approval/dispatch, offer intake, analysis, risk review and reporting | TIA application audit helper, TIA tool audit sink and Foundation append path | Confirm required coverage and distinguish draft, submitted-for-approval, dispatched, received and reviewed states; validate which read actions are policy-significant |
 | W1-EC-09 | Provider, Model & Usage Accounting | `tia.provider_reconciliation.*`, `tia.provider_usage.*`, `tia.model_usage.*` | Preserve source-outbox delivery, usage/settlement/release outcomes and model/provider accounting with minimized payloads and idempotent correlation | TIA reconciliation, provider-usage and model-usage outbox relays append Foundation `AuditEvent` | Confirm whether accounting, provider execution and model usage require separate policy classes; retain payload minimization |
 | W1-EC-10 | Group Tool Execution & Witness Proof | Group Tool `PreparedGroupToolAuditEvent` outcomes: started/completed/idempotent_replay/failed/outcome_unknown; PREPARED/COMMITTED witness intents and receipts | Preserve ordered, integrity-verifiable evidence of Group Tool execution and witness commit status, including unknown outcomes | Separate Group Tool stream/hash/witness protocol; not the Foundation `AuditEvent` model | Confirm witness control objectives and coverage boundaries; do not assume it witnesses Foundation events |
 | W1-EC-11 | Recovery, Reconciliation & Evidence-Completeness Operations | History-Proof, recovery-source, checkpoint, restore-state and reconciler outcomes (where/when operationally implemented) | Distinguish verified, incomplete, conflicting, unavailable and not-provable evidence; prevent unsupported loss/completeness claims | Current reference implementations/tests plus runbook/contracts; production independent durability and runtime reconciliation remain open | Confirm whether these are audit event classes, evidence/control states, or both; no production source is assumed |
+| W1-EC-12 | Secrets & Credential Material Lifecycle | Separate `SecretAccessAuditEvent` actions: `secret.write`, `secret.activate`, `secret.read`, `secret.list_versions`, `secret.retire`; denied/not-found outcomes | Preserve metadata-only traceability of secret material staging, activation, JIT retrieval, version listing and retirement; never expose secret bytes in audit evidence | Separate `src/group_foundation/secrets.py` audit port/event model and in-memory reference sink; not Foundation `AuditEvent` | Decide whether this remains a separate class or is a sub-class of access/security; decide evidence anchoring and operational durability requirements |
 
 ## 3. Mapping rules and unresolved producer details
 
@@ -93,3 +94,49 @@ This draft does **not**:
 - change GAP-06/GAP-07, W1/#521, Phase 6/#455, Group W7 or TIA production sequencing.
 
 **Requested D05 disposition:** review each candidate class and return Approved / Revise / Reject / Defer with rationale and source references. Until then, treat all candidate IDs and mappings as Proposed.
+
+
+## 3.1 Bounded enumeration of selected dynamic action values
+
+The following values were verified from current-main producer call sites and are more specific than the initial templates in §3. They are implementation values, not policy classes.
+
+| Producer template | Observed concrete values | Current source evidence | Scope / limitation |
+|---|---|---|---|
+| `registry.create.{resource_type}` | `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship` | `src/group_foundation/registry_service.py`, `register_*()` methods | Values are the current methods routed through `_record_registry_creation`; does not prove all repository registries use this path |
+| `registry.owner_write.{resource_type}` | `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship` | `src/group_foundation/application.py`, Owner-only creation methods plus `create_company_and_business_as_owner()` | These are the concrete values routed through `_audit_owner_registry_write()` in the inspected application module; bounded to these current call sites |
+| `evidence.{action}` | `metadata_read`, `integrity_verify` | `src/group_foundation/application.py`, `get_evidence_as()`, `verify_evidence_integrity_as()` | Evidence registration and integrity-check use fixed actions `evidence.register`, `evidence.integrity_check` in `src/group_foundation/evidence.py` |
+| `catalog.approval.{event}` | `case.created`, `case.read`, `events.read`, `submitted`, `reviewed`, `ceo_decision`, `director_decision`, `withdrawn` | `src/group_operating_systems/catalog/approval_application.py` | First three are fixed case/read actions; transition values arise from the submit/review/CEO/director/withdraw methods |
+| `output.review.{target.value}` | `accepted`, `rejected` | `src/group_operating_systems/tasks/outputs.py`, `TaskOutputStatus` and `review_output()` | Review target is restricted to ACCEPTED or REJECTED; fixed related actions are submit, submit.replay and review_queue.read |
+| `tia.provider_reconciliation.{action.lower()}` | `settle_confirmed_result`, `release_confirmed_not_executed` | `src/tia/agents/reconciliation.py`, `ReconciliationAction`; `src/tia/agents/reconciliation_outbox.py` | Emitted only through reconciliation audit outbox; reference composition/production durability remain separately gated |
+| Provider usage outcome map | `tia.provider_usage.settled`, `tia.provider_usage.reservation_recorded`, `tia.provider_usage.released_before_invocation` | `src/tia/agents/reconciliation_outbox.py` | Fixed allowlist mapping from outbox outcomes; does not establish external provider receipt authenticity |
+| `tia.model_usage.{event_type}` | `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain` | `src/tia/agents/model_usage_governance.py`, `src/tia/agents/model_usage_audit.py` | Payload-minimized Foundation relay; does not prove independent witness anchoring or production durability |
+
+**Explicit scope limit:** the ten `registry.owner_write.{resource_type}` values above are enumerated for the inspected Owner-only creation methods in `src/group_foundation/application.py`, including `create_company_and_business_as_owner()`. This does not establish that every registry-write path across the repository uses this helper or that no additional resource types exist elsewhere. Other dynamic actions may exist outside the inspected modules. Treat the list as bounded evidence, not a complete repository-wide action registry.
+
+
+## 3.2 Separate secret-access audit model — source-backed addition
+
+The repository also defines `SecretAccessAuditEvent` in `src/group_foundation/secrets.py`, distinct from Foundation `AuditEvent` and Group Tool `PreparedGroupToolAuditEvent`. Its fields are actor, secret reference, scope, action, outcome, optional version ID and occurrence time. Current action values are:
+
+- `secret.write` — successful staging outcome `staged`;
+- `secret.activate` — activation outcome `active`;
+- `secret.read` — retrieval outcomes `allowed` or `not_found`, plus `denied` from authorization failure;
+- `secret.list_versions` — metadata-list outcome `allowed`;
+- `secret.retire` — retirement outcome `retired`.
+
+The inspected module uses a separate `SecretAuditPort`; its included `InMemorySecretAuditStore` is explicitly a test/development reference, not a durable production secret manager or independent audit anchor. D05 must decide whether W1-EC-12 remains separate or nests under another approved class. No secret-provider or durable-audit activation is implied.
+
+
+## 3.3 TIA application action values — current call-site inventory
+
+The inspected `src/tia/application.py` uses a shared `_audit()` helper with the following fixed action values at its current call sites:
+
+- Trade requests: `tia.request.create`, `tia.request.read`.
+- Counterparties: `tia.counterparty.create`, `tia.counterparty.read`.
+- Evidence and website inspection: `tia.evidence.add`, `tia.evidence.add.website_inspection`, `tia.website.inspect`.
+- Discovery and verification: `tia.discovery.run`, `tia.verification.record`.
+- RFQ lifecycle: `tia.rfq.create`, `tia.rfq.read`, `tia.rfq.submit_for_approval`, `tia.rfq.dispatch`.
+- Offer lifecycle: `tia.offer.receive`, `tia.offer.read`.
+- Analysis, risk and reporting: `tia.analysis.run`, `tia.risk.review`, `tia.report.generate`.
+
+These actions append Foundation `AuditEvent` through the TIA application helper. The list is bounded to the inspected application module and should be revalidated when call sites change. It does not establish that external messages were actually delivered unless the relevant dispatch result/evidence says so.

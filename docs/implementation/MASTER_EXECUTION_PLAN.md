@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.57 — add D05 proposed audit event-class catalogue for review  
+**Version:** 1.58 — enumerate dynamic audit action values from current producer call sites  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review baseline:** `7d83490f60c6254cd77d3a10052688e392e4417a` (2026-12-04; refreshed from live default branch before this catalogue draft)
+**Current main HEAD at review baseline:** `865dfa1ccc37bf8c8b9a48526c468389335efade` (2026-12-04; refreshed live main before the dynamic audit action inventory merge)
 **Latest application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed monotonic recovery checkpoint and anti-rollback reference semantics; no independent storage provider or production activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -560,7 +560,11 @@ No arbitrary calendar estimates are assigned. The next work is a contract/design
 | 2026-12-03 | 1.29 | Refreshed the live main HEAD and distinct latest code baseline; reconciled PR #781/#782 GAP-12 evidence and PR #761's GAP-01–GAP-10 review matrix; kept W1, #521 and Phase 6 open and preserved production/cryptographic/operational approval boundaries. |
 | 2026-12-03 | 1.30 | Disambiguated Issue #521 chronological GAP-06/GAP-07 test-evidence labels from PR #761 matrix GAP-06/GAP-07 architecture-review labels; clarified that the test PRs do not close the matrix design gaps. |
 | 2026-12-03 | 1.43 | Reconciled PR #786 supersession, PR #800 W1 1B decision inventory, PR #801 shared migration-runner reuse and the W1-before-W2/VS-01 dependency gate against live main. |
-| 2026-12-04 | 1.54 | Reconciled current-main GAP-06/GAP-07 source boundaries and reclassified GAP-08/GAP-09 after PRs #814–#830; preserved W1, Phase 6, W7 and TIA-after-W7 gates. |\n| 2026-12-04 | 1.55 | Recorded Owner approval of the W1 responsibility allocation (D05 policy, D02 technical, D01 operations, D04 records consultation, AD-040 independent assurance); linked the controlled event-classification contract and preserved all implementation/production/phase gates. |\n| 2026-12-04 | 1.56 | Added a bounded, source-backed inventory of existing Foundation and Group Tool audit event producers/actions to support D05's event-class catalogue draft; did not define policy classes or change runtime behavior. |\n| 2026-12-04 | 1.57 | Added a D05 proposed event-class catalogue for review, mapping source-backed producer families to candidate policy classes and control objectives while leaving witness coverage, severity, retention and final taxonomy decisions open. |
+| 2026-12-04 | 1.54 | Reconciled current-main GAP-06/GAP-07 source boundaries and reclassified GAP-08/GAP-09 after PRs #814–#830; preserved W1, Phase 6, W7 and TIA-after-W7 gates. |
+| 2026-12-04 | 1.55 | Recorded Owner approval of the W1 responsibility allocation (D05 policy, D02 technical, D01 operations, D04 records consultation, AD-040 independent assurance); linked the controlled event-classification contract and preserved all implementation/production/phase gates. |
+| 2026-12-04 | 1.56 | Added a bounded, source-backed inventory of existing Foundation and Group Tool audit event producers/actions to support D05's event-class catalogue draft; did not define policy classes or change runtime behavior. |
+| 2026-12-04 | 1.57 | Added a D05 proposed event-class catalogue for review, mapping source-backed producer families to candidate policy classes and control objectives while leaving witness coverage, severity, retention and final taxonomy decisions open. |
+| 2026-12-04 | 1.58 | Enumerated observed dynamic producer values for registry creation/owner writes, evidence actions, catalog approval transitions, task-output review, provider reconciliation, provider usage and model usage from current call sites; retained explicit scope and completeness limits. |
 
 
 ## 13. Current-main W1 technical reconciliation after PRs #814–#830 — 2026-12-04
@@ -1179,3 +1183,10 @@ A review-only candidate catalogue is recorded in `docs/implementation/W1_D05_PRO
 **Required disposition:** D05 reviews class boundaries and control objectives against approved legal/compliance and governance requirements; D02 validates source/action mapping and drafts a versioned technical envelope only after D05 disposition; D01 reviews operational lifecycle; D04 reviews records lifecycle; AD-040 performs independent assurance. No class is approved by this draft, and no mandatory witness coverage, severity, sensitivity, retention period, deletion/legal-hold rule or exception is assigned.
 
 **No implementation authority:** this catalogue does not authorize code, schema/API changes, a Foundation-to-witness bridge, reconciler, permissions, replay/restore execution, production providers, key custody, scheduler, deployment or phase acceptance. GAP-06/GAP-07 and W1/#521 remain open.
+
+
+## 17. Dynamic audit action call-site enumeration — 2026-12-04
+
+The D05 catalogue and producer inventory now include a source-backed enumeration of the currently observed dynamic action values for the inspected producers. The enumeration covers registry resource types, evidence access actions, catalog approval transitions, task-output review decisions, TIA reconciliation actions, provider-usage actions and model-usage lifecycle actions.
+
+This remains a bounded inspection of named producer modules, not a repository-wide AST census or proof that no other dynamic actions exist. D02 must validate the inventory against future code changes; D05 must decide policy significance and class mapping. No class, severity, sensitivity, witness coverage or retention rule is approved by the enumeration.

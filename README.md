@@ -578,3 +578,8 @@ PR #824 adds fail-closed restore-state assessment; even a verified match cannot 
 ## Latest W1 continuation — 2026-12-04
 
 PR #826 adds fail-closed recovery write outcome resolution. Uncertain outcomes retain their original identity; blind retry and append release remain prohibited. This is reference logic only, not a production recovery-source adapter. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md), [W1 conformance matrix](docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md), and [TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+
+## Latest W1 continuation — 2026-12-04
+
+PR #828 adds test-only crash/snapshot fault injection for the recovery-source contract; it does not provide an independent durable source. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md), [W1 conformance matrix](docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md), and [TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

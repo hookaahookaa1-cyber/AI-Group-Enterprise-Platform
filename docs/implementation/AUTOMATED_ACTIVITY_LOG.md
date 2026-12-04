@@ -19270,3 +19270,14 @@
 - `a57af162ef84` docs(readme): point continuation to W1 proof profile decision
 
 <!-- activity-event:push:a57af162ef8400d55c35854b7416fdeb8e5e19a8 -->
+
+## 2026-12-04T02:13:48.031Z — PR #813 opened: docs(security): select provider-neutral audit witness proof profile
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a57af162ef8400d55c35854b7416fdeb8e5e19a8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5638757874:a57af162ef8400d55c35854b7416fdeb8e5e19a8 -->

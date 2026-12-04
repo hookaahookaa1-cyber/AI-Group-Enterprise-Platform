@@ -3241,3 +3241,8 @@ PR #826 merged as `e78aad8858da7c67ebeccfbd19f65b4c442c9c78`. Exact-head CI: 128
 ## W1 recovery-source fault-injection checkpoint — 2026-12-04
 
 PR #828 merged as `e1fbc48ae849a5e05bac95f3fa59b0419be2662f`. Exact-head CI: 132 focused Audit Witness Conformance tests passed; Final Enterprise Batch passed 976 tests with zero failures/errors/skips. The fault-injection source is test-only and not an independent durable adapter. W1/#521, Phase 6/#455 and Group W7 remain OPEN/gated.
+
+
+## W1 recovery checkpoint anti-rollback checkpoint — 2026-12-04
+
+PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb`. Exact-head CI: 139 focused Audit Witness Conformance tests passed; Final Enterprise Batch passed 976 tests with zero failures/errors/skips. This adds provider-neutral signed checkpoint lineage only; it does not provide independent checkpoint storage or production anti-rollback hardware. W1/#521, Phase 6/#455 and Group W7 remain OPEN/gated.

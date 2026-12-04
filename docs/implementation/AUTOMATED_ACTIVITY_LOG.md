@@ -21119,3 +21119,14 @@
 - `65a53efed36c` docs(readme): point to recovery write crash-window continuation
 
 <!-- activity-event:push:65a53efed36cc37f5cea12828aff175f020c77b1 -->
+
+## 2026-12-04T05:28:15.143Z — PR #827 opened: docs(w1): close out recovery write crash-window resolver
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 65a53efed36cc37f5cea12828aff175f020c77b1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5640908955:65a53efed36cc37f5cea12828aff175f020c77b1 -->

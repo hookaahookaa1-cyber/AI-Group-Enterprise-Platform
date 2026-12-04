@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.64 — add D02 EC-12 technical contract baseline for bounded review  
+**Version:** 1.65 — record bounded D01 EC-12 operational review  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 6de856cec786dbe69fb6753474eb3670dc010691 (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 43354076a82e93cb0e815469116f241a29059901 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1241,3 +1241,14 @@ The contract separates operation outcome from audit-append acknowledgement; defi
 **Review status:** D02 technical baseline only, ready for bounded D01 operational, D04 records-lifecycle, Architecture/Security and AD-040 assurance review. This is not an accepted cross-department contract or runtime implementation authorization. Stream partition topology, durable provider/anchor, provider idempotency/status guarantees, retention/legal hold/deletion, credentials/key custody, permissions, bridge, replay/restore and production activation remain unresolved or separately gated.
 
 **Next action:** obtain the bounded reviews, reconcile comments into a versioned contract, then prepare implementation-stage conformance tests for F-01–F-05. Do not add runtime schema/API, provider, permissions, retention, key custody, bridge, replay/restore or deployment in this documentation increment. W1/#521 and Phase 6 remain open.
+
+
+## 23. D01 EC-12 operational review — 2026-12-04
+
+D01 review **D01-W1-EC12-001** is recorded in `docs/implementation/D01_W1_EC12_OPERATIONAL_REVIEW.md` with status **ACCEPT-WITH-CONDITIONS**, limited to operational handling for D02 contract F-01 and F-02.
+
+The review requires explicit UNKNOWN handling and quarantine for ambiguous post-mutation outcomes; no blind mutation retry; read-only status resolution using the original operation identity only after provider guarantees and authorization are established; preservation of denial when denial-evidence append fails; and a separately governed operational exception/alert path that does not fabricate a SecretAccessAuditEvent or expose secret material.
+
+The review reuses the existing Platform Incident Registry, Platform Event Outbox and internal notification/work-assignment records rather than creating a parallel exception queue. These are local reference systems, not proof of independent production durability, external alert delivery, paging or on-call readiness. Architecture/Security must establish the exception channel's actual failure-domain separation, and AD-040 must independently assure it.
+
+**Review boundary:** D01 accepts only its operational workflow/runbook requirements with the stated conditions. D04, Architecture/Security and AD-040 reviews remain outstanding. The D02 contract is not yet a cross-department accepted contract; runtime implementation, provider selection, permissions, retention, credentials/key custody, replay/restore, deployment and production activation remain gated. W1/#521 and Phase 6 remain open.

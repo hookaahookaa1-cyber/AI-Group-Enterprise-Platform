@@ -19238,3 +19238,11 @@
 - `093566f75d2c` docs(security): select provider-neutral witness proof profile
 
 <!-- activity-event:push:093566f75d2c54b9104aaca41b001fa17edff175 -->
+
+## 2026-12-04T02:13:20.100Z — Push to refs/heads/docs/w1-1b-proof-profile-decision-2026-12-04b: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1f3832301177` docs(w1): record selected history-proof crypto profile
+
+<!-- activity-event:push:1f38323011775d38b4d0bb8126bae8199dd521ca -->

@@ -6,12 +6,12 @@
 **Operational workflow owner:** D01 Operations & Organizational Management  
 **Records lifecycle consultation:** D04 Learning, Development & Knowledge Management  
 **Independent assurance:** AD-040  
-**Decision basis:** DEC-W1-001 (responsibility allocation only)  
+**Decision basis:** DEC-W1-001 (responsibility allocation) and DEC-AUTH-001 (Owner-delegated interim departmental decision authority)  
 **Review date:** 2026-12-04  
 **Related proposal:** `W1_D05_PROPOSED_AUDIT_EVENT_CLASS_CATALOGUE.md`  
 **Related bounded evidence:** `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`
 
-> **Decision status:** Every row below is **PROPOSED — D05 DISPOSITION PENDING**. This worksheet does not approve taxonomy, control requirements, mandatory witnessing, severity, sensitivity, retention, legal hold, deletion, exception handling, schema, permissions or production operation.
+> **Decision status:** W1-EC-12 is approved by D05 under decision D05-W1-EC12-001. The other eleven candidate classes remain proposed and pending D05 disposition. This worksheet does not approve any pending class, schema, permissions, retention values, provider selection, production operation or phase acceptance.
 
 ## 1. How to use this worksheet
 
@@ -41,7 +41,7 @@ The producer/action examples below are bounded implementation observations from 
 | **W1-EC-09 Provider, Model & Usage Accounting** | `tia.provider_reconciliation.*`; observed reconciliation actions `settle_confirmed_result`, `release_confirmed_not_executed`; provider usage outcomes `settled`, `reservation_recorded`, `released_before_invocation`; model usage lifecycle values `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain` | Preserve source-outbox delivery and provider/model usage, settlement and release outcomes with minimized payloads and idempotent correlation | Should provider execution, usage accounting and model usage be separate classes? Which source acknowledgement is authoritative? What evidence distinguishes provider assertion from independently verified provider receipt? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
 | **W1-EC-10 Group Tool Execution & Witness Proof** | Separate Group Tool `PreparedGroupToolAuditEvent` outcomes: started, completed, idempotent_replay, failed, outcome_unknown; PREPARED/COMMITTED witness intents and receipts | Preserve ordered, integrity-verifiable Group Tool execution and witness-commit evidence, including uncertain outcomes | Confirm the precise boundary between execution event, witness intent, committed receipt and recovery proof. Which Group Tool paths are in scope? Explicitly confirm this does not automatically witness Foundation `AuditEvent`. | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
 | **W1-EC-11 Recovery, Reconciliation & Evidence-Completeness Operations** | History-Proof, recovery-source, checkpoint, restore-state and reconciliation reference outcomes; current reference implementations/tests and contracts | Distinguish verified, incomplete, conflicting, unavailable and not-provable evidence; prevent unsupported loss/completeness assertions | Are these audit event classes, evidence/control states, or both? Which outcomes should be retained as operational evidence? What source completeness is required before calling a mismatch a confirmed gap? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
-| **W1-EC-12 Secrets & Credential Material Lifecycle** | Separate `SecretAccessAuditEvent` and `SecretAuditPort`; observed `secret.write`, `secret.activate`, `secret.read`, `secret.list_versions`, `secret.retire`; in-memory reference sink is test/development only | Preserve metadata-only traceability of secret staging, activation, retrieval, version listing and retirement without exposing secret bytes | Should this be separate or nested under access/security? Which denied/not-found outcomes and version metadata are appropriate? What independent durable audit anchor is required, if any? How must secret references be minimized? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-12 Secret Access & Credential Material Lifecycle Audit** | Separate `SecretAccessAuditEvent` and `SecretAuditPort`; TIA gateway, Foundation authorization and SecretAccessService boundaries; see D05-W1-EC12-001 | Preserve metadata-only traceability of successful and denied secret operations, provider/audit failures and uncertain outcomes; prohibit secret bytes in audit evidence | D05 decision covers standalone class boundary, source-of-record mapping, outcome coverage, minimization, independent durable anchor and fail-closed policy | **APPROVED by D05 — D05-W1-EC12-001 (2026-12-04)**. D02 technical contract and independent reviews remain required |
 
 ## 3. Cross-class policy decisions required from D05
 
@@ -94,3 +94,10 @@ This worksheet does **not**:
 - change GAP-06/GAP-07, W1/#521, Phase 6/#455, Group W7 or TIA-after-W7 sequencing.
 
 **Requested D05 output:** a recorded disposition for every row in §2 and every cross-class decision in §3, including rationale, source references, conditions and any reserved approval. Until that record exists, all 12 classes remain **Proposed**.
+
+
+## 6. Recorded D05 disposition — W1-EC-12
+
+D05 decision record [D05-W1-EC12-001](W1_D05_EC12_SECRET_AUDIT_DECISION.md) approves EC-12 as a standalone **Secret Access & Credential Material Lifecycle Audit** class. The decision defines source-of-record boundaries for TIA-local, Foundation authorization and SecretAccessService events; required allowed/denied/not-found/provider/audit-failure/unknown outcomes; metadata minimization; an independently administered durable audit anchor before production; and fail-closed treatment for new sensitive operations when required audit evidence cannot be durably acknowledged.
+
+This is a policy disposition for EC-12 only. The other eleven candidate classes remain pending. It does not approve schema/runtime implementation, provider selection, permissions, retention values, credentials/key custody, replay/restore or production activation. D02, D01, D04, Architecture/Security and AD-040 must complete their assigned downstream work.

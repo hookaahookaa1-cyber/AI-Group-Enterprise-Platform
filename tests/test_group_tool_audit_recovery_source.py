@@ -47,11 +47,13 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
                 first_event, epoch=1, source_id="recovery-authority-A",
                 created_at="2026-12-04T03:01:00Z",
                 witness_intent_id="event-1", witness_receipt_digest="b" * 64,
+                witness_protocol_version=1, witness_signing_key_id="witness-key-1",
             ),
             create_recovery_record(
                 second_event, epoch=1, source_id="recovery-authority-A",
                 created_at="2026-12-04T03:01:01Z",
                 witness_intent_id="event-2", witness_receipt_digest="c" * 64,
+                witness_protocol_version=1, witness_signing_key_id="witness-key-1",
             ),
         )
         manifest = create_recovery_manifest(
@@ -128,7 +130,7 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
             create_recovery_record(
                 event, epoch=1, source_id="recovery-authority-A",
                 created_at="2026-12-04T03:01:00Z",
-                witness_intent_id="event-1",
+                witness_intent_id="event-1", witness_receipt_digest="b" * 64,
             )
 
     def test_event_envelope_serialization_must_be_canonical(self):

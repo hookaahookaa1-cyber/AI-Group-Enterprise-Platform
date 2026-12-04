@@ -1707,3 +1707,12 @@ This section supersedes older checkpoint status only where the live repository e
 - Exact-head Audit Witness Conformance: run `47271608635`, 99 passed. Final Enterprise Batch: run `47271608643`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47271751124`, success.
 - No independent durable adapter, independent administrative/failure domain, retention, anti-rollback storage, backup/restore service, authenticated witness receipt integration, production credentials/provider or activation.
 - Next: recovery write-receipt and restore-state reconciliation reference semantics, with crash/unknown-outcome/duplicate/conflict tests. Keep W1/#521, Phase 6/#455 and Group W7 open/gated.
+
+
+## Continuation checkpoint — 2026-12-04 (recovery receipt and witness reconciliation)
+
+- PR #822 merged to main as `771c3fb6788bd8230fe9468932ca9009908cfec4`.
+- Added signed domain-separated recovery write receipts bound to exact record digest and scope/sequence/event identity, with public-key/key-ID binding; added reconciliation against separately verified witness entries and manifest-pinned recovery export.
+- Exact-head Audit Witness Conformance: run `47272639635`, 109 passed. Final Enterprise Batch: run `47272639535`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47272782086`, success.
+- No durable recovery-source adapter, independent administration/failure domain, retention, anti-rollback store, backup/restore service, provider or runtime restore integration. Signed DURABLE receipt is an authenticated source assertion, not independent proof of physical durability.
+- Next: restore-state classification and quarantine/append-blocking reference policy, then failure-window conformance; keep production source/provider and restore activation gated.

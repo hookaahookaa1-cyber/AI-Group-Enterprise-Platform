@@ -26955,3 +26955,11 @@
 - First line: Update 2026-12-04: PR #888 merged D05-W1-EC05-001 (EC-05 Evidence, Records & Audit-History Access) as APPROVE-WITH-CONDITIONS, policy-class boundary only. Merge commit dbaea2da3891ad6322d907259dd2d9b28e58720b. Exact PR head 71b11c88196bdb20
 
 <!-- activity-event:comment:7422875481 -->
+
+## 2026-12-04T20:08:56.649Z — Push to refs/heads/docs/d05-ec06-registry-ownership-entity-changes-2026-12-04: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: 6687edd2c5251776966c5d45b73a8c77260dc8a9
+
+<!-- activity-event:push:6687edd2c5251776966c5d45b73a8c77260dc8a9 -->

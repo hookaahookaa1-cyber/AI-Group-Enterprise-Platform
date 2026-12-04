@@ -26155,3 +26155,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47411748890:1:cancelled -->
+
+## 2026-12-04T19:46:44.138Z — Push to refs/heads/docs/archsec-ec12-technical-review-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3db113c39696` docs(plan): align EC-12 review closure conditions
+
+<!-- activity-event:push:3db113c396960ec560d79edb464e3f0fda4e945d -->

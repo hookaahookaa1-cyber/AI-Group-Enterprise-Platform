@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.68 — reconcile EC-12 bounded review findings in D02 contract v1.1  
+**Version:** 1.69 — prepare AD-040 EC-12 independent assurance handoff  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** bb3c5abd0094f8f4ea8cacd38dbbb742119634fc (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 0464b9ea748bf454eee5282040618a5f2b398276 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1279,3 +1279,14 @@ D02 contract **D02-W1-EC12-001 revision 1.1** is recorded in `docs/implementatio
 The revision clarifies TIA ToolBroker's generic started/outcome_unknown invocation trail versus source-classified pre-service denials; Foundation scope-denial AuditEvent provenance and its own denial-append failure mode; trusted actor/role/worker/scope binding; durable intent/provider idempotency/status; denial preservation; per-operation provider_failure/UNKNOWN; safe caller-facing wrappers; separately governed historical reads/access history; common-mode failure-domain analysis; and field-level minimization/redaction conformance.
 
 **Status:** review-reconciliation draft only. A1–A10 remain open pending exact source/test evidence and bounded reviewer closure. D01 and D04 remain accepted only within their stated conditional remits. Architecture/Security technical review is not independent assurance. AD-040 must independently challenge the revised contract before cross-department acceptance. No runtime schema/API/provider/permission/retention/key custody/bridge/replay/restore/deployment/production activation is authorized. W1/#521 and Phase 6 remain open.
+
+
+## 27. AD-040 EC-12 independent assurance handoff prepared — 2026-12-04
+
+The evidence and review request package is recorded in `docs/assurance/AD040_W1_EC12_INDEPENDENT_ASSURANCE_HANDOFF.md`. It consolidates D05 policy, D02 contract v1.1, D01/D04 bounded decisions, Architecture/Security technical review A1–A10, source files, test paths, architecture/persistence boundaries and exact merged PR/CI traceability.
+
+**Status:** PREPARED FOR INDEPENDENT REVIEW — reviewer not assigned; no AD-040 assurance conclusion recorded. Under DEC-W1-001, reviewer personnel and reporting must be independent of policy authors, technical implementers and operators. The assistant authored the technical contract and bounded reviews and therefore cannot serve as the AD-040 reviewer.
+
+The package requests independent challenge of A1–A10, including source classification, actor/scope binding, durable intent/idempotency, denial preservation in Secret and Foundation, provider failure/UNKNOWN, wrapper semantics, historical-read access, failure-domain independence and field-level minimization. Missing or untested evidence must remain UNKNOWN / NOT_PROVABLE.
+
+**Gate:** AD-040 assurance is not started or complete. No runtime, provider, permission, retention, key custody, bridge, replay/restore, deployment or production activation is authorized. W1/#521 and Phase 6 remain open.

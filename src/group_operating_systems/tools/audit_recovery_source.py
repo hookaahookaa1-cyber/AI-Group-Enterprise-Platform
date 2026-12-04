@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from typing import Protocol, Sequence
 
 from group_operating_systems.tools.audit import (
+    AuditIntegrityError,
     PreparedGroupToolAuditEvent,
     SQLiteGroupToolAuditSink,
 )
@@ -264,7 +265,7 @@ def validate_recovery_record(record: RecoveryRecord) -> PreparedGroupToolAuditEv
         raise RecoverySourceError("event envelope must preserve canonical JSON text")
     try:
         event = SQLiteGroupToolAuditSink._deserialize_prepared_event(record.event_envelope_json)
-    except (TypeError, ValueError, KeyError) as exc:
+    except (TypeError, ValueError, KeyError, AuditIntegrityError) as exc:
         raise RecoverySourceError("recovery event envelope is invalid") from exc
     if SQLiteGroupToolAuditSink._serialize_prepared_event(event) != record.event_envelope_json:
         raise RecoverySourceError("recovery event envelope bytes are not canonical")
@@ -366,7 +367,8 @@ def create_recovery_manifest(
     signature = sign_record(signing_private_key, unsigned.body(), ProofDomain.RECOVERY_MANIFEST)
     return RecoveryManifest(
         schema_version=unsigned.schema_version, manifest_id=unsigned.manifest_id,
-        group_id=unsigned.group_id, stream_id=unsigned.stream_id, epoch=unsigned.epoch,
+        source_id=unsigned.source_id, group_id=unsigned.group_id,
+        stream_id=unsigned.stream_id, epoch=unsigned.epoch,
         start_checkpoint_id=unsigned.start_checkpoint_id, start_sequence=unsigned.start_sequence,
         start_hash=unsigned.start_hash, first_sequence=unsigned.first_sequence,
         last_sequence=unsigned.last_sequence, record_count=unsigned.record_count,

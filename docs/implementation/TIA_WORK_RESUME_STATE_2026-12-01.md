@@ -1725,3 +1725,11 @@ This section supersedes older checkpoint status only where the live repository e
 - Exact-head Audit Witness Conformance: run `47273232452`, 117 passed. Final Enterprise Batch: run `47273232466`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47273369809`, success.
 - No restore mutation, append-gate integration, durable adapter/provider, production credentials or activation. W1/#521, Phase 6/#455 and Group W7 remain open/gated.
 - Next: crash-window and restore-drill conformance for recovery source/write receipt states, still reference-only and fail-closed.
+
+
+## Continuation checkpoint — 2026-12-04 (recovery write crash-window resolver)
+
+- PR #826 merged to main as `e78aad8858da7c67ebeccfbd19f65b4c442c9c78`.
+- Added deterministic record-bound recovery write idempotency keys and a fail-closed FOUND / NOT_FOUND / UNAVAILABLE resolver. Only authoritative NOT_FOUND permits retry with the original identity; conflicting evidence quarantines; unknown remains unknown; verified receipt acknowledges source assertion but never releases append.
+- Exact-head Audit Witness Conformance: run `47273846168`, 128 passed. Final Enterprise Batch: run `47273846053`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47273972792`, success.
+- No retry scheduler, durable adapter, outbox transaction, provider idempotency, runtime append coordinator, restore execution or production activation. W1/#521, Phase 6/#455 and Group W7 remain open/gated.

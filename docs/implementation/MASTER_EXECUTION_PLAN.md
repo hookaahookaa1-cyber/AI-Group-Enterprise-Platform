@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.66 — record bounded D04 EC-12 records review  
+**Version:** 1.67 — record EC-12 Architecture/Security technical review  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 3b0a9880807ef6b1a6e6716e6c1da4db1932eeb8 (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 1cda7457ec9089151b02fc0c48b9f6117d75c741 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1261,3 +1261,12 @@ D04 review **D04-W1-EC12-001** is recorded in `docs/implementation/D04_W1_EC12_R
 The review preserves EC-12 as Audit Trail/security-control evidence with distinct source streams and provenance; requires metadata minimization, stable identity/history, source-preserving compatibility mapping, explicit UNKNOWN / NOT_PROVABLE for incomplete coverage, and separately governed historical retrieval with attributable access history. It identifies AD-003 and AD-038 lifecycle requirements but does not invent a sensitivity tier, assign data owners, grant historical-read permissions, or set retention, legal-hold or deletion rules.
 
 **Review boundary:** D04 accepts only the records/knowledge objectives with conditions. Architecture/Security review and independent AD-040 assurance remain outstanding. D02 must reconcile the findings into a versioned cross-department contract before runtime implementation. No schema/API/provider, permission, retention, legal hold/deletion, credentials/key custody, cross-source bridge, replay/restore, deployment or production activation is approved. W1/#521 and Phase 6 remain open.
+
+
+## 25. EC-12 Architecture/Security technical review — 2026-12-04
+
+The bounded technical review **ARCHSEC-W1-EC12-001** is recorded in `docs/architecture/ARCHSEC_W1_EC12_TECHNICAL_REVIEW.md` with status **REVIEWED-WITH-BLOCKERS**. The D02 contract is directionally aligned with the D05 policy and D01/D04 reviews, but the current implementation does not satisfy the proposed contract.
+
+The review identifies material closure conditions: prove authoritative audit recording for TIA-local pre-service denials; bind trusted actor and exact scope; define durable intent/provider idempotency/status/terminal append; preserve denial when its audit append fails; normalize provider failures and UNKNOWN outcomes; prevent wrapper errors from obscuring internal operation state; define separately governed historical-read access and access history; and evidence common-mode failure-domain separation plus field-level redaction.
+
+**Independence boundary:** this is an internal technical review by the delegated project assistant, not independent Security certification or AD-040 assurance. AD-040 remains required. D02 must reconcile A1–A9 into a versioned contract before runtime implementation. No runtime/API/provider/permission/retention/key custody/deployment/production authorization is granted. W1/#521 and Phase 6 remain open.

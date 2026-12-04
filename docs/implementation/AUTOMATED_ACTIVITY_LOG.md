@@ -19597,3 +19597,14 @@
 - Merge commit: d4253a79d61961ac46009c892b7129dc14109d69
 
 <!-- activity-event:pull_request:synchronize:5638802851:4d1bc2ab2b0dfc07dd53132372350cf6ce6dda84 -->
+
+## 2026-12-04T02:20:52.536Z — PR #814 closed: feat(audit): add History-Proof canonicalization and Ed25519 primitives
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4d1bc2ab2b0dfc07dd53132372350cf6ce6dda84
+- Base: main
+- Merged: true
+- Merge commit: cd4844c719eaf8e11ee4db9be6ddc4855777cf6f
+
+<!-- activity-event:pull_request:closed:5638802851:4d1bc2ab2b0dfc07dd53132372350cf6ce6dda84 -->

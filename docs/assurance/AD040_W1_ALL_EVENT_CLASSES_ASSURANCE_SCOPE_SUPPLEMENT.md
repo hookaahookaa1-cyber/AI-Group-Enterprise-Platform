@@ -141,3 +141,13 @@ Use UNKNOWN / NOT_PROVABLE where evidence is missing. Do not infer success from 
 ## 9. Current disposition
 
 **AD-040: NOT_ASSIGNED / NOT_STARTED.** This supplement is an evidence index and challenge request only. It does not appoint a reviewer or constitute assurance. W1/#521 and Phase 6 remain open.
+
+
+## 10. Additional bounded cross-department reviews recorded
+
+The following current-main review records were added after the initial supplement baseline:
+- `docs/implementation/D01_W1_EC05_EC11_OPERATIONAL_REVIEW.md` — D01-W1-EC05-EC11-001, ACCEPT-WITH-CONDITIONS for operational handling objectives only.
+- `docs/implementation/D04_W1_EC05_EC11_RECORDS_REVIEW.md` — D04-W1-EC05-EC11-001, ACCEPT-WITH-CONDITIONS for records/provenance objectives only.
+- `docs/architecture/ARCHSEC_W1_EC05_EC11_TECHNICAL_REVIEW.md` — ARCHSEC-W1-EC05-EC11-001, REVIEWED-WITH-BLOCKERS, internal technical review only.
+
+These reviews cover EC-05–EC-11 only. EC-01–EC-04 D01/D04/Architecture-Security reviews remain open. None of these reviews is AD-040 or technical/operational production acceptance.

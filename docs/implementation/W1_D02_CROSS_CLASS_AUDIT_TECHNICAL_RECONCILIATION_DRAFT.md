@@ -164,4 +164,4 @@ This draft does not authorize:
 
 ## 10. Current status
 
-D05 policy-class boundaries EC-01–EC-12 are recorded with conditions. That is policy classification only. D02 cross-class technical reconciliation is this draft and remains unaccepted. D01/D04/Architecture-Security reviews for EC-01–EC-11 remain outstanding; EC-12 bounded reviews do not automatically cover other classes. AD-040 remains NOT_ASSIGNED / NOT_STARTED. The three mandatory production gates remain unmet. W1/#521 and Phase 6 remain open.
+D05 policy-class boundaries EC-01–EC-12 are recorded with conditions. That is policy classification only. D02 cross-class technical reconciliation is this draft and remains unaccepted. D01/D04/Architecture-Security bounded reviews for EC-05–EC-11 are recorded with conditions; EC-01–EC-04 reviews remain outstanding. EC-12 bounded reviews do not automatically cover other classes. AD-040 remains NOT_ASSIGNED / NOT_STARTED. The three mandatory production gates remain unmet. W1/#521 and Phase 6 remain open.

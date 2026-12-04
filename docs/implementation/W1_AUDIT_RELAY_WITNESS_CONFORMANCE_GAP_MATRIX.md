@@ -2,7 +2,7 @@
 
 **Status:** Current-main W1 audit/witness gap inventory; PRs #814–#830 add reference proof/recovery conformance, while integration, independent durability and W1 acceptance remain open  
 **Review date:** 2026-12-04  
-**Documentation baseline:** `main` at `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e` (2026-12-04; live main head at review). **Latest relevant application-code baseline:** PR #830 merge `e07269f3210a96fb6fb7a2316c6f9a55422499eb`; reference recovery checkpoint/anti-rollback semantics only, not an independent production service.  
+**Documentation baseline:** `main` at `7d83490f60c6254cd77d3a10052688e392e4417a` (2026-12-04; refreshed live main head at catalogue review). **Latest relevant application-code baseline:** PR #830 merge `e07269f3210a96fb6fb7a2316c6f9a55422499eb`; reference recovery checkpoint/anti-rollback semantics only, not an independent production service.  
 **Scope:** Existing Foundation/TIA relay and Group Tool witness paths, History-Proof and recovery-source reference implementations/tests through PR #830, cross-store contracts and operations evidence  
 **Non-goals:** Runtime changes, new cryptographic profile, production adapter certification, provider selection, or W1 acceptance
 

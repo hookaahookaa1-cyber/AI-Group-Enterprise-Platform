@@ -23698,3 +23698,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/fastapi-otel-api-compat-main-2026-12-04:0bef51039bcb41e4fa48ff46b8d39d8f1edb33a6 -->
+
+## 2026-12-04T17:53:27.221Z — Push to refs/heads/fix/fastapi-otel-api-compat-main-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ffd7ef72e5d1` fix(deps): constrain OpenTelemetry API for FastAPI telemetry compatibility
+
+<!-- activity-event:push:ffd7ef72e5d1bccd2b9e9e070f1c537b059c551b -->

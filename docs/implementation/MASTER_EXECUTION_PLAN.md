@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.60 — reconcile SecretAccessAuditEvent D02 technical assessment  
+**Version:** 1.61 — record D05 EC-12 policy disposition  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at review baseline:** 68d79b732b046adf13280c57c0c608eb02f90cb0 (2026-12-04; includes PR #870 D02 SecretAccessAuditEvent technical assessment)
@@ -1213,3 +1213,10 @@ PR #870 merged the source-verified technical assessment in `docs/implementation/
 **Required governance sequence:** EC-12 remains proposed and pending D05 disposition. D05 must decide the policy class boundary, in-scope outcomes and metadata, minimization constraints, and whether an independent durable audit anchor is required. Only after that disposition may D02 turn the assessment into a versioned technical contract and fault/conformance tests; D01 defines operational exception handling; D04 reviews records lifecycle; Architecture/Security and AD-040 review within their mandates. Owner/CEO reserved decisions remain reserved.
 
 **Implementation boundary:** PR #870 is documentation-only. It does not implement event IDs/sequences, snapshot/page enumeration, append semantics, durable provider, source bridge, retention, legal hold, permissions, credential/key custody, replay/restore, deployment or production readiness. No fail-open/fail-closed behavior or policy taxonomy was approved. W1/#521 remains open and all three production gates remain unmet.
+
+
+## 20. D05 disposition of W1-EC-12 — 2026-12-04
+
+D05 decision record `docs/implementation/W1_D05_EC12_SECRET_AUDIT_DECISION.md` records disposition **D05-W1-EC12-001**: EC-12 is approved as a standalone Secret Access & Credential Material Lifecycle Audit class. The decision covers source-of-record boundaries across TIA-local gateway, Foundation authorization and SecretAccessService; allowed/denied/not-found/provider/audit-append/unknown outcomes; metadata minimization and prohibition of secret bytes; an independently administered durable audit anchor before production; and fail-closed enforcement for new sensitive operations when required audit evidence cannot be durably acknowledged. An operation that may have completed before audit acknowledgement failure remains UNKNOWN and must not be blindly retried.
+
+The disposition is limited to EC-12. The other eleven candidate classes remain pending. The policy decision does not approve schema/API or runtime changes, provider selection, permissions, retention values, credentials/key custody, replay/restore, deployment or production launch. D02 may now prepare the versioned technical contract and F-01–F-05 conformance/fault tests against this policy; D01, D04, Architecture/Security and AD-040 retain their respective operational, records, architecture/security and independent-assurance reviews. Owner/CEO reserved authority remains unchanged.

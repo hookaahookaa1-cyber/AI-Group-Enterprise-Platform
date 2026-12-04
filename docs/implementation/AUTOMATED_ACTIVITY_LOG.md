@@ -468,3 +468,11 @@
 - `f342a7f9cecf` docs(d04): record bounded EC-01 to EC-04 records review
 
 <!-- activity-event:push:f342a7f9cecfb77c14e175d8a96b2d2fbb5a22bd -->
+
+## 2026-12-04T20:38:59.224Z — Push to refs/heads/docs/w1-ec01-ec04-bounded-cross-reviews-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d060ec1e25e7` docs(architecture): record EC-01 to EC-04 security review blockers
+
+<!-- activity-event:push:d060ec1e25e7b25272947b1235bbef12d311c8ed -->

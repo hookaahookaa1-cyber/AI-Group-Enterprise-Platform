@@ -11,6 +11,7 @@ from group_operating_systems.tools.audit_witness_history import (
 )
 from group_operating_systems.tools.audit_witness_proof import ProofDomain, ed25519_key_id, sign_record
 from group_operating_systems.tools.audit_witness_trust import EpochTransition, verify_epoch_transition
+from group_operating_systems.tools.audit_recovery_reader import load_and_verify_recovery_package
 from group_operating_systems.tools.audit_recovery_source import (
     RecoveryLookupState,
     RecoveryPackage,
@@ -889,6 +890,69 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
         with self.assertRaises(RecoverySourceError):
             self.verify(RecoveryPackage(package.manifest, (changed, package.records[1])))
 
+
+    def test_read_only_recovery_loader_reads_manifest_pinned_pages_and_verifies(self):
+        package = self.package()
+        source = DeterministicRecoverySourceFake(self.private_key)
+        for record in package.records:
+            source.put_recovery_record(record, recovery_write_idempotency_key(record))
+        source.publish_manifest(package.records, self.start, package.manifest.manifest_id)
+        loaded = load_and_verify_recovery_package(
+            source, manifest_id=package.manifest.manifest_id,
+            stream_id=package.manifest.stream_id, epoch=package.manifest.epoch,
+            trusted_checkpoint=self.start, public_key=self.public_key,
+            expected_signing_key_id=self.key_id, page_size=1,
+        )
+        self.assertEqual(loaded.verified, self.verify(package))
+        self.assertEqual(loaded.pages_read, 2)
+
+    def test_read_only_recovery_loader_rejects_manifest_substitution(self):
+        package = self.package()
+        source = DeterministicRecoverySourceFake(self.private_key)
+        source.publish_manifest(package.records, self.start, "different-manifest")
+        with self.assertRaises(RecoverySourceError):
+            load_and_verify_recovery_package(
+                source, manifest_id=package.manifest.manifest_id,
+                stream_id=package.manifest.stream_id, epoch=package.manifest.epoch,
+                trusted_checkpoint=self.start, public_key=self.public_key,
+                expected_signing_key_id=self.key_id,
+            )
+
+    def test_read_only_recovery_loader_rejects_non_advancing_page_cursor(self):
+        package = self.package()
+        source = DeterministicRecoverySourceFake(self.private_key)
+        source.publish_manifest(package.records, self.start, package.manifest.manifest_id)
+        original = source.list_recovery_records
+        def repeated_cursor(stream_id, epoch, manifest_id, after_sequence, limit):
+            page = original(stream_id, epoch, manifest_id, after_sequence, limit)
+            return replace(page, end_of_range=False, next_after_sequence=after_sequence)
+        source.list_recovery_records = repeated_cursor
+        with self.assertRaises(RecoverySourceError):
+            load_and_verify_recovery_package(
+                source, manifest_id=package.manifest.manifest_id,
+                stream_id=package.manifest.stream_id, epoch=package.manifest.epoch,
+                trusted_checkpoint=self.start, public_key=self.public_key,
+                expected_signing_key_id=self.key_id, page_size=1,
+            )
+
+    def test_read_only_recovery_loader_rejects_incomplete_terminal_page(self):
+        package = self.package()
+        source = DeterministicRecoverySourceFake(self.private_key)
+        source.publish_manifest(package.records, self.start, package.manifest.manifest_id)
+        original = source.list_recovery_records
+        def truncated_terminal(stream_id, epoch, manifest_id, after_sequence, limit):
+            page = original(stream_id, epoch, manifest_id, after_sequence, limit)
+            if page.end_of_range:
+                return replace(page, records=())
+            return page
+        source.list_recovery_records = truncated_terminal
+        with self.assertRaises(RecoverySourceError):
+            load_and_verify_recovery_package(
+                source, manifest_id=package.manifest.manifest_id,
+                stream_id=package.manifest.stream_id, epoch=package.manifest.epoch,
+                trusted_checkpoint=self.start, public_key=self.public_key,
+                expected_signing_key_id=self.key_id, page_size=1,
+            )
 
 if __name__ == "__main__":
     unittest.main()

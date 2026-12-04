@@ -93,3 +93,21 @@ This draft does **not**:
 - change GAP-06/GAP-07, W1/#521, Phase 6/#455, Group W7 or TIA production sequencing.
 
 **Requested D05 disposition:** review each candidate class and return Approved / Revise / Reject / Defer with rationale and source references. Until then, treat all candidate IDs and mappings as Proposed.
+
+
+## 3.1 Bounded enumeration of selected dynamic action values
+
+The following values were verified from current-main producer call sites and are more specific than the initial templates in §3. They are implementation values, not policy classes.
+
+| Producer template | Observed concrete values | Current source evidence | Scope / limitation |
+|---|---|---|---|
+| `registry.create.{resource_type}` | `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship` | `src/group_foundation/registry_service.py`, `register_*()` methods | Values are the current methods routed through `_record_registry_creation`; does not prove all repository registries use this path |
+| `registry.owner_write.{resource_type}` | `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship` | `src/group_foundation/application.py`, Owner-only creation methods plus `create_company_and_business_as_owner()` | These are the concrete values routed through `_audit_owner_registry_write()` in the inspected application module; bounded to these current call sites |
+| `evidence.{action}` | `metadata_read`, `integrity_verify` | `src/group_foundation/application.py`, `get_evidence_as()`, `verify_evidence_integrity_as()` | Evidence registration and integrity-check use fixed actions `evidence.register`, `evidence.integrity_check` in `src/group_foundation/evidence.py` |
+| `catalog.approval.{event}` | `case.created`, `case.read`, `events.read`, `submitted`, `reviewed`, `ceo_decision`, `director_decision`, `withdrawn` | `src/group_operating_systems/catalog/approval_application.py` | First three are fixed case/read actions; transition values arise from the submit/review/CEO/director/withdraw methods |
+| `output.review.{target.value}` | `accepted`, `rejected` | `src/group_operating_systems/tasks/outputs.py`, `TaskOutputStatus` and `review_output()` | Review target is restricted to ACCEPTED or REJECTED; fixed related actions are submit, submit.replay and review_queue.read |
+| `tia.provider_reconciliation.{action.lower()}` | `settle_confirmed_result`, `release_confirmed_not_executed` | `src/tia/agents/reconciliation.py`, `ReconciliationAction`; `src/tia/agents/reconciliation_outbox.py` | Emitted only through reconciliation audit outbox; reference composition/production durability remain separately gated |
+| Provider usage outcome map | `tia.provider_usage.settled`, `tia.provider_usage.reservation_recorded`, `tia.provider_usage.released_before_invocation` | `src/tia/agents/reconciliation_outbox.py` | Fixed allowlist mapping from outbox outcomes; does not establish external provider receipt authenticity |
+| `tia.model_usage.{event_type}` | `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain` | `src/tia/agents/model_usage_governance.py`, `src/tia/agents/model_usage_audit.py` | Payload-minimized Foundation relay; does not prove independent witness anchoring or production durability |
+
+**Explicit unresolved item:** the concrete `registry.owner_write.{resource_type}` values were not exhaustively enumerated in this pass. Other dynamic actions may exist outside the inspected modules. Treat the above as bounded evidence, not a complete action registry.

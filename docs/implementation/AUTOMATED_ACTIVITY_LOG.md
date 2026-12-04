@@ -157,3 +157,14 @@
 - `0f6a3ca7b96e` docs(plan): record AD-040 W1 all-class handoff supplement v1.81
 
 <!-- activity-event:push:0f6a3ca7b96e436357d3335cb4d55c12aa43cd5a -->
+
+## 2026-12-04T20:30:10.816Z — PR #895 opened: AD-040: Expand W1 independent assurance handoff to EC-01–EC-12
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0f6a3ca7b96e436357d3335cb4d55c12aa43cd5a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5653862455:0f6a3ca7b96e436357d3335cb4d55c12aa43cd5a -->

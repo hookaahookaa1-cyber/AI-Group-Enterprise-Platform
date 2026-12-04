@@ -21283,3 +21283,14 @@
 - `03cc6215ba29` docs(resume): record recovery fault injection checkpoint
 
 <!-- activity-event:push:03cc6215ba2942dde26cad0b4c99a20c8e93983a -->
+
+## 2026-12-04T05:32:32.235Z — PR #829 opened: docs(w1): close out recovery source fault-injection conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 02f658d04038f7e49b43958f3011e5e6f3d7396a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5640953330:02f658d04038f7e49b43958f3011e5e6f3d7396a -->

@@ -115,7 +115,7 @@ For `retrieve_jit`, the provider read occurs before the success audit append. Th
 
 | ID | Required closure evidence | Owner/reviewer |
 |---|---|---|
-| A1 | Complete mapping of TIA-local pre-service denials to an authoritative TIA audit source; source and test evidence; otherwise explicit UNKNOWN | D02; TIA application owner |
+| A1 | Complete mapping of TIA-local pre-service denials to the authoritative TIA audit source; distinguish generic invocation `started`/`outcome_unknown` from a source-classified denial; provide source/test evidence; otherwise explicit UNKNOWN | D02; TIA application owner |
 | A2 | Trusted actor, role/assignment and exact-scope binding contract; no task-payload authority | D02; Architecture/Security |
 | A3 | Durable intent, provider idempotency/status, terminal append and F-01 fault tests for each mutation | D02; provider-neutral architecture; AD-040 |
 | A4 | Denial-preserving F-02 behavior and separate exception-channel failure tests | D02; D01; Architecture/Security; AD-040 |

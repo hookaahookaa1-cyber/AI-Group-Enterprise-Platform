@@ -3206,3 +3206,8 @@ The provider-neutral History-Proof reference profile is selected in `AUDIT_WITNE
 ## W1 1B implementation checkpoint — 2026-12-04
 
 PR #814 introduces isolated History-Proof canonicalization, SHA-256 domain separation and Ed25519 primitives with RFC 8785/RFC 8032 vectors. Exact-head checks: 58 focused witness conformance tests and 976 Final Enterprise Batch tests passed. The code is not wired into existing append-witness or TIA/Foundation relay paths. W1/#521 remains OPEN pending manifest/page/receipt models, completeness and key-lifecycle conformance, independent recovery/checkpoint evidence and operational acceptance. No phase acceptance status changes.
+
+
+## W1 1B record validation checkpoint — 2026-12-04
+
+PR #815 merged. Reference models now validate signed manifests, ordered page-chain completeness, trusted starting checkpoint, contiguous event hashes and authenticated final receipt bindings. Exact-head CI: 72 focused conformance tests and 976 Final Enterprise Batch tests passed. W1/#521 remains OPEN pending key delegation/revocation and epoch transitions, independent checkpoint/recovery evidence, operational acceptance and Group W7. No phase acceptance status changes.

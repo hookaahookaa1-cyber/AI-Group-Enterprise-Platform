@@ -4,14 +4,21 @@ from dataclasses import replace
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from group_operating_systems.tools.audit import PreparedGroupToolAuditEvent, SQLiteGroupToolAuditSink
-from group_operating_systems.tools.audit_witness_history import TrustedCheckpoint
+from group_operating_systems.tools.audit_witness_history import (
+    CommittedHistoryEntry,
+    TrustedCheckpoint,
+    VerifiedHistory,
+)
 from group_operating_systems.tools.audit_witness_proof import ed25519_key_id
 from group_operating_systems.tools.audit_recovery_source import (
     RecoveryPackage,
     RecoverySourceError,
     create_recovery_manifest,
     create_recovery_record,
+    create_recovery_write_receipt,
+    reconcile_recovery_with_witness,
     verify_recovery_package,
+    verify_recovery_write_receipt,
 )
 
 
@@ -67,6 +74,130 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
             package, self.public_key, checkpoint or self.start,
             expected_signing_key_id=key_id or self.key_id,
         )
+
+    def witness_entries(self, package):
+        return tuple(
+            CommittedHistoryEntry(
+                intent_id=record.event_id,
+                event_id=record.event_id,
+                group_id=record.group_id,
+                company_id=record.company_id,
+                business_id=record.business_id,
+                stream_id=record.stream_id,
+                epoch=record.epoch,
+                sequence=record.sequence,
+                previous_hash=record.previous_hash,
+                event_hash=record.event_hash,
+                envelope_digest="d" * 64,
+                state="COMMITTED",
+                witness_version=2,
+                manifest_id="witness-manifest-1",
+            )
+            for record in package.records
+        )
+
+    def test_signed_write_receipt_binds_exact_durable_record(self):
+        package = self.package()
+        record = package.records[0]
+        receipt = create_recovery_write_receipt(
+            record, receipt_id="write-receipt-1",
+            issued_at="2026-12-04T03:03:00Z", signing_private_key=self.private_key,
+        )
+        verify_recovery_write_receipt(
+            receipt, record, self.public_key, expected_signing_key_id=self.key_id,
+        )
+
+    def test_write_receipt_signature_tampering_is_rejected(self):
+        package = self.package()
+        record = package.records[0]
+        receipt = create_recovery_write_receipt(
+            record, receipt_id="write-receipt-1",
+            issued_at="2026-12-04T03:03:00Z", signing_private_key=self.private_key,
+        )
+        changed = replace(receipt, durability_state="PENDING")
+        with self.assertRaises(RecoverySourceError):
+            verify_recovery_write_receipt(
+                changed, record, self.public_key, expected_signing_key_id=self.key_id,
+            )
+
+    def test_write_receipt_cannot_be_replayed_for_another_record(self):
+        package = self.package()
+        receipt = create_recovery_write_receipt(
+            package.records[0], receipt_id="write-receipt-1",
+            issued_at="2026-12-04T03:03:00Z", signing_private_key=self.private_key,
+        )
+        with self.assertRaises(RecoverySourceError):
+            verify_recovery_write_receipt(
+                receipt, package.records[1], self.public_key,
+                expected_signing_key_id=self.key_id,
+            )
+
+    def test_recovery_records_match_independently_verified_witness_history(self):
+        package = self.package()
+        verified_recovery = self.verify(package)
+        verified_witness = VerifiedHistory(
+            group_id="G-1", stream_id="group-tool-audit/global-v1", epoch=1,
+            first_sequence=1, last_sequence=2, record_count=2, page_count=1,
+            ordered_history_root="e" * 64,
+            terminal_event_hash=package.manifest.final_event_hash,
+        )
+        result = reconcile_recovery_with_witness(
+            package, verified_recovery, self.witness_entries(package), verified_witness,
+        )
+        self.assertEqual(result.matched_record_count, 2)
+        self.assertEqual(result.terminal_event_hash, package.manifest.final_event_hash)
+
+    def test_recovery_witness_event_conflict_is_rejected(self):
+        package = self.package()
+        verified_recovery = self.verify(package)
+        entries = list(self.witness_entries(package))
+        entries[1] = replace(entries[1], event_hash="f" * 64)
+        verified_witness = VerifiedHistory(
+            group_id="G-1", stream_id="group-tool-audit/global-v1", epoch=1,
+            first_sequence=1, last_sequence=2, record_count=2, page_count=1,
+            ordered_history_root="e" * 64,
+            terminal_event_hash=package.manifest.final_event_hash,
+        )
+        with self.assertRaises(RecoverySourceError):
+            reconcile_recovery_with_witness(
+                package, verified_recovery, tuple(entries), verified_witness,
+            )
+
+    def test_recovery_witness_high_water_mismatch_is_rejected(self):
+        package = self.package()
+        verified_recovery = self.verify(package)
+        verified_witness = VerifiedHistory(
+            group_id="G-1", stream_id="group-tool-audit/global-v1", epoch=1,
+            first_sequence=1, last_sequence=1, record_count=1, page_count=1,
+            ordered_history_root="e" * 64,
+            terminal_event_hash=package.records[0].event_hash,
+        )
+        with self.assertRaises(RecoverySourceError):
+            reconcile_recovery_with_witness(
+                package, verified_recovery, self.witness_entries(package), verified_witness,
+            )
+
+    def test_recovery_witness_reconciliation_requires_receipt_provenance(self):
+        first = self.event(1, "", "event-1")
+        records = (create_recovery_record(
+            first, epoch=1, source_id="recovery-authority-A",
+            created_at="2026-12-04T03:01:00Z",
+        ),)
+        manifest = create_recovery_manifest(
+            records, manifest_id="manifest-no-witness", trusted_start=self.start,
+            issued_at="2026-12-04T03:02:00Z", signing_private_key=self.private_key,
+        )
+        package = RecoveryPackage(manifest, records)
+        verified_recovery = self.verify(package)
+        verified_witness = VerifiedHistory(
+            group_id="G-1", stream_id="group-tool-audit/global-v1", epoch=1,
+            first_sequence=1, last_sequence=1, record_count=1, page_count=1,
+            ordered_history_root="e" * 64, terminal_event_hash=first.event_hash,
+        )
+        with self.assertRaises(RecoverySourceError):
+            reconcile_recovery_with_witness(
+                package, verified_recovery, self.witness_entries(package), verified_witness,
+            )
 
     def test_manifest_builder_rejects_a_gap_before_signing(self):
         event = self.event(2, "f" * 64, "event-2")

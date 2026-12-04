@@ -112,4 +112,4 @@ Current-main call-site inspection confirmed the following values:
 - Provider usage: `tia.provider_usage.settled`, `tia.provider_usage.reservation_recorded`, `tia.provider_usage.released_before_invocation`.
 - Model usage: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
 
-The `registry.owner_write.{resource_type}` template remains open: this pass verified the dynamic helper but did not enumerate every concrete caller value. The above list is bounded to inspected producer paths and does not prove repository-wide completeness.
+The `registry.owner_write.{resource_type}` helper's current callers in `src/group_foundation/application.py` were enumerated and use the same ten resource types as registry creation: `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship`. The Owner-only wrappers include the atomic `create_company_and_business_as_owner()` path. This is bounded to the inspected module and does not prove repository-wide completeness.

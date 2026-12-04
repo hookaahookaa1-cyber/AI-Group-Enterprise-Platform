@@ -660,7 +660,7 @@ This addendum refreshes the implementation evidence and next action against the 
 
 - Latest observed main HEAD: 4633fddc4a2c3b097e4fa8b18f306a3958c4a29e (2026-12-04; refreshed from the live default branch).
 - Latest application-code merge relevant to W1 recovery: PR #830, merge commit e07269f3210a96fb6fb7a2316c6f9a55422499eb.
-- Master Execution Plan v1.53 was refreshed by PR #833, merged as 57c16bb8c022a226e92ba425ae0b229cdd7399e5; its exact PR head 92c52cf37c122cb6f90a00e021a6a8eb2eb9bc25 passed Final Enterprise Batch run [47275977305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47275977305).
+- Master Execution Plan v1.54 was refreshed by PR #833, merged as 57c16bb8c022a226e92ba425ae0b229cdd7399e5; its exact PR head 92c52cf37c122cb6f90a00e021a6a8eb2eb9bc25 passed Final Enterprise Batch run [47275977305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47275977305).
 - Live open PR search returned #743 (TIA schema-migration inventory), #744 (TIA Discovery migration, explicitly parked behind W7), and #169 (draft AIMO proposal). None authorizes TIA production integration or changes the Group-first sequence.
 - Issues #510, #521, #455 and #417 remain open. #521 is the active shared Foundation blocker; #455 and #417 remain TIA-specific consumers/gates.
 - Phase Tracker continues to record Phases 0-5 as accepted reference baselines, Phase 6 In Progress, and Day-One Launch not started. Reference acceptance is not production/operational acceptance.
@@ -680,7 +680,7 @@ The prior §5.2/§9 summary predates the following merged reference increments. 
 | #828 | Test-only recovery-source crash/snapshot fault injection, same-key retry and manifest-pinned pagination | Audit Witness Conformance: 132 passed; Final Enterprise Batch: 976 passed |
 | #830 | Source-signed monotonic recovery checkpoints, exact manifest/root binding, prior-checkpoint lineage and anti-rollback/epoch checks | Audit Witness Conformance: 139 passed; Final Enterprise Batch: 976 passed |
 
-These increments materially improve reference verification and failure-window evidence. They do **not** provide a durable independent recovery adapter, independent administrative/failure domain, production checkpoint store, WORM/TPM/HSM, root private-key custody/rotation, durable acknowledgement, retention, backup/restore service, scheduler, operational monitoring or production integration. A signed DURABLE receipt authenticates the source's assertion; it does not independently prove physical durability.
+These increments materially improve reference verification and failure-window evidence. The recovery record factory currently consumes PreparedGroupToolAuditEvent, the separate Group Tool event shape, rather than Foundation AuditEvent. They do **not** provide a durable independent recovery adapter, independent administrative/failure domain, production checkpoint store, WORM/TPM/HSM, root private-key custody/rotation, durable acknowledgement, retention, backup/restore service, scheduler, operational monitoring or production integration. A signed DURABLE receipt authenticates the source's assertion; it does not independently prove physical durability.
 
 ### 11.3 Revised W1 component classification
 
@@ -695,7 +695,7 @@ Do not describe W1 as accepted or production-ready. Issue #521 remains OPEN; W1 
 
 ### 11.4 Updated immediate execution sequence
 
-Follow the current Master Execution Plan v1.53 §11. The next work is a bounded Architecture/Security/Operations contract review, not a new runtime bridge or production adapter:
+Follow the current Master Execution Plan v1.54 §11. The next work is a bounded Architecture/Security/Operations contract review, not a new runtime bridge or production adapter:
 
 1. **GAP-06 — Foundation-to-witness event-class bridge:** inspect and approve the event-class coverage owner, immutable cross-store correlation, source acknowledgement states, stream/epoch mapping, receipt/history verification and quarantine/replay authority. Existing TIA relays append to Foundation audit; the witnessed Group Tool sink is a separate audit boundary, not a Foundation audit bridge.
 2. **GAP-07 — cross-store completeness:** design the first reconciler as read-only, with complete enumeration/high-water semantics and explicit confirmed-match, confirmed-gap, conflict and unknown/not-provable outcomes. Incomplete pages, permission limits, retention gaps or inconsistent snapshots must never yield a healthy result.

@@ -26,7 +26,7 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
         fields = (
             event_id, "principal-1", "employee-1", f"task-{sequence}",
             f"corr-{sequence}", "G-1", "C-1", "B-1", "tool:read",
-            f"idem-{sequence}", "a" * 64, "SUCCEEDED", None,
+            f"idem-{sequence}", "a" * 64, "completed", None,
             f"2026-12-04T03:00:0{sequence}Z",
         )
         event_hash = SQLiteGroupToolAuditSink._hash_record(previous_hash, fields)

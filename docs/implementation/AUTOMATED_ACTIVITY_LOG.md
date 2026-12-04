@@ -27381,3 +27381,11 @@
 - `45e61c398b7d` docs(d05): reconcile EC-09 provider and model usage catalogue
 
 <!-- activity-event:push:45e61c398b7d79c0b23e0c9b4d20e0f59a43f8d5 -->
+
+## 2026-12-04T20:21:06.924Z — Push to refs/heads/docs/d05-ec09-provider-model-usage-accounting-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `65f7cfeb4a64` docs(plan): record D05 EC-09 disposition v1.78
+
+<!-- activity-event:push:65f7cfeb4a64640b089e80e4205b2618058385f1 -->

@@ -48,8 +48,9 @@ class AuditRecoverySource(Protocol):
     def read_recovery_record(self, stream_id: str, epoch: int, sequence: int) -> "RecoveryRecord | None": ...
     def read_by_event_id(self, event_id: str) -> "RecoveryRecord | None": ...
     def list_recovery_records(
-        self, stream_id: str, epoch: int, after_sequence: int, limit: int,
-    ) -> tuple["RecoveryRecord", ...]: ...
+        self, stream_id: str, epoch: int, manifest_id: str,
+        after_sequence: int, limit: int,
+    ) -> "RecoveryRecordPage": ...
     def read_manifest(self, stream_id: str, epoch: int) -> "RecoveryManifest | None": ...
     def export_recovery_package(
         self, stream_id: str, epoch: int, first_sequence: int, last_sequence: int,
@@ -141,6 +142,20 @@ class RecoveryManifest:
             "signing_key_id": self.signing_key_id,
             "signature_algorithm": self.signature_algorithm,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryRecordPage:
+    """One page pinned to a signed manifest snapshot."""
+
+    manifest_id: str
+    source_id: str
+    stream_id: str
+    epoch: int
+    after_sequence: int
+    records: tuple[RecoveryRecord, ...]
+    next_after_sequence: int | None
+    end_of_range: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -387,6 +402,9 @@ def verify_recovery_package(
 ) -> VerifiedRecovery:
     if not isinstance(package, RecoveryPackage) or not isinstance(package.manifest, RecoveryManifest):
         raise RecoverySourceError("recovery package or manifest has an unsupported type")
+    if not isinstance(trusted_checkpoint, TrustedCheckpoint):
+        raise RecoverySourceError("trusted checkpoint has an unsupported type")
+    _require_text(expected_signing_key_id, "expected_signing_key_id")
     manifest = package.manifest
     if isinstance(manifest.schema_version, bool) or not isinstance(manifest.schema_version, int) or manifest.schema_version != 1:
         raise RecoverySourceError("unsupported recovery manifest schema version")

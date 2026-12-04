@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.79 — record D05 EC-10 Group Tool execution and witness-proof disposition  
+**Version:** 1.80 — record D05 EC-11 recovery, reconciliation and evidence-completeness proof disposition  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 65aabd6f1dfc6e84d84ea27153d30057dcf807c7 (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 91aded6f569687b4a33ea705c1476808b363cde5 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1400,3 +1400,15 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - D02/Architecture-Security must establish independent storage/admin/recovery failure domains, authenticated receipts and trust roots, complete-history proof, anti-rollback, retention/recovery controls, exact authorization and fail-closed conformance. Lost prepare/finalize responses, local append ambiguity, crash/restart at every outbox state, stale head, concurrent writers, conflicting intent, missing witness history and local backup rollback require evidence. No new intent ID or blind replay for ambiguous outcomes.
 - D01 operational quarantine/recovery handling, D02 adapter/history/receipt conformance, D04 records/export/retention advice, Architecture/Security failure-domain/key/admin review and AD-040 independent assurance remain required. No witness/anchor provider, trust root, credentials, permissions, retention, deployment or production activation is approved.
 - EC-11 remains pending D05 disposition. W1/#521 and Phase 6 remain open.
+
+
+## W1 D05 EC-11 — Recovery, Reconciliation & Evidence-Completeness Proof (2026-12-04)
+
+- D05-W1-EC11-001 revises EC-11's name and approves a bounded recovery-proof evidence family, not a Foundation AuditEvent action class. Included proof objects: Group Tool RecoveryRecord, signed RecoveryManifest and manifest-pinned pages, RecoveryWriteReceipt, monotonic RecoveryCheckpoint, VerifiedRecovery, recovery/witness reconciliation result and append-blocked restore/write-resolution states.
+- Current reference factory `create_recovery_record` accepts Group Tool `PreparedGroupToolAuditEvent` only. The W1 1A source coverage matrix explicitly marks Foundation AuditEvent and SecretAccessAuditEvent recovery coverage UNKNOWN / NOT_PROVABLE. No cross-stream bridge or absence-as-loss inference is approved.
+- `AuditRecoverySource` is a provider-neutral Protocol; no concrete independent durable adapter was identified. Recovery tests use a deterministic test fake. A signed DURABLE receipt authenticates the source assertion under its trusted key but does not independently prove physical durability, separate administration or retention.
+- The read-only loader pins pagination to a signed manifest, validates cursors/order/terminal range and verifies against caller-supplied trusted checkpoint/key. Trusted key bootstrap and independent provider administration remain open.
+- Recovery/witness reconciliation requires separately verified recovery and witness history. EC-10's current witness-history enumeration and authenticated-receipt gaps remain prerequisites; EC-11 cannot bypass them.
+- Write outcome resolution preserves stable identity and distinguishes DURABLE_ACKNOWLEDGED, RECEIPT_REQUIRED, RETRY_SAME_IDENTITY, OUTCOME_UNKNOWN and QUARANTINED. Unavailable lookup remains UNKNOWN; conflicting content/invalid receipt is quarantined; no blind retry/new identity.
+- Restore classifications include VERIFIED_MATCH, witness/recovery mismatch/conflict, local duplicate/scope mismatch/history gap, local behind/ahead of trusted high-water and local/recovery conflict. Every assessment keeps `append_blocked=true` and `requires_authorized_restore_decision=true`, including VERIFIED_MATCH. No restore execution, append unblocking, replay or epoch reset is authorized.
+- D05 policy-class boundaries EC-01–EC-12 are now recorded, including the EC-03 catalog approval extension. This is policy classification only; D02 contract reconciliation, D01 operational acceptance, D04 records review, Architecture/Security closure and AD-040 independent assurance remain outstanding. The three mandatory production gates remain unmet. W1/#521 and Phase 6 remain open.

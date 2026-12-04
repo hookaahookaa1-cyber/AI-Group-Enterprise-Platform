@@ -20176,3 +20176,11 @@
 - `992a820e3084` test(audit): bind recovery provenance and witness receipt identity
 
 <!-- activity-event:push:992a820e308496339ab4d5ed70481ff24c74327c -->
+
+## 2026-12-04T05:03:31.170Z — Push to refs/heads/feat/w1-recovery-package-verifier-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cd8628e5ced1` fix(audit): preserve source identity in signed manifest
+
+<!-- activity-event:push:cd8628e5ced17dc4b268c6e689e6a706ed126197 -->

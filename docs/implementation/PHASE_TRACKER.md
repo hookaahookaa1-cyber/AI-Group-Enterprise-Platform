@@ -3211,3 +3211,8 @@ PR #814 introduces isolated History-Proof canonicalization, SHA-256 domain separ
 ## W1 1B record validation checkpoint — 2026-12-04
 
 PR #815 merged. Reference models now validate signed manifests, ordered page-chain completeness, trusted starting checkpoint, contiguous event hashes and authenticated final receipt bindings. Exact-head CI: 72 focused conformance tests and 976 Final Enterprise Batch tests passed. W1/#521 remains OPEN pending key delegation/revocation and epoch transitions, independent checkpoint/recovery evidence, operational acceptance and Group W7. No phase acceptance status changes.
+
+
+## W1 1B trust-policy checkpoint — 2026-12-04
+
+PR #817 merged. Reference trust validation now covers root-signed sequence-bound key delegation/revocation and explicit prior-checkpoint-bound epoch transitions. Exact-head CI: 87 focused conformance tests and 976 Final Enterprise Batch tests passed. W1/#521 remains OPEN pending independent checkpoint/recovery evidence, retention/completeness guarantees, operations acceptance and Group W7. No phase acceptance status changes.

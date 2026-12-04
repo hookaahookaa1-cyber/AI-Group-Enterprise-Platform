@@ -26979,3 +26979,11 @@
 - `5af8272de0e7` docs(d05): record EC-06 registry creation policy boundary
 
 <!-- activity-event:push:5af8272de0e72e753506b14e4a2a823bbf0573f4 -->
+
+## 2026-12-04T20:09:37.303Z — Push to refs/heads/docs/d05-ec06-registry-ownership-entity-changes-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f8b516edee6d` docs(governance): record D05 EC-06 registry disposition
+
+<!-- activity-event:push:f8b516edee6d44a6b3dc857f4989e17c11ec6740 -->

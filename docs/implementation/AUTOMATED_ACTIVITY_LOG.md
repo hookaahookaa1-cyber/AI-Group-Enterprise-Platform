@@ -23902,3 +23902,14 @@
 - Head: 6e34ede0772eb5e85b22dddcc3ecddd248d43917
 
 <!-- activity-event:push:6e34ede0772eb5e85b22dddcc3ecddd248d43917 -->
+
+## 2026-12-04T17:56:59.459Z — PR #858 opened: fix(deps): constrain OpenTelemetry API for FastAPI telemetry compatibility
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 92986def3db6b4b73e450a1839921a17e5aabdfd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5651624211:92986def3db6b4b73e450a1839921a17e5aabdfd -->

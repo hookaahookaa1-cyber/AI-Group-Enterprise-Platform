@@ -1749,3 +1749,11 @@ This section supersedes older checkpoint status only where the live repository e
 - Added signed recovery checkpoint lineage bound to exact manifest root and prior checkpoint. Same epoch requires strict sequence advance; new epoch requires separately verified root-authorized transition and exact carry-forward of prior terminal hash. Rollback and skipped epochs fail closed.
 - Exact-head Audit Witness Conformance: run `47275105184`, 139 passed. Final Enterprise Batch: run `47275105132`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47275263238`, success.
 - No independent checkpoint storage, WORM/TPM/HSM, separate admin/failure domain, provider, durable service or production integration. W1/#521, Phase 6/#455 and Group W7 remain open/gated.
+
+
+## Continuation checkpoint — 2026-12-04 (recovery checkpoint anti-rollback)
+
+- PR #830 merged to main as `e07269f3210a96fb6fb7a2316c6f9a55422499eb`.
+- Added signed recovery checkpoint lineage bound to exact manifest root and prior checkpoint. Same epoch requires strict sequence advance; new epoch requires separately verified root-authorized transition and exact carry-forward of prior terminal hash. Rollback and skipped epochs fail closed.
+- Exact-head Audit Witness Conformance: run `47275105184`, 139 passed. Final Enterprise Batch: run `47275105132`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47275521070`, success.
+- No independent checkpoint storage, WORM/TPM/HSM, separate admin/failure domain, provider, durable service or production integration. W1/#521, Phase 6/#455 and Group W7 remain open/gated.

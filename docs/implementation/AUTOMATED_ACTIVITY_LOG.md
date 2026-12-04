@@ -23717,3 +23717,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5651570695:ffd7ef72e5d1bccd2b9e9e070f1c537b059c551b -->
+
+## 2026-12-04T17:53:40.318Z — PR #854 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/854#issuecomment-7419608311
+- First line: Superseded by PR #855, refreshed from a newer main baseline. The exact-head checks for this PR passed (Final Enterprise Batch: 976/976; Project Activity Ledger and Audit Witness Conformance also passed), resolving the earlier telemetry regr
+
+<!-- activity-event:comment:7419608311 -->

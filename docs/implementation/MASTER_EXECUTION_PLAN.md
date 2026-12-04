@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.69 — prepare AD-040 EC-12 independent assurance handoff  
+**Version:** 1.70 — record D05 EC-01 identity audit policy disposition  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 0464b9ea748bf454eee5282040618a5f2b398276 (2026-12-04; refreshed live main before this documentation increment)
@@ -1290,3 +1290,12 @@ The evidence and review request package is recorded in `docs/assurance/AD040_W1_
 The package requests independent challenge of A1–A10, including source classification, actor/scope binding, durable intent/idempotency, denial preservation in Secret and Foundation, provider failure/UNKNOWN, wrapper semantics, historical-read access, failure-domain independence and field-level minimization. Missing or untested evidence must remain UNKNOWN / NOT_PROVABLE.
 
 **Gate:** AD-040 assurance is not started or complete. No runtime, provider, permission, retention, key custody, bridge, replay/restore, deployment or production activation is authorized. W1/#521 and Phase 6 remain open.
+
+
+## 28. D05 EC-01 identity audit policy disposition — 2026-12-04
+
+D05 decision **D05-W1-EC01-001** approves W1-EC-01 Identity, Authentication & Session as a standalone policy event class, separate from the pending EC-02 Access, Permission & Authority Changes class.
+
+The approved boundary covers workforce/workload authentication outcomes, identity-session lifecycle and inventory access, external identity binding/state, and workforce principal identity lifecycle. The permission-grant revocation action `access.revoke.identity_lifecycle` remains within the pending EC-02 boundary and is correlated with the identity lifecycle transition rather than merged or double-counted.
+
+**Status:** APPROVE-WITH-CONDITIONS — policy-class boundary only. D02 must complete source/denial enumeration, audit-append fault testing, actor/scope mapping and credential/session-material minimization. D01 operational handling, D04 records advice, Architecture/Security review and AD-040 independent assurance remain required. No schema, witness, permission, retention, provider, runtime or production implementation is approved. EC-02 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.

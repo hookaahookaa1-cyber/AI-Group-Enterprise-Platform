@@ -72,6 +72,8 @@ class RecoveryRecord:
     event_envelope_json: str
     witness_intent_id: str | None
     witness_receipt_digest: str | None
+    witness_protocol_version: int | None
+    witness_signing_key_id: str | None
     created_at: str
 
     def body(self) -> dict[str, object]:
@@ -91,6 +93,8 @@ class RecoveryRecord:
             "event_envelope_digest": hashlib.sha256(self.event_envelope_json.encode("utf-8")).hexdigest(),
             "witness_intent_id": self.witness_intent_id,
             "witness_receipt_digest": self.witness_receipt_digest,
+            "witness_protocol_version": self.witness_protocol_version,
+            "witness_signing_key_id": self.witness_signing_key_id,
             "created_at": self.created_at,
         }
 
@@ -99,6 +103,7 @@ class RecoveryRecord:
 class RecoveryManifest:
     schema_version: int
     manifest_id: str
+    source_id: str
     group_id: str
     stream_id: str
     epoch: int
@@ -119,6 +124,7 @@ class RecoveryManifest:
         return {
             "schema_version": self.schema_version,
             "manifest_id": self.manifest_id,
+            "source_id": self.source_id,
             "group_id": self.group_id,
             "stream_id": self.stream_id,
             "epoch": self.epoch,
@@ -190,17 +196,22 @@ def create_recovery_record(
     created_at: str,
     witness_intent_id: str | None = None,
     witness_receipt_digest: str | None = None,
+    witness_protocol_version: int | None = None,
+    witness_signing_key_id: str | None = None,
 ) -> RecoveryRecord:
     if not isinstance(event, PreparedGroupToolAuditEvent):
         raise TypeError("event must be a PreparedGroupToolAuditEvent")
     _require_positive(epoch, "epoch")
     _require_text(source_id, "source_id")
     _require_utc(created_at, "created_at")
-    if (witness_intent_id is None) != (witness_receipt_digest is None):
-        raise RecoverySourceError("witness intent and receipt digest must be supplied together")
+    witness_values = (witness_intent_id, witness_receipt_digest, witness_protocol_version, witness_signing_key_id)
+    if any(value is None for value in witness_values) and not all(value is None for value in witness_values):
+        raise RecoverySourceError("witness intent, receipt digest, protocol version and signing key ID must be supplied together")
     if witness_intent_id is not None:
         _require_text(witness_intent_id, "witness_intent_id")
         _require_hash(witness_receipt_digest, "witness_receipt_digest")
+        _require_positive(witness_protocol_version, "witness_protocol_version")
+        _require_text(witness_signing_key_id, "witness_signing_key_id")
     return RecoveryRecord(
         schema_version=_RECOVERY_SCHEMA_VERSION,
         source_id=source_id,
@@ -217,6 +228,8 @@ def create_recovery_record(
         event_envelope_json=SQLiteGroupToolAuditSink._serialize_prepared_event(event),
         witness_intent_id=witness_intent_id,
         witness_receipt_digest=witness_receipt_digest,
+        witness_protocol_version=witness_protocol_version,
+        witness_signing_key_id=witness_signing_key_id,
         created_at=created_at,
     )
 
@@ -239,11 +252,14 @@ def validate_recovery_record(record: RecoveryRecord) -> PreparedGroupToolAuditEv
     _require_utc(record.created_at, "created_at")
     if record.canonicalization_profile != "group-tool-audit-json-v1":
         raise RecoverySourceError("unsupported event envelope canonicalization profile")
-    if (record.witness_intent_id is None) != (record.witness_receipt_digest is None):
-        raise RecoverySourceError("witness intent and receipt digest must be supplied together")
+    witness_values = (record.witness_intent_id, record.witness_receipt_digest, record.witness_protocol_version, record.witness_signing_key_id)
+    if any(value is None for value in witness_values) and not all(value is None for value in witness_values):
+        raise RecoverySourceError("witness intent, receipt digest, protocol version and signing key ID must be supplied together")
     if record.witness_intent_id is not None:
         _require_text(record.witness_intent_id, "witness_intent_id")
         _require_hash(record.witness_receipt_digest, "witness_receipt_digest")
+        _require_positive(record.witness_protocol_version, "witness_protocol_version")
+        _require_text(record.witness_signing_key_id, "witness_signing_key_id")
     if not isinstance(record.event_envelope_json, str):
         raise RecoverySourceError("event envelope must preserve canonical JSON text")
     try:
@@ -318,6 +334,7 @@ def create_recovery_manifest(
             or record.epoch != trusted_start.epoch
             or record.sequence != expected_sequence
             or record.previous_hash != expected_hash
+            or record.source_id != first.source_id
             or record.event_id in seen_event_ids
         ):
             raise RecoverySourceError("records do not form one complete ordered stream from the trusted checkpoint")
@@ -327,6 +344,7 @@ def create_recovery_manifest(
     unsigned = RecoveryManifest(
         schema_version=1,
         manifest_id=manifest_id,
+        source_id=first.source_id,
         group_id=first.group_id,
         stream_id=first.stream_id,
         epoch=first.epoch,
@@ -370,7 +388,7 @@ def verify_recovery_package(
     manifest = package.manifest
     if isinstance(manifest.schema_version, bool) or not isinstance(manifest.schema_version, int) or manifest.schema_version != 1:
         raise RecoverySourceError("unsupported recovery manifest schema version")
-    for field in ("manifest_id", "group_id", "stream_id", "start_checkpoint_id", "signing_key_id"):
+    for field in ("manifest_id", "source_id", "group_id", "stream_id", "start_checkpoint_id", "signing_key_id"):
         _require_text(getattr(manifest, field), field)
     _require_positive(manifest.epoch, "manifest.epoch")
     _require_positive(manifest.start_sequence, "manifest.start_sequence", allow_zero=True)
@@ -413,8 +431,8 @@ def verify_recovery_package(
     for record in records:
         event = validate_recovery_record(record)
         if (
-            record.group_id != manifest.group_id or record.stream_id != manifest.stream_id
-            or record.epoch != manifest.epoch
+            record.source_id != manifest.source_id or record.group_id != manifest.group_id
+            or record.stream_id != manifest.stream_id or record.epoch != manifest.epoch
         ):
             raise RecoverySourceError("recovery record scope does not match manifest")
         if record.sequence != expected_sequence or record.previous_hash != expected_hash:

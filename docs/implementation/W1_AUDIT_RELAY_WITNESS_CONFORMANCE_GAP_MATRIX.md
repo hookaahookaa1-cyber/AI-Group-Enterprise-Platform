@@ -554,3 +554,8 @@ The D05 catalogue now lists observed concrete values for selected dynamic produc
 - TIA model usage: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
 
 This is a bounded current-call-site enumeration, including the ten current Owner-write resource types routed through `_audit_owner_registry_write()`. It is not a repository-wide census. It does not assign policy class, risk/severity, sensitivity, witness coverage or retention. Dynamic action families outside the inspected producers remain open. D05 disposition and D02 source validation are still required.
+
+
+### 21.11 Separate secret-access audit model
+
+Current-main source review identified `SecretAccessAuditEvent` in `src/group_foundation/secrets.py` as a third distinct audit-like model alongside Foundation `AuditEvent` and Group Tool `PreparedGroupToolAuditEvent`. It records secret reference, scope, actor, action, outcome, optional version and time. Its actions include `secret.write`, `secret.activate`, `secret.read`, `secret.list_versions`, and `secret.retire`; its included in-memory audit store is test/development only. D05 must decide its policy-class relationship; no durable evidence bridge or production secret service is inferred.

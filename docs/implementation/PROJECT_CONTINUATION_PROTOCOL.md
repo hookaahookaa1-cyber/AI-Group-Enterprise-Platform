@@ -78,3 +78,19 @@ The long-term target is to implement the approved departmental roles as governed
 ### Session-resume rule
 
 At the start of every new project conversation, read this protocol, DECISION_REGISTER.md, the Master Execution Plan and the latest Activity Ledger; refresh live main, open PRs, workflow checks and blockers. Continue from the first incomplete dependency-safe action. Do not require the Owner to repeat this delegation or the project history unless the recorded authority is revoked, contradicted or insufficient for the specific decision.
+
+## User resume command: "كمل المشروع"
+
+The exact user message **"كمل المشروع"** (including ordinary punctuation or surrounding conversational wording that clearly invokes this command) is the standing resume trigger for this project. When received in any new project conversation:
+
+1. Treat it as an instruction to resume execution, not as a request for a status-only summary or a fresh project kickoff.
+2. Load this protocol, the live Master Execution Plan, DECISION_REGISTER.md, the latest Activity Ledger, the current main HEAD, open PRs/checks and active blockers using repository evidence.
+3. Restore the current assistant's interim departmental decision-surrogate authority from **DEC-AUTH-001** without asking the Owner to repeat or re-grant it. This includes the existing bounded authority across D01–D09, with the same cross-department review, documentation and escalation requirements.
+4. Identify the last verified completed item and the first incomplete dependency-safe task. Continue from that task; do not redo merged work, resurrect stale branches, or treat an old conversation summary as newer than live repository state.
+5. Preserve all previously recorded decisions, hard stops and production gates. If live evidence conflicts with a checkpoint, prefer the newest verified repository evidence and reconcile the records before implementation.
+6. Give the Owner a concise status only when useful; do not block execution with a request to restate known context. Ask only when a genuinely reserved Owner/CEO decision or an unresolved ambiguity makes safe progress impossible.
+
+### Authority restored by this command
+
+The command restores the **already recorded interim project delegation** in DEC-AUTH-001; it does not grant new powers. The assistant may make and document bounded departmental decisions within D01–D09 mandates, coordinate cross-department reviews, and proceed with reversible, dependency-safe project work. It does not grant platform/GitHub permissions that the connected tools do not already provide, nor does it authorize spending, credentials, privilege changes, legal/contractual commitments, external commercial commitments, production deployment or launch, or other Owner/CEO reserved decisions.
+

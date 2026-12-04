@@ -3221,3 +3221,8 @@ PR #817 merged. Reference trust validation now covers root-signed sequence-bound
 ## W1 recovery-source reference verification checkpoint — 2026-12-04
 
 PR #820 merged as `56b8d490516a28f97751ed5a44e975454fd5146a`. Exact-head CI: 99 focused Audit Witness Conformance tests passed; Final Enterprise Batch passed 976 tests with zero failures/errors/skips. This adds a pure recovery package verifier and provider-neutral port declaration only. It does not close W1/#521, Phase 6/#455 or Group W7; no production recovery source/provider or restore activation exists.
+
+
+## W1 recovery receipt and witness reconciliation checkpoint — 2026-12-04
+
+PR #822 merged as `771c3fb6788bd8230fe9468932ca9009908cfec4`. Exact-head CI: 109 focused Audit Witness Conformance tests passed; Final Enterprise Batch passed 976 tests with zero failures/errors/skips. Signed source write receipts and cross-check against independently verified witness history are reference semantics only. W1/#521, Phase 6/#455 and Group W7 remain OPEN/gated.

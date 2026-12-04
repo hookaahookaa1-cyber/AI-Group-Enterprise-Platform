@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.65 — record bounded D01 EC-12 operational review  
+**Version:** 1.66 — record bounded D04 EC-12 records review  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 43354076a82e93cb0e815469116f241a29059901 (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 3b0a9880807ef6b1a6e6716e6c1da4db1932eeb8 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1252,3 +1252,12 @@ The review requires explicit UNKNOWN handling and quarantine for ambiguous post-
 The review reuses the existing Platform Incident Registry, Platform Event Outbox and internal notification/work-assignment records rather than creating a parallel exception queue. These are local reference systems, not proof of independent production durability, external alert delivery, paging or on-call readiness. Architecture/Security must establish the exception channel's actual failure-domain separation, and AD-040 must independently assure it.
 
 **Review boundary:** D01 accepts only its operational workflow/runbook requirements with the stated conditions. D04, Architecture/Security and AD-040 reviews remain outstanding. The D02 contract is not yet a cross-department accepted contract; runtime implementation, provider selection, permissions, retention, credentials/key custody, replay/restore, deployment and production activation remain gated. W1/#521 and Phase 6 remain open.
+
+
+## 24. D04 EC-12 records and knowledge review — 2026-12-04
+
+D04 review **D04-W1-EC12-001** is recorded in `docs/implementation/D04_W1_EC12_RECORDS_REVIEW.md` with status **ACCEPT-WITH-CONDITIONS**, limited to D04's records and knowledge-management remit.
+
+The review preserves EC-12 as Audit Trail/security-control evidence with distinct source streams and provenance; requires metadata minimization, stable identity/history, source-preserving compatibility mapping, explicit UNKNOWN / NOT_PROVABLE for incomplete coverage, and separately governed historical retrieval with attributable access history. It identifies AD-003 and AD-038 lifecycle requirements but does not invent a sensitivity tier, assign data owners, grant historical-read permissions, or set retention, legal-hold or deletion rules.
+
+**Review boundary:** D04 accepts only the records/knowledge objectives with conditions. Architecture/Security review and independent AD-040 assurance remain outstanding. D02 must reconcile the findings into a versioned cross-department contract before runtime implementation. No schema/API/provider, permission, retention, legal hold/deletion, credentials/key custody, cross-source bridge, replay/restore, deployment or production activation is approved. W1/#521 and Phase 6 remain open.

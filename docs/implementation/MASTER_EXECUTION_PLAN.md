@@ -997,3 +997,14 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - This is documentation/source-review evidence only. No runtime/API/schema/provider/credential/permission/database/infrastructure/production change was made. GAP-06/GAP-07 and W1/#521 remain open; Phase 6/#455 and W7 remain gated.
 
 **Next dependency-safe action:** continue the bounded Architecture/Security review of the existing matrix §10 decisions and reconcile event-class coverage, correlation identity and complete-enumeration requirements with the governing contracts. Do not implement a bridge or reconciler runtime before the required contract approvals.
+
+
+## W1 1B — provider-neutral History-Proof profile decision (2026-12-04)
+
+- Refreshed the History-Proof contract against current `main` and the existing Group Tool witness port. The repository's current Python `json.dumps(sort_keys=True)` envelope encoding is not RFC 8785 and remains unchanged.
+- Selected a provider-neutral reference profile in the existing contract §7.1: RFC 8785 JCS over constrained I-JSON values; SHA-256 domain-separated digests; Ed25519 manifest and final-receipt signatures; ordered page-digest chain committed by the signed manifest; Group + stream + epoch monotonic checkpoints; root-signed scope/sequence-bound key delegations and epoch transitions.
+- The initial trust root must be pinned via an independently controlled deployment/release channel. Production root-key custody, KMS/HSM, signing provider, independent checkpoint/recovery service, retention and administrative operators remain unselected and gated.
+- No runtime/API/schema/dependency/permission/provider/credential/database/infrastructure/production change. The existing five-operation append-witness port and current serialization remain unchanged. This is a delegated design decision for reference conformance, not independent security assurance or W1/Phase 6 acceptance.
+- Exact next step: audit dependency and test-vector strategy, then implement a separate deterministic reference-conformance slice for canonicalization, domain separation, signatures, manifest/page/receipt validation and key lifecycle. Keep production adapters and live keys gated.
+
+**Status:** W1 1B has a selected technical profile but remains OPEN for reference conformance, independent recovery/checkpoint evidence and operational acceptance. Issue #521 remains OPEN; Issue #455/Phase 6 and Group W7 remain gated; TIA production integration remains deferred.

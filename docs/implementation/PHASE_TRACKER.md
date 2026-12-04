@@ -3196,3 +3196,8 @@ TIA Discovery migration PR #744 is parked as draft until the Group W7 gate is ac
 - Post-merge Activity Ledger run [47201850171](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47201850171) succeeded on retry after a transient GitHub API error.
 - Source-backed review confirms the Foundation audit listing has no complete pagination/high-water contract; missing results cannot be promoted to confirmed gaps. Group Tool witness and Foundation audit remain separate paths.
 - No runtime/API/schema/provider/permission change. GAP-06/GAP-07 and W1/#521 remain open; Phase 6 remains in progress.
+
+
+## W1 1B design checkpoint — 2026-12-04
+
+The provider-neutral History-Proof reference profile is selected in `AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md` §7.1 (RFC 8785 JCS, SHA-256 domain separation, Ed25519 signatures, signed-manifest page chain and monotonic Group/stream/epoch checkpoints). This is a design decision only. No runtime, dependency, provider, production key custody, independent checkpoint/recovery service or deployment changed. W1/#521 remains open; Phase 6/#455 and Group W7 remain gated. This checkpoint does not change any phase acceptance status.

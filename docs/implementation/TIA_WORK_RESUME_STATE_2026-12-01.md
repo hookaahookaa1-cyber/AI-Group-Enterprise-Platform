@@ -1662,3 +1662,12 @@ This section supersedes older checkpoint status only where the live repository e
 - The Group Tool witness adapter is still a separate event model and sink; TIA relays append/confirm Foundation audit only. No bridge or reconciler runtime was added.
 - GAP-06/GAP-07 remain open design/contract items; W1/#521, Phase 6/#455 and W7 remain open/gated.
 - Next action: continue Architecture/Security review of matrix §10 and resolve event-class coverage, stable correlation identity, read-only inventory completeness and quarantine/replay ownership in the existing contracts only.
+
+
+## Current continuation checkpoint — 2026-12-04 (W1 1B proof profile decision)
+
+- Current `main` at branch creation: `dc9c5ba711247088aac71d40727c44181b86e8e0`; latest main must be refreshed before the next action.
+- The existing `AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md` §7.1 now selects RFC 8785 JCS, SHA-256 domain-separated digests, Ed25519 manifest/receipt signatures, a signed-manifest-committed page digest chain, Group + stream + epoch monotonic checkpoints, and sequence-bound root-signed key delegation/rotation/revocation for reference conformance.
+- The current Group Tool append-witness port, current Python JSON serialization, and TIA Foundation audit relay behavior are unchanged. No bridge, reconciler, API, schema, dependency, provider, live key, production database or deployment was added.
+- Production root-key custody, independent checkpoint/recovery services, failure-domain separation, retention, operators and production acceptance remain unresolved. W1/#521 remains open; Phase 6/#455 and W7 remain gated. PR #744 remains deferred until W7 acceptance.
+- Next action: dependency audit and deterministic reference-conformance implementation plan for RFC 8785, Ed25519, domain separation, manifests/pages/receipts and key lifecycle. Do not enable production signing or TIA production integration.

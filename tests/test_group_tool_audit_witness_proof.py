@@ -84,7 +84,7 @@ class AuditWitnessProofPrimitiveTests(unittest.TestCase):
 
         seed = bytes.fromhex(
             "9d61b19deffd5a60ba844af492ec2cc4"
-            "44f49c5697b326919703bac031cae7f60"
+            "4449c5697b326919703bac031cae7f60"
         )
         private_key = Ed25519PrivateKey.from_private_bytes(seed)
         public_key = private_key.public_key()

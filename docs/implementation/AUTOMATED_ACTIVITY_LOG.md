@@ -994,3 +994,11 @@
 - Head: 99fc370daf62651f8e5eb2028ce56465eb77ae00
 
 <!-- activity-event:push:99fc370daf62651f8e5eb2028ce56465eb77ae00 -->
+
+## 2026-12-04T21:08:48.248Z — Git ref create: branch tests/tia-ec05-evidence-exact-scope-probes
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:tests/tia-ec05-evidence-exact-scope-probes:99fc370daf62651f8e5eb2028ce56465eb77ae00 -->

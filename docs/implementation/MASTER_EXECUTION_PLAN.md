@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.58 — enumerate dynamic audit action values from current producer call sites  
+**Version:** 1.59 — reconcile read-only recovery loader and separate secret-audit identity contract  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review baseline:** `865dfa1ccc37bf8c8b9a48526c468389335efade` (2026-12-04; refreshed live main before the dynamic audit action inventory merge)
-**Latest application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed monotonic recovery checkpoint and anti-rollback reference semantics; no independent storage provider or production activation)
+**Current main HEAD at review baseline:** 98f4d93fa363065ce7d1afafeb66201f1bc71efd (2026-12-04; PR #868 secret-audit identity/enumeration proposal merged)
+**Latest application-code baseline:** 98f4d93fa363065ce7d1afafeb66201f1bc71efd (PR #868 documentation-only secret-audit contract proposal; latest runtime increment remains PR #867 read-only recovery package loader)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -1190,3 +1190,15 @@ A review-only candidate catalogue is recorded in `docs/implementation/W1_D05_PRO
 The D05 catalogue and producer inventory now include a source-backed enumeration of the currently observed dynamic action values for the inspected producers. The enumeration covers registry resource types, evidence access actions, catalog approval transitions, task-output review decisions, TIA reconciliation actions, provider-usage actions and model-usage lifecycle actions.
 
 This remains a bounded inspection of named producer modules, not a repository-wide AST census or proof that no other dynamic actions exist. D02 must validate the inventory against future code changes; D05 must decide policy significance and class mapping. No class, severity, sensitivity, witness coverage or retention rule is approved by the enumeration.
+
+
+## 18. W1 source-specific read-only recovery and secret-audit contract reconciliation — 2026-12-04
+
+- PR #865 merged the read-only Foundation AuditEvent-to-witness observation comparison helper. It compares caller-supplied enumerations only; enumeration completeness remains caller-supplied, and it does not connect Foundation, Group Tool or Secret stores.
+- PR #866 merged the manifest-pinned, read-only Group Tool witness-history reader. It loads pages against an exact manifest and trusted checkpoint supplied by the caller, then verifies the history. It is a provider port consumer, not a production provider or independent trust bootstrap.
+- PR #867 merged as `3c617a45934cee2c03db393e89c16ed5d700e73`. The read-only recovery-package loader pages one exact manifest, validates scope/order/cursor/terminal conditions and verifies against an externally supplied trusted checkpoint and signing key. Exact-head Audit Witness Conformance and Final Enterprise Batch checks succeeded before merge. No durable provider, independent store, trust bootstrap, mutation, repair, replay, restore execution, credentials, key custody, retention or deployment was added.
+- PR #868 merged as `98f4d93fa363065ce7d1afafeb66201f1bc71efd`. The new `SECRET_ACCESS_AUDIT_IDENTITY_AND_ENUMERATION_CONTRACT_PROPOSAL.md` documents the separate `SecretAccessAuditEvent` stream and proposes stable event identity, stream sequence, pinned snapshot/page enumeration, fail-closed completeness and reconciliation semantics. It is a design proposal only, not D05 policy approval or runtime implementation. Exact-head Final Enterprise Batch and Project Activity Ledger checks succeeded.
+- The three event/evidence models remain distinct: Foundation `AuditEvent`, Group Tool `PreparedGroupToolAuditEvent`, and Secret `SecretAccessAuditEvent`. No automatic bridge or recovery coverage across these models is established. For Foundation and Secret source absence in Group Tool recovery evidence, retain `UNKNOWN / NOT_PROVABLE` unless independently complete source enumeration and an approved mapping exist.
+- D05's event-class disposition matrix still lists all 12 candidate classes as proposed and pending. EC-12 remains pending D05 disposition; the sole-reviewer recommendation is not policy approval. D05 review must resolve whether secret-access events are a separate class or nested under access/security, the outcomes/version metadata in scope, reference minimization, and any independent durable audit-anchor requirement.
+- **Next dependency-safe action:** D05 reviews the EC-12 disposition questions and the new secret-audit contract proposal; D02 then refines the technical mapping and source-specific conformance requirements only after D05 disposition. D01/D04/Architecture-Security/AD-040 participate in their assigned sequence. Do not add a runtime bridge, event schema, durable adapter, provider, retention rule, permission, credential/key custody, replay/restore, or production activation before the applicable approvals.
+- W1/Issue #521 and Phase 6/Issue #455 remain open; Group W7 and TIA production integration remain gated. The three production gates remain: independent durable recovery-record store, administration separation from the local DB boundary, and approved retention/backup/restore policy with operational evidence.

@@ -72,3 +72,15 @@ This matrix makes no decision about event taxonomy, mandatory witness coverage, 
 - [ ] AD-040 independent assurance and applicable Owner/CEO reserved approvals are completed.
 
 Until those criteria are met, this document is a bounded engineering map only. It does not close W1/Issue #521, Phase 6/Issue #455, establish production readiness, or authorize TIA production activation.
+
+
+## 7. Read-only loader and secret-audit design update (2026-12-04)
+
+- PR #865 adds a read-only Foundation reconciliation helper, but it compares caller-supplied Foundation events and witness observations. It does not obtain or independently prove complete source/witness enumeration.
+- PR #866 adds a manifest-pinned read-only reader for Group Tool witness history. The caller supplies the trusted checkpoint; the provider port remains abstract.
+- PR #867 adds a manifest-pinned read-only recovery package loader for the Group Tool recovery-source port. It validates the exact requested manifest, scope, ordered pages, cursor advancement, terminal range and signed package against caller-supplied checkpoint/public key. It does not establish durable storage, provider independence or trust bootstrap.
+- PR #868 adds a design proposal for the separate SecretAccessAuditEvent stream: stable event identity, stream/sequence, pinned enumeration, explicit completeness and fail-closed reconciliation. No secret event ID, sequence, read API, snapshot contract or durable provider is implemented by that documentation proposal.
+- Foundation AuditEvent, Group Tool PreparedGroupToolAuditEvent and SecretAccessAuditEvent remain distinct. No bridge, shared schema, or cross-source coverage is evidenced. The current recovery-source factory still consumes Group Tool events only.
+- Coverage for Foundation and Secret events through the Group Tool recovery path remains **UNKNOWN / NOT_PROVABLE**, not a confirmed source-loss finding. The new loaders/reconciler are read-only and caller/provider-bound; they do not make the underlying enumerations complete by themselves.
+- EC-12 remains **PROPOSED — D05 DISPOSITION PENDING** in the event-class matrix. The new Secret audit contract is an engineering proposal, not policy approval, class approval or production authorization.
+

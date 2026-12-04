@@ -20596,3 +20596,11 @@
 - `1106d7255d8e` test(audit): cover signed recovery acknowledgements and witness reconciliation
 
 <!-- activity-event:push:1106d7255d8e49c6d87a2ce58692c7c9c7509b60 -->
+
+## 2026-12-04T05:16:00.014Z — Push to refs/heads/feat/w1-recovery-receipt-reconciliation-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6c7a929202b2` fix(audit): bind recovery signatures to resolved public keys
+
+<!-- activity-event:push:6c7a929202b2b566b179a76d4610f94f85e560f1 -->

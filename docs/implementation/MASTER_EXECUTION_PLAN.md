@@ -1008,3 +1008,15 @@ The bounded constructor/callsite audit increment is now recorded through PRs #73
 - Exact next step: audit dependency and test-vector strategy, then implement a separate deterministic reference-conformance slice for canonicalization, domain separation, signatures, manifest/page/receipt validation and key lifecycle. Keep production adapters and live keys gated.
 
 **Status:** W1 1B has a selected technical profile but remains OPEN for reference conformance, independent recovery/checkpoint evidence and operational acceptance. Issue #521 remains OPEN; Issue #455/Phase 6 and Group W7 remain gated; TIA production integration remains deferred.
+
+
+## W1 1B — History-Proof cryptographic primitives (2026-12-04)
+
+PR #814 adds an isolated provider-neutral reference module `group_operating_systems.tools.audit_witness_proof` for strict JSON parsing, RFC 8785 JCS canonicalization, fixed domain-separated SHA-256 digests, and Ed25519 signing/verification. It rejects duplicate JSON members, non-finite values, unsafe integer values, unpaired surrogates, non-string keys and Python-only container types. The optional `audit-proof` extra keeps cryptographic packages out of the base install; the focused witness workflow installs the extra and executes the new vectors.
+
+- RFC 8785 numeric and UTF-16 property-order vectors; RFC 8032 Ed25519 test vector; domain separation, tampering, cross-domain and strict-input rejection tests.
+- Focused Audit Witness Conformance suite: 58 tests passed on PR head `1b3b4220cfec6b7b7342e8ca6407bc1a463b0958`.
+- Final Enterprise Batch Acceptance: 976 passed, 0 failures, 0 errors, 0 skipped on the same head. These validate the primitive slice and shared enterprise baseline; they do not constitute History-Proof adapter/production acceptance.
+- No integration into the existing append coordinator, Foundation audit relay or TIA. Existing witness envelope serialization remains unchanged. No production keys, trust root, checkpoint persistence, recovery adapter, provider or deployment.
+
+**Next:** implement immutable manifest/page/receipt models and validation over these primitives, including page-chain completeness and sequence-bound key delegation/rotation/revocation tests. Keep the production trust-root custody, independent recovery/checkpoint and W7 gates closed.

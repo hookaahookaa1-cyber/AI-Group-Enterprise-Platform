@@ -179,6 +179,8 @@ Domain separation is mandatory. The signed or hashed preimage is the ASCII conte
 - `AI-GROUP/AUDIT-WITNESS/RECEIPT/v1`
 - `AI-GROUP/AUDIT-WITNESS/CHECKPOINT/v1`
 - `AI-GROUP/AUDIT-WITNESS/EPOCH-TRANSITION/v1`
+- `AI-GROUP/AUDIT-WITNESS/KEY-DELEGATION/v1`
+- `AI-GROUP/AUDIT-WITNESS/KEY-REVOCATION/v1`
 
 The page-chain genesis digest is domain-separated and binds the manifest ID and exact start checkpoint. Every subsequent page digest includes the preceding page digest. The manifest's declared page count, total entry count, first/last sequence, and final page-chain digest must all reconcile exactly; a valid signature over incomplete declarations is not sufficient if page continuity or entry counts fail.
 

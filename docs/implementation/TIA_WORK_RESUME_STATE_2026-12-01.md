@@ -1671,3 +1671,12 @@ This section supersedes older checkpoint status only where the live repository e
 - The current Group Tool append-witness port, current Python JSON serialization, and TIA Foundation audit relay behavior are unchanged. No bridge, reconciler, API, schema, dependency, provider, live key, production database or deployment was added.
 - Production root-key custody, independent checkpoint/recovery services, failure-domain separation, retention, operators and production acceptance remain unresolved. W1/#521 remains open; Phase 6/#455 and W7 remain gated. PR #744 remains deferred until W7 acceptance.
 - Next action: dependency audit and deterministic reference-conformance implementation plan for RFC 8785, Ed25519, domain separation, manifests/pages/receipts and key lifecycle. Do not enable production signing or TIA production integration.
+
+
+## Current continuation checkpoint — 2026-12-04 (History-Proof primitive slice)
+
+- PR #814 implements isolated reference primitives in `src/group_operating_systems/tools/audit_witness_proof.py`: strict JSON parsing, RFC 8785 JCS, fixed v1 domain-separated SHA-256 and Ed25519 sign/verify.
+- Exact head `1b3b4220cfec6b7b7342e8ca6407bc1a463b0958`: focused witness conformance 58 passed; Final Enterprise Batch 976 passed, 0 failures/errors/skips.
+- Optional `audit-proof` extra contains `cryptography` and `rfc8785`; the focused witness workflow installs it. No base-install change.
+- The primitive module is not wired into `AuditAppendWitnessCoordinator`, current Python witness envelope JSON, Foundation audit relay or TIA. No provider, production keys, trust-root custody, checkpoint/recovery adapter, schema/API/permission or deployment changed.
+- Next: add versioned manifest/page/receipt record models, exact page-chain and range/count validation, signed root delegation/revocation records and adversarial sequence/epoch tests. Keep independent recovery/checkpoint and W7 production gates closed.

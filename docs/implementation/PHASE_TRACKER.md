@@ -3216,3 +3216,8 @@ PR #815 merged. Reference models now validate signed manifests, ordered page-cha
 ## W1 1B trust-policy checkpoint — 2026-12-04
 
 PR #817 merged. Reference trust validation now covers root-signed sequence-bound key delegation/revocation and explicit prior-checkpoint-bound epoch transitions. Exact-head CI: 87 focused conformance tests and 976 Final Enterprise Batch tests passed. W1/#521 remains OPEN pending independent checkpoint/recovery evidence, retention/completeness guarantees, operations acceptance and Group W7. No phase acceptance status changes.
+
+
+## W1 recovery-source reference verification checkpoint — 2026-12-04
+
+PR #820 merged as `56b8d490516a28f97751ed5a44e975454fd5146a`. Exact-head CI: 99 focused Audit Witness Conformance tests passed; Final Enterprise Batch passed 976 tests with zero failures/errors/skips. This adds a pure recovery package verifier and provider-neutral port declaration only. It does not close W1/#521, Phase 6/#455 or Group W7; no production recovery source/provider or restore activation exists.

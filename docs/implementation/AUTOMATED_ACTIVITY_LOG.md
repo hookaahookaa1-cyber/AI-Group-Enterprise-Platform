@@ -23438,3 +23438,13 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47388771194:1:failure -->
+
+## 2026-12-04T17:38:06.764Z — PR #850 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/850#issuecomment-7419227997
+- First line: CI review note (2026-12-04): the exact PR merge-ref run [47388771194](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47388771194) failed in the existing Foundation persistence/reporting-relationship regress
+
+<!-- activity-event:comment:7419227997 -->

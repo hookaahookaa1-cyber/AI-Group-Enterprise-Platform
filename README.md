@@ -538,3 +538,8 @@ PR #798 merged the refreshed History-Proof first-pass review and TIA audit-deliv
 ## W1 1B Architecture/Security decision inventory — 2026-12-03
 
 Matrix §10 now lists the unresolved W1 1B decisions: trust bootstrap, immutable manifest snapshot, canonicalization/domain separation, pagination completeness, receipt binding, checkpoint monotonicity, historical key lifecycle, recovery-source independence, failure-domain separation, proof privacy/retention and adversarial acceptance. This is a decision inventory, not a new contract or approval. No provider, algorithm, trust root, KMS/HSM, key custody or production witness/recovery service is selected.
+
+
+## Latest W1 1B continuation checkpoint — 2026-12-04
+
+The History-Proof contract now selects the provider-neutral reference profile: RFC 8785 JCS, SHA-256 domain-separated digests, Ed25519 manifest/receipt signatures, signed-manifest page-chain completeness, and monotonic Group/stream/epoch checkpoints with sequence-bound key delegation. Production key custody, providers, independent recovery/checkpoint services and W1 acceptance remain gated. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md), [W1 conformance matrix](docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md), and [canonical TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).

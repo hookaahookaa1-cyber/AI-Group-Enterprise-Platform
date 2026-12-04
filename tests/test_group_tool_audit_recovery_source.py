@@ -132,6 +132,26 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
                 expected_signing_key_id=self.key_id,
             )
 
+    def test_manifest_key_id_must_match_the_supplied_public_key(self):
+        package = self.package()
+        other = Ed25519PrivateKey.from_private_bytes(bytes(range(2, 34))).public_key()
+        with self.assertRaises(RecoverySourceError):
+            verify_recovery_package(
+                package, other, self.start, expected_signing_key_id=self.key_id,
+            )
+
+    def test_write_receipt_key_id_must_match_the_supplied_public_key(self):
+        record = self.package().records[0]
+        receipt = create_recovery_write_receipt(
+            record, receipt_id="write-receipt-1",
+            issued_at="2026-12-04T03:03:00Z", signing_private_key=self.private_key,
+        )
+        other = Ed25519PrivateKey.from_private_bytes(bytes(range(2, 34))).public_key()
+        with self.assertRaises(RecoverySourceError):
+            verify_recovery_write_receipt(
+                receipt, record, other, expected_signing_key_id=self.key_id,
+            )
+
     def test_recovery_records_match_independently_verified_witness_history(self):
         package = self.package()
         verified_recovery = self.verify(package)
@@ -146,6 +166,22 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
         )
         self.assertEqual(result.matched_record_count, 2)
         self.assertEqual(result.terminal_event_hash, package.manifest.final_event_hash)
+
+    def test_recovery_reconciliation_rejects_mixed_witness_manifests(self):
+        package = self.package()
+        verified_recovery = self.verify(package)
+        entries = list(self.witness_entries(package))
+        entries[1] = replace(entries[1], manifest_id="another-witness-manifest")
+        verified_witness = VerifiedHistory(
+            group_id="G-1", stream_id="group-tool-audit/global-v1", epoch=1,
+            first_sequence=1, last_sequence=2, record_count=2, page_count=1,
+            ordered_history_root="e" * 64,
+            terminal_event_hash=package.manifest.final_event_hash,
+        )
+        with self.assertRaises(RecoverySourceError):
+            reconcile_recovery_with_witness(
+                package, verified_recovery, tuple(entries), verified_witness,
+            )
 
     def test_recovery_witness_event_conflict_is_rejected(self):
         package = self.package()

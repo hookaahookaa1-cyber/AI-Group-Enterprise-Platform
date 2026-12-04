@@ -25407,3 +25407,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47405195494:1:success -->
+
+## 2026-12-04T19:09:37.260Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `473c6939ffe9` docs(governance): record delegated departmental decision protocol (#873)
+
+<!-- activity-event:push:473c6939ffe903218f145235027470f403aadca5 -->

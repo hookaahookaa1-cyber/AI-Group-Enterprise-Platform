@@ -23586,3 +23586,11 @@
 - Head: 7aecb6e43b0244cb34cbdc7341b51743d5a9ae27
 
 <!-- activity-event:push:7aecb6e43b0244cb34cbdc7341b51743d5a9ae27 -->
+
+## 2026-12-04T17:51:23.689Z — Push to refs/heads/fix/fastapi-otel-api-compat-constraint: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a294286fbbe4` fix(deps): constrain OpenTelemetry API for FastAPI telemetry compatibility
+
+<!-- activity-event:push:a294286fbbe4bcb35655fde236e68b012ec3faef -->

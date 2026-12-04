@@ -25366,3 +25366,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5652686231:e0c1533b770d96e5b20b19c2b6fb87e90c43a7ae -->
+
+## 2026-12-04T19:08:45.699Z — Push to refs/heads/docs/delegated-departmental-decision-continuity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `301af1fce0b7` docs(governance): record delegated departmental decision protocol
+
+<!-- activity-event:push:301af1fce0b7ddb9dbbe3ac047e6bc1ed33be18c -->

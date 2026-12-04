@@ -1164,7 +1164,9 @@ def verify_recovery_checkpoint(
         verified_recovery.group_id != manifest.group_id
         or verified_recovery.stream_id != manifest.stream_id
         or verified_recovery.epoch != manifest.epoch
+        or verified_recovery.first_sequence != manifest.first_sequence
         or verified_recovery.last_sequence != manifest.last_sequence
+        or verified_recovery.record_count != manifest.record_count
         or verified_recovery.terminal_event_hash != manifest.final_event_hash
         or verified_recovery.ordered_records_root != manifest.ordered_records_root
     ):

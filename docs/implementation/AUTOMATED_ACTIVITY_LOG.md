@@ -19110,3 +19110,14 @@
 - First line: The source emits `action="evidence.integrity_check"` (and the outcome is the updated verification status); it does not emit an `evidence-integrity update` action. Please use the exact action name or label this as a semantic description rath
 
 <!-- activity-event:review_comment:4794104902:created -->
+
+## 2026-12-04T01:46:55.930Z — PR #812 review comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request_review_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/812#discussion_r4794104892
+- Path: docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md
+- First line: Please make every source path repository-root-relative, or explicitly document that paths after the first entry are relative to the first path's directory. As written, entries such as `scoped_access.py`, `agents/reconciliation_outbox.py`, a
+
+<!-- activity-event:review_comment:4794104892:created -->

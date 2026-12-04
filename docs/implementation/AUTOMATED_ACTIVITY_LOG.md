@@ -957,3 +957,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-ec05-evidence-source-map-and-test-coverage:3103f0bc5ab0798651fa83b820bcdda0143c04ec -->
+
+## 2026-12-04T21:08:13.034Z — Push to refs/heads/docs/tia-ec05-evidence-source-map-and-test-coverage: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6920f2f01ca6` docs(tia): map EC-05 evidence source paths and test gaps
+
+<!-- activity-event:push:6920f2f01ca6ea75ed1fd5dee4e2f737b55ee00c -->

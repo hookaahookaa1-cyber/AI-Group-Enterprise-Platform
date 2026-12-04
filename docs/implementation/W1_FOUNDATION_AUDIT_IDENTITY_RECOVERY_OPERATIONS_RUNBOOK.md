@@ -169,3 +169,20 @@ For each exercise record exact code/adapter versions, environment, actor roles, 
 The following remain separate Owner decisions: production persistence and cross-database atomicity; witness and recovery-source failure domains; trust-root/signing algorithms and KMS/HSM custody; retention/legal hold/deletion; backup frequency and independent backup domain; RTO/RPO/SLO and alert thresholds; operator/on-call ownership; and production cutover.
 
 This draft does not select or procure providers, grant permissions, create credentials, authorize paid services, transfer confidential data, enable production schedules/webhooks, or close Issue #521, W1, W6, W7 or Phase 6.
+
+
+
+## 10. Current reference evidence boundary — 2026-12-04
+
+PRs #814–#830 now provide reference-only History-Proof and recovery semantics: canonicalization/signature primitives; signed manifest/page/receipt verification; delegated key and epoch validation; recovery package/write-receipt verification; restore-state assessment; recovery-write outcome resolution; test-only crash/snapshot injection; and signed monotonic checkpoint lineage.
+
+These changes do not change this runbook's operating restrictions:
+
+- The History-Proof extension remains separate from the existing five-operation append-witness runtime port; no runtime bridge to Foundation audit_events or TIA relays is enabled.
+- The recovery-source reference model currently uses PreparedGroupToolAuditEvent, not Foundation AuditEvent.
+- No independent durable witness, recovery source or checkpoint service; separate administrative/failure domain; production trust-root/key custody; retention/restore service; external alert delivery; on-call ownership; or completed restore drill has been evidenced.
+- A signed DURABLE receipt authenticates the recovery source's assertion, not physical durability or independent administration.
+- Restore-state classification and signed checkpoint verification do not authorize restore, lower a trusted checkpoint, or release append. Preserve the existing append-blocked/fail-closed rule pending a separately authorized recovery decision.
+
+The latest exact PR #830 reference evidence is 139 focused Audit Witness Conformance tests and 976 Final Enterprise Batch tests passed. This is not operational acceptance. W1/#521, Phase 6/#455 and Group W7 remain open/gated; no production cutover or TIA production integration is authorized.
+

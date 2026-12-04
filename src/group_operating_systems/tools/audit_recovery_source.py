@@ -719,6 +719,9 @@ def assess_restore_state(
     if not isinstance(verified_recovery, VerifiedRecovery) or not isinstance(verified_witness_history, VerifiedHistory):
         raise RecoverySourceError("restore assessment requires verified recovery and witness results")
     manifest = package.manifest
+    for event in local_events:
+        if not isinstance(event, PreparedGroupToolAuditEvent):
+            raise RecoverySourceError("local restore candidate contains an unsupported event")
     recovery_head = manifest.last_sequence
     witness_head = verified_witness_history.last_sequence
     local_head = max((event.sequence for event in local_events), default=0)
@@ -769,8 +772,6 @@ def assess_restore_state(
     local_by_sequence: dict[int, PreparedGroupToolAuditEvent] = {}
     local_event_ids: set[str] = set()
     for event in local_events:
-        if not isinstance(event, PreparedGroupToolAuditEvent):
-            raise RecoverySourceError("local restore candidate contains an unsupported event")
         if event.sequence in local_by_sequence or event.event_id in local_event_ids:
             return result(RestoreState.LOCAL_DUPLICATE, 0, "local candidate contains duplicate sequence or event identity")
         if (

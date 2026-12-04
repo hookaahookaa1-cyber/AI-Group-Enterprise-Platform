@@ -153,3 +153,10 @@ Silence, absence of a comment, successful CI, or the assistant's own review is n
 **AD-040 review status: NOT ASSIGNED / NOT STARTED.** No independent assurance conclusion is recorded. This handoff is ready to be presented to an independently appointed reviewer under DEC-W1-001.
 
 W1/#521 and Phase 6 remain open. Production hard gates remain unmet. Do not authorize runtime implementation or production activation on the basis of this handoff.
+
+
+## 10. W1-wide policy-classification supplement
+
+The original handoff remains the detailed EC-12 A1–A10 technical challenge package. The W1 policy-classification scope has since expanded to EC-01 through EC-12, with conditional D05 dispositions recorded for all classes and an EC-03 supplemental catalog-approval decision. The complete decision index, PR/merge traceability, cross-stream boundaries, current blockers, source-coverage limitations and integrated AD-040 report requirements are maintained in [AD040 W1 All Event Classes Assurance Scope Supplement](AD040_W1_ALL_EVENT_CLASSES_ASSURANCE_SCOPE_SUPPLEMENT.md).
+
+The reviewer must use both documents: this handoff for the detailed EC-12 A1–A10 challenge and the supplement for EC-01–EC-12 policy/source mapping. D05 policy-boundary dispositions do not imply D02 technical acceptance, D01 operational acceptance, D04 records acceptance, Architecture/Security closure or AD-040 assurance. Reviewer remains NOT_ASSIGNED / NOT_STARTED. No production approval is created by this update.

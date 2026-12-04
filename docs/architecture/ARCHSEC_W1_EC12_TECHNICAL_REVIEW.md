@@ -50,6 +50,8 @@ The D05/D02 source-boundary rule is correct:
 
 **Blocker A1 — TIA-local denial evidence:** the inspected `secret_gateway.py` rejection branches raise `TIASecretAccessDenied` but do not themselves append a TIA application-audit event. The current assessment proves that pre-service rejections do not create Secret events; it does not prove that every local rejection is durably recorded by an authoritative TIA audit source. D02 must map each local rejection to an existing source and provide exact source/test evidence. Until then, local-denial coverage is UNKNOWN / NOT_PROVABLE. Do not add a duplicate or fabricated Secret event to close this gap.
 
+**Additional Foundation denial finding:** `ScopedAccessControl._audit_scope_denial` appends the denial event before `require_scope` raises. If that append itself fails, the append exception can replace the intended authorization denial, the same failure pattern identified in SecretAccessService F-02. The policy must preserve the deny result independently of audit availability and use the governed exception channel; this needs a Foundation-specific fault test and should be reconciled with D01/D02 rather than assumed fixed by the Secret service change.
+
 ### 4.2 Trusted actor and scope binding
 
 The gateway derives the SecretAccessContext principal from `context.role.role_id` after Foundation authorization and uses the exact Business-derived scope key. This is preferable to accepting actor/scope from a task payload, but the future event contract must explicitly bind the actor to the validated workload/assignment context and document which trusted identity is authoritative.
@@ -116,6 +118,7 @@ For `retrieve_jit`, the provider read occurs before the success audit append. Th
 | ID | Required closure evidence | Owner/reviewer |
 |---|---|---|
 | A1 | Complete mapping of TIA-local pre-service denials to the authoritative TIA audit source; distinguish generic invocation `started`/`outcome_unknown` from a source-classified denial; provide source/test evidence; otherwise explicit UNKNOWN | D02; TIA application owner |
+| A10 | Foundation scope-authorization denial remains a denial when `_audit_scope_denial` append fails; separate operational exception evidence and fault test | Foundation/D02; D01; Architecture/Security; AD-040 |
 | A2 | Trusted actor, role/assignment and exact-scope binding contract; no task-payload authority | D02; Architecture/Security |
 | A3 | Durable intent, provider idempotency/status, terminal append and F-01 fault tests for each mutation | D02; provider-neutral architecture; AD-040 |
 | A4 | Denial-preserving F-02 behavior and separate exception-channel failure tests | D02; D01; Architecture/Security; AD-040 |

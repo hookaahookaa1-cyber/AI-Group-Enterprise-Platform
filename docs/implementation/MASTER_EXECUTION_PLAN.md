@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.49 — close out PR #810 GAP-07 source enumeration review  
+**Version:** 1.50 — close out PR #810 GAP-07 source enumeration review  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at closeout baseline:** `9a3cb65bf8e8e6ef8c3b7541178f2a653c3a5473` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
+**Current main HEAD at closeout baseline:** `bc6ea1b05c81d7bac36988ae4767729388cd57fb` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
 **Latest application-code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801; bounded TIA Counterparty SQLite reference-schema migration adoption using the existing shared runner; PRs #791/#794 are CI workflow-only; PRs #786/#797/#798/#800 are documentation/review-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1074,3 +1074,12 @@ PR #826 merged as `e78aad8858da7c67ebeccfbd19f65b4c442c9c78` from exact tested h
 Exact-head evidence: Audit Witness Conformance run `47273846168` — **128 passed**; Final Enterprise Batch run `47273846053` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47273972792` succeeded.
 
 **Limits:** reference state machine only; no retry scheduler, durable adapter, outbox transaction, provider idempotency, runtime append coordination, restore execution or production activation. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.
+
+
+## Recovery-source crash/snapshot fault-injection conformance — PR #828 merged (2026-12-04)
+
+PR #828 merged as `e1fbc48ae849a5e05bac95f3fa59b0419be2662f` from exact tested head `9c8239f8163aaf528fc70f97a81759c2df826232`. A deterministic test-only fake now injects response loss after record/receipt creation, verifies recovery through stable event lookup and same-key retry, proves identical retry idempotency and conflicting stable-identity content rejection, and checks that pagination remains pinned to its original manifest after later appends. The fake is test-only and does not represent durable or independent storage.
+
+Exact-head evidence: Audit Witness Conformance run `47274352046` — **132 passed**; Final Enterprise Batch run `47274351989` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47274492495` succeeded.
+
+**Limits:** no production adapter/provider, durable storage, independent admin/failure domain, retention, anti-rollback, backup/restore service, retry scheduler, or runtime append/restore integration. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.

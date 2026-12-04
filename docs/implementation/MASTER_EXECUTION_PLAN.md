@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.70 — record D05 EC-01 identity audit policy disposition  
+**Version:** 1.71 — record D05 EC-02 access and permission audit policy disposition  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 0464b9ea748bf454eee5282040618a5f2b398276 (2026-12-04; refreshed live main before this documentation increment)
@@ -1299,3 +1299,12 @@ D05 decision **D05-W1-EC01-001** approves W1-EC-01 Identity, Authentication & Se
 The approved boundary covers workforce/workload authentication outcomes, identity-session lifecycle and inventory access, external identity binding/state, and workforce principal identity lifecycle. The permission-grant revocation action `access.revoke.identity_lifecycle` remains within the pending EC-02 boundary and is correlated with the identity lifecycle transition rather than merged or double-counted.
 
 **Status:** APPROVE-WITH-CONDITIONS — policy-class boundary only. D02 must complete source/denial enumeration, audit-append fault testing, actor/scope mapping and credential/session-material minimization. D01 operational handling, D04 records advice, Architecture/Security review and AD-040 independent assurance remain required. No schema, witness, permission, retention, provider, runtime or production implementation is approved. EC-02 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+
+
+## W1 D05 EC-02 — Access, Permission & Authority Changes (2026-12-04)
+
+- D05 decision D05-W1-EC02-001 approves EC-02 with conditions as a standalone policy-class boundary. Included: permission-grant and role-permission grant/revoke, authority-rule create/transition, scoped authorization allow/deny/not-found outcomes, and identity-lifecycle permission-grant revocation.
+- Approval requests/records remain EC-03; permission-catalogue lifecycle is deferred to EC-04; ordinary reads/listing and temporary/emergency/bulk subtypes are not approved without further source evidence.
+- Source review found materially different append boundaries: legacy grant/revoke and role-permission mapping paths use repository transactions; scoped grant/revoke and authorization allow/deny append paths do not consistently share a transaction with the decision/mutation. D02 must test append failures, lost acknowledgements and UNKNOWN handling; denial must remain denial if its audit append fails.
+- D02 complete producer/outcome and attribution mapping, D01 operational handling, D04 records advice, Architecture/Security review and AD-040 independent assurance remain required. No runtime/schema/API/provider/permission/retention/witness/deployment/production change is approved.
+- PR #884 has merged EC-01. EC-02 is proposed in a separate review PR; EC-03 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.

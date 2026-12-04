@@ -19510,3 +19510,11 @@
 - Merge commit: 463e6b105b67d1a8cb946eea3a09c792345a3611
 
 <!-- activity-event:pull_request:synchronize:5638802851:cf43819f6c00ed9c6861726358d28a296f37db92 -->
+
+## 2026-12-04T02:19:17.996Z — Push to refs/heads/feat/w1-1b-proof-primitives-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cf43819f6c00` docs(w1): record History-Proof primitive conformance
+
+<!-- activity-event:push:cf43819f6c00ed9c6861726358d28a296f37db92 -->

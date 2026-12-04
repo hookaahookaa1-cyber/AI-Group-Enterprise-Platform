@@ -8,7 +8,8 @@ activation. SQLite and in-memory stores remain reference/test-only elsewhere.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+import hashlib
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Protocol, Sequence
 
@@ -87,9 +88,7 @@ class RecoveryRecord:
             "previous_hash": self.previous_hash,
             "event_hash": self.event_hash,
             "canonicalization_profile": self.canonicalization_profile,
-            "event_envelope_digest": __import__("hashlib").sha256(
-                self.event_envelope_json.encode("utf-8")
-            ).hexdigest(),
+            "event_envelope_digest": hashlib.sha256(self.event_envelope_json.encode("utf-8")).hexdigest(),
             "witness_intent_id": self.witness_intent_id,
             "witness_receipt_digest": self.witness_receipt_digest,
             "created_at": self.created_at,
@@ -225,7 +224,7 @@ def create_recovery_record(
 def validate_recovery_record(record: RecoveryRecord) -> PreparedGroupToolAuditEvent:
     if not isinstance(record, RecoveryRecord):
         raise RecoverySourceError("recovery record has an unsupported type")
-    if isinstance(record.schema_version, bool) or record.schema_version != _RECOVERY_SCHEMA_VERSION:
+    if isinstance(record.schema_version, bool) or not isinstance(record.schema_version, int) or record.schema_version != _RECOVERY_SCHEMA_VERSION:
         raise RecoverySourceError("unsupported recovery record schema version")
     for field in ("source_id", "group_id", "stream_id", "event_id"):
         _require_text(getattr(record, field), field)
@@ -303,11 +302,28 @@ def create_recovery_manifest(
 ) -> RecoveryManifest:
     if not records:
         raise RecoverySourceError("a recovery manifest must cover at least one record")
+    if not isinstance(trusted_start, TrustedCheckpoint):
+        raise TypeError("trusted_start must be a TrustedCheckpoint")
     _require_text(manifest_id, "manifest_id")
     _require_utc(issued_at, "issued_at")
     first = records[0]
+    expected_sequence = trusted_start.sequence + 1
+    expected_hash = trusted_start.event_hash
+    seen_event_ids: set[str] = set()
     for record in records:
         validate_recovery_record(record)
+        if (
+            record.group_id != trusted_start.group_id
+            or record.stream_id != trusted_start.stream_id
+            or record.epoch != trusted_start.epoch
+            or record.sequence != expected_sequence
+            or record.previous_hash != expected_hash
+            or record.event_id in seen_event_ids
+        ):
+            raise RecoverySourceError("records do not form one complete ordered stream from the trusted checkpoint")
+        seen_event_ids.add(record.event_id)
+        expected_sequence += 1
+        expected_hash = record.event_hash
     unsigned = RecoveryManifest(
         schema_version=1,
         manifest_id=manifest_id,
@@ -328,7 +344,7 @@ def create_recovery_manifest(
         signature=bytes(64),
     )
     root = _manifest_root(records, unsigned)
-    unsigned = RecoveryManifest(**{**unsigned.__dict__, "ordered_records_root": root}) if hasattr(unsigned, "__dict__") else RecoveryManifest(
+    unsigned = replace(unsigned, ordered_records_root=root) if hasattr(unsigned, "__dataclass_fields__") else RecoveryManifest(
         schema_version=unsigned.schema_version, manifest_id=unsigned.manifest_id,
         group_id=unsigned.group_id, stream_id=unsigned.stream_id, epoch=unsigned.epoch,
         start_checkpoint_id=unsigned.start_checkpoint_id, start_sequence=unsigned.start_sequence,
@@ -361,7 +377,7 @@ def verify_recovery_package(
     if not isinstance(package, RecoveryPackage) or not isinstance(package.manifest, RecoveryManifest):
         raise RecoverySourceError("recovery package or manifest has an unsupported type")
     manifest = package.manifest
-    if isinstance(manifest.schema_version, bool) or manifest.schema_version != 1:
+    if isinstance(manifest.schema_version, bool) or not isinstance(manifest.schema_version, int) or manifest.schema_version != 1:
         raise RecoverySourceError("unsupported recovery manifest schema version")
     for field in ("manifest_id", "group_id", "stream_id", "start_checkpoint_id", "signing_key_id"):
         _require_text(getattr(manifest, field), field)
@@ -398,7 +414,7 @@ def verify_recovery_package(
         raise RecoverySourceError("recovery first sequence does not follow trusted checkpoint")
     if manifest.record_count != manifest.last_sequence - manifest.first_sequence + 1:
         raise RecoverySourceError("recovery manifest range/count is inconsistent")
-    if manifest.last_sequence != records[-1].sequence if records else True:
+    if not records or manifest.last_sequence != records[-1].sequence:
         raise RecoverySourceError("recovery package terminal sequence is missing")
     expected_sequence = manifest.first_sequence
     expected_hash = manifest.start_hash

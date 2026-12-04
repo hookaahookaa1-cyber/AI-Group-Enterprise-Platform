@@ -26971,3 +26971,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/d05-ec06-registry-ownership-entity-changes-2026-12-04:6687edd2c5251776966c5d45b73a8c77260dc8a9 -->
+
+## 2026-12-04T20:09:24.974Z — Push to refs/heads/docs/d05-ec06-registry-ownership-entity-changes-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5af8272de0e7` docs(d05): record EC-06 registry creation policy boundary
+
+<!-- activity-event:push:5af8272de0e72e753506b14e4a2a823bbf0573f4 -->

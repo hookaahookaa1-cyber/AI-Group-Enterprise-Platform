@@ -127,3 +127,12 @@ Observed action values:
 - `secret.retire` — outcome `retired`.
 
 Authorization failures are audited as `denied`. The module exposes a separate `SecretAuditPort` and an `InMemorySecretAuditStore` described as test-only; this is not evidence of durable production audit anchoring. D05 must decide its policy-class relationship and D02 must separately assess the evidence-path integration, if required.
+
+
+## 3.1 TIA application action values — current call-site inventory
+
+The inspected `src/tia/application.py` shared `_audit()` helper appends Foundation `AuditEvent` for these current fixed call-site actions:
+
+`tia.request.create`, `tia.request.read`, `tia.counterparty.create`, `tia.counterparty.read`, `tia.evidence.add`, `tia.evidence.add.website_inspection`, `tia.website.inspect`, `tia.discovery.run`, `tia.verification.record`, `tia.rfq.create`, `tia.rfq.read`, `tia.rfq.submit_for_approval`, `tia.rfq.dispatch`, `tia.offer.receive`, `tia.offer.read`, `tia.analysis.run`, `tia.risk.review`, `tia.report.generate`.
+
+This list is bounded to the inspected `src/tia/application.py` call sites. The event records reflect the application operation being audited; external delivery must not be inferred solely from the presence of an action named `dispatch`.

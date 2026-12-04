@@ -25815,3 +25815,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5652992253:b3e4fd276d9bc97b282757c0b79dbf028869981b -->
+
+## 2026-12-04T19:29:36.618Z — Push to refs/heads/docs/d01-ec12-operational-review-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6c1adb7cfd5c` docs(d01): record EC-12 operational review
+
+<!-- activity-event:push:6c1adb7cfd5cbe9a6c3e86499be095f5cc3903bd -->

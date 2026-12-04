@@ -21584,3 +21584,11 @@
 - `4353a5cd68ba` docs(resume): record recovery checkpoint anti-rollback checkpoint
 
 <!-- activity-event:push:4353a5cd68baa7e2608937870ef059bc10c2fde9 -->
+
+## 2026-12-04T05:41:20.296Z — Push to refs/heads/docs/w1-recovery-checkpoint-antirollback-closeout-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `26616e6fcc29` docs(readme): point to recovery checkpoint anti-rollback continuation
+
+<!-- activity-event:push:26616e6fcc2927763e6715b7f3deb5be933ebd2a -->

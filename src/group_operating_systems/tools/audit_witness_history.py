@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Sequence
+from typing import Protocol, Sequence
 
 from group_operating_systems.tools.audit_witness_proof import (
     ProofDomain,
@@ -486,3 +486,70 @@ def verify_final_receipt(
         verify_record(public_key, receipt.body(), receipt.signature, ProofDomain.RECEIPT)
     except ProofVerificationError as exc:
         raise HistoryProofError("final receipt signature verification failed") from exc
+
+
+class AuditWitnessHistoryReader(Protocol):
+    """Read-only provider port for a manifest-pinned witness history snapshot."""
+    def read_manifest(self, manifest_id: str) -> HistoryManifest | None: ...
+    def read_trusted_checkpoint(self, checkpoint_id: str) -> TrustedCheckpoint | None: ...
+    def read_history_page(self, manifest_id: str, cursor: str | None) -> HistoryPage | None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class LoadedVerifiedHistory:
+    manifest: HistoryManifest
+    checkpoint: TrustedCheckpoint
+    pages: tuple[HistoryPage, ...]
+    verified: VerifiedHistory
+
+
+def load_and_verify_history(
+    reader: AuditWitnessHistoryReader,
+    manifest_id: str,
+    public_key: object,
+    *,
+    expected_signing_key_id: str,
+    max_pages: int = 10000,
+) -> LoadedVerifiedHistory:
+    """Read and verify one pinned snapshot; never mutate or repair witness state."""
+    _nonempty(manifest_id, "manifest_id")
+    _positive(max_pages, "max_pages")
+    manifest = reader.read_manifest(manifest_id)
+    if manifest is None or manifest.manifest_id != manifest_id:
+        raise HistoryProofError("requested history manifest is unavailable or mismatched")
+    if manifest.page_count > max_pages:
+        raise HistoryProofError("history page count exceeds the configured read bound")
+    checkpoint = reader.read_trusted_checkpoint(manifest.start_checkpoint_id)
+    if checkpoint is None:
+        raise HistoryProofError("trusted starting checkpoint is unavailable")
+
+    pages: list[HistoryPage] = []
+    seen_cursors: set[str] = set()
+    cursor: str | None = None
+    for _ in range(manifest.page_count):
+        page = reader.read_history_page(manifest_id, cursor)
+        if page is None:
+            raise HistoryProofError("history enumeration ended before all manifest pages were read")
+        if page.manifest_id != manifest_id:
+            raise HistoryProofError("provider returned a page outside the pinned manifest")
+        pages.append(page)
+        if page.end_of_range:
+            if page.next_cursor is not None:
+                raise HistoryProofError("final history page unexpectedly exposes a cursor")
+            break
+        next_cursor = page.next_cursor
+        if not isinstance(next_cursor, str) or not next_cursor:
+            raise HistoryProofError("non-final history page has no continuation cursor")
+        if next_cursor in seen_cursors or next_cursor == cursor:
+            raise HistoryProofError("history provider returned a repeated pagination cursor")
+        seen_cursors.add(next_cursor)
+        cursor = next_cursor
+    else:
+        if not pages or not pages[-1].end_of_range:
+            raise HistoryProofError("history enumeration exceeded its manifest page boundary")
+
+    verified = verify_history_export(
+        manifest, tuple(pages), public_key, checkpoint,
+        expected_signing_key_id=expected_signing_key_id,
+    )
+    return LoadedVerifiedHistory(manifest, checkpoint, tuple(pages), verified)

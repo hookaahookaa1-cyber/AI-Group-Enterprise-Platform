@@ -305,5 +305,46 @@ class AuditWitnessHistoryRecordTests(unittest.TestCase):
             )
 
 
+    def test_read_only_loader_retrieves_and_verifies_manifest_pinned_pages(self):
+        from group_operating_systems.tools.audit_witness_history import load_and_verify_history
+        class Reader:
+            def read_manifest(inner, manifest_id): return self.manifest
+            def read_trusted_checkpoint(inner, checkpoint_id): return self.checkpoint
+            def read_history_page(inner, manifest_id, cursor):
+                return self.pages[0] if cursor is None else self.pages[1]
+        loaded = load_and_verify_history(Reader(), self.manifest_id, self.public_key, expected_signing_key_id=self.key_id)
+        self.assertEqual(len(loaded.pages), 2)
+        self.assertEqual(loaded.verified.record_count, 3)
+
+    def test_read_only_loader_fails_closed_when_a_page_is_missing(self):
+        from group_operating_systems.tools.audit_witness_history import load_and_verify_history
+        class Reader:
+            def read_manifest(inner, manifest_id): return self.manifest
+            def read_trusted_checkpoint(inner, checkpoint_id): return self.checkpoint
+            def read_history_page(inner, manifest_id, cursor):
+                return self.pages[0] if cursor is None else None
+        with self.assertRaises(HistoryProofError):
+            load_and_verify_history(Reader(), self.manifest_id, self.public_key, expected_signing_key_id=self.key_id)
+
+    def test_read_only_loader_rejects_repeated_cursor(self):
+        from group_operating_systems.tools.audit_witness_history import load_and_verify_history
+        repeated = replace(self.pages[0], next_cursor="same-cursor")
+        class Reader:
+            def read_manifest(inner, manifest_id): return self.manifest
+            def read_trusted_checkpoint(inner, checkpoint_id): return self.checkpoint
+            def read_history_page(inner, manifest_id, cursor): return repeated
+        with self.assertRaises(HistoryProofError):
+            load_and_verify_history(Reader(), self.manifest_id, self.public_key, expected_signing_key_id=self.key_id)
+
+    def test_read_only_loader_rejects_wrong_manifest_from_provider(self):
+        from group_operating_systems.tools.audit_witness_history import load_and_verify_history
+        class Reader:
+            def read_manifest(inner, manifest_id): return replace(self.manifest, manifest_id="other-manifest")
+            def read_trusted_checkpoint(inner, checkpoint_id): return self.checkpoint
+            def read_history_page(inner, manifest_id, cursor): return self.pages[0]
+        with self.assertRaises(HistoryProofError):
+            load_and_verify_history(Reader(), self.manifest_id, self.public_key, expected_signing_key_id=self.key_id)
+
+
 if __name__ == "__main__":
     unittest.main()

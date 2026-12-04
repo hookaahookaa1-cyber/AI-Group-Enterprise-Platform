@@ -24920,3 +24920,14 @@
 - `3c617a45934c` Rebase recovery package reader onto latest main (#867)
 
 <!-- activity-event:push:3c617a45934cee2c03db3930e89c16ed5d700e73 -->
+
+## 2026-12-04T18:39:45.682Z — PR #867 closed: Add read-only manifest-pinned recovery package loader
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b60d000bb84f51872639d879c85f57569c95f761
+- Base: main
+- Merged: true
+- Merge commit: 3c617a45934cee2c03db3930e89c16ed5d700e73
+
+<!-- activity-event:pull_request:closed:5652102530:b60d000bb84f51872639d879c85f57569c95f761 -->

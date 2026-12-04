@@ -24637,3 +24637,11 @@
 - Head: 6e30c0294c38f2a3ad858f7fe0d75738fcf67ee5
 
 <!-- activity-event:push:6e30c0294c38f2a3ad858f7fe0d75738fcf67ee5 -->
+
+## 2026-12-04T18:21:50.141Z — Push to refs/heads/feat/w1-readonly-witness-history-reader: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4467b874c578` Add read-only manifest-pinned witness history reader
+
+<!-- activity-event:push:4467b874c5787f59e4f98074dac05957694d9e30 -->

@@ -19526,3 +19526,11 @@
 - `87dc39b167d1` docs(phase): record W1 History-Proof primitive slice
 
 <!-- activity-event:push:87dc39b167d1bb8ce73d153aeb57acd7ddcd2882 -->
+
+## 2026-12-04T02:19:28.613Z — Push to refs/heads/feat/w1-1b-proof-primitives-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ffb9542a1784` docs(readme): point continuation to History-Proof primitive slice
+
+<!-- activity-event:push:ffb9542a1784690920f92268b0bfc4de66aabc2a -->

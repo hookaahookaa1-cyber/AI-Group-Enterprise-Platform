@@ -540,3 +540,17 @@ A review-only candidate catalogue is recorded in `W1_D05_PROPOSED_AUDIT_EVENT_CL
 - No severity/sensitivity levels, mandatory witness coverage, retention/deletion/legal-hold rules, exceptions or production controls are assigned.
 - Dynamic action templates and the bounded producer list remain incomplete pending repository-wide call-site enumeration.
 - GAP-06/GAP-07 and W1/#521 remain open; all Phase 6, Group W7 and TIA-after-W7 gates remain unchanged.
+
+
+### 21.10 Dynamic audit action values — bounded call-site enumeration
+
+The D05 catalogue now lists observed concrete values for selected dynamic producer templates, based on current-main call-site inspection:
+- Registry creation and Owner-attributed registry writes: `group`, `company`, `business`, `legal_entity`, `department`, `employee`, `role`, `assignment`, `principal_identity`, `reporting_relationship`.
+- Evidence actions: `register`, `integrity_check`, `metadata_read`, `integrity_verify`.
+- Catalog approval: `case.created`, `case.read`, `events.read`, `submitted`, `reviewed`, `ceo_decision`, `director_decision`, `withdrawn`.
+- Task output review: `accepted`, `rejected`; related fixed actions include `output.submit`, `output.submit.replay`, `output.review_queue.read`.
+- TIA provider reconciliation: `settle_confirmed_result`, `release_confirmed_not_executed`.
+- TIA provider usage: `settled`, `reservation_recorded`, `released_before_invocation`.
+- TIA model usage: `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
+
+This is a bounded current-call-site enumeration, including the ten current Owner-write resource types routed through `_audit_owner_registry_write()`. It is not a repository-wide census. It does not assign policy class, risk/severity, sensitivity, witness coverage or retention. Dynamic action families outside the inspected producers remain open. D05 disposition and D02 source validation are still required.

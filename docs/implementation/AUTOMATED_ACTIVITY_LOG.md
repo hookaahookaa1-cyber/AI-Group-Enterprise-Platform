@@ -24705,3 +24705,14 @@
 - `a401935ff658` Refresh read-only witness history reader on current main
 
 <!-- activity-event:push:a401935ff6585b6e2e09a470df5d76e80b88e757 -->
+
+## 2026-12-04T18:26:45.130Z — PR #866 synchronize: Add read-only manifest-pinned witness history reader
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a401935ff6585b6e2e09a470df5d76e80b88e757
+- Base: main
+- Merged: false
+- Merge commit: 874d5a9c4c95cb8cf2e4dff176d03e5f664e8da3
+
+<!-- activity-event:pull_request:synchronize:5651997867:a401935ff6585b6e2e09a470df5d76e80b88e757 -->

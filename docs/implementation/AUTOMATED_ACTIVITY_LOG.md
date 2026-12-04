@@ -343,3 +343,11 @@
 - `89df26b3610f` docs(d04): record bounded EC-05 to EC-11 records review
 
 <!-- activity-event:push:89df26b3610f191a646f3c33c3d1a03586cc7702 -->
+
+## 2026-12-04T20:35:15.567Z — Push to refs/heads/docs/w1-ec05-ec11-bounded-cross-reviews-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3070452d7bd8` docs(architecture): record EC-05 to EC-11 security review blockers
+
+<!-- activity-event:push:3070452d7bd81a504fbb91540b08b24b548c8307 -->

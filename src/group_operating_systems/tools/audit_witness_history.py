@@ -22,7 +22,7 @@ _PROFILE_CANONICALIZATION = "rfc8785-jcs-v1"
 _PROFILE_HASH = "sha256-domain-separated-v1"
 _PROFILE_SIGNATURE = "ed25519-v1"
 _HEX_256 = re.compile(r"^[0-9a-f]{64}$")
-_UTC_RFC3339 = re.compile(r"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$")
+_UTC_RFC3339 = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
 
 
 class HistoryProofError(ValueError):

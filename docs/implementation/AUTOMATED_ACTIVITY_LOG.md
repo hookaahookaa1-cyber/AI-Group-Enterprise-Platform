@@ -587,3 +587,11 @@
 - Head: 363390ab2d73cae88167555599d255ee6eb82118
 
 <!-- activity-event:push:363390ab2d73cae88167555599d255ee6eb82118 -->
+
+## 2026-12-04T20:51:42.684Z — Push to refs/heads/docs/tia-owner-approval-ec05-ec12-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `61f5b88e830d` docs(governance): record owner authorization and reviewer delegation
+
+<!-- activity-event:push:61f5b88e830ddd0277796cab403d45df81623c04 -->

@@ -23847,3 +23847,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5651593874:63f9126e7fbd4632dc193d84589016316fb9ee0c -->
+
+## 2026-12-04T17:55:09.799Z — PR #855 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/855#issuecomment-7419642877
+- First line: Superseded by PR #857, which reapplies the identical one-file dependency constraint from the live main branch. The equivalent earlier exact-head change passed all required workflows (976/976 Final Enterprise Batch); this latest-main copy wi
+
+<!-- activity-event:comment:7419642877 -->

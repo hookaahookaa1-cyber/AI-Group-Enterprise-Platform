@@ -204,7 +204,7 @@ The page-chain genesis digest is domain-separated and binds the manifest ID and 
 
 **Reference key-lifecycle record semantics:**
 
-- An Ed25519 key ID is `ed25519-sha256:` followed by the lowercase SHA-256 digest of `KEY-ID/v1 || 0x00 || raw_32_byte_public_key`. The key ID is therefore bound to the exact raw public key.
+- An Ed25519 key ID is `ed25519-sha256:` followed by the lowercase SHA-256 digest of `AI-GROUP/AUDIT-WITNESS/KEY-ID/v1 || 0x00 || raw_32_byte_public_key`. The key ID is therefore bound to the exact raw public key.
 - A root-signed delegation binds the key ID and base64url-encoded raw public key to exact Group, stream, epoch, purpose, first valid sequence, optional last valid sequence, issue time, root key ID and signature profile. A resolver must find exactly one valid delegation for the requested scope, purpose and sequence; zero or overlapping matches fail closed.
 - A root-signed revocation binds key ID, Group, stream, epoch, effective sequence, whether the compromise boundary is known, reason, authority, issue time and root key ID. A known boundary rejects use at and after its effective sequence. An unknown boundary rejects that key for every sequence pending independent review.
 - A root-signed epoch transition binds the exact prior trusted checkpoint ID/sequence/hash, Group/stream, prior epoch, successor epoch, reason, authority and effective time. The successor epoch advances exactly one; its explicit sequence-zero checkpoint carries the prior epoch's final hash. No epoch reset is inferred from missing or lower local state.

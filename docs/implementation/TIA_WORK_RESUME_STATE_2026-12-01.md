@@ -1689,3 +1689,12 @@ This section supersedes older checkpoint status only where the live repository e
 - Exact-head CI: focused Audit Witness Conformance 72 passed; Final Enterprise Batch 976 passed, 0 failures/errors/skips.
 - Still isolated from the existing append coordinator and TIA/Foundation relay. No production key trust store, delegation/revocation policy, epoch transition, independent checkpoint/recovery provider, API/schema/permission or deployment.
 - Next: sequence-bound root-signed key delegation/revocation and explicit epoch-transition validation, then independent checkpoint/recovery conformance. W1/#521 and W7 remain open/gated.
+
+
+## Current continuation checkpoint — 2026-12-04 (key lifecycle and epoch transitions)
+
+- PR #817 merged to main as `9d90492b8467c9d07a275c4c06c633365d3cca83`.
+- Added exact-public-key Ed25519 key IDs; root-signed key delegations scoped to Group/stream/epoch/purpose/sequence; root-signed revocations with effective-sequence or unknown-boundary fail-closed behavior; and root-signed epoch transitions tied to the exact prior trusted checkpoint.
+- Exact-head CI: focused Audit Witness Conformance 87 passed; Final Enterprise Batch 976 passed, 0 failures/errors/skips.
+- The verifier receives a pinned root public key from its caller. No root private-key custody/rotation, production signer/provider, independent checkpoint/recovery service, source retention/complete-history guarantee, append coordinator/TIA integration or deployment.
+- Next: independent monotonic checkpoint and recovery-source reference conformance, including failure-domain separation, backup rollback, restore verification and explicit completeness evidence. W1/#521 and W7 remain open/gated.

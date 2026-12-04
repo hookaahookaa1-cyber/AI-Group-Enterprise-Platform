@@ -25415,3 +25415,14 @@
 - `473c6939ffe9` docs(governance): record delegated departmental decision protocol (#873)
 
 <!-- activity-event:push:473c6939ffe903218f145235027470f403aadca5 -->
+
+## 2026-12-04T19:09:40.383Z — PR #873 closed: docs(governance): record delegated departmental decision protocol
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 301af1fce0b7ddb9dbbe3ac047e6bc1ed33be18c
+- Base: main
+- Merged: true
+- Merge commit: 473c6939ffe903218f145235027470f403aadca5
+
+<!-- activity-event:pull_request:closed:5652686231:301af1fce0b7ddb9dbbe3ac047e6bc1ed33be18c -->

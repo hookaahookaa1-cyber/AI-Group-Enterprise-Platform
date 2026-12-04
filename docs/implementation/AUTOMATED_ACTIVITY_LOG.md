@@ -19230,3 +19230,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-1b-proof-profile-decision-2026-12-04b:dc9c5ba711247088aac71d40727c44181b86e8e0 -->
+
+## 2026-12-04T02:12:53.566Z — Push to refs/heads/docs/w1-1b-proof-profile-decision-2026-12-04b: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `093566f75d2c` docs(security): select provider-neutral witness proof profile
+
+<!-- activity-event:push:093566f75d2c54b9104aaca41b001fa17edff175 -->

@@ -469,13 +469,22 @@ class InMemoryRegistryRepository:
         self, *, correlation_id: str | None = None, resource_type: str | None = None,
         resource_id: str | None = None, scope_key: str | None = None,
     ) -> AuditEventSnapshot:
-        events = self.list_audit_events(
-            correlation_id=correlation_id, resource_type=resource_type, resource_id=resource_id,
+        selected = []
+        for row_id, event in enumerate(self.audit_events, start=1):
+            if correlation_id is not None and event.correlation_id != correlation_id:
+                continue
+            if resource_type is not None and event.resource_type != resource_type:
+                continue
+            if resource_id is not None and event.resource_id != resource_id:
+                continue
+            if scope_key is not None and event.scope_key != scope_key:
+                continue
+            selected.append((row_id, event))
+        return AuditEventSnapshot(
+            str(uuid4()), len(self.audit_events),
+            tuple(row_id for row_id, _ in selected),
+            tuple(event for _, event in selected),
         )
-        if scope_key is not None:
-            events = tuple(event for event in events if event.scope_key == scope_key)
-        row_ids = tuple(range(1, len(events) + 1))
-        return AuditEventSnapshot(str(uuid4()), len(self.audit_events), row_ids, tuple(events))
 
     @staticmethod
     def read_audit_event_snapshot_page(

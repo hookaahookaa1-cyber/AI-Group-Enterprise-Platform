@@ -344,16 +344,7 @@ def create_recovery_manifest(
         signature=bytes(64),
     )
     root = _manifest_root(records, unsigned)
-    unsigned = replace(unsigned, ordered_records_root=root) if hasattr(unsigned, "__dataclass_fields__") else RecoveryManifest(
-        schema_version=unsigned.schema_version, manifest_id=unsigned.manifest_id,
-        group_id=unsigned.group_id, stream_id=unsigned.stream_id, epoch=unsigned.epoch,
-        start_checkpoint_id=unsigned.start_checkpoint_id, start_sequence=unsigned.start_sequence,
-        start_hash=unsigned.start_hash, first_sequence=unsigned.first_sequence,
-        last_sequence=unsigned.last_sequence, record_count=unsigned.record_count,
-        ordered_records_root=root, final_event_hash=unsigned.final_event_hash,
-        issued_at=unsigned.issued_at, signing_key_id=unsigned.signing_key_id,
-        signature_algorithm=unsigned.signature_algorithm, signature=unsigned.signature,
-    )
+    unsigned = replace(unsigned, ordered_records_root=root)
     signature = sign_record(signing_private_key, unsigned.body(), ProofDomain.RECOVERY_MANIFEST)
     return RecoveryManifest(
         schema_version=unsigned.schema_version, manifest_id=unsigned.manifest_id,

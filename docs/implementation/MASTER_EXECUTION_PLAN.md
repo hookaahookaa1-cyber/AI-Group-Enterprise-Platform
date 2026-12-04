@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.54 — reconcile W1 GAP-06–GAP-09 after PRs #814–#830  
+**Version:** 1.55 — record Owner-approved W1 responsibility allocation and contract sequence  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at review baseline:** `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e` (2026-12-04; refreshed live default branch)
+**Current main HEAD at review baseline:** `ecd816456b102c6fb9d18daf5c518fb7d90aa6b8` (2026-12-04; refreshed live default branch after PR #837 and Activity Ledger update)
 **Latest application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed monotonic recovery checkpoint and anti-rollback reference semantics; no independent storage provider or production activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -560,7 +560,7 @@ No arbitrary calendar estimates are assigned. The next work is a contract/design
 | 2026-12-03 | 1.29 | Refreshed the live main HEAD and distinct latest code baseline; reconciled PR #781/#782 GAP-12 evidence and PR #761's GAP-01–GAP-10 review matrix; kept W1, #521 and Phase 6 open and preserved production/cryptographic/operational approval boundaries. |
 | 2026-12-03 | 1.30 | Disambiguated Issue #521 chronological GAP-06/GAP-07 test-evidence labels from PR #761 matrix GAP-06/GAP-07 architecture-review labels; clarified that the test PRs do not close the matrix design gaps. |
 | 2026-12-03 | 1.43 | Reconciled PR #786 supersession, PR #800 W1 1B decision inventory, PR #801 shared migration-runner reuse and the W1-before-W2/VS-01 dependency gate against live main. |
-| 2026-12-04 | 1.54 | Reconciled current-main GAP-06/GAP-07 source boundaries and reclassified GAP-08/GAP-09 after PRs #814–#830; preserved W1, Phase 6, W7 and TIA-after-W7 gates. |
+| 2026-12-04 | 1.54 | Reconciled current-main GAP-06/GAP-07 source boundaries and reclassified GAP-08/GAP-09 after PRs #814–#830; preserved W1, Phase 6, W7 and TIA-after-W7 gates. |\n| 2026-12-04 | 1.55 | Recorded Owner approval of the W1 responsibility allocation (D05 policy, D02 technical, D01 operations, D04 records consultation, AD-040 independent assurance); linked the controlled event-classification contract and preserved all implementation/production/phase gates. |
 
 
 ## 13. Current-main W1 technical reconciliation after PRs #814–#830 — 2026-12-04
@@ -1136,3 +1136,30 @@ PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb` from exact tested h
 Exact-head evidence: Audit Witness Conformance run `47275105184` — **139 passed**; Final Enterprise Batch run `47275105132` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Activity Ledger run `47275521070` succeeded; the PR Activity Ledger run `47275521386` succeeded on retry attempt 2 after transient GitHub API conflict/anti-abuse responses.
 
 **Limits:** reference anti-rollback semantics only; no independent checkpoint database, WORM/TPM/HSM, separate administrative domain, provider, durable service or production integration. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.
+
+
+## 14. Owner-approved W1 responsibility allocation and next contract work — 2026-12-04
+
+The Owner explicitly approved the responsibility allocation recorded as **DEC-W1-001** in `docs/governance/DECISION_REGISTER.md`. The detailed controlled boundary and work sequence are in `docs/implementation/W1_AUDIT_EVENT_CLASSIFICATION_AND_RESPONSIBILITY_CONTRACT.md`.
+
+| Function | Approved accountable responsibility |
+|---|---|
+| D05 Legal & Governance | Policy steward for event-class catalogue, control objectives and legal/compliance constraints; proposes the governed policy baseline and material changes for reserved approval |
+| D02 Technology & AI Systems | Technical custodian for versioned event envelope/contracts, schemas, source adapters, verifier integration and read-only reconciler |
+| D01 Operations & Organizational Management | Operational workflow owner for acknowledgement, exception/quarantine/replay coordination, incident handling and runbooks |
+| D04 Learning, Development & Knowledge Management | Consulted on records lifecycle and knowledge/records practices |
+| D05 / D02 | D05 defines legal/compliance retention constraints; D02 implements only approved technical retention controls |
+| AD-040 | Independent assurance, with reviewer personnel and reporting separated from policy authors, implementers and operators |
+| AD-073 | Reuse shared Group services; do not create per-department or per-business duplicate audit/witness platforms |
+
+**Approval scope:** the Owner approved the allocation of responsibilities only. The event taxonomy, exact control objectives, event envelope/schema, acknowledgement state machine, retention values, replay authority, runtime integration, production services/key custody, restore execution and W1/Phase 6/W7 acceptance remain separately gated.
+
+**Next dependency-safe sequence:**
+1. D05 authors a source-backed draft event-class catalogue and control-objective mapping; it must inventory existing event producers and distinguish policy classes from implementation event names.
+2. D02 prepares a versioned, provider-neutral envelope and source/witness correlation proposal against existing Foundation and Group Tool event models; it must not assume they are already bridged.
+3. D01 defines the operational acknowledgement, UNKNOWN/quarantine, retry/replay approval and incident/runbook lifecycle without granting new permissions.
+4. D04 reviews records lifecycle; D05 supplies legal/compliance constraints; D02 translates approved retention rules into technical controls only after approval.
+5. Architecture/Security review the combined contracts; AD-040 independently reviews the control/evidence design. Owner approval remains required for reserved policy/risk/production decisions.
+6. Only after those contracts are approved may a separate implementation proposal be raised. GAP-06/GAP-07 and W1/#521 remain OPEN; GAP-08/GAP-09 remain open for runtime/independent durability/operational acceptance; GAP-10 remains gated. Phase 6/#455, Group W7 and TIA-after-W7 sequencing are unchanged.
+
+No runtime bridge, read-only reconciler, new API/schema, provider, key custody, retention period, credential, permission, scheduler, alert delivery, restore operation or deployment is authorized by DEC-W1-001.

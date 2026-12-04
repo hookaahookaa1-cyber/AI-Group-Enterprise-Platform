@@ -153,6 +153,51 @@ class RecoveryManifest:
 
 
 @dataclass(frozen=True, slots=True)
+class RecoveryCheckpoint:
+    schema_version: int
+    checkpoint_id: str
+    source_id: str
+    group_id: str
+    stream_id: str
+    epoch: int
+    sequence: int
+    event_hash: str
+    manifest_id: str
+    manifest_root: str
+    previous_checkpoint_id: str
+    previous_epoch: int
+    previous_sequence: int
+    previous_hash: str
+    transition_checkpoint_id: str | None
+    issued_at: str
+    signing_key_id: str
+    signature_algorithm: str
+    signature: bytes
+
+    def body(self) -> dict[str, object]:
+        return {
+            "schema_version": self.schema_version,
+            "checkpoint_id": self.checkpoint_id,
+            "source_id": self.source_id,
+            "group_id": self.group_id,
+            "stream_id": self.stream_id,
+            "epoch": self.epoch,
+            "sequence": self.sequence,
+            "event_hash": self.event_hash,
+            "manifest_id": self.manifest_id,
+            "manifest_root": self.manifest_root,
+            "previous_checkpoint_id": self.previous_checkpoint_id,
+            "previous_epoch": self.previous_epoch,
+            "previous_sequence": self.previous_sequence,
+            "previous_hash": self.previous_hash,
+            "transition_checkpoint_id": self.transition_checkpoint_id,
+            "issued_at": self.issued_at,
+            "signing_key_id": self.signing_key_id,
+            "signature_algorithm": self.signature_algorithm,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class RecoveryWriteReceipt:
     schema_version: int
     receipt_id: str
@@ -970,4 +1015,165 @@ def resolve_recovery_write_outcome(
     return resolution(
         RecoveryWriteResolutionState.OUTCOME_UNKNOWN,
         "recovery source is unavailable; preserve the original identity and do not blind-retry",
+    )
+
+
+def _validate_recovery_checkpoint_lineage(
+    manifest: RecoveryManifest,
+    prior_checkpoint: TrustedCheckpoint,
+    transition_checkpoint: TrustedCheckpoint | None,
+) -> None:
+    if not isinstance(prior_checkpoint, TrustedCheckpoint):
+        raise RecoverySourceError("prior recovery checkpoint has an unsupported type")
+    if (
+        manifest.group_id != prior_checkpoint.group_id
+        or manifest.stream_id != prior_checkpoint.stream_id
+    ):
+        raise RecoverySourceError("recovery checkpoint scope changed")
+    if manifest.epoch == prior_checkpoint.epoch:
+        if transition_checkpoint is not None:
+            raise RecoverySourceError("same-epoch checkpoint must not carry an epoch transition")
+        if (
+            manifest.start_checkpoint_id != prior_checkpoint.checkpoint_id
+            or manifest.start_sequence != prior_checkpoint.sequence
+            or manifest.start_hash != prior_checkpoint.event_hash
+        ):
+            raise RecoverySourceError("same-epoch manifest does not extend the exact prior checkpoint")
+        if manifest.last_sequence <= prior_checkpoint.sequence:
+            raise RecoverySourceError("recovery checkpoint must advance monotonically within an epoch")
+        return
+    if manifest.epoch != prior_checkpoint.epoch + 1:
+        raise RecoverySourceError("recovery checkpoint cannot roll back or skip an epoch")
+    if not isinstance(transition_checkpoint, TrustedCheckpoint):
+        raise RecoverySourceError("next-epoch checkpoint requires a separately verified epoch transition")
+    if (
+        transition_checkpoint.group_id != prior_checkpoint.group_id
+        or transition_checkpoint.stream_id != prior_checkpoint.stream_id
+        or transition_checkpoint.epoch != prior_checkpoint.epoch + 1
+        or transition_checkpoint.sequence != 0
+        or transition_checkpoint.event_hash != prior_checkpoint.event_hash
+        or manifest.start_checkpoint_id != transition_checkpoint.checkpoint_id
+        or manifest.start_sequence != transition_checkpoint.sequence
+        or manifest.start_hash != transition_checkpoint.event_hash
+    ):
+        raise RecoverySourceError("new-epoch recovery manifest is not bound to the verified transition checkpoint")
+
+
+def create_recovery_checkpoint(
+    manifest: RecoveryManifest,
+    prior_checkpoint: TrustedCheckpoint,
+    *,
+    checkpoint_id: str,
+    issued_at: str,
+    signing_private_key: object,
+    transition_checkpoint: TrustedCheckpoint | None = None,
+) -> RecoveryCheckpoint:
+    """Create a source-signed checkpoint only for a monotonic manifest advance."""
+    if not isinstance(manifest, RecoveryManifest):
+        raise RecoverySourceError("recovery manifest has an unsupported type")
+    _validate_recovery_checkpoint_lineage(manifest, prior_checkpoint, transition_checkpoint)
+    _require_text(checkpoint_id, "checkpoint_id")
+    _require_utc(issued_at, "issued_at")
+    unsigned = RecoveryCheckpoint(
+        schema_version=1,
+        checkpoint_id=checkpoint_id,
+        source_id=manifest.source_id,
+        group_id=manifest.group_id,
+        stream_id=manifest.stream_id,
+        epoch=manifest.epoch,
+        sequence=manifest.last_sequence,
+        event_hash=manifest.final_event_hash,
+        manifest_id=manifest.manifest_id,
+        manifest_root=manifest.ordered_records_root,
+        previous_checkpoint_id=prior_checkpoint.checkpoint_id,
+        previous_epoch=prior_checkpoint.epoch,
+        previous_sequence=prior_checkpoint.sequence,
+        previous_hash=prior_checkpoint.event_hash,
+        transition_checkpoint_id=transition_checkpoint.checkpoint_id if transition_checkpoint else None,
+        issued_at=issued_at,
+        signing_key_id=ed25519_key_id(signing_private_key.public_key()),
+        signature_algorithm=_SIGNATURE_ALGORITHM,
+        signature=bytes(64),
+    )
+    signature = sign_record(signing_private_key, unsigned.body(), ProofDomain.RECOVERY_CHECKPOINT)
+    return replace(unsigned, signature=signature)
+
+
+def verify_recovery_checkpoint(
+    checkpoint: RecoveryCheckpoint,
+    manifest: RecoveryManifest,
+    verified_recovery: VerifiedRecovery,
+    prior_checkpoint: TrustedCheckpoint,
+    public_key: object,
+    *,
+    expected_signing_key_id: str,
+    transition_checkpoint: TrustedCheckpoint | None = None,
+) -> TrustedCheckpoint:
+    """Verify source signature, manifest binding and monotonic anti-rollback lineage."""
+    if not isinstance(checkpoint, RecoveryCheckpoint) or not isinstance(manifest, RecoveryManifest):
+        raise RecoverySourceError("recovery checkpoint or manifest has an unsupported type")
+    if not isinstance(verified_recovery, VerifiedRecovery):
+        raise RecoverySourceError("checkpoint verification requires an independently verified recovery package")
+    if isinstance(checkpoint.schema_version, bool) or not isinstance(checkpoint.schema_version, int) or checkpoint.schema_version != 1:
+        raise RecoverySourceError("unsupported recovery checkpoint schema version")
+    for field in (
+        "checkpoint_id", "source_id", "group_id", "stream_id", "manifest_id",
+        "previous_checkpoint_id", "signing_key_id",
+    ):
+        _require_text(getattr(checkpoint, field), field)
+    if checkpoint.transition_checkpoint_id is not None:
+        _require_text(checkpoint.transition_checkpoint_id, "transition_checkpoint_id")
+    _require_positive(checkpoint.epoch, "checkpoint.epoch")
+    _require_positive(checkpoint.sequence, "checkpoint.sequence", allow_zero=True)
+    _require_hash(checkpoint.event_hash, "checkpoint.event_hash", allow_empty=checkpoint.sequence == 0)
+    _require_hash(checkpoint.manifest_root, "checkpoint.manifest_root")
+    _require_positive(checkpoint.previous_epoch, "checkpoint.previous_epoch")
+    _require_positive(checkpoint.previous_sequence, "checkpoint.previous_sequence", allow_zero=True)
+    _require_hash(checkpoint.previous_hash, "checkpoint.previous_hash", allow_empty=checkpoint.previous_sequence == 0)
+    _require_utc(checkpoint.issued_at, "checkpoint.issued_at")
+    if checkpoint.signature_algorithm != _SIGNATURE_ALGORITHM or not isinstance(checkpoint.signature, bytes) or len(checkpoint.signature) != 64:
+        raise RecoverySourceError("unsupported recovery checkpoint signature profile")
+    _require_text(expected_signing_key_id, "expected_signing_key_id")
+    if checkpoint.signing_key_id != expected_signing_key_id or ed25519_key_id(public_key) != expected_signing_key_id:
+        raise RecoverySourceError("recovery checkpoint signer is not the exact trusted public key")
+    try:
+        verify_record(public_key, checkpoint.body(), checkpoint.signature, ProofDomain.RECOVERY_CHECKPOINT)
+    except ProofVerificationError as exc:
+        raise RecoverySourceError("recovery checkpoint signature verification failed") from exc
+    _validate_recovery_checkpoint_lineage(manifest, prior_checkpoint, transition_checkpoint)
+    if (
+        checkpoint.previous_checkpoint_id != prior_checkpoint.checkpoint_id
+        or checkpoint.previous_epoch != prior_checkpoint.epoch
+        or checkpoint.previous_sequence != prior_checkpoint.sequence
+        or checkpoint.previous_hash != prior_checkpoint.event_hash
+        or checkpoint.transition_checkpoint_id != (transition_checkpoint.checkpoint_id if transition_checkpoint else None)
+    ):
+        raise RecoverySourceError("recovery checkpoint does not bind the exact prior checkpoint lineage")
+    if (
+        checkpoint.source_id != manifest.source_id
+        or checkpoint.group_id != manifest.group_id
+        or checkpoint.stream_id != manifest.stream_id
+        or checkpoint.epoch != manifest.epoch
+        or checkpoint.sequence != manifest.last_sequence
+        or checkpoint.event_hash != manifest.final_event_hash
+        or checkpoint.manifest_id != manifest.manifest_id
+        or checkpoint.manifest_root != manifest.ordered_records_root
+    ):
+        raise RecoverySourceError("recovery checkpoint does not bind the exact verified manifest")
+    if (
+        verified_recovery.group_id != manifest.group_id
+        or verified_recovery.stream_id != manifest.stream_id
+        or verified_recovery.epoch != manifest.epoch
+        or verified_recovery.last_sequence != manifest.last_sequence
+        or verified_recovery.terminal_event_hash != manifest.final_event_hash
+        or verified_recovery.ordered_records_root != manifest.ordered_records_root
+    ):
+        raise RecoverySourceError("verified recovery result does not match checkpoint manifest")
+    return TrustedCheckpoint(
+        checkpoint_id=checkpoint.checkpoint_id,
+        group_id=checkpoint.group_id,
+        stream_id=checkpoint.stream_id,
+        epoch=checkpoint.epoch,
+        sequence=checkpoint.sequence,
+        event_hash=checkpoint.event_hash,
     )

@@ -19300,3 +19300,14 @@
 - `057677977645` docs(w1): reconcile selected proof profile decisions
 
 <!-- activity-event:push:05767797764570cd279ca40428f9cabe5e4b3df7 -->
+
+## 2026-12-04T02:14:46.365Z — PR #813 synchronize: docs(security): select provider-neutral audit witness proof profile
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 05767797764570cd279ca40428f9cabe5e4b3df7
+- Base: main
+- Merged: false
+- Merge commit: ade37e110bc98a1533c71e340a0b440e9b9b91e2
+
+<!-- activity-event:pull_request:synchronize:5638757874:05767797764570cd279ca40428f9cabe5e4b3df7 -->

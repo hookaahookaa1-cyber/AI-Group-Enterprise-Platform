@@ -189,7 +189,7 @@ def verify_key_delegation(
     *,
     expected_root_key_id: str,
 ):
-    if isinstance(delegation.schema_version, bool) or delegation.schema_version != 1:
+    if isinstance(delegation.schema_version, bool) or not isinstance(delegation.schema_version, int) or delegation.schema_version != 1:
         raise TrustPolicyError("unsupported key delegation schema version")
     for field in ("key_id", "public_key_b64url", "group_id", "stream_id", "purpose", "root_key_id"):
         _nonempty(getattr(delegation, field), field)
@@ -206,8 +206,10 @@ def verify_key_delegation(
     if delegation.root_key_id != expected_root_key_id:
         raise TrustPolicyError("delegation is not issued by the configured trust root")
     try:
-        raw_public_key = base64.urlsafe_b64decode(
-            delegation.public_key_b64url + "=" * (-len(delegation.public_key_b64url) % 4)
+        raw_public_key = base64.b64decode(
+            delegation.public_key_b64url + "=" * (-len(delegation.public_key_b64url) % 4),
+            altchars=b"-_",
+            validate=True,
         )
         if len(raw_public_key) != 32:
             raise ValueError("wrong Ed25519 public key length")
@@ -227,7 +229,7 @@ def verify_key_revocation(
     *,
     expected_root_key_id: str,
 ) -> None:
-    if isinstance(revocation.schema_version, bool) or revocation.schema_version != 1:
+    if isinstance(revocation.schema_version, bool) or not isinstance(revocation.schema_version, int) or revocation.schema_version != 1:
         raise TrustPolicyError("unsupported key revocation schema version")
     for field in ("key_id", "group_id", "stream_id", "reason_code", "authority_id", "root_key_id"):
         _nonempty(getattr(revocation, field), field)
@@ -311,7 +313,7 @@ def verify_epoch_transition(
     expected_root_key_id: str,
     trusted_prior_checkpoint: TrustedCheckpoint,
 ) -> TrustedCheckpoint:
-    if isinstance(transition.schema_version, bool) or transition.schema_version != 1:
+    if isinstance(transition.schema_version, bool) or not isinstance(transition.schema_version, int) or transition.schema_version != 1:
         raise TrustPolicyError("unsupported epoch transition schema version")
     for field in (
         "transition_id", "group_id", "stream_id", "prior_checkpoint_id",

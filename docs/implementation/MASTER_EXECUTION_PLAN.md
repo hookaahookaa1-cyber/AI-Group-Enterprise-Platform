@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.77 — record D05 EC-08 TIA commercial-process and tool-activity disposition  
+**Version:** 1.78 — record D05 EC-09 provider, model and usage accounting disposition  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 50d0531b19691cd761eac6cc83611f08226f5999 (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 223b427b92c8afdd3c5fc55d169bc9f70b742de3 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1336,7 +1336,7 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - Evidence content is written before metadata/audit transaction; compensation is attempted on failure, and failed compensation can leave a scoped orphan. D02 must test append rejection/lost acknowledgement, post-write ambiguity, compensation failure, integrity-result persistence and UNKNOWN handling. No blind retry or automatic orphan deletion.
 - Current audit-history filtering/sorting is not proof of snapshot pinning, high-water mark, expected count, gap/duplicate detection, terminal completeness or independent anchor durability. Incomplete enumeration remains UNKNOWN / NOT_PROVABLE.
 - D01 operational handling, D02 technical mapping/fault tests, D04 records/provenance advice, Architecture/Security authorization review and AD-040 independent assurance remain required. No evidence access/download/export permission, schema, witness, provider, retention, credentials/key custody, deployment or production implementation is approved.
-- EC-09 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+- EC-10 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
 
 
 ## W1 D05 EC-06 — Registry Record Creation & Owner-Authorized Structural Writes (2026-12-04)
@@ -1346,7 +1346,7 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - `principal_identity` creation maps to EC-01; `external_identity.bind/state` remain EC-01. `assignment` creation and Owner-attributed writes are deferred for separate D05 review because assignment can affect effective access and must be reconciled with EC-02/EC-01. No ownership transfer/update/delete/merge/deactivation action family is included absent source-backed D05 disposition.
 - Existing owner-write atomicity test proves rollback for a Group Owner-event append failure only. D02 must extend failure injection, exact scope mapping and lost-ack/UNKNOWN tests across all included resource families, including nested Company+Business creation. Existing transactions are not production durability proof.
 - D01 operational handling, D02 producer/adapter/fault-test mapping, D04 records/provenance advice, Architecture/Security scope review and AD-040 independent assurance remain required. No individual registry creation, identity appointment, permission grant, legal incorporation, schema, provider, retention, deployment or production implementation is approved.
-- EC-09 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+- EC-10 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
 
 
 ## D05 supplemental EC-03 — Catalog Approval & Company Factory Owner-Decision Evidence (2026-12-04)
@@ -1364,7 +1364,7 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - Task output audit persistence remains NOT_PROVABLE for production: `TaskOutputAuditSink` is an injected Protocol and tests use a test sink; the concrete configured sink/stream has not been established in this review. D02 must identify its adapter, transaction, acknowledgement and durability guarantees before technical acceptance.
 - Company Factory actions distinguish registered-planned provisioning, workforce-fit assessment and draft workforce-preparation record. They do not prove assignment, permission grants, system deployment or launch. Preserve separate correlated EC-06 registry events and EC-03 Owner approval evidence.
 - D01 operational handling, D02 producer/sink/fault tests, D04 records advice, Architecture/Security review and AD-040 independent assurance remain required. No task dispatch, tool execution, workforce assignment, permission grant, spending, external commitment, deployment or production activation is approved.
-- EC-09 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+- EC-10 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
 
 
 ## W1 D05 EC-08 — TIA Commercial Process & Tool Activity (2026-12-04)
@@ -1376,4 +1376,16 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - ToolBroker lifecycle outcomes include started, completed, idempotent_replay, not_executed_stale_lease, not_executed_before_provider and outcome_unknown. D02 must test start/terminal append rejection, lost acknowledgements, post-provider result audit failure and safe idempotency/reconciliation. The Foundation tool sink records digest and bounded metadata, not raw payload.
 - Discovery and website inspection call adapters; a local transaction does not prove an external adapter side effect is atomic. Ambiguous provider/external effects remain UNKNOWN and must not be blindly retried. Group Tool PreparedGroupToolAuditEvent/witness remains EC-10; provider/model accounting remains EC-09; evidence registry remains EC-05; SecretAccessAuditEvent remains EC-12.
 - D01 operational handling, D02 actor/adapter/fault mapping, D04 records advice, Architecture/Security review and AD-040 independent assurance remain required. No external outreach, RFQ dispatch, offer acceptance, contract commitment, provider selection, deployment or production activation is approved.
-- EC-09 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+- EC-10 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+
+
+## W1 D05 EC-09 — Provider, Model & Usage Accounting (2026-12-04)
+
+- D05-W1-EC09-001 approves exact actions only: `tia.provider_reconciliation.settle_confirmed_result`, `release_confirmed_not_executed`, `owner_approved_usage_overrun`; `tia.provider_usage.reservation_recorded`, `settled`, `released_before_invocation`; `tia.model_usage.reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain`.
+- Preserve three source outboxes and Foundation relay copies separately: provider reconciliation, provider usage and model usage. Do not merge with EC-08 `tia.tool.invoke` or EC-10 Group Tool witness. Provider usage-overrun approval artifacts remain EC-03; the settlement result is EC-09.
+- Provider reconciliation and provider usage relays use deterministic event IDs and append-or-confirm exact Foundation identity/content before acknowledging source outbox. Model usage has a separate relay with role/worker actor resolution, immutable event comparison and source acknowledgement after Foundation append/confirmation.
+- The inspected `ReconciliationAuditSink` is a Protocol and tests use a fake for pre/decision/inspect audit calls. The concrete configured audit sink and production role/worker actor resolver are not established in this bounded review. D02 must identify and validate them before technical acceptance.
+- Fault tests must cover source state/outbox atomicity, commit interruption, Foundation append rejection/lost acknowledgement, source ack failure, conflicting deterministic event ID, incomplete Foundation reads, reconciliation partial/mismatched state, and no blind retry after committed settlement with missing final audit confirmation.
+- Provider metering and receipt metadata must bind to exact Business/provider/service/tool/task/reservation/idempotency and currency. Model usage lifecycle must preserve RESERVED/COUNTED/OUTCOME_UNCERTAIN/RELEASED. Neither provider nor model usage records authorize payment or paid services.
+- D01 operational handling, D02 source/relay/actor/fault tests, D04 records and financial metadata advice, Architecture/Security failure-domain review and AD-040 independent assurance remain required. No paid usage, provider selection, subscription, procurement, spending, payment, credentials/key custody, deployment or production activation is approved.
+- EC-10 and EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.

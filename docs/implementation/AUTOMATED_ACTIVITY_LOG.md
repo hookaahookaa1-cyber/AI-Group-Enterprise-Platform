@@ -25536,3 +25536,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47406429547:1:success -->
+
+## 2026-12-04T19:16:34.592Z — PR #875 closed: docs(continuity): define explicit project resume command
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b12eb116d2cbebf5925dd4701b336040046be7fd
+- Base: main
+- Merged: true
+- Merge commit: 47d934d04667ae1579567264e7299bc54512fa65
+
+<!-- activity-event:pull_request:closed:5652794100:b12eb116d2cbebf5925dd4701b336040046be7fd -->

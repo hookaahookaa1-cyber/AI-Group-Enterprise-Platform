@@ -677,3 +677,11 @@
 - `e3b722733c65` docs(d02): refresh EC-05 EC-12 source reconciliation baseline
 
 <!-- activity-event:push:e3b722733c65e95a99d5828bed91fe6acb3df093 -->
+
+## 2026-12-04T20:55:57.813Z — Push to refs/heads/docs/tia-ec05-ec12-current-main-review-package: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f561f2c5d8ac` docs(review): add current-main EC-05 EC-12 evidence refresh
+
+<!-- activity-event:push:f561f2c5d8ac67785d8ed0c9dc009fa9487c6a4a -->

@@ -22,6 +22,7 @@ _PROFILE_CANONICALIZATION = "rfc8785-jcs-v1"
 _PROFILE_HASH = "sha256-domain-separated-v1"
 _PROFILE_SIGNATURE = "ed25519-v1"
 _HEX_256 = re.compile(r"^[0-9a-f]{64}$")
+_UTC_RFC3339 = re.compile(r"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$")
 
 
 class HistoryProofError(ValueError):
@@ -237,7 +238,7 @@ def _hash(value: str, field: str, *, allow_empty: bool = False) -> None:
 
 
 def _utc_timestamp(value: str) -> None:
-    if not isinstance(value, str) or not value.endswith("Z"):
+    if not isinstance(value, str) or not _UTC_RFC3339.fullmatch(value):
         raise HistoryProofError("issued_at must be a UTC RFC 3339 timestamp ending in Z")
     try:
         parsed = datetime.fromisoformat(value[:-1] + "+00:00")
@@ -272,7 +273,7 @@ def validate_entry(entry: CommittedHistoryEntry, manifest: HistoryManifest) -> N
 
 
 def validate_manifest(manifest: HistoryManifest) -> None:
-    if manifest.schema_version != 1:
+    if isinstance(manifest.schema_version, bool) or not isinstance(manifest.schema_version, int) or manifest.schema_version != 1:
         raise HistoryProofError("unsupported manifest schema version")
     _positive(manifest.witness_protocol_version, "witness_protocol_version")
     for field in ("manifest_id", "group_id", "stream_id", "start_checkpoint_id", "signing_key_id"):
@@ -306,8 +307,10 @@ def validate_manifest(manifest: HistoryManifest) -> None:
     _utc_timestamp(manifest.issued_at)
 
 
-def verify_manifest(manifest: HistoryManifest, public_key: object) -> None:
+def verify_manifest(manifest: HistoryManifest, public_key: object, *, expected_signing_key_id: str) -> None:
     validate_manifest(manifest)
+    if manifest.signing_key_id != expected_signing_key_id:
+        raise HistoryProofError("manifest signing key ID does not match the resolved trusted key")
     try:
         verify_record(public_key, manifest.body(), manifest.signature, ProofDomain.MANIFEST)
     except ProofVerificationError as exc:
@@ -329,9 +332,11 @@ def verify_history_export(
     pages: Sequence[HistoryPage],
     public_key: object,
     trusted_checkpoint: TrustedCheckpoint,
+    *,
+    expected_signing_key_id: str,
 ) -> VerifiedHistory:
     """Verify signed manifest, exact checkpoint continuity and all page/entry links."""
-    verify_manifest(manifest, public_key)
+    verify_manifest(manifest, public_key, expected_signing_key_id=expected_signing_key_id)
     if (
         trusted_checkpoint.checkpoint_id != manifest.start_checkpoint_id
         or trusted_checkpoint.group_id != manifest.group_id
@@ -387,6 +392,8 @@ def verify_history_export(
         if page.first_sequence != page.entries[0].sequence or page.last_sequence != page.entries[-1].sequence:
             raise HistoryProofError("page range does not match its first and last entries")
         is_last_page = index == len(pages) - 1
+        if not isinstance(page.end_of_range, bool):
+            raise HistoryProofError("page end_of_range must be a boolean")
         if page.end_of_range != is_last_page:
             raise HistoryProofError("only the final page may assert end-of-range")
         if is_last_page and page.next_cursor is not None:
@@ -439,8 +446,9 @@ def verify_final_receipt(
     *,
     expected_entry: CommittedHistoryEntry,
     expected_checkpoint_id: str,
+    expected_signing_key_id: str,
 ) -> None:
-    if receipt.schema_version != 1:
+    if isinstance(receipt.schema_version, bool) or not isinstance(receipt.schema_version, int) or receipt.schema_version != 1:
         raise HistoryProofError("unsupported receipt schema version")
     for field in ("intent_id", "event_id", "group_id", "stream_id", "manifest_id", "checkpoint_id", "signing_key_id"):
         _nonempty(getattr(receipt, field), field)
@@ -450,6 +458,8 @@ def verify_final_receipt(
     _hash(receipt.previous_hash, "receipt.previous_hash", allow_empty=receipt.sequence == 1)
     _hash(receipt.event_hash, "receipt.event_hash")
     _utc_timestamp(receipt.issued_at)
+    if receipt.signing_key_id != expected_signing_key_id:
+        raise HistoryProofError("receipt signing key ID does not match the resolved trusted key")
     if receipt.state != "COMMITTED":
         raise HistoryProofError("final receipt state must be COMMITTED")
     if receipt.signature_algorithm != _PROFILE_SIGNATURE:

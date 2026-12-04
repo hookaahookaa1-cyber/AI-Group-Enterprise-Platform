@@ -1,0 +1,129 @@
+# EC-05 / EC-12 Review Reconciliation and Exact-Head Test Plan
+
+**Prepared:** 2026-12-04  
+**Repository baseline:** `main` at `3346324fa129dd04205765d559be8ab4cbba292f`  
+**Scope:** EC-05 Evidence, Records & Audit-History Access; EC-12 Secret Access & Credential Material Lifecycle Audit  
+**Status:** DRAFT — review reconciliation and test design only; NOT an accepted D02 contract  
+**Authority:** Owner explicitly granted merge authority in the TIA project conversation on 2026-12-04. This does not grant production activation, provider selection, new permissions, retention/legal decisions, credential custody, or authority to bypass assurance gates.
+
+## 1. Purpose and boundary
+
+This record reconciles the existing bounded D01, D04 and Architecture/Security review conditions against the current D02 EC-05/EC-12 draft and source evidence. It converts those conditions into an actionable exact-head test plan. It does not implement runtime behavior, approve a schema/API/provider, grant permissions, select storage topology, set retention, or establish production readiness.
+
+The current `main` has advanced beyond the earlier PR #900 baseline through Activity Ledger commits. The inspected application/runtime code relevant to EC-05 and EC-12 has not been shown to change in that advance; all source line references and test assumptions must nevertheless be revalidated against the exact implementation commit before code changes or acceptance.
+
+## 2. Existing bounded review dispositions
+
+| Review | Existing disposition | Conditions relevant to EC-05 / EC-12 | What it does not establish |
+|---|---|---|---|
+| D01 EC-05–EC-11 | ACCEPT-WITH-CONDITIONS — operational handling only | Preserve UNKNOWN; quarantine unresolved content/metadata and failed compensation; preserve denial if audit append fails; no blind retry; partial history is NOT_PROVABLE | Technical contract acceptance, provider behavior, retention, production alerting or activation |
+| D01 EC-12 | ACCEPT-WITH-CONDITIONS — F-01/F-02 operational handling only | Stable operation identity; quarantine ambiguous mutation; read-only same-identity status lookup only if provider contract proves it; denial survives denial-log failure; separate exception-channel failure | Provider idempotency/status guarantees, independent alert channel, production runbook/ownership |
+| D04 EC-05–EC-11 | ACCEPT-WITH-CONDITIONS — records/provenance only | Keep content object, EvidenceRecord and Foundation AuditEvent distinct; preserve source identity; minimize metadata; no automatic orphan deletion; incomplete history is NOT_PROVABLE | Retention, classification tier, legal hold/deletion, historical-read/export permission, provider/storage topology |
+| D04 EC-12 | ACCEPT-WITH-CONDITIONS — records/knowledge remit only | Preserve distinct source streams, immutable event/operation provenance, minimized metadata, separately governed historical read, preserve original outcome mappings and UNKNOWN gaps | Final sensitivity tier, retention/legal rules, historical-read permission, schema/provider approval |
+| Architecture/Security EC-05–EC-11 | REVIEWED-WITH-BLOCKERS | Exact-scope evidence authorization; cross-scope negative tests; split content/metadata commit and lost-ack faults; snapshot-pinned history completeness | Technical contract acceptance, AD-040 assurance or production approval |
+| Architecture/Security EC-12 | REVIEWED-WITH-BLOCKERS | TIA-local denial source coverage unresolved; Foundation denial append can replace denial; trusted actor/role/assignment binding; intent-before-effect and provider status; denial-preserving audit failure; operation-specific provider ambiguity; separate history-read authorization and failure-domain threat model | Independent security certification, AD-040, production assurance |
+
+These records are internal bounded reviews. They are not formal AD-040 independent assurance and do not constitute accepted D02 cross-department contract.
+
+## 3. Reconciled contract decisions required before implementation
+
+### EC-05
+
+1. Define and prove exact canonical Group/Company/Business ancestry resolution and authorization for each action: register, metadata read, integrity verify, and history read. A registered employee identity or uploader relationship is not sufficient by itself.
+2. Keep registration, metadata read, content read, integrity verification, and history enumeration as distinct authorization actions. No new permission name or grant is approved by this test plan.
+3. Keep Foundation EvidenceRecord, content-store object metadata, and Foundation AuditEvent as distinct records with traceable IDs and exact scope.
+4. Define registration operation identity and provider-neutral PREPARED / CONTENT_PUBLISHED / METADATA_COMMITTED / REJECTED / UNKNOWN resolution. The current compensating delete is not a distributed atomic commit.
+5. Integrity verification authorization must not be represented as a successful verification result. Authorization evidence and operation terminal evidence are separate.
+6. History read must be snapshot-pinned, bounded, scope/filter/cursor bound, strictly ordered and terminally complete. Missing inventory, count/high-water, cursor or terminal proof means UNKNOWN / NOT_PROVABLE.
+
+### EC-12
+
+1. Preserve distinct Foundation AuditEvent, TIA gateway/application audit, and SecretAccessAuditEvent sources. A pre-Service denial must never be fabricated as a SecretAccessAuditEvent.
+2. Resolve the Architecture/Security finding that TIA-local gateway rejection branches raise TIASecretAccessDenied but do not themselves prove an authoritative TIA audit append. Map each branch to an existing source or explicitly retain UNKNOWN; do not invent a new duplicate event stream.
+3. Preserve trusted actor provenance across employee, principal, role, workload and assignment references. A role ID must not silently stand in for an employee/principal.
+4. Require durable intent acknowledgement before sensitive mutation; define typed COMMITTED / REJECTED / UNKNOWN append acknowledgement and receipt binding event_id, stream_id, sequence and contract version.
+5. Require stable operation_id and event_id across retries. If provider effect or terminal append is ambiguous, preserve UNKNOWN and prohibit blind retry; only a proven same-identity status resolution can close it.
+6. Denial remains denial when denial-evidence append fails. The separate exception channel must itself be tested for unavailable/unknown behavior and must not share an unexamined failure domain.
+7. Define per-operation behavior for write, activate, retrieve, list and retire. Provider exceptions after invocation do not automatically prove no effect.
+8. Keep historical read separate from write; exact-scope authorization, purpose attribution and audit of history access remain open design questions.
+
+## 4. Exact-head conformance test matrix
+
+The following are REQUIRED test cases to implement after the contract and source interfaces are reviewed. They are test specifications, not claims that tests already exist or have passed.
+
+| Test ID | Area | Setup / injected fault | Required assertions |
+|---|---|---|---|
+| EC05-AUTH-01 | Register | Authenticated/registered employee lacks exact target register permission | Denied before content-store call; no metadata/object published; denial source preserved |
+| EC05-AUTH-02 | Register | Permission scoped to Business A; attempt Business B in same Company | Denied; no cross-Business object, metadata or digest disclosure |
+| EC05-AUTH-03 | Register | Company A permission; target Business under Company B | Denied; canonical ancestry mismatch cannot be overridden by caller-supplied resource fields |
+| EC05-AUTH-04 | Register | Stale/revoked assignment or missing actor binding | Denied or UNKNOWN fail-closed; no content publication |
+| EC05-AUTH-05 | Metadata read | Uploader identity but no current exact-scope read permission | Denied unless a separately accepted legacy rule explicitly permits; no metadata leak |
+| EC05-AUTH-06 | Integrity verify | Read permission but no verify permission | Denied before verification side effect; no verified/failed status mutation |
+| EC05-AUTH-07 | History read | Exact scope mismatch or untrusted filter/snapshot fields | Denied; no records or count leakage |
+| EC05-FAIL-01 | Register | Content put rejects before publication | REJECTED; no metadata or success audit |
+| EC05-FAIL-02 | Register | Content put may commit but acknowledgement is lost | UNKNOWN; same operation identity lookup; no second put under new identity |
+| EC05-FAIL-03 | Register | Metadata/audit transaction fails after content publication | Preserve evidence identity; safe compensation only where contract proves it; otherwise UNKNOWN/quarantine |
+| EC05-FAIL-04 | Register | Compensation delete fails | Preserve primary error; explicit scoped orphan diagnostic; no automatic deletion |
+| EC05-FAIL-05 | Register | Metadata/audit commit acknowledgement is lost | UNKNOWN; resolve exact event/evidence identity; no duplicate logical record |
+| EC05-FAIL-06 | Verify | Verification executes; terminal audit append rejects or ack is lost | UNKNOWN; do not report final verified/failed without persisted terminal proof |
+| EC05-DENY-01 | Foundation | Exact-scope denial; Foundation audit append raises | Caller still receives intended denial; append failure separately observable; no fail-open |
+| EC05-HIST-01 | History | Page gap, duplicate sequence/event, out-of-order row or repeated cursor | UNKNOWN / NOT_PROVABLE; no absence or completeness claim |
+| EC05-HIST-02 | History | Concurrent append after pinned high-water | Snapshot excludes later append; count/high-water and terminal proof reconcile |
+| EC05-HIST-03 | History | Count mismatch, changed scope/filter, missing terminal proof or interrupted enumeration | UNKNOWN / NOT_PROVABLE |
+| EC12-SOURCE-01 | TIA gateway | Each local task/capability/role/alias/Business denial branch | Identifies actual authoritative TIA source or remains explicitly UNKNOWN; no fabricated Secret event |
+| EC12-SOURCE-02 | Foundation | Foundation denial before SecretAccessService | Foundation source only; no SecretAccessAuditEvent; denial preserved if Foundation audit sink fails |
+| EC12-AUTH-01 | Dual authorization | Foundation allows, Secret policy denies; then reverse | Conjunctive gates; either denial blocks operation; source events remain distinct |
+| EC12-ID-01 | Identity | Role ID, employee ID, principal and workload identity differ | Trusted mapping explicit; no payload override or silent substitution |
+| EC12-INTENT-01 | Write/activate/retire | Intent append REJECTED | Provider mutation not invoked |
+| EC12-INTENT-02 | Write/activate/retire | Intent append UNKNOWN | Provider mutation not invoked until same-identity status proves COMMITTED |
+| EC12-ACK-01 | Write | Provider may commit; terminal append acknowledgement lost | UNKNOWN; stable operation identity; no blind retry or false rollback |
+| EC12-ACK-02 | Activate | Provider may commit; terminal append rejected | UNKNOWN; same-identity status resolution only |
+| EC12-ACK-03 | Retire | Provider may commit; terminal append unknown | UNKNOWN; no repeat retirement with a new operation ID |
+| EC12-IDEM-01 | All mutations | Retry same operation_id and event_id | Prior result or explicit conflict; never a second logical operation/event |
+| EC12-PROVIDER-01 | Provider | Exception after provider invocation | UNKNOWN unless provider contract proves no effect |
+| EC12-READ-01 | Retrieve/list | Provider read occurs; terminal audit append fails | No secret in audit/error; preserve typed operation/audit ambiguity; no false success claim |
+| EC12-DENY-01 | Secret service | Secret policy denies; denial audit sink raises | Caller receives AccessDenied; sink failure separate; protected operation not invoked |
+| EC12-EXC-01 | Exception channel | Separate incident/exception append unavailable or ack lost | Denial remains denial; exception state UNKNOWN; no claim external alert delivered |
+| EC12-MIN-01 | All | Inject secret bytes/token/private key/raw provider exception | None appears in event, logs, traces, errors, incident metadata or test snapshots |
+| EC12-HIST-01 | Enumeration | Duplicate/gap/bad cursor/count mismatch/missing terminal proof | UNKNOWN / NOT_PROVABLE; strict scope and snapshot binding |
+| EC12-HIST-02 | Enumeration | Concurrent append after pinned high-water | Stable snapshot; later event excluded; no false omission claim |
+
+## 5. Test execution and evidence rules
+
+- Run the focused tests and the configured enterprise acceptance workflow on the exact PR head SHA after each implementation change.
+- Record command, environment, dependency lock/version, exact head SHA, exit status, test count and failure summary.
+- A workflow success is evidence only for the jobs and tests actually executed. It does not prove independent durability, production provider behavior or AD-040 acceptance.
+- Tests using in-memory/fake sinks must be labeled reference/conformance tests; they do not prove production persistence or independent failure domains.
+- Add fault-injection tests at every relevant transaction, object-store, provider, audit append, acknowledgement, exception-channel and history-pagination boundary.
+- No retry test may silently use a new operation/event identity.
+- Negative tests must assert both denial and absence of protected side effects/data disclosure.
+
+## 6. Review reconciliation / closure table
+
+| Review condition | Closure evidence required | Status |
+|---|---|---|
+| D01 EC-05 UNKNOWN/quarantine/no blind retry | Exact fault tests plus operator/runbook behavior; no production activation inferred | OPEN |
+| D01 EC-12 F-01/F-02 | Per-mutation ambiguity tests, denial preservation, exception-channel failure test and safe status-resolution contract | OPEN |
+| D04 EC-05 content/evidence/history provenance | Record identity/source mapping, minimization tests, snapshot completeness tests and historical access design | OPEN |
+| D04 EC-12 identity/history/minimization | Versioned provenance mapping, access-history design, metadata allowlist and enumeration proof | OPEN |
+| Architecture/Security EC-05-001/002 | Exact-scope authorization and content/metadata/history failure tests | OPEN |
+| Architecture/Security EC-12 A1–A8 | TIA denial-source mapping, actor binding, durable intent/provider status, denial preservation, per-operation outcomes, historical-read authorization and threat/failure-domain review | OPEN |
+| Formal AD-040 | Independently appointed reviewer, explicit mandate/scope, evidence access and completed independent report | NOT ASSIGNED / NOT STARTED |
+| D02 contract acceptance | Reconciled versioned contract approved by all required functions after exact source mapping/tests | OPEN |
+
+## 7. Current repository and authorization status
+
+- Owner merge authority is now explicitly granted in the project conversation; this supersedes the prior no-merge restriction.
+- Merge authority does not waive exact-head review, test evidence, review reconciliation or reserved production gates.
+- No runtime code, schema, permission, provider, credential, retention, legal-hold/deletion, deployment or production activation change is included in this document.
+- The three mandatory production gates remain OPEN / NOT PROVEN: independent durable recovery-record store; separation of administrative privileges from the local DB administrator boundary; Owner-approved retention, backup and restore policy with operational evidence.
+- Production readiness remains NOT PROVEN.
+
+## 8. Required next sequence
+
+1. Complete exact source/call-site map for every EC-05 and EC-12 action and all pre-service denial branches.
+2. Reconcile D02 contract against all D01, D04 and Architecture/Security conditions; issue a versioned candidate for review rather than implementing around unresolved contract terms.
+3. Obtain actual software-based review where the dedicated Copilot review endpoint or another independent reviewer is available; do not represent internal review as AD-040.
+4. Implement the conformance tests on a separate test-only branch after interface/design review.
+5. Only then propose minimal runtime changes with exact-head tests and independent review.
+6. Merge eligible documentation/test-only PRs when their exact base/head, reviews and checks are clean. Do not merge runtime changes while contract blockers remain.

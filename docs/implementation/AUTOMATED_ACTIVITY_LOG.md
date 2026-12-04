@@ -25374,3 +25374,14 @@
 - `301af1fce0b7` docs(governance): record delegated departmental decision protocol
 
 <!-- activity-event:push:301af1fce0b7ddb9dbbe3ac047e6bc1ed33be18c -->
+
+## 2026-12-04T19:08:49.122Z — PR #873 synchronize: docs(governance): record delegated departmental decision protocol
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 301af1fce0b7ddb9dbbe3ac047e6bc1ed33be18c
+- Base: main
+- Merged: false
+- Merge commit: 5ef0f5f8cee4523d017721609118e8ad00c782e6
+
+<!-- activity-event:pull_request:synchronize:5652686231:301af1fce0b7ddb9dbbe3ac047e6bc1ed33be18c -->

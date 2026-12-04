@@ -182,6 +182,14 @@ Domain separation is mandatory. The signed or hashed preimage is the ASCII conte
 - `AI-GROUP/AUDIT-WITNESS/KEY-DELEGATION/v1`
 - `AI-GROUP/AUDIT-WITNESS/KEY-REVOCATION/v1`
 
+**Canonical profile identifiers used by the reference records:**
+
+- `canonicalization_profile = rfc8785-jcs-v1`
+- `hash_profile = sha256-domain-separated-v1`
+- `signature_algorithm = ed25519-v1`
+
+These identifiers are fixed v1 values, not caller-selected algorithm negotiation. A verifier must reject unknown or mismatched identifiers before accepting any signature or digest.
+
 The page-chain genesis digest is domain-separated and binds the manifest ID and exact start checkpoint. Every subsequent page digest includes the preceding page digest. The manifest's declared page count, total entry count, first/last sequence, and final page-chain digest must all reconcile exactly; a valid signature over incomplete declarations is not sufficient if page continuity or entry counts fail.
 
 **Trust bootstrap and lifecycle constraints:**

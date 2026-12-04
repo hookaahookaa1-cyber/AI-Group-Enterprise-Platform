@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from group_operating_systems.tools.audit_witness_proof import (
@@ -27,6 +28,23 @@ class AuditWitnessProofPrimitiveTests(unittest.TestCase):
         self.assertEqual(
             canonicalize_record(record),
             b'{"numbers":[333333333.3333333,1e+30,4.5,0.002,1e-27]}',
+        )
+
+
+    def test_rfc8785_utf16_property_sorting_vector(self):
+        record = {
+            "\\u20ac": "Euro Sign",
+            "\\r": "Carriage Return",
+            "\\ufb33": "Hebrew Letter Dalet With Dagesh",
+            "1": "One",
+            "\\U0001f600": "Emoji: Grinning Face",
+            "\\u0080": "Control",
+            "\\u00f6": "Latin Small Letter O With Diaeresis",
+        }
+        canonical = canonicalize_record(record)
+        self.assertEqual(
+            list(json.loads(canonical).keys()),
+            ["\\r", "1", "\\u0080", "\\u00f6", "\\u20ac", "\\U0001f600", "\\ufb33"],
         )
 
     def test_property_order_is_deterministic(self):
@@ -77,6 +95,29 @@ class AuditWitnessProofPrimitiveTests(unittest.TestCase):
         self.assertNotEqual(
             sha256_digest(record, ProofDomain.MANIFEST),
             sha256_digest(record, ProofDomain.RECEIPT),
+        )
+
+
+    def test_ed25519_matches_rfc8032_test_vector_one(self):
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
+        seed = bytes.fromhex(
+            "9d61b19deffd5a60ba844af492ec2cc4"
+            "4449c5697b326919703bac031cae7f60"
+        )
+        private_key = Ed25519PrivateKey.from_private_bytes(seed)
+        public_key = private_key.public_key()
+        self.assertEqual(
+            public_key.public_bytes(Encoding.Raw, PublicFormat.Raw).hex(),
+            "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+        )
+        self.assertEqual(
+            private_key.sign(b"").hex(),
+            "e5564300c360ac729086e2cc806e828a"
+            "84877f1eb8e5d974d873e06522490155"
+            "5fb8821590a33bacc61e39701cf9b46b"
+            "d25bf5f0595bbe24655141438e7a100b",
         )
 
     def test_ed25519_sign_verify_and_tamper_rejection(self):

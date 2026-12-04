@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.74 — record D05 EC-05 evidence, records and audit-history access disposition  
+**Version:** 1.75 — record D05 EC-06 registry record creation and Owner-authorized structural writes disposition  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** cb19b432cb5f03e21daae34b251058f8144d7368 (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 6687edd2c5251776966c5d45b73a8c77260dc8a9 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1336,4 +1336,14 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - Evidence content is written before metadata/audit transaction; compensation is attempted on failure, and failed compensation can leave a scoped orphan. D02 must test append rejection/lost acknowledgement, post-write ambiguity, compensation failure, integrity-result persistence and UNKNOWN handling. No blind retry or automatic orphan deletion.
 - Current audit-history filtering/sorting is not proof of snapshot pinning, high-water mark, expected count, gap/duplicate detection, terminal completeness or independent anchor durability. Incomplete enumeration remains UNKNOWN / NOT_PROVABLE.
 - D01 operational handling, D02 technical mapping/fault tests, D04 records/provenance advice, Architecture/Security authorization review and AD-040 independent assurance remain required. No evidence access/download/export permission, schema, witness, provider, retention, credentials/key custody, deployment or production implementation is approved.
-- EC-06 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+- EC-07 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+
+
+## W1 D05 EC-06 — Registry Record Creation & Owner-Authorized Structural Writes (2026-12-04)
+
+- D05 decision D05-W1-EC06-001 revises the proposed EC-06 class name and approves a bounded policy-class boundary with conditions. Included resource types: group, company, business, legal_entity, department, employee, role and reporting_relationship, for `registry.create.{resource_type}` and `registry.owner_write.{resource_type}`.
+- The inspected source emits two distinct event types on Owner wrapper paths: `registry.create.*` with actor SYSTEM and `registry.owner_write.*` with the enrolled Owner employee ID. Preserve both source identities and correlation; do not merge them or infer a human actor from SYSTEM.
+- `principal_identity` creation maps to EC-01; `external_identity.bind/state` remain EC-01. `assignment` creation and Owner-attributed writes are deferred for separate D05 review because assignment can affect effective access and must be reconciled with EC-02/EC-01. No ownership transfer/update/delete/merge/deactivation action family is included absent source-backed D05 disposition.
+- Existing owner-write atomicity test proves rollback for a Group Owner-event append failure only. D02 must extend failure injection, exact scope mapping and lost-ack/UNKNOWN tests across all included resource families, including nested Company+Business creation. Existing transactions are not production durability proof.
+- D01 operational handling, D02 producer/adapter/fault-test mapping, D04 records/provenance advice, Architecture/Security scope review and AD-040 independent assurance remain required. No individual registry creation, identity appointment, permission grant, legal incorporation, schema, provider, retention, deployment or production implementation is approved.
+- EC-07 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.

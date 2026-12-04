@@ -26136,3 +26136,11 @@
 - Merge commit: f002f21efaeec94b6cfea838abf0462632c2d98a
 
 <!-- activity-event:pull_request:synchronize:5653223614:9a7e1074028de07183d4072895c3ed1303c49e3e -->
+
+## 2026-12-04T19:46:37.725Z — Push to refs/heads/docs/archsec-ec12-technical-review-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9a7e1074028d` docs(governance): include Foundation denial finding in EC-12 review
+
+<!-- activity-event:push:9a7e1074028de07183d4072895c3ed1303c49e3e -->

@@ -359,3 +359,11 @@
 - `7f38dc7b3bfd` docs(d02): reconcile bounded EC-05 to EC-11 review status
 
 <!-- activity-event:push:7f38dc7b3bfdd288f96a5b8f3476f49c856c9f6e -->
+
+## 2026-12-04T20:35:49.609Z — Push to refs/heads/docs/w1-ec05-ec11-bounded-cross-reviews-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5c69b4dd0a68` docs(assurance): refresh AD-040 scope supplement with EC-05 to EC-11 reviews
+
+<!-- activity-event:push:5c69b4dd0a6875302d9e4ece10eb09ccabe1609a -->

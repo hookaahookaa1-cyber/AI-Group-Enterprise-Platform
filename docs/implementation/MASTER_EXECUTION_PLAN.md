@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.80 — record D05 EC-11 recovery, reconciliation and evidence-completeness proof disposition  
+**Version:** 1.81 — expand AD-040 evidence handoff to all W1 event classes  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 91aded6f569687b4a33ea705c1476808b363cde5 (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** d78c66264322b489795e790f89d0f154b2900edb (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1412,3 +1412,10 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - Write outcome resolution preserves stable identity and distinguishes DURABLE_ACKNOWLEDGED, RECEIPT_REQUIRED, RETRY_SAME_IDENTITY, OUTCOME_UNKNOWN and QUARANTINED. Unavailable lookup remains UNKNOWN; conflicting content/invalid receipt is quarantined; no blind retry/new identity.
 - Restore classifications include VERIFIED_MATCH, witness/recovery mismatch/conflict, local duplicate/scope mismatch/history gap, local behind/ahead of trusted high-water and local/recovery conflict. Every assessment keeps `append_blocked=true` and `requires_authorized_restore_decision=true`, including VERIFIED_MATCH. No restore execution, append unblocking, replay or epoch reset is authorized.
 - D05 policy-class boundaries EC-01–EC-12 are now recorded, including the EC-03 catalog approval extension. This is policy classification only; D02 contract reconciliation, D01 operational acceptance, D04 records review, Architecture/Security closure and AD-040 independent assurance remain outstanding. The three mandatory production gates remain unmet. W1/#521 and Phase 6 remain open.
+
+
+## AD-040 W1 all-event-class assurance handoff supplement (2026-12-04)
+
+- Added `docs/assurance/AD040_W1_ALL_EVENT_CLASSES_ASSURANCE_SCOPE_SUPPLEMENT.md`, expanding the independent review evidence index to EC-01–EC-12, including all conditional D05 decisions, PR/merge traceability, source-stream boundaries, cross-department gaps, critical technical blockers and three unmet production gates.
+- Updated `docs/assurance/AD040_W1_EC12_INDEPENDENT_ASSURANCE_HANDOFF.md` to reference the supplement. The original handoff remains the detailed EC-12 A1–A10 challenge; both documents are required for a W1-wide assurance review.
+- This is preparation of review evidence only. Reviewer remains NOT_ASSIGNED / NOT_STARTED. A separate Copilot session is not formal independence without reviewer appointment and personnel/reporting separation. No assurance conclusion, technical acceptance, operational acceptance or production authorization is created.

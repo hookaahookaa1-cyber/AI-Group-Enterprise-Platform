@@ -20883,3 +20883,11 @@
 - First line: ## Fail-closed restore-state assessment — PR #824 merged (2026-12-04)
 
 <!-- activity-event:comment:7402310484 -->
+
+## 2026-12-04T05:22:59.203Z — Push to refs/heads/docs/w1-restore-state-closeout-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea27856eec3e` docs(plan): record fail-closed restore assessment merge
+
+<!-- activity-event:push:ea27856eec3e0e4200c1a069e74e7acdadf96ddc -->

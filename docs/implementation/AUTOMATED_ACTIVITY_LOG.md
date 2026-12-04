@@ -24116,3 +24116,11 @@
 - `098b854d1fbb` feat(foundation): add snapshot-pinned SQLite audit enumeration
 
 <!-- activity-event:push:098b854d1fbb33b17defb6620ad964b00d6c87a8 -->
+
+## 2026-12-04T18:02:11.444Z — Push to refs/heads/feat/foundation-audit-snapshot-enumeration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ccafb20811c7` fix(foundation): preserve source cursors in filtered audit snapshots
+
+<!-- activity-event:push:ccafb20811c70ba6111d2fc85e4eeab84e3df1c7 -->

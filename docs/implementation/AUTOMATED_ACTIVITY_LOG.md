@@ -27373,3 +27373,11 @@
 - `0d2e0dfcb1b8` docs(d05): record EC-09 provider and model usage disposition
 
 <!-- activity-event:push:0d2e0dfcb1b82c27896d4598c0d19b26dad8ad1b -->
+
+## 2026-12-04T20:20:52.309Z — Push to refs/heads/docs/d05-ec09-provider-model-usage-accounting-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `45e61c398b7d` docs(d05): reconcile EC-09 provider and model usage catalogue
+
+<!-- activity-event:push:45e61c398b7d79c0b23e0c9b4d20e0f59a43f8d5 -->

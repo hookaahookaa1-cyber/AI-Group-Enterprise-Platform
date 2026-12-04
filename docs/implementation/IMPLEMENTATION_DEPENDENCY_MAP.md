@@ -1,8 +1,8 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 2.0 — current-main W1 review reconciliation and shared-runner reuse evidence  
-**Repository documentation baseline at refresh:** `main` at `1e5b7864354595699b4b5f5a3b29339a616b7750` (2026-12-03; fresh branch from live main). **Latest code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801; bounded TIA Counterparty SQLite reference-schema migration adoption using the existing shared runner). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
+**Version:** 2.1 — 2026-12-04 W1 recovery-source and anti-rollback reconciliation  
+**Repository baseline:** `main` at `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e` (2026-12-04; refreshed from live default branch). **Latest relevant application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed recovery checkpoint lineage and anti-rollback reference semantics). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [Issue #521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)
@@ -649,3 +649,66 @@ The following current-main paths were inspected to distinguish existing capabili
 | `src/group_foundation/repository.py` and `sqlite_repository.py` | Foundation `AuditEvent` carries event ID, actor, action, resource, scope, outcome, reason, time and correlation; repository append/list APIs are the Foundation audit boundary | No versioned event-class coverage policy or cross-store witness correlation contract was found in the inspected code |
 
 Disposition: this confirms the existing design-review finding for matrix GAP-06. It does not authorize a bridge implementation. The first GAP-07 work remains a read-only, completeness-aware inventory proposal under the existing contracts; no reconciler runtime or new system of record is introduced.
+
+---
+
+## 11. Current-main reconciliation — 2026-12-04 (supersedes the earlier §9 execution snapshot)
+
+This addendum refreshes the implementation evidence and next action against the 2026-12-04 repository activity, Issue #521 comments, the v1.53 Master Execution Plan and the live Phase Tracker. It does not change the approved W0-W7 sequence, capability ownership, architecture catalogue or production/activation boundaries.
+
+### 11.1 Current repository and governance baseline
+
+- Latest observed main HEAD: 4633fddc4a2c3b097e4fa8b18f306a3958c4a29e (2026-12-04; refreshed from the live default branch).
+- Latest application-code merge relevant to W1 recovery: PR #830, merge commit e07269f3210a96fb6fb7a2316c6f9a55422499eb.
+- Master Execution Plan v1.53 was refreshed by PR #833, merged as 57c16bb8c022a226e92ba425ae0b229cdd7399e5; its exact PR head 92c52cf37c122cb6f90a00e021a6a8eb2eb9bc25 passed Final Enterprise Batch run [47275977305](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47275977305).
+- Live open PR search returned #743 (TIA schema-migration inventory), #744 (TIA Discovery migration, explicitly parked behind W7), and #169 (draft AIMO proposal). None authorizes TIA production integration or changes the Group-first sequence.
+- Issues #510, #521, #455 and #417 remain open. #521 is the active shared Foundation blocker; #455 and #417 remain TIA-specific consumers/gates.
+- Phase Tracker continues to record Phases 0-5 as accepted reference baselines, Phase 6 In Progress, and Day-One Launch not started. Reference acceptance is not production/operational acceptance.
+
+### 11.2 W1 recovery-source and anti-rollback evidence added since the prior map baseline
+
+The prior §5.2/§9 summary predates the following merged reference increments. Record these as implemented/tested reference semantics, not durable production services:
+
+| PR | Added reference capability | Exact-head evidence recorded in Issue #521 |
+|---|---|---|
+| #815 | Signed manifest/page/receipt validation, trusted starting-checkpoint matching, digest-chain and pagination continuity, terminal head/root reconciliation | Audit Witness Conformance: 72 passed; Final Enterprise Batch: 976 passed |
+| #817 | Root-signed, sequence-bound key delegation/revocation and explicit epoch-transition verification | Audit Witness Conformance: 87 passed; Final Enterprise Batch: 976 passed |
+| #820 | Provider-neutral recovery-source port and signed recovery-package verifier bound to the trusted checkpoint | Audit Witness Conformance: 99 passed; Final Enterprise Batch: 976 passed |
+| #822 | Signed recovery write receipts and exact cross-check against separately verified witness history | Audit Witness Conformance: 109 passed; Final Enterprise Batch: 976 passed |
+| #824 | Fail-closed restore-state assessment for local/recovery/witness high-water, gap, duplicate and conflict states | Audit Witness Conformance: 117 passed; Final Enterprise Batch: 976 passed |
+| #826 | Stable idempotency and crash-window resolver for FOUND / NOT_FOUND / UNAVAILABLE outcomes | Audit Witness Conformance: 128 passed; Final Enterprise Batch: 976 passed |
+| #828 | Test-only recovery-source crash/snapshot fault injection, same-key retry and manifest-pinned pagination | Audit Witness Conformance: 132 passed; Final Enterprise Batch: 976 passed |
+| #830 | Source-signed monotonic recovery checkpoints, exact manifest/root binding, prior-checkpoint lineage and anti-rollback/epoch checks | Audit Witness Conformance: 139 passed; Final Enterprise Batch: 976 passed |
+
+These increments materially improve reference verification and failure-window evidence. They do **not** provide a durable independent recovery adapter, independent administrative/failure domain, production checkpoint store, WORM/TPM/HSM, root private-key custody/rotation, durable acknowledgement, retention, backup/restore service, scheduler, operational monitoring or production integration. A signed DURABLE receipt authenticates the source's assertion; it does not independently prove physical durability.
+
+### 11.3 Revised W1 component classification
+
+| W1 area | Current classification | Remaining boundary |
+|---|---|---|
+| 1A Persistence / transactions | Partial — provider-neutral contracts, SQLite reference runner and bounded per-store transaction/migration evidence | Repository-wide independent-store conformance; production database, cross-database atomicity, remote backup/restore, retention and DR remain open |
+| 1B Audit / witness / recovery | Stronger partial reference protocol — manifest/page/receipt verification, delegated key/epoch semantics, recovery-package verification, write-receipt comparison, restore-state assessment, crash resolver and monotonic checkpoint reference are tested | Independent durable witness/recovery source and checkpoint persistence; complete-history/source-retention proof; approved trust-root/key custody; runtime append/restore integration; operational acceptance remain open |
+| 1C Workload identity / credentials | Partial — trusted principal/session/replay and reference bootstrap contracts | Production signer/verifier, approved profile and key lifecycle, durable production replay/session stores, distributed middleware/revocation and unknown-issuance reconciliation remain open |
+| 1D Operator workflow / recovery | Partial — Foundation approvals/SoD, incident/health, internal inbox and reference recovery procedures | Consolidated authorized exception workflow, external alert delivery/on-call, independent reviewer operations, exercised restore drills, retention and accepted runbooks remain open |
+
+Do not describe W1 as accepted or production-ready. Issue #521 remains OPEN; W1 is still a blocker to W2/VS-01. Issue #455 remains a separate TIA production-control gate.
+
+### 11.4 Updated immediate execution sequence
+
+Follow the current Master Execution Plan v1.53 §11. The next work is a bounded Architecture/Security/Operations contract review, not a new runtime bridge or production adapter:
+
+1. **GAP-06 — Foundation-to-witness event-class bridge:** inspect and approve the event-class coverage owner, immutable cross-store correlation, source acknowledgement states, stream/epoch mapping, receipt/history verification and quarantine/replay authority. Existing TIA relays append to Foundation audit; the witnessed Group Tool sink is a separate audit boundary, not a Foundation audit bridge.
+2. **GAP-07 — cross-store completeness:** design the first reconciler as read-only, with complete enumeration/high-water semantics and explicit confirmed-match, confirmed-gap, conflict and unknown/not-provable outcomes. Incomplete pages, permission limits, retention gaps or inconsistent snapshots must never yield a healthy result.
+3. **GAP-08/GAP-09 — history proof and recovery trust:** reconcile the newly tested PR #815–#830 reference semantics with the existing proposed contracts. Architecture/Security/Operations review must decide what proof is still missing for independent recovery-source administration, trusted checkpoint persistence, retention/restore skew and operational ownership. Do not invent cryptographic profiles, trust roots, providers, KMS/HSM or key custody.
+4. **GAP-10 / W1 1D — operator controls:** reuse HealthRegistry, HealthIncidentBridge, Incident Registry and the internal notification inbox. External alert delivery, paging/on-call, operational thresholds, independent reviewer separation and restore exercises remain unaccepted; do not create a second incident or notification system.
+5. Continue W1 1A/1C only for newly evidenced failure windows. Preserve independent store transaction ownership and existing identity contracts; no generic constructor sweep or universal Unit-of-Work.
+6. **Only after W1 acceptance:** proceed to W2 canonical Group task/execution/result/event reconciliation; then deliver VS-01 as a real Group work lifecycle using explicit Group/TIA adapters without replacing either system of record.
+7. Complete W3 D01-D09 P0 integration, W4 Company Factory under AD-066, W5 cross-department scenarios, W6 operational/security/recovery acceptance and explicit Owner W7 acceptance. Resume TIA production integration only after W7. Day-One launch remains a separate Owner decision.
+
+### 11.5 Map maintenance disposition
+
+- Sections 3, 4, 6 and 7 remain the approved dependency graph, ownership matrix, vertical-slice pattern and universal component gates; no redesign is warranted from the current evidence.
+- Section 5.2 and the prior §9 snapshot must be read together with this addendum; where W1 1B evidence differs, this 2026-12-04 reconciliation is the newer status.
+- No department, employee, service, system of record, provider, production database, paid usage, live credential, outbound commercial action, deployment or launch is created or authorized by this map update.
+- The next dependency-safe increment is the GAP-06/GAP-07 Architecture/Security review and GAP-08/GAP-09 Operations reconciliation described above, while preserving the W1 gate.
+

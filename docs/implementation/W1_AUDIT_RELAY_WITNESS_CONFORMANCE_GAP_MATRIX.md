@@ -1,14 +1,14 @@
 # W1 audit relay and witness conformance evidence-gap matrix
 
-**Status:** Bounded source/test inventory reconciled against current main after GAP-12; GAP-06–GAP-10 design reviews are documented, while the underlying gaps and W1 acceptance remain open  
-**Review date:** 2026-12-03  
-**Documentation baseline:** `main` at `1e5b7864354595699b4b5f5a3b29339a616b7750` (2026-12-03; fresh documentation branch from live main). **Latest implementation/code baseline:** PR #801 merge `0e728569359279a1685e715b32d3441da48a9d3a`; PR #801 is a bounded TIA Counterparty SQLite reference-schema adoption, not a W1 bridge or production change.  
-**Scope:** Existing TIA reconciliation/model-usage relay tests, Group Tool witness protocol tests, adversarial witness tests and anchor tests  
+**Status:** Current-main W1 audit/witness gap inventory; PRs #814–#830 add reference proof/recovery conformance, while integration, independent durability and W1 acceptance remain open  
+**Review date:** 2026-12-04  
+**Documentation baseline:** `main` at `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e` (2026-12-04; live main head at review). **Latest relevant application-code baseline:** PR #830 merge `e07269f3210a96fb6fb7a2316c6f9a55422499eb`; reference recovery checkpoint/anti-rollback semantics only, not an independent production service.  
+**Scope:** Existing Foundation/TIA relay and Group Tool witness paths, History-Proof and recovery-source reference implementations/tests through PR #830, cross-store contracts and operations evidence  
 **Non-goals:** Runtime changes, new cryptographic profile, production adapter certification, provider selection, or W1 acceptance
 
 ## 1. Executive summary
 
-The repository already contains meaningful reference-path coverage. This review deliberately avoids duplicating it. This is a refreshed documentation-only review inventory based on current `main`; the latest code evidence remains the PR #781 test-only baseline.
+The repository now contains materially expanded reference-path proof and recovery coverage through PR #830. This refresh distinguishes newly implemented reference semantics from the still-missing Foundation bridge, complete Foundation enumeration, independent storage/failure domains and operational acceptance.
 
 Confirmed existing evidence includes:
 - TIA reconciliation append-before-ack retry, cancellation propagation, bounded batch isolation, pending health, and rejection of a same-ID/different-content Foundation event.
@@ -43,8 +43,8 @@ The following are candidate additions only. They should be implemented after rev
 | GAP-05 — COVERED by PR #781 | Durable SQLite test-witness adapter: independent-connection concurrency, PREPARED/COMMITTED restart, and unknown response after durable commit | `test_prepare_response_lost_after_durable_commit_reopens_and_confirms_same_intent`; `test_finalize_response_lost_after_durable_commit_reopens_and_confirms_same_receipt`; existing separate-connection concurrency/restart tests | Same intent/receipt resolves after reopen; one stream head advance; explicitly test-only |
 | GAP-06 | Foundation TIA relay event enters the Group Tool witness protocol and can be reconciled back to source outbox state | Current TIA relay appends to Foundation audit repository; Group Tool witness tests exercise a separate audit sink/coordinator path. No end-to-end bridge test was identified in the inspected files | For a defined event class, prove source event → Foundation record → witness intent/COMMITTED receipt → source terminal state, including each crash boundary |
 | GAP-07 | Reconciliation inventory for missing or lagging events across source outboxes, Foundation audit and witness history | Relay health snapshots expose pending/delivered/oldest pending; anchor health exposes local chain vs anchor. Neither is a cross-store completeness proof | Detect missing, duplicate, conflicting, or unwitnessed event IDs and report a payload-free scoped gap |
-| GAP-08 | Receipt authenticity and history pagination/omission | Current witness receipt is a typed data record; current append port does not enumerate complete committed history. The proposed `AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md` specifies the missing boundary | No event may be marked fully witnessed from field equality alone; verify authenticated receipt, manifest range/count/root, page continuity and high-water |
-| GAP-09 | Restore with local database newer than the trusted witness/recovery checkpoint, and checkpoint-write response lost | Stale local backup against newer witness is covered; inverse skew and unknown trusted-checkpoint advancement are not demonstrated in the inspected anchor/witness tests | Detect divergent recovery points; resolve the same checkpoint candidate idempotently; never lower trusted high-water |
+| GAP-08 | Receipt authenticity and history pagination/omission | PRs #814–#817 and #815 implement reference canonicalization, signatures, manifest/page/receipt verification and key/epoch policy; the runtime append port remains separate and no production history source/trust service exists | Reference conformance is implemented; runtime inclusion, complete independent source history, trusted production key/checkpoint custody and operational evidence remain open |
+| GAP-09 | Restore with local database newer than trusted witness/recovery checkpoint, and checkpoint-write response lost | PR #824 adds reference restore-state classification; #826 adds recovery-source write outcome resolution; #830 verifies signed monotonic recovery checkpoint lineage. No durable checkpoint CAS store or checkpoint-write lost-response recovery service exists | Reference classifications and signed checkpoint verification are implemented; durable independent checkpoint CAS, same-candidate checkpoint-write read-back, isolated restore and authorized cutover remain open |
 | GAP-10 | Alert/incident lifecycle from relay/witness lag and proof gaps | Current relay snapshots and anchor health probe are caller-operated; repository map says no automatic TIA relay health wiring or scheduler/alert delivery is established | Exact Business-scoped health evidence, incident deduplication, recovery/closure semantics and independent operator escalation |
 
 ## 4. Priority and sequencing
@@ -152,7 +152,7 @@ This inventory is intentionally **not** a proposed classification policy and doe
 
 ### 7.1 GAP-08 — Authenticated receipt and complete committed-history proof
 
-**Finding:** the proposed History-Proof contract addresses the identified logical proof requirements in meaningful detail: authenticated manifest and receipt, exact stream/epoch/scope binding, range/count/root checks, stable cursor pagination, page continuity, ordered hash linkage, cross-check to recovery records, and a monotonic trusted checkpoint. The production witness contract correctly keeps this extension separate from the existing five-operation `AuditAppendWitnessStore`. Neither document, however, is an approved runtime API or evidence of a production verifier/trust boundary.
+**Finding:** PRs #814–#817 implement the selected reference profile and reference validators for canonicalization, signatures, manifests, pages, receipts, key delegation/revocation and epoch transitions; PRs #820/#822 add recovery package and signed write-receipt cross-checks; PR #830 adds signed monotonic checkpoint lineage. The production witness contract still keeps this extension separate from the existing five-operation `AuditAppendWitnessStore`. The reference implementation is not an approved runtime API or evidence of a production verifier/trust boundary.
 
 **Contract-level recommendations before approval:**
 
@@ -165,11 +165,11 @@ This inventory is intentionally **not** a proposed classification policy and doe
 
 **Acceptance evidence required:** deterministic adversarial conformance cases for invalid/unsigned/revoked receipts; altered canonical bytes; unknown or disallowed algorithms; wrong key/scope/epoch; missing, duplicate, reordered, overlapping and omitted pages; manifest count/range/root mismatch; broken previous-hash links; stale manifests and checkpoints; same-sequence conflicting roots; concurrent checkpoint advances; lost checkpoint-write responses; verifier/trust-service outage; and exact recovery-record cross-check. The evidence must state that reference test doubles prove protocol behavior only, not production cryptographic security, key custody, independent durability or restore capability.
 
-**Disposition:** GAP-08 remains open until the proposed contract is formally reviewed/approved, the concrete trust and checkpoint boundaries are separately authorized, and production adapter plus independent conformance evidence exists. No algorithm, provider, trust root, key custody, retention or production port is selected by this review.
+**Disposition:** reference conformance is implemented and tested through PR #830, but GAP-08 remains open until the contracts are formally reviewed/approved, the proof verifier is integrated at an approved runtime boundary, the history source and checkpoint custody are independently durable, and operational/production conformance evidence exists. The selected algorithms apply only to reference conformance; no production provider, trust root custody, signer, retention or runtime port is authorized by this review.
 
 ### 7.2 GAP-09 — Restore/checkpoint skew and unknown checkpoint-write outcome
 
-**Finding:** the Recovery-Source contract defines independent retention of complete payload-free event metadata, immutable identity/content, durable write/read semantics, complete exports, isolated restore verification and a prohibition on silently lowering trusted history. The Anchor Operations contract covers local rollback behind an external high-water mark and requires preservation/quarantine. The History-Proof proposal adds an independent monotonic checkpoint with compare-and-set and same-candidate read-back after an unknown write outcome. Together these documents identify the necessary controls, but do not yet define one approved end-to-end restore decision model or demonstrate the inverse-skew and checkpoint-write ambiguity scenarios in production.
+**Finding:** PR #820/#822 implement reference recovery-package verification and signed write-receipt cross-checks; PR #824 adds fail-closed restore-state classification; PR #826 adds FOUND/NOT_FOUND/UNAVAILABLE recovery-write resolution; PR #830 verifies signed monotonic checkpoint lineage. These are reference semantics only. They do not implement durable checkpoint compare-and-set, same-candidate read-back after an unknown checkpoint write, an independent recovery adapter, an end-to-end restore workflow or production cutover.
 
 **Design recommendation — compare three independent evidence positions:**
 
@@ -183,13 +183,13 @@ This inventory is intentionally **not** a proposed classification policy and doe
 
 **Acceptance evidence required:** production-adapter scenarios for (i) local database newer than trusted witness/recovery checkpoint, (ii) recovery source behind or inconsistent with witness, (iii) same sequence with different hash/root, (iv) incomplete or truncated recovery export, (v) stale backup restore, (vi) checkpoint compare-and-set conflict, (vii) checkpoint write committed but response lost and same-candidate read-back after restart, (viii) trust/recovery source unavailable, and (ix) successful isolated restore followed by authorized cutover. Tests must prove no automatic rollback, epoch reset, sequence reuse or append enablement while state is unknown.
 
-**Disposition:** GAP-09 remains open pending formal reconciliation/approval of the three contracts' authority boundaries, concrete independent failure domains, production restore and checkpoint evidence, operational role assignment and applicable Owner acceptance under Issue #455. The proposed runbook is not evidence that a restore drill has occurred.
+**Disposition:** reference restore classification and checkpoint verification are implemented, but GAP-09 remains open pending an approved end-to-end authority model, durable independent checkpoint/recovery failure domains, checkpoint-write ambiguity recovery, production restore/cutover evidence, operational role assignment and applicable Owner acceptance under Issue #455. The runbook is not evidence that a restore drill has occurred.
 
 ### 7.3 Combined review outcome
 
-- GAP-08 and GAP-09 are decomposed into contract-level decisions and testable assertions; neither is closed.
-- No runtime API, cryptographic algorithm, signer/verifier implementation, trust root, KMS/HSM, provider, recovery store, checkpoint service, retention value, RTO/RPO, permission, deployment or production activation is approved.
-- The existing five-operation `AuditAppendWitnessStore` remains unchanged; the History-Proof extension remains proposed.
+- GAP-08 and GAP-09 have substantial reference conformance through PR #814–#830; neither is closed for runtime, independent durability or operational acceptance.
+- The existing five-operation `AuditAppendWitnessStore` remains unchanged; the History-Proof extension remains a separate proposed runtime contract despite its selected reference profile and implemented verifier primitives.
+- No production trust root/custody, KMS/HSM, provider, recovery store, checkpoint service, retention value, RTO/RPO, permission, deployment or production activation is approved.
 - Issue #521/W1, Issue #455/Phase 6 and Group W7 acceptance remain open/gated. TIA production integration and outbound outreach remain prohibited until the required Group W7 acceptance.
 - This review is not independent assurance. Formal Architecture/Security review, independent restore evidence where required, operational acceptance and reserved Owner decisions remain prerequisites.
 
@@ -313,7 +313,7 @@ The delegated project technical authority has selected the provider-neutral refe
 
 This resolves the algorithm/canonicalization design choice for deterministic reference conformance. It does **not** select production root-key custody, KMS/HSM, signer provider, checkpoint/recovery provider, hosting, retention values or administrative operators. It does not change the existing append-witness runtime port or its Python JSON serialization. No production key, provider or deployment is authorized.
 
-**Remaining W1 1B work:** implement RFC 8785 and Ed25519 test vectors with reviewed dependencies; add manifest/page/receipt and sequence-bound key lifecycle adversarial conformance; reconcile recovery-source independence and operational acceptance. W1/#521, Phase 6/#455 and Group W7 remain open/gated.
+**Remaining W1 1B work after PR #814–#830:** formally review/approve the existing contracts; determine the Foundation event-class bridge boundary; integrate reference verification only after approval; establish independent recovery/checkpoint custody and source retention/completeness evidence; and complete restore/operations acceptance. W1/#521, Phase 6/#455 and Group W7 remain open/gated.
 
 
 ### 13.1 Reference primitive implementation checkpoint — PR #814
@@ -420,3 +420,65 @@ PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb` from exact tested h
 Exact-head evidence: Audit Witness Conformance run `47275105184` — **139 passed**; Final Enterprise Batch run `47275105132` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Activity Ledger run `47275521070` succeeded; the PR Activity Ledger run `47275521386` succeeded on retry attempt 2 after transient GitHub API conflict/anti-abuse responses.
 
 **Limits:** reference anti-rollback semantics only; no independent checkpoint database, WORM/TPM/HSM, separate administrative domain, provider, durable service or production integration. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.
+
+
+---
+
+## 21. Current-main technical reconciliation after PRs #814–#830 — 2026-12-04
+
+**Review disposition:** source-backed engineering reconciliation by the project technical assistant. This is not independent assurance, formal Architecture/Security/Operations sign-off, approval of a runtime contract, W1 acceptance or production authorization.
+
+### 21.1 Exact current implementation boundary
+
+| Path / capability | Current verified behavior | Boundary that remains |
+|---|---|---|
+| \`src/group_operating_systems/tools/audit_witness_proof.py\` | Strict JSON/I-JSON validation, RFC 8785 JCS canonicalization, fixed domain-separated SHA-256 digests, Ed25519 sign/verify and key IDs | Reference primitive module; not wired into \`AuditAppendWitnessCoordinator\`, Foundation audit relay or production trust/key service |
+| \`src/group_operating_systems/tools/audit_witness.py\` | Existing five-operation append protocol: read intent/head, prepare, finalize and list prepared intents; coordinator retains PREPARED → local append → COMMITTED semantics | No complete committed-history enumeration or authenticated production receipt/history interface; concrete store remains test-only |
+| \`src/group_operating_systems/tools/audit_recovery_source.py\` | Provider-neutral \`AuditRecoverySource\` port; signed payload-free recovery records/manifests/write receipts/checkpoints; manifest-pinned enumeration, package verification, recovery/witness reconciliation, restore-state assessment and recovery-write outcome resolver | \`create_recovery_record\` accepts \`PreparedGroupToolAuditEvent\`; this reference recovery model currently covers the separate Group Tool audit event shape, not Foundation \`AuditEvent\` records. No independent durable adapter or checkpoint CAS store |
+| \`src/group_foundation/repository.py\` / \`sqlite_repository.py\` | Foundation \`AuditEvent\` and append/list APIs remain the source-of-record boundary; fields include event ID, actor, action, resource, scope key, outcome, reason, timestamp and correlation ID | No event-class ID/schema version, source-outbox identity, witness stream/epoch/sequence, receipt binding, stable cursor/snapshot token or completeness/high-water assertion in the current list contract |
+| \`src/tia/agents/reconciliation_outbox.py\` and \`model_usage_audit.py\` | TIA source outboxes relay payload-minimized events to Foundation audit with append-or-confirm and source-owned acknowledgement | No witness intent/receipt or complete-history proof is created by these relays |
+| \`src/group_operating_systems/tools/foundation_context.py\` | \`FoundationWitnessedGroupToolAuditSink\` witnesses Group Tool audit through its own SQLite sink and coordinator | It is not a bridge over Foundation \`audit_events\`; do not infer all Foundation events are witnessed |
+
+### 21.2 GAP-06 — Foundation event-class bridge remains a contract decision
+
+PRs #814–#830 improve the verifier and recovery reference layer but do not change the two audit authorities or connect them. The recovery-source record factory currently consumes \`PreparedGroupToolAuditEvent\`, so it cannot be reused as a Foundation-event adapter without an explicitly approved event mapping and immutable envelope contract.
+
+Before any runtime bridge, Architecture/Security must resolve in the existing contracts:
+
+1. Event-class policy authority and change control: who owns the versioned classification of Foundation producer families as witness-required, Foundation-only or excluded. The current producer-family inventory is unclassified; dynamic \`action\`/\`resource_type\` values are not an adequate policy by themselves.
+2. Canonical correlation envelope: stable source store/outbox ID and event ID, Foundation event ID, immutable digest/canonicalization version, exact Group/Company/Business scope, event class/schema/policy version, stream/epoch mapping and witness intent/receipt references. The source event itself remains immutable.
+3. Source acknowledgement semantics: Foundation and source outbox keep their own transaction owners. For witness-required classes, source terminal acknowledgement must await exact Foundation event plus verified committed witness evidence; unknown/unavailable outcomes remain pending/quarantined. No cross-store atomicity claim.
+4. Stream/epoch mapping and authorization: one stable mapping for each governed event class and exact scope; no implicit global stream or automatic epoch creation.
+5. Quarantine/replay authority and reviewer separation: reuse existing governed incident/evidence/workflow controls; no parallel audit/outbox or self-approved replay.
+
+No policy classification or runtime bridge is approved by this review.
+
+### 21.3 GAP-07 — Foundation read API cannot prove complete inventory
+
+The current \`RegistryRepository.list_audit_events\` filters by correlation/resource fields and has no bounded cursor, snapshot token, stable ordering boundary or source high-water/completeness proof. \`SQLiteRegistryRepository\` ordering by \`occurred_at, rowid\` is not a durable cross-store cursor. The current TIA source relay snapshots are bounded operational health, not full source enumeration. The Group Tool witness manifest is a separate stream and cannot prove Foundation event completeness.
+
+The first reconciler contract must therefore remain read-only and require each source adapter to return:
+
+- exact scope, source/store identity, event class/schema version and declared sequence/time range;
+- stable immutable event/source IDs and canonical digests (never raw payloads);
+- a source-issued snapshot/high-water token and explicit completeness status;
+- deterministic cursor pagination pinned to the same snapshot;
+- observation time and any retention/query/permission limitation.
+
+Cross-store reads are not assumed atomic. The result vocabulary remains **CONFIRMED_MATCH**, **CONFIRMED_GAP**, **CONFLICT** and **UNKNOWN/NOT_PROVABLE**. A missing row is a confirmed gap only when both sides' relevant enumerations are complete for the same declared scope/range; partial pages, stale or inconsistent watermarks, permission denial, retention expiry or unavailable sources force UNKNOWN. The reconciler must never acknowledge, mutate, repair, synthesize, delete, advance a checkpoint or release append.
+
+### 21.4 GAP-08/GAP-09 — reclassify reference progress, preserve production gates
+
+- **GAP-08:** reference canonicalization/signature primitives, manifest/page/receipt verification and key delegation/epoch validation are implemented by #814–#817; recovery package, signed write receipts and cross-checks by #820/#822; signed checkpoint lineage by #830. These remain disconnected from the existing append-witness runtime and Foundation/TIA relay. The five-operation append port is unchanged.
+- **GAP-09:** restore-state assessment (#824), recovery-write outcome resolution (#826), test-only crash/snapshot injection (#828) and monotonic signed checkpoint verification (#830) now exist. There is still no independent durable checkpoint compare-and-set service, no tested checkpoint-write committed/lost-response read-back after restart, no independent recovery adapter, and no authorized restore execution/cutover.
+- A signed \`DURABLE\` recovery receipt authenticates the source assertion; it does not independently prove physical durability, retention completeness or administrative independence.
+- The selected RFC 8785 / SHA-256 domain-separated / Ed25519 profile is for reference conformance only. Production trust-root custody, signer/provider, KMS/HSM, checkpoint/recovery provider, retention and operators remain unselected.
+
+### 21.5 Next dependency-safe work
+
+1. Architecture/Security review and explicit disposition of GAP-06 event-class policy, correlation envelope, acknowledgement states, stream mapping and quarantine/replay ownership.
+2. Architecture/Security approval of the GAP-07 read-only complete-enumeration contract and its UNKNOWN-vs-CONFIRMED_GAP rules.
+3. Reconcile the GAP-08/09 reference code with the History-Proof and Recovery-Source contracts; add only missing reference tests if a specific uncovered failure hypothesis is identified. Do not repeat the 139 existing focused tests without such a hypothesis.
+4. Operations review of independent source/checkpoint administration, retention evidence, restore decision roles and actual drill requirements under #455/Phase 6.
+5. Keep W1/#521 open and W2/VS-01 blocked until the complete W1 gate is accepted. TIA production integration remains after Group W7.
+

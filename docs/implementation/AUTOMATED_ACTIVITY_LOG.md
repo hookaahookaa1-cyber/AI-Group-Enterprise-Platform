@@ -24800,3 +24800,14 @@
 - `6ede68c56e8e` Rebase recovery package loader on current main
 
 <!-- activity-event:push:6ede68c56e8e074d717da62784f2447b444d3e15 -->
+
+## 2026-12-04T18:30:16.213Z — PR #867 synchronize: Add read-only manifest-pinned recovery package loader
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6ede68c56e8e074d717da62784f2447b444d3e15
+- Base: main
+- Merged: false
+- Merge commit: 9fa57dbbe9479fd118208aeaddbbcfcf9a976f33
+
+<!-- activity-event:pull_request:synchronize:5652102530:6ede68c56e8e074d717da62784f2447b444d3e15 -->

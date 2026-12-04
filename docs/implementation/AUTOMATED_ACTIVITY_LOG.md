@@ -26171,3 +26171,14 @@
 - `de340d9f15eb` docs(governance): align EC-12 review closure conditions
 
 <!-- activity-event:push:de340d9f15ebb700967668b2ec903ea970d5ec03 -->
+
+## 2026-12-04T19:46:55.369Z — PR #881 edited: docs(architecture): record EC-12 architecture security review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: de340d9f15ebb700967668b2ec903ea970d5ec03
+- Base: main
+- Merged: false
+- Merge commit: 23cf349fff503abcc8dfd750bea63a908440d4a1
+
+<!-- activity-event:pull_request:edited:5653223614:de340d9f15ebb700967668b2ec903ea970d5ec03 -->

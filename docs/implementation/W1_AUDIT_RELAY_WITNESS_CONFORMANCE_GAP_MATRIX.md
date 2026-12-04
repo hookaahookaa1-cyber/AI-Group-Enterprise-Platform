@@ -328,3 +328,10 @@ Exact PR head `1b3b4220cfec6b7b7342e8ca6407bc1a463b0958` passed 58 focused Audit
 PR #815 merged as `3a47389f3bb3b6887ad23c04014adf04c596acc0`. The reference layer verifies the signed manifest against an explicitly resolved key ID and exact trusted checkpoint; validates page-chain digest, manifest binding, page numbering, cursor/end marker, count/range continuity, event uniqueness, sequence/previous-hash continuity, terminal hash and root; and verifies signed final receipts against exact event/intent/scope/sequence/hash/state/witness-version/manifest/checkpoint values.
 
 Exact-head results: 72 focused conformance tests and 976 enterprise acceptance tests passed. This does not implement key delegation/revocation trust resolution, epoch transitions, independent checkpoint/recovery services, production adapters or operational acceptance. W1/#521 remains OPEN.
+
+
+### 13.3 Key lifecycle and epoch-transition validation merged — PR #817
+
+PR #817 merged as `9d90492b8467c9d07a275c4c06c633365d3cca83`. Reference verification now includes public-key-derived domain-separated Ed25519 key IDs; root-signed scope/epoch/purpose/sequence-bound delegations; root-signed revocations with known-boundary sequence cutover or fail-closed unknown-boundary semantics; and root-signed epoch transitions bound to the exact prior checkpoint, advancing one epoch and creating an explicit sequence-zero checkpoint that carries the prior terminal hash.
+
+Exact-head CI: 87 focused witness conformance tests and 976 Final Enterprise Batch tests passed. Root private-key custody, root-key rotation, production signer/provider, independent checkpoint/recovery, source retention/completeness and operational acceptance remain open. W1/#521 remains OPEN.

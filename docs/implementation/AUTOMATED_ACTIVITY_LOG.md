@@ -25947,3 +25947,11 @@
 - `7535a5bde5ba` docs(governance): record D04 EC-12 decision
 
 <!-- activity-event:push:7535a5bde5baec7ec03a6221f32c2ab63734171b -->
+
+## 2026-12-04T19:42:12.954Z — Push to refs/heads/docs/d04-ec12-records-review-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f16e7aac627` docs(plan): record D04 EC-12 records review v1.66
+
+<!-- activity-event:push:8f16e7aac627a66987adfe80dd3596f6ce6f8ac4 -->

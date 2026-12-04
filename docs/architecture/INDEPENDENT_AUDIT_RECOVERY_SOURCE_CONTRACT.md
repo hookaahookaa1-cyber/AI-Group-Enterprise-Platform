@@ -106,6 +106,12 @@ The reference implementation derives one stable idempotency key from the immutab
 
 All resolution results keep `append_blocked=true`. This state machine is a pure reference policy; it does not implement retry scheduling, a durable adapter, outbox transactions, provider idempotency, or runtime append coordination.
 
+## 4D. Monotonic recovery checkpoint and anti-rollback reference
+
+A source-signed recovery checkpoint binds the exact source/scope/stream, epoch, terminal sequence/hash, manifest ID and ordered-record root to the prior recovery checkpoint ID/epoch/sequence/hash. Same-epoch advancement must extend the exact prior checkpoint and strictly increase the sequence. A new epoch must advance exactly one and must start from a separately verified root-authorized epoch-transition checkpoint carrying the prior terminal hash. Rollback, epoch skips, checkpoint substitution, manifest substitution and signing-key mismatch fail closed.
+
+The checkpoint uses the dedicated `AI-GROUP/AUDIT-RECOVERY/CHECKPOINT/v1` signature domain. The caller must supply the exact resolved recovery-source public key and the verified recovery-package result for the bound manifest. This reference verifies signed lineage semantics; it does not establish independent checkpoint storage, anti-rollback hardware, separate administrators or production availability.
+
 ## 5. Write ordering and acknowledgement
 
 The production append protocol MUST document and test the exact atomicity boundary across local outbox, recovery source, witness prepare/finalize, and local audit commit.

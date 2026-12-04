@@ -825,3 +825,149 @@ def assess_restore_state(
         RestoreState.VERIFIED_MATCH, matched,
         "local, recovery and witness histories match for the verified range; append remains blocked pending an authorized restore decision",
     )
+
+
+class RecoveryLookupState(str, Enum):
+    FOUND = "FOUND"
+    NOT_FOUND = "NOT_FOUND"
+    UNAVAILABLE = "UNAVAILABLE"
+
+
+class RecoveryWriteResolutionState(str, Enum):
+    DURABLE_ACKNOWLEDGED = "DURABLE_ACKNOWLEDGED"
+    RECEIPT_REQUIRED = "RECEIPT_REQUIRED"
+    RETRY_SAME_IDENTITY = "RETRY_SAME_IDENTITY"
+    OUTCOME_UNKNOWN = "OUTCOME_UNKNOWN"
+    QUARANTINED = "QUARANTINED"
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryWriteResolution:
+    state: RecoveryWriteResolutionState
+    idempotency_key: str
+    record_digest: str
+    reason: str
+    durable_acknowledged: bool
+    retry_same_identity: bool
+    append_blocked: bool = True
+
+
+def recovery_write_idempotency_key(record: RecoveryRecord) -> str:
+    """Derive one stable idempotency key from the immutable recovery identity."""
+    validate_recovery_record(record)
+    material = {
+        "source_id": record.source_id,
+        "group_id": record.group_id,
+        "company_id": record.company_id,
+        "business_id": record.business_id,
+        "stream_id": record.stream_id,
+        "epoch": record.epoch,
+        "sequence": record.sequence,
+        "event_id": record.event_id,
+        "record_digest": _record_digest(record),
+    }
+    return "recovery-write-v1:" + sha256_digest(
+        material, ProofDomain.RECOVERY_WRITE_IDEMPOTENCY
+    ).hex()
+
+
+def resolve_recovery_write_outcome(
+    record: RecoveryRecord,
+    *,
+    idempotency_key: str,
+    lookup_state: RecoveryLookupState,
+    lookup_record: RecoveryRecord | None = None,
+    receipt: RecoveryWriteReceipt | None = None,
+    receipt_public_key: object | None = None,
+    expected_signing_key_id: str | None = None,
+) -> RecoveryWriteResolution:
+    """Resolve an unknown write without changing its immutable identity or retry key."""
+    validate_recovery_record(record)
+    expected_key = recovery_write_idempotency_key(record)
+    digest = _record_digest(record)
+
+    def resolution(state, reason, *, durable=False, retry=False):
+        return RecoveryWriteResolution(
+            state=state, idempotency_key=expected_key, record_digest=digest,
+            reason=reason, durable_acknowledged=durable,
+            retry_same_identity=retry, append_blocked=True,
+        )
+
+    if idempotency_key != expected_key:
+        return resolution(
+            RecoveryWriteResolutionState.QUARANTINED,
+            "idempotency key does not match the immutable recovery record",
+        )
+    if not isinstance(lookup_state, RecoveryLookupState):
+        return resolution(
+            RecoveryWriteResolutionState.QUARANTINED,
+            "recovery lookup state is unsupported",
+        )
+    if lookup_state is RecoveryLookupState.FOUND:
+        if not isinstance(lookup_record, RecoveryRecord):
+            return resolution(
+                RecoveryWriteResolutionState.QUARANTINED,
+                "recovery source reported FOUND without an exact record",
+            )
+        try:
+            found_digest = _record_digest(lookup_record)
+        except RecoverySourceError:
+            return resolution(
+                RecoveryWriteResolutionState.QUARANTINED,
+                "recovery source returned an invalid record",
+            )
+        if found_digest != digest:
+            return resolution(
+                RecoveryWriteResolutionState.QUARANTINED,
+                "recovery source returned conflicting content for the stable event identity",
+            )
+    elif lookup_state is RecoveryLookupState.NOT_FOUND:
+        if lookup_record is not None or receipt is not None:
+            return resolution(
+                RecoveryWriteResolutionState.QUARANTINED,
+                "NOT_FOUND conflicts with returned record or durable receipt evidence",
+            )
+        return resolution(
+            RecoveryWriteResolutionState.RETRY_SAME_IDENTITY,
+            "authoritative not-found permits retry only with the same event identity and idempotency key",
+            retry=True,
+        )
+    elif lookup_state is RecoveryLookupState.UNAVAILABLE and lookup_record is not None:
+        return resolution(
+            RecoveryWriteResolutionState.QUARANTINED,
+            "unavailable lookup must not return a record",
+        )
+
+    if receipt is not None:
+        if receipt_public_key is None or not expected_signing_key_id:
+            return resolution(
+                RecoveryWriteResolutionState.QUARANTINED,
+                "durable receipt cannot be accepted without resolved verification material",
+            )
+        try:
+            verify_recovery_write_receipt(
+                receipt, record, receipt_public_key,
+                expected_signing_key_id=expected_signing_key_id,
+            )
+        except RecoverySourceError as exc:
+            return resolution(RecoveryWriteResolutionState.QUARANTINED, str(exc))
+        if lookup_state is RecoveryLookupState.NOT_FOUND:
+            return resolution(
+                RecoveryWriteResolutionState.QUARANTINED,
+                "signed durable receipt conflicts with authoritative not-found",
+            )
+        return resolution(
+            RecoveryWriteResolutionState.DURABLE_ACKNOWLEDGED,
+            "exact signed durable receipt verified; local/witness reconciliation is still required",
+            durable=True,
+        )
+
+    if lookup_state is RecoveryLookupState.FOUND:
+        return resolution(
+            RecoveryWriteResolutionState.RECEIPT_REQUIRED,
+            "exact record exists but its signed durable write receipt is not yet verified",
+        )
+    return resolution(
+        RecoveryWriteResolutionState.OUTCOME_UNKNOWN,
+        "recovery source is unavailable; preserve the original identity and do not blind-retry",
+    )

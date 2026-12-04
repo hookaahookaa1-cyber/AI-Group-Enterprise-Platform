@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.73 — record D05 EC-04 policy and control configuration audit disposition  
+**Version:** 1.74 — record D05 EC-05 evidence, records and audit-history access disposition  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 0464b9ea748bf454eee5282040618a5f2b398276 (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** cb19b432cb5f03e21daae34b251058f8144d7368 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1326,3 +1326,14 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - Source review confirms Owner-only permission activation/retirement; SoD policy approval requires exact current Foundation Owner approval, evidence-integrity verification and shared SQLite connection; latest SoD version is authoritative and a newer DRAFT/RETIRED blocks fallback to an older APPROVED version.
 - D02 complete producer/state mapping, Owner control and evidence binding, selected-adapter rollback/append-failure/UNKNOWN tests, version/latest-state semantics, metadata minimization, D01/D04/Architecture-Security reviews and AD-040 independent assurance remain required.
 - No individual policy/permission approval, permission grant, schema/API/provider/retention/witness/deployment/production change is approved. EC-05 through EC-11 remain pending D05 disposition; W1/#521 and Phase 6 remain open.
+
+
+## W1 D05 EC-05 — Evidence, Records & Audit-History Access (2026-12-04)
+
+- D05 decision D05-W1-EC05-001 approves EC-05 with conditions as a standalone policy-class boundary. Bounded Foundation actions: `evidence.register`, `evidence.integrity_check`, `evidence.metadata_read`, `evidence.integrity_verify`, and `audit_history.read`.
+- Keep approval/decision evidence in EC-03, policy/control configuration in EC-04, Group Tool witness evidence in EC-10, recovery/completeness operations in EC-11, and SecretAccessAuditEvent in EC-12. Preserve source streams and correlate without merging or double-counting.
+- Current source review identifies an exact-scope authorization blocker: `register_evidence_as` establishes a trusted employee identity and target existence but the inspected evidence registration path does not itself prove permission authorization against the exact Group/Company/Business scope. Uploader-or-Owner checks for metadata/integrity access are not by themselves a complete governed scope model. D02 and Architecture/Security must resolve this and provide negative cross-scope tests before runtime/production acceptance.
+- Evidence content is written before metadata/audit transaction; compensation is attempted on failure, and failed compensation can leave a scoped orphan. D02 must test append rejection/lost acknowledgement, post-write ambiguity, compensation failure, integrity-result persistence and UNKNOWN handling. No blind retry or automatic orphan deletion.
+- Current audit-history filtering/sorting is not proof of snapshot pinning, high-water mark, expected count, gap/duplicate detection, terminal completeness or independent anchor durability. Incomplete enumeration remains UNKNOWN / NOT_PROVABLE.
+- D01 operational handling, D02 technical mapping/fault tests, D04 records/provenance advice, Architecture/Security authorization review and AD-040 independent assurance remain required. No evidence access/download/export permission, schema, witness, provider, retention, credentials/key custody, deployment or production implementation is approved.
+- EC-06 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.

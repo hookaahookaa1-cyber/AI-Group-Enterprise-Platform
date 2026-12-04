@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.45 — close out PR #810 GAP-07 source enumeration review  
-**Baseline date:** 2026-12-03  
+**Version:** 1.46 — close out PR #810 GAP-07 source enumeration review  
+**Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at closeout baseline:** `3dc3cda79f690748fec62af0d3a89b9a5b45e9b0` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
+**Current main HEAD at closeout baseline:** `ab5a1b7b835a212b70ab278b85393b8eaf52b5cf` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
 **Latest application-code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801; bounded TIA Counterparty SQLite reference-schema migration adoption using the existing shared runner; PRs #791/#794 are CI workflow-only; PRs #786/#797/#798/#800 are documentation/review-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1038,3 +1038,12 @@ PR #817 merged as `9d90492b8467c9d07a275c4c06c633365d3cca83`. The isolated trust
 Exact-head evidence: focused Audit Witness Conformance run `47251711809` — 87 passed; Final Enterprise Batch run `47251711863` — 976 passed, 0 failures/errors/skips. Activity Ledger runs succeeded.
 
 **W1 remains OPEN:** no root private-key custody/rotation, production signer, independent checkpoint or recovery service, source retention/completeness guarantee, operations runbook or production adapter has been selected or deployed. Next: define and implement the independent checkpoint/recovery conformance boundary and its rollback/restore acceptance. Keep Group W7 and TIA production integration gated.
+
+
+## W1 recovery-source reference verification — PR #820 merged (2026-12-04)
+
+PR #820 merged as `56b8d490516a28f97751ed5a44e975454fd5146a` from exact tested head `f3a15185f10b3a03f11ff94e1f4f4a31f33db993`. The new `audit_recovery_source.py` module defines the provider-neutral `AuditRecoverySource` port, immutable payload-free recovery records that preserve the existing Group Tool audit event serialization/hash format, manifest-pinned enumeration, and signed recovery package verification. A signed manifest binds the exact trusted starting checkpoint, source/scope/stream/epoch, complete sequence range/count, terminal event hash, ordered record root and signing key ID. The verifier fails closed on omissions, duplicates, reordering, scope/hash mismatch, altered/non-canonical envelopes, signature/key mismatch and checkpoint substitution.
+
+Exact-head evidence: Audit Witness Conformance run `47271608635` — **99 passed**; Final Enterprise Batch run `47271608643` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47271751124` succeeded.
+
+**Limits / next dependency:** this is a pure reference verifier and port declaration, not a durable recovery-source adapter. It does not prove independent administration/failure domain, durable acknowledgement, retention, anti-rollback storage, backup/restore, receipt authenticity, production restore authorization or provider operation. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated. Next dependency-safe increment: provider-neutral recovery write receipt and restore-state reconciliation semantics with failure-window tests, still without a production provider or runtime cutover.

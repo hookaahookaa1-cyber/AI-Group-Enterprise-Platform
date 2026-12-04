@@ -335,3 +335,16 @@ Exact-head results: 72 focused conformance tests and 976 enterprise acceptance t
 PR #817 merged as `9d90492b8467c9d07a275c4c06c633365d3cca83`. Reference verification now includes public-key-derived domain-separated Ed25519 key IDs; root-signed scope/epoch/purpose/sequence-bound delegations; root-signed revocations with known-boundary sequence cutover or fail-closed unknown-boundary semantics; and root-signed epoch transitions bound to the exact prior checkpoint, advancing one epoch and creating an explicit sequence-zero checkpoint that carries the prior terminal hash.
 
 Exact-head CI: 87 focused witness conformance tests and 976 Final Enterprise Batch tests passed. Root private-key custody, root-key rotation, production signer/provider, independent checkpoint/recovery, source retention/completeness and operational acceptance remain open. W1/#521 remains OPEN.
+
+
+## 14. Independent recovery package reference verifier — PR #820
+
+
+
+## W1 recovery-source reference verification — PR #820 merged (2026-12-04)
+
+PR #820 merged as `56b8d490516a28f97751ed5a44e975454fd5146a` from exact tested head `f3a15185f10b3a03f11ff94e1f4f4a31f33db993`. The new `audit_recovery_source.py` module defines the provider-neutral `AuditRecoverySource` port, immutable payload-free recovery records that preserve the existing Group Tool audit event serialization/hash format, manifest-pinned enumeration, and signed recovery package verification. A signed manifest binds the exact trusted starting checkpoint, source/scope/stream/epoch, complete sequence range/count, terminal event hash, ordered record root and signing key ID. The verifier fails closed on omissions, duplicates, reordering, scope/hash mismatch, altered/non-canonical envelopes, signature/key mismatch and checkpoint substitution.
+
+Exact-head evidence: Audit Witness Conformance run `47271608635` — **99 passed**; Final Enterprise Batch run `47271608643` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47271751124` succeeded.
+
+**Limits / next dependency:** this is a pure reference verifier and port declaration, not a durable recovery-source adapter. It does not prove independent administration/failure domain, durable acknowledgement, retention, anti-rollback storage, backup/restore, receipt authenticity, production restore authorization or provider operation. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated. Next dependency-safe increment: provider-neutral recovery write receipt and restore-state reconciliation semantics with failure-window tests, still without a production provider or runtime cutover.

@@ -595,3 +595,11 @@
 - `61f5b88e830d` docs(governance): record owner authorization and reviewer delegation
 
 <!-- activity-event:push:61f5b88e830ddd0277796cab403d45df81623c04 -->
+
+## 2026-12-04T20:51:43.871Z — Push to refs/heads/docs/tia-owner-approval-ec05-ec12-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `41e61ab70295` docs(d02): draft EC-05 and EC-12 source reconciliation
+
+<!-- activity-event:push:41e61ab702955062500959ccaa2fd7f4c5f8e430 -->

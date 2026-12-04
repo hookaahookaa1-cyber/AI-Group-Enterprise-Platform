@@ -23560,3 +23560,13 @@
 - First line: Exact-head CI observation for `ada53b6ff19d6ee113d4da780b7bc677ed25f943`: Project Activity Ledger run 47390463589 succeeded. Final Enterprise Batch run 47390463216 failed in the existing Foundation persistence/reporting-relationship test st
 
 <!-- activity-event:comment:7419430132 -->
+
+## 2026-12-04T17:50:57.175Z — PR #852 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/852#issuecomment-7419541963
+- First line: ## CI failure — narrowed to FastAPI native telemetry / OpenTelemetry Logs API
+
+<!-- activity-event:comment:7419541963 -->

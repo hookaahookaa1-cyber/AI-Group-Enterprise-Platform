@@ -23570,3 +23570,11 @@
 - First line: ## CI failure — narrowed to FastAPI native telemetry / OpenTelemetry Logs API
 
 <!-- activity-event:comment:7419541963 -->
+
+## 2026-12-04T17:51:18.401Z — Git ref create: branch fix/fastapi-otel-api-compat-constraint
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:fix/fastapi-otel-api-compat-constraint:7aecb6e43b0244cb34cbdc7341b51743d5a9ae27 -->

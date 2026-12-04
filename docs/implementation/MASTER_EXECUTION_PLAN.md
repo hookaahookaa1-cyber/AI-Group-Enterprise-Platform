@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.82 — add D02 cross-class audit technical reconciliation draft  
+**Version:** 1.83 — record bounded D01, D04 and Architecture/Security reviews for EC-05–EC-11  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** b2a5dc03b3fc4cf8d1e28850fd92d39eb6bbd92b (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 46bab5a70f820fad98091746dca8dc47d916a125 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1427,3 +1427,12 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - The draft defines mandatory producer mapping fields, distinct source-stream boundaries, cross-class technical invariants, dependency-ordered D02 closure gates and eleven explicit technical blockers. It preserves EC-12 D02 contract revision 1.1 as a separate review-reconciliation draft and does not claim technical acceptance.
 - It explicitly records EC-05 exact-scope evidence authorization, EC-07 TaskOutputAuditSink, EC-08 employee/role actor mapping, EC-09 ReconciliationAuditSink/resolver, EC-10 witness/anchor completeness and EC-11 independent recovery source/source-coverage blockers.
 - D01/D04/Architecture-Security reviews for EC-01–EC-11 and AD-040 remain outstanding. No runtime schema/API, provider, permission, retention, key custody, restore, deployment or production activation is authorized. Three production gates remain unmet.
+
+
+## Bounded D01/D04/Architecture-Security reviews for EC-05–EC-11 (2026-12-04)
+
+- Added `docs/implementation/D01_W1_EC05_EC11_OPERATIONAL_REVIEW.md`: D01-W1-EC05-EC11-001 ACCEPT-WITH-CONDITIONS for operational handling objectives only (UNKNOWN, quarantine, no-blind-retry, denial preservation and existing incident/outbox reuse).
+- Added `docs/implementation/D04_W1_EC05_EC11_RECORDS_REVIEW.md`: D04-W1-EC05-EC11-001 ACCEPT-WITH-CONDITIONS for records/provenance and minimization objectives only; no retention, legal hold, deletion, export or historical-read permission approved.
+- Added `docs/architecture/ARCHSEC_W1_EC05_EC11_TECHNICAL_REVIEW.md`: ARCHSEC-W1-EC05-EC11-001 REVIEWED-WITH-BLOCKERS, internal technical review only. Material blockers include EC-05 exact-scope authorization, EC-07 concrete output sink, EC-08 actor mapping, EC-09 reconciliation sink/resolver, EC-10 witness/anchor production adapters and history/receipt proof, and EC-11 independent recovery source/stream coverage.
+- Updated the D02 cross-class reconciliation draft and AD-040 W1 all-class supplement to reflect these bounded reviews. D01/D04/Architecture-Security reviews for EC-01–EC-04 remain outstanding. EC-12 retains its separate prior bounded reviews.
+- These reviews do not constitute AD-040 assurance, accepted D02 contract, production security approval or production readiness. W1/#521 and Phase 6 remain open; three mandatory production gates remain unmet.

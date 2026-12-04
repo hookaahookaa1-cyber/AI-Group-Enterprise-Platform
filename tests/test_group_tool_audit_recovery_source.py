@@ -20,7 +20,7 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
         self.private_key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
         self.public_key = self.private_key.public_key()
         self.key_id = ed25519_key_id(self.public_key)
-        self.start = TrustedCheckpoint("cp-0", "G-1", "S-1", 1, 0, "")
+        self.start = TrustedCheckpoint("cp-0", "G-1", "group-tool-audit/global-v1", 1, 0, "")
 
     def event(self, sequence, previous_hash, event_id):
         fields = (
@@ -73,7 +73,7 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
         self.assertEqual(
             (verified.group_id, verified.stream_id, verified.epoch,
              verified.first_sequence, verified.last_sequence, verified.record_count),
-            ("G-1", "S-1", 1, 1, 2, 2),
+            ("G-1", "group-tool-audit/global-v1", 1, 1, 2, 2),
         )
 
     def test_missing_record_is_rejected_even_when_manifest_is_signed(self):

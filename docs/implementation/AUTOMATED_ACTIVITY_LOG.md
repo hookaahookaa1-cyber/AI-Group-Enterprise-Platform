@@ -21004,3 +21004,11 @@
 - `3b71a891cec0` test(audit): cover recovery write crash and unknown outcome states
 
 <!-- activity-event:push:3b71a891cec0281224251344a772e236da0d9823 -->
+
+## 2026-12-04T05:26:10.207Z — Push to refs/heads/feat/w1-recovery-write-outcome-state-machine-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d47c64688d52` docs(audit): specify recovery write crash window resolution
+
+<!-- activity-event:push:d47c64688d525d5bc3a7c67595e11c2c450fab73 -->

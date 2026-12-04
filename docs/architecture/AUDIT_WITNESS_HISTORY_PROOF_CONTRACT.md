@@ -3,7 +3,7 @@
 **Status:** Proposed provider-neutral W1 1B contract extension; not an approved runtime API or production design  
 **Related:** Issue #521; `PRODUCTION_INDEPENDENT_AUDIT_WITNESS_CONTRACT.md`; `INDEPENDENT_AUDIT_RECOVERY_SOURCE_CONTRACT.md`; `INDEPENDENT_AUDIT_ANCHOR_ADAPTER_CONTRACT.md`  
 **Scope:** Complete committed-history proof, authenticated witness receipts, and monotonic anti-rollback verification  
-**Decision boundary:** No provider, cryptographic algorithm, trust-root, key custody model, or production service is selected or authorized.
+**Decision boundary:** A provider-neutral cryptographic profile is selected for reference conformance in §7.1. No provider, production trust-root custody, production key-custody service, or production service is selected or authorized.
 
 ## 1. Why this extension is proposed
 
@@ -28,7 +28,7 @@ A conforming implementation must prove all of the following:
 
 ## 3. Versioned proof records
 
-The exact serialization and cryptographic profile must be selected through security review. The following logical fields are required; names are illustrative and do not commit the implementation to a language or provider.
+The logical fields below are required. The canonicalization and cryptographic profile selected for reference conformance is specified in §7.1; this does not select a language runtime, provider, or production key-custody service.
 
 ### 3.1 Committed-history manifest
 
@@ -144,7 +144,7 @@ If the witness provider itself cannot prove monotonic history against its own ad
 
 ## 7. Cryptographic trust and key lifecycle boundary
 
-This contract does not choose a signature scheme, hash algorithm, KMS/HSM, certificate format, or key hierarchy. A production proposal must separately specify:
+The reference-conformance profile is selected in §7.1. Production trust-root custody, KMS/HSM, certificate transport, key hierarchy and operational ownership remain separate decisions. A production proposal must separately specify:
 
 - approved algorithms and canonicalization versions;
 - trust-root bootstrap and independent verification-material distribution;
@@ -157,6 +157,41 @@ This contract does not choose a signature scheme, hash algorithm, KMS/HSM, certi
 - algorithm migration and long-term evidence re-verification.
 
 The verifier must fail closed when trust material is unavailable or cannot establish authenticity. It must not accept a receipt merely because the event hash matches local data.
+
+### 7.1 Selected provider-neutral profile for reference conformance (2026-12-04)
+
+**Decision status:** selected by the delegated project technical authority for deterministic reference-conformance work. This is a design decision, not independent security assurance, production certification, Owner launch approval, or authorization to deploy keys or services.
+
+| Concern | Selected profile | Required boundary |
+|---|---|---|
+| Canonical serialization | RFC 8785 JSON Canonicalization Scheme (JCS), constrained to I-JSON-compatible values | Reject duplicate object member names, non-finite numbers, unsafe integer values, invalid Unicode, and non-canonical inputs. Timestamps are normalized UTC RFC 3339 strings. Do not reuse the existing Python `json.dumps(sort_keys=True)` witness envelope bytes as JCS proof bytes. |
+| Digest | SHA-256 | Hash inputs are domain-separated and versioned. No algorithm negotiation from untrusted receipt fields. |
+| Signatures | Ed25519 | Signatures are detached over the exact domain-separated JCS bytes. Verification accepts only the configured profile and trusted key set. |
+| Manifest | Ed25519 signature over the canonical manifest body | Manifest binds scope, stream/epoch, start checkpoint, range, counts, page-chain root, terminal sequence/hash, profile IDs and signer key ID. |
+| Pages | Ordered SHA-256 page-digest chain committed by the signed manifest | Each page binds manifest ID, page number, sequence range, entry count, previous-page digest and canonical entries. Separate page signatures are not required in v1 because the signed manifest commits the complete ordered page chain. |
+| Final receipt | Ed25519 signature over the canonical receipt body | Receipt binds intent/event IDs, exact scope, stream/epoch, sequence, previous/event hashes, COMMITTED state, witness version, manifest/checkpoint reference and signer key ID. |
+| Checkpoint | SHA-256 digest of the canonical checkpoint body plus the applicable signed manifest/transition evidence | Advancement is strict compare-and-set within the Group + stream + epoch namespace; same sequence/different digest is a hard conflict. |
+
+Domain separation is mandatory. The signed or hashed preimage is the ASCII context label, one zero byte, then the exact RFC 8785 canonical UTF-8 bytes. The v1 labels are:
+
+- `AI-GROUP/AUDIT-WITNESS/MANIFEST/v1`
+- `AI-GROUP/AUDIT-WITNESS/PAGE/v1`
+- `AI-GROUP/AUDIT-WITNESS/RECEIPT/v1`
+- `AI-GROUP/AUDIT-WITNESS/CHECKPOINT/v1`
+- `AI-GROUP/AUDIT-WITNESS/EPOCH-TRANSITION/v1`
+
+The page-chain genesis digest is domain-separated and binds the manifest ID and exact start checkpoint. Every subsequent page digest includes the preceding page digest. The manifest's declared page count, total entry count, first/last sequence, and final page-chain digest must all reconcile exactly; a valid signature over incomplete declarations is not sufficient if page continuity or entry counts fail.
+
+**Trust bootstrap and lifecycle constraints:**
+
+1. A verifier must receive its initial trust-root public key (or its fingerprint) through an independently controlled deployment/release channel. It must never learn its first trust root solely from the witness service, the local audit database, or the recovery source being verified.
+2. A root-signed delegation binds each Ed25519 witness signing key to a key ID, exact Group/stream scope, permitted purpose, and monotonic sequence activation range. The root public key is verification-only in the runtime. Root private-key custody and any KMS/HSM/provider remain unselected and require a separate production decision.
+3. Rotation uses an explicit root-signed successor delegation and a declared sequence cutover. Historical verification uses the key authorized for the entry/manifest sequence, not merely the key that is currently active.
+4. Revocation records bind the key ID, affected scope, effective sequence (or explicit compromise boundary), reason code and authority. A compromise with an unknown effective boundary invalidates the affected proof range pending independent review; wall-clock `issued_at` alone must not override a sequence-based revocation.
+5. A new stream epoch requires a root-authorized transition binding the previous epoch's final trusted checkpoint, the new epoch, reason and effective sequence. Epoch reset is never inferred from an empty or lower local store.
+6. Missing trust material, unknown key IDs, revoked/out-of-range keys, invalid signatures, or trust-policy read failures produce unverifiable/degraded results; they never produce a healthy or witnessed state.
+
+**Reference implementation boundary:** test signers may use deterministic test-only private keys. Production private keys, trust-root custody, signer administration, deployment transport, independent checkpoint storage, recovery-source independence and retention are not part of this decision. The current append-witness port and current runtime serialization remain unchanged. A later implementation increment must add explicit RFC 8785 test vectors, signature vectors, domain-separation collision tests, sequence-bound key-rotation/revocation tests, and manifest/page/receipt adversarial cases before any adapter can claim conformance.
 
 ## 8. Required conformance tests
 

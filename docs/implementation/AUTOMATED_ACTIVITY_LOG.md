@@ -22441,3 +22441,14 @@
 - `3f35e7be2690` docs(w1): refresh gap matrix documentation baseline
 
 <!-- activity-event:push:3f35e7be269088b0fda7392c0b8e8ad05d288512 -->
+
+## 2026-12-04T15:13:48.624Z — PR #841 opened: docs(w1): propose D05 audit event-class catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3f35e7be269088b0fda7392c0b8e8ad05d288512
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5649034785:3f35e7be269088b0fda7392c0b8e8ad05d288512 -->

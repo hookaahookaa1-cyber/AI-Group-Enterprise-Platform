@@ -24645,3 +24645,14 @@
 - `4467b874c578` Add read-only manifest-pinned witness history reader
 
 <!-- activity-event:push:4467b874c5787f59e4f98074dac05957694d9e30 -->
+
+## 2026-12-04T18:21:53.915Z — PR #866 opened: Add read-only manifest-pinned witness history reader
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4467b874c5787f59e4f98074dac05957694d9e30
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5651997867:4467b874c5787f59e4f98074dac05957694d9e30 -->

@@ -24770,3 +24770,14 @@
 - `7aef82f8a0dd` Add read-only manifest-pinned recovery package loader
 
 <!-- activity-event:push:7aef82f8a0dd26b79cf2b94f16b465df0c4be96b -->
+
+## 2026-12-04T18:29:05.360Z — PR #867 opened: Add read-only manifest-pinned recovery package loader
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7aef82f8a0dd26b79cf2b94f16b465df0c4be96b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5652102530:7aef82f8a0dd26b79cf2b94f16b465df0c4be96b -->

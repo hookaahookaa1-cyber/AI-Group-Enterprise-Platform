@@ -19701,3 +19701,14 @@
 - `c81c332b447b` docs(audit): describe History-Proof record layer
 
 <!-- activity-event:push:c81c332b447b898c39610d39c1ae0555400de50d -->
+
+## 2026-12-04T02:23:00.165Z — PR #815 synchronize: feat(audit): validate signed History-Proof manifests and pages
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c81c332b447b898c39610d39c1ae0555400de50d
+- Base: main
+- Merged: false
+- Merge commit: 69a62d9b50ba8b15507d19c822b30c1370cb9020
+
+<!-- activity-event:pull_request:synchronize:5638850266:c81c332b447b898c39610d39c1ae0555400de50d -->

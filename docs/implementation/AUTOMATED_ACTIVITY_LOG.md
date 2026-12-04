@@ -27149,3 +27149,11 @@
 - First line: Update 2026-12-04: PR #890 proposes D05-W1-EC03-002 (supplemental EC-03 catalog approval and Company Factory Owner-decision evidence) and D05-W1-EC07-001 (bounded workflow/task/output actions). EC-07 includes only venture.task_binding.propo
 
 <!-- activity-event:comment:7423010896 -->
+
+## 2026-12-04T20:14:31.400Z — Push to refs/heads/docs/d05-ec03-catalog-approval-and-ec07-workflow-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `928036554881` docs(d05): reconcile catalog approval boundary under EC-03
+
+<!-- activity-event:push:928036554881eca838c77d3f9b1d710915aa5421 -->

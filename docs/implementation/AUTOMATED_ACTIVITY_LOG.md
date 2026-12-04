@@ -19421,3 +19421,11 @@
 - `84ba020b88dc` test(audit): correct RFC 8032 Ed25519 seed vector
 
 <!-- activity-event:push:84ba020b88dc5ff0789d8196b2718ba56796fd52 -->
+
+## 2026-12-04T02:17:26.451Z — Push to refs/heads/feat/w1-1b-proof-primitives-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `47ba7cbbea41` build(audit): declare optional history-proof dependencies
+
+<!-- activity-event:push:47ba7cbbea41531aaeb7ed301aa57d9f5892c3cc -->

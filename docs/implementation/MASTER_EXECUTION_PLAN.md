@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.62 — record delegated departmental decision authority and D05 EC-12 disposition  
+**Version:** 1.63 — make the Arabic resume command and delegated authority explicit  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 6de856cec786dbe69fb6753474eb3670dc010691 (2026-12-04; refreshed live main before this documentation increment)
@@ -1225,3 +1225,9 @@ The delegation is interim and conversational. It does not appoint the assistant 
 **Hard stops remain:** Owner/CEO reserved powers; material architecture/scope changes; spending/procurement/provider commitments; credentials, key custody or privilege changes; legal entity formation, legal opinions or binding contracts; external commercial commitments; production deployment/cutover/launch; and other decisions requiring qualified professional or reserved approval. When a decision is outside remit or evidence is insufficient, record OPEN/DEFERRED/UNKNOWN and escalate only the unresolved decision.
 
 **Current departmental follow-through:** D05 EC-12 policy disposition is recorded. Next dependency-safe work is D02's technical contract and fault/conformance design, with D01 operational exception handling, D04 records-lifecycle review, Architecture/Security review and AD-040 independent assurance in their respective mandates. These are not yet claims of implementation or production acceptance.
+
+## 21. Explicit project resume command — 2026-12-04
+
+The standing user command **"كمل المشروع"** means resume execution from the latest verified repository state in any new project conversation. It is not a request to restart the project or provide only a status report. The assistant must reload the Master Execution Plan, Project Continuation Protocol, DECISION_REGISTER.md, Activity Ledger, live main HEAD, open PRs/checks and active blockers; restore the existing interim departmental decision-surrogate authority recorded in DEC-AUTH-001; and continue the first incomplete dependency-safe task without asking the Owner to repeat context or delegation.
+
+The command restores only the existing bounded delegation. It does not expand authority, create external/system permissions, or override the Owner/CEO reserved powers and hard stops recorded in the Project Continuation Protocol. Live verified repository evidence takes precedence over older chat summaries and stale checkpoints. If an unresolved reserved decision is reached, pause only that decision and continue any independent safe work.

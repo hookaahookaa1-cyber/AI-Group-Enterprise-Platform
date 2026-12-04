@@ -25514,3 +25514,14 @@
 - `b12eb116d2cb` docs(continuity): define Arabic project resume trigger
 
 <!-- activity-event:push:b12eb116d2cbebf5925dd4701b336040046be7fd -->
+
+## 2026-12-04T19:15:45.713Z — PR #875 opened: docs(continuity): define explicit project resume command
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b12eb116d2cbebf5925dd4701b336040046be7fd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5652794100:b12eb116d2cbebf5925dd4701b336040046be7fd -->

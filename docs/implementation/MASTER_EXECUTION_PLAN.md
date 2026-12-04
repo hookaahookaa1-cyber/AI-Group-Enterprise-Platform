@@ -587,8 +587,8 @@ This update distinguishes reference conformance progress from the still-open sha
 
 ### 13.3 Immediate dependency-safe sequence
 
-1. Architecture/Security must disposition the GAP-06 event-class coverage authority, immutable correlation envelope, stream/epoch mapping, source acknowledgement states, receipt-verifier boundary and quarantine/replay owner.
-2. Architecture/Security must approve the GAP-07 read-only enumeration contract, stable snapshot/high-water semantics and CONFIRMED_MATCH / CONFIRMED_GAP / CONFLICT / UNKNOWN_NOT_PROVABLE classification rules.
+1. Architecture/Security must disposition the GAP-06 event-class coverage authority, immutable correlation envelope, stream/epoch mapping, source acknowledgement states, receipt-verifier boundary and quarantine/replay owner. Source-derived candidate RACI: D05 policy steward; D02 technical custodian; D01 operational workflow owner; D04 records-lifecycle consultation; AD-040 independent assurance. This remains a proposal pending approval.
+2. Architecture/Security must approve the GAP-07 read-only enumeration contract, stable snapshot/high-water semantics and CONFIRMED_MATCH / CONFIRMED_GAP / CONFLICT / UNKNOWN_NOT_PROVABLE classification rules. Candidate ownership: D05 sets evidence/completeness control criteria; D02 implements source enumeration/reconciler; D01 owns exception operations; D04 advises retention; AD-040 independently assures.
 3. Reconcile the PR #814–#830 reference implementation with the History-Proof and Recovery-Source contracts. Add only a narrowly evidenced missing reference test; do not repeat already-covered proof suites without a new failure hypothesis.
 4. Operations must review independent recovery/checkpoint administration, retention/completeness evidence, restore role separation, and the restore-drill evidence required under #455/Phase 6. No numeric retention/RTO/RPO or provider is selected here.
 5. Keep Issue #521/W1 open and W2/VS-01 blocked until complete W1 acceptance. TIA production integration remains after Group W7; Day-One launch remains a separate Owner decision.

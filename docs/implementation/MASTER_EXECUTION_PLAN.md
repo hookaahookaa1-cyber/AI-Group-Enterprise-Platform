@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.52 — close out PR #810 GAP-07 source enumeration review  
+**Version:** 1.53 — close out W1 recovery-source reference validation (PRs #817–#830)  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at closeout baseline:** `77044a75e321f0542cc7762ca3f39576fe5fbcfe` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
-**Latest application-code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801; bounded TIA Counterparty SQLite reference-schema migration adoption using the existing shared runner; PRs #791/#794 are CI workflow-only; PRs #786/#797/#798/#800 are documentation/review-only)  
+**Current main HEAD at closeout baseline:** `87851ead570c956c8c01bd0bbe89475380c19568` (2026-12-04; baseline snapshot before this closeout PR)
+**Latest application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed monotonic recovery checkpoint and anti-rollback reference semantics; no independent storage provider or production activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)

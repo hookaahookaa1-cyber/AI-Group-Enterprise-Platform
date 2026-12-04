@@ -21176,3 +21176,14 @@
 - `9c8239f8163a` test(audit): inject recovery write loss and snapshot faults
 
 <!-- activity-event:push:9c8239f8163aaf528fc70f97a81759c2df826232 -->
+
+## 2026-12-04T05:30:34.920Z — PR #828 opened: test(audit): inject recovery source crash and snapshot faults
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9c8239f8163aaf528fc70f97a81759c2df826232
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5640931907:9c8239f8163aaf528fc70f97a81759c2df826232 -->

@@ -25506,3 +25506,11 @@
 - `937d97b8c492` docs(continuity): add explicit project resume command to execution plan
 
 <!-- activity-event:push:937d97b8c4928a41c5f9f5cba5dc84834100513a -->
+
+## 2026-12-04T19:15:41.089Z — Push to refs/heads/docs/explicit-resume-command-rebased: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b12eb116d2cb` docs(continuity): define Arabic project resume trigger
+
+<!-- activity-event:push:b12eb116d2cbebf5925dd4701b336040046be7fd -->

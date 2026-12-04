@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.63 — make the Arabic resume command and delegated authority explicit  
+**Version:** 1.64 — add D02 EC-12 technical contract baseline for bounded review  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 6de856cec786dbe69fb6753474eb3670dc010691 (2026-12-04; refreshed live main before this documentation increment)

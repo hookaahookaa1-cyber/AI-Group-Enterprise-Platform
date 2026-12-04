@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.53 — close out W1 recovery-source reference validation (PRs #817–#830)  
+**Version:** 1.54 — reconcile W1 GAP-06–GAP-09 after PRs #814–#830  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at closeout baseline:** `87851ead570c956c8c01bd0bbe89475380c19568` (2026-12-04; baseline snapshot before this closeout PR)
+**Current main HEAD at review baseline:** `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e` (2026-12-04; refreshed live default branch)
 **Latest application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed monotonic recovery checkpoint and anti-rollback reference semantics; no independent storage provider or production activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -521,7 +521,7 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 2. Use the current W1 audit relay/witness matrix as the canonical gap inventory. PR #786 supersedes PR #761; PR #800 adds the bounded 1B Architecture/Security decision inventory. Do not reopen covered GAP-01–GAP-05 without a new failure hypothesis.
 3. GAP-06 — Foundation-to-witness event-class bridge: current TIA relays append to Foundation audit only. `FoundationWitnessedGroupToolAuditSink` wraps the separate Group Tool audit sink; it is not a bridge for Foundation `audit_events`. Before runtime work, Architecture/Security must approve event-class coverage ownership, immutable cross-store correlation, source-acknowledgement states, stream/epoch mapping, receipt/history verification and quarantine/replay authority.
 4. GAP-07 — cross-store completeness: keep the first reconciler read-only. Define complete enumeration/high-water semantics and classifications for confirmed match, confirmed gap, conflict and unknown/not-provable. Incomplete pages, permission limits, retention gaps or inconsistent snapshots must never produce a false healthy result.
-5. GAP-08/GAP-09: keep authenticated history proof, receipt binding, checkpoint monotonicity, recovery-source independence and restore skew behind the existing proposed contracts and Architecture/Security/Operations review. Do not select cryptographic algorithms, trust roots, providers, KMS/HSM or key custody.
+5. GAP-08/GAP-09: PRs #814–#817 and #820/#822/#824/#826/#828/#830 now provide substantial provider-neutral reference proof/recovery semantics. Keep formal contract approval, runtime integration, independent recovery/checkpoint durability, checkpoint-write ambiguity recovery, retention and restore operations behind Architecture/Security/Operations review. The selected RFC 8785 JCS / SHA-256 domain-separated / Ed25519 profile is for reference conformance only; do not select production trust roots, providers, KMS/HSM or key custody.
 6. GAP-10 / W1 1D: reuse the existing HealthRegistry, HealthIncidentBridge, Incident Registry and internal notification inbox. External alert delivery, paging, on-call, operational thresholds, independent reviewer separation and restore exercises remain unaccepted; do not create another incident/notification store.
 7. Continue W1 1A/1C only for new source-backed failure windows. Preserve separate store transaction owners and existing identity contracts; no universal Unit-of-Work or generic constructor sweep.
 8. Keep #455 TIA settlement, provider-receipt authenticity, reconciliation and overrun controls as consumers of shared #521 contracts. #417 LOCAL/FREE model usage controls do not authorize paid targets or token-cost inference.
@@ -560,6 +560,41 @@ No arbitrary calendar estimates are assigned. The next work is a contract/design
 | 2026-12-03 | 1.29 | Refreshed the live main HEAD and distinct latest code baseline; reconciled PR #781/#782 GAP-12 evidence and PR #761's GAP-01–GAP-10 review matrix; kept W1, #521 and Phase 6 open and preserved production/cryptographic/operational approval boundaries. |
 | 2026-12-03 | 1.30 | Disambiguated Issue #521 chronological GAP-06/GAP-07 test-evidence labels from PR #761 matrix GAP-06/GAP-07 architecture-review labels; clarified that the test PRs do not close the matrix design gaps. |
 | 2026-12-03 | 1.43 | Reconciled PR #786 supersession, PR #800 W1 1B decision inventory, PR #801 shared migration-runner reuse and the W1-before-W2/VS-01 dependency gate against live main. |
+| 2026-12-04 | 1.54 | Reconciled current-main GAP-06/GAP-07 source boundaries and reclassified GAP-08/GAP-09 after PRs #814–#830; preserved W1, Phase 6, W7 and TIA-after-W7 gates. |
+
+
+## 13. Current-main W1 technical reconciliation after PRs #814–#830 — 2026-12-04
+
+This update distinguishes reference conformance progress from the still-open shared Foundation acceptance gate. It does not authorize a runtime bridge, production provider, production trust/key custody, restore execution or TIA integration.
+
+### 13.1 Evidence reclassification
+
+| Gap | Current reference evidence | Remaining acceptance boundary |
+|---|---|---|
+| GAP-06 — Foundation-to-witness bridge | Existing TIA relays append/confirm Foundation audit; existing Group Tool sink has its own witness coordinator. | No Foundation audit_events → witness bridge, event-class policy, approved correlation envelope or witness-required acknowledgement state machine. Formal Architecture/Security review remains prerequisite. |
+| GAP-07 — cross-store completeness | Existing component health and filtered read APIs; witness/recovery reference manifests cover the separate Group Tool event shape. | Foundation audit and source outboxes lack complete snapshot-pinned enumeration/high-water contracts. First reconciler must be read-only; incomplete evidence is UNKNOWN, not a healthy result or confirmed gap. |
+| GAP-08 — authenticated history proof | PRs #814–#817 implement reference JCS/SHA-256/Ed25519, manifest/page/receipt verification, key delegation/revocation and epoch transition; #820/#822 cross-check recovery package and signed write receipts. | Existing five-operation append-witness port and Foundation/TIA relays remain unchanged. No independent production history source, verifier integration, trust-root custody or production conformance. |
+| GAP-09 — restore/checkpoint skew | PR #824 adds restore-state classifications; #826 adds recovery-write outcome resolution; #828 adds test-only crash/snapshot fault injection; #830 adds signed monotonic checkpoint lineage. | No independent durable checkpoint CAS store, checkpoint-write lost-response read-back after restart, production recovery adapter, restore execution or authorized cutover. |
+| GAP-10 — alert/incident lifecycle | Existing HealthRegistry, HealthIncidentBridge, Incident Registry and internal inbox remain reusable. | No approved scope-bound health policy, severity/escalation thresholds, external alert delivery/on-call, idempotent transition contract or exercised operational workflow. |
+
+### 13.2 Important source-level boundary
+
+- audit_witness_proof.py contains isolated reference canonicalization, digest and signature primitives; it is not wired into the current append coordinator or Foundation/TIA relays.
+- audit_recovery_source.py defines a provider-neutral port and reference package/receipt/checkpoint semantics, but its recovery record factory consumes PreparedGroupToolAuditEvent. This is the Group Tool audit event shape, not Foundation AuditEvent.
+- RegistryRepository.list_audit_events remains filtered by correlation/resource fields without stable cursor, snapshot token, high-water mark or completeness assertion. SQLite ordering by occurred_at, rowid is not a complete cross-store enumeration contract.
+- FoundationWitnessedGroupToolAuditSink witnesses the separate Group Tool sink; it does not wrap Foundation audit_events.
+- TIA reconciliation/model-usage relays continue to deliver to Foundation audit with source-owned acknowledgement; they do not create witness intents or authenticated committed-history proofs.
+
+### 13.3 Immediate dependency-safe sequence
+
+1. Architecture/Security must disposition the GAP-06 event-class coverage authority, immutable correlation envelope, stream/epoch mapping, source acknowledgement states, receipt-verifier boundary and quarantine/replay owner.
+2. Architecture/Security must approve the GAP-07 read-only enumeration contract, stable snapshot/high-water semantics and CONFIRMED_MATCH / CONFIRMED_GAP / CONFLICT / UNKNOWN_NOT_PROVABLE classification rules.
+3. Reconcile the PR #814–#830 reference implementation with the History-Proof and Recovery-Source contracts. Add only a narrowly evidenced missing reference test; do not repeat already-covered proof suites without a new failure hypothesis.
+4. Operations must review independent recovery/checkpoint administration, retention/completeness evidence, restore role separation, and the restore-drill evidence required under #455/Phase 6. No numeric retention/RTO/RPO or provider is selected here.
+5. Keep Issue #521/W1 open and W2/VS-01 blocked until complete W1 acceptance. TIA production integration remains after Group W7; Day-One launch remains a separate Owner decision.
+
+**Governance:** this is a technical reconciliation, not formal Architecture/Security/Operations sign-off. All existing provider, credential, spending, production and launch guardrails remain unchanged.
+
 
 **End of canonical Master Execution Plan.**
 

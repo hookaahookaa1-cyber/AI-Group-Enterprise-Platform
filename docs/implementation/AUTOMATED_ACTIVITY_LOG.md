@@ -27349,3 +27349,11 @@
 - Head: 223b427b92c8afdd3c5fc55d169bc9f70b742de3
 
 <!-- activity-event:push:223b427b92c8afdd3c5fc55d169bc9f70b742de3 -->
+
+## 2026-12-04T20:20:11.225Z — Push to refs/heads/docs/d05-ec09-provider-model-usage-accounting-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ec613c7efe9c` docs(d05): record EC-09 provider and model usage accounting boundary
+
+<!-- activity-event:push:ec613c7efe9c824ca888289eba956add4fecca7a -->

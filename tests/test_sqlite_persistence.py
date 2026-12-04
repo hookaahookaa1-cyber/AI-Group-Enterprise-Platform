@@ -7,7 +7,7 @@ from pathlib import Path
 from group_foundation.application import FoundationApplication
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import AssignmentStatus, Business, Company, Employee, Group, JobRole, LegalEntity, Scope
-from group_foundation.repository import ApprovalRecord, PermissionGrant
+from group_foundation.repository import ApprovalRecord, AuditEvent, PermissionGrant
 from group_foundation.sqlite_repository import SQLiteRegistryRepository
 
 
@@ -78,6 +78,38 @@ class SQLitePersistenceTests(unittest.TestCase):
                 )
         finally:
             reopened.close()
+
+    def test_audit_snapshot_pages_are_pinned_to_one_read_view(self):
+        repository = SQLiteRegistryRepository(self.db_path)
+        for index in range(3):
+            repository.append_audit(AuditEvent(
+                event_id=f"EVT-{index}", actor_id="ACTOR", action="audit.test",
+                resource_type="test", resource_id=f"RES-{index}",
+                scope_key="business:BUS-TIA", outcome="success",
+                occurred_at=f"2026-12-04T00:00:0{index}+00:00",
+            ))
+
+        snapshot = repository.create_audit_event_snapshot(scope_key="business:BUS-TIA")
+        self.assertEqual(3, snapshot.total_count)
+        self.assertEqual(3, snapshot.high_water_mark)
+        first = repository.read_audit_event_snapshot_page(snapshot, limit=2)
+        self.assertEqual(["EVT-0", "EVT-1"], [event.event_id for event in first.events])
+        self.assertFalse(first.is_complete)
+        repository.append_audit(AuditEvent(
+            event_id="EVT-LATER", actor_id="ACTOR", action="audit.test",
+            resource_type="test", resource_id="RES-LATER",
+            scope_key="business:BUS-TIA", outcome="success",
+        ))
+        second = repository.read_audit_event_snapshot_page(
+            snapshot, after_cursor=first.next_cursor, limit=2,
+        )
+        self.assertEqual(["EVT-2"], [event.event_id for event in second.events])
+        self.assertTrue(second.is_complete)
+        self.assertEqual(first.snapshot_id, second.snapshot_id)
+        self.assertEqual(3, second.high_water_mark)
+        with self.assertRaises(ValueError):
+            repository.read_audit_event_snapshot_page(snapshot, limit=0)
+        repository.close()
 
     def test_failed_multi_write_transaction_rolls_back_everything(self):
         repository = SQLiteRegistryRepository(self.db_path)

@@ -19352,3 +19352,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47250068542:1:success -->
+
+## 2026-12-04T02:16:03.011Z — PR #813 closed: docs(security): select provider-neutral audit witness proof profile
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 10aa25cf1536e1c65c717f4d6b8309c7f6d91d01
+- Base: main
+- Merged: true
+- Merge commit: 4a6b01699a972f9af435775f76fc7f8d2549e544
+
+<!-- activity-event:pull_request:closed:5638757874:10aa25cf1536e1c65c717f4d6b8309c7f6d91d01 -->

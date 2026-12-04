@@ -21881,3 +21881,14 @@
 - `5a337ab5cda8` docs(implementation): align dependency map with plan v1.54
 
 <!-- activity-event:push:5a337ab5cda8e6987efbd2e6ef26f80e0f61e60a -->
+
+## 2026-12-04T14:35:03.345Z — PR #836 opened: docs(w1): reconcile GAP-06–GAP-09 after PR #830
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5a337ab5cda8e6987efbd2e6ef26f80e0f61e60a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5648408567:5a337ab5cda8e6987efbd2e6ef26f80e0f61e60a -->

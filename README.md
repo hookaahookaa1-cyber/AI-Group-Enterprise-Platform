@@ -593,3 +593,11 @@ PR #830 adds provider-neutral signed recovery checkpoint lineage and anti-rollba
 ## Latest W1 continuation — 2026-12-04
 
 PR #830 adds provider-neutral signed recovery checkpoint lineage and anti-rollback checks. It does not provide independent checkpoint storage or production anti-rollback hardware. Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md), [W1 conformance matrix](docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md), and [TIA resume state](docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md).
+
+## W1 current continuation — GAP-06–GAP-09 reconciliation (2026-12-04)
+
+Current main has reference History-Proof and recovery-source conformance through PRs #814–#830, including signed manifests/pages/receipts, key delegation/epoch checks, recovery package/write-receipt verification, restore-state assessment, recovery-write ambiguity handling and signed monotonic checkpoint lineage. Latest focused witness conformance evidence is 139 passed; Final Enterprise Batch is 976 passed with zero failures/errors/skips on PR #830's exact head.
+
+These are reference semantics only. Foundation audit events are still not bridged to the separate Group Tool witness stream; Foundation audit enumeration still lacks snapshot-pinned complete pagination/high-water proof; the recovery-source reference record currently models `PreparedGroupToolAuditEvent`, not Foundation `AuditEvent`. GAP-06/GAP-07 remain contract-review items, GAP-08/GAP-09 remain open for integration and independent operational durability, and GAP-10 remains operationally gated. W1/#521, Phase 6/#455 and Group W7 remain open; TIA production integration stays after W7.
+
+Continue from the [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md), [Implementation Dependency Map](docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md), and [W1 conformance matrix](docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md).

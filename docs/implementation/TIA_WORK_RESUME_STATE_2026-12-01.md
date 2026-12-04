@@ -1757,3 +1757,14 @@ This section supersedes older checkpoint status only where the live repository e
 - Added signed recovery checkpoint lineage bound to exact manifest root and prior checkpoint. Same epoch requires strict sequence advance; new epoch requires separately verified root-authorized transition and exact carry-forward of prior terminal hash. Rollback and skipped epochs fail closed.
 - Exact-head Audit Witness Conformance: run `47275105184`, 139 passed. Final Enterprise Batch: run `47275105132`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47275521070`, success.
 - No independent checkpoint storage, WORM/TPM/HSM, separate admin/failure domain, provider, durable service or production integration. W1/#521, Phase 6/#455 and Group W7 remain open/gated.
+
+## Current continuation checkpoint — 2026-12-04 (post-PR #830 W1 gap reconciliation)
+
+- Live main review baseline: `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e`; master plan v1.54 is being refreshed in the same documentation increment.
+- PR #814–#817: isolated History-Proof primitives, signed manifest/page/receipt verification, root-signed key delegation/revocation and epoch-transition reference checks. PR #820/#822: recovery-source port, signed package/write-receipt verification and witness-history cross-check. PR #824/#826/#828/#830: restore-state assessment, recovery write outcome resolver, test-only crash/snapshot injection and signed monotonic checkpoint lineage.
+- PR #830 exact-head Audit Witness Conformance run `47275105184`: **139 passed**. Final Enterprise Batch run `47275105132`: **976 passed, 0 failures, 0 errors, 0 skipped**.
+- Important boundary: `audit_recovery_source.py` currently creates recovery records from `PreparedGroupToolAuditEvent`, the separate Group Tool event shape; it is not a Foundation `AuditEvent` recovery adapter. Foundation `list_audit_events` still lacks stable cursor/snapshot/high-water/completeness semantics, and the current Foundation-to-witness bridge does not exist.
+- GAP-06/GAP-07 remain Architecture/Security contract review items. GAP-08/GAP-09 have substantial reference conformance but lack approved runtime integration and independent durable recovery/checkpoint services. GAP-10 remains Operations-gated.
+- W1/#521 remains OPEN; Phase 6/#455 remains In Progress/OPEN; W7 is not accepted; TIA production integration remains deferred until W7. No production provider, credentials, key custody, paid usage, restore execution or launch is authorized.
+
+**Next dependency-safe action:** formalize the event-class/correlation/acknowledgement contract for GAP-06 and snapshot-pinned read-only complete enumeration for GAP-07; in parallel, Operations reviews independent recovery/checkpoint failure domains and restore-role evidence. Do not repeat already-covered proof tests without a new failure hypothesis.

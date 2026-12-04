@@ -20915,3 +20915,11 @@
 - `5d0f3860f073` docs(resume): record fail-closed restore assessment checkpoint
 
 <!-- activity-event:push:5d0f3860f0738e8eeb9ad1f1af0b339af20ab6fc -->
+
+## 2026-12-04T05:23:24.238Z — Push to refs/heads/docs/w1-restore-state-closeout-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9bdb607a6e00` docs(readme): point to restore-state assessment continuation
+
+<!-- activity-event:push:9bdb607a6e0097b77f5ddf761bf78385316df2a8 -->

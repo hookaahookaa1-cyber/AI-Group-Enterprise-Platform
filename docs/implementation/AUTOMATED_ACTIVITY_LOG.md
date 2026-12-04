@@ -20923,3 +20923,14 @@
 - `9bdb607a6e00` docs(readme): point to restore-state assessment continuation
 
 <!-- activity-event:push:9bdb607a6e0097b77f5ddf761bf78385316df2a8 -->
+
+## 2026-12-04T05:23:30.440Z — PR #825 opened: docs(w1): close out fail-closed restore assessment
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9bdb607a6e0097b77f5ddf761bf78385316df2a8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5640854600:9bdb607a6e0097b77f5ddf761bf78385316df2a8 -->

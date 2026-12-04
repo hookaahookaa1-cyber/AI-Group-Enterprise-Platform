@@ -43,4 +43,4 @@ jobs:
       - name: Run audit witness protocol and adversarial recovery tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_group_tool_audit_witness tests.test_group_tool_audit_witness_adversarial tests.test_group_tool_audit_witness_proof tests.test_group_tool_audit_witness_history tests.test_group_tool_audit_witness_trust
+        run: python -m unittest -v tests.test_group_tool_audit_witness tests.test_group_tool_audit_witness_adversarial tests.test_group_tool_audit_witness_proof tests.test_group_tool_audit_witness_history

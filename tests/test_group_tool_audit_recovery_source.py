@@ -68,6 +68,18 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
             expected_signing_key_id=key_id or self.key_id,
         )
 
+    def test_manifest_builder_rejects_a_gap_before_signing(self):
+        event = self.event(2, "f" * 64, "event-2")
+        record = create_recovery_record(
+            event, epoch=1, source_id="recovery-authority-A",
+            created_at="2026-12-04T03:01:00Z",
+        )
+        with self.assertRaises(RecoverySourceError):
+            create_recovery_manifest(
+                (record,), manifest_id="manifest-gap", trusted_start=self.start,
+                issued_at="2026-12-04T03:02:00Z", signing_private_key=self.private_key,
+            )
+
     def test_valid_package_verifies_complete_scope_and_terminal_head(self):
         verified = self.verify(self.package())
         self.assertEqual(

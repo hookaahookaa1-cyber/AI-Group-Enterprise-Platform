@@ -26163,3 +26163,11 @@
 - `3db113c39696` docs(plan): align EC-12 review closure conditions
 
 <!-- activity-event:push:3db113c396960ec560d79edb464e3f0fda4e945d -->
+
+## 2026-12-04T19:46:46.974Z — Push to refs/heads/docs/archsec-ec12-technical-review-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de340d9f15eb` docs(governance): align EC-12 review closure conditions
+
+<!-- activity-event:push:de340d9f15ebb700967668b2ec903ea970d5ec03 -->

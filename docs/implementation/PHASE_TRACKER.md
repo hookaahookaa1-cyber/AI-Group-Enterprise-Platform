@@ -3201,3 +3201,8 @@ TIA Discovery migration PR #744 is parked as draft until the Group W7 gate is ac
 ## W1 1B design checkpoint — 2026-12-04
 
 The provider-neutral History-Proof reference profile is selected in `AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md` §7.1 (RFC 8785 JCS, SHA-256 domain separation, Ed25519 signatures, signed-manifest page chain and monotonic Group/stream/epoch checkpoints). This is a design decision only. No runtime, dependency, provider, production key custody, independent checkpoint/recovery service or deployment changed. W1/#521 remains open; Phase 6/#455 and Group W7 remain gated. This checkpoint does not change any phase acceptance status.
+
+
+## W1 1B implementation checkpoint — 2026-12-04
+
+PR #814 introduces isolated History-Proof canonicalization, SHA-256 domain separation and Ed25519 primitives with RFC 8785/RFC 8032 vectors. Exact-head checks: 58 focused witness conformance tests and 976 Final Enterprise Batch tests passed. The code is not wired into existing append-witness or TIA/Foundation relay paths. W1/#521 remains OPEN pending manifest/page/receipt models, completeness and key-lifecycle conformance, independent recovery/checkpoint evidence and operational acceptance. No phase acceptance status changes.

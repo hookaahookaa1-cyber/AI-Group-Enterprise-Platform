@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.78 — record D05 EC-09 provider, model and usage accounting disposition  
+**Version:** 1.79 — record D05 EC-10 Group Tool execution and witness-proof disposition  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 223b427b92c8afdd3c5fc55d169bc9f70b742de3 (2026-12-04; refreshed live main before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 65aabd6f1dfc6e84d84ea27153d30057dcf807c7 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1388,4 +1388,15 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - Fault tests must cover source state/outbox atomicity, commit interruption, Foundation append rejection/lost acknowledgement, source ack failure, conflicting deterministic event ID, incomplete Foundation reads, reconciliation partial/mismatched state, and no blind retry after committed settlement with missing final audit confirmation.
 - Provider metering and receipt metadata must bind to exact Business/provider/service/tool/task/reservation/idempotency and currency. Model usage lifecycle must preserve RESERVED/COUNTED/OUTCOME_UNCERTAIN/RELEASED. Neither provider nor model usage records authorize payment or paid services.
 - D01 operational handling, D02 source/relay/actor/fault tests, D04 records and financial metadata advice, Architecture/Security failure-domain review and AD-040 independent assurance remain required. No paid usage, provider selection, subscription, procurement, spending, payment, credentials/key custody, deployment or production activation is approved.
-- EC-10 and EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+- EC-11 remains pending D05 disposition. W1/#521 and Phase 6 remain open.
+
+
+## W1 D05 EC-10 — Group Tool Execution & Witness Proof (2026-12-04)
+
+- D05-W1-EC10-001 approves bounded `PreparedGroupToolAuditEvent` outcomes: started, completed, idempotent_replay, failed and outcome_unknown; witness intent/receipt states PREPARED/COMMITTED; local outbox states PENDING_WITNESS/WITNESSED/LOCAL_COMMITTED/COMPLETED; plus separate chain-integrity, AuditChainAnchor and witness-history proof evidence.
+- Preserve Group Tool events, witness intent/receipt, chain anchor and witness history as distinct evidence objects. They are not Foundation AuditEvent/TIA `tia.tool.invoke` and do not include EC-11 recovery package records.
+- GroupToolBroker requires the witnessed sink; legacy `SQLiteGroupToolAuditSink.record_attempt` does not perform independent witness I/O and must not be used as a fallback. Foundation session/principal/employee binding and exact-scope audit permission are revalidated before witness operations.
+- Material production blockers: no production `AuditAppendWitnessStore` adapter or `AuditAnchorStore` implementation selected; in-memory witness/anchor stores and test SQLite adapter are test-only. The current witness port lacks authenticated complete committed-history enumeration and cryptographic receipt verification. The `audit_witness_history.py` completeness model is not connected to the coordinator/provider.
+- D02/Architecture-Security must establish independent storage/admin/recovery failure domains, authenticated receipts and trust roots, complete-history proof, anti-rollback, retention/recovery controls, exact authorization and fail-closed conformance. Lost prepare/finalize responses, local append ambiguity, crash/restart at every outbox state, stale head, concurrent writers, conflicting intent, missing witness history and local backup rollback require evidence. No new intent ID or blind replay for ambiguous outcomes.
+- D01 operational quarantine/recovery handling, D02 adapter/history/receipt conformance, D04 records/export/retention advice, Architecture/Security failure-domain/key/admin review and AD-040 independent assurance remain required. No witness/anchor provider, trust root, credentials, permissions, retention, deployment or production activation is approved.
+- EC-11 remains pending D05 disposition. W1/#521 and Phase 6 remain open.

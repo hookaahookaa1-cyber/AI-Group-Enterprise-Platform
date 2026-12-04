@@ -26470,3 +26470,11 @@
 - `1966de96025c` docs(d05): record EC-01 identity class disposition
 
 <!-- activity-event:push:1966de96025cd45c2fea4decb4c61160a2f2249b -->
+
+## 2026-12-04T19:54:24.888Z — Push to refs/heads/docs/d05-ec01-identity-audit-disposition-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7bd362f76c8b` docs(governance): record D05 EC-01 policy decision
+
+<!-- activity-event:push:7bd362f76c8bffb8b3ffe5b0a9fb38210048512f -->

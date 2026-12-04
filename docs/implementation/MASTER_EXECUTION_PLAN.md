@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.71 — record D05 EC-02 access and permission audit policy disposition  
+**Version:** 1.72 — record D05 EC-03 approval and decision audit policy disposition  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 0464b9ea748bf454eee5282040618a5f2b398276 (2026-12-04; refreshed live main before this documentation increment)
@@ -1308,3 +1308,12 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - Source review found materially different append boundaries: legacy grant/revoke and role-permission mapping paths use repository transactions; scoped grant/revoke and authorization allow/deny append paths do not consistently share a transaction with the decision/mutation. D02 must test append failures, lost acknowledgements and UNKNOWN handling; denial must remain denial if its audit append fails.
 - D02 complete producer/outcome and attribution mapping, D01 operational handling, D04 records advice, Architecture/Security review and AD-040 independent assurance remain required. No runtime/schema/API/provider/permission/retention/witness/deployment/production change is approved.
 - PR #884 has merged EC-01. EC-02 is proposed in a separate review PR; EC-03 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+
+
+## W1 D05 EC-03 — Approval, Decision & Reserved Authority (2026-12-04)
+
+- D05 decision D05-W1-EC03-001 approves EC-03 with conditions as a standalone policy-class boundary. It preserves three distinct evidence families: approval-request workflow and approved ApprovalRecord; versioned DecisionRecord lifecycle; and provider-usage-overrun case-artifact lifecycle.
+- EC-02 authorization and authority-rule events remain separate; EC-04 policy lifecycle remains separate. A rejected final approval request is represented by its request transition; do not fabricate an ApprovalRecord where the source creates one only for an approved request.
+- Source review confirms Owner-only final approval and independent-review checks in ApprovalWorkflow, evidence-reference integrity checks, and repository transactions for key workflow transitions. DecisionRecord lifecycle remains a distinct source object with its own transition checks. Usage-overrun artifact contains detailed provider/tool/reservation/cost/digest metadata requiring minimization.
+- D02 complete transition/denial mapping, segregation-of-duties verification, evidence-reference minimization, append-failure/UNKNOWN and adapter rollback tests; D01/D04/Architecture-Security reviews and AD-040 independent assurance remain required.
+- No individual approval, new authority delegation, schema/API/provider/permission/retention/witness/deployment/production change is approved. EC-04 through EC-11 remain pending D05 disposition; W1/#521 and Phase 6 remain open.

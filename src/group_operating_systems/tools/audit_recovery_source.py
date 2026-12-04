@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 import hashlib
 from dataclasses import dataclass, replace
+from enum import Enum
 from datetime import datetime, timezone
 from typing import Protocol, Sequence
 
@@ -671,4 +672,156 @@ def reconcile_recovery_with_witness(
         group_id=manifest.group_id, stream_id=manifest.stream_id, epoch=manifest.epoch,
         first_sequence=manifest.first_sequence, last_sequence=manifest.last_sequence,
         matched_record_count=len(package.records), terminal_event_hash=manifest.final_event_hash,
+    )
+
+
+class RestoreState(str, Enum):
+    """Fail-closed restore comparison outcomes; none authorizes append."""
+
+    VERIFIED_MATCH = "VERIFIED_MATCH"
+    WITNESS_RECOVERY_MISMATCH = "WITNESS_RECOVERY_MISMATCH"
+    RECOVERY_WITNESS_CONFLICT = "RECOVERY_WITNESS_CONFLICT"
+    LOCAL_DUPLICATE = "LOCAL_DUPLICATE"
+    LOCAL_SCOPE_MISMATCH = "LOCAL_SCOPE_MISMATCH"
+    LOCAL_HISTORY_GAP = "LOCAL_HISTORY_GAP"
+    LOCAL_BEHIND_TRUSTED_HIGH_WATER = "LOCAL_BEHIND_TRUSTED_HIGH_WATER"
+    LOCAL_AHEAD_OF_TRUSTED_HIGH_WATER = "LOCAL_AHEAD_OF_TRUSTED_HIGH_WATER"
+    LOCAL_RECOVERY_CONFLICT = "LOCAL_RECOVERY_CONFLICT"
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryRestoreAssessment:
+    classification: RestoreState
+    local_high_water_sequence: int
+    recovery_high_water_sequence: int
+    witness_high_water_sequence: int
+    matched_event_count: int
+    reason: str
+    append_blocked: bool = True
+    requires_authorized_restore_decision: bool = True
+
+
+def assess_restore_state(
+    local_events: Sequence[PreparedGroupToolAuditEvent],
+    package: RecoveryPackage,
+    verified_recovery: VerifiedRecovery,
+    witness_entries: Sequence[CommittedHistoryEntry],
+    verified_witness_history: VerifiedHistory,
+) -> RecoveryRestoreAssessment:
+    """Classify local/recovery/witness state without granting restore or append authority.
+
+    The two Verified* values must be outputs of the corresponding cryptographic
+    verifiers. This helper never unblocks append; an external governed recovery
+    decision is required even for VERIFIED_MATCH.
+    """
+    if not isinstance(package, RecoveryPackage) or not isinstance(package.manifest, RecoveryManifest):
+        raise RecoverySourceError("restore assessment requires a recovery package")
+    if not isinstance(verified_recovery, VerifiedRecovery) or not isinstance(verified_witness_history, VerifiedHistory):
+        raise RecoverySourceError("restore assessment requires verified recovery and witness results")
+    manifest = package.manifest
+    for event in local_events:
+        if not isinstance(event, PreparedGroupToolAuditEvent):
+            raise RecoverySourceError("local restore candidate contains an unsupported event")
+    recovery_head = manifest.last_sequence
+    witness_head = verified_witness_history.last_sequence
+    local_head = max((event.sequence for event in local_events), default=0)
+
+    def result(state: RestoreState, matched: int, reason: str) -> RecoveryRestoreAssessment:
+        return RecoveryRestoreAssessment(
+            classification=state,
+            local_high_water_sequence=local_head,
+            recovery_high_water_sequence=recovery_head,
+            witness_high_water_sequence=witness_head,
+            matched_event_count=matched,
+            reason=reason,
+            append_blocked=True,
+            requires_authorized_restore_decision=True,
+        )
+
+    if (
+        verified_recovery.group_id != manifest.group_id
+        or verified_recovery.stream_id != manifest.stream_id
+        or verified_recovery.epoch != manifest.epoch
+        or verified_recovery.first_sequence != manifest.first_sequence
+        or verified_recovery.last_sequence != manifest.last_sequence
+        or verified_recovery.record_count != manifest.record_count
+        or verified_recovery.ordered_records_root != manifest.ordered_records_root
+        or verified_recovery.terminal_event_hash != manifest.final_event_hash
+    ):
+        raise RecoverySourceError("recovery verification result does not match package manifest")
+    if (
+        verified_witness_history.group_id != manifest.group_id
+        or verified_witness_history.stream_id != manifest.stream_id
+        or verified_witness_history.epoch != manifest.epoch
+        or verified_witness_history.first_sequence != manifest.first_sequence
+        or verified_witness_history.last_sequence != manifest.last_sequence
+        or verified_witness_history.record_count != manifest.record_count
+        or verified_witness_history.terminal_event_hash != manifest.final_event_hash
+    ):
+        return result(
+            RestoreState.WITNESS_RECOVERY_MISMATCH, 0,
+            "independently verified witness and recovery high-water evidence differ",
+        )
+    try:
+        reconcile_recovery_with_witness(
+            package, verified_recovery, witness_entries, verified_witness_history,
+        )
+    except RecoverySourceError as exc:
+        return result(RestoreState.RECOVERY_WITNESS_CONFLICT, 0, str(exc))
+
+    local_by_sequence: dict[int, PreparedGroupToolAuditEvent] = {}
+    local_event_ids: set[str] = set()
+    for event in local_events:
+        if event.sequence in local_by_sequence or event.event_id in local_event_ids:
+            return result(RestoreState.LOCAL_DUPLICATE, 0, "local candidate contains duplicate sequence or event identity")
+        if (
+            event.group_id != manifest.group_id
+            or event.stream_id != manifest.stream_id
+        ):
+            return result(RestoreState.LOCAL_SCOPE_MISMATCH, 0, "local candidate contains an event outside the verified scope")
+        local_by_sequence[event.sequence] = event
+        local_event_ids.add(event.event_id)
+
+    local_sequences = sorted(local_by_sequence)
+    if local_sequences and any(
+        right != left + 1 for left, right in zip(local_sequences, local_sequences[1:])
+    ):
+        return result(RestoreState.LOCAL_HISTORY_GAP, 0, "local candidate contains a sequence gap")
+    if local_sequences and local_sequences[0] != manifest.first_sequence:
+        return result(RestoreState.LOCAL_HISTORY_GAP, 0, "local candidate does not begin at the verified recovery range")
+    if local_head < recovery_head:
+        return result(
+            RestoreState.LOCAL_BEHIND_TRUSTED_HIGH_WATER, 0,
+            "local backup is behind the independently verified recovery/witness high-water mark",
+        )
+    if local_head > recovery_head:
+        return result(
+            RestoreState.LOCAL_AHEAD_OF_TRUSTED_HIGH_WATER, 0,
+            "local candidate contains events beyond the independently verified recovery/witness high-water mark",
+        )
+    if len(local_sequences) != manifest.record_count:
+        return result(RestoreState.LOCAL_HISTORY_GAP, 0, "local candidate does not cover the complete verified sequence range")
+
+    matched = 0
+    for record in package.records:
+        event = local_by_sequence.get(record.sequence)
+        if event is None:
+            return result(RestoreState.LOCAL_HISTORY_GAP, matched, "local candidate is missing a verified recovery sequence")
+        expected = (
+            record.event_id, record.group_id, record.company_id, record.business_id,
+            record.stream_id, record.sequence, record.previous_hash, record.event_hash,
+        )
+        actual = (
+            event.event_id, event.group_id, event.company_id, event.business_id,
+            event.stream_id, event.sequence, event.previous_hash, event.event_hash,
+        )
+        if actual != expected:
+            return result(
+                RestoreState.LOCAL_RECOVERY_CONFLICT, matched,
+                "local candidate conflicts with the verified recovery record",
+            )
+        matched += 1
+    return result(
+        RestoreState.VERIFIED_MATCH, matched,
+        "local, recovery and witness histories match for the verified range; append remains blocked pending an authorized restore decision",
     )

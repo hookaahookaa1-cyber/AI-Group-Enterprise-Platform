@@ -88,6 +88,12 @@ The verifier rejects missing, duplicated, reordered, out-of-scope, non-canonical
 
 The port declares write/read/event lookup/ordered enumeration/manifest/export operations. Enumeration and export are pinned to a specific manifest ID and use an explicit after-sequence cursor, preventing a later append from silently changing the logical export snapshot. There is deliberately no local SQLite or in-memory implementation presented as an independent recovery source. The module does not establish durable acknowledgement, independent administrators, retention, anti-rollback storage, backup/restore, restore authorization or production readiness. Those require a concrete separately governed adapter and the Phase 6/#455 acceptance evidence below.
 
+## 4B. Fail-closed restore-state assessment reference
+
+The reference module also classifies a local restore candidate against a verified recovery package and separately verified witness history. It distinguishes verified match, local backup behind the trusted high-water mark, local events ahead of that mark, local sequence gaps, local/recovery record conflicts, witness/recovery high-water skew, and recovery/witness record conflicts.
+
+The assessment is diagnostic only. Its `append_blocked` result is always true, including for a `VERIFIED_MATCH`; it cannot authorize a restore, lower a checkpoint, or release the append gate. A separate governed recovery decision and its evidence record remain mandatory. These reference classifications do not replace the full isolated restore procedure in Section 6 or the production acceptance evidence in Section 9.
+
 ## 5. Write ordering and acknowledgement
 
 The production append protocol MUST document and test the exact atomicity boundary across local outbox, recovery source, witness prepare/finalize, and local audit commit.

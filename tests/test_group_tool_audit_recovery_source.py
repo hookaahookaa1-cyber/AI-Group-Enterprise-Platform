@@ -13,6 +13,8 @@ from group_operating_systems.tools.audit_witness_proof import ed25519_key_id
 from group_operating_systems.tools.audit_recovery_source import (
     RecoveryPackage,
     RecoverySourceError,
+    RestoreState,
+    assess_restore_state,
     create_recovery_manifest,
     create_recovery_record,
     create_recovery_write_receipt,
@@ -234,6 +236,99 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
             reconcile_recovery_with_witness(
                 package, verified_recovery, self.witness_entries(package), verified_witness,
             )
+
+    def verified_witness_history(self, package):
+        return VerifiedHistory(
+            group_id=package.manifest.group_id,
+            stream_id=package.manifest.stream_id,
+            epoch=package.manifest.epoch,
+            first_sequence=package.manifest.first_sequence,
+            last_sequence=package.manifest.last_sequence,
+            record_count=package.manifest.record_count,
+            page_count=1,
+            ordered_history_root="e" * 64,
+            terminal_event_hash=package.manifest.final_event_hash,
+        )
+
+    def local_events(self, package):
+        return tuple(
+            SQLiteGroupToolAuditSink._deserialize_prepared_event(record.event_envelope_json)
+            for record in package.records
+        )
+
+    def assess(self, package, local_events, witness_entries=None, witness_history=None):
+        return assess_restore_state(
+            local_events,
+            package,
+            self.verify(package),
+            self.witness_entries(package) if witness_entries is None else witness_entries,
+            self.verified_witness_history(package) if witness_history is None else witness_history,
+        )
+
+    def test_verified_restore_match_still_blocks_append(self):
+        package = self.package()
+        result = self.assess(package, self.local_events(package))
+        self.assertEqual(result.classification, RestoreState.VERIFIED_MATCH)
+        self.assertEqual(result.matched_event_count, 2)
+        self.assertTrue(result.append_blocked)
+        self.assertTrue(result.requires_authorized_restore_decision)
+
+    def test_stale_local_backup_is_classified_behind_trusted_high_water(self):
+        package = self.package()
+        result = self.assess(package, self.local_events(package)[:1])
+        self.assertEqual(result.classification, RestoreState.LOCAL_BEHIND_TRUSTED_HIGH_WATER)
+        self.assertTrue(result.append_blocked)
+
+    def test_local_events_ahead_of_trusted_high_water_are_quarantined(self):
+        package = self.package()
+        local = self.local_events(package)
+        third = self.event(3, package.records[-1].event_hash, "event-3")
+        result = self.assess(package, local + (third,))
+        self.assertEqual(result.classification, RestoreState.LOCAL_AHEAD_OF_TRUSTED_HIGH_WATER)
+        self.assertTrue(result.append_blocked)
+
+    def test_local_sequence_gap_is_classified_and_append_remains_blocked(self):
+        package = self.package()
+        local = self.local_events(package)
+        third = self.event(3, package.records[-1].event_hash, "event-3")
+        result = self.assess(package, (local[0], third))
+        self.assertEqual(result.classification, RestoreState.LOCAL_HISTORY_GAP)
+        self.assertTrue(result.append_blocked)
+
+    def test_local_event_hash_conflict_is_classified(self):
+        package = self.package()
+        local = list(self.local_events(package))
+        conflicting = self.event(2, package.records[0].event_hash, "different-event-2")
+        local[1] = conflicting
+        result = self.assess(package, tuple(local))
+        self.assertEqual(result.classification, RestoreState.LOCAL_RECOVERY_CONFLICT)
+        self.assertTrue(result.append_blocked)
+
+    def test_witness_and_recovery_high_water_skew_is_classified(self):
+        package = self.package()
+        witness = replace(
+            self.verified_witness_history(package),
+            last_sequence=1, record_count=1,
+            terminal_event_hash=package.records[0].event_hash,
+        )
+        result = self.assess(package, self.local_events(package), witness_history=witness)
+        self.assertEqual(result.classification, RestoreState.WITNESS_RECOVERY_MISMATCH)
+        self.assertTrue(result.append_blocked)
+
+    def test_witness_record_conflict_is_classified(self):
+        package = self.package()
+        entries = list(self.witness_entries(package))
+        entries[0] = replace(entries[0], event_hash="f" * 64)
+        result = self.assess(package, self.local_events(package), witness_entries=tuple(entries))
+        self.assertEqual(result.classification, RestoreState.RECOVERY_WITNESS_CONFLICT)
+        self.assertTrue(result.append_blocked)
+
+    def test_duplicate_local_event_identity_is_classified(self):
+        package = self.package()
+        local = self.local_events(package)
+        result = self.assess(package, (local[0], local[0]))
+        self.assertEqual(result.classification, RestoreState.LOCAL_DUPLICATE)
+        self.assertTrue(result.append_blocked)
 
     def test_manifest_builder_rejects_a_gap_before_signing(self):
         event = self.event(2, "f" * 64, "event-2")

@@ -18,7 +18,11 @@ from group_operating_systems.tools.audit import (
     PreparedGroupToolAuditEvent,
     SQLiteGroupToolAuditSink,
 )
-from group_operating_systems.tools.audit_witness_history import TrustedCheckpoint
+from group_operating_systems.tools.audit_witness_history import (
+    CommittedHistoryEntry,
+    TrustedCheckpoint,
+    VerifiedHistory,
+)
 from group_operating_systems.tools.audit_witness_proof import (
     ProofDomain,
     ProofVerificationError,
@@ -44,7 +48,9 @@ class RecoverySourceConflict(RecoverySourceError):
 class AuditRecoverySource(Protocol):
     """Provider-neutral port; implementations must satisfy the recovery contract."""
 
-    def put_recovery_record(self, record: "RecoveryRecord", idempotency_key: str) -> object: ...
+    def put_recovery_record(
+        self, record: "RecoveryRecord", idempotency_key: str,
+    ) -> "RecoveryWriteReceipt": ...
     def read_recovery_record(self, stream_id: str, epoch: int, sequence: int) -> "RecoveryRecord | None": ...
     def read_by_event_id(self, event_id: str) -> "RecoveryRecord | None": ...
     def list_recovery_records(
@@ -53,7 +59,8 @@ class AuditRecoverySource(Protocol):
     ) -> "RecoveryRecordPage": ...
     def read_manifest(self, stream_id: str, epoch: int) -> "RecoveryManifest | None": ...
     def export_recovery_package(
-        self, stream_id: str, epoch: int, first_sequence: int, last_sequence: int,
+        self, stream_id: str, epoch: int, manifest_id: str,
+        first_sequence: int, last_sequence: int,
     ) -> "RecoveryPackage": ...
 
 
@@ -138,6 +145,45 @@ class RecoveryManifest:
             "record_count": self.record_count,
             "ordered_records_root": self.ordered_records_root,
             "final_event_hash": self.final_event_hash,
+            "issued_at": self.issued_at,
+            "signing_key_id": self.signing_key_id,
+            "signature_algorithm": self.signature_algorithm,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryWriteReceipt:
+    schema_version: int
+    receipt_id: str
+    source_id: str
+    group_id: str
+    company_id: str | None
+    business_id: str | None
+    stream_id: str
+    epoch: int
+    sequence: int
+    event_id: str
+    record_digest: str
+    durability_state: str
+    issued_at: str
+    signing_key_id: str
+    signature_algorithm: str
+    signature: bytes
+
+    def body(self) -> dict[str, object]:
+        return {
+            "schema_version": self.schema_version,
+            "receipt_id": self.receipt_id,
+            "source_id": self.source_id,
+            "group_id": self.group_id,
+            "company_id": self.company_id,
+            "business_id": self.business_id,
+            "stream_id": self.stream_id,
+            "epoch": self.epoch,
+            "sequence": self.sequence,
+            "event_id": self.event_id,
+            "record_digest": self.record_digest,
+            "durability_state": self.durability_state,
             "issued_at": self.issued_at,
             "signing_key_id": self.signing_key_id,
             "signature_algorithm": self.signature_algorithm,
@@ -423,6 +469,8 @@ def verify_recovery_package(
         raise RecoverySourceError("unsupported recovery manifest signature profile")
     if manifest.signing_key_id != expected_signing_key_id:
         raise RecoverySourceError("recovery manifest signing key ID is not trusted")
+    if ed25519_key_id(public_key) != expected_signing_key_id:
+        raise RecoverySourceError("recovery manifest public key does not match its trusted key ID")
     try:
         verify_record(public_key, manifest.body(), manifest.signature, ProofDomain.RECOVERY_MANIFEST)
     except ProofVerificationError as exc:
@@ -473,4 +521,154 @@ def verify_recovery_package(
         group_id=manifest.group_id, stream_id=manifest.stream_id, epoch=manifest.epoch,
         first_sequence=manifest.first_sequence, last_sequence=manifest.last_sequence,
         record_count=len(records), ordered_records_root=root, terminal_event_hash=expected_hash,
+    )
+
+
+def create_recovery_write_receipt(
+    record: RecoveryRecord,
+    *,
+    receipt_id: str,
+    issued_at: str,
+    signing_private_key: object,
+) -> RecoveryWriteReceipt:
+    """Create a source-signed durable-write acknowledgement for one exact record."""
+    validate_recovery_record(record)
+    _require_text(receipt_id, "receipt_id")
+    _require_utc(issued_at, "issued_at")
+    unsigned = RecoveryWriteReceipt(
+        schema_version=1, receipt_id=receipt_id, source_id=record.source_id,
+        group_id=record.group_id, company_id=record.company_id, business_id=record.business_id,
+        stream_id=record.stream_id, epoch=record.epoch, sequence=record.sequence,
+        event_id=record.event_id, record_digest=_record_digest(record),
+        durability_state="DURABLE", issued_at=issued_at,
+        signing_key_id=ed25519_key_id(signing_private_key.public_key()),
+        signature_algorithm=_SIGNATURE_ALGORITHM, signature=bytes(64),
+    )
+    signature = sign_record(signing_private_key, unsigned.body(), ProofDomain.RECOVERY_WRITE_RECEIPT)
+    return replace(unsigned, signature=signature)
+
+
+def verify_recovery_write_receipt(
+    receipt: RecoveryWriteReceipt,
+    record: RecoveryRecord,
+    public_key: object,
+    *,
+    expected_signing_key_id: str,
+) -> None:
+    """Verify the source's signed durability assertion against the exact record."""
+    if not isinstance(receipt, RecoveryWriteReceipt):
+        raise RecoverySourceError("recovery write receipt has an unsupported type")
+    validate_recovery_record(record)
+    if isinstance(receipt.schema_version, bool) or not isinstance(receipt.schema_version, int) or receipt.schema_version != 1:
+        raise RecoverySourceError("unsupported recovery write receipt schema version")
+    for field in ("receipt_id", "source_id", "group_id", "stream_id", "event_id", "signing_key_id"):
+        _require_text(getattr(receipt, field), field)
+    _require_positive(receipt.epoch, "receipt.epoch")
+    _require_positive(receipt.sequence, "receipt.sequence")
+    _require_hash(receipt.record_digest, "receipt.record_digest")
+    _require_utc(receipt.issued_at, "receipt.issued_at")
+    if receipt.durability_state != "DURABLE":
+        raise RecoverySourceError("recovery source has not asserted durable acknowledgement")
+    if receipt.signature_algorithm != _SIGNATURE_ALGORITHM or not isinstance(receipt.signature, bytes) or len(receipt.signature) != 64:
+        raise RecoverySourceError("unsupported recovery write receipt signature profile")
+    _require_text(expected_signing_key_id, "expected_signing_key_id")
+    if receipt.signing_key_id != expected_signing_key_id:
+        raise RecoverySourceError("recovery write receipt signing key ID is not trusted")
+    if ed25519_key_id(public_key) != expected_signing_key_id:
+        raise RecoverySourceError("recovery receipt public key does not match its trusted key ID")
+    expected = (
+        record.source_id, record.group_id, record.company_id, record.business_id,
+        record.stream_id, record.epoch, record.sequence, record.event_id, _record_digest(record),
+    )
+    actual = (
+        receipt.source_id, receipt.group_id, receipt.company_id, receipt.business_id,
+        receipt.stream_id, receipt.epoch, receipt.sequence, receipt.event_id, receipt.record_digest,
+    )
+    if actual != expected:
+        raise RecoverySourceError("recovery write receipt does not bind the exact immutable record")
+    try:
+        verify_record(public_key, receipt.body(), receipt.signature, ProofDomain.RECOVERY_WRITE_RECEIPT)
+    except ProofVerificationError as exc:
+        raise RecoverySourceError("recovery write receipt signature verification failed") from exc
+
+
+@dataclass(frozen=True, slots=True)
+class RecoveryWitnessReconciliation:
+    group_id: str
+    stream_id: str
+    epoch: int
+    first_sequence: int
+    last_sequence: int
+    matched_record_count: int
+    terminal_event_hash: str
+
+
+def reconcile_recovery_with_witness(
+    package: RecoveryPackage,
+    verified_recovery: VerifiedRecovery,
+    witness_entries: Sequence[CommittedHistoryEntry],
+    verified_witness_history: VerifiedHistory,
+) -> RecoveryWitnessReconciliation:
+    """Cross-check a verified recovery export against a separately verified witness export."""
+    if not isinstance(package, RecoveryPackage) or not isinstance(package.manifest, RecoveryManifest):
+        raise RecoverySourceError("recovery package has an unsupported type")
+    if not isinstance(verified_recovery, VerifiedRecovery):
+        raise RecoverySourceError("recovery package must be independently verified first")
+    if not isinstance(verified_witness_history, VerifiedHistory):
+        raise RecoverySourceError("witness history must be independently verified first")
+    manifest = package.manifest
+    if (
+        verified_recovery.group_id != manifest.group_id
+        or verified_recovery.stream_id != manifest.stream_id
+        or verified_recovery.epoch != manifest.epoch
+        or verified_recovery.first_sequence != manifest.first_sequence
+        or verified_recovery.last_sequence != manifest.last_sequence
+        or verified_recovery.record_count != manifest.record_count
+        or verified_recovery.ordered_records_root != manifest.ordered_records_root
+        or verified_recovery.terminal_event_hash != manifest.final_event_hash
+    ):
+        raise RecoverySourceError("verified recovery result does not match the supplied package")
+    if (
+        verified_witness_history.group_id != manifest.group_id
+        or verified_witness_history.stream_id != manifest.stream_id
+        or verified_witness_history.epoch != manifest.epoch
+        or verified_witness_history.first_sequence != manifest.first_sequence
+        or verified_witness_history.last_sequence != manifest.last_sequence
+        or verified_witness_history.record_count != manifest.record_count
+        or verified_witness_history.terminal_event_hash != manifest.final_event_hash
+    ):
+        raise RecoverySourceError("witness and recovery high-water evidence do not describe the same range")
+    if len(witness_entries) != len(package.records):
+        raise RecoverySourceError("witness entry count does not match recovery records")
+    witness_manifest_ids = {
+        entry.manifest_id for entry in witness_entries
+        if isinstance(entry, CommittedHistoryEntry)
+    }
+    if len(witness_manifest_ids) != 1 or len(witness_manifest_ids) == 0:
+        raise RecoverySourceError("witness entries must belong to one immutable manifest")
+    for record, entry in zip(package.records, witness_entries, strict=True):
+        validate_recovery_record(record)
+        if not isinstance(entry, CommittedHistoryEntry):
+            raise RecoverySourceError("witness export contains an unsupported entry")
+        if any(value is None for value in (
+            record.witness_intent_id, record.witness_receipt_digest,
+            record.witness_protocol_version, record.witness_signing_key_id,
+        )):
+            raise RecoverySourceError("recovery record lacks complete witness receipt provenance")
+        expected = (
+            record.event_id, record.group_id, record.company_id, record.business_id,
+            record.stream_id, record.epoch, record.sequence, record.previous_hash,
+            record.event_hash, record.witness_intent_id, "COMMITTED",
+        )
+        actual = (
+            entry.event_id, entry.group_id, entry.company_id, entry.business_id,
+            entry.stream_id, entry.epoch, entry.sequence, entry.previous_hash,
+            entry.event_hash, entry.intent_id, entry.state,
+        )
+        if actual != expected:
+            raise RecoverySourceError("recovery record conflicts with independently verified witness history")
+    return RecoveryWitnessReconciliation(
+        group_id=manifest.group_id, stream_id=manifest.stream_id, epoch=manifest.epoch,
+        first_sequence=manifest.first_sequence, last_sequence=manifest.last_sequence,
+        matched_record_count=len(package.records), terminal_event_hash=manifest.final_event_hash,
     )

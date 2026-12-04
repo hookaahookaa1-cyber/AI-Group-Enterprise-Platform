@@ -372,3 +372,15 @@ PR #824 merged as `25d5384a7b89cfba46220d7ee05aaa20ab5c69fe` from exact tested h
 Exact-head evidence: Audit Witness Conformance run `47273232452` — **117 passed**; Final Enterprise Batch run `47273232466` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47273369809` succeeded.
 
 **Limits:** reference diagnostic policy only; no database restore mutation, append-gate integration, durable recovery adapter, independent admin/failure domain, retention, anti-rollback storage, backup/restore service, provider or production activation. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.
+
+
+## 17. Recovery write crash-window resolver — PR #826
+
+
+## Recovery write crash-window resolver — PR #826 merged (2026-12-04)
+
+PR #826 merged as `e78aad8858da7c67ebeccfbd19f65b4c442c9c78` from exact tested head `d47c64688d525d5bc3a7c67595e11c2c450fab73`. The reference layer now derives deterministic idempotency keys from immutable recovery identity and record digest, then resolves uncertain writes with FOUND / NOT_FOUND / UNAVAILABLE semantics. Only authoritative NOT_FOUND permits retry using the same key and exact record; FOUND without a verified receipt requires receipt verification; conflicting/contradictory evidence is quarantined; unavailable outcomes remain unknown. A valid signed DURABLE receipt acknowledges the source assertion, but every result keeps `append_blocked=true`.
+
+Exact-head evidence: Audit Witness Conformance run `47273846168` — **128 passed**; Final Enterprise Batch run `47273846053` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47273972792` succeeded.
+
+**Limits:** reference state machine only; no retry scheduler, durable adapter, outbox transaction, provider idempotency, runtime append coordination, restore execution or production activation. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.

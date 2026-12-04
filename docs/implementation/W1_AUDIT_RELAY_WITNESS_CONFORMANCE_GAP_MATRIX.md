@@ -348,3 +348,15 @@ PR #820 merged as `56b8d490516a28f97751ed5a44e975454fd5146a` from exact tested h
 Exact-head evidence: Audit Witness Conformance run `47271608635` — **99 passed**; Final Enterprise Batch run `47271608643` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47271751124` succeeded.
 
 **Limits / next dependency:** this is a pure reference verifier and port declaration, not a durable recovery-source adapter. It does not prove independent administration/failure domain, durable acknowledgement, retention, anti-rollback storage, backup/restore, receipt authenticity, production restore authorization or provider operation. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated. Next dependency-safe increment: provider-neutral recovery write receipt and restore-state reconciliation semantics with failure-window tests, still without a production provider or runtime cutover.
+
+
+## 15. Recovery write receipt and witness reconciliation — PR #822
+
+
+## W1 recovery acknowledgement and witness reconciliation — PR #822 merged (2026-12-04)
+
+PR #822 merged as `771c3fb6788bd8230fe9468932ca9009908cfec4` from exact tested head `d422be6848fac5084abbc49d54a5ce19fe79ab34`. The recovery-source port now returns a signed, domain-separated write receipt binding the exact immutable record digest and source/scope/stream/epoch/sequence/event identity; verification checks the actual public key against the resolved key ID. A separate reconciliation helper cross-checks a verified recovery package against independently verified witness entries, including exact scope, sequence, event/intent IDs, previous/event hashes and single-manifest consistency. Package export is explicitly pinned to a manifest ID.
+
+Exact-head evidence: Audit Witness Conformance run `47272639635` — **109 passed**; Final Enterprise Batch run `47272639535` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47272782086` succeeded.
+
+**Limit:** signed `DURABLE` receipt authenticates a source assertion; it does not prove physical durability or independent administration. No durable adapter, independent failure/admin domain, retention, anti-rollback storage, backup/restore service, scheduler, provider or production restore integration exists. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.

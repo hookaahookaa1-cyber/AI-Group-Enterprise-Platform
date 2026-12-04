@@ -8,10 +8,12 @@ on:
       - "src/group_operating_systems/tools/audit.py"
       - "src/group_operating_systems/tools/audit_witness.py"
       - "src/group_operating_systems/tools/audit_witness_proof.py"
+      - "src/group_operating_systems/tools/audit_witness_history.py"
       - "pyproject.toml"
       - "tests/test_group_tool_audit_witness.py"
       - "tests/test_group_tool_audit_witness_adversarial.py"
       - "tests/test_group_tool_audit_witness_proof.py"
+      - "tests/test_group_tool_audit_witness_history.py"
       - "docs/security/independent-audit-append-witness-contract.md"
       - "docs/architecture/AUDIT_WITNESS_HISTORY_PROOF_CONTRACT.md"
       - "docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md"
@@ -39,4 +41,4 @@ jobs:
       - name: Run audit witness protocol and adversarial recovery tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_group_tool_audit_witness tests.test_group_tool_audit_witness_adversarial tests.test_group_tool_audit_witness_proof
+        run: python -m unittest -v tests.test_group_tool_audit_witness tests.test_group_tool_audit_witness_adversarial tests.test_group_tool_audit_witness_proof tests.test_group_tool_audit_witness_history

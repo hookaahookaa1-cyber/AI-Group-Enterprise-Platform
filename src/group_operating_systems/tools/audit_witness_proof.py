@@ -1,8 +1,9 @@
 """Provider-neutral cryptographic primitives for Audit Witness History-Proof.
 
-These helpers implement the selected reference-conformance profile only. They do
-not manage keys, establish trust roots, persist checkpoints, or connect to a
-production witness/recovery provider.
+These helpers implement the selected reference-conformance profile only. The
+separate audit_witness_history module builds manifest/page/receipt validation on
+top of them. They do not manage keys, establish trust roots, persist checkpoints,
+or connect to a production witness/recovery provider.
 """
 from __future__ import annotations
 

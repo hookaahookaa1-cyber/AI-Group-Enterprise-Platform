@@ -3251,3 +3251,14 @@ PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb`. Exact-head CI: 139
 ## W1 recovery checkpoint anti-rollback checkpoint — 2026-12-04
 
 PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb`. Exact-head CI: 139 focused Audit Witness Conformance tests passed; Final Enterprise Batch passed 976 tests with zero failures/errors/skips. This adds provider-neutral signed checkpoint lineage only; it does not provide independent checkpoint storage or production anti-rollback hardware. W1/#521, Phase 6/#455 and Group W7 remain OPEN/gated.
+
+## W1 GAP-06–GAP-09 current-main reconciliation — 2026-12-04
+
+- Current main review baseline: `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e`; latest relevant application-code baseline: PR #830 merge `e07269f3210a96fb6fb7a2316c6f9a55422499eb`.
+- PRs #814–#817 add reference JCS/SHA-256/Ed25519 primitives, manifest/page/receipt verification, key delegation/revocation and epoch-transition validation. PRs #820/#822 add the provider-neutral recovery-source port, signed recovery packages/write receipts and recovery/witness cross-checks. PR #824 adds fail-closed restore-state classification; #826 adds recovery-write outcome resolution; #828 adds test-only crash/snapshot fault injection; #830 adds signed monotonic checkpoint lineage.
+- Latest exact focused Audit Witness Conformance evidence: PR #830 head `abb9f3f89dccaf7ced59dd7bb0b2befef7b94732`, run `47275105184`, **139 passed**. Exact-head Final Enterprise Batch run `47275105132`: **976 passed, 0 failures, 0 errors, 0 skipped**.
+- These are reference-conformance results. No durable independent witness/recovery/checkpoint adapter, production key custody, retention service, complete Foundation audit enumeration, Foundation-to-witness bridge, production restore execution or operational cutover exists.
+- GAP-06 remains a formal event-class/correlation/acknowledgement contract review. GAP-07 remains a read-only completeness/high-water enumeration contract review. GAP-08/GAP-09 have reference semantics but remain open for runtime integration, independent durability and operational/production evidence. GAP-10 remains operationally gated.
+- Phase 6 remains In Progress; Issue #521 and #455 remain OPEN; Group W7 remains unaccepted; TIA production integration remains after W7. No phase acceptance status changes.
+
+**Next:** Architecture/Security review GAP-06 event-class policy and correlation/acknowledgement boundary; approve GAP-07 snapshot-pinned complete-enumeration contract. Operations must review independent recovery/checkpoint ownership, retention and restore-role/drill requirements. No runtime bridge, provider, production key custody or restore activation is authorized by this checkpoint.

@@ -1029,3 +1029,12 @@ PR #815 merged as `3a47389f3bb3b6887ad23c04014adf04c596acc0`. The isolated Histo
 Exact-head evidence: focused Audit Witness Conformance run `47251135005` — 72 passed; Final Enterprise Batch run `47251135024` — 976 passed, 0 failures/errors/skips. The PR Activity Ledger and post-merge push Activity Ledger runs also succeeded.
 
 **Status remains OPEN:** this is reference validation only. It is not wired into the existing append coordinator, Foundation relay or TIA. Key delegation/revocation trust resolution, explicit epoch-transition verification, independent checkpoint persistence, recovery-source independence, operational acceptance and W7 remain. Next bounded increment: sequence-bound root-signed delegation/revocation and epoch-transition validation; no provider or production key custody selection.
+
+
+## W1 1B — key lifecycle and epoch-transition reference validation merged (2026-12-04)
+
+PR #817 merged as `9d90492b8467c9d07a275c4c06c633365d3cca83`. The isolated trust-policy layer now derives stable Ed25519 key IDs from exact public keys, verifies root-signed scope/epoch/purpose/sequence-bound delegations and revocations, resolves exactly one active signer, and fails closed on ambiguous, out-of-range, revoked or unknown-compromise-boundary keys. It also verifies root-signed epoch transitions against the exact prior trusted checkpoint; epochs advance one at a time and begin at sequence zero carrying the prior final hash.
+
+Exact-head evidence: focused Audit Witness Conformance run `47251711809` — 87 passed; Final Enterprise Batch run `47251711863` — 976 passed, 0 failures/errors/skips. Activity Ledger runs succeeded.
+
+**W1 remains OPEN:** no root private-key custody/rotation, production signer, independent checkpoint or recovery service, source retention/completeness guarantee, operations runbook or production adapter has been selected or deployed. Next: define and implement the independent checkpoint/recovery conformance boundary and its rollback/restore acceptance. Keep Group W7 and TIA production integration gated.

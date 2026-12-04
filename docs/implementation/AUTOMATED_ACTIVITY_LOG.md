@@ -208,3 +208,13 @@
 - `42460d88fffb` AD-040: Expand W1 independent assurance handoff to EC-01–EC-12 (#895)
 
 <!-- activity-event:push:42460d88fffbb7cb760947a673d570855c9c537e -->
+
+## 2026-12-04T20:31:15.465Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7423412626
+- First line: Update 2026-12-04: PR #895 merged the W1-wide AD-040 assurance scope supplement and linked it from the original EC-12 handoff. Merge commit 42460d88fffbb7cb760947a673d570855c9c537e. Exact PR head 0f6a3ca7b96e436357d3335cb4d55c12aa43cd5a pas
+
+<!-- activity-event:comment:7423412626 -->

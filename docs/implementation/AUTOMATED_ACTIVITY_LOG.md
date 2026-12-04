@@ -864,3 +864,14 @@
 - `e5618989c49b` docs(tia): reconcile EC-05 EC-12 reviews and fault test plan
 
 <!-- activity-event:push:e5618989c49b977e401b0bc2653194f59e3f7e77 -->
+
+## 2026-12-04T21:05:32.567Z — PR #901 closed: TIA EC-05 / EC-12: reconcile review conditions and exact-head fault test plan
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8814004aa2540471a26ccc84d3cecc9860b488fe
+- Base: main
+- Merged: true
+- Merge commit: e5618989c49b977e401b0bc2653194f59e3f7e77
+
+<!-- activity-event:pull_request:closed:5654326528:8814004aa2540471a26ccc84d3cecc9860b488fe -->

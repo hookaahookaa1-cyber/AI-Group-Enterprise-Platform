@@ -151,3 +151,13 @@ The following current-main review records were added after the initial supplemen
 - `docs/architecture/ARCHSEC_W1_EC05_EC11_TECHNICAL_REVIEW.md` — ARCHSEC-W1-EC05-EC11-001, REVIEWED-WITH-BLOCKERS, internal technical review only.
 
 These reviews cover EC-05–EC-11 only. EC-01–EC-04 D01/D04/Architecture-Security reviews remain open. None of these reviews is AD-040 or technical/operational production acceptance.
+
+
+## 11. Additional bounded reviews for EC-01–EC-04
+
+The following review records extend the internal cross-department coverage to EC-01–EC-04:
+- `docs/implementation/D01_W1_EC01_EC04_OPERATIONAL_REVIEW.md` — D01-W1-EC01-EC04-001, ACCEPT-WITH-CONDITIONS for operational handling objectives only.
+- `docs/implementation/D04_W1_EC01_EC04_RECORDS_REVIEW.md` — D04-W1-EC01-EC04-001, ACCEPT-WITH-CONDITIONS for records/provenance objectives only.
+- `docs/architecture/ARCHSEC_W1_EC01_EC04_TECHNICAL_REVIEW.md` — ARCHSEC-W1-EC01-EC04-001, REVIEWED-WITH-BLOCKERS, internal technical review only.
+
+Together with the EC-05–EC-11 reviews and the separate EC-12 reviews, internal bounded D01/D04/Architecture-Security review records now exist across EC-01–EC-12. They remain conditional and do not constitute AD-040, accepted D02 contract, operational acceptance or production readiness.

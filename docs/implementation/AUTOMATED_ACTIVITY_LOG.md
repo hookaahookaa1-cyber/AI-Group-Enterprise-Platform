@@ -24001,3 +24001,11 @@
 - Merge commit: 36bdb4f0b96047ed6d9772a9f54e807764546e8b
 
 <!-- activity-event:pull_request:closed:5651624211:92986def3db6b4b73e450a1839921a17e5aabdfd -->
+
+## 2026-12-04T17:57:48.604Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `36bdb4f0b960` fix(deps): constrain OpenTelemetry API for FastAPI telemetry compatibility (#858)
+
+<!-- activity-event:push:36bdb4f0b96047ed6d9772a9f54e807764546e8b -->

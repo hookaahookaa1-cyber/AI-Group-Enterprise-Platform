@@ -19262,3 +19262,11 @@
 - `0a88ee8fedf7` docs(resume): record W1 proof profile decision
 
 <!-- activity-event:push:0a88ee8fedf777d67ed883cbe695fd2172e802ea -->
+
+## 2026-12-04T02:13:33.423Z — Push to refs/heads/docs/w1-1b-proof-profile-decision-2026-12-04b: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a57af162ef84` docs(readme): point continuation to W1 proof profile decision
+
+<!-- activity-event:push:a57af162ef8400d55c35854b7416fdeb8e5e19a8 -->

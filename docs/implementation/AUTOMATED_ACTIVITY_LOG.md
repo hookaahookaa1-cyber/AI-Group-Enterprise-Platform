@@ -19469,3 +19469,14 @@
 - `1b3b4220cfec` test(audit): fix UTF-16 canonical property order vector
 
 <!-- activity-event:push:1b3b4220cfec6b7b7342e8ca6407bc1a463b0958 -->
+
+## 2026-12-04T02:18:20.939Z — PR #814 opened: feat(audit): add History-Proof canonicalization and Ed25519 primitives
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1b3b4220cfec6b7b7342e8ca6407bc1a463b0958
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5638802851:1b3b4220cfec6b7b7342e8ca6407bc1a463b0958 -->

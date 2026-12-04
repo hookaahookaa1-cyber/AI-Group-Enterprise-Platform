@@ -1,9 +1,10 @@
 # Secret Access Audit — D02 Technical Contract
 
 **Contract ID:** D02-W1-EC12-001  
-**Status:** D02 technical baseline for bounded cross-department review; not runtime implementation authorization  
+**Status:** D02 v1.1 review-reconciliation draft; not yet accepted cross-department contract or runtime implementation authorization  
 **Policy authority:** D05-W1-EC12-001 (approved W1-EC-12 disposition)  
 **Technical evidence:** `SECRET_ACCESS_AUDIT_D02_TECHNICAL_ASSESSMENT.md`; current `src/group_foundation/secrets.py`, `src/tia/agents/secret_gateway.py`, and their focused tests  
+**Contract revision:** 1.1 — incorporates bounded D01, D04 and Architecture/Security findings for review  
 **Scope:** Secret Access & Credential Material Lifecycle Audit (W1-EC-12) only
 
 ## 1. Purpose and authority boundary
@@ -154,3 +155,164 @@ The conformance suite must separately test each mutating operation for F-01 and 
 ## 9. Acceptance boundary
 
 This document is a D02 technical baseline ready for bounded review. It is not evidence that the contract is accepted by D01/D04/Architecture/Security/AD-040, that runtime code implements it, that a durable audit store exists, that source coverage is complete, or that W1/#521 or Phase 6 has passed.
+
+
+## 10. Bounded review reconciliation — revision 1.1 (2026-12-04)
+
+This revision records:
+- D01-W1-EC12-001 — ACCEPT-WITH-CONDITIONS, operational handling for F-01/F-02 only.
+- D04-W1-EC12-001 — ACCEPT-WITH-CONDITIONS, records and knowledge remit only.
+- ARCHSEC-W1-EC12-001 — REVIEWED-WITH-BLOCKERS, internal technical design review only; not independent assurance.
+
+These dispositions are bounded to their stated mandates. They do not constitute AD-040 acceptance, production approval, or authority to implement the future schema/API/provider.
+
+### 10.1 TIA-local and Foundation pre-service denial provenance (A1, A10)
+
+The authoritative source boundaries remain:
+- TIA-local task/capability/role-capability/alias/Business-scope rejections before SecretAccessService belong to the TIA gateway/application audit path.
+- Foundation workload identity, assignment, permission-catalogue, role-permission and scope-grant denials belong to Foundation authorization/audit.
+- Requests reaching SecretAccessService belong to SecretAccessAuditEvent.
+- No pre-service denial is fabricated as a SecretAccessAuditEvent.
+
+Current source observations:
+- TIA ToolBroker writes a payload-minimized invocation audit record with outcome started before secret-aware adapter entry. If an exception escapes after adapter entry, its generic terminal record is outcome_unknown. This is an invocation trail, but it does not itself distinguish a known pre-service gateway rejection from an uncertain provider/operation outcome. Do not reinterpret generic outcome_unknown as an explicit authorization denial or claim complete denial coverage from the existence of a started row.
+- Foundation ScopedAccessControl.require_scope calls _audit_scope_denial, which appends a Foundation AuditEvent for scope, permission-catalogue, actor, assignment, role-permission and grant denials. This is source-level evidence, not proof of independent production durability.
+- Both the TIA gateway/application path and Foundation authorization path must be tested for source attribution, exact scope, terminal classification, append failure and UNKNOWN handling. A missing or incomplete source mapping remains UNKNOWN / NOT_PROVABLE.
+
+**Required closure:** D02 must map each local rejection class to its authoritative source and decide whether a known pre-effect rejection can be classified as denied/not-executed rather than generic outcome_unknown. The distinction must be maintained internally without exposing raw exception details to the agent. No parallel queue, duplicate source store or fabricated Secret event is permitted.
+
+For Foundation denials, denial must remain denial if _audit_scope_denial cannot append. The append failure is a separate operational exception, and its own failure/acknowledgement must be observable without converting denial into allow or replacing the denial decision. This is a required Foundation-specific fault case under F-02/A10.
+
+### 10.2 Trusted actor and exact-scope binding (A2)
+
+The event actor reference must be derived from validated execution/authorization context, not task payload or caller-supplied metadata. The contract must preserve the relationship between:
+- authenticated workload identity (and exact worker identity when task policy requires it);
+- role/assignment identity used by the Secret policy gate;
+- actor/principal reference stored in the Secret event;
+- exact Group/Company/Business/resource scope;
+- trusted correlation/causation identifiers where available.
+
+The current TIA gateway constructs SecretAccessContext from the validated role ID after the fresh Foundation check and exact Business alias lookup. A future contract must document whether actor_id represents the role, employee, workload principal or a stable reference linking these identities; it must not silently substitute one for another. Revalidate the current assignment and exact scope at every protected access. This revision grants no permission.
+
+### 10.3 Durable intent, provider idempotency and terminal evidence (A3)
+
+The mutation sequence in §3.3 is a target contract, not a description of current code. Current SecretAccessService calls the provider for write, activation and retirement before _record; no durable intent or typed append receipt is established by the current in-memory port.
+
+Before any implementation proposal is accepted, D02 must specify:
+1. the durable intent boundary and exact COMMITTED acknowledgement needed before provider invocation;
+2. stable operation_id and event_id creation, scope binding and same-identity retry behavior;
+3. provider idempotency/status semantics for each mutating action;
+4. terminal append receipt semantics and the boundary between operation result and audit append result;
+5. same-identity status/read-back procedure for UNKNOWN;
+6. behavior when intent append, provider invocation, provider acknowledgement, terminal append or append acknowledgement is lost.
+
+For write/stage, activation and retirement, if the provider may have taken effect but terminal audit evidence is REJECTED/UNKNOWN, preserve UNKNOWN, quarantine under D01, and prohibit blind mutation retry. No rollback or no-effect claim may be inferred from timeout, exception or missing record.
+
+### 10.4 Denial preservation and separate operational exception (A4, A10)
+
+F-02 applies to every authorization source covered by this contract, including SecretAccessService policy denial and Foundation pre-service authorization denial:
+- authorization denial remains an explicit denial regardless of denial-audit append success;
+- append failure is represented separately and must not convert denial into allow;
+- an audit-sink exception must not replace the denial result returned to the caller;
+- the separate operational exception path must preserve bounded metadata and its own COMMITTED/REJECTED/UNKNOWN delivery state;
+- if the exception channel is unavailable or acknowledgement is unknown, retain denial and raise/track a separate UNKNOWN operational incident under D01;
+- do not fabricate a SecretAccessAuditEvent for a pre-service denial.
+
+The exception path's failure domain, acknowledgement, ownership and escalation must be established by Architecture/Security and independently challenged by AD-040. D01-W1-EC12-001 governs operational handling; it does not prove a production alert provider or independent channel.
+
+### 10.5 Provider failures, UNKNOWN and caller-facing error mapping (A5, A6)
+
+For each operation (write/stage, activate, read, list versions and retire), D02 must define:
+- provider failure before any effect is possible;
+- provider failure after invocation where an effect may have occurred;
+- known not-found and policy denial;
+- audit append REJECTED and UNKNOWN;
+- safe normalized outcome and evidence needed to resolve it.
+
+Do not infer that a provider exception means no effect for a mutation. Do not record raw exception text, provider response bodies or secret-bearing data.
+
+For read/list operations, a provider read may have occurred before terminal audit append. The caller-facing error may remain generic to prevent information disclosure, but the internal operation/audit state must preserve the correct denial, provider_failure or UNKNOWN classification and stable identity. A generic TIASecretAccessDenied wrapper must not erase the internal distinction or cause a known pre-effect denial to be confused with an ambiguous provider outcome. Do not release secret material to the trusted adapter unless the required audit policy and acknowledgement conditions are satisfied.
+
+### 10.6 Historical read and access-history evidence (A7)
+
+Historical audit retrieval remains a distinct, least-privilege read interface, separate from mutation/write access. Before implementation, specify:
+- exact Group/Company/Business/resource and stream/filter/snapshot scope;
+- trusted actor and authorized purpose;
+- snapshot creation and cursor binding/expiry semantics;
+- how access to audit history itself is recorded, with minimized actor, scope, time, requested snapshot/filter and result;
+- source provenance, version history and attributable export;
+- fail-closed UNKNOWN behavior for incomplete pages, sequence gaps, duplicate identities, missing terminal proof or unavailable trust material.
+
+D04-W1-EC12-001 requires attributable historical retrieval but does not grant access rights or define a retention schedule. D05, Architecture/Security and the Owner/legal authority as applicable must approve the access policy. No historical-read permission is granted by this contract revision.
+
+### 10.7 Threat and common-mode failure-domain model (A8)
+
+Before implementation acceptance, Architecture/Security must document whether the Secret audit store, D01 exception channel, Foundation audit, Group Tool witness, recovery source and checkpoint/anchor authorities share any of the following:
+- cloud/provider, region or physical infrastructure;
+- organization/account or billing/administrative control plane;
+- identity provider, privileged administrator or break-glass path;
+- database, backup, replication or restore authority;
+- encryption/key custody, signing/verifying authority or recovery credentials;
+- monitoring, alert delivery or incident-response control plane.
+
+A separate table, process, database or service name is not sufficient evidence of independence. Shared failure domains must be explicit and risk-assessed; no provider or topology is selected here. AD-040 independently challenges the threat model and evidence.
+
+### 10.8 Metadata minimization and redaction conformance (A9)
+
+The allowlist remains limited to the minimum trusted actor/principal reference, minimized secret alias/reference, exact scope, action, normalized outcome, timestamp, stable event/operation/stream identity, sequence, trusted correlation/causation references and necessary version reference.
+
+Conformance must prove that secret bytes, plaintext credentials, tokens, private keys, retrieved material, secret-bearing request bodies, provider response bodies and raw/unredacted exception text are absent from:
+- SecretAccessAuditEvent and append receipts;
+- Foundation/TIA audit records and operational exception metadata;
+- logs, traces, metrics, test failure output and caller-facing exceptions;
+- historical pages, manifests, exports and reconciliation evidence.
+
+Tests must cover success, denial, denied-audit-append failure, provider failure, UNKNOWN, read/list operations, wrapper exceptions and exception-channel failure. Existing SecretMaterial repr redaction and in-memory audit tests are local evidence only; they do not prove all-boundary production minimization.
+
+### 10.9 D01 and D04 bounded conditions
+
+D01-W1-EC12-001 remains ACCEPT-WITH-CONDITIONS for F-01/F-02 operational handling only. Its conditions remain:
+- no blind retry for ambiguous mutations; quarantine and same-identity status investigation only after provider guarantees and fresh authorization;
+- preserve denial when denial evidence append fails;
+- use the existing incident/outbox/internal-notification systems without a parallel queue;
+- establish a distinct exception channel and its actual failure domain;
+- keep coordinator, executor, evidence custodian and independent reviewer roles separate;
+- do not invent severity, paging, response-time, retry, retention, RTO or RPO values.
+
+D04-W1-EC12-001 remains ACCEPT-WITH-CONDITIONS for records/knowledge remit only. Its conditions remain:
+- preserve Audit Trail classification context and source provenance;
+- keep Foundation, Group Tool, Secret and TIA audit records distinct;
+- preserve stable identity, source history and source-preserving legacy outcome mapping;
+- treat incomplete mapping/enumeration as UNKNOWN / NOT_PROVABLE;
+- govern and attribute historical retrieval;
+- leave sensitivity-tier label, named ownership, historical-read permission, retention, legal hold and deletion open.
+
+### 10.10 A1–A10 closure matrix
+
+| Review finding | Closure evidence required | Owner/reviewer |
+|---|---|---|
+| A1 — TIA-local denial source classification | Map every local pre-service rejection to the existing authoritative TIA audit path; distinguish ToolBroker started/outcome_unknown from known denial; exact tests and source evidence | D02; TIA application owner |
+| A2 — trusted actor and scope | Contract linking workload identity, worker/role/assignment, actor reference and exact scope; no task-payload authority | D02; Architecture/Security |
+| A3 — durable intent/idempotency | Provider-neutral intent/terminal acknowledgement, stable identities, provider status/idempotency and F-01 tests for every mutation | D02; Architecture/Security; AD-040 |
+| A4 — Secret denial preservation | Denial remains denial when Secret denial-event append fails; separate exception path and failure tests | D02; D01; AD-040 |
+| A5 — provider failures | Per-operation normalized provider_failure/UNKNOWN semantics, no raw errors or unsupported no-effect claims | D02; AD-040 |
+| A6 — caller-facing wrapper | Typed internal operation/audit state preserved behind safe generic caller errors; read/list audit-failure tests | D02; Architecture/Security |
+| A7 — historical read | Exact-scope read authorization, purpose/actor attribution, access-history evidence, pinned snapshot and terminal completeness | D02; D04; D05; Architecture/Security; AD-040 |
+| A8 — failure-domain independence | Threat model across audit, exception, Foundation, witness, recovery, checkpoint, identity, backup and admin planes | Architecture/Security; D01; AD-040 |
+| A9 — minimization | Field allowlist and redaction tests across all events, errors, wrappers, pages, exports and exception paths | D02; AD-040 |
+| A10 — Foundation denial preservation | Foundation require_scope denial remains denial when _audit_scope_denial append fails; separate operational exception and fault test | Foundation/D02; D01; Architecture/Security; AD-040 |
+
+## 11. Review status and implementation gate
+
+Revision 1.1 is a reconciliation draft, not an accepted cross-department contract. The D01 and D04 bounded dispositions are recorded; the internal Architecture/Security review is recorded as REVIEWED-WITH-BLOCKERS. The A1–A10 conditions remain open until exact source/test evidence and bounded reviewer findings are attached.
+
+Next sequence:
+1. D02 closes or explicitly leaves open each A1–A10 item with evidence and owner.
+2. D01 confirms operational handling and the exception/UNKNOWN runbook.
+3. D04 confirms records provenance, historical access and unresolved lifecycle dependencies.
+4. Architecture/Security reviews the revised contract and threat/failure-domain evidence.
+5. AD-040 independently challenges the control objectives, testability, source completeness, minimization, anti-rollback and independence claims.
+6. Reconcile all findings into a versioned accepted cross-department contract before any runtime schema/API/provider proposal.
+7. Any reserved Owner decision remains separately reserved.
+
+**Hard gate:** no runtime schema/API, provider, permission, credential/key custody, retention, legal hold/deletion, cross-source bridge, replay/restore, deployment, production alerting or activation is authorized by revision 1.1. W1/#521 and Phase 6 remain open.

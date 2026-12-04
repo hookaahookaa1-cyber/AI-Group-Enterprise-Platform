@@ -13,6 +13,8 @@ from group_operating_systems.tools.audit_witness_proof import ed25519_key_id
 from group_operating_systems.tools.audit_recovery_source import (
     RecoveryLookupState,
     RecoveryPackage,
+    RecoveryRecordPage,
+    RecoverySourceConflict,
     RecoverySourceError,
     RecoveryWriteResolutionState,
     RestoreState,
@@ -26,6 +28,104 @@ from group_operating_systems.tools.audit_recovery_source import (
     verify_recovery_package,
     verify_recovery_write_receipt,
 )
+
+
+class SimulatedLostResponse(Exception):
+    pass
+
+
+class DeterministicRecoverySourceFake:
+    """Test-only fault-injection fake; it is not an independent or durable source."""
+
+    def __init__(self, signing_private_key):
+        self.signing_private_key = signing_private_key
+        self.records = {}
+        self.by_event_id = {}
+        self.receipts = {}
+        self.manifests = {}
+        self.latest_manifest = {}
+        self.lose_next_response_after_durable = False
+
+    def put_recovery_record(self, record, idempotency_key):
+        expected_key = recovery_write_idempotency_key(record)
+        if idempotency_key != expected_key:
+            raise RecoverySourceError("wrong idempotency key")
+        identity = (record.group_id, record.stream_id, record.epoch, record.sequence, record.event_id)
+        existing = self.records.get(identity)
+        if existing is not None:
+            if existing != record:
+                raise RecoverySourceConflict("same stable event identity has conflicting immutable content")
+            return self.receipts[identity]
+        receipt = create_recovery_write_receipt(
+            record,
+            receipt_id=f"receipt:{record.event_id}",
+            issued_at="2026-12-04T04:00:00Z",
+            signing_private_key=self.signing_private_key,
+        )
+        self.records[identity] = record
+        self.by_event_id[record.event_id] = record
+        self.receipts[identity] = receipt
+        if self.lose_next_response_after_durable:
+            self.lose_next_response_after_durable = False
+            raise SimulatedLostResponse("record persisted but response was lost")
+        return receipt
+
+    def read_recovery_record(self, stream_id, epoch, sequence):
+        matches = [
+            record for record in self.records.values()
+            if record.stream_id == stream_id and record.epoch == epoch and record.sequence == sequence
+        ]
+        if len(matches) > 1:
+            raise RecoverySourceConflict("ambiguous sequence identity")
+        return matches[0] if matches else None
+
+    def read_by_event_id(self, event_id):
+        return self.by_event_id.get(event_id)
+
+    def publish_manifest(self, records, trusted_start, manifest_id):
+        manifest = create_recovery_manifest(
+            tuple(records), manifest_id=manifest_id, trusted_start=trusted_start,
+            issued_at="2026-12-04T04:01:00Z", signing_private_key=self.signing_private_key,
+        )
+        self.manifests[manifest_id] = (manifest, tuple(records))
+        self.latest_manifest[(manifest.stream_id, manifest.epoch)] = manifest_id
+        return manifest
+
+    def list_recovery_records(self, stream_id, epoch, manifest_id, after_sequence, limit):
+        if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
+            raise RecoverySourceError("page limit must be positive")
+        snapshot = self.manifests.get(manifest_id)
+        if snapshot is None:
+            raise RecoverySourceError("unknown immutable manifest")
+        manifest, records = snapshot
+        if (manifest.stream_id, manifest.epoch) != (stream_id, epoch):
+            raise RecoverySourceError("manifest scope mismatch")
+        remaining = tuple(record for record in records if record.sequence > after_sequence)
+        page_records = remaining[:limit]
+        more = len(remaining) > len(page_records)
+        return RecoveryRecordPage(
+            manifest_id=manifest_id, source_id=manifest.source_id,
+            stream_id=stream_id, epoch=epoch, after_sequence=after_sequence,
+            records=page_records,
+            next_after_sequence=page_records[-1].sequence if more and page_records else None,
+            end_of_range=not more,
+        )
+
+    def read_manifest(self, stream_id, epoch):
+        manifest_id = self.latest_manifest.get((stream_id, epoch))
+        return self.manifests[manifest_id][0] if manifest_id else None
+
+    def export_recovery_package(self, stream_id, epoch, manifest_id, first_sequence, last_sequence):
+        snapshot = self.manifests.get(manifest_id)
+        if snapshot is None:
+            raise RecoverySourceError("unknown immutable manifest")
+        manifest, records = snapshot
+        if (
+            (manifest.stream_id, manifest.epoch) != (stream_id, epoch)
+            or (manifest.first_sequence, manifest.last_sequence) != (first_sequence, last_sequence)
+        ):
+            raise RecoverySourceError("export range must match the signed immutable manifest")
+        return RecoveryPackage(manifest, records)
 
 
 class AuditRecoverySourceVerificationTests(unittest.TestCase):
@@ -467,6 +567,70 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
             lookup_state=RecoveryLookupState.FOUND,
         )
         self.assertEqual(result.state, RecoveryWriteResolutionState.QUARANTINED)
+
+    def test_lost_response_after_durable_write_is_resolved_by_same_identity_retry(self):
+        record = self.package().records[0]
+        source = DeterministicRecoverySourceFake(self.private_key)
+        source.lose_next_response_after_durable = True
+        key = recovery_write_idempotency_key(record)
+        with self.assertRaises(SimulatedLostResponse):
+            source.put_recovery_record(record, key)
+        found = source.read_by_event_id(record.event_id)
+        unknown = resolve_recovery_write_outcome(
+            record, idempotency_key=key, lookup_state=RecoveryLookupState.FOUND,
+            lookup_record=found,
+        )
+        self.assertEqual(unknown.state, RecoveryWriteResolutionState.RECEIPT_REQUIRED)
+        receipt = source.put_recovery_record(record, key)
+        resolved = resolve_recovery_write_outcome(
+            record, idempotency_key=key, lookup_state=RecoveryLookupState.FOUND,
+            lookup_record=found, receipt=receipt, receipt_public_key=self.public_key,
+            expected_signing_key_id=self.key_id,
+        )
+        self.assertEqual(resolved.state, RecoveryWriteResolutionState.DURABLE_ACKNOWLEDGED)
+        self.assertTrue(resolved.append_blocked)
+
+    def test_test_source_rejects_same_event_identity_with_different_content(self):
+        record = self.package().records[0]
+        source = DeterministicRecoverySourceFake(self.private_key)
+        source.put_recovery_record(record, recovery_write_idempotency_key(record))
+        conflicting = replace(record, source_id="different-source-id")
+        with self.assertRaises(RecoverySourceConflict):
+            source.put_recovery_record(conflicting, recovery_write_idempotency_key(conflicting))
+
+    def test_retrying_identical_write_returns_the_original_receipt(self):
+        record = self.package().records[0]
+        source = DeterministicRecoverySourceFake(self.private_key)
+        key = recovery_write_idempotency_key(record)
+        first = source.put_recovery_record(record, key)
+        second = source.put_recovery_record(record, key)
+        self.assertEqual(first, second)
+
+    def test_manifest_pinned_pagination_does_not_expand_after_later_append(self):
+        package = self.package()
+        source = DeterministicRecoverySourceFake(self.private_key)
+        for record in package.records:
+            source.put_recovery_record(record, recovery_write_idempotency_key(record))
+        old_manifest = source.publish_manifest(package.records, self.start, "manifest-old")
+        first_page = source.list_recovery_records(
+            old_manifest.stream_id, old_manifest.epoch, old_manifest.manifest_id, 0, 1,
+        )
+        self.assertEqual(tuple(x.sequence for x in first_page.records), (1,))
+        self.assertEqual(first_page.next_after_sequence, 1)
+        self.assertFalse(first_page.end_of_range)
+
+        third_event = self.event(3, package.records[-1].event_hash, "event-3")
+        third_record = create_recovery_record(
+            third_event, epoch=1, source_id="recovery-authority-A",
+            created_at="2026-12-04T04:02:00Z",
+        )
+        source.put_recovery_record(third_record, recovery_write_idempotency_key(third_record))
+        source.publish_manifest(package.records + (third_record,), self.start, "manifest-new")
+        old_second_page = source.list_recovery_records(
+            old_manifest.stream_id, old_manifest.epoch, old_manifest.manifest_id, 1, 2,
+        )
+        self.assertEqual(tuple(x.sequence for x in old_second_page.records), (2,))
+        self.assertTrue(old_second_page.end_of_range)
 
     def test_manifest_builder_rejects_a_gap_before_signing(self):
         event = self.event(2, "f" * 64, "event-2")

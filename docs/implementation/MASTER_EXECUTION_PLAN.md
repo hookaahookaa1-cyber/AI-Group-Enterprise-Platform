@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.72 — record D05 EC-03 approval and decision audit policy disposition  
+**Version:** 1.73 — record D05 EC-04 policy and control configuration audit disposition  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 0464b9ea748bf454eee5282040618a5f2b398276 (2026-12-04; refreshed live main before this documentation increment)
@@ -1317,3 +1317,12 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - Source review confirms Owner-only final approval and independent-review checks in ApprovalWorkflow, evidence-reference integrity checks, and repository transactions for key workflow transitions. DecisionRecord lifecycle remains a distinct source object with its own transition checks. Usage-overrun artifact contains detailed provider/tool/reservation/cost/digest metadata requiring minimization.
 - D02 complete transition/denial mapping, segregation-of-duties verification, evidence-reference minimization, append-failure/UNKNOWN and adapter rollback tests; D01/D04/Architecture-Security reviews and AD-040 independent assurance remain required.
 - No individual approval, new authority delegation, schema/API/provider/permission/retention/witness/deployment/production change is approved. EC-04 through EC-11 remain pending D05 disposition; W1/#521 and Phase 6 remain open.
+
+
+## W1 D05 EC-04 — Policy, Governance & Control Configuration (2026-12-04)
+
+- D05 decision D05-W1-EC04-001 approves EC-04 with conditions as a standalone policy-class boundary. Included: PolicyRecord create/transition; permission catalogue create/transition (deferred from EC-02); Foundation SoD policy version draft/approval lifecycle.
+- Permission grants, role-permission mappings, authority rules and authorization decisions remain EC-02. ApprovalRecord and DecisionRecord remain EC-03. Catalog approval case/read/event/submit/review/CEO/director/withdrawal family is deferred for separate D05 classification; no other registry/catalog/configuration family is inferred into EC-04.
+- Source review confirms Owner-only permission activation/retirement; SoD policy approval requires exact current Foundation Owner approval, evidence-integrity verification and shared SQLite connection; latest SoD version is authoritative and a newer DRAFT/RETIRED blocks fallback to an older APPROVED version.
+- D02 complete producer/state mapping, Owner control and evidence binding, selected-adapter rollback/append-failure/UNKNOWN tests, version/latest-state semantics, metadata minimization, D01/D04/Architecture-Security reviews and AD-040 independent assurance remain required.
+- No individual policy/permission approval, permission grant, schema/API/provider/retention/witness/deployment/production change is approved. EC-05 through EC-11 remain pending D05 disposition; W1/#521 and Phase 6 remain open.

@@ -1,0 +1,96 @@
+# W1 D05 Event-Class Disposition & Review Matrix
+
+**Document type:** D05 decision worksheet — review draft, not an approved policy  
+**Policy steward:** D05 Legal & Governance  
+**Technical custodian:** D02 Technology & AI Systems  
+**Operational workflow owner:** D01 Operations & Organizational Management  
+**Records lifecycle consultation:** D04 Learning, Development & Knowledge Management  
+**Independent assurance:** AD-040  
+**Decision basis:** DEC-W1-001 (responsibility allocation only)  
+**Review date:** 2026-12-04  
+**Related proposal:** `W1_D05_PROPOSED_AUDIT_EVENT_CLASS_CATALOGUE.md`  
+**Related bounded evidence:** `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`
+
+> **Decision status:** Every row below is **PROPOSED — D05 DISPOSITION PENDING**. This worksheet does not approve taxonomy, control requirements, mandatory witnessing, severity, sensitivity, retention, legal hold, deletion, exception handling, schema, permissions or production operation.
+
+## 1. How to use this worksheet
+
+D05 should record one disposition for every candidate class:
+
+- **Approve** — approve the policy-class boundary and control objective, subject to any stated conditions.
+- **Revise** — return a revised boundary/objective and identify the required change.
+- **Reject** — reject the candidate as a policy class and explain whether its source events belong elsewhere or remain outside this catalogue.
+- **Defer** — retain as unresolved pending named evidence, legal/compliance input or another decision.
+
+A disposition must include the decision date, accountable decision-maker, rationale, source references, conditions, and any reserved Owner/CEO approval required. A blank decision field means **no decision**; it must never be interpreted as approval.
+
+The producer/action examples below are bounded implementation observations from inspected paths. They are not a complete repository census, policy classifications or a guarantee of event coverage.
+
+## 2. Class-by-class disposition matrix
+
+| Proposed class | Source families / observed implementation evidence | Candidate control objective (not mandatory yet) | D05 questions to resolve | D05 disposition |
+|---|---|---|---|---|
+| **W1-EC-01 Identity, Authentication & Session** | Foundation producers in application, request-boundary and workforce-identity paths; `identity.*`, `identity_session.*`, `external_identity.*` | Preserve attributable authentication outcomes, identity lifecycle and session-revocation evidence, including denied and failed outcomes | Which authentication and session events are control-significant? Should workload identity, workforce identity and external identity be separate? What actor, principal, target and scope context is required? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-02 Access, Permission & Authority Changes** | `access.grant/revoke`, `permission.*`, `role_permission.*`, `authority_rule.*`, `permission_catalog.*`; access-control, scoped-access and permission-governance producers | Trace permission/authority grants, revocations and transitions to actor, target, scope, decision basis and outcome | Which reads, denials and failed attempts must be included? How are temporary, emergency, privileged and bulk changes distinguished? Which changes are Owner-reserved? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-03 Approval, Decision & Reserved Authority** | `approval_request.*`, `approval.record`, `decision.*`, provider-usage-overrun approval/revocation; approval workflow and governance producers | Preserve who requested, reviewed and decided; link approval evidence to the action it authorizes while retaining reserved authority boundaries | Which approval states and approver identities must be captured? How is the approved decision linked to the resulting action? Which decisions require explicit Owner/CEO evidence or separate assurance? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-04 Policy, Governance & Control Configuration** | `policy.*`, `foundation.sod_policy.*`, catalog approval transitions including case creation/read and submitted/reviewed/CEO/director decisions/withdrawal | Trace creation, approval and lifecycle changes to policies, segregation-of-duties rules and governed catalog records | Should policy/SoD changes be separate from operational catalog approvals? Which read events belong in the audit record rather than telemetry? Which configuration changes require prior approval? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-05 Evidence, Records & Audit-History Access** | `evidence.register`, `evidence.integrity_check`, `metadata_read`, `integrity_verify`, `audit_history.read`; Foundation evidence/application producers and records stores | Preserve evidence registration, integrity activity and access to audit/evidence history with provenance and integrity context | What evidence metadata is necessary without copying sensitive payloads? Which reads/exports/downloads must be recorded? How should integrity failure, unavailable history and partial enumeration be represented? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-06 Registry, Ownership & Entity Changes** | `registry.create.{resource_type}` and `registry.owner_write.{resource_type}`; bounded observed resource values include group, company, business, legal_entity, department, employee, role, assignment, principal_identity and reporting_relationship; external identity bind/state | Trace material creation and ownership/identity-binding changes to actor, affected resource, scope and outcome | Which resource types are in scope? Should ordinary registry creation be separated from Owner-attributed writes? How are corrections, merges, deletion/deactivation and failed attempts treated? Is the current bounded value list sufficient for a provisional mapping? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-07 Workflow, Task & Operational Output** | `venture.task_binding.*`, `company_factory.*`, `output.*`, catalog case/read/write actions; output review values `accepted` and `rejected`; Group Operating Systems producers | Trace material workflow transitions, task bindings, provisioning decisions and reviewed outputs across actor, task, scope and outcome | Which workflow/read/list events are audit events versus telemetry? Which provisioning and task-binding changes are material? Are accepted/rejected outcomes sufficient, or must review rationale and reviewer separation be controlled? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-08 TIA Commercial Process & Tool Activity** | TIA application actions: request/counterparty create/read; evidence add and website inspection; website inspect; discovery run; verification record; RFQ create/read/submit_for_approval/dispatch; offer receive/read; analysis run; risk review; report generate; plus `tia.tool.invoke` | Preserve attributable commercial-process history from intake and discovery through evidence, verification, RFQ approval/dispatch, offer intake, analysis, risk review and reporting | Which read actions are policy-significant? What distinguishes draft, submit-for-approval, approved, dispatch-requested and externally delivered? What recipient/request linkage is needed? How is non-delivery or uncertain delivery represented? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-09 Provider, Model & Usage Accounting** | `tia.provider_reconciliation.*`; observed reconciliation actions `settle_confirmed_result`, `release_confirmed_not_executed`; provider usage outcomes `settled`, `reservation_recorded`, `released_before_invocation`; model usage lifecycle values `reservation_created`, `released_before_invocation`, `invocation_counted`, `invocation_outcome_uncertain` | Preserve source-outbox delivery and provider/model usage, settlement and release outcomes with minimized payloads and idempotent correlation | Should provider execution, usage accounting and model usage be separate classes? Which source acknowledgement is authoritative? What evidence distinguishes provider assertion from independently verified provider receipt? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-10 Group Tool Execution & Witness Proof** | Separate Group Tool `PreparedGroupToolAuditEvent` outcomes: started, completed, idempotent_replay, failed, outcome_unknown; PREPARED/COMMITTED witness intents and receipts | Preserve ordered, integrity-verifiable Group Tool execution and witness-commit evidence, including uncertain outcomes | Confirm the precise boundary between execution event, witness intent, committed receipt and recovery proof. Which Group Tool paths are in scope? Explicitly confirm this does not automatically witness Foundation `AuditEvent`. | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-11 Recovery, Reconciliation & Evidence-Completeness Operations** | History-Proof, recovery-source, checkpoint, restore-state and reconciliation reference outcomes; current reference implementations/tests and contracts | Distinguish verified, incomplete, conflicting, unavailable and not-provable evidence; prevent unsupported loss/completeness assertions | Are these audit event classes, evidence/control states, or both? Which outcomes should be retained as operational evidence? What source completeness is required before calling a mismatch a confirmed gap? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+| **W1-EC-12 Secrets & Credential Material Lifecycle** | Separate `SecretAccessAuditEvent` and `SecretAuditPort`; observed `secret.write`, `secret.activate`, `secret.read`, `secret.list_versions`, `secret.retire`; in-memory reference sink is test/development only | Preserve metadata-only traceability of secret staging, activation, retrieval, version listing and retirement without exposing secret bytes | Should this be separate or nested under access/security? Which denied/not-found outcomes and version metadata are appropriate? What independent durable audit anchor is required, if any? How must secret references be minimized? | **Proposed — pending**. Decision: ___; rationale/source: ___; conditions: ___ |
+
+## 3. Cross-class policy decisions required from D05
+
+D05 should decide each item below or explicitly mark it **deferred** with an owner and evidence needed. This worksheet intentionally does not choose values.
+
+| Decision area | Question for D05 | Required record |
+|---|---|---|
+| Policy scope | Which event families are governed audit evidence, which are operational telemetry, and which are out of scope? | Scope rule and rationale |
+| Class mapping | Are the 12 proposed boundaries accepted, merged, split, renamed or rejected? | Per-class disposition and version |
+| Outcome coverage | Which success, denial, failure, replay, timeout and outcome-unknown cases must be retained? | Outcome inclusion matrix |
+| Attribution | Which actor, target/resource, business/entity scope, correlation and decision references are required? | Minimum attribution rule |
+| Evidence authority | Which source is authoritative for each class, and when is a separate witness required, optional, not applicable or unresolved? | Source/evidence-path decision and rationale |
+| Sensitivity and minimization | Which metadata may be recorded, and which payloads/secrets/commercial data must be excluded or redacted? | Data-handling constraints; no classification level preselected |
+| Records lifecycle | What legal/compliance questions affect retention, access, legal hold, deletion and disposal? | D05 constraints for D04/D02 review; no period selected here |
+| Exceptions and completeness | How should unavailable sources, partial history, conflicting records and unknown outcomes be treated? | Explicit UNKNOWN / NOT_PROVABLE and escalation policy |
+| Monitoring and operations | What acknowledgement, quarantine, incident, escalation and review expectations are required? | D01 operational requirements |
+| Assurance | What evidence and independent test method will demonstrate that the control works? | AD-040 assurance criteria and independence safeguards |
+| Reserved authority | Which policy/risk decisions require Owner/CEO approval under the authority framework? | Approval reference; no delegated authority inferred |
+
+## 4. Source and authority boundaries
+
+### Source-derived requirements
+
+- **TIA Master Project Spec:** Evidence First; preserve source, collection date, confidence and verification; maintain decision/change history; obtain human approval before binding financial, legal or commercial actions.
+- **AI Group Organizational & Leadership Manual:** D05 maintains governance policies, authority/approval framework, preliminary legal/regulatory risk and compliance review, and decision/approval records. Reserved Owner/CEO decisions remain reserved; important approvals and decisions must be recorded for review. D05 does not replace licensed legal counsel or make final legal decisions.
+- **Architecture Master Register:** AD-003 covers data ownership/provenance/lifecycle; AD-016 risk and internal control; AD-038 document/content/records lifecycle; AD-040 independent audit and assurance; AD-073 shared services.
+- **Implementation Master Blueprint:** common event identity/correlation/entity/business/time/source/type/schema-version fields; idempotency, bounded retry, dead-letter, acknowledgement, ordering where needed, transactional outbox where needed, controlled replay and audit log. These are design requirements, not proof that the current Foundation event envelope implements all fields.
+
+### Responsibility sequence
+
+1. **D05:** disposition the candidate classes and draft control objectives; record legal/compliance questions and reserved approvals.
+2. **D02:** after D05 policy disposition, validate producer/action mappings, complete call-site enumeration and propose versioned technical contracts. No schema implementation is authorized by this worksheet.
+3. **D01:** define operational acknowledgement, quarantine, incident, retry/replay coordination and escalation states without granting new permissions.
+4. **D04 with D05/D02:** review records lifecycle and legal/technical constraints; do not select retention periods in this worksheet.
+5. **Architecture/Security:** review the combined policy/technical contracts as required by the project gates.
+6. **AD-040:** independently assess control design and evidence, with reviewer personnel/reporting separated from policy authors, implementers and operators.
+7. **Owner/CEO:** decide matters reserved under the authority framework.
+
+## 5. Explicit non-decisions
+
+This worksheet does **not**:
+
+- approve or finalize any class ID, class name, class boundary or control objective;
+- establish complete repository-wide event coverage or a complete dynamic-action registry;
+- assign severity, sensitivity, mandatory witness coverage or exception status;
+- set retention periods, deletion rules, legal holds or records-storage providers;
+- authorize schema/API changes, Foundation-to-witness bridging, a reconciler or runtime integration;
+- grant permissions or authorize replay, restore, append release, credentials, key custody or deployment;
+- certify independent durability, complete Foundation history enumeration, W1 acceptance or production readiness;
+- change GAP-06/GAP-07, W1/#521, Phase 6/#455, Group W7 or TIA-after-W7 sequencing.
+
+**Requested D05 output:** a recorded disposition for every row in §2 and every cross-class decision in §3, including rationale, source references, conditions and any reserved approval. Until that record exists, all 12 classes remain **Proposed**.

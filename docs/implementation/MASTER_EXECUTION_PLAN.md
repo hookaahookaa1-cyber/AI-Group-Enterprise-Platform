@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.50 — close out PR #810 GAP-07 source enumeration review  
+**Version:** 1.51 — close out PR #810 GAP-07 source enumeration review  
 **Baseline date:** 2026-12-04  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at closeout baseline:** `bc6ea1b05c81d7bac36988ae4767729388cd57fb` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
+**Current main HEAD at closeout baseline:** `1d5ddeb0a0d73a6b9c31e1d2a3b79c115f72947c` (2026-12-03; PR #810 merged and post-merge Activity Ledger retry succeeded)  
 **Latest application-code baseline:** `0e728569359279a1685e715b32d3441da48a9d3a` (PR #801; bounded TIA Counterparty SQLite reference-schema migration adoption using the existing shared runner; PRs #791/#794 are CI workflow-only; PRs #786/#797/#798/#800 are documentation/review-only)  
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1083,3 +1083,12 @@ PR #828 merged as `e1fbc48ae849a5e05bac95f3fa59b0419be2662f` from exact tested h
 Exact-head evidence: Audit Witness Conformance run `47274352046` — **132 passed**; Final Enterprise Batch run `47274351989` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47274492495` succeeded.
 
 **Limits:** no production adapter/provider, durable storage, independent admin/failure domain, retention, anti-rollback, backup/restore service, retry scheduler, or runtime append/restore integration. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.
+
+
+## Monotonic recovery checkpoint / anti-rollback reference — PR #830 merged (2026-12-04)
+
+PR #830 merged as `e07269f3210a96fb6fb7a2316c6f9a55422499eb` from exact tested head `abb9f3f89dccaf7ced59dd7bb0b2befef7b94732`. Added a domain-separated source-signed checkpoint bound to the exact recovery manifest ID/root, terminal sequence/hash, source/scope and prior checkpoint lineage. Same-epoch advancement must strictly increase sequence from the exact prior checkpoint; a new epoch requires a separately verified root-authorized transition checkpoint, advances exactly one epoch and carries the prior terminal hash at sequence zero. Rollback, skipped epochs, checkpoint/manifest substitution and public-key/key-ID mismatch fail closed.
+
+Exact-head evidence: Audit Witness Conformance run `47275105184` — **139 passed**; Final Enterprise Batch run `47275105132` — **976 passed, 0 failures, 0 errors, 0 skipped**. Post-merge Project Activity Ledger run `47275263238` succeeded.
+
+**Limits:** reference anti-rollback semantics only; no independent checkpoint database, WORM/TPM/HSM, separate administrative domain, provider, durable service or production integration. W1/#521 and Phase 6/#455 remain OPEN; Group W7 and TIA production integration remain gated.

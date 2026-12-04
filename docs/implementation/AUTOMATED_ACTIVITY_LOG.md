@@ -27294,3 +27294,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5653684139:63d90604ef3780ac7ee06bb2c4f9f9a5095baadd -->
+
+## 2026-12-04T20:17:36.465Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7423091010
+- First line: Update 2026-12-04: PR #891 proposes D05-W1-EC08-001 for bounded TIA commercial-process and tool-activity events. Key boundary: tia.rfq.dispatch is EC-03 approval action, not external dispatch; EC-08 records tia.rfq.submit_for_approval. TIA 
+
+<!-- activity-event:comment:7423091010 -->

@@ -24727,3 +24727,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47397773539:1:success -->
+
+## 2026-12-04T18:27:32.935Z — PR #866 closed: Add read-only manifest-pinned witness history reader
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a401935ff6585b6e2e09a470df5d76e80b88e757
+- Base: main
+- Merged: true
+- Merge commit: c16817c0c1ce00e0ad119f74acee07122bfc3c7b
+
+<!-- activity-event:pull_request:closed:5651997867:a401935ff6585b6e2e09a470df5d76e80b88e757 -->

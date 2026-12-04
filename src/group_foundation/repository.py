@@ -9,6 +9,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from uuid import uuid4
 from typing import Protocol
 
 from .correlation import current_correlation_id
@@ -90,6 +91,34 @@ class AuditEvent:
     correlation_id: str = field(default_factory=current_correlation_id)
 
 
+@dataclass(frozen=True, slots=True)
+class AuditEventSnapshot:
+    """Materialized, process-local view of one repository read transaction.
+
+    COMPLETE describes enumeration of the repository state observed at capture
+    time only; it does not prove historical source completeness or immutability.
+    """
+    snapshot_id: str
+    high_water_mark: int
+    row_ids: tuple[int, ...]
+    events: tuple[AuditEvent, ...]
+    enumeration_status: str = "COMPLETE"
+
+    @property
+    def total_count(self) -> int:
+        return len(self.events)
+
+
+@dataclass(frozen=True, slots=True)
+class AuditEventSnapshotPage:
+    snapshot_id: str
+    high_water_mark: int
+    events: tuple[AuditEvent, ...]
+    next_cursor: int | None
+    enumeration_status: str
+    is_complete: bool
+
+
 class RegistryRepository(Protocol):
     """Provider-neutral contract consumed by application services."""
 
@@ -151,6 +180,8 @@ class RegistryRepository(Protocol):
     def update_evidence_record(self, record: EvidenceRecord) -> None: ...
     def append_audit(self, event: AuditEvent) -> None: ...
     def list_audit_events(self, *, correlation_id: str | None = None, resource_type: str | None = None, resource_id: str | None = None) -> tuple[AuditEvent, ...]: ...
+    def create_audit_event_snapshot(self, *, correlation_id: str | None = None, resource_type: str | None = None, resource_id: str | None = None, scope_key: str | None = None) -> AuditEventSnapshot: ...
+    def read_audit_event_snapshot_page(self, snapshot: AuditEventSnapshot, *, after_cursor: int = 0, limit: int = 100) -> AuditEventSnapshotPage: ...
     def add_decision(self, record) -> None: ...
     def update_decision(self, record) -> None: ...
     def add_policy(self, record) -> None: ...
@@ -433,6 +464,47 @@ class InMemoryRegistryRepository:
         if resource_id is not None:
             events = [event for event in events if event.resource_id == resource_id]
         return tuple(sorted(events, key=lambda event: event.occurred_at))
+
+    def create_audit_event_snapshot(
+        self, *, correlation_id: str | None = None, resource_type: str | None = None,
+        resource_id: str | None = None, scope_key: str | None = None,
+    ) -> AuditEventSnapshot:
+        selected = []
+        for row_id, event in enumerate(self.audit_events, start=1):
+            if correlation_id is not None and event.correlation_id != correlation_id:
+                continue
+            if resource_type is not None and event.resource_type != resource_type:
+                continue
+            if resource_id is not None and event.resource_id != resource_id:
+                continue
+            if scope_key is not None and event.scope_key != scope_key:
+                continue
+            selected.append((row_id, event))
+        return AuditEventSnapshot(
+            str(uuid4()), len(self.audit_events),
+            tuple(row_id for row_id, _ in selected),
+            tuple(event for _, event in selected),
+        )
+
+    @staticmethod
+    def read_audit_event_snapshot_page(
+        snapshot: AuditEventSnapshot, *, after_cursor: int = 0, limit: int = 100,
+    ) -> AuditEventSnapshotPage:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be an integer between 1 and 1000")
+        if not isinstance(after_cursor, int) or isinstance(after_cursor, bool) or after_cursor < 0:
+            raise ValueError("after_cursor must be a non-negative integer")
+        selected = [
+            (row_id, event) for row_id, event in zip(snapshot.row_ids, snapshot.events)
+            if row_id > after_cursor
+        ][:limit]
+        has_more = any(row_id > selected[-1][0] for row_id in snapshot.row_ids) if selected else False
+        return AuditEventSnapshotPage(
+            snapshot.snapshot_id, snapshot.high_water_mark,
+            tuple(event for _, event in selected),
+            selected[-1][0] if has_more and selected else None,
+            snapshot.enumeration_status, not has_more,
+        )
 
     def add_decision(self, record) -> None:
         self._add(self.decisions, record.decision_id, record)

@@ -23115,3 +23115,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47383515950:1:success -->
+
+## 2026-12-04T17:08:03.304Z — PR #847 opened: docs(w1): add D05 event-class disposition matrix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1502fb6105042d4f002004afa1dcac2b943faea1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5650866645:1502fb6105042d4f002004afa1dcac2b943faea1 -->

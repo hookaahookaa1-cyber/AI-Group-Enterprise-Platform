@@ -757,6 +757,31 @@ class AuditRecoverySourceVerificationTests(unittest.TestCase):
         )
         self.assertEqual((trusted.epoch, trusted.sequence), (2, 1))
 
+    def test_recovery_checkpoint_cannot_skip_epochs(self):
+        prior = TrustedCheckpoint(
+            "recovery-cp-9", "G-1", "group-tool-audit/global-v1", 1, 9, "a" * 64,
+        )
+        skipped_start = TrustedCheckpoint(
+            "unverified-transition-3", "G-1", "group-tool-audit/global-v1",
+            3, 0, prior.event_hash,
+        )
+        event = self.event(1, prior.event_hash, "event-epoch-3")
+        record = create_recovery_record(
+            event, epoch=3, source_id="recovery-authority-A",
+            created_at="2026-12-04T04:31:00Z",
+        )
+        manifest = create_recovery_manifest(
+            (record,), manifest_id="manifest-epoch-3",
+            trusted_start=skipped_start, issued_at="2026-12-04T04:32:00Z",
+            signing_private_key=self.private_key,
+        )
+        with self.assertRaises(RecoverySourceError):
+            create_recovery_checkpoint(
+                manifest, prior, checkpoint_id="recovery-cp-epoch-3",
+                issued_at="2026-12-04T04:33:00Z", signing_private_key=self.private_key,
+                transition_checkpoint=skipped_start,
+            )
+
     def test_new_epoch_checkpoint_without_transition_is_rejected(self):
         prior = TrustedCheckpoint(
             "recovery-cp-9", "G-1", "group-tool-audit/global-v1", 1, 9, "a" * 64,

@@ -24019,3 +24019,11 @@
 - First line: Superseded by a fresh docs-only successor from the main branch after PR #858 merged the FastAPI/OpenTelemetry compatibility constraint. This PR's CI ran before that dependency fix was on its base and reproduced the known telemetry signature
 
 <!-- activity-event:comment:7419714027 -->
+
+## 2026-12-04T17:58:16.540Z — Push to refs/heads/docs/w1-1a-recovery-readiness-package-post-telemetry-fix: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5d6cb6984bfa` docs(w1): add recovery source coverage matrix
+
+<!-- activity-event:push:5d6cb6984bfadb8130b526b0852de2441b17e2c4 -->

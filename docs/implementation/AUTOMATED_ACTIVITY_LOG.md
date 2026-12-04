@@ -23650,3 +23650,13 @@
 - First line: Superseded by PR #854, which carries the same isolated dependency-compatibility guard from a newer main baseline. Closing this older branch to avoid parallel copies; no changes were merged.
 
 <!-- activity-event:comment:7419564063 -->
+
+## 2026-12-04T17:51:57.181Z — PR #854 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/854#issuecomment-7419565880
+- First line: The branch was created from main commit `50b475e97aa17796a139455433a28037de1b80ec`; main advanced again immediately afterward. The dependency change remains isolated and unvalidated until exact-head CI runs. I will refresh from a stable mai
+
+<!-- activity-event:comment:7419565880 -->

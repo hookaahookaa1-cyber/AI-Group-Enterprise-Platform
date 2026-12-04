@@ -168,3 +168,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5653862455:0f6a3ca7b96e436357d3335cb4d55c12aa43cd5a -->
+
+## 2026-12-04T20:30:11.923Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7423390019
+- First line: Update 2026-12-04: PR #895 prepares a W1-wide AD-040 assurance scope supplement covering EC-01–EC-12, decision/merge traceability, cross-stream boundaries, material blockers and production gates; original EC-12 A1–A10 handoff remains mandat
+
+<!-- activity-event:comment:7423390019 -->

@@ -707,3 +707,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47423569945:1:skipped -->
+
+## 2026-12-04T20:56:26.632Z — Push to refs/heads/docs/tia-ec05-ec12-current-main-review-package: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `397d3259cce6` docs(review): detail exact EC-05 EC-12 test coverage limits
+
+<!-- activity-event:push:397d3259cce68d4bc648d079c4f3f36882d05c28 -->

@@ -19437,3 +19437,11 @@
 - `f63490f0e609` ci(audit): run history-proof primitive conformance tests
 
 <!-- activity-event:push:f63490f0e6099a9468db2b8c1dd458bc902dbd12 -->
+
+## 2026-12-04T02:17:55.802Z — Push to refs/heads/feat/w1-1b-proof-primitives-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `94d3a8d578e8` feat(audit): add key lifecycle proof domains
+
+<!-- activity-event:push:94d3a8d578e878915e3b20b3515bf74c6579a8de -->

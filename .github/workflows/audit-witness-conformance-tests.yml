@@ -7,8 +7,11 @@ on:
     paths:
       - "src/group_operating_systems/tools/audit.py"
       - "src/group_operating_systems/tools/audit_witness.py"
+      - "src/group_operating_systems/tools/audit_witness_proof.py"
+      - "pyproject.toml"
       - "tests/test_group_tool_audit_witness.py"
       - "tests/test_group_tool_audit_witness_adversarial.py"
+      - "tests/test_group_tool_audit_witness_proof.py"
       - "docs/security/independent-audit-append-witness-contract.md"
       - ".github/workflows/audit-witness-conformance-tests.yml"
   workflow_dispatch:
@@ -30,8 +33,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install project and test dependencies
-        run: python -m pip install -e ".[test]"
+        run: python -m pip install -e ".[test,audit-proof]"
       - name: Run audit witness protocol and adversarial recovery tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_group_tool_audit_witness tests.test_group_tool_audit_witness_adversarial
+        run: python -m unittest -v tests.test_group_tool_audit_witness tests.test_group_tool_audit_witness_adversarial tests.test_group_tool_audit_witness_proof

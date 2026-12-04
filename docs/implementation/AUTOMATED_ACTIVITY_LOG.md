@@ -25498,3 +25498,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/explicit-resume-command-rebased:2195b7080475b4bec57a9ee3ceb8e3d453e3f150 -->
+
+## 2026-12-04T19:15:37.796Z — Push to refs/heads/docs/explicit-resume-command-rebased: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `937d97b8c492` docs(continuity): add explicit project resume command to execution plan
+
+<!-- activity-event:push:937d97b8c4928a41c5f9f5cba5dc84834100513a -->

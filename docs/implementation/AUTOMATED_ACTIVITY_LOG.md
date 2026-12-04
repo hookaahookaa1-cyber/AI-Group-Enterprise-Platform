@@ -20727,3 +20727,14 @@
 - `dd5eb1f8c424` docs(readme): point to recovery reconciliation continuation
 
 <!-- activity-event:push:dd5eb1f8c4246a34cbeed205700ac36ef9a0472d -->
+
+## 2026-12-04T05:18:32.895Z — PR #823 opened: docs(w1): close out recovery receipt and witness reconciliation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dd5eb1f8c4246a34cbeed205700ac36ef9a0472d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5640804185:dd5eb1f8c4246a34cbeed205700ac36ef9a0472d -->

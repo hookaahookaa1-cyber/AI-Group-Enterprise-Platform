@@ -101,3 +101,10 @@ This worksheet does **not**:
 D05 decision record [D05-W1-EC12-001](W1_D05_EC12_SECRET_AUDIT_DECISION.md) approves EC-12 as a standalone **Secret Access & Credential Material Lifecycle Audit** class. The decision defines source-of-record boundaries for TIA-local, Foundation authorization and SecretAccessService events; required allowed/denied/not-found/provider/audit-failure/unknown outcomes; metadata minimization; an independently administered durable audit anchor before production; and fail-closed treatment for new sensitive operations when required audit evidence cannot be durably acknowledged.
 
 This is a policy disposition for EC-12 only. The other eleven candidate classes remain pending. It does not approve schema/runtime implementation, provider selection, permissions, retention values, credentials/key custody, replay/restore or production activation. D02, D01, D04, Architecture/Security and AD-040 must complete their assigned downstream work.
+
+
+## 7. Recorded D05 disposition — W1-EC-01
+
+D05 decision record [D05-W1-EC01-001](W1_D05_EC01_IDENTITY_AUDIT_DECISION.md) approves W1-EC-01 Identity, Authentication & Session as a standalone policy class, with conditions. The class covers workforce/workload authentication outcomes, identity-session lifecycle and inventory access, external identity binding/state, and workforce principal identity lifecycle. The linked `access.revoke.identity_lifecycle` permission-grant event remains in the pending EC-02 boundary and may be correlated, not merged or double-counted.
+
+The disposition is policy-boundary only. D02 producer/denial enumeration, audit-append fault tests, actor/scope mapping and minimization; D01 operational handling; D04 records advice; Architecture/Security review; and AD-040 independent assurance remain required. No schema, witness, retention, permissions or production implementation is approved.

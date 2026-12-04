@@ -23990,3 +23990,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47392529279:1:failure -->
+
+## 2026-12-04T17:57:45.228Z — PR #858 closed: fix(deps): constrain OpenTelemetry API for FastAPI telemetry compatibility
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 92986def3db6b4b73e450a1839921a17e5aabdfd
+- Base: main
+- Merged: true
+- Merge commit: 36bdb4f0b96047ed6d9772a9f54e807764546e8b
+
+<!-- activity-event:pull_request:closed:5651624211:92986def3db6b4b73e450a1839921a17e5aabdfd -->

@@ -41,6 +41,22 @@ This evidence does **not** establish:
 
 Existing Secret Access tests establish selected reference behaviors and source separation, but do not prove the proposed full failure protocol or production durability. Tests are not considered executed for the present draft unless an exact-head run is attached.
 
+
+
+## 4A. Exact focused test inventory (current main)
+
+The focused test files were reopened and test method names inspected:
+
+| Test file | Existing relevant tests | What they prove / do not prove |
+|---|---|---|
+| `tests/test_evidence_registry.py` | `test_evidence_objects_are_isolated_by_resource_scope`; `test_register_compensates_content_object_on_base_exception`; `test_failed_compensation_preserves_primary_error_and_reports_scoped_orphan`; `test_register_records_digest_and_starts_unverified`; `test_integrity_verification_succeeds_for_unchanged_content`; `test_integrity_mismatch_is_recorded_as_failed_not_verified`; SQLite/filesystem restart and tamper tests. | Strong reference coverage for scoped object storage, integrity, persistence and compensation. No test in this file exercises `FoundationApplication.register_evidence_as` denying an otherwise registered employee for lack of exact target-scope permission. |
+| `tests/test_secret_provider.py` | `test_no_default_permission_and_denial_is_audited_without_secret_material`; staged/activate/JIT read; rotation; scope isolation; secret-value redaction; `test_version_listing_requires_explicit_read_permission`. | Covers normal in-memory policy and redaction behaviors. No audit sink failure injection, durable intent, lost acknowledgement, provider ambiguity, same-operation status resolution, or no-blind-retry protocol is exercised. |
+| `tests/test_tia_foundation_secret_gateway.py` | `test_retrieval_requires_fresh_foundation_check_and_explicit_secret_policy`; Foundation denial prevents provider read; unknown alias/cross-Business/capability denial; redaction. | Covers TIA gateway pre-service rejection and source separation for selected read path. Does not exercise the Secret audit sink failure after the SecretAccessService boundary. |
+
+**Important distinction:** `tests/test_evidence_registry.py` includes read-only service-level `check_integrity` tests that prove no mutation to evidence/audit state. This is distinct from the authenticated facade method `FoundationApplication.verify_evidence_integrity_as`, which appends an `integrity_verify: allowed` access event before invoking `verify_integrity`. Do not use the service-level test as evidence that the facade's authorization/audit lifecycle is complete.
+
+No exact-head test run has been executed for this documentation-only PR. The above is a source inventory, not a test-pass claim.
+
 ## 5. CI configuration observation
 
 `.github/workflows/phase1-tests.yml` skips the `enterprise-batch-tests` job for draft pull requests. `.github/workflows/tia-agent-tests.yml` also skips its job while a PR is draft and is path-filtered to TIA agent/runtime paths. Therefore a documentation-only draft PR does not provide a passing runtime conformance result. Any future implementation PR must be non-draft for the configured checks to run, and must be tested on its exact head before merge review.

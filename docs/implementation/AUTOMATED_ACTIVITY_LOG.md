@@ -19319,3 +19319,14 @@
 - `10aa25cf1536` docs(security): align proof acceptance sequence
 
 <!-- activity-event:push:10aa25cf1536e1c65c717f4d6b8309c7f6d91d01 -->
+
+## 2026-12-04T02:14:52.113Z — PR #813 synchronize: docs(security): select provider-neutral audit witness proof profile
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 10aa25cf1536e1c65c717f4d6b8309c7f6d91d01
+- Base: main
+- Merged: false
+- Merge commit: 9772a47af3d145984dc9026815ddf3b884dc444a
+
+<!-- activity-event:pull_request:synchronize:5638757874:10aa25cf1536e1c65c717f4d6b8309c7f6d91d01 -->

@@ -19413,3 +19413,11 @@
 - `9b6f4e9d9b7b` test(audit): cover history-proof cryptographic primitives
 
 <!-- activity-event:push:9b6f4e9d9b7b625685b2ee4b2117eb26594749b7 -->
+
+## 2026-12-04T02:17:24.303Z — Push to refs/heads/feat/w1-1b-proof-primitives-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `84ba020b88dc` test(audit): correct RFC 8032 Ed25519 seed vector
+
+<!-- activity-event:push:84ba020b88dc5ff0789d8196b2718ba56796fd52 -->

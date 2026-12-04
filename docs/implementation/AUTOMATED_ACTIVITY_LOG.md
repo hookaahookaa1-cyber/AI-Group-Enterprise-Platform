@@ -1002,3 +1002,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tests/tia-ec05-evidence-exact-scope-probes:99fc370daf62651f8e5eb2028ce56465eb77ae00 -->
+
+## 2026-12-04T21:08:58.828Z — Push to refs/heads/tests/tia-ec05-evidence-exact-scope-probes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cb94dc09e497` test(tia): add EC-05 exact-scope evidence authorization probe
+
+<!-- activity-event:push:cb94dc09e4970a70c7f093f01b2d36cd16643c62 -->

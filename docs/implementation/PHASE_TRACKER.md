@@ -3236,3 +3236,8 @@ PR #824 merged as `25d5384a7b89cfba46220d7ee05aaa20ab5c69fe`. Exact-head CI: 117
 ## W1 recovery write outcome checkpoint — 2026-12-04
 
 PR #826 merged as `e78aad8858da7c67ebeccfbd19f65b4c442c9c78`. Exact-head CI: 128 focused Audit Witness Conformance tests passed; Final Enterprise Batch passed 976 tests with zero failures/errors/skips. Unknown outcomes retain the original idempotency key; blind retries are prohibited; append remains blocked. W1/#521, Phase 6/#455 and Group W7 remain OPEN/gated.
+
+
+## W1 recovery-source fault-injection checkpoint — 2026-12-04
+
+PR #828 merged as `e1fbc48ae849a5e05bac95f3fa59b0419be2662f`. Exact-head CI: 132 focused Audit Witness Conformance tests passed; Final Enterprise Batch passed 976 tests with zero failures/errors/skips. The fault-injection source is test-only and not an independent durable adapter. W1/#521, Phase 6/#455 and Group W7 remain OPEN/gated.

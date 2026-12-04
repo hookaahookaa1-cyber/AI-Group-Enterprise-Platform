@@ -1733,3 +1733,11 @@ This section supersedes older checkpoint status only where the live repository e
 - Added deterministic record-bound recovery write idempotency keys and a fail-closed FOUND / NOT_FOUND / UNAVAILABLE resolver. Only authoritative NOT_FOUND permits retry with the original identity; conflicting evidence quarantines; unknown remains unknown; verified receipt acknowledges source assertion but never releases append.
 - Exact-head Audit Witness Conformance: run `47273846168`, 128 passed. Final Enterprise Batch: run `47273846053`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47273972792`, success.
 - No retry scheduler, durable adapter, outbox transaction, provider idempotency, runtime append coordinator, restore execution or production activation. W1/#521, Phase 6/#455 and Group W7 remain open/gated.
+
+
+## Continuation checkpoint — 2026-12-04 (recovery source fault injection)
+
+- PR #828 merged to main as `e1fbc48ae849a5e05bac95f3fa59b0419be2662f`.
+- Added test-only deterministic fault injection for durable-write/response-loss, same-key idempotent retry, conflicting stable identity content and manifest-pinned pagination after later appends.
+- Exact-head Audit Witness Conformance: run `47274352046`, 132 passed. Final Enterprise Batch: run `47274351989`, 976 passed, 0 failures/errors/skips. Post-merge Activity Ledger: run `47274492495`, success.
+- The fake is not durable or independent. No production recovery adapter/provider, retry scheduler, retention, anti-rollback, backup/restore, or runtime append/restore integration. W1/#521, Phase 6/#455 and Group W7 remain open/gated.

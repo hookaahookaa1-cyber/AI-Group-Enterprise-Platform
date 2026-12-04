@@ -484,23 +484,35 @@ Cross-store reads are not assumed atomic. The result vocabulary remains **CONFIR
 
 
 
-### 21.6 Source-derived responsibility proposal for Architecture/Security review (not approved)
+### 21.6 Owner-approved responsibility allocation — DEC-W1-001 (2026-12-04)
 
-The approved organizational sources support a candidate division of responsibility without creating a new department, employee, service or system of record:
+The Owner approved the functional responsibility allocation. This approval resolves the ownership question only; it does not approve the detailed event taxonomy, technical contracts, runtime changes or operational/production acceptance.
 
-| Concern | Candidate responsibility | Source basis | Boundary / approval needed |
-|---|---|---|---|
-| Event-class catalogue and control policy | **D05 Legal & Governance** as policy steward; Owner/CEO retains reserved approval authority | Organizational Manual §§16 and 20 assign governance framework, authority/approval review, compliance, risk review and decision records to Legal & Governance; department traceability maps D05 to AD-040 | The exact event classes and catalogue change authority are not explicitly assigned in the source. D05 is a recommendation, not an approved new authority. |
-| Technical envelope, schema, source adapters, witness verifier and reconciliation implementation | **D02 Technology & AI Systems** as technical custodian | Department traceability principle: Technology implements technical controls/platform services but does not own Legal policy; D02 DOS assigns architecture, API/data/integration engineering, security engineering, infrastructure and technical operations | D02 cannot self-approve policy, permissions, production provider, credentials or deployment. |
-| Operational state machine, service workflow, incident/quarantine/replay coordination and runbooks | **D01 Operations & Organizational Management** as operational process owner | Department traceability principle assigns enterprise workflow standards to Operations; D01 DOS assigns service requests, handoffs, escalation, incident coordination and continuity | D01 does not grant identity/permissions or replace canonical audit/task records. Replay authority remains separately approved and dual-controlled. |
-| Evidence/document lifecycle and retention requirements | **D04 Learning, Development & Knowledge Management** consulted for records lifecycle; D05 sets legal/compliance constraints; D02 implements technical retention controls | Architecture Master Register AD-038; department traceability maps AD-038 to D02/D04/D05; Organizational Manual §20 assigns shared learning/knowledge services centrally | No retention period, deletion rule, legal hold or production storage is selected here. |
-| Independent control assurance | **AD-040 independent assurance function**, with reviewer personnel and reporting separated from policy authors, implementers and operators | Architecture Master Register defines AD-040 as Group internal audit, independent assurance and control evaluation; department traceability links AD-040 to D05 | D05's policy-steward role must not review its own work. Define independent reviewer identity, scope and escalation before acceptance. |
-| Shared service delivery | Reuse the Group shared-service model under **AD-073** | Architecture Master Register defines AD-073 as shared services/internal service delivery; Organizational Manual §20 says central functions serve all operating businesses and should not be duplicated | No per-department or per-business audit/witness platform is created. |
+| Concern | Approved responsibility | Boundary |
+|---|---|---|
+| Event-class catalogue and control policy | **D05 Legal & Governance** — policy steward | D05 authors and maintains the catalogue/control objectives and legal/compliance mapping. The detailed taxonomy and material policy changes remain subject to applicable Architecture/Security review and reserved Owner approval. |
+| Technical envelope, schema, source adapters, witness verifier and reconciliation | **D02 Technology & AI Systems** — technical custodian | D02 designs versioned provider-neutral contracts and implements only approved technical controls. This does not authorize a Foundation-to-witness bridge, schema/API change, provider, credential or deployment. |
+| Operational acknowledgement, exception/quarantine/replay coordination, incidents and runbooks | **D01 Operations & Organizational Management** — operational workflow owner | D01 defines and operates approved workflows; it does not grant permissions or independently authorize replay/restore. |
+| Records lifecycle | **D04 Learning, Development & Knowledge Management** — consulted | D04 advises on records lifecycle; D05 defines legal/compliance constraints; D02 implements approved technical retention controls. No retention period, deletion rule or legal hold is selected here. |
+| Independent control assurance | **AD-040** — independent assurance function | Reviewer personnel and reporting must be separated from policy authors, implementers and operators. D05 must not assure its own policy work. |
+| Shared service delivery | **AD-073** — reuse Group shared services | No duplicate per-department or per-business audit/witness platform is created. |
 
-**Candidate RACI by gap (subject to formal approval):**
+**Approved RACI by gap:**
 
-- **GAP-06:** D05 = policy steward for event-class/control objectives; D02 = technical design and bridge implementation; D01 = operational acknowledgement/quarantine/replay workflow; D04 = records-lifecycle consultation; AD-040 = independent assurance reviewer; CEO/Owner = reserved policy/risk approval as applicable.
-- **GAP-07:** D05 = evidence/completeness and control criteria; D02 = source enumeration contracts and read-only reconciler implementation; D01 = monitoring, exception workflow and incident coordination; D04 = retention/records consultation; AD-040 = independent test/assurance; CEO/Owner = reserved acceptance where required.
-- **GAP-08/GAP-09:** D02 owns technical reference/runtime integration design; D05 owns governance/risk/retention policy proposals; D01 owns operational restore/incident workflow; AD-040 independently assesses evidence; Owner approves reserved production/trust/retention/restore decisions.
+- **GAP-06:** D05 owns policy stewardship for event classes/control objectives; D02 owns technical bridge/contract design; D01 owns acknowledgement and operational exception workflow; D04 is consulted on records lifecycle; AD-040 independently assures the design/evidence; Owner retains reserved policy/risk approval.
+- **GAP-07:** D05 owns evidence/completeness control criteria; D02 owns source-enumeration contracts and read-only reconciler design; D01 owns exception/incident workflow; D04 is consulted on records/retention; AD-040 independently tests/assures; Owner retains reserved acceptance where required.
+- **GAP-08/GAP-09:** D02 owns technical integration design; D05 owns governance/risk/retention policy; D01 owns operational restore/incident workflow; D04 is consulted on records lifecycle; AD-040 independently assesses evidence; Owner retains reserved production/trust/retention/restore decisions.
+- **GAP-10:** D05 owns policy/control objectives; D02 owns technical health/evidence integration design; D01 owns incident and escalation workflow; AD-040 independently assesses control evidence; Owner retains reserved risk/production decisions.
 
-This proposal is grounded in the source responsibilities above, but the sources do not explicitly name an event-class policy owner. Architecture/Security/Operations must review it; the Owner/CEO must approve any reserved authority change. Do not encode this RACI into runtime permissions or treat it as formal approval until the appropriate decision is recorded.
+**Execution order:** D05 drafts the event-class catalogue; D02 drafts the versioned technical envelope/correlation contract; D01 drafts acknowledgement/quarantine/replay operational states; D04 reviews records lifecycle; D05 supplies legal/compliance constraints; D02 maps approved retention requirements to technical controls. Architecture/Security review the combined contracts and AD-040 provides independent assurance before any separately approved implementation increment.
+
+The detailed boundary is maintained in `docs/implementation/W1_AUDIT_EVENT_CLASSIFICATION_AND_RESPONSIBILITY_CONTRACT.md` and DEC-W1-001 in the Decision Register. This decision does not approve an event taxonomy, schema, runtime bridge/reconciler, permission, replay authority, retention value, production provider/key custody, restore execution or phase acceptance.
+
+### 21.7 Remaining contract gates after DEC-W1-001
+
+1. D05 to draft the event-class catalogue from the actual source event producers and approved governance/legal requirements; do not invent classes or treat code event names as policy.
+2. D02 to map Foundation `AuditEvent` and Group Tool `PreparedGroupToolAuditEvent` without assuming a bridge, and propose immutable correlation/identity fields and versioning.
+3. D01 to define source acknowledgement states and the UNKNOWN/quarantine/replay/incident lifecycle; replay and restore authorization remain separately controlled.
+4. D04/D05/D02 to complete records-lifecycle, legal-retention and technical-control review without selecting a retention period.
+5. Architecture/Security review the combined GAP-06/GAP-07 contracts; AD-040 independently assesses evidence and separation of duties.
+6. Keep GAP-06/GAP-07, W1/#521, Phase 6/#455 and Group W7 open/gated until their full exit criteria are evidenced and accepted.

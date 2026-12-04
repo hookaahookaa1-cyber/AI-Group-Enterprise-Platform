@@ -10,6 +10,9 @@ requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115,<1",
     "google-auth>=2.38,<3",
+    # FastAPI native telemetry currently uses the positional OpenTelemetry Logs API.
+    # Keep the API on the last verified compatible release until FastAPI updates that call.
+    "opentelemetry-api>=1.44,<1.46",
 ]
 
 [tool.setuptools]

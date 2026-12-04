@@ -21372,3 +21372,11 @@
 - `aabd9a332b7d` fix(audit): bind checkpoint to complete verified manifest range
 
 <!-- activity-event:push:aabd9a332b7d4bcbb0b818326cea29aef7a7e1b0 -->
+
+## 2026-12-04T05:36:10.801Z — Push to refs/heads/feat/w1-recovery-checkpoint-anti-rollback-2026-12-04: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `29106617f873` docs(audit): specify monotonic recovery checkpoint anti-rollback
+
+<!-- activity-event:push:29106617f8738a70cd6389000b5b86fd9a45251a -->

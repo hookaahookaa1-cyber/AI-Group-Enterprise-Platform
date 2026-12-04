@@ -24009,3 +24009,13 @@
 - `36bdb4f0b960` fix(deps): constrain OpenTelemetry API for FastAPI telemetry compatibility (#858)
 
 <!-- activity-event:push:36bdb4f0b96047ed6d9772a9f54e807764546e8b -->
+
+## 2026-12-04T17:57:59.159Z — PR #859 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/859#issuecomment-7419714027
+- First line: Superseded by a fresh docs-only successor from the main branch after PR #858 merged the FastAPI/OpenTelemetry compatibility constraint. This PR's CI ran before that dependency fix was on its base and reproduced the known telemetry signature
+
+<!-- activity-event:comment:7419714027 -->

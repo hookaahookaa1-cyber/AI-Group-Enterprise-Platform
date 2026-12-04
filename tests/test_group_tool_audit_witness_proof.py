@@ -33,18 +33,21 @@ class AuditWitnessProofPrimitiveTests(unittest.TestCase):
 
     def test_rfc8785_utf16_property_sorting_vector(self):
         record = {
-            "\\u20ac": "Euro Sign",
-            "\\r": "Carriage Return",
-            "\\ufb33": "Hebrew Letter Dalet With Dagesh",
+            chr(0x20AC): "Euro Sign",
+            chr(0x000D): "Carriage Return",
+            chr(0xFB33): "Hebrew Letter Dalet With Dagesh",
             "1": "One",
-            "\\U0001f600": "Emoji: Grinning Face",
-            "\\u0080": "Control",
-            "\\u00f6": "Latin Small Letter O With Diaeresis",
+            chr(0x1F600): "Emoji: Grinning Face",
+            chr(0x0080): "Control",
+            chr(0x00F6): "Latin Small Letter O With Diaeresis",
         }
         canonical = canonicalize_record(record)
         self.assertEqual(
             list(json.loads(canonical).keys()),
-            ["\\r", "1", "\\u0080", "\\u00f6", "\\u20ac", "\\U0001f600", "\\ufb33"],
+            [
+                chr(0x000D), "1", chr(0x0080), chr(0x00F6),
+                chr(0x20AC), chr(0x1F600), chr(0xFB33),
+            ],
         )
 
     def test_property_order_is_deterministic(self):

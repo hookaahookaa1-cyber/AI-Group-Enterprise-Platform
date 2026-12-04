@@ -559,3 +559,10 @@ This is a bounded current-call-site enumeration, including the ten current Owner
 ### 21.11 Separate secret-access audit model
 
 Current-main source review identified `SecretAccessAuditEvent` in `src/group_foundation/secrets.py` as a third distinct audit-like model alongside Foundation `AuditEvent` and Group Tool `PreparedGroupToolAuditEvent`. It records secret reference, scope, actor, action, outcome, optional version and time. Its actions include `secret.write`, `secret.activate`, `secret.read`, `secret.list_versions`, and `secret.retire`; its included in-memory audit store is test/development only. D05 must decide its policy-class relationship; no durable evidence bridge or production secret service is inferred.
+
+
+### 21.12 TIA commercial application actions
+
+The current `src/tia/application.py` call sites emit Foundation audit actions for request, counterparty, evidence, discovery, website inspection, verification, RFQ creation/read/submission/dispatch, offer receive/read, analysis, risk review and report generation. The exact action list is recorded in §3.3 of `W1_D05_PROPOSED_AUDIT_EVENT_CLASS_CATALOGUE.md` and §3.1 of `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`.
+
+D05 should review lifecycle boundaries and whether read actions are control-significant. A recorded `tia.rfq.dispatch` application action is not by itself proof of successful external delivery; delivery evidence must be separately established. No outbound automation or external dispatch authority is changed by this inventory.

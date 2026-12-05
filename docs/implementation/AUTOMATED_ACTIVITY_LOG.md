@@ -1153,3 +1153,13 @@
 - `220edca9c750` docs(tia): add EC-05 evidence source map
 
 <!-- activity-event:push:220edca9c750a060294a713860e82da4211427c9 -->
+
+## 2026-12-05T00:25:39.958Z — PR #903 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/903#issuecomment-7428231389
+- First line: Superseded by current-main PR #905, which passed Enterprise Batch Acceptance on exact head `b208c83a5bb084a31a686622577381205c56c356` and was squash-merged as `220edca9c750a060294a713860e82da4211427c9`. Closing this stale-base duplicate; no
+
+<!-- activity-event:comment:7428231389 -->

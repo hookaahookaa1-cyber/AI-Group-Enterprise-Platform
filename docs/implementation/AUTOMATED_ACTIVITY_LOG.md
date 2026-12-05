@@ -2925,3 +2925,14 @@
 - `5bf196e9891c` merge: refresh latest activity ledger before EC12 evidence PR
 
 <!-- activity-event:push:5bf196e9891c554d9ff7f31021a0c8592011968c -->
+
+## 2026-12-05T09:09:55.915Z — PR #925 opened: W1 EC-12: reconcile nine exception-channel cases against current source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5bf196e9891c554d9ff7f31021a0c8592011968c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5661117737:5bf196e9891c554d9ff7f31021a0c8592011968c -->

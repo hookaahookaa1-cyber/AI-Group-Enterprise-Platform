@@ -85,6 +85,8 @@ Priority is about dependency and business risk, not the perceived prestige of a 
 
 ## 4. TIA resume gate
 
+The existing minimum DOS/P0 sufficiency and Group-engine acceptance gates below remain in force. They are distinct from the new Specialist Domain Coverage review. **Completion of the parallel specialist-domain review for all nine departments is not a TIA resume prerequisite and must not pause or reorder W0–W7.** The review may continue incrementally; only an evidenced finding directly affecting an active component, security, authorization, data isolation or operational correctness may be promoted into that component's current scope. All other findings remain in the Specialist Domain Coverage Backlog for their proper stage.
+
 TIA feature work may resume only after:
 - All nine DOS are reviewed and accepted as sufficient for initial operating scope.
 - P0 task definitions and service catalogues are approved.

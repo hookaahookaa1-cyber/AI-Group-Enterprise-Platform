@@ -1996,3 +1996,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47498846192:1:success -->
+
+## 2026-12-05T08:24:32.265Z — PR #913 edited: TIA EC-12: characterize ToolBroker pre-start rejection branches
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 84eb7ee9f8809af3675d9bcf39f1aa2e16f62e42
+- Base: main
+- Merged: false
+- Merge commit: a18896de5af89c45714c8c835a20028089c700c2
+
+<!-- activity-event:pull_request:edited:5660662311:84eb7ee9f8809af3675d9bcf39f1aa2e16f62e42 -->

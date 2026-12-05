@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.92 — AD-040 handoff refresh and W1 evidence index (2026-12-05)
+**Version:** 1.93 — EC-05 exact-scope evidence source reconciliation (2026-12-05)
 **Baseline date:** 2026-12-05  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 0a2a8175fda48814518f264eeb85da408494a332 (2026-12-05; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 703fc508b79f5ed5ce9d54c31b826f08b4fc1fd4 (2026-12-05; live main fetched before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1601,3 +1601,13 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - AD-040 remains NOT ASSIGNED / NOT STARTED. The assistant is not eligible as independent reviewer because it prepared the D02/D01/D04/D05 and Architecture/Security internal review materials. No human appointment or independent assurance claim is made.
 - W1/#521 remains OPEN and BLOCKING W2. Phase 6 remains IN PROGRESS; W7 remains NOT ACCEPTED; TIA production integration remains deferred; Day-One launch remains NOT AUTHORIZED.
 - No runtime/API/schema/permission/provider/credential/retention/replay/restore/deployment/production changes are authorized.
+
+
+## D02 EC-05 exact-scope evidence source reconciliation — 2026-12-05
+
+- Added docs/implementation/W1_D02_EC05_SOURCE_CALLSITE_RECONCILIATION_DRAFT.md with current-main source behavior for register/read/verify/history.
+- Confirmed register_evidence_as derives a trusted employee but does not invoke exact target-scope require_scope; EvidenceRegistryService.register checks registration/resource existence, writes content before metadata/audit transaction and compensates on failure.
+- Confirmed metadata read and integrity verification use uploader-or-Owner checks rather than separate exact-scope permission checks; integrity allowed audit is appended before verification result.
+- Confirmed require_scope exists but its denial-audit append can replace the intended denial if append_audit fails; Foundation audit enumeration lacks snapshot/high-water/count/cursor/terminal proof.
+- Proposed separate evidence.register / evidence.metadata.read / evidence.integrity.verify / evidence.history.read permissions and same-identity lifecycle tests as DRAFT only. No permission is created/granted.
+- PR #904 remains an intentionally red characterization probe; do not treat it as conformance acceptance or implement runtime until D02/D05/D01/D04/Architecture-Security contract review and AD-040 independent assurance are complete.

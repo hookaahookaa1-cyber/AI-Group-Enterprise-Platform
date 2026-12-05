@@ -173,3 +173,8 @@ The detailed A1–A10 EC-12 challenge remains mandatory. Since the original hand
 - D05-W1-SOURCE-PORT-001 keeps current EC-01–EC-12 boundaries unchanged and holds new workforce/talent profile/matching ports as unclassified pending D05 review.
 
 Use the current all-classes supplement for exact file paths, PR/merge/CI traceability, D01/D02/D04/Architecture-Security reconciliations and the latest production gate state. The current supplement is an evidence index, not an assurance conclusion. Reviewer remains NOT_ASSIGNED / NOT_STARTED.
+
+
+## 12. EC-05 source handoff cross-reference — 2026-12-05
+
+The EC-05 exact-scope evidence source and call-site reconciliation is now documented in docs/implementation/W1_D02_EC05_SOURCE_CALLSITE_RECONCILIATION_DRAFT.md. It confirms the current register/read/verify facade gaps, content-first write plus compensation, denial-audit replacement risk and incomplete history enumeration. This EC-05 handoff is separate from EC-12 and does not resolve EC-12's source identity, denial preservation, mutation acknowledgement or incident-creation blockers. The AD-040 reviewer must inspect the EC-05 source map and its exact-main baseline independently.

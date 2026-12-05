@@ -221,3 +221,18 @@ The independent reviewer must explicitly challenge:
 - Three mandatory production gates remain unmet: independent durable recovery-record store; administrative privilege separation from local DB administrator boundary; Owner-approved retention/backup/restore policy with operational evidence.
 
 No PR merge, green CI, D05 conditional disposition or internal review changes these gates.
+
+
+## 13. EC-05 exact-scope evidence source reconciliation — 2026-12-05
+
+The D02 source/call-site reconciliation is now consolidated in docs/implementation/W1_D02_EC05_SOURCE_CALLSITE_RECONCILIATION_DRAFT.md against current main baseline 703fc508b79f5ed5ce9d54c31b826f08b4fc1fd4.
+
+The reviewer must independently verify:
+- register_evidence_as derives trusted employee identity but does not invoke exact target-scope require_scope;
+- EvidenceRegistryService.register checks uploader registration and resource existence, then publishes content before metadata/Foundation audit transaction; compensation is best-effort and not cross-store atomicity;
+- metadata read and integrity verification use uploader-or-enrolled-Owner logic rather than distinct exact-scope permissions; the integrity allowed event precedes the verification result;
+- require_scope exists but its denial-audit append can replace the intended denial if append_audit fails;
+- list_audit_events is filtered listing, not snapshot/high-water/count/cursor/terminal completeness proof;
+- evidence.register, evidence.metadata.read, evidence.integrity.verify and evidence.history.read are proposals only; no permission exists or is granted by the draft.
+
+The reviewer must not treat PR #904's intentionally red exact-scope probe as a passing conformance test. Uploader/Owner policy, exact permission catalogue semantics, content/metadata transaction boundaries, denial-preserving behavior and history completeness remain open.

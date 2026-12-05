@@ -1,8 +1,8 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.84 — complete bounded D01, D04 and Architecture/Security review records for EC-01–EC-11  
-**Baseline date:** 2026-12-04  
+**Version:** 1.85 — EC-12 source/exception-channel reconciliation and current implementation-vs-acceptance status (2026-12-05)  
+**Baseline date:** 2026-12-05  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** dfaf616bdd44562e8e944ce904dbb3535d549450 (2026-12-04; refreshed live main before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
@@ -1445,3 +1445,74 @@ The approved boundary covers workforce/workload authentication outcomes, identit
 - Added `docs/architecture/ARCHSEC_W1_EC01_EC04_TECHNICAL_REVIEW.md`: ARCHSEC-W1-EC01-EC04-001 REVIEWED-WITH-BLOCKERS. Material blockers include complete authentication/denial mapping, non-transactional scoped authorization paths, Owner/scope binding, reviewer independence, approval object separation and SoD shared-connection/latest-state proof.
 - Updated the D02 cross-class technical reconciliation draft and AD-040 all-class supplement. Together with the EC-05–EC-11 bounded reviews and separate EC-12 reviews, internal D01/D04/Architecture-Security review records now exist for EC-01–EC-12. All remain conditional/internal and are not AD-040 assurance or accepted D02 technical contract.
 - W1/#521 and Phase 6 remain open; D02 technical reconciliation, AD-040 independent assurance and all three production gates remain outstanding.
+
+
+## 14. Current execution checkpoint — EC-12 and project implementation status (2026-12-05)
+
+This checkpoint refreshes the current repository evidence after PRs #911–#921. It records test characterization and source reconciliation only; it does not change W1, Phase 6, W7, D02 acceptance, AD-040 or production gate status.
+
+### 14.1 Verified EC-12 increments
+
+| Increment | Evidence | What it establishes | What it does not establish |
+|---|---|---|---|
+| ToolBroker → Secret Gateway characterization | PR #911 merged; exact tested head `65ca1360cbf344f5009134ac2e0457e256b91ff8`; Enterprise Batch and append-event checks passed | Six integration probes cover first/second Foundation authorization, SecretAccess denial, success, adapter failure and TIA started-append failure | Durable stores, typed append receipts, independent failure domains, complete source coverage or production provider behavior |
+| Early ToolBroker rejection branches | PR #914 merged; exact tested head `e9d94cd9029259d3df7f12f78cbd37168fc2c208`; Enterprise Batch Acceptance #2218 passed | Ten characterization probes cover stale lease, tool/capability/policy/idempotency/payload/adapter/approval rejection paths; no local TIA audit event, invocation row or adapter entry was observed for these branches | Does not prove whether another authoritative source records every denial; missing correlated proof remains UNKNOWN / NOT_PROVABLE |
+| Terminal audit acknowledgement loss | PR #915 merged; exact tested head `aad2a295b431582d7c241601d89ba2d6a1fe9794`; Enterprise Batch Acceptance #2219 passed | Append-then-raise terminal event behavior and same-key read-only replay are characterized; adapter is not re-entered | Current ledger remains completed without typed COMMITTED/REJECTED/UNKNOWN terminal acknowledgement or a separate terminal-audit reconciliation state |
+| SecretAccess audit append failures | PR #917 merged; exact tested head `2cb942607521daf05ada9c1549a3ede6fd44557e`; Enterprise Batch Acceptance #2221 passed (976 tests, 0 failures/errors/skips) | Denial append failure replaces caller-facing AccessDeniedError; allowed retrieval reads the store before terminal audit append failure, but secret material is not returned to caller or leaked in tested error/audit representations | In-memory fault fixtures do not prove durable behavior, production secret-provider semantics or alert delivery |
+| Existing incident/notification boundary map | PR #918 merged; exact tested head `032e0473d2290c10eb995cd5f491b1fd42c7118b`; Enterprise Batch Acceptance #2224 passed | Existing low-level incident and inbox primitives, trusted read/transition boundaries and SLA-only event handler are source-mapped | No trusted exact-Business incident-open plus exception-notification creation path or external delivery/paging/on-call evidence |
+| Current-main exception-channel reconciliation | PR #921 merged as `ae4ad703b5b6a183624ef372259a70110617b09d`; exact tested head `1f589cb854e6fdf12ca12637a576e7e1dca47c69`; Final Enterprise Batch Acceptance #2227 passed | D02 draft working plan now records source boundaries, design decisions and nine proposed conformance cases | Documentation only; not accepted D02 contract, runtime implementation or operational exception-channel acceptance |
+
+### 14.2 Current EC-12 contract implications
+
+1. Preserve three distinct evidence sources: Foundation AuditEvent, TIA Group Tool/application invocation audit, and SecretAccessAuditEvent. A pre-Service rejection must never be fabricated as a SecretAccessAuditEvent.
+2. Local pre-start ToolBroker rejection branches currently have no observed TIA invocation audit event. A second Foundation denial inside the gateway after TIA `started` is represented by generic `outcome_unknown`; do not reinterpret that generic state as a proven authorization denial.
+3. SecretAccess denial-audit append failure currently replaces the caller-facing AccessDeniedError. This is fail-closed in the tested path but violates the required denial-preserving contract.
+4. A successful secret-store read can occur before terminal SecretAccess audit append failure. The caller receives no SecretMaterial in the tested failure path, but the operation/audit result still needs explicit typed acknowledgement and UNKNOWN resolution semantics.
+5. The current incident registry/inbox are reusable local primitives, not a trusted exception-creation service. The SLA breach handler is tied to its own event contract and must not be reused for SecretAccess exceptions.
+6. The local internal inbox is not an external delivery provider; no delivery receipt, paging, escalation timer or staffed on-call ownership is proven.
+7. Required next design decisions: authoritative source mapping for every rejection; trusted exact-scope incident/notification creation boundary; stable incident/notification deduplication identity; transaction/partial-failure semantics; queue-to-role accountability; separate external-delivery semantics if required; recovery and reconciliation of UNKNOWN states.
+
+### 14.3 Project implementation status — do not collapse states
+
+| Layer | Current status | Evidence / boundary |
+|---|---|---|
+| Specification and architecture baseline | Accepted as design/reference baseline | Master Project Spec, Implementation Blueprint, AD-001–AD-073 register and Owner decisions; design approval is not implementation |
+| Phase 1 Holding Foundation | Owner-accepted reference gate | Shared registry, identity/access, governance and scope controls exist in reference code; production identity, independent durable persistence and audit controls remain open |
+| Phase 2 Core Platform Services | Owner-accepted reference gate | Provider-neutral reference services and local adapters exist; production infrastructure/providers remain unselected |
+| Phase 3 Group Operating Systems | Accepted as Reference Delivery | Departmental reference modules exist; Group-wide P0 capability integration and operational acceptance continue under W2/W3/W5/W7 |
+| Phase 4 TIA Core Commercial Systems | Accepted as Reference Delivery | Request-to-report reference flow exists with deterministic/fake adapters and traceable evidence; live discovery and real supplier data are not established |
+| Phase 5 TIA Outreach & Commercial Analysis | Accepted as Reference Delivery | RFQ drafting/approval and analysis reference flow exist; live dispatch, external response intake and binding commercial operation are not established |
+| Phase 6 Enterprise Integration & Operational Acceptance | IN PROGRESS | Real identity/provider integrations, production persistence, alerting, recovery, capacity, security and end-to-end operational evidence remain incomplete |
+| W0 Active-stack reconciliation | In progress/continuous | Stale and replacement PRs are reconciled only after exact-base/head and CI evidence; no blanket stack closure is claimed |
+| W1 Enterprise Foundation and authority | OPEN / BLOCKING W2 | Reference conformance has grown, but independent witness/bridge, complete enumeration, identity lifecycle, operator exception workflow, AD-040 and D02 contract acceptance remain unresolved |
+| W2 Canonical enterprise execution model | BLOCKED pending W1 acceptance | Do not begin the first vertical slice VS-01 until W1 exit evidence is accepted |
+| W3 Nine departmental P0 capabilities | OPEN | Existing departmental modules/tests require refreshed traceability and cross-department acceptance |
+| W4 Company Factory (AD-066) | Reference increments exist; full lifecycle not accepted | Classification, blueprint, approvals, safe provisioning and four independent readiness gates require W5/W7 evidence |
+| W5 Cross-department scenarios | OPEN | Required enterprise scenarios are not yet accepted end-to-end |
+| W6 Operations, security and continuity | OPEN | Production persistence, independent recovery, monitoring, external alerting, runbooks and restore evidence remain |
+| W7 AI Group enterprise acceptance | NOT ACCEPTED | Requires all preceding workstreams and explicit Owner acceptance |
+| TIA production integration and operational acceptance | DEFERRED behind W7 | Reference phases 4/5 accepted only; live providers, real authorized data and production integrations await Group W7 |
+| Phase 7 Day-One launch | NOT AUTHORIZED / NOT STARTED | Separate Owner launch decision after readiness evidence |
+| Phase 8 expansion | DEFERRED | Housing & Property and future ventures remain gated behind accepted/running TIA and separate authorization |
+
+### 14.4 Immediate dependency-safe execution sequence
+
+1. Continue W1, not TIA feature expansion: complete EC-05 exact-scope evidence read/verify policy only after the uploader/Owner authorization decision is reconciled; do not execute the intentionally red #902/#904 probes as acceptance tests before the contract defines valid expected outcomes.
+2. Continue EC-12 source-neutral exception-channel design: reconcile the nine proposed cases in D02 against D01 operational ownership, D04 record lifecycle, Architecture/Security failure-domain review and formal AD-040 scope. Do not call low-level incident/inbox storage directly from the secret gateway.
+3. Define the typed append acknowledgement and stable event/operation/incident/notification identities across source append, local incident persistence and notification creation; preserve UNKNOWN until a same-identity read-back or trusted receipt resolves it.
+4. Expand only source-backed test cases. Keep test-only characterization separate from conformance acceptance; do not change runtime behavior until a reviewed, accepted D02 contract and required independent assurance exist.
+5. Reconcile W1 1B Foundation audit-to-witness and GAP-07 snapshot enumeration; keep the reconciler read-only and classify incomplete evidence as UNKNOWN / NOT_PROVABLE.
+6. Keep W1 1D operational alert/incident work on existing D01 components; no duplicate incident store, SLA-event fabrication, external provider selection or on-call claim.
+7. After W1 acceptance, proceed to W2/VS-01, then W3–W7. Only after W7 may TIA production integration resume; launch remains a separate Owner decision.
+
+### 14.5 Mandatory boundaries
+
+- D02 v1.1 remains a review-reconciliation draft, not an accepted cross-department contract.
+- Formal AD-040 independent assurance remains NOT ASSIGNED / NOT STARTED.
+- The three mandatory production gates remain OPEN / NOT PROVEN: (1) independent and durable recovery-record store; (2) separation of administrative privileges from local DB administrator boundary; (3) Owner-approved retention, backup and restore policy with operational evidence.
+- SQLite and in-memory stores remain reference/test adapters, not production selections.
+- No production provider, external audit anchor, KMS/HSM/key custody, notification/paging provider, paid service, live credential, permission widening, retention/deletion rule, deployment or production activation is authorized by this checkpoint.
+- No live commercial discovery, RFQ dispatch, external supplier outreach, offer acceptance, purchase/sale commitment or money transfer is claimed or authorized.
+
+---
+

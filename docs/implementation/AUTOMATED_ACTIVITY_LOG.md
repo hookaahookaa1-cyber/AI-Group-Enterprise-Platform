@@ -1733,3 +1733,11 @@
 - Merge commit: 06bbbb1f478fdbe76d2e87433c35f1a6192f9f9f
 
 <!-- activity-event:pull_request:ready_for_review:5660662311:4b38d069221a4c5ec6917f0892bf8547fa2b0d01 -->
+
+## 2026-12-05T08:21:00.743Z — Push to refs/heads/test/tia-ec12-broker-prestart-rejection-probes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `10879151f826` docs(tia): map EC-12 broker pre-start rejection branches
+
+<!-- activity-event:push:10879151f8267ad94a387a0911aa10d8084dce5e -->

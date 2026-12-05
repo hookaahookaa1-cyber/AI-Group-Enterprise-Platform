@@ -1878,3 +1878,14 @@
 - `f91345756184` test(tia): use declared role contracts in EC-12 probes
 
 <!-- activity-event:push:f91345756184052937f1b0fdd5424dc024ae8a0e -->
+
+## 2026-12-05T08:22:42.269Z — PR #913 synchronize: [Draft] TIA EC-12: characterize ToolBroker pre-start rejection branches
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f91345756184052937f1b0fdd5424dc024ae8a0e
+- Base: main
+- Merged: false
+- Merge commit: 81063b4ca4448fc77c9334db8c2b7380c8ee3c10
+
+<!-- activity-event:pull_request:synchronize:5660662311:f91345756184052937f1b0fdd5424dc024ae8a0e -->

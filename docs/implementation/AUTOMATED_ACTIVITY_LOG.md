@@ -3692,3 +3692,13 @@
 - `ab7f7a9fcbca` docs: reconcile EC12 exception-channel evidence
 
 <!-- activity-event:push:ab7f7a9fcbca32247e0ad5cc0b122df803929765 -->
+
+## 2026-12-05T09:29:08.234Z — PR #925 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/925#issuecomment-7435679006
+- First line: The useful EC12-EXC-01..09 source-backed evidence reconciliation has been carried forward onto current main and merged via PR #931 (exact-head Enterprise Batch Acceptance succeeded). Closing this stale-base PR to avoid competing Master Exec
+
+<!-- activity-event:comment:7435679006 -->

@@ -5623,3 +5623,11 @@
 - `457deef6d82d` docs(org): require specialist coverage review in department audit
 
 <!-- activity-event:push:457deef6d82da753f58201210a96b0ba642e9a11 -->
+
+## 2026-12-05T19:56:54.562Z — Push to refs/heads/docs/specialist-domain-coverage-review-2026-12-05: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b09d17361582` docs(plan): require specialist coverage review before DOS completion
+
+<!-- activity-event:push:b09d173615827ed8a10bfeec2312db0ae0012e3b -->

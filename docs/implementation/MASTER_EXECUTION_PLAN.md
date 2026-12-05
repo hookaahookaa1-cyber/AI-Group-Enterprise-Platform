@@ -1647,3 +1647,10 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Targeted constructor searches for task creation/transition/output/handoff, operations reads, evaluation runs and HR talent profiles surfaced tests/orchestration fixtures, not a production composition root. This is a bounded search, not proof of absence.
 - Positive controls remain separate: TIA runtime explicitly composes its FoundationRegistryToolAuditSink; Group Tool composes SQLiteGroupToolAuditSink through FoundationWitnessedGroupToolAuditSink and a witness coordinator. Neither is a universal departmental sink.
 - Next: inspect deployment/package entrypoints and all composition/bootstrap modules, then enumerate every departmental Protocol port and test-only wiring. No runtime implementation until D02 contract acceptance, Architecture/Security review and AD-040 assurance.
+
+
+## W1 D02 runtime and deployment entrypoint follow-up — 2026-12-05
+
+- Inspected `src/ai_group_platform/runtime.py` (Core Platform local reference composition), `src/tia/agents/runtime.py` (explicit TIA reference composition), and `pyproject.toml` (only declared console script is model-research runner). These are distinct from the nine departmental Protocol ports.
+- No API process command or departmental composition entrypoint was identified by bounded searches for uvicorn/gunicorn, API module targets, bootstrap and compose manifest names. Root Dockerfile/cloudbuild paths were not present at the inspected main ref; other deployment paths remain unsearched.
+- Current D02 census remains bounded. Next inspect source composition factories and CI/deployment references by path inventory; do not treat absence from search as global absence or authorize runtime work.

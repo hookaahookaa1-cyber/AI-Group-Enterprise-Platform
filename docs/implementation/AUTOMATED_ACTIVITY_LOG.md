@@ -4021,3 +4021,14 @@
 - `b2316e9de324` merge: refresh main activity ledger before EC05 source review
 
 <!-- activity-event:push:b2316e9de3247b7c817e189ec837f09808de45b4 -->
+
+## 2026-12-05T09:39:06.231Z — PR #934 opened: W1 D02: reconcile EC-05 exact-scope evidence source and call sites
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b2316e9de3247b7c817e189ec837f09808de45b4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5661374578:b2316e9de3247b7c817e189ec837f09808de45b4 -->

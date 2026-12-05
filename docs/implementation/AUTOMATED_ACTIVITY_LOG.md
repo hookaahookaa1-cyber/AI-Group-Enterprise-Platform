@@ -1464,3 +1464,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:test/tia-ec12-broker-gateway-integration-probes:a578e7a0a30601eca1e0e88944e488f2861bdcba -->
+
+## 2026-12-05T08:05:45.922Z — Push to refs/heads/test/tia-ec12-broker-gateway-integration-probes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d8224c77df94` test(tia): add EC-12 broker gateway integration probes
+
+<!-- activity-event:push:d8224c77df94bf69f40ae39842a9ceff228a88e4 -->

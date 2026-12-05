@@ -1741,3 +1741,14 @@
 - `10879151f826` docs(tia): map EC-12 broker pre-start rejection branches
 
 <!-- activity-event:push:10879151f8267ad94a387a0911aa10d8084dce5e -->
+
+## 2026-12-05T08:21:03.437Z — PR #913 synchronize: [Draft] TIA EC-12: characterize ToolBroker pre-start rejection branches
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 10879151f8267ad94a387a0911aa10d8084dce5e
+- Base: main
+- Merged: false
+- Merge commit: 06bbbb1f478fdbe76d2e87433c35f1a6192f9f9f
+
+<!-- activity-event:pull_request:synchronize:5660662311:10879151f8267ad94a387a0911aa10d8084dce5e -->

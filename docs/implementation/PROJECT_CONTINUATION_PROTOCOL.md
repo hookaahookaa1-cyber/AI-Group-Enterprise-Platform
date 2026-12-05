@@ -5,13 +5,14 @@ Allow work to resume safely from any new ChatGPT conversation without relying on
 
 ## Mandatory startup sequence
 1. Read `docs/implementation/MASTER_EXECUTION_PLAN.md` first; it is the canonical execution sequence and current-status summary.
-2. Read `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md` as a historical continuation checkpoint, then reconcile any stale statements against live repository evidence.
-3. Read the latest entries in `docs/implementation/AUTOMATED_ACTIVITY_LOG.md`.
-4. Fetch the live `main` HEAD; never assume the SHA recorded in a prior checkpoint is still current.
-5. Refresh all open PRs and their current head SHA, mergeability, review state and latest required workflow results.
-6. Refresh active blocker issues, especially #510, #521, #455 and #417, plus other relevant issues.
-7. Inspect the actual source, tests, workflows and governing decision/specification before changing code.
-8. Continue the first incomplete dependency-safe acceptance item. Do not restart completed work or merge stale/diverged branches wholesale.
+2. Read `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`; its D01–D09 delegation, Owner-reserved boundaries and adaptive provider-bridge principle are settled unless superseded by a later Owner decision.
+3. Read `docs/implementation/TIA_WORK_RESUME_STATE_2026-12-01.md` as a historical continuation checkpoint, then reconcile any stale statements against live repository evidence.
+4. Read the latest entries in `docs/implementation/AUTOMATED_ACTIVITY_LOG.md`.
+5. Fetch the live `main` HEAD; never assume the SHA recorded in a prior checkpoint is still current.
+6. Refresh all open PRs and their current head SHA, mergeability, review state and latest required workflow results.
+7. Refresh active blocker issues, especially #510, #521, #455 and #417, plus other relevant issues.
+8. Inspect the actual source, tests, workflows and governing decision/specification before changing code.
+9. Continue the first incomplete dependency-safe acceptance item. Do not restart completed work or merge stale/diverged branches wholesale.
 
 ## Mandatory closeout after each material engineering action
 - Update `docs/implementation/MASTER_EXECUTION_PLAN.md` in the same closeout increment whenever a work package, dependency, status, evidence link, risk or next action materially changes.
@@ -93,3 +94,18 @@ The exact user message **"كمل المشروع"** (including ordinary punctuati
 ### Authority restored by this command
 
 The command restores the **already recorded interim project delegation** in DEC-AUTH-001; it does not grant new powers. The assistant may make and document bounded departmental decisions within D01–D09 mandates, coordinate cross-department reviews, and proceed with reversible, dependency-safe project work. It does not grant platform/GitHub permissions that the connected tools do not already provide, nor does it authorize spending, credentials, privilege changes, legal/contractual commitments, external commercial commitments, production deployment or launch, or other Owner/CEO reserved decisions.
+
+
+## Multi-agent write coordination and conflict prevention
+
+The repository may be resumed by different agents and conversations. The following coordination rules are mandatory:
+
+1. **Fresh base:** each agent starts from the live `main` SHA and records it in its work note/PR.
+2. **Single writer per path:** only one active branch/agent may write a given path at a time. Parallel agents may inspect or review the same path, but only its designated owner edits it.
+3. **Narrow branches:** each work package uses a uniquely named branch, small path scope and a PR. Never push unrelated work into another agent's branch.
+4. **Pre-push and pre-merge compare:** compare branch against current `main` immediately before PR creation and merge. If `main` advanced, refresh/rebase or recreate the branch and rerun required checks on the exact new head.
+5. **No blind conflict resolution:** preserve both histories, inspect semantic meaning, and record the resolution. If a conflict changes an Owner decision, permission, scope, data lifecycle or production boundary, stop and escalate.
+6. **Merge discipline:** use the repository's required review/check policy; do not merge stale, diverged, unreviewed or failing changes merely because an earlier head passed.
+7. **Shared checkpoint:** after merge, update the canonical plan and continuation records with exact SHA, PR, checks, changed paths and next dependency-safe task.
+
+These controls reduce and expose conflicts; they cannot guarantee zero conflicts when independent agents act concurrently or external repository state changes. The goal is deterministic recovery and no silent overwrite, not an unsupported promise of conflict-free Git history.

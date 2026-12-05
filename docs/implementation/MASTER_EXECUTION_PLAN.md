@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.94 — final AD-040 handoff, CI caveats and open PR queue (2026-12-05)
+**Version:** 1.95 — W1 D02 audit-port composition and test-sink trace (2026-12-05)
 **Baseline date:** 2026-12-05  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 66826ed25358a0f5a33cef4788d1d583996cafe8 (2026-12-05; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 212ec49ffca8b6c9ca051aa1463984a803ac8891 (2026-12-05; live main fetched before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  

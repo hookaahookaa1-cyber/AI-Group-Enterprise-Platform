@@ -146,3 +146,36 @@ The existing W1_AUDIT_PORT_AND_NONFOUNDATION_PRODUCER_INVENTORY_SUPPLEMENT.md al
 - The TIA ToolBroker Foundation adapter, Group Tool witnessed adapter, and Foundation's own AuditEvent repository are distinct implementations and must not be silently substituted for these 11 ports without a D02 event-class and D05 classification decision.
 
 **Next bounded action:** reconcile each of the 11 event families against the D02 cross-class audit contract and D05 classification matrix; obtain Architecture/Security and D01/D04 reviews for the distinct transaction/UNKNOWN cases; then complete exact test probes for audit-append failure, transaction rollback, and lost acknowledgement where not already covered. AD-040 remains NOT ASSIGNED / NOT STARTED. No runtime implementation is authorized by this inventory.
+
+
+## 12. D05 class-boundary reconciliation and existing append-failure probes — 2026-12-05
+
+### D05 classification boundary
+
+The current D05 matrix and supplemental inventory establish the following conservative mapping; these are policy-class boundaries, not proof of sink composition:
+
+- `WorkloadExchangeAuditSink`: candidate EC-01 workload-identity producer; its inclusion and source-event mapping still require D02 reconciliation. Do not equate it automatically with Foundation AuditEvent.
+- Task creation, task transition, handoff, Operations reads and evaluation-run audit ports: candidate EC-07 workflow/operational sources in the supplemental inventory, but **not automatically included** in the bounded action list of D05-W1-EC07-001.
+- `TaskOutputAuditSink`: its bounded output actions are explicitly within D05-W1-EC07-001, APPROVE-WITH-CONDITIONS. The concrete configured sink, durable stream, append acknowledgement and production durability remain UNKNOWN / NOT_PROVABLE and are an explicit blocker.
+- `TalentProfileAuditSink`, `AgentCapabilityProfileAuditSink`, `TalentMatchAuditSink` and `AgentCapabilityMatchAuditSink`: remain UNCLASSIFIED / D05 DECISION REQUIRED. Do not fold them into EC-06 or EC-07 or copy their employee, purpose, competency, qualification, capacity or task data into a common envelope before D04 minimization advice and D05 classification.
+- Existing TIA ToolBroker and Group Tool streams remain separate EC-08 and EC-10 evidence respectively; they are not generic replacements for these interfaces.
+
+### Existing test coverage for sink failure
+
+| Port family | Existing focused test observation | Remaining gap |
+|---|---|---|
+| Task creation | `test_audit_failure_rolls_back_task_and_contract` injects fake sink exception and asserts task/contract rollback | No production sink, durable acknowledgement or lost-ack test |
+| Task transition | `test_audit_failure_rolls_back_lifecycle_transition` injects fake sink exception | No production sink or durable/lost-ack evidence |
+| Handoff | `test_audit_failure_rolls_back_handoff_creation` and `test_acceptance_audit_failure_rolls_back_transition_and_retry_is_single` use fake sink | No production sink or durable/lost-ack evidence |
+| Task output | Focused service tests use in-memory sink; no matching audit-failure rollback test found in the inspected test module | Add test-only fault probes only after the accepted D02 contract fixes intended rollback/UNKNOWN semantics |
+| Operations read | Focused tests assert read audit and authorization behavior; no audit-append failure test found in the inspected module | Define whether read failure blocks response and how denial/read audit failure is evidenced |
+| Evaluation run | Tests cover execution/evidence outcomes; no audit append-failure test found in focused module | Started append failure, completion append failure after repository create, replay append failure and ambiguous ack are uncharacterized |
+| HR talent profile | Tests use `ProfileAudit`; no injected append-failure rollback test found in inspected module | Profile transaction rollback and append acknowledgement behavior not characterized |
+| Agent capability profile | Tests use `ProfileAudit`; no injected append-failure rollback test found in inspected module | Profile transaction rollback and append acknowledgement behavior not characterized |
+| Talent matching | Tests use `MatchAudit`; matching emits before rejection or after reservation; no sink-failure fault test found | Failure can alter assignment decision path; caller transaction boundary and reservation rollback need fault tests |
+| Agent capability matching | Tests use `MatchAudit`; matching emits before rejection or after slot reservation; no sink-failure fault test found | Failure can alter assignment decision path; caller transaction boundary and slot rollback need fault tests |
+| Workload exchange | Tests use fake audit; no issued-append failure test found | Issuer-success / issued-audit-failure window and denied-audit append failure need explicit UNKNOWN/failure tests |
+
+The test-gap statements above are bounded to the named focused test modules, not a claim that no equivalent test exists elsewhere.
+
+**Review implication:** do not implement one generic adapter or assume all 11 ports share one transaction/denial rule. D02 must define event identity, actor/scope fields, source-of-truth stream, transaction owner, typed acknowledgement, append-failure semantics and read/side-effect policy per family. D01 must own operational handling of UNKNOWN; D04 must review provenance/retention/minimization; D05 must preserve class boundaries; Architecture/Security must challenge trust/failure domains; AD-040 remains separate independent assurance.

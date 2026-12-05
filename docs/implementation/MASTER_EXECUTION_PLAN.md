@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.86 — Owner delegation, adaptive provider bridge and multi-agent continuation controls (2026-12-05)  
+**Version:** 1.90 — W1 cross-department audit and EC-12 exception-channel reconciliation (2026-12-05)  
 **Baseline date:** 2026-12-05  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** f3fd333da239fe27688d0c05357caf17c64907d4 (2026-12-05; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** d23dd99a860553bb048532b099a47e4d394fad8a (2026-12-05; live main fetched before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1567,3 +1567,11 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Disposition remains REVIEWED-WITH-BLOCKERS. Findings cover source/operation identity, exact actor/scope binding, missing TIA-local denial evidence, Foundation/SecretAccess denial append behavior, mutation-before-terminal-audit ambiguity, incomplete source enumeration, trusted incident/notification creation, unresolved records lifecycle and absent production trust/failure-domain evidence.
 - This is not AD-040 or independent assurance; the author participated in preparing the reviewed drafts. AD-040 remains NOT ASSIGNED / NOT STARTED.
 - No runtime/API/schema/permission/provider/credential/retention/replay/restore/deployment/production changes are authorized. W1/#521 remains OPEN; W2 remains BLOCKED; Phase 6 and W7 gates remain unchanged.
+
+
+## W1 EC-12 exception-channel nine-case evidence reconciliation (2026-12-05)
+
+- Updated `W1_D02_EC05_EC12_REVIEW_RECONCILIATION_AND_TEST_PLAN.md` with a current-main, source-backed disposition for EC12-EXC-01 through EC12-EXC-09.
+- The review distinguishes existing SLA-only local atomicity/idempotency and Foundation role-queue membership tests from the still-unproved generic EC-12 exception path. It records the trusted-creation gap, cross-record identity/acknowledgement gap, absent external delivery, component-only redaction evidence and the known denial-append classification gap.
+- No runtime/API/schema/permission/provider change is authorized by this documentation increment. The SLA-specific event handler must not be repurposed or fed fabricated events for SecretAccess exceptions; low-level incident/inbox writes must not be called directly from the secret gateway.
+- Next dependency-safe sequence: reconcile EC12-EXC-01..09 with D02 A1–A10 and stable identities; obtain bounded D01/D04 and Architecture/Security re-review; prepare but do not self-perform AD-040 independent assurance. W1/#521 remains OPEN / BLOCKING W2.

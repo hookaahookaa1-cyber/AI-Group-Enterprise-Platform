@@ -285,3 +285,26 @@ A repository-wide targeted search for `AuditSink(Protocol)` and `AuditPort(Proto
 These interfaces are not newly discovered omissions from the 11-port count. They are separately governed source streams with existing D05 policy-class boundaries and dedicated D02 work products. Their interfaces do not, by themselves, prove configured durable sinks, production composition, append acknowledgements or complete history. The EC-08/09/10/12 source and test obligations remain separate and must not inherit guarantees from the 11-port test fakes or from one another.
 
 **Disposition:** preserve the bounded 11-port denominator (10 Group Operating Systems + 1 Foundation Workload Exchange) and track these four interfaces only in their existing EC-08/EC-09/EC-10/EC-12 workstreams. No source stream is merged, duplicated, or declared production-covered by this note.
+
+
+## 25. API, package-script and deployment-entrypoint inspection
+
+A further bounded current-main inspection checked the API factory, Owner model-intelligence composition, package scripts and executable Python entrypoints.
+
+### 25.1 HTTP application factory
+
+- `src/ai_group_api/app.py` exposes `create_app(...)`, a FastAPI factory. Its explicit optional injections cover health, Google OIDC/Foundation, model configuration/catalog/evaluation/recommendation, Cloud Run workload exchange, venture intake/classification/evaluation, Company Blueprint/provisioning/Owner decision, catalog approval, venture task binding and draft task creation.
+- The inspected signature does not accept the ten Group Operating Systems audit-port services/sinks or compose their concrete implementations. It registers only explicitly supplied services; the factory docstring states that no provider is activated.
+- `src/ai_group_api/owner_model_intelligence.py` composes four Owner model-intelligence read/configuration services over a supplied `PlatformRuntime` and `FoundationApplication`, enforcing the same SQLite connection and explicit Owner employee identity. It is not a composition root for the 11 injected audit ports.
+
+### 25.2 Package and executable entrypoints
+
+- `pyproject.toml` declares one console script: `ai-group-model-research = ai_group_platform.model_research_runner:main`.
+- `src/ai_group_platform/model_research_runner.py` opens a caller-selected SQLite path, executes one bounded model-research cycle, and requires `AI_GROUP_MODEL_RESEARCH_ENABLED=true` plus `--execute` for live HTTPS checks. It is not an API server or a general departmental service bootstrap.
+- `scripts/measure_platform_capacity.py` is a local in-memory SQLite capacity measurement script; its output explicitly identifies the single-process in-memory reference environment.
+
+### 25.3 Deployment search boundary
+
+Targeted current-main code searches for `uvicorn`, `gunicorn`, `Dockerfile`, `docker-compose` and `cloudbuild.yaml` returned no matching repository files/usages in the indexed search scope. This does not prove that no external deployment configuration, dynamic import, private infrastructure manifest or unindexed path exists.
+
+**Disposition:** the inspected HTTP/package entrypoints do not compose the 11 injected departmental/Foundation audit ports. Keep the prior finding bounded: no non-test production composition root or configured durable sink for those 11 ports was identified in the inspected source/search scope. Do not infer global absence or production deployment status. No runtime or deployment change is authorized.

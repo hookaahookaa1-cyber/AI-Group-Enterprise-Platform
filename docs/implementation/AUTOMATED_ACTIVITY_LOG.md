@@ -3454,3 +3454,11 @@
 - `e70872f08c4f` docs(w1): clarify EC12 source coverage and denial gaps
 
 <!-- activity-event:push:e70872f08c4f81052338034f6e7c369759dc0177 -->
+
+## 2026-12-05T09:23:34.013Z — Push to refs/heads/docs/w1-d02-ec12-source-gap-correction-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f2e3062c21d2` docs(plan): record EC12 source coverage correction
+
+<!-- activity-event:push:f2e3062c21d29af2231316995f88fa046f093b6c -->

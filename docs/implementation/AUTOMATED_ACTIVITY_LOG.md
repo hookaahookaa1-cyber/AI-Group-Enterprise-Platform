@@ -3684,3 +3684,11 @@
 - Merge commit: ab7f7a9fcbca32247e0ad5cc0b122df803929765
 
 <!-- activity-event:pull_request:closed:5661276838:0dced62c04b9b8a63922ad20f4875a5dd784e94f -->
+
+## 2026-12-05T09:29:02.215Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ab7f7a9fcbca` docs: reconcile EC12 exception-channel evidence
+
+<!-- activity-event:push:ab7f7a9fcbca32247e0ad5cc0b122df803929765 -->

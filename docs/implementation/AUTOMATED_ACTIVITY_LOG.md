@@ -5561,3 +5561,11 @@
 - `c38eaadc551e` docs(architecture): define core and specialist capability boundaries
 
 <!-- activity-event:push:c38eaadc551e4f5fe873f92701a72aa3463fd8ba -->
+
+## 2026-12-05T19:50:49.281Z — Push to refs/heads/docs/external-provider-integration-catalog-2026-12-05: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0c55c7a693a4` docs(plan): link provider lifecycle and capability boundaries
+
+<!-- activity-event:push:0c55c7a693a43b23d8ab63576e81dbbecf5e2fdb -->

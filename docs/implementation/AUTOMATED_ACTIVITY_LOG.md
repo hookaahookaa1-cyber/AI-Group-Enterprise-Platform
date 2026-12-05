@@ -1310,3 +1310,14 @@
 - `1d1ad0ca6345` docs(tia): refresh EC-12 source map on latest main
 
 <!-- activity-event:push:1d1ad0ca634592dede07a1315edf5656d9a74b19 -->
+
+## 2026-12-05T00:53:05.291Z — PR #909 opened: TIA EC-12: pre-service denial source map (latest main)
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1d1ad0ca634592dede07a1315edf5656d9a74b19
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5656962603:1d1ad0ca634592dede07a1315edf5656d9a74b19 -->

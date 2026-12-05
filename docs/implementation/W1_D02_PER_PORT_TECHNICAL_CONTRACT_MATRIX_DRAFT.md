@@ -201,3 +201,35 @@ For each proposed inclusion or extension, the policy steward must record:
 **D02 recommendation:** issue separate, bounded D05 dispositions for (a) the EC-01 workload exchange source, (b) each proposed EC-07 task/handoff/operations/evaluation extension, and (c) the four workforce/agent producer families. Do not bundle them into one blanket approval. The already-approved Task Output action list remains bounded and does not solve its sink/durability blocker.
 
 **Source boundary:** D05-W1-EC07-001 is APPROVE-WITH-CONDITIONS for only its enumerated actions. D05-W1-SOURCE-PORT-001 is a conservative source-coverage hold, not a new class or permission decision. This table does not amend either decision.
+
+
+## 12. Reconciliation with the Foundation producer inventory and GAP-06/GAP-07
+
+Cross-read against current-main:
+- `docs/implementation/W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md` (bounded Foundation producer/action inventory; descriptive only, not an approved class catalogue).
+- `docs/implementation/W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md` (GAP-01..05 reference relay/witness tests recorded as covered; GAP-06 Foundation-to-Group-Tool witness bridge open; GAP-07 cross-store completeness inventory open).
+- `docs/implementation/MASTER_EXECUTION_PLAN.md` (W1/#521 remains open and blocking W2).
+
+### 12.1 Do not conflate the 11 injected Protocol ports with Foundation AuditEvent producers
+
+The 11-port census concerns injected audit Protocols at departmental/Foundation-adjacent application boundaries. The Foundation producer inventory separately records producers that append the Foundation `AuditEvent` envelope. Similar action vocabulary, a Foundation authorization dependency, or a shared SQLite test fixture does not prove that an injected Protocol event is a Foundation AuditEvent or reaches the Foundation repository.
+
+The existing Foundation envelope currently has event ID, actor, action, resource, one scope key, outcome, reason, occurrence time and correlation ID; the inspected model lacks explicit class/schema version, source-outbox identity, stream/epoch, sequence, witness intent or receipt. Its list interface lacks bounded cursor, snapshot, high-water and completeness assertion. Therefore it cannot be treated as a universal per-port source-of-record or complete-history proof.
+
+### 12.2 Separate relay semantics are positive controls, not transferable guarantees
+
+The Foundation producer inventory records that TIA reconciliation and usage relays append/confirm Foundation events and acknowledge source-outbox rows only after exact append/confirmation. The gap matrix further records reference tests for append-then-response-loss, exact read-back, conflict/duplicate ambiguity and retry behavior (GAP-01..05).
+
+Those semantics are specific to the inspected TIA source-outbox relay paths. They do not transfer to the 11 injected Protocol ports, which have no identified common source-outbox/relay or concrete configured durable sink in the bounded composition search. Do not claim that the 11 ports inherit append-before-ack, exact read-back, idempotent delivery or lost-response recovery from TIA relay tests.
+
+### 12.3 GAP-06 and GAP-07 relation
+
+- **GAP-06 — Foundation-to-Group-Tool witness bridge:** separate from the 11-port composition question. It concerns a defined Foundation event class reaching the distinct Group Tool witness protocol and reconciling to its source outbox. No such end-to-end bridge was identified in the inspected paths.
+- **GAP-07 — cross-store completeness:** a read-only reconciliation contract needs stable source IDs, immutable digests, exact scope, explicit per-source watermarks and deterministic complete pagination. Current Foundation list semantics and local relay health snapshots do not prove cross-store completeness.
+- The 11-port census is an input to source/action classification and D05/D02 contract drafting; it is not itself a GAP-06 bridge or GAP-07 reconciler.
+
+### 12.4 Contract closure implications
+
+Before D02 can claim a port is covered by a Foundation or witnessed source, the evidence packet must identify the exact configured composition path, concrete sink type, stream/source identity, durable failure domain, append acknowledgement/read-back semantics, exact-scope authorization, and completeness/retention boundary. A matching interface name or passing in-memory fake test is insufficient.
+
+**Disposition:** keep GAP-06 and GAP-07 OPEN; keep the 11-port concrete sink disposition as **NO NON-TEST PRODUCTION COMPOSITION ROOT OR CONFIGURED DURABLE SINK IDENTIFIED IN THE INSPECTED SOURCE/SEARCH SCOPE**. This remains a bounded finding, not a global absence claim. No bridge, reconciler, universal sink, schema or runtime change is authorized.

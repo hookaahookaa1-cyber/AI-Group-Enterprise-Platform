@@ -2881,3 +2881,35 @@
 - First line: Superseded by PR #924, which carries the v1.85 EC-12 execution-plan update forward together with the Owner-confirmed all-nine-department delegation, adaptive provider-bridge principle, canonical Owner continuity record, AGENTS.md instructio
 
 <!-- activity-event:comment:7435411300 -->
+
+## 2026-12-05T09:09:01.549Z — Git ref create: branch docs/ec12-exception-channel-nine-case-evidence-20261205
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/ec12-exception-channel-nine-case-evidence-20261205:3f6ad067e322ad204f24aa29d5e2b072d04d692f -->
+
+## 2026-12-05T09:09:02.895Z — Push to refs/heads/docs/ec12-exception-channel-nine-case-evidence-20261205: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: 3f6ad067e322ad204f24aa29d5e2b072d04d692f
+
+<!-- activity-event:push:3f6ad067e322ad204f24aa29d5e2b072d04d692f -->
+
+## 2026-12-05T09:09:26.804Z — Push to refs/heads/docs/ec12-exception-channel-nine-case-evidence-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `96fd3e7fca1b` docs(w1): reconcile EC12 exception-channel nine-case evidence
+
+<!-- activity-event:push:96fd3e7fca1bb1b74290874fde2bd2671c032e92 -->
+
+## 2026-12-05T09:09:30.478Z — Push to refs/heads/docs/ec12-exception-channel-nine-case-evidence-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c79468520a31` docs(plan): record EC12 exception channel evidence reconciliation
+
+<!-- activity-event:push:c79468520a31b7aab28144adba636fd0dc2fedf8 -->

@@ -2947,3 +2947,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47502798248:1:success -->
+
+## 2026-12-05T09:11:12.321Z — Push to refs/heads/docs/ec12-exception-channel-nine-case-evidence-20261205: 4 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `896f4d71c7bf` docs(activity): record push event
+- `29938db98ac8` docs(activity): record pull_request event
+- `2a8c034de1d4` docs(activity): record workflow_run event
+- `187e893198a1` merge: refresh activity ledger before EC12 reconciliation merge
+
+<!-- activity-event:push:187e893198a1b86de10f72e3cacba8cff4b9d145 -->

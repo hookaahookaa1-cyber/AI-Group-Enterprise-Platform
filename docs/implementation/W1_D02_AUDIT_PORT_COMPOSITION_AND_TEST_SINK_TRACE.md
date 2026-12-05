@@ -206,3 +206,15 @@ A targeted constructor search found:
 - Human and AI matching integration tests compose each matcher with TaskLifecycle using shared SQLite repository connection, but their matching and task-transition audit sinks are separate test doubles; they do not prove one atomic audit stream.
 
 The Operations tool adapter is a dispatch adapter, not a production composition root. These findings narrow the composition search but do not prove global absence of dynamic or unindexed runtime wiring.
+
+
+## 13. Additional application and executable-entrypoint cross-check
+
+The follow-up API/package inspection is recorded in the execution-boundary follow-up §25. At the inspected current-main baseline:
+
+- The FastAPI `create_app` signature does not accept the 11 injected departmental/Foundation audit-port service/sink dependencies.
+- The Owner model-intelligence factory composes only its four model-intelligence services over a shared local PlatformRuntime/Foundation connection; it is not a departmental audit-port composition root.
+- The only declared package console script is the bounded model-research runner. The capacity script is an in-memory benchmark, not a production bootstrap.
+- Targeted indexed searches for common ASGI server/deployment manifest names returned no match in the inspected search scope.
+
+This reinforces, but does not broaden, the bounded conclusion: no non-test production composition root or configured durable sink was identified for the 11 ports in the inspected scope. It is not a global absence claim, and it does not establish that an external deployment does not exist. Preserve the source baseline and exact per-file SHA references already recorded above.

@@ -6105,3 +6105,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5667357202:3e431deadb188ee42072b9fba24344d3e7f13f00 -->
+
+## 2026-12-05T20:20:05.342Z — PR #946 closed: docs(org): establish non-blocking specialist domain coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 09d5802025a00116bca4f1fbca706ff53ab57cae
+- Base: main
+- Merged: false
+- Merge commit: a55980a0b45b9807d83d5499d5be49f10cbb50c2
+
+<!-- activity-event:pull_request:closed:5667345432:09d5802025a00116bca4f1fbca706ff53ab57cae -->

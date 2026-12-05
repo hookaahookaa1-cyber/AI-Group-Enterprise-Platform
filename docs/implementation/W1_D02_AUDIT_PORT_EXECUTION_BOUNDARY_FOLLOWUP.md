@@ -31,3 +31,18 @@ Source: `src/group_operating_systems/tasks/lifecycle_application.py`.
 - The tests do not inject matching-audit or task-transition-audit failure. They therefore do not establish rollback behavior under audit append failure or reconcile a sink that appends and then raises.
 
 **Corrected disposition:** for the tested caller compositions, local capacity/slot reservation and task state are enclosed by the same SQLite transaction. The open D02 question is whether the audit sink shares that transaction or has an accepted durable typed-acknowledgement protocol, and what happens under append rejection or ambiguous acknowledgement. Do not characterize the local reservation as proven to leak past a task transaction rollback.
+
+
+## 8. Focused failure-probe census for the four services
+
+A bounded search of the named focused test modules found list-backed audit doubles for:
+- `OperationsReadAuditSink.record_operations_read` in `tests/test_operations_query_service.py`;
+- `EvaluationRunAuditSink.record_evaluation_run` in `tests/test_department_evaluation_runner.py`;
+- `TalentMatchAuditSink.record_talent_match` in `tests/test_human_talent_registry.py`;
+- `AgentCapabilityMatchAuditSink.record_agent_capability_match` in `tests/test_agent_capability_registry.py`.
+
+The inspected fake implementations append events to an in-memory Python list. The bounded search did not surface append-raises or append-then-raises probes in those focused modules. This is not a repository-wide proof that no other failure probe exists.
+
+For HR and Agent matching, the focused integration tests establish the normal shared-connection reservation/release lifecycle, but do not inject audit failures. For Operations and Evaluation, the inspected focused tests exercise normal read/completion and replay behavior using list-backed audit fakes; no sink failure/lost-ack probe was identified in those modules.
+
+**Test-gap disposition:** document the missing failure evidence; do not add fault probes until D02 accepts the per-port rollback and COMMITTED / REJECTED / UNKNOWN semantics. The current evidence does not justify a claim of production audit durability or failure completeness.

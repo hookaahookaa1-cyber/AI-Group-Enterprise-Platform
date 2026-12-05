@@ -26,6 +26,8 @@ jobs:
           python-version: "3.12"
       - name: Install project and test dependencies
         run: python -m pip install -e ".[test]"
+      - name: Run EC-12 ToolBroker pre-start rejection characterization probes
+        run: PYTHONPATH=src:tests python -m unittest test_tia_ec12_broker_prestart_rejection_probes
       - name: Run TIA counterparty schema migration and repository tests
         run: PYTHONPATH=src:tests python -m unittest tests.test_tia_counterparty_repository_migrations tests.test_tia_counterparties
       - name: Run Foundation persistence migration and reporting-relationship regression tests

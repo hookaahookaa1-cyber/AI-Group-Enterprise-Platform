@@ -168,3 +168,17 @@ The new probe injects a terminal TIA audit sink that appends the `completed` eve
 **Contract implication:** the current in-memory behavior does not implement a typed COMMITTED / REJECTED / UNKNOWN acknowledgement or a distinct terminal-audit reconciliation state. It leaves the ledger `completed` and permits read-only cached replay after the caller observed an error. This is characterization only; it is not an accepted D02 outcome. D02 must decide how a post-effect terminal append with ambiguous acknowledgement is represented and resolved before runtime behavior changes.
 
 The fake sink is in-memory and deliberately models append-then-raise; it does not prove any real store's durability, acknowledgement semantics, or failure domain. No runtime behavior, schema, permissions, provider, retention, credential, deployment or production state is changed.
+
+
+## 11. SecretAccessService audit-append failure characterization (2026-12-05)
+
+**Evidence source:** PR #917, test-only probes in `tests/test_secret_provider.py`.
+
+Two failure-injection probes exercise the actual `SecretAccessService` with a test-only audit port that raises on every append:
+
+1. **Authorization denial append fails.** With no explicit `secret.read` grant, `_authorize` attempts to append `SecretAccessAuditEvent(outcome="denied")` before raising `AccessDeniedError`. When the append raises, the caller receives the audit sink's `RuntimeError` instead of the intended access-denied result. The secret store is not read. The denial decision remains fail-closed, but its caller-facing classification is replaced by the audit failure.
+2. **Allowed retrieval terminal append fails.** With an explicit read grant and an active secret, the service reads the secret material from the store, then attempts to append `outcome="allowed"`. When that append raises, the caller receives the audit sink's error and no `SecretMaterial` is returned to the caller; the store read has nevertheless occurred. The test verifies the sentinel secret does not appear in the exception or audit-attempt representation.
+
+**Contract implication:** current SecretAccessService behavior does not preserve the intended denial classification when denial evidence append fails, and a post-read audit append failure is not represented by a typed terminal acknowledgement or explicit UNKNOWN state. The tests do not claim that a provider-side read has an externally visible mutation; they establish only that the protected store read occurred before the audit failure. D02 must specify denial-preserving behavior, the separate exception/alert channel and its own failure semantics, and typed outcome/acknowledgement handling before runtime changes.
+
+**Evidence boundary:** the audit sink and secret store are in-memory test fixtures. This does not prove durable storage, independent failure domains, production secret-manager semantics, or alert delivery. No runtime code, schema, permission, provider, retention, credential, deployment or production setting is changed.

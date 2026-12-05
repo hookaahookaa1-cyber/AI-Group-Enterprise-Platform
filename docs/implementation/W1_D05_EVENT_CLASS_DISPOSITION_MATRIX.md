@@ -11,7 +11,7 @@
 **Related proposal:** `W1_D05_PROPOSED_AUDIT_EVENT_CLASS_CATALOGUE.md`  
 **Related bounded evidence:** `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`
 
-> **Decision status:** W1-EC-12 is approved by D05 under decision D05-W1-EC12-001. EC-01 and EC-12 have D05 dispositions recorded; EC-02 is approved with conditions. EC-03 and EC-04 are approved with conditions; EC-10 through EC-11 remain pending D05 disposition. This worksheet does not approve any pending class, schema, permissions, retention values, provider selection, production operation or phase acceptance.
+> **Decision status (reconciled 2026-12-05):** D05 dispositions are recorded for all twelve classes EC-01 through EC-12 in D05-W1-EC01-001 through D05-W1-EC12-001, including supplemental EC-03 decision D05-W1-EC03-002. EC-06 and EC-11 revise the proposed class labels/boundaries; all other recorded class decisions are approved with their stated conditions. This worksheet is a decision summary, not an approval of a shared schema, permissions, retention values, provider selection, production operation or phase acceptance.
 
 ## 1. How to use this worksheet
 
@@ -159,3 +159,27 @@ The current implementation remains provider-neutral: `AuditAppendWitnessStore` a
 Decision [D05-W1-EC11-001](W1_D05_EC11_RECOVERY_RECONCILIATION_COMPLETENESS_DECISION.md) revises the class label to **Recovery, Reconciliation & Evidence-Completeness Proof** and approves a bounded Group Tool recovery-proof evidence family, not a Foundation AuditEvent action family. The current `AuditRecoverySource` reference factory accepts Group Tool `PreparedGroupToolAuditEvent` only. The W1 1A source coverage matrix explicitly leaves Foundation AuditEvent and SecretAccessAuditEvent recovery coverage UNKNOWN / NOT_PROVABLE; this disposition preserves that boundary.
 
 The reference recovery source is a Protocol with no concrete independent durable adapter identified. Tests use a deterministic test fake. Signed receipts authenticate the source's assertion under its trusted key but do not by themselves prove physical durability or independent administration. Restore assessments always keep append blocked, including VERIFIED_MATCH, until a separate governed restore decision. No provider, trust root, retention, Foundation/Secret bridge, restore permission/execution or production activation is approved.
+
+
+## 6. D05 disposition reconciliation — 2026-12-05
+
+The per-class D05 decision records are the authoritative dispositions. This worksheet's earlier status banner is superseded by the reconciled status above. The complete set is:
+
+- EC-01: D05-W1-EC01-001 — approve with conditions.
+- EC-02: D05-W1-EC02-001 — approve with conditions.
+- EC-03: D05-W1-EC03-001 and D05-W1-EC03-002 — approve with conditions and supplemental catalog/Owner-decision boundaries.
+- EC-04: D05-W1-EC04-001 — approve with conditions.
+- EC-05: D05-W1-EC05-001 — approve with conditions.
+- EC-06: D05-W1-EC06-001 — approve revised bounded class with conditions; assignment/principal identity exclusions remain as recorded.
+- EC-07: D05-W1-EC07-001 — approve bounded class with conditions.
+- EC-08: D05-W1-EC08-001 — approve bounded class with conditions.
+- EC-09: D05-W1-EC09-001 — approve bounded class with conditions.
+- EC-10: D05-W1-EC10-001 — approve bounded Group Tool evidence class with conditions.
+- EC-11: D05-W1-EC11-001 — approve revised recovery-proof boundary with conditions; Foundation and Secret recovery coverage remains UNKNOWN / NOT_PROVABLE.
+- EC-12: D05-W1-EC12-001 — approve standalone Secret Access & Credential Material Lifecycle Audit class.
+
+This reconciliation records existing D05 decisions; it does not independently approve the candidate catalogue's unbounded examples, close technical conditions, or satisfy AD-040. The sole-reviewer recommendations remain recommendations, not a substitute for the accountable D05 decisions.
+
+## 7. Handoff to D02
+
+Following the recorded D05 dispositions, D02 has prepared W1_D02_VERSIONED_AUDIT_EVENT_ENVELOPE_AND_SOURCE_CORRELATION_DRAFT.md as a provider-neutral technical proposal. It remains DRAFT / NOT APPROVED. D01 operational state design, D04 records-lifecycle review, Architecture/Security review and AD-040 independent assurance remain required before any implementation proposal.

@@ -3430,3 +3430,27 @@
 - Merge commit: 67f3fc2669a706001d0834021466233874cfaa95
 
 <!-- activity-event:pull_request:closed:5661223240:0ee23989f753f2dadde7ddb11d67b892357e5ab7 -->
+
+## 2026-12-05T09:23:09.940Z — Push to refs/heads/docs/w1-d02-ec12-source-gap-correction-20261205: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: d096f9876bb5d72bd2b4cfade0d61676d3b1056d
+
+<!-- activity-event:push:d096f9876bb5d72bd2b4cfade0d61676d3b1056d -->
+
+## 2026-12-05T09:23:10.229Z — Git ref create: branch docs/w1-d02-ec12-source-gap-correction-20261205
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/w1-d02-ec12-source-gap-correction-20261205:d096f9876bb5d72bd2b4cfade0d61676d3b1056d -->
+
+## 2026-12-05T09:23:25.932Z — Push to refs/heads/docs/w1-d02-ec12-source-gap-correction-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e70872f08c4f` docs(w1): clarify EC12 source coverage and denial gaps
+
+<!-- activity-event:push:e70872f08c4f81052338034f6e7c369759dc0177 -->

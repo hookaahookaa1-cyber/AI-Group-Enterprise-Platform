@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.93 — EC-05 exact-scope evidence source reconciliation (2026-12-05)
+**Version:** 1.94 — final AD-040 handoff, CI caveats and open PR queue (2026-12-05)
 **Baseline date:** 2026-12-05  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 703fc508b79f5ed5ce9d54c31b826f08b4fc1fd4 (2026-12-05; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 66826ed25358a0f5a33cef4788d1d583996cafe8 (2026-12-05; live main fetched before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1611,3 +1611,12 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Confirmed require_scope exists but its denial-audit append can replace the intended denial if append_audit fails; Foundation audit enumeration lacks snapshot/high-water/count/cursor/terminal proof.
 - Proposed separate evidence.register / evidence.metadata.read / evidence.integrity.verify / evidence.history.read permissions and same-identity lifecycle tests as DRAFT only. No permission is created/granted.
 - PR #904 remains an intentionally red characterization probe; do not treat it as conformance acceptance or implement runtime until D02/D05/D01/D04/Architecture-Security contract review and AD-040 independent assurance are complete.
+
+
+## Final AD-040 / open PR queue reconciliation — 2026-12-05
+
+- Refreshed the AD-040 all-classes supplement with PR #933 and #934 merge/CI traceability, including explicit caveats that each branch was synchronized with an activity-ledger-only main update after its recorded test head and was not separately rerun on the final synchronized branch head.
+- Closed stale/superseded PRs #899, #900 and #925 after their relevant source/Owner/EC-12 evidence content was carried forward into current-main documents; #923 had already been closed as superseded.
+- Remaining open PRs: #902 and #904 are intentionally red characterization probes and must not be treated as acceptance; #910 is a draft end-to-end test plan; #743/#744 remain deferred behind W7; #169 remains Owner review for a reserved structural proposal.
+- AD-040 remains NOT ASSIGNED / NOT STARTED. W1/#521 remains OPEN and BLOCKING W2; Phase 6 IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED.
+- No runtime/API/schema/permission/provider/credential/retention/replay/restore/deployment/production change is authorized.

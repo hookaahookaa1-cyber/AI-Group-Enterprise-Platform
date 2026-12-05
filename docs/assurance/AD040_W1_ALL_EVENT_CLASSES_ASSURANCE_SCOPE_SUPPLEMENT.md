@@ -236,3 +236,45 @@ The reviewer must independently verify:
 - evidence.register, evidence.metadata.read, evidence.integrity.verify and evidence.history.read are proposals only; no permission exists or is granted by the draft.
 
 The reviewer must not treat PR #904's intentionally red exact-scope probe as a passing conformance test. Uploader/Owner policy, exact permission catalogue semantics, content/metadata transaction boundaries, denial-preserving behavior and history completeness remain open.
+
+
+## 14. Final PR traceability and open-queue status — 2026-12-05
+
+### 14.1 Additional merged documentation increments
+
+| PR | Merged commit | Enterprise Batch run | Exact-head caveat |
+|---|---|---|---|
+| #933 — AD-040 W1 evidence index/handoff refresh | 6d8d55e0e1ef60a317e098f12164cf15e04980be | 47504961404 — success on tested head 4eb68edbbbd9950c210837f3ea32d4c5769fde69 | Branch was subsequently synchronized with an activity-ledger-only main update to 5017bb8ef68d7d42ba5b6e2a087a05eb074b3442 before merge; no separate rerun on that final synchronized head. |
+| #934 — EC-05 exact-scope evidence source reconciliation | 82d3c6043d16ab814047b645a39262990177da41 | 47505333961 — success on tested head b2316e9de3247b7c817e189ec837f09808de45b4 | Branch was subsequently synchronized with an activity-ledger-only main update to 5a51a3b746961e8f00ff5bae167159f8f32ed419 before merge; no separate rerun on that final synchronized head. |
+
+Both were documentation-only. Their CI runs are useful repository regression evidence, not exact-final-branch conformance, AD-040 assurance or production evidence. No runtime files were changed.
+
+### 14.2 Superseded PRs closed
+
+- #899 and #900 closed as stale/superseded after the EC-05 source map, EC-12 evidence, Owner Decisions & Continuity Record and AD-040 handoff content were carried into current-main documents.
+- #925 closed as stale/superseded after its EC-12 EXC-01..09 evidence reconciliation was carried forward through #931.
+- #923 had previously been closed as stale/superseded by the current execution-plan baseline.
+
+### 14.3 Remaining open PR queue (not merge-ready by default)
+
+| PR | Current posture | Handling |
+|---|---|---|
+| #902 | Draft EC-12 audit-failure characterization probes; intentionally red / expected to expose unresolved contract behavior | Keep draft; do not treat as acceptance or merge as passing conformance before D02 contract disposition |
+| #904 | Draft EC-05 exact-scope evidence authorization probe; intentionally red against missing exact-scope facade checks | Keep draft; do not treat as acceptance or merge as passing conformance before D02/D05 policy disposition |
+| #910 | Draft ToolBroker-to-Secret gateway end-to-end test plan | Retain as working test design; reconcile with current D02 EC12 EXC-01..09 and AD-040 scope before implementation |
+| #743 | TIA schema migration inventory | Deferred behind Group W7 / applicable integration acceptance; refresh base and evidence before merge |
+| #744 | TIA Discovery checksummed schema migration implementation | Deferred behind Group W7 and TIA production integration gate; no activation or production adoption |
+| #169 | Proposed AI Intelligence & Model Operations domain | Owner review / reserved structural decision; no assumption of approval |
+
+These open PRs have not been merged by this handoff update. Each must be refreshed against current main and its exact scope/checks reviewed before any merge decision.
+
+### 14.4 Current baseline and gates
+
+- Current main at this handoff refresh: 66826ed25358a0f5a33cef4788d1d583996cafe8.
+- Master Execution Plan: v1.93 before this refresh; current revision is expected to advance with this handoff update.
+- AD-040 reviewer: NOT ASSIGNED / NOT STARTED.
+- W1/#521: OPEN / BLOCKING W2.
+- W2: BLOCKED pending W1 exit evidence acceptance.
+- Phase 6: IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED.
+- Three mandatory production gates remain OPEN / NOT PROVEN.
+

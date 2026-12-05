@@ -5693,3 +5693,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47562532752:1:success -->
+
+## 2026-12-05T20:13:17.065Z — Push to refs/heads/docs/specialist-domain-coverage-review-refresh-2026-12-05: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9b0293360093` docs(org): make specialist coverage explicitly non-blocking
+
+<!-- activity-event:push:9b02933600936bf378c8dac6ae7d3e4d9d69341c -->

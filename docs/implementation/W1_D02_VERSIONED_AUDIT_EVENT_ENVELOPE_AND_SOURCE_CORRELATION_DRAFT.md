@@ -246,3 +246,48 @@ This document does not:
 - satisfy AD-040, W1/#521, Phase 6/#455 or Group W7 acceptance.
 
 **D02 disposition:** source models are mapped at the bounded level described above. The correlation-envelope contract remains DRAFT pending D01/D04/Architecture-Security review, complete producer enumeration and independent assurance. W1/#521 remains OPEN; W2 remains blocked.
+
+
+## 12. EC-12 source-coverage correction from current-main review — 2026-12-05
+
+This section narrows the earlier source-authority language in §§2.3, 2.4 and 8. It records a material evidence limitation identified by the bounded ToolBroker-to-Secret gateway review and the EC-12 exception-channel reconciliation.
+
+### 12.1 TIA-local pre-Service rejection
+
+The current TIA gateway in src/tia/agents/secret_gateway.py performs task capability, role capability, exact-Business alias and Foundation authorization checks, then raises TIASecretAccessDenied for local rejection branches. The inspected gateway does **not** itself append a TIA application-audit event for each of those local rejection branches.
+
+Therefore:
+- The D05 policy requirement that TIA-local denials be attributable to an authoritative upstream source remains valid.
+- The current source evidence does **not** establish that a durable TIA-local audit source currently records every such rejection.
+- Do not describe a TIA gateway/application audit record as already implemented or available for every branch.
+- Until each branch is mapped to an existing authoritative source and tested, TIA-local denial coverage is **UNKNOWN / NOT_PROVABLE**.
+- Do not fabricate a SecretAccessAuditEvent for a request that did not reach SecretAccessService, and do not create a parallel exception/audit queue as a workaround.
+
+### 12.2 Foundation denial append failure
+
+The current Foundation scoped-access denial path calls its audit append before returning/raising the denial result. If that append fails, the append exception may replace the intended access-denial classification. This is a separate Foundation-source issue; it is not fixed by the SecretAccessService contract or by the D01 operational state proposal.
+
+D02 must add a Foundation-specific fault test and propose denial-preserving behavior that retains the original authorization denial while separately representing evidence/exception-channel failure. No runtime change or new permission is authorized by this draft.
+
+### 12.3 SecretAccess event identity and append failure
+
+The current SecretAccessAuditEvent model has no source event ID, operation ID, correlation ID, stream ID, sequence or schema version. The included in-memory audit sink does not prove durable acknowledgement. D02's proposed source-generated stable identity is a future requirement only; no identity may be backfilled into historical records by inference.
+
+The current SecretAccessService path also records a denial before raising AccessDeniedError; if the audit sink raises, the append exception can replace the denial. Mutation methods can call the secret store before the terminal audit record. The existing D02 EC-12 technical contract and Architecture/Security review require denial preservation, durable intent/terminal acknowledgement and explicit UNKNOWN after possible effect. Those requirements remain open and are not implemented by this cross-class proposal.
+
+### 12.4 Trusted incident and notification creation
+
+The existing incident and internal notification primitives do not currently expose a trusted exact-Business creation path for a generic SecretAccess/TIA/Foundation audit exception. The SLA event handler is contract-specific and must not be reused by fabricating an SLA event. Local incident/inbox rows do not prove external delivery or an independent failure domain.
+
+D01's state model correctly treats incident and notification/delivery as separate dimensions. D02 must define a trusted source/identity/scope contract only after the existing application boundaries, action-specific permission requirements and D01/D04/Architecture-Security reviews are reconciled. This draft does not authorize a new API, permission, notification type, provider or parallel queue.
+
+### 12.5 Required EC-12 closure work
+
+1. Map every TIA gateway local rejection branch to an existing authoritative event source, or record it as an explicit uncovered source gap pending a separately reviewed design.
+2. Test Foundation scoped-access denial when its audit append fails; preserve the denial result and record the evidence failure separately.
+3. Test SecretAccessService denial append failure and mutation-before-terminal-append failure; preserve denial and classify ambiguous post-effect outcome UNKNOWN.
+4. Define stable SecretAccess event/operation identity before append, typed COMMITTED/REJECTED/UNKNOWN acknowledgements and same-identity read-back.
+5. Define the trusted incident/notification creation boundary and separate local creation from external delivery.
+6. Reconcile all EC12-EXC-01 through EC12-EXC-09 cases in the current D02/D01/D04/Architecture-Security working plan.
+
+Until these items are reconciled and the versioned D02 contract is accepted through the required reviews, EC-12 remains a draft-only technical boundary. No runtime implementation, schema/API, permission, provider, credential, retention, deployment or production action is authorized.

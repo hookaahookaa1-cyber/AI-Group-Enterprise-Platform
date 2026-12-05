@@ -2958,3 +2958,14 @@
 - `187e893198a1` merge: refresh activity ledger before EC12 reconciliation merge
 
 <!-- activity-event:push:187e893198a1b86de10f72e3cacba8cff4b9d145 -->
+
+## 2026-12-05T09:11:15.621Z — PR #925 synchronize: W1 EC-12: reconcile nine exception-channel cases against current source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 187e893198a1b86de10f72e3cacba8cff4b9d145
+- Base: main
+- Merged: false
+- Merge commit: 0031ed66d8a2414b3e88f64a4a2eb13698568838
+
+<!-- activity-event:pull_request:synchronize:5661117737:187e893198a1b86de10f72e3cacba8cff4b9d145 -->

@@ -1069,3 +1069,11 @@
 - Head: fbd5337464c1eb56786744af9630b20a1d210865
 
 <!-- activity-event:push:fbd5337464c1eb56786744af9630b20a1d210865 -->
+
+## 2026-12-05T00:23:26.995Z — Push to refs/heads/docs/tia-ec05-evidence-source-map-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b208c83a5bb0` docs(tia): rebase EC-05 evidence source map on current main
+
+<!-- activity-event:push:b208c83a5bb084a31a686622577381205c56c356 -->

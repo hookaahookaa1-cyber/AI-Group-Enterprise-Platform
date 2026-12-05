@@ -73,3 +73,34 @@ A second bounded GitHub code-search pass searched the five Protocol names, their
 The existing W1_AUDIT_PORT_AND_NONFOUNDATION_PRODUCER_INVENTORY_SUPPLEMENT.md also identifies other Protocol-only ports (operations read, evaluation, HR talent profile, agent capability profile, talent matching and agent capability matching) and distinguishes the concrete TIA ToolBroker and Group Tool witnessed adapters. That supplement is explicitly bounded and not a complete repository census. The current task-output decision and cross-class D02 draft continue to identify the concrete TaskOutputAuditSink as unestablished.
 
 **Current disposition:** for the five ports in this note, no concrete runtime composition or authoritative sink is identified by the reviewed search. The next D02 action is targeted inspection of application entrypoints, API/CLI compositions, dependency providers, deployment modules and tests for all nine listed Protocol-only families, recording each inspected path and exact source SHA. Do not convert a search miss into proof of absence or authorize implementation from this note.
+
+
+## 9. Application/API and service-composition inspection — 2026-12-05
+
+**Inspected source baseline:** main `c9ac723e146299d6991cf9b240847e66efbc2d49` (current-main search result); file SHAs are recorded below. This inspection is targeted and does not claim an exhaustive deployment or runtime census.
+
+### API application boundary
+
+- `src/ai_group_api/app.py` (`54e5a90440295c21f1e215e3ee0ed1a171d5f8be`) exposes `create_app(...)` with explicit optional service injection. The inspected factory mounts health probes and optional routes for authentication, workload exchange, model management/evaluation/recommendations, venture intake/classification/evaluation, company blueprints/provisioning, catalog approvals, task bindings and draft-task creation.
+- Its argument list contains no injected `TaskCreationAuditSink`, `TaskTransitionAuditSink`, `TaskOutputAuditSink`, `HandoffAuditSink`, `OperationsReadAuditSink`, `EvaluationRunAuditSink`, `TalentProfileAuditSink`, `AgentCapabilityProfileAuditSink`, `TalentMatchAuditSink` or `AgentCapabilityMatchAuditSink`. This proves only that these ports are not directly composed as parameters of this API factory; it does not rule out composition in other entrypoints.
+- `src/ai_group_api/dependencies.py` (`00ad51fa7252179791b1a46cc80bef96b0a2792b`) retrieves a Foundation application from ASGI app state for trusted session context and CSRF validation. It does not construct the departmental service/audit-port implementations.
+- `src/ai_group_api/owner_model_intelligence.py` (`6f3eaee88a50510ccb8b3a682c8653c1d0b46ff8`) provides a specialized factory that delegates to `create_app` with model-intelligence services; the inspected marker search found no composition of the nine departmental audit ports there.
+- Repository code search for `uvicorn ai_group_api` and `ai_group_api.app:app` returned no indexed matches. This is not proof that no deployment entrypoint exists; deployment manifests and package scripts require a separate file-by-file review.
+
+### Departmental service construction observed in source/tests
+
+- `TaskCreationApplicationService` (`src/group_operating_systems/tasks/application.py`, file SHA `2d652033d4912df49e74ef11fde19a5a1aaccc5f`) requires an injected `TaskCreationAuditSink`; the matching constructor search found test construction in `tests/test_task_creation_application_service.py` and an orchestration use in `tests/test_venture_approved_draft_task_creation.py`, not a production composition root.
+- `TaskLifecycleApplicationService` (`src/group_operating_systems/tasks/lifecycle_application.py`, SHA `9dc9acd6febd6756287374d23ed0a5564cf0b6d2`) requires `TaskTransitionAuditSink`; constructor search surfaced focused test construction, not a production root.
+- `TaskOutputApplicationService` (`src/group_operating_systems/tasks/outputs.py`, SHA `d2ce3a7be6ea0c9bbd4fd0f6a40927333c324dc7`) requires `TaskOutputAuditSink`; no `TaskOutputService(` construction match was found, and the inventory supplement records the concrete durable sink as unestablished.
+- `TaskHandoffApplicationService` (`src/group_operating_systems/tasks/handoffs.py`, SHA `b1860c57960071768e44302a75c53e3751382bb0`) requires `HandoffAuditSink`; constructor search surfaced the focused workflow test, not a production root.
+- `OperationsQueryService` (`src/group_operating_systems/operations/query_service.py`, SHA `649ada575315dbc04788b035af626cb7d03544d3`) requires `OperationsReadAuditSink`; no `OperationsQueryService(` construction match was found in the indexed search.
+- `DepartmentEvaluationRunner` (`src/group_operating_systems/evaluation/runner.py`, SHA `25151f43578f9f6078c297d8c17547d5caec88f0`) requires `EvaluationRunAuditSink`; indexed constructor search found its focused test fixture, not a production composition root.
+- `HumanTalentProfileService` (`src/group_operating_systems/hr/service.py`, SHA `826d8015e238a22014f975dfd3c834bb3babfc3b`) requires `TalentProfileAuditSink`; indexed constructor search found `tests/test_human_talent_registry.py`, not a production composition root.
+- Existing bounded inventory supplement identifies analogous Protocol-only profile/matching ports for agent capability and talent/agent matching; no production construction root was identified in this pass.
+
+### Distinct positive controls
+
+- The TIA runtime factory `src/tia/agents/runtime.py` (SHA `c72a6d1964cc388df44939d4d53a5ed2df501dbe`) explicitly requires and injects a `ToolAuditSink`; `tests/test_tia_runtime_composition.py` constructs `FoundationRegistryToolAuditSink(foundation.repository)`. This is a distinct, witnessed concrete TIA adapter, not evidence that the nine departmental Protocols are composed.
+- Group Tool composition in `src/group_operating_systems/tools/foundation_context.py` (SHA `20578eee0258ccf710c76e9a2d5d8a89b7d786af`) constructs `SQLiteGroupToolAuditSink` and wraps it with `FoundationWitnessedGroupToolAuditSink` plus a witness coordinator/authorizer. This is the separate Group Tool stream, not a generic adapter for the departmental Protocols.
+
+**Disposition:** this pass establishes that the API factory is not the composition root for the nine departmental audit ports and that the reviewed service constructors are dependency-injected with no production root surfaced by indexed constructor search. It does not prove global absence. Next inspect deployment/package entrypoints, all `src/**/composition*` and `bootstrap*` modules, and full test/deployment wiring; preserve exact path/SHA evidence. Do not infer an implementation authorization from this source census.

@@ -2881,3 +2881,11 @@
 - First line: Superseded by PR #924, which carries the v1.85 EC-12 execution-plan update forward together with the Owner-confirmed all-nine-department delegation, adaptive provider-bridge principle, canonical Owner continuity record, AGENTS.md instructio
 
 <!-- activity-event:comment:7435411300 -->
+
+## 2026-12-05T09:09:01.549Z — Git ref create: branch docs/ec12-exception-channel-nine-case-evidence-20261205
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/ec12-exception-channel-nine-case-evidence-20261205:3f6ad067e322ad204f24aa29d5e2b072d04d692f -->

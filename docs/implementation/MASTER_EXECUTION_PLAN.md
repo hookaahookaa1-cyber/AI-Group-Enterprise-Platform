@@ -1559,3 +1559,11 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Foundation scoped-access denial append can replace the intended denial if its audit sink fails; SecretAccessService has the analogous denial-append failure, and mutation paths may act before terminal audit append. These are explicit D02 fault/contract gaps, not fixed by documentation.
 - Existing incident/inbox primitives lack a trusted generic exact-Business creation boundary; the SLA-only handler must not be repurposed, and local inbox state is not external delivery.
 - Updated the D02 draft with these source limitations and required closure work. No runtime/API/schema/permission/provider/credential/retention/deployment/production change is authorized.
+
+
+## Architecture/Security cross-class reconciliation — 2026-12-05
+
+- Added docs/architecture/ARCHSEC_W1_CROSS_CLASS_ENVELOPE_AND_OPERATIONS_RECONCILIATION.md as a bounded internal technical challenge of the D02, D01 and D04 reconciliation drafts.
+- Disposition remains REVIEWED-WITH-BLOCKERS. Findings cover source/operation identity, exact actor/scope binding, missing TIA-local denial evidence, Foundation/SecretAccess denial append behavior, mutation-before-terminal-audit ambiguity, incomplete source enumeration, trusted incident/notification creation, unresolved records lifecycle and absent production trust/failure-domain evidence.
+- This is not AD-040 or independent assurance; the author participated in preparing the reviewed drafts. AD-040 remains NOT ASSIGNED / NOT STARTED.
+- No runtime/API/schema/permission/provider/credential/retention/replay/restore/deployment/production changes are authorized. W1/#521 remains OPEN; W2 remains BLOCKED; Phase 6 and W7 gates remain unchanged.

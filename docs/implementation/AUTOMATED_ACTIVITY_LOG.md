@@ -3991,3 +3991,11 @@
 - `df527682561c` docs(plan): advance master plan to v1.93 and record EC05 source gaps
 
 <!-- activity-event:push:df527682561c3b4e3df5cb304a4be30dab8bb7d1 -->
+
+## 2026-12-05T09:38:37.930Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c2b26dcaae41` docs(assurance): add EC05 exact-scope source handoff
+
+<!-- activity-event:push:c2b26dcaae41b1e18d4309fcbb02efd0ddc7b34a -->

@@ -4065,3 +4065,11 @@
 - Merge commit: 6a6c8c1204d9266f5fc4c629b789a4adf8296cb7
 
 <!-- activity-event:pull_request:synchronize:5661374578:5a51a3b746961e8f00ff5bae167159f8f32ed419 -->
+
+## 2026-12-05T09:40:06.224Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `82d3c6043d16` docs: reconcile EC05 exact-scope evidence source
+
+<!-- activity-event:push:82d3c6043d16ab814047b645a39262990177da41 -->

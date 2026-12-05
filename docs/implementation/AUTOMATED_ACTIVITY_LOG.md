@@ -1933,3 +1933,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47498781379:1:failure -->
+
+## 2026-12-05T08:23:27.341Z — Push to refs/heads/test/tia-ec12-broker-prestart-rejection-probes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `84eb7ee9f880` test(tia): satisfy policy lease fixture in EC-12 probes
+
+<!-- activity-event:push:84eb7ee9f8809af3675d9bcf39f1aa2e16f62e42 -->

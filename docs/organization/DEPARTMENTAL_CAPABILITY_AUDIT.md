@@ -198,3 +198,14 @@ This audit is additive to the approved baseline. Any change to organizational st
 - explicitly deferred.
 
 No new central department, ninth employee, TIA Business Lead position or standalone Contract & Entity Intelligence Agent is created by this audit.
+
+
+## 12. Parallel specialist-domain coverage review — non-blocking
+
+Apply the companion `docs/organization/SPECIALIST_DOMAIN_COVERAGE_REVIEW.md` progressively as a parallel, non-blocking workstream. It supplies the L0–L4 placement model, specialist-domain inspection hypotheses for D01–D09, cross-department ownership prompts, gap classifications and prioritization guidance.
+
+This review does not pause or reorder W0–W7, does not add a prerequisite to TIA continuation, and does not require all nine departmental reviews to finish before implementation proceeds. Findings are evidence-checked incrementally. A finding enters the active implementation scope only when it directly affects the component currently being built, security, authorization, data isolation or operational correctness. Other findings remain in the Specialist Domain Coverage Backlog for their appropriate existing stage.
+
+The hypothesis lists are prompts, not claims that capabilities are absent or approved. Record each finding as covered, underspecified, missing specification, missing implementation, reusable specialist-pack candidate, company-specific, duplicate, deferred or Owner-decision-required. Do not convert a proposed specialist domain into an organization, employee, reporting-line, architecture, permission or authority change without the applicable Owner approval.
+
+The nine-department/eight-employee baseline and all existing W0–W7 dependencies remain unchanged. Specialist coverage completion is a status of this parallel review only; it is not a Group-engine or TIA acceptance gate.

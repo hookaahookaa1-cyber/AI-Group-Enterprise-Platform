@@ -1145,3 +1145,11 @@
 - Merge commit: 220edca9c750a060294a713860e82da4211427c9
 
 <!-- activity-event:pull_request:closed:5656659316:b208c83a5bb084a31a686622577381205c56c356 -->
+
+## 2026-12-05T00:25:27.781Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `220edca9c750` docs(tia): add EC-05 evidence source map
+
+<!-- activity-event:push:220edca9c750a060294a713860e82da4211427c9 -->

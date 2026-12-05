@@ -3631,3 +3631,11 @@
 - `8fcd0b70dbb2` docs(plan): record EC12 exception-channel evidence status
 
 <!-- activity-event:push:8fcd0b70dbb2210492ccb255f38f0371bf1f0566 -->
+
+## 2026-12-05T09:28:00.001Z — Push to refs/heads/docs/ec12-exception-nine-case-evidence-refresh-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a5b5f08879ea` docs(plan): advance master execution plan to v1.90
+
+<!-- activity-event:push:a5b5f08879ea149261e577f6d8c4ab2570152e2d -->

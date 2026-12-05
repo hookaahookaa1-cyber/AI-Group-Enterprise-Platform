@@ -1343,3 +1343,11 @@
 - Merge commit: 6a12ebdc4d4c2fa8f11b507bbae120d0b3d2860a
 
 <!-- activity-event:pull_request:closed:5656962603:1d1ad0ca634592dede07a1315edf5656d9a74b19 -->
+
+## 2026-12-05T00:54:59.262Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6a12ebdc4d4c` docs(tia): add EC-12 pre-service denial source map
+
+<!-- activity-event:push:6a12ebdc4d4c2fa8f11b507bbae120d0b3d2860a -->

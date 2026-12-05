@@ -2497,3 +2497,11 @@
 - Head: 19a8fbdee8814b9686864c4a925d75a80503f710
 
 <!-- activity-event:push:19a8fbdee8814b9686864c4a925d75a80503f710 -->
+
+## 2026-12-05T08:39:08.835Z — Push to refs/heads/docs/tia-ec12-exception-channel-source-reconciliation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68817310ae0c` docs(tia): reconcile EC-12 exception channel source boundaries
+
+<!-- activity-event:push:68817310ae0c23e9038ad6dcc6c23b6ac2c60f49 -->

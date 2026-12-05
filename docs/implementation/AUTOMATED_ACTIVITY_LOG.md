@@ -1922,3 +1922,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47498773925:1:cancelled -->
+
+## 2026-12-05T08:23:14.860Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47498781379
+- Head SHA: f91345756184052937f1b0fdd5424dc024ae8a0e
+- Branch: test/tia-ec12-broker-prestart-rejection-probes
+- Event: pull_request
+
+<!-- activity-event:workflow_run:47498781379:1:failure -->

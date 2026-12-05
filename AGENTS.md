@@ -6,8 +6,9 @@ These instructions apply to all AI coding agents and automated contributors work
 
 Before proposing or making changes, read and follow these repository sources in this order:
 
-1. `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` — mandatory startup, evidence refresh and closeout procedure.
-2. `docs/implementation/MASTER_EXECUTION_PLAN.md` — canonical execution sequence, scope, dependencies and current baseline.
+1. `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` — mandatory startup, multi-agent coordination, evidence refresh and closeout procedure.
+2. `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md` — authoritative record of Owner-confirmed D01–D09 delegation, reserved boundaries and adaptive provider-bridge direction.
+3. `docs/implementation/MASTER_EXECUTION_PLAN.md` — canonical execution sequence, scope, dependencies and current baseline.
 3. `docs/implementation/PHASE_TRACKER.md` — accepted gates and actual phase status.
 4. `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` — latest factual repository and workflow events.
 5. The applicable approved source specification, architecture register, Owner decision, issue and relevant implementation/tests for the task.
@@ -88,11 +89,21 @@ The Owner is not expected to be a software developer.
 - Escalate only decisions that materially affect scope, architecture, security, data ownership, cost, legal obligations, external commitments, production activation or launch.
 - When escalating, state the decision needed, why it matters, safe alternatives and what work can continue without that decision.
 
-## 8. Source of truth
+## 8. Multi-agent continuity and conflict prevention
+
+- The phrase `كمل المشروع` is a standing resume command: execute the repository continuation protocol; do not treat it as a status-only request.
+- Every agent must restore the Owner-confirmed interim decision-surrogate delegation across all nine departments (D01–D09) from `DEC-AUTH-001` and the Owner continuity record. Do not ask the Owner to repeat routine internal decisions.
+- Before editing, fetch live `main`, refresh open PRs/checks, and create a uniquely named branch from the exact current `main` SHA.
+- Keep one active writer per file/path at a time. Before each push/update and before PR creation, compare the branch against current `main`; if the base advanced, rebase/recreate the narrowly scoped change rather than merging a stale or diverged branch wholesale.
+- Do not have parallel agents modify overlapping files. If work must overlap, serialize it: one agent owns the write, the other supplies review findings without editing.
+- Use PRs as the integration boundary. Merge only exact-head, current-base, reviewed-as-required changes with required CI evidence. Never force-push over another agent's work or silently resolve conflicting decisions.
+- This protocol reduces and detects conflicts; it does not promise that Git conflicts are impossible. Resolve conflicts explicitly and preserve provenance.
+
+## 9. Source of truth
 
 When in doubt, use the live repository and this hierarchy:
 
-1. Latest explicit approved Owner decision and governing source specifications.
+1. Latest explicit approved Owner decision and governing source specifications, including `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`.
 2. Architecture and implementation master registers/blueprints.
 3. Master Execution Plan and active issue acceptance criteria.
 4. Current source code, tests, workflows, PRs and CI evidence.

@@ -68,6 +68,9 @@ class FixedLeaseValidator:
     def is_lease_current(self, task_id, fencing_generation, *, now=None):
         return self.accepted
 
+    def is_attempt_current(self, task_id, worker_id, attempt_id, fencing_generation, *, now=None):
+        return self.accepted
+
 
 class TIAEC12BrokerPrestartRejectionTests(unittest.TestCase):
     def setUp(self):
@@ -153,9 +156,12 @@ class TIAEC12BrokerPrestartRejectionTests(unittest.TestCase):
             allowed_role_ids=(self.role.role_id,),
             effect_class=AgentEffectClass.READ_ONLY,
         )
-        context = replace(self.context, task=replace(
-            self.task, execution_policy=policy,
-        ))
+        context = replace(
+            self.context,
+            task=replace(self.task, execution_policy=policy),
+            worker_id="EMP-1", attempt_id="attempt-1",
+            fencing_generation=1, lease_validator=FixedLeaseValidator(True),
+        )
         write_spec = ToolSpec(
             "prestart-tool", "approved_source.search",
             "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE,

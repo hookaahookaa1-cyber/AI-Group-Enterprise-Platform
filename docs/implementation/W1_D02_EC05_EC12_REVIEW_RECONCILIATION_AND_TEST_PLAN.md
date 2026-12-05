@@ -182,3 +182,29 @@ Two failure-injection probes exercise the actual `SecretAccessService` with a te
 **Contract implication:** current SecretAccessService behavior does not preserve the intended denial classification when denial evidence append fails, and a post-read audit append failure is not represented by a typed terminal acknowledgement or explicit UNKNOWN state. The tests do not claim that a provider-side read has an externally visible mutation; they establish only that the protected store read occurred before the audit failure. D02 must specify denial-preserving behavior, the separate exception/alert channel and its own failure semantics, and typed outcome/acknowledgement handling before runtime changes.
 
 **Evidence boundary:** the audit sink and secret store are in-memory test fixtures. This does not prove durable storage, independent failure domains, production secret-manager semantics, or alert delivery. No runtime code, schema, permission, provider, retention, credential, deployment or production setting is changed.
+
+
+## 12. EC-12 operational exception-channel source map (2026-12-05)
+
+**Evidence source:** current-main inspection of `src/ai_group_platform/incidents.py`, `src/ai_group_platform/incident_workflow.py`, `src/ai_group_platform/internal_notifications.py`, `src/group_operating_systems/tasks/sla_incident_linkage.py`, and their focused tests.
+
+### Existing components and exact boundaries
+
+| Component | Current source capability | Boundary relevant to SecretAccess audit failure |
+|---|---|---|
+| `SQLiteIncidentRegistry.open_or_get` | Low-level Business-keyed incident creation/deduplication using Business, service, fingerprint, severity and bounded reason code; supports caller-owned transaction with `commit=False` | Does not accept trusted request context or perform authorization itself. It is a storage primitive, not a generally authorized exception-creation API |
+| `IncidentApplicationService` | Trusted-context, exact-Business reads/listing and action-specific lifecycle transitions | Exposes `get`, `list_active`, and `transition`; no trusted incident-open/create method is present in the inspected implementation |
+| `HealthIncidentBridge.record_snapshot` | Projects non-healthy `HealthSnapshot` checks into deduplicated Business incidents | Caller supplies Business ID; snapshot checks are keyed by service and do not themselves carry exact Group/Company/Business scope. It is health projection, not a Secret audit exception adapter or alert delivery path |
+| `SLABreachIncidentEventHandler` | For the exact `operations.sla.breach.confirmed` event contract, creates/deduplicates an incident and writes SLA inbox marker plus optional internal notification in one shared SQLite transaction | Domain-specific to confirmed SLA breaches with required SLA evidence/version fields. It is not a generic handler for SecretAccess append failures and must not be repurposed by fabricating an SLA event |
+| `SQLiteInternalNotificationInbox.create_incident_notification` | Low-level Business/Company/Group-bound role-queue notification creation, participating in a caller transaction | Creation method itself has no trusted-context authorization. The trusted `InternalNotificationService` covers read/acknowledge/resolve; inspected creation is performed by the SLA handler |
+| External notification/paging | No connected delivery provider or on-call path identified in the inspected components | Local incident/notification persistence is not evidence of external alert delivery, paging, acknowledgement or operational escalation |
+
+### Resulting D02/D01 gap
+
+The existing systems are reusable building blocks, but the inspected code does **not** yet expose an authorized, exact-Business incident-open plus notification-creation interface for a SecretAccess audit-append exception. Directly calling the low-level registry or notification inbox would bypass the trusted application boundary; routing the failure through the SLA handler would misstate the source and event contract. The current evidence therefore does not prove an operational exception/alert path for EC-12.
+
+D02/D01 must reconcile a source-owned, exact-scope and authorized linkage to the existing incident and notification systems, including stable source event identity, idempotent creation, transaction ownership, role-queue assignment and independent failure/acknowledgement semantics. Architecture/Security must establish the actual failure-domain separation. Do not add a parallel exception queue, fabricate a SecretAccessAuditEvent for pre-service denials, fabricate an SLA event, or claim that a local incident/notification row means an alert was delivered.
+
+### Evidence limits
+
+The inspected SQLite registries/inboxes are local reference capabilities. Their shared-connection transaction tests establish local atomicity for the SLA event path only; they do not establish independent durable storage, production alert delivery, on-call ownership, or AD-040 assurance. No runtime/API/schema/permission/provider/retention/credential/deployment/production change is included.

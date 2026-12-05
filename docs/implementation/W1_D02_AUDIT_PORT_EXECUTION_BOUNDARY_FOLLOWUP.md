@@ -257,3 +257,17 @@ No append-failure, append-then-raise or lost-ack probe was identified in the foc
 No new tests were added or executed. This is a bounded source/test review, not a repo-wide absence claim. It does not authorize a shared workforce audit sink, schema, transaction adapter, retry/replay behavior or production binding.
 
 **D02/D05 disposition:** do not collapse human profile, agent capability profile, human match and agent match into one generic audit class. Reconcile their event semantics, sensitivity, ownership, transaction participation, append acknowledgement and failure behavior separately before accepting a cross-department contract.
+
+
+## 23. Cross-register reconciliation — Foundation producers, TIA relays and the 11 injected ports
+
+Cross-read current-main `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`, `W1_AUDIT_RELAY_WITNESS_CONFORMANCE_GAP_MATRIX.md` and `MASTER_EXECUTION_PLAN.md`.
+
+- The Foundation producer inventory is a bounded list of producers that append the Foundation `AuditEvent` model. It is descriptive, not an approved policy-class catalogue.
+- The 11 injected Protocol ports reviewed in this follow-up are a separate census. A Protocol name, Foundation authorization dependency, shared test connection or similar action vocabulary does not prove Foundation `AuditEvent` delivery.
+- The Foundation `AuditEvent` envelope lacks explicit event-class/schema version, source-outbox identity, stream/epoch, sequence and witness receipt fields in the inspected model; the read interface lacks bounded cursor, snapshot/high-water and completeness assertion.
+- TIA reconciliation/provider-usage/model-usage relay paths have specific append/confirm and source-acknowledgement behavior, with exact read-back and lost-response tests recorded in GAP-01..05. Those guarantees are local to those relay paths and do not transfer to the 11 injected Protocol ports.
+- GAP-06 remains the separate Foundation-event-to-Group-Tool-witness bridge question. GAP-07 remains cross-store completeness/reconciliation. Neither is solved by the 11-port source census.
+- A port cannot be called covered by Foundation or witnessed history until its exact configured composition, concrete sink, source/stream identity, independent durability, append ack/read-back, scope authorization and history-completeness boundary are evidenced.
+
+**Disposition:** keep GAP-06/GAP-07 OPEN. Keep the 11-port conclusion bounded: no non-test production composition root or configured durable sink was identified in the inspected source/search scope. This is not a global absence claim. No bridge, reconciler, universal sink, schema or runtime change was made or authorized.

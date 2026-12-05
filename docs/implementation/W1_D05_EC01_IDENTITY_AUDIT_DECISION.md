@@ -73,3 +73,8 @@ This decision does not:
 - transfer Owner/CEO reserved authority for identity administration, privileged identity binding or break-glass recovery.
 
 **Disposition:** EC-01 is approved with the conditions in §5. Its technical and operational controls remain gated. EC-02–EC-11 remain pending D05 disposition, and W1/#521 and Phase 6 remain open.
+
+
+## 8. Later D05 disposition status reconciliation — 2026-12-05
+
+Any statement in this decision's original dated text that later event classes were still pending D05 disposition describes the status at the time this record was written. It is superseded by the later per-class D05 decision records and the reconciled summary in W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md. This note does not change this decision's own scope, conditions or non-authorization boundaries, and does not approve technical implementation or production operation.

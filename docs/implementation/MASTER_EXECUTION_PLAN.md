@@ -1551,3 +1551,11 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - The D04 crosswalk preserves the 12 D05 policy-class boundaries and the source separation among Foundation, Group Tool, witness, recovery, SecretAccess, business, outbox and incident/notification records.
 - D04 confirms ACCEPT-WITH-CONDITIONS only for records/provenance/minimization objectives already within its remit. Sensitivity labels, named data ownership, retention, legal hold, deletion, historical-read/export permissions and storage/provider choices remain OPEN.
 - This is documentation/reconciliation only; no runtime/schema/API/permission/provider/retention/deletion/replay/restore/deployment/production change is authorized. AD-040 remains NOT ASSIGNED / NOT STARTED.
+
+
+## EC-12 source-coverage correction — 2026-12-05
+
+- Reconciled the D02 envelope draft with current source evidence: TIA secret-gateway local rejection branches raise TIASecretAccessDenied but do not themselves append TIA application-audit events. TIA-local denial coverage therefore remains UNKNOWN / NOT_PROVABLE until each branch is mapped to an authoritative source.
+- Foundation scoped-access denial append can replace the intended denial if its audit sink fails; SecretAccessService has the analogous denial-append failure, and mutation paths may act before terminal audit append. These are explicit D02 fault/contract gaps, not fixed by documentation.
+- Existing incident/inbox primitives lack a trusted generic exact-Business creation boundary; the SLA-only handler must not be repurposed, and local inbox state is not external delivery.
+- Updated the D02 draft with these source limitations and required closure work. No runtime/API/schema/permission/provider/credential/retention/deployment/production change is authorized.

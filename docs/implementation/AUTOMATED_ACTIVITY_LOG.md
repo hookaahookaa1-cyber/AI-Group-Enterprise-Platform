@@ -4073,3 +4073,14 @@
 - `82d3c6043d16` docs: reconcile EC05 exact-scope evidence source
 
 <!-- activity-event:push:82d3c6043d16ab814047b645a39262990177da41 -->
+
+## 2026-12-05T09:40:06.867Z — PR #934 closed: W1 D02: reconcile EC-05 exact-scope evidence source and call sites
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5a51a3b746961e8f00ff5bae167159f8f32ed419
+- Base: main
+- Merged: true
+- Merge commit: 82d3c6043d16ab814047b645a39262990177da41
+
+<!-- activity-event:pull_request:closed:5661374578:5a51a3b746961e8f00ff5bae167159f8f32ed419 -->

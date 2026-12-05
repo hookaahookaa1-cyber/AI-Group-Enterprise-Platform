@@ -2586,3 +2586,14 @@
 - `1f589cb854e6` docs(tia): record EC-12 exception channel reconciliation
 
 <!-- activity-event:push:1f589cb854e6fdf12ca12637a576e7e1dca47c69 -->
+
+## 2026-12-05T08:40:20.626Z — PR #921 opened: TIA D02: EC-12 exception-channel reconciliation (fresh main)
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1f589cb854e6fdf12ca12637a576e7e1dca47c69
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5660848721:1f589cb854e6fdf12ca12637a576e7e1dca47c69 -->

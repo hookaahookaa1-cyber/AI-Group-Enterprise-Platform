@@ -1502,3 +1502,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47497343647:1:success -->
+
+## 2026-12-05T08:07:07.431Z — Push to refs/heads/test/tia-ec12-broker-gateway-integration-probes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d2e26b0206c0` test(tia): correct integration probe imports and assertions
+
+<!-- activity-event:push:d2e26b0206c0fd0457c61781c2cfa6424ca2ad0b -->

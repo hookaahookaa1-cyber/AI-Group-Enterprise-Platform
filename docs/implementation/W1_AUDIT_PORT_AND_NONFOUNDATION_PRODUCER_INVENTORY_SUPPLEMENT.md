@@ -67,7 +67,7 @@ Until a separate D05 extension decision is recorded:
 - Do not treat an audit port without a concrete source mapping as evidence that the event was durably recorded.
 - D05 extension decisions must specify included producer/action values, exclusions, actor/scope provenance, records sensitivity/minimization conditions, source-of-record, failure/acknowledgement expectations and downstream D01/D02/D04/Architecture-Security/AD-040 review.
 
-This is a conservative coverage hold, not a new event class or permission decision.
+This conservative coverage hold is recorded as D05-W1-SOURCE-PORT-001 in the Decision Register. It is not a new event class or permission decision.
 
 ## 6. D02 next actions
 

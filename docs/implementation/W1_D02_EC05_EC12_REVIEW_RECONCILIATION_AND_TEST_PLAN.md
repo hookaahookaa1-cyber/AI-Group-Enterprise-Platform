@@ -208,3 +208,56 @@ D02/D01 must reconcile a source-owned, exact-scope and authorized linkage to the
 ### Evidence limits
 
 The inspected SQLite registries/inboxes are local reference capabilities. Their shared-connection transaction tests establish local atomicity for the SLA event path only; they do not establish independent durable storage, production alert delivery, on-call ownership, or AD-040 assurance. No runtime/API/schema/permission/provider/retention/credential/deployment/production change is included.
+
+
+## 10. EC-12 exception-channel and incident/inbox source reconciliation (2026-12-05)
+
+**Status:** Source-grounded design reconciliation only. This section is part of the DRAFT working plan; it is not an accepted D02 contract, runtime implementation authorization, production incident procedure, or proof of external alert delivery.
+
+### 10.1 Current source observations
+
+The current-main review of `src/ai_group_platform/incidents.py`, `src/ai_group_platform/incident_workflow.py`, `src/ai_group_platform/internal_notifications.py`, `src/group_operating_systems/tasks/sla_incident_linkage.py`, and their focused tests establishes the following bounded facts:
+
+1. `SQLiteIncidentRegistry.open_or_get` can create/deduplicate a local Business incident and can participate in a caller-owned transaction with `commit=False`. It is a low-level persistence primitive; it does not itself verify trusted request context, exact Group/Company/Business ancestry, or an action-specific permission. Its OPENED event currently uses the system actor marker `SYSTEM`.
+2. `IncidentApplicationService` exposes trusted, exact-Business `get`, `list_active`, and lifecycle `transition` operations. It does not expose a trusted incident-open/create operation. The existing action-specific permissions cover read and lifecycle transitions; this review does not approve a new permission.
+3. `SQLiteInternalNotificationInbox.create_incident_notification` is a low-level write that can participate in the caller's transaction. Its current implementation emits the fixed notification type `SLA_INCIDENT_OPENED` and defaults to `D01_OPERATIONS_REVIEW`; it does not validate a trusted actor, canonical scope ancestry, or authorization itself.
+4. `InternalNotificationService` provides trusted exact-Business inbox reads and acknowledge/resolve operations, with role-queue membership checked against active Foundation assignments. It does not provide a trusted notification-creation API.
+5. `SLABreachIncidentEventHandler` is explicitly bound to `operations.sla.breach.confirmed` schema version 1 and the SLA payload contract. It atomically links the SLA source event, incident, SLA inbox marker, and optional internal notification on one shared SQLite connection. Reusing this handler or fabricating an SLA event for a SecretAccess audit exception would misstate source provenance and is prohibited.
+6. The shared internal inbox is a local reference capability. It does not call an external email, SMS, pager, webhook or chat provider; it provides no external delivery receipt, paging acknowledgement, escalation timer, or on-call ownership evidence.
+
+### 10.2 EC-12 consequence
+
+The current components are reusable primitives, but they do not establish a trusted, source-neutral path for a SecretAccess/TIA/Foundation audit-append exception to:
+- preserve the originating source event/operation identity and exact Business scope;
+- create or deduplicate an incident through an authorized application boundary;
+- create a corresponding role-queue notification under a reviewed event/type contract;
+- atomically coordinate incident, source-linkage and local notification state where the approved persistence boundary permits; and
+- expose a separately observable COMMITTED / REJECTED / UNKNOWN result for incident/inbox recording and any later delivery attempt.
+
+Do not call the low-level registry or inbox directly from a secret gateway as a workaround. Do not create a parallel exception queue, reuse the SLA-only handler, fabricate a SecretAccessAuditEvent for a pre-Service denial, or claim that a local inbox record proves an external alert was delivered.
+
+### 10.3 Required design decisions before runtime work
+
+D02, D01, D04 and Architecture/Security must resolve within their mandates:
+
+1. **Source contract:** define the bounded exception event classes and source ownership for TIA-local rejection, Foundation authorization denial, SecretAccess append failure, and ambiguous terminal audit acknowledgement. Preserve original source IDs, operation IDs, trusted correlation/causation references, and normalized reason codes; exclude secrets, tokens, raw exception text, provider payloads and secret-bearing request data.
+2. **Trusted creation boundary:** define the trusted actor/system-principal model, exact canonical Group/Company/Business binding, authorization policy, and whether the source event is accepted only from an authenticated internal producer. Do not infer a permission name or grant from this plan.
+3. **Deduplication and atomicity:** define a stable incident fingerprint and notification identity bound to the source event/operation. Specify same-identity replay, conflict behavior, transaction ownership, and the result when incident creation succeeds but notification creation or commit acknowledgement fails.
+4. **Failure semantics:** define COMMITTED / REJECTED / UNKNOWN for local incident creation, notification creation, and any separate delivery provider. A shared SQLite transaction in tests is not proof of production durability or independent failure domains.
+5. **Recipient and responsibility:** define the approved queue-to-role mapping, active assignment check, and operational ownership/escalation. The existing `D01_OPERATIONS_REVIEW` default is not blanket authorization or proof that an accountable responder is staffed.
+6. **External delivery:** decide separately whether an external delivery adapter is required, its independent failure-domain assumptions, delivery receipt semantics, retry/idempotency, escalation and monitoring. No provider, scheduler, on-call rota or paid service is selected here.
+7. **Recovery and evidence:** define reconciliation for missing, duplicate, delayed and ambiguous incident/notification records; preserve UNKNOWN until a source-of-record lookup or authenticated receipt resolves it. Establish what evidence D01 can use operationally without claiming completeness beyond inspected sources.
+
+### 10.4 Required conformance cases (not yet implemented or passed)
+
+- EC12-EXC-01: each source class retains its authoritative provenance; pre-Service rejection creates no SecretAccessAuditEvent.
+- EC12-EXC-02: untrusted producer, wrong Group/Company/Business ancestry, inactive actor/assignment, and unauthorized creation fail before incident or inbox writes.
+- EC12-EXC-03: duplicate delivery with the same source event/operation identity returns the same incident and notification; conflicting reuse is rejected.
+- EC12-EXC-04: incident write succeeds but notification write fails; shared-transaction rollback leaves neither partial record, or an approved non-atomic design records UNKNOWN and reconciles without duplicate creation.
+- EC12-EXC-05: commit succeeds but acknowledgement is lost; retry/status lookup resolves the same identities without duplicate incident or notification.
+- EC12-EXC-06: local inbox creation succeeds but external delivery is rejected/unknown; local creation and delivery states remain distinct and no false delivered status is recorded.
+- EC12-EXC-07: role queue has no active exact-Business assignee; notification remains undelivered/unacknowledged and the system does not infer an operator response.
+- EC12-EXC-08: secret values, tokens, raw exception text and provider payloads are absent from incident fields, notification content, audit metadata and error surfaces.
+- EC12-EXC-09: alert-channel failure while preserving an authorization denial never converts the denial into allow or replaces its caller-facing denial classification.
+
+These are proposed test specifications only. They must be reconciled with the accepted versioned D02 contract and reviewed interfaces before implementation. No new runtime API, schema, permission, provider, retention rule, credential, scheduler, deployment or production operation is authorized by this section.

@@ -3623,3 +3623,11 @@
 - `aa9f4ab2825e` docs(w1): add EC12 nine-case source evidence reconciliation
 
 <!-- activity-event:push:aa9f4ab2825e5c580a264becd4285a16f38ab008 -->
+
+## 2026-12-05T09:27:41.972Z — Push to refs/heads/docs/ec12-exception-nine-case-evidence-refresh-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8fcd0b70dbb2` docs(plan): record EC12 exception-channel evidence status
+
+<!-- activity-event:push:8fcd0b70dbb2210492ccb255f38f0371bf1f0566 -->

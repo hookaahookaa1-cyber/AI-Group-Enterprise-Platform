@@ -23,6 +23,16 @@ class CountingSecretStore(InMemorySecretStore):
         return super().get_active(reference)
 
 
+class UnavailableSecretAudit:
+    def __init__(self, *, error="secret audit append unavailable"):
+        self.error = error
+        self.attempts = []
+
+    def record(self, event):
+        self.attempts.append(event)
+        raise RuntimeError(self.error)
+
+
 class SecretProviderBoundaryTests(unittest.TestCase):
     def setUp(self):
         self.store = CountingSecretStore()
@@ -42,6 +52,33 @@ class SecretProviderBoundaryTests(unittest.TestCase):
         event = self.audit.events[0]
         self.assertEqual(("secret.read", "denied"), (event.action, event.outcome))
         self.assertNotIn("token-value", repr(event))
+
+    def test_denial_audit_append_failure_replaces_access_denied(self):
+        unavailable_audit = UnavailableSecretAudit()
+        service = SecretAccessService(self.store, self.policy, unavailable_audit)
+
+        with self.assertRaisesRegex(RuntimeError, "secret audit append unavailable"):
+            service.retrieve_jit(self.context, self.reference)
+
+        self.assertEqual(1, len(unavailable_audit.attempts))
+        self.assertEqual("denied", unavailable_audit.attempts[0].outcome)
+        self.assertEqual(0, self.store.read_count)
+
+    def test_allowed_retrieval_audit_append_failure_hides_material_after_store_read(self):
+        self.policy.grant(self.context.principal_id, self.reference, "secret.write", "secret.activate", "secret.read")
+        staged = self.store.put_version(self.reference, b"append-failure-secret-sentinel")
+        self.store.activate_version(self.reference, staged.version_id)
+        unavailable_audit = UnavailableSecretAudit()
+        service = SecretAccessService(self.store, self.policy, unavailable_audit)
+
+        with self.assertRaisesRegex(RuntimeError, "secret audit append unavailable") as raised:
+            service.retrieve_jit(self.context, self.reference)
+
+        self.assertEqual(1, self.store.read_count)
+        self.assertEqual(1, len(unavailable_audit.attempts))
+        self.assertEqual("allowed", unavailable_audit.attempts[0].outcome)
+        self.assertNotIn("append-failure-secret-sentinel", str(raised.exception))
+        self.assertNotIn("append-failure-secret-sentinel", repr(unavailable_audit.attempts))
 
     def test_secret_is_staged_then_activated_and_retrieved_just_in_time(self):
         self.policy.grant(

@@ -39,13 +39,14 @@ class RecordingAudit:
 
 
 class RecordingAdapter:
-    def __init__(self):
+    def __init__(self, *, output_contract="SourcedCandidateSet"):
         self.calls = []
+        self.output_contract = output_contract
 
     async def invoke(self, payload, *, scope, correlation_id, idempotency_key, actor_id, task_id):
         self.calls.append(dict(payload))
         return ToolCallResult(
-            tool_id="prestart-tool", output_contract="PrestartResult",
+            tool_id="prestart-tool", output_contract=self.output_contract,
             payload={"ok": True},
         )
 
@@ -78,7 +79,7 @@ class TIAEC12BrokerPrestartRejectionTests(unittest.TestCase):
             scope=self.scope, correlation_id="corr-ec12-prestart",
             request_id="REQ-EC12-PRESTART", input_contract="DiscoveryProfile",
             input_payload={"request_id": "REQ-EC12-PRESTART"},
-            expected_output_contract="PrestartResult",
+            expected_output_contract="SourcedCandidateSet",
             idempotency_key="task-ec12-prestart",
             created_at=now - timedelta(seconds=1),
             deadline_at=now + timedelta(minutes=2),
@@ -89,7 +90,7 @@ class TIAEC12BrokerPrestartRejectionTests(unittest.TestCase):
         )
         self.spec = ToolSpec(
             "prestart-tool", "approved_source.search",
-            "DiscoveryProfile", "PrestartResult",
+            "DiscoveryProfile", "SourcedCandidateSet",
         )
         self.authorizer = RecordingAuthorizer()
         self.audit = RecordingAudit()
@@ -157,7 +158,7 @@ class TIAEC12BrokerPrestartRejectionTests(unittest.TestCase):
         ))
         write_spec = ToolSpec(
             "prestart-tool", "approved_source.search",
-            "DiscoveryProfile", "PrestartResult", ToolEffect.INTERNAL_WRITE,
+            "DiscoveryProfile", "SourcedCandidateSet", ToolEffect.INTERNAL_WRITE,
         )
         broker = self._broker(spec=write_spec)
         with self.assertRaises(ToolAccessDenied):
@@ -194,13 +195,27 @@ class TIAEC12BrokerPrestartRejectionTests(unittest.TestCase):
         self._assert_no_invocation_evidence_or_effect()
 
     def test_external_effect_without_approval_verifier_rejects_prestart(self):
-        context = replace(
-            self.context,
-            authorized_capabilities=frozenset({"message.send.after_approval"}),
+        outreach_role = TIA_ROLE_CATALOG.get_role("tia.agent.outreach")
+        now = datetime.now(timezone.utc)
+        outreach_task = AgentTaskEnvelope(
+            task_id="TASK-EC12-PRESTART-OUTREACH",
+            role_id=outreach_role.role_id, scope=self.scope,
+            correlation_id="corr-ec12-prestart-outreach",
+            request_id="REQ-EC12-PRESTART-OUTREACH",
+            input_contract="ApprovedTradeRequest",
+            input_payload={"request_id": "REQ-EC12-PRESTART-OUTREACH"},
+            expected_output_contract="RFQDraft",
+            idempotency_key="task-ec12-prestart-outreach",
+            created_at=now - timedelta(seconds=1),
+            deadline_at=now + timedelta(minutes=2),
+            requested_capabilities=("message.send.after_approval",),
+        )
+        context = AgentExecutionContext(
+            outreach_task, outreach_role, frozenset({"message.send.after_approval"})
         )
         external_spec = ToolSpec(
             "prestart-tool", "message.send.after_approval",
-            "DiscoveryProfile", "PrestartResult",
+            "RFQDraft", "DispatchReceipt",
             ToolEffect.EXTERNAL_SIDE_EFFECT, True,
         )
         broker = self._broker(spec=external_spec, approver=None)

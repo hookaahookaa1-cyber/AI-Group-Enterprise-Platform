@@ -1658,3 +1658,11 @@
 - Merge commit: 291e7872136872245ed15005a594fa676f257957
 
 <!-- activity-event:pull_request:closed:5660561133:420c5f68abc5f41e91ea54b8e7e96e12c5ef78ef -->
+
+## 2026-12-05T08:11:03.062Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `291e78721368` docs(tia): record EC-12 end-to-end characterization findings
+
+<!-- activity-event:push:291e7872136872245ed15005a594fa676f257957 -->

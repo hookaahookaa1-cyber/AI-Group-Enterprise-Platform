@@ -1472,3 +1472,11 @@
 - `d8224c77df94` test(tia): add EC-12 broker gateway integration probes
 
 <!-- activity-event:push:d8224c77df94bf69f40ae39842a9ceff228a88e4 -->
+
+## 2026-12-05T08:05:51.843Z — Push to refs/heads/test/tia-ec12-broker-gateway-integration-probes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7f43525cbd61` test(tia): tighten EC-12 integration probe assertions
+
+<!-- activity-event:push:7f43525cbd6184929652cd96ea6d44e09c465d90 -->

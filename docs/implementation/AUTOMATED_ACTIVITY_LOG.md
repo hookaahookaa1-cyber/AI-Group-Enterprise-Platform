@@ -3848,3 +3848,11 @@
 - Head: 0a2a8175fda48814518f264eeb85da408494a332
 
 <!-- activity-event:push:0a2a8175fda48814518f264eeb85da408494a332 -->
+
+## 2026-12-05T09:34:14.113Z — Push to refs/heads/docs/ad040-w1-handoff-refresh-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6d8bfa428537` docs(assurance): refresh AD040 W1 evidence index
+
+<!-- activity-event:push:6d8bfa42853759be343b982b75078ab8b34226d6 -->

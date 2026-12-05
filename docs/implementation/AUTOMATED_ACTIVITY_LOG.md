@@ -3639,3 +3639,15 @@
 - `a5b5f08879ea` docs(plan): advance master execution plan to v1.90
 
 <!-- activity-event:push:a5b5f08879ea149261e577f6d8c4ab2570152e2d -->
+
+## 2026-12-05T09:28:10.913Z — Push to refs/heads/docs/ec12-exception-nine-case-evidence-refresh-20261205: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cbc4ff7d9616` docs(activity): record create event
+- `0c8437350891` docs(activity): record push event
+- `3fa674a73c72` docs(activity): record push event
+- `df14fbdcf20f` docs(activity): record push event
+- `0dced62c04b9` merge: refresh main activity ledger before EC12 evidence refresh
+
+<!-- activity-event:push:0dced62c04b9b8a63922ad20f4875a5dd784e94f -->

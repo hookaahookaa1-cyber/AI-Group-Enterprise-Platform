@@ -45,3 +45,8 @@ The review is bounded and is not a complete producer census, legal opinion, tech
 ## 6. Not approved
 
 No schema/API/event envelope, witness requirement or bridge, provider/topology, storage or trust anchor, approval of any individual request/action, new authority delegation, spending, credentials/key custody, historical-read permission, retention period, legal hold, deletion rule, replay/restore, deployment, production activation or phase acceptance is approved. EC-04 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+
+
+## 8. Later D05 disposition status reconciliation — 2026-12-05
+
+Any statement in this decision's original dated text that later event classes were still pending D05 disposition describes the status at the time this record was written. It is superseded by the later per-class D05 decision records and the reconciled summary in W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md. This note does not change this decision's own scope, conditions or non-authorization boundaries, and does not approve technical implementation or production operation.

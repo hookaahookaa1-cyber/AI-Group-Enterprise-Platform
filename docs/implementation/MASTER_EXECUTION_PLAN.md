@@ -1543,3 +1543,11 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - The draft separates source operation, source audit, Foundation relay, Group Tool witness, recovery/history proof, incident coordination and notification/delivery states. It does not collapse them into a global success status.
 - The D01 model remains a draft operational proposal, not an accepted runtime state machine or production runbook. The existing D01 reviews remain ACCEPT-WITH-CONDITIONS only within their stated scope.
 - D02, D04 and Architecture/Security review remain required; AD-040 is NOT ASSIGNED / NOT STARTED. No runtime/API/schema/permission/provider/retention/replay/restore/deployment/production change is authorized.
+
+
+## D04 cross-class records lifecycle reconciliation — 2026-12-05
+
+- Consolidated the existing D04-W1-EC01-EC04-001, D04-W1-EC05-EC11-001 and D04-W1-EC12-001 bounded reviews in docs/implementation/D04_W1_CROSS_CLASS_RECORDS_LIFECYCLE_RECONCILIATION.md.
+- The D04 crosswalk preserves the 12 D05 policy-class boundaries and the source separation among Foundation, Group Tool, witness, recovery, SecretAccess, business, outbox and incident/notification records.
+- D04 confirms ACCEPT-WITH-CONDITIONS only for records/provenance/minimization objectives already within its remit. Sensitivity labels, named data ownership, retention, legal hold, deletion, historical-read/export permissions and storage/provider choices remain OPEN.
+- This is documentation/reconciliation only; no runtime/schema/API/permission/provider/retention/deletion/replay/restore/deployment/production change is authorized. AD-040 remains NOT ASSIGNED / NOT STARTED.

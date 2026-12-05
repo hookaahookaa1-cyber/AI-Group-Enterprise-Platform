@@ -2897,3 +2897,11 @@
 - Head: 3f6ad067e322ad204f24aa29d5e2b072d04d692f
 
 <!-- activity-event:push:3f6ad067e322ad204f24aa29d5e2b072d04d692f -->
+
+## 2026-12-05T09:09:26.804Z — Push to refs/heads/docs/ec12-exception-channel-nine-case-evidence-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `96fd3e7fca1b` docs(w1): reconcile EC12 exception-channel nine-case evidence
+
+<!-- activity-event:push:96fd3e7fca1bb1b74290874fde2bd2671c032e92 -->

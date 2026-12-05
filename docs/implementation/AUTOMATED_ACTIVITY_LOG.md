@@ -3389,3 +3389,14 @@
 - `0ee23989f753` merge: refresh main activity ledger before D04 review
 
 <!-- activity-event:push:0ee23989f753f2dadde7ddb11d67b892357e5ab7 -->
+
+## 2026-12-05T09:22:07.022Z — PR #928 opened: W1 D04: reconcile cross-class records lifecycle and provenance constraints
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0ee23989f753f2dadde7ddb11d67b892357e5ab7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5661223240:0ee23989f753f2dadde7ddb11d67b892357e5ab7 -->

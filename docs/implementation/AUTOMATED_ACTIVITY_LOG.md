@@ -2039,3 +2039,11 @@
 - `783f4fa52bc8` docs(tia): document EC-12 pre-start rejection evidence
 
 <!-- activity-event:push:783f4fa52bc8d9d54577c0c16fc08a6808c7a47e -->
+
+## 2026-12-05T08:25:19.006Z — Push to refs/heads/test/tia-ec12-prestart-probes-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e9d94cd90292` ci(tia): run EC-12 pre-start rejection probes
+
+<!-- activity-event:push:e9d94cd9029259d3df7f12f78cbd37168fc2c208 -->

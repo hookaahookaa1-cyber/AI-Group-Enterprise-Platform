@@ -1584,3 +1584,11 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Distinguished concrete TIA ToolBroker and Group Tool witnessed adapters from Protocol-only ports whose concrete configured sink/runtime composition is not established.
 - D05 conservative coverage hold: existing EC-01–EC-12 policy-class boundaries remain unchanged; candidate mappings are not approvals; workforce/talent profile and matching ports remain UNCLASSIFIED / D05 DECISION REQUIRED until policy review.
 - Source inventory remains bounded, not a full AST/static-analysis census. No runtime/schema/API/permission/provider/credential/retention/replay/restore/deployment/production change is authorized. AD-040 remains NOT ASSIGNED / NOT STARTED.
+
+
+## D05 audit-port classification hold — 2026-12-05
+
+- Recorded D05-W1-SOURCE-PORT-001: preserve EC-01–EC-12 boundaries without silently expanding policy-class coverage.
+- New audit Protocols and non-Foundation source ports are inventoried; candidate mappings are not approvals. Workforce/talent profile and matching ports remain UNCLASSIFIED pending D05 review.
+- Concrete sink/runtime composition is NOT PROVEN for several injected Protocols; D02 must identify or explicitly mark missing adapters before claiming coverage.
+- No new class, permission, schema, sink, provider, retention or runtime/production action is approved.

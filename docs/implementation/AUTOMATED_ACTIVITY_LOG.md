@@ -2023,3 +2023,11 @@
 - Head: 451ef0f1e6d5b333df6abef0baf3b613010c1520
 
 <!-- activity-event:push:451ef0f1e6d5b333df6abef0baf3b613010c1520 -->
+
+## 2026-12-05T08:25:15.766Z — Push to refs/heads/test/tia-ec12-prestart-probes-current-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ade03ac0fe44` test(tia): add EC-12 pre-start rejection probes
+
+<!-- activity-event:push:ade03ac0fe444442c29e53979ad10ad05e6d6a8f -->

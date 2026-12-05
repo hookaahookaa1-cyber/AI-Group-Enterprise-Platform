@@ -271,3 +271,17 @@ Cross-read current-main `W1_FOUNDATION_AUDIT_EVENT_PRODUCER_INVENTORY.md`, `W1_A
 - A port cannot be called covered by Foundation or witnessed history until its exact configured composition, concrete sink, source/stream identity, independent durability, append ack/read-back, scope authorization and history-completeness boundary are evidenced.
 
 **Disposition:** keep GAP-06/GAP-07 OPEN. Keep the 11-port conclusion bounded: no non-test production composition root or configured durable sink was identified in the inspected source/search scope. This is not a global absence claim. No bridge, reconciler, universal sink, schema or runtime change was made or authorized.
+
+
+## 24. Explicitly excluded dedicated audit interfaces — denominator control
+
+A repository-wide targeted search for `AuditSink(Protocol)` and `AuditPort(Protocol)` also surfaced four dedicated interfaces that are intentionally outside the 11-port injected departmental/Foundation census:
+
+- `src/tia/agents/tool_broker.py::ToolAuditSink` — TIA ToolBroker / EC-08.
+- `src/tia/agents/reconciliation.py::ReconciliationAuditSink` — provider reconciliation / EC-09.
+- `src/group_operating_systems/tools/broker.py::GroupToolAuditSink` — witnessed Group Tool execution / EC-10.
+- `src/group_foundation/secrets.py::SecretAuditPort` — SecretAccessService / EC-12.
+
+These interfaces are not newly discovered omissions from the 11-port count. They are separately governed source streams with existing D05 policy-class boundaries and dedicated D02 work products. Their interfaces do not, by themselves, prove configured durable sinks, production composition, append acknowledgements or complete history. The EC-08/09/10/12 source and test obligations remain separate and must not inherit guarantees from the 11-port test fakes or from one another.
+
+**Disposition:** preserve the bounded 11-port denominator (10 Group Operating Systems + 1 Foundation Workload Exchange) and track these four interfaces only in their existing EC-08/EC-09/EC-10/EC-12 workstreams. No source stream is merged, duplicated, or declared production-covered by this note.

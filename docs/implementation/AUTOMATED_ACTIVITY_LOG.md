@@ -2782,3 +2782,11 @@
 - `4afbfd7b6f17` docs(continuity): define multi-agent resume and write coordination
 
 <!-- activity-event:push:4afbfd7b6f178fff8e3677637aeea32bb455b445 -->
+
+## 2026-12-05T09:05:21.839Z — Push to refs/heads/docs/owner-delegation-adaptive-bridge-continuity-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a17e681c854c` docs(governance): record adaptive provider bridge and resume protocol
+
+<!-- activity-event:push:a17e681c854c9955a5b1f7e0d2a9c2c4f081cd88 -->

@@ -1889,3 +1889,14 @@
 - Merge commit: 81063b4ca4448fc77c9334db8c2b7380c8ee3c10
 
 <!-- activity-event:pull_request:synchronize:5660662311:f91345756184052937f1b0fdd5424dc024ae8a0e -->
+
+## 2026-12-05T08:22:43.750Z — PR #913 converted_to_draft: [Draft] TIA EC-12: characterize ToolBroker pre-start rejection branches
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f91345756184052937f1b0fdd5424dc024ae8a0e
+- Base: main
+- Merged: false
+- Merge commit: 1a6af631645f43a6493f3b2a7ff3f367746c1225
+
+<!-- activity-event:pull_request:converted_to_draft:5660662311:f91345756184052937f1b0fdd5424dc024ae8a0e -->

@@ -5794,3 +5794,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47564134164:1:success -->
+
+## 2026-12-05T20:14:21.536Z — Push to refs/heads/docs/specialist-domain-coverage-review-refresh-2026-12-05: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f019ed86d820` docs(roadmap): separate specialist review from TIA resume gate
+
+<!-- activity-event:push:f019ed86d8200aa20baead7b4b67559504a8dfea -->

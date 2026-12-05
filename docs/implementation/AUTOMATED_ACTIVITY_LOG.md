@@ -2913,3 +2913,37 @@
 - `c79468520a31` docs(plan): record EC12 exception channel evidence reconciliation
 
 <!-- activity-event:push:c79468520a31b7aab28144adba636fd0dc2fedf8 -->
+
+## 2026-12-05T09:09:45.211Z — Push to refs/heads/docs/ec12-exception-channel-nine-case-evidence-20261205: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4f5ce35c0d30` docs(activity): record create event
+- `91ab01a93d53` docs(activity): record push event
+- `0f87cfef2d0e` docs(activity): record push event
+- `cf2eeb4a7ac0` docs(activity): record push event
+- `5bf196e9891c` merge: refresh latest activity ledger before EC12 evidence PR
+
+<!-- activity-event:push:5bf196e9891c554d9ff7f31021a0c8592011968c -->
+
+## 2026-12-05T09:09:55.915Z — PR #925 opened: W1 EC-12: reconcile nine exception-channel cases against current source evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5bf196e9891c554d9ff7f31021a0c8592011968c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5661117737:5bf196e9891c554d9ff7f31021a0c8592011968c -->
+
+## 2026-12-05T09:10:28.345Z — Workflow completed: Final Enterprise Batch Acceptance Tests — success
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47502798248
+- Head SHA: 5bf196e9891c554d9ff7f31021a0c8592011968c
+- Branch: docs/ec12-exception-channel-nine-case-evidence-20261205
+- Event: pull_request
+
+<!-- activity-event:workflow_run:47502798248:1:success -->

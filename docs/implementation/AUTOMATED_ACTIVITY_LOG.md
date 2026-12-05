@@ -4043,3 +4043,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47505333961:1:success -->
+
+## 2026-12-05T09:40:00.114Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 4 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `20d8ceb91aee` docs(activity): record push event
+- `5c62545e9b46` docs(activity): record pull_request event
+- `e5fc41c93e5b` docs(activity): record workflow_run event
+- `5a51a3b74696` merge: sync main activity ledger before EC05 review integration
+
+<!-- activity-event:push:5a51a3b746961e8f00ff5bae167159f8f32ed419 -->

@@ -4,8 +4,8 @@
 **Status:** BOUNDED SOURCE/TEST RECONCILIATION — DRAFT, NOT D02 ACCEPTANCE  
 **Department:** D02 Technology & AI Systems  
 **Source baseline:** `11d8bc0b77a8f9030936d2748d163055d570d27d`  
-**Inspected source/test blob identities:** recorded in the review execution evidence; all ten files were fetched from this exact main commit.  
-**Related:** Issue #521; `W1_AUDIT_PORT_AND_NONFOUNDATION_PRODUCER_INVENTORY_SUPPLEMENT.md`; `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; `W1_D05_EC07_WORKFLOW_TASK_OUTPUT_DECISION.md`; `W1_WORKLOAD_CREDENTIAL_ISSUANCE_RECONCILIATION_DEEP_REVIEW.md`
+**Inspected source/test blob identities:** per-file source/test SHAs are recorded in Sections 11–12; the initial five-port trace and subsequent 11-port census use their separately stated bounded baselines.  
+**Related:** Issue #521; `W1_AUDIT_PORT_AND_NONFOUNDATION_PRODUCER_INVENTORY_SUPPLEMENT.md`; `W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md`; `W1_D05_EC07_WORKFLOW_TASK_OUTPUT_DECISION.md`; `W1_D02_PER_PORT_TECHNICAL_CONTRACT_MATRIX_DRAFT.md`; `W1_WORKLOAD_CREDENTIAL_ISSUANCE_RECONCILIATION_DEEP_REVIEW.md`
 
 > This note records a bounded source/test trace for selected injected audit ports. It does not claim a complete composition-root census, approve a new event class, define a universal audit sink, authorize runtime changes, or establish production persistence.
 
@@ -179,3 +179,18 @@ The current D05 matrix and supplemental inventory establish the following conser
 The test-gap statements above are bounded to the named focused test modules, not a claim that no equivalent test exists elsewhere.
 
 **Review implication:** do not implement one generic adapter or assume all 11 ports share one transaction/denial rule. D02 must define event identity, actor/scope fields, source-of-truth stream, transaction owner, typed acknowledgement, append-failure semantics and read/side-effect policy per family. D01 must own operational handling of UNKNOWN; D04 must review provenance/retention/minimization; D05 must preserve class boundaries; Architecture/Security must challenge trust/failure domains; AD-040 remains separate independent assurance.
+
+
+## 13. Per-port technical contract matrix — 2026-12-05
+
+Created `W1_D02_PER_PORT_TECHNICAL_CONTRACT_MATRIX_DRAFT.md` as a companion working paper. It records for each of the 11 interfaces the observed metadata/action family, conservative D05 mapping, transaction/side-effect boundary, configured-sink evidence, current test evidence and minimum fault probes. It does not accept a schema or authorize runtime changes.
+
+Key contract distinctions preserved:
+- Workload credential issuance can precede the audit append; an append failure after issuer success remains UNKNOWN.
+- Task creation, task transition and handoff have focused fake-sink rollback tests, but no configured durable sink/typed acknowledgement has been established.
+- TaskOutput actions are bounded EC-07 policy scope, but its concrete durable sink remains UNKNOWN / NOT_PROVABLE.
+- Operations read is audited after result assembly; EvaluationRun has start/persist/complete boundaries without one shared unit of work.
+- HR/agent profile and matching ports remain unclassified; matching transaction coupling is caller-dependent.
+- Actor identity types and source streams remain distinct. No generic Foundation sink or common transaction is inferred.
+
+The matrix is a proposed per-port reconciliation record only. D02 contract acceptance still requires complete call-site/composition census, D05 decisions where open, D01/D04/Architecture-Security review, and AD-040 independent assurance.

@@ -5655,3 +5655,11 @@
 - `40536b6c0fb4` docs(org): add specialist domain coverage review
 
 <!-- activity-event:push:40536b6c0fb48b1e423482287f11aea6396fc5f3 -->
+
+## 2026-12-05T19:57:09.404Z — Push to refs/heads/docs/specialist-domain-coverage-review-refresh-2026-12-05: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `785e13c8bb4b` docs(org): require specialist coverage review in department audit
+
+<!-- activity-event:push:785e13c8bb4bb6b4ad40ab9194a123d723abe2a1 -->

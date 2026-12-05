@@ -3975,3 +3975,11 @@
 - Head: 703fc508b79f5ed5ce9d54c31b826f08b4fc1fd4
 
 <!-- activity-event:push:703fc508b79f5ed5ce9d54c31b826f08b4fc1fd4 -->
+
+## 2026-12-05T09:38:23.048Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5c2ca475dd32` docs(w1): draft EC05 exact-scope evidence source reconciliation
+
+<!-- activity-event:push:5c2ca475dd3279d37c94d71f4cdf85bd5ee2b0c1 -->

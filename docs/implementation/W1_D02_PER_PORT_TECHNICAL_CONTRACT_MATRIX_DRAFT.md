@@ -167,3 +167,37 @@ The inspected .github/workflows/phase1-tests.yml at blob 50a7404f5f9fdcdc83cb55a
 ### Current disposition
 
 The source census now distinguishes (a) the 11 departmental/Foundation Protocol ports under review, (b) concrete but separate Group Tool witnessed audit, (c) TIA ToolBroker audit, (d) Foundation AuditEvent, and (e) Core Platform/D01 SLA event-outbox and incident records. No cross-source durability, policy-class, identity, permission or acknowledgement transfer is inferred. No runtime, schema, API, permission, provider, credential, retention, deletion, replay, restore, deployment, external communication, spending or production change is authorized.
+
+
+## 11. Explicit D05 policy-mapping request register — no implied class expansion
+
+This register reconciles the 11-port inventory against the current D05 source-port hold and the exact bounded EC-07 decision. It is a request for policy-owner decisions, not a decision made by D02.
+
+| Producer / action family | Current D05 evidence | Required D05 disposition | What must remain excluded until decided |
+|---|---|---|---|
+| WorkloadExchangeAuditSink — credential exchange `issued/denied` | Candidate EC-01 only; D05-W1-SOURCE-PORT-001 does not itself include this producer in a finalized source/action mapping | Confirm whether the precise workload-exchange source and action values are within existing EC-01 scope, or issue a bounded extension with actor, scope, source-of-record and failure/ack conditions | Do not classify it as Foundation AuditEvent merely because the credential issuer is Foundation-adjacent; do not infer a generic identity/workload wildcard |
+| TaskCreationAuditSink — task creation | Candidate EC-07; not among the exact action values enumerated in D05-W1-EC07-001 | Decide whether task creation belongs in EC-07 and name exact action values/source and conditions | No blanket task lifecycle family |
+| TaskTransitionAuditSink — task status transitions | Candidate EC-07; not among the exact action values enumerated in D05-W1-EC07-001 | Decide whether each relevant transition family belongs in EC-07 and specify exclusions/approval references | No generic `task.*` or all state changes |
+| HandoffAuditSink — handoff create/accept/reject/cancel/escalate | Candidate EC-07; not among the exact action values enumerated in D05-W1-EC07-001 | Decide exact handoff actions and their policy/records boundary | No blanket workflow/handoff wildcard |
+| TaskOutputAuditSink — submit/replay/review queue/accept/reject | Exact actions `output.submit`, `output.submit.replay`, `output.review_queue.read`, `output.review.accepted`, `output.review.rejected` are expressly within D05-W1-EC07-001, APPROVE-WITH-CONDITIONS | No class expansion required for these enumerated actions; D02/D01/Architecture-Security must still close the concrete durable sink, transaction, idempotency/replay and acknowledgement conditions | No other `output.*` actions |
+| OperationsReadAuditSink — operational query/read evidence | Candidate EC-07 only; not expressly listed in D05-W1-EC07-001 | Decide exact read actions, whether result exposure is conditional on audit append, and records-purpose/minimization conditions | No blanket operational read or telemetry class |
+| EvaluationRunAuditSink — evaluation started/completed/replay | Candidate EC-07 only; not expressly listed in D05-W1-EC07-001 | Decide exact evaluation lifecycle actions, record ownership and whether evaluation evidence is a distinct source family | No generic `evaluation.*` class |
+| TalentProfileAuditSink — human profile create/update/read/version-read | UNCLASSIFIED under D05-W1-SOURCE-PORT-001 | D05 must determine policy class and exact action set, purpose, sensitivity, exclusions and conditions; D04 to review purpose/minimization | No HR/talent profile wildcard and no new permission implied |
+| AgentCapabilityProfileAuditSink — agent capability profile create/update/read | UNCLASSIFIED under D05-W1-SOURCE-PORT-001 | D05 must determine policy class and exact action set, purpose, sensitivity, exclusions and conditions; D04 to review capability/identity minimization | No agent profile wildcard and no equivalence with human HR profile |
+| TalentMatchAuditSink — human eligibility/matching outcome | UNCLASSIFIED under D05-W1-SOURCE-PORT-001 | D05 must determine policy class, exact outcome actions, purpose, access boundary and handling of capacity/competency evidence | No inference from task lifecycle EC-07 |
+| AgentCapabilityMatchAuditSink — agent eligibility/matching outcome | UNCLASSIFIED under D05-W1-SOURCE-PORT-001 | D05 must determine policy class, exact outcome actions, purpose, access boundary and handling of capability/tool/concurrency evidence | No inference from human matching or task lifecycle EC-07 |
+
+### Required D05 decision packet
+
+For each proposed inclusion or extension, the policy steward must record:
+1. exact producer, source module and action vocabulary (no wildcard);
+2. included and excluded actions, including cross-class exclusions;
+3. actor and scope provenance; identity distinctions must remain explicit;
+4. record purpose, ownership, sensitivity/minimization conditions and D04 consultation;
+5. source-of-record and whether the producer's event is authoritative, correlated, or only diagnostic;
+6. append rejection, lost acknowledgement, side-effect ordering and UNKNOWN handling expectations;
+7. required D01 operating response and Architecture/Security review evidence.
+
+**D02 recommendation:** issue separate, bounded D05 dispositions for (a) the EC-01 workload exchange source, (b) each proposed EC-07 task/handoff/operations/evaluation extension, and (c) the four workforce/agent producer families. Do not bundle them into one blanket approval. The already-approved Task Output action list remains bounded and does not solve its sink/durability blocker.
+
+**Source boundary:** D05-W1-EC07-001 is APPROVE-WITH-CONDITIONS for only its enumerated actions. D05-W1-SOURCE-PORT-001 is a conservative source-coverage hold, not a new class or permission decision. This table does not amend either decision.

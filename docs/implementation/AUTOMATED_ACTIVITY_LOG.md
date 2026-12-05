@@ -5553,3 +5553,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47561612577:1:success -->
+
+## 2026-12-05T19:50:45.400Z — Push to refs/heads/docs/external-provider-integration-catalog-2026-12-05: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c38eaadc551e` docs(architecture): define core and specialist capability boundaries
+
+<!-- activity-event:push:c38eaadc551e4f5fe873f92701a72aa3463fd8ba -->

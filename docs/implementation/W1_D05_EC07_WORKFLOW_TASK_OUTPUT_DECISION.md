@@ -71,3 +71,8 @@ This is a bounded source review, not a complete repository census, technical acc
 ## 6. Not approved
 
 No task dispatch, tool execution, workforce assignment, identity creation, permission grant, systems deployment, external trigger, scheduled execution, spending, legal formation, external commitment, schema/API/event envelope, witness bridge, provider, retention, credentials/key custody, replay/restore authorization, deployment, production activation or phase acceptance is approved. D01/D02/D04/Architecture-Security reviews and AD-040 independent assurance remain required. EC-08 through EC-11, W1/#521 and Phase 6 remain open.
+
+
+## 8. Later D05 disposition status reconciliation — 2026-12-05
+
+Any statement in this decision's original dated text that later event classes were still pending D05 disposition describes the status at the time this record was written. It is superseded by the later per-class D05 decision records and the reconciled summary in W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md. This note does not change this decision's own scope, conditions or non-authorization boundaries, and does not approve technical implementation or production operation.

@@ -4007,3 +4007,17 @@
 - `2335c1f1ae07` docs(assurance): cross-reference EC05 source handoff
 
 <!-- activity-event:push:2335c1f1ae074bda8011b2b6519771304164927f -->
+
+## 2026-12-05T09:38:58.532Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 7 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `997c59b64572` docs(activity): record create event
+- `f5d730ec15b8` docs(activity): record push event
+- `8f8902056056` docs(activity): record push event
+- `31c33df753ec` docs(activity): record push event
+- `cdba253c5f6b` docs(activity): record push event
+- `c06d1f856216` docs(activity): record push event
+- `b2316e9de324` merge: refresh main activity ledger before EC05 source review
+
+<!-- activity-event:push:b2316e9de3247b7c817e189ec837f09808de45b4 -->

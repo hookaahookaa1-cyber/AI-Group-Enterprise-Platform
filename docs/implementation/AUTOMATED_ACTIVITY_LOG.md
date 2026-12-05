@@ -3983,3 +3983,11 @@
 - `5c2ca475dd32` docs(w1): draft EC05 exact-scope evidence source reconciliation
 
 <!-- activity-event:push:5c2ca475dd3279d37c94d71f4cdf85bd5ee2b0c1 -->
+
+## 2026-12-05T09:38:27.226Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df527682561c` docs(plan): advance master plan to v1.93 and record EC05 source gaps
+
+<!-- activity-event:push:df527682561c3b4e3df5cb304a4be30dab8bb7d1 -->

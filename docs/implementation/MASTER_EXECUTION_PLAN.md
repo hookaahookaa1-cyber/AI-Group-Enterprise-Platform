@@ -1622,12 +1622,13 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - No runtime/API/schema/permission/provider/credential/retention/replay/restore/deployment/production change is authorized.
 
 
-## Specialist-domain coverage review — 2026-12-05
+## Specialist Domain Coverage — parallel non-blocking workstream (2026-12-05)
 
-- Added `docs/organization/SPECIALIST_DOMAIN_COVERAGE_REVIEW.md` as a mandatory supplement to Stage B departmental capability decomposition. It checks professional-domain completeness across all nine central departments without changing the approved organization.
-- The review introduces an explicit placement model: L0 Shared Group Core; L1 central-department function/section; L2 reusable specialist capability pack; L3 company-specific module/service; L4 external tool/provider. Business capability is classified before selecting an organization layer or vendor.
-- Added initial evidence-check hypotheses for D01–D09 and cross-department ownership defaults for risk, quality, procurement, data governance, product management, customer experience, logistics, cybersecurity, engineering, sustainability/EHS and BI. These are hypotheses to validate, not findings of absence or approved appointments.
-- Engineering & Product Realization is proposed for evaluation as a reusable specialist pack (CAD/CAE/CAM/PLM, simulation, manufacturing feasibility, BOM/revision and validation workflows); D02 owns technical integration/platform operations, while the consuming company's qualified domain owner retains engineering decisions and sign-off.
-- Logistics/supply chain remains company-specific by default; TIA may expose a controlled service or later generalized pack if another approved business need exists. TIA-specific records and workflows are not moved into Shared Core.
-- Nine-DOS coverage completion now requires an evidence-backed gap ledger, accountable owner/placement, duplicate/overlap resolution, tool/API requirements, domain QA/acceptance and explicit deferred triggers.
-- Documentation-only change. No runtime/API/schema/permission/provider/credential/paid-service/data-transfer/deployment/production behavior changed. W1 remains blocking W2; W3–W7 and TIA-after-W7 sequencing are unchanged. CI status for this new branch is pending/not yet run.
+- Added `docs/organization/SPECIALIST_DOMAIN_COVERAGE_REVIEW.md` as a progressive, parallel review across D01–D09. It is explicitly **non-blocking**: it does not pause/reorder W0–W7, add a TIA prerequisite, or require completion of all nine departments before implementation proceeds.
+- The review introduces an evidence-led placement model: L0 Shared Group Core; L1 existing central-department function/section; L2 reusable specialist capability pack; L3 company-specific module/service; L4 external tool/provider. Classify the business capability before selecting an organization layer or vendor.
+- Initial D01–D09 and cross-department hypotheses are inspection prompts, not findings of absence, approvals, or appointments.
+- Engineering & Product Realization remains a candidate reusable specialist pack for evaluation only; no department, employee, role, reporting line or architecture decision is created or changed.
+- Logistics/supply chain remains company-specific by default; TIA-specific records and workflows are not moved into Shared Core.
+- Findings directly affecting the component currently under implementation, security, authorization, data isolation or operational correctness may be raised into that component's active scope with explicit evidence. All other findings go to the Specialist Domain Coverage Backlog with priority, owner proposal, dependency and revisit trigger.
+- No specialist coverage completion milestone is a W1/W2/W3–W7 exit gate or a TIA restart condition. Existing W0–W7 order, W1 blocker, W7 acceptance gate and TIA-after-W7 production sequence remain unchanged.
+- Documentation-only change. No runtime/API/schema/permission/provider/credential/paid-service/data-transfer/deployment/production behavior changed.

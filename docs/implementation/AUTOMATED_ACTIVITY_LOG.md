@@ -4054,3 +4054,14 @@
 - `5a51a3b74696` merge: sync main activity ledger before EC05 review integration
 
 <!-- activity-event:push:5a51a3b746961e8f00ff5bae167159f8f32ed419 -->
+
+## 2026-12-05T09:40:02.083Z — PR #934 synchronize: W1 D02: reconcile EC-05 exact-scope evidence source and call sites
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5a51a3b746961e8f00ff5bae167159f8f32ed419
+- Base: main
+- Merged: false
+- Merge commit: 6a6c8c1204d9266f5fc4c629b789a4adf8296cb7
+
+<!-- activity-event:pull_request:synchronize:5661374578:5a51a3b746961e8f00ff5bae167159f8f32ed419 -->

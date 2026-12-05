@@ -1480,3 +1480,14 @@
 - `7f43525cbd61` test(tia): tighten EC-12 integration probe assertions
 
 <!-- activity-event:push:7f43525cbd6184929652cd96ea6d44e09c465d90 -->
+
+## 2026-12-05T08:06:05.558Z — PR #911 opened: TIA EC-12: add ToolBroker-to-Secret gateway integration probes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7f43525cbd6184929652cd96ea6d44e09c465d90
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5660529506:7f43525cbd6184929652cd96ea6d44e09c465d90 -->

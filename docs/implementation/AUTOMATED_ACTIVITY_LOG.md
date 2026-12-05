@@ -1361,3 +1361,14 @@
 - First line: Superseded by PR #909, which was merged successfully after exact-head Enterprise Batch Acceptance and mergeability checks. This PR is closed as superseded; no source-map content is lost. The merged replacement is documentation-only and does
 
 <!-- activity-event:comment:7428753260 -->
+
+## 2026-12-05T00:55:06.525Z — PR #906 closed: TIA EC-12: map pre-service denial sources and test gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 734a09b3dd8792e35d17afed42581341cf599c2e
+- Base: main
+- Merged: false
+- Merge commit: 642ae412edff6a37370f37bd682231fa9d887640
+
+<!-- activity-event:pull_request:closed:5656676049:734a09b3dd8792e35d17afed42581341cf599c2e -->

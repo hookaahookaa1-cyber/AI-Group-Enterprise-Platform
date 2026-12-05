@@ -1575,3 +1575,12 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - The review distinguishes existing SLA-only local atomicity/idempotency and Foundation role-queue membership tests from the still-unproved generic EC-12 exception path. It records the trusted-creation gap, cross-record identity/acknowledgement gap, absent external delivery, component-only redaction evidence and the known denial-append classification gap.
 - No runtime/API/schema/permission/provider change is authorized by this documentation increment. The SLA-specific event handler must not be repurposed or fed fabricated events for SecretAccess exceptions; low-level incident/inbox writes must not be called directly from the secret gateway.
 - Next dependency-safe sequence: reconcile EC12-EXC-01..09 with D02 A1–A10 and stable identities; obtain bounded D01/D04 and Architecture/Security re-review; prepare but do not self-perform AD-040 independent assurance. W1/#521 remains OPEN / BLOCKING W2.
+
+
+## W1 additional audit-port and non-Foundation producer inventory — 2026-12-05
+
+- Added docs/implementation/W1_AUDIT_PORT_AND_NONFOUNDATION_PRODUCER_INVENTORY_SUPPLEMENT.md from bounded current-main code search and source-file inspection.
+- Identified additional injected audit ports for workload credential exchange, task creation/transition/output, handoff, operations reads, evaluation, HR talent profiles, agent capability profiles/matching, and TIA reconciliation.
+- Distinguished concrete TIA ToolBroker and Group Tool witnessed adapters from Protocol-only ports whose concrete configured sink/runtime composition is not established.
+- D05 conservative coverage hold: existing EC-01–EC-12 policy-class boundaries remain unchanged; candidate mappings are not approvals; workforce/talent profile and matching ports remain UNCLASSIFIED / D05 DECISION REQUIRED until policy review.
+- Source inventory remains bounded, not a full AST/static-analysis census. No runtime/schema/API/permission/provider/credential/retention/replay/restore/deployment/production change is authorized. AD-040 remains NOT ASSIGNED / NOT STARTED.

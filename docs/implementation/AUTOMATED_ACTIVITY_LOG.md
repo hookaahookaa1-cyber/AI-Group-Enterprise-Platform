@@ -3419,3 +3419,14 @@
 - `67f3fc2669a7` docs: reconcile D04 cross-class records lifecycle
 
 <!-- activity-event:push:67f3fc2669a706001d0834021466233874cfaa95 -->
+
+## 2026-12-05T09:22:51.212Z — PR #928 closed: W1 D04: reconcile cross-class records lifecycle and provenance constraints
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0ee23989f753f2dadde7ddb11d67b892357e5ab7
+- Base: main
+- Merged: true
+- Merge commit: 67f3fc2669a706001d0834021466233874cfaa95
+
+<!-- activity-event:pull_request:closed:5661223240:0ee23989f753f2dadde7ddb11d67b892357e5ab7 -->

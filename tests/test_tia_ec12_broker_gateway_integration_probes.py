@@ -255,5 +255,39 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
         self.assertIsNone(self._ledger_status())
 
 
+    def test_terminal_tia_append_ack_loss_after_adapter_entry_is_not_resolved(self):
+        # The fake sink records the event and then raises, modeling a lost
+        # acknowledgement after append. The current broker has already marked
+        # the invocation completed before attempting this terminal append.
+        self.audit.fail_outcome = "completed"
+        with self.assertRaisesRegex(Exception, "final audit record failed"):
+            asyncio.run(self.broker.invoke(
+                self.context, self.spec.tool_id, {"action": "prepare"},
+                idempotency_key="e2e-terminal-ack-loss",
+            ))
+
+        self.assertEqual(["started", "completed"],
+                         [event["outcome"] for event in self.audit.events])
+        self.assertEqual("completed", self._ledger_status())
+        self.assertEqual(1, len(self.adapter.calls))
+        self.assertEqual(["allowed"],
+                         [event.outcome for event in self.secret_audit.events])
+        self._assert_no_secret_leak()
+
+        # Current read-only replay semantics return the cached result after
+        # the ambiguous terminal audit acknowledgement; no second adapter call.
+        result = asyncio.run(self.broker.invoke(
+            self.context, self.spec.tool_id, {"action": "prepare"},
+            idempotency_key="e2e-terminal-ack-loss",
+        ))
+        self.assertEqual({"accepted": True}, dict(result.payload))
+        self.assertEqual(1, len(self.adapter.calls))
+        self.assertEqual(
+            ["started", "completed", "idempotent_replay"],
+            [event["outcome"] for event in self.audit.events],
+        )
+        self.assertEqual("completed", self._ledger_status())
+
+
 if __name__ == "__main__":
     unittest.main()

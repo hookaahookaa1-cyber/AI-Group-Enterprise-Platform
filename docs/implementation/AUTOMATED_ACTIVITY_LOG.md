@@ -5671,3 +5671,14 @@
 - `d9dad7f28327` docs(plan): require specialist coverage review before DOS completion
 
 <!-- activity-event:push:d9dad7f2832729837ac2b3a5b5ce2917f8d78f7c -->
+
+## 2026-12-05T19:57:23.297Z — PR #944 opened: docs(org): add specialist domain coverage review for D01–D09
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d9dad7f2832729837ac2b3a5b5ce2917f8d78f7c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5667140703:d9dad7f2832729837ac2b3a5b5ce2917f8d78f7c -->

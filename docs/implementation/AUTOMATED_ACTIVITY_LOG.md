@@ -1529,3 +1529,14 @@
 - `65ca1360cbf3` test(tia): fix EC-12 integration probe formatting
 
 <!-- activity-event:push:65ca1360cbf344f5009134ac2e0457e256b91ff8 -->
+
+## 2026-12-05T08:07:19.315Z — PR #911 synchronize: TIA EC-12: add ToolBroker-to-Secret gateway integration probes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 65ca1360cbf344f5009134ac2e0457e256b91ff8
+- Base: main
+- Merged: false
+- Merge commit: dd36603c2da7af2477ad0ed657d59e61588e318c
+
+<!-- activity-event:pull_request:synchronize:5660529506:65ca1360cbf344f5009134ac2e0457e256b91ff8 -->

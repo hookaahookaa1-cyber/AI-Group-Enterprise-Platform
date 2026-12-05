@@ -1804,3 +1804,14 @@
 - `2731f84802aa` ci(tia): execute EC-12 broker pre-start probes
 
 <!-- activity-event:push:2731f84802aaa1d406463b00bc29dfea18be4bb6 -->
+
+## 2026-12-05T08:21:50.342Z — PR #913 synchronize: [Draft] TIA EC-12: characterize ToolBroker pre-start rejection branches
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2731f84802aaa1d406463b00bc29dfea18be4bb6
+- Base: main
+- Merged: false
+- Merge commit: f124dd0131da822e4130807dac332f3a740ba88a
+
+<!-- activity-event:pull_request:synchronize:5660662311:2731f84802aaa1d406463b00bc29dfea18be4bb6 -->

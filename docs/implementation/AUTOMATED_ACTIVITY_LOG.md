@@ -3959,3 +3959,51 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47505087380:1:success -->
+
+## 2026-12-05T09:37:35.767Z — Git ref create: branch docs/w1-d02-ec05-source-callsite-reconciliation-20261205
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/w1-d02-ec05-source-callsite-reconciliation-20261205:703fc508b79f5ed5ce9d54c31b826f08b4fc1fd4 -->
+
+## 2026-12-05T09:37:36.863Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: 703fc508b79f5ed5ce9d54c31b826f08b4fc1fd4
+
+<!-- activity-event:push:703fc508b79f5ed5ce9d54c31b826f08b4fc1fd4 -->
+
+## 2026-12-05T09:38:23.048Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5c2ca475dd32` docs(w1): draft EC05 exact-scope evidence source reconciliation
+
+<!-- activity-event:push:5c2ca475dd3279d37c94d71f4cdf85bd5ee2b0c1 -->
+
+## 2026-12-05T09:38:27.226Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df527682561c` docs(plan): advance master plan to v1.93 and record EC05 source gaps
+
+<!-- activity-event:push:df527682561c3b4e3df5cb304a4be30dab8bb7d1 -->
+
+## 2026-12-05T09:38:37.930Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c2b26dcaae41` docs(assurance): add EC05 exact-scope source handoff
+
+<!-- activity-event:push:c2b26dcaae41b1e18d4309fcbb02efd0ddc7b34a -->
+
+## 2026-12-05T09:38:42.292Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2335c1f1ae07` docs(assurance): cross-reference EC05 source handoff
+
+<!-- activity-event:push:2335c1f1ae074bda8011b2b6519771304164927f -->

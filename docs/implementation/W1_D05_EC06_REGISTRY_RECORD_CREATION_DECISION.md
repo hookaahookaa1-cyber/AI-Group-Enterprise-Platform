@@ -75,3 +75,8 @@ This is a bounded source review, not a complete repository census, legal opinion
 ## 7. Not approved
 
 No assignment lifecycle disposition, permission grant, identity appointment, role/authority delegation, individual entity creation, legal incorporation, ownership transfer, schema/API/event envelope, witness requirement or bridge, provider/topology, credentials/key custody, retention, legal hold, deletion, replay/restore, deployment, production activation or phase acceptance is approved. EC-07 through EC-11 remain pending D05 disposition. W1/#521 and Phase 6 remain open.
+
+
+## 8. Later D05 disposition status reconciliation — 2026-12-05
+
+Any statement in this decision's original dated text that later event classes were still pending D05 disposition describes the status at the time this record was written. It is superseded by the later per-class D05 decision records and the reconciled summary in W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md. This note does not change this decision's own scope, conditions or non-authorization boundaries, and does not approve technical implementation or production operation.

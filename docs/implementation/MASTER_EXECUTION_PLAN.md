@@ -1535,3 +1535,11 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - The D02 document is a review draft only. It does not authorize a schema, migration, API, Foundation-to-witness bridge, runtime change, permission, retention value, provider, credential, deployment or production activation.
 - Next handoffs: D01 operational acknowledgement/UNKNOWN/quarantine/incident model; D04 records-lifecycle review; Architecture/Security adversarial review of source identity, scope, completeness and failure domains; AD-040 independent assurance remains NOT ASSIGNED / NOT STARTED.
 - W1/#521 remains OPEN and W2 remains BLOCKED pending W1 acceptance. Phase 6, W7, TIA production integration and Day-One launch statuses are unchanged.
+
+
+## D01 operational state model and class crosswalk — 2026-12-05
+
+- Added D01's draft acknowledgement/quarantine/incident model and a class-level crosswalk covering EC-01 through EC-12, grounded in the existing D01 bounded reviews.
+- The draft separates source operation, source audit, Foundation relay, Group Tool witness, recovery/history proof, incident coordination and notification/delivery states. It does not collapse them into a global success status.
+- The D01 model remains a draft operational proposal, not an accepted runtime state machine or production runbook. The existing D01 reviews remain ACCEPT-WITH-CONDITIONS only within their stated scope.
+- D02, D04 and Architecture/Security review remain required; AD-040 is NOT ASSIGNED / NOT STARTED. No runtime/API/schema/permission/provider/retention/replay/restore/deployment/production change is authorized.

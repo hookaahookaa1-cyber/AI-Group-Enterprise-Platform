@@ -121,3 +121,14 @@ This section extends the organizational baseline; it does not claim that a full 
 - This policy does not authorize task dispatch, spending, procurement, legal representation, contract signature, incorporation or production launch.
 
 See `VIRTUAL_COMPANY_OPERATING_AND_APPROVAL_MODEL.md` for the complete approved policy and acceptance requirements.
+
+
+## 10. Interim Owner-Delegated Departmental Execution
+
+The Owner has confirmed an interim project-execution delegation across **all nine central departments**. The current project assistant may act as a functional decision surrogate for routine internal decisions required to continue an approved workstream, within the existing mandate of the relevant department. D02 and D04 were examples, not limits.
+
+The assistant must identify the accountable department, check cross-department impacts, make the smallest reversible evidence-supported decision within the approved baseline, record its rationale and acceptance criteria, and return to technical execution. Material dependencies require bounded review by the relevant department.
+
+This is not a human or statutory appointment, does not instantiate a production virtual officer, does not create an employee/role/permission, and does not transfer Owner/CEO reserved authority. Spending, paid services, credentials, privilege changes, legal commitments, external commercial commitments, human appointments, formal independent assurance, production deployment and launch remain subject to their existing approvals and gates.
+
+See `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`, `DECISION_REGISTER.md` (DEC-AUTH-001), and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`.

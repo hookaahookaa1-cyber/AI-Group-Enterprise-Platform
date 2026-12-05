@@ -3446,3 +3446,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-d02-ec12-source-gap-correction-20261205:d096f9876bb5d72bd2b4cfade0d61676d3b1056d -->
+
+## 2026-12-05T09:23:25.932Z — Push to refs/heads/docs/w1-d02-ec12-source-gap-correction-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e70872f08c4f` docs(w1): clarify EC12 source coverage and denial gaps
+
+<!-- activity-event:push:e70872f08c4f81052338034f6e7c369759dc0177 -->

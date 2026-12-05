@@ -200,10 +200,12 @@ This audit is additive to the approved baseline. Any change to organizational st
 No new central department, ninth employee, TIA Business Lead position or standalone Contract & Entity Intelligence Agent is created by this audit.
 
 
-## 12. Mandatory specialist-domain coverage review
+## 12. Parallel specialist-domain coverage review — non-blocking
 
-Before Stage B capability decomposition is declared complete for any department, apply the companion `docs/organization/SPECIALIST_DOMAIN_COVERAGE_REVIEW.md`. It supplies the L0–L4 placement model, specialist-domain inspection hypotheses for all D01–D09, cross-department ownership defaults, gap classifications, Engineering & Product Realization boundaries, prioritization and acceptance criteria.
+Apply the companion `docs/organization/SPECIALIST_DOMAIN_COVERAGE_REVIEW.md` progressively as a parallel, non-blocking workstream. It supplies the L0–L4 placement model, specialist-domain inspection hypotheses for D01–D09, cross-department ownership prompts, gap classifications and prioritization guidance.
 
-The hypothesis lists are prompts for evidence-based inspection, not claims that a capability is absent or approved. Every candidate must be checked against the approved source baseline, current DOS/register, architecture catalogue, repository implementation/tests and decision records. Record whether it is already covered, underspecified, missing specification, missing implementation, a reusable specialist-pack candidate, company-specific, duplicate, deferred or requires an Owner decision.
+This review does not pause or reorder W0–W7, does not add a prerequisite to TIA continuation, and does not require all nine departmental reviews to finish before implementation proceeds. Findings are evidence-checked incrementally. A finding enters the active implementation scope only when it directly affects the component currently being built, security, authorization, data isolation or operational correctness. Other findings remain in the Specialist Domain Coverage Backlog for their appropriate existing stage.
 
-This review does not change the nine-department/eight-employee baseline or create new authority. The nine DOS coverage-complete claim is blocked until the gap ledger and cross-department ownership matrix are completed and reconciled. Approved P0/P1 work then follows the existing W1–W7 dependency gates; no TIA production integration may bypass W7.
+The hypothesis lists are prompts, not claims that capabilities are absent or approved. Record each finding as covered, underspecified, missing specification, missing implementation, reusable specialist-pack candidate, company-specific, duplicate, deferred or Owner-decision-required. Do not convert a proposed specialist domain into an organization, employee, reporting-line, architecture, permission or authority change without the applicable Owner approval.
+
+The nine-department/eight-employee baseline and all existing W0–W7 dependencies remain unchanged. Specialist coverage completion is a status of this parallel review only; it is not a Group-engine or TIA acceptance gate.

@@ -1679,3 +1679,10 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Explicitly distinguished the three fake-sink rollback test families (task creation, transition, handoff) from durable production evidence. No concrete configured sink was identified for the 11 interfaces in the bounded search; this is not proof of global absence.
 - Contract proposal keeps COMMITTED/REJECTED/UNKNOWN independent per source boundary, with no blind retry and no inferred transfer of durability or witness status.
 - Next: complete full composition-path/call-site census and resolve D05/D01/D04/Architecture-Security conditions. AD-040 remains NOT ASSIGNED / NOT STARTED. No runtime implementation; W1/#521 OPEN / BLOCKING W2.
+
+
+## W1 D02 follow-up composition search — 2026-12-05
+
+- Inspected `OperationsToolServices` / `build_operations_tool_adapters`: the builder wraps injected services and is not a service/audit-sink composition root. Indexed constructor calls for OperationsQuery, HR/agent profile services, match verifiers and DepartmentEvaluationRunner surfaced focused tests only.
+- The integrated D01 task-cycle test composes task creation, lifecycle, output and handoff with one in-memory DB and generic Audit fake; human/agent matcher lifecycle tests use separate matching and task audit fakes despite shared repository connection. These are test composition evidence, not production wiring or one durable audit stream.
+- No production composition root for the 11 interfaces was identified in the bounded indexed constructor search. Dynamic/unindexed wiring remains outside the claim. Keep all 11 sinks unproven for production until exact deployment composition and durable adapters are inspected.

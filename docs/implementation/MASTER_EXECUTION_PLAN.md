@@ -1663,3 +1663,10 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Key distinctions: task/operations/HR profile service ports require explicit transaction contexts; matching audit calls rely on caller transaction coupling; EvaluationRunAuditSink has started/completed calls around execution and persistence without a shared unit-of-work contract; WorkloadExchangeAuditSink has an issuer-success/audit-failure UNKNOWN window.
 - Focused tests use fake/in-memory sinks; bounded code search did not identify concrete non-test implementations for the 11 interfaces. This is not proof of global absence.
 - Next: D02/D05 event-class reconciliation and D01/D04/Architecture/Security review of per-port transaction, denial and ambiguous-ack semantics. No runtime implementation until accepted contract and required assurance. AD-040 remains NOT ASSIGNED / NOT STARTED; W1/#521 OPEN / BLOCKING W2; production not authorized.
+
+
+## W1 D02 D05 boundary and append-failure coverage reconciliation — 2026-12-05
+
+- Reconciled the 11-port census against the D05 event-class matrix and EC-07 decision. Task creation/transition/handoff/Operations read/evaluation are only candidate EC-07 sources, not automatically included in the bounded EC-07 decision. TaskOutput's listed actions are approved with conditions, but concrete durable sink remains UNKNOWN / NOT_PROVABLE. Workload exchange remains candidate EC-01. Four HR/agent profile and matching ports remain UNCLASSIFIED / D05 DECISION REQUIRED.
+- Existing fake-sink rollback tests are present for task creation, lifecycle transition and handoff; focused test modules do not establish production sink durability or typed/lost acknowledgements. Append-failure fault tests are absent from the inspected focused modules for task output, Operations read, evaluation, HR/agent profile, matching and workload exchange.
+- Do not unify the 11 ports or start Runtime changes. D02 must settle per-port stream/identity/transaction/ack semantics; D01/D04/D05 and Architecture/Security reviews plus AD-040 remain required.

@@ -103,3 +103,18 @@ Only after accepted contract and required independent assurance may a separately
 This matrix does not approve a schema, API, database migration, adapter, bridge, provider, storage topology, permission, credential, retention/deletion rule, replay/restore capability, deployment, external communication, spending, production activation or W1/Phase 6 acceptance.
 
 **Current disposition:** 11 interfaces inventoried at bounded source level; concrete configured sink evidence remains absent for these 11 in the inspected composition/search scope; three transactional fake-sink rollback families have useful existing tests; all other listed fault probes remain gaps; D02 contract remains DRAFT; W1/#521 OPEN and W2 BLOCKED.
+
+
+## 8. Composition-path follow-up — current-main bounded search
+
+A second targeted search examined constructor call sites and the D01 Operations adapter path:
+
+- `OperationsToolServices` is a dependency container for catalog, task creation, task lifecycle, output, handoff, query, ID factory and clock. `build_operations_tool_adapters(catalog, services)` only creates approved D01 tool adapters around those already-built services; it does not construct the services or their audit sinks.
+- `src/group_operating_systems/operations/tool_adapters.py` is therefore an adapter/dispatcher, not a production composition root. Its `queries` dependency is generic and the adapter delegates read calls to it.
+- The only indexed `OperationsToolServices(...)` construction surfaced in `tests/test_operations_tool_adapters.py`; the only indexed `OperationsQueryApplicationService(...)` construction surfaced in `tests/test_operations_query_service.py`.
+- The indexed constructor searches for `HumanTalentProfileService`, `AgentCapabilityProfileService`, `HumanTalentAssigneeVerifier`, `AgentCapabilityAssigneeVerifier` and `DepartmentEvaluationRunner` surfaced their focused tests, not a production runtime root.
+- `tests/test_d01_integrated_task_cycle.py` constructs task creation, lifecycle, output and handoff services against one in-memory SQLite connection and one generic in-memory `Audit` object. This is a useful test-only integrated lifecycle composition; it is not production wiring, durable audit storage or proof that all ports share one event stream.
+- `tests/test_human_talent_registry.py::test_human_talent_resolver_is_transactionally_integrated_with_task_assignment` constructs a real `HumanTalentAssigneeVerifier` with `MatchAudit` and integrates it with `TaskLifecycleApplicationService` using the same SQLite connection, but the task transition sink is a separate no-op fake. The test demonstrates repository transaction integration, not atomicity of the two audit sinks.
+- `tests/test_agent_capability_registry.py::test_agent_capability_resolver_integrates_with_task_lifecycle_transaction` has the analogous AI-agent profile/matching integration and separate no-op task audit fake.
+
+**Composition disposition:** bounded search still does not identify a non-test production composition root/configuration for these 11 ports. This is a source-index/search finding only; dynamic or unindexed wiring is not excluded. The Operations adapter and integrated task-cycle tests must not be mistaken for production runtime activation.

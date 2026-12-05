@@ -151,3 +151,20 @@ The merged test module `tests/test_tia_ec12_broker_gateway_integration_probes.py
 **Remaining EC-12 gaps:** pre-start denial evidence and correlation; known pre-Service denial terminal classification after `started`; typed append acknowledgement and stable event/operation identity; append failure and ambiguous acknowledgement behavior; complete source mapping across all early ToolBroker branches; history snapshot/completeness proof; D02 A1–A10 reconciliation; and independent AD-040 review.
 
 No runtime behavior, schema, permissions, provider, credential, retention, deployment or production state was changed by these tests.
+
+
+## 10. EC-12 terminal TIA audit acknowledgement-loss characterization (2026-12-05)
+
+**Evidence source:** PR #915, test-only characterization extension to `tests/test_tia_ec12_broker_gateway_integration_probes.py`.
+
+The new probe injects a terminal TIA audit sink that appends the `completed` event and then raises, modeling an ambiguous acknowledgement after the append. The current ToolBroker call order is: adapter result received, invocation ledger marked `completed`, then terminal TIA audit append attempted. The probe records the resulting behavior:
+
+- The adapter is entered once and SecretAccess records `allowed`.
+- The fake TIA sink contains `started` and `completed`, but raises to simulate lost acknowledgement.
+- ToolBroker returns an error indicating terminal audit reconciliation is required, while the invocation ledger remains `completed`.
+- A subsequent same-key read-only invocation returns the cached result and appends `idempotent_replay`; it does not re-enter the adapter.
+- Secret material remains absent from both audit streams.
+
+**Contract implication:** the current in-memory behavior does not implement a typed COMMITTED / REJECTED / UNKNOWN acknowledgement or a distinct terminal-audit reconciliation state. It leaves the ledger `completed` and permits read-only cached replay after the caller observed an error. This is characterization only; it is not an accepted D02 outcome. D02 must decide how a post-effect terminal append with ambiguous acknowledgement is represented and resolved before runtime behavior changes.
+
+The fake sink is in-memory and deliberately models append-then-raise; it does not prove any real store's durability, acknowledgement semantics, or failure domain. No runtime behavior, schema, permissions, provider, retention, credential, deployment or production state is changed.

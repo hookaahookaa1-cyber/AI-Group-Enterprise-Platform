@@ -1115,3 +1115,11 @@
 - Head: 61bddc3cdd0dcda2b0bab9c5a57e732119a11738
 
 <!-- activity-event:push:61bddc3cdd0dcda2b0bab9c5a57e732119a11738 -->
+
+## 2026-12-05T00:25:09.103Z — Push to refs/heads/docs/tia-ec12-pre-service-denial-source-map: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `734a09b3dd87` docs(tia): map EC-12 pre-service denial sources and test gaps
+
+<!-- activity-event:push:734a09b3dd8792e35d17afed42581341cf599c2e -->

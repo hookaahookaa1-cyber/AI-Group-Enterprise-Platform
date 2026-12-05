@@ -2774,3 +2774,11 @@
 - `37a2aba677f1` docs(agents): codify owner delegation and multi-agent continuity
 
 <!-- activity-event:push:37a2aba677f1cf8a49a25da0f2974bd1193f8adc -->
+
+## 2026-12-05T09:05:18.025Z — Push to refs/heads/docs/owner-delegation-adaptive-bridge-continuity-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4afbfd7b6f17` docs(continuity): define multi-agent resume and write coordination
+
+<!-- activity-event:push:4afbfd7b6f178fff8e3677637aeea32bb455b445 -->

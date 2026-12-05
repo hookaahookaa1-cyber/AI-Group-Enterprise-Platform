@@ -127,3 +127,27 @@ The following are REQUIRED test cases to implement after the contract and source
 4. Implement the conformance tests on a separate test-only branch after interface/design review.
 5. Only then propose minimal runtime changes with exact-head tests and independent review.
 6. Merge eligible documentation/test-only PRs when their exact base/head, reviews and checks are clean. Do not merge runtime changes while contract blockers remain.
+
+
+## 9. EC-12 ToolBroker → Secret Gateway integration characterization (2026-12-05)
+
+**Evidence source:** PR #911, merged as `76c8bd9ae2ee07b9b4eae58e773b3eb11f359544`; exact tested head `65ca1360cbf344f5009134ac2e0457e256b91ff8`. The Enterprise Batch Acceptance and append-event checks completed successfully on that exact head.
+
+The merged test module `tests/test_tia_ec12_broker_gateway_integration_probes.py` adds six characterization probes using the real `ToolBroker`, `TIAFoundationSecretGateway`, and `SecretAccessService`, with test-only in-memory stores and sinks:
+
+| Probe | Observed current behavior | Contract implication |
+|---|---|---|
+| First Foundation authorization denies | Rejection occurs before invocation-ledger claim and before TIA `started`; no TIA audit event, SecretAccess event or adapter entry is observed | Do not claim durable pre-start denial evidence. Source provenance exists in the thrown authorization path, but durable correlated audit proof is NOT PROVEN |
+| Second Foundation authorization denies inside gateway | TIA `started` is present; gateway emits no SecretAccess event; broker records generic `outcome_unknown`; adapter is not entered | Known pre-Service denial is currently collapsed into generic UNKNOWN after TIA start. Requires D02 source/terminal mapping; no fabricated SecretAccess event |
+| SecretAccess policy denies | SecretAccess service records its own `denied` event; TIA broker records `started` then generic `outcome_unknown`; adapter is not entered | Preserve the distinct SecretAccess denial source and reconcile cross-stream terminal classification |
+| Secret retrieval succeeds | Foundation authorizer called twice; SecretAccess records `allowed`; adapter enters once; TIA records `started` then `completed` | Characterizes the current happy path only; in-memory sinks do not prove durability or independent failure domains |
+| Adapter fails after secret retrieval | SecretAccess `allowed` exists; broker marks ledger `outcome_unknown`; TIA terminal event is generic `outcome_unknown`; same-key replay is blocked | No blind retry; provider/adapter ambiguity remains UNKNOWN absent a proven status-resolution contract |
+| TIA `started` append raises | Gateway and adapter are not entered; unstarted invocation claim is released | Does not prove typed durable append acknowledgement or ambiguous-ack resolution |
+
+**Important test boundary:** the probes are characterization evidence for current code behavior. They do not establish D02 contract acceptance, typed append receipts, independent audit durability, complete enumeration, production provider semantics, or AD-040 assurance. In-memory test adapters are not production evidence.
+
+**Correction to pre-Service denial wording:** a first Foundation rejection before TIA `started` currently has no observed TIA audit append in the ToolBroker path. A second Foundation rejection inside the gateway occurs after `started` but before SecretAccessService and is currently represented by generic `outcome_unknown`. Neither case may be represented by a fabricated `SecretAccessAuditEvent`. Missing source/terminal proof remains UNKNOWN / NOT PROVABLE.
+
+**Remaining EC-12 gaps:** pre-start denial evidence and correlation; known pre-Service denial terminal classification after `started`; typed append acknowledgement and stable event/operation identity; append failure and ambiguous acknowledgement behavior; complete source mapping across all early ToolBroker branches; history snapshot/completeness proof; D02 A1–A10 reconciliation; and independent AD-040 review.
+
+No runtime behavior, schema, permissions, provider, credential, retention, deployment or production state was changed by these tests.

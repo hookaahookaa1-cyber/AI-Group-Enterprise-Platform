@@ -6013,3 +6013,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5667345432:09d5802025a00116bca4f1fbca706ff53ab57cae -->
+
+## 2026-12-05T20:18:49.535Z — PR #944 edited: docs(org): establish non-blocking specialist domain coverage review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f019ed86d8200aa20baead7b4b67559504a8dfea
+- Base: main
+- Merged: false
+- Merge commit: 718e23391eba72cd0e9c2b4ca596209348d7d141
+
+<!-- activity-event:pull_request:edited:5667140703:f019ed86d8200aa20baead7b4b67559504a8dfea -->

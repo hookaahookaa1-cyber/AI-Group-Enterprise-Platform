@@ -1,6 +1,6 @@
 # Specialist Domain Coverage Review — D01–D09
 
-**Status:** Proposed mandatory audit supplement; initial hypotheses only  
+**Status:** Approved parallel non-blocking workstream; initial hypotheses only  
 **Date:** 2026-12-05  
 **Authority:** Existing Owner-approved nine-department baseline and departmental audit mandate  
 **Companion:** `docs/organization/DEPARTMENTAL_CAPABILITY_AUDIT.md` and `docs/organization/DEPARTMENTAL_CAPABILITY_REGISTER.md`
@@ -252,9 +252,11 @@ The completed review must produce:
 9. Explicit deferred/unknown items and triggers to revisit.
 10. A change-impact report confirming no unapproved department, employee, architecture ID, permission or production capability was created.
 
-## 10. Acceptance criteria and sequencing
+## 10. Coverage-record acceptance criteria and non-blocking sequencing
 
-This review is complete only when:
+These criteria determine when a department's specialist coverage review may be marked complete. They are not a prerequisite for W0–W7 execution, TIA continuation, W1 exit, W2 start, or any phase gate.
+
+A department's specialist coverage review may be marked complete when:
 - All nine departments have been checked against source mandates and their DOS, not just against this hypothesis list.
 - Every discovered candidate has an evidence-backed classification and accountable owner.
 - Duplicate functions and cross-department overlaps have one accountable owner and documented supporting roles.
@@ -266,10 +268,12 @@ This review is complete only when:
 - The Departmental Capability Register, relevant DOS, Enterprise Capability Roadmap and Master Execution Plan are updated consistently.
 
 Sequence:
-- Add this coverage review to the existing Stage B department capability decomposition.
-- Complete coverage mapping and gap ledger before declaring the nine DOS coverage-complete.
-- Feed approved P0/P1 gaps into the existing W3/W5/W6/W7 sequence; do not bypass W1/W2 gates.
-- Do not resume TIA production integrations ahead of the existing Group W7 gate.
+- Run this review incrementally and in parallel with the approved W0–W7 execution sequence; it does not pause, reorder, or add a prerequisite to any workstream or phase.
+- Do not wait for all nine departments, the full gap ledger, or the cross-department ownership matrix before continuing TIA or the current W0/W1 work.
+- When a finding directly affects the component currently being built, security, authorization, data isolation, or correctness of operation, raise it immediately into that component's active scope and document its dependency/acceptance impact.
+- Record all other findings in the Specialist Domain Coverage Backlog with proposed owner, placement, priority, evidence, dependency and revisit trigger; schedule them in the appropriate existing W3–W7 or later work at their proper time.
+- Only approved, directly relevant P0 findings may change the active implementation scope; a new organization, architecture, permission or authority decision still requires Owner approval.
+- Preserve W0–W7 order and all existing gates. TIA production integrations remain subject to the existing Group W7 gate.
 - Vendor selection, paid usage, credentials, external data transfer, production activation and launch remain subject to existing approvals.
 
 ## 11. Initial strategic recommendations for discussion
@@ -287,3 +291,8 @@ These are the review author's proposals, not Owner-approved organizational chang
 ## 12. Change-control boundary
 
 This document is an audit method and initial hypothesis set. It does not amend the approved organization, Architecture Master Register, AD-001–AD-073 catalogue, Owner decisions, permissions, tool/provider choices or deployment status. All new findings must be traced to existing authority or explicitly submitted through the relevant approval process. Preserve the distinction between proposed, specified, implemented, tested, integrated and operational capabilities.
+
+
+## 13. Non-blocking workstream control
+
+Specialist Domain Coverage is a continuous, parallel review track. It is not a new phase, gate, workstream dependency, W1/W2 prerequisite, TIA restart condition, or reason to re-plan the approved sequence. The backlog is progressively refined as evidence is available. Only a finding with a direct and evidenced impact on the active component, security, authorization, data isolation or operational correctness may be promoted into the current implementation increment. All other findings remain backlog items until their scheduled stage. No organizational structure, reporting line, employee/appointment, architecture decision or reserved authority changes without the Owner's explicit approval.

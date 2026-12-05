@@ -194,3 +194,15 @@ Key contract distinctions preserved:
 - Actor identity types and source streams remain distinct. No generic Foundation sink or common transaction is inferred.
 
 The matrix is a proposed per-port reconciliation record only. D02 contract acceptance still requires complete call-site/composition census, D05 decisions where open, D01/D04/Architecture-Security review, and AD-040 independent assurance.
+
+
+## 14. Follow-up constructor and Operations adapter search — 2026-12-05
+
+A targeted constructor search found:
+- `OperationsToolServices` and `build_operations_tool_adapters` only in the Operations adapter module and `tests/test_operations_tool_adapters.py`. The builder wraps injected services; it does not construct those services or their audit sinks.
+- `OperationsQueryApplicationService` construction surfaced only in its focused test module.
+- `HumanTalentProfileService`, `AgentCapabilityProfileService`, both matching verifiers and `DepartmentEvaluationRunner` constructor calls surfaced only in their focused test modules.
+- `tests/test_d01_integrated_task_cycle.py` composes task creation, lifecycle, output and handoff with a shared in-memory SQLite connection and one generic in-memory Audit fake. This is test-only integrated composition.
+- Human and AI matching integration tests compose each matcher with TaskLifecycle using shared SQLite repository connection, but their matching and task-transition audit sinks are separate test doubles; they do not prove one atomic audit stream.
+
+The Operations tool adapter is a dispatch adapter, not a production composition root. These findings narrow the composition search but do not prove global absence of dynamic or unindexed runtime wiring.

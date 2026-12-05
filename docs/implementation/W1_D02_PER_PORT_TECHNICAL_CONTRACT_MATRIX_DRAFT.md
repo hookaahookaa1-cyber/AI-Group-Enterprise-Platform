@@ -1,0 +1,105 @@
+# W1 D02 — Per-Port Technical Contract Matrix (Draft)
+
+**Document ID:** D02-W1-PER-PORT-MATRIX-001  
+**Prepared:** 2026-12-05  
+**Status:** DRAFT / SOURCE-MAPPING WORKING PAPER — NOT AN ACCEPTED TECHNICAL CONTRACT  
+**Technical custodian:** D02 Technology & AI Systems  
+**Policy steward:** D05 Legal & Governance  
+**Operational owner:** D01 Operations & Organizational Management  
+**Records consultation:** D04 Learning, Development & Knowledge Management  
+**Independent assurance:** AD-040 NOT ASSIGNED / NOT STARTED  
+**Baseline main SHA:** `9127ee46738a14cd90fa198c34ffa89ec8bc7ba7`  
+**Related:** `W1_D02_AUDIT_PORT_COMPOSITION_AND_TEST_SINK_TRACE.md`, `W1_AUDIT_PORT_AND_NONFOUNDATION_PRODUCER_INVENTORY_SUPPLEMENT.md`, `W1_D02_VERSIONED_AUDIT_EVENT_ENVELOPE_AND_SOURCE_CORRELATION_DRAFT.md`, `W1_D02_CROSS_CLASS_AUDIT_TECHNICAL_RECONCILIATION_DRAFT.md`
+
+> This matrix decomposes the 11 identified injected audit-port interfaces into per-port technical questions. It does not select a sink, establish a universal stream, approve a schema/API/migration, change D05 policy, authorize implementation, or prove production coverage. The 11 interfaces are 10 Group Operating Systems ports plus one separate Foundation workload-exchange port; this count is not the count of central departments.
+
+## 1. Contract interpretation
+
+The D02 envelope proposal is a sidecar/correlation contract. It preserves native source records and independent source authorities. Correlation does not merge records or transfer acknowledgement, completeness, witness or durability claims between sources.
+
+For every port, the eventual accepted contract must identify:
+- native source-of-record and immutable source identity;
+- exact action vocabulary and policy-class reference;
+- trusted actor/principal/employee/worker provenance and exact scope;
+- resource and correlation/idempotency references;
+- transaction owner and exact participating repositories/connections;
+- append request, typed acknowledgement and read-back/status-resolution contract;
+- pre-effect, post-effect, append-rejected and lost-ack behavior;
+- minimization allowlist and prohibited payloads;
+- complete call-site/test evidence and independent review.
+
+The proposed acknowledgement vocabulary remains per boundary:
+- **COMMITTED** — the authoritative source confirms the exact immutable record and identity;
+- **REJECTED** — the authoritative source proves the record was not committed;
+- **UNKNOWN** — commit may have occurred, but trusted acknowledgement/read-back is absent, incomplete or contradictory.
+
+UNKNOWN is not success, failure, absence, or permission to retry. No blind retry, replay, restore, or new identity is authorized by this matrix.
+
+## 2. Per-port source and transaction matrix
+
+| # | Port / source module | Source action and metadata observed | Policy mapping status | Transaction / side-effect boundary | Current sink / acknowledgement evidence |
+|---:|---|---|---|---|---|
+| 1 | `WorkloadExchangeAuditSink` — `src/group_foundation/cloud_run_workload_identity.py` | `issued/denied`; internal subject and reason code | Candidate EC-01 workload identity; not automatically a Foundation AuditEvent | Issuer may issue credential before `issued` append. If append fails after successful issue, the outcome cannot establish non-issuance. | Injected Protocol; no concrete configured sink identified in bounded search. Fake audit/issuer tests only. Preserve UNKNOWN for issuer-success/audit-failure. |
+| 2 | `TaskCreationAuditSink` — `src/group_operating_systems/tasks/application.py` | Trusted principal/employee, task ID, exact scope, correlation, task type/version | Candidate EC-07 task lifecycle; D05 extension decision required. Not automatically within D05-W1-EC07-001's bounded action list. | Task and execution-contract repositories share a connection; injected transaction context includes audit call after writes. | Fake sink in focused test; audit exception rollback of task and contract is tested. Concrete durable sink/stream and typed/lost-ack behavior not established. |
+| 3 | `TaskTransitionAuditSink` — `src/group_operating_systems/tasks/lifecycle_application.py` | Principal/employee, task/scope/correlation, from/to status, version, reason, approval reference | Candidate EC-07 task lifecycle; D05 extension decision required | Task/contract repositories and applicable capacity transition participate in supplied transaction; connection checks are explicit. | In-memory test sink; audit exception rollback tested. No configured durable sink or typed/lost-ack proof. |
+| 4 | `HandoffAuditSink` — `src/group_operating_systems/tasks/handoffs.py` | Handoff identity, exact scope, correlation, from/to status, version and reason | Candidate EC-07 workflow handoff; D05 extension decision required | Task, contract and handoff repositories share connection; handoff mutation and audit call occur inside supplied transaction. | In-memory test sink; creation and acceptance audit-failure rollback tests exist. No configured durable sink or typed/lost-ack proof. |
+| 5 | `TaskOutputAuditSink` — `src/group_operating_systems/tasks/outputs.py` | `output.submit`, `output.submit.replay`, `output.review_queue.read`, `output.review.accepted/rejected`; digest and evidence count | Exact bounded output actions are EC-07 under D05-W1-EC07-001, APPROVE-WITH-CONDITIONS | Task, contract and output repositories share connection; output writes/audit calls occur inside supplied transaction. | Protocol-only in service; no concrete configured durable sink/stream established. Focused tests use in-memory sink; no append-failure rollback proof identified in focused module. Explicit D05/Architecture-Security blocker; production persistence UNKNOWN / NOT_PROVABLE. |
+| 6 | `OperationsReadAuditSink` — `src/group_operating_systems/operations/query_service.py` | Principal/employee, operation, resource, exact scope, correlation, result count | Candidate EC-07 operational read evidence; D05 extension decision required | Read audit is called after query result assembly; service receives transaction context, but read result and audit append ordering needs explicit accepted semantics. | In-memory test audit; no concrete configured durable sink or append-failure behavior established. Focused tests cover authorization/read audit, not sink append failure. |
+| 7 | `EvaluationRunAuditSink` — `src/group_operating_systems/evaluation/runner.py` | `evaluation.started/completed/replay`; suite reference, status, case counts | Candidate EC-07 evaluation workflow; D05 extension decision required | Started audit precedes execution; run repository record is written before completed audit. No single shared unit-of-work contract is exposed by runner. | In-memory test audit; no configured durable sink or append-failure/lost-ack test identified. Repository record and completion audit can diverge. |
+| 8 | `TalentProfileAuditSink` — `src/group_operating_systems/hr/service.py` | Profile create/update/read/version-read; actor principal/employee, target employee, Group, version, purpose | UNCLASSIFIED / D05 DECISION REQUIRED | Profile repository and audit call use supplied transaction context. | Test `ProfileAudit`; no concrete configured durable sink or append-failure rollback proof identified in focused module. D04 minimization and access-purpose review required. |
+| 9 | `AgentCapabilityProfileAuditSink` — `src/group_operating_systems/workforce/agent_service.py` | Agent capability profile create/update/read; actor principal/employee, target employee, Group, version, purpose | UNCLASSIFIED / D05 DECISION REQUIRED | Profile repository and audit call use supplied transaction context. | Test `ProfileAudit`; no concrete configured durable sink or append-failure rollback proof identified in focused module. Employee/agent identity and capability metadata need minimization review. |
+| 10 | `TalentMatchAuditSink` — `src/group_operating_systems/hr/matching.py` | Eligible/ineligible match; task/employee/scope, reason codes, competencies/gaps, effort/capacity | UNCLASSIFIED / D05 DECISION REQUIRED | Audit calls occur around capacity reservation; matching verifier has no transaction-context parameter. Caller controls transaction coupling. | Test `MatchAudit`; no concrete configured durable sink or sink-failure test identified. Determine whether append failure rolls back reservation and preserves decision semantics. |
+| 11 | `AgentCapabilityMatchAuditSink` — `src/group_operating_systems/workforce/agent_matching.py` | Eligible/ineligible agent match; task/employee/scope, missing capabilities/tool versions and concurrency data | UNCLASSIFIED / D05 DECISION REQUIRED | Audit calls occur around concurrency/slot reservation; verifier has no transaction-context parameter. Caller controls transaction coupling. | Test `MatchAudit`; no concrete configured durable sink or sink-failure test identified. Determine reservation rollback and decision semantics on append failure. |
+
+## 3. Source-specific actor and scope constraints
+
+1. Workload subject, trusted principal, employee, role ID, agent employee ID and SYSTEM actor are distinct identities. Preserve source-native values; do not infer equivalence from matching strings.
+2. Scope must come from authenticated source context and trusted canonical Group → Company → Business ancestry. Do not trust caller-supplied scope or parse a `scope_key` string into authority.
+3. Preserve native scope alongside any separately resolved canonical scope. Missing Company/Business IDs remain missing; do not infer them.
+4. Talent and agent profile/matching records can expose employee references, purpose, competencies, qualification gaps, capacity and assignment context. D04 field-level minimization and D05 class decision must precede any common-envelope copy.
+5. A correlation link does not grant permission to read, mutate, witness, replay or restore any source record.
+
+## 4. Per-port failure and conformance work still required
+
+| Port family | Minimum fault probes before technical acceptance |
+|---|---|
+| Workload exchange | Issuer rejects; issuer succeeds then `issued` append rejects; issuer succeeds then append acknowledgement is lost; denied append fails without changing known denial; same-identity status lookup where supported |
+| Task creation | Audit rejection rolls back task and contract; lost commit acknowledgement resolves by same identity; conflicting identity/content quarantines |
+| Task transition | Audit rejection rolls back state/capacity transition; append lost-ack; retry cannot duplicate transition or reservation |
+| Handoff | Create/accept audit rejection rolls back handoff transition; lost-ack and same-identity resolution; no duplicate acceptance |
+| Task output | Submit/replay/review append rejection; rollback of output/review state; same idempotency key with changed digest/evidence refs conflicts; reviewer separation |
+| Operations read | Define whether read response is withheld when audit append fails; denial remains denial; append lost-ack and read-result exposure semantics |
+| Evaluation run | Started append rejection; interruption during run; run record committed but completed append rejects/loses ack; replay identity and duplicate-run prevention |
+| Talent profile | Create/update/read/version-read append failure within transaction; actor/purpose/scope denial; no sensitive fields in audit |
+| Agent capability profile | Create/update/read append failure; identity/scope/purpose denial; capability metadata minimization |
+| Talent matching | Eligible/ineligible append failure before/after capacity reservation; rollback or compensation boundary; deterministic same-task retry |
+| Agent capability matching | Eligible/ineligible append failure before/after slot reservation; rollback or compensation boundary; duplicate slot prevention |
+
+These are proposed test requirements. They are not claims that the tests have been implemented or passed. Existing fake-sink rollback tests for task creation, task transition and handoff remain useful characterization evidence, not production durability evidence.
+
+## 5. D05 boundary and decision requests
+
+- Preserve the existing D05 EC-01–EC-12 policy decisions.
+- Treat WorkloadExchangeAuditSink as candidate EC-01 only pending explicit mapping to the existing EC-01 scope and source stream.
+- Treat TaskCreation, TaskTransition, Handoff, OperationsRead and EvaluationRun as candidate EC-07 sources only; do not infer their inclusion from the current bounded EC-07 decision.
+- TaskOutput's enumerated actions are within the current bounded EC-07 decision, but its sink and durable source remain unproven.
+- Keep TalentProfile, AgentCapabilityProfile, TalentMatch and AgentCapabilityMatch UNCLASSIFIED until D05 records exact action families, purpose, sensitivity, exclusions and conditions.
+- No action family may be added by wildcard. No producer action string alone determines a policy class.
+
+## 6. D02 / D01 / D04 / Architecture-Security closure sequence
+
+1. D02 completes full call-site and composition-path census for each port, including alternate runtime roots and all production/test bindings. Where no configured adapter is found, retain **NO CONCRETE SINK IDENTIFIED** rather than inventing one.
+2. D05 decides the four unclassified workforce/agent families and any proposed EC-01/EC-07 extensions.
+3. D02 specifies per-port source identity, transaction owner, append acknowledgement, same-identity status resolution and failure behavior; no universal transaction assumption.
+4. D01 reviews UNKNOWN, quarantine, incident and operational handling. This does not grant retry/replay authority.
+5. D04 reviews provenance, access purpose, minimization and records-lifecycle implications; no retention/deletion value is selected.
+6. Architecture/Security reviews trust boundaries, identity/scope, independent failure domains, adapter configuration and fault behavior.
+7. AD-040 independently assesses source completeness, tests and separation of duties. AD-040 remains NOT ASSIGNED / NOT STARTED.
+
+Only after accepted contract and required independent assurance may a separately authorized implementation proposal be prepared.
+
+## 7. Explicit non-authorization
+
+This matrix does not approve a schema, API, database migration, adapter, bridge, provider, storage topology, permission, credential, retention/deletion rule, replay/restore capability, deployment, external communication, spending, production activation or W1/Phase 6 acceptance.
+
+**Current disposition:** 11 interfaces inventoried at bounded source level; concrete configured sink evidence remains absent for these 11 in the inspected composition/search scope; three transactional fake-sink rollback families have useful existing tests; all other listed fault probes remain gaps; D02 contract remains DRAFT; W1/#521 OPEN and W2 BLOCKED.

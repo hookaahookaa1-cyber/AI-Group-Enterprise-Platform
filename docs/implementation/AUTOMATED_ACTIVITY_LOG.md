@@ -3651,3 +3651,14 @@
 - `0dced62c04b9` merge: refresh main activity ledger before EC12 evidence refresh
 
 <!-- activity-event:push:0dced62c04b9b8a63922ad20f4875a5dd784e94f -->
+
+## 2026-12-05T09:28:14.912Z — PR #931 opened: W1 EC-12: add nine-case exception-channel evidence reconciliation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0dced62c04b9b8a63922ad20f4875a5dd784e94f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5661276838:0dced62c04b9b8a63922ad20f4875a5dd784e94f -->

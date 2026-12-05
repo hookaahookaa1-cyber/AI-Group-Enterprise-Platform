@@ -4,7 +4,6 @@ These tests intentionally exercise the real broker, gateway and SecretAccessServ
 They are test-only probes; they do not define or accept the D02 audit contract.
 """
 import asyncio
-import json
 import sqlite3
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -20,7 +19,7 @@ from group_foundation.secrets import (
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionContext
-from tia.agents.invocation_ledger import SQLiteTIAToolInvocationLedger
+from tia.agents.invocation_ledger import (\n    SQLiteTIAToolInvocationLedger, ToolReconciliationRequired,\n)
 from tia.agents.secret_gateway import TIAFoundationSecretGateway, TIASecretGrant
 from tia.agents.tool_broker import (
     ToolAccessDenied,

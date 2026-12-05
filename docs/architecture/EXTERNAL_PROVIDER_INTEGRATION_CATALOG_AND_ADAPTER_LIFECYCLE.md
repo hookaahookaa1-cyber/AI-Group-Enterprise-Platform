@@ -127,6 +127,26 @@ The matrix must identify for each capability: accountable department, business w
 - Do not create duplicate CRM, notification, storage, task, identity or audit systems merely because another company needs the same function.
 - If a company requires a different provider, select a different adapter/configuration behind the same approved contract where compatible.
 
+
+## 7A. Shared Core, reusable capability packs and company-specific modules
+
+The nine central departments remain **general Group-wide departments**. They define ownership, governance and common workflows; they are not required to contain every industry-specific specialty. Do not add a new central department or enlarge the Shared Core merely because one company needs a specialist function.
+
+Classify every capability before implementation:
+
+1. **Shared Core capability** — a foundational service genuinely needed across multiple companies, such as identity and access, approvals, workflow orchestration, document/knowledge services, notifications, audit, reporting, provider routing and common data exchange. Build it once and reuse it with strict Company/Business isolation.
+2. **Reusable specialized capability pack** — a specialist toolset that may be needed by more than one company but is not part of the universal Core. Examples include engineering/design (CAD), computer-aided engineering (CAE), simulation and analysis, product lifecycle management (PLM), computer-aided manufacturing (CAM), advanced marketing, or specialist research. Keep each pack modular and opt-in; connect external software through capability contracts and replaceable adapters.
+3. **Company-specific module or service** — a capability whose workflow, data and operating rules belong to one company's business model. Build and operate it within that company boundary. It may expose an explicitly governed service to other companies when reuse is justified, without exposing its private records or allowing cross-company access.
+
+**Examples and placement:**
+- CAD/CAE/PLM/CAM software APIs and engineering analysis/simulation tools belong in an Engineering & Manufacturing capability pack, not automatically in the Shared Core or as a tenth central department. A company that needs engineering activates the pack and selects compatible adapters.
+- TIA's freight, shipping, port, cargo-handling and logistics workflows begin as TIA-specific business capabilities because they serve TIA's commercial activity. If another company later needs the same capability, first assess whether it should consume an approved TIA service or whether the reusable domain engine should be extracted into a shared specialized Logistics capability pack. Do not duplicate the engine, and do not make unrelated companies depend on TIA's private business data.
+- A capability used by two or more companies is not automatically a Core capability. Reuse alone is insufficient; Core placement requires that it is foundational and broadly applicable. Otherwise keep it as a reusable pack or governed company service.
+
+**Required decision record for every new capability:** classify it as Core / reusable pack / company-specific; identify its business owner and consuming companies; state why the placement is appropriate; define its contract and data boundary; identify candidate open-source, free/API and paid providers; record adapter/conformance evidence, permissions, cost and approval gates; and document the reuse or extraction path if demand expands.
+
+The Company Factory must provision only the capabilities selected for that company. It must not install every specialist pack by default. All three levels use the same provider-neutral integration lifecycle, conformance harness, credential boundary, audit and operational controls defined in this document.
+
 ## 8. Provider selection and safety rules
 
 - Open-source does not automatically mean safe, maintained, license-compatible or free to operate.

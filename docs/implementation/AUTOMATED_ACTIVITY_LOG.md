@@ -2540,3 +2540,14 @@
 - `7c0c9e29bd1d` docs(tia): reconcile EC-12 exception channel on current main
 
 <!-- activity-event:push:7c0c9e29bd1da8e8872c4ff19ce5eb0e4a2d4e68 -->
+
+## 2026-12-05T08:39:43.984Z — PR #920 opened: TIA D02: reconcile EC-12 exception-channel source boundaries (current main)
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7c0c9e29bd1da8e8872c4ff19ce5eb0e4a2d4e68
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5660842703:7c0c9e29bd1da8e8872c4ff19ce5eb0e4a2d4e68 -->

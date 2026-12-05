@@ -1692,3 +1692,11 @@
 - Head: 1a2f5d84c4cdfb5f220b5178a130a81393919a43
 
 <!-- activity-event:push:1a2f5d84c4cdfb5f220b5178a130a81393919a43 -->
+
+## 2026-12-05T08:20:10.009Z — Push to refs/heads/test/tia-ec12-broker-prestart-rejection-probes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4b38d069221a` test(tia): characterize EC-12 broker pre-start rejections
+
+<!-- activity-event:push:4b38d069221a4c5ec6917f0892bf8547fa2b0d01 -->

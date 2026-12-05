@@ -5712,3 +5712,11 @@
 - Merge commit: 25e144fc25d182bef90e87bfe833bb26b40a872a
 
 <!-- activity-event:pull_request:synchronize:5667140703:9b02933600936bf378c8dac6ae7d3e4d9d69341c -->
+
+## 2026-12-05T20:13:24.039Z — Push to refs/heads/docs/specialist-domain-coverage-review-refresh-2026-12-05: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `07dccc60b68f` docs(org): remove specialist review as departmental execution gate
+
+<!-- activity-event:push:07dccc60b68faa16a29686e56720a5fe758c5700 -->

@@ -1620,3 +1620,15 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Remaining open PRs: #902 and #904 are intentionally red characterization probes and must not be treated as acceptance; #910 is a draft end-to-end test plan; #743/#744 remain deferred behind W7; #169 remains Owner review for a reserved structural proposal.
 - AD-040 remains NOT ASSIGNED / NOT STARTED. W1/#521 remains OPEN and BLOCKING W2; Phase 6 IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED.
 - No runtime/API/schema/permission/provider/credential/retention/replay/restore/deployment/production change is authorized.
+
+
+## Specialist Domain Coverage — parallel non-blocking workstream (2026-12-05)
+
+- Added `docs/organization/SPECIALIST_DOMAIN_COVERAGE_REVIEW.md` as a progressive, parallel review across D01–D09. It is explicitly **non-blocking**: it does not pause/reorder W0–W7, add a TIA prerequisite, or require completion of all nine departments before implementation proceeds.
+- The review introduces an evidence-led placement model: L0 Shared Group Core; L1 existing central-department function/section; L2 reusable specialist capability pack; L3 company-specific module/service; L4 external tool/provider. Classify the business capability before selecting an organization layer or vendor.
+- Initial D01–D09 and cross-department hypotheses are inspection prompts, not findings of absence, approvals, or appointments.
+- Engineering & Product Realization remains a candidate reusable specialist pack for evaluation only; no department, employee, role, reporting line or architecture decision is created or changed.
+- Logistics/supply chain remains company-specific by default; TIA-specific records and workflows are not moved into Shared Core.
+- Findings directly affecting the component currently under implementation, security, authorization, data isolation or operational correctness may be raised into that component's active scope with explicit evidence. All other findings go to the Specialist Domain Coverage Backlog with priority, owner proposal, dependency and revisit trigger.
+- No specialist coverage completion milestone is a W1/W2/W3–W7 exit gate or a TIA restart condition. Existing W0–W7 order, W1 blocker, W7 acceptance gate and TIA-after-W7 production sequence remain unchanged.
+- Documentation-only change. No runtime/API/schema/permission/provider/credential/paid-service/data-transfer/deployment/production behavior changed.

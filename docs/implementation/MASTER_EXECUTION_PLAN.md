@@ -1526,3 +1526,12 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Conflict-prevention controls require a fresh-main branch, one active writer per path, narrowly scoped PRs, pre-PR/pre-merge base comparison, exact-head checks and explicit semantic conflict resolution. These controls reduce and detect conflicts; they do not guarantee that Git conflicts are impossible.
 - This is a documentation/governance increment only. It does not change runtime behavior, create provider integrations, authorize spending, credentials, external outreach, production infrastructure/deployment, retention policy, AD-040 assurance, W1 acceptance or Day-One launch.
 - Current dependency-safe execution remains W1 Enterprise Foundation and authority. W2 remains blocked pending W1 acceptance; W7 remains not accepted; TIA production integration remains deferred behind W7.
+
+
+## W1 D05 disposition reconciliation and D02 contract draft — 2026-12-05
+
+- Reconciled the D05 event-class worksheet with the existing individual D05-W1-EC01-001 through EC12-001 decision records, including supplemental EC-03-002. The worksheet's earlier statement that EC-10/EC-11 were pending is superseded; their bounded decisions exist, with the conditions and UNKNOWN coverage limits recorded in their individual decision records.
+- D02 prepared docs/implementation/W1_D02_VERSIONED_AUDIT_EVENT_ENVELOPE_AND_SOURCE_CORRELATION_DRAFT.md. It maps the three distinct current source models (Foundation AuditEvent, Group Tool PreparedGroupToolAuditEvent, SecretAccess SecretAccessAuditEvent) and proposes source-preserving identities, operation/correlation/causation links, separate acknowledgement states and completeness rules.
+- The D02 document is a review draft only. It does not authorize a schema, migration, API, Foundation-to-witness bridge, runtime change, permission, retention value, provider, credential, deployment or production activation.
+- Next handoffs: D01 operational acknowledgement/UNKNOWN/quarantine/incident model; D04 records-lifecycle review; Architecture/Security adversarial review of source identity, scope, completeness and failure domains; AD-040 independent assurance remains NOT ASSIGNED / NOT STARTED.
+- W1/#521 remains OPEN and W2 remains BLOCKED pending W1 acceptance. Phase 6, W7, TIA production integration and Day-One launch statuses are unchanged.

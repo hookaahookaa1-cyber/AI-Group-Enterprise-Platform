@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.86 — Owner delegation, adaptive provider bridge and multi-agent continuation controls (2026-12-05)  
+**Version:** 1.90 — W1 cross-department audit and EC-12 exception-channel reconciliation (2026-12-05)  
 **Baseline date:** 2026-12-05  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** f3fd333da239fe27688d0c05357caf17c64907d4 (2026-12-05; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** d23dd99a860553bb048532b099a47e4d394fad8a (2026-12-05; live main fetched before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  

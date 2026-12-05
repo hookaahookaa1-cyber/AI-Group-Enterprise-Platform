@@ -91,3 +91,8 @@ This is a bounded source review, not a complete repository census, technical acc
 ## 7. Not approved
 
 No individual buyer/supplier outreach, external RFQ dispatch or delivery, offer acceptance, contract commitment, task dispatch, provider selection, usage settlement, permission grant, schema/API/event envelope, witness bridge, retention, legal hold/deletion, credentials/key custody, replay/restore, deployment, production activation or phase acceptance is approved. EC-09 through EC-11, W1/#521 and Phase 6 remain open. D01/D02/D04/Architecture-Security reviews and AD-040 independent assurance remain required.
+
+
+## 8. Later D05 disposition status reconciliation — 2026-12-05
+
+Any statement in this decision's original dated text that later event classes were still pending D05 disposition describes the status at the time this record was written. It is superseded by the later per-class D05 decision records and the reconciled summary in W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md. This note does not change this decision's own scope, conditions or non-authorization boundaries, and does not approve technical implementation or production operation.

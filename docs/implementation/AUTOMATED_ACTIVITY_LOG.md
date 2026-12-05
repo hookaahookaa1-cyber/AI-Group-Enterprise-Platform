@@ -3473,3 +3473,14 @@
 - `95d106395edf` merge: refresh main activity ledger before EC12 source correction
 
 <!-- activity-event:push:95d106395edf86d18b9456f27888793c5aa83254 -->
+
+## 2026-12-05T09:23:59.244Z — PR #929 opened: W1 D02: correct EC-12 source coverage and denial failure assumptions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 95d106395edf86d18b9456f27888793c5aa83254
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5661238900:95d106395edf86d18b9456f27888793c5aa83254 -->

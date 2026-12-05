@@ -1601,3 +1601,11 @@
 - First line: Follow-up from merged characterization probes in PR #911: the plan's pre-start Foundation denial wording must not imply that a durable denial record currently exists. The current ToolBroker path rejects on the first Foundation authorization
 
 <!-- activity-event:comment:7434660895 -->
+
+## 2026-12-05T08:09:29.599Z — Push to refs/heads/docs/tia-d02-ec12-e2e-findings-update: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: a0bf5cb808986440a62cd3089349efc8693fb11c
+
+<!-- activity-event:push:a0bf5cb808986440a62cd3089349efc8693fb11c -->

@@ -1941,3 +1941,14 @@
 - `84eb7ee9f880` test(tia): satisfy policy lease fixture in EC-12 probes
 
 <!-- activity-event:push:84eb7ee9f8809af3675d9bcf39f1aa2e16f62e42 -->
+
+## 2026-12-05T08:23:31.932Z — PR #913 ready_for_review: [Draft] TIA EC-12: characterize ToolBroker pre-start rejection branches
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 84eb7ee9f8809af3675d9bcf39f1aa2e16f62e42
+- Base: main
+- Merged: false
+- Merge commit: a18896de5af89c45714c8c835a20028089c700c2
+
+<!-- activity-event:pull_request:ready_for_review:5660662311:84eb7ee9f8809af3675d9bcf39f1aa2e16f62e42 -->

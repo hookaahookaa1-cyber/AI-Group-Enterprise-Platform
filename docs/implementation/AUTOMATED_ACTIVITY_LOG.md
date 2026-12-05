@@ -1077,3 +1077,14 @@
 - `b208c83a5bb0` docs(tia): rebase EC-05 evidence source map on current main
 
 <!-- activity-event:push:b208c83a5bb084a31a686622577381205c56c356 -->
+
+## 2026-12-05T00:23:34.191Z — PR #905 opened: TIA EC-05: evidence source map and exact-scope test gaps (current main)
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b208c83a5bb084a31a686622577381205c56c356
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5656659316:b208c83a5bb084a31a686622577381205c56c356 -->

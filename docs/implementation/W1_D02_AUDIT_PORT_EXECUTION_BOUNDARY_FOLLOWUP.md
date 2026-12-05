@@ -181,3 +181,79 @@ The focused `tests/test_department_evaluation_runner.py` uses a list-backed in-m
 All findings remain bounded to the named files and focused test modules. No tests were run during this documentation-only source review. No concrete production sink/stream or production composition was established for these ports.
 
 **D02 disposition:** keep the contract draft open. The next reconciliation should explicitly classify each port's authoritative stream, transaction membership, append acknowledgement, append-then-raise behavior, replay/idempotency semantics and terminal completeness proof before any runtime changes are proposed.
+
+
+## 18. Human Talent Profile — shared local transaction, injected audit Protocol
+
+Source: `src/group_operating_systems/hr/service.py`.
+
+- `HumanTalentProfileService` requires a trusted request context, Foundation-scoped authorization, employee-directory verification, repository, injected `TalentProfileAuditSink` and caller-supplied transaction context.
+- Create/update/read/version-read operations call the audit port inside that transaction context. Profile content is not duplicated into the audit metadata; the event carries actor, target employee, Group, action, profile version and purpose.
+- The focused `tests/test_human_talent_registry.py` uses SQLite and a list-backed `ProfileAudit` fake. The fake simply appends to a Python list. The inspected tests cover profile lifecycle, authorization and version history; no audit-append failure or ambiguous acknowledgement probe was identified.
+- No concrete configured durable sink/stream or production composition for this Protocol was established by this bounded review.
+
+**Disposition:** local profile persistence and audit call share the caller transaction boundary; durable authoritative audit atomicity remains unproven. D05 class assignment remains open.
+
+## 19. Agent Capability Profile — analogous local transaction, separate policy/data class
+
+Source: `src/group_operating_systems/workforce/agent_service.py`.
+
+- `AgentCapabilityProfileService` requires trusted context, Foundation authorization, verified employee/principal binding, repository, injected `AgentCapabilityProfileAuditSink` and caller-supplied transaction context.
+- Create/update/read operations call the audit port inside the transaction context. Metadata includes actor, target agent employee, Group, action, version and purpose; the protocol explicitly avoids copying capability evidence or secrets.
+- The focused `tests/test_agent_capability_registry.py` uses SQLite and a list-backed `ProfileAudit` fake. It covers profile versioning, capability evidence constraints, concurrency and task lifecycle integration, but no audit-append failure or append-then-raise probe was identified.
+- No concrete configured durable sink/stream or production composition was established.
+
+**Disposition:** local profile persistence and audit call share the caller transaction boundary; durable authoritative audit atomicity remains unproven. Keep the agent-capability profile class distinct from human HR profile data; D05 classification remains a decision requirement.
+
+## 20. Human Talent Matching — audit call brackets reservation, no verifier-owned UoW
+
+Source: `src/group_operating_systems/hr/matching.py`.
+
+Observed order for a candidate:
+1. Resolve employee identity and verify active in-scope role assignment.
+2. Authorize dedicated matching access and load the HR profile.
+3. Evaluate competencies, qualifications, experience, conflicts and capacity.
+4. For an ineligible result, append a negative `TalentMatchAuditSink` event, then raise `AssigneeIneligible`.
+5. For an eligible result, reserve profile capacity in the SQLite repository, then append an eligible event and return the employee ID.
+6. If reservation fails, append a negative capacity-reservation event, then raise.
+
+The verifier exposes the profile repository connection but does not accept or create its own transaction context. In the task-lifecycle integration path, `TaskLifecycleApplicationService` enforces that this connection is the same as the task/contract connection and wraps assignee resolution/reservation plus task persistence and task-transition audit call in its caller-owned transaction. The focused HR integration test exercises normal reservation/release. The matching sink itself is a list-backed fake in that test.
+
+Consequences:
+- In the lifecycle integration path, a pre-append audit exception after reservation should unwind local reservation/task changes under the shared transaction, assuming the caller transaction context rolls back as intended.
+- The matching sink is not shown to participate in that SQLite transaction. If an independent sink commits and then raises, local rollback cannot prove that the audit event is absent; if it fails before append, the intended decision evidence may be absent.
+- The focused `tests/test_human_talent_registry.py` did not reveal a matching-audit append failure, append-then-raise or lost-ack probe.
+- For ineligible candidates, the audit append precedes the domain rejection; if the sink itself fails, the observed exception may be the sink failure rather than the intended `AssigneeIneligible`. No alternate denial evidence path was established here.
+
+**Disposition:** preserve distinct local reservation outcome and audit outcome; do not assume either is authoritative for the other. Matching audit classification and failure semantics require D05/D01/D04 reconciliation.
+
+## 21. Agent Capability Matching — analogous order, separate profile repository and audit class
+
+Source: `src/group_operating_systems/workforce/agent_matching.py`.
+
+Observed order:
+1. Resolve employee identity and verify active in-scope assignment.
+2. Authorize dedicated agent-matching access, load the capability profile and verify principal/profile binding.
+3. Evaluate required capabilities, exact tool versions, competencies, evidence freshness and concurrency.
+4. For an ineligible result, append a negative `AgentCapabilityMatchAuditSink` event, then raise `AgentAssigneeIneligible`.
+5. For an eligible result, reserve a task slot in the agent-capability repository, then append an eligible event and return.
+6. If reservation fails, append a negative concurrency-reservation event, then raise.
+
+The verifier exposes its profile repository connection and has no verifier-owned transaction context. The task-lifecycle integration path composes it through `CompositeWorkforceAssigneeVerifier`; the lifecycle service checks shared connection identity and owns the transaction around resolution/reservation and task persistence. The focused agent integration test exercises normal reservation/release, using a list-backed matching audit fake.
+
+No append-failure, append-then-raise or lost-ack probe was identified in the focused `tests/test_agent_capability_registry.py`. No concrete durable matching sink/stream or production composition was established.
+
+**Disposition:** agent matching remains a distinct evidence class from human matching and from agent capability profile audit. Local slot reservation can participate in the task lifecycle transaction; audit-stream acknowledgement remains independently unproven. D05 classification is still required.
+
+## 22. Workforce audit boundary comparison
+
+| Port | Local transaction relationship | Focused test evidence | Open question |
+|---|---|---|---|
+| Talent Profile | Profile repository + audit call inside caller transaction | Normal lifecycle/auth/version tests; list-backed fake | Durable sink and append-failure acknowledgement |
+| Agent Capability Profile | Agent repository + audit call inside caller transaction | Normal lifecycle/evidence/concurrency tests; list-backed fake | Durable sink and append-failure acknowledgement |
+| Talent Match | Reservation + audit call; outer task lifecycle supplies shared transaction | Normal reservation/release integration | Independent sink outcome, failure ordering and D05 class |
+| Agent Capability Match | Slot reservation + audit call; outer task lifecycle supplies shared transaction | Normal reservation/release integration | Independent sink outcome, failure ordering and D05 class |
+
+No new tests were added or executed. This is a bounded source/test review, not a repo-wide absence claim. It does not authorize a shared workforce audit sink, schema, transaction adapter, retry/replay behavior or production binding.
+
+**D02/D05 disposition:** do not collapse human profile, agent capability profile, human match and agent match into one generic audit class. Reconcile their event semantics, sensitivity, ownership, transaction participation, append acknowledgement and failure behavior separately before accepting a cross-department contract.

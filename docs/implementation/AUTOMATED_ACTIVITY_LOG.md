@@ -3599,3 +3599,35 @@
 - Merge commit: 19bdd007bd1bb3f93f6405a26eee95199b850b4c
 
 <!-- activity-event:pull_request:closed:5661255828:33486fe762f2bde71aff8be9db58e5bf4d95d724 -->
+
+## 2026-12-05T09:27:30.756Z — Git ref create: branch docs/ec12-exception-nine-case-evidence-refresh-20261205
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/ec12-exception-nine-case-evidence-refresh-20261205:d23dd99a860553bb048532b099a47e4d394fad8a -->
+
+## 2026-12-05T09:27:31.416Z — Push to refs/heads/docs/ec12-exception-nine-case-evidence-refresh-20261205: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: d23dd99a860553bb048532b099a47e4d394fad8a
+
+<!-- activity-event:push:d23dd99a860553bb048532b099a47e4d394fad8a -->
+
+## 2026-12-05T09:27:40.376Z — Push to refs/heads/docs/ec12-exception-nine-case-evidence-refresh-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aa9f4ab2825e` docs(w1): add EC12 nine-case source evidence reconciliation
+
+<!-- activity-event:push:aa9f4ab2825e5c580a264becd4285a16f38ab008 -->
+
+## 2026-12-05T09:27:41.972Z — Push to refs/heads/docs/ec12-exception-nine-case-evidence-refresh-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8fcd0b70dbb2` docs(plan): record EC12 exception-channel evidence status
+
+<!-- activity-event:push:8fcd0b70dbb2210492ccb255f38f0371bf1f0566 -->

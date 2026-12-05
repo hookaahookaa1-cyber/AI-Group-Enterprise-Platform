@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.96 — W1 D02 corrected 11-port audit census (2026-12-05)
+**Version:** 1.97 — W1 D02 per-port technical contract matrix (2026-12-05)
 **Baseline date:** 2026-12-05  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 9c83d9fcc577358d277c96ee5d440ab7072517fd (2026-12-05; current main tree used for synchronized documentation increment)
+**Current main HEAD at documentation branch baseline:** 9127ee46738a14cd90fa198c34ffa89ec8bc7ba7 (2026-12-05; documentation branch synchronized to this exact main head)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1670,3 +1670,12 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Reconciled the 11-port census against the D05 event-class matrix and EC-07 decision. Task creation/transition/handoff/Operations read/evaluation are only candidate EC-07 sources, not automatically included in the bounded EC-07 decision. TaskOutput's listed actions are approved with conditions, but concrete durable sink remains UNKNOWN / NOT_PROVABLE. Workload exchange remains candidate EC-01. Four HR/agent profile and matching ports remain UNCLASSIFIED / D05 DECISION REQUIRED.
 - Existing fake-sink rollback tests are present for task creation, lifecycle transition and handoff; focused test modules do not establish production sink durability or typed/lost acknowledgements. Append-failure fault tests are absent from the inspected focused modules for task output, Operations read, evaluation, HR/agent profile, matching and workload exchange.
 - Do not unify the 11 ports or start Runtime changes. D02 must settle per-port stream/identity/transaction/ack semantics; D01/D04/D05 and Architecture/Security reviews plus AD-040 remain required.
+
+
+## W1 D02 per-port technical contract matrix — 2026-12-05
+
+- Added `W1_D02_PER_PORT_TECHNICAL_CONTRACT_MATRIX_DRAFT.md` covering all 11 identified audit-port interfaces with source action/metadata, D05 mapping status, transaction/side-effect boundary, concrete sink/acknowledgement evidence and minimum fault probes.
+- Preserved exact D05 boundaries: only TaskOutput's enumerated actions are within the current bounded EC-07 decision; TaskCreation/TaskTransition/Handoff/OperationsRead/EvaluationRun remain candidate EC-07 sources requiring D05 extension decision; four workforce/agent profile and matching ports remain UNCLASSIFIED; WorkloadExchange is candidate EC-01.
+- Explicitly distinguished the three fake-sink rollback test families (task creation, transition, handoff) from durable production evidence. No concrete configured sink was identified for the 11 interfaces in the bounded search; this is not proof of global absence.
+- Contract proposal keeps COMMITTED/REJECTED/UNKNOWN independent per source boundary, with no blind retry and no inferred transfer of durability or witness status.
+- Next: complete full composition-path/call-site census and resolve D05/D01/D04/Architecture-Security conditions. AD-040 remains NOT ASSIGNED / NOT STARTED. No runtime implementation; W1/#521 OPEN / BLOCKING W2.

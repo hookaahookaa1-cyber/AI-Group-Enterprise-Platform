@@ -5772,3 +5772,14 @@
 - Merge commit: 6e1b1103b68831a0b42a111f66baebec4ac18141
 
 <!-- activity-event:pull_request:edited:5667140703:a116aefb15f95beee32c533e17cf604c2d859716 -->
+
+## 2026-12-05T20:13:44.481Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47564118540
+- Head SHA: 07dccc60b68faa16a29686e56720a5fe758c5700
+- Branch: docs/specialist-domain-coverage-review-refresh-2026-12-05
+- Event: pull_request
+
+<!-- activity-event:workflow_run:47564118540:1:cancelled -->

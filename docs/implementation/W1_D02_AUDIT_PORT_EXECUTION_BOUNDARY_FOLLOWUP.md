@@ -122,3 +122,62 @@ The focused `tests/test_cloud_run_workload_identity.py` uses FakeIssuer, FakeRep
 All findings are bounded to the named source and focused test modules. No tests were run during this documentation-only review. No production composition was established for these injected audit Protocols.
 
 **Governance disposition:** retain D02 as a draft; preserve COMMITTED / REJECTED / UNKNOWN distinctions; no runtime or schema implementation until the accepted contract, required Architecture/Security reviews and independent AD-040 assurance are complete.
+
+
+## 14. Task Lifecycle / TaskTransitionAuditSink — reservation and state share local transaction
+
+Source: `src/group_operating_systems/tasks/lifecycle_application.py`.
+
+- Constructor requires task and execution-contract repositories to share the same SQLite connection. When the assignee verifier exposes a connection, it must be that same connection as well.
+- Assignment resolution/capacity reservation, release on completion/cancellation, task state persistence and `record_task_transition` execute inside the caller-supplied transaction context.
+- Focused `tests/test_task_lifecycle_application_service.py` includes `test_audit_failure_rolls_back_lifecycle_transition`. The fixture's Audit fake raises before appending; the test verifies the task remains Draft at version 1 after failed assignment.
+- This is evidence of local transaction rollback for a pre-append failure, not proof that the matching audit port or task-transition sink is enlisted in the SQLite transaction. Earlier HR/Agent integration tests use separate list-backed matching and task audit fakes; no append-then-raise/lost-ack probe was identified in this focused lifecycle module.
+
+**Disposition:** local reservation/task state rollback is characterized for the tested pre-append failure; independent audit-stream outcome remains unproven.
+
+## 15. Operations Reads — query and audit are inside caller transaction
+
+Source: `src/group_operating_systems/operations/query_service.py`.
+
+- Constructor requires task, execution-contract and handoff repositories to share one SQLite connection; it accepts an injected `transaction_context` and `OperationsReadAuditSink`.
+- Read operations assemble results and invoke the audit port inside the transaction context. The port contract describes a payload-free read event with actor, operation, resource, exact scope, correlation and result count.
+- `tests/test_operations_query_service.py` uses an in-memory SQLite connection and list-backed Audit fake. It verifies exact-scope authorization, audit on successful reads and that a permission denial prevents the read and audit.
+- The focused test module does not establish append-failure, append-then-raise, lost acknowledgement, durable sink configuration or production composition. The injected sink is not shown as a participant in the local SQLite transaction.
+
+**Disposition:** local query/transaction boundary is visible and authorization behavior has positive/negative tests; durable audit acknowledgement remains unproven.
+
+## 16. Department Evaluation — audit lifecycle surrounds execution and persistence, without one transaction
+
+Source: `src/group_operating_systems/evaluation/runner.py`.
+
+Observed order:
+1. Check idempotency key; if a prior run exists, append `evaluation.replay` and return it.
+2. For a new run, append `evaluation.started`.
+3. Execute suite cases and calculate results.
+4. Persist the completed EvaluationRunRecord through the injected repository.
+5. Append `evaluation.completed` and return.
+
+The runner receives `EvaluationRunRepository` and `EvaluationRunAuditSink` as separate injected dependencies; the repository interface has no transaction-context parameter. The SQLite repository is caller-connection-backed, but the inspected runner does not enlist its audit sink in that database transaction.
+
+Consequences:
+- If `evaluation.started` append fails, case execution has not yet begun.
+- If the run record is persisted but `evaluation.completed` append fails, the caller sees an exception while a completed run row may already exist.
+- A same-key retry finds that row and attempts `evaluation.replay`; it does not prove whether the original completed audit append committed, was rejected or has an ambiguous acknowledgement.
+- If the replay append fails, the existing record remains, while the caller again receives an exception.
+
+The focused `tests/test_department_evaluation_runner.py` uses a list-backed in-memory Audit fake and an SQLite repository. The inspected tests exercise normal completed execution and idempotent replay; no audit-append failure, append-then-raise or lost-ack probe was identified.
+
+**Disposition:** run persistence and lifecycle audit are separate boundaries. A post-persistence completion-audit failure is UNKNOWN from the audit perspective; idempotent retrieval alone is not terminal audit proof.
+
+## 17. Consolidated local transaction and ambiguity observations
+
+| Port | Local state/query boundary | Focused failure evidence | Unresolved point |
+|---|---|---|---|
+| Task Lifecycle | Shared task/contract and optional workforce connection; caller transaction | Pre-append audit exception rolls back task transition | Matching/task audit durability and ambiguous ack |
+| Operations Reads | Shared task/contract/handoff connection; caller transaction | Exact-scope denial and normal read audit tested | No sink failure probe or durable sink proof |
+| Evaluation Runs | Separate repository and audit dependencies; no shared UoW contract | Normal completion and replay only | Completed row can exist when completion audit append fails |
+| Workload Exchange | Replay store, issuer and audit are separate boundaries | No post-issuer audit-failure probe identified | Issuance outcome can be UNKNOWN |
+
+All findings remain bounded to the named files and focused test modules. No tests were run during this documentation-only source review. No concrete production sink/stream or production composition was established for these ports.
+
+**D02 disposition:** keep the contract draft open. The next reconciliation should explicitly classify each port's authoritative stream, transaction membership, append acknowledgement, append-then-raise behavior, replay/idempotency semantics and terminal completeness proof before any runtime changes are proposed.

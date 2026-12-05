@@ -1700,3 +1700,14 @@
 - `4b38d069221a` test(tia): characterize EC-12 broker pre-start rejections
 
 <!-- activity-event:push:4b38d069221a4c5ec6917f0892bf8547fa2b0d01 -->
+
+## 2026-12-05T08:20:17.724Z — PR #913 opened: [Draft] TIA EC-12: characterize ToolBroker pre-start rejection branches
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4b38d069221a4c5ec6917f0892bf8547fa2b0d01
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5660662311:4b38d069221a4c5ec6917f0892bf8547fa2b0d01 -->

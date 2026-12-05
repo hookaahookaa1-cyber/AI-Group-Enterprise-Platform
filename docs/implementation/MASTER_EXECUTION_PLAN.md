@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.86 — Owner delegation, adaptive provider bridge and multi-agent continuation controls (2026-12-05)  
+**Version:** 1.87 — EC-12 exception-channel nine-case evidence reconciliation (2026-12-05)  
 **Baseline date:** 2026-12-05  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** f3fd333da239fe27688d0c05357caf17c64907d4 (2026-12-05; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 3f6ad067e322ad204f24aa29d5e2b072d04d692f (2026-12-05; live main fetched before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1526,3 +1526,11 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Conflict-prevention controls require a fresh-main branch, one active writer per path, narrowly scoped PRs, pre-PR/pre-merge base comparison, exact-head checks and explicit semantic conflict resolution. These controls reduce and detect conflicts; they do not guarantee that Git conflicts are impossible.
 - This is a documentation/governance increment only. It does not change runtime behavior, create provider integrations, authorize spending, credentials, external outreach, production infrastructure/deployment, retention policy, AD-040 assurance, W1 acceptance or Day-One launch.
 - Current dependency-safe execution remains W1 Enterprise Foundation and authority. W2 remains blocked pending W1 acceptance; W7 remains not accepted; TIA production integration remains deferred behind W7.
+
+
+## W1 EC-12 exception-channel nine-case evidence reconciliation (2026-12-05)
+
+- Updated `W1_D02_EC05_EC12_REVIEW_RECONCILIATION_AND_TEST_PLAN.md` with a current-main, source-backed disposition for EC12-EXC-01 through EC12-EXC-09.
+- The review distinguishes existing SLA-only local atomicity/idempotency and Foundation role-queue membership tests from the still-unproved generic EC-12 exception path. It records the trusted-creation gap, cross-record identity/acknowledgement gap, absent external delivery, component-only redaction evidence and the known denial-append classification gap.
+- No runtime/API/schema/permission/provider change is authorized by this documentation increment. The SLA-specific event handler must not be repurposed or fed fabricated events for SecretAccess exceptions; low-level incident/inbox writes must not be called directly from the secret gateway.
+- Next dependency-safe sequence: reconcile EC12-EXC-01..09 with D02 A1–A10 and stable identities; obtain bounded D01/D04 and Architecture/Security re-review; prepare but do not self-perform AD-040 independent assurance. W1/#521 remains OPEN / BLOCKING W2.

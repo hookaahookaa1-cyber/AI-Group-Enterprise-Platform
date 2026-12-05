@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.94 — final AD-040 handoff, CI caveats and open PR queue (2026-12-05)
+**Version:** 1.98 — W1 D02 expanded runtime-composition census (2026-12-05)
 **Baseline date:** 2026-12-05  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 66826ed25358a0f5a33cef4788d1d583996cafe8 (2026-12-05; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 970b668c6510908244e9d5d0fa72045063394345 (2026-12-05; documentation branch recreated from live main after verifying the 17 intervening commits changed only AUTOMATED_ACTIVITY_LOG.md)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1620,3 +1620,81 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Remaining open PRs: #902 and #904 are intentionally red characterization probes and must not be treated as acceptance; #910 is a draft end-to-end test plan; #743/#744 remain deferred behind W7; #169 remains Owner review for a reserved structural proposal.
 - AD-040 remains NOT ASSIGNED / NOT STARTED. W1/#521 remains OPEN and BLOCKING W2; Phase 6 IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED.
 - No runtime/API/schema/permission/provider/credential/retention/replay/restore/deployment/production change is authorized.
+
+
+## W1 D02 audit-port composition and test-sink trace — 2026-12-05
+
+- Added `docs/implementation/W1_D02_AUDIT_PORT_COMPOSITION_AND_TEST_SINK_TRACE.md`, with five source modules and five focused test modules fetched at exact source baseline `11d8bc0b77a8f9030936d2748d163055d570d27d`. The intervening main commits were repository activity-ledger entries; the trace explicitly identifies its source baseline.
+- The five reviewed ports are WorkloadExchangeAuditSink, TaskCreationAuditSink, TaskTransitionAuditSink, HandoffAuditSink and TaskOutputAuditSink. Focused tests use in-memory audit fakes; local SQLite transaction tests do not establish an authoritative durable production audit sink.
+- Workload credential exchange retains a material ambiguous-outcome window: if issuer effect succeeds and the subsequent `issued` audit append fails, the broad exception path can attempt to record `denied` without proving non-issuance. Preserve UNKNOWN absent authoritative same-identity reconciliation.
+- Concrete configured sink/stream and full runtime composition remain NOT IDENTIFIED / NOT PROVEN for these reviewed ports. This is a bounded source/test trace, not a complete composition census.
+- No runtime, schema, API, permission, provider, credential, retention, deletion, replay, restore, deployment or production change is authorized. Existing D05 class boundaries remain unchanged; workforce/talent ports remain unclassified under D05-W1-SOURCE-PORT-001.
+- Next: D02 composition-root/adapter census; D01 operational side-effect/UNKNOWN handling; D04 record purpose/provenance review; D05 class-boundary review; Architecture/Security challenge. AD-040 remains NOT ASSIGNED / NOT STARTED. W1/#521 OPEN / BLOCKING W2; Phase 6 IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED.
+
+
+## W1 D02 composition-root search and synchronization refresh — 2026-12-05
+
+- A second bounded repository code-search pass searched five Protocol declarations, constructor-like forms and snake-case dependency names. It found the Protocol declarations but no constructor/wiring matches for those five ports. This is a search limitation, not proof that dynamic, alternate or deployment composition is absent.
+- Existing inventory supplement also lists OperationsReadAuditSink, EvaluationRunAuditSink, TalentProfileAuditSink, AgentCapabilityProfileAuditSink, TalentMatchAuditSink and AgentCapabilityMatchAuditSink as Protocol-only / composition not established in its bounded review. Concrete TIA ToolBroker and Group Tool witnessed adapters remain distinct.
+- Next D02 step: inspect application/API/CLI entrypoints, dependency providers, deployment modules and test compositions for all ten Group Operating Systems Protocol-only families plus the separate Foundation workload-exchange port; record exact inspected paths and source SHAs. No runtime changes until accepted D02 contract and required reviews/AD-040.
+- Synchronization: this documentation branch is based on live main 9c83d9fcc577358d277c96ee5d440ab7072517fd; the prior #937 branch diverged only through repository activity-ledger commits in the comparison inspected. The activity ledger remains enabled and must not be bypassed. Re-run exact-head acceptance checks on the synchronized branch before considering merge.
+- W1/#521 remains OPEN / BLOCKING W2; Phase 6 IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED. No production authorization or reserved approval changed.
+
+
+## W1 D02 application/API composition inspection — 2026-12-05
+
+- Inspected current-main API factory `src/ai_group_api/app.py` (SHA `54e5a90440295c21f1e215e3ee0ed1a171d5f8be`): it exposes explicit optional API service injection but does not accept or compose the ten Group Operating Systems audit ports. `dependencies.py` retrieves Foundation context from ASGI state; it does not build those services.
+- Targeted constructor searches for task creation/transition/output/handoff, operations reads, evaluation runs and HR talent profiles surfaced tests/orchestration fixtures, not a production composition root. This is a bounded search, not proof of absence.
+- Positive controls remain separate: TIA runtime explicitly composes its FoundationRegistryToolAuditSink; Group Tool composes SQLiteGroupToolAuditSink through FoundationWitnessedGroupToolAuditSink and a witness coordinator. Neither is a universal departmental sink.
+- Next: inspect deployment/package entrypoints and all composition/bootstrap modules, then enumerate every departmental Protocol port and test-only wiring. No runtime implementation until D02 contract acceptance, Architecture/Security review and AD-040 assurance.
+
+
+## W1 D02 runtime and deployment entrypoint follow-up — 2026-12-05
+
+- Inspected `src/ai_group_platform/runtime.py` (Core Platform local reference composition), `src/tia/agents/runtime.py` (explicit TIA reference composition), and `pyproject.toml` (only declared console script is model-research runner). These are distinct from the ten Group Operating Systems Protocol ports.
+- No API process command or departmental composition entrypoint was identified by bounded searches for uvicorn/gunicorn, API module targets, bootstrap and compose manifest names. Root Dockerfile/cloudbuild paths were not present at the inspected main ref; other deployment paths remain unsearched.
+- Current D02 census remains bounded. Next inspect source composition factories and CI/deployment references by path inventory; do not treat absence from search as global absence or authorize runtime work.
+
+
+## W1 D02 corrected 11-port audit inventory — 2026-12-05
+
+- Corrected the earlier count: the source set contains 10 Group Operating Systems audit-port Protocols plus one separate Foundation WorkloadExchangeAuditSink (11 interfaces total). This is not a change to the nine-department organization.
+- Added per-port source and focused-test SHAs, transaction boundaries and observed acknowledgement gaps to `W1_D02_AUDIT_PORT_COMPOSITION_AND_TEST_SINK_TRACE.md`.
+- Key distinctions: task/operations/HR profile service ports require explicit transaction contexts; matching audit calls rely on caller transaction coupling; EvaluationRunAuditSink has started/completed calls around execution and persistence without a shared unit-of-work contract; WorkloadExchangeAuditSink has an issuer-success/audit-failure UNKNOWN window.
+- Focused tests use fake/in-memory sinks; bounded code search did not identify concrete non-test implementations for the 11 interfaces. This is not proof of global absence.
+- Next: D02/D05 event-class reconciliation and D01/D04/Architecture/Security review of per-port transaction, denial and ambiguous-ack semantics. No runtime implementation until accepted contract and required assurance. AD-040 remains NOT ASSIGNED / NOT STARTED; W1/#521 OPEN / BLOCKING W2; production not authorized.
+
+
+## W1 D02 D05 boundary and append-failure coverage reconciliation — 2026-12-05
+
+- Reconciled the 11-port census against the D05 event-class matrix and EC-07 decision. Task creation/transition/handoff/Operations read/evaluation are only candidate EC-07 sources, not automatically included in the bounded EC-07 decision. TaskOutput's listed actions are approved with conditions, but concrete durable sink remains UNKNOWN / NOT_PROVABLE. Workload exchange remains candidate EC-01. Four HR/agent profile and matching ports remain UNCLASSIFIED / D05 DECISION REQUIRED.
+- Existing fake-sink rollback tests are present for task creation, lifecycle transition and handoff; focused test modules do not establish production sink durability or typed/lost acknowledgements. Append-failure fault tests are absent from the inspected focused modules for task output, Operations read, evaluation, HR/agent profile, matching and workload exchange.
+- Do not unify the 11 ports or start Runtime changes. D02 must settle per-port stream/identity/transaction/ack semantics; D01/D04/D05 and Architecture/Security reviews plus AD-040 remain required.
+
+
+## W1 D02 per-port technical contract matrix — 2026-12-05
+
+- Added `W1_D02_PER_PORT_TECHNICAL_CONTRACT_MATRIX_DRAFT.md` covering all 11 identified audit-port interfaces with source action/metadata, D05 mapping status, transaction/side-effect boundary, concrete sink/acknowledgement evidence and minimum fault probes.
+- Preserved exact D05 boundaries: only TaskOutput's enumerated actions are within the current bounded EC-07 decision; TaskCreation/TaskTransition/Handoff/OperationsRead/EvaluationRun remain candidate EC-07 sources requiring D05 extension decision; four workforce/agent profile and matching ports remain UNCLASSIFIED; WorkloadExchange is candidate EC-01.
+- Explicitly distinguished the three fake-sink rollback test families (task creation, transition, handoff) from durable production evidence. No concrete configured sink was identified for the 11 interfaces in the bounded search; this is not proof of global absence.
+- Contract proposal keeps COMMITTED/REJECTED/UNKNOWN independent per source boundary, with no blind retry and no inferred transfer of durability or witness status.
+- Next: complete full composition-path/call-site census and resolve D05/D01/D04/Architecture-Security conditions. AD-040 remains NOT ASSIGNED / NOT STARTED. No runtime implementation; W1/#521 OPEN / BLOCKING W2.
+
+
+## W1 D02 follow-up composition search — 2026-12-05
+
+- Inspected `OperationsToolServices` / `build_operations_tool_adapters`: the builder wraps injected services and is not a service/audit-sink composition root. Indexed constructor calls for OperationsQuery, HR/agent profile services, match verifiers and DepartmentEvaluationRunner surfaced focused tests only.
+- The integrated D01 task-cycle test composes task creation, lifecycle, output and handoff with one in-memory DB and generic Audit fake; human/agent matcher lifecycle tests use separate matching and task audit fakes despite shared repository connection. These are test composition evidence, not production wiring or one durable audit stream.
+- No production composition root for the 11 interfaces was identified in the bounded indexed constructor search. Dynamic/unindexed wiring remains outside the claim. Keep all 11 sinks unproven for production until exact deployment composition and durable adapters are inspected.
+
+
+## W1 D02 expanded runtime-composition census — 2026-12-05
+
+- Extended the per-port matrix with positive-control composition paths: Foundation-bound Group Tool Broker, TIA Agent Runtime, Core Platform Runtime, D01 SLA Scan Runtime and D01 Operations adapters.
+- These are separate source streams and reference compositions. The Group Tool witnessed sink, TIA ToolBroker audit sink, Foundation AuditEvent, Core Platform event/outbox/incident records and the 11 departmental Protocol ports are not interchangeable or a universal sink.
+- Group Tool factory constructs a SQLite local audit sink plus Foundation-authorized witness coordinator, but accepts the witness store and database connection from its caller; production independent durability is not proven.
+- TIA runtime injects its audit sink and does not select a model, start a worker process or activate tools. Core Platform and SLA runtimes are caller-driven SQLite/reference compositions; neither starts background processes or establishes production hosting.
+- D01 SLA scan schedule registration is disabled by default and the runtime requires explicit caller-driven cycles. It does not provide external notification or on-call operation.
+- Inspected .github/workflows/phase1-tests.yml: PR batch job is skipped while the PR is Draft unless manually dispatched. PR #941 run #2259 skipped for this condition; no test result is implied. Do not ready/dispatch solely to force a green check before governance gates are met.
+- PR #941 branch was 17 commits behind live main; a compare from its merge base 6cad95233909641a041f167850f23fb84caf9e0a to main showed all 17 changes confined to docs/implementation/AUTOMATED_ACTIVITY_LOG.md. A fresh documentation branch was therefore created from live main 2557844313dc9d6cdf11e9755b2277702460ce57; the Activity Ledger remains enabled.
+- No runtime or production authorization changed. W1/#521 remains OPEN / BLOCKING W2; AD-040 NOT ASSIGNED / NOT STARTED; Phase 6 IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One NOT AUTHORIZED.

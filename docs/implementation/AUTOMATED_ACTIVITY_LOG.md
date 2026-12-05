@@ -5731,3 +5731,11 @@
 - Merge commit: 415c187ecca6aa95c4c921e2b0c6f86c57f3c2e7
 
 <!-- activity-event:pull_request:synchronize:5667140703:07dccc60b68faa16a29686e56720a5fe758c5700 -->
+
+## 2026-12-05T20:13:35.188Z — Push to refs/heads/docs/specialist-domain-coverage-review-refresh-2026-12-05: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a116aefb15f9` docs(plan): classify specialist coverage as non-blocking
+
+<!-- activity-event:push:a116aefb15f95beee32c533e17cf604c2d859716 -->

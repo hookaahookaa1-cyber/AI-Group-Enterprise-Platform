@@ -233,3 +233,21 @@ Those semantics are specific to the inspected TIA source-outbox relay paths. The
 Before D02 can claim a port is covered by a Foundation or witnessed source, the evidence packet must identify the exact configured composition path, concrete sink type, stream/source identity, durable failure domain, append acknowledgement/read-back semantics, exact-scope authorization, and completeness/retention boundary. A matching interface name or passing in-memory fake test is insufficient.
 
 **Disposition:** keep GAP-06 and GAP-07 OPEN; keep the 11-port concrete sink disposition as **NO NON-TEST PRODUCTION COMPOSITION ROOT OR CONFIGURED DURABLE SINK IDENTIFIED IN THE INSPECTED SOURCE/SEARCH SCOPE**. This remains a bounded finding, not a global absence claim. No bridge, reconciler, universal sink, schema or runtime change is authorized.
+
+
+## 13. Census denominator — separately governed TIA and Group Tool audit ports
+
+The 11-port count in this matrix is deliberately limited to **10 Group Operating Systems injected departmental/Foundation-adjacent audit Protocols plus one Foundation WorkloadExchangeAuditSink**. It is not a count of every audit-related interface in the repository.
+
+The following are separate, already-bounded source streams and must not be added to the 11-port denominator or collapsed into its per-port sink analysis:
+
+| Separate interface/source | Source path | Existing policy/source boundary | Why separate |
+|---|---|---|---|
+| `ToolAuditSink` | `src/tia/agents/tool_broker.py` | TIA ToolBroker / EC-08 | Per-call TIA tool invocation trail with task, correlation, scope, tool, idempotency and payload digest. It is not a Group OS task lifecycle sink and does not establish complete pre-start denial coverage by itself. |
+| `ReconciliationAuditSink` | `src/tia/agents/reconciliation.py` | Provider reconciliation / EC-09 | Provider-usage reconciliation actions and outcomes; the Protocol's docstring refers to Foundation audit anchoring, but the concrete actor resolver, configured sink and durable composition must be assessed under the EC-09 source/outbox work, not inferred from the interface. |
+| `GroupToolAuditSink` | `src/group_operating_systems/tools/broker.py` | Group Tool execution / EC-10 | Its contract explicitly requires the Foundation-authorized append-witness lifecycle. It is distinct from ordinary departmental audit Protocols and from Foundation AuditEvent itself. |
+| `SecretAuditPort` | `src/group_foundation/secrets.py` | SecretAccessAuditEvent / EC-12 | Records operations reaching SecretAccessService. TIA-local and Foundation pre-Service denials remain separate authoritative sources; no fabricated Secret event. |
+
+The dedicated streams above are still subject to their own source mapping, composition, acknowledgement, failure-domain and completeness requirements. Their presence does not establish a concrete production sink or durable coverage. Conversely, their separate status does not reduce the 11-port census.
+
+**Disposition:** retain the 11-port denominator and source families as stated. Track the four dedicated interfaces through their existing EC-08/EC-09/EC-10/EC-12 work products. Do not create a universal sink, double-count events, or transfer guarantees between these streams.

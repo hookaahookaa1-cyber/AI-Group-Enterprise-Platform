@@ -3999,3 +3999,11 @@
 - `c2b26dcaae41` docs(assurance): add EC05 exact-scope source handoff
 
 <!-- activity-event:push:c2b26dcaae41b1e18d4309fcbb02efd0ddc7b34a -->
+
+## 2026-12-05T09:38:42.292Z — Push to refs/heads/docs/w1-d02-ec05-source-callsite-reconciliation-20261205: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2335c1f1ae07` docs(assurance): cross-reference EC05 source handoff
+
+<!-- activity-event:push:2335c1f1ae074bda8011b2b6519771304164927f -->

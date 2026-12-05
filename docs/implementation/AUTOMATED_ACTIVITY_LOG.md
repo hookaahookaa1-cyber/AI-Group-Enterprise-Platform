@@ -2627,3 +2627,14 @@
 - `ae4ad703b5b6` TIA D02: reconcile EC-12 exception-channel source boundaries
 
 <!-- activity-event:push:ae4ad703b5b6a183624ef372259a70110617b09d -->
+
+## 2026-12-05T08:41:13.771Z — PR #921 closed: TIA D02: EC-12 exception-channel reconciliation (fresh main)
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1f589cb854e6fdf12ca12637a576e7e1dca47c69
+- Base: main
+- Merged: true
+- Merge commit: ae4ad703b5b6a183624ef372259a70110617b09d
+
+<!-- activity-event:pull_request:closed:5660848721:1f589cb854e6fdf12ca12637a576e7e1dca47c69 -->

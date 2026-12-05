@@ -1620,3 +1620,13 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Remaining open PRs: #902 and #904 are intentionally red characterization probes and must not be treated as acceptance; #910 is a draft end-to-end test plan; #743/#744 remain deferred behind W7; #169 remains Owner review for a reserved structural proposal.
 - AD-040 remains NOT ASSIGNED / NOT STARTED. W1/#521 remains OPEN and BLOCKING W2; Phase 6 IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED.
 - No runtime/API/schema/permission/provider/credential/retention/replay/restore/deployment/production change is authorized.
+
+
+## W1 D02 audit-port composition and test-sink trace — 2026-12-05
+
+- Added `docs/implementation/W1_D02_AUDIT_PORT_COMPOSITION_AND_TEST_SINK_TRACE.md` from exact main baseline `212ec49ffca8b6c9ca051aa1463984a803ac8891`.
+- Bounded source/test trace covers WorkloadExchangeAuditSink, TaskCreationAuditSink, TaskTransitionAuditSink, HandoffAuditSink and TaskOutputAuditSink. Focused tests use in-memory fakes; local shared SQLite transactions do not prove an authoritative durable audit sink.
+- Reconfirmed the workload exchange post-issuer audit failure can misclassify a possibly issued credential as denied; outcome remains UNKNOWN absent authoritative same-identity reconciliation.
+- Concrete configured sink/stream and full runtime composition remain NOT IDENTIFIED / NOT PROVEN for these reviewed ports. Search scope is bounded and is not a complete AST or deployment-composition census.
+- No runtime, schema, API, permission, provider, credential, retention, deletion, replay, restore, deployment or production change is authorized. Existing D05 class boundaries remain unchanged; workforce/talent ports remain unclassified under D05-W1-SOURCE-PORT-001.
+- Next action: D02 continues composition-root and adapter census; D01/D04/Architecture-Security provide bounded reviews within their mandates. AD-040 remains NOT ASSIGNED / NOT STARTED. W1/#521 remains OPEN / BLOCKING W2; Phase 6 IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED.

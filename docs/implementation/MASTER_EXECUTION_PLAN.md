@@ -1535,3 +1535,12 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - The D02 document is a review draft only. It does not authorize a schema, migration, API, Foundation-to-witness bridge, runtime change, permission, retention value, provider, credential, deployment or production activation.
 - Next handoffs: D01 operational acknowledgement/UNKNOWN/quarantine/incident model; D04 records-lifecycle review; Architecture/Security adversarial review of source identity, scope, completeness and failure domains; AD-040 independent assurance remains NOT ASSIGNED / NOT STARTED.
 - W1/#521 remains OPEN and W2 remains BLOCKED pending W1 acceptance. Phase 6, W7, TIA production integration and Day-One launch statuses are unchanged.
+
+
+## W1 D01 operational-state handoff draft — 2026-12-05
+
+- D01 prepared docs/implementation/D01_W1_AUDIT_ACKNOWLEDGEMENT_QUARANTINE_INCIDENT_STATE_MODEL_DRAFT.md after the D02 source-preserving envelope draft.
+- The D01 draft keeps source append, Foundation relay, Group Tool witness, recovery/history proof, incident coordination and notification/delivery as independent dimensions. It uses the proposed per-boundary COMMITTED/REJECTED/UNKNOWN vocabulary without collapsing them into one global success flag.
+- It documents fail-closed UNKNOWN/quarantine handling, same-identity read-only resolution, role separation, and the existing incident/inbox limitations. It does not create an exception queue or call low-level persistence directly.
+- D01 draft remains unaccepted and requires D02, D04 and Architecture/Security review; AD-040 remains NOT ASSIGNED / NOT STARTED. No runtime/API/schema/permission/provider/retention/replay/restore/deployment/production changes are authorized.
+- W1/#521 remains OPEN; W2 remains BLOCKED pending W1 acceptance. Phase 6, W7, TIA production integration and Day-One launch statuses are unchanged.

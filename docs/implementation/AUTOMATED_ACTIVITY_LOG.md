@@ -2047,3 +2047,14 @@
 - `e9d94cd90292` ci(tia): run EC-12 pre-start rejection probes
 
 <!-- activity-event:push:e9d94cd9029259d3df7f12f78cbd37168fc2c208 -->
+
+## 2026-12-05T08:25:27.927Z — PR #914 opened: TIA EC-12: characterize ToolBroker pre-start rejection branches
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e9d94cd9029259d3df7f12f78cbd37168fc2c208
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5660711803:e9d94cd9029259d3df7f12f78cbd37168fc2c208 -->

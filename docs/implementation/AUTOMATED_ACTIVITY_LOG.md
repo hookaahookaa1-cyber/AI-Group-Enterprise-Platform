@@ -5569,3 +5569,14 @@
 - `0c55c7a693a4` docs(plan): link provider lifecycle and capability boundaries
 
 <!-- activity-event:push:0c55c7a693a43b23d8ab63576e81dbbecf5e2fdb -->
+
+## 2026-12-05T19:50:50.551Z — PR #943 synchronize: docs(architecture): define dynamic external provider integration lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0c55c7a693a43b23d8ab63576e81dbbecf5e2fdb
+- Base: main
+- Merged: false
+- Merge commit: 3927a1c7d23493f408b8cbc8e52dd10009402197
+
+<!-- activity-event:pull_request:synchronize:5667053147:0c55c7a693a43b23d8ab63576e81dbbecf5e2fdb -->

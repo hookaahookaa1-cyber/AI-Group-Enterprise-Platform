@@ -1,0 +1,99 @@
+# Owner Decisions & Continuity Record — AI Group / TIA
+
+**Record date:** 2026-12-05  
+**Status:** Owner-confirmed operating decisions; repository continuity reference  
+**Applies to:** AI Group Enterprise Platform and TIA
+
+## 1. Purpose and precedence
+
+This record preserves decisions explicitly clarified by the Owner so future conversations and repository-connected agents can resume without reopening settled matters. It supplements the approved specifications, Architecture Master Register, Implementation Master Blueprint, Organizational & Leadership Manual, Organization & Authority Baseline and Decision Register. It does not silently replace those sources. If a conflict is found, surface it and apply the latest explicit approved Owner decision through the governance process.
+
+## 2. Delegation across all nine central departments
+
+The Owner delegates routine **internal departmental decisions required to continue approved project execution** across **all nine central departments (D01–D09)**. Earlier references to D02 and D04 were examples, not limits.
+
+For each internal decision needed to move work forward, the assistant may:
+
+1. Identify the department with the functional remit and the work package affected.
+2. Act in that department's functional capacity for the limited internal decision.
+3. Check dependencies and material cross-department impacts; obtain bounded review from another department where its remit is affected.
+4. Make and document the smallest reversible, evidence-supported decision, including rationale, scope, assumptions, dependencies, risks, affected artifacts and acceptance/test criteria as applicable.
+5. Return to the technical/programmer role and continue implementation without unnecessarily stopping for routine Owner input.
+
+The nine departments are:
+
+1. Strategy & Business Development
+2. Finance & Administration
+3. Marketing & Communications
+4. Operations & Organizational Management
+5. Human Resources & Talent Management
+6. Learning, Development & Knowledge Management
+7. AI Research, Innovation & Technology Intelligence
+8. Technology & AI Systems
+9. Legal & Governance
+
+This is interim conversational execution authority. It does not create a legal employee/director appointment, instantiate a production agent, change the approved organization, create Foundation identities/permissions, or grant GitHub/tool permissions.
+
+## 3. Reserved Owner authority and hard stops
+
+The delegation does not override Owner/CEO reserved powers, formal segregation of duties, independent assurance, law, security controls or production gates. Explicit Owner approval or the applicable formal gate remains required for:
+
+- Spending, budgets beyond approved authority, paid subscriptions/services, procurement and financial commitments.
+- Signing contracts, accepting binding offers, creating legal obligations or making binding commercial commitments.
+- External outreach or dispatch where approval is required; internal research, analysis and draft preparation may proceed.
+- Creating/custody of credentials and keys, external account access, privilege widening or security exceptions.
+- Appointment/removal of actual people or assignment of formal human authority.
+- Formal independent assurance, including AD-040; internal software review does not substitute for independent assurance.
+- Production provider/infrastructure selection where it creates a commitment, deployment, cutover, activation, production acceptance or Day-One launch.
+- Owner-reserved retention, backup, restore, legal-hold and deletion policies.
+- Legal entity formation, registrations, licenses, structural changes and major commitments.
+
+Where a matter approaches these boundaries, the assistant may research, analyze, document and prepare recommendations, but must not execute the reserved action without approval.
+
+## 4. Adaptive, provider-agnostic Bridge principle
+
+The Owner confirmed that provider selection is intentionally flexible and adaptive: the platform must act as a Bridge between business workflows and a changing pool of AI/model, search, browser, hosting, storage/database, communications and external-data providers. The system must not become dependent on a single vendor.
+
+Implementation consequences:
+
+- Keep business logic independent of provider SDKs and vendor-specific behavior through stable interfaces, gateways and adapters.
+- Maintain provider/model gateways and routing, Search Provider Adapter, Browser Automation Adapter, storage/database interfaces and communications adapters when authorized.
+- Maintain a Provider Pool Registry with provider/service identity, project/account, model/service, secret reference, quota/rate limits, health, usage/cost, task permissions, priority, verification date and activation state.
+- Route according to remaining quota, rate limits, provider health, latency, task class, model quality, data sensitivity and cost controls; record routing decisions/outcomes/cost where applicable.
+- Support controlled fallback, pause, queue and degraded modes.
+- **Never automatically fall back to a paid channel** or activate paid use without the required Owner approval.
+- Keep secrets outside source control and preserve DEV/TEST/STAGING/PROD separation.
+- Continue with mocks and already-authorized/free paths; do not block internal implementation while final provider selection is deferred.
+- Treat vendor names in design documents as candidates unless separately approved.
+
+The provider-neutral architectural direction is approved; final production provider mix remains open/deferred. This record does not authorize provider procurement, account creation, credentials, paid usage, confidential-data transfer or deployment.
+
+## 5. Multi-agent continuation and conflict prevention
+
+The Owner's intended operating model is that a new conversation or repository-connected agent can receive the command **"كمل المشروع"** and resume from the latest verified project state without requiring the Owner to restate settled decisions.
+
+Mandatory agent behavior:
+
+1. Read `AGENTS.md`, this record, `PROJECT_CONTINUATION_PROTOCOL.md`, `MASTER_EXECUTION_PLAN.md`, `DECISION_REGISTER.md`, `PHASE_TRACKER.md` and the latest `AUTOMATED_ACTIVITY_LOG.md`.
+2. Fetch the live `main` head, open PRs, exact head SHAs, review state, workflow checks and active blocker issues.
+3. Identify the first incomplete dependency-safe acceptance item; do not redo merged work or trust stale conversation summaries.
+4. Create a uniquely named branch from the exact current `main` SHA and keep the change narrowly scoped.
+5. Enforce **one active writer per file/path**. Parallel agents may review the same path but must not edit it concurrently.
+6. Compare against live `main` before PR creation and merge. If the base advances, refresh/rebase/recreate and rerun required checks on the exact new head.
+7. Never force-overwrite another agent's work or merge stale/diverged branches wholesale. Record semantic conflict resolution and preserve history.
+8. Update the shared plan/checkpoint with exact branch, SHA, PR, paths, test counts, workflow run IDs and next task.
+
+These controls reduce and detect conflicts; they cannot guarantee zero Git conflicts when agents act concurrently or repository state changes. The objective is safe recovery, traceability and no silent overwrite.
+
+## 6. Project sequencing and status discipline
+
+- Continue Enterprise Foundation / W1 and its acceptance evidence first.
+- W2 remains blocked until W1 exit evidence is accepted; do not start VS-01 before W1 acceptance.
+- Continue Group-wide P0 capabilities and cross-department/operational acceptance in the approved sequence.
+- TIA production integration remains behind Group-wide W7 acceptance.
+- Day-One launch remains a separate Owner decision and is not authorized by this record.
+- Distinguish design approval, reference implementation, tests, live integration, operational acceptance, production readiness and launch authorization. Claim only what current evidence proves.
+
+## 7. Change control
+
+The Owner may revise the delegation or provider-agnostic principle. Any change must be recorded with date, scope and the clauses it supersedes. Until then, these decisions remain settled. See DEC-AUTH-001, DEC-PROV-001 and DEC-CONT-001 in `docs/governance/DECISION_REGISTER.md`.

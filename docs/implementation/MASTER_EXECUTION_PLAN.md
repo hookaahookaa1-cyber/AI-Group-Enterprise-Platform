@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.91 — W1 audit source-port coverage and D05 classification hold (2026-12-05)
+**Version:** 1.92 — AD-040 handoff refresh and W1 evidence index (2026-12-05)
 **Baseline date:** 2026-12-05  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** d30e4bf01b80825019f53655c90a77b2cd6e1955 (2026-12-05; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 0a2a8175fda48814518f264eeb85da408494a332 (2026-12-05; live main fetched before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1592,3 +1592,12 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - New audit Protocols and non-Foundation source ports are inventoried; candidate mappings are not approvals. Workforce/talent profile and matching ports remain UNCLASSIFIED pending D05 review.
 - Concrete sink/runtime composition is NOT PROVEN for several injected Protocols; D02 must identify or explicitly mark missing adapters before claiming coverage.
 - No new class, permission, schema, sink, provider, retention or runtime/production action is approved.
+
+
+## AD-040 handoff refresh — 2026-12-05
+
+- Refreshed docs/assurance/AD040_W1_ALL_EVENT_CLASSES_ASSURANCE_SCOPE_SUPPLEMENT.md with PR #926–#932 merge/CI traceability, D02/D01/D04/Architecture-Security current drafts, D05-W1-SOURCE-PORT-001 and new source-coverage blockers.
+- Refreshed docs/assurance/AD040_W1_EC12_INDEPENDENT_ASSURANCE_HANDOFF.md with TIA-local denial coverage UNKNOWN, denial-append failures, missing SecretAccess stable identity/typed acknowledgement, incident/notification creation gap and additional audit-port coverage gaps.
+- AD-040 remains NOT ASSIGNED / NOT STARTED. The assistant is not eligible as independent reviewer because it prepared the D02/D01/D04/D05 and Architecture/Security internal review materials. No human appointment or independent assurance claim is made.
+- W1/#521 remains OPEN and BLOCKING W2. Phase 6 remains IN PROGRESS; W7 remains NOT ACCEPTED; TIA production integration remains deferred; Day-One launch remains NOT AUTHORIZED.
+- No runtime/API/schema/permission/provider/credential/retention/replay/restore/deployment/production changes are authorized.

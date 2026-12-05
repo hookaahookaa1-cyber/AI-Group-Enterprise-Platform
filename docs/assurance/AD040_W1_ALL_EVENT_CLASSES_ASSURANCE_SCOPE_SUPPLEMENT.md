@@ -161,3 +161,63 @@ The following review records extend the internal cross-department coverage to EC
 - `docs/architecture/ARCHSEC_W1_EC01_EC04_TECHNICAL_REVIEW.md` — ARCHSEC-W1-EC01-EC04-001, REVIEWED-WITH-BLOCKERS, internal technical review only.
 
 Together with the EC-05–EC-11 reviews and the separate EC-12 reviews, internal bounded D01/D04/Architecture-Security review records now exist across EC-01–EC-12. They remain conditional and do not constitute AD-040, accepted D02 contract, operational acceptance or production readiness.
+
+
+## 12. Current cross-department and source-coverage evidence refresh — 2026-12-05
+
+**Current-main baseline before this handoff refresh:** 0a2a8175fda48814518f264eeb85da408494a332.  
+**Disposition:** prepared evidence index only; reviewer remains NOT ASSIGNED / NOT STARTED.
+
+### 12.1 New review and reconciliation records
+
+The following records are now present on main and must be inspected as source documents, not accepted solely from this summary:
+
+- docs/implementation/W1_D02_VERSIONED_AUDIT_EVENT_ENVELOPE_AND_SOURCE_CORRELATION_DRAFT.md — D02 source-preserving cross-stream envelope proposal; DRAFT / NOT APPROVED.
+- docs/implementation/W1_D02_EC05_EC12_REVIEW_RECONCILIATION_AND_TEST_PLAN.md — current-main EC-12 EXC-01..09 source evidence reconciliation; selected local SLA evidence is not generic EC-12 proof.
+- docs/implementation/D01_W1_AUDIT_ACKNOWLEDGEMENT_QUARANTINE_INCIDENT_STATE_MODEL_DRAFT.md — D01 operational posture, source-specific acknowledgements, UNKNOWN/quarantine and incident/notification boundaries; DRAFT / NOT OPERATIONALLY ACCEPTED.
+- docs/implementation/D04_W1_CROSS_CLASS_RECORDS_LIFECYCLE_RECONCILIATION.md — D04 cross-class provenance/minimization and unresolved lifecycle policy; ACCEPT-WITH-CONDITIONS only within existing D04 remit.
+- docs/architecture/ARCHSEC_W1_CROSS_CLASS_ENVELOPE_AND_OPERATIONS_RECONCILIATION.md — internal Architecture/Security challenge; REVIEWED-WITH-BLOCKERS. Its author participated in the D02/D01/D04 drafts; it is not independent assurance.
+- docs/implementation/W1_AUDIT_PORT_AND_NONFOUNDATION_PRODUCER_INVENTORY_SUPPLEMENT.md — bounded inventory of additional injected audit ports and non-Foundation producer interfaces; not a full AST census.
+- docs/implementation/W1_D05_AUDIT_PORT_COVERAGE_HOLD_DECISION.md — D05-W1-SOURCE-PORT-001 conservative hold; EC-01–EC-12 boundaries unchanged, no silent expansion, workforce/talent profile and matching ports remain unclassified.
+- docs/implementation/W1_D05_EVENT_CLASS_DISPOSITION_MATRIX.md — reconciled summary of the twelve existing D05 class decisions.
+
+### 12.2 Merge and exact-head CI traceability
+
+| PR | Merged commit | Exact-head Enterprise Batch run | Evidence limitation |
+|---|---|---|---|
+| #926 — D02 source-preserving envelope draft | caaf4fd06c10a03c39af8f2ce651b2e669e9ceb0 | 47503328339 — success on tested head aa5ba690453d2fc45a5fdde85367a4de90a390e8 | The branch was subsequently synchronized with an activity-ledger-only main update before merge; no separate rerun on the final synchronized branch head. Documentation only. |
+| #927 — D01 operational state model/crosswalk | 01624e2565c0b55a471bed262dac17843f582baa | 47503715392 — success on head 9f37ff077aa25cce50101345a109ed6d9474d5e4 | Existing D01 bounded reviews remain conditional; no runtime state machine or operational acceptance. |
+| #928 — D04 records lifecycle reconciliation | 67f3fc2669a706001d0834021466233874cfaa95 | 47503882291 — success on head 0ee23989f753f2dadde7ddb11d67b892357e5ab7 | No retention, deletion, legal hold, sensitivity or access policy values approved. |
+| #929 — EC-12 source coverage correction | 9fae147e0ab1ecb2d442e7602b6b73962ed43d09 | 47504034644 — success on head 95d106395edf86d18b9456f27888793c5aa83254 | TIA-local gateway denial coverage remains UNKNOWN / NOT_PROVABLE until mapped to an authoritative source. |
+| #930 — Architecture/Security cross-class challenge | 19bdd007bd1bb3f93f6405a26eee95199b850b4c | 47504201946 — success on head 33486fe762f2bde71aff8be9db58e5bf4d95d724 | REVIEWED-WITH-BLOCKERS; self-challenge only, not AD-040. |
+| #931 — EC-12 nine-case evidence reconciliation | ab7f7a9fcbca32247e0ad5cc0b122df803929765 | 47504401716 — success on head 0dced62c04b9b8a63922ad20f4875a5dd784e94f | Generic trusted incident/notification path remains unproven; PR #925 was closed as superseded after content was carried forward. |
+| #932 — additional audit-port inventory and D05 coverage hold | 479fe7313cc9d4244d9561d1e94ce15d38a57afd | 47504701766 — success on head bbcf6fe32d58da91b999dab3d82f9816910dc4de | Bounded source search only; several injected ports lack concrete configured sinks; no policy class expansion. |
+
+These are repository regression/acceptance checks, not AD-040 procedures, production fault exercises, independent durability evidence or phase acceptance. The reviewer must independently fetch each exact workflow run and inspect the tested commit.
+
+### 12.3 New source-coverage and technical challenges
+
+The independent reviewer must explicitly challenge:
+
+1. D02 source identity: SecretAccessAuditEvent has no current event_id/operation_id/correlation_id/stream/sequence/schema version; the proposed stable identity is not implemented.
+2. TIA-local denial source: current secret gateway local rejection branches raise TIASecretAccessDenied but do not themselves append TIA application-audit events; coverage remains UNKNOWN until every branch is mapped.
+3. Foundation and SecretAccess denial preservation: audit append failure may replace the caller-facing denial; verify the original denial remains effective while evidence/exception failure is separately observable.
+4. Secret mutation ordering: mutation may occur before terminal audit append; prove durable intent, typed acknowledgement and same-identity resolution before implementation.
+5. Incident/notification creation: generic trusted exact-Business creation is not established; SLA-only handler must not be repurposed; local inbox is not external delivery.
+6. Additional audit ports: Protocol-only workload/task/handoff/operations/evaluation/workforce/talent/reconciliation interfaces must not be counted as durable source coverage without concrete composition evidence.
+7. D05-W1-SOURCE-PORT-001: existing EC-01–EC-12 boundaries are held; no silent policy-class expansion; workforce/talent ports remain unclassified pending a D05 decision.
+8. D01/D04 lifecycle: no invented severity, response time, retry, retention, legal hold, deletion, sensitivity, export or RTO/RPO values.
+9. Architecture/Security cross-class review: internal self-challenge only, blockers remain, no independent assurance.
+
+### 12.4 Current gate state
+
+- AD-040 reviewer: NOT ASSIGNED / NOT STARTED.
+- W1/#521: OPEN / BLOCKING W2.
+- W2 canonical enterprise execution model: BLOCKED pending W1 exit evidence acceptance.
+- Phase 6: IN PROGRESS.
+- Group W7: NOT ACCEPTED.
+- TIA production integration: deferred behind W7.
+- Day-One launch: NOT AUTHORIZED / NOT STARTED.
+- Three mandatory production gates remain unmet: independent durable recovery-record store; administrative privilege separation from local DB administrator boundary; Owner-approved retention/backup/restore policy with operational evidence.
+
+No PR merge, green CI, D05 conditional disposition or internal review changes these gates.

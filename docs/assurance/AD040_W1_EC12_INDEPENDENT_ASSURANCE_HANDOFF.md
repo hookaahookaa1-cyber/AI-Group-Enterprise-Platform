@@ -160,3 +160,16 @@ W1/#521 and Phase 6 remain open. Production hard gates remain unmet. Do not auth
 The original handoff remains the detailed EC-12 A1–A10 technical challenge package. The W1 policy-classification scope has since expanded to EC-01 through EC-12, with conditional D05 dispositions recorded for all classes and an EC-03 supplemental catalog-approval decision. The complete decision index, PR/merge traceability, cross-stream boundaries, current blockers, source-coverage limitations and integrated AD-040 report requirements are maintained in [AD040 W1 All Event Classes Assurance Scope Supplement](AD040_W1_ALL_EVENT_CLASSES_ASSURANCE_SCOPE_SUPPLEMENT.md).
 
 The reviewer must use both documents: this handoff for the detailed EC-12 A1–A10 challenge and the supplement for EC-01–EC-12 policy/source mapping. D05 policy-boundary dispositions do not imply D02 technical acceptance, D01 operational acceptance, D04 records acceptance, Architecture/Security closure or AD-040 assurance. Reviewer remains NOT_ASSIGNED / NOT_STARTED. No production approval is created by this update.
+
+
+## 11. Current-main handoff refresh — 2026-12-05
+
+The detailed A1–A10 EC-12 challenge remains mandatory. Since the original handoff was prepared, the following source-backed limitations were recorded:
+- TIA secret gateway local rejection branches do not themselves append a TIA application-audit event; source coverage is UNKNOWN / NOT_PROVABLE until mapped branch-by-branch.
+- Foundation scoped-access denial and SecretAccessService denial audit append failures may replace the intended denial classification.
+- SecretAccessAuditEvent still lacks a stable source event/operation identity and typed durable append acknowledgement; mutation may precede terminal audit append.
+- The generic trusted exact-Business incident/notification creation path remains unproven. The SLA-only handler is not reusable for SecretAccess exceptions, and local inbox persistence is not external delivery.
+- Additional audit Protocols exist for workload credential exchange, task creation/transition/output, handoff, operations reads, evaluation, workforce/talent profiles/matching and TIA reconciliation. A Protocol is not proof of a concrete configured durable sink.
+- D05-W1-SOURCE-PORT-001 keeps current EC-01–EC-12 boundaries unchanged and holds new workforce/talent profile/matching ports as unclassified pending D05 review.
+
+Use the current all-classes supplement for exact file paths, PR/merge/CI traceability, D01/D02/D04/Architecture-Security reconciliations and the latest production gate state. The current supplement is an evidence index, not an assurance conclusion. Reviewer remains NOT_ASSIGNED / NOT_STARTED.

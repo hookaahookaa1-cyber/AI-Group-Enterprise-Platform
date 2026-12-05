@@ -198,3 +198,12 @@ This audit is additive to the approved baseline. Any change to organizational st
 - explicitly deferred.
 
 No new central department, ninth employee, TIA Business Lead position or standalone Contract & Entity Intelligence Agent is created by this audit.
+
+
+## 12. Mandatory specialist-domain coverage review
+
+Before Stage B capability decomposition is declared complete for any department, apply the companion `docs/organization/SPECIALIST_DOMAIN_COVERAGE_REVIEW.md`. It supplies the L0–L4 placement model, specialist-domain inspection hypotheses for all D01–D09, cross-department ownership defaults, gap classifications, Engineering & Product Realization boundaries, prioritization and acceptance criteria.
+
+The hypothesis lists are prompts for evidence-based inspection, not claims that a capability is absent or approved. Every candidate must be checked against the approved source baseline, current DOS/register, architecture catalogue, repository implementation/tests and decision records. Record whether it is already covered, underspecified, missing specification, missing implementation, a reusable specialist-pack candidate, company-specific, duplicate, deferred or requires an Owner decision.
+
+This review does not change the nine-department/eight-employee baseline or create new authority. The nine DOS coverage-complete claim is blocked until the gap ledger and cross-department ownership matrix are completed and reconciled. Approved P0/P1 work then follows the existing W1–W7 dependency gates; no TIA production integration may bypass W7.

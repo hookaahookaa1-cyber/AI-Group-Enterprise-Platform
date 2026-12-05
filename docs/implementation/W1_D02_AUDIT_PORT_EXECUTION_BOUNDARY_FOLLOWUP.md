@@ -46,3 +46,79 @@ The inspected fake implementations append events to an in-memory Python list. Th
 For HR and Agent matching, the focused integration tests establish the normal shared-connection reservation/release lifecycle, but do not inject audit failures. For Operations and Evaluation, the inspected focused tests exercise normal read/completion and replay behavior using list-backed audit fakes; no sink failure/lost-ack probe was identified in those modules.
 
 **Test-gap disposition:** document the missing failure evidence; do not add fault probes until D02 accepts the per-port rollback and COMMITTED / REJECTED / UNKNOWN semantics. The current evidence does not justify a claim of production audit durability or failure completeness.
+
+
+## 9. Task Output — shared local transaction, injected audit port
+
+Source: `src/group_operating_systems/tasks/outputs.py`.
+
+- Constructor requires task, execution-contract and output repositories to expose the same SQLite connection and accepts a caller-supplied `transaction_context`.
+- Submit, replay audit, pending-review read audit and review decision/audit are executed inside that transaction context.
+- For new submissions, the output record is created/saved before `record_task_output_event`; for review, the updated output is saved before the audit call. A sink exception should unwind the caller's SQLite transaction when the supplied context correctly rolls it back.
+- The `TaskOutputAuditSink` itself is only an injected Protocol. Constructor does not establish that it uses the same SQLite connection or participates in the transaction.
+- The focused `tests/test_task_output_application_service.py` uses in-memory SQLite and a list-backed Audit fake whose method appends to a Python list. The inspected module exercises normal submit, review, replay/queue behavior, but no audit-append failure or append-then-raise case was identified.
+
+**Disposition:** local output persistence has a caller-owned transaction boundary; authoritative audit atomicity and failure acknowledgement remain unproven.
+
+## 10. Task Handoff — local lifecycle rollback probes exist, but use a fake sink
+
+Source: `src/group_operating_systems/tasks/handoffs.py`.
+
+- Constructor enforces that task, execution-contract and handoff repositories share one SQLite connection.
+- Handoff creation, proposal persistence and audit call occur inside the supplied transaction context.
+- Acceptance/rejection/cancellation/escalation transitions persist the new handoff state and append the audit event inside the same context.
+- The focused `tests/test_task_handoff_workflow.py` contains `test_audit_failure_rolls_back_handoff_creation` and `test_acceptance_audit_failure_rolls_back_transition_and_retry_is_single`. These verify local handoff/task state rollback on a sink that raises before appending.
+- The test Audit fake is a Python list-backed object, not a participant in SQLite. The inspected failure probes do not model append-then-raise, lost acknowledgement, or an external sink that commits independently before raising.
+
+**Disposition:** stronger local rollback evidence than several other ports, but no proof of a durable authoritative sink or ambiguous acknowledgement reconciliation.
+
+## 11. Task Creation — a focused rollback test, with the same sink-boundary caveat
+
+Sources: `src/group_operating_systems/tasks/application.py` and `tests/test_task_creation_application_service.py`.
+
+- The service enforces a shared connection for task and execution-contract repositories.
+- Task creation, contract attachment and audit append occur inside the supplied transaction context.
+- `test_audit_failure_rolls_back_task_and_contract` verifies that a sink exception removes both local task and contract rows.
+- The inspected test's audit fake is injected separately from SQLite. The test does not establish that an independently durable sink participates in the local transaction, nor does it characterize append-then-raise/lost acknowledgement.
+
+**Disposition:** local rollback is directly characterized for a pre-append sink exception; durable audit atomicity remains open.
+
+## 12. Cloud Run Workload Exchange — post-issuance audit ambiguity
+
+Source: `src/group_foundation/cloud_run_workload_identity.py`.
+
+Observed order in `CloudRunWorkloadCredentialExchange.exchange`:
+
+1. Verify the bootstrap identity token.
+2. Consume its replay identifier.
+3. Resolve and validate the active Owner-provisioned workload registration.
+4. Call the internal credential issuer.
+5. Validate the returned credential.
+6. Append `issued` to the injected audit port.
+7. Return the credential.
+
+The broad exception handler catches failures from all these stages and attempts to append `denied`, then re-raises.
+
+Consequences from the code order:
+- If the issuer successfully issues a credential but the `issued` audit append raises, the exception handler attempts a `denied` append even though issuance may already have occurred.
+- If the `denied` append succeeds, the caller still receives an exception despite a credential potentially having been issued. The recorded `denied` event does not prove non-issuance.
+- If the `denied` append also raises, it can replace/mask the original post-issuance audit exception.
+- The replay identifier was consumed before issuance. A subsequent attempt with the same bootstrap token is rejected as replay, so a caller cannot infer whether an earlier failed response issued a credential by simply retrying.
+- The SQLite registration store persists registration identifiers and active state only; it is not an issuance ledger or a durable audit acknowledgement store.
+
+The focused `tests/test_cloud_run_workload_identity.py` uses FakeIssuer, FakeReplayStore and FakeAudit objects. It covers successful exchange, replay denial, invalid registration and lifetime bounds. No audit-failure-after-issuer-success or append-then-raise probe was identified in that focused module.
+
+**Disposition:** post-issuer/pre-return failure is an UNKNOWN issuance outcome unless a separately accepted authoritative issuance-status mechanism proves otherwise. Do not blindly retry, claim denial, or claim successful delivery. No issuance ledger, escrow, signing, recovery or retry behavior is authorized by this source review.
+
+## 13. Cross-port test evidence summary
+
+| Port | Local transaction boundary | Focused failure probe found | Audit sink durability |
+|---|---|---|---|
+| Task Creation | Shared task/contract SQLite connection; caller transaction | Pre-append exception rollback | Not established |
+| Task Handoff | Shared task/contract/handoff SQLite connection; caller transaction | Pre-append exception rollback for create and accept | Not established |
+| Task Output | Shared task/contract/output SQLite connection; caller transaction | No sink failure probe identified in focused module | Not established |
+| Workload Exchange | No shared transaction shown across replay store, issuer and audit | No issuer-success/audit-failure probe identified | Not established |
+
+All findings are bounded to the named source and focused test modules. No tests were run during this documentation-only review. No production composition was established for these injected audit Protocols.
+
+**Governance disposition:** retain D02 as a draft; preserve COMMITTED / REJECTED / UNKNOWN distinctions; no runtime or schema implementation until the accepted contract, required Architecture/Security reviews and independent AD-040 assurance are complete.

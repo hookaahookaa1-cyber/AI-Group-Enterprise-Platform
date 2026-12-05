@@ -1256,3 +1256,11 @@
 - Head: f9acb1ff101f3de578b09fba4d569926faf40eb9
 
 <!-- activity-event:push:f9acb1ff101f3de578b09fba4d569926faf40eb9 -->
+
+## 2026-12-05T00:48:15.128Z — Push to refs/heads/docs/tia-ec12-pre-service-denial-main-refresh: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0dd57faf2953` docs(tia): refresh EC-12 denial source map on current main
+
+<!-- activity-event:push:0dd57faf2953e30612e98bd25981eb02be3f2c58 -->

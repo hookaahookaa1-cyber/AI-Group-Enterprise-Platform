@@ -5647,3 +5647,11 @@
 - Head: 91f7b46d12813377d2340f858cfa89063a8a8f3e
 
 <!-- activity-event:push:91f7b46d12813377d2340f858cfa89063a8a8f3e -->
+
+## 2026-12-05T19:57:07.595Z — Push to refs/heads/docs/specialist-domain-coverage-review-refresh-2026-12-05: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `40536b6c0fb4` docs(org): add specialist domain coverage review
+
+<!-- activity-event:push:40536b6c0fb48b1e423482287f11aea6396fc5f3 -->

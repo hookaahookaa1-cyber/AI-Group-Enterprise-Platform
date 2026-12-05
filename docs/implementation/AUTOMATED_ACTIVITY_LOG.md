@@ -1591,3 +1591,13 @@
 - First line: ## EC-12 integration test progress — 2026-12-05
 
 <!-- activity-event:comment:7434659847 -->
+
+## 2026-12-05T08:09:05.783Z — PR #910 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/910#issuecomment-7434660895
+- First line: Follow-up from merged characterization probes in PR #911: the plan's pre-start Foundation denial wording must not imply that a durable denial record currently exists. The current ToolBroker path rejects on the first Foundation authorization
+
+<!-- activity-event:comment:7434660895 -->

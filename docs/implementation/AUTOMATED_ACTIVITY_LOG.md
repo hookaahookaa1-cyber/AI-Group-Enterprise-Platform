@@ -3123,3 +3123,14 @@
 - `aa5ba690453d` merge: reconcile latest main activity ledger
 
 <!-- activity-event:push:aa5ba690453d2fc45a5fdde85367a4de90a390e8 -->
+
+## 2026-12-05T09:15:50.378Z — PR #926 opened: W1 D02: draft source-preserving audit envelope and correlation contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aa5ba690453d2fc45a5fdde85367a4de90a390e8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5661168429:aa5ba690453d2fc45a5fdde85367a4de90a390e8 -->

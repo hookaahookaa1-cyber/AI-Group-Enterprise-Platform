@@ -230,7 +230,7 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
         self.assertEqual(["allowed"],
                          [event.outcome for event in self.secret_audit.events])
         self.assertEqual(1, len(self.adapter.calls))
-        with self.assertRaises(Exception):
+        with self.assertRaises(ToolReconciliationRequired):
             asyncio.run(self.broker.invoke(
                 self.context, self.spec.tool_id, {"action": "prepare"},
                 idempotency_key="e2e-adapter-failure",

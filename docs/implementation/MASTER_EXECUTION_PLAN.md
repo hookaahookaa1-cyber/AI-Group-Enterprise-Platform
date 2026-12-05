@@ -1639,3 +1639,11 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Next D02 step: inspect application/API/CLI entrypoints, dependency providers, deployment modules and test compositions for all nine Protocol-only families; record exact inspected paths and source SHAs. No runtime changes until accepted D02 contract and required reviews/AD-040.
 - Synchronization: this documentation branch is based on live main 9c83d9fcc577358d277c96ee5d440ab7072517fd; the prior #937 branch diverged only through repository activity-ledger commits in the comparison inspected. The activity ledger remains enabled and must not be bypassed. Re-run exact-head acceptance checks on the synchronized branch before considering merge.
 - W1/#521 remains OPEN / BLOCKING W2; Phase 6 IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED. No production authorization or reserved approval changed.
+
+
+## W1 D02 application/API composition inspection — 2026-12-05
+
+- Inspected current-main API factory `src/ai_group_api/app.py` (SHA `54e5a90440295c21f1e215e3ee0ed1a171d5f8be`): it exposes explicit optional API service injection but does not accept or compose the nine departmental audit ports. `dependencies.py` retrieves Foundation context from ASGI state; it does not build those services.
+- Targeted constructor searches for task creation/transition/output/handoff, operations reads, evaluation runs and HR talent profiles surfaced tests/orchestration fixtures, not a production composition root. This is a bounded search, not proof of absence.
+- Positive controls remain separate: TIA runtime explicitly composes its FoundationRegistryToolAuditSink; Group Tool composes SQLiteGroupToolAuditSink through FoundationWitnessedGroupToolAuditSink and a witness coordinator. Neither is a universal departmental sink.
+- Next: inspect deployment/package entrypoints and all composition/bootstrap modules, then enumerate every departmental Protocol port and test-only wiring. No runtime implementation until D02 contract acceptance, Architecture/Security review and AD-040 assurance.

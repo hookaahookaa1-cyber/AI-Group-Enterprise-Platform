@@ -5531,3 +5531,14 @@
 - `e55c7f94014c` docs(architecture): specify dynamic provider integration lifecycle
 
 <!-- activity-event:push:e55c7f94014c9adb4e93ae1c7ed2103b3c17e9a3 -->
+
+## 2026-12-05T19:47:34.546Z — PR #943 opened: docs(architecture): define dynamic external provider integration lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e55c7f94014c9adb4e93ae1c7ed2103b3c17e9a3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5667053147:e55c7f94014c9adb4e93ae1c7ed2103b3c17e9a3 -->

@@ -3937,3 +3937,14 @@
 - `6d8d55e0e1ef` docs: refresh AD-040 W1 assurance handoff
 
 <!-- activity-event:push:6d8d55e0e1ef60a317e098f12164cf15e04980be -->
+
+## 2026-12-05T09:36:32.966Z — PR #933 closed: AD-040: refresh W1 independent assurance handoff and evidence index
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5017bb8ef68d7d42ba5b6e2a087a05eb074b3442
+- Base: main
+- Merged: true
+- Merge commit: 6d8d55e0e1ef60a317e098f12164cf15e04980be
+
+<!-- activity-event:pull_request:closed:5661334579:5017bb8ef68d7d42ba5b6e2a087a05eb074b3442 -->

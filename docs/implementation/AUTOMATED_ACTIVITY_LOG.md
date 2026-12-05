@@ -1123,3 +1123,14 @@
 - `734a09b3dd87` docs(tia): map EC-12 pre-service denial sources and test gaps
 
 <!-- activity-event:push:734a09b3dd8792e35d17afed42581341cf599c2e -->
+
+## 2026-12-05T00:25:17.195Z — PR #906 opened: TIA EC-12: map pre-service denial sources and test gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 734a09b3dd8792e35d17afed42581341cf599c2e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5656676049:734a09b3dd8792e35d17afed42581341cf599c2e -->

@@ -1570,3 +1570,14 @@
 - `76c8bd9ae2ee` test(tia): add EC-12 broker gateway integration probes
 
 <!-- activity-event:push:76c8bd9ae2ee07b9b4eae58e773b3eb11f359544 -->
+
+## 2026-12-05T08:08:48.128Z — PR #911 closed: TIA EC-12: add ToolBroker-to-Secret gateway integration probes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 65ca1360cbf344f5009134ac2e0457e256b91ff8
+- Base: main
+- Merged: true
+- Merge commit: 76c8bd9ae2ee07b9b4eae58e773b3eb11f359544
+
+<!-- activity-event:pull_request:closed:5660529506:65ca1360cbf344f5009134ac2e0457e256b91ff8 -->

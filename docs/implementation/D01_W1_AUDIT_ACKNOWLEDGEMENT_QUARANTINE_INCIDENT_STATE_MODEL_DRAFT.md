@@ -203,3 +203,31 @@ This D01 draft does not:
 - authorize runtime implementation, production deployment, cutover, W1 acceptance, W7 acceptance, TIA production integration or launch.
 
 **D01 disposition:** this is a draft operational state model for D01/D02/D04/Architecture-Security review. It does not replace D01's existing ACCEPT-WITH-CONDITIONS reviews and does not expand them to full W1 operational acceptance. W1/#521 remains OPEN; W2 remains BLOCKED pending W1 acceptance.
+
+
+## 13. D01 class-level operational crosswalk
+
+This crosswalk connects the operational principles to the existing D05 class decisions and D01 bounded reviews. It is an operational interpretation only; it does not change D05 policy scope or assert complete producer coverage.
+
+| D05 class | Operational focus | Existing D01 evidence / open boundary |
+|---|---|---|
+| EC-01 Identity, Authentication & Session | Preserve authentication denial, session/identity IDs and linked lifecycle transitions; unknown session/identity commit remains held | D01-W1-EC01-EC04-001 covers EC-01 through EC-04 with conditions; exact producer/denial and append-failure evidence remains required |
+| EC-02 Access, Permission & Authority Changes | Preserve allow/deny decision independently from audit append; resolve grant/revoke ambiguity by exact grant/mapping identity | Same D01 bounded review; no permission widening or Owner-control bypass |
+| EC-03 Approval, Decision & Reserved Authority | Request/review/final decision remain separate; no dependent action from draft/request or ambiguous decision | Same D01 bounded review; Owner-reserved decisions remain separate |
+| EC-04 Policy, Governance & Control Configuration | Preserve exact policy/version/scope and approval linkage; latest-state semantics must not fall back to an older approved version | Same D01 bounded review; no automatic activation or rollback |
+| EC-05 Evidence, Records & Audit-History Access | Preserve evidence identity; orphan/content/metadata ambiguity and incomplete history remain UNKNOWN | D01-W1-EC05-EC11-001; exact-scope and records lifecycle conditions remain |
+| EC-06 Registry Record Creation & Owner-Authorized Structural Writes | Keep SYSTEM creation and Owner-attributed writes distinct; resolve exact resource identity before any retry | D01-W1-EC05-EC11-001; no legal incorporation/ownership-transfer inference |
+| EC-07 Workflow, Task & Operational Output | Proposal is not execution; output audit sink completeness remains NOT_PROVABLE until evidenced | D01-W1-EC05-EC11-001; no task dispatch/workforce assignment inferred |
+| EC-08 TIA Commercial Process & Tool Activity | Discovery/tool effects and terminal audit state remain separate; RFQ submission/approval is not external delivery | D01-W1-EC05-EC11-001; no external outreach or RFQ delivery |
+| EC-09 Provider, Model & Usage Accounting | Keep source outbox pending until exact destination confirmation; same reservation/invocation identity only | D01-W1-EC05-EC11-001; no paid usage or settlement inferred |
+| EC-10 Group Tool Execution & Witness Proof | PREPARED/COMMITTED witness states remain distinct; stream holds on unknown intent/finalize or chain conflict | D01-W1-EC05-EC11-001; test witness is not production independence |
+| EC-11 Recovery, Reconciliation & Evidence-Completeness Proof | Same-identity receipt resolution; append remains blocked through restore assessment, including VERIFIED_MATCH | D01-W1-EC05-EC11-001; Foundation/Secret recovery coverage remains UNKNOWN / NOT_PROVABLE |
+| EC-12 Secret Access & Credential Material Lifecycle Audit | Preserve denial, separate operation and audit outcomes, hold unknown mutation, never log secret material | D01-W1-EC12-001; incident/exception creation and delivery remain unproven |
+
+### 13.1 Current D01 review posture
+
+- D01-W1-EC01-EC04-001: ACCEPT-WITH-CONDITIONS for operational handling objectives.
+- D01-W1-EC05-EC11-001: ACCEPT-WITH-CONDITIONS for operational handling objectives.
+- D01-W1-EC12-001: ACCEPT-WITH-CONDITIONS for F-01/F-02 only.
+- This document consolidates operational interpretation for GAP-06/GAP-07. It does not upgrade any of those dispositions to full operational acceptance or satisfy the outstanding D02, D04, Architecture/Security or AD-040 conditions.
+

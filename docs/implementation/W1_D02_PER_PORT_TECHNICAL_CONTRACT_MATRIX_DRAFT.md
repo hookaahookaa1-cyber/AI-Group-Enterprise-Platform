@@ -118,3 +118,26 @@ A second targeted search examined constructor call sites and the D01 Operations 
 - `tests/test_agent_capability_registry.py::test_agent_capability_resolver_integrates_with_task_lifecycle_transaction` has the analogous AI-agent profile/matching integration and separate no-op task audit fake.
 
 **Composition disposition:** bounded search still does not identify a non-test production composition root/configuration for these 11 ports. This is a source-index/search finding only; dynamic or unindexed wiring is not excluded. The Operations adapter and integrated task-cycle tests must not be mistaken for production runtime activation.
+
+
+## 9. API and runtime entrypoint follow-up — exact source baseline 2026-12-05
+
+The following additional source files were fetched from main commit `2d11f686a6e5f01dd696c6fc6776cb6854cf3c49`; the source blob SHAs are recorded for reproducibility:
+
+| Path | Blob SHA | Bounded finding relevant to the 11-port census |
+|---|---|---|
+| `src/ai_group_api/app.py` | `54e5a90440295c21f1e215e3ee0ed1a171d5f8be` | `create_app()` exposes optional service injection for selected API surfaces. It does not accept or construct any of the 10 Group Operating Systems audit-port services/sinks. Module-level `app = create_app()` creates the default health-only app; it is not a departmental composition root. |
+| `src/ai_group_api/dependencies.py` | `00ad51fa7252179791b1a46cc80bef96b0a2792b` | Resolves trusted Foundation session context from ASGI app state and enforces CSRF. It does not construct departmental services or audit sinks. |
+| `src/ai_group_api/owner_model_intelligence.py` | `6f3eaee88a50510ccb8b3a682c8653c1d0b46ff8` | Composes Owner model-intelligence read/config services over an injected `PlatformRuntime` and Foundation application, then injects them into `create_app()`. This is a bounded positive composition path for model-intelligence services, not for the 11 Group Operating Systems ports. |
+| `src/ai_group_platform/runtime.py` | `8b327e0d629356e9e0ef052bd71d6a2479c0d03a` | `PlatformRuntime` explicitly composes local/reference Core Platform components around one caller-owned SQLite connection. Its own event/outbox/worker/incident/model registries are distinct from the 11 injected departmental Protocol ports. It does not compose those ports. |
+| `src/tia/agents/runtime.py` | `c72a6d1964cc388df44939d4d53a5ed2df501dbe` | `build_tia_agent_runtime()` composes the TIA worker and ToolBroker with an injected Foundation authorizer, credential provider, ledgers and audit sink. It is a separate TIA reference composition, not a Group Operating Systems departmental audit composition. |
+| `src/ai_group_platform/model_research_runner.py` | `5ddbc86edebcab26082a32809688e084e4fa8f8f` | Declared CLI runner constructs `PlatformRuntime` for one bounded model-research cycle. Network execution requires both `--execute` and `AI_GROUP_MODEL_RESEARCH_ENABLED=true`; the runner is not a departmental audit-port composition root. |
+| `pyproject.toml` | `f1d86de42fdb3d9c5a797f82afd1cb523d2dd86d` | The only declared console script is `ai-group-model-research`; no API server console script is declared in this file. This alone does not establish that no external process manager or deployment command exists. |
+
+### Search limits and disposition
+
+- Targeted indexed searches for `uvicorn ai_group_api`, `gunicorn ai_group_api`, `build_*services audit_sink`, `TaskCreationApplicationService(`, `DepartmentEvaluationRunner(`, and the workforce audit Protocol names surfaced the API factory, bounded reference runtimes, documentation, and test fixtures; they did not surface a production composition root for the 11 ports.
+- Indexed code search is not a complete repository tree/AST/deployment inventory. Dynamic imports, generated wiring, external deployment configuration, unindexed paths and infrastructure outside this repository remain outside this review.
+- The strongest supportable conclusion remains: **NO NON-TEST PRODUCTION COMPOSITION ROOT OR CONFIGURED DURABLE SINK FOR THE 11 PORTS WAS IDENTIFIED IN THE INSPECTED SOURCE/SEARCH SCOPE.** This is not a global absence claim and not proof of production non-existence.
+- The Core Platform, Owner model-intelligence API, TIA runtime and Group Operating Systems adapter paths must remain separately classified. None can be used as a substitute or universal sink for the 11 departmental ports.
+- No runtime, API, schema, migration, permission, credential, provider, retention, deletion, replay, restore, deployment, external communication, spending or production change is authorized by this source-mapping addition.

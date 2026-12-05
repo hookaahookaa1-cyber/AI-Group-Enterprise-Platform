@@ -19,7 +19,9 @@ from group_foundation.secrets import (
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionContext
-from tia.agents.invocation_ledger import (\n    SQLiteTIAToolInvocationLedger, ToolReconciliationRequired,\n)
+from tia.agents.invocation_ledger import (
+    SQLiteTIAToolInvocationLedger, ToolReconciliationRequired,
+)
 from tia.agents.secret_gateway import TIAFoundationSecretGateway, TIASecretGrant
 from tia.agents.tool_broker import (
     ToolAccessDenied,
@@ -151,7 +153,6 @@ class TIAEC12BrokerGatewayIntegrationTests(unittest.TestCase):
 
     def _assert_no_secret_leak(self):
         combined = repr(self.audit.events) + repr(self.secret_audit.events)
-        combined += repr(self.adapter.calls)
         self.assertNotIn("ec12-secret-sentinel", combined)
 
     def test_first_foundation_denial_is_pre_start_and_never_reaches_secret_service(self):

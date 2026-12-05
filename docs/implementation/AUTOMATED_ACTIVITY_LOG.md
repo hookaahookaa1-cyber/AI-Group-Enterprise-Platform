@@ -1870,3 +1870,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47498706819:1:failure -->
+
+## 2026-12-05T08:22:38.338Z — Push to refs/heads/test/tia-ec12-broker-prestart-rejection-probes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f91345756184` test(tia): use declared role contracts in EC-12 probes
+
+<!-- activity-event:push:f91345756184052937f1b0fdd5424dc024ae8a0e -->

@@ -1785,3 +1785,14 @@
 - Merge commit: f124dd0131da822e4130807dac332f3a740ba88a
 
 <!-- activity-event:pull_request:ready_for_review:5660662311:10879151f8267ad94a387a0911aa10d8084dce5e -->
+
+## 2026-12-05T08:21:23.783Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47498634021
+- Head SHA: 10879151f8267ad94a387a0911aa10d8084dce5e
+- Branch: test/tia-ec12-broker-prestart-rejection-probes
+- Event: pull_request
+
+<!-- activity-event:workflow_run:47498634021:1:cancelled -->

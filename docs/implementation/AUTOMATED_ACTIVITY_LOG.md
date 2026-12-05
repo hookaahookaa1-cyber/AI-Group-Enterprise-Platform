@@ -3495,3 +3495,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47504034644:1:success -->
+
+## 2026-12-05T09:24:36.569Z — PR #929 closed: W1 D02: correct EC-12 source coverage and denial failure assumptions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 95d106395edf86d18b9456f27888793c5aa83254
+- Base: main
+- Merged: true
+- Merge commit: 9fae147e0ab1ecb2d442e7602b6b73962ed43d09
+
+<!-- activity-event:pull_request:closed:5661238900:95d106395edf86d18b9456f27888793c5aa83254 -->

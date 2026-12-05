@@ -1521,3 +1521,11 @@
 - Merge commit: bd7208d8ff83efb7417dec1884188484604df2d0
 
 <!-- activity-event:pull_request:synchronize:5660529506:d2e26b0206c0fd0457c61781c2cfa6424ca2ad0b -->
+
+## 2026-12-05T08:07:17.360Z — Push to refs/heads/test/tia-ec12-broker-gateway-integration-probes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `65ca1360cbf3` test(tia): fix EC-12 integration probe formatting
+
+<!-- activity-event:push:65ca1360cbf344f5009134ac2e0457e256b91ff8 -->

@@ -2140,3 +2140,11 @@
 - `f376a64ad5cc` docs(tia): record EC-12 terminal audit ack finding
 
 <!-- activity-event:push:f376a64ad5cce825c67e42b5f9b6e1e82e237fa3 -->
+
+## 2026-12-05T08:27:48.168Z — Push to refs/heads/test/tia-ec12-terminal-audit-ack-characterization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aad2a295b431` ci(tia): run EC-12 gateway integration probes
+
+<!-- activity-event:push:aad2a295b431582d7c241601d89ba2d6a1fe9794 -->

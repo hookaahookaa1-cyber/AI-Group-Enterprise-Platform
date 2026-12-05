@@ -109,3 +109,14 @@ The repository may be resumed by different agents and conversations. The followi
 7. **Shared checkpoint:** after merge, update the canonical plan and continuation records with exact SHA, PR, checks, changed paths and next dependency-safe task.
 
 These controls reduce and expose conflicts; they cannot guarantee zero conflicts when independent agents act concurrently or external repository state changes. The goal is deterministic recovery and no silent overwrite, not an unsupported promise of conflict-free Git history.
+
+
+## Activity-ledger-induced main movement and branch synchronization
+
+The Project Activity Ledger workflow may append commits to main after pushes, pull-request lifecycle events, comments/reviews or completed acceptance runs. This can make a branch stale or diverged even when the intervening main commits contain only factual activity-log updates.
+
+1. Fetch the live main SHA immediately before branch creation, PR creation, synchronization and merge.
+2. Compare the exact branch head with live main; inspect every intervening commit and changed path. Treat activity-log-only movement as non-semantic only after confirming the diff; never assume it from timing or commit title alone.
+3. If the branch is behind only by activity-ledger commits, recreate/synchronize the documentation branch on the latest main while preserving its source-baseline references and semantic content. Do not force-push without an expected-old-SHA lease.
+4. Re-run all required acceptance checks on the synchronized exact head. A passing run on the prior head does not transfer to the new head. If no run exists, report NOT RUN / PENDING.
+5. Do not disable, weaken or bypass the activity-ledger workflow to reduce branch movement. The ledger is an audit mechanism; semantic execution status remains maintained separately in the Master Execution Plan.

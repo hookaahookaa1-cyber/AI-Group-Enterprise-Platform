@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
+from ai_group_platform.schema_migrations import SchemaMigration, SQLiteSchemaMigrationRunner
 from group_foundation.models import Scope
 from tia.companies.models import CounterpartyRole
 
@@ -23,6 +24,135 @@ class DiscoveryCandidateNotFound(DiscoveryRepositoryError):
     pass
 
 
+_NORMALIZE_COUNTRY_FUNCTION = "tia_normalize_country_identity_v1"
+_MIGRATION_COMPONENT = "tia.discovery_candidates"
+
+
+def _discovery_migrations() -> tuple[SchemaMigration, ...]:
+    """Return the immutable, checksummed Discovery schema history."""
+    return (
+        SchemaMigration(
+            version=1,
+            name="create_discovery_candidates",
+            statements=(
+                """
+                CREATE TABLE IF NOT EXISTS tia_discovery_candidates (
+                    candidate_id TEXT PRIMARY KEY,
+                    group_id TEXT NOT NULL,
+                    business_id TEXT NOT NULL,
+                    request_id TEXT NOT NULL,
+                    normalized_name TEXT NOT NULL,
+                    country TEXT NOT NULL,
+                    record_json TEXT NOT NULL,
+                    UNIQUE (business_id, request_id, normalized_name, country)
+                )
+                """,
+            ),
+            verification_queries=(
+                """
+                SELECT COUNT(*) = 7
+                  FROM pragma_table_info('tia_discovery_candidates')
+                 WHERE name IN (
+                    'candidate_id', 'group_id', 'business_id', 'request_id',
+                    'normalized_name', 'country', 'record_json'
+                 )
+                """,
+            ),
+        ),
+        SchemaMigration(
+            version=2,
+            name="normalize_discovery_country_identity",
+            conditional_statements=(
+                (
+                    """
+                    SELECT COUNT(*) = 0
+                      FROM pragma_table_info('tia_discovery_candidates')
+                     WHERE name = 'normalized_country'
+                    """,
+                    "ALTER TABLE tia_discovery_candidates ADD COLUMN normalized_country TEXT",
+                ),
+            ),
+            statements=(
+                f"""
+                UPDATE tia_discovery_candidates
+                   SET normalized_country = {_NORMALIZE_COUNTRY_FUNCTION}(country)
+                 WHERE normalized_country IS NULL
+                """,
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS ux_tia_discovery_candidate_identity
+                    ON tia_discovery_candidates
+                       (business_id, request_id, normalized_name, normalized_country)
+                """,
+            ),
+            verification_queries=(
+                """
+                SELECT COUNT(*) = 1
+                  FROM pragma_table_info('tia_discovery_candidates')
+                 WHERE name = 'normalized_country'
+                """,
+                """
+                SELECT COUNT(*) = 1
+                  FROM pragma_index_list('tia_discovery_candidates')
+                 WHERE name = 'ux_tia_discovery_candidate_identity'
+                   AND "unique" = 1
+                """,
+                """
+                SELECT COUNT(*) = 4
+                   AND SUM(CASE WHEN seqno = 0 AND name = 'business_id' THEN 1 ELSE 0 END) = 1
+                   AND SUM(CASE WHEN seqno = 1 AND name = 'request_id' THEN 1 ELSE 0 END) = 1
+                   AND SUM(CASE WHEN seqno = 2 AND name = 'normalized_name' THEN 1 ELSE 0 END) = 1
+                   AND SUM(CASE WHEN seqno = 3 AND name = 'normalized_country' THEN 1 ELSE 0 END) = 1
+                  FROM pragma_index_info('ux_tia_discovery_candidate_identity')
+                """,
+                f"""
+                SELECT COUNT(*) = 0
+                  FROM tia_discovery_candidates
+                 WHERE normalized_country IS NULL
+                    OR normalized_country <> {_NORMALIZE_COUNTRY_FUNCTION}(country)
+                """,
+            ),
+            preflight_name="tia_discovery_country_normalization_v1",
+        ),
+    )
+
+
+def _discovery_migration_preflight(connection: sqlite3.Connection) -> None:
+    """Read-only collision check before any Discovery schema/data mutation."""
+    probe = connection.execute(
+        f"SELECT {_NORMALIZE_COUNTRY_FUNCTION}(?)",
+        ("  ＰＥＲＵ  ",),
+    ).fetchone()
+    if probe != ("peru",):
+        raise DiscoveryRepositoryError("Discovery country normalization function is unavailable or incompatible")
+
+    table = connection.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='tia_discovery_candidates'"
+    ).fetchone()
+    if table is None:
+        return
+
+    try:
+        collision = connection.execute(
+            f"""
+            SELECT 1
+              FROM tia_discovery_candidates
+             GROUP BY business_id, request_id, normalized_name,
+                      {_NORMALIZE_COUNTRY_FUNCTION}(country)
+            HAVING COUNT(*) > 1
+             LIMIT 1
+            """
+        ).fetchone()
+    except (sqlite3.Error, ValueError) as exc:
+        raise DiscoveryRepositoryError(
+            "Existing Discovery candidates contain invalid country identity data"
+        ) from exc
+    if collision is not None:
+        raise DiscoveryRepositoryError(
+            "Existing Discovery candidates collide after country case/space normalization; "
+            "review the records before applying this migration"
+        )
+
+
 class SQLiteDiscoveryRepository:
     """Persists candidates; exact business/request identity prevents retry duplicates."""
 
@@ -30,54 +160,21 @@ class SQLiteDiscoveryRepository:
         if not isinstance(connection, sqlite3.Connection):
             raise TypeError("A caller-managed sqlite3.Connection is required")
         self._connection = connection
-        self._connection.execute(
-            """
-            CREATE TABLE IF NOT EXISTS tia_discovery_candidates (
-                candidate_id TEXT PRIMARY KEY,
-                group_id TEXT NOT NULL,
-                business_id TEXT NOT NULL,
-                request_id TEXT NOT NULL,
-                normalized_name TEXT NOT NULL,
-                country TEXT NOT NULL,
-                record_json TEXT NOT NULL,
-                UNIQUE (business_id, request_id, normalized_name, country)
-            )
-            """
+        # SQLite executes this pure, versioned Python function inside the
+        # runner-owned transaction. The UDF receives values, never the
+        # connection, so it cannot commit, roll back, or issue SQL.
+        self._connection.create_function(
+            _NORMALIZE_COUNTRY_FUNCTION,
+            1,
+            normalize_country_identity,
+            deterministic=True,
         )
-
-        # Additive migration for databases created before conservative country
-        # normalization. Preserve the original country text in record_json/country.
-        columns = {
-            row[1] for row in self._connection.execute(
-                "PRAGMA table_info(tia_discovery_candidates)"
-            ).fetchall()
-        }
-        if "normalized_country" not in columns:
-            self._connection.execute(
-                "ALTER TABLE tia_discovery_candidates ADD COLUMN normalized_country TEXT"
-            )
-        legacy_rows = self._connection.execute(
-            "SELECT candidate_id, country FROM tia_discovery_candidates "
-            "WHERE normalized_country IS NULL"
-        ).fetchall()
-        for candidate_id, country in legacy_rows:
-            self._connection.execute(
-                "UPDATE tia_discovery_candidates SET normalized_country=? WHERE candidate_id=?",
-                (normalize_country_identity(country), candidate_id),
-            )
-        try:
-            self._connection.execute(
-                """
-                CREATE UNIQUE INDEX IF NOT EXISTS ux_tia_discovery_candidate_identity
-                ON tia_discovery_candidates
-                    (business_id, request_id, normalized_name, normalized_country)
-                """
-            )
-        except sqlite3.IntegrityError as exc:
-            raise DiscoveryRepositoryError(
-                "Existing Discovery candidates collide after country case/space normalization; "
-                "review the records before applying this migration"
-            ) from exc
+        runner = SQLiteSchemaMigrationRunner(self._connection)
+        runner.apply(
+            _MIGRATION_COMPONENT,
+            _discovery_migrations(),
+            preflight=_discovery_migration_preflight,
+        )
 
     @staticmethod
     def _dump(item: DiscoveryCandidate) -> str:

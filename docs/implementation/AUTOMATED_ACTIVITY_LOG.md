@@ -1796,3 +1796,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47498634021:1:cancelled -->
+
+## 2026-12-05T08:21:46.504Z — Push to refs/heads/test/tia-ec12-broker-prestart-rejection-probes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2731f84802aa` ci(tia): execute EC-12 broker pre-start probes
+
+<!-- activity-event:push:2731f84802aaa1d406463b00bc29dfea18be4bb6 -->

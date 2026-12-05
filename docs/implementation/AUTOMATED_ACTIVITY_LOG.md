@@ -5761,3 +5761,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47564105985:1:cancelled -->
+
+## 2026-12-05T20:13:44.030Z — PR #944 edited: docs(org): establish non-blocking specialist domain coverage review
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a116aefb15f95beee32c533e17cf604c2d859716
+- Base: main
+- Merged: false
+- Merge commit: 6e1b1103b68831a0b42a111f66baebec4ac18141
+
+<!-- activity-event:pull_request:edited:5667140703:a116aefb15f95beee32c533e17cf604c2d859716 -->

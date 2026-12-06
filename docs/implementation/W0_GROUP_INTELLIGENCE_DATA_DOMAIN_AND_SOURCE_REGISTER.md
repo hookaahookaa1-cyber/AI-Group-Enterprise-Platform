@@ -402,3 +402,33 @@ This bounded current-main inspection maps the reusable execution and human-capac
 **Confirmed shared-human gap:** the reviewed runtime has single-assignee task assignment and acceptance states, human eligibility/capacity matching, Group task execution-contract snapshots and departmental handoffs. The bounded code/UI search did not establish one canonical task request published to both Owner and VP dashboards, an atomic first-human claim that updates both views, a distinct per-attempt human ExecutionRun, or a validated result/evidence hand-back that resumes the originating AI workflow. These remain Approved/Specified under DEC-GROUP-008 but are **not implemented/operationally verified**.
 
 **No-rebuild implementation direction:** W2 should extend the existing canonical WorkItem/TaskRecord and execution contracts with a shared eligible-human audience and one atomic claim/attempt record, reusing HumanTalentProfile/matching/capacity reservation, Foundation identity/authorization, task output evidence, audit and existing handoff/notification records. Keep WorkItem lifecycle, Assignment, ExecutionRun, ExecutionResult, Review/Approval, Handoff and EventEnvelope distinct but linked. Do not create a second HumanTask database, another workforce registry, or collapse TIA agent and Group task state models. This is a dependency/contract design input only; W1 remains OPEN/BLOCKING W2.
+
+
+### 6.20 AD-001–AD-073 source recovery and catalogue-level implementation crosswalk — 2026-12-07
+
+The original uploaded `Architecture_Master_Register.md` was reopened from the supplied project files. The exact register confirms AD-001..AD-073, with AD-012-A as a principle only. Its catalogue-level repository evidence classification is now recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §7 and linked from the Master Execution Plan v3.0, Implementation Dependency Map v2.4, W0–W7 completion program, Phase Tracker and Unified Enterprise Vision & Execution Map.
+
+This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. It explicitly preserves AD-037/AD-044 unknown title/detail and AD-043/AD-057 source limitations. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
+
+### 6.21 Live open-PR and issue stack refresh — 2026-12-07
+
+A fresh GitHub search against the repository returned eight open PRs:
+
+| PR | Purpose / branch status | W0 disposition |
+|---|---|---|
+| #1012 | Owner governance + W0 reconciliation documentation; current head `607de69448a74ba52df968d809d4623ee5a337e0`, Draft, mergeable, unmerged | Retain for Owner review; documentation only; current exact-head ledger success, enterprise batch skipped by Draft policy |
+| #958 | DRAFT W1 targeted verification plan F-01–F-07 | Retain for bounded review; base refresh needed before merge; no functional tests claimed |
+| #950 | DRAFT W1 verification of findings F-01–F-08 | Retain for bounded review; current-base refresh needed; findings/test design only |
+| #949 | D02 audit-port composition census | Retain pending D02 contract/review reconciliation; no runtime implementation |
+| #910 | TIA EC-12 ToolBroker-to-Secret gateway test plan | Retain as draft test plan; no implementation/acceptance claim |
+| #904 | TIA EC-05 exact-scope evidence authorization probe | Intentionally red; do not merge; permission/action policy review precedes remediation |
+| #902 | TIA EC-12 audit-failure contract probes | Intentionally red; do not merge; reconcile D02 then implement separate remediation |
+| #169 | Proposed AI Intelligence & Model Operations domain | Keep as unapproved proposal; do not treat as approved architecture or activate a new domain |
+
+The five current open issues inspected include #510 (parent Group engine program), #521 (shared Foundation blocker), #455 (TIA production controls), #417 (TIA model routing), and #518 (captured Egypt legal/tax source register). #510/#521 remain the Group execution dependencies; #455/#417 remain TIA gates after W7. #518 still contains a requirement for independent qualified external legal/accounting review before adopting its captured jurisdiction rules. That requirement conflicts with DEC-GROUP-003's approved private internal verification model insofar as it makes external assessment a prerequisite. Preserve the source register as captured/pending review; do not activate legal/tax rules. Owner-led internal source verification may proceed, and any activity requiring statutory or professional qualification remains subject to applicable law and the relevant authority.
+
+PR #1011 is recorded as merged in the preceding inventory; this refresh does not infer merge status for any other PR from search order. Stale/stacked branches must be compared against live main before any merge. The open-PR count is a point-in-time observation, not a target to reduce by bulk merging.
+
+**Exact-head validation for PR #1012:** head `607de69448a74ba52df968d809d4623ee5a337e0`; Project Activity Ledger run [47712305724](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47712305724) succeeded; Final Enterprise Batch run [47712305721](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47712305721) was skipped under Draft PR policy. No functional test pass is claimed.
+
+W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. No production gate is closed by this inventory.

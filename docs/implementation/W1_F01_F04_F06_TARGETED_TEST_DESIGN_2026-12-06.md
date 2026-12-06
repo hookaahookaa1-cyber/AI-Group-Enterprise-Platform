@@ -153,3 +153,20 @@ This plan does not claim that:
 ## 9. Required follow-up records
 
 For each test that is later implemented, record the exact test name, source path, fault injection point, asserted invariant, fixture type, tested SHA, CI workflow/run ID, and evidence limitations. Keep test characterization separate from normative contract acceptance.
+
+
+## 10. F-06 clarification — verified actor representation and existing coverage
+
+A follow-up inspection of current main confirms the exact ToolBroker behavior:
+
+- `ToolBroker.invoke` supplies `context.role.role_id` as `actor_id` to the audit event and to tool adapters. For policy-bound destination-fenced calls it separately supplies `context.worker_id`, `attempt_id` and `fencing_generation`.
+- `FoundationRegistryToolAuditSink` writes the supplied `actor_id` unchanged into Foundation `AuditEvent.actor_id`. It does not resolve role ID to employee/principal ID. Its generated event ID is random (`tia-audit:{uuid4()}`), and the adapter has no typed append acknowledgement or stable operation/event identity contract.
+- `FoundationAgentCapabilityAuthorizer` authenticates the workload credential for the exact role and task scope; for policy-bound tasks it obtains a worker-specific credential and checks the authenticated employee equals the claimed worker. This proves an authorization-time role/worker relationship for that path, but the ToolBroker audit event still records the role ID rather than the authenticated employee ID.
+- `tests/test_tia_foundation_audit_sink.py` verifies payload minimization, scope projection, metadata validation and SQLite reopen persistence using reference repositories. It deliberately passes a role-like string as actor; it does not prove trusted role-to-employee resolution.
+- `tests/test_tia_tool_broker.py` uses an in-memory FakeAudit for broker tests and does not assert the actor value recorded by the broker for each lifecycle outcome.
+- `tests/test_tia_discovery_tool_adapter.py` exercises worker/attempt/fencing and passes `context.role.role_id` as adapter actor metadata. The earlier bounded search also found a historical negative adapter test for mismatched actor-role metadata; that is a role/task metadata consistency check, not Foundation principal resolution.
+- D05 EC-08 explicitly records the role-ID vs employee-ID distinction and requires D02 to prove a trusted binding while preserving the original actor representation. It does not authorize silently relabeling a role as a human principal.
+
+**Disposition:** F-06 is a confirmed actor-representation / audit-provenance contract gap, not a demonstrated authorization bypass. Existing tests cover payload minimization, role metadata consistency in a specific adapter, and worker lease/fencing behavior; they do not establish the identity mapping required by D05. Do not change `actor_id` to employee ID or add a resolver until the applicable D02/D05 decision is accepted. A future conformance test must assert (a) authenticated role, (b) authenticated employee/worker where applicable, (c) task and exact scope, and (d) the explicitly approved actor representation in the Foundation event, without conflating these identities.
+
+This clarification supersedes any interpretation of F-06 as a worker-ID fallback bug. It does not close the D05 identity-binding requirement or establish production composition/durability.

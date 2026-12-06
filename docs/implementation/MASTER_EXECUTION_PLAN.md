@@ -20,6 +20,8 @@ Complete the AI Group digital enterprise engine first, including its shared Foun
 
 The target is a reusable multi-company / multi-business operating platform. TIA is the first operating business using it, not the only business the architecture may support.
 
+The nine central departments remain general Group-wide departments. Specialist capabilities are classified separately as Shared Core, reusable opt-in capability packs, or company-specific modules/services. Do not enlarge the Core or create a new central department for a specialist requirement. Engineering CAD/CAE/PLM/CAM and simulation tools are examples of opt-in specialist packs; TIA freight/shipping/logistics begins as a TIA-owned capability and may later be exposed as a governed service or extracted into a reusable Logistics pack if other companies need it. The detailed mandatory lifecycle is defined in `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md`.
+
 ### 1.1 Important organizational/legal distinction
 
 The Group's **digital organizational and platform structure** is being implemented, with TIA represented as its first operating business. This does **not** mean that a legal holding company has been incorporated or registered. Legal entity status, jurisdiction, ownership structure, registrations and licenses remain separate evidence-backed decisions.
@@ -46,6 +48,7 @@ Use these sources together; do not silently resolve conflicts by inventing requi
 | Owner decisions | `docs/governance/DECISION_REGISTER.md` | Binding approved decisions and change history |
 | Group completion sequence | `docs/implementation/AI_GROUP_ENGINE_COMPLETION_PROGRAM.md` and Issue #510 | W0-W7 Group engine completion and TIA-after-Group gate |
 | Enterprise capability roadmap | `docs/organization/ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md` | Shared execution model, department P0 capabilities and TIA resumption criteria |
+| External provider integration lifecycle | `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md` | Mandatory provider-neutral contracts, adapters, reusable capability packs, company-specific modules, integration matrix and conformance lifecycle |
 | Current implementation evidence | `docs/implementation/PHASE_TRACKER.md`, relevant source/tests/workflows, PRs and CI | What exists and what has actually passed |
 | Operational readiness | `docs/implementation/PHASE6_OPERATIONAL_ACCEPTANCE_GAP_MATRIX.md` | Reference-vs-production evidence and Day-One gaps |
 | Persistence and transaction evidence | `docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` | Store ownership, transaction, migration and recovery boundaries |

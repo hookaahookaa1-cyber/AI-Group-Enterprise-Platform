@@ -310,6 +310,42 @@ class TaskOutputApplicationServiceTests(unittest.TestCase):
             self.outputs.get(self.task.task_id)
         self.assertFalse(self.connection.in_transaction)
 
+    def test_replay_audit_failure_preserves_existing_output(self):
+        original = self.submit(key="idem:replay-audit-failure")
+
+        class FailingAudit:
+            def record_task_output_event(self, **_event):
+                raise RuntimeError("audit unavailable")
+
+        self.service.audit_sink = FailingAudit()
+        with self.assertRaisesRegex(RuntimeError, "audit unavailable"):
+            self.submit(key="idem:replay-audit-failure")
+
+        self.assertEqual(self.outputs.get(self.task.task_id), original)
+        self.assertFalse(self.connection.in_transaction)
+
+    def test_review_audit_failure_rolls_back_review_decision(self):
+        submitted = self.submit(key="idem:review-audit-failure")
+        self.move_task_to_review()
+
+        class FailingAudit:
+            def record_task_output_event(self, **_event):
+                raise RuntimeError("audit unavailable")
+
+        self.service.audit_sink = FailingAudit()
+        with self.assertRaisesRegex(RuntimeError, "audit unavailable"):
+            self.service.review_output(
+                actor("EMP-REVIEWER", "principal:reviewer"), self.task.task_id,
+                expected_task_version=2, expected_output_version=submitted.version,
+                decision=TaskOutputStatus.ACCEPTED, reason="Evidence verified",
+                correlation_id="corr:review-audit-failure",
+            )
+
+        persisted = self.outputs.get(self.task.task_id)
+        self.assertEqual(persisted.status, TaskOutputStatus.SUBMITTED)
+        self.assertEqual(persisted.version, submitted.version)
+        self.assertFalse(self.connection.in_transaction)
+
     def test_naive_timestamps_and_empty_evidence_are_rejected(self):
         with self.assertRaises(TaskOutputError):
             self.submit(evidence_refs=())

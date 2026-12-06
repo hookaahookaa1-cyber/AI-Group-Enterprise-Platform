@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.99 — Isolate Project Activity Ledger from main (2026-12-06)
+**Version:** 2.0 — W0 Group Intelligence source inventory expansion (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 7fd22d427125e02a429a0fbaf260f0c063666c04 (2026-12-06; live main refreshed before this documentation increment)
+**Current main HEAD at documentation branch baseline:** fa5d9520cd6decbffd7927a527034f17503c64da (2026-12-06; live main refreshed before this W0 increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -180,7 +180,7 @@ Work:
 - Review high-risk security boundaries, especially website fetching/SSRF, identity/scope, secrets, provider usage, audit and persistence.
 - Reconcile the Owner-approved Group Intelligence mandate: identify the central analytical principal, source data domains, company boundaries, and read-vs-business-action separation.
 - Map Group-wide Opportunity Intelligence & Synergy to AD-003/018/019/036/041 and D03/D06/D07; do not create a tenth department or duplicate systems of record.
-- Reconcile DEC-TIA-DATA-001 and open PR #997 with the Group Intelligence exception; do not describe PR #997 as merged.
+- Reconcile DEC-TIA-DATA-001 with the Group Intelligence exception; the original PR #997 branch is stale (62 commits behind main) and is being superseded by a fresh-main W0 documentation increment. Do not describe either PR as merged until confirmed.
 
 Deliverables:
 - Current architecture/requirements traceability.
@@ -1696,3 +1696,23 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - Replaced the characterization test with a regression in `tests/test_evidence_registry.py`, proving the primary error, cleanup cause, absence of metadata/audit publication and read-only orphan visibility.
 - Exact-head Final Enterprise Batch run [47688874820](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874820): **983 passed, 0 failures, 0 errors, 0 skipped** across 124 acceptance modules. Activity Ledger run [47688874818](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874818) succeeded.
 - This is a bounded reference-path bug fix. It does not close EC-05 exact-scope authorization, content/metadata cross-store ambiguity, production evidence storage, retention or W1. Preserve the existing W1 OPEN / W2 BLOCKED status and continue dependency-safe internal work without waiting for AD-040 external review.
+
+## W0 Group Intelligence source inventory expansion — 2026-12-06
+
+- Reopened the live `project-activity-ledger` branch first, then fetched the current `main` HEAD and refreshed open PRs/issues. The Activity Ledger remains isolated; its historical snapshot on `main` is not used as current continuation state.
+- Expanded `W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md` from the initial bounded inventory to exact repository/model/read-path mapping across TIA counterparties, TradeRequest, supplier offers, discovery candidates, D03 Research, D04 Knowledge, D06 Finance, D07 Strategy, Foundation evidence and D01 operational records.
+- Corrected an earlier over-broad inventory statement: D07 already has a typed `OpportunityRecord` lifecycle, `SQLiteStrategyRepository` and authorized `StrategyApplicationService`. The gap is the cross-company Group Intelligence ingestion/matching workflow and central read authority—not absence of an opportunity record or a need for a duplicate pipeline.
+- Confirmed the main record domains are scope-aware reference repositories; exact-scope `list_for_scope` / business list methods are not a cross-company authorization grant. Knowledge SQLite stores metadata/references, not document bytes. Foundation evidence remains subject to EC-05 exact-scope and content/metadata transaction gaps.
+- Product requirements and supplier offer specifications exist, but no canonical Group product master was proven. Counterparty profile fields do not prove detailed buyer manufacturing/consumption activity. No warehouse/inventory/capacity repository was found in the bounded search; that domain remains NOT PROVEN pending D01/D06 asset-register inspection.
+- W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime changes were made.
+- Next dependency-safe actions: (1) inspect D01/D06 asset and administration registers plus TIA offer/discovery/content composition paths; (2) complete data-owner/steward/custodian/classification and read/audit path mapping; (3) reconcile approved DEC-TIA-DATA-001 / PR #997 on a fresh current-main branch; (4) complete the end-to-end buyer-to-approved-opportunity traceability matrix.
+
+## W0 TIA evidence and physical-asset source follow-up — 2026-12-06
+
+- Extended the W0 register with TIA criterion-level counterparty verification, source-evidence/claim assessments, landed-cost scenario snapshots, request-to-report aggregation, Group Legal contracts/obligations, Group Finance AP/AR invoice/settlement evidence and the Foundation filesystem evidence adapter.
+- The current TIA report composes all these records within one Business scope. It is not the Group-wide opportunity engine and does not join cross-company records.
+- Verified the evidence distinction: TIA evidence repositories store source metadata/claim assessments; Foundation evidence metadata and bytes are separated through the provider-neutral EvidenceContentStore. The local filesystem adapter is a reference/local component without production at-rest encryption, enforced retention or approved backup/restore.
+- Bounded asset/warehouse review: D06 DOS specifies an Asset and Administration Register, while D02 design says technical asset inventory remains unconnected. No physical asset/warehouse/inventory/capacity repository was found in the inspected code. The logistics-provider counterparty role is not a warehouse record. Classify the source as NOT FOUND IN INSPECTED IMPLEMENTATION / CAPABILITY GAP CANDIDATE; check for any current manual/external source before specifying the D06-owned minimum register with D01 operational inputs and TIA consumption.
+- W0 remains ACTIVE / NOT CLOSED. No runtime code, permissions, schema, API, external data transfer or production behavior changed.
+
+- DEC-TIA-DATA-001 has now been carried into the fresh-main W0 branch with an explicit relationship section to DEC-GROUP-004 and a Decision Register entry. The original PR #997 is not merged; its 62-commit divergence is not merged wholesale.

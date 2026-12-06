@@ -148,4 +148,23 @@ The existing pieces support a coherent target flow without a duplicate system of
 
 **Cross-cutting conclusion:** current repositories are mostly exact-scope persistence adapters; trusted application services enforce the scope and audit for selected workflows. There is no verified central principal or complete cross-company read path today. The Group Intelligence exception must be implemented at the service/API boundary, with source-owner preservation and complete read/search/evidence audit; it must not be simulated by widening ordinary Company-Agent permissions.
 
+### 6.8 Functional source ownership, data roles and classification status
+
+The current source material supports functional responsibility mapping, but it does **not** support assigning named Data Owners, Data Stewards or Data Custodians or granting them new privileges. The W1 records review explicitly leaves named ownership OPEN. This register therefore distinguishes source-owning function from the three formal data-governance roles.
+
+| Data domain | Functional source owner / responsibility evidenced | Named Data Owner | Named Data Steward | Named Data Custodian | Sensitivity classification |
+|---|---|---|---|---|---|
+| TIA counterparty, request, discovery, offer, verification, analysis and report records | TIA operating business owns its commercial source records and workflows | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN; no tier inferred from Business scope or record type |
+| Group Strategy objectives, opportunities, business cases and revenue evidence | D07 Strategy & Business Development owns opportunity qualification and portfolio workflow | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN |
+| Group Research sources, evidence, findings and reports | D03 AI Research owns research methods, source quality and research outputs | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN |
+| Group Knowledge metadata and lifecycle | D04 Learning & Knowledge owns knowledge taxonomy, lifecycle and transfer; originating department retains domain truth | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | Knowledge records have Public/Internal/Confidential/Restricted classification fields; enterprise-wide sensitivity policy and assignment process remain OPEN |
+| Finance control, AP/AR invoice and settlement evidence | D06 Finance & Administration owns finance controls, accounting/financial analysis responsibilities | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN |
+| Legal entity, contract and compliance obligation records | D05 Legal & Governance owns legal review, obligations and governance constraints | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN |
+| Foundation registry, identity, permission and evidence metadata/content | Foundation is the shared source boundary; D02 implements technical controls; Owner retains reserved authority | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN |
+| Group operational tasks, meetings and reports | D01 Operations owns service/process operations and operational records | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN |
+| Physical asset, warehouse, stock and capacity | D06 Asset & Administration is the documented functional destination; D01 supplies operational lifecycle inputs; TIA consumes logistics availability | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN; source itself not found in inspected implementation |
+
+**Classification rule:** AD-003's Master / Reference / Transactional / Analytical categories describe data-model roles, not confidentiality/sensitivity levels. Do not infer that a transactional quote, contract, customer record or evidence item is Public, Internal, Confidential or Restricted solely from its data category or company scope. The approved sensitivity taxonomy and labels, named Data Owner/Steward/Custodian assignments, System-of-Record governance, retention, legal hold and deletion rules remain open for the applicable D04/D05/Architecture-Security/Owner process.
+
+No named individual, new appointment, permission, access grant or custody privilege is created by this W0 inventory.
 

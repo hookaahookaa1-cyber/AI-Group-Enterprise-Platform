@@ -7346,3 +7346,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47671313135:1:skipped -->
+
+## 2026-12-06T16:10:12.013Z — PR #958 edited: docs(w1): refresh targeted verification plan for F-01–F-07
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0941f823d044f4e1052756be500b875845534805
+- Base: main
+- Merged: false
+- Merge commit: d26dd156aec49926f6f0db55a0ded139a99129ef
+
+<!-- activity-event:pull_request:edited:5677494019:0941f823d044f4e1052756be500b875845534805 -->

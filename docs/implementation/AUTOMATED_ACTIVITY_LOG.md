@@ -11763,3 +11763,11 @@
 - `0ecb2e1bfd3a` docs(roadmap): add dynamic Company Factory profiles
 
 <!-- activity-event:push:0ecb2e1bfd3a1de7c3c145064c89e2a0567e5344 -->
+
+## 2026-12-06T20:23:18.715Z — Push to refs/heads/w4/company-factory-dynamic-operating-model-profiles-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `19bc2b814784` docs(w4): record owner clarification for company profiles
+
+<!-- activity-event:push:19bc2b814784677a8c1a494c8612c6e6c6a267f7 -->

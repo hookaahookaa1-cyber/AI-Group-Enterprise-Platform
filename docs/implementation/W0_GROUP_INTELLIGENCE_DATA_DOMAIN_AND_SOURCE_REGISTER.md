@@ -508,3 +508,45 @@ This classification is bounded to the cited paths and tests; it is not a reposit
 
 **No unsupported inference:** these source paths do not establish full implementation of all AD-001/002/003 requirements, nor do they prove all architecture-specific tests pass. A separate exact test-path and workflow-run review remains necessary. This section does not close W0 or W1 and does not authorize runtime, database, permission, provider or production changes.
 
+### 6.24 Workforce identity, workload authentication and provider boundary evidence — AD-004/005 mapped slice — 2026-12-07
+
+**Inspection baseline:** application source and tests at `main` SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The AD association follows `docs/implementation/IMPLEMENTATION_DEPENDENCY_MAP.md` (principal/workforce identity maps to AD-004/005/031/033; workload trust and credentials map to AD-005). This is not a substitute for the full Architecture Master Register wording or a complete AD acceptance audit.
+
+#### A. Workforce identity lifecycle and assignment verification
+
+- `src/group_foundation/workforce_identity.py` (blob `4306af3d61bf63481cf826f168f5021c01300ab4`) contains `IdentityLifecycleService`. Its module and class explicitly distinguish registered virtual workforce identity lifecycle from authentication-provider behavior and deployed-agent credential provisioning.
+- Identity lifecycle transitions are Owner-controlled; allowed transitions are explicit, suspension/revocation require a reason, and active permission grants for the employee are revoked within the repository transaction when identity is suspended or revoked.
+- The same module contains `FoundationActiveWorkforceAssignmentVerifier`, a read-only adapter that checks employee, Group/Company/Business scope consistency, active identity and active role assignment. It does not provision identity, assignment or permissions.
+- The adapter is consumed in existing D01 task-cycle and internal-notification/incident workflow tests. `tests/test_d01_integrated_task_cycle.py` (blob `287ec4ca9c0b3eb5fb738bc9b8392e443b0107e8`) explicitly uses synthetic human/AI workforce fixtures and test-only authorization/audit ports; `tests/test_internal_notification_inbox_and_incident_workflow.py` (blob `bb9a319e61f829ec5fc403f6fd8dfa4cc062ce6a`) exercises role-queue membership against the Foundation verifier.
+- These tests demonstrate selected local composition and fail-closed eligibility logic, not a production HR system, live human dashboard dispatch, production workforce provisioning, or the approved Owner/VP shared atomic claim workflow. The latter remains an identified gap in §6.19.
+
+#### B. Trusted principal and workload credential boundary
+
+- `src/group_foundation/trusted_identity.py` (blob `210ff17ac6f6ad1b32b09bd0565c390cd8dbbb47`) defines verified claims, external identity bindings, trusted principal/request context, verifier/store ports and workload identity resolution. Its module explicitly delegates credential cryptography to a provider adapter; caller-supplied actor IDs are not trusted.
+- `src/group_foundation/cloud_run_identity.py` (blob `4933c426c4fa412662276d63982c4b15816c8e17`) verifies a Google-signed Cloud Run ID token for one exact audience as bootstrap proof only. It explicitly does not grant Foundation permissions and is not the internal AI Group workload credential.
+- `src/group_foundation/cloud_run_workload_identity.py` (blob `0a5120bf9f726c5257b26eb48a3d0546d1c41aab`) consumes the bootstrap token digest once, resolves an active Owner-provisioned workload registration and delegates issuance of a short-lived internal credential. The internal lifetime is bounded to 60–900 seconds by this reference exchange.
+- `tests/test_cloud_run_workload_identity.py` (blob `4d37de7db461680f9d57c2dd9f9ad522c024ee04`) exercises exact audience, one-time bootstrap exchange, unknown/inactive registration denial and metadata audit using injected verifier, replay store, issuer and audit fakes.
+- `tests/test_cloud_run_workload_credential_contract.py` (blob `f4cf7d16120140264dd53fb2abb30d0827e41bbc`) exercises exchange-to-internal-identity binding with fake issuer/verifier and replay stores.
+- `tests/test_workload_credential_key_lifecycle_contract.py` (blob `33e415f35014274994a74c06b9a3cbb960c1d06e`) explicitly uses deterministic test-only HMAC fakes; its docstring says it does not implement or validate production signer, KMS/HSM integration, key storage or distribution.
+- The current dependency map classifies workload identity as Partial/reference boundary. Production internal signer/verifier, approved algorithm/profile and key lifecycle, KMS/HSM custody, durable registration/replay stores, distributed session/middleware deployment and safe reconciliation of unknown issuance outcomes remain open. Do not create a second issuer API or credential store.
+
+#### C. Secret provider and integration boundary
+
+- `src/group_foundation/secrets.py` (blob `f6ddc7da7a00e7741ec2ae412c16e04fbac07bbc`) defines provider-neutral secret store, access policy and audit ports, version metadata and redacted `SecretMaterial`. The included in-memory adapters are explicitly ephemeral test/development references.
+- `docs/security/SECRET_MANAGEMENT_DESIGN.md` requires a production adapter to provide authenticated JIT retrieval, exact scope binding, versioned rotation, least-privilege IAM, auditable lifecycle operations, encryption, key rotation, failure-safe revocation and no-secret logging. Provider selection remains open.
+- DEC-ARCH-002 establishes provider-agnostic, pluggable and replaceable integration as an approved cross-cutting constraint: platform-owned versioned contracts, provider adapters, configuration/policy-driven selection, capability-aware routing, conformance tests, readiness separation, controlled switching/rollback, data portability and security continuity.
+- D02's provider adapter/conformance responsibilities are specified in its DOS, but this source review does not establish a production API gateway, active external integration, live provider credential, or successful provider switch/rollback.
+- The W1 EC-12 audit failure and outcome gaps remain governed by §6.22 and the D05/D02 disposition sequence; this section does not supersede that contract work.
+
+#### D. Evidence classification and remaining proof
+
+| Area | Classification | What source/tests establish | Remaining proof |
+|---|---|---|---|
+| Workforce identity lifecycle | Implemented, Not Fully Verified | Owner-controlled lifecycle transitions and transactional grant revocation in repository contract | Exact lifecycle test inventory, production identity provisioning, operational revocation and audit completeness |
+| Active workforce assignment verification | Implemented, Not Fully Verified | Read-only exact-scope/role/identity verifier used in D01 and notification reference tests | Cross-company negative coverage at exact head, production composition and integration with shared Owner/VP claim |
+| Trusted identity and Cloud Run bootstrap exchange | Implemented, Not Fully Verified | Provider boundary, exact-audience bootstrap proof, active registration and replay checks with deterministic fakes | Production cryptographic verifier/issuer, key custody, durable replay/registration, distributed session and unknown-outcome reconciliation |
+| Secret storage/access | Designed/Partially Implemented reference boundary | Versioned ports, deny-by-default policy port, redacted material and in-memory reference adapter | Production vault adapter, IAM/KMS, failure-safe lifecycle and accepted EC-12 audit contract |
+| Provider-agnostic integration | Designed Only at enterprise production boundary; contracts and adapter patterns exist | DEC-ARCH-002 and platform-owned integration patterns | Per-provider adapter inventory, conformance suite results, health/readiness, switching/rollback, data portability and security continuity tests |
+
+**W0 next action:** inspect exact-head test execution and source composition for these bounded areas; then proceed to the next AD group only after retrieving the authoritative AD titles/requirements from the repository architecture register. Do not infer AD-006/007/008 names or acceptance criteria from nearby implementation folders. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime, identity, permission, credential, provider, dashboard, deployment or production behavior changed.
+

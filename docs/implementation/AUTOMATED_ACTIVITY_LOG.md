@@ -11366,3 +11366,11 @@
 - `b08d67bdffb5` docs(w0): map Company Factory data and digital asset boundaries
 
 <!-- activity-event:push:b08d67bdffb5615e1541b4b5297d956777bb3733 -->
+
+## 2026-12-06T19:58:26.021Z — Push to refs/heads/w0/company-factory-data-domain-review-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `03a906db8c6c` docs(plan): record W0 Company Factory data-domain review
+
+<!-- activity-event:push:03a906db8c6c07eefb04faaae319dd2a8c9543d7 -->

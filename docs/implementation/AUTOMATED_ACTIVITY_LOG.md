@@ -8492,3 +8492,14 @@
 - `b3920537822b` docs(w1): refresh EC-05 plan on current main
 
 <!-- activity-event:push:b3920537822bfb4a1b361ba059edbb411e5b415b -->
+
+## 2026-12-06T17:11:41.609Z — PR #972 opened: docs(w1): plan EC-05 facade characterization execution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b3920537822bfb4a1b361ba059edbb411e5b415b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5678107312:b3920537822bfb4a1b361ba059edbb411e5b415b -->

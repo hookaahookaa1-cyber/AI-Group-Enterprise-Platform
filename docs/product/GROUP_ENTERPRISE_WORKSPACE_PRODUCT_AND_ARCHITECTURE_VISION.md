@@ -392,3 +392,77 @@ Where this vision appears to conflict with an approved source specification, do 
 ---
 
 **Implementation boundary:** This document defines the target product experience and requirements. It does not certify current implementation coverage, authorize a new phase, relax any blocker, alter TIA's existing sequence, or approve runtime, provider, security, financial, production or launch changes.
+
+
+## 16. Company virtual identity and digital presence
+
+A platform Company is an independently scoped virtual operating entity inside the Group. Its identity is more than its registry name or internal workspace. Where required by its approved business model, each Company must have its own governed digital identity and external presence, while consuming shared Group engines and central services.
+
+### 16.1 Company-owned identity profile
+
+The Company profile should be able to hold and govern, as applicable:
+
+- Legal/trading name, approved display name, company description, business scope and operating status.
+- Brand identity: logo, visual system, brand guidelines, approved claims, tone of voice and brand assets.
+- Domains, subdomains, DNS and website/app/portal properties.
+- Official social and marketplace channel profiles, such as Facebook Pages, Instagram professional accounts, LinkedIn pages and other relevant channels.
+- Official email domains, role mailboxes and approved sender identities (for example sales@, support@ or procurement@), plus routing and signature policies.
+- Customer, supplier, partner and regulator-facing contact points and communication channels.
+- Channel ownership, administrators, delegated access, recovery contacts, verification status, renewal dates and lifecycle.
+- Connected provider accounts, OAuth grants, scopes, webhooks, tokens/secret references and integration health, without exposing secret values in ordinary company records.
+
+Not every Company needs every channel. The Company Blueprint determines the required digital presence from the business model, audience, geography, regulatory context and budget. A company may start with a minimal approved presence and expand when justified.
+
+### 16.2 Shared engines, company-specific identities
+
+Central Marketing, Technology, Legal/Governance, Operations and other relevant departments may provide reusable services across multiple companies. However:
+
+- The brand, website, social profiles, mailboxes, customer-facing sender identity, content approvals and publication history belong to the exact Company scope.
+- Shared department workflows must select and validate the intended Company identity before preparing or executing an external action.
+- A marketing agent serving Company A must not publish through Company B's account, use Company B's brand assets, or send from Company B's mailbox.
+- Templates, automation logic and provider adapters may be shared; company content, credentials, audience data, channel accounts and performance results remain scoped.
+- Group-level brand or cross-company communications require an explicitly approved Group identity and separate authority; they must not be improvised by borrowing a subsidiary's identity.
+
+### 16.3 Identity and channel lifecycle
+
+For each required digital asset/channel, the platform should record its owner Company, purpose, audience, provider, external account/page/domain identifier, administrator assignments, authentication method, permission scopes, verification status, operational status, renewal/expiry, recovery path, approved usage and audit history.
+
+Provisioning should follow a governed lifecycle:
+
+1. The Company Blueprint identifies the business need, audience, channels, domains, mailbox roles, budget and operating owner.
+2. Legal/Governance and relevant departments review name, trademark, disclosure, privacy, regulatory and platform-policy requirements as applicable.
+3. The Owner or delegated authority approves creation, purchase, registration, subscription or external account access as required.
+4. Technology provisions the approved domain, identity and provider integration using secure secret storage and least-privilege access.
+5. Marketing/Communications configures approved brand assets, content standards and channel operations.
+6. Ownership, access, verification, recovery and test messages/publication are verified before production use.
+7. Ongoing changes, publication, spend, account delegation, credential rotation, renewal, suspension and offboarding are audited and approved according to policy.
+
+A platform Company record is not itself a legal incorporation, trademark registration, domain ownership proof, verified social account or active mailbox. Creating a Company or Company Blueprint must never automatically purchase a domain, open a social account, create a paid mailbox, publish content or claim legal status.
+
+### 16.4 External communication and publication controls
+
+Every outbound communication or publication must resolve an explicit company identity and authorized channel. Before execution, the system must validate:
+
+- Exact Company and channel/account scope.
+- Approved sender/page identity and current authorization.
+- Content version, audience and intended destination.
+- Applicable legal, brand, privacy, consent and platform-policy checks.
+- Whether the action is organic, paid, contractual or otherwise consequential.
+- Required Owner/delegated approval and budget/spend ceiling.
+- Idempotency, scheduling, cancellation and evidence of final provider outcome.
+
+The system should preserve the submitted content, approval record, channel/account used, timestamp, provider response and resulting URL/message/campaign identifiers where available. A failed or ambiguous provider response must not be reported as successful publication.
+
+### 16.5 Acceptance criteria
+
+The eventual Company digital identity capability is not complete until evidence demonstrates that:
+
+1. Each Company can have a distinct, authorized brand and digital-presence profile.
+2. Domains, websites, official social channels and mailboxes can be represented and linked to their exact Company scope.
+3. Shared central services can operate multiple company identities without cross-company account or data leakage.
+4. Agents cannot select another Company's identity or channel outside explicit authorization.
+5. External communication and publication use the correct company sender/page and preserve approval and execution evidence.
+6. Account ownership, administrator access, recovery, credential rotation, renewal and offboarding are governed and auditable.
+7. No legal registration, purchase, paid subscription, public publication or other external commitment occurs without its separate approval.
+
+This section defines a target capability. It does not claim that company websites, social accounts, domains, mailboxes or their live integrations are already provisioned or operational in the repository.

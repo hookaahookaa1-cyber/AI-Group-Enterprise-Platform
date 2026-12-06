@@ -12841,3 +12841,14 @@
 - `07a547055d1e` docs(w0): add AD-001 to AD-073 implementation evidence crosswalk
 
 <!-- activity-event:push:07a547055d1ec25a423b8348982386ecea2132c6 -->
+
+## 2026-12-06T22:47:47.279Z — PR #1012 synchronize: docs(project): reconcile governance and W0 execution baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 07a547055d1ec25a423b8348982386ecea2132c6
+- Base: main
+- Merged: false
+- Merge commit: f813ec77f02871da9f22176a770334886106c59b
+
+<!-- activity-event:pull_request:synchronize:5680597484:07a547055d1ec25a423b8348982386ecea2132c6 -->

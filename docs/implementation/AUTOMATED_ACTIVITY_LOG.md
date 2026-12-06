@@ -9764,3 +9764,14 @@
 - `e1c2b4db6065` Merge latest main activity ledger into personal-first strategy branch
 
 <!-- activity-event:push:e1c2b4db60658159c3bec3ebafcc7196b17b4647 -->
+
+## 2026-12-06T18:32:53.762Z — PR #991 opened: docs(strategy): align personal-first direction with current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e1c2b4db60658159c3bec3ebafcc7196b17b4647
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5678906170:e1c2b4db60658159c3bec3ebafcc7196b17b4647 -->

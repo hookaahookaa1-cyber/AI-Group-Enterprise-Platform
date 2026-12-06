@@ -7544,3 +7544,14 @@
 - `5f0627409222` test(ec12): characterize secret provider audit append failures
 
 <!-- activity-event:push:5f0627409222a7e23913d836d78d3e8dafba5e3e -->
+
+## 2026-12-06T16:22:54.651Z — PR #961 opened: test(w1): characterize EC-12 and EC-09 audit failure boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f467820ea2e0aa2bc5a9c9f376b3afe37682ba72
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5677616872:f467820ea2e0aa2bc5a9c9f376b3afe37682ba72 -->

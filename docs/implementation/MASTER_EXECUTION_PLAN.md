@@ -229,7 +229,7 @@ Work packages:
 
 **1D. Operator workflow and separation of duties**
 - Establish least-privilege queues for audit/outbox and authorization exceptions.
-- Separate executor, evidence submitter, independent reviewer and final Owner decision.
+- Separate executor, evidence submitter, internal evidence reviewer function and final Owner decision.
 - Require fresh authorization for inspect/retry/resolve.
 - Publish auditable incident, expiry/revocation, restore and recovery procedures.
 
@@ -537,7 +537,7 @@ This plan is the canonical **execution sequence and current-status summary**. Th
 3. GAP-06 — Foundation-to-witness event-class bridge: current TIA relays append to Foundation audit only. `FoundationWitnessedGroupToolAuditSink` wraps the separate Group Tool audit sink; it is not a bridge for Foundation `audit_events`. Before runtime work, Architecture/Security must approve event-class coverage ownership, immutable cross-store correlation, source-acknowledgement states, stream/epoch mapping, receipt/history verification and quarantine/replay authority.
 4. GAP-07 — cross-store completeness: keep the first reconciler read-only. Define complete enumeration/high-water semantics and classifications for confirmed match, confirmed gap, conflict and unknown/not-provable. Incomplete pages, permission limits, retention gaps or inconsistent snapshots must never produce a false healthy result.
 5. GAP-08/GAP-09: PRs #814–#817 and #820/#822/#824/#826/#828/#830 now provide substantial provider-neutral reference proof/recovery semantics. Keep formal contract approval, runtime integration, independent recovery/checkpoint durability, checkpoint-write ambiguity recovery, retention and restore operations behind Architecture/Security/Operations review. The selected RFC 8785 JCS / SHA-256 domain-separated / Ed25519 profile is for reference conformance only; do not select production trust roots, providers, KMS/HSM or key custody.
-6. GAP-10 / W1 1D: reuse the existing HealthRegistry, HealthIncidentBridge, Incident Registry and internal notification inbox. External alert delivery, paging, on-call, operational thresholds, independent reviewer separation and restore exercises remain unaccepted; do not create another incident/notification store.
+6. GAP-10 / W1 1D: reuse the existing HealthRegistry, HealthIncidentBridge, Incident Registry and internal notification inbox. External alert delivery, paging, on-call, operational thresholds, clear separation of execution, evidence capture and Owner decision; no external reviewer is required and restore exercises remain unaccepted; do not create another incident/notification store.
 7. Continue W1 1A/1C only for new source-backed failure windows. Preserve separate store transaction owners and existing identity contracts; no universal Unit-of-Work or generic constructor sweep.
 8. Keep #455 TIA settlement, provider-receipt authenticity, reconciliation and overrun controls as consumers of shared #521 contracts. #417 LOCAL/FREE model usage controls do not authorize paid targets or token-cost inference.
 9. After W1 acceptance only: complete W2 canonical Group task/execution/result/event reconciliation and shared-service acceptance, then deliver VS-01 as a real end-to-end work lifecycle through existing Group and TIA adapters without replacing either source of truth.
@@ -576,7 +576,7 @@ No arbitrary calendar estimates are assigned. The next work is a contract/design
 | 2026-12-03 | 1.30 | Disambiguated Issue #521 chronological GAP-06/GAP-07 test-evidence labels from PR #761 matrix GAP-06/GAP-07 architecture-review labels; clarified that the test PRs do not close the matrix design gaps. |
 | 2026-12-03 | 1.43 | Reconciled PR #786 supersession, PR #800 W1 1B decision inventory, PR #801 shared migration-runner reuse and the W1-before-W2/VS-01 dependency gate against live main. |
 | 2026-12-04 | 1.54 | Reconciled current-main GAP-06/GAP-07 source boundaries and reclassified GAP-08/GAP-09 after PRs #814–#830; preserved W1, Phase 6, W7 and TIA-after-W7 gates. |
-| 2026-12-04 | 1.55 | Recorded Owner approval of the W1 responsibility allocation (D05 policy, D02 technical, D01 operations, D04 records consultation, AD-040 independent assurance); linked the controlled event-classification contract and preserved all implementation/production/phase gates. |
+| 2026-12-04 | 1.55 | Recorded Owner approval of the W1 responsibility allocation (D05 policy, D02 technical, D01 operations, D04 records consultation, Owner-led internal verification under DEC-GROUP-003); linked the controlled event-classification contract and preserved all implementation/production/phase gates. |
 | 2026-12-04 | 1.56 | Added a bounded, source-backed inventory of existing Foundation and Group Tool audit event producers/actions to support D05's event-class catalogue draft; did not define policy classes or change runtime behavior. |
 | 2026-12-04 | 1.57 | Added a D05 proposed event-class catalogue for review, mapping source-backed producer families to candidate policy classes and control objectives while leaving witness coverage, severity, retention and final taxonomy decisions open. |
 | 2026-12-04 | 1.58 | Enumerated observed dynamic producer values for registry creation/owner writes, evidence actions, catalog approval transitions, task-output review, provider reconciliation, provider usage and model usage from current call sites; retained explicit scope and completeness limits. |
@@ -606,8 +606,8 @@ This update distinguishes reference conformance progress from the still-open sha
 
 ### 13.3 Immediate dependency-safe sequence
 
-1. Architecture/Security must disposition the GAP-06 event-class coverage authority, immutable correlation envelope, stream/epoch mapping, source acknowledgement states, receipt-verifier boundary and quarantine/replay owner. Source-derived candidate RACI: D05 policy steward; D02 technical custodian; D01 operational workflow owner; D04 records-lifecycle consultation; AD-040 independent assurance. This remains a proposal pending approval.
-2. Architecture/Security must approve the GAP-07 read-only enumeration contract, stable snapshot/high-water semantics and CONFIRMED_MATCH / CONFIRMED_GAP / CONFLICT / UNKNOWN_NOT_PROVABLE classification rules. Candidate ownership: D05 sets evidence/completeness control criteria; D02 implements source enumeration/reconciler; D01 owns exception operations; D04 advises retention; AD-040 independently assures.
+1. Architecture/Security must disposition the GAP-06 event-class coverage authority, immutable correlation envelope, stream/epoch mapping, source acknowledgement states, receipt-verifier boundary and quarantine/replay owner. Source-derived candidate RACI: D05 policy steward; D02 technical custodian; D01 operational workflow owner; D04 records-lifecycle consultation; AD-040 external independent assurance (not required for private internal delivery under DEC-GROUP-003). This remains a proposal pending approval.
+2. Architecture/Security must approve the GAP-07 read-only enumeration contract, stable snapshot/high-water semantics and CONFIRMED_MATCH / CONFIRMED_GAP / CONFLICT / UNKNOWN_NOT_PROVABLE classification rules. Candidate ownership: D05 sets evidence/completeness control criteria; D02 implements source enumeration/reconciler; D01 owns exception operations; D04 advises retention; the assistant performs documented internal challenge and the Owner accepts.
 3. Reconcile the PR #814–#830 reference implementation with the History-Proof and Recovery-Source contracts. Add only a narrowly evidenced missing reference test; do not repeat already-covered proof suites without a new failure hypothesis.
 4. Operations must review independent recovery/checkpoint administration, retention/completeness evidence, restore role separation, and the restore-drill evidence required under #455/Phase 6. No numeric retention/RTO/RPO or provider is selected here.
 5. Keep Issue #521/W1 open and W2/VS-01 blocked until complete W1 acceptance. TIA production integration remains after Group W7; Day-One launch remains a separate Owner decision.
@@ -1239,7 +1239,7 @@ The delegation is interim and conversational. It does not appoint the assistant 
 
 **Hard stops remain:** Owner/CEO reserved powers; material architecture/scope changes; spending/procurement/provider commitments; credentials, key custody or privilege changes; legal entity formation, legal opinions or binding contracts; external commercial commitments; production deployment/cutover/launch; and other decisions requiring qualified professional or reserved approval. When a decision is outside remit or evidence is insufficient, record OPEN/DEFERRED/UNKNOWN and escalate only the unresolved decision.
 
-**Current departmental follow-through:** D05 EC-12 policy disposition is recorded. Next dependency-safe work is D02's technical contract and fault/conformance design, with D01 operational exception handling, D04 records-lifecycle review, Architecture/Security review and AD-040 independent assurance in their respective mandates. These are not yet claims of implementation or production acceptance.
+**Current departmental follow-through:** D05 EC-12 policy disposition is recorded. Next dependency-safe work is D02's technical contract and fault/conformance design, with D01 operational exception handling, D04 records-lifecycle review, Architecture/Security review and Owner-led internal verification under DEC-GROUP-003 in their respective mandates. These are not yet claims of implementation or production acceptance.
 
 ## 21. Explicit project resume command — 2026-12-04
 
@@ -1498,7 +1498,7 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 | Phase 5 TIA Outreach & Commercial Analysis | Accepted as Reference Delivery | RFQ drafting/approval and analysis reference flow exist; live dispatch, external response intake and binding commercial operation are not established |
 | Phase 6 Enterprise Integration & Operational Acceptance | IN PROGRESS | Real identity/provider integrations, production persistence, alerting, recovery, capacity, security and end-to-end operational evidence remain incomplete |
 | W0 Active-stack reconciliation | In progress/continuous | Stale and replacement PRs are reconciled only after exact-base/head and CI evidence; no blanket stack closure is claimed |
-| W1 Enterprise Foundation and authority | OPEN / BLOCKING W2 | Reference conformance has grown, but independent witness/bridge, complete enumeration, identity lifecycle, operator exception workflow, AD-040 and D02 contract acceptance remain unresolved |
+| W1 Enterprise Foundation and authority | OPEN / BLOCKING W2 | Reference conformance has grown, but independent technical recovery/witness durability, bridge/completeness, identity lifecycle, operator exception workflow and D02 contract acceptance remain unresolved; AD-040 external reviewer appointment is waived for this private project under DEC-GROUP-003 |
 | W2 Canonical enterprise execution model | BLOCKED pending W1 acceptance | Do not begin the first vertical slice VS-01 until W1 exit evidence is accepted |
 | W3 Nine departmental P0 capabilities | OPEN | Existing departmental modules/tests require refreshed traceability and cross-department acceptance |
 | W4 Company Factory (AD-066) | Reference increments exist; full lifecycle not accepted | Classification, blueprint, approvals, safe provisioning and four independent readiness gates require W5/W7 evidence |
@@ -1514,7 +1514,7 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 1. Continue W1, not TIA feature expansion: complete EC-05 exact-scope evidence read/verify policy only after the uploader/Owner authorization decision is reconciled; do not execute the intentionally red #902/#904 probes as acceptance tests before the contract defines valid expected outcomes.
 2. Continue EC-12 source-neutral exception-channel design: reconcile the nine proposed cases in D02 against D01 operational ownership, D04 record lifecycle, Architecture/Security failure-domain review and formal AD-040 scope. Do not call low-level incident/inbox storage directly from the secret gateway.
 3. Define the typed append acknowledgement and stable event/operation/incident/notification identities across source append, local incident persistence and notification creation; preserve UNKNOWN until a same-identity read-back or trusted receipt resolves it.
-4. Expand only source-backed test cases. Keep test-only characterization separate from conformance acceptance; do not change runtime behavior until a reviewed, accepted D02 contract and required independent assurance exist.
+4. Expand only source-backed test cases. Keep test-only characterization separate from conformance acceptance; do not change runtime behavior until the D02 contract is technically reconciled and accepted through Owner-led internal verification under DEC-GROUP-003.
 5. Reconcile W1 1B Foundation audit-to-witness and GAP-07 snapshot enumeration; keep the reconciler read-only and classify incomplete evidence as UNKNOWN / NOT_PROVABLE.
 6. Keep W1 1D operational alert/incident work on existing D01 components; no duplicate incident store, SLA-event fabrication, external provider selection or on-call claim.
 7. After W1 acceptance, proceed to W2/VS-01, then W3–W7. Only after W7 may TIA production integration resume; launch remains a separate Owner decision.
@@ -1522,7 +1522,7 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 ### 14.5 Mandatory boundaries
 
 - D02 v1.1 remains a review-reconciliation draft, not an accepted cross-department contract.
-- Formal AD-040 independent assurance remains NOT ASSIGNED / NOT STARTED.
+- AD-040 external independent assurance is NOT REQUIRED for private internal delivery under DEC-GROUP-003; do not claim independent certification. Technical evidence and Owner-led acceptance remain required.
 - The three mandatory production gates remain OPEN / NOT PROVEN: (1) independent and durable recovery-record store; (2) separation of administrative privileges from local DB administrator boundary; (3) Owner-approved retention, backup and restore policy with operational evidence.
 - SQLite and in-memory stores remain reference/test adapters, not production selections.
 - No production provider, external audit anchor, KMS/HSM/key custody, notification/paging provider, paid service, live credential, permission widening, retention/deletion rule, deployment or production activation is authorized by this checkpoint.
@@ -1589,7 +1589,7 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Updated `W1_D02_EC05_EC12_REVIEW_RECONCILIATION_AND_TEST_PLAN.md` with a current-main, source-backed disposition for EC12-EXC-01 through EC12-EXC-09.
 - The review distinguishes existing SLA-only local atomicity/idempotency and Foundation role-queue membership tests from the still-unproved generic EC-12 exception path. It records the trusted-creation gap, cross-record identity/acknowledgement gap, absent external delivery, component-only redaction evidence and the known denial-append classification gap.
 - No runtime/API/schema/permission/provider change is authorized by this documentation increment. The SLA-specific event handler must not be repurposed or fed fabricated events for SecretAccess exceptions; low-level incident/inbox writes must not be called directly from the secret gateway.
-- Next dependency-safe sequence: reconcile EC12-EXC-01..09 with D02 A1–A10 and stable identities; obtain bounded D01/D04 and Architecture/Security re-review; prepare but do not self-perform AD-040 independent assurance. W1/#521 remains OPEN / BLOCKING W2.
+- Next dependency-safe sequence: reconcile EC12-EXC-01..09 with D02 A1–A10 and stable identities; obtain bounded D01/D04 and Architecture/Security re-review; perform and document Owner-led internal review; do not wait for or claim external independent assurance. W1/#521 remains OPEN / BLOCKING W2.
 
 
 ## W1 additional audit-port and non-Foundation producer inventory — 2026-12-05
@@ -1647,3 +1647,37 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Findings directly affecting the component currently under implementation, security, authorization, data isolation or operational correctness may be raised into that component's active scope with explicit evidence. All other findings go to the Specialist Domain Coverage Backlog with priority, owner proposal, dependency and revisit trigger.
 - No specialist coverage completion milestone is a W1/W2/W3–W7 exit gate or a TIA restart condition. Existing W0–W7 order, W1 blocker, W7 acceptance gate and TIA-after-W7 production sequence remain unchanged.
 - Documentation-only change. No runtime/API/schema/permission/provider/credential/paid-service/data-transfer/deployment/production behavior changed.
+
+
+## Owner-led private-project validation and production feedback policy — DEC-GROUP-003 (2026-12-06)
+
+**Controlling decision:** DEC-GROUP-003 supersedes older wording wherever it makes external independent assurance, an outside reviewer, a separate assurance agent or a third-party assessment a prerequisite for internal AI Group/TIA development or phase progress.
+
+### Project participation and acceptance
+- The current project has two participants: the Owner and the project assistant. Do not assign, request or wait for an external assessor, external software company, separate assurance agent or other reviewer to unblock internal work.
+- The assistant performs source-level review, design challenge, threat/failure analysis, test design and execution, integration verification, evidence recording and defect triage. The Owner retains final approval and all reserved decisions.
+- Record this as **Owner-led internal verification**, never as independent certification, independent assurance or third-party approval.
+- AD-040 reviewer appointment/independent assurance is removed as an internal delivery prerequisite. Historical AD-040 documents remain traceability records; their old external-review status does not block internal progress.
+- Technical reviews, D02 contract clarity, fault-injection tests, exact-scope authorization, durable recovery, audit completeness, and operational evidence remain required where relevant. Waiving an outside assessor does not waive the engineering control itself.
+- “Independent” technical failure domains (for example, recovery evidence stored outside the same administrative/database failure boundary) remain technical architecture requirements and are not third-party assessments.
+
+### Acceptance layers
+1. **Software acceptance:** source, contracts, unit/integration tests, static checks and exact-commit CI evidence.
+2. **Integration acceptance:** actual adapters, credentials, configuration, service behavior, retries, rate limits, failure/timeout paths and data boundaries in an authorized non-production or production-like environment.
+3. **Operational acceptance:** real operation, monitoring, recoverability, continuity, incident handling, actual costs and human workflow.
+4. **Commercial outcome:** measured usefulness, conversion, margin, reliability and cost; never inferred from passing tests.
+
+A layer may pass while a later layer remains untested. Do not represent software acceptance as production readiness.
+
+### Production feedback and defect loop
+- When an explicitly authorized live/pilot operation begins, capture each defect as a Production Finding with reproducible evidence, affected scope, severity, impact, workaround/containment, owner, correction, regression test and closure evidence.
+- Classify findings at minimum as Critical, High, Medium or Low. Critical safety/security/data-loss/cross-company-isolation defects stop the affected operation and trigger containment. Other findings are prioritized by impact; unrelated safe work may continue.
+- Correct the smallest affected boundary, preserve the existing baseline and evidence, add a regression test, re-run relevant suites and verify the fix in the same environment class where the defect occurred.
+- Reopen only the affected acceptance claim when evidence shows it is invalid. Do not restart the project or discard unrelated accepted work.
+- Production variables, live credentials, provider activation, paid services, external communications, deployment and production cutover still require the relevant explicit Owner authorization. This decision itself grants none of them.
+
+### Delivery of the twelve adopted recommendations
+The twelve recommendations in `AI_GROUP_UNIFIED_ENTERPRISE_VISION_AND_EXECUTION_MAP.md` are adopted as design requirements, not twelve new phases. Implement each through its existing W0–W7 owner/dependency: Company maturity and Blueprint drift/portability in W4; capability/service catalogues and process templates across W2/W3/W4; asset/credential separation and risk-tier approvals in W1/W3; data governance and unit economics in W1/W2/W3/W6; company observability and reversible lifecycle in W2/W4/W5/W6. Refine exact slices against current source before changing runtime.
+
+### Sequence and current gate
+W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exit evidence is complete and accepted by the Owner through this internal process. AD-040 external reviewer appointment is no longer part of W1 exit. W7 remains NOT ACCEPTED; TIA production integration remains after W7; Day-One launch remains a separate Owner decision. Production acceptance still requires actual operational evidence and the existing technical production gates.

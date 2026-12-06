@@ -11999,3 +11999,11 @@
 - Merge commit: 5498e7e3a84e6ac5bcaa9fadbc9a335324f7b633
 
 <!-- activity-event:pull_request:synchronize:5680205277:33896f5b2871a8ab4004dae691c3527f8f233bcb -->
+
+## 2026-12-06T20:48:09.109Z — Push to refs/heads/w0/tia-third-party-inventory-domain-contract-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0e182bd84ae6` docs(governance): register Group Core specialist packs decision
+
+<!-- activity-event:push:0e182bd84ae6014aeaef4143b90921a9cbe1c666 -->

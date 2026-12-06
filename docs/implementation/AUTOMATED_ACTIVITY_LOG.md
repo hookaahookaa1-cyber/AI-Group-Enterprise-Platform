@@ -10053,3 +10053,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47687690226:1:skipped -->
+
+## 2026-12-06T18:51:27.454Z — Push to refs/heads/docs/unified-enterprise-vision-execution-map-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `89ffefffe412` docs(product): clarify source document locations
+
+<!-- activity-event:push:89ffefffe4120dbdeeada729fa88b5209247fbe8 -->

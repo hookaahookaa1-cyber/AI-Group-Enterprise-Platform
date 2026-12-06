@@ -8956,3 +8956,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47679777341:1:success -->
+
+## 2026-12-06T17:39:16.803Z — PR #744 closed: feat(tia): adopt checksummed Discovery schema migrations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 34ed1f8554506e98288be6d0c08d5a931a461eea
+- Base: main
+- Merged: false
+- Merge commit: e2ae38877bc4cda475c4da4e3b8fef642436d1ca
+
+<!-- activity-event:pull_request:closed:5611814099:34ed1f8554506e98288be6d0c08d5a931a461eea -->

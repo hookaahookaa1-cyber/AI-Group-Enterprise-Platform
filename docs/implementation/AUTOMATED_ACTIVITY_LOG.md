@@ -11089,3 +11089,11 @@
 - `e7bc9f9aa97d` docs(governance): reconcile TIA data lifecycle with Group Intelligence authority
 
 <!-- activity-event:push:e7bc9f9aa97d8eb254368ca4fda406d8b04c0fda -->
+
+## 2026-12-06T19:48:15.005Z — Push to refs/heads/w0/group-intelligence-source-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1d5d56216931` docs(governance): register approved TIA data governance decision
+
+<!-- activity-event:push:1d5d5621693167afba9c5ac2d79e01c2feb940bd -->

@@ -154,6 +154,52 @@ class EvidenceRegistryTests(unittest.TestCase):
             failing_store.list_scoped("business:B-1", prefix="evidence/")[0].sha256,
         )
 
+
+    def test_register_audit_append_failure_rolls_back_metadata_and_compensates_content(self):
+        original_append = self.repository.append_audit
+
+        def fail_registration_audit(event):
+            if event.action == "evidence.register":
+                raise RuntimeError("simulated evidence registration audit failure")
+            return original_append(event)
+
+        self.repository.append_audit = fail_registration_audit
+        try:
+            with self.assertRaisesRegex(RuntimeError, "registration audit failure"):
+                self.service.register(
+                    evidence_id="EV-REGISTER-AUDIT-FAIL", resource_type="business",
+                    resource_id="B-1", filename="audit-failure.pdf",
+                    declared_media_type="application/pdf", content=b"registration bytes",
+                    uploaded_by="EMP-1",
+                )
+        finally:
+            self.repository.append_audit = original_append
+
+        self.assertNotIn("EV-REGISTER-AUDIT-FAIL", self.repository.evidence_records)
+        self.assertFalse(any(
+            event.action == "evidence.register"
+            and event.resource_id == "EV-REGISTER-AUDIT-FAIL"
+            for event in self.repository.audit_events
+        ))
+        self.assertEqual(
+            (),
+            self.store.list_scoped("business:B-1", prefix="evidence/"),
+        )
+
+        # Reopen SQLite to verify the metadata/audit rollback beyond cached state.
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(self.db_path)
+        self.assertNotIn("EV-REGISTER-AUDIT-FAIL", self.repository.evidence_records)
+        self.assertFalse(any(
+            event.action == "evidence.register"
+            and event.resource_id == "EV-REGISTER-AUDIT-FAIL"
+            for event in self.repository.audit_events
+        ))
+        self.assertEqual(
+            (),
+            self.store.list_scoped("business:B-1", prefix="evidence/"),
+        )
+
     def test_register_records_digest_and_starts_unverified(self):
         record = self.service.register(
             evidence_id="EV-1", resource_type="business",

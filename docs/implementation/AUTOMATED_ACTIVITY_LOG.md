@@ -11609,3 +11609,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:w0/future-warehouse-capability-and-third-party-inventory-20261206:77466ec05a2cb33bca6f2239157b01db4433641b -->
+
+## 2026-12-06T20:14:42.955Z — Push to refs/heads/w0/future-warehouse-capability-and-third-party-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b3ed40046af6` docs(w0): distinguish third-party inventory from future Group warehouses
+
+<!-- activity-event:push:b3ed40046af67d8075af1db662e44fcc7ab3a78b -->

@@ -180,7 +180,7 @@ Work:
 - Review high-risk security boundaries, especially website fetching/SSRF, identity/scope, secrets, provider usage, audit and persistence.
 - Reconcile the Owner-approved Group Intelligence mandate: identify the central analytical principal, source data domains, company boundaries, and read-vs-business-action separation.
 - Map Group-wide Opportunity Intelligence & Synergy to AD-003/018/019/036/041 and D03/D06/D07; do not create a tenth department or duplicate systems of record.
-- Reconcile DEC-TIA-DATA-001 and open PR #997 with the Group Intelligence exception; do not describe PR #997 as merged.
+- Reconcile DEC-TIA-DATA-001 with the Group Intelligence exception; the original PR #997 branch is stale (62 commits behind main) and is being superseded by a fresh-main W0 documentation increment. Do not describe either PR as merged until confirmed.
 
 Deliverables:
 - Current architecture/requirements traceability.
@@ -1715,3 +1715,4 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - Bounded asset/warehouse review: D06 DOS specifies an Asset and Administration Register, while D02 design says technical asset inventory remains unconnected. No physical asset/warehouse/inventory/capacity repository was found in the inspected code. The logistics-provider counterparty role is not a warehouse record. Classify the source as NOT FOUND IN INSPECTED IMPLEMENTATION / CAPABILITY GAP CANDIDATE; check for any current manual/external source before specifying the D06-owned minimum register with D01 operational inputs and TIA consumption.
 - W0 remains ACTIVE / NOT CLOSED. No runtime code, permissions, schema, API, external data transfer or production behavior changed.
 
+- DEC-TIA-DATA-001 has now been carried into the fresh-main W0 branch with an explicit relationship section to DEC-GROUP-004 and a Decision Register entry. The original PR #997 is not merged; its 62-commit divergence is not merged wholesale.

@@ -595,3 +595,86 @@ This classification is bounded to the cited paths and tests; it is not a reposit
 
 **W0 disposition:** this is a source-backed bounded slice, not closure of AD-006/007/008. Before claiming these architectures complete, reconcile every applicable requirement and source artifact, run focused tests at the exact candidate head, and obtain integration/operations evidence. Do not turn each architecture into a separate microservice by default. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No infrastructure, provider, communication channel, API activation, dashboard, deployment or production behavior changed.
 
+### 6.26 Workflow, decision logic, observability, quality, resilience, change and resource controls — AD-009 through AD-015 — 2026-12-07
+
+**Authoritative architecture names and scope** are from the Owner-uploaded Architecture Master Register, §4:
+- AD-009 Unified Workflow & Business Process Architecture.
+- AD-010 Unified Business Rules & Decision Logic Architecture.
+- AD-011 Unified Monitoring, Observability & Operational Control Architecture.
+- AD-012 Unified Quality Assurance, Testing & Validation Architecture.
+- AD-013 Unified Enterprise Business Continuity, Disaster Recovery & Resilience Architecture.
+- AD-014 Unified Enterprise Configuration, Change & Release Management Architecture.
+- AD-015 Unified Enterprise Resource, Capacity & Cost Management Architecture.
+AD-012-A remains a readiness/continuous-improvement principle, not an additional architecture.
+
+**Inspection baseline:** source and tests on `main` SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. This is a bounded code/test inspection, not a full per-requirement acceptance or current-head CI run.
+
+#### A. AD-009 — Workflow and business process
+
+- `src/group_operating_systems/tasks/models.py` (blob `d3b7990dc1dc7221a27903a28a5061a78314ef9a`) defines immutable `TaskRecord` and `TaskTransitionRecord`, with scoped task identity, status, assignee, approval reference, optimistic version and transition history.
+- `src/group_operating_systems/tasks/lifecycle_application.py` (blob `9dc9acd6febd6756287374d23ed0a5564cf0b6d2`) composes trusted context verification, exact-scope authorization, department package binding, assignee eligibility/capacity reservation, approval verification, output evidence verification, repository transactions and audit for governed task transitions.
+- `src/group_operating_systems/tasks/application.py` (blob `2d652033d4912df49e74ef11fde19a5a1aaccc5f`) creates a draft task with trusted identity, authorization, immutable execution contract and audit. Its module explicitly says task creation does not execute or assign the task.
+- `tests/test_task_lifecycle_application_service.py` (blob `67d7818c6f827467886d4be3ea076c4dc469154e`) covers lifecycle authorization, assignee eligibility, approval, output evidence, concurrency and audit failure scenarios. Separate D01 tests cover handoff/task cycle and adapter dispatch.
+- Company Factory venture evaluation `src/group_operating_systems/strategy/venture_evaluation.py` (blob `3cdec0b6d5580e6fa23a9d25d9e715566749bf05`) creates a department-selection/work-package planning contract; its module explicitly says it does not create D01 tasks, assign employees, start research, approve, spend or commit externally.
+- **Boundary:** a meaningful governed task lifecycle and planning exist, but this is not proof of a universal process engine with arbitrary BPMN/state-machine execution, complete dependency scheduling, timers/escalation, external service dispatch, cross-department orchestration and end-to-end resumable business process execution. The Owner/VP shared human request/atomic claim/AI resumption gap remains as recorded in §6.19.
+
+#### B. AD-010 — Business rules and decision logic
+
+- `src/group_operating_systems/strategy/venture_classification.py` (blob `34b01de913503876a797ae80c8d65759595e0028`) defines explainable, versioned classifications: Idea, Bounded Project, Continuing Operating Business and Platform Company Proposal. Its assessment captures explicit boolean facts, evidence refs, assumptions and unknowns; its module states classification is a recommendation, not approval, provisioning, legal formation or launch.
+- `src/group_operating_systems/strategy/venture_evaluation.py` provides explicit department/work-package planning contracts from venture characteristics.
+- Existing Foundation governance, approval, permission catalogue and SoD policy lifecycle code supplies bounded, versioned authority/policy decisions. W1 EC-02/03/04 reviews deliberately keep access grants, approval/decision records and policy configuration separate.
+- The bounded source search did not establish a generic enterprise business-rule registry/execution engine covering all commercial, financial, legal, operational, eligibility and pricing rules, with full rule provenance/version/effective-date/simulation/explanation and cross-domain conformance. Do not infer one from venture classification or Foundation governance alone.
+- **Boundary:** specific decision logic and governance policy components exist; broad AD-010 coverage remains partial, with a generic enterprise rule engine and full rule catalogue not evidenced.
+
+#### C. AD-011 — Monitoring, observability and operational control
+
+- `src/ai_group_platform/health.py` (blob `c4612f7139744b5059d07a995a579789705292a2`) provides bounded in-process health states, criticality, freshness checks, latency and reason codes; `MetricRegistry` is part of the same local reference module.
+- `src/ai_group_platform/incidents.py` (blob `921bec7b94b28685a8214bb1c7b9d99edb81f959`) provides Business-scoped incident persistence, active fingerprint deduplication and a health-to-incident bridge.
+- `src/ai_group_platform/incident_workflow.py` (blob `759af8bc0da41b3bc2821beb1833e542cea15db9`) provides trusted exact-Business read and authorized acknowledge/mitigate/resolve/close transitions.
+- `tests/test_platform_health.py` (blob `fbc991058d61a8d6b4432a11fec63abafa57606f`) covers critical readiness, non-critical degradation, UNKNOWN/stale probes and bounded health inputs. `tests/test_platform_incidents.py` (blob `796b1ee1f78e9eab320daf139005cdd062823956`) covers Business-scoped deduplication and transactional failure boundaries.
+- The W1 operational review records that the current internal notification inbox does not provide external alert transport, delivery receipts, paging, escalation or on-call rota. Production metrics backend, durable telemetry, external process monitoring, alert delivery and operational ownership remain unproven.
+
+#### D. AD-012 — Quality assurance, testing and validation
+
+- The repository has focused unit/integration/contract tests across Foundation, platform and departmental systems, plus D01–D09 and Final Enterprise Batch acceptance workflows. Existing acceptance history contains substantial successful reference test runs, but results apply to their exact historical commits and declared suites only.
+- `tests/test_task_lifecycle_application_service.py`, `tests/test_platform_health.py`, `tests/test_platform_incidents.py`, `tests/test_platform_usage.py` and `tests/test_platform_backup.py` demonstrate focused validation of their named reference components.
+- The departmental capability audit and execution plan require DOS-to-code-to-test traceability, per-department P0 acceptance, adversarial denial/duplicate/outage/recovery scenarios and evidence of integration/operations.
+- **Boundary:** a test framework and many tests exist; this does not establish a fully closed requirements-to-test matrix for all AD-001..AD-073, universal coverage/quality thresholds, production-like validation, live provider conformance, load/security/recovery acceptance or a current exact-head passing run. Historical CI counts must not be presented as current-head status.
+
+#### E. AD-013 — Business continuity, disaster recovery and resilience
+
+- `src/ai_group_platform/backup.py` (blob `e17881e5adc6edc3254707a13be0742b13963257`) provides local SQLite backup, SHA-256 manifest, integrity verification and restore, with no-overwrite/fail-closed behavior. Its module explicitly says encryption and remote retention are not provided.
+- `tests/test_platform_backup.py` (blob `4ca3234ee6c826d80f325babff99d193deffcda7`) covers backup/verify/restore round trip, checksum mismatch, overwrite rejection, active-transaction rejection and corrupt backup rejection.
+- `src/group_operating_systems/tools/audit_recovery_reader.py` (blob `98b6960f1c9dec870b89dda2235227cd6a5e7f55`) and `audit_witness_history.py` (blob `343a11794b87f92730f6dc4cef4581a22dac8c11`) provide manifest-pinned recovery/history verification models against externally supplied trusted checkpoint/key. The source explicitly does not establish durable or independent providers or trust anchors.
+- `tests/test_group_tool_audit_recovery_source.py` (blob `2298e2429a22ce57f74b916bdba8c9c193e2f9f8`) exercises signatures, receipts, idempotency, lost responses, pagination, reconciliation and restore classification using a deterministic test fake, explicitly not an independent durable source.
+- Three mandatory production gates remain NOT PROVEN: independent durable recovery-record store; administrative privilege separation from local DB administrator; Owner-approved retention/backup/restore policy with operational evidence. No independent production recovery domain, approved RTO/RPO, restore drill or production continuity acceptance is established.
+
+#### F. AD-014 — Configuration, change and release management
+
+- Foundation contains versioned governance policy/permission catalogue and SoD policy lifecycle, with exact Owner approval semantics and latest-version blocking behavior described in `docs/implementation/W1_D05_EC04_POLICY_CONTROL_DECISION.md`.
+- Event contracts enforce exact schema versions and monotonic version registration (`src/ai_group_platform/contracts.py`, blob `4f60caa8bfaa5f7ea32cecb5af56e90efdd2e683`). Department catalog definitions use exact-version task/prompt/tool/evaluation references.
+- Repository release/change practices include pull requests, branch review, CI workflows, acceptance gates and documented no-production-without-approval constraints.
+- The bounded review did not establish a complete enterprise configuration inventory, environment-specific drift detection, signed build/release provenance, deployment promotion approvals, production rollout orchestration, reversible migration orchestration or tested release rollback across deployed services. Provider selection/activation and production deployment remain separately gated.
+- **Boundary:** versioned contracts and policy lifecycles are implemented in bounded domains; end-to-end AD-014 release/configuration operations remain partial/not verified.
+
+#### G. AD-015 — Resource, capacity and cost management
+
+- `src/ai_group_platform/usage.py` (blob `cdae7d2d0b7d8e94ef9e54f243c1cfaec475aaaf`) provides a Business-scoped provider usage policy and reservation/settlement guard with unit/spend limits, explicit paid-usage approval, idempotency and reconciliation-required status. The module explicitly says it does not connect to providers, estimate prices, authorize payments or activate paid services.
+- `tests/test_platform_usage.py` (blob `2cfaf0d0efd92c6766de362304174870cf428f44`) covers quota/budget enforcement, paid approval, reservation, settlement, idempotency and overrun/reconciliation behavior.
+- Task lifecycle assignee verification has a capacity-reservation/release port; the HumanTalent matching implementation checks eligibility, qualifications, scope and capacity, as previously recorded in §6.24.
+- **Boundary:** model/provider usage and task-assignee capacity have reference controls. A Group-wide resource/capacity ledger for human/AI workforce, compute, cash, inventory, warehouse, production, logistics and company allocations; consolidated cost attribution/forecast/actual reconciliation; and operational budget-to-outcome reporting are not established by this slice. Do not infer actual resources, costs or physical capacity from policy limits or planned Company Blueprints.
+
+#### H. Classification summary
+
+| Architecture | Evidence classification | Principal remaining proof |
+|---|---|---|
+| AD-009 Workflow & Business Process | Partially Implemented | Universal orchestration, timers/escalation, dispatch, dependency scheduling, Owner/VP atomic human claim and AI resumption, end-to-end scenarios |
+| AD-010 Business Rules & Decision Logic | Partially Implemented | Generic enterprise rule catalogue/engine, effective-dated versioning, explanation/simulation and cross-domain tests |
+| AD-011 Monitoring & Operational Control | Partially Implemented | Durable production telemetry, external alert delivery, paging/escalation, process supervision, on-call ownership and operational drills |
+| AD-012 QA, Testing & Validation | Implemented, Not Fully Verified | Complete requirements-to-test traceability, current exact-head CI, all P0 and enterprise acceptance, production-like/load/security validation |
+| AD-013 Continuity, DR & Resilience | Reference Implemented; production gates NOT PROVEN | Independent durable recovery source, admin separation, approved retention/backup/restore policy, measured recovery objectives and restore drill |
+| AD-014 Configuration, Change & Release | Partially Implemented | Full config inventory/drift, build provenance, deployment promotion, migration/rollback and production release evidence |
+| AD-015 Resource, Capacity & Cost | Partially Implemented | Group-wide resource ledger, cross-company allocation, actual cost attribution/forecast/reconciliation and operational unit economics |
+
+**W0 disposition:** the above is a source-backed bounded AD-009..AD-015 slice. It does not close these architectures, W0, W1 or production gates. Exact-head test execution and broader DOS/requirements traceability remain necessary. Reuse existing task, Foundation governance, platform health/incident, backup, usage and departmental capability services; do not create duplicate engines or parallel registries. No runtime, schema, permission, provider, alerting, deployment, recovery, payment or production behavior changed.
+

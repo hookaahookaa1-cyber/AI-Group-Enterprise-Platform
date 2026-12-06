@@ -1726,3 +1726,10 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - D02 typed audit acknowledgements, stable operation identity, complete-history proof and UNKNOWN semantics remain unresolved; this source map does not treat an append call or test sink as durable audit acceptance.
 - W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime permissions or application behavior changed.
 
+## W0 data ownership and classification gap reconciliation — 2026-12-06
+
+- Added a functional source-responsibility matrix for TIA, D01, D03, D04, D05, D06, D07 and shared Foundation records.
+- The current approved records review leaves named Data Owner/Steward/Custodian OPEN and sensitivity labels OPEN; no named role, privilege or sensitivity tier was inferred or assigned.
+- Explicitly distinguished AD-003 Master/Reference/Transactional/Analytical data categories from confidentiality/sensitivity classification. Knowledge records already have a four-value classification field, but this does not establish the enterprise-wide sensitivity policy.
+- Physical asset/warehouse capacity remains a D06 capability gap candidate, not a source record found in code.
+- W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

@@ -13507,3 +13507,14 @@
 - `f16bef47f603` docs(w0): add procurement inventory and manufacturing evidence slice
 
 <!-- activity-event:push:f16bef47f603294d2e7cca0cf43885c981cb26df -->
+
+## 2026-12-06T23:55:35.655Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f16bef47f603294d2e7cca0cf43885c981cb26df
+- Base: main
+- Merged: false
+- Merge commit: 49f684892590adb41b45a810876ede05114b08b5
+
+<!-- activity-event:pull_request:synchronize:5680597484:f16bef47f603294d2e7cca0cf43885c981cb26df -->

@@ -6891,3 +6891,14 @@
 - First line: Superseded by the refreshed current-main test-only successor PR #956, now merged after exact-head Group Operating Systems Reference Persistence Tests and Final Enterprise Batch Acceptance Tests both passed. The original PR and its CI histor
 
 <!-- activity-event:comment:7460278837 -->
+
+## 2026-12-06T15:56:43.136Z — PR #955 ready_for_review: docs(w1): define F-07 service audit failure test contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bb60e881b04df6ed5da30be1e620e39455c664ac
+- Base: main
+- Merged: false
+- Merge commit: 5b56d0c0a9fe296e403daf448ecf33cce1d204ec
+
+<!-- activity-event:pull_request:ready_for_review:5677306192:bb60e881b04df6ed5da30be1e620e39455c664ac -->

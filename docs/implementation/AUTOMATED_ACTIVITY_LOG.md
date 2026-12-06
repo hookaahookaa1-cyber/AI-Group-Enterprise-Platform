@@ -10372,3 +10372,14 @@
 - `5498e31b3c1b` docs(governance): approve production-first resource data governance
 
 <!-- activity-event:push:5498e31b3c1b86bc241543dca703d704ab9827af -->
+
+## 2026-12-06T19:12:01.379Z — PR #997 opened: Approve production-first resource data governance for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5498e31b3c1b86bc241543dca703d704ab9827af
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5679299665:5498e31b3c1b86bc241543dca703d704ab9827af -->

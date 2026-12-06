@@ -9329,3 +9329,11 @@
 - Head: d27cc4bef597506b6ba16df011e5580e44714224
 
 <!-- activity-event:push:d27cc4bef597506b6ba16df011e5580e44714224 -->
+
+## 2026-12-06T18:03:37.179Z — Push to refs/heads/test/w1-ec05-register-evidence-facade-scope-characterization-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c60d7d9a738f` test(w1): characterize evidence registration scope gap
+
+<!-- activity-event:push:c60d7d9a738ffe41a7263ff60b743308bf02d661 -->

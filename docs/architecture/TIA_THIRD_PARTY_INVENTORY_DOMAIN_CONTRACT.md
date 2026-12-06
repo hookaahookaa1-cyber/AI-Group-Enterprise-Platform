@@ -213,3 +213,79 @@ Dependency-safe sequence:
 6. Evaluate provider adapters separately; no provider is selected here.
 
 **Current status remains:** W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; TIA production integration remains after W7. This document is a proposal only and does not change those gates.
+
+
+## 11. Commodity-agnostic core with specialist extensions
+
+This contract is a reusable stock-observation and authority framework across product and commodity categories. It must not encode one commodity's commercial, quality, custody or delivery protocol as a universal rule.
+
+### 11.1 Core product identity and profile references
+
+Keep the core stock record generic and reference product identity/specification through versioned, scope-aware references. The product reference must support:
+- a stable product/category identifier where one exists;
+- a versioned product specification/profile reference;
+- optional commodity/industry profile reference (for example petroleum, precious metals, base metals, agriculture or chemicals);
+- the applicable specialist-pack identifier and version when a sector-specific interpretation is used;
+- source/evidence references for externally supplied classifications and attributes.
+
+Illustrative extension fields (names are conceptual, not an approved schema):
+- `commodity_profile_id`;
+- `commodity_profile_version`;
+- `specialist_pack_id`;
+- `specialist_pack_version`;
+- `specification_profile_ref`.
+
+These fields are optional when the classification is unknown or not yet validated. Do not force a product into a commodity profile based on a text match alone. Preserve original source wording and the classification's confidence/verification state. Do not assume a global product master or create one as part of this proposal.
+
+### 11.2 Extension contract
+
+A specialist pack may add typed attributes, validation rules, evidence requirements and workflow constraints without changing the meaning of the shared core fields. Extensions must:
+- be namespaced and versioned;
+- declare the product categories and jurisdictions/markets to which they apply;
+- define effective dates and supersession/deprecation behavior;
+- identify mandatory versus optional attributes and their units;
+- preserve source, provenance and verification state for each material claim;
+- declare compatibility with the core contract version;
+- fail closed or retain UNKNOWN when a required profile/rule is unavailable or incompatible;
+- avoid silently changing generic quantity, ownership, custody, availability or authority semantics.
+
+The core contract must tolerate unknown extension fields safely without treating them as verified facts or executable instructions. Unknown extensions must not be silently discarded where doing so would erase decision-relevant provenance; preserve them as untrusted source material or mark the record as requiring review.
+
+### 11.3 Protocol and rule classification
+
+Any commodity-specific protocol or rule must be classified as one of the following, not blended into a generic “industry standard” label:
+- international/national standard or technical specification;
+- established industry practice or market convention;
+- contractual term or transaction-specific procedure;
+- legal/regulatory requirement for a defined jurisdiction and activity;
+- provider/facility/operator procedure;
+- internal Group policy or Company operating rule.
+
+Each rule record must identify its issuer/source, jurisdiction/market and product scope, version/edition, publication and effective dates, evidence/source URI or document reference, verification status, and any superseding rule. Contractual terms bind only the relevant transaction parties and scope; provider procedures do not become universal market rules; regulatory rules must be jurisdiction- and activity-scoped.
+
+### 11.4 Examples of specialist coverage (illustrative, not an exhaustive catalogue)
+
+Specialist packs may be developed for petroleum and refined products, precious metals, base/industrial metals, agricultural commodities, chemicals and other sectors as justified. Depending on the category, a pack may define product grades/specifications, assay or inspection evidence, sampling/testing methods, units and conversions, custody/chain-of-custody evidence, market conventions, standard document sets, delivery/Incoterm considerations and jurisdictional compliance references. No specific protocol, document, provider or legal rule is approved merely by naming a sector here.
+
+### 11.5 Acceptance additions
+
+Add the following cases to the acceptance matrix:
+
+| ID | Scenario | Required result |
+|---|---|---|
+| INV-029 | Observation references a known commodity profile and version | Preserve exact profile/version and source provenance; do not infer additional attributes |
+| INV-030 | Commodity classification is unknown or ambiguous | Keep profile UNKNOWN/unassigned; preserve source wording; do not guess from product name |
+| INV-031 | Specialist pack adds sector-specific fields | Store/validate them in a versioned namespace without changing core field semantics |
+| INV-032 | Specialist pack version is unavailable or incompatible | Mark dependent interpretation UNKNOWN/unsupported; do not silently fall back to another version |
+| INV-033 | Protocol is a contract term, provider procedure or regulation | Preserve its correct rule class, parties/provider/jurisdiction and effective scope; do not universalize it |
+| INV-034 | Specialist protocol is superseded | Preserve historical version and effective dates; use the applicable version for the relevant as-of date |
+| INV-035 | Core record is read without its optional specialist pack | Generic facts remain readable; sector-specific conclusions remain UNKNOWN/not assessed |
+| INV-036 | Unknown extension attribute is received | Preserve provenance as untrusted/unvalidated data or route for review; do not execute it or silently treat it as canonical |
+
+## 12. Architectural alignment and boundaries
+
+This extension model aligns to existing architecture homes: AD-018 (knowledge/intelligence and sourced rules), AD-023 (product/service portfolio and classifications), AD-024 (procurement/sourcing/supply chain), AD-025 (inventory/warehouse/assets), AD-026 (manufacturing/production/quality), AD-027 (logistics/transport/distribution), AD-028 (international trade/customs), AD-056 (regulatory compliance/certification/market access), AD-057 (traceability/provenance/chain of custody), and AD-066 (Company Factory configuration).
+
+The Group Core provides reusable semantics and engines; specialist packs provide versioned domain knowledge and extensions; Company Factory selects only the packs/capabilities relevant to a company's approved operating model. A pack's existence in the Group catalogue does not activate it for a Company, confer permissions, create a legal obligation, or authorize an external action.
+
+No new department, architecture ID, implementation phase, product master, provider integration, schema/API/runtime change, production activation or external commitment is authorized by this document. Existing W0-W7 and TIA production gates remain unchanged.

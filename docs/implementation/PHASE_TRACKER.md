@@ -2,7 +2,22 @@
 
 This tracker records actual implementation status. A phase is not complete until its gate is evidenced and approved.
 
-**Current controlling sequence (2026-12-06):** the legacy Phase 0–8 table below is historical/reference delivery tracking and must not be used to bypass or reorder current W0–W7 Group-engine gates. Current execution status is **W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2**. TIA production integration remains after accepted W7; Day-One launch remains NOT AUTHORIZED / NOT STARTED. Three mandatory production gates remain NOT PROVEN: independent durable recovery-record store; separation of administrative privileges from the local DB administrator boundary; and Owner-approved retention/backup/restore policy with operational evidence. See the canonical Master Execution Plan and Issue #521.
+**Current controlling sequence (2026-12-06):** the table below is the sole current W0–W7 gate tracker. The legacy Phase 0–8 table that follows is retained only as historical/reference-delivery history and must not be used to bypass or reorder W0–W7. TIA production integration remains after accepted W7; Day-One launch remains NOT AUTHORIZED / NOT STARTED.
+
+| Gate | Current status | Exit / dependency |
+|---|---|---|
+| W0 — Baseline reconciliation | **ACTIVE / NOT CLOSED** | Source/read-path reconciliation, per-AD implementation evidence, live PR/issue/check reconciliation and explicit unknowns; Owner acceptance of W0 evidence |
+| W1 — Shared Foundation | **OPEN / BLOCKING W2** | Issue #521; persistence/transaction, trusted identity/exact-scope authorization, audit/witness/outbox and recovery evidence |
+| W2 — Canonical execution & shared services | **BLOCKED — NOT ACCEPTED** | Begins only after W1 exit evidence is accepted |
+| W3 — Nine departmental P0 capabilities | **NOT ACCEPTED** | Depends on W2; prove executable P0 workflows and shared-service integration |
+| W4 — Company Factory (AD-066) | **NOT ACCEPTED** | Depends on W3; prove classification, Blueprint, governed provisioning and independent readiness gates |
+| W5 — Cross-department scenarios | **NOT ACCEPTED** | Depends on W4; prove end-to-end workflows and company isolation |
+| W6 — Operations, security & continuity | **NOT ACCEPTED** | Depends on W5; prove monitoring, runbooks, degraded mode, backup/restore and recovery |
+| W7 — Group enterprise acceptance | **NOT ACCEPTED** | Depends on W6; Owner acceptance of the complete Group-engine evidence package |
+
+**Mandatory production gates still NOT PROVEN:** (1) independent durable recovery-record store; (2) separation of administrative privileges from the local DB administrator boundary; (3) Owner-approved retention, backup and restore policy with operational evidence.
+
+ See the canonical Master Execution Plan and Issue #521.
 
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|

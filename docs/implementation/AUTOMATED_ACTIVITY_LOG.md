@@ -10504,3 +10504,11 @@
 - `b134edf2bdac` docs(w0): map Group Intelligence data authority and opportunity capability
 
 <!-- activity-event:push:b134edf2bdacdfc3d2f90baa8ae2590a0d78faf8 -->
+
+## 2026-12-06T19:25:33.170Z — Push to refs/heads/docs/w0-rebaseline-group-intelligence-main-sync-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `92f2bbba43db` docs(product): add Group Intelligence and opportunity lifecycle
+
+<!-- activity-event:push:92f2bbba43db5bd1d5a73567f9ec5a2f15bacf9b -->

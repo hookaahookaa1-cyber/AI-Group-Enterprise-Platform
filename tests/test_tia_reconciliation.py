@@ -33,12 +33,14 @@ def make_case(**changes):
 class Cases:
     def __init__(self, case=None):
         self.case = case or make_case()
+        self.list_open_calls = 0
     async def get(self, case_id, *, scope):
         if case_id != self.case.case_id or scope != self.case.scope:
             from tia.agents.reconciliation import ReconciliationNotFound
             raise ReconciliationNotFound(case_id)
         return self.case
     async def list_open(self, *, scope):
+        self.list_open_calls += 1
         return (self.case,) if scope == self.case.scope and self.case.status == ReconciliationStatus.OPEN else ()
 
 
@@ -114,8 +116,10 @@ class Transactions:
 class Audit:
     def __init__(self):
         self.events = []
+        self.attempts = []
         self.fail = False
     async def record(self, **event):
+        self.attempts.append(event)
         if self.fail:
             raise RuntimeError("audit unavailable")
         self.events.append(event)
@@ -155,6 +159,21 @@ class ReconciliationTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(PermissionError):
             await service.inspect(actor_role_id="tia.agent.audit", scope=SCOPE, correlation_id="corr")
         self.assertEqual(self.audit.events, [])
+
+    async def test_inspect_lists_cases_before_audit_append_failure_is_returned(self):
+        audit = Audit()
+        audit.fail = True
+        service = self.build(audit=audit)
+
+        with self.assertRaisesRegex(RuntimeError, "audit unavailable"):
+            await service.inspect(
+                actor_role_id="tia.agent.audit", scope=SCOPE, correlation_id="inspect-fail",
+            )
+
+        self.assertEqual(1, self.cases.list_open_calls)
+        self.assertEqual("inspect", audit.attempts[0]["action"])
+        self.assertEqual("completed", audit.attempts[0]["outcome"])
+        self.assertEqual([], audit.events)
 
     async def test_original_executor_cannot_approve_own_case(self):
         service = self.build()

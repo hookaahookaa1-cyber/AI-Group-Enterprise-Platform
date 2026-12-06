@@ -1,0 +1,155 @@
+# W1 F-01–F-04 and F-06 — Targeted Verification & Test Design
+
+**Date:** 2026-12-06  
+**Baseline main SHA:** `c429730034ffac277111395dc1e6309005ac1fb4`  
+**Status:** Design-only verification plan; NOT an accepted D02 contract, NOT runtime implementation authorization, and NOT W1/AD-040 acceptance.  
+**Scope:** Source-grounded follow-up for the remaining Copilot findings F-01–F-04 and F-06.  
+**Change boundary:** This document adds no runtime code, schema, API, permission, event mapping, provider, credential, deployment, or production behavior.
+
+## 1. Purpose and evidence standard
+
+This plan converts the source-review observations into bounded, deterministic verification cases. It distinguishes:
+
+- **Current behavior observed in source** — a direct code-path observation.
+- **Test evidence required** — an assertion to execute against a controlled fixture.
+- **Contract-dependent behavior** — a decision that must not be encoded until the applicable D02 contract is accepted.
+- **Operational proof** — durable/provider/independent-recovery evidence not established by unit tests or in-memory fakes.
+
+A test passing against an in-memory fake is reference evidence only. It does not prove durable audit custody, production composition, cross-store atomicity, retention, restore, independent recovery, or production readiness.
+
+## 2. F-01 — Evidence registration and exact-scope authorization (EC-05)
+
+### Observed source boundary
+
+The current evidence registration implementation validates uploader identity, resource existence, duplicate evidence ID and content metadata; it writes the content object first, then writes evidence metadata and a Foundation audit event inside the repository transaction. On metadata/audit failure it attempts compensating object deletion. The compensation path explicitly recognizes that object storage and metadata have separate commit boundaries.
+
+The current source path inspected for this review is `src/group_foundation/evidence.py`. The exact-scope authorization concern relates to the higher-level `register_evidence_as` application path and must be verified at that call site against current main before any runtime patch is proposed. Do not infer that low-level uploader/resource validation is equivalent to permission authorization.
+
+### Required targeted tests
+
+| ID | Setup / injected condition | Required assertion | Evidence limit |
+|---|---|---|---|
+| EVID-AUTH-01 | Authenticated actor has no permission for the exact Group/Company/Business target | Registration is denied before content-store mutation | Proves only tested application path and fixture |
+| EVID-AUTH-02 | Actor has permission in a sibling Company/Business but not the requested target | Cross-scope registration is denied; no object or metadata is created | Must use exact canonical Scope objects |
+| EVID-COMP-01 | Content write succeeds; metadata/audit transaction fails | Compensation is attempted; original registration failure remains primary | Does not prove compensation itself is durable |
+| EVID-COMP-02 | Content write succeeds; compensation delete also fails | Registration remains failed; cleanup failure is retained as secondary/cause; orphan is discoverable through read-only diagnostic | Orphan discovery is not proof of complete global inventory |
+| EVID-COMP-03 | Content receipt size/digest differs from submitted bytes | Registration rejects and attempts scoped cleanup; no metadata row is committed | Verify cleanup failure separately |
+| EVID-TXN-04 | Metadata/audit transaction commits, then process acknowledgement is lost | Same evidence identity can be resolved without duplicate registration or blind second object write | Requires a defined operation/idempotency contract before implementation |
+
+### Contract-dependent closure
+
+Do not change write ordering, invent a cross-store transaction, or claim atomicity. Exact-scope authorization must be demonstrated at the application boundary. Any durable intent/outbox, idempotency, lost-ack, or recovery semantics require accepted D02 decisions and the relevant D05 policy mapping.
+
+## 3. F-02 — Scoped authorization denial and audit failure (EC-02)
+
+### Observed source boundary
+
+In `src/group_foundation/scoped_access.py`, `require_scope` calls `_audit_scope_denial` before raising the corresponding `AccessDeniedError` or `RecordNotFoundError`. If `repository.append_audit` raises, that sink exception can escape before the intended authorization exception. The allow path also appends an audit event, but this test plan focuses on denial behavior.
+
+### Required targeted tests
+
+| ID | Setup / injected condition | Required assertion | Evidence limit |
+|---|---|---|---|
+| AUTH-DENY-01 | Each denial branch; audit append succeeds | Expected denial type/message remains stable and a denial event is present | Branch coverage must enumerate all denial branches |
+| AUTH-DENY-02 | Each denial branch; audit append raises | No allow is returned; test records the actual exception precedence without presupposing an unaccepted policy | Characterization only until D02/D05 contract is accepted |
+| AUTH-DENY-03 | Scope does not exist; denial append raises | Distinguish intended not-found decision from evidence-write failure; neither is silently converted to allow | Contract must define externally observable error semantics |
+| AUTH-DENY-04 | Audit store unavailable during denial | Operational exception/alert channel is independently observable if and when approved | Unit fake cannot prove alert delivery or independent failure domain |
+
+### Contract-dependent closure
+
+The intended long-term invariant is that audit failure never turns denial into allow. Whether the caller receives the original denial, a typed combined result, or a distinct operational error is contract-dependent. Do not freeze an exception-precedence choice in runtime tests before the governing D02/D05 decision is accepted.
+
+## 4. F-03 — Secret authorization denial and audit failure (EC-12)
+
+### Observed source boundary
+
+In `src/group_foundation/secrets.py`, `SecretAccessService._authorize` records a `denied` SecretAccessAuditEvent before raising `AccessDeniedError`. A failure in `audit.record` can therefore replace the intended denial. The service also performs provider mutations before recording their current terminal event; those post-mutation ambiguity cases are tracked separately under F-04 below.
+
+The EC-12 D02 revision 1.1 document is explicitly a review-reconciliation draft, not an accepted cross-department contract or runtime authorization. It defines proposed COMMITTED/REJECTED/UNKNOWN append semantics, denial preservation, durable intent and no-blind-retry requirements, but those remain gated until acceptance.
+
+### Required targeted tests
+
+| ID | Setup / injected condition | Required assertion | Evidence limit |
+|---|---|---|---|
+| SECRET-DENY-01 | Scope mismatch and policy denial; audit append succeeds | AccessDeniedError is raised and a metadata-only denied event is recorded | Test both denial predicates independently |
+| SECRET-DENY-02 | Scope mismatch; audit append raises | No secret material is read or returned; actual exception precedence is characterized | Does not choose final caller-facing contract |
+| SECRET-DENY-03 | Policy denies; audit append raises | No provider method is invoked; denial is never converted to allow | Requires spy provider |
+| SECRET-DENY-04 | Audit failure is separately observable through a test operational port | Preserve denial fact and audit-write failure fact without secret values or raw provider exception text | Fake proves wiring only, not independent alert delivery |
+
+### Contract-dependent closure
+
+No runtime exception-handling change until D02 EC-12 acceptance. Preserve source-stream separation: a TIA gateway or Foundation denial before SecretAccessService must not be fabricated as a SecretAccessAuditEvent.
+
+## 5. F-04 — Secret mutation outcome and append ambiguity (EC-12)
+
+### Observed source boundary
+
+Current `SecretAccessService.put_version`, `activate_version`, and `retire_version` call the provider store first and then call the audit port. The current `SecretAuditPort.record(event)` has no typed append acknowledgement, stable event identity, operation identity, or status-resolution method. A provider mutation may therefore have happened even when the caller receives an audit exception.
+
+### Required targeted tests
+
+| ID | Operation / injected condition | Required assertion | Evidence limit |
+|---|---|---|---|
+| SECRET-MUT-01 | put/stage succeeds; terminal audit append rejects | No false ordinary success or claim of rollback; operation state follows accepted contract | Cannot define behavior before contract acceptance |
+| SECRET-MUT-02 | activate succeeds; append acknowledgement is lost | Same operation identity resolves exact prior result; no second activation is blindly issued | Requires provider idempotency/status contract |
+| SECRET-MUT-03 | retire succeeds; terminal append outcome is UNKNOWN | Explicit UNKNOWN/reconciliation state; no blind repeated retirement | Requires typed append and operation-status interface |
+| SECRET-MUT-04 | provider fails before effect | Normalized provider failure is recorded as specified by accepted outcome taxonomy | D05/D02 must define provider failure coverage |
+| SECRET-MUT-05 | provider may have applied effect then raises/connection drops | Do not assume no effect; preserve operation identity and require status resolution | Provider-specific conformance required |
+| SECRET-MUT-06 | intent append is REJECTED or UNKNOWN | Provider mutation is not invoked unless required intent is COMMITTED | Proposed D02 r1.1 invariant; not implementation authorization |
+| SECRET-MUT-07 | concurrent retries use same operation identity | At most one logical mutation/event; exact same-identity result or conflict | Requires accepted idempotency semantics |
+
+### Contract-dependent closure
+
+Do not reorder provider mutation and audit append, add schema fields, or change the SecretAuditPort until the EC-12 D02 contract and required reviews are accepted. The D02 draft explicitly requires stable `event_id`/`operation_id`, typed append acknowledgement, durable intent before sensitive mutation, terminal outcome after mutation, and UNKNOWN resolution without blind retry. Production provider idempotency and status lookup remain separate evidence requirements.
+
+## 6. F-06 — Tool execution identity, role binding and audit provenance (EC-08)
+
+### Observed source boundary
+
+The current ToolBroker source is `src/tia/agents/tool_broker.py`. Policy-bound execution validates the worker against the immutable task execution policy, requires an exact attempt and fencing generation, and checks the current lease. The task carries a role identity separately from the worker identity. The audit event construction must preserve those distinct identities; neither a role ID nor a worker ID should be silently substituted for the other.
+
+The current code's actor fallback expression and downstream audit adapter mapping must be reviewed together. A source-level role/worker distinction is not by itself proof of an authorization bypass. The key verification is whether the trusted worker, task role, task ID, attempt, exact scope and invocation identity are all bound and preserved by the configured audit composition.
+
+### Required targeted tests
+
+| ID | Setup / injected condition | Required assertion | Evidence limit |
+|---|---|---|---|
+| TOOL-ID-01 | Policy-bound task with approved primary worker and exact role | Worker, role, task, attempt, fence and scope are independently represented and bound | Does not prove downstream employee/principal resolution |
+| TOOL-ID-02 | Worker not in primary/alternate allowlist | Reject before ledger claim and adapter invocation | Existing tests cover related policy-bound rejection paths; confirm exact current-head CI |
+| TOOL-ID-03 | Task role differs from registered/authorized role | Reject before adapter invocation; do not trust caller-supplied role text | Requires exact role-catalog/authorization fixture |
+| TOOL-ID-04 | Worker identity is valid but task scope differs from authorized Company/Business | Deny before adapter invocation and retain exact target scope in evidence | Foundation authorizer fake is not production proof |
+| TOOL-ID-05 | Same task/attempt invokes same idempotency key with changed payload or tool contract | Conflict; no second adapter effect | Verify digest binds full tool contract and payload |
+| TOOL-ID-06 | Audit sink append fails before adapter effect | No unrecorded invocation if the accepted contract requires pre-effect durable intent | Current sink/ledger composition must be inspected; do not assume atomicity |
+| TOOL-ID-07 | Adapter effect may have occurred; terminal audit acknowledgement is lost | UNKNOWN with stable invocation identity; status resolution, not blind replay | Requires accepted ToolAuditSink contract and destination idempotency |
+| TOOL-ID-08 | Alternate worker takes over under approved policy | Exact alternate worker and attempt are recorded; role remains the task role | Must prove lease/fencing continuity and trusted actor mapping |
+
+### Contract-dependent closure
+
+Do not normalize role ID, worker ID, employee ID, principal ID or SYSTEM identity into one field without an explicit trusted mapping. Do not change EC-08 action mapping or audit schema based on a source census alone. Verify the exact configured sink, actor resolver, append acknowledgement and transaction/fencing boundaries first.
+
+## 7. Execution order and acceptance evidence
+
+1. Refresh the source call-site map against the exact main SHA used for implementation.
+2. Confirm D05 policy-class/action boundaries and the latest D02 status for each affected class.
+3. Add characterization tests only where they do not freeze an unaccepted policy choice.
+4. After the relevant D02 contract is accepted, implement contract-conformance tests for typed append results, stable identities, intent/terminal sequencing and UNKNOWN resolution.
+5. Run focused tests, then the required enterprise CI workflows against the exact tested head SHA.
+6. Record exact workflow run IDs, tested head SHA, result, and any skipped jobs. A test design or local source inspection is not a test pass.
+7. Keep production durability, independent recovery, provider sandbox, retention/restore, credential custody and production activation as separate acceptance gates.
+
+## 8. Explicit non-claims
+
+This plan does not claim that:
+- any proposed test has been executed;
+- any test fake proves production or durable behavior;
+- all repository call sites or external consumers have been enumerated;
+- D02 EC-12 revision 1.1 is accepted;
+- EC-02/EC-05/EC-08 contracts are newly accepted by this document;
+- AD-040 has started or accepted any finding;
+- W1 exit criteria are satisfied;
+- W2 may start;
+- production readiness or Day-One launch is authorized.
+
+## 9. Required follow-up records
+
+For each test that is later implemented, record the exact test name, source path, fault injection point, asserted invariant, fixture type, tested SHA, CI workflow/run ID, and evidence limitations. Keep test characterization separate from normative contract acceptance.

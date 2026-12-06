@@ -678,3 +678,77 @@ AD-012-A remains a readiness/continuous-improvement principle, not an additional
 
 **W0 disposition:** the above is a source-backed bounded AD-009..AD-015 slice. It does not close these architectures, W0, W1 or production gates. Exact-head test execution and broader DOS/requirements traceability remain necessary. Reuse existing task, Foundation governance, platform health/incident, backup, usage and departmental capability services; do not create duplicate engines or parallel registries. No runtime, schema, permission, provider, alerting, deployment, recovery, payment or production behavior changed.
 
+### 6.27 Enterprise risk/internal controls and corporate governance/policy/compliance — AD-016 and AD-017 — 2026-12-07
+
+**Authoritative names and scope** are taken from the Owner-uploaded Architecture Master Register, §4:
+- **AD-016 — Unified Enterprise Risk Management & Internal Control Architecture:** enterprise risk management, controls, likelihood/impact, treatment and monitoring.
+- **AD-017 — Unified Enterprise Corporate Governance, Policy & Compliance Management Architecture:** corporate governance, policies, compliance, Owner-reserved authority and approval mechanisms.
+The catalogue identifies AD-016 relationships to AD-005/017/040 and AD-017 relationships to AD-016/030/039. This entry records only source-backed implementation evidence; it does not invent a full risk taxonomy or control framework not present in the inspected sources.
+
+**Inspection baseline:** code/tests on `main` SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`, plus the Owner-approved decisions and W1/D05 governance records already present in the repository. Bounded inspection only; no exact-head test execution is claimed.
+
+#### A. AD-016 — Enterprise Risk Management & Internal Control
+
+**Evidence that exists**
+- TIA offer-level manual risk review:
+  - `src/tia/analysis/risk.py` (blob `a6e346deaff67b5483c5f8577063741f6fb6e02d`) defines `RiskSeverity` LOW/MEDIUM/HIGH/CRITICAL/UNKNOWN, explicit `RiskFlag` with rationale/evidence IDs/mitigation, and `RiskReview` with reviewer, timestamp, exact Group/Business scope and explicit disposition (PROCEED_TO_NEXT_REVIEW, HOLD_FOR_CLARIFICATION, REJECT_OFFER).
+  - `RiskReviewService` checks the referenced offer and evidence before recording a review. The module explicitly states severity and disposition are reviewer-entered; it does not calculate a hidden score or make legal/compliance determinations.
+  - `src/tia/analysis/risk_repository.py` (blob `c8046df33e8c611ae4bb5270fa9460b7635a3c39`) persists Business-scoped SQLite risk review records.
+  - `tests/test_tia_risk_review.py` (blob `6bcfb25dae0e5677e68357be958fe772126489c6`) covers evidence-backed manual review persistence and validation; `tests/test_tia_analysis_risk_application.py` (blob `ba48baaead2609db72850e63e04be9c0f0524256`) covers the trusted TIA application integration.
+- Foundation workforce segregation of duties:
+  - `src/group_foundation/workforce_separation_of_duties.py` (blob `36e885efcc7552d59aea0ce84d226842833364cc`) implements deterministic, read-only evaluation of explicit incompatible role pairs in an exact Group policy. It verifies the current Owner approval and registered integrity evidence; it does not infer fuzzy conflicts.
+  - `src/group_foundation/sod_policy_registry.py` (blob `f060886ad868a4b08a355a0d12f81fb5ef4e158b`) stores immutable, versioned SoD policies with DRAFT/APPROVED/RETIRED states. Its latest-version rule means a newer DRAFT or RETIRED version blocks fallback to an older APPROVED version.
+  - `tests/test_foundation_workforce_separation_of_duties.py` (blob `34cafe2f0003a25002647f9517d6fd9502c8ec7c`) and `tests/test_foundation_sod_policy_registry.py` (blob `2992ec0bf295cabcbe2f2b66b8cb84711418db05`) cover policy-bound evaluation and lifecycle/approval behavior.
+- W1 operational control work provides incident, quarantine, evidence and independent-review handling patterns. These are important control components, but incident handling is not a substitute for a Group risk register or a complete internal-control system.
+- D05 Legal & Governance DOS, `docs/organization/departments/D05_LEGAL_GOVERNANCE_DOS.md`, defines target services for compliance/control management: obligations mapped to policies/controls, control owner/frequency/evidence/test result, compliance calendar, exceptions, remediation, risk acceptance and audit trail. The DOS itself is marked Draft for enterprise capability audit, and its capability statements are not proof that those services are implemented.
+
+**Boundary and gaps**
+- The reviewed TIA risk model is manual, offer-specific and Business-scoped. It does not provide enterprise-wide risk aggregation, Group/Company risk ownership, risk appetite/tolerance, inherent/residual risk model, likelihood-impact scoring methodology, risk treatment plans and due dates, control inventory, control design/operating effectiveness testing, issue remediation lifecycle, exception register or consolidated risk reporting.
+- The SoD evaluator is a concrete internal-control component, but covers only explicitly approved incompatible role pairs. It does not establish all enterprise SoD conflicts, periodic access recertification, control testing or a complete control library.
+- No source reviewed establishes a complete Group risk/control register connected to strategy, companies, assets, counterparties, products, jurisdictions, legal obligations, incidents and business outcomes.
+- No enterprise-wide quantified risk appetite or tolerance thresholds are inferred. The presence of HIGH/CRITICAL labels in TIA does not define Group risk appetite.
+- **AD-016 classification: Partially Implemented.** Evidence-backed TIA risk reviews and a governed workforce SoD control exist; the enterprise risk and internal-control system is not established.
+
+#### B. AD-017 — Corporate Governance, Policy & Compliance
+
+**Evidence that exists**
+- Foundation governance records:
+  - `src/group_foundation/governance.py` (blob `40298483fc002e63e66ef121f7b5e5be008a2a94`) defines versioned `DecisionRecord` and `PolicyRecord` models. Decision lifecycle is deliberately distinct from ApprovalRecord; decisions retain requester/preparer/reviewer/approver references, evidence and linked requirements, and effective/expiry/review/supersession fields. Policy records retain owner, statement, rationale, scope, status and effective/expiry/review/supersession metadata.
+  - The source defines DecisionStatus DRAFT/SUBMITTED/UNDER_REVIEW/APPROVED/REJECTED/DEFERRED/SUPERSEDED/WITHDRAWN and PolicyStatus DRAFT/ACTIVE/INACTIVE/RETIRED.
+  - Foundation `permission_governance.py` preserves Owner-only registration and activation/retirement of approval-authority rules and Owner-reserved permissions; the approved authority rule model is exact-scope and defaults to OWNER_ONLY until a separate delegation is explicitly approved.
+  - Foundation `approval_workflow.py` keeps request, review, final decision and approval authorization as distinct records, validates exact action/scope and active authority rule, and preserves requester/preparer/reviewer/Owner attribution.
+  - `src/group_foundation/sod_policy_registry.py` and `workforce_separation_of_duties.py` add exact Owner-approved, evidence-bound, versioned SoD policy controls.
+- D05 event-class governance boundaries:
+  - `docs/implementation/W1_D05_EC03_APPROVAL_DECISION_DECISION.md` approves the bounded audit class for approval workflow, governed DecisionRecord lifecycle and provider-usage-overrun approval artifacts as separate evidence families. It explicitly does not grant or expand authority.
+  - `docs/implementation/W1_D05_EC04_POLICY_CONTROL_DECISION.md` approves the bounded policy/control-configuration event class: PolicyRecord lifecycle, permission-catalogue lifecycle and Foundation SoD policy version lifecycle. It explicitly excludes permission grants/role mappings/authority rules (EC-02), ApprovalRequest/ApprovalRecord and DecisionRecord (EC-03), and catalog approval case/event workflows unless separately dispositioned.
+  - These are D05 event-class dispositions with conditions; they are not proof that all events are durably captured in production. W1 source completeness, durable audit and failure-domain gates remain open.
+- Owner/leadership authority and reserved powers:
+  - Current project decisions DEC-GROUP-006/007/008, represented in PR #1012 documentation, define professional independence, Owner decision sovereignty/override, bounded VP executive authority and two-human execution pool. These are governance decisions and documented authority requirements; PR #1012 remains Draft/unmerged, so do not describe those PR changes as merged into main.
+  - The existing Foundation Owner-reserved permission/authority mechanism includes finance.commit, legal.execute, contract.bind, subscription.activate, strategy.restructure, production.launch, company.registry.create and Company Factory post-preflight Owner decision. Do not infer these exact code constants alone constitute the entire current Owner-reserved authority catalogue; newer approved decisions and current governance documents must be reconciled before changing the implementation.
+- D05 Legal & Governance DOS defines target services for governance policy management, authority/approval review, jurisdictional research, compliance obligation management, contract obligations, entity/licensing research, legal escalation and governance incident/exception review. It explicitly treats D05 as preliminary legal/governance intelligence, not a law firm or substitute for qualified counsel.
+
+**Boundary and gaps**
+- Foundation provides bounded policy/decision/approval/authority primitives. The review did not establish a fully integrated Group governance operating system spanning Board/Owner decisions, delegated authority, policy publication/acknowledgement, compliance obligations, jurisdiction-specific applicability, compliance calendars, attestations, exceptions, violations, remediation, audit and reporting.
+- D05 DOS states that the compliance/GRC register (obligations, controls, evidence, calendar) and jurisdiction/entity/licensing registries still need specification and implementation mapping. No comprehensive live regulatory obligation feed, source update monitoring or multi-jurisdiction compliance evidence system is established by the inspected source.
+- PolicyRecord metadata supports effective/expiry/review dates and supersession references, but does not itself prove scheduled review, policy distribution, acknowledgement, exception handling or operational enforcement across all companies.
+- Owner-reserved powers, Board authority and VP delegation must be evaluated from the latest approved decisions and governance source hierarchy. Earlier code constants or older documents must not silently override later Owner-approved decisions. Equally, a documented delegation does not automatically grant technical permissions, statutory signing capacity or external legal authority.
+- **AD-017 classification: Partially Implemented.** Foundation governance, approval, Owner-reserved authority and SoD policy primitives exist; enterprise-wide policy/compliance execution and full corporate governance operations are not verified.
+
+#### C. Cross-architecture boundaries and implementation direction
+
+1. Reuse AD-005 identity/access, AD-009 workflow, AD-010 decision rules, AD-011 monitoring/incidents, AD-018 intelligence/evidence, AD-030 legal/contracts, AD-039 responsible conduct, AD-040 independent audit/assurance, AD-059 financial crime controls and AD-061 supply-chain due diligence. Do not create a duplicate risk engine, policy registry, approval state machine or audit store.
+2. Keep the records distinct and linked: Risk, Control, ControlTest, Finding/Issue, Treatment/Remediation, Exception/RiskAcceptance, Policy, Obligation, ApprovalRequest, ApprovalRecord and DecisionRecord. Do not collapse them into one generic governance record.
+3. A risk review or management recommendation is not a risk acceptance. Risk acceptance must identify the authorized decision-maker, exact scope, rationale, evidence, limits, expiry/review date and any Owner-reserved approval.
+4. A policy approval is not proof of policy enforcement; a control definition is not proof the control operated; a passed test is not proof of continuing effectiveness; and an incident closure is not proof residual risk is accepted.
+5. For global/multi-sector operations, compliance obligations must be classified by actual activity, legal entity, jurisdiction, product/service, counterparties/end users and effective date, with authoritative source and evidence provenance. Do not reject an entire sector by label or infer a lawful exception from an unverified claim.
+6. Any future implementation work must map to existing architecture IDs and W0/W1 dependencies, with source-to-requirement-to-code-to-test-to-operational evidence. No new department, architecture ID or phase is created by this review.
+
+#### D. Classification summary
+
+| Architecture | Evidence classification | Principal remaining proof |
+|---|---|---|
+| AD-016 Risk Management & Internal Control | Partially Implemented | Group risk/control register, risk appetite/tolerance, inherent/residual assessment, treatment/remediation lifecycle, control inventory/testing/effectiveness and consolidated reporting |
+| AD-017 Corporate Governance, Policy & Compliance | Partially Implemented | Integrated governance/policy operations, obligation and compliance registers/calendars, applicability monitoring, distribution/attestation, exceptions/remediation and enterprise-wide enforcement evidence |
+
+**W0 disposition:** AD-016 and AD-017 have source-backed bounded implementation components, not enterprise acceptance. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. The three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no risk threshold, policy, authority, permission, approval, compliance obligation, schema, API, provider, external legal action, deployment or production behavior was changed or authorized.
+

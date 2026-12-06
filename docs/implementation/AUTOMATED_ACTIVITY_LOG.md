@@ -9264,3 +9264,14 @@
 - `cbb7bfc1f8bb` docs(architecture): define external provider integration lifecycle
 
 <!-- activity-event:push:cbb7bfc1f8bb41eebd47688a7ee9838ae6e77d4f -->
+
+## 2026-12-06T18:01:05.040Z — PR #982 closed: docs(architecture): refresh external provider lifecycle on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f77dd8d6de5a11573b87505ea85a67a667832e7d
+- Base: main
+- Merged: true
+- Merge commit: cbb7bfc1f8bb41eebd47688a7ee9838ae6e77d4f
+
+<!-- activity-event:pull_request:closed:5678571967:f77dd8d6de5a11573b87505ea85a67a667832e7d -->

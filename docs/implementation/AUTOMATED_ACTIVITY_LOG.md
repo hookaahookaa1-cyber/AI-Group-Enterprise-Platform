@@ -11671,3 +11671,11 @@
 - `f00988bf47c3` docs(w0): model partial and shared warehouse leases
 
 <!-- activity-event:push:f00988bf47c37dc22f7850480afd0786ee2ef10e -->
+
+## 2026-12-06T20:19:18.563Z — Push to refs/heads/w0/future-warehouse-capability-and-third-party-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `87ba8d0e59fd` docs(w0): record partial warehouse lease clarification
+
+<!-- activity-event:push:87ba8d0e59fd626073bed55277551d7a39ab8eef -->

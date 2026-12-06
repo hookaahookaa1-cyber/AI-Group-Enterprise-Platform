@@ -10833,3 +10833,14 @@
 - `aef2b1fa09a0` Merge 302f0280271ff4b2dc85ca94e6a3decf66c410ef into 6af883a4b44c3574591cd0a2e0ac63a78a30527b
 
 <!-- activity-event:push:aef2b1fa09a096eb00d851f4765586a7cc3af191 -->
+
+## 2026-12-06T19:30:57.428Z — PR #998 edited: docs(w0): rebaseline Group Intelligence and cross-company opportunity capability
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aef2b1fa09a096eb00d851f4765586a7cc3af191
+- Base: main
+- Merged: false
+- Merge commit: bdcfa31038ace40765aee71f523191c9edba574c
+
+<!-- activity-event:pull_request:edited:5679457611:aef2b1fa09a096eb00d851f4765586a7cc3af191 -->

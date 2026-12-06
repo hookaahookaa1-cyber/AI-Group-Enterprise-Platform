@@ -1905,3 +1905,12 @@ The PRs above remain open; this register does not close, retarget, merge or forc
 - W0 next action is to finish the remaining source/read-path and per-AD evidence register; do not start W2 or TIA production integration. The three mandatory production gates remain NOT PROVEN: independent durable recovery-record store, administrative privilege separation from local DB administrator, and Owner-approved retention/backup/restore with operational evidence.
 
 No runtime, schema, API, permission, provider, credential, production, deployment, external communication or financial/legal behavior changed in this documentation refresh.
+
+
+## 18. W0 D06/D05 read-path inspection — current-main source findings (2026-12-06)
+
+The W0 source register §6.18 now records a bounded inspection of D06 Finance and D05 Legal read services. D06 has selected trusted, exact-scope and audited read facades for budget reports, invoices, accounting trial balance and tax evidence. The generic FinanceControl repository still has raw `get/list_for_scope` methods and no separate general-purpose trusted read facade for all budget/commitment/cost records. D05 Legal has an authorized/audited `due_obligations` read path, but no general application-level read/list endpoint for legal entities/contracts was found; repository `get/list_for_scope` remains persistence only, and evidence references do not constitute document-content retrieval.
+
+This closes the **initial bounded source mapping task**, not the capability or Group Intelligence integration gap. The remaining decisions are whether to provide a purpose-bound/paginated D06 finance-control read facade and which D05 entity/contract/document metadata/content surfaces are required; both must retain exact scope, confidentiality, evidence provenance and audit. W1 remains responsible for the dedicated central principal, exact-purpose authorization, evidence access and durable audit before any cross-company read implementation. Existing D06/D05 facades and records must be reused; no parallel data store is proposed.
+
+No runtime code, permission, schema, API, provider or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

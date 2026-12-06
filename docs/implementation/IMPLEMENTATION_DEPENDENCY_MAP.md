@@ -123,11 +123,11 @@ After the Foundation authority and persistence seams are clear:
 3. Complete assignment eligibility, competency/capacity interfaces and handoff acceptance/rejection.
 4. Implement DEC-GROUP-008 shared human task publication: one canonical WorkItem appears on both eligible human dashboards; the first valid human claim creates the single accountable ExecutionRun; the other dashboard reflects the claim; decline/expiry/reassignment and evidence hand-back are controlled; the originating AI workflow resumes only after validation.
 5. Keep WorkItem, ExecutionRun, ExecutionResult, Assignment, Review/Approval, Handoff and EventEnvelope as separate linked contracts. Do not merge their lifecycles or create a parallel HumanTask engine.
-4. Complete evidence/document/knowledge lifecycle and permission-aware retrieval.
-5. Complete approval, review, escalation, audit and exception workflows.
-6. Complete versioned prompt/tool/model/evaluation registries and governed runtime binding.
-7. Complete reporting/KPI/usage read models.
-8. Add internal communication adapters only after native task and decision records are authoritative.
+6. Complete evidence/document/knowledge lifecycle and permission-aware retrieval.
+7. Complete approval, review, escalation, audit and exception workflows.
+8. Complete versioned prompt/tool/model/evaluation registries and governed runtime binding.
+9. Complete reporting/KPI/usage read models.
+10. Add internal communication adapters only after native task and decision records are authoritative.
 
 **Gate:** one work item can be created, assigned, executed, handed off, reviewed, rejected/reworked, approved and closed with evidence; scope, audit and idempotency survive retries and restart.
 

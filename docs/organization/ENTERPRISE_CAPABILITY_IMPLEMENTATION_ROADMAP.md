@@ -224,3 +224,14 @@ DEC-ARCH-002 applies to the AI Group engine and TIA. All replaceable infrastruct
 The exact persisted READY_FOR_OWNER_DECISION preflight is linked to a distinct immutable Owner decision through the existing Foundation Approval Workflow. It requires independent review and final Owner approval and authorizes only the named workforce operating-model preparation stage.
 
 The preparation stage is D09-owned and requires an active Group-scoped HR workforce-planning assignment. It maps exact company role packages to accountable workflow steps, data domains, systems, integrations and interfaces. Staffing eligibility and capacity remain NOT_ASSESSED until D09 has evidence-backed profile, competency, identity and capacity inputs. The artifact is DRAFT and non-activating; it does not assign workforce, create identities, grant permissions, reserve capacity or activate tools/systems/workflows. The eight-central-employee/nine-department baseline is preserved.
+
+
+## 10. Dynamic Company Factory profiles — select only the operating model each Company needs
+
+AD-066 must provide a Group-wide catalogue of reusable business-model and operating-capability frameworks, then tailor each versioned Company Blueprint to the specific Company's facts and obligations. The catalogue is broad; the Company's activated/planned scope is selective. Do not assume every Company owns products, holds inventory, rents storage, operates warehouses, arranges transport or fulfills customer orders.
+
+The profile must separate (a) commercial role, (b) product/sales ownership, and (c) physical fulfillment/logistics responsibility. Existing TIA commercial patterns include brokerage/intermediation, commercial representation/agency, trade facilitation, direct introduction and future principal trading. A Company may market a third party's product while the principal remains owner/seller and directly delivers from its own premises to the customer. Where the Company has no contractual logistics duty, warehouse, inventory handling, carrier procurement, freight cost and delivery execution are marked Not Applicable for that Company's scope; only actual contracted customer coordination/status visibility remains if required.
+
+Every capability family in the reusable catalogue is classified in the Company Blueprint as Selected/Required, Not Applicable (with rationale), Deferred, or Unknown/To Be Validated. Ownership/custody, seller of record, marketing/intermediary role, carrier responsibility, delivery obligation, cost/liability allocation and commission/service-fee logic must be explicit and evidence-linked. If logistics is contracted to the Company, its operational capabilities and costs must instead be included.
+
+This is a W4/AD-066 design clarification only. It does not create a new phase, department, architecture ID, activate capabilities or change W0–W7 sequence. The existing TIA acceptance and Owner authorization gates remain unchanged.

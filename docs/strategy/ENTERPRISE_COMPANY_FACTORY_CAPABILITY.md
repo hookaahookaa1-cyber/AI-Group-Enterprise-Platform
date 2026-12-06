@@ -231,3 +231,58 @@ The next preparation artifact is created only after the exact Foundation Owner d
 Staffing stays NOT_ASSESSED and unassigned until a separate D09 evidence-backed matching increment can verify identity, competency, capacity and assignment eligibility. No candidate is inferred from title/persona. The approved eight-central-employee/nine-department baseline remains unchanged.
 
 This preparation artifact creates no workforce assignments, identities, permissions, tool activations, capacity reservations, workflow activations, systems, integrations, interfaces, Legal Entity, hiring, payments, contracts, pilot or launch. It remains DRAFT and append-only. See `docs/implementation/COMPANY_FACTORY_WORKFORCE_PREPARATION.md`.
+
+
+## 17. Dynamic company-specific operating-model profiles and capability selection
+
+The Company Factory must maintain a reusable catalogue of available business and operating-model frameworks, then generate each Company's Blueprint from that Company's actual proposition, contractual role, assets, resources, risk, customer promise and delivery responsibilities. The catalogue is comprehensive and reusable; an individual Company receives only the capabilities and workflows justified by its approved model. It must never be assumed that every Company owns products, holds inventory, operates a warehouse, arranges logistics, takes title to goods or controls delivery.
+
+### 17.1 Commercial role is explicit per Company and per transaction
+
+The Blueprint must distinguish the Company's commercial role from the product owner's role and from the physical fulfillment role. Reusable commercial patterns include, where relevant:
+
+- Brokerage / Commercial Intermediation.
+- Commercial Representation / Agency.
+- Trade Facilitation.
+- Direct Introduction under agreed commercial terms.
+- Principal Trading, as a future option only where separately approved.
+
+A Company may market or promote a third party's products while the third party remains the product owner and seller. The Blueprint and transaction records must identify the principal/product owner, seller of record, marketing/representing/intermediating Company, buyer/customer, contractual counterparties, rights, territory, product scope, term, exclusivity (if any), commission/service-fee basis and the event that earns the fee. The Company must not be represented as product owner, reseller, importer or seller merely because it markets the product or introduces the buyer.
+
+### 17.2 Fulfillment, inventory and logistics responsibility are independently configurable
+
+For every offering/value stream, the Blueprint must explicitly select and justify the responsibility model. The reusable option catalogue must at minimum distinguish:
+
+- Product owner/seller stores and delivers directly to the buyer; the Company has no logistics execution responsibility unless its contract says otherwise.
+- Buyer collects or independently arranges collection/delivery.
+- The Company coordinates or arranges logistics as a contracted service, without necessarily owning the goods.
+- A named third-party logistics/fulfillment provider performs contracted storage, handling or transport.
+- The Company/Group operates or leases storage capacity and separately arranges onward logistics.
+- Other documented arrangements, with unknown or split responsibility represented explicitly rather than inferred.
+
+The profile must separately record product title/ownership, stock ownership, physical custodian, storage-site owner/operator, any Group occupancy or capacity right, party responsible for transport, party contracting and paying the carrier, delivery obligation, transfer-of-risk/title terms where applicable, insurance/liability, delivery evidence and exception/escalation owner.
+
+If the principal/product owner is contractually responsible for moving goods from its own premises to the customer and the Company has no logistics obligation, the Company Blueprint must mark logistics execution, warehouse operations, transport procurement, carrier integration, freight cost ownership and delivery exception management as **not applicable to that Company's operating scope** (or deferred/unknown where the facts are not settled). It may retain only the customer-facing coordination or delivery-status visibility actually required by its agreement. It must not create fictitious logistics tasks, costs, inventory, warehouse capacity, operational roles or integrations.
+
+### 17.3 Blueprint capability matrix: available, selected and excluded are different states
+
+For each capability family (commercial role, product ownership, inventory, storage, logistics, fulfillment, customer service, payments/settlement, regulatory work and digital channels), the generated Blueprint must record one of:
+
+- **Selected / Required** — part of this Company's approved operating model, with owner, workflows, data, systems, interfaces, costs and controls.
+- **Not Applicable** — explicitly outside the Company's responsibilities, with rationale and supporting contract/business-model evidence where available.
+- **Deferred** — potentially relevant later, but not activated in the current scope.
+- **Unknown / To Be Validated** — evidence or contractual allocation is incomplete; no positive readiness or capability claim is allowed.
+
+The Factory must preserve the full reusable catalogue even when a specific Company selects only a small subset. Exclusion from one Company's Blueprint does not remove a capability from the Group catalogue or from another Company's future options. Company-specific plans must not copy all central departments or activate all available capabilities.
+
+### 17.4 Commercial and operational consequences
+
+The Company-specific model must drive its revenue logic (for example brokerage commission, agency fee, fixed service fee, success fee or another evidenced model), cost ownership, unit economics, required workforce roles, workflows, systems, data domains, integrations, controls and readiness evidence. Costs borne by the product owner or logistics provider must not be assigned to the marketing/intermediary Company unless a contract or actual operating record makes it responsible.
+
+A commercial readiness assessment must test the actual promise made to the customer and whether the responsible party can perform it. It must not require the Company to demonstrate warehouse, inventory or transport capability when those functions are expressly performed by the principal/seller. Conversely, a Company that promises or contracts to deliver logistics must include the relevant operational, partner, cost, insurance, compliance and exception-management capabilities in its Blueprint.
+
+### 17.5 Governance and acceptance boundary
+
+The Blueprint records evidence, source contracts, assumptions, unknowns, accountable parties and version history. Changes in principal, seller, product ownership, logistics responsibility, delivery terms or commission basis trigger a scoped Blueprint/transaction review and may stale affected commercial approvals. A model recommendation is not a contract, authority to represent another party, permission to market, or approval to accept a binding obligation; those require their existing approvals.
+
+This is an AD-066 design clarification within W4, reusing existing architecture and Company Factory mechanisms. It creates no new department, architecture ID, execution phase, System of Record or automatic business activation. It does not change W0–W7 order or TIA's current gates.

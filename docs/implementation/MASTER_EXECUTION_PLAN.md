@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 2.6 — W0 third-party inventory and future warehouse capability clarification (2026-12-06)
+**Version:** 2.7 — W4 dynamic Company Factory operating-model profile clarification (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 25f9ce07df539d501f30b28d61dde40b8cd486df (2026-12-06; live main refreshed before this W0 increment)
@@ -1790,3 +1790,13 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - Support both physically bounded locations (for example a leased section/zone/rack/bin range) and shared capacity pools without a permanent boundary. Record the Group's contracted/authorized capacity separately from total facility capacity and other tenants' allocations.
 - Where applicable, retain the governing lease/storage agreement and its term, fees, access, permitted goods, handling, insurance/liability, inventory-count rights, service levels, restrictions and exit conditions.
 - This is a future AD-025/AD-027 design clarification only. No present facility, lease, provider, inventory, runtime permission, schema/API or live operation is asserted or authorized. Current TIA third-party stock remains distinct. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+## W4 Owner clarification — dynamic Company Factory operating-model catalogue (2026-12-06)
+
+- Owner clarified that some Group Companies may market or represent products owned by another company, where the principal/product owner remains the seller and transports goods directly from its own warehouse/premises to the buyer. In such an arrangement, the marketing/intermediary Company has no warehouse, inventory or logistics execution responsibility unless its agreement explicitly assigns one.
+- AD-066 Company Factory must therefore retain the full reusable catalogue of available commercial and operating frameworks, but select and configure each Company's Blueprint from its own facts, contracts, customer promise, assets and responsibilities. A Company must not inherit capabilities merely because they exist elsewhere in the Group.
+- Reusable TIA commercial patterns include Brokerage/Commercial Intermediation, Commercial Representation/Agency, Trade Facilitation, Direct Introduction under agreed terms and Principal Trading as a future option. Distinguish the Company's role from product ownership/seller-of-record and physical fulfillment.
+- For each capability family, the Company Blueprint must mark Selected/Required, Not Applicable (with rationale), Deferred, or Unknown/To Be Validated. Explicitly allocate stock ownership, physical custody, storage, transport, carrier contracting/payment, delivery obligation, cost/liability/insurance, delivery evidence and commission/service-fee entitlement.
+- Where the principal is responsible for direct delivery and the Company has no logistics duty, do not create fictitious inventory, warehouse, transport workflow, carrier integration, freight cost or logistics role. Retain only the customer-facing coordination/status visibility actually required by contract. Where the Company does undertake logistics, include the corresponding capabilities, costs and controls.
+- This is a design clarification within existing W4 / AD-066 and the existing TIA commercial-role model. No new department, architecture ID, phase, runtime capability, contract, external commitment or activation is authorized. W0–W7 sequence and current TIA gates remain unchanged.

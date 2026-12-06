@@ -36,11 +36,12 @@ The sequence is:
 
 - Inventory all open PRs, replacement PRs, base/head relationships, checks, review comments and unresolved dependencies.
 - Identify canonical replacement branches and obsolete originals.
+- Complete source recovery and the AD-001–AD-073 catalogue crosswalk; attach per-AD code/test/CI/operations evidence and explicit unknowns before W0 closure.
 - Review security-sensitive changes (especially website SSRF boundaries), persistence/audit semantics, identity and provider-usage controls.
 - Merge only dependency-safe, reviewed, passing increments; preserve unmerged work that still contains unique changes.
 - Keep production blockers visible; do not convert reference adapters into production claims.
 
-**Exit:** a clean, documented active stack with each retained PR having a clear purpose, base, dependency, validation evidence and next action.
+**Exit:** a clean, documented active stack with each retained PR having a clear purpose, base, dependency, validation evidence and next action; source reconciliation and per-AD implementation evidence are complete, with unknowns explicitly retained.
 
 ### W1 — Enterprise Foundation and authority
 

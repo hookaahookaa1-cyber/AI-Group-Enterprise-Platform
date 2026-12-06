@@ -10464,3 +10464,11 @@
 - `0535a5c2336f` docs(product): add Group Intelligence and opportunity lifecycle
 
 <!-- activity-event:push:0535a5c2336f4eab237311c2faf6f5af16d342af -->
+
+## 2026-12-06T19:24:02.218Z — Push to refs/heads/docs/w0-rebaseline-group-intelligence-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dd32dc6cedbe` docs(governance): record DEC-GROUP-004
+
+<!-- activity-event:push:dd32dc6cedbe57e6b07e3991b393513423724c71 -->

@@ -331,6 +331,36 @@ All twelve recommendations below are adopted design requirements under DEC-GROUP
 **End state:** The Owner can submit an idea; the Group can classify it, build a tailored Blueprint, assign existing departments and specialist capabilities, prepare a company-scoped digital identity and operating workflows, and prove readiness through evidence. When separately authorized and accepted, those workflows can operate the company's digital business processes through shared Group engines while keeping company identity, data, budgets, credentials, decisions and audit isolated. The Owner retains ultimate authority, and the Group's internal value remains the primary product objective.
 
 
+## 13. Group-wide Opportunity Intelligence & Synergy
+
+Under Owner decision DEC-GROUP-004, AI Group includes a central Group Intelligence Authority and an Opportunity Intelligence & Synergy capability. This is a shared Group capability—not a tenth department, new legal entity or mandatory standalone microservice/Agent. D07 Strategy & Business Development owns the business outcome and opportunity pipeline; the CEO/Group Orchestrator coordinates cross-company work; D03 provides research methods; D06 validates economics; D05 reviews legal/regulatory constraints; D02 provides governed data-access and technical controls; the relevant operating company executes its approved commercial workflow.
+
+### 13.1 Full-detail analytical access
+
+The Group Intelligence principal is authorized to read and analyze the underlying business records and source evidence required for its assigned Group-wide purpose. It is not limited to aggregated indicators, metadata-only feeds or partial data selected by the source company. Relevant records may include buyer/customer identities and activity, supplier relationships, product specifications, prices, quote history, offers, contracts and terms, inventory, capacity, warehouse locations, freight/logistics, cost data and transaction history. Access is purpose-bound, authenticated, auditable and service-enforced. Ordinary company Agents do not inherit this cross-company authority.
+
+Encryption at rest and in transit remains required. Authorized decryption may occur inside the approved Group Intelligence service boundary; this does not permit plaintext export to another company, a person, an external provider or an unapproved tool. Credentials, API keys, cryptographic keys, authentication tokens and unrelated protected personal/privileged material are not intelligence datasets. Legally restricted data must be excluded or handled under its governing authority, not silently bypassed.
+
+### 13.2 Commercial opportunity lifecycle
+
+1. Discover buyers, consumers, importers, manufacturers, suppliers, demand patterns, underused assets and complementary capabilities from approved evidence.
+2. Establish counterparty activity and industrial use case; distinguish verified facts, claims, inference and unknowns.
+3. Match demand to products/services held by any Group company and identify complementary Group resources such as warehousing, logistics, procurement, production or distribution.
+4. Validate product suitability, specifications, quality, supplier credibility, availability/capacity, quote validity and commercial terms.
+5. Calculate landed cost, logistics/storage alternatives, margin, risk and sensitivity using evidenced inputs; never invent missing prices or costs.
+6. Create a traceable opportunity case and proposal with evidence, assumptions, expected benefit, owner, clarifications and next action.
+7. Route clarification to the responsible company/department; request refreshed commercial data only when the field/source/decision requires it.
+8. Hand off to the relevant operating company (for example TIA) for its approved RFQ, offer, outreach and negotiation workflow. External contact, RFQ dispatch, binding offers, spending and commitments remain separately authorized.
+9. Record realized revenue/savings, conversion, margin and lessons to improve future discovery and evaluation.
+
+### 13.3 Data and authority boundaries
+
+Group Intelligence may inspect relevant cross-company business detail; it does not mutate source-of-record data merely by reading it. Derived insights and opportunity records retain source references, access provenance, timestamps, confidence, verification state and version history. Source records remain owned by their source company/data owner. Updates, correction, replacement and destruction follow DEC-TIA-DATA-001 and applicable retention/legal controls. Commercial execution remains with the responsible business and its approved permissions; Owner-reserved decisions remain with the Owner.
+
+### 13.4 Placement and acceptance
+
+Reuse AD-003 (data), AD-018 (knowledge/intelligence), AD-019 (portfolio/planning), AD-036 (data governance/quality) and AD-041 (BI/analytics). Deliver incrementally within W0–W7: W0 source/data-domain mapping; W1 identity, cross-company read authorization, audit and persistence contracts; W2 task/execution handoffs; W3 D03/D06/D07 workflows; W5 cross-department scenarios; W6 security/operations/continuity; W7 Group acceptance. No new phase, architecture ID, department, parallel system of record or production activation is implied.
+
 ## 12. Owner-led internal validation and production feedback
 
 Under DEC-GROUP-003, the private project is worked on by the Owner and the project assistant only. No external company, third-party assessor, independent human reviewer or separate assurance agent is a prerequisite for internal progress. The assistant performs documented source review, adversarial analysis, test design/execution, integration checks and evidence preparation; the Owner retains final acceptance and reserved authority. This is **Owner-led internal verification**, not independent certification.

@@ -168,6 +168,8 @@ Use the established L0–L4 placement model:
 - **L3 — Company-Specific Module/Service:** capabilities tied to one company's business model, counterparties, data or operational process.
 - **L4 — External Provider/Tool:** external or internal software, API, model, platform, dataset or service used behind a governed interface.
 
+**Terminology boundary:** The L0–L4 labels above are the *capability-placement model* defined by `SPECIALIST_DOMAIN_COVERAGE_REVIEW.md`. They are separate from the L0–L4 *authority levels* used in the Organizational & Leadership Manual and Architecture Master Register (Owner, CEO, Directors, Employees and functional Reviewer/Approver). These are two orthogonal models and must not be mapped onto each other or used interchangeably. Implementation specifications should name the model explicitly whenever an L-level is referenced; neither model changes the other.
+
 The Core provides generic contracts and controls. It must not absorb every professional discipline or company-specific process.
 
 ### 7.2 Provider-neutral integration lifecycle

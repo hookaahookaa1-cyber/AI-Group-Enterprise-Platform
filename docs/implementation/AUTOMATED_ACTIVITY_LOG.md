@@ -9513,3 +9513,14 @@
 - `c65cb67251f9` docs(product): add owner-operated Company Factory and digital operations appendix
 
 <!-- activity-event:push:c65cb67251f9fe47deabe17be85cd040629db031 -->
+
+## 2026-12-06T18:14:04.403Z — PR #987 opened: docs(product): define Owner-operated AI Group and Company Factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c65cb67251f9fe47deabe17be85cd040629db031
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5678724997:c65cb67251f9fe47deabe17be85cd040629db031 -->

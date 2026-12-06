@@ -4,7 +4,7 @@
 **Date:** 2026-12-06  
 **Repository baseline:** refreshed on 2026-12-06 from current `main` during DEC-GROUP-003 reconciliation  
 **Parent product direction:** `docs/product/GROUP_ENTERPRISE_WORKSPACE_PRODUCT_AND_ARCHITECTURE_VISION.md`  
-**Canonical execution plan:** `docs/implementation/MASTER_EXECUTION_PLAN.md` (currently version 1.96)  
+**Canonical execution plan:** `docs/implementation/MASTER_EXECUTION_PLAN.md` (current documentation branch version 3.0; PR #1012 unmerged)  
 **Scope:** Documentation and requirements traceability only
 
 > This document consolidates Owner-approved product direction and adopted design requirements under DEC-GROUP-003, mapping them to the existing W0–W7 sequence. It does not replace source specifications, the Architecture Master Register, the Decision Register, the Master Execution Plan, Phase Tracker or active issue acceptance criteria. It creates no new phase. Runtime, database/schema, API, permission, provider, credential, deployment, production and external-business actions remain subject to dependency evidence and applicable explicit Owner authorization.
@@ -432,3 +432,8 @@ Under DEC-GROUP-008, the initial human workforce includes the Owner/President an
 The Group orchestrator must recognize both humans in its workforce/task capability model, create actionable task briefs, route work to the suitable person, track acceptance and completion, and capture appropriate evidence. Neither person is presumed interchangeable for Owner-reserved decisions, statutory signatory acts, regulated qualifications or other authority-specific tasks. Performing a task does not itself authorize the performer to approve a related contract, payment, commitment or policy exception.
 
 The system must accurately distinguish AI/automation-executed, human-assisted, human-executed and not-completed/awaiting-human-capacity work. AI preparation or task routing does not make the physical/human portion automated. This is a requirement to implement within existing architecture and W0–W7, not a claim that field dispatch, mobile task delivery, location awareness or human availability scheduling is already operational. No new department, architecture ID or phase is created.
+
+
+## 12. W0 architecture catalogue evidence reconciliation — 2026-12-07
+
+The AD-001–AD-073 catalogue-level crosswalk is maintained in the Owner-Directed Enterprise Capability Reconciliation & Rework-Prevention Register §7 and the implementation dependency map §12. This is a first source/evidence classification, not a declaration that all architectures are implemented. Per-AD source paths, tests, exact-head CI and operational evidence remain a W0 closure requirement. Unknown/source-limited architecture details remain unknown. The approved W0–W7 sequence, W1 blocker, Company Factory activation model and TIA-after-W7 gate are unchanged.

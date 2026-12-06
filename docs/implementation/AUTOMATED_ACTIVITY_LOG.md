@@ -13283,3 +13283,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47717841960:1:skipped -->
+
+## 2026-12-06T23:43:06.266Z — PR #1012 edited: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 943bf04b9d64fb8a72ed8a44177ebc03610958b1
+- Base: main
+- Merged: false
+- Merge commit: 4e4bd8c5525f01cb585a3eb358b95beb8cf064cc
+
+<!-- activity-event:pull_request:edited:5680597484:943bf04b9d64fb8a72ed8a44177ebc03610958b1 -->

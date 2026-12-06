@@ -11641,3 +11641,14 @@
 - `eeeebda8e338` docs(w0): align warehouse status with Owner clarification
 
 <!-- activity-event:push:eeeebda8e338385b4a231339d0c59468d02f6bd8 -->
+
+## 2026-12-06T20:15:16.326Z — PR #1007 opened: docs(w0): distinguish third-party inventory from future Group warehouses
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eeeebda8e338385b4a231339d0c59468d02f6bd8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5679933950:eeeebda8e338385b4a231339d0c59468d02f6bd8 -->

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 2.8 — W0 TIA third-party inventory source-code inspection (2026-12-06)
+**Version:** 2.9 — Owner-directed enterprise capability reconciliation and shared human task execution (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 392209e53ec12ff734625e55e1f38c6a4da72b0a (2026-12-06; live main refreshed after PR #1009)
+**Current main HEAD at documentation branch baseline:** 1dd7d745804b18cbfe56226b3ede9be54c4616b4 (2026-12-06; PR #1012 base SHA at this reconciliation; documentation changes remain on its unmerged branch)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -249,7 +249,8 @@ Work:
 - Reconcile Group work items, TIA agent task envelopes/results and event contracts.
 - Establish service catalogue and accountable service/process owners.
 - Complete task intake, decomposition, dependency graph, scheduling, handoff acceptance/rejection, review, escalation and closure.
-- Connect workforce eligibility, competency, availability and capacity to task assignment.
+- Connect workforce eligibility, competency, availability and capacity to task assignment, including the Owner/President and Vice President as separate human execution principals.
+- Publish one shared human task request to both eligible dashboards; implement canonical atomic claim/acceptance, duplicate-execution prevention, expiry/decline/reassignment, evidence submission and return to the originating AI workflow.
 - Complete permission-aware evidence/document/knowledge lifecycle.
 - Complete approval/review/audit and operational exception flows.
 - Govern versioned prompt, tool, model and evaluation registries.
@@ -330,7 +331,7 @@ Acceptance:
 
 Run and publish evidence for at least these scenarios:
 1. Venture intake → classification → research/finance/legal/operations evaluation → independent review → Owner decision → blueprint → gated provisioning.
-2. Task intake → ownership → capability/capacity match → execution → independent review → approval → evidence/audit → reporting.
+2. Task intake → ownership → AI/human eligibility and capability/capacity match → shared human request publication where applicable → atomic claim → human or AI execution → evidence submission → independent review/approval where required → workflow resumption → audit/reporting.
 3. Agent onboarding/change/suspension/revocation → assignment recalculation → session revocation → audit.
 4. Budget/usage request → authority check → approval → reservation/settlement or rejection → reconciliation → reporting.
 5. Incident → triage → containment → cross-department escalation → recovery → post-incident review.
@@ -1809,3 +1810,39 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - The exact source/test findings and next-step domain requirements are recorded in W0 source register §6.16. This remains an implementation gap, not a reason to create a parallel counterparty/evidence system.
 - Next action: prepare the provider-neutral third-party inventory domain contract and acceptance matrix, then review it against the existing TIA application authorization/audit boundary and AD-024/025/027 responsibilities before any code-level schema/API work.
 - No runtime/schema/API/provider/production behavior is changed by this inspection. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; TIA production integration remains after W7.
+
+
+## 16. Owner-directed capability reconciliation and shared human execution — 2026-12-06
+
+This checkpoint consolidates the Owner-confirmed requirements in DEC-GROUP-006/007/008 and reconciles them with the supplied source baselines and current W0–W7 execution model. It adds no phase, architecture ID, department, parallel task system or production authorization.
+
+### 16.1 Shared human job-request behavior
+
+A human-required task suitable for either the Owner/President or Vice President is published once to both eligible dashboards as a Shared Human Task Request. The first valid acceptance atomically claims the canonical task; the other dashboard reflects the claimant. Owner-only, statutory-signatory, qualification-specific and other restricted work is routed only to eligible people. The request carries the job description, context, instructions, location where needed, deadline, effort, competencies/qualifications, safety/privacy constraints, prerequisites, expected evidence and completion criteria. The human submits the result to the originating workflow; the responsible AI function validates it and resumes work. Claiming a task is not approval of a payment, contract, public publication or other controlled action.
+
+### 16.2 Dependency-ordered implementation mapping
+
+| Existing stage | Required work | Exit evidence |
+|---|---|---|
+| W0 | Reconcile source/decision wording, existing task and assignment contracts, open PRs, current code/tests and architecture mapping before changes | Current-base inventory, requirement map, no duplicate model proposed |
+| W1 | Separate human principals; reconcile VP/Owner authority, exact-scope permissions, audit, evidence identity and durable persistence/recovery | Accepted identity/authority/audit/persistence contracts and adversarial permission tests; W1 gate remains mandatory |
+| W2 | Reconcile WorkItem/TaskRecord with agent execution envelopes; implement shared publication, eligible-recipient resolution, atomic claim, expiry, decline/reassignment, evidence submission, validation and workflow resume | State-machine, concurrency, duplicate/retry, stale-claim, reassignment, evidence and resume tests using the canonical task system |
+| W3 | D01 owns task/service orchestration; D09 supplies human competency/qualification/capacity and privacy boundaries; D08 supplies company/page setup context; D02 provides dashboard/notification integration | DOS/task packages and scoped UI/integration tests; no separate HumanTask database |
+| W4 | Company Blueprint selects relevant human/manual steps per business model and records Not Applicable/Deferred/Unknown where appropriate | Company-specific task requirements tied to approved Blueprint |
+| W5 | Prove shared and restricted routing, concurrent claims, physical task evidence, social-page creation, AI validation and workflow continuation | End-to-end evidence with actor, timestamps, company scope, result and audit trail |
+| W6 | Operate notifications, queue aging, expiry, unavailability, outage/degraded mode, revocation, privacy/retention and recovery | Runbooks, monitoring, recovery/replay evidence and no duplicate external effects |
+| W7 | Accept only with software, integration, operational and governance evidence | Owner-accepted W7 evidence; no production-readiness inference from docs/tests alone |
+
+### 16.3 Existing capability reuse and evidence boundary
+
+Foundation workforce identity/assignment references and generic task records already exist. The Departmental Capability Audit Findings state that skills/capacity matching is not evidenced end-to-end and explicit cross-department handoff acceptance/rejection remains incomplete. Current reviewed evidence does not establish a shared Owner/VP dashboard inbox, atomic claim across both humans or a complete human-to-AI workflow return path. Treat this as **Designed/Partially represented — not operationally verified**, not as a reason to create a second task engine.
+
+### 16.4 Source reconciliation rules
+
+- Earlier Owner-only legal-entity-formation wording is superseded only within DEC-GROUP-007's explicit VP delegation: lawful company formation within binding Board decisions, approved strategy/budget and applicable law. Owner institutional sovereignty and action-specific approvals remain intact.
+- The eight planned AI employees and nine departments remain unchanged; the Owner and VP are the separate initial human execution pool, not a ninth AI employee or tenth department.
+- Appendix A's standalone Contract & Entity Intelligence Agent proposal remains superseded by the Architecture Master Register's direction to distribute those functions across existing systems; do not create a duplicate agent/system.
+- TIA's historical Phase 0–7 sequence is subordinate to W0–W7 and the TIA-after-W7 gate. Preserve Buyer First, Evidence First, Demand-Driven and Capability-Driven scope.
+- The approved online-first/offline-capable/bidirectional-sync direction must be traced into existing identity, task, outbox, conflict and recovery contracts. Offline work remains subject to authorization revalidation; no offline external side effect is implied.
+
+This checkpoint updates requirements and traceability only. No runtime schema/API, permission grant, dashboard, notification provider, external account, paid service, production integration, deployment or launch is implemented or authorized by this document.

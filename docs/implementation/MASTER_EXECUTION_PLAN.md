@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.99 — Isolate Project Activity Ledger from main (2026-12-06)
+**Version:** 2.0 — W0 Group Intelligence source inventory expansion (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 7fd22d427125e02a429a0fbaf260f0c063666c04 (2026-12-06; live main refreshed before this documentation increment)
+**Current main HEAD at documentation branch baseline:** fa5d9520cd6decbffd7927a527034f17503c64da (2026-12-06; live main refreshed before this W0 increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1696,3 +1696,14 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - Replaced the characterization test with a regression in `tests/test_evidence_registry.py`, proving the primary error, cleanup cause, absence of metadata/audit publication and read-only orphan visibility.
 - Exact-head Final Enterprise Batch run [47688874820](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874820): **983 passed, 0 failures, 0 errors, 0 skipped** across 124 acceptance modules. Activity Ledger run [47688874818](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874818) succeeded.
 - This is a bounded reference-path bug fix. It does not close EC-05 exact-scope authorization, content/metadata cross-store ambiguity, production evidence storage, retention or W1. Preserve the existing W1 OPEN / W2 BLOCKED status and continue dependency-safe internal work without waiting for AD-040 external review.
+
+## W0 Group Intelligence source inventory expansion — 2026-12-06
+
+- Reopened the live `project-activity-ledger` branch first, then fetched the current `main` HEAD and refreshed open PRs/issues. The Activity Ledger remains isolated; its historical snapshot on `main` is not used as current continuation state.
+- Expanded `W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md` from the initial bounded inventory to exact repository/model/read-path mapping across TIA counterparties, TradeRequest, supplier offers, discovery candidates, D03 Research, D04 Knowledge, D06 Finance, D07 Strategy, Foundation evidence and D01 operational records.
+- Corrected an earlier over-broad inventory statement: D07 already has a typed `OpportunityRecord` lifecycle, `SQLiteStrategyRepository` and authorized `StrategyApplicationService`. The gap is the cross-company Group Intelligence ingestion/matching workflow and central read authority—not absence of an opportunity record or a need for a duplicate pipeline.
+- Confirmed the main record domains are scope-aware reference repositories; exact-scope `list_for_scope` / business list methods are not a cross-company authorization grant. Knowledge SQLite stores metadata/references, not document bytes. Foundation evidence remains subject to EC-05 exact-scope and content/metadata transaction gaps.
+- Product requirements and supplier offer specifications exist, but no canonical Group product master was proven. Counterparty profile fields do not prove detailed buyer manufacturing/consumption activity. No warehouse/inventory/capacity repository was found in the bounded search; that domain remains NOT PROVEN pending D01/D06 asset-register inspection.
+- W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime changes were made.
+- Next dependency-safe actions: (1) inspect D01/D06 asset and administration registers plus TIA offer/discovery/content composition paths; (2) complete data-owner/steward/custodian/classification and read/audit path mapping; (3) reconcile approved DEC-TIA-DATA-001 / PR #997 on a fresh current-main branch; (4) complete the end-to-end buyer-to-approved-opportunity traceability matrix.
+

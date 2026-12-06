@@ -7324,3 +7324,14 @@
 - `0941f823d044` docs(w1): refresh F-01 to F-07 verification plan on current main
 
 <!-- activity-event:push:0941f823d044f4e1052756be500b875845534805 -->
+
+## 2026-12-06T16:09:46.166Z — PR #958 opened: docs(w1): refresh targeted verification plan for F-01–F-07
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0941f823d044f4e1052756be500b875845534805
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5677494019:0941f823d044f4e1052756be500b875845534805 -->

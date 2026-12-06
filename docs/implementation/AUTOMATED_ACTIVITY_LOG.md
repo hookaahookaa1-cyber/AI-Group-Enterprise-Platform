@@ -10496,3 +10496,11 @@
 - `971e2073098b` docs(w0): rebaseline execution plan for Group Intelligence
 
 <!-- activity-event:push:971e2073098b870e4e73818edb52bc6277f23b22 -->
+
+## 2026-12-06T19:25:31.732Z — Push to refs/heads/docs/w0-rebaseline-group-intelligence-main-sync-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b134edf2bdac` docs(w0): map Group Intelligence data authority and opportunity capability
+
+<!-- activity-event:push:b134edf2bdacdfc3d2f90baa8ae2590a0d78faf8 -->

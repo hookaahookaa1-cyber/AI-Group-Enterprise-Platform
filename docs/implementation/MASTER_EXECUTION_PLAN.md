@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 2.9 — Owner-directed enterprise capability reconciliation and shared human task execution (2026-12-06)
+**Version:** 3.0 — AD-001–AD-073 evidence crosswalk and execution-map reconciliation (2026-12-07)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 1dd7d745804b18cbfe56226b3ede9be54c4616b4 (2026-12-06; PR #1012 base SHA at this reconciliation; documentation changes remain on its unmerged branch)
@@ -1924,3 +1924,14 @@ W0 source register §6.19 maps the current Group TaskRecord/lifecycle, immutable
 The remaining DEC-GROUP-008 gap is not “build task management from scratch.” The current source does not establish one request visible to both eligible humans, atomic first-claim across their dashboards, a per-attempt human ExecutionRun linked to the parent WorkItem, or validated hand-back/resumption of the originating AI workflow. W2 must add these at the canonical task boundary, reusing existing identity, workforce, task, evidence, audit and handoff services. Keep Assignment, WorkItem, ExecutionRun, ExecutionResult, Review/Approval, Handoff and EventEnvelope distinct. Do not create a parallel HumanTask engine or a second HR registry.
 
 W1 remains OPEN / BLOCKING W2. This source inventory authorizes no runtime permission, schema, API, dashboard, notification provider, human dispatch, production or external action.
+
+
+## 20. W0 AD-001–AD-073 evidence crosswalk and source recovery — 2026-12-07
+
+The Owner-supplied `Architecture_Master_Register.md` was reopened directly. Its approved catalogue is AD-001..AD-073; AD-012-A remains a principle. The full catalogue crosswalk is recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §7 and linked to the department relevance map. It separates source scope, initial repository evidence class, reuse boundary and remaining dependency.
+
+**Important W0 status:** this completes the first catalogue-level pass, not the per-AD implementation audit and not W0 closure. The matrix explicitly marks AD-037/AD-044 as unresolved source detail and AD-043/AD-057 as source-limited. “Reference evidence” does not mean integrated/operational/production. Every AD still needs exact code paths, named tests, exact-head CI and operational acceptance evidence where applicable; “not evidenced in inspected paths” requires a bounded repository search before being treated as a confirmed gap.
+
+**Execution consequence:** do not implement all 73 architectures as 73 standalone systems. Reuse the existing Foundation, Group task/workforce, finance, D07 strategy, TIA commercial, evidence/knowledge, platform operations and AD-066 Company Factory components. Activate business-specific capabilities only through Company Factory classification. Preserve no-rebuild rules and unknown states.
+
+W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. No phase, architecture ID, permission, schema/API, provider, credential, production or launch authority changes.

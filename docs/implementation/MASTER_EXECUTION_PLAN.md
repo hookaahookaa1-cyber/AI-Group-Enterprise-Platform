@@ -1635,3 +1635,14 @@ This checkpoint refreshes the current repository evidence after PRs #911–#921.
 - Findings directly affecting the component currently under implementation, security, authorization, data isolation or operational correctness may be raised into that component's active scope with explicit evidence. All other findings go to the Specialist Domain Coverage Backlog with priority, owner proposal, dependency and revisit trigger.
 - No specialist coverage completion milestone is a W1/W2/W3–W7 exit gate or a TIA restart condition. Existing W0–W7 order, W1 blocker, W7 acceptance gate and TIA-after-W7 production sequence remain unchanged.
 - Documentation-only change. No runtime/API/schema/permission/provider/credential/paid-service/data-transfer/deployment/production behavior changed.
+
+
+## Owner-confirmed strategic direction — Personal First, Commercial-Ready (2026-12-06)
+
+- Build and validate AI Group first as the Owner's private Group operating system for the Owner's own companies and activities.
+- Commercialization for external customers is a conditional future option only. The Owner may keep the platform permanently private; any commercial decision depends on measured internal financial and operating results and a separate explicit Owner decision.
+- Preserve sensible architectural boundaries that avoid unnecessary lock-in (explicit Group/Company scopes, authorization, reusable capabilities, provider adapters, and attributable costs/audit where supported by current contracts). A future customer entry point requires trusted server-side identity and authorization plus genuine tenant/data/credential/workflow isolation; a different URL or login screen alone is not sufficient.
+- Do not build SaaS onboarding, multi-tenant customer control plane, subscriptions, billing, commercial metering, customer quotas, external support operations or launch capabilities now.
+- This is not a new phase, prerequisite, W0–W7 reorder, TIA blocker or authorization to change runtime/API/schema/permissions/providers/credentials/billing/deployment/production. Existing phase order, gates and approval requirements remain controlling.
+- Detailed decision baseline: `docs/product/PERSONAL_FIRST_COMMERCIAL_READY_STRATEGY.md`.
+- Documentation/planning only; internal-first delivery remains the priority.

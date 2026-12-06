@@ -998,3 +998,22 @@ class EC05FacadeCharacterizationTests(unittest.TestCase):
         self.repo.append_audit = fail_history_audit
         with self.assertRaisesRegex(RuntimeError, "history audit append failure"):
             self.app.audit_history_as_owner(self.context)
+
+
+    def test_metadata_read_audit_append_failure_prevents_metadata_return(self):
+        record = self.app.register_evidence_as(
+            self.context, evidence_id="EV-READ-AUDIT-FAIL",
+            resource_type="business", resource_id="B-1",
+            filename="quote.pdf", declared_media_type="application/pdf",
+            content=b"private quote bytes",
+        )
+        original_append = self.repo.append_audit
+
+        def fail_metadata_audit(event):
+            if event.action == "evidence.metadata_read":
+                raise RuntimeError("simulated metadata audit append failure")
+            original_append(event)
+
+        self.repo.append_audit = fail_metadata_audit
+        with self.assertRaisesRegex(RuntimeError, "metadata audit append failure"):
+            self.app.get_evidence_as(self.context, record.evidence_id)

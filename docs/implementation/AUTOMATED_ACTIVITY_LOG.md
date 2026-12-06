@@ -12781,3 +12781,14 @@
 - Merge commit: 3fef3681d2d03cfa989d88899f931681aea0c320
 
 <!-- activity-event:pull_request:synchronize:5680597484:5ea0301a786ad7afc71ac187f3819b0e6928d27d -->
+
+## 2026-12-06T22:42:07.131Z — PR #1012 edited: docs(project): reconcile governance and W0 execution baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5ea0301a786ad7afc71ac187f3819b0e6928d27d
+- Base: main
+- Merged: false
+- Merge commit: 4fc03b8096fed8ef27524c450ebaab9909ab75cd
+
+<!-- activity-event:pull_request:edited:5680597484:5ea0301a786ad7afc71ac187f3819b0e6928d27d -->

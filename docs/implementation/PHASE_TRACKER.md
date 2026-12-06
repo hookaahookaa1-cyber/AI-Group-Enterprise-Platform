@@ -2,6 +2,8 @@
 
 This tracker records actual implementation status. A phase is not complete until its gate is evidenced and approved.
 
+**Current controlling sequence (2026-12-06):** the legacy Phase 0–8 table below is historical/reference delivery tracking and must not be used to bypass or reorder current W0–W7 Group-engine gates. Current execution status is **W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2**. TIA production integration remains after accepted W7; Day-One launch remains NOT AUTHORIZED / NOT STARTED. Three mandatory production gates remain NOT PROVEN: independent durable recovery-record store; separation of administrative privileges from the local DB administrator boundary; and Owner-approved retention/backup/restore policy with operational evidence. See the canonical Master Execution Plan and Issue #521.
+
 | Phase | Name | Status | Exit Gate |
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |

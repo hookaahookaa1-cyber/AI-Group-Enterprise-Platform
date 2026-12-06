@@ -852,3 +852,96 @@ The catalogue assigns AD-018 to enterprise-wide applicability, AD-019 to Group a
 
 **W0 disposition:** AD-018, AD-019 and AD-020 have substantive reference components and focused tests, but none is enterprise-operationally accepted by this evidence slice. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. The three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no central intelligence principal, cross-company permission, search provider, knowledge document store, strategic objective, portfolio allocation, process automation, KPI target, production workflow or external action was activated or changed.
 
+### 6.29 Relationship/ecosystem management, customer/sales operations and product/service portfolio — AD-021 through AD-023 — 2026-12-07
+
+**Authoritative architecture names and scope** are taken from the Owner-uploaded Architecture Master Register, §4:
+- **AD-021 — Unified Enterprise Relationship, Stakeholder & Ecosystem Management Architecture:** relationships, stakeholders, partners and the external ecosystem. Applicability: Group / Business. Relationships: AD-022, AD-058, AD-067.
+- **AD-022 — Unified Enterprise Customer Experience, Sales & Commercial Operations Architecture:** customer experience, sales, commercial operations and customer lifecycle. Applicability: Business. Relationships: AD-023, AD-050, AD-054.
+- **AD-023 — Unified Enterprise Product, Service & Portfolio Management Architecture:** product/service portfolio and commercial offer lifecycle. Applicability: Group / Business. Relationships: AD-022, AD-050, AD-053.
+
+**Inspection baseline:** code/tests on `main` SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`; architecture names from the Owner-uploaded Architecture Master Register; relevant D07/D08 DOS, TIA vision and commercial domain records. Bounded source inventory only; not full architecture acceptance or production integration.
+
+#### A. AD-021 — Relationship, Stakeholder & Ecosystem Management
+
+**Evidence that exists**
+- TIA counterparty domain:
+  - `src/tia/companies/models.py` defines `CounterpartyProfile`: exact Group/Business scope, legal name, country, one or more typed counterparty roles, source references, optional website and status. The model normalizes the legal name and requires source references. It can represent counterparties such as buyers, suppliers and other commercial actors where their role is explicitly recorded.
+  - `src/tia/companies/sqlite_repository.py` is the scoped TIA counterparty reference persistence boundary. This is not evidence of a Group-wide relationship CRM or production data service.
+  - TIA's W0 source register §1 already identifies the counterparty source domain and its limits: it is Business-scoped; a logistics-provider counterparty does not establish warehouse identity, custody, capacity or stock authority.
+- Relationship-adjacent capabilities:
+  - `src/group_operating_systems/strategy/models.py` / `service.py` support evidence-backed opportunity records and portfolio reads, but an opportunity record is not itself a relationship history, account or partner agreement.
+  - `src/group_operating_systems/marketing/models.py` includes a lead's `contact_ref`, source/provenance, consent basis/evidence, product interest, assigned owner, capture actor/time and retention deadline. This is a lead reference, not a canonical person/contact/account master.
+  - The Architecture Master Register links AD-021 to AD-058 external stakeholder collaboration/partner portals and AD-067 strategic partnerships/alliances/JVs; those remain distinct architecture responsibilities, not inferred from a counterparty profile.
+- DEC-GROUP-004 authorizes the dedicated central Group Intelligence principal to read relevant underlying buyer/customer and supplier relationships across company scopes for assigned Group intelligence purposes, subject to service-boundary enforcement, audit and ordinary company isolation. It does not grant ordinary company agents unrestricted access or authorize external contact/mutation.
+
+**Boundary and gaps**
+- The inspected `CounterpartyProfile` is a Business-scoped party identity/role record. It does not establish a Group-wide master for natural-person contacts and organizations, multiple contact points, beneficial/ownership/affiliate relationships, account hierarchy, relationship owner, interaction history, stakeholder influence/interest, partner lifecycle, due diligence, agreement/obligation links, relationship health or renewal/expiry.
+- No complete relationship graph/entity resolution service, deduplication across companies, shared interaction timeline, consent/preference center, partner onboarding, partner collaboration portal or governed external meeting/correspondence workflow was established by this bounded inspection.
+- No assumption that a supplier/buyer counterparty is a strategic partner, agent, affiliate, joint-venture party or authorized representative. Those are separate relationships requiring evidence and the relevant legal/contractual record.
+- Cross-company intelligence use must follow DEC-GROUP-004. It does not transfer record ownership or permit outreach, RFQ, offers, commitments or updates to source records.
+- **AD-021 classification: Partially Implemented.** Scoped counterparty profiles and lead-to-contact references exist, but the full Group relationship/stakeholder/ecosystem lifecycle is not evidenced.
+
+#### B. AD-022 — Customer Experience, Sales & Commercial Operations
+
+**Evidence that exists**
+- TIA commercial intake and offer workflow:
+  - `src/tia/requests/` contains the Business-scoped trade-request/product-requirements intake path. The request model captures buyer mode, product requirements, target countries, destination ports, quantities and open questions; the Master Project Spec and TIA vision define buyer-first, evidence-first request handling.
+  - `src/tia/offers/models.py` defines normalized supplier `Offer` records with exact Group/Business scope, linked request and counterparty, quoted price/currency, quantity range, Incoterm/version, delivery port, quality specifications, source evidence, quote time/validity, payment terms, lead time, open questions, version and status.
+  - TIA offer intake is a supplier-quote workflow. An offer record is not a customer order, accepted sale, signed contract, invoice, collection or fulfilled delivery.
+- D08 Marketing & Communications:
+  - `src/group_operating_systems/marketing/models.py`, `service.py`, `repository.py` and `tests/test_marketing_communications_workflows.py` provide a scoped SQLite reference workflow for BrandProfile, ProductMarketingBrief, creative assets, CampaignPlan, MarketplaceListing, CampaignPerformanceSnapshot and MarketingLeadRecord.
+  - Brand approval requires Owner approval evidence. Product marketing briefs require product/source/claim evidence and independent review. Creative assets require rendered-output and usage-rights verification and independent review/approval. Campaigns require approved brand/assets, budget verification, independent Marketing/Finance review and Owner approval. Cross-border campaign/listing activity requires jurisdiction determination before the relevant approval.
+  - Marketplace listing records distinguish draft/review/Owner approval/publication evidence, external listing reference and publication time. The service documentation explicitly states creative generation and marketplace publication are manual steps/ports only; it does not activate paid campaigns or publish listings externally.
+  - Marketing lead capture requires source and contact references, consent basis/evidence, product interest, an authorized assigned owner and a retention deadline. Campaign performance snapshots record impressions, clicks, leads, conversions, spend, currency, period and source evidence. These are captured metrics, not proof of full customer experience or sales conversion across the complete commercial lifecycle.
+- D08 DOS defines target services for audience research, brand, positioning, content, creative production, campaign planning, marketplace/listing preparation, campaign/channel operations, lead capture/routing, analytics, reputation and communications. It explicitly remains **Draft for enterprise capability audit**; the service catalogue is a target mandate, not proof every service is implemented.
+- D07 DOS defines strategic market/opportunity qualification and business-case coordination; Strategy owns opportunity qualification while Marketing owns audience/brand/campaign/lead activity. D07 and D08 remain distinct.
+- `tests/test_marketing_communications_workflows.py` provides focused deterministic workflow tests. Test fixtures use synthetic identity, approval, review, budget, consent and platform-policy ports; passing such tests does not prove live external channels, paid spend, CRM integration or operational acceptance.
+
+**Boundary and gaps**
+- No unified customer lifecycle/CRM was established: lead capture is present, but account/contact master, lead qualification scoring, lead-to-account/opportunity conversion, full sales stages, customer communication timeline, service cases/complaints, customer onboarding, retention, churn, customer satisfaction/experience feedback and customer-level revenue attribution remain unproven.
+- No integrated lead-to-sale / quote-to-order / order-to-cash end-to-end workflow is established by the inspected TIA request/offer and Marketing lead records. Supplier offer ≠ customer quotation/offer; pipeline ≠ contracted revenue; invoice ≠ collection; shipment ≠ delivery.
+- No complete quote issuance/approval/acceptance, order record, sales contract linkage, order changes/cancellation, invoice/receivable/collection, fulfillment, returns or post-sale support is established by these AD-021–023 sources. Reuse the relevant AD-029/030/054/055/060 systems and preserve their distinct records rather than adding duplicate sales/order/finance ledgers.
+- No production integration with social networks, advertising platforms, email, marketplaces or external CRM is established. Current publication paths are manual/port-based and require separate approvals; no external communication or paid campaign is authorized by this source review.
+- Campaign performance is a Marketing campaign measure. It must not be reported as confirmed sales, collected cash, gross margin or customer lifetime value without linked and verified commercial records.
+- **AD-022 classification: Partially Implemented.** TIA request/offer workflows and Marketing brand/campaign/listing/lead/performance reference workflows exist; integrated customer lifecycle, sales execution and end-to-end commercial operations remain unverified.
+
+#### C. AD-023 — Product, Service & Portfolio Management
+
+**Evidence that exists**
+- TIA request and offer records:
+  - TIA `ProductRequirements` and request intake capture the requirements for a particular buyer request. TIA `OfferQualitySpec` captures supplier-quoted quality attributes, and `Offer` links them to a request, counterparty and source evidence.
+  - The existing domain is requirement/offer-centric and Business-scoped; it does not imply a canonical Group product/service master or catalog.
+- D08 ProductMarketingBrief:
+  - `src/group_operating_systems/marketing/models.py` defines `ProductMarketingBrief` with exact scope, brand reference, `product_ref`, product name/category/description, required attributes, claim evidence refs and source refs, preparer/review metadata, version and activity-jurisdiction context.
+  - `MarketingApplicationService.create_product_brief` requires an approved brand in exact scope and verified product claims/attributes/source evidence; `review_product_brief` requires independent Marketing review.
+  - The marketing brief is a positioning/content artifact linked by `product_ref`; it is not itself the source-of-record product definition, technical specification, inventory identity, service catalogue item or commercial portfolio.
+- MarketplaceListing is a separately governed channel-specific listing tied to a reviewed product brief, assets, claim evidence, price/currency, platform, review and Owner approval evidence. It is not the canonical product or service master.
+- The Architecture Master Register links AD-023 to AD-050 pricing/costing/margin, AD-053 demand planning and AD-022 customer/sales operations. These responsibilities must remain linked but distinct.
+- `tests/test_marketing_communications_workflows.py` covers the Marketing product-brief, creative, listing, campaign, lead and performance workflow under deterministic test adapters.
+
+**Boundary and gaps**
+- No canonical Group product/service master was confirmed in this inspection. No unified Product/Service record with stable identity, taxonomy, variants, grade/form/specification, technical documents, lifecycle state, owner, approved markets/jurisdictions, regulatory/certification evidence, source/claim provenance and cross-company reuse rules is established.
+- No complete product/service portfolio lifecycle was evidenced for concept/intake, development, validation, approval, launch, active offering, revision, withdrawal/retirement and version/supersession management across multiple businesses.
+- No unified service catalogue for commercial offerings with service definition, scope, deliverables, exclusions, capacity, eligibility, pricing basis, service-level commitments, jurisdiction/authorization requirements and delivery ownership was confirmed. D01 internal service catalogue is a different internal shared-service responsibility.
+- Do not collapse product identity, buyer requirement, supplier offer specification, marketing brief, marketplace listing, stock observation, service definition or order line into one record. Link them by stable scoped references and preserve the correct source of truth.
+- The product/commodity specialist packs approved under DEC-GROUP-005 extend reusable commodity semantics and sector-specific rules; they do not by themselves establish a product master, product lifecycle or catalog publication service.
+- **AD-023 classification: Partially Implemented.** TIA request/offer product requirements and D08 evidence-backed product marketing/listing artifacts exist; canonical product/service catalog and portfolio lifecycle remain unverified.
+
+#### D. Cross-architecture reuse and separation
+
+1. Reuse AD-003/036/038 for master/reference data, provenance, documents and records; AD-005/007/009/010/011/016/017 for identity, integration, workflow, decision, audit and governance; AD-018/019/041 for intelligence, opportunity and analytics; AD-029/030/050/053/054/055/058/060/067/069/071/072 for finance, contracts, pricing, demand, order/fulfillment, returns, collaboration, credit, partnerships, marketplaces, public-sector relationships and tenders.
+2. Keep distinct source-of-record families: CounterpartyProfile; Person/Contact; Relationship/Stakeholder/Partner; Interaction/Consent; Product/Service; ProductRequirements; OfferQualitySpec; Supplier Offer; ProductMarketingBrief; CreativeAsset; Campaign; MarketplaceListing; MarketingLead; Customer Quote; Sales Order; Contract; Invoice/Receivable; Payment/Collection; Fulfillment/Delivery; Return/Service Case. Link them by stable IDs and exact scope; do not duplicate or conflate them.
+3. Preserve source company ownership and the narrowly authorized DEC-GROUP-004 central intelligence read path. Central analysis does not grant authority to mutate source records, contact counterparties, issue offers, publish, spend, accept contracts or commit the Group.
+4. Distinguish target DOS capability from code implementation, deterministic test coverage, provider integration, operational acceptance and commercial outcomes. No external channel, CRM, marketplace or payment provider is activated by this inventory.
+5. Do not add a new department, architecture ID, parallel CRM, duplicate counterparty registry, duplicate product master or replacement order/finance ledger as part of this review.
+
+#### E. Classification summary
+
+| Architecture | Evidence classification | Principal remaining proof |
+|---|---|---|
+| AD-021 Relationship, Stakeholder & Ecosystem Management | Partially Implemented | Group relationship/account/contact master, entity resolution, interaction history, partner lifecycle/diligence, collaboration portals and governed external engagement |
+| AD-022 Customer Experience, Sales & Commercial Operations | Partially Implemented | Integrated customer lifecycle/CRM, sales stages, customer quote/order/contract/invoice/collection/fulfillment and post-sale experience; live channels and operational evidence |
+| AD-023 Product, Service & Portfolio Management | Partially Implemented | Canonical Group product/service master, taxonomy/specification/variants, portfolio lifecycle, service catalogue, cross-company reuse and verified commercial offer linkage |
+
+**W0 disposition:** AD-021, AD-022 and AD-023 have substantive but bounded reference components; none is enterprise-operationally accepted by this evidence slice. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. The three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no CRM/customer account, relationship graph, product master, sales/order/invoice/payment service, external channel, marketplace, campaign, publication, partner portal or production behavior was activated or changed.
+

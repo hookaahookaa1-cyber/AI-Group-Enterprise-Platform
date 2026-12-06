@@ -11779,3 +11779,14 @@
 - `d453619193d8` docs(requirements): add dynamic company operating model requirement
 
 <!-- activity-event:push:d453619193d8f236bd897b40081d4b2c6ac4aaa4 -->
+
+## 2026-12-06T20:23:31.736Z — PR #1008 opened: docs(w4): make Company Factory operating models dynamic
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d453619193d8f236bd897b40081d4b2c6ac4aaa4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5680021250:d453619193d8f236bd897b40081d4b2c6ac4aaa4 -->

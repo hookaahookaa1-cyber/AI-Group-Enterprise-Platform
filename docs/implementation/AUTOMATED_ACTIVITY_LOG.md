@@ -8560,3 +8560,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47677988377:1:skipped -->
+
+## 2026-12-06T17:15:37.985Z — PR #973 ready_for_review: test(w1): characterize EC-05 evidence facade boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f39991bcce38da7a452a5c7346ba7e1136e77510
+- Base: main
+- Merged: false
+- Merge commit: f0b821f1881d366343e8b7d356f12580f1c5f067
+
+<!-- activity-event:pull_request:ready_for_review:5678142904:f39991bcce38da7a452a5c7346ba7e1136e77510 -->

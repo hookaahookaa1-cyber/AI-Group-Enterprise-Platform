@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.96 — personal-first decision register alignment (2026-12-06)
+**Version:** 1.97 — Owner-led validation and W1 EC-05 receipt-cleanup regression (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** b2b6ab0606e1100c5c86da1d1f6a4161fb7879aa (2026-12-06; live main fetched before this documentation increment)
@@ -1681,3 +1681,12 @@ The twelve recommendations in `AI_GROUP_UNIFIED_ENTERPRISE_VISION_AND_EXECUTION_
 
 ### Sequence and current gate
 W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exit evidence is complete and accepted by the Owner through this internal process. AD-040 external reviewer appointment is no longer part of W1 exit. W7 remains NOT ACCEPTED; TIA production integration remains after W7; Day-One launch remains a separate Owner decision. Production acceptance still requires actual operational evidence and the existing technical production gates.
+
+
+## W1 implementation increment — evidence receipt cleanup error precedence (PR #995, 2026-12-06)
+
+- PR [#995](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/995) merged as `6526b46986e227eb1600a83da99800f454a9db64`; exact tested head `0abad35f4c75fe6d3249a6be087e14e106debddf`.
+- Fixed the receipt-mismatch cleanup branch in `src/group_foundation/evidence.py`: a failed compensating delete no longer replaces the primary `InvalidRecordError`; the cleanup failure remains its chained cause.
+- Replaced the characterization test with a regression in `tests/test_evidence_registry.py`, proving the primary error, cleanup cause, absence of metadata/audit publication and read-only orphan visibility.
+- Exact-head Final Enterprise Batch run [47688874820](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874820): **983 passed, 0 failures, 0 errors, 0 skipped** across 124 acceptance modules. Activity Ledger run [47688874818](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874818) succeeded.
+- This is a bounded reference-path bug fix. It does not close EC-05 exact-scope authorization, content/metadata cross-store ambiguity, production evidence storage, retention or W1. Preserve the existing W1 OPEN / W2 BLOCKED status and continue dependency-safe internal work without waiting for AD-040 external review.

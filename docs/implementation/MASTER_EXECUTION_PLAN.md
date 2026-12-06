@@ -1781,3 +1781,12 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - A future Group warehouse/location-management capability remains part of the institutional design under existing AD-025/AD-027 and D06/D01/D02 responsibilities. Design for hierarchical locations, capacity/occupancy, stock identity/status and auditable receiving, movements, transfers, reservations, picking, dispatch, returns and counts; do not claim any of these physical operations exist now.
 - W0 source register updated: the physical warehouse question is resolved by Owner confirmation; the active third-party inventory model, evidence and freshness still require implementation review. This is a clarification, not W0 closure.
 - No new department, architecture ID, phase, physical facility, runtime permission, schema/API or production integration is authorized by this documentation update. W1 remains OPEN / BLOCKING W2.
+
+
+## W0 Owner clarification — partial lease / shared capacity in a third-party warehouse
+
+- The future Group warehouse capability must support more than Group-owned or whole-facility premises: the Group may rent a portion of a general warehouse operated by another party, use a demarcated dedicated area, or receive a non-exclusive/shared capacity allocation.
+- Model facility owner, facility/warehouse operator, Group occupancy or space right, allocated area/capacity and effective term, stock owner, and physical custodian/handler as separate relationships. Paying for space or storing goods at a site does not establish stock ownership or authority to allocate/sell it.
+- Support both physically bounded locations (for example a leased section/zone/rack/bin range) and shared capacity pools without a permanent boundary. Record the Group's contracted/authorized capacity separately from total facility capacity and other tenants' allocations.
+- Where applicable, retain the governing lease/storage agreement and its term, fees, access, permitted goods, handling, insurance/liability, inventory-count rights, service levels, restrictions and exit conditions.
+- This is a future AD-025/AD-027 design clarification only. No present facility, lease, provider, inventory, runtime permission, schema/API or live operation is asserted or authorized. Current TIA third-party stock remains distinct. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

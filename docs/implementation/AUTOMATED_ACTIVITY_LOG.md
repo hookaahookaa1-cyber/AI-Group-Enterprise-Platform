@@ -10299,3 +10299,11 @@
 - `04766f05bfba` docs(implementation): record EC-05 receipt cleanup fix evidence
 
 <!-- activity-event:push:04766f05bfba0db2efe5e18b7b57dda2003bdec7 -->
+
+## 2026-12-06T19:03:23.341Z — Push to refs/heads/docs/w1-ec05-receipt-cleanup-evidence-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `40a853defbca` docs(implementation): record W1 EC-05 fix and exact-head acceptance
+
+<!-- activity-event:push:40a853defbca5e0e5ed932eeadd6c3bd4b7b7d6a -->

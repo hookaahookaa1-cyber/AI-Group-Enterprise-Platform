@@ -12800,3 +12800,14 @@
 - `79c77bd3d838` docs(w0): record TIA model routing dependency after W7
 
 <!-- activity-event:push:79c77bd3d8389248c40d2a52c610bd44e68f9f6a -->
+
+## 2026-12-06T22:42:27.799Z — PR #1012 synchronize: docs(project): reconcile governance and W0 execution baseline
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 79c77bd3d8389248c40d2a52c610bd44e68f9f6a
+- Base: main
+- Merged: false
+- Merge commit: 4fc03b8096fed8ef27524c450ebaab9909ab75cd
+
+<!-- activity-event:pull_request:synchronize:5680597484:79c77bd3d8389248c40d2a52c610bd44e68f9f6a -->

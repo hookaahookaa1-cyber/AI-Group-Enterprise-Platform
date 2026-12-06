@@ -10,7 +10,7 @@ Before proposing or making changes, read and follow these repository sources in 
 2. `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md` — authoritative record of Owner-confirmed D01–D09 delegation, reserved boundaries and adaptive provider-bridge direction.
 3. `docs/implementation/MASTER_EXECUTION_PLAN.md` — canonical execution sequence, scope, dependencies and current baseline.
 3. `docs/implementation/PHASE_TRACKER.md` — accepted gates and actual phase status.
-4. `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` — latest factual repository and workflow events.
+4. `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` on branch `project-activity-ledger` — latest factual repository and workflow events (fetch this branch explicitly; do not read the stale bootstrap copy on `main`).
 5. The applicable approved source specification, architecture register, Owner decision, issue and relevant implementation/tests for the task.
 
 The master plan is the canonical execution guide, not a replacement for approved source specifications or Owner decisions. If sources conflict, do not silently invent a resolution: identify the conflict and follow the latest explicit approved Owner decision.

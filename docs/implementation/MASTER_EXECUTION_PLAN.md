@@ -4,7 +4,7 @@
 **Version:** 1.95 — personal-first strategic direction (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 66826ed25358a0f5a33cef4788d1d583996cafe8 (2026-12-05; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** a88a6d63c80d7158e713b031dc6b800067869460 (2026-12-06; live main fetched before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  

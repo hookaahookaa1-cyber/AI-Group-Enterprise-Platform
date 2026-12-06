@@ -9448,3 +9448,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w1-ec05-f01-registration-characterization-closeout-20261206:f643eb6c882d156c0184ee27e665cfc7f12e0c71 -->
+
+## 2026-12-06T18:05:14.202Z — PR #986 opened: docs(w1): record EC-05 F-01 registration scope characterization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e15522c83707d9e0b50fb59a8336c80afe0bef12
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5678636457:e15522c83707d9e0b50fb59a8336c80afe0bef12 -->

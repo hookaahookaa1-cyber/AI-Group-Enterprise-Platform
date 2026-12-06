@@ -12310,3 +12310,14 @@
 - `c8c38a6e7c13` docs: reconcile shared human task execution and enterprise plan
 
 <!-- activity-event:push:c8c38a6e7c13397c3ca3237290c45794f5c0667a -->
+
+## 2026-12-06T22:04:00.545Z — PR #1012 synchronize: docs(governance): record executive authority and two-human operating model
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8e0a8874dbdfa290797761a2dd2fb60304085560
+- Base: main
+- Merged: false
+- Merge commit: 7db734221a4d917daf5ad87a4f034d6b5c979b8e
+
+<!-- activity-event:pull_request:synchronize:5680597484:8e0a8874dbdfa290797761a2dd2fb60304085560 -->

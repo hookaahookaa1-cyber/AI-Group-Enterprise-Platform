@@ -97,3 +97,12 @@ These controls reduce and detect conflicts; they cannot guarantee zero Git confl
 ## 7. Change control
 
 The Owner may revise the delegation or provider-agnostic principle. Any change must be recorded with date, scope and the clauses it supersedes. Until then, these decisions remain settled. See DEC-AUTH-001, DEC-PROV-001 and DEC-CONT-001 in `docs/governance/DECISION_REGISTER.md`.
+
+
+## 8. Vice President executive delegation and institutional limits
+
+The Owner has approved DEC-GROUP-007: the Vice President is granted broad executive/commercial authority substantially equivalent to the President's authority for ordinary lawful business creation, company establishment, market entry and operations within Board-approved strategy, policies, budgets/capital limits and applicable law. This includes directing Company Factory and completing lawful incorporation, registration and licensing steps for companies/businesses within those approved boundaries. The Vice President is not limited to advisory or routine execution work.
+
+The delegation expressly excludes institutional sovereignty. The Vice President cannot appoint, remove or replace the President/Owner or appoint a successor to the Presidency; appoint/remove Board members or change Board composition; override, disregard or act contrary to binding Board resolutions; dissolve or disable the Group; permanently cancel core programs; destroy critical institutional records; or change ownership, ultimate control or constitutional governance. The Owner/President may appoint or remove the Vice President; the Vice President cannot dismiss or replace the President. Board composition, quorum and voting rules are not inferred by this decision.
+
+This approval supersedes earlier Owner-only legal-entity-formation wording only within the stated delegated scope. It does not authorize activity prohibited by applicable law, bypass required permits, statutory signatures, banking mandates, approved budgets, material financial controls or other action-specific approvals. It does not automatically create live Foundation permissions or prove runtime implementation. See docs/governance/DEC-GROUP-007_VICE_PRESIDENT_EXECUTIVE_AUTHORITY_AND_OWNER_RESERVED_POWERS.md.

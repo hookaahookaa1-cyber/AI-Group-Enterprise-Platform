@@ -7933,3 +7933,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47673711090:1:success -->
+
+## 2026-12-06T16:51:11.120Z — PR #965 closed: test(w1): characterize unbound TIA role actor attribution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 29c89a4213e3fa989cb022a94651b2780467d7ef
+- Base: main
+- Merged: true
+- Merge commit: c6cd97d4c7775a56ff9c9305bfe26c04b64961df
+
+<!-- activity-event:pull_request:closed:5677708707:29c89a4213e3fa989cb022a94651b2780467d7ef -->

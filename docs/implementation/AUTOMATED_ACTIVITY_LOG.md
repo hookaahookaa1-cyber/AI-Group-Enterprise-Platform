@@ -10202,3 +10202,11 @@
 - First line: Superseded by merged PR #994. Owner-operated Company Factory, tailored Blueprints, digital operations, Deputy/protected-action boundaries and lifecycle requirements have been consolidated into the approved unified enterprise requirements ma
 
 <!-- activity-event:comment:7462976508 -->
+
+## 2026-12-06T19:01:38.681Z — Push to refs/heads/fix/ec05-receipt-cleanup-error-precedence-20261206: 0 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- Head: b025051f6e2719cc6c431a0fe4a4f75867d6d680
+
+<!-- activity-event:push:b025051f6e2719cc6c431a0fe4a4f75867d6d680 -->

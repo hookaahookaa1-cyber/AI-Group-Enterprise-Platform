@@ -10383,3 +10383,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5679299665:5498e31b3c1b86bc241543dca703d704ab9827af -->
+
+## 2026-12-06T19:12:14.817Z — Push to refs/heads/decision/production-first-resource-data-governance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c40f84941aeb` docs(governance): record DEC-TIA-DATA-001 owner approval
+
+<!-- activity-event:push:c40f84941aeb18ea0b6fa0dc659038aaf50bf947 -->

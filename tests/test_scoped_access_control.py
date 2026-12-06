@@ -153,5 +153,18 @@ class ScopedAccessControlTests(unittest.TestCase):
             reopened.close()
 
 
+    def test_denial_audit_append_failure_replaces_scoped_access_denial(self):
+        repository = seeded_repository()
+        repository.role_permissions.clear()
+        access = AccessController(repository, owner_id=OWNER)
+
+        def unavailable_audit(_event):
+            raise RuntimeError("foundation audit append unavailable")
+
+        repository.append_audit = unavailable_audit
+        with self.assertRaisesRegex(RuntimeError, "foundation audit append unavailable"):
+            access.require_scope(EMPLOYEE, PERMISSION, Scope("GRP-001"))
+
+
 if __name__ == "__main__":
     unittest.main()

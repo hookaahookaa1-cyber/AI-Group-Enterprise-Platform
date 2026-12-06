@@ -10520,3 +10520,11 @@
 - `72a18dec7fd8` docs(governance): record DEC-GROUP-004
 
 <!-- activity-event:push:72a18dec7fd8eae69f219081dcbcca13ac7336c4 -->
+
+## 2026-12-06T19:25:39.373Z — Push to refs/heads/docs/w0-rebaseline-group-intelligence-main-sync-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2450af03077b` docs(governance): add DEC-GROUP-004 Group Intelligence authority
+
+<!-- activity-event:push:2450af03077bc208ccf1f49a3641a4d7fe9beb78 -->

@@ -9721,3 +9721,11 @@
 - `0a448972ce70` docs(plan): align execution plan with personal-first direction
 
 <!-- activity-event:push:0a448972ce70f79742ec9aef43ca6f8fb4ddbd37 -->
+
+## 2026-12-06T18:30:24.155Z — Push to refs/heads/docs/personal-first-commercial-ready-main-sync-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79ea0cb24185` docs(strategy): add personal-first decision baseline on current main
+
+<!-- activity-event:push:79ea0cb24185c75c6bc58ef9302830c1a3379998 -->

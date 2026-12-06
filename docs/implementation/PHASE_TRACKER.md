@@ -6,7 +6,7 @@ This tracker records actual implementation status. A phase is not complete until
 
 | Gate | Current status | Exit / dependency |
 |---|---|---|
-| W0 — Baseline reconciliation | **ACTIVE / NOT CLOSED** | Source/read-path reconciliation, per-AD implementation evidence, live PR/issue/check reconciliation and explicit unknowns; Owner acceptance of W0 evidence |
+| W0 — Baseline reconciliation | **ACTIVE / NOT CLOSED** | Source/read-path reconciliation, AD-001–AD-073 per-AD implementation/test/CI/operations evidence, live PR/issue/check reconciliation and explicit unknowns; Owner acceptance of W0 evidence |
 | W1 — Shared Foundation | **OPEN / BLOCKING W2** | Issue #521; persistence/transaction, trusted identity/exact-scope authorization, audit/witness/outbox and recovery evidence |
 | W2 — Canonical execution & shared services | **BLOCKED — NOT ACCEPTED** | Begins only after W1 exit evidence is accepted |
 | W3 — Nine departmental P0 capabilities | **NOT ACCEPTED** | Depends on W2; prove executable P0 workflows and shared-service integration |

@@ -11771,3 +11771,11 @@
 - `19bc2b814784` docs(w4): record owner clarification for company profiles
 
 <!-- activity-event:push:19bc2b814784677a8c1a494c8612c6e6c6a267f7 -->
+
+## 2026-12-06T20:23:21.192Z — Push to refs/heads/w4/company-factory-dynamic-operating-model-profiles-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d453619193d8` docs(requirements): add dynamic company operating model requirement
+
+<!-- activity-event:push:d453619193d8f236bd897b40081d4b2c6ac4aaa4 -->

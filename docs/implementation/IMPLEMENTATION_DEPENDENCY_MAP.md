@@ -1,7 +1,7 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 2.1 — 2026-12-04 W1 recovery-source and anti-rollback reconciliation  
+**Version:** 2.2 — 2026-12-06 Owner-led validation and EC-05 receipt-cleanup regression  
 **Repository baseline:** `main` at `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e` (2026-12-04; refreshed from live default branch). **Latest relevant application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed recovery checkpoint lineage and anti-rollback reference semantics). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
@@ -720,3 +720,13 @@ Follow the current Master Execution Plan v1.54 §11. The next work is a bounded 
 - Exact-head Final Enterprise Batch run [47682878078](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47682878078) and Project Activity Ledger run [47682873248](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47682873248) succeeded.
 - Classification: test-only characterization of the existing F-01 facade gap. It does not add a permission identifier, change runtime behavior, or establish a desired authorization policy. The test uses the in-memory evidence content adapter and is reference evidence only.
 - **Remaining:** D02/D05 must define and accept the exact evidence-registration permission/action mapping and required review before any runtime authorization patch. Do not infer permission from uploader identity, resource existence or storage scope. W1 remains OPEN and blocks W2; AD-040 remains NOT STARTED / NOT ACCEPTED; production evidence storage and independent recovery remain separate acceptance obligations.
+
+
+### 11.7 W1 EC-05 — preserve receipt-integrity failure when compensating cleanup fails (PR #995, 2026-12-06)
+
+- PR [#995](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/995) merged as `6526b46986e227eb1600a83da99800f454a9db64`; exact tested head `0abad35f4c75fe6d3249a6be087e14e106debddf`.
+- In `src/group_foundation/evidence.py`, when the content-store receipt size/digest does not match the submitted content, the service now preserves the primary `InvalidRecordError` if compensating `delete_scoped` also fails, chaining the cleanup exception as its cause.
+- Replaced the previous characterization in `tests/test_evidence_registry.py` with a regression asserting primary-error precedence, explicit cleanup cause, no metadata/audit publication and continued visibility of the scoped orphan through the existing read-only listing.
+- Exact-head Final Enterprise Batch run [47688874820](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874820): **983 passed, 0 failures, 0 errors, 0 skipped** across 124 acceptance modules; TIA tests excluded. Activity Ledger run [47688874818](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874818) succeeded.
+- Classification: bounded Foundation reference-path error-precedence fix with regression coverage. It does not prove production object-store behavior, durable cross-store intent/acknowledgement, exact-scope evidence authorization, production retention or W1 acceptance. The orphan remains discoverable, not automatically deleted.
+- **Next:** continue EC-05 exact-scope authorization policy and cross-store ambiguity design through Owner-led internal verification under DEC-GROUP-003. No external reviewer is a prerequisite; no permission names/grants are inferred from this fix.

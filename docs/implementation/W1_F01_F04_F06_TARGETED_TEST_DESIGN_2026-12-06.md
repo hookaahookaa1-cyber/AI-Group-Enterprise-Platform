@@ -108,20 +108,20 @@ Do not reorder provider mutation and audit append, add schema fields, or change 
 
 The current ToolBroker source is `src/tia/agents/tool_broker.py`. Policy-bound execution validates the worker against the immutable task execution policy, requires an exact attempt and fencing generation, and checks the current lease. The task carries a role identity separately from the worker identity. The audit event construction must preserve those distinct identities; neither a role ID nor a worker ID should be silently substituted for the other.
 
-The current code's actor fallback expression and downstream audit adapter mapping must be reviewed together. A source-level role/worker distinction is not by itself proof of an authorization bypass. The key verification is whether the trusted worker, task role, task ID, attempt, exact scope and invocation identity are all bound and preserved by the configured audit composition.
+Current main passes `context.role.role_id` as the ToolBroker audit `actor_id`; it does not use a worker-ID fallback. The Foundation sink persists that value unchanged. The open question is whether the role-to-employee/principal relationship and the separately authenticated worker identity are represented and bound according to the accepted EC-08 contract. This is an audit-provenance/identity-mapping question, not evidence of an authorization bypass.
 
 ### Required targeted tests
 
 | ID | Setup / injected condition | Required assertion | Evidence limit |
 |---|---|---|---|
-| TOOL-ID-01 | Policy-bound task with approved primary worker and exact role | Worker, role, task, attempt, fence and scope are independently represented and bound | Does not prove downstream employee/principal resolution |
+| TOOL-ID-01 | Policy-bound task with approved primary worker and exact role | Broker context binds role, authenticated worker, task, attempt, fence and exact scope; verify exactly which of these are present in the Foundation event | Current Foundation event does not include a dedicated worker_id field |
 | TOOL-ID-02 | Worker not in primary/alternate allowlist | Reject before ledger claim and adapter invocation | Existing tests cover related policy-bound rejection paths; confirm exact current-head CI |
 | TOOL-ID-03 | Task role differs from registered/authorized role | Reject before adapter invocation; do not trust caller-supplied role text | Requires exact role-catalog/authorization fixture |
 | TOOL-ID-04 | Worker identity is valid but task scope differs from authorized Company/Business | Deny before adapter invocation and retain exact target scope in evidence | Foundation authorizer fake is not production proof |
 | TOOL-ID-05 | Same task/attempt invokes same idempotency key with changed payload or tool contract | Conflict; no second adapter effect | Verify digest binds full tool contract and payload |
 | TOOL-ID-06 | Audit sink append fails before adapter effect | No unrecorded invocation if the accepted contract requires pre-effect durable intent | Current sink/ledger composition must be inspected; do not assume atomicity |
 | TOOL-ID-07 | Adapter effect may have occurred; terminal audit acknowledgement is lost | UNKNOWN with stable invocation identity; status resolution, not blind replay | Requires accepted ToolAuditSink contract and destination idempotency |
-| TOOL-ID-08 | Alternate worker takes over under approved policy | Exact alternate worker and attempt are recorded; role remains the task role | Must prove lease/fencing continuity and trusted actor mapping |
+| TOOL-ID-08 | Alternate worker takes over under approved policy | Execution context and destination receive exact alternate worker and attempt; audit representation follows the accepted identity contract | Current Foundation sink records role actor and attempt metadata, not a dedicated worker_id field |
 
 ### Contract-dependent closure
 

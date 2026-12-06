@@ -31,6 +31,8 @@ permissions:
 
 jobs:
   append-event:
+    # API writes to the ledger branch emit a push event; ignore that self-generated push.
+    if: github.event_name != 'push' || github.ref != 'refs/heads/project-activity-ledger'
     runs-on: ubuntu-latest
     steps:
       - name: Append repository event to the project ledger
@@ -41,7 +43,8 @@ jobs:
             const event = context.eventName;
             const payload = context.payload;
             const repository = payload.repository;
-            const branch = repository.default_branch;
+            // The event ledger has its own long-lived branch and never writes to main.
+            const branch = "project-activity-ledger";
             let eventId = `${event}:${context.sha || ""}:${context.runId || ""}`;
             let summary = "";
             let detail = "";

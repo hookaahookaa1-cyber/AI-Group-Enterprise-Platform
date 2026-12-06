@@ -9613,3 +9613,14 @@
 - `c60f40d46ef9` docs(plan): record personal-first commercial-ready direction
 
 <!-- activity-event:push:c60f40d46ef9ae7dab21058b160e6ef33877a91f -->
+
+## 2026-12-06T18:25:17.639Z — PR #989 opened: docs(strategy): confirm personal-first, commercial-ready direction
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c60f40d46ef9ae7dab21058b160e6ef33877a91f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5678832274:c60f40d46ef9ae7dab21058b160e6ef33877a91f -->

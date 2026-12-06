@@ -7468,3 +7468,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5677598730:244b33793a80eafe2ead2c9b93b2fd506773bdad -->
+
+## 2026-12-06T16:21:04.180Z — PR #960 ready_for_review: test(w1): characterize EC-12 and EC-09 audit failure boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 244b33793a80eafe2ead2c9b93b2fd506773bdad
+- Base: main
+- Merged: false
+- Merge commit: c6607cd420c19235b55c8863ae4330c2d0305220
+
+<!-- activity-event:pull_request:ready_for_review:5677598730:244b33793a80eafe2ead2c9b93b2fd506773bdad -->

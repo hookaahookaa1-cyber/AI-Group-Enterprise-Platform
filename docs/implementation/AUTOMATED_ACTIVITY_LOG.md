@@ -8191,3 +8191,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5678007393:88e67a45450cd719a902b1baeb2f6e373a0e7846 -->
+
+## 2026-12-06T17:01:53.603Z — PR #968 ready_for_review: test(w1): characterize EC-05 registration audit failure compensation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 88e67a45450cd719a902b1baeb2f6e373a0e7846
+- Base: main
+- Merged: false
+- Merge commit: 5d975c66a77e13d3c7c8f7f025abe20df8cc716e
+
+<!-- activity-event:pull_request:ready_for_review:5678007393:88e67a45450cd719a902b1baeb2f6e373a0e7846 -->

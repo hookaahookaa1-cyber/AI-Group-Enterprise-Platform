@@ -248,7 +248,7 @@ The following first-pass DOS documents have been created on the audit branch. Th
 | D05 Legal & Governance | `departments/D05_LEGAL_GOVERNANCE_DOS.md` | Draft; Foundation governance evidence reviewed |
 | D06 Finance & Administration | `departments/D06_FINANCE_ADMINISTRATION_DOS.md` | Draft; finance-control evidence reviewed |
 | D07 Strategy & Business Development | `departments/D07_STRATEGY_BUSINESS_DEVELOPMENT_DOS.md` | Draft; dedicated department system not evidenced in inspected tree |
-| D08 Marketing & Communications | `departments/D08_MARKETING_COMMUNICATIONS_DOS.md` | Draft; dedicated department system not evidenced in inspected tree |
+| D08 Marketing & Communications | `departments/D08_MARKETING_COMMUNICATIONS_DOS.md` | Draft; bounded `src/group_operating_systems/marketing` reference workflow and focused tests exist; live channel integrations, publishing and complete departmental operation remain unproven |
 | D09 Human Resources & Talent Management | `departments/D09_HR_TALENT_MANAGEMENT_DOS.md` | Draft; Foundation workforce reference and approved target talent model reviewed |
 
 A DOS draft is not complete until source traceability, schemas, tool choices, prompt packages, evaluation cases, implementation mapping and the applicable review/acceptance gate are completed.
@@ -297,3 +297,8 @@ These files passed JSON parsing validation in the authoring environment. They ar
 
 - `CROSS_DEPARTMENT_ACCEPTANCE_SCENARIOS.md` defines six representative enterprise scenarios, including tool adoption, country entry, the TIA commercial cycle, marketplace listing with human publication, tax/entity readiness and skills-based assignment/agent presentation changes.
 - `ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md` defines dependency-ordered implementation workstreams and the TIA resumption gate.
+
+
+### 10.1 D08 implementation evidence correction — 2026-12-07
+
+The earlier D08 maturity row is superseded by the current-main source inspection recorded in `DEPARTMENTAL_CAPABILITY_AUDIT_FINDINGS.md` §25 and the Owner-Directed Enterprise Capability Reconciliation Register §7.3. Reuse the existing Marketing models/repository/application service and its evidence, approval, consent, budget and audit boundaries. Do not create a parallel campaign/listing/lead engine. The DOS remains Draft; the bounded reference workflow does not prove live platform publishing or a complete D08 operating system.

@@ -8137,3 +8137,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47676437047:1:success -->
+
+## 2026-12-06T17:01:16.543Z — PR #967 closed: test(w1): characterize EC-05 receipt cleanup and orphan bound
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d6c0c197a67690e6a8516cdb847d9801545f7755
+- Base: main
+- Merged: true
+- Merge commit: 707dd528e6b84854badb54dc027d35356b004bee
+
+<!-- activity-event:pull_request:closed:5677967598:d6c0c197a67690e6a8516cdb847d9801545f7755 -->

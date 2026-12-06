@@ -7177,3 +7177,14 @@
 - `4aac5afd6b27` docs(w1): verify F-01 exact-scope authorization gap
 
 <!-- activity-event:push:4aac5afd6b27fa5d9dd0ec4ad4e8b3a7c8ee87a9 -->
+
+## 2026-12-06T16:06:52.238Z — PR #957 synchronize: docs(w1): targeted test design for F-01–F-04 and F-06
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4aac5afd6b27fa5d9dd0ec4ad4e8b3a7c8ee87a9
+- Base: main
+- Merged: false
+- Merge commit: ace939bc7e18ae29d4ab347416aa748837d16bd1
+
+<!-- activity-event:pull_request:synchronize:5677441834:4aac5afd6b27fa5d9dd0ec4ad4e8b3a7c8ee87a9 -->

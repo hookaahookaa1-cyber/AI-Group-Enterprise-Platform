@@ -107,7 +107,7 @@ The existing pieces support a coherent target flow without a duplicate system of
 1. Finish the source-owner/steward/custodian and data-classification mapping for every relevant domain using the approved AD-003/AD-036 governance model; where the repository does not name an individual, record the functional owner and leave named Data Steward/Custodian **UNASSIGNED / UNKNOWN** rather than inventing appointments.
 2. Inspect the complete TIA offer/discovery evidence paths, source documents/content adapters, TIA product/request-to-report matching and relevant service composition roots.
 3. The bounded D06/D02 code and DOS review found no implemented physical-asset/warehouse-capacity repository. Confirm whether any existing external/manual source is already used; if not, specify the minimum D06-owned asset/warehouse register with D01 operational inputs and TIA consumption, then place it in the existing W3/W5 work package.
-4. Reconcile PR #997's approved DEC-TIA-DATA-001 into the current mainline through a fresh-base documentation increment; do not claim it is merged yet.
+4. Carry the approved DEC-TIA-DATA-001 document and Decision Register entry into the fresh-main W0 documentation increment, explicitly reconciling its ordinary company-agent boundary with the dedicated Group Intelligence exception in DEC-GROUP-004. The original stale PR #997 is not merged.
 5. Map the actual read authorization and audit call paths for each source, including search/bulk reads, exact Company scope and negative cross-company tests.
 6. Produce the final buyer → industry → product-fit → supplier quote → landed-cost/logistics synergy → D07 opportunity/business case → approved TIA handoff traceability matrix.
 

@@ -11980,3 +11980,11 @@
 - `8af5833949e2` docs(tia): add commodity specialist extension contract
 
 <!-- activity-event:push:8af5833949e29dca1013318728984311146bcc84 -->
+
+## 2026-12-06T20:48:06.126Z — Push to refs/heads/w0/tia-third-party-inventory-domain-contract-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `33896f5b2871` docs(governance): record Group Core specialist packs decision
+
+<!-- activity-event:push:33896f5b2871a8ab4004dae691c3527f8f233bcb -->

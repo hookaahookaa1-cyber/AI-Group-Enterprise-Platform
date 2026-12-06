@@ -235,6 +235,76 @@ class SessionAdministrationAtomicityTests(unittest.TestCase):
 
         self.assertTrue(self.owner_app.sessions.get(session_id).active)
 
+    def test_audit_history_filters_and_returns_matching_events_in_chronological_order(self):
+        from group_foundation.repository import AuditEvent
+
+        events = (
+            AuditEvent(
+                event_id="history:later", actor_id="EMP-1", action="case.updated",
+                resource_type="case", resource_id="CASE-1", scope_key="business:B-1",
+                outcome="allowed", occurred_at="2026-01-03T00:00:00+00:00",
+                correlation_id="corr-history",
+            ),
+            AuditEvent(
+                event_id="history:other-resource", actor_id="EMP-1", action="case.updated",
+                resource_type="case", resource_id="CASE-2", scope_key="business:B-1",
+                outcome="allowed", occurred_at="2026-01-01T00:00:00+00:00",
+                correlation_id="corr-history",
+            ),
+            AuditEvent(
+                event_id="history:earlier", actor_id="EMP-1", action="case.created",
+                resource_type="case", resource_id="CASE-1", scope_key="business:B-1",
+                outcome="allowed", occurred_at="2026-01-02T00:00:00+00:00",
+                correlation_id="corr-history",
+            ),
+            AuditEvent(
+                event_id="history:other-correlation", actor_id="EMP-1", action="case.created",
+                resource_type="case", resource_id="CASE-1", scope_key="business:B-1",
+                outcome="allowed", occurred_at="2026-01-04T00:00:00+00:00",
+                correlation_id="corr-other",
+            ),
+        )
+        for event in events:
+            self.repository.append_audit(event)
+
+        history = self.owner_app.audit_history_as_owner(
+            self.owner_context, correlation_id="corr-history",
+            resource_type="case", resource_id="CASE-1",
+        )
+
+        self.assertEqual(
+            ["history:earlier", "history:later"],
+            [event.event_id for event in history],
+        )
+        self.assertTrue(all(
+            event.correlation_id == "corr-history"
+            and event.resource_type == "case"
+            and event.resource_id == "CASE-1"
+            for event in history
+        ))
+
+    def test_owner_audit_history_append_failure_prevents_history_return(self):
+        append_audit = self.repository.append_audit
+
+        def fail_history_read(event):
+            if event.action == "audit_history.read":
+                raise RuntimeError("simulated audit history append failure")
+            return append_audit(event)
+
+        with patch.object(self.repository, "append_audit", side_effect=fail_history_read):
+            with self.assertRaisesRegex(RuntimeError, "audit history append failure"):
+                self.owner_app.audit_history_as_owner(self.owner_context)
+
+    def test_audit_history_result_has_no_snapshot_or_completeness_receipt(self):
+        history = self.owner_app.audit_history_as_owner(self.owner_context)
+
+        self.assertIsInstance(history, tuple)
+        self.assertFalse(hasattr(history, "snapshot_id"))
+        self.assertFalse(hasattr(history, "high_water_mark"))
+        self.assertFalse(hasattr(history, "expected_count"))
+        self.assertFalse(hasattr(history, "next_cursor"))
+        self.assertFalse(hasattr(history, "complete"))
+
 
 if __name__ == "__main__":
     unittest.main()

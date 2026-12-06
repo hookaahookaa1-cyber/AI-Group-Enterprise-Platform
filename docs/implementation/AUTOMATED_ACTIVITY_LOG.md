@@ -10402,3 +10402,14 @@
 - Merge commit: ebb705d7c03f148d3a065cb3350d2a583c34fb61
 
 <!-- activity-event:pull_request:synchronize:5679299665:c40f84941aeb18ea0b6fa0dc659038aaf50bf947 -->
+
+## 2026-12-06T19:12:24.088Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47689943740
+- Head SHA: 5498e31b3c1b86bc241543dca703d704ab9827af
+- Branch: decision/production-first-resource-data-governance
+- Event: pull_request
+
+<!-- activity-event:workflow_run:47689943740:1:cancelled -->

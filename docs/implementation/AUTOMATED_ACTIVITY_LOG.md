@@ -9337,3 +9337,14 @@
 - `c60d7d9a738f` test(w1): characterize evidence registration scope gap
 
 <!-- activity-event:push:c60d7d9a738ffe41a7263ff60b743308bf02d661 -->
+
+## 2026-12-06T18:03:40.595Z — PR #984 opened: test(w1): characterize missing exact-scope check in evidence registration
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c60d7d9a738ffe41a7263ff60b743308bf02d661
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5678618004:c60d7d9a738ffe41a7263ff60b743308bf02d661 -->

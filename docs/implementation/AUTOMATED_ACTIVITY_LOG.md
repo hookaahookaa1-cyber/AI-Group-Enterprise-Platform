@@ -13261,3 +13261,14 @@
 - `943bf04b9d64` docs(w0): add workforce and workload identity evidence slice
 
 <!-- activity-event:push:943bf04b9d64fb8a72ed8a44177ebc03610958b1 -->
+
+## 2026-12-06T23:42:53.545Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 943bf04b9d64fb8a72ed8a44177ebc03610958b1
+- Base: main
+- Merged: false
+- Merge commit: 527656f80926320e4133b8dedb14ad7c1b5f1273
+
+<!-- activity-event:pull_request:synchronize:5680597484:943bf04b9d64fb8a72ed8a44177ebc03610958b1 -->

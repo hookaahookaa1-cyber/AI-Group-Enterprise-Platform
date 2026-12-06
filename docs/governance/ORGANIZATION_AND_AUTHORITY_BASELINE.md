@@ -132,3 +132,14 @@ The assistant must identify the accountable department, check cross-department i
 This is not a human or statutory appointment, does not instantiate a production virtual officer, does not create an employee/role/permission, and does not transfer Owner/CEO reserved authority. Spending, paid services, credentials, privilege changes, legal commitments, external commercial commitments, human appointments, formal independent assurance, production deployment and launch remain subject to their existing approvals and gates.
 
 See `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md`, `DECISION_REGISTER.md` (DEC-AUTH-001), and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`.
+
+
+## 11. Vice President Executive Authority & Reserved Institutional Powers
+
+The Vice President is a senior executive with broad delegated commercial and operating authority substantially equivalent to the President's authority for ordinary lawful business activity within Board-approved strategy, policies, budgets/capital limits and applicable law. The role may establish operating businesses and legal companies, including required lawful incorporation, registration and licensing steps, within those approved limits. The Vice President may direct Company Factory and departments and manage operating companies and personnel within the approved organization and authority matrix.
+
+This authority does not include institutional sovereignty. The Vice President cannot appoint, remove or replace the President/Owner or appoint a successor to the Presidency; appoint/remove Board members or change Board composition; bypass or act contrary to binding Board resolutions; dissolve or disable the Group; permanently cancel core programs; destroy critical institutional records; or change ownership, ultimate control or constitutional governance. The Owner/President may appoint or remove the Vice President; the Vice President cannot dismiss or replace the President.
+
+Board resolutions, approved strategy, policies, budgets and delegated limits bind the Vice President. Conflicts or requests to exceed those boundaries must be referred to the authority designated by the governing instruments. This baseline does not infer Board composition, quorum, voting rules or any unrecorded unilateral power to reverse Board decisions.
+
+The system must distinguish executive authority, Board authority, Owner-reserved powers, appointment/removal authority and technical permissions. The role's authority is a governance requirement, not an automatic Foundation grant. It must be implemented through explicit identity/role assignment, exact-scope permissions, audit, approval and separation-of-duties controls. See DEC-GROUP-007. This section supersedes earlier Owner-only legal-entity-formation wording only to the extent that the Vice President may establish lawful companies/businesses within the approved Board strategy, budget and delegated limits.

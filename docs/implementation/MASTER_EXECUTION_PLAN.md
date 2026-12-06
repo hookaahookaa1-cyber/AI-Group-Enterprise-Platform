@@ -1914,3 +1914,12 @@ The W0 source register §6.18 now records a bounded inspection of D06 Finance an
 This closes the **initial bounded source mapping task**, not the capability or Group Intelligence integration gap. The remaining decisions are whether to provide a purpose-bound/paginated D06 finance-control read facade and which D05 entity/contract/document metadata/content surfaces are required; both must retain exact scope, confidentiality, evidence provenance and audit. W1 remains responsible for the dedicated central principal, exact-purpose authorization, evidence access and durable audit before any cross-company read implementation. Existing D06/D05 facades and records must be reused; no parallel data store is proposed.
 
 No runtime code, permission, schema, API, provider or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+## 19. W0 shared human execution component inventory — current-main source evidence (2026-12-06)
+
+W0 source register §6.19 maps the current Group TaskRecord/lifecycle, immutable Group TaskExecutionEnvelope, HumanTalentProfile and HumanTalentAssigneeVerifier, Company Factory workforce-fit, HandoffRecord and TIA AgentTaskEnvelope/Result. Reusable pieces already exist: single-assignee assignment and acceptance, trusted scoped task transitions, evidence-gated completion, human eligibility/qualification/capacity matching with reservation, explicit handoff acceptance/rejection and separate TIA agent execution contracts.
+
+The remaining DEC-GROUP-008 gap is not “build task management from scratch.” The current source does not establish one request visible to both eligible humans, atomic first-claim across their dashboards, a per-attempt human ExecutionRun linked to the parent WorkItem, or validated hand-back/resumption of the originating AI workflow. W2 must add these at the canonical task boundary, reusing existing identity, workforce, task, evidence, audit and handoff services. Keep Assignment, WorkItem, ExecutionRun, ExecutionResult, Review/Approval, Handoff and EventEnvelope distinct. Do not create a parallel HumanTask engine or a second HR registry.
+
+W1 remains OPEN / BLOCKING W2. This source inventory authorizes no runtime permission, schema, API, dashboard, notification provider, human dispatch, production or external action.

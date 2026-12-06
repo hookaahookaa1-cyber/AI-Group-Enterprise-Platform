@@ -213,4 +213,43 @@ This matrix maps the concrete workflow discussed by the Owner to existing source
 
 **Company Factory conclusion:** the current code is strong at designing and governing the planned company structure and non-production environment. It does not yet provide live source records for company-owned digital assets, product/service catalogue, inventory, physical assets, storage, production capacity or utilization. Those operational sources must be implemented by the responsible existing department/company systems and made discoverable through the future Group Intelligence read service; a Blueprint cannot substitute for them.
 
+### 6.12 Live open-work reconciliation — current main 82138ab11eefe69e16305ea4f712088694bbd4f2
+
+The current main and isolated project-activity-ledger were re-read before this inventory. PR #1000, #1002, #1003 and #1004 are merged. PR #997 and #1001 were closed as superseded; their stale branches were not merged. PR #999 (Activity Ledger isolation) is merged and the latest Ledger events record PR #1004 and the resulting main push on the separate branch.
+
+#### Open pull requests — refreshed against current main
+
+All entries below are intentionally unmerged drafts. Ahead/behind counts are relative to the current main snapshot at this reconciliation. None is treated as current code or accepted behavior merely because it is open.
+
+| PR | Scope | Current branch state vs main | Disposition / next action |
+|---|---|---|---|
+| #958 | W1 F-01/F-04/F-06 targeted test design | Draft; 1 ahead / 408 behind; documentation only | Preserve as a source-backed test-design artifact; refresh against current main and reconcile with #950 before using as canonical. |
+| #950 | W1 Copilot findings F-01–F-08, F-05/F-07 composition census and deterministic test design | Draft; 4 ahead / 507 behind; documentation only | Preserve its unique F-05/F-07 composition census; refresh source SHAs and reconcile overlap with #958. No test implementation or acceptance claimed. |
+| #949 | W1 D02 audit-port composition census and per-port contract matrix | Draft; 1 ahead / 516 behind; docs include stale Master Plan/continuation updates | Do not merge branch wholesale. Preserve the three W1 D02 evidence artifacts, revalidate against current main and current D02/DEC-GROUP-003, then carry only still-valid content through a fresh-base PR. |
+| #910 | EC-12 ToolBroker-to-Secret gateway end-to-end test plan | Draft; 1 ahead / 1,058 behind; documentation only | Preserve as a draft test plan. Reconcile with D02 and current EC-12 source before any test implementation. |
+| #904 | EC-05 exact-scope evidence authorization probe | Draft; 1 ahead / 1,101 behind; intentionally red test | Do not merge while red. Reconcile exact-scope and central Group Intelligence authorization contract first; then implement/fix in a separate current-main change. |
+| #902 | EC-12 audit-failure contract probes | Draft; 1 ahead / 1,112 behind; intentionally red tests | Do not merge while red. D02 must define denial precedence, durable intent acknowledgement and UNKNOWN semantics before a separate implementation/test PR. |
+| #169 | Proposed ADR-006 AI Intelligence & Model Operations domain | Draft; 1 ahead / 5,304 behind; proposal only | Not an approved architecture decision. Do not merge or implement without explicit Owner decision and reconciliation with existing D02/AI Research/Group Intelligence responsibilities; no new department is created by this draft. |
+
+**PR rule:** none of these old branches is to be merged directly into current main. A useful artifact may be carried forward only after its source and claims are refreshed against current main, using a fresh-base branch. Intentionally red tests remain unmerged until the governing contract is accepted.
+
+#### Open issue inventory and active P0 ownership map
+
+| Issue | Status / scope | Functional delivery owner | Dependencies | Evidence / next action |
+|---|---|---|---|---|
+| #510 | Open P0 parent execution program for AI Group engine and Company Factory | CEO / Group Orchestrator for coordination; Owner retains reserved decisions | W0–W7 sequence; #521 shared Foundation; all departmental P0 work | Master Execution Plan, Unified Enterprise Vision and W0 register. Continue only dependency-safe work; do not activate TIA production before W7. |
+| #521 | Open P0 shared persistence, audit, workload identity and recovery; W1 | D02 Technology & AI Systems; D05 governance controls; D01 operational/recovery procedures | W1 exit blocks W2; DEC-GROUP-003 owner-led internal verification; DEC-GROUP-004 central Group Intelligence principal | EC-01..EC-12 source evidence, D02 draft contract, W1 audit-port census. Refresh #949/#950/#958 artifacts; reconcile D02 before runtime changes. No external human reviewer/assurance agent is a project prerequisite; independent technical recovery failure domain remains required. |
+| #455 | Open P0 TIA production controls and provider-receipt trust | D02 shared controls with TIA consumption; D06 finance/usage controls where applicable | #521 shared Foundation; TIA production integration only after W7 | Current EC-05/EC-12 findings and TIA usage/reconciliation contracts. Keep production provider, live credentials, paid usage and cutover gated. |
+| #417 | Open P0 TIA model routing and governed provider execution | D02 runtime with TIA Agent Runtime | #521/#455 for Foundation-backed production controls; local/free-only deterministic work may proceed where safe | Current model adapter/usage-governance source and issue checkpoint. Keep PAID targets rejected; reconcile any new branch to current main before implementation. |
+| #518 | Open legal/tax source review; not an engine P0 blocker | D05 Legal & Governance | Qualified source verification and Owner approval before any rule activation | Captured source register remains unverified/inactive. This is a legal-domain activation prerequisite, not an external project-assurance reviewer or W0/W1 blocker. |
+| #507 | Open but explicitly deferred future Housing & Property venture | D07 Strategy & Business Development | TIA operational acceptance, Group capacity/cost review and separate Owner activation | No implementation, partner/customer outreach, paid services, legal formation or launch until its activation gate is met. |
+
+The functional owners above are delivery responsibilities only. They do not appoint named Data Owners/Stewards/Custodians, grant permissions or change the formal authority hierarchy.
+
+#### W0 disposition against Stage 0 exit criteria
+
+- The current active P0 issue set, dependencies and functional delivery owners are now explicit; each has a source/evidence pointer and next action.
+- The active PR inventory is reconciled. Stale branches are not merged; unique W1 artifacts have explicit refresh/reuse dispositions; red probes remain unmerged; the proposed ADR-006 remains unapproved.
+- W0 is **NOT READY TO CLOSE** yet: the remaining source inventory and AD-001..AD-073 traceability need final reconciliation; manual/external warehouse/asset source status is unknown; D06 finance-control and D05 contract/document read paths are incomplete; source freshness/completeness and remaining audit producer coverage still need evidence.
+- W1 remains OPEN / BLOCKING W2. No phase order, runtime permission, schema/API, provider, credential, external data transfer, production or business-action authority changes.
 

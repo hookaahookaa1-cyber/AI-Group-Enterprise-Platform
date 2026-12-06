@@ -1,8 +1,8 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.94 — final AD-040 handoff, CI caveats and open PR queue (2026-12-05)
-**Baseline date:** 2026-12-05  
+**Version:** 1.95 — personal-first strategic direction (2026-12-06)
+**Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 66826ed25358a0f5a33cef4788d1d583996cafe8 (2026-12-05; live main fetched before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
@@ -19,6 +19,17 @@
 Complete the AI Group digital enterprise engine first, including its shared Foundation, operating systems, nine departmental P0 capabilities, Enterprise Company Factory and cross-department acceptance. Then complete TIA's integration and operational acceptance on top of the accepted Group engine. Day-One launch remains a separate Owner decision.
 
 The target is a reusable multi-company / multi-business operating platform. TIA is the first operating business using it, not the only business the architecture may support.
+
+### 1.0.1 Owner-confirmed personal-first strategic direction
+
+The governing product and deployment principle is **Personal First. Commercial-Ready by Architecture. Commercialization Only if Financially Justified.** AI Group is to be built, operated and validated first as the Owner's private Group operating system for the Owner's own companies, projects and activities. It may remain permanently private. Any external-customer or commercial edition is a conditional future option requiring measured internal financial and operating results and a separate explicit Owner decision.
+
+- Internal Group/company workflows, operating value, reliability, security, recovery and total operating cost take priority over customer-facing product work.
+- Preserve reasonable architectural flexibility through explicit Group/Company scopes, authorization, reusable capabilities, provider-neutral adapters and attributable costs/audit where supported by accepted contracts. Do not redesign Shared Core or add speculative multi-tenant complexity solely for a possible commercial edition.
+- A future customer entry point, if separately approved, requires trusted server-side identity and authorization plus verified isolation of customer data, files, workflows, credentials, budgets, permissions and audit records. A different URL or login page is not sufficient.
+- Do not build customer onboarding, SaaS control plane, subscriptions, billing, commercial metering, quotas, external support operations or customer launch now. These are not prerequisites or blockers for internal delivery.
+- This direction creates no new phase, does not reorder W0–W7 or TIA, and does not authorize runtime/API/schema/permission/provider/credential/billing/deployment/production changes. Existing gates and approvals remain controlling.
+- Canonical detailed decision: `docs/product/PERSONAL_FIRST_COMMERCIAL_READY_STRATEGY.md`.
 
 The nine central departments remain general Group-wide departments. Specialist capabilities are classified separately as Shared Core, reusable opt-in capability packs, or company-specific modules/services. Do not enlarge the Core or create a new central department for a specialist requirement. Engineering CAD/CAE/PLM/CAM and simulation tools are examples of opt-in specialist packs; TIA freight/shipping/logistics begins as a TIA-owned capability and may later be exposed as a governed service or extracted into a reusable Logistics pack if other companies need it. The detailed mandatory lifecycle is defined in `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md`.
 
@@ -47,6 +58,7 @@ Use these sources together; do not silently resolve conflicts by inventing requi
 | Expanded TIA business scope | `Appendix_A_TIA_Expanded_Business_Vision-1.md` | Commercial models, partner/entity network, contract/entity intelligence and future expansion |
 | Owner decisions | `docs/governance/DECISION_REGISTER.md` | Binding approved decisions and change history |
 | Group completion sequence | `docs/implementation/AI_GROUP_ENGINE_COMPLETION_PROGRAM.md` and Issue #510 | W0-W7 Group engine completion and TIA-after-Group gate |
+| Personal-first product and commercialization direction | `docs/product/PERSONAL_FIRST_COMMERCIAL_READY_STRATEGY.md` | Private internal-first deployment; commercial consideration only after measured results and separate Owner decision |
 | Enterprise capability roadmap | `docs/organization/ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md` | Shared execution model, department P0 capabilities and TIA resumption criteria |
 | External provider integration lifecycle | `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md` | Mandatory provider-neutral contracts, adapters, reusable capability packs, company-specific modules, integration matrix and conformance lifecycle |
 | Current implementation evidence | `docs/implementation/PHASE_TRACKER.md`, relevant source/tests/workflows, PRs and CI | What exists and what has actually passed |

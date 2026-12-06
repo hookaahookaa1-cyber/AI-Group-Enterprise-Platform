@@ -752,3 +752,103 @@ The catalogue identifies AD-016 relationships to AD-005/017/040 and AD-017 relat
 
 **W0 disposition:** AD-016 and AD-017 have source-backed bounded implementation components, not enterprise acceptance. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. The three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no risk threshold, policy, authority, permission, approval, compliance obligation, schema, API, provider, external legal action, deployment or production behavior was changed or authorized.
 
+### 6.28 Enterprise knowledge/intelligence, strategic planning/portfolio execution and process optimization — AD-018 through AD-020 — 2026-12-07
+
+**Authoritative names and scope** are taken from the Owner-uploaded Architecture Master Register, §4:
+- **AD-018 — Unified Enterprise Knowledge, Intelligence & Strategic Decision Support Architecture:** enterprise knowledge, intelligence, decision support and linking evidence to conclusions.
+- **AD-019 — Unified Enterprise Planning, Portfolio & Strategic Execution Management Architecture:** strategic planning, portfolios, objectives, initiatives, resources and execution tracking.
+- **AD-020 — Unified Enterprise Process Optimization, Automation & Operational Excellence Architecture:** process improvement, automation, efficiency, continuous improvement and waste reduction.
+The catalogue assigns AD-018 to enterprise-wide applicability, AD-019 to Group applicability, and AD-020 to enterprise-wide applicability. Key relationships are AD-003/036/041; AD-001/045/066; and AD-009/041/042 respectively.
+
+**Inspection baseline:** code and tests on `main` SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`; authoritative architecture names from the Owner-uploaded register; relevant D03/D04/D07/D01 DOS and DEC-GROUP-004. This is a bounded source/test inventory, not complete architecture acceptance or an exact-head CI run.
+
+#### A. AD-018 — Enterprise Knowledge, Intelligence & Strategic Decision Support
+
+**Evidence that exists**
+- Group research domain:
+  - `src/group_operating_systems/research/models.py` (blob `1b7ee4ba8b9974bea54552aa030b78a9d98c3477`) defines governed ResearchSource, ResearchProject, ResearchEvidence, ResearchFinding and ResearchReport records. Source records include type/trust tier, permitted use, terms/license/access/robots references, retrieval mode and rate limit. Evidence records include source URL, publisher/title, publication/retrieval timestamps, document reference, content hash and source version. Findings preserve evidence references, confidence, confidence rationale and limitations.
+  - `src/group_operating_systems/research/service.py` (blob `1d18deb1f977dc1eafa33ed3772a6b49fdb9d600`) composes trusted context, exact-scope permissions, source policy checks, evidence capture/storage verification, qualified finding/report review, approval and audit.
+  - `src/group_operating_systems/research/repository.py` (blob `ba11d8ba57e63c38569ae39203d02f713482bb7f`) persists source/project/evidence/finding/report records in a scoped SQLite reference repository.
+  - `tests/test_research_intelligence_workflows.py` (blob `33342d58bad89f5b7814c13f5edfcbc3f3960268`) exercises the research workflow with deterministic test ports. The fixture explicitly uses manual source/evidence capture; it does not establish a live search provider or production source activation.
+- Group knowledge domain:
+  - `src/group_operating_systems/knowledge/models.py`, `lifecycle.py` (blob `38d7acd6c8fe65a920a50a53114704c44edeec2d`), `service.py` (blob `84a8c1f6942bac0a8a1086a311f6178f90fac1fb`) and `sqlite_repository.py` define scoped knowledge metadata, ownership, classification (Public/Internal/Confidential/Restricted), audience, source/evidence/document refs, retention, approval, version/history and lifecycle controls. The service enforces trusted context, scope permission, knowledge-owner and source/document evidence verification, qualified review, approval and classification-aware read access.
+  - The repository is metadata-only; document bytes are held through a separate document/evidence adapter, not inside the knowledge SQLite repository. No universal Group-wide document-content retrieval service is proven by these components.
+  - `tests/test_group_knowledge.py` and `tests/test_knowledge_learning_management.py` cover metadata lifecycle, scoped persistence, optimistic concurrency, classification and learning-management workflows. These tests use deterministic test ports.
+- Group strategic/opportunity intelligence:
+  - `src/group_operating_systems/strategy/models.py` (blob `2675f3fe6cd9f056c82cfe45508f97fe8a50f00b`) defines StrategicObjective, OpportunityRecord, market-sizing, BusinessCase, revenue-evidence and portfolio snapshot records. Opportunity data includes market/geography, customer problem, target buyer segment, proposed solution, source/evidence refs and forecast value; opportunity stage progression preserves evidence and reason.
+  - `StrategyApplicationService` (`src/group_operating_systems/strategy/service.py`, blob `d662a747c1f7b48ed8bcad47dd45ee248d84cd44`) enforces trusted context, exact-scope permissions, evidence and approval for objective/opportunity/market-sizing/business-case/revenue/portfolio operations. The service includes an authorized `portfolio_snapshot` read.
+  - `tests/test_strategy_business_development_workflows.py` (blob `aefbecfc2b1ae0b05a63a744b87186f5a960763b`) exercises strategy and opportunity workflow behavior. The test composition uses deterministic synthetic identity, approval, reviewer and evidence ports.
+- Group Intelligence authority:
+  - Approved `DEC-GROUP-004_GROUP_INTELLIGENCE_AUTHORITY_AND_OPPORTUNITY_INTELLIGENCE.md` authorizes the central intelligence principal to obtain the full underlying business facts and evidence necessary for Group-level analysis, while preserving source-company ownership and ordinary isolation.
+  - The decision is an authority requirement, not proof of the production central principal, cross-company read path, evidence-content authorization or complete audit path. The W1 EC-05 and trusted identity/scope/audit gates recorded earlier remain blockers to runtime activation.
+- Departmental source mandates:
+  - D03 Research DOS specifies source hierarchy, evidence provenance/freshness/contradiction/confidence, reproducible research and controlled experiments. It separates discovery/recommendation from Technology implementation/provider activation.
+  - D04 Learning & Knowledge DOS specifies controlled knowledge intake, classification, domain ownership, review/publication, SOP lifecycle, distribution, freshness and learning effectiveness.
+  - Both DOS documents are Draft for enterprise capability audit; their target service catalogues are not evidence of production operation.
+
+**Boundary and gaps**
+- Research, knowledge and strategy records are distinct scoped reference systems; the inspected sources do not establish a unified Group Intelligence orchestration layer that continuously ingests internal/external signals, resolves entities, connects knowledge/opportunities/resources/capabilities across companies and produces traceable executive decision packs.
+- Cross-company Group Intelligence must be able to inspect the full relevant underlying facts/evidence under DEC-GROUP-004, but actual authorized central-principal composition, complete read APIs, document-content retrieval, immutable audit/completeness and EC-05 acceptance are not proven.
+- No approved live research/search/market data provider is established by the manual-source test fixtures. Source licensing, terms, permitted use and rate limits are modeled; actual provider access/activation is separate.
+- No enterprise knowledge graph, universal semantic retrieval/index, automated contradiction resolution, scheduled freshness/revalidation or complete institutional memory across all domain stores is established by this slice.
+- TIA reporting and request-to-report composition remain Business-scoped commercial intelligence; they do not by themselves establish Group-wide opportunity intelligence or a cross-company central read path.
+- **AD-018 classification: Partially Implemented.** Evidence-first research, scoped knowledge lifecycle and Group strategy/opportunity records exist and have focused tests; unified Group-wide intelligence and operational central access remain unverified.
+
+#### B. AD-019 — Enterprise Planning, Portfolio & Strategic Execution
+
+**Evidence that exists**
+- Strategic objectives have scope, owner, period, metric, baseline, target, status, approval reference and version. Approved/active objectives require Owner approval.
+- Opportunity records support a staged progression from discovery/research/qualification/business case/Owner review through approval and active/won/lost/rejected outcomes, with evidence refs and stage rationale.
+- MarketSizingAssessment records capture TAM/SAM/SOM, methodology, assumptions and evidence; BusinessCase records include revenue model, forecast revenue, startup cost, operating cost, assumptions and evidence. Revenue evidence distinguishes pipeline, contracted, invoiced and collected.
+- `StrategyApplicationService` has explicit permissions for objective create/approve/read, opportunity create/advance/read, market sizing create/review, business case create/review/approve, revenue record and portfolio read. It verifies trusted context, scoped authority, qualified/department review, evidence and approvals; repository persistence is scoped.
+- D07 Strategy & Business Development DOS defines target services for Group strategy, objectives, market/sector studies, opportunity qualification, business model, feasibility/business case, geographic expansion, partnerships, portfolio performance and early warning. It assigns Strategy strategic interpretation/coordination while Finance, Legal, Operations and Owner retain their respective financial, legal, delivery and reserved decision responsibilities.
+- D07 DOS lists required capability families including initiatives, milestones, performance, opportunity prioritization, feasibility, portfolio resource allocation recommendations, assumptions, risks and dependencies.
+- `tests/test_strategy_business_development_workflows.py` and `tests/test_strategy_venture_classification.py` provide focused deterministic test coverage for the implemented strategy and venture-classification workflows.
+
+**Boundary and gaps**
+- The inspected Strategy records support objectives, opportunities, business cases, revenue evidence and a portfolio snapshot; they do not prove a complete Group strategic execution system with a unified initiative/milestone/dependency register, multi-company portfolio hierarchy, approved resource allocations, integrated budget-vs-actual and benefits realization, recurring strategic review cadence, scenario/contingency plans and cross-company execution orchestration.
+- The D07 DOS portfolio services are target specification (Draft), not proof of all portfolio services being implemented. The current bounded business case fields are not a full investment-grade cash-flow, unit-economics, financing, valuation and sensitivity model.
+- No proof was found in this slice of continuous automated alignment between approved strategy, Company Factory blueprints, department work packages, budgets/capacity, execution tasks and measured business outcomes.
+- Opportunity stage, Owner approval, business case approval, company formation and legal entity creation remain separate decision/authority boundaries; none is inferred from a portfolio status.
+- **AD-019 classification: Partially Implemented.** Evidence-backed strategic objectives, opportunity stages, market sizing, business cases, revenue evidence and portfolio snapshot exist; full Group portfolio/resource execution and benefits tracking remain unverified.
+
+#### C. AD-020 — Process Optimization, Automation & Operational Excellence
+
+**Evidence that exists**
+- D01 Operations DOS defines enterprise work coordination, workflow/process catalogue governance, cross-department assignment/dependencies, handoffs, service requests, operational status, bottleneck/incident coordination, process documentation and improvement tracking. Its process-improvement service requires baseline, proposed change, test, measured result and decision.
+- D01 identifies existing reference components:
+  - `src/group_operating_systems/tasks/` for task/workflow lifecycle and handoffs;
+  - `src/group_operating_systems/operations/query_service.py` for authorized Operations read models;
+  - `src/group_operating_systems/reports/` for operational report snapshots and review/archive lifecycle;
+  - `src/group_operating_systems/performance/task_metrics.py` (blob `1f7f44f98b14be7cff90022e9f71c98f29d9bc6a`) for evidence-based task performance metrics;
+  - `src/ai_group_platform/health.py`, incident registry/workflow, scheduler and worker components from §§6.25–6.26.
+- `TaskPerformanceCalculator` derives observed task totals, completed/cancelled/open/blocked/overdue counts, completion and on-time rates from task records/history within an exact scope and period. Its module explicitly states it does not rate people or set targets; the denominator rules and quality notes are explicit.
+- `tests/test_group_task_performance.py` (blob `385b03f76e52b013a99b10b8e89e04a58a526528`) covers calculation from observed task evidence. `tests/test_operations_query_service.py` (blob `d3e9bd2c9f91d9591be3e8ed055a40ea7f594253`) covers authorized scoped operational queries. `tests/test_d01_integrated_task_cycle.py` (blob `287ec4ca9c0b3eb5fb738bc9b8392e443b0107e8`) exercises a reference task cycle with synthetic test-only ports.
+- D01 explicitly excludes taking over specialist judgement, changing authority/roles, approving budgets or replacing canonical task/event/audit records. It also states that a message/status update is not proof of task completion.
+- The D01 service/task/prompt/evaluation/tool seed catalogue is still Draft in the inspected baseline; a test-only fixture can approve seed entries for tests, but that does not approve the production catalogue or authorize live task creation.
+
+**Boundary and gaps**
+- Task metrics are a limited operational subset, not the complete enterprise KPI suite. No broad baseline-and-measure optimization engine, process mining/conformance analytics, root-cause and waste analysis, controlled improvement experiment registry, benefits validation or automated improvement rollout/rollback is established by the inspected source.
+- D01 DOS is Draft and explicitly says production integration/operational acceptance is not evidenced. Current tests demonstrate reference domain/persistence composition with synthetic ports, not live cross-department execution, operational service levels or continuous improvement outcomes.
+- No invented SLA, productivity target, savings, efficiency gain, automation percentage or cost reduction is claimed. Targets must be set from approved objectives and measured baselines.
+- **AD-020 classification: Partially Implemented.** Shared workflow/operations/incident/reporting and task-performance reference components exist; enterprise-wide process optimization and operational excellence remain unverified.
+
+#### D. Cross-architecture boundaries and reuse direction
+
+1. Reuse AD-003/036/038/041 for data, evidence, governance, records and analytics; AD-005 for identity/access; AD-007/009/010/011 for integration, workflow, decision logic and operational monitoring; AD-016/017 for risk/governance; AD-019/066 for strategy and Company Factory; and the existing D01/D03/D04/D07 domain systems.
+2. Preserve separate records and links for source, evidence, finding, report, knowledge item, strategic objective, opportunity, market-sizing assessment, business case, revenue evidence, initiative/work package, task, process definition, metric snapshot and improvement experiment. Do not collapse them into one generic intelligence or portfolio object.
+3. Group-level analysis must use DEC-GROUP-004's authorized full-detail central intelligence access, while preserving ordinary company isolation and exact authorization/audit. Do not implement broad cross-company access by weakening company boundaries or bypassing W1.
+4. Separate recommendation from authority: a research finding is not a verified legal determination; a portfolio snapshot is not investment approval; an objective is not a budget authorization; an improvement recommendation is not approval to change production.
+5. For any future automation or optimization, preserve baseline, hypothesis, affected process/version, dependencies, risk/security review, approval, test evidence, measured outcome and rollback/stop criteria. Do not claim improvement without comparing measured before/after results.
+6. No new architecture ID, department, phase, duplicate knowledge base, parallel task engine or competing opportunity pipeline is introduced by this review.
+
+#### E. Classification summary
+
+| Architecture | Evidence classification | Principal remaining proof |
+|---|---|---|
+| AD-018 Enterprise Knowledge, Intelligence & Strategic Decision Support | Partially Implemented | Authorized central Group Intelligence composition/read paths, cross-company evidence/content access, unified intelligence ingestion/matching, semantic retrieval/knowledge graph, live source governance and operational decision packs |
+| AD-019 Enterprise Planning, Portfolio & Strategic Execution | Partially Implemented | Integrated Group initiative/milestone/resource portfolio, cross-company execution, budget/capacity alignment, scenario planning, benefits realization and actual portfolio KPI/variance reporting |
+| AD-020 Process Optimization, Automation & Operational Excellence | Partially Implemented | Process mining/conformance, baseline-driven improvement lifecycle, root-cause/waste analysis, controlled automation changes, full KPI/SLA suite and measured operational gains |
+
+**W0 disposition:** AD-018, AD-019 and AD-020 have substantive reference components and focused tests, but none is enterprise-operationally accepted by this evidence slice. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. The three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no central intelligence principal, cross-company permission, search provider, knowledge document store, strategic objective, portfolio allocation, process automation, KPI target, production workflow or external action was activated or changed.
+

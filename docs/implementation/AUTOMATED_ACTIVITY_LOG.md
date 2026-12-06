@@ -7911,3 +7911,14 @@
 - `29c89a4213e3` test(tia): assert role actor reference precisely
 
 <!-- activity-event:push:29c89a4213e3fa989cb022a94651b2780467d7ef -->
+
+## 2026-12-06T16:33:03.775Z — PR #965 synchronize: test(w1): characterize unbound TIA role actor attribution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 29c89a4213e3fa989cb022a94651b2780467d7ef
+- Base: main
+- Merged: false
+- Merge commit: d8c2515a486bc6e480df5a9888eb3e042051ba8e
+
+<!-- activity-event:pull_request:synchronize:5677708707:29c89a4213e3fa989cb022a94651b2780467d7ef -->

@@ -10440,3 +10440,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w0-rebaseline-group-intelligence-20261206:db79b100b0ec9e447d382238a03f318ccc22fcce -->
+
+## 2026-12-06T19:23:54.882Z — Push to refs/heads/docs/w0-rebaseline-group-intelligence-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `218f6812998a` docs(w0): map Group Intelligence data authority and opportunity capability
+
+<!-- activity-event:push:218f6812998a5147cb26bc38b13ba639d0c82725 -->

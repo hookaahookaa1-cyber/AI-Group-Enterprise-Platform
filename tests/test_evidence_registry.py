@@ -409,5 +409,99 @@ class EvidenceRegistryTests(unittest.TestCase):
         self.assertEqual(tuple(self.repository.audit_events), before_audit)
 
 
+    def test_receipt_mismatch_cleanup_failure_is_characterized(self):
+        from dataclasses import replace
+
+        class MismatchedReceiptAndFailedDeleteStore(InMemoryEvidenceContentStore):
+            def put_scoped(self, scope_key, storage_key, content):
+                receipt = super().put_scoped(scope_key, storage_key, content)
+                return replace(receipt, sha256="0" * 64)
+
+            def delete_scoped(self, scope_key, storage_key):
+                raise RuntimeError("simulated cleanup failure after receipt mismatch")
+
+        store = MismatchedReceiptAndFailedDeleteStore()
+        service = EvidenceRegistryService(self.repository, store, max_bytes=128)
+        audit_before = tuple(self.repository.audit_events)
+
+        # Characterization only: the cleanup exception currently escapes instead
+        # of the receipt-mismatch InvalidRecordError. This does not approve that
+        # caller-facing exception precedence as the final contract.
+        with self.assertRaisesRegex(RuntimeError, "simulated cleanup failure"):
+            service.register(
+                evidence_id="EV-RECEIPT-MISMATCH", resource_type="business",
+                resource_id="B-1", filename="receipt.pdf",
+                declared_media_type="application/pdf", content=b"receipt mismatch",
+                uploaded_by="EMP-1",
+            )
+
+        self.assertNotIn("EV-RECEIPT-MISMATCH", self.repository.evidence_records)
+        self.assertEqual(audit_before, tuple(self.repository.audit_events))
+        self.assertEqual(1, len(store.list_scoped("business:B-1", prefix="evidence/")))
+
+
+    def test_integrity_status_and_audit_roll_back_together_on_sqlite_append_failure(self):
+        record = self.service.register(
+            evidence_id="EV-INTEGRITY-ROLLBACK", resource_type="business",
+            resource_id="B-1", filename="rollback.pdf",
+            declared_media_type="application/pdf", content=b"verified bytes",
+            uploaded_by="EMP-1",
+        )
+        original_append = self.repository.append_audit
+
+        def fail_integrity_audit(event):
+            if event.action == "evidence.integrity_check":
+                raise RuntimeError("simulated integrity audit append failure")
+            return original_append(event)
+
+        self.repository.append_audit = fail_integrity_audit
+        try:
+            with self.assertRaisesRegex(RuntimeError, "integrity audit append failure"):
+                self.service.verify_integrity(record.evidence_id, actor_id="EMP-1")
+        finally:
+            self.repository.append_audit = original_append
+
+        self.assertEqual(
+            EvidenceStatus.STORED_UNVERIFIED,
+            self.repository.evidence_records[record.evidence_id].status,
+        )
+        self.assertFalse(any(
+            event.action == "evidence.integrity_check"
+            and event.resource_id == record.evidence_id
+            for event in self.repository.audit_events
+        ))
+
+        # Reopen the SQLite repository to verify persisted state independently.
+        self.repository.close()
+        self.repository = SQLiteRegistryRepository(self.db_path)
+        reopened = EvidenceRegistryService(self.repository, self.store, max_bytes=32)
+        self.assertEqual(
+            EvidenceStatus.STORED_UNVERIFIED,
+            reopened.get(record.evidence_id).status,
+        )
+        self.assertFalse(any(
+            event.action == "evidence.integrity_check"
+            and event.resource_id == record.evidence_id
+            for event in self.repository.audit_events
+        ))
+
+    def test_orphan_discovery_default_limit_is_bounded_without_cursor(self):
+        for index in range(101):
+            self.store.put_scoped(
+                "business:B-1", f"evidence/orphan-{index:03d}", b"orphan",
+            )
+
+        discovered = self.service.list_orphaned_content_objects(
+            resource_type="business", resource_id="B-1",
+        )
+
+        # The current API has a limit but no continuation cursor. This proves
+        # only the bounded reference-store result, not complete orphan inventory.
+        self.assertEqual(100, len(discovered))
+        self.assertEqual(101, len(self.store.list_scoped(
+            "business:B-1", prefix="evidence/", limit=200,
+        )))
+
+
 if __name__ == "__main__":
     unittest.main()

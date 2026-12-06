@@ -10307,3 +10307,14 @@
 - `40a853defbca` docs(implementation): record W1 EC-05 fix and exact-head acceptance
 
 <!-- activity-event:push:40a853defbca5e0e5ed932eeadd6c3bd4b7b7d6a -->
+
+## 2026-12-06T19:03:36.038Z — PR #996 opened: docs(implementation): record W1 EC-05 receipt cleanup fix
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 40a853defbca5e0e5ed932eeadd6c3bd4b7b7d6a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5679216075:40a853defbca5e0e5ed932eeadd6c3bd4b7b7d6a -->

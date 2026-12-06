@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 2.0 — W0 Group Intelligence source inventory expansion (2026-12-06)
+**Version:** 2.2 — W0 source, read-path and commercial-flow reconciliation (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** fa5d9520cd6decbffd7927a527034f17503c64da (2026-12-06; live main refreshed before this W0 increment)
+**Current main HEAD at documentation branch baseline:** 354ce5e03fb15bcc0623de4eedf14ea7273163a5 (2026-12-06; live main refreshed before this W0 increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1733,3 +1733,18 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - Explicitly distinguished AD-003 Master/Reference/Transactional/Analytical data categories from confidentiality/sensitivity classification. Knowledge records already have a four-value classification field, but this does not establish the enterprise-wide sensitivity policy.
 - Physical asset/warehouse capacity remains a D06 capability gap candidate, not a source record found in code.
 - W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+## W0 buyer-to-opportunity end-to-end traceability — 2026-12-06
+
+- Added a step-by-step traceability matrix from buyer request through discovery, activity clarification, product/specification fit, supplier quotation, landed-cost/margin, legal/risk review, D07 opportunity/business case, Group logistics/asset synergy, external-action approval and realized outcome/learning.
+- Confirmed the current TIA request-to-report reference scenario spans fake discovery, fake website evidence, criterion verification, RFQ approval submission, offer intake, landed-cost analysis, risk review and persisted report within one Business.
+- The acceptance test uses fake adapters, in-memory Foundation and SQLite :memory: repositories; Phase 6 correctly calls it Reference verified, not live provider or production operation.
+- Identified missing end-to-end links: central cross-company read/evidence authorization (W1), buyer activity/industry and product capability matching, D06 warehouse/asset capacity data, TIA-to-D07 opportunity handoff and realized-benefit feedback.
+- W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. The matrix records dependencies; it does not authorize runtime changes.
+
+## W0 remaining work after source/read-path and workflow mapping — 2026-12-06
+
+- W0 repository/source/read-path mapping and buyer-to-opportunity traceability matrix are now recorded in the canonical source register. The register explicitly corrects the D07 OpportunityRecord inventory and identifies current service authorization limits.
+- DEC-TIA-DATA-001 and its relationship to DEC-GROUP-004 are merged in PR #1000. PR #1002's read/audit and functional ownership/classification mapping is also merged. Both exact-head Final Enterprise Batch Acceptance runs passed with 983 tests, 0 failures, 0 errors and 0 skipped; TIA tests are excluded from that batch.
+- Remaining W0 work is now bounded to: (1) confirm any manual/external physical asset/warehouse source or confirm the implementation gap; (2) scan Company Factory/Blueprint/digital-asset records for reusable resource sources; (3) complete D06 finance-control and D05 contract/document read paths; (4) finish source freshness/completeness and evidence requirements; (5) reconcile all read/search/bulk producer paths against D02 audit and exact-scope tests; and (6) preserve OPEN status for named Data Owner/Steward/Custodian and sensitivity policy until the authorized process resolves them.
+- No runtime changes are authorized by this W0 documentation work. W1 remains OPEN / BLOCKING W2.

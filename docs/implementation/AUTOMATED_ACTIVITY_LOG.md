@@ -13384,3 +13384,14 @@
 - `81c42c703f74` docs(w0): add risk and corporate governance evidence slice
 
 <!-- activity-event:push:81c42c703f74ba9d9e6224d8096062e7b6456f18 -->
+
+## 2026-12-06T23:48:43.313Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 81c42c703f74ba9d9e6224d8096062e7b6456f18
+- Base: main
+- Merged: false
+- Merge commit: 5bd97c77ed3304364f7bcee06967dcb806a29d16
+
+<!-- activity-event:pull_request:synchronize:5680597484:81c42c703f74ba9d9e6224d8096062e7b6456f18 -->

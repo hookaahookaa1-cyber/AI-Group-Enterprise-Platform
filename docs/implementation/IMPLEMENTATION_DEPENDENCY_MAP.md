@@ -81,7 +81,7 @@ This is a governed central read/analysis authority, not general cross-company ac
 
 Functional ownership: D07 Strategy & Business Development. D03 AI Research supports research methods and source quality; D06 Finance validates cost/margin/economic assumptions; D05 Legal & Governance reviews legal/regulatory constraints; D02 Technology implements identity, data access and audit controls. Reuse AD-003, AD-018, AD-019, AD-036 and AD-041; create no new department or architecture ID.
 
-W0 maps each data domain and source-of-record to its owner/steward/custodian, storage/access path, classification, evidence lineage, relevant APIs/services, tests and acceptance gaps. W1 implements the central principal and durable access/audit contracts only after identity, EC-05 and D02 contracts are reconciled. W3 delivers the owned opportunity workflow and departmental P0 integrations. No phase is added and W0–W7 order is unchanged.
+W0 maps each data domain and source-of-record to its owner/steward/custodian, storage/access path, classification, evidence lineage, relevant APIs/services, tests and acceptance gaps. The initial bounded inventory is maintained in [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md); it explicitly marks warehouse/storage capacity as UNKNOWN until a source is verified. W1 implements the central principal and durable access/audit contracts only after identity, EC-05 and D02 contracts are reconciled. W3 delivers the owned opportunity workflow and departmental P0 integrations. No phase is added and W0–W7 order is unchanged.
 
 ### 3.2 W1 — shared Foundation (Issue #521; coordinate with #455)
 

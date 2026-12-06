@@ -13343,3 +13343,14 @@
 - `84147a4dbf11` docs(w0): add workflow and control architecture evidence slice
 
 <!-- activity-event:push:84147a4dbf11c54991897bcce8e8c9533e18a5f8 -->
+
+## 2026-12-06T23:46:37.731Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 84147a4dbf11c54991897bcce8e8c9533e18a5f8
+- Base: main
+- Merged: false
+- Merge commit: 066490cee503167d576c3d0f18fad6071ca584f7
+
+<!-- activity-event:pull_request:synchronize:5680597484:84147a4dbf11c54991897bcce8e8c9533e18a5f8 -->

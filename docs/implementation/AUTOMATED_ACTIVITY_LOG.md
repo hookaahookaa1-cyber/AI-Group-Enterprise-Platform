@@ -9928,3 +9928,11 @@
 - Head: b2b6ab0606e1100c5c86da1d1f6a4161fb7879aa
 
 <!-- activity-event:push:b2b6ab0606e1100c5c86da1d1f6a4161fb7879aa -->
+
+## 2026-12-06T18:36:56.724Z — Push to refs/heads/docs/personal-first-decision-register-alignment-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4686b35b1dd4` docs(governance): record personal-first Owner decision
+
+<!-- activity-event:push:4686b35b1dd40834723a2d1177ccd732df5b2318 -->

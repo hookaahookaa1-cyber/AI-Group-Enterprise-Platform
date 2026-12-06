@@ -112,3 +112,57 @@ No permission name is selected or approved here. No role/grant is created. No ru
 - The D02 EC-05 source/call-site reconciliation and cross-class audit technical reconciliation remain drafts, not accepted contracts.
 - This document is a bounded source reconciliation and test design only. It does not execute tests or prove production composition, durable audit custody, complete history, independent recovery, retention, backup/restore, or cross-store atomicity.
 - AD-040 remains NOT_ASSIGNED / NOT_STARTED; W1 remains open; W2 remains blocked; W7 and Day-One/production acceptance are not established.
+
+
+## 8. Additional content-store and integrity-persistence findings
+
+A follow-up inspection of the low-level evidence service and storage adapters adds the following bounded findings.
+
+### 8.1 Registration and content-store receipt
+
+- `EvidenceRegistryService.register` validates uploader registration, target-resource existence, duplicate evidence ID, filename/content constraints, and then writes the content object before opening the repository transaction for metadata plus `evidence.register` audit.
+- It checks the content-store receipt's byte count and SHA-256 against the submitted content before committing metadata.
+- If the receipt mismatches, the code calls `delete_scoped` and then raises `InvalidRecordError`. The mismatch branch does not wrap the cleanup call: if deletion itself raises, that cleanup exception can replace the intended receipt-mismatch error. This is a source observation; no injected test for this exact double-failure branch was established in this review.
+- For a later metadata/audit transaction failure, the service attempts compensation. If compensation also fails, it re-raises the original registration exception with the compensation exception as its cause. This preserves the primary registration failure but does not remove the possible orphan.
+
+### 8.2 Orphan discovery is scoped and bounded
+
+`list_orphaned_content_objects(resource_type, resource_id, limit=100)`:
+- lists content objects for one explicitly named resource scope;
+- compares those storage keys with metadata records in the repository;
+- returns only unmatched objects and performs no deletion;
+- documents that it should be run against a quiescent scope because an in-flight registration can temporarily expose content before metadata commits.
+
+The current method has a default limit of 100 and no cursor/page token in its signature. Therefore it is a scoped diagnostic, not evidence of a complete global inventory or a complete enumeration when a scope contains more objects than the requested limit. The current implementation must not be described as an automated orphan-recovery or cleanup mechanism.
+
+### 8.3 Integrity check versus integrity verification
+
+Two distinct service methods exist:
+- `check_integrity(evidence_id)` is read-only: it reads the content and compares byte length/SHA-256, without updating metadata or appending audit.
+- `verify_integrity(evidence_id, actor_id)` reads content, derives a verified/failed status, then updates the EvidenceRecord and appends `evidence.integrity_check` inside the repository transaction.
+
+The facade's earlier `evidence.integrity_verify` event is the access-decision event. The service's `evidence.integrity_check` is the result event. Neither should be substituted for the other.
+
+The repository protocol exposes a transaction context and audit append, but this source inspection alone does not establish that every configured repository adapter has equivalent rollback/durability semantics. The in-memory repository's transaction context is explicitly a no-op boundary. Do not infer durable atomicity from the shared `with transaction()` syntax.
+
+### 8.4 Additional characterization cases
+
+| ID | Scenario | Required evidence | Boundary |
+|---|---|---|---|
+| EVID-COMP-04 | Content-store receipt size/digest mismatches and cleanup succeeds | Intended receipt mismatch error is returned; no metadata/audit row is created | Reference adapter only unless tested against configured store |
+| EVID-COMP-05 | Content-store receipt mismatches and cleanup also raises | Capture actual exception precedence and whether the object remains discoverable | Characterization only; do not choose final error contract |
+| EVID-ORPHAN-01 | More than 100 objects exist in one resource scope | Demonstrate current bounded result and whether callers can continue enumeration | Current method has no cursor; do not claim completeness |
+| EVID-ORPHAN-02 | Orphan discovery runs during concurrent registration | Confirm transient uncommitted content can appear as an apparent orphan | Run only with controlled concurrency fixture |
+| EVID-INTEGRITY-01 | Integrity result audit append fails after record update is attempted | Verify repository-adapter rollback behavior and persisted status independently after reopen | In-memory transaction is not rollback evidence |
+| EVID-INTEGRITY-02 | Read-only `check_integrity` detects tampering | Assert no EvidenceRecord status change and no audit append | Existing tests cover the reference read-only behavior; production storage not implied |
+
+## 9. Source and test evidence for this addendum
+
+- `src/group_foundation/evidence.py`: blob SHA `7b8b6b88fe067c117c6fed68fc30ae36ab42a685`.
+- `src/group_foundation/repository.py`: blob SHA `af4ec7413a4a4f634fe77f022322256adea49528`.
+- `src/group_foundation/filesystem_evidence_store.py`: blob SHA `1e34f54d193bfeb4b1ae798b9a11e110864e9e82`.
+- `tests/test_evidence_registry.py`: blob SHA `da35b054d82040085f348e961e9fa97f23d6948a`; existing tests include compensation/orphan discovery, integrity mismatch/missing-content, and read-only integrity checks.
+- `tests/test_filesystem_evidence_store.py`: existing tests cover scoped listing, restart persistence, path/symlink protections and concurrent same-key publication. They do not establish production object-storage controls.
+- `tests/test_audit_history.py`: existing tests cover filtered queries and SQLite reopen persistence; they do not establish snapshot-pinned completeness or gap detection.
+
+This addendum does not claim the new characterization cases have been executed. It does not change the status, approvals, non-claims or authorization boundaries above.

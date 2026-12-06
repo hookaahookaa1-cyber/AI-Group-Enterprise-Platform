@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.97 — Owner-led validation and W1 EC-05 receipt-cleanup regression (2026-12-06)
+**Version:** 1.98 — W0 re-baseline for Group Intelligence and cross-company opportunity capability (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** b2b6ab0606e1100c5c86da1d1f6a4161fb7879aa (2026-12-06; live main fetched before this documentation increment)
@@ -178,11 +178,15 @@ Work:
 - Reconcile Group `TaskRecord`, TIA `AgentTaskEnvelope/Result` and `EventEnvelope` without creating competing systems of record.
 - Maintain a discrepancy/unknown register; recover missing architecture source text rather than inventing it.
 - Review high-risk security boundaries, especially website fetching/SSRF, identity/scope, secrets, provider usage, audit and persistence.
+- Reconcile the Owner-approved Group Intelligence mandate: identify the exact central analytical authority, source data domains, company boundaries, and read-vs-business-action separation.
+- Map the Group-wide Opportunity Intelligence & Synergy capability to existing AD-003/018/019/036/041 and D03/D06/D07 responsibilities; do not create a tenth department or duplicate systems of record.
+- Reconcile DEC-TIA-DATA-001 and its open PR #997 with the new cross-company Group Intelligence exception; keep the PR's unmerged status explicit until merged or superseded.
 
 Deliverables:
 - Current architecture/requirements traceability.
 - Reconciled PR/issue inventory.
 - Explicit gap, risk and decision registers.
+- A source-to-capability-to-code-to-test map for Group Intelligence, full-detail cross-company business-data access, and the commercial opportunity lifecycle.
 - This living Master Execution Plan, updated from verified repository evidence.
 
 Exit criteria:
@@ -197,6 +201,8 @@ The current 1A–1D reference status and explicit production acceptance gaps are
 
 
 **Objective:** make the Group's common trust and data controls safe across all nine departments and every Company Factory-created scope.
+
+**New W1 dependency from DEC-GROUP-004:** define and enforce a dedicated, Owner-authorized Group Intelligence principal that can read the underlying business records and evidence required for cross-company analysis—not merely aggregates or selected metadata. This is a central analytical read authority, not a general cross-company permission for company agents. Reconcile it with authenticated identity, purpose/task binding, data classification, source ownership, audit, D02 acknowledgement/UNKNOWN semantics and the DEC-TIA-DATA-001 versioned-record lifecycle before runtime changes. Credentials, cryptographic keys and provider secrets are never exposed as analytical business data. No business write, external communication, quote request, offer, spending or commitment authority is implied.
 
 Work packages:
 
@@ -263,11 +269,11 @@ Preserve the approved nine departments and eight central AI employees. Implement
 |---|---|---|
 | D01 Operations | Service ownership, work intake, workflow/handoffs, SLA, escalation, process controls and operational reporting | Cross-department task and incident scenarios; authorized handoff/review/recovery |
 | D02 Technology | Architecture traceability, SDLC, security, change/release, service inventory, runtime operations and recovery | Traceable change/release with security and rollback evidence |
-| D03 AI Research | Evidence/source registry, research briefs, tool/provider evaluation, experiments and innovation portfolio | Reproducible research brief with sources, quality/freshness and evaluation |
+| D03 AI Research | Evidence/source registry, research briefs, tool/provider evaluation, experiments and innovation portfolio; research and analytical methods supporting Group Intelligence | Reproducible research brief with sources, quality/freshness, cross-company signal analysis and evaluation |
 | D04 Learning & Knowledge | Document/content lifecycle, SOPs, permission-aware retrieval, prompt knowledge and learning paths | Versioned controlled knowledge item with access and retention evidence |
 | D05 Legal & Governance | Jurisdiction/source evidence, obligations, compliance calendar, contract review and counsel escalation | Evidence-backed obligation with review and escalation; no automated legal conclusion |
 | D06 Finance & Administration | Budget proposals, cost models, usage controls, finance evidence, reconciliation and tax-profile boundaries | Auditable budget/usage decision and reconciliation; no unapproved spend |
-| D07 Strategy & Business Development | Venture intake/classification, evaluation coordination, portfolio and business-case synthesis | Evidence-backed classification and report linked to Owner decision |
+| D07 Strategy & Business Development | Venture intake/classification, evaluation coordination, portfolio and business-case synthesis; functional owner of Group-wide Opportunity Intelligence & Synergy | Evidence-backed cross-company opportunity assessment, quantified business case and proposal linked to source evidence and required Owner decision |
 | D08 Marketing & Communications | Audience/market insight, brand/content assets, campaign/lead workflows and controlled publication requests | Draft/publish request with approval, scope and evidence; no unapproved public release |
 | D09 HR & Talent | Stable agent identity/profile, competencies, workforce lifecycle, assignments, eligibility/capacity and human extension points | Authorized lifecycle and capability/capacity match; no automatic permission grant |
 

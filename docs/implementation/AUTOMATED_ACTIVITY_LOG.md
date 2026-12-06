@@ -11309,3 +11309,14 @@
 - `e160eb3c5c5a` docs(plan): update W0 remaining source inventory work
 
 <!-- activity-event:push:e160eb3c5c5a09f93b092b41af5fbfc8068ef3d4 -->
+
+## 2026-12-06T19:56:19.535Z — PR #1003 opened: docs(w0): complete buyer-to-opportunity source traceability
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e160eb3c5c5a09f93b092b41af5fbfc8068ef3d4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5679746478:e160eb3c5c5a09f93b092b41af5fbfc8068ef3d4 -->

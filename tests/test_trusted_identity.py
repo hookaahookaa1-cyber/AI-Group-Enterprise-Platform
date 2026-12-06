@@ -906,3 +906,108 @@ class TrustedAuthenticationAtomicityTests(unittest.TestCase):
                 ))
             finally:
                 reopened.close()
+
+class EC05FacadeCharacterizationTests(unittest.TestCase):
+    """Current-behavior characterization only; these tests do not approve policy."""
+
+    def setUp(self):
+        TrustedEvidenceAccessAuditTests.setUp(self)
+
+    def test_uploader_metadata_read_is_currently_allowed_outside_active_business_scope(self):
+        from group_foundation.models import Business
+
+        self.repo.add_business(Business("B-2", "G-1", "C-1", "Other Business"))
+        record = self.app.evidence.register(
+            evidence_id="EV-CROSS-SCOPE-READ", resource_type="business",
+            resource_id="B-2", filename="other.pdf",
+            declared_media_type="application/pdf", content=b"other business evidence",
+            uploaded_by="EMP-1",
+        )
+        result = self.app.get_evidence_as(self.context, record.evidence_id)
+        self.assertEqual(record.evidence_id, result.evidence_id)
+        event = self.repo.audit_events[-1]
+        self.assertEqual("evidence.metadata_read", event.action)
+        self.assertEqual("allowed", event.outcome)
+        self.assertEqual("business:B-2", event.scope_key)
+
+    def test_integrity_access_audit_failure_prevents_verifier_invocation(self):
+        record = self.app.register_evidence_as(
+            self.context, evidence_id="EV-VERIFY-AUDIT-FAIL",
+            resource_type="business", resource_id="B-1",
+            filename="quote.pdf", declared_media_type="application/pdf",
+            content=b"private quote bytes",
+        )
+        original_append = self.repo.append_audit
+        verifier_calls = []
+        original_verify = self.app.evidence.verify_integrity
+
+        def fail_access_audit(event):
+            if event.action == "evidence.integrity_verify":
+                raise RuntimeError("simulated integrity access-audit failure")
+            original_append(event)
+
+        def observe_verify(*args, **kwargs):
+            verifier_calls.append((args, kwargs))
+            return original_verify(*args, **kwargs)
+
+        self.repo.append_audit = fail_access_audit
+        self.app.evidence.verify_integrity = observe_verify
+        with self.assertRaisesRegex(RuntimeError, "integrity access-audit failure"):
+            self.app.verify_evidence_integrity_as(self.context, record.evidence_id)
+        self.assertEqual([], verifier_calls)
+        self.assertFalse(any(
+            event.action == "evidence.integrity_check"
+            and event.resource_id == record.evidence_id
+            for event in self.repo.audit_events
+        ))
+
+    def test_verifier_failure_occurs_after_allowed_access_audit(self):
+        record = self.app.register_evidence_as(
+            self.context, evidence_id="EV-VERIFY-FAULT",
+            resource_type="business", resource_id="B-1",
+            filename="quote.pdf", declared_media_type="application/pdf",
+            content=b"private quote bytes",
+        )
+
+        def fail_verification(*args, **kwargs):
+            raise RuntimeError("simulated verifier failure")
+
+        self.app.evidence.verify_integrity = fail_verification
+        with self.assertRaisesRegex(RuntimeError, "verifier failure"):
+            self.app.verify_evidence_integrity_as(self.context, record.evidence_id)
+        events = [
+            event for event in self.repo.audit_events
+            if event.resource_id == record.evidence_id
+            and event.action in {"evidence.integrity_verify", "evidence.integrity_check"}
+        ]
+        self.assertEqual(["evidence.integrity_verify"], [event.action for event in events])
+        self.assertEqual("allowed", events[0].outcome)
+
+    def test_audit_history_append_failure_replaces_non_owner_denial(self):
+        def fail_history_audit(event):
+            if event.action == "audit_history.read":
+                raise RuntimeError("simulated history audit append failure")
+            return original_append(event)
+
+        original_append = self.repo.append_audit
+        self.repo.append_audit = fail_history_audit
+        with self.assertRaisesRegex(RuntimeError, "history audit append failure"):
+            self.app.audit_history_as_owner(self.context)
+
+    def test_metadata_read_audit_append_failure_prevents_metadata_return(self):
+        record = self.app.register_evidence_as(
+            self.context, evidence_id="EV-READ-AUDIT-FAIL",
+            resource_type="business", resource_id="B-1",
+            filename="quote.pdf", declared_media_type="application/pdf",
+            content=b"private quote bytes",
+        )
+        original_append = self.repo.append_audit
+
+        def fail_metadata_audit(event):
+            if event.action == "evidence.metadata_read":
+                raise RuntimeError("simulated metadata audit append failure")
+            original_append(event)
+
+        self.repo.append_audit = fail_metadata_audit
+        with self.assertRaisesRegex(RuntimeError, "metadata audit append failure"):
+            self.app.get_evidence_as(self.context, record.evidence_id)

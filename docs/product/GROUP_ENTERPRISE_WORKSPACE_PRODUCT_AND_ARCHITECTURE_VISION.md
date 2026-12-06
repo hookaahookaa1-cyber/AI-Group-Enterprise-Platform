@@ -382,6 +382,7 @@ This document is a product-level vision and requirements baseline. It complement
 
 - `AGENTS.md` and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` for agent workflow and repository governance.
 - `docs/implementation/MASTER_EXECUTION_PLAN.md` and `docs/implementation/PHASE_TRACKER.md` for canonical execution order and phase status.
+- `docs/product/PERSONAL_FIRST_COMMERCIAL_READY_STRATEGY.md` for the governing personal-first deployment direction and conditional commercialization boundary; this does not create a new phase or customer-facing delivery prerequisite.
 - `docs/governance/OWNER_DECISIONS_AND_CONTINUITY_RECORD.md` and the Decision Register for Owner-confirmed authority and provider-neutral direction.
 - `docs/organization/SPECIALIST_DOMAIN_COVERAGE_REVIEW.md` for progressive specialist-domain discovery and L0–L4 placement.
 - The External Provider Integration Catalog and adapter lifecycle specification (when merged/available on the governing branch) for detailed provider integration lifecycle.

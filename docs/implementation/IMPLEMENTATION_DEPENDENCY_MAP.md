@@ -712,3 +712,11 @@ Follow the current Master Execution Plan v1.54 §11. The next work is a bounded 
 - No department, employee, service, system of record, provider, production database, paid usage, live credential, outbound commercial action, deployment or launch is created or authorized by this map update.
 - PR #836 proposes Master Execution Plan v1.54 and refreshes the W1 review record. The next dependency-safe increment is the GAP-06/GAP-07 Architecture/Security review and GAP-08/GAP-09 Operations reconciliation described above, while preserving the W1 gate.
 
+
+### 11.6 W1 EC-05 / F-01 — evidence registration scope characterization (2026-12-06)
+
+- PR [#984](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/984) merged as `14746ca585f9f9f17e083bdc62233707bdf6989e`; exact tested head `c60d7d9a738ffe41a7263ff60b743308bf02d661`.
+- Added `test_register_evidence_as_currently_does_not_require_exact_scope_permission` in `tests/test_trusted_identity.py`. The authenticated active employee has a valid Business resource but no scoped evidence-registration grant; the current `FoundationApplication.register_evidence_as` facade still registers the object and metadata.
+- Exact-head Final Enterprise Batch run [47682878078](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47682878078) and Project Activity Ledger run [47682873248](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47682873248) succeeded.
+- Classification: test-only characterization of the existing F-01 facade gap. It does not add a permission identifier, change runtime behavior, or establish a desired authorization policy. The test uses the in-memory evidence content adapter and is reference evidence only.
+- **Remaining:** D02/D05 must define and accept the exact evidence-registration permission/action mapping and required review before any runtime authorization patch. Do not infer permission from uploader identity, resource existence or storage scope. W1 remains OPEN and blocks W2; AD-040 remains NOT STARTED / NOT ACCEPTED; production evidence storage and independent recovery remain separate acceptance obligations.

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 2.3 — W0 Company Factory data-domain review (2026-12-06)
+**Version:** 2.4 — W0 open-work reconciliation (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 45e0313019b6e8651e2253d23ec998165e5123ab (2026-12-06; live main refreshed before this W0 increment)
+**Current main HEAD at documentation branch baseline:** 82138ab11eefe69e16305ea4f712088694bbd4f2 (2026-12-06; live main refreshed before this W0 increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1757,3 +1757,11 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - No operational Company Digital Asset Inventory or live product/service, physical asset, stock, warehouse or capacity repository was found in this bounded scan. The Company Digital Asset Inventory requirement remains adopted design but not implemented source data.
 - W0 remaining work is now focused on manual/external warehouse source confirmation, D06 finance-control and D05 contract/document read paths, source freshness/completeness, remaining audit producer coverage and formal data-governance role/classification process.
 - W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime changes were made.
+
+## W0 live open-work and P0 ownership reconciliation — 2026-12-06
+
+- Re-read current main and the isolated Project Activity Ledger. PRs #1000/#1002/#1003/#1004 are merged; #997/#1001 were closed as superseded; PR #999 isolated the Ledger successfully.
+- Reconciled all seven open PRs (#958/#950/#949/#910/#904/#902/#169) against current main. Every one is stale/diverged; the W1 evidence/test drafts are preserved for fresh-source review, intentionally red probes remain unmerged, and ADR-006 remains an unapproved proposal.
+- Reconciled open issues #510/#521/#455/#417/#518/#507. The active P0 functional owners, dependencies, evidence and next actions are mapped in the W0 source register. #518 legal-source review and #507 future venture remain non-blocking/deferred.
+- Clarified #521's independent technical recovery-store requirement versus DEC-GROUP-003: no third-party human reviewer, external assessor or separate assurance agent is a prerequisite; owner-led internal verification remains the project validation model.
+- W0 is NOT READY TO CLOSE: remaining AD-001..AD-073 traceability, external/manual warehouse-source confirmation, D06 finance-control and D05 contract/document read paths, freshness/completeness and audit producer coverage remain open. W1 remains OPEN / BLOCKING W2.

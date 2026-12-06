@@ -8362,3 +8362,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47677108115:1:skipped -->
+
+## 2026-12-06T17:06:58.199Z — PR #970 ready_for_review: docs(w1): reconcile EC-05 source and executed evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e496bf070047a79498d0541da55fbf9acb2f7a9c
+- Base: main
+- Merged: false
+- Merge commit: 519882ab7baaeb05f0452e740fc5a4e60ab0ae54
+
+<!-- activity-event:pull_request:ready_for_review:5678053347:e496bf070047a79498d0541da55fbf9acb2f7a9c -->

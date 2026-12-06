@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.95 — personal-first strategic direction (2026-12-06)
+**Version:** 1.96 — personal-first decision register alignment (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** a88a6d63c80d7158e713b031dc6b800067869460 (2026-12-06; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** b2b6ab0606e1100c5c86da1d1f6a4161fb7879aa (2026-12-06; live main fetched before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -29,7 +29,7 @@ The governing product and deployment principle is **Personal First. Commercial-R
 - A future customer entry point, if separately approved, requires trusted server-side identity and authorization plus verified isolation of customer data, files, workflows, credentials, budgets, permissions and audit records. A different URL or login page is not sufficient.
 - Do not build customer onboarding, SaaS control plane, subscriptions, billing, commercial metering, quotas, external support operations or customer launch now. These are not prerequisites or blockers for internal delivery.
 - This direction creates no new phase, does not reorder W0–W7 or TIA, and does not authorize runtime/API/schema/permission/provider/credential/billing/deployment/production changes. Existing gates and approvals remain controlling.
-- Canonical detailed decision: `docs/product/PERSONAL_FIRST_COMMERCIAL_READY_STRATEGY.md`.
+- Decision Register: `DEC-GROUP-002`; canonical detailed decision: `docs/product/PERSONAL_FIRST_COMMERCIAL_READY_STRATEGY.md`.
 
 The nine central departments remain general Group-wide departments. Specialist capabilities are classified separately as Shared Core, reusable opt-in capability packs, or company-specific modules/services. Do not enlarge the Core or create a new central department for a specialist requirement. Engineering CAD/CAE/PLM/CAM and simulation tools are examples of opt-in specialist packs; TIA freight/shipping/logistics begins as a TIA-owned capability and may later be exposed as a governed service or extracted into a reusable Logistics pack if other companies need it. The detailed mandatory lifecycle is defined in `docs/architecture/EXTERNAL_PROVIDER_INTEGRATION_CATALOG_AND_ADAPTER_LIFECYCLE.md`.
 

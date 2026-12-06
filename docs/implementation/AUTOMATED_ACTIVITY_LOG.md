@@ -12732,3 +12732,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47711476274:1:skipped -->
+
+## 2026-12-06T22:40:17.842Z — PR #1012 edited: docs(governance): record executive authority and two-human operating model
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d8491de5c73fee9613ff60db1cb9e4d570804f99
+- Base: main
+- Merged: false
+- Merge commit: 3fef3681d2d03cfa989d88899f931681aea0c320
+
+<!-- activity-event:pull_request:edited:5680597484:d8491de5c73fee9613ff60db1cb9e4d570804f99 -->

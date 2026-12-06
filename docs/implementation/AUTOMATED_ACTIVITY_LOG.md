@@ -7033,3 +7033,14 @@
 - Merge commit: a2c9648775345eb1dffc5e099a635354a2795019
 
 <!-- activity-event:pull_request:ready_for_review:5677185290:b3f9eee8c2ac936ba8fcbc683688901829df4886 -->
+
+## 2026-12-06T15:58:13.466Z — PR #952 closed: docs(w1): record F-07 service audit boundary follow-up
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b3f9eee8c2ac936ba8fcbc683688901829df4886
+- Base: main
+- Merged: true
+- Merge commit: 138dcd30da697d0b818828bc0f612a64188a7220
+
+<!-- activity-event:pull_request:closed:5677185290:b3f9eee8c2ac936ba8fcbc683688901829df4886 -->

@@ -117,13 +117,13 @@ A draft listing is not a published ad. Publication is not proof of buyer demand 
 
 | Tool category | Purpose | Current baseline |
 |---|---|---|
-| Market/audience research | Surveys, analytics, customer/competitor insight | No dedicated Marketing research system evidenced |
+| Market/audience research | Surveys, analytics, customer/competitor insight | No dedicated Marketing research/source-intelligence service evidenced; D03 research and approved external sources remain dependencies |
 | Creative/image generation | Produce visual assets and design variants | Requires approved provider/tool evaluation, rights and data policy |
-| Content/brand management | Templates, brand guidelines and asset library | Needs specification and implementation |
-| Campaign management | Planning, scheduling, approval and performance | No dedicated campaign engine evidenced |
-| Marketplace channels | Listing drafts/publication and tracking | No marketplace integration approved or evidenced |
-| CRM/lead management | Lead capture, qualification and handoff | Shared/TIA records may be reused; marketing lead lifecycle needs definition |
-| Analytics/attribution | Campaign metrics and conversion | Requires source integrations and metric definitions |
+| Content/brand management | Templates, brand guidelines and asset library | Partial BrandProfile, ProductMarketingBrief and CreativeAssetRecord models/service exist; full brand asset library, content versioning and production rendering integration remain open |
+| Campaign management | Planning, scheduling, approval and performance | CampaignPlan, budget/Finance/Owner approval and performance snapshot reference workflows exist; scheduler, live channel execution and external metric integrations are not evidenced |
+| Marketplace channels | Listing drafts/publication and tracking | MarketplaceListing and manual publication-proof workflow exist; no live marketplace adapter or automated publication is approved/evidenced |
+| CRM/lead management | Lead capture, qualification and handoff | MarketingLeadRecord and consent/lead-owner checks exist; full CRM pipeline, scoring, routing integration and follow-up automation remain open |
+| Analytics/attribution | Campaign metrics and conversion | CampaignPerformanceSnapshot and source-evidence verification exist; channel integrations, attribution model and actual revenue/conversion reconciliation remain open |
 | Collaboration/announcements | Internal and external communication | Channel is adapter only; canonical approval/task records remain internal |
 
 No specific marketplace, SaaS, ad network or image provider is approved by this DOS. Every tool must be evaluated for API/automation permission, terms, data handling, content rights, cost/quota, exportability and fallback.

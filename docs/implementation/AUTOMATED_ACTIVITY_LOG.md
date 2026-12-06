@@ -11728,3 +11728,14 @@
 - `72eda49eb546` docs(w0): distinguish third-party inventory and future warehouses
 
 <!-- activity-event:push:72eda49eb5462414e9fe2a9f2d4424e7cbf6b589 -->
+
+## 2026-12-06T20:22:06.505Z — PR #1007 closed: docs(w0): distinguish third-party inventory from future Group warehouses
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eac498e402b4d2aa36f1ab440ded1daee699576e
+- Base: main
+- Merged: true
+- Merge commit: 72eda49eb5462414e9fe2a9f2d4424e7cbf6b589
+
+<!-- activity-event:pull_request:closed:5679933950:eac498e402b4d2aa36f1ab440ded1daee699576e -->

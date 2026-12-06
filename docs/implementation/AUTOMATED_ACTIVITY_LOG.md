@@ -10226,3 +10226,11 @@
 - `0abad35f4c75` test(foundation): assert primary receipt error and orphan visibility
 
 <!-- activity-event:push:0abad35f4c75fe6d3249a6be087e14e106debddf -->
+
+## 2026-12-06T19:01:56.467Z — Push to refs/heads/fix/ec05-receipt-cleanup-error-precedence-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4460751beac5` fix(foundation): preserve receipt mismatch error when cleanup fails
+
+<!-- activity-event:push:4460751beac51d990ebcd2477eb2461fcc98fef9 -->

@@ -72,25 +72,45 @@ Use these sources together; do not silently resolve conflicts by inventing requi
 
 ## 3. Current verified baseline
 
-### 3.1 Phase status
+### 3.1 Historical Blueprint phase crosswalk (non-controlling)
 
-| Existing Blueprint phase | Current recorded state | Meaning |
+The Blueprint's Phase 0–8 labels below are retained as historical reference-delivery vocabulary. They are **not** the current execution gates and their earlier “accepted” labels do not establish acceptance of W0–W7, production readiness, or TIA operational launch.
+
+| Historical Blueprint phase | Historical/reference status | Current interpretation |
 |---|---|---|
-| Phase 0 — Specification & Governance Lock | Accepted; gate closed | Baseline and governance accepted, subject to controlled traceability maintenance |
-| Phase 1 — Holding Foundation | Accepted by Owner; gate closed | Reference Foundation accepted; production identity/persistence still separate |
-| Phase 2 — Core Platform Services | Accepted by Owner; gate closed | Provider-neutral reference service contracts accepted; production adapters/infrastructure still gated |
-| Phase 3 — Group Operating Systems | Accepted as Reference Delivery; gate closed | Reference operating systems accepted, not a claim that every departmental P0 workflow is production-operable |
-| Phase 4 — TIA Core Commercial Systems | Accepted as Reference Delivery; gate closed | Core reference flow accepted; live sources and real operational evidence remain outstanding |
-| Phase 5 — TIA Outreach & Commercial Analysis | Accepted as Reference Delivery; gate closed | Draft/approval and analysis reference flow accepted; live dispatch and operational provider integration remain gated |
-| Phase 6 — Enterprise Integration & Operational Acceptance | **In Progress** | Operational, identity, persistence, security, recovery, provider and end-to-end evidence is incomplete |
-| Phase 7 — Day-One Launch | Not authorized / not started | Requires completion of gates and a separate Owner launch decision |
-| Phase 8 — Expansion & Continuous Improvement | Deferred | Starts only after a stable accepted operating baseline |
+| Phase 0 — Specification & Governance Lock | Baseline/governance work was previously recorded as accepted | W0 remains active for live source, code, PR and evidence reconciliation; historical Phase 0 acceptance does not close W0 |
+| Phase 1 — Holding Foundation | Reference Foundation milestone previously recorded as accepted | W1 shared Foundation remains OPEN; Issue #521 blocks W2 |
+| Phase 2 — Core Platform Services | Provider-neutral reference services previously recorded as accepted | W2 has not passed its current gate; no implication of production adapters or operational readiness |
+| Phase 3 — Group Operating Systems | Accepted as Reference Delivery | W3 departmental P0 completeness and integration remain subject to the current W3 gate |
+| Phase 4 — TIA Core Commercial Systems | Accepted as Reference Delivery | TIA production integration/operational acceptance remains after accepted W7 |
+| Phase 5 — TIA Outreach & Commercial Analysis | Accepted as Reference Delivery | External dispatch remains separately authorized/provider-gated; TIA production sequence remains after W7 |
+| Phase 6 — Enterprise Integration & Operational Acceptance | Historical phase label previously marked In Progress | Do not equate it with W6; current W6/W7 gates have their own scope and evidence |
+| Phase 7 — Day-One Launch | Not authorized / not started | Separate Owner launch decision remains required |
+| Phase 8 — Expansion & Continuous Improvement | Deferred | Future controlled expansion after an accepted operating baseline |
 
-The newer Owner direction in **DEC-EXEC-001** and Issue #510 adds a mandatory sequencing rule: complete and accept the AI Group engine (W0-W7) before resuming TIA production integration and operational acceptance. This does not undo the accepted Phase 4/5 Reference Delivery gates; it prevents treating them as production readiness.
+### 3.1.1 Current controlling W0–W7 execution status
+
+| Gate | Current status | Dependency / exit condition |
+|---|---|---|
+| W0 — Baseline reconciliation | **ACTIVE / NOT CLOSED** | Finish remaining source/read-path, per-AD implementation evidence, live PR/issue/check reconciliation and explicit unknowns; Owner acceptance of W0 evidence |
+| W1 — Shared Foundation | **OPEN / BLOCKING W2** | Issue #521; complete persistence/transaction, trusted identity/exact-scope authorization, audit/witness/outbox and recovery contracts/evidence |
+| W2 — Canonical execution & shared services | **BLOCKED — NOT ACCEPTED** | Starts only after W1 exit evidence is accepted; reuse canonical task/workforce/event contracts |
+| W3 — Nine departmental P0 capabilities | **NOT ACCEPTED** | Depends on W2; prove each department's owned executable P0 workflow and shared-service integration |
+| W4 — Company Factory (AD-066) | **NOT ACCEPTED** | Depends on W3; prove classification, versioned Blueprint, governed provisioning and separate readiness gates |
+| W5 — Cross-department scenarios | **NOT ACCEPTED** | Depends on W4; prove complete cross-company and cross-department workflows with evidence |
+| W6 — Operations, security & continuity | **NOT ACCEPTED** | Depends on W5; prove runbooks, monitoring, outage/degraded mode, backup/restore and recovery |
+| W7 — Group enterprise acceptance | **NOT ACCEPTED** | Depends on W6; Owner acceptance of complete Group-engine evidence package |
+
+Current mandatory production gates still NOT PROVEN:
+1. Independent durable recovery-record store.
+2. Separation of administrative privileges from the local DB administrator boundary.
+3. Owner-approved retention, backup and restore policy with operational evidence.
+
+TIA production integration remains **after accepted W7**. Day-One launch remains **NOT AUTHORIZED / NOT STARTED**. A reference-delivery milestone, code path, document, unit test or skipped workflow does not satisfy these gates.
 
 ### 3.2 Repository snapshot
 
-At current repository tree/path inspection baseline `main` commit `41ba9460decc4fd47ee66896a1975bd6dbeed6ab` (2026-12-02), the tree contains **781 tracked files**: 328 under `src/`, 284 under `tests/`, 132 under `docs/`, 21 under `.github/workflows/`, and 10 under `web/`. The D01-D09 crosswalk is a path-presence inventory; it does not claim that every representative test ran on this exact head.
+Historical repository tree count at `41ba9460decc4fd47ee66896a1975bd6dbeed6ab` (2026-12-02) was 781 tracked files (328 `src/`, 284 `tests/`, 132 `docs/`, 21 workflows, 10 `web/`). This count was not recomputed at the current W0 baseline and must not be represented as a current-main file count. The current documentation/PR reconciliation baseline is `main` SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4` (2026-12-06). The D01-D09 crosswalk is a path-presence inventory; it does not claim that every representative test ran on this exact head.
 
 Major code areas present:
 - `src/group_foundation/` — Group registry, identity, access, approvals, workforce, governance, evidence and Foundation services.
@@ -1846,3 +1866,42 @@ The repository contains Group TaskRecord/lifecycle and handoff references under 
 - The approved online-first/offline-capable/bidirectional-sync direction must be traced into existing identity, task, outbox, conflict and recovery contracts. Offline work remains subject to authorization revalidation; no offline external side effect is implied.
 
 This checkpoint updates requirements and traceability only. No runtime schema/API, permission grant, dashboard, notification provider, external account, paid service, production integration, deployment or launch is implemented or authorized by this document.
+
+
+## 17. W0 continuation refresh — source files, phase crosswalk and active PR stack (2026-12-06)
+
+### 17.1 Owner-supplied source files reopened directly
+
+The five supplied Markdown source files were reopened from their original uploaded bytes during this continuation. Their document statuses and authority are preserved: the TIA Master Spec is the original TIA v1.0 baseline; Appendix A is a cumulative draft for review/discussion and future capability; the Organizational & Leadership Manual is a consolidated draft for Owner review; the Architecture Master Register is the approved AD-001..AD-073 catalogue; and the Implementation Master Blueprint is an implementation specification whose content does not prove build/test/deployment. The repository's Source Reconciliation & Conflict Log records their scope. Four source documents that had previously been unavailable to parsed-text retrieval were inspected directly from the uploaded files; no source statement was silently rewritten.
+
+### 17.2 Current W0 source/implementation reconciliation
+
+- The W0 Group Intelligence Data Domain & Source Register is the canonical detailed source/read-path inventory. It already corrects the D07 OpportunityRecord presence, distinguishes data category from sensitivity, identifies current read-path authorization limits, maps buyer-to-opportunity traceability and records the physical-warehouse Owner clarification.
+- PR #1011 is MERGED at `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. It added `docs/architecture/TIA_THIRD_PARTY_INVENTORY_DOMAIN_CONTRACT.md`, DEC-GROUP-005 and the Decision Register entry. This is a documentation/domain-contract increment only; the bounded source-code finding remains: no dedicated third-party inventory runtime model/repository/service or stock-availability tests were established by the cited inspection. Do not repeat the old W0 action “prepare the contract”; the next step is to reconcile the merged contract against the actual TIA authorization/audit boundary and preserve the after-W7 production gate.
+- W0 remains ACTIVE / NOT CLOSED. Remaining source-register items include D06 finance-control and D05 contract/document trusted read-service mapping, source freshness/completeness and field-level evidence requirements, remaining audit producer/read/search/bulk coverage, final per-AD implementation/test/integration/operational evidence, and governance of named data ownership/sensitivity where not yet approved.
+
+### 17.3 Open pull-request stack at the current main baseline
+
+Current main/base baseline: `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. Eight PRs were open at this refresh. Base-to-head comparisons show the seven older branches are diverged from current main; none is safe to merge wholesale. Their content is preserved for targeted reuse/recreation:
+
+| PR | Scope | Current posture / disposition |
+|---|---|---|
+| #1012 | DEC-GROUP-006/007/008, shared human task request, enterprise reconciliation and execution-map updates | Current-base Draft documentation PR; mergeable at last check; exact-head Activity Ledger passed, Final Enterprise Batch skipped by Draft policy; owner review/merge pending |
+| #958 | W1 targeted verification plan for F-01–F-04/F-06 | Diverged (current main 415 commits ahead of its head); documentation-only; retain test-design material and revalidate against fresh source before use |
+| #950 | W1 Copilot findings F-01–F-08 and composition/test design | Diverged (current main 514 commits ahead of its head); documentation-only; retain source classifications, reconcile overlap with #958 and refresh exact source evidence |
+| #949 | W1 D02 audit-port composition census and technical matrix | Diverged (current main 523 commits ahead of its head), GitHub mergeable=false; preserve unique five-document material for fresh-main recreation only after D02/D05 reviews |
+| #910 | W1 EC-12 ToolBroker-to-Secret gateway end-to-end test plan | Diverged (current main 1,065 commits ahead of its head); documentation-only draft; recheck against current ToolBroker/gateway/SecretAccess code before use |
+| #904 | TIA EC-05 exact-scope evidence authorization probe | Diverged (current main 1,108 commits ahead of its head); intentionally red test-only probe; do not merge while failing or before D02 contract/permission policy is accepted |
+| #902 | TIA EC-12 audit-failure contract probes | Diverged (current main 1,119 commits ahead of its head); intentionally red test-only probes; do not merge while failing or before D02 contract is accepted |
+| #169 | Proposed ADR-006 AI Intelligence & Model Operations domain | Diverged (current main 5,311 commits ahead of its head); unapproved proposal; do not merge or instantiate a new domain/architecture from the proposal alone; map any needed capabilities to existing approved architecture first |
+
+The PRs above remain open; this register does not close, retarget, merge or force-update any of them. A fresh-base recreation is required for any selected content. The exact-head check posture is recorded in GitHub: #1012 Activity Ledger success and batch skipped; #958/#950/#949/#910/#904/#902 Activity Ledger success and batch skipped on their historical heads; #169's old Phase 1 test pass is not relevant to the current head or proposal acceptance.
+
+### 17.4 Current blockers and next W0 action
+
+- Issue #510 remains the parent Group-engine completion program and is open.
+- Issue #521 remains OPEN and BLOCKING W2; its provider-neutral persistence, durable audit/witness/outbox, workload identity and recovery requirements remain controlling.
+- Issue #455 remains open for production Foundation/TIA approval, persistence, identity, audit and provider-receipt trust. It does not authorize provider selection or production activation.
+- W0 next action is to finish the remaining source/read-path and per-AD evidence register; do not start W2 or TIA production integration. The three mandatory production gates remain NOT PROVEN: independent durable recovery-record store, administrative privilege separation from local DB administrator, and Owner-approved retention/backup/restore with operational evidence.
+
+No runtime, schema, API, permission, provider, credential, production, deployment, external communication or financial/legal behavior changed in this documentation refresh.

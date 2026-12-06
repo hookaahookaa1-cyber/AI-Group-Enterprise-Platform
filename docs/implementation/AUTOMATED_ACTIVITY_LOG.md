@@ -12264,3 +12264,14 @@
 - `b80dc6102602` docs: reconcile shared human task execution and enterprise plan
 
 <!-- activity-event:push:b80dc6102602d9f563fe4c041a65b16da5d90ef2 -->
+
+## 2026-12-06T22:03:51.620Z — PR #1012 synchronize: docs(governance): record executive authority and two-human operating model
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b80dc6102602d9f563fe4c041a65b16da5d90ef2
+- Base: main
+- Merged: false
+- Merge commit: 38c16ef02761b78f2f4f3bdd4c838ca944b23c8e
+
+<!-- activity-event:pull_request:synchronize:5680597484:b80dc6102602d9f563fe4c041a65b16da5d90ef2 -->

@@ -7248,3 +7248,14 @@
 - `c48803a569af` docs(w1): verify F-03 F-04 secret audit boundaries
 
 <!-- activity-event:push:c48803a569afd599f14d29a44d21ce1360502307 -->
+
+## 2026-12-06T16:08:43.312Z — PR #957 synchronize: docs(w1): targeted test design for F-01–F-04 and F-06
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c48803a569afd599f14d29a44d21ce1360502307
+- Base: main
+- Merged: false
+- Merge commit: 8ac6d0ba156050c3b68ecad011c27e2990f9807a
+
+<!-- activity-event:pull_request:synchronize:5677441834:c48803a569afd599f14d29a44d21ce1360502307 -->

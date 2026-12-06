@@ -577,7 +577,7 @@ This refresh reconciles the existing dependency/ownership map with the current m
 ### 10.1 Source set rechecked
 
 - `AGENTS.md` and `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`: startup, evidence and closeout rules.
-- `docs/implementation/MASTER_EXECUTION_PLAN.md`, `PHASE_TRACKER.md`, `AUTOMATED_ACTIVITY_LOG.md`, `AI_GROUP_ENGINE_COMPLETION_PROGRAM.md` and `ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md`.
+- `docs/implementation/MASTER_EXECUTION_PLAN.md`, `PHASE_TRACKER.md`, `project-activity-ledger:docs/implementation/AUTOMATED_ACTIVITY_LOG.md`, `AI_GROUP_ENGINE_COMPLETION_PROGRAM.md` and `ENTERPRISE_CAPABILITY_IMPLEMENTATION_ROADMAP.md`. The event ledger is isolated on its own branch and is not merged to `main`.
 - `docs/implementation/PHASE6_OPERATIONAL_ACCEPTANCE_GAP_MATRIX.md` and `FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md`.
 - Original project sources: `01_MASTER_PROJECT_SPEC.md`, `Appendix_A_TIA_Expanded_Business_Vision-1.md`, `AI Group – Organizational & Leadership Manual.md`, `Implementation_Master_Blueprint.md`, and `Architecture_Master_Register.md`.
 - Live main, open PRs, Issues #510/#521/#455/#417 and exact-head CI for PR #768.

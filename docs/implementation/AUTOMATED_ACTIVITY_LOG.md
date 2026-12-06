@@ -7278,3 +7278,14 @@
 - `949df90e0ba8` docs(w1): refresh F-05 F-07 current-main evidence
 
 <!-- activity-event:push:949df90e0ba8086e7f6c1c497acce3f6981182a9 -->
+
+## 2026-12-06T16:09:29.573Z — PR #957 synchronize: docs(w1): targeted test design for F-01–F-04 and F-06
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 949df90e0ba8086e7f6c1c497acce3f6981182a9
+- Base: main
+- Merged: false
+- Merge commit: 7f074516807c3330697f9878dda54ae7de6711a2
+
+<!-- activity-event:pull_request:synchronize:5677441834:949df90e0ba8086e7f6c1c497acce3f6981182a9 -->

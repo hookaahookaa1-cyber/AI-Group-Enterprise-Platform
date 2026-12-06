@@ -143,3 +143,10 @@ This authority does not include institutional sovereignty. The Vice President ca
 Board resolutions, approved strategy, policies, budgets and delegated limits bind the Vice President. Conflicts or requests to exceed those boundaries must be referred to the authority designated by the governing instruments. This baseline does not infer Board composition, quorum, voting rules or any unrecorded unilateral power to reverse Board decisions.
 
 The system must distinguish executive authority, Board authority, Owner-reserved powers, appointment/removal authority and technical permissions. The role's authority is a governance requirement, not an automatic Foundation grant. It must be implemented through explicit identity/role assignment, exact-scope permissions, audit, approval and separation-of-duties controls. See DEC-GROUP-007. This section supersedes earlier Owner-only legal-entity-formation wording only to the extent that the Vice President may establish lawful companies/businesses within the approved Board strategy, budget and delegated limits.
+
+
+## 12. Two-Human Execution Pool
+
+The initial human operating capacity comprises the Owner/President and Vice President as two addressable human execution resources. Either may perform suitable human-required work for the Group, including brief or substantial tasks, physical/site checks, visits, inspections, evidence collection, meetings and other legitimate business interactions. Task allocation must consider competence, legal authority, availability, location/proximity, workload, urgency, safety and business priority.
+
+This does not make the two roles interchangeable for Owner-reserved decisions, statutory signatures, regulated approvals or qualification-specific work. Task execution does not automatically grant authority to approve a transaction, contract, payment or policy exception. The system must track actual human execution separately from AI automation and human-assisted work. See DEC-GROUP-008.

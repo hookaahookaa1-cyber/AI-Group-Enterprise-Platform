@@ -10528,3 +10528,11 @@
 - `2450af03077b` docs(governance): add DEC-GROUP-004 Group Intelligence authority
 
 <!-- activity-event:push:2450af03077bc208ccf1f49a3641a4d7fe9beb78 -->
+
+## 2026-12-06T19:26:14.902Z — Git ref create: branch docs/w0-rebaseline-group-intelligence-mainline-20261206
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/w0-rebaseline-group-intelligence-mainline-20261206:e66e7b6d418e3287cefb2a99ce132c32b78f3e28 -->

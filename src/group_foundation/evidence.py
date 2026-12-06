@@ -213,8 +213,17 @@ class EvidenceRegistryService:
         )
         stored = self.content_store.put_scoped(scope_key, storage_key, content)
         if stored.size_bytes != record.size_bytes or stored.sha256 != record.sha256:
-            self.content_store.delete_scoped(scope_key, storage_key)
-            raise InvalidRecordError("Evidence store receipt does not match submitted content")
+            mismatch_error = InvalidRecordError(
+                "Evidence store receipt does not match submitted content"
+            )
+            try:
+                self.content_store.delete_scoped(scope_key, storage_key)
+            except BaseException as cleanup_error:
+                # A failed cleanup must not hide the primary receipt-integrity
+                # failure. The scoped object may remain orphaned for read-only
+                # discovery; preserve the cleanup failure as the explicit cause.
+                raise mismatch_error from cleanup_error
+            raise mismatch_error
         try:
             with self.repository.transaction():
                 self.repository.add_evidence_record(record)

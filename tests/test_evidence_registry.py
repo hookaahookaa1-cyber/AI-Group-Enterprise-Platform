@@ -455,8 +455,9 @@ class EvidenceRegistryTests(unittest.TestCase):
         self.assertEqual(tuple(self.repository.audit_events), before_audit)
 
 
-    def test_receipt_mismatch_cleanup_failure_is_characterized(self):
+    def test_receipt_mismatch_cleanup_failure_preserves_primary_error_and_reports_orphan(self):
         from dataclasses import replace
+        from group_foundation.errors import InvalidRecordError
 
         class MismatchedReceiptAndFailedDeleteStore(InMemoryEvidenceContentStore):
             def put_scoped(self, scope_key, storage_key, content):
@@ -470,10 +471,9 @@ class EvidenceRegistryTests(unittest.TestCase):
         service = EvidenceRegistryService(self.repository, store, max_bytes=128)
         audit_before = tuple(self.repository.audit_events)
 
-        # Characterization only: the cleanup exception currently escapes instead
-        # of the receipt-mismatch InvalidRecordError. This does not approve that
-        # caller-facing exception precedence as the final contract.
-        with self.assertRaisesRegex(RuntimeError, "simulated cleanup failure"):
+        with self.assertRaisesRegex(
+            InvalidRecordError, "receipt does not match submitted content"
+        ) as raised:
             service.register(
                 evidence_id="EV-RECEIPT-MISMATCH", resource_type="business",
                 resource_id="B-1", filename="receipt.pdf",
@@ -481,10 +481,13 @@ class EvidenceRegistryTests(unittest.TestCase):
                 uploaded_by="EMP-1",
             )
 
+        self.assertIsInstance(raised.exception.__cause__, RuntimeError)
+        self.assertIn("simulated cleanup failure", str(raised.exception.__cause__))
         self.assertNotIn("EV-RECEIPT-MISMATCH", self.repository.evidence_records)
         self.assertEqual(audit_before, tuple(self.repository.audit_events))
+        # Cleanup failure is not disguised as successful deletion; the scoped
+        # object remains visible to the existing read-only orphan inventory.
         self.assertEqual(1, len(store.list_scoped("business:B-1", prefix="evidence/")))
-
 
     def test_integrity_status_and_audit_roll_back_together_on_sqlite_append_failure(self):
         record = self.service.register(

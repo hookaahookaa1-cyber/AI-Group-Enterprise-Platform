@@ -8082,3 +8082,14 @@
 - `d6c0c197a676` test(w1): verify EC05 integrity audit rollback on SQLite
 
 <!-- activity-event:push:d6c0c197a67690e6a8516cdb847d9801545f7755 -->
+
+## 2026-12-06T16:59:24.315Z — PR #967 synchronize: test(w1): characterize EC-05 receipt cleanup and orphan bound
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d6c0c197a67690e6a8516cdb847d9801545f7755
+- Base: main
+- Merged: false
+- Merge commit: db69b77f9f0cf3609a9df7fdbaae2c7edf04b621
+
+<!-- activity-event:pull_request:synchronize:5677967598:d6c0c197a67690e6a8516cdb847d9801545f7755 -->

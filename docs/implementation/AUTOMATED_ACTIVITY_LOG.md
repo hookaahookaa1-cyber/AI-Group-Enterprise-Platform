@@ -8620,3 +8620,14 @@
 - `af918d202ee2` test(w1): narrow verifier audit event assertion
 
 <!-- activity-event:push:af918d202ee21a78bbd3391f3685f3aefa350387 -->
+
+## 2026-12-06T17:16:39.540Z — PR #973 synchronize: test(w1): characterize EC-05 evidence facade boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: af918d202ee21a78bbd3391f3685f3aefa350387
+- Base: main
+- Merged: false
+- Merge commit: b2b8798d066e80cb472012a6f68236c4e546f0a5
+
+<!-- activity-event:pull_request:synchronize:5678142904:af918d202ee21a78bbd3391f3685f3aefa350387 -->

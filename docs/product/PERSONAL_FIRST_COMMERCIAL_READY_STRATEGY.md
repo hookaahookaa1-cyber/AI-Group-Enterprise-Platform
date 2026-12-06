@@ -1,6 +1,6 @@
 # Personal-First, Commercial-Ready Strategy
 
-**Decision status:** Owner-confirmed strategic direction  
+**Decision status:** Owner-confirmed strategic direction (`DEC-GROUP-002`)  
 **Date:** 2026-12-06  
 **Applies to:** AI Group Enterprise Platform and its implementation planning  
 **Related product baseline:** `docs/product/GROUP_ENTERPRISE_WORKSPACE_PRODUCT_AND_ARCHITECTURE_VISION.md`  

@@ -1902,6 +1902,7 @@ The PRs above remain open; this register does not close, retarget, merge or forc
 - Issue #510 remains the parent Group-engine completion program and is open.
 - Issue #521 remains OPEN and BLOCKING W2; its provider-neutral persistence, durable audit/witness/outbox, workload identity and recovery requirements remain controlling.
 - Issue #455 remains open for production Foundation/TIA approval, persistence, identity, audit and provider-receipt trust. It does not authorize provider selection or production activation.
+- Issue #417 remains open for TIA model-routing/usage-governance work. It is not a reason to resume TIA-specific production integration before accepted W7; retain its local/free-only work and outstanding receipt/usage controls for the post-W7 TIA sequence.
 - W0 next action is to finish the remaining source/read-path and per-AD evidence register; do not start W2 or TIA production integration. The three mandatory production gates remain NOT PROVEN: independent durable recovery-record store, administrative privilege separation from local DB administrator, and Owner-approved retention/backup/restore with operational evidence.
 
 No runtime, schema, API, permission, provider, credential, production, deployment, external communication or financial/legal behavior changed in this documentation refresh.

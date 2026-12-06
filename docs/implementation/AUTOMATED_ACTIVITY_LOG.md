@@ -12680,3 +12680,14 @@
 - `1b6b974feeb1` docs: label legacy phase table as historical
 
 <!-- activity-event:push:1b6b974feeb18d8201a8ea298ccd7f42d0834452 -->
+
+## 2026-12-06T22:39:57.197Z — PR #1012 synchronize: docs(governance): record executive authority and two-human operating model
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1b6b974feeb18d8201a8ea298ccd7f42d0834452
+- Base: main
+- Merged: false
+- Merge commit: 3ce352dc1a4dd429ae2f1e2c77ccd553349db4f6
+
+<!-- activity-event:pull_request:synchronize:5680597484:1b6b974feeb18d8201a8ea298ccd7f42d0834452 -->

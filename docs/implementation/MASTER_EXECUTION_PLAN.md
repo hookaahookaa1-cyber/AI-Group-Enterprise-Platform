@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 2.0 — W0 Group Intelligence source inventory expansion (2026-12-06)
+**Version:** 2.1 — W0 buyer-to-opportunity traceability (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** fa5d9520cd6decbffd7927a527034f17503c64da (2026-12-06; live main refreshed before this W0 increment)
@@ -1733,3 +1733,11 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - Explicitly distinguished AD-003 Master/Reference/Transactional/Analytical data categories from confidentiality/sensitivity classification. Knowledge records already have a four-value classification field, but this does not establish the enterprise-wide sensitivity policy.
 - Physical asset/warehouse capacity remains a D06 capability gap candidate, not a source record found in code.
 - W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+## W0 buyer-to-opportunity end-to-end traceability — 2026-12-06
+
+- Added a step-by-step traceability matrix from buyer request through discovery, activity clarification, product/specification fit, supplier quotation, landed-cost/margin, legal/risk review, D07 opportunity/business case, Group logistics/asset synergy, external-action approval and realized outcome/learning.
+- Confirmed the current TIA request-to-report reference scenario spans fake discovery, fake website evidence, criterion verification, RFQ approval submission, offer intake, landed-cost analysis, risk review and persisted report within one Business.
+- The acceptance test uses fake adapters, in-memory Foundation and SQLite :memory: repositories; Phase 6 correctly calls it Reference verified, not live provider or production operation.
+- Identified missing end-to-end links: central cross-company read/evidence authorization (W1), buyer activity/industry and product capability matching, D06 warehouse/asset capacity data, TIA-to-D07 opportunity handoff and realized-benefit feedback.
+- W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. The matrix records dependencies; it does not authorize runtime changes.

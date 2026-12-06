@@ -8006,3 +8006,14 @@
 - `a128ae6a376a` docs(w1): extend EC05 storage and integrity reconciliation
 
 <!-- activity-event:push:a128ae6a376a0906e696a3d74f483ebac613066f -->
+
+## 2026-12-06T16:57:19.348Z — PR #966 synchronize: docs(w1): reconcile EC-05 read, verify and audit-history paths
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a128ae6a376a0906e696a3d74f483ebac613066f
+- Base: main
+- Merged: false
+- Merge commit: efffb77b649bca9ce177b4637c1b548b8dc6ff5e
+
+<!-- activity-event:pull_request:synchronize:5677945198:a128ae6a376a0906e696a3d74f483ebac613066f -->

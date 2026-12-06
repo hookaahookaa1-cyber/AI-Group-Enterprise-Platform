@@ -18,7 +18,7 @@
 | Group Finance | `src/group_operating_systems/finance/sqlite_repository.py`; `docs/organization/departments/D06_FINANCE_ADMINISTRATION_DOS.md` | Finance control records include Group/Company/Business scope, record type, status, version and JSON payload. D06 DOS defines budgeting, cost accounting, unit economics, landed-cost and financial support responsibilities. | Current source is a local/reference SQLite finance-control store. D06 DOS explicitly records production accounting/ERP/banking and several full finance capabilities as gaps; do not treat planned services as implemented. |
 | Group Strategy & Business Development | `src/group_operating_systems/strategy/models.py`; `repository.py`; `service.py`; `docs/organization/departments/D07_STRATEGY_BUSINESS_DEVELOPMENT_DOS.md`; `tests/test_strategy_business_development_workflows.py` | A typed `OpportunityRecord` lifecycle exists (Discovered → Research → Qualified → Business Case → Owner Review → Approved/Active/Won/Lost/Rejected), with market sizing, business case, revenue evidence, versioning, source/evidence refs and an authorized service requiring trusted context, scope permission, evidence and approval. `SQLiteStrategyRepository` stores objectives/opportunities/market-sizing/business-case/revenue records in `group_strategy_records` and exposes `list_for_scope`. | This is a real Group Operating System reference capability, so the earlier wording that no Group opportunity record exists is too broad. However, no verified end-to-end Group Intelligence feed links cross-company source records into this pipeline, and no production persistence/composition or central analytical read principal is proven. D07 remains functional owner; no separate new opportunity database is assumed. |
 | Group AI Research | `docs/organization/departments/D03_AI_RESEARCH_INNOVATION_TECH_INTELLIGENCE_DOS.md`; `src/group_operating_systems/research/` | D03 provides market/business trend research, evidence appraisal, source freshness, research briefs and opportunity-signal support to Strategy. | Research discovery and evidence methods are not themselves the owner of the Group opportunity pipeline or the cross-company data authorization authority. |
-| Warehouse / storage / logistics capacity | Bounded search found TIA counterparty role `logistics_provider`; no dedicated warehouse/inventory/capacity repository was confirmed in the inspected paths. | The Group Intelligence use case requires location, capacity, availability, handling capability, price and service constraints when such records exist. | **UNKNOWN / NOT PROVEN** as an implemented Group source domain. Do not invent a warehouse system. W0 must continue the repository-wide search and, if absent, record it as a capability gap for its proper existing W3/W5 work package. |
+| Third-party inventory and external stock locations | Owner confirms that the current TIA workstream concerns inventory held by third parties; this is distinct from Group-owned warehouse stock. The inspected source paths confirm logistics-provider counterparties and supplier offers, but do not yet prove a complete third-party inventory source model/repository or live provider feed. | TIA needs to represent products/SKUs, quantities and units, stock status (available/reserved/committed), stock owner, physical custodian/provider, exact location, source/evidence, as-of time, freshness and any allocation/sale authority. Ownership and custody must never be conflated. | **ACTIVE DOMAIN / IMPLEMENTATION EVIDENCE STILL TO BE VERIFIED.** Continue the existing TIA inventory workstream; no new department or phase. Do not claim live stock or provider integration until source records and tests prove it. |
 
 ## 2. Existing functional ownership
 
@@ -48,7 +48,7 @@ Encryption at rest/in transit remains. Any required decryption must occur inside
 4. Identify existing APIs/composition roots and whether any production adapter or only reference SQLite/test doubles are present.
 5. Enumerate audit events for reads, searches, bulk retrieval and derived opportunity creation; preserve UNKNOWN where event coverage/completeness is not proven.
 6. Map the buyer → industry/use case → product/specification → supplier/quote → landed cost → Group asset/logistics synergy → proposal → approved TIA handoff workflow to current source paths and tests.
-7. Identify data domains with no current implementation (including warehouse/storage capacity if confirmed absent) and place them in the correct existing W3/W5 work packages without creating a new phase.
+7. Identify data domains with no current implementation, including the future Group warehouse/location capability, and place them in the correct existing W3/W5 work packages without creating a new phase; separately verify the active third-party inventory workstream.
 8. Reconcile DEC-TIA-DATA-001 / PR #997 with DEC-GROUP-004 and the EC-05/D02 contracts before any runtime authorization changes.
 
 ## 5. Acceptance evidence for this W0 register
@@ -84,7 +84,7 @@ This increment extends the initial bounded inventory by inspecting the current-m
 
 - The TIA `ProductRequirements` model describes what a buyer/request needs; supplier `OfferQualitySpec` describes offered product attributes. The inspected sources do not establish a canonical Group product master/catalogue with verified product-to-industry applicability across all companies.
 - `CounterpartyProfile` stores legal name, country, roles, website, source references and verification status. It does not itself establish the counterparty's detailed manufacturing activity, product consumption, plant profile or current procurement volumes. Those facts must be built from permitted primary/official research evidence and kept distinct as verified fact, counterparty claim, inference or unknown.
-- The bounded repository search for warehouse, storage, inventory and capacity terms found no dedicated warehouse/inventory/capacity source model or repository. The logistics-provider role is only a counterparty classification. **Warehouse/storage/capacity remains NOT PROVEN**, not an implemented capability.
+- The bounded repository search found no dedicated Group warehouse/stock/capacity source model. The Owner confirms no Group physical warehouses exist today; therefore Group warehouse/storage operations are **NOT CURRENTLY OPERATING / FUTURE REQUIRED CAPABILITY**. The TIA third-party inventory workstream is distinct and still requires implementation/source verification.
 - No source inspected proves that the current reference SQLite stores contain production business records, or that cross-company source data is already connected to the Group Intelligence principal.
 
 ### 6.3 Reusable workflow now visible in source
@@ -110,7 +110,7 @@ The existing pieces support a coherent target flow without a duplicate system of
 - PR #1002 merged the current read/audit and ownership/classification source map. Both PR #1000 and #1002 passed the exact-head Final Enterprise Batch Acceptance run (983 passed, 0 failures, 0 errors, 0 skipped; TIA tests excluded).
 
 **Still open for W0:**
-1. Confirm whether any existing manual/external source holds warehouse, stock, physical asset or storage-capacity data. If none exists, record the confirmed gap and prepare the minimum D06-owned asset/warehouse register requirement with D01 operational inputs and TIA consumption for the existing W3/W5 work packages.
+1. Record the Owner clarification: no Group physical warehouses exist now and none are required to operate at this stage. Keep the Group warehouse capability in the institutional target design for later activation; meanwhile continue the existing TIA workstream for inventory held by third parties. Verify its model, source lineage, evidence, freshness and tests separately from Group-owned stock.
 2. Company Factory/Blueprint/digital-asset scan completed in §6.11: current artifacts describe planned data domains, systems, integrations, interfaces and readiness; no operational Company Digital Asset Inventory or physical resource register was found. Preserve this as an implementation gap and trace it to the existing W3/W5 company-resource work.
 3. Finish D06 finance-control and D05 contract/document trusted read-service mapping; the current repositories are exact-scope persistence adapters and must not be treated as permissioned cross-company feeds.
 4. Confirm source freshness, completeness and field-level evidence requirements for buyer industry/activity, product fit, supplier quote validity, landed-cost inputs and warehouse availability. Distinguish verified facts, claims, inference and UNKNOWN.
@@ -133,10 +133,10 @@ The existing pieces support a coherent target flow without a duplicate system of
 
 ### 6.6 Physical asset and warehouse inventory finding
 
-- D06 DOS lists an **Asset and Administration Register** as a required service, but the bounded code search did not identify an implemented Group physical-asset, warehouse, stock, bin-location, storage-capacity or utilization repository.
+- D06 DOS lists an **Asset and Administration Register** as a required service, but the bounded code search did not identify an implemented Group physical-asset, warehouse, stock, bin-location, storage-capacity or utilization repository. The Owner has now confirmed that no Group physical warehouses exist today; this is a deliberate current operating state, not an unknown location/source awaiting discovery.
 - D02 Technology Operations Design separately says technical asset inventory remains unconnected. That is not evidence of a physical warehouse or logistics inventory.
-- The only directly confirmed logistics-related TIA model is the external counterparty role `logistics_provider`; it contains no warehouse location, usable capacity, current occupancy, handling capability, availability window or storage tariff.
-- Therefore, physical asset/warehouse capacity is now classified **NOT FOUND IN THE INSPECTED IMPLEMENTATION / CAPABILITY GAP CANDIDATE**, rather than an existing system. This is a bounded repository finding, not proof that no external spreadsheet, manual record or uninspected source exists. It should be assigned to the existing D06 asset/administration function with D01 operational inputs and TIA logistics consumption, then placed in the applicable W3/W5 work package after scope and source ownership are confirmed. No new department or phase is created.
+- The inspected TIA source paths confirm an external `logistics_provider` counterparty role and supplier-offer records, but not yet a complete third-party stock/inventory source model or live feed. The Owner confirms that third-party-held inventory is the current TIA workstream; its data model and implementation evidence must be reviewed as a separate active domain.
+- Therefore, Group physical warehouse/stock/location management is classified **NOT CURRENTLY OPERATING / FUTURE REQUIRED CAPABILITY**, consistent with the Owner's explicit statement that no Group warehouses exist today. D06 is the functional destination for asset/warehouse administration, D01 owns operational lifecycle inputs, and D02 supports the system; TIA consumes the resulting logistics availability when relevant. This is not a request to create a physical warehouse now. No new department or phase is created.
 
 ### 6.7 Current read-authorization and audit-path map
 
@@ -168,7 +168,7 @@ The current source material supports functional responsibility mapping, but it d
 | Legal entity, contract and compliance obligation records | D05 Legal & Governance owns legal review, obligations and governance constraints | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN |
 | Foundation registry, identity, permission and evidence metadata/content | Foundation is the shared source boundary; D02 implements technical controls; Owner retains reserved authority | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN |
 | Group operational tasks, meetings and reports | D01 Operations owns service/process operations and operational records | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN |
-| Physical asset, warehouse, stock and capacity | D06 Asset & Administration is the documented functional destination; D01 supplies operational lifecycle inputs; TIA consumes logistics availability | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN / UNASSIGNED | OPEN; source itself not found in inspected implementation |
+| Future Group physical asset / warehouse / stock / capacity | D06 Asset & Administration; D01 operational lifecycle; D02 platform; TIA consumes authorized logistics availability | Design responsibility identified; no live facility/site | Not implemented; deferred until an actual facility/business need exists | No physical operations to accept today | Explicitly NOT CURRENTLY OPERATING by Owner confirmation; future capability remains required |
 
 **Classification rule:** AD-003's Master / Reference / Transactional / Analytical categories describe data-model roles, not confidentiality/sensitivity levels. Do not infer that a transactional quote, contract, customer record or evidence item is Public, Internal, Confidential or Restricted solely from its data category or company scope. The approved sensitivity taxonomy and labels, named Data Owner/Steward/Custodian assignments, System-of-Record governance, retention, legal hold and deletion rules remain open for the applicable D04/D05/Architecture-Security/Owner process.
 
@@ -188,7 +188,7 @@ This matrix maps the concrete workflow discussed by the Owner to existing source
 | 6. Compare landed cost and margin | What is the real comparable delivered cost and margin, including all required components? | `LandedCostScenario`, `CostComponent`, `LandedCostCalculator`, `CommercialAnalysisService`; `TIAApplication.analyze_offers_as` | Explicit Decimal inputs for FX, required component keys, per-tonne costs and optional selling price. Missing required components produce INCOMPLETE with no total landed cost or margin. Freight, FX, duty, insurance, tax or Incoterm inclusion are never inferred. | Inputs must be sourced and evidenced; no missing cost may be silently treated as zero. Group-wide finance and logistics/warehouse data are not yet joined into these scenarios. |
 | 7. Risk and legal review | What commercial, counterparty, product, regulatory and contract risks need resolution? | TIA offer risk review; D05 Legal entity/contract/obligation records; D03 research evidence | TIA has risk flags/dispositions linked to offers/evidence. Legal records support scoped entity, contract and obligation lifecycles. | No complete cross-company legal/contract/evidence read workflow for Group Intelligence; jurisdiction and qualified legal review remain separately governed. |
 | 8. Prepare opportunity proposal | Is the opportunity worth pursuing and what is the business case? | D07 `OpportunityRecord`, `MarketSizingAssessment`, `BusinessCase`, `StrategyApplicationService` | Existing Group Strategy service requires trusted context, exact scope, evidence and review/approval. Opportunity stages and business case can retain source/evidence refs, market, geography, buyer segment, proposed solution, forecast, cost and assumptions. | No verified automated handoff from TIA report/analysis into D07 OpportunityRecord and no Group Intelligence orchestration across all Company source scopes. |
-| 9. Find internal synergy | Does another Group company have a warehouse, capacity, supplier relationship, service or asset that changes the economics? | DEC-GROUP-004; D06 Asset & Administration Register service requirement; D01 operational records; D07 portfolio | Group Intelligence is approved as a central full-detail read/analysis capability; D06 DOS defines the target asset/admin service. | No physical warehouse/inventory/capacity repository was found in inspected code. Need confirm any existing manual/external source; otherwise specify D06-owned minimum register and D01 operational updates in existing W3/W5 work. |
+| 9. Find internal synergy | Does another Group company have a capacity, supplier relationship, service or asset that changes the economics? | DEC-GROUP-004; D06 Asset & Administration Register service requirement; D01 operational records; D07 portfolio | Group Intelligence is approved as a central full-detail read/analysis capability; D06 DOS defines the target asset/admin service. | No Group physical warehouse exists today by Owner confirmation. Future Group facility capacity is a deferred capability; current third-party inventory is a separate TIA workstream whose source/evidence must be verified. |
 | 10. Clarify / prepare external offer | What unresolved questions must be clarified, and when may a proposal be sent? | TIA request open questions/report open items; RFQ draft + Foundation approval request; ToolBroker external-action gate | Internal open items are represented. RFQ creation/submission is scoped and approval-linked; external side-effect tools require explicit verified approval. | No automated external clarification/offer dispatch is authorized by data-read capability. Contact, RFQ dispatch, binding offer and commitments remain separately approved actions. |
 | 11. Monitor outcome and learn | Did the opportunity convert, what revenue/cost/benefit was realized, and what should be learned? | D07 `OpportunityRevenueEvidence`; D06 invoices/cost controls; D04 Knowledge | D07 supports staged revenue evidence; Finance supports invoice/settlement evidence; Knowledge stores published metadata and document refs. | No verified integrated outcome/benefit feed from TIA to D07/Finance/Knowledge; no complete cross-company result aggregation yet. |
 
@@ -196,9 +196,9 @@ This matrix maps the concrete workflow discussed by the Owner to existing source
 
 - `tests/test_tia_request_to_report_acceptance.py` exercises request → fake discovery → candidate/counterparty → fake website evidence → criterion verification → RFQ approval submission → offer intake → landed-cost analysis → risk review → persisted report.
 - The test uses fake discovery/website adapters, an in-memory Foundation registry and SQLite `:memory:` repositories. The Phase 6 gap matrix classifies the scenario as **Reference verified** and still requires approved live sources, real supplier evidence and production identity/persistence.
-- The test proves that one Business can run a traceable request-to-report reference workflow. It does not prove cross-company Group Intelligence, real buyer-industry clarification, Group product matching, warehouse capacity integration, live supplier quotation, production storage or commercial success.
+- The test proves that one Business can run a traceable request-to-report reference workflow. It does not prove cross-company Group Intelligence, real buyer-industry clarification, Group product matching, third-party stock-source integration, future Group warehouse capacity integration, live supplier quotation or commercial success.
 
-**W0 traceability conclusion:** The TIA request-to-report chain exists as a Business-scoped reference workflow. The Group-wide buyer/industry/product-fit/synergy proposal flow is not yet implemented end-to-end. The main missing integration points are central cross-company read/evidence authorization (W1), buyer-activity and product-capability matching, D06 physical asset/warehouse capacity data, TIA-to-D07 opportunity handoff, and outcome/benefit feedback.
+**W0 traceability conclusion:** The TIA request-to-report chain exists as a Business-scoped reference workflow. The Group-wide buyer/industry/product-fit/synergy proposal flow is not yet implemented end-to-end. The main missing integration points are central cross-company read/evidence authorization (W1), buyer-activity and product-capability matching, the active third-party inventory workstream, future D06 Group warehouse/location capability (not needed for current physical operations), TIA-to-D07 opportunity handoff, and outcome/benefit feedback.
 
 ### 6.11 Company Factory, Company Blueprint and digital-asset source review
 
@@ -250,7 +250,7 @@ The functional owners above are delivery responsibilities only. They do not appo
 
 - The current active P0 issue set, dependencies and functional delivery owners are now explicit; each has a source/evidence pointer and next action.
 - The active PR inventory is reconciled. Stale branches are not merged; unique W1 artifacts have explicit refresh/reuse dispositions; red probes remain unmerged; the proposed ADR-006 remains unapproved.
-- W0 is **NOT READY TO CLOSE** yet: the remaining source inventory and AD-001..AD-073 traceability need final reconciliation; manual/external warehouse/asset source status is unknown; D06 finance-control and D05 contract/document read paths are incomplete; source freshness/completeness and remaining audit producer coverage still need evidence.
+- W0 is **NOT READY TO CLOSE** yet: the remaining source inventory and per-architecture implementation traceability need final reconciliation; third-party inventory model/source/freshness evidence and D06 finance-control and D05 contract/document read paths remain incomplete; source completeness and remaining audit producer coverage still need evidence. Group physical warehouses are confirmed not to exist today and remain a future capability, not an unresolved current facility.
 - W1 remains OPEN / BLOCKING W2. No phase order, runtime permission, schema/API, provider, credential, external data transfer, production or business-action authority changes.
 
 ### 6.13 Architecture Master Register source reconciliation — AD-001 through AD-073
@@ -267,3 +267,66 @@ The repository's initial Department Architecture Traceability matrix listed only
 
 **W0 remaining AD traceability:** for each architecture, distinguish source scope, functional owner, capability/code presence, test evidence, integration status, production status and operational acceptance. Do not mark an architecture implemented merely because it is mapped to a department. AD-037/044 detailed source recovery remains an explicit unknown.
 
+### 6.14 Owner clarification — third-party inventory now, Group warehouse capability when needed
+
+The Owner has explicitly clarified the operating model:
+
+1. **No Group physical warehouses exist today.** The Group is not expected to lease, build, provision or operate a physical warehouse merely to complete the current platform foundation. Physical facilities and their live operational records are activated only when an actual business need arises.
+2. **Third-party-held inventory is the current TIA workstream.** This inventory belongs to or is held by external suppliers, manufacturers, distributors, logistics providers or other counterparties. It must not be represented as Group-owned stock merely because TIA can discover, analyze or match it.
+3. **A future Group warehouse-management capability is still part of the institutional design.** It must be possible to activate without redesigning the Group platform when the Group later operates a warehouse or other storage facility.
+
+#### Third-party inventory — current TIA domain
+
+The current workstream must distinguish at least:
+- product / SKU / specification and unit of measure;
+- stock owner versus physical custodian / provider;
+- counterparty and source record;
+- country, city, facility/site and exact available stock location where supplied;
+- quantity, availability status, reserved/committed quantity and as-of timestamp;
+- source evidence, verification status, freshness and confidence;
+- allocation, sale or reservation authority (availability information alone does not prove a right to sell or allocate).
+
+Unknown or stale quantities remain UNKNOWN / STALE; do not convert them into available stock. A third-party warehouse location is a location of external stock, not a Group warehouse or Group asset.
+
+#### Future Group warehouse and location capability
+
+Design for later activation with:
+- Group / Company / Business scope and a location hierarchy (country → region/city → facility/site → warehouse → zone → aisle/rack/bin or equivalent);
+- facility profile, storage type, capacity, occupancy, handling constraints and operating status;
+- item/SKU, lot/batch/serial where applicable, unit of measure and stock status;
+- auditable receiving, put-away, movement, transfer, reservation, picking, dispatch, returns, cycle-count and adjustment records;
+- provenance, custody, actor, timestamp, reason and stable transaction/version identifiers;
+- logistics handoff and TIA availability consumption through governed interfaces.
+
+These are future design requirements, not claims that physical locations, stock, bins, workflows or integrations exist now.
+
+#### Functional responsibility and boundaries
+
+- **D06 Finance & Administration:** functional home for the Asset & Administration Register and future warehouse/asset administration records.
+- **D01 Operations:** operational lifecycle, receiving/storage/movement/dispatch/count procedures and status updates.
+- **D02 Technology & AI Systems:** shared platform, identity, interfaces, audit and data controls.
+- **TIA / operating Business:** consume authorized third-party inventory and future Group logistics availability for commercial qualification and feasibility.
+- **D07 Strategy & Business Development:** portfolio/synergy use of the resulting verified information.
+
+This uses existing departments and existing architecture scope, especially AD-025 (Inventory, Warehouse & Asset Management), AD-027 (Logistics, Transportation & Distribution), AD-003/036 (data architecture/governance), AD-007/009/010 (integration/workflow/business rules) and AD-041 (analytics). It creates no new department, architecture ID, phase or duplicate source of record.
+
+**W0 disposition:** the physical warehouse source question is resolved: none exists today by Owner confirmation. The remaining W0 work is to verify the active third-party inventory implementation and evidence, then trace the future warehouse capability as NOT IMPLEMENTED / DEFERRED UNTIL NEEDED. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+### 6.15 Owner clarification — leased/shared warehouse space inside a third-party facility
+
+The Owner further clarified that a future Group storage arrangement need not mean owning or leasing an entire standalone warehouse. The Group may rent only a portion of a general-purpose warehouse operated or owned by another party. The rented portion may be dedicated and physically demarcated, or it may be capacity allocated within a shared facility, subject to the actual contract and operator controls.
+
+The future AD-025/AD-027 model must therefore separate the following concepts rather than treating “warehouse” as one ownership flag:
+- **Facility ownership:** Group-owned, landlord/third-party-owned, or other documented arrangement.
+- **Facility operator / warehouse operator:** the party responsible for operating the site and handling services; this may differ from the facility owner.
+- **Group occupancy / space right:** owned premises, whole-facility lease, partial-area lease, dedicated storage area, shared-capacity allocation, or service-only storage arrangement.
+- **Allocated storage scope:** the contracted or otherwise authorized area/capacity, its effective dates, boundaries (if physically demarcated), capacity limits, permitted goods and service conditions.
+- **Stock ownership:** Group-owned, customer-owned, supplier-owned, consigned, or other explicitly recorded ownership; never infer ownership from paying rent or storing goods at the facility.
+- **Physical custody and handling:** which party holds, controls, receives, moves, counts, picks, packs or dispatches the goods, and under what authority.
+
+The location model must support a Group-controlled logical storage allocation nested within a third-party facility hierarchy, including a leased section, zone, rack/bin range or capacity pool. It must also represent shared/non-exclusive space where no permanent physical boundary exists, using allocation/reservation records and effective dates rather than inventing a dedicated physical location. The Group's authorized space and available capacity must be distinguished from the facility's total capacity and from other tenants' allocations.
+
+The record set should be able to reference the governing lease/storage/service agreement, term and renewal/expiry, fees and billing basis, access rights, operating hours, handling scope, insurance/liability allocation, loss/damage procedures, inventory-count rights, service levels, restrictions and termination/exit arrangements. These are contractual facts to record when applicable, not assumptions or permissions granted by the platform design.
+
+**Boundary:** this clarification expands the future institutional design only. It does not establish a current Group warehouse, lease, storage contract, third-party operator, stock balance or right to access/allocate/sell goods. Current TIA third-party inventory remains a separate domain and must not be conflated with Group-rented storage capacity.

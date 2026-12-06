@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 2.5 — W0 AD-001..AD-073 architecture coverage reconciliation (2026-12-06)
+**Version:** 2.6 — W0 third-party inventory and future warehouse capability clarification (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 25f9ce07df539d501f30b28d61dde40b8cd486df (2026-12-06; live main refreshed before this W0 increment)
@@ -1773,3 +1773,20 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - Kept AD-003/036/038/041 and AD-007/009/010/020 distinct; no conflation of data, records, analytics, integration, workflow, business rules or process optimization.
 - Mapped AD-024..AD-027 and related supply-chain/asset/manufacturing/logistics capabilities to operating Businesses with existing central support; no procurement, warehouse, manufacturing or logistics central department is created.
 - This closes the department relevance mapping gap only. Full per-architecture code/test/integration/production/operational evidence remains to be reconciled; W0 remains ACTIVE / NOT CLOSED.
+
+## W0 Owner clarification — current third-party inventory and future Group warehouses
+
+- Owner confirmed that no Group physical warehouses exist today and no physical facility needs to be established now. Physical warehouse operations are activated only when a real business need arises.
+- The current TIA workstream is inventory held by third parties. It must distinguish stock owner from physical custodian/provider and must preserve product, quantity/unit, exact location, availability/reservation status, source/evidence, freshness and any allocation/sale authority. Do not represent external stock as Group-owned inventory.
+- A future Group warehouse/location-management capability remains part of the institutional design under existing AD-025/AD-027 and D06/D01/D02 responsibilities. Design for hierarchical locations, capacity/occupancy, stock identity/status and auditable receiving, movements, transfers, reservations, picking, dispatch, returns and counts; do not claim any of these physical operations exist now.
+- W0 source register updated: the physical warehouse question is resolved by Owner confirmation; the active third-party inventory model, evidence and freshness still require implementation review. This is a clarification, not W0 closure.
+- No new department, architecture ID, phase, physical facility, runtime permission, schema/API or production integration is authorized by this documentation update. W1 remains OPEN / BLOCKING W2.
+
+
+## W0 Owner clarification — partial lease / shared capacity in a third-party warehouse
+
+- The future Group warehouse capability must support more than Group-owned or whole-facility premises: the Group may rent a portion of a general warehouse operated by another party, use a demarcated dedicated area, or receive a non-exclusive/shared capacity allocation.
+- Model facility owner, facility/warehouse operator, Group occupancy or space right, allocated area/capacity and effective term, stock owner, and physical custodian/handler as separate relationships. Paying for space or storing goods at a site does not establish stock ownership or authority to allocate/sell it.
+- Support both physically bounded locations (for example a leased section/zone/rack/bin range) and shared capacity pools without a permanent boundary. Record the Group's contracted/authorized capacity separately from total facility capacity and other tenants' allocations.
+- Where applicable, retain the governing lease/storage agreement and its term, fees, access, permitted goods, handling, insurance/liability, inventory-count rights, service levels, restrictions and exit conditions.
+- This is a future AD-025/AD-027 design clarification only. No present facility, lease, provider, inventory, runtime permission, schema/API or live operation is asserted or authorized. Current TIA third-party stock remains distinct. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

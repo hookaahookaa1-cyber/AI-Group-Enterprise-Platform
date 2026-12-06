@@ -10630,3 +10630,14 @@
 - `302f0280271f` docs(w0): add Group Intelligence data domain source register
 
 <!-- activity-event:push:302f0280271ff4b2dc85ca94e6a3decf66c410ef -->
+
+## 2026-12-06T19:28:28.486Z — PR #998 synchronize: docs(w0): rebaseline Group Intelligence and cross-company opportunity capability
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 129a086b2c5d660d96acb8b0c665e50c25ea20ad
+- Base: main
+- Merged: false
+- Merge commit: 244aee2668bdf93a5412ec6844f698dd291f09e6
+
+<!-- activity-event:pull_request:synchronize:5679457611:129a086b2c5d660d96acb8b0c665e50c25ea20ad -->

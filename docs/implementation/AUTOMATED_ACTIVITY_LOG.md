@@ -11679,3 +11679,11 @@
 - `87ba8d0e59fd` docs(w0): record partial warehouse lease clarification
 
 <!-- activity-event:push:87ba8d0e59fd626073bed55277551d7a39ab8eef -->
+
+## 2026-12-06T20:19:20.329Z — Push to refs/heads/w0/future-warehouse-capability-and-third-party-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eac498e402b4` docs(architecture): clarify leased warehouse space model
+
+<!-- activity-event:push:eac498e402b4d2aa36f1ab440ded1daee699576e -->

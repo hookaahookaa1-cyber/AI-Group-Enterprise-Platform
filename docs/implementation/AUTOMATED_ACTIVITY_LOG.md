@@ -9548,3 +9548,14 @@
 - `722a7b3c23aa` docs(product): add owner-operated Company Factory appendix
 
 <!-- activity-event:push:722a7b3c23aa693c13d80e6ee2a23e323accec03 -->
+
+## 2026-12-06T18:14:26.440Z — PR #988 opened: docs(product): define Owner-operated AI Group and Company Factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 722a7b3c23aa693c13d80e6ee2a23e323accec03
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5678728622:722a7b3c23aa693c13d80e6ee2a23e323accec03 -->

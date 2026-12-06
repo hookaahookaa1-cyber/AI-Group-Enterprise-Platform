@@ -10568,3 +10568,11 @@
 - `75bfb33b7251` docs(w0): carry Group Intelligence rebaseline onto current main (1/4)
 
 <!-- activity-event:push:75bfb33b7251286236153fecf21e72392093e08e -->
+
+## 2026-12-06T19:26:38.105Z — Push to refs/heads/docs/w0-rebaseline-group-intelligence-mainline-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8e488ba34e13` docs(governance): add DEC-GROUP-004 Group Intelligence authority
+
+<!-- activity-event:push:8e488ba34e133bcbffd6c9982d8a0d4a0d7887b5 -->

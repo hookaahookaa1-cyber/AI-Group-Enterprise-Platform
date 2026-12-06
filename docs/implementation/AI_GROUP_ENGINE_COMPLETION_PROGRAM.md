@@ -59,7 +59,8 @@ Production persistence, workload identity issuer, external audit anchoring and i
 Reconcile Group WorkItem/TaskRecord with agent execution envelopes/results and event contracts. Establish one canonical task lifecycle and shared services for:
 - service catalogue and accountable ownership;
 - task intake, decomposition, dependencies, scheduling, handoff, review, rejection, escalation and closure;
-- workforce eligibility, capability, availability and capacity;
+- workforce eligibility, capability, availability and capacity, including the two separate human execution principals;
+- shared human task requests published to both eligible dashboards, atomic claim/acceptance, duplicate-execution prevention, expiry/reassignment, evidence hand-back and AI workflow resumption;
 - evidence/document/knowledge lifecycle and permission-aware retrieval;
 - approvals, audit and operational exceptions;
 - versioned prompt, tool, model and evaluation registries;
@@ -134,12 +135,13 @@ Before any separately governed activation decision, compose the exact planned re
 
 Prove the Group can operate as one enterprise, not nine disconnected department modules. Minimum scenarios:
 1. Venture intake → classification → research/finance/legal/operations evaluation → decision → blueprint → gated provisioning.
-2. New task → ownership → capability/capacity match → execution → independent review → approval → evidence/audit → reporting.
+2. New task → ownership → AI/human eligibility and capability/capacity match → shared human request publication → atomic claim → execution → evidence submission → independent review/approval where required → originating workflow resumption → audit/reporting.
 3. Agent onboarding/change/suspension/revocation → assignment and permission recalculation → active-session revocation → audit.
 4. Budget/usage request → authority check → approval → reservation/settlement or rejection → reconciliation → reporting.
 5. Incident → triage → containment → cross-department escalation → recovery → post-incident review.
 6. Document/evidence intake → classification → access control → review/versioning → retention/export and audit.
 7. Company isolation → shared-service use without cross-company data or permission leakage.
+8. Human-required task → eligibility check → one shared request on both eligible dashboards → concurrent claim race → exactly one accountable executor → result/evidence submission → AI validation → originating workflow resumes without duplicate work.
 
 ### W6 — Operational platform, security and continuity
 

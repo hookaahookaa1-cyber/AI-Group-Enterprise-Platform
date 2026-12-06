@@ -11747,3 +11747,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:w4/company-factory-dynamic-operating-model-profiles-20261206:72eda49eb5462414e9fe2a9f2d4424e7cbf6b589 -->
+
+## 2026-12-06T20:23:14.922Z — Push to refs/heads/w4/company-factory-dynamic-operating-model-profiles-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `019a980f8b4b` docs(w4): specify dynamic company operating profiles
+
+<!-- activity-event:push:019a980f8b4b4bf344b406d49b7c902f597fdd22 -->

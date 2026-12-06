@@ -9470,3 +9470,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47683029438:1:success -->
+
+## 2026-12-06T18:05:57.073Z — PR #986 closed: docs(w1): record EC-05 F-01 registration scope characterization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e15522c83707d9e0b50fb59a8336c80afe0bef12
+- Base: main
+- Merged: true
+- Merge commit: 1cf69a803d6181d61f27177aebbea1f39705a6e5
+
+<!-- activity-event:pull_request:closed:5678636457:e15522c83707d9e0b50fb59a8336c80afe0bef12 -->

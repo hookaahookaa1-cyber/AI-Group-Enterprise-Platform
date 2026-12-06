@@ -1,7 +1,7 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 2.3 — 2026-12-06 W0 re-baseline for Group Intelligence  
+**Version:** 2.4 — 2026-12-07 AD-001–AD-073 evidence crosswalk and rework-prevention alignment  
 **Repository baseline:** `main` at `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e` (2026-12-04; refreshed from live default branch). **Latest relevant application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed recovery checkpoint lineage and anti-rollback reference semantics). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
@@ -743,3 +743,12 @@ Follow the current Master Execution Plan v1.54 §11. The next work is a bounded 
 - Exact-head Final Enterprise Batch run [47688874820](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874820): **983 passed, 0 failures, 0 errors, 0 skipped** across 124 acceptance modules; TIA tests excluded. Activity Ledger run [47688874818](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47688874818) succeeded.
 - Classification: bounded Foundation reference-path error-precedence fix with regression coverage. It does not prove production object-store behavior, durable cross-store intent/acknowledgement, exact-scope evidence authorization, production retention or W1 acceptance. The orphan remains discoverable, not automatically deleted.
 - **Next:** continue EC-05 exact-scope authorization policy and cross-store ambiguity design through Owner-led internal verification under DEC-GROUP-003. No external reviewer is a prerequisite; no permission names/grants are inferred from this fix.
+
+
+## 12. AD-001–AD-073 capability reconciliation link — 2026-12-07
+
+The complete catalogue-level AD crosswalk and initial evidence classifications are maintained in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §7. This dependency map remains the ownership/dependency reference; it does not duplicate the 73 architecture specifications or turn each AD into a standalone service.
+
+Implementation order remains dependency-led: W0 source/evidence reconciliation; W1 Foundation identity, authorization, persistence, audit and recovery; W2 canonical execution/shared services; W3 D01–D09 P0 workflows; W4 AD-066 Company Factory; W5 cross-department scenarios; W6 operations/security/continuity; W7 Group acceptance; TIA production integration after W7. Company Factory activates only applicable capabilities and reuses Group Core/specialist packs/company modules.
+
+The 73-row crosswalk is an initial working classification, not per-AD acceptance. Each row must be validated with exact code, test, CI and operational evidence before W0 closes. No missing title/scope is inferred for AD-037/AD-044, and no AD-074 is created.

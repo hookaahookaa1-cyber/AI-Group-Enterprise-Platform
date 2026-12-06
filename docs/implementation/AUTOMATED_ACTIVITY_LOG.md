@@ -11073,3 +11073,11 @@
 - `7940afec4886` docs(plan): record W0 commercial evidence and asset source findings
 
 <!-- activity-event:push:7940afec488653d3925bcfc59afb057c2fb9a503 -->
+
+## 2026-12-06T19:47:57.341Z — Push to refs/heads/w0/group-intelligence-source-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `89a2077ea5e4` docs(governance): register approved TIA data governance decision
+
+<!-- activity-event:push:89a2077ea5e40e90cc7ba5126d44cf5fe6bb2f8d -->

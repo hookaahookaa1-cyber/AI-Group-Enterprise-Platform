@@ -10391,3 +10391,14 @@
 - `c40f84941aeb` docs(governance): record DEC-TIA-DATA-001 owner approval
 
 <!-- activity-event:push:c40f84941aeb18ea0b6fa0dc659038aaf50bf947 -->
+
+## 2026-12-06T19:12:17.053Z — PR #997 synchronize: Approve production-first resource data governance for TIA
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c40f84941aeb18ea0b6fa0dc659038aaf50bf947
+- Base: main
+- Merged: false
+- Merge commit: ebb705d7c03f148d3a065cb3350d2a583c34fb61
+
+<!-- activity-event:pull_request:synchronize:5679299665:c40f84941aeb18ea0b6fa0dc659038aaf50bf947 -->

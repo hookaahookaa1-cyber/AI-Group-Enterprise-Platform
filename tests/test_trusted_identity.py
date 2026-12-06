@@ -266,6 +266,32 @@ class TrustedApplicationIntegrationTests(unittest.TestCase):
                 context, permission="read", business_id="B-1", actor_id="OWNER"
             )
 
+    def test_register_evidence_as_currently_does_not_require_exact_scope_permission(self):
+        from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
+
+        store = InMemoryEvidenceContentStore()
+        self.app.evidence = EvidenceRegistryService(self.repo, store)
+        context = self.app.authenticate("credential")
+
+        # The fixture has an active authenticated employee and a valid Business
+        # resource, but deliberately creates no scoped evidence-registration grant.
+        record = self.app.register_evidence_as(
+            context,
+            evidence_id="EV-FACADE-NO-SCOPE-GRANT",
+            resource_type="business",
+            resource_id="B-1",
+            filename="scope-check.txt",
+            declared_media_type="text/plain",
+            content=b"facade scope characterization",
+        )
+
+        # Characterizes the current facade gap only; it is not the desired policy.
+        self.assertEqual("EMP-1", record.uploaded_by)
+        self.assertEqual(
+            b"facade scope characterization",
+            store.get_scoped("business:B-1", record.storage_key),
+        )
+
     def test_inactive_workforce_identity_is_denied_after_authentication(self):
         from dataclasses import replace
         from group_foundation.errors import AccessDeniedError

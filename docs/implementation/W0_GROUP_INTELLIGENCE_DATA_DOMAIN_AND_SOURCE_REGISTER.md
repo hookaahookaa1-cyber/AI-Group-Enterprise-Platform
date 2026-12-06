@@ -356,3 +356,30 @@ A bounded inspection of the current `main` source tree and focused TIA models/re
 The earlier §6.12 open-PR inventory listed seven open PRs before PR #1012 existed. The current live repository has eight open PRs. The seven older branches are all diverged from current main and must not be merged wholesale. The current PR inventory and dispositions are recorded in Master Execution Plan §17.3. In summary: #958/#950/#949 are W1 documentation/review material requiring fresh-source reconciliation; #910 is an EC-12 test plan requiring current-source review; #904/#902 are intentionally red probes and remain unmergeable by design; #169 is an unapproved ADR-006 proposal; #1012 is the current-base Draft governance/reconciliation PR. No stale branch was closed, retargeted or merged in this review.
 
 **W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2.** No runtime, schema, API, permission, provider, credential, production or external action is authorized by this inventory update.
+
+
+### 6.18 D06 Finance and D05 Legal trusted read-path reconciliation — 2026-12-06
+
+This is a bounded source-code and focused-test inspection at current main `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. It refines the earlier W0 statement that “D06 finance-control and D05 contract/document read paths need mapping”; it does not create a Group Intelligence permission or a cross-company read service.
+
+#### D06 — Finance & Administration
+
+| Read path | Trusted boundary / audit found | Exact limitation |
+|---|---|---|
+| Budget snapshot/report | `BudgetApplicationService.report` verifies `TrustedRequestContext`, requires `budget.read` for the BudgetPlan's exact scope, reads `SQLiteFinanceRepository.list_for_scope` within the transaction context and emits `record_budget_read`. | The generic FinanceControl repository remains a raw persistence adapter. The report is anchored to a budget plan and caps the record list at 500; this does not establish a general-purpose finance-control query API, complete pagination or a Group Intelligence principal. |
+| Invoice list | `InvoiceApplicationService.list_invoices` requires trusted context, `invoice.read`, exact scope and a non-empty read purpose; emits `record_invoice_read` with result count and correlation. | Scope-local reference service only; no cross-company access or payment execution. |
+| Accounting trial balance | `SQLiteAccountingApplicationService.read_trial_balance` requires trusted context and `ledger.read` for exact scope, then records a read event with period/correlation. | Read model is scoped and reference-backed; no Group-wide financial aggregation or production accounting composition is established. |
+| Tax evidence/rules | `TaxEvidenceApplicationService.list_rules` requires trusted context and `tax.evidence.read` for exact scope; records read event and result count. | Jurisdiction/legal entity/period are explicit filters; no cross-company read grant or automatic tax/legal conclusion. |
+| Generic finance-control records | `SQLiteFinanceRepository.get/list_for_scope` stores budget requests, commitment requests and cost records with exact Group/Company/Business columns. | No separate general-purpose trusted read facade for every finance-control record family was found in this bounded scan. Raw repository filtering is not authorization or audit. No bank, payment execution or production ERP is implied. |
+
+Focused D06 code paths demonstrate selected trusted, scope-authorized and audited reads. They do not establish a single D06 Group Intelligence read service, production persistence, complete history, or cross-company read permission. Preserve these existing facades and audit sinks; do not build a parallel Finance repository.
+
+#### D05 — Legal & Governance
+
+- `LegalGovernanceApplicationService` verifies trusted context and exact-scope permissions for its operations; its required permission map includes `legal.read`.
+- The only explicit application-level read operation found in the bounded service inspection is `due_obligations`: it requires `legal.read`, lists obligations for the exact scope and records a `record_legal_read` event with result count/correlation.
+- `SQLiteLegalRepository.get` and `list_for_scope` are exact-scope persistence methods, not authorization boundaries. The repository stores legal entity, contract and obligation records. The service internally calls `get` while performing governed lifecycle transitions, but no general application-level read/list service for legal entities/contracts was found in this inspection.
+- Contract records can refer to source/clause/evidence references. The legal service's evidence verifier checks evidence/signature facts; this is not a general document-content retrieval API. Document bytes and Foundation evidence content remain separate concerns.
+- `tests/test_legal_governance_workflows.py` exercises entity/contract/obligation lifecycle, independent review, Owner approval, signatory verification, jurisdiction context and repository scope filtering using synthetic fixtures/fake authorizer/audit sink. It does not prove a production identity provider, a complete legal read authorization surface, durable audit composition or Group Intelligence access.
+
+**W0 disposition:** the D06/D05 read-path mapping is now bounded and source-backed. The remaining design gaps are (a) decide whether a purpose-bound, paginated, auditable D06 read facade is required for the generic budget/commitment/cost record set; (b) define any approved D05 entity/contract metadata and linked-document retrieval surface, preserving qualified review, confidentiality and exact scope; and (c) enumerate read/search/bulk audit producers and prove completeness/UNKNOWN semantics. These are W0 design findings and W1/W2 dependency inputs, not authorization to implement cross-company reads. W1 must first establish the dedicated Group Intelligence principal, exact-purpose/scope authorization, evidence-content access and durable audit acknowledgement. No ordinary Company Agent permission is widened.

@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 2.5 — W0 AD-001..AD-073 architecture coverage reconciliation (2026-12-06)
+**Version:** 2.6 — W0 third-party inventory and future warehouse capability clarification (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at documentation branch baseline:** 25f9ce07df539d501f30b28d61dde40b8cd486df (2026-12-06; live main refreshed before this W0 increment)
@@ -1773,3 +1773,11 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - Kept AD-003/036/038/041 and AD-007/009/010/020 distinct; no conflation of data, records, analytics, integration, workflow, business rules or process optimization.
 - Mapped AD-024..AD-027 and related supply-chain/asset/manufacturing/logistics capabilities to operating Businesses with existing central support; no procurement, warehouse, manufacturing or logistics central department is created.
 - This closes the department relevance mapping gap only. Full per-architecture code/test/integration/production/operational evidence remains to be reconciled; W0 remains ACTIVE / NOT CLOSED.
+
+## W0 Owner clarification — current third-party inventory and future Group warehouses
+
+- Owner confirmed that no Group physical warehouses exist today and no physical facility needs to be established now. Physical warehouse operations are activated only when a real business need arises.
+- The current TIA workstream is inventory held by third parties. It must distinguish stock owner from physical custodian/provider and must preserve product, quantity/unit, exact location, availability/reservation status, source/evidence, freshness and any allocation/sale authority. Do not represent external stock as Group-owned inventory.
+- A future Group warehouse/location-management capability remains part of the institutional design under existing AD-025/AD-027 and D06/D01/D02 responsibilities. Design for hierarchical locations, capacity/occupancy, stock identity/status and auditable receiving, movements, transfers, reservations, picking, dispatch, returns and counts; do not claim any of these physical operations exist now.
+- W0 source register updated: the physical warehouse question is resolved by Owner confirmation; the active third-party inventory model, evidence and freshness still require implementation review. This is a clarification, not W0 closure.
+- No new department, architecture ID, phase, physical facility, runtime permission, schema/API or production integration is authorized by this documentation update. W1 remains OPEN / BLOCKING W2.

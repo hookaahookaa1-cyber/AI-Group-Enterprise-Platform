@@ -13425,3 +13425,14 @@
 - `b4723eb565a1` docs(w0): add intelligence strategy and optimization evidence slice
 
 <!-- activity-event:push:b4723eb565a193ac9c568d1752d5bddde0b6b41d -->
+
+## 2026-12-06T23:51:01.575Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b4723eb565a193ac9c568d1752d5bddde0b6b41d
+- Base: main
+- Merged: false
+- Merge commit: c746f5242bf4c7a026aa911249f35e8bf799749f
+
+<!-- activity-event:pull_request:synchronize:5680597484:b4723eb565a193ac9c568d1752d5bddde0b6b41d -->

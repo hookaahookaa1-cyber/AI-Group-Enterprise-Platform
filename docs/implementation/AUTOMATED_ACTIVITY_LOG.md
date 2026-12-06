@@ -11617,3 +11617,11 @@
 - `b3ed40046af6` docs(w0): distinguish third-party inventory from future Group warehouses
 
 <!-- activity-event:push:b3ed40046af67d8075af1db662e44fcc7ab3a78b -->
+
+## 2026-12-06T20:14:49.669Z — Push to refs/heads/w0/future-warehouse-capability-and-third-party-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7f0c27e2f27f` docs(traceability): clarify future warehouse capability and third-party stock
+
+<!-- activity-event:push:7f0c27e2f27f78ca3944864d9213df1ee9f0c8bf -->

@@ -11218,3 +11218,14 @@
 - `2d33933c8a96` docs(w0): carry reconciled source inventory to fresh base
 
 <!-- activity-event:push:2d33933c8a96d0a02f35c06987d74e12188f7877 -->
+
+## 2026-12-06T19:53:05.206Z — PR #1002 opened: docs(w0): map Group Intelligence read authorization and data ownership gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2d33933c8a96d0a02f35c06987d74e12188f7877
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5679714814:2d33933c8a96d0a02f35c06987d74e12188f7877 -->

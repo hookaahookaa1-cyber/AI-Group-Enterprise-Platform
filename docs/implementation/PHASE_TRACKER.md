@@ -15,11 +15,16 @@ This tracker records actual implementation status. A phase is not complete until
 | W6 — Operations, security & continuity | **NOT ACCEPTED** | Depends on W5; prove monitoring, runbooks, degraded mode, backup/restore and recovery |
 | W7 — Group enterprise acceptance | **NOT ACCEPTED** | Depends on W6; Owner acceptance of the complete Group-engine evidence package |
 
+## Legacy Phase 0–8 table — historical snapshot only
+
+The following table is retained for traceability to the original Blueprint. Its status labels are historical statements and are not current gate status.
+
+
 **Mandatory production gates still NOT PROVEN:** (1) independent durable recovery-record store; (2) separation of administrative privileges from the local DB administrator boundary; (3) Owner-approved retention, backup and restore policy with operational evidence.
 
  See the canonical Master Execution Plan and Issue #521.
 
-| Phase | Name | Status | Exit Gate |
+| Legacy Phase | Name | Status as historically recorded (non-controlling) | Historical exit description |
 |---|---|---|---|
 | 0 | Specification & Governance Lock | Accepted by Owner — Gate Closed | Source-derived traceability and conflict log prepared; Owner acceptance received |
 | 1 | Holding Foundation | Accepted by Owner — Gate Closed (2026-11-27) | Full test company/business demonstration; isolation and authority controls; durable persistence and full Phase 1 acceptance evidence approved |

@@ -11698,3 +11698,14 @@
 - Merge commit: 8c459f4944dfe8249348b2f62c2d0d411948a108
 
 <!-- activity-event:pull_request:synchronize:5679933950:eac498e402b4d2aa36f1ab440ded1daee699576e -->
+
+## 2026-12-06T20:19:55.588Z — PR #1007 edited: docs(w0): distinguish third-party inventory from future Group warehouses
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eac498e402b4d2aa36f1ab440ded1daee699576e
+- Base: main
+- Merged: false
+- Merge commit: 5c0c4a9194a5368bc7893d57c31552eab122c40c
+
+<!-- activity-event:pull_request:edited:5679933950:eac498e402b4d2aa36f1ab440ded1daee699576e -->

@@ -10161,3 +10161,13 @@
 - `4890c0cce3cd` docs(governance): adopt Owner-led validation and unified enterprise requirements
 
 <!-- activity-event:push:4890c0cce3cd5ceeb2d851a1d2569ace7d5ffd1c -->
+
+## 2026-12-06T19:00:18.874Z — PR #993 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/993#issuecomment-7462974939
+- First line: Superseded by merged PR #994. The unified vision and requirements map was refreshed, approved under DEC-GROUP-003, and consolidated into the canonical product document. Closing this earlier draft to avoid competing copies.
+
+<!-- activity-event:comment:7462974939 -->

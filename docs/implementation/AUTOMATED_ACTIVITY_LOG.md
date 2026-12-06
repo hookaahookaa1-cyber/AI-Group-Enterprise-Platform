@@ -12007,3 +12007,14 @@
 - `0e182bd84ae6` docs(governance): register Group Core specialist packs decision
 
 <!-- activity-event:push:0e182bd84ae6014aeaef4143b90921a9cbe1c666 -->
+
+## 2026-12-06T20:48:15.983Z — PR #1011 edited: docs(tia): extend third-party inventory contract for commodity specialist packs
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 33896f5b2871a8ab4004dae691c3527f8f233bcb
+- Base: main
+- Merged: false
+- Merge commit: 29ea2d16d77423c2fff5d0c070d964643c7529db
+
+<!-- activity-event:pull_request:edited:5680205277:33896f5b2871a8ab4004dae691c3527f8f233bcb -->

@@ -11041,3 +11041,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:w0/group-intelligence-source-inventory-20261206:fa5d9520cd6decbffd7927a527034f17503c64da -->
+
+## 2026-12-06T19:46:10.281Z — Push to refs/heads/w0/group-intelligence-source-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `702b6881b5fe` docs(w0): expand Group Intelligence source and read-path inventory
+
+<!-- activity-event:push:702b6881b5feb9e07221be123c57b79b17ca7d2d -->

@@ -10606,3 +10606,11 @@
 - `404ab8a1b599` docs(w0): link Group Intelligence source register
 
 <!-- activity-event:push:404ab8a1b59933d91adf9ae48356c8a41cff32d6 -->
+
+## 2026-12-06T19:28:27.736Z — Push to refs/heads/docs/w0-rebaseline-group-intelligence-mainline-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `129a086b2c5d` docs(w0): link initial Group Intelligence data inventory
+
+<!-- activity-event:push:129a086b2c5d660d96acb8b0c665e50c25ea20ad -->

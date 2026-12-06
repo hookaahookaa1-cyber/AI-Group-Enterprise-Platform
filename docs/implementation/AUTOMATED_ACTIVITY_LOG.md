@@ -7199,3 +7199,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47671017793:1:skipped -->
+
+## 2026-12-06T16:07:00.215Z — PR #957 edited: docs(w1): targeted test design for F-01–F-04 and F-06
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4aac5afd6b27fa5d9dd0ec4ad4e8b3a7c8ee87a9
+- Base: main
+- Merged: false
+- Merge commit: e66feebdcab2cece4ff14539ae32636344956f8a
+
+<!-- activity-event:pull_request:edited:5677441834:4aac5afd6b27fa5d9dd0ec4ad4e8b3a7c8ee87a9 -->

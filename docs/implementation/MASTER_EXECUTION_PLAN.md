@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 2.7 — W4 dynamic Company Factory operating-model profile clarification (2026-12-06)
+**Version:** 2.8 — W0 TIA third-party inventory source-code inspection (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 25f9ce07df539d501f30b28d61dde40b8cd486df (2026-12-06; live main refreshed before this W0 increment)
+**Current main HEAD at documentation branch baseline:** 392209e53ec12ff734625e55e1f38c6a4da72b0a (2026-12-06; live main refreshed after PR #1009)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1800,3 +1800,12 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - For each capability family, the Company Blueprint must mark Selected/Required, Not Applicable (with rationale), Deferred, or Unknown/To Be Validated. Explicitly allocate stock ownership, physical custody, storage, transport, carrier contracting/payment, delivery obligation, cost/liability/insurance, delivery evidence and commission/service-fee entitlement.
 - Where the principal is responsible for direct delivery and the Company has no logistics duty, do not create fictitious inventory, warehouse, transport workflow, carrier integration, freight cost or logistics role. Retain only the customer-facing coordination/status visibility actually required by contract. Where the Company does undertake logistics, include the corresponding capabilities, costs and controls.
 - This is a design clarification within existing W4 / AD-066 and the existing TIA commercial-role model. No new department, architecture ID, phase, runtime capability, contract, external commitment or activation is authorized. W0–W7 sequence and current TIA gates remain unchanged.
+
+
+## W0 TIA third-party inventory source-code inspection — 2026-12-06
+
+- PR #1009 merged the bounded warehouse-state reconciliation. Exact-head Final Enterprise Batch Acceptance run 47698163294 completed successfully; merge commit 392209e53ec12ff734625e55e1f38c6a4da72b0a.
+- A bounded current-main code/test inspection found reusable TIA counterparty, supplier-offer, demand-request and source-evidence records, but no dedicated third-party inventory model/repository/service or stock-availability tests. Supplier-offer quantity is a commercial quote quantity, not a verified stock balance.
+- The exact source/test findings and next-step domain requirements are recorded in W0 source register §6.16. This remains an implementation gap, not a reason to create a parallel counterparty/evidence system.
+- Next action: prepare the provider-neutral third-party inventory domain contract and acceptance matrix, then review it against the existing TIA application authorization/audit boundary and AD-024/025/027 responsibilities before any code-level schema/API work.
+- No runtime/schema/API/provider/production behavior is changed by this inspection. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; TIA production integration remains after W7.

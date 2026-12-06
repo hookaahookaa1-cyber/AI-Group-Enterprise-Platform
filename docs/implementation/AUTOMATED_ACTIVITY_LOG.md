@@ -10622,3 +10622,11 @@
 - `1829625af34a` docs(product): link Group Intelligence W0 source inventory
 
 <!-- activity-event:push:1829625af34aa27e09752103e5378674b96fb95c -->
+
+## 2026-12-06T19:28:32.269Z — Push to refs/heads/docs/w0-rebaseline-group-intelligence-mainline-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `302f0280271f` docs(w0): add Group Intelligence data domain source register
+
+<!-- activity-event:push:302f0280271ff4b2dc85ca94e6a3decf66c410ef -->

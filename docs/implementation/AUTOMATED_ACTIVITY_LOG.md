@@ -11382,3 +11382,14 @@
 - `17c682a1e919` docs(plan): record PR 1003 W0 acceptance evidence
 
 <!-- activity-event:push:17c682a1e9198ff4b56eb95a19be2e426abacd01 -->
+
+## 2026-12-06T19:58:44.577Z — PR #1004 opened: docs(w0): map Company Factory data and digital asset boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 17c682a1e9198ff4b56eb95a19be2e426abacd01
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5679768971:17c682a1e9198ff4b56eb95a19be2e426abacd01 -->

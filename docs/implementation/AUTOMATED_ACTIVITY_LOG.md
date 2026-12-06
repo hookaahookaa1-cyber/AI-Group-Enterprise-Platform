@@ -11154,3 +11154,11 @@
 - `5e649de79a1e` docs(w0): expand Group Intelligence source inventory and reconcile data governance (#1000)
 
 <!-- activity-event:push:5e649de79a1e461c123be85d7ab7449ea5bdecf9 -->
+
+## 2026-12-06T19:51:04.865Z — Push to refs/heads/w0/group-intelligence-source-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `18f67adc53db` docs(w0): map current source read authorization and audit paths
+
+<!-- activity-event:push:18f67adc53dbbe13177d4a1ef0f2197c2636b018 -->

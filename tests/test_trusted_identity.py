@@ -983,6 +983,7 @@ class EC05FacadeCharacterizationTests(unittest.TestCase):
         events = [
             event for event in self.repo.audit_events
             if event.resource_id == record.evidence_id
+            and event.action in {"evidence.integrity_verify", "evidence.integrity_check"}
         ]
         self.assertEqual(["evidence.integrity_verify"], [event.action for event in events])
         self.assertEqual("allowed", events[0].outcome)

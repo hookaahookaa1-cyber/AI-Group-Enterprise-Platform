@@ -76,6 +76,45 @@ class SecretProviderBoundaryTests(unittest.TestCase):
         self.assertNotIn("append-failure-secret-sentinel", str(raised.exception))
         self.assertNotIn("append-failure-secret-sentinel", repr(unavailable_audit.attempts))
 
+    def test_put_version_persists_provider_mutation_when_audit_append_fails(self):
+        self.policy.grant(self.context.principal_id, self.reference, "secret.write")
+        unavailable_audit = UnavailableSecretAudit()
+        service = SecretAccessService(self.store, self.policy, unavailable_audit)
+
+        with self.assertRaisesRegex(RuntimeError, "secret audit append unavailable"):
+            service.put_version(self.context, self.reference, b"stage-sentinel")
+
+        versions = self.store.list_versions(self.reference)
+        self.assertEqual(1, len(versions))
+        self.assertEqual(SecretVersionState.STAGED, versions[0].state)
+        self.assertEqual("staged", unavailable_audit.attempts[0].outcome)
+
+    def test_activate_version_persists_provider_mutation_when_audit_append_fails(self):
+        staged = self.store.put_version(self.reference, b"activate-sentinel")
+        self.policy.grant(self.context.principal_id, self.reference, "secret.activate")
+        unavailable_audit = UnavailableSecretAudit()
+        service = SecretAccessService(self.store, self.policy, unavailable_audit)
+
+        with self.assertRaisesRegex(RuntimeError, "secret audit append unavailable"):
+            service.activate_version(self.context, self.reference, staged.version_id)
+
+        versions = {item.version_id: item for item in self.store.list_versions(self.reference)}
+        self.assertEqual(SecretVersionState.ACTIVE, versions[staged.version_id].state)
+        self.assertEqual("active", unavailable_audit.attempts[0].outcome)
+
+    def test_retire_version_persists_provider_mutation_when_audit_append_fails(self):
+        staged = self.store.put_version(self.reference, b"retire-sentinel")
+        self.policy.grant(self.context.principal_id, self.reference, "secret.retire")
+        unavailable_audit = UnavailableSecretAudit()
+        service = SecretAccessService(self.store, self.policy, unavailable_audit)
+
+        with self.assertRaisesRegex(RuntimeError, "secret audit append unavailable"):
+            service.retire_version(self.context, self.reference, staged.version_id)
+
+        versions = {item.version_id: item for item in self.store.list_versions(self.reference)}
+        self.assertEqual(SecretVersionState.RETIRED, versions[staged.version_id].state)
+        self.assertEqual("retired", unavailable_audit.attempts[0].outcome)
+
     def test_secret_is_staged_then_activated_and_retrieved_just_in_time(self):
         self.policy.grant(
             self.context.principal_id, self.reference,

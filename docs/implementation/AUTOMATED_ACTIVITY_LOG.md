@@ -8381,3 +8381,14 @@
 - `1c283513d0b0` docs(w1): rebase EC05 evidence reconciliation
 
 <!-- activity-event:push:1c283513d0b02b80da9fb7ec03d08456e0da705d -->
+
+## 2026-12-06T17:07:19.371Z — PR #970 synchronize: docs(w1): reconcile EC-05 source and executed evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1c283513d0b02b80da9fb7ec03d08456e0da705d
+- Base: main
+- Merged: false
+- Merge commit: 519882ab7baaeb05f0452e740fc5a4e60ab0ae54
+
+<!-- activity-event:pull_request:synchronize:5678053347:1c283513d0b02b80da9fb7ec03d08456e0da705d -->

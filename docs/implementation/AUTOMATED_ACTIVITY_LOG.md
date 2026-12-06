@@ -13548,3 +13548,14 @@
 - `192426db8f21` docs(w0): add logistics trade and finance evidence slice
 
 <!-- activity-event:push:192426db8f211bc492e75e158a8bf2f461536413 -->
+
+## 2026-12-06T23:58:55.497Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 192426db8f211bc492e75e158a8bf2f461536413
+- Base: main
+- Merged: false
+- Merge commit: 80e04a5e0dd66a8d92ce5c37c183d2a875048191
+
+<!-- activity-event:pull_request:synchronize:5680597484:192426db8f211bc492e75e158a8bf2f461536413 -->

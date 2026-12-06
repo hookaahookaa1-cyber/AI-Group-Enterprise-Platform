@@ -7881,3 +7881,14 @@
 - `da15855816d3` test(tia): characterize unbound role actor attribution
 
 <!-- activity-event:push:da15855816d308de32603981f0c9eabf04068fe4 -->
+
+## 2026-12-06T16:32:25.469Z — PR #965 opened: test(w1): characterize unbound TIA role actor attribution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: da15855816d308de32603981f0c9eabf04068fe4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5677708707:da15855816d308de32603981f0c9eabf04068fe4 -->

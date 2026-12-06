@@ -10256,3 +10256,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47688874820:1:success -->
+
+## 2026-12-06T19:02:49.421Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6526b46986e2` fix(foundation): preserve evidence receipt failure precedence
+
+<!-- activity-event:push:6526b46986e227eb1600a83da99800f454a9db64 -->

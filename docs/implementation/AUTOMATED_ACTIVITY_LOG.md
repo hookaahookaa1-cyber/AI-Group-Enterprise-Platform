@@ -11625,3 +11625,11 @@
 - `7f0c27e2f27f` docs(traceability): clarify future warehouse capability and third-party stock
 
 <!-- activity-event:push:7f0c27e2f27f78ca3944864d9213df1ee9f0c8bf -->
+
+## 2026-12-06T20:14:49.469Z — Push to refs/heads/w0/future-warehouse-capability-and-third-party-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ee0e53a5c00` docs(plan): record third-party inventory and future warehouse decision
+
+<!-- activity-event:push:9ee0e53a5c00fcf831c7a8ca3c75231c581a0803 -->

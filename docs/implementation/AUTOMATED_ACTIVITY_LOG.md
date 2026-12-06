@@ -7117,3 +7117,14 @@
 - `089adcb5d66c` docs(w1): clarify F-06 actor identity evidence
 
 <!-- activity-event:push:089adcb5d66cbc92dab36503f27ea721ff669c1e -->
+
+## 2026-12-06T16:06:05.540Z — PR #957 synchronize: docs(w1): targeted test design for F-01–F-04 and F-06
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 089adcb5d66cbc92dab36503f27ea721ff669c1e
+- Base: main
+- Merged: false
+- Merge commit: 5498da6f8f4fc6080169417f5b7a87ea135bcd8d
+
+<!-- activity-event:pull_request:synchronize:5677441834:089adcb5d66cbc92dab36503f27ea721ff669c1e -->

@@ -156,3 +156,26 @@ The first proposed machine-readable contracts are:
 - `docs/schemas/proposed/evaluation_suite.schema.json`
 
 All seven files passed JSON parsing validation. This is syntax validation only, not full JSON Schema meta-validation, cross-schema reference validation, runtime compatibility or acceptance. The schemas remain proposed until reviewed against current dataclasses, event contracts, Foundation permission records and migrations.
+
+
+## 12. Shared Human Task Request — DEC-GROUP-008 extension
+
+A task suitable for either the Owner/President or Vice President remains one canonical Group WorkItem. It is published to both eligible human dashboards as one shared request, not copied into two independent task records. Eligibility is determined from trusted human principal identity, active role/assignment, task scope, verified competency/qualification, authority restrictions, availability and any task-specific safety/privacy constraints.
+
+The job description is represented by the versioned TaskDefinition and the WorkItem's objective, context, scope, requester, due date, priority, prerequisites, expected deliverables/evidence and acceptance criteria. It must not carry credentials or infer spending, signature, transaction-approval or publication authority.
+
+The shared audience is a recipient/eligibility view, not two assignees. The first eligible human acceptance atomically claims one bounded **ExecutionRun** against the parent WorkItem. The winning run binds the actual human principal, role/assignment, scope, task-definition version, deadline, attempt, correlation/idempotency identity and evidence/output contract. The competing dashboard view must reflect the claim. A unique active claim is required unless explicit parallel execution is part of the TaskDefinition. Expiry, decline, requeue, reassignment and stale-claim recovery must be deterministic and audited.
+
+Keep the lifecycles separate:
+- WorkItem lifecycle represents the business task and accepted outcome.
+- ExecutionRun lifecycle represents the bounded human/Agent attempt and its claim/execution state.
+- ExecutionResult represents submitted deliverables, evidence, warnings and validation results.
+- Assignment remains the employee/role/scope relationship; it is not a task or a claim.
+- EventEnvelope/notifications deliver state changes; they are not the task system of record.
+- Review/Approval remains separate and authoritative for any action requiring approval.
+
+After a human submits the result, the responsible department validates the ExecutionResult against the WorkItem's acceptance criteria. It may request rework or clarification; only an accepted result advances the parent workflow and resumes the originating AI process. A successful human execution does not imply that a related payment, contract, legal commitment, public publication or other external side effect is approved.
+
+**Social-page example:** Marketing prepares the company identity, page name, copy, assets and setup instructions in the TaskDefinition/WorkItem. If initial page creation requires a human, the one WorkItem is visible to both eligible humans. One claims an ExecutionRun, creates the page and submits its URL/evidence. Marketing validates company/page identity and resumes the remaining setup workflow.
+
+This is a design extension only. Before implementation, freeze the current TaskRecord, AgentTaskEnvelope/Result and EventEnvelope contracts; define backward-compatible relationships and migration; preserve Foundation authorization; and add concurrent-claim, duplicate, expiry, reassignment, evidence-validation and workflow-resumption tests. Do not create a separate HumanTask entity, second task database or parallel status model merely to support shared visibility.

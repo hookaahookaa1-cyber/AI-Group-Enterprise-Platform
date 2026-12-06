@@ -11097,3 +11097,11 @@
 - `1d5d56216931` docs(governance): register approved TIA data governance decision
 
 <!-- activity-event:push:1d5d5621693167afba9c5ac2d79e01c2feb940bd -->
+
+## 2026-12-06T19:48:34.580Z — Push to refs/heads/w0/group-intelligence-source-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1063deab2f20` docs(plan): reconcile DEC-TIA-DATA-001 into fresh W0 baseline
+
+<!-- activity-event:push:1063deab2f2011ea7d85f5fea8a277b28a0ac940 -->

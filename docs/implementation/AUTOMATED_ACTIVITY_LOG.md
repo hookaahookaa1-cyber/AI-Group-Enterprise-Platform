@@ -8332,3 +8332,14 @@
 - Head: 354aca58f1359c6abf035a3c97945109657fbdfe
 
 <!-- activity-event:push:354aca58f1359c6abf035a3c97945109657fbdfe -->
+
+## 2026-12-06T17:06:50.487Z — PR #970 synchronize: docs(w1): reconcile EC-05 source and executed evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e496bf070047a79498d0541da55fbf9acb2f7a9c
+- Base: main
+- Merged: false
+- Merge commit: 5efad10475ad61a187b6a507d228dd6bd8362dab
+
+<!-- activity-event:pull_request:synchronize:5678053347:e496bf070047a79498d0541da55fbf9acb2f7a9c -->

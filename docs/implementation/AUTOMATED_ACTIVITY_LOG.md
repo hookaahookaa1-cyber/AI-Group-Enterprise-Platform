@@ -12392,3 +12392,14 @@
 - `b963b1f15b23` docs: add owner-directed capability reconciliation and rework prevention
 
 <!-- activity-event:push:b963b1f15b2362a402631a992310bc05430d62a8 -->
+
+## 2026-12-06T22:04:58.829Z — PR #1012 synchronize: docs(governance): record executive authority and two-human operating model
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b963b1f15b2362a402631a992310bc05430d62a8
+- Base: main
+- Merged: false
+- Merge commit: 8b6b6c99361622232142084bef82bb2563eaf513
+
+<!-- activity-event:pull_request:synchronize:5680597484:b963b1f15b2362a402631a992310bc05430d62a8 -->

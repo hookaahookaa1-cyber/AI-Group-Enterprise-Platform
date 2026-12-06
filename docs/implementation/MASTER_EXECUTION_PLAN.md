@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 2.4 — W0 open-work reconciliation (2026-12-06)
+**Version:** 2.5 — W0 AD-001..AD-073 architecture coverage reconciliation (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 82138ab11eefe69e16305ea4f712088694bbd4f2 (2026-12-06; live main refreshed before this W0 increment)
+**Current main HEAD at documentation branch baseline:** 25f9ce07df539d501f30b28d61dde40b8cd486df (2026-12-06; live main refreshed before this W0 increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1765,3 +1765,11 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - Reconciled open issues #510/#521/#455/#417/#518/#507. The active P0 functional owners, dependencies, evidence and next actions are mapped in the W0 source register. #518 legal-source review and #507 future venture remain non-blocking/deferred.
 - Clarified #521's independent technical recovery-store requirement versus DEC-GROUP-003: no third-party human reviewer, external assessor or separate assurance agent is a prerequisite; owner-led internal verification remains the project validation model.
 - W0 is NOT READY TO CLOSE: remaining AD-001..AD-073 traceability, external/manual warehouse-source confirmation, D06 finance-control and D05 contract/document read paths, freshness/completeness and audit producer coverage remain open. W1 remains OPEN / BLOCKING W2.
+
+## W0 Architecture Master Register coverage reconciliation — 2026-12-06
+
+- Inspected the original uploaded Architecture Master Register. It confirms the exact approved catalogue AD-001..AD-073; AD-012-A is not an additional architecture and AD-074 must not be created.
+- Reconciled the repository's Department Architecture Traceability matrix: its initial table contained 55 of 73 architecture IDs. Added source-derived supplemental mappings for the 18 omitted IDs, while preserving AD-037/044 as unresolved detail and AD-043/057 as source-limited.
+- Kept AD-003/036/038/041 and AD-007/009/010/020 distinct; no conflation of data, records, analytics, integration, workflow, business rules or process optimization.
+- Mapped AD-024..AD-027 and related supply-chain/asset/manufacturing/logistics capabilities to operating Businesses with existing central support; no procurement, warehouse, manufacturing or logistics central department is created.
+- This closes the department relevance mapping gap only. Full per-architecture code/test/integration/production/operational evidence remains to be reconciled; W0 remains ACTIVE / NOT CLOSED.

@@ -8392,3 +8392,14 @@
 - Merge commit: 519882ab7baaeb05f0452e740fc5a4e60ab0ae54
 
 <!-- activity-event:pull_request:synchronize:5678053347:1c283513d0b02b80da9fb7ec03d08456e0da705d -->
+
+## 2026-12-06T17:07:27.295Z — PR #970 closed: docs(w1): reconcile EC-05 source and executed evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1c283513d0b02b80da9fb7ec03d08456e0da705d
+- Base: main
+- Merged: true
+- Merge commit: 1f208fe870547fa7451697ea1c452c8291d36c2b
+
+<!-- activity-event:pull_request:closed:5678053347:1c283513d0b02b80da9fb7ec03d08456e0da705d -->

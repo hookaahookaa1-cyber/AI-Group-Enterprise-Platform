@@ -10171,3 +10171,13 @@
 - First line: Superseded by merged PR #994. The unified vision and requirements map was refreshed, approved under DEC-GROUP-003, and consolidated into the canonical product document. Closing this earlier draft to avoid competing copies.
 
 <!-- activity-event:comment:7462974939 -->
+
+## 2026-12-06T19:00:21.266Z — PR #985 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/985#issuecomment-7462975677
+- First line: Superseded by merged PR #994. Company digital identity, company-owned channels, credential separation, exact-company resolution and publication controls have been consolidated into the approved unified enterprise requirements map. Closing t
+
+<!-- activity-event:comment:7462975677 -->

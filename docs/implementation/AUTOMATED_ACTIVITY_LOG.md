@@ -10234,3 +10234,14 @@
 - `4460751beac5` fix(foundation): preserve receipt mismatch error when cleanup fails
 
 <!-- activity-event:push:4460751beac51d990ebcd2477eb2461fcc98fef9 -->
+
+## 2026-12-06T19:02:03.907Z — PR #995 opened: fix(foundation): preserve evidence receipt failure precedence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0abad35f4c75fe6d3249a6be087e14e106debddf
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5679201389:0abad35f4c75fe6d3249a6be087e14e106debddf -->

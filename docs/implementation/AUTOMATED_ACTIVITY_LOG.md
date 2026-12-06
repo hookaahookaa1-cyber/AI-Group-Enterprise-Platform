@@ -11423,3 +11423,13 @@
 - `82138ab11eef` docs(w0): map Company Factory data and digital asset boundaries (#1004)
 
 <!-- activity-event:push:82138ab11eefe69e16305ea4f712088694bbd4f2 -->
+
+## 2026-12-06T20:00:10.213Z — Issue #510 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510#issuecomment-7463894799
+- First line: ## W0 follow-up — Company Factory data-domain review
+
+<!-- activity-event:comment:7463894799 -->

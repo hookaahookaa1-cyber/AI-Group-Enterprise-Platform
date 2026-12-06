@@ -202,3 +202,32 @@ Current-main source/test inspection confirms the following precise boundaries:
 - `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_ASSESSMENT.md` (blob `b185f82145db08e9a7262249b655757df1ab3e0a`) independently records the provider-mutation/append ambiguity, denial exception precedence, provider outcome coverage gap, pre-service gateway denial boundary, and missing event identity/enumeration. It explicitly withholds implementation authorization and requires D05 disposition and D02 contract acceptance first.
 
 **Disposition:** F-03 denial exception precedence is source-confirmed and already characterized by a focused test; it is not an untested hypothesis. F-04 post-mutation audit ambiguity is source-confirmed; targeted fault-injection tests for write, activation and retirement remain missing. The gateway confirms the Secret stream's pre-service coverage boundary. Do not alter service ordering, synthesize cross-stream events, or add retry/rollback behavior before accepted D05/D02 semantics define the authoritative event source, typed append result, idempotency and UNKNOWN resolution.
+
+
+## 14. F-05 EC-07 and F-07 EC-09 — refreshed current-main evidence
+
+### F-05 / EC-07 — TaskOutputApplicationService audit composition
+
+Current-main source `src/group_operating_systems/tasks/outputs.py` (blob `d2ce3a7be6ea0c9bbd4fd0f6a40927333c324dc7`) confirms:
+
+- `TaskOutputApplicationService` requires an injected non-null `TaskOutputAuditSink`; it does not construct or select a concrete sink.
+- It enforces that task, execution-contract and output repositories share the same SQLite connection. It does not inspect or enforce that the injected audit sink shares that connection or participates in the caller's transaction.
+- Submit, same-key replay, review-queue read and review-decision audit calls occur within the service's `transaction_context` call paths. That lexical placement is not proof that an arbitrary injected sink shares the transaction.
+- Current-main `tests/test_task_output_application_service.py` (blob `19a07429ec781496253a946f3871fc8b159cf68c`) now contains the three test-only cases merged through PR #956: `test_audit_failure_rolls_back_task_output_persistence`, `test_replay_audit_failure_preserves_existing_output`, and `test_review_audit_failure_rolls_back_review_decision`. They characterize an injected failing test sink under the shared SQLite transaction fixture; they do not establish production sink composition, independent durability, or cross-store atomicity.
+- The bounded search for `TaskOutputApplicationService(` on the default branch returned the integrated task-cycle test construction; no production composition root or concrete production `TaskOutputAuditSink` was identified in this focused search. This is a bounded search result, not proof of global absence.
+
+**Disposition:** F-05 remains a confirmed audit-sink composition/durability evidence gap. The three rollback tests are now present on current main and should not be described as missing. Remaining evidence must identify a concrete production composition and prove the sink's transaction/durability behavior; no such proof is established by these tests.
+
+### F-07 / EC-09 — TIAReconciliationService service-level audit composition
+
+Current-main source `src/tia/agents/reconciliation.py` (blob `608bded9ccb50b0d9b3ea78f7d2d1f3483431232`) confirms:
+
+- `TIAReconciliationService` still requires separately injected case repository, authorizer, evidence verifier, transaction port and `ReconciliationAuditSink`; the service does not construct the sink or prove shared durable composition.
+- `inspect` authorizes, lists open cases, then records `inspect/completed`. A sink failure after listing can replace the successful read result; no focused test currently characterizes this exact post-list failure.
+- `resolve` records `decision_authorized` before invoking the transaction port, so a pre-transaction audit failure prevents the transaction (covered by `test_audit_failure_before_decision_prevents_mutation`).
+- If the transaction port raises, the service tries to record `transaction_failed_or_ambiguous`; if that audit call also raises, its exception can replace the intended `ReconciliationPartialFailure`. The same potential replacement exists when recording `partial_or_mismatched_state` after the transaction port returns an inconsistent state. Current focused tests cover partial failure with successful audit and final-audit failure after a committed transition; they do not cover the failure-audit append itself failing in those two branches.
+- The final success audit is wrapped: if it fails after the coordinated transition, the service raises `ReconciliationPartialFailure` and explicitly tells callers to inspect before retrying. `tests/test_tia_reconciliation.py` (blob `a6515ccf087b4634a5eca11ef2df45dd45b41767`) contains `test_final_audit_failure_after_commit_is_reported_as_ambiguous`.
+- `src/tia/agents/reconciliation_outbox.py` (blob `7220b6e62d7280fcc42f24f9e54b898191a4f30a`) and `tests/test_tia_reconciliation_outbox.py` (blob `55ed31e07651e939ffcea96afc352b57a297597d`) evidence a distinct terminal outbox/relay path with append-before-ack retry and unknown readback tests. That path does not implement all injected service-level `ReconciliationAuditSink` calls (`inspect`, `decision_authorized`, transaction failure and partial/mismatched outcomes).
+- Current-main bounded searches and the prior 174-file census record did not identify a production constructor for `TIAReconciliationService` or a concrete production `ReconciliationAuditSink`. The runtime factory `build_tia_agent_runtime` composes Worker/ToolBroker and `ToolAuditSink`; it does not instantiate this service. The usage-overrun factory composes a distinct `TIAProviderUsageOverrunService`. These are bounded repository observations, not proof about external consumers or out-of-repository deployment code.
+
+**Disposition:** F-07 remains a confirmed service-level audit composition gap; the terminal outbox is a distinct partial evidence path, not a substitute for the injected sink. The safe next test increment is limited to characterization of inspect-sink failure and failure-audit masking branches, provided tests do not freeze a caller-facing error policy that remains subject to accepted D02/D05 semantics. No runtime behavior change is authorized by this census.

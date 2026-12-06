@@ -8590,3 +8590,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47678014647:1:failure -->
+
+## 2026-12-06T17:15:59.758Z — PR #973 synchronize: test(w1): characterize EC-05 evidence facade boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ec4a0a288dff72a4add5baf2577aee41edf6fe03
+- Base: main
+- Merged: false
+- Merge commit: f0b821f1881d366343e8b7d356f12580f1c5f067
+
+<!-- activity-event:pull_request:synchronize:5678142904:ec4a0a288dff72a4add5baf2577aee41edf6fe03 -->

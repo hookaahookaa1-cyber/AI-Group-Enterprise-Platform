@@ -9126,3 +9126,11 @@
 - Merge commit: cf77e3a8be3ca3aba7e950e6933dfe246ddb2df3
 
 <!-- activity-event:pull_request:closed:5678496141:e57cbad3299eae34caeeb58f6e82638fd9082a79 -->
+
+## 2026-12-06T17:57:51.118Z — Push to refs/heads/docs/group-enterprise-workspace-owner-vision-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `09b292d9901c` docs(product): distinguish capability placement from authority levels
+
+<!-- activity-event:push:09b292d9901c0491fe2e92a40a4194270a11b5f1 -->

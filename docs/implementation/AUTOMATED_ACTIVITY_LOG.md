@@ -9413,3 +9413,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47682912406:1:success -->
+
+## 2026-12-06T18:04:40.223Z — PR #984 closed: test(w1): characterize missing exact-scope check in evidence registration
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c60d7d9a738ffe41a7263ff60b743308bf02d661
+- Base: main
+- Merged: true
+- Merge commit: 14746ca585f9f9f17e083bdc62233707bdf6989e
+
+<!-- activity-event:pull_request:closed:5678618004:c60d7d9a738ffe41a7263ff60b743308bf02d661 -->

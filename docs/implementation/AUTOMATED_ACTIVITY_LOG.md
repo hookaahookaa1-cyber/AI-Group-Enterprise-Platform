@@ -11170,3 +11170,11 @@
 - `2e90d359f380` docs(plan): record W0 read authorization and audit path findings
 
 <!-- activity-event:push:2e90d359f380c884bca47d92e69fe43f3b0dcbd0 -->
+
+## 2026-12-06T19:51:44.774Z — Push to refs/heads/w0/group-intelligence-source-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6573abe02e54` docs(w0): record functional ownership and open classification roles
+
+<!-- activity-event:push:6573abe02e546ae57964de56dfb33c932b072b54 -->

@@ -11687,3 +11687,14 @@
 - `eac498e402b4` docs(architecture): clarify leased warehouse space model
 
 <!-- activity-event:push:eac498e402b4d2aa36f1ab440ded1daee699576e -->
+
+## 2026-12-06T20:19:23.049Z — PR #1007 synchronize: docs(w0): distinguish third-party inventory from future Group warehouses
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: eac498e402b4d2aa36f1ab440ded1daee699576e
+- Base: main
+- Merged: false
+- Merge commit: 8c459f4944dfe8249348b2f62c2d0d411948a108
+
+<!-- activity-event:pull_request:synchronize:5679933950:eac498e402b4d2aa36f1ab440ded1daee699576e -->

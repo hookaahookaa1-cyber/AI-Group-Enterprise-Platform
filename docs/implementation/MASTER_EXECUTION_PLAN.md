@@ -1716,3 +1716,13 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - W0 remains ACTIVE / NOT CLOSED. No runtime code, permissions, schema, API, external data transfer or production behavior changed.
 
 - DEC-TIA-DATA-001 has now been carried into the fresh-main W0 branch with an explicit relationship section to DEC-GROUP-004 and a Decision Register entry. The original PR #997 is not merged; its 62-commit divergence is not merged wholesale.
+
+## W0 read authorization and audit-path reconciliation — 2026-12-06
+
+- Mapped the trusted read boundaries for TIA application operations, TIA ToolBroker, D07 Strategy, D03 Research, D04 Knowledge, D06 AP/AR, D06 finance-control records, D05 Legal and Foundation Evidence.
+- TIA protected operations use Foundation trusted context and exact Business-scope permissions through TIAApplication; raw repositories are not authorization boundaries. ToolBroker rechecks Foundation capability per call and binds calls to task scope/lease/idempotency.
+- D07 Strategy, D03 Research, D04 Knowledge and D06 AP/AR have trusted service-level read paths with scope permission and read audit. Their existing list/read methods remain exact-scope and do not provide cross-company Group aggregation. D06 finance-control and D05 contract/document retrieval need further service/read-path mapping.
+- Foundation Evidence is the decisive current W1 gap for Group Intelligence: metadata/integrity access currently follows uploader/enrolled-Owner checks, registration has an EC-05 exact-scope gap, and content bytes are a separate store. No central analytical principal is authorized there.
+- D02 typed audit acknowledgements, stable operation identity, complete-history proof and UNKNOWN semantics remain unresolved; this source map does not treat an append call or test sink as durable audit acceptance.
+- W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime permissions or application behavior changed.
+

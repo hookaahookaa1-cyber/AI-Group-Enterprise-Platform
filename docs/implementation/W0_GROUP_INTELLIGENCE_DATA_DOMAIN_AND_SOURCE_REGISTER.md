@@ -945,3 +945,86 @@ The catalogue assigns AD-018 to enterprise-wide applicability, AD-019 to Group a
 
 **W0 disposition:** AD-021, AD-022 and AD-023 have substantive but bounded reference components; none is enterprise-operationally accepted by this evidence slice. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. The three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no CRM/customer account, relationship graph, product master, sales/order/invoice/payment service, external channel, marketplace, campaign, publication, partner portal or production behavior was activated or changed.
 
+### 6.30 Procurement/sourcing, inventory/warehouse/assets and manufacturing/production — AD-024 through AD-026 — 2026-12-07
+
+**Authoritative architecture names and scope** are taken from the Owner-uploaded Architecture Master Register, §4:
+- **AD-024 — Unified Enterprise Procurement, Sourcing & Supply Chain Management Architecture:** procurement, sourcing, supplier selection and supply chain. Applicability: Business. Relationships: AD-025, AD-027, AD-053.
+- **AD-025 — Unified Enterprise Inventory, Warehouse & Asset Management Architecture:** inventory, warehouses, assets, movement, counts and allocation. Applicability: Business. Relationships: AD-024, AD-027, AD-054.
+- **AD-026 — Unified Enterprise Manufacturing, Production & Quality Operations Architecture:** manufacturing, production, production capacity and industrial process quality control. Applicability: Business. Relationships: AD-042, AD-053, AD-057.
+
+**Inspection baseline:** current-main code, tests and documentation at `1dd7d745804b18cbfe56226b3ede9be54c4616b4`; Owner-uploaded Architecture Master Register; Department-to-Architecture Traceability Matrix; D01/D06 Draft DOS; TIA third-party inventory proposal and existing TIA request/counterparty/offer/evidence records. This is a bounded source inspection, not production readiness or full architecture acceptance.
+
+#### A. AD-024 — Procurement, Sourcing & Supply Chain
+
+**Evidence that exists**
+- Department ownership is explicitly assigned in `docs/organization/DEPARTMENT_ARCHITECTURE_TRACEABILITY.md`: no central Procurement department exists; the operating Business owns its supplier/sourcing process. D01 provides workflow coordination, D06 financial/commitment support, D07 strategic/portfolio support and D02 technical enforcement/integration. This is a functional ownership mapping, not proof of a live procurement service.
+- TIA's existing commercial sourcing path provides relevant partial building blocks:
+  - `src/tia/requests/models.py` defines Business-scoped `TradeRequest` and `ProductRequirements`, buyer mode (buyer-first/seller-first/balanced), product/use and quality attributes, target countries, quantities, destination ports and open questions.
+  - `src/tia/companies/models.py` defines Business-scoped `CounterpartyProfile` with supplier/manufacturer/exporter/importer/distributor/logistics-provider roles, legal name, country, source references, website and discovery/review/verification lifecycle. This is a counterparty record, not a complete supplier qualification or procurement vendor file.
+  - `src/tia/offers/models.py` and the OfferIntakeService provide supplier-quote intake linked to the request, counterparty and evidence. Offers preserve price/currency, quoted quantity range, Incoterm/version, delivery port, quality attributes, quote/validity times, payment terms, lead time and open questions.
+  - `tests/test_tia_counterparties.py`, `tests/test_tia_offer_intake.py` and `tests/test_tia_end_to_end.py` cover source-backed counterparty capture, exact Business isolation, offer/request/counterparty/evidence linkage and a deterministic request-to-discovery-to-evidence-backed-verification flow. They do not exercise purchase orders, procurement commitments or goods receipt.
+- D06 Finance & Administration DOS (`docs/organization/departments/D06_FINANCE_ADMINISTRATION_DOS.md`) is explicitly Draft for enterprise capability audit. It specifies FIN-SVC-009 procurement/subscription controls (vendor, renewal, cost, approval and commitment register), FIN-SVC-010 asset/administration register and FIN-SVC-011 business/transaction support. Its capability catalogue includes procurement controls, cash/payables/receivables, cost accounting and landed-cost inputs. These are target departmental services, not evidence that the registers or financial controls are fully implemented.
+- D01 Operations DOS is also Draft. It provides task intake, work coordination, workflow/SOP, handoff and operational status services; it does not take over specialist procurement judgement or authorize budgets, contracts or commitments.
+
+**Boundary and gaps**
+- The current TIA flow is commercial demand/supplier discovery and supplier-offer intake for a trade facilitator. It is not evidence that TIA or the Group purchases goods as principal. The Master Architecture Register states Principal Trading is future, not the TIA Day-One model.
+- No dedicated procurement application/model/repository/service or focused procurement tests were found in the bounded source search. No evidence was found for a complete requisition → sourcing event/RFQ → supplier comparison/qualification → approval → purchase order → contract/commitment → supplier confirmation → receipt/acceptance → invoice matching → payment/reconciliation lifecycle.
+- Supplier identity/role and offer verification do not establish supplier onboarding/due diligence, vendor performance scorecards, approved supplier lists, negotiated framework agreements, procurement policy/threshold enforcement, three-way matching or purchase authority.
+- A TIA supplier quotation and quoted quantity range are not a purchase order, accepted commitment, stock position or authorization to purchase. Financial control and approval records remain separate from task execution and external-action permission.
+- **AD-024 classification: Partially Implemented.** TIA demand/supplier discovery and evidence-linked supplier quote intake exist; full procurement and supply-chain execution is not evidenced.
+
+#### B. AD-025 — Inventory, Warehouse & Asset Management
+
+**Evidence that exists**
+- The current TIA source has reusable counterparties, offers, requests and evidence but no dedicated third-party inventory domain in code:
+  - `src/tia/companies/models.py` stores counterparty identity and roles, not stock ownership, custody, warehouse identity or inventory authority.
+  - `src/tia/offers/models.py` stores quoted minimum/maximum quantity and commercial terms, not physical stock or current available quantity.
+  - `src/tia/requests/models.py` stores buyer demand requirements, not supplier inventory.
+  - Existing evidence records store sourced observations/claim assessments, not a typed stock observation with a freshness policy, quantity/UOM semantics or stock authority.
+  - Focused counterparty, offer and end-to-end tests do not test an inventory ledger or availability snapshot.
+- `docs/architecture/TIA_THIRD_PARTY_INVENTORY_DOMAIN_CONTRACT.md` is explicitly labelled **W0 design proposal; not an approved runtime contract**. It proposes, without implementing, separate `ThirdPartyStockObservation`, `StockLocationReference`, `StockAuthorityAssessment` and future/disabled-by-default `StockAllocationEvent` records. It distinguishes stock owner from physical custodian, quote quantity from observed/source-reported availability, unknown from zero, source/as-of/recorded timestamps, evidence and freshness, and authority to market/offer/allocate/instruct/release/dispatch. Its acceptance matrix is a proposal, not passing implementation tests.
+- The existing W0 source register §§6.6 and 6.14–6.16 records the Owner's explicit confirmation that **no Group physical warehouses exist today and none needs to be created now**. Physical facilities and live operations are deferred until an actual business need.
+- The Owner-approved future storage design also permits use of a third-party operated facility through a whole-site or partial-area lease, dedicated demarcated space or shared-capacity allocation. Future records must distinguish facility owner, facility operator, Group occupancy/space right, allocated capacity and effective dates, stock owner, physical custody/handling, permitted goods and contract conditions. Renting space or storing goods does not itself transfer title or custody.
+- D06 DOS lists FIN-SVC-010 Asset and Administration Register as a required service, but the W0 bounded source inspection found no implemented Group physical-asset, warehouse, stock, bin-location, storage-capacity or utilization repository. The DOS is Draft and does not establish an operational register.
+- Department traceability assigns D06 the asset/administration record function; D01 the operational lifecycle (receiving, storage, movement, dispatch, counts); D02 platform and controls; D05 legal/custody contract review where applicable; operating Business ownership; TIA consumption of authorized third-party inventory/logistics facts.
+
+**Boundary and gaps**
+- **Third-party inventory is the active TIA workstream; its code implementation is absent in the inspected main tree.** The design proposal does not change that status. No model/repository/service/tests establish stock observations, current availability, location, quantity, owner/custodian separation, freshness enforcement, authority assessment or provider-confirmed allocation.
+- A source-reported available quantity is not automatically independently verified or current. Missing quantity is UNKNOWN, not zero. A stale or conflicting observation must not appear currently available. Quote quantity, requested quantity, observed quantity, available quantity, reserved quantity and committed quantity are separate facts.
+- No Group-owned stock, Group warehouse, physical facility, storage lease, asset register or live stock feed is established. The future Group warehouse capability is **NOT CURRENTLY OPERATING / DEFERRED UNTIL NEEDED**, not an instruction to establish a facility.
+- Do not confuse a logistics-provider counterparty with a warehouse, warehouse operator, custody agreement, location, capacity or stock authority. Preserve ownership, custody, occupancy, handling, seller-of-record and sale/allocation authority as distinct evidenced facts.
+- The proposal explicitly does not authorize a stock reservation engine, provider integration, allocation, sale, spending, outreach or production activation. Any future implementation requires approved contract, exact-scope authorization, source/evidence and freshness rules, tests, audit, reconciliation and separate action approval.
+- **AD-025 classification: Partially Implemented at architecture/capability level, with the active TIA third-party inventory implementation NOT FOUND in inspected code.** Existing TIA records are reusable prerequisites; the Group physical warehouse/asset register is a future capability deferred by Owner confirmation.
+
+#### C. AD-026 — Manufacturing, Production & Quality Operations
+
+**Evidence that exists**
+- The Architecture Master Register defines AD-026 as a Business-specific capability. The Department-to-Architecture Traceability Matrix maps it to the operating Business/company-specific module, with D03 Research for industrial/market research, D06 for costing, D07 for portfolio/product direction, D01 for operational coordination and D02 for technical implementation. It explicitly creates no central Manufacturing department.
+- TIA can record a counterparty's `MANUFACTURER` role and supplier offers can carry product quality attributes. D03 Research can collect source-backed facts about a company's stated industrial activity. These records support discovery and evaluation of external manufacturers; they do not represent AI Group manufacturing operations or independently prove a manufacturer's actual capacity or quality system.
+- D06 DOS defines target cost accounting and product/deal economics; D01 defines generic workflow, task and process coordination. Neither is a manufacturing execution system.
+
+**Boundary and gaps**
+- No manufacturing/production domain models, repository, application service or focused production tests were found in the bounded current-main source search.
+- No implementation evidence was found for product/BOM and routing, production orders/work orders, plant/line/work-center capacity, shift scheduling, material consumption, batch/lot genealogy, in-process quality control, non-conformance/CAPA, yield/scrap/rework, production costing, equipment maintenance or finished-goods release.
+- Supplier/manufacturer role, quoted quality specification, research report or third-party inspection evidence cannot be treated as a Group production order, certified production capacity, process-control result or product release.
+- Manufacturing capability remains a company-specific pack/configuration activated only when a Group company actually undertakes manufacturing. It must be linked to relevant product/commodity specifications, demand planning, costing, quality/traceability and regulatory requirements; no central manufacturing department or manufacturing company is implied by this review.
+- **AD-026 classification: Designed Only at the institutional architecture/ownership level; implementation NOT FOUND in the bounded inspected source tree.** Existing research/counterparty/offer/costing components are adjacent capabilities, not manufacturing execution.
+
+#### D. Cross-architecture reuse and control boundaries
+
+1. Reuse AD-003/036/038/041 for data, provenance, documents and analytics; AD-007/009/010/011 for integration, workflow, business rules, audit and monitoring; AD-015/016/017 for capacity/cost/risk/governance; AD-018/019/023 for research, strategy and product portfolio; AD-027/028 for logistics and international trade; AD-029/030/050/053/054/056/057/059/060/061/066 as applicable for finance, contracts, pricing, demand, order/fulfilment, certification, traceability, financial crime, credit, due diligence and Company Factory.
+2. Keep separate records for sourcing request, supplier/counterparty, supplier due diligence, supplier quote, purchase requisition, procurement approval, purchase order, contract/commitment, third-party stock observation, Group inventory movement, stock allocation, warehouse/location/occupancy right, fixed/intangible asset, manufacturing order, production batch, quality inspection and finished-goods release. Do not reinterpret one as another.
+3. Reuse existing TIA CounterpartyProfile, TradeRequest, Offer and Evidence records. Do not create a duplicate counterparty or evidence master. The third-party inventory proposal remains a proposal until separately approved; no implementation is inferred.
+4. No new central Procurement, Warehouse, Logistics or Manufacturing department is created. Operating Businesses own their specialist business processes; central departments provide their approved cross-functional controls/services.
+5. No physical warehouse, purchase, supplier commitment, stock reservation, production activity, provider integration, external instruction or financial/legal action is activated by this source review.
+
+#### E. Classification summary
+
+| Architecture | Evidence classification | Principal remaining proof |
+|---|---|---|
+| AD-024 Procurement, Sourcing & Supply Chain | Partially Implemented | Full procurement lifecycle, supplier qualification/due diligence, purchase authority, requisition/PO/contract/receipt/invoice matching and measured supply-chain operation |
+| AD-025 Inventory, Warehouse & Asset Management | Partially Implemented; active TIA third-party inventory code NOT FOUND | Approved and implemented third-party stock observations/authority/freshness/tests; future Group asset/warehouse/location/capacity and movement records only when needed |
+| AD-026 Manufacturing, Production & Quality Operations | Designed Only; implementation NOT FOUND in bounded source inspection | Company-specific manufacturing execution, capacity, production orders, material/batch traceability, process quality and measured production outcomes |
+
+**W0 disposition:** AD-024 through AD-026 have bounded sourcing/quote, counterparty, evidence and departmental design foundations, but no complete procurement, inventory or manufacturing operation is evidenced. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. The three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no procurement, inventory, asset, warehouse, manufacturing, quality, provider, permission, schema/API or production workflow was activated or changed.
+

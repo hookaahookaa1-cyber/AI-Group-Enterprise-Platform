@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 1.98 — W0 re-baseline for Group Intelligence and cross-company opportunity capability (2026-12-06)
+**Version:** 1.99 — Isolate Project Activity Ledger from main (2026-12-06)
 **Baseline date:** 2026-12-06  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** b2b6ab0606e1100c5c86da1d1f6a4161fb7879aa (2026-12-06; live main fetched before this documentation increment)
+**Current main HEAD at documentation branch baseline:** 7fd22d427125e02a429a0fbaf260f0c063666c04 (2026-12-06; live main refreshed before this documentation increment)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -64,7 +64,7 @@ Use these sources together; do not silently resolve conflicts by inventing requi
 | Current implementation evidence | `docs/implementation/PHASE_TRACKER.md`, relevant source/tests/workflows, PRs and CI | What exists and what has actually passed |
 | Operational readiness | `docs/implementation/PHASE6_OPERATIONAL_ACCEPTANCE_GAP_MATRIX.md` | Reference-vs-production evidence and Day-One gaps |
 | Persistence and transaction evidence | `docs/implementation/FOUNDATION_CROSS_STORE_PERSISTENCE_REGISTER.md` | Store ownership, transaction, migration and recovery boundaries |
-| Continuity | `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` and `AUTOMATED_ACTIVITY_LOG.md` | Safe handover and factual event history |
+| Continuity | `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md` and `project-activity-ledger:docs/implementation/AUTOMATED_ACTIVITY_LOG.md` | Safe handover and factual event history; ledger branch is isolated from main |
 
 **Conflict rule:** the latest explicit approved Owner decision takes precedence over an older proposal. Record unresolved conflicts and their sources. Do not invent unavailable details for AD-037, AD-043 or AD-044; recover their approved source text before changing the architecture register.
 
@@ -485,7 +485,7 @@ Do not use a single percentage to hide blocked gates or mix code completion with
 This plan is the canonical **execution sequence and current-status summary**. The following rules keep it synchronized with the repository:
 
 1. At the start of each work session, fetch live `main`, open PRs, active blocker issues and latest required workflow results. Never trust a previous SHA or chat summary without refresh.
-2. The existing GitHub Project Activity Ledger workflow automatically appends factual repository events to `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` (pushes/commit batches, PR lifecycle, issue lifecycle/comments/reviews and completed Final Enterprise Batch runs).
+2. The GitHub Project Activity Ledger workflow automatically appends factual repository events to `docs/implementation/AUTOMATED_ACTIVITY_LOG.md` on the dedicated `project-activity-ledger` branch (pushes/commit batches, PR lifecycle, issue lifecycle/comments/reviews and completed Final Enterprise Batch runs). It never writes to `main`; the ledger branch is never merged back. The copy retained on `main` is a bootstrap snapshot only.
 3. After every material engineering increment, update this plan's affected work package, status, evidence links, exact commit/PR/workflow result and next action in the same documentation closeout PR.
 4. Update `PHASE_TRACKER.md`, the relevant issue and the canonical continuation checkpoint when their status changes. Do not let the activity log silently substitute for semantic status review.
 5. CI success may change a work package from Tested only when the exact-head workflow and test scope are known. It cannot by itself mark Integrated, Operationally Accepted or Production Activated.

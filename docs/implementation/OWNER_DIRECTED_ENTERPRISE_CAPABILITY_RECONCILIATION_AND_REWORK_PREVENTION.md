@@ -66,6 +66,28 @@ The full target is the AI Group enterprise operating system and Company Factory,
 
 The Architecture Master Register contains AD-001 through AD-073. Preserve the original entries for AD-037, AD-043 and AD-044 without inventing missing details. AD-012-A remains a principle. No new architecture ID is created by this reconciliation.
 
+### 4.1 Current repository capability inventory — reference level, not operational acceptance
+
+| Layer / department | Existing repository evidence identified | Remaining evidence gap / interpretation |
+|---|---|---|
+| Group Foundation | Group/company/business registry, identity/access, approvals, workforce identity/assignment, governance and evidence reference components | Production identity, durable production persistence/audit, exact-scope edge cases, retention/restore and operational acceptance remain gated under W1/#521 |
+| Shared platform | Event/outbox/inbox, scheduler/workers, model/provider usage controls, health, incident and backup/recovery reference modules | Production infrastructure/providers, monitoring/on-call, external alert delivery, independent recovery source and restore drills remain open |
+| D01 Operations | Task lifecycle, handoffs, meetings, SLA/incident, reports, performance and dashboard read models | Full service catalogue, canonical task/execution relationship, end-to-end handoff acceptance/rejection, capacity orchestration and live operations |
+| D02 Technology & AI Systems | Tool Broker, runtime composition, API, events/queues, secrets, usage, backup, health and identity references | Full SDLC/security operations, production identity/providers/runtime, deployment, observability, recovery and release acceptance |
+| D03 AI Research & Innovation | Official model-source registry/fetcher, research runner, model evaluation/report references | Broad market/sector intelligence, experiment/innovation portfolio, source coverage and benefits tracking |
+| D04 Learning & Knowledge | Scoped knowledge metadata, review/evidence lifecycle and learning references | Document bytes/content pipeline, permission-aware retrieval, SOP/prompt registry, learning paths and effectiveness measures |
+| D05 Legal & Governance | Foundation decision/policy/permission/approval controls and legal reference records | Jurisdictional source research, contract lifecycle, obligations/compliance calendar and qualified-counsel workflow |
+| D06 Finance & Administration | Finance controls, ledger, budget/variance, tax evidence, AP/AR reference lifecycle and venture scenario calculator | Production accounting entity/jurisdiction, live tax/FX sources, banking/ERP, reconciliations and integrated cash/forecast operation |
+| D07 Strategy & Business Development | Strategy reference OS, objectives, evidence-backed opportunities, TAM/SAM/SOM, business cases, Owner approval, revenue evidence and venture intake | Live market/competitor providers, full investment cash-flow/sensitivity, dynamic cross-department review, partnership diligence and subsidiary portfolio KPIs |
+| D08 Marketing & Communications | Current-main marketing models, repository/application service and workflow tests | Complete DOS, approved publication lifecycle, campaign/lead outcomes, channel controls and external publication acceptance |
+| D09 HR & Talent | Foundation workforce identity/assignment; `HumanTalentProfile`, competency taxonomy/matching, fit-assessment and Company Factory workforce-fit reference components | End-to-end eligibility/capacity integration with task dispatch, actual human task inbox/claim, full workforce operations and HRIS/performance/development maturity |
+| Company Factory (AD-066) | Venture classification, Blueprint, readiness, preflight, workforce preparation/fit and Owner decision reference flows | Full governed provisioning, four independent readiness gates and operational acceptance; registry/preflight does not create a legal entity or activate a company |
+| TIA | Request, discovery, counterparty, website intelligence, evidence, verification, outreach approval, offer intake, commercial analysis and reporting references | Live discovery/search/browser providers, outbound dispatch/receipts, real commercial evidence and operational acceptance remain after W7 |
+| Executive / web interface | API/application routes, limited web frontend, dashboard read models and Owner workspace requirements | A complete responsive Owner and VP dashboard with shared human task inbox, live secure identity, notifications and approvals is not established by current frontend presence |
+
+These findings are a consolidated starting inventory from the current Master Execution Plan, Departmental Capability Audit/Findings, Phase 6 matrix and bounded code searches. The underlying DOS and detailed source/test crosswalks remain the acceptance authorities. A code path or representative test is evidence of a reference component, not proof of a complete department or operating business. D09's existing HumanTalentProfile/matching components must be reused; their presence does not prove end-to-end two-human dispatch.
+
+
 ## 5. TIA business scope within the Group
 
 Retain the TIA Master Spec's Buyer First, Evidence First and Real Commercial Value principles. Preserve both:

@@ -11240,3 +11240,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47694146455:1:success -->
+
+## 2026-12-06T19:53:56.028Z — PR #1002 closed: docs(w0): map Group Intelligence read authorization and data ownership gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2d33933c8a96d0a02f35c06987d74e12188f7877
+- Base: main
+- Merged: true
+- Merge commit: 354ce5e03fb15bcc0623de4eedf14ea7273163a5
+
+<!-- activity-event:pull_request:closed:5679714814:2d33933c8a96d0a02f35c06987d74e12188f7877 -->

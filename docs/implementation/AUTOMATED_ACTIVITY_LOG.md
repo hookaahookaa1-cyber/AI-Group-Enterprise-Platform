@@ -6515,3 +6515,14 @@
 - `25fef79ed86d` test(w1): prove task output rollback on audit failure
 
 <!-- activity-event:push:25fef79ed86d095042cca0c38a6f4d44e7c5ed36 -->
+
+## 2026-12-06T15:33:33.755Z — PR #951 opened: test(w1): characterize task output audit rollback
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 25fef79ed86d095042cca0c38a6f4d44e7c5ed36
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5677131221:25fef79ed86d095042cca0c38a6f4d44e7c5ed36 -->

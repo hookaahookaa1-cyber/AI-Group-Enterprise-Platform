@@ -6,13 +6,13 @@
 
 | Level | Role | Authority |
 |---|---|---|
-| L0 | Owner / Chairman (sole human participant) | Final human authority; reserved strategic, financial, legal, structural, material financial and external-commitment decisions |
+| L0 | Owner / Chairman | Final human authority; Owner-reserved strategic, institutional, financial, legal, structural and other reserved decisions |
 | L1 | AI Group CEO (AI agent) | Executive management within approved delegation; joint internal approval with the relevant Department Director for department task-definition/capability packages |
 | L2 | Department Directors (AI agents) | Department management, package ownership and joint internal approval with the active CEO |
 | L3 | Employees / Agents (AI agents in the current virtual model) | Execute assigned work within role permissions |
 | L4 | Reviewer / Approver | Functional review or approval control; not a management rank |
 
-No silent approval is recognized. Approval records must identify the approver, scope, decision, timestamp and supporting evidence.
+No silent approval is recognized. Approval records must identify the approver, scope, decision, timestamp and supporting evidence. The Vice President holds broad delegated executive/commercial authority under DEC-GROUP-007, subject to binding Board decisions, approved strategy, budgets, applicable law and reserved institutional powers; this delegation is not inferred from an L-level label and does not automatically grant runtime permissions.
 
 ## 2. Central Departments
 
@@ -113,14 +113,16 @@ This section extends the organizational baseline; it does not claim that a full 
 
 ## 9. Virtual AI-Operated Company Model
 
-- The Owner is the sole human participant in the current operating model. CEO, department directors, specialists, reviewers and assistants are AI agents / virtual personal assistants assigned to defined roles.
+- The initial human operating pool consists of the Owner/President and the Vice President. Both are addressable human execution resources for suitable business tasks; either may accept a shared task request where eligible. CEO, department directors, specialists, reviewers and assistants are AI agents / virtual personal assistants assigned to defined roles unless separately designated as human roles.
 - The organization chart describes functional governance and execution; it does not imply human employees, independent legal personality for agents, or agent authority to sign contracts or represent a legal entity.
 - Routine department task-definition and capability-package approval requires independent review plus joint internal approval by the active AI Group CEO and the relevant Department Director. The Owner is not a routine catalog approver.
 - Owner-reserved legal, structural, material financial, external-commitment and production-launch decisions remain reserved to the Owner. An internal AI approval is not a legally effective human signature.
 - CEO and Department Director approvals must be separate acts by distinct active principals, bound to the exact package version and scope. Where one agent holds both roles, it cannot satisfy both approvals.
-- This policy does not authorize task dispatch, spending, procurement, legal representation, contract signature, incorporation or production launch.
+- Human-task execution is distinct from decision approval, statutory signature, payment authorization and external commitment. The shared-task distribution model is governed by DEC-GROUP-008 and does not itself authorize spending, procurement, legal representation, contract signature, incorporation, public publication or production launch.
 
 See `VIRTUAL_COMPANY_OPERATING_AND_APPROVAL_MODEL.md` for the complete approved policy and acceptance requirements.
+
+The Owner and Vice President must have separate human identities and dashboard access. Shared tasks appear in both eligible inboxes, are claimed once against the canonical task record, and return evidence to the originating workflow. The Vice President's broad executive authority and the two-human execution pool are governed separately by DEC-GROUP-007 and DEC-GROUP-008.
 
 
 ## 10. Interim Owner-Delegated Departmental Execution

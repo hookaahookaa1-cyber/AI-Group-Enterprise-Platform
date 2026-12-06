@@ -1,7 +1,7 @@
 # AI Group Implementation Dependency & Capability Ownership Map
 
 **Status:** Controlled implementation map — documentation baseline; not a new architecture decision  
-**Version:** 2.2 — 2026-12-06 Owner-led validation and EC-05 receipt-cleanup regression  
+**Version:** 2.3 — 2026-12-06 W0 re-baseline for Group Intelligence  
 **Repository baseline:** `main` at `4633fddc4a2c3b097e4fa8b18f306a3958c4a29e` (2026-12-04; refreshed from live default branch). **Latest relevant application-code baseline:** `e07269f3210a96fb6fb7a2316c6f9a55422499eb` (PR #830; signed recovery checkpoint lineage and anti-rollback reference semantics). The implementation inventory is grounded in live repository paths and exact PR/workflow evidence; path presence remains distinct from test execution and operational acceptance.  
 **Parent plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md)  
 **Parent program:** [Issue #510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
@@ -73,12 +73,22 @@ Before changing a capability:
 
 **Gate:** each active P0 work package has source traceability, one accountable owner, prerequisites, scope, acceptance evidence and next action.
 
+#### 3.1.1 Owner-approved Group Intelligence re-baseline (DEC-GROUP-004)
+
+The baseline now includes a dedicated Group Intelligence Authority: a central, Owner-authorized analytical principal able to inspect the underlying business records and source evidence needed for legitimate Group-wide intelligence across Company scopes. Access is not restricted to uploader-owned records, aggregated indicators, or a preselected partial data feed. It may include confidential commercial details—buyers, suppliers, products, specifications, prices, offers, contracts, inventory, capacity, logistics, customers and transaction records—when relevant to the assigned intelligence purpose.
+
+This is a governed central read/analysis authority, not general cross-company access for every Agent or employee. It must authenticate as its own stable principal, bind each run to an approved purpose/task, enforce lawful and justified exclusions (including credentials, secrets and cryptographic material), preserve source provenance, record access and derived findings, and prevent analytical read authority from becoming write or external-action authority. Company isolation remains enforced for ordinary company principals; Group Intelligence is the explicitly authorized exception. Decryption, where required, occurs only within the authorized service boundary and does not authorize plaintext export or external-provider transfer.
+
+Functional ownership: D07 Strategy & Business Development. D03 AI Research supports research methods and source quality; D06 Finance validates cost/margin/economic assumptions; D05 Legal & Governance reviews legal/regulatory constraints; D02 Technology implements identity, data access and audit controls. The capability reuses AD-003, AD-018, AD-019, AD-036 and AD-041; no new department or architecture ID is created.
+
+W0 must map each data domain and source-of-record to its owner/steward/custodian, current storage/access path, classification, evidence lineage, relevant APIs/services, tests and acceptance gaps. W1 must implement the central principal and durable access/audit contracts only after the affected identity, EC-05 and D02 contracts are reconciled. W3 delivers the owned opportunity workflow and departmental P0 integrations. No phase is added and W0–W7 order is unchanged.
+
 ### 3.2 W1 — shared Foundation (Issue #521; coordinate with #455)
 
 Order the work by data and trust dependencies, not by department:
 
 1. **Persistence/transaction boundaries:** inventory each store and its actual transaction owner; define provider-neutral repository/Unit-of-Work and migration contracts; preserve independent commit boundaries where they exist.
-2. **Identity and exact-scope authority:** resolve trusted principals, workforce status, assignments, role permissions, Business scope and revocation; credentials and permission grants remain separate.
+2. **Identity and exact-scope authority:** resolve trusted principals, workforce status, assignments, role permissions, Business scope and revocation; credentials and permission grants remain separate. Add the dedicated Group Intelligence principal and its explicit cross-company read-purpose policy from DEC-GROUP-004; do not widen ordinary company-agent scopes.
 3. **Audit, witness and outbox:** preserve existing audit boundaries; define event identity, integrity, independent witness/anchor obligations, append-before-ack, idempotent receipts and recovery.
 4. **Operator/recovery controls:** least-privilege exception queues, separation of duties, fresh authorization, incident and restore procedures.
 

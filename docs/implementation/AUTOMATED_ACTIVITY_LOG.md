@@ -13179,3 +13179,14 @@
 - `bf701cfaa4e6` docs(w0): record Foundation and W1 evidence boundaries
 
 <!-- activity-event:push:bf701cfaa4e6c180b00082e15e993a1be66390ce -->
+
+## 2026-12-06T23:39:51.818Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bf701cfaa4e6c180b00082e15e993a1be66390ce
+- Base: main
+- Merged: false
+- Merge commit: 0a0f318ae8ada017e143ef10a2d0f315da955c5f
+
+<!-- activity-event:pull_request:synchronize:5680597484:bf701cfaa4e6c180b00082e15e993a1be66390ce -->

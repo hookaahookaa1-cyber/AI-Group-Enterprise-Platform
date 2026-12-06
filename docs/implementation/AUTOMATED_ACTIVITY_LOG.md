@@ -9912,3 +9912,11 @@
 - First line: Superseded safely by PR #991, which re-applied the Owner-confirmed Personal First / Commercial-Ready direction on the current main baseline, incorporated subsequent main-only Activity Ledger history, and merged successfully. The updated can
 
 <!-- activity-event:comment:7462618301 -->
+
+## 2026-12-06T18:36:50.611Z — Git ref create: branch docs/personal-first-decision-register-alignment-20261206
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/personal-first-decision-register-alignment-20261206:b2b6ab0606e1100c5c86da1d1f6a4161fb7879aa -->

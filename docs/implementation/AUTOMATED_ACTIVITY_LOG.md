@@ -10456,3 +10456,11 @@
 - `feb8b93ea572` docs(w0): rebaseline execution plan for Group Intelligence
 
 <!-- activity-event:push:feb8b93ea572123faba007abfa91bbec8ec518ea -->
+
+## 2026-12-06T19:23:57.799Z — Push to refs/heads/docs/w0-rebaseline-group-intelligence-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0535a5c2336f` docs(product): add Group Intelligence and opportunity lifecycle
+
+<!-- activity-event:push:0535a5c2336f4eab237311c2faf6f5af16d342af -->

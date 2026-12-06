@@ -409,5 +409,53 @@ class EvidenceRegistryTests(unittest.TestCase):
         self.assertEqual(tuple(self.repository.audit_events), before_audit)
 
 
+    def test_receipt_mismatch_cleanup_failure_is_characterized(self):
+        from dataclasses import replace
+
+        class MismatchedReceiptAndFailedDeleteStore(InMemoryEvidenceContentStore):
+            def put_scoped(self, scope_key, storage_key, content):
+                receipt = super().put_scoped(scope_key, storage_key, content)
+                return replace(receipt, sha256="0" * 64)
+
+            def delete_scoped(self, scope_key, storage_key):
+                raise RuntimeError("simulated cleanup failure after receipt mismatch")
+
+        store = MismatchedReceiptAndFailedDeleteStore()
+        service = EvidenceRegistryService(self.repository, store, max_bytes=128)
+        audit_before = tuple(self.repository.audit_events)
+
+        # Characterization only: the cleanup exception currently escapes instead
+        # of the receipt-mismatch InvalidRecordError. This does not approve that
+        # caller-facing exception precedence as the final contract.
+        with self.assertRaisesRegex(RuntimeError, "simulated cleanup failure"):
+            service.register(
+                evidence_id="EV-RECEIPT-MISMATCH", resource_type="business",
+                resource_id="B-1", filename="receipt.pdf",
+                declared_media_type="application/pdf", content=b"receipt mismatch",
+                uploaded_by="EMP-1",
+            )
+
+        self.assertNotIn("EV-RECEIPT-MISMATCH", self.repository.evidence_records)
+        self.assertEqual(audit_before, tuple(self.repository.audit_events))
+        self.assertEqual(1, len(store.list_scoped("business:B-1", prefix="evidence/")))
+
+    def test_orphan_discovery_default_limit_is_bounded_without_cursor(self):
+        for index in range(101):
+            self.store.put_scoped(
+                "business:B-1", f"evidence/orphan-{index:03d}", b"orphan",
+            )
+
+        discovered = self.service.list_orphaned_content_objects(
+            resource_type="business", resource_id="B-1",
+        )
+
+        # The current API has a limit but no continuation cursor. This proves
+        # only the bounded reference-store result, not complete orphan inventory.
+        self.assertEqual(100, len(discovered))
+        self.assertEqual(101, len(self.store.list_scoped(
+            "business:B-1", prefix="evidence/", limit=200,
+        )))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -357,7 +357,11 @@ Encryption at rest and in transit remains required. Authorized decryption may oc
 
 Group Intelligence may inspect relevant cross-company business detail; it does not mutate source-of-record data merely by reading it. Derived insights and opportunity records retain source references, access provenance, timestamps, confidence, verification state and version history. Source records remain owned by their source company/data owner. Updates, correction, replacement and destruction follow DEC-TIA-DATA-001 and applicable retention/legal controls. Commercial execution remains with the responsible business and its approved permissions; Owner-reserved decisions remain with the Owner.
 
-### 13.4 Placement and acceptance
+### 13.4 Initial W0 source inventory
+
+The initial bounded data-domain inventory is maintained in [W0 Group Intelligence Data Domain & Source Register](../implementation/W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md). It confirms TIA counterparty and offer reference repositories, D06 finance-control reference records, and D07/D03 operating specifications. It does not yet prove a dedicated warehouse/storage-capacity source or a production cross-company read path. Those remain explicit W0 unknowns, not assumed capabilities.
+
+### 13.5 Placement and acceptance
 
 Reuse AD-003 (data), AD-018 (knowledge/intelligence), AD-019 (portfolio/planning), AD-036 (data governance/quality) and AD-041 (BI/analytics). Deliver incrementally within W0–W7: W0 source/data-domain mapping; W1 identity, cross-company read authorization, audit and persistence contracts; W2 task/execution handoffs; W3 D03/D06/D07 workflows; W5 cross-department scenarios; W6 security/operations/continuity; W7 Group acceptance. No new phase, architecture ID, department, parallel system of record or production activation is implied.
 

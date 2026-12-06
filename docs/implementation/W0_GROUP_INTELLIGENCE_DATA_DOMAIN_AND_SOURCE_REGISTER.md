@@ -432,3 +432,51 @@ PR #1011 is recorded as merged in the preceding inventory; this refresh does not
 **Exact-head validation for PR #1012:** head `607de69448a74ba52df968d809d4623ee5a337e0`; Project Activity Ledger run [47712305724](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47712305724) succeeded; Final Enterprise Batch run [47712305721](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47712305721) was skipped under Draft PR policy. No functional test pass is claimed.
 
 W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. No production gate is closed by this inventory.
+
+### 6.22 Foundation identity, evidence authorization, secret audit and recovery-boundary verification — 2026-12-07
+
+This increment performs a bounded source-and-test inspection against `main` at `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. It records exact implementation boundaries for W0 traceability and W1 dependency planning. It does not approve a permission contract, change runtime behavior, close W1, or authorize a production provider.
+
+#### A. Trusted identity and session composition
+
+- `src/group_foundation/application.py` (`FoundationApplication`; inspected blob `a7ad3ff99c1b89224b6db3aa3fe7e403c2275a4a`) composes registry, access, identity lifecycle, governance, external identity binding, session, and workload replay components.
+- When the supplied repository exposes a SQLite connection, identity bindings, sessions and the default workload replay store use SQLite adapters on that connection. Otherwise the facade reuses process-local in-memory stores attached to the repository.
+- External workforce authentication is only configured when a credential verifier, expected issuer and expected audience are supplied together. Workload identity authentication has a separate verifier/issuer/audience configuration.
+- The facade explicitly states that `_issued_contexts` is an in-process development boundary, not a distributed session store. The constructor defaults to `InMemoryRegistryRepository` when no repository is supplied. Therefore these source paths establish reusable authentication/session mechanisms, not a production identity provider, distributed session composition or deployed trust boundary.
+- `tests/test_trusted_identity.py` (blob `fca3d7502fdec1f690d6fe4a7cb049b223c6bb7c`) exercises issuer/audience, expiry, binding, identity resolution and selected application behavior. The test module's trusted-application integration uses `InMemoryRegistryRepository`; its presence is not production composition evidence.
+
+#### B. EC-05 evidence registration and read authorization
+
+- `FoundationApplication.register_evidence_as` derives the trusted employee identity and delegates to `EvidenceRegistryService.register`; the inspected facade/service path does not call `self.access.require_scope` or an equivalent exact Group/Company/Business permission check before the content-store write.
+- `EvidenceRegistryService.register` validates uploader registration and target resource existence, writes content to the configured content store, then writes metadata and Foundation audit within the repository Unit-of-Work. If metadata/audit persistence fails, it attempts scoped object deletion. This is compensation across stores, not a distributed atomic commit; failed compensation can leave a scoped orphan.
+- `get_evidence_as` and `verify_evidence_integrity_as` use the bounded uploader-or-enrolled-Owner rule described in the EC-05 source map. The integrity facade records an allowed access event before the separate integrity operation/result is complete. That access event is not proof of a successful integrity check.
+- `docs/implementation/W1_EC05_EVIDENCE_SOURCE_MAP_AND_TEST_GAP.md` (blob `6a46a49c0f47af27ef5c5663bba4a67181a52488`) documents the exact call paths and negative-test requirements. `tests/test_trusted_identity.py` contains the explicit regression `test_register_evidence_as_currently_does_not_require_exact_scope_permission`; PR #904 is an intentionally red probe and is not passing conformance evidence.
+- Required disposition: Architecture/Security and D02 must settle the exact scope resolver, permission names, Owner/uploader policy and denial-audit semantics before runtime remediation. Negative tests must prove denial before content-store/integrity side effects, including cross-Business and stale/revoked assignment cases. No access is granted by this finding.
+
+#### C. EC-12 secret access audit boundary
+
+- `src/group_foundation/secrets.py` defines `SecretAccessAuditEvent`, `SecretStorePort`, `SecretAccessPolicyPort` and `SecretAuditPort`; the included in-memory store/audit adapters are explicitly test/development references, not production secret management.
+- `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_ASSESSMENT.md` (blob `b185f82145db08e9a7262249b655757df1ab3e0a`) records that secret mutation/read operations can complete before the terminal audit append. An audit failure can therefore leave a completed provider operation with an ambiguous caller result; there is no typed UNKNOWN/idempotency/status-resolution contract in the inspected service boundary.
+- The same assessment records that `_authorize` writes a denial event before raising `AccessDeniedError`; if the audit sink fails, the audit exception can replace the intended denial classification. Provider failures are not uniformly represented. Pre-service TIA/Foundation denials occur outside the Secret event stream, so the Secret stream alone is not a complete attempt history.
+- Existing focused tests establish selected in-memory denial, retrieval, lifecycle and redaction behavior only. They do not establish durable audit custody, full attempt coverage, append atomicity, complete enumeration, retention, restore or production credential/key custody.
+- Required disposition: preserve distinct Foundation, gateway and Secret event sources; accept D05/D02 outcome, identity, event-enumeration and failure semantics before runtime change. Do not fabricate duplicate Secret events for pre-service denials.
+
+#### D. Independent witness and recovery are separate controls
+
+- `AuditAnchorStore` and `AuditRecoverySource` remain provider-neutral ports/contracts; inspected anchor tests use an in-memory store. The anchor coordinator verifies local-chain consistency against a checkpoint but does not by itself prove independently administered durable history, authenticated complete-history enumeration, cryptographic receipt verification or recoverable event metadata.
+- The production independent-witness and recovery-source contracts require separate persistence/administrative trust boundaries, durable acknowledgements, complete recovery metadata, retention, restore and anti-rollback evidence. A hash/checkpoint/receipt is not a substitute for the event metadata needed to reconstruct history.
+- `docs/implementation/W1_AUDIT_WITNESS_AND_OPERATIONS_EVIDENCE_REVIEW.md` (blob `29dd5032377b7679c27d379509cc93da57149bda`) further bounds health/metrics to in-process primitives and the internal notification inbox to a local reference path; external alert delivery, paging, escalation, on-call response and enforced executor/reviewer/Owner separation are not established by those components.
+- These findings preserve the three mandatory production gates: (1) independent durable recovery-record store; (2) administrative privilege separation from the local DB administrator boundary; and (3) Owner-approved retention, backup and restore policy with operational evidence. All remain NOT PROVEN.
+
+#### E. W0/W1 disposition
+
+| Evidence area | Current classification | Required next proof |
+|---|---|---|
+| Trusted identity/session components | Implemented, Not Fully Verified | Production composition, distributed trust/session boundary and exact-head integration evidence |
+| EC-05 exact-scope evidence authorization | Partially Implemented / control gap confirmed | Approved D02 contract, negative exact-scope tests, pre-side-effect denial and cross-store ambiguity tests |
+| EC-12 secret audit | Partially Implemented / failure semantics open | Approved outcome/source contract, denial-preserving append behavior, idempotent UNKNOWN resolution and complete history semantics |
+| Independent witness/recovery | Designed Only at production boundary; reference ports/tests exist | Independent durable adapters, authenticated history/receipts, separate administration, recovery completeness and restore drills |
+| External operations alerting and separation of duties | Partially Implemented reference inbox/probes; production operation not verified | External delivery/acknowledgement, escalation/on-call evidence and service-enforced distinct-actor rules |
+
+This classification is bounded to the cited paths and tests; it is not a repository-wide proof of absence. The findings are recorded as W0 source evidence and W1 dependency inputs. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime, schema, permission, provider, credential, retention, deployment or production behavior changed.
+

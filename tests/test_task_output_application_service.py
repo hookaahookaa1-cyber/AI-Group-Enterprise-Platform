@@ -294,6 +294,22 @@ class TaskOutputApplicationServiceTests(unittest.TestCase):
                 correlation_id="corr:queue-denied",
             )
 
+    def test_audit_failure_rolls_back_task_output_persistence(self):
+        class FailingAudit:
+            def record_task_output_event(self, **_event):
+                raise RuntimeError("audit unavailable")
+
+        self.service.audit_sink = FailingAudit()
+        with self.assertRaisesRegex(RuntimeError, "audit unavailable"):
+            self.submit(key="idem:audit-failure")
+
+        # The output row is written before the sink call, but both participate
+        # in the service's caller-managed SQLite transaction. A sink failure
+        # must roll the output row back rather than leave an unaudited result.
+        with self.assertRaises(TaskOutputNotFound):
+            self.outputs.get(self.task.task_id)
+        self.assertFalse(self.connection.in_transaction)
+
     def test_naive_timestamps_and_empty_evidence_are_rejected(self):
         with self.assertRaises(TaskOutputError):
             self.submit(evidence_refs=())

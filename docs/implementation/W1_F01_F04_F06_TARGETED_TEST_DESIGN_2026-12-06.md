@@ -182,3 +182,10 @@ A direct current-main source read confirms:
 - The source review does not establish that resource existence or storage-key scoping is equivalent to permission authorization. Do not infer permission from either.
 
 **Disposition:** F-01 remains a confirmed exact-scope authorization gap at the current facade call site, with a separate content-store/metadata compensation boundary. The next safe executable increment is a narrowly scoped negative characterization test proving the present facade does not enforce an exact target permission, followed by a contract-gated conformance test only after D02/D05 and Architecture/Security define the required permission mapping. Do not patch runtime authorization until that mapping is accepted; no generic permission string or scope inference is to be invented here.
+
+
+## 12. F-02 current-main confirmation — denial audit exception precedence
+
+Current-main source `src/group_foundation/scoped_access.py` (blob `a277b0b190f5b9f408768add90ed3356217feb87`) confirms that `require_scope` calls `_audit_scope_denial` before raising each intended `RecordNotFoundError` or `AccessDeniedError`. `_audit_scope_denial` directly calls `repository.append_audit` and does not catch append failure. Therefore an append exception can escape in place of the intended denial/not-found exception. The normal allow path also appends an audit event after authorization checks.
+
+The current `tests/test_scoped_access_control.py` (blob `f86bc8735c699d8e1bcfedc75e3f9fc3542ea4f3`) covers positive scope access, cross-scope denials, Owner-reserved permission behavior and SQLite persistence. It does not inject a failing `append_audit` into each denial branch. This is a source-confirmed exception-precedence gap with a focused missing-test boundary; no test result is claimed here. The externally observable error contract remains gated by the applicable accepted D02/D05 decision.

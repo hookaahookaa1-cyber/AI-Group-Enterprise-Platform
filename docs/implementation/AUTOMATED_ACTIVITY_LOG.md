@@ -10218,3 +10218,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/ec05-receipt-cleanup-error-precedence-20261206:b025051f6e2719cc6c431a0fe4a4f75867d6d680 -->
+
+## 2026-12-06T19:01:55.656Z — Push to refs/heads/fix/ec05-receipt-cleanup-error-precedence-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0abad35f4c75` test(foundation): assert primary receipt error and orphan visibility
+
+<!-- activity-event:push:0abad35f4c75fe6d3249a6be087e14e106debddf -->

@@ -8302,3 +8302,14 @@
 - `db887ba8c2d8` docs(w1): align EC05 test results with current main
 
 <!-- activity-event:push:db887ba8c2d863e126a1a5faa1e15e6c7ce6b4bc -->
+
+## 2026-12-06T17:06:03.683Z — PR #970 opened: docs(w1): reconcile EC-05 source and executed evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: db887ba8c2d863e126a1a5faa1e15e6c7ce6b4bc
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5678053347:db887ba8c2d863e126a1a5faa1e15e6c7ce6b4bc -->

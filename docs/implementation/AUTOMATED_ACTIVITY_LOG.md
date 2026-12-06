@@ -8880,3 +8880,14 @@
 - `c9c446dd0670` test(w1): add EC-05 audit-history characterization probes
 
 <!-- activity-event:push:c9c446dd06703b05713a05dbd0a43603698eab70 -->
+
+## 2026-12-06T17:30:14.352Z — PR #978 opened: test(w1): characterize EC-05 evidence facade and history boundaries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c9c446dd06703b05713a05dbd0a43603698eab70
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5678281434:c9c446dd06703b05713a05dbd0a43603698eab70 -->

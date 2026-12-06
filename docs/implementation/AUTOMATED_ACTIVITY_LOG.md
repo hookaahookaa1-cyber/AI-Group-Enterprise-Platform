@@ -10264,3 +10264,14 @@
 - `6526b46986e2` fix(foundation): preserve evidence receipt failure precedence
 
 <!-- activity-event:push:6526b46986e227eb1600a83da99800f454a9db64 -->
+
+## 2026-12-06T19:02:49.862Z — PR #995 closed: fix(foundation): preserve evidence receipt failure precedence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0abad35f4c75fe6d3249a6be087e14e106debddf
+- Base: main
+- Merged: true
+- Merge commit: 6526b46986e227eb1600a83da99800f454a9db64
+
+<!-- activity-event:pull_request:closed:5679201389:0abad35f4c75fe6d3249a6be087e14e106debddf -->

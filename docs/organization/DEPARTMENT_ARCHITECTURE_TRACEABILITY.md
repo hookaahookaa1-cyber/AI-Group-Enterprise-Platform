@@ -64,3 +64,12 @@ The Architecture Master Register AD-001..AD-073 was re-opened for this reconcili
 ## 3. Status semantics
 
 An architecture ID linked to a department is not evidence of implementation. For every linked capability, the audit must separately record design, specification, code presence, test execution, integration, production deployment and operational acceptance.
+
+
+### AD-025 / AD-027 clarification — third-party facility with Group-leased or shared storage space
+
+The future operating model must allow the Group to rent only part of a general-purpose warehouse owned/operated by another party, or to use a shared/non-exclusive capacity allocation. Do not model every Group storage location as a Group-owned facility or a whole-warehouse lease.
+
+Keep facility owner, facility/warehouse operator, Group occupancy/space right, allocated area or capacity and term, stock owner, and physical custodian/handler as distinct relationships. Support both physically demarcated areas (section/zone/rack/bin) and shared capacity pools represented by effective-dated allocation/reservation records. Record contractual access, permitted goods, handling, fees, insurance/liability, count rights, service levels, restrictions and exit conditions where applicable. A lease or storage service does not by itself confer ownership of stored goods or authority to allocate/sell them.
+
+This is future design scope only; it does not assert a current Group facility or contract, and it does not change the current TIA third-party inventory boundary.

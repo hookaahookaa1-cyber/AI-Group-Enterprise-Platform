@@ -74,7 +74,7 @@ The Owner's intended operating model is that a new conversation or repository-co
 
 Mandatory agent behavior:
 
-1. Read `AGENTS.md`, this record, `PROJECT_CONTINUATION_PROTOCOL.md`, `MASTER_EXECUTION_PLAN.md`, `DECISION_REGISTER.md`, `PHASE_TRACKER.md` and the latest `AUTOMATED_ACTIVITY_LOG.md`.
+1. Read `AGENTS.md`, this record, `PROJECT_CONTINUATION_PROTOCOL.md`, `MASTER_EXECUTION_PLAN.md`, `DECISION_REGISTER.md`, `PHASE_TRACKER.md` and the latest `AUTOMATED_ACTIVITY_LOG.md` from branch `project-activity-ledger` (not the bootstrap copy on `main`).
 2. Fetch the live `main` head, open PRs, exact head SHAs, review state, workflow checks and active blocker issues.
 3. Identify the first incomplete dependency-safe acceptance item; do not redo merged work or trust stale conversation summaries.
 4. Create a uniquely named branch from the exact current `main` SHA and keep the change narrowly scoped.

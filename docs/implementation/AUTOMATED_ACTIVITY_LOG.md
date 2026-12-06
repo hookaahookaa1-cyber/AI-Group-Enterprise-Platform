@@ -11633,3 +11633,11 @@
 - `9ee0e53a5c00` docs(plan): record third-party inventory and future warehouse decision
 
 <!-- activity-event:push:9ee0e53a5c00fcf831c7a8ca3c75231c581a0803 -->
+
+## 2026-12-06T20:15:08.453Z — Push to refs/heads/w0/future-warehouse-capability-and-third-party-inventory-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eeeebda8e338` docs(w0): align warehouse status with Owner clarification
+
+<!-- activity-event:push:eeeebda8e338385b4a231339d0c59468d02f6bd8 -->

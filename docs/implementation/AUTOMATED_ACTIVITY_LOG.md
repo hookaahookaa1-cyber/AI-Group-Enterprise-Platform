@@ -11251,3 +11251,11 @@
 - Merge commit: 354ce5e03fb15bcc0623de4eedf14ea7273163a5
 
 <!-- activity-event:pull_request:closed:5679714814:2d33933c8a96d0a02f35c06987d74e12188f7877 -->
+
+## 2026-12-06T19:53:56.578Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `354ce5e03fb1` docs(w0): map Group Intelligence read authorization and data ownership gaps (#1002)
+
+<!-- activity-event:push:354ce5e03fb15bcc0623de4eedf14ea7273163a5 -->

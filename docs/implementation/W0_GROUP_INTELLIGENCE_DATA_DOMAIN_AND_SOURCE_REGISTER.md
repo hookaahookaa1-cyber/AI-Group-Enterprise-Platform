@@ -101,15 +101,21 @@ The existing pieces support a coherent target flow without a duplicate system of
 
 ### 6.4 W0 disposition and next actions
 
-**Completed in this increment:** repository-level source paths, principal record shapes, bounded read/list methods and current service authorization boundaries were inspected for TIA requests/counterparties/offers/discovery, D03 Research, D04 Knowledge, D06 Finance, D07 Strategy and Foundation evidence. The Strategy inventory was corrected to acknowledge the existing typed OpportunityRecord and repository.
+**Completed in the current W0 source-review increments:**
+- Repository/model/source mapping for TIA requests, counterparties, discovery, offers, verification, evidence, commercial analysis and reporting; Group Strategy, Research, Knowledge, Finance, Legal, Foundation evidence and D01 operational records.
+- Bounded read/list API, trusted-context, exact-scope and audit-path mapping for TIAApplication, ToolBroker, D07 Strategy, D03 Research, D04 Knowledge, D06 AP/AR and Foundation Evidence. Known read-path gaps for finance-control records and legal contract/document retrieval are explicitly retained.
+- Functional source responsibility matrix and explicit OPEN status for named Data Owner/Steward/Custodian assignments and enterprise sensitivity classification. No named individual, sensitivity tier or privilege was invented.
+- Buyer-to-opportunity traceability matrix covering request, discovery, buyer activity clarification, product fit, quote, landed cost, legal/risk, D07 business case, internal logistics synergy, external approval and realized outcome.
+- DEC-TIA-DATA-001 recorded in the Decision Register and reconciled with DEC-GROUP-004. PR #997 was closed as superseded; the approved decision content was merged through fresh-main PR #1000.
+- PR #1002 merged the current read/audit and ownership/classification source map. Both PR #1000 and #1002 passed the exact-head Final Enterprise Batch Acceptance run (983 passed, 0 failures, 0 errors, 0 skipped; TIA tests excluded).
 
 **Still open for W0:**
-1. Finish the source-owner/steward/custodian and data-classification mapping for every relevant domain using the approved AD-003/AD-036 governance model; where the repository does not name an individual, record the functional owner and leave named Data Steward/Custodian **UNASSIGNED / UNKNOWN** rather than inventing appointments.
-2. Inspect the complete TIA offer/discovery evidence paths, source documents/content adapters, TIA product/request-to-report matching and relevant service composition roots.
-3. The bounded D06/D02 code and DOS review found no implemented physical-asset/warehouse-capacity repository. Confirm whether any existing external/manual source is already used; if not, specify the minimum D06-owned asset/warehouse register with D01 operational inputs and TIA consumption, then place it in the existing W3/W5 work package.
-4. Carry the approved DEC-TIA-DATA-001 document and Decision Register entry into the fresh-main W0 documentation increment, explicitly reconciling its ordinary company-agent boundary with the dedicated Group Intelligence exception in DEC-GROUP-004. The original stale PR #997 is not merged.
-5. Map the actual read authorization and audit call paths for each source, including search/bulk reads, exact Company scope and negative cross-company tests.
-6. Produce the final buyer → industry → product-fit → supplier quote → landed-cost/logistics synergy → D07 opportunity/business case → approved TIA handoff traceability matrix.
+1. Confirm whether any existing manual/external source holds warehouse, stock, physical asset or storage-capacity data. If none exists, record the confirmed gap and prepare the minimum D06-owned asset/warehouse register requirement with D01 operational inputs and TIA consumption for the existing W3/W5 work packages.
+2. Complete the bounded scan of Company Factory/Company Blueprint and digital asset records for reusable company resources and confirm whether any source-of-record exists beyond blueprint/provisioning metadata.
+3. Finish D06 finance-control and D05 contract/document trusted read-service mapping; the current repositories are exact-scope persistence adapters and must not be treated as permissioned cross-company feeds.
+4. Confirm source freshness, completeness and field-level evidence requirements for buyer industry/activity, product fit, supplier quote validity, landed-cost inputs and warehouse availability. Distinguish verified facts, claims, inference and UNKNOWN.
+5. Reconcile remaining source producer/read/search/bulk paths against the D02 audit contract and exact-scope negative tests. This remains linked to W1 and does not authorize runtime work.
+6. Confirm functional data ownership through the approved enterprise process; named Data Owner/Steward/Custodian and sensitivity labels remain OPEN under the existing D04/D05/Architecture-Security/Owner governance. Do not appoint or assign privileges by inference.
 
 **Gate:** W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. No runtime permission, schema, API, provider, credential, data-transfer, production or external-business behavior changed.
 

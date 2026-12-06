@@ -1707,3 +1707,11 @@ W0–W7 remains unchanged. W1 remains OPEN and blocks W2 until its technical exi
 - W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime changes were made.
 - Next dependency-safe actions: (1) inspect D01/D06 asset and administration registers plus TIA offer/discovery/content composition paths; (2) complete data-owner/steward/custodian/classification and read/audit path mapping; (3) reconcile approved DEC-TIA-DATA-001 / PR #997 on a fresh current-main branch; (4) complete the end-to-end buyer-to-approved-opportunity traceability matrix.
 
+## W0 TIA evidence and physical-asset source follow-up — 2026-12-06
+
+- Extended the W0 register with TIA criterion-level counterparty verification, source-evidence/claim assessments, landed-cost scenario snapshots, request-to-report aggregation, Group Legal contracts/obligations, Group Finance AP/AR invoice/settlement evidence and the Foundation filesystem evidence adapter.
+- The current TIA report composes all these records within one Business scope. It is not the Group-wide opportunity engine and does not join cross-company records.
+- Verified the evidence distinction: TIA evidence repositories store source metadata/claim assessments; Foundation evidence metadata and bytes are separated through the provider-neutral EvidenceContentStore. The local filesystem adapter is a reference/local component without production at-rest encryption, enforced retention or approved backup/restore.
+- Bounded asset/warehouse review: D06 DOS specifies an Asset and Administration Register, while D02 design says technical asset inventory remains unconnected. No physical asset/warehouse/inventory/capacity repository was found in the inspected code. The logistics-provider counterparty role is not a warehouse record. Classify the source as NOT FOUND IN INSPECTED IMPLEMENTATION / CAPABILITY GAP CANDIDATE; check for any current manual/external source before specifying the D06-owned minimum register with D01 operational inputs and TIA consumption.
+- W0 remains ACTIVE / NOT CLOSED. No runtime code, permissions, schema, API, external data transfer or production behavior changed.
+

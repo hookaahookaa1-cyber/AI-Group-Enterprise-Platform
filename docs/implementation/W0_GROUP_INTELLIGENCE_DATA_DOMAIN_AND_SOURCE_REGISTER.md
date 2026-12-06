@@ -480,3 +480,31 @@ This increment performs a bounded source-and-test inspection against `main` at `
 
 This classification is bounded to the cited paths and tests; it is not a repository-wide proof of absence. The findings are recorded as W0 source evidence and W1 dependency inputs. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. No runtime, schema, permission, provider, credential, retention, deployment or production behavior changed.
 
+### 6.23 Foundational architecture evidence slice — AD-001 to AD-003 — 2026-12-07
+
+**Inspection baseline:** current `main` at `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. This is a bounded source inspection, not a complete test/CI or operational acceptance review. Architecture associations are taken from `docs/organization/DEPARTMENT_ARCHITECTURE_TRACEABILITY.md` and `docs/requirements/TRACEABILITY_MATRIX.md`; do not infer implementation from the mapping alone.
+
+#### AD-001 / AD-002 — enterprise structure, operating scope and Foundation records
+
+- `src/group_foundation/models.py` (blob `53c320b574ec7c2ade11b9e1096d334c604982fd`) defines typed Group, Company, Business, LegalEntity, Department, Employee, JobRole, PrincipalIdentity, Assignment, ReportingRelationship and hierarchical `Scope(group_id, company_id?, business_id?)` records.
+- `src/group_foundation/repository.py` (blob `af4ec7413a4a4f634fe77f022322256adea49528`) defines the provider-neutral `RegistryRepository` protocol and an in-memory reference implementation. Its module docstring explicitly limits in-memory persistence to unit tests/early domain validation and prohibits its use as a production system of record.
+- `src/group_foundation/sqlite_repository.py` (blob `cbc8e89a2e6e4f952d696a837673d1d040dd9297`) provides `SQLiteRegistryRepository`, a durable local SQLite reference adapter with foreign-key enforcement, versioned schema preparation, migration components and a hydrated read model. Its own module docstring explicitly says it is not a production database decision and is for Phase 1 verification. The schema enforces Company-to-Group and Business-to-Company/Group relationships with relational constraints.
+- The repository is a reusable Foundation registry and organizational record boundary. It does not prove a production database, independently administered persistence, deployment, multi-node consistency, production identity provider or completed operational recovery.
+
+#### AD-003 — unified data and scope model
+
+- The typed `Scope` model is reused by Foundation authorization and business records; the SQLite registry persists Group, Company and Business identifiers with relational integrity. This is evidence of a foundational scope/data model, not proof that every departmental domain has migrated to one canonical data platform or shared production system of record.
+- `src/group_foundation/scoped_access.py` (blob `a277b0b190f5b9f408768add90ed3356217feb87`) implements Group/Company/Business scope validation and coverage, active assignment checks, role-permission mapping, scoped permission grants, and denial audit. It is an authorization component, not a substitute for domain-specific repositories or the separate W1 evidence/secret controls.
+- `RegistryRepository.list_audit_events` is not a complete enterprise event-history API: current contract supports correlation/resource filters but does not expose bounded cursor pagination, snapshot token, high-water mark or completeness assertion. SQLite ordering by `occurred_at, rowid` is not a cross-store completeness proof. Keep the W1 audit-history and recovery gates open.
+- Existing data-domain inventories in this register show distinct domain-owned stores (TIA, Finance, Strategy, Legal, Marketing and others). Their presence supports a federated/reusable architecture direction; it does not establish a single physical database or completed canonical cross-domain integration.
+
+#### Bounded status and next proof
+
+| Architecture / concern | Current classification | Evidence-backed boundary | Required next proof |
+|---|---|---|---|
+| AD-001 / AD-002 Foundation entity and organizational records | Implemented, Not Fully Verified | Typed records, repository contract, in-memory reference and local SQLite reference adapter exist | Exact test inventory and exact-head CI; production composition decision; migration/restore and multi-scope operational evidence |
+| AD-003 scope/data foundation | Partially Implemented | Shared typed scope, relational Group/Company/Business integrity and scoped authorization exist; domain stores remain distributed and audit enumeration is incomplete | Per-domain canonical identity/lineage mapping; cross-domain read/write negative tests; stable pagination/completeness contract; W1 authorization and persistence acceptance |
+| Production database / independent recovery | Designed Only at production boundary | SQLite adapter explicitly reference-only; independent recovery store not established by these files | Separate administrative/failure domain, durable recovery/read-back, retention and Owner-approved restore drills |
+
+**No unsupported inference:** these source paths do not establish full implementation of all AD-001/002/003 requirements, nor do they prove all architecture-specific tests pass. A separate exact test-path and workflow-run review remains necessary. This section does not close W0 or W1 and does not authorize runtime, database, permission, provider or production changes.
+

@@ -312,3 +312,21 @@ This uses existing departments and existing architecture scope, especially AD-02
 
 **W0 disposition:** the physical warehouse source question is resolved: none exists today by Owner confirmation. The remaining W0 work is to verify the active third-party inventory implementation and evidence, then trace the future warehouse capability as NOT IMPLEMENTED / DEFERRED UNTIL NEEDED. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
 
+
+### 6.15 Owner clarification — leased/shared warehouse space inside a third-party facility
+
+The Owner further clarified that a future Group storage arrangement need not mean owning or leasing an entire standalone warehouse. The Group may rent only a portion of a general-purpose warehouse operated or owned by another party. The rented portion may be dedicated and physically demarcated, or it may be capacity allocated within a shared facility, subject to the actual contract and operator controls.
+
+The future AD-025/AD-027 model must therefore separate the following concepts rather than treating “warehouse” as one ownership flag:
+- **Facility ownership:** Group-owned, landlord/third-party-owned, or other documented arrangement.
+- **Facility operator / warehouse operator:** the party responsible for operating the site and handling services; this may differ from the facility owner.
+- **Group occupancy / space right:** owned premises, whole-facility lease, partial-area lease, dedicated storage area, shared-capacity allocation, or service-only storage arrangement.
+- **Allocated storage scope:** the contracted or otherwise authorized area/capacity, its effective dates, boundaries (if physically demarcated), capacity limits, permitted goods and service conditions.
+- **Stock ownership:** Group-owned, customer-owned, supplier-owned, consigned, or other explicitly recorded ownership; never infer ownership from paying rent or storing goods at the facility.
+- **Physical custody and handling:** which party holds, controls, receives, moves, counts, picks, packs or dispatches the goods, and under what authority.
+
+The location model must support a Group-controlled logical storage allocation nested within a third-party facility hierarchy, including a leased section, zone, rack/bin range or capacity pool. It must also represent shared/non-exclusive space where no permanent physical boundary exists, using allocation/reservation records and effective dates rather than inventing a dedicated physical location. The Group's authorized space and available capacity must be distinguished from the facility's total capacity and from other tenants' allocations.
+
+The record set should be able to reference the governing lease/storage/service agreement, term and renewal/expiry, fees and billing basis, access rights, operating hours, handling scope, insurance/liability allocation, loss/damage procedures, inventory-count rights, service levels, restrictions and termination/exit arrangements. These are contractual facts to record when applicable, not assumptions or permissions granted by the platform design.
+
+**Boundary:** this clarification expands the future institutional design only. It does not establish a current Group warehouse, lease, storage contract, third-party operator, stock balance or right to access/allocate/sell goods. Current TIA third-party inventory remains a separate domain and must not be conflated with Group-rented storage capacity.

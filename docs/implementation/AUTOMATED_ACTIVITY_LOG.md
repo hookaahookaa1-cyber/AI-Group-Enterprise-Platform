@@ -8446,3 +8446,14 @@
 - `654f9c9e9866` docs(w1): add EC-05 facade characterization execution plan
 
 <!-- activity-event:push:654f9c9e98669593e9d012d79cd4efab6d4d22a9 -->
+
+## 2026-12-06T17:10:35.688Z — PR #971 opened: docs(w1): plan EC-05 facade characterization execution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 654f9c9e98669593e9d012d79cd4efab6d4d22a9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5678096601:654f9c9e98669593e9d012d79cd4efab6d4d22a9 -->

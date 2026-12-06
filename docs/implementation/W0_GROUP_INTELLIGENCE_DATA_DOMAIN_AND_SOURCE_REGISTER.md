@@ -253,3 +253,17 @@ The functional owners above are delivery responsibilities only. They do not appo
 - W0 is **NOT READY TO CLOSE** yet: the remaining source inventory and AD-001..AD-073 traceability need final reconciliation; manual/external warehouse/asset source status is unknown; D06 finance-control and D05 contract/document read paths are incomplete; source freshness/completeness and remaining audit producer coverage still need evidence.
 - W1 remains OPEN / BLOCKING W2. No phase order, runtime permission, schema/API, provider, credential, external data transfer, production or business-action authority changes.
 
+### 6.13 Architecture Master Register source reconciliation — AD-001 through AD-073
+
+The original uploaded Architecture Master Register was inspected directly. It confirms:
+- The approved catalogue is exactly AD-001 through AD-073. AD-012-A is a readiness/continuous-improvement principle and does not increase the architecture count; AD-074 must not be created.
+- AD-003/036/038/041 remain distinct: data architecture, data governance/quality, document/content/records, and BI/analytics.
+- AD-007/009/010/020 remain distinct: integration, workflow/process, business rules/decision logic, and process optimization.
+- AD-022..AD-028 and AD-050/AD-052..AD-060/AD-072 cover business, sourcing, inventory, manufacturing, logistics, trade, costing, compliance, traceability and tender capabilities. These are activated by Business need; they do not imply a new central department.
+- AD-066..AD-073 cover venture development, partnerships, investment, platforms, franchise, government relations, tenders and shared services.
+- AD-037 and AD-044 retain approved IDs but their exact titles/details are only in original project decisions/conversations and are not reproduced in this source copy. AD-043 has only a summarized environmental sustainability framework scope; AD-057's detailed specification is source-limited. These gaps are preserved without invented titles or detail.
+
+The repository's initial Department Architecture Traceability matrix listed only 55 of the 73 IDs. The supplemental source-derived mapping in `docs/organization/DEPARTMENT_ARCHITECTURE_TRACEABILITY.md` adds the 18 omitted IDs, with explicit non-implementation and source-limitation caveats. This closes the department relevance coverage gap, not the code/test/operational acceptance mapping for every architecture.
+
+**W0 remaining AD traceability:** for each architecture, distinguish source scope, functional owner, capability/code presence, test evidence, integration status, production status and operational acceptance. Do not mark an architecture implemented merely because it is mapped to a department. AD-037/044 detailed source recovery remains an explicit unknown.
+

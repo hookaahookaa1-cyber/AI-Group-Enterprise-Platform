@@ -31,6 +31,36 @@
 
 The Architecture Master Register explicitly preserves AD-037 and AD-044 without reconstructing their full titles/details from the summary, and AD-043 has only a summarized sustainability scope. This matrix does not invent their missing details. If original approved architecture specifications are recovered, update traceability while preserving existing IDs and history.
 
+
+## 2.1 Supplemental source-derived mapping for previously unlisted architecture IDs
+
+The Architecture Master Register AD-001..AD-073 was re-opened for this reconciliation. The mappings below fill the architecture IDs absent from the initial department table. They are functional relevance mappings, not implementation claims, Data Owner appointments or new department creation.
+
+| Architecture | Functional relevance mapping | Basis / boundary |
+|---|---|---|
+| AD-001 Unified Group Architecture | D07 Strategy; D02 Technology; D01 Operations; CEO / Group Orchestrator | Group identity, business scopes and operating relationships. Cross-functional architecture; not a standalone department. |
+| AD-010 Business Rules & Decision Logic | D01 Operations (process decision points); D02 Technology (policy/rule enforcement); D07 Strategy (commercial qualification) | Business-rule semantics remain with the relevant process owner; D02 implements governed enforcement. |
+| AD-024 Procurement, Sourcing & Supply Chain | Operating Business (TIA first consumer); D01 Operations; D06 Finance & Administration; D07 Strategy; D02 Technology | No central Procurement department exists. The operating Business owns supplier/sourcing process; central functions provide workflow, financial and portfolio support. |
+| AD-025 Inventory, Warehouse & Asset Management | Operating Business; D06 Finance & Administration (asset/admin records); D01 Operations; D02 Technology; D05 Legal where custody/contract controls apply | No warehouse or stock system is proven in current implementation. D06 DOS supports the administrative asset-record responsibility; the operating Business owns actual stock/warehouse operations. |
+| AD-026 Manufacturing, Production & Quality Operations | Operating Business / company-specific module; D03 Research; D06 Finance; D07 Strategy; D01 Operations; D02 Technology | Manufacturing process and capacity are business-specific. D03 supports industrial/market research; D06 costing; D07 portfolio/product direction; no central Manufacturing department is created. |
+| AD-027 Logistics, Transportation & Distribution | Operating Business / TIA logistics workflow; D01 Operations; D06 Administration; D07 partnerships/portfolio; D05 trade/legal; D02 integration | No central Logistics department or live warehouse/transport source is established by the organizational manual or current implementation. |
+| AD-037 | Unassigned pending recovery of exact approved title and detailed specification | The Architecture Master Register preserves the approved ID but explicitly does not expose enough detail to infer a department mapping. |
+| AD-043 Enterprise Environmental Sustainability | D03 Research; D06 Finance & Administration; D01 Operations — preliminary only | The source register provides only a summarized sustainability-framework scope; do not infer unprovided controls or detailed ownership. |
+| AD-044 | Unassigned pending recovery of exact approved title and detailed specification | Preserve approved ID; do not reconstruct title, scope or department from neighboring architectures. |
+| AD-046 Facilities, Workplace, Physical Security & Occupational Safety | D06 Finance & Administration; D01 Operations; D05 Legal & Governance; D02 Technology | Facilities/admin records, operational safety/processes, legal compliance and technical support are distinct responsibilities. |
+| AD-047 Travel, Mobility, Business Visits & Field Operations | D06 Finance & Administration; D01 Operations; D05 Legal & Governance | Administration of travel/visits, operational scheduling and legal/insurance requirements; not a separate department. |
+| AD-049 Energy, Utilities, Sustainability & Resource Efficiency | D06 Finance & Administration; D03 Research; D01 Operations; D02 Technology | Resource/cost records, research and operational consumption evidence; no energy/utilities system is proven in current code. |
+| AD-051 Physical Security, Site Safety & Protective Operations | D06 Administration; D01 Operations; D05 Legal & Governance; D02 Technology | Site/facility protection and safety require operational, policy and technical coordination. |
+| AD-053 Demand Planning, Forecasting & Supply-Demand | D07 Strategy; D03 Research; D06 Finance; D01 Operations; operating Business | Market demand and portfolio forecasts, source research, financial forecasts and operating capacity must be joined without treating forecast as actual demand. |
+| AD-054 Customer Orders, Fulfillment & Delivery Coordination | Operating Business; D01 Operations; D06 Finance; D07 Strategy; D08 Marketing; D02 Technology | Customer order/fulfillment process is company-specific; central services support workflow, finance, commercial direction, communication and systems. |
+| AD-055 Returns, Reverse Logistics, Warranty & After-Sales | Operating Business; D01 Operations; D05 Legal; D06 Finance; D08 Marketing | Customer service and returns are business processes with operational, legal, cost and communication support. |
+| AD-057 Product Traceability, Serialization, Provenance & Chain of Custody | Operating Business / TIA; D03 Research; D05 Legal; D02 Technology; D01 Operations | Product/source provenance and custody evidence are business data; D03 verifies sources, D05 governs legal/compliance requirements and D02 implements traceable controls. Detailed AD-057 specification remains source-limited. |
+| AD-070 Franchise, Business Licensing & Network Operations | D07 Strategy; D05 Legal & Governance; D01 Operations; D08 Marketing; D02 Technology | Strategy evaluates the business model/network, Legal reviews licensing, Operations defines execution, Marketing handles brand and D02 supports platform systems. No franchise activity is activated by this mapping. |
+
+**Coverage result:** the supplemental rows cover the 18 IDs absent from the original D01–D09 table, bringing the department relevance map to all AD-001..AD-073 IDs. AD-037 and AD-044 remain deliberately unmapped to departments until their exact approved specifications are recovered; AD-043 and AD-057 are mapped only to their known summarized scope. AD-012-A remains a principle and does not create AD-074.
+
+**Cross-cutting boundary:** AD-024..AD-027 and AD-053..AD-057 describe operating-business capabilities. They do not create new central departments. The first operating Business (TIA) may consume these through company-specific modules while D01/D02/D03/D05/D06/D07/D08 provide only their approved central functions.
+
 ## 3. Status semantics
 
 An architecture ID linked to a department is not evidence of implementation. For every linked capability, the audit must separately record design, specification, code presence, test execution, integration, production deployment and operational acceptance.

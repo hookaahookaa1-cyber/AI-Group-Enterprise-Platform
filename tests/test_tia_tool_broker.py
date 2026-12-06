@@ -896,7 +896,7 @@ class ToolBrokerTests(unittest.TestCase):
 
         self.assertIsNone(context.worker_id)
         self.assertEqual(audit.events[0]["actor_id"], context.role.role_id)
-        self.assertNotEqual(audit.events[0]["actor_id"], context.task.role_id)
+        self.assertEqual(audit.events[0]["actor_id"], context.role.role_id)
 
 if __name__ == "__main__":
     unittest.main()

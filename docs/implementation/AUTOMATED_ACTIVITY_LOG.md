@@ -10598,3 +10598,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47691496093:1:skipped -->
+
+## 2026-12-06T19:28:24.689Z — Push to refs/heads/docs/w0-rebaseline-group-intelligence-mainline-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `404ab8a1b599` docs(w0): link Group Intelligence source register
+
+<!-- activity-event:push:404ab8a1b59933d91adf9ae48356c8a41cff32d6 -->

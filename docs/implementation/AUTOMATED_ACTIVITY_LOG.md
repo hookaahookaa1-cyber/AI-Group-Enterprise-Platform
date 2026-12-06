@@ -7218,3 +7218,14 @@
 - `9980cacdefa8` docs(w1): confirm F-02 denial audit failure path
 
 <!-- activity-event:push:9980cacdefa8997ceb353e7a84dfef7d02913cae -->
+
+## 2026-12-06T16:07:18.965Z — PR #957 synchronize: docs(w1): targeted test design for F-01–F-04 and F-06
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9980cacdefa8997ceb353e7a84dfef7d02913cae
+- Base: main
+- Merged: false
+- Merge commit: e66feebdcab2cece4ff14539ae32636344956f8a
+
+<!-- activity-event:pull_request:synchronize:5677441834:9980cacdefa8997ceb353e7a84dfef7d02913cae -->

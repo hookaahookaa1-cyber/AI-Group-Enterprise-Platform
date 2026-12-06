@@ -9775,3 +9775,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5678906170:e1c2b4db60658159c3bec3ebafcc7196b17b4647 -->
+
+## 2026-12-06T18:33:15.022Z — PR #991 synchronize: docs(strategy): align personal-first direction with current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bf672f038deef79cc653279e3b42ffac9fa6cfb3
+- Base: main
+- Merged: false
+- Merge commit: f9f4575a72fdd7c5e2334668f977c657f82850d5
+
+<!-- activity-event:pull_request:synchronize:5678906170:bf672f038deef79cc653279e3b42ffac9fa6cfb3 -->

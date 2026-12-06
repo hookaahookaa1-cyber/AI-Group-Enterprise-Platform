@@ -874,5 +874,29 @@ class ToolBrokerTests(unittest.TestCase):
 
 
 
+
+    def test_unbound_tool_audit_preserves_role_id_as_role_reference(self):
+        context = self._context(
+            "tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet",
+            "approved_source.search",
+        )
+        spec = ToolSpec(
+            "tool-under-test", "approved_source.search",
+            "DiscoveryProfile", "SourcedCandidateSet",
+        )
+        audit = FakeAudit()
+        broker = build_broker(
+            ToolRegistry((spec,)), {spec.tool_id: FakeToolAdapter("SourcedCandidateSet")},
+            capability_authorizer=FakeCapabilityAuthorizer(), audit_sink=audit,
+        )
+
+        asyncio.run(broker.invoke(
+            context, spec.tool_id, {}, idempotency_key="unbound-role-audit-1",
+        ))
+
+        self.assertIsNone(context.worker_id)
+        self.assertEqual(audit.events[0]["actor_id"], context.role.role_id)
+        self.assertEqual(audit.events[0]["actor_id"], context.role.role_id)
+
 if __name__ == "__main__":
     unittest.main()

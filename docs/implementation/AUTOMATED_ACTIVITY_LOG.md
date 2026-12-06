@@ -12441,3 +12441,14 @@
 - `a4e36a14192c` docs: align shared human task flow with canonical task contracts
 
 <!-- activity-event:push:a4e36a14192c4b5993910c16728d7665b206681b -->
+
+## 2026-12-06T22:06:37.363Z — PR #1012 synchronize: docs(governance): record executive authority and two-human operating model
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a4e36a14192c4b5993910c16728d7665b206681b
+- Base: main
+- Merged: false
+- Merge commit: 7caebc83d6b9a91c76c7253bed130be5329e174b
+
+<!-- activity-event:pull_request:synchronize:5680597484:a4e36a14192c4b5993910c16728d7665b206681b -->

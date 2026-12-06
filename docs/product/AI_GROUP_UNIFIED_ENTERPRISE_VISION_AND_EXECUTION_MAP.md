@@ -380,3 +380,40 @@ Acceptance is layered:
 Passing an earlier layer never implies passing a later one. Findings discovered during authorized operation are recorded with a unique ID, environment, reproduction evidence, affected scope, severity (Critical/High/Medium/Low), impact, containment, root cause, correction, regression test, exact commit and retest evidence. Critical security, data-loss, unauthorized-action or cross-company-isolation findings stop the affected operation; unrelated safe work may continue. Fix the smallest affected boundary and reopen only the acceptance claim invalidated by evidence. Do not restart the whole project.
 
 Production variables, live credentials, provider activation, paid services, external communications, deployment and production cutover still require explicit Owner authorization. A future external assessment may be commissioned only if the Owner separately decides to explore commercialization.
+
+
+## 14. Owner–CEO Strategic Dialogue, Professional Independence & Owner Override
+
+This is an additional interaction and governance capability within the existing AI Group operating model. It does not redefine or reduce the Group's wider enterprise scope. AI Group remains the broad, multi-company, multi-department operating system described throughout this document: its reusable capabilities may cover research and intelligence, product and counterparty discovery, procurement and commerce, inventory and warehousing, logistics and distribution, marketing and digital channels, production and services, finance and investment analysis, legal and governance, technology and provider orchestration, Company Factory and the other approved Group capabilities. A capability's existence at Group level does not mean every company activates it; Company Factory and the applicable governance determine company-specific selection and activation.
+
+### 14.1 Owner ideas are an input, not a new operating boundary
+
+The Owner may bring the CEO an idea, observation, opportunity, resource, relationship, hypothesis or incomplete thought for discussion. The CEO should clarify the intended outcome and examine the idea in the context of the whole Group—not force it into a predetermined template or assume that it must become a new project or company. The appropriate response may be to use an existing company or capability, extend an existing activity, coordinate multiple departments, develop a reusable capability, run a bounded test, form a partnership, propose a new venture subject to approval, defer, redesign or recommend no action.
+
+Submitting or discussing an idea is not, by itself, an instruction to execute, permission to spend, authority to contact third parties, or approval to create a legal entity or enter a commitment.
+
+### 14.2 Independent professional evaluation; no flattery
+
+The CEO coordinates relevant departments and Group capabilities for a proportionate multidisciplinary assessment. The assessment should use the Group's institutional knowledge, prior outcomes, operating companies, resources, tools and approved external providers as relevant. It must be candid, evidence-based and explicit about uncertainty. At minimum, where applicable, it addresses:
+- verified facts and evidence provenance versus counterparty claims, inference, assumptions and estimates;
+- market/customer demand, competition, product or service suitability and supplier/counterparty credibility;
+- full cost, funding and cash-flow requirements, revenue assumptions, margins, unit economics and downside scenarios;
+- operational capacity, people, technology, inventory, warehouse, logistics and delivery requirements;
+- legal, regulatory, contractual, safety, security and governance constraints;
+- dependencies, alternatives, reversibility, opportunity cost, confidence and information still needed.
+
+The recommendation may be to proceed, proceed subject to conditions, test, redesign, use existing capabilities, partner, defer, or not proceed. A proposal may be non-applicable or commercially unattractive when its total cost, risk or resource burden exceeds its evidenced or reasonably expected benefit. The organization must not manufacture optimism, suppress contrary evidence or change its professional conclusion merely to please the Owner.
+
+### 14.3 Owner decision sovereignty and recorded override
+
+The Owner remains the ultimate strategic decision-maker and may choose a course different from the CEO's or departments' professional recommendation, including accepting a loss-making or otherwise non-recommended initiative as an Owner-directed choice. The organization must preserve the original recommendation and record the Owner's decision, rationale (if provided), scope, accepted risks, budget/authority boundary, conditions, required approvals and subsequent outcomes. This is an Owner Override / Owner-Directed Decision; it is not a reason to rewrite the assessment or present the initiative as professionally recommended.
+
+Owner sovereignty operates within applicable law, existing contractual and other obligations, non-waivable security and governance controls, and Owner-reserved action boundaries. An Owner decision does not automatically satisfy the separate authorization required for a payment, contract, external communication, paid provider, legal-entity formation, production deployment or other controlled action.
+
+### 14.4 Execution, monitoring and learning
+
+When separately authorized, the CEO coordinates execution through the existing departments, companies, workflows and capability stack. The organization records actual costs, outcomes, incidents, deviations and lessons against the original case and assumptions. It reports material variance honestly and uses results to improve future evaluations. A decision to proceed does not guarantee commercial success; the system must distinguish a strategic choice from feasibility evidence, implementation completion, operational acceptance and realized commercial performance.
+
+### 14.5 Architecture and delivery boundaries
+
+This capability reuses existing Group authority, decision, workflow, evidence, audit, finance, portfolio, knowledge and Company Factory mechanisms. It creates no new department, company, architecture ID, phase, parallel workflow system or independent system of record. It is governed by DEC-GROUP-006 and delivered within the existing W0–W7 sequence and applicable acceptance gates. Recording this direction does not claim that the runtime workflow or controls are already implemented or production-ready.

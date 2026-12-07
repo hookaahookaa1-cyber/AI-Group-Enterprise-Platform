@@ -662,3 +662,8 @@ This is test-only evidence. Read completeness, 500-row truncation, pagination/sn
 PR #1034 merged at `2651f007acf9e294272731abc7bf13c65d23decd`. Four tests now prove that audit-sink exceptions propagate from D06 invoice, budget and ledger reads and D05 due-obligations reads. Exact-head Final Enterprise Batch run [47756233327](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47756233327) passed **995 tests, 0 failures, 0 errors, 0 skipped**; Group Operating Systems Reference Persistence run [47756233353](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47756233353) and Project Activity Ledger run [47756233321](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47756233321) succeeded.
 
 This is test-only evidence of exception propagation, not durable audit acknowledgement or recovery. Complete read enumeration, pagination/snapshot, search/bulk and cross-company Group Intelligence remain open. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## W0 catalogue integrity checkpoint — 2026-12-07
+
+W0 §6.117 verifies that the Owner-supplied Architecture Master Register and repository Owner crosswalk §12 each contain 73 unique architecture IDs (AD-001..AD-073), with no missing or duplicate rows. AD-012-A remains a principle, not an additional architecture. This confirms catalogue mapping completeness only, not per-AD implementation or operational acceptance. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

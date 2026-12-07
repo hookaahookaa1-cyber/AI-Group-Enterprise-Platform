@@ -4665,3 +4665,17 @@ Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OP
 The tests prove that an exception from the injected audit sink is not swallowed by the four read application services. They use synthetic in-memory SQLite and test doubles. They do **not** prove durable or independent audit storage, transactional outbox behavior, acknowledged commit semantics, replay/recovery, tamper resistance, complete history or production identity. They also do not resolve 500-row truncation, cursor/snapshot/high-water semantics, search/bulk completeness or cross-company Group Intelligence.
 
 **W0 disposition:** D05/D06 read facades now have focused success/authorization-denial/audit-exception propagation tests for the reviewed paths. Durable audit acknowledgement and complete read semantics remain OPEN and W1-gated. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.117 AD catalogue and Owner crosswalk structural integrity — 2026-12-07
+
+**Sources re-opened:** Owner-supplied `Architecture_Master_Register.md` v1.0 and repository `docs/implementation/OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §12.
+
+**Structural validation results:**
+- Source catalogue: **73 rows / 73 unique IDs**, AD-001 through AD-073; no missing IDs or duplicate IDs.
+- Owner-directed crosswalk §12: **73 rows / 73 unique IDs**, AD-001 through AD-073; no missing IDs or duplicate IDs.
+- AD-012-A remains a principle/reference item, not an additional architecture ID. No AD-074 is created.
+
+**What this establishes:** the approved catalogue and the Owner-directed repository crosswalk are structurally complete and aligned by architecture ID. It does **not** establish that every architecture is implemented, integrated, tested, operationally accepted or applicable to every Company. Per-AD evidence and acceptance remain governed by the individual source reviews and the W0 exit checklist.
+
+**W0 disposition:** catalogue structural coverage is VERIFIED (73/73); per-AD implementation/test/integration/operational acceptance remains OPEN. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.

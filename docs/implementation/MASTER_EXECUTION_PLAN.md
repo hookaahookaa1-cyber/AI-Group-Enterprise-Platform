@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.14 — post-PR #1034 D05/D06 read-audit failure-test synchronization (2026-12-07)
+**Version:** 3.15 — post-PR #1035 read-audit evidence and AD crosswalk integrity synchronization (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at post-PR #1034 W0 synchronization:** 2651f007acf9e294272731abc7bf13c65d23decd (2026-12-07; PR #1034 added test-only audit-exception propagation coverage for existing D05/D06 read facades; no runtime implementation or phase acceptance implied)
+**Current main HEAD at post-PR #1035 W0 synchronization:** 4468becf382abb2cc2c67715cabd6796385c0720 (2026-12-07; PR #1035 synchronized W0 evidence through §6.116 after the PR #1034 read-audit exception tests; documentation-only, no runtime or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2216,5 +2216,12 @@ W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA
 PR #1034 merged at `2651f007acf9e294272731abc7bf13c65d23decd`. Four focused tests prove that audit-sink exceptions propagate from invoice listing, budget reporting, ledger trial-balance and legal due-obligation reads. Exact-head Final Enterprise Batch run `47756233327` passed **995 tests, 0 failures, 0 errors, 0 skipped**; Group Operating Systems Reference Persistence run `47756233353` and Project Activity Ledger run `47756233321` succeeded.
 
 This establishes application-service exception propagation only. Durable/independent audit acknowledgement, recovery, complete enumeration, pagination/snapshot, bulk/search and production identity remain unproven. The change is test-only and does not satisfy W1 audit acceptance or authorize cross-company Group Intelligence.
+
+W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.22 AD-001..AD-073 catalogue/crosswalk structural verification — 2026-12-07
+
+W0 §6.117 records a structural check against the Owner-supplied Architecture Master Register v1.0 and Owner reconciliation §12. The source catalogue contains 73 unique IDs (AD-001..AD-073), with no gaps or duplicates; the Owner crosswalk contains 73 unique rows matching the same IDs. AD-012-A remains a principle, not an extra architecture. This verifies catalogue coverage only, not implementation, test, integration or operational acceptance.
 
 W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

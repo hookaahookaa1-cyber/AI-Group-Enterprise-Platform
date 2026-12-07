@@ -1844,3 +1844,10 @@ PR #1034 merged at `2651f007acf9e294272731abc7bf13c65d23decd`. It adds four test
 The read-path test set now covers successful audited reads, authorization denial before audit, required invoice-read purpose, and audit-sink exception propagation. It still does not prove durable/independent audit acknowledgement or recovery, nor complete 500+ record enumeration, pagination/snapshot/high-water, search/bulk or cross-company Group Intelligence.
 
 Current baseline: main `2651f007acf9e294272731abc7bf13c65d23decd`; Master Execution Plan v3.14; W0 source register through §6.116. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue W0 evidence work; do not advance W2 or TIA production integration.
+
+
+## Current continuation checkpoint — AD catalogue/crosswalk integrity verified (2026-12-07)
+
+W0 §6.117 records a structural validation of the Owner-supplied Architecture Master Register v1.0 and Owner reconciliation §12: both contain exactly 73 unique IDs, AD-001..AD-073, with no missing or duplicate rows. AD-012-A remains a principle, not an additional architecture. This confirms catalogue/crosswalk completeness only; per-AD implementation, test, integration and operational acceptance remain open.
+
+Current baseline before this documentation increment: main `4468becf382abb2cc2c67715cabd6796385c0720`; Master Execution Plan v3.15; W0 source register through §6.117. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

@@ -1744,3 +1744,78 @@ Relevant operating Businesses retain responsibility for site/product/process-spe
 The relevant source and test files were inspected but **tests were not executed**. The workplace-safety example uses synthetic fixtures and proves only the HR training lifecycle path. No integrated facility registry, maintenance/inspection system, occupational-safety case management, physical access/security platform or production site-control operation was verified. No code/runtime changes were made.
 
 **Assessment conclusion:** AD-046 is **PARTIALLY IMPLEMENTED** only through limited workforce training evidence and adjacent architecture/process definitions. Core facilities/workplace management and integrated occupational-safety operations remain unproven.
+
+
+## 6.43 Owner-approved architecture recovery and scope alignment — AD-042, AD-043 and AD-044 — 2026-12-07
+
+**Source authority:** The Owner supplied the complete proposals for AD-042, AD-043 and AD-044 in the AI Group project conversation and explicitly directed: “عدلهم بما يتوافق مع المشروع واعتمدهم”. The proposals were adapted to existing Group architecture boundaries and formally recorded in DEC-GROUP-010, DEC-GROUP-011 and DEC-GROUP-012. Canonical specifications:
+- `docs/architecture/AD-042_UNIFIED_ENTERPRISE_QUALITY_MANAGEMENT_ASSURANCE_CONTINUOUS_QUALITY_IMPROVEMENT.md`
+- `docs/architecture/AD-043_UNIFIED_ENTERPRISE_SUSTAINABILITY_ESG_RESPONSIBLE_IMPACT_MANAGEMENT.md`
+- `docs/architecture/AD-044_UNIFIED_ENTERPRISE_INNOVATION_RESEARCH_EXPERIMENTATION_MANAGEMENT.md`
+
+This entry records architecture recovery/approval and bounded source status. It does not claim that the new specifications or capabilities have been implemented.
+
+### A. AD-042 — Unified Enterprise Quality Management, Assurance & Continuous Quality Improvement
+
+**Owner disposition:** Approved as adapted to the Group architecture under DEC-GROUP-010.
+
+**Approved design coverage:** 9 functional domains, 18 logical functional-system capabilities and 36 logical record families; quality lifecycle and Q1–Q5 severity classification; nonconformity, root cause, CAPA and effectiveness verification; supplier/third-party quality; customer quality feedback; quality performance and management review.
+
+**Project alignment and non-duplication**
+- Reuse canonical workflow/task/approval/evidence/records/analytics and domain systems. The 18 systems and 36 record families are logical coverage, not a requirement to create 18 services or 36 independent stores.
+- AD-012 owns software/system testing and validation engineering; AD-042 consumes relevant quality evidence.
+- AD-020 owns process optimization; AD-042 supplies quality findings and criteria.
+- AD-040 owns independent assurance/audit; AD-042 does not create an independent audit function.
+- AD-016/017 own risk/control and policy/obligation semantics. AD-018/038/041 own knowledge, records and analytics. Product, supplier, manufacturing, legal, finance and service owners retain domain responsibility.
+- No tenth department or dedicated central Quality department is created. Quality coordination is assigned within existing departments, with named responsibility established through later operating design.
+
+**Current implementation classification:** **PARTIALLY IMPLEMENTED**, consistent with §6.38. Previously inspected source evidence includes task quality/acceptance criteria, synthetic model-evaluation/report history, task-performance metrics, knowledge/learning review and domain-specific security-finding remediation. Those artifacts do not establish an enterprise QMS, complete nonconformity lifecycle, CAPA effectiveness, supplier/product inspection operations or enterprise management review.
+
+**Remaining proof:** canonical quality record ownership and integration; process/product/service-specific criteria; Q1 containment and escalation; end-to-end nonconformity/CAPA/effectiveness tests; supplier/customer feedback integrations where applicable; exact-head test execution; operational evidence and measured outcomes.
+
+### B. AD-043 — Unified Enterprise Sustainability, ESG & Responsible Impact Management
+
+**Owner disposition:** Approved as adapted to the Group architecture under DEC-GROUP-011. The complete Owner-supplied specification is now recovered; the earlier source limitation in §§6.39 and the traceability matrix is superseded as to title and design scope, but not as to implementation evidence.
+
+**Approved design coverage:** 9 functional domains, 18 logical functional-system capabilities and 36 logical record families covering sustainability governance/strategy, materiality, environmental and social impact, climate/carbon, resources, waste/circularity, human rights/responsible labour, supply chain/procurement, sustainable products/services, performance, disclosure, claims integrity and improvement.
+
+**Project alignment and non-duplication**
+- AD-043 is the Group-wide sustainability/ESG and responsible-impact framework.
+- AD-049 remains the distinct Energy, Utilities, Sustainability & Resource Efficiency architecture; AD-043 consumes relevant evidence and consolidates impact/strategy/reporting, but does not absorb AD-049.
+- Reuse AD-015 resource/cost, AD-016 risk/control, AD-017 policy/obligations, AD-018 knowledge/evidence, AD-019 strategy/portfolio, AD-021 counterparties, AD-023 products/services, AD-024 sourcing, AD-025 assets/inventory, AD-026 manufacturing, AD-027 logistics, AD-028 trade, AD-029 finance, AD-030 legal, AD-031 workforce, AD-032 communications, AD-036 data governance, AD-038 records, AD-040 assurance, AD-041 analytics and AD-042 quality.
+- Legal reporting applicability and framework selection must be determined by actual legal entity, activity, jurisdiction, size/status, effective date and evidence. No current facility, fleet, factory, emissions baseline, certification or disclosure duty is assumed.
+- No new department or duplicate supplier/product/finance/risk/analytics/audit system is created.
+
+**Current implementation classification:** **DESIGNED ONLY** for the approved AD-043-specific enterprise framework. Earlier §6.39 established only adjacent AD-015/AD-049 references and insufficient evidence for AD-043-specific implementation. The proposal's approval does not convert adjacent resource/energy components into implementation of the wider ESG architecture.
+
+**Remaining proof:** inspect actual sustainability-related code, data sources, calculation methodology, materiality process, activity/jurisdiction applicability, evidence lineage, reporting/claims review and operating outcomes. Until then, do not claim ESG reporting, emissions measurement, supplier coverage or impact performance is operational.
+
+### C. AD-044 — Unified Enterprise Innovation, Research & Experimentation Management
+
+**Owner disposition:** Approved as adapted to the Group architecture under DEC-GROUP-012. The complete Owner-supplied specification is now recovered; the earlier source limitation in §§6.40 and the traceability matrix is superseded as to title and design scope, but not as to implementation evidence.
+
+**Approved design coverage:** 9 functional domains, 18 logical functional-system capabilities and 36 logical record families covering ideas/opportunities, research, hypotheses, innovation portfolio, feasibility, experiment design/approval/results, PoC, prototypes, solution validation, partnerships, IP coordination, adoption/handoff, value realization and learning. Supports business, product, service, process, technology, AI, commercial, organizational and sustainability innovation.
+
+**Project alignment and non-duplication**
+- AD-018 owns intelligence/research evidence and knowledge; AD-044 owns the structured experiment lifecycle for testing hypotheses and candidate solutions.
+- AD-019 owns Group strategy, portfolio and initiative execution; validated outcomes hand off into existing portfolio/project controls.
+- AD-020 owns process optimization; AD-023 owns product/service lifecycle.
+- AD-035 governs AI/model/agent lifecycle and is mandatory for relevant AI experiments.
+- AD-009 owns canonical task/workflow/approval; AD-016/017 own risk and policy/decision; AD-029 owns finance; AD-030/061 coordinate legal/IP rights; AD-038 owns records; AD-041 analytics; AD-042 quality.
+- Company Factory under AD-066 evaluates whether an outcome belongs in an existing Business, bounded project, new Company, partnership or investment route. No idea or experiment automatically creates a project, product, Company or legal entity.
+- Experiment approval, development approval, adoption, spending, contract, external communication, investment, incorporation and production deployment remain separate authority gates.
+- No new department, parallel innovation portfolio, project engine, knowledge base or duplicate record system is created.
+
+**Current implementation classification:** **DESIGNED ONLY** for the approved AD-044-specific enterprise innovation/experimentation framework. Existing research, strategy, opportunity, model-evaluation and workflow components are adjacent reusable capabilities, but the prior bounded source assessment does not establish an integrated enterprise idea-to-experiment-to-adoption lifecycle. Do not reclassify adjacent components as an implemented AD-044 system without direct evidence.
+
+**Remaining proof:** canonical idea/experiment/PoC/prototype record ownership; experiment isolation and approvals; reproducible hypothesis/result evidence; IP and external collaboration controls; receiving-owner handoff; measured adoption/value realization; exact-head tests and operational evidence.
+
+### D. Evidence and governance limitations
+
+- The three architecture specifications and Owner decisions are documentation/governance changes only.
+- The code and test evidence described in earlier W0 sections was not re-executed as part of this architecture approval update.
+- No new functional code, database schema, API, dashboard, permission, task dispatch, provider, credential, external communication, financial/legal action, deployment or production behavior was implemented or authorized.
+- Logical systems/registers do not imply one service/table per item. Existing canonical systems remain authoritative.
+- Architecture approval does not close any W0/W1 gate, accept W3–W7, authorize TIA production integration or authorize Day-One launch.
+
+**W0 disposition:** AD-042 remains Partially Implemented; AD-043 and AD-044 are Designed Only at their newly approved enterprise architecture boundary. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

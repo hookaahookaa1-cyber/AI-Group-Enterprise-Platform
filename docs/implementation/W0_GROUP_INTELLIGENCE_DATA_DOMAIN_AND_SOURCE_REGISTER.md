@@ -3267,3 +3267,75 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-067 is **PARTIALLY IMPLEMENTED only at the counterparty, legal-contract and venture-structure evaluation foundation**. No dedicated strategic partnership, alliance or joint-venture operating system is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No partnership/JV, equity interest, legal entity, shareholder agreement, board/steering body, profit-share, partner portal, external permission, contract, capital contribution, payment, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.65 AD-068 — Unified Enterprise Mergers, Acquisitions, Strategic Investments & Corporate Development Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-068 row:
+- **Title:** Unified Enterprise Mergers, Acquisitions, Strategic Investments & Corporate Development Management Architecture.
+- **Summary:** mergers, acquisitions, strategic investments and corporate development.
+- **Scope:** Group.
+- **Related architectures:** AD-019 (Enterprise Planning, Portfolio & Strategic Execution), AD-030 (Legal Affairs, Contracts & Corporate Administration) and AD-067 (Strategic Partnerships, Alliances & Joint Ventures).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue supplies the AD-068-specific scope. Existing D07 opportunity/business-case and D06 financial scenario components provide investment-analysis foundations, but no dedicated M&A or corporate-development transaction lifecycle was located.
+
+### Adjacent evidence that exists
+
+1. **D07 Strategy & Business Development**:
+   - `OpportunityRecord` supports market/geography/customer problem/solution, evidence references, forecast value and opportunity stage.
+   - `MarketSizingAssessment` supports methodology, TAM/SAM/SOM, assumptions, evidence and independent review.
+   - `BusinessCase` supports revenue model, forecast revenue, startup/operating costs, assumptions, evidence, separate Finance/Legal/Operations review and Owner approval.
+   - Venture intake/evaluation and portfolio snapshot provide a source of strategic opportunity and business-case analysis. These are not acquisition-target or investment transaction records.
+2. **D06 venture financial scenario calculator** in `src/group_operating_systems/finance/venture_financial_model.py` provides conservative/base/upside scenarios, revenue, variable/fixed costs, contribution, cash flow, break-even, funding need, payback, ROI and sensitivity from explicit assumptions. It does not provide acquisition valuation, purchase-price allocation, cap table, discount-rate/DCF or transaction financing workflow.
+3. **D05 Legal contract/entity records** provide legal entity, counterparty, contract, jurisdiction, clause/source evidence, review, approval and human execution metadata. They do not establish M&A due diligence, share transfer, securities issuance, merger filing, closing or post-merger integration.
+4. **AD-066 Company Factory** evaluates new ventures and potential platform Company structures. It does not itself acquire an existing business, purchase equity or integrate an acquired entity.
+5. **AD-067** is the separate partnership/alliance/JV architecture. Partnership/JV references do not establish M&A or investment transaction execution.
+6. **AD-019** owns Group strategy/portfolio and initiative execution; AD-068 is the specialist corporate-development transaction layer.
+7. **D06/AD-029** finance and accounting controls include budgets, commitments, cost, invoices and settlement evidence; they do not constitute an investment ledger or acquisition closing workflow.
+
+### Gaps not evidenced in this inspection
+
+- Corporate development strategy, investment thesis, target universe and acquisition/investment mandate.
+- Target sourcing, screening, prioritization, confidentiality controls and target pipeline.
+- Acquisition/investment opportunity registration, stage gates, deal team, conflict-of-interest and decision authority.
+- Target legal/financial/tax/commercial/operational/technology/cybersecurity/HR/IP/ESG/regulatory due diligence.
+- Data-room setup, request lists, diligence workstreams, issue log, red-flag reporting and evidence/exception tracking.
+- Valuation methods including DCF, comparable companies/transactions, asset-based valuation, scenario/risk adjustments and independent valuation review.
+- Equity/debt/instrument structures, cap table, ownership percentages, dilution, shareholder rights, options, convertibles, warrants and beneficial ownership.
+- Deal structuring, letter of intent, term sheet, exclusivity, representations/warranties, indemnities, escrow, earn-out, closing conditions and transaction agreements.
+- Investment committee/Board/Owner decision pack, alternatives, downside scenarios, conflicts, legal authority and approval gates.
+- Regulatory filings, competition/antitrust, foreign investment review, securities rules, sector licensing, sanctions and jurisdictional approvals.
+- Funding source, capital allocation, financing, payment, escrow, securities transfer, share register and closing reconciliation.
+- Merger integration planning across people, systems, data, contracts, suppliers, customers, controls, brand, finance, technology and operations.
+- Synergy baseline, benefit tracking, integration milestones, culture/workforce risks, operating model harmonization and integration assurance.
+- Post-acquisition performance, impairment, divestiture, exit, write-down, restructuring and portfolio recycling.
+- Minority investment governance, shareholder reporting, reserved matters, board representation, information rights and exit mechanisms.
+- Live corporate registry, cap-table, data-room, valuation, legal diligence, financing, bank, payment or securities integrations.
+- No acquisition target, equity holding, portfolio investment, purchase price, valuation, capital commitment, share transfer or acquisition integration is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-068 owns Group-level M&A, strategic investment, corporate development, transaction diligence, deal structuring/closing coordination and post-transaction integration oversight.
+- AD-019 owns Group strategic objectives, investment portfolio prioritization and strategic execution; AD-068 supplies transaction-specific diligence and deal lifecycle.
+- AD-067 owns strategic partnerships, alliances and JVs; AD-068 owns acquisitions, mergers and equity investments. Borderline structures are classified explicitly; partnership is not silently treated as equity acquisition.
+- AD-066 owns new venture development/Company Factory; building a new Company is distinct from acquiring an existing company or taking an equity stake.
+- AD-030 owns legal entity, contracts, corporate administration, legal rights and filings; AD-029 owns accounting, treasury, tax and financial records; AD-050 owns pricing/cost/margin; AD-060 credit/trade finance.
+- AD-016 owns risk/control; AD-017 governance/policies/approvals; AD-021 counterparty relationships; AD-062 IP rights; AD-059 financial crime; AD-061 responsible business/human rights; AD-041 analytics.
+- D07 coordinates corporate-development strategy and portfolio; D03 research; D06 valuation/finance; D05 legal/regulatory; D01 integration planning; D02 technology/cyber; D09 workforce; relevant Business Owners own operating integration.
+- Distinguish target, seller, buyer, legal entity, platform Company, asset, share, debt instrument, minority stake, controlling stake, JV and strategic partnership. No ownership/control or legal status is inferred from an opportunity record or contract reference.
+- No investment recommendation or valuation output authorizes purchase, subscription, transfer, financing, signature, payment, public disclosure or control change. Each action requires its own authority and jurisdiction-specific legal/financial approvals.
+- No new central department is created; the Group CEO coordinates and Owner/Board authority remains reserved according to the approved governance model.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Strategic opportunity and business case | Partially Implemented | D07 opportunity, market-sizing and business-case records with review/approval references exist |
+| Financial scenario analysis | Implemented, Not Fully Verified | D06 deterministic scenario calculator and historical test evidence exist; not acquisition valuation or transaction workflow |
+| Legal entity/contract records | Partially Implemented | Legal entity and contract reference records exist; no M&A closing or share transfer |
+| Strategic partnership/JV | Partially Implemented in adjacent AD-067 foundation | Counterparty/contract/venture structure references exist; no dedicated JV transaction lifecycle |
+| AD-068 M&A and strategic investment management | **PARTIALLY IMPLEMENTED — strategic/financial analysis foundation only** | Opportunity/business-case, financial scenario and legal contract foundations exist; target diligence, valuation, deal execution, ownership/capital and post-merger integration remain unproven. |
+
+**Assessment conclusion:** AD-068 is **PARTIALLY IMPLEMENTED only at the strategic opportunity, business-case, financial-scenario and legal-record foundation**. No dedicated M&A, strategic investment transaction or corporate-development operating system is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review; historical D06 test evidence is not a current rerun. No target acquisition, equity investment, cap table, valuation engagement, transaction agreement, securities transfer, financing, escrow, payment, legal filing, external disclosure, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

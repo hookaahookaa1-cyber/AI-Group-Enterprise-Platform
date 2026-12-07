@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.3 — AD crosswalk correction and current W0 repository checkpoint (2026-12-07)
+**Version:** 3.4 — D05/D06 read-path completeness and current W0 checkpoint (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at W0 crosswalk refresh:** 511e3ce8583f6272417ad2271d51c720395dc5bc (2026-12-07; PRs #1012, #1016, #1017, #1018, #1019 and #1020 merged; documentation/governance-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at D05/D06 read-path audit:** b30a964ba04f139dd3caea590c7b8e6b95b27e69 (2026-12-07; PRs #1012, #1016, #1017, #1018, #1019, #1020 and #1021 merged; documentation/governance-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2091,10 +2091,19 @@ The proposed domain correctly separates stock owner, physical custodian, externa
 The open design choices listed in the proposal remain unfilled. For W0, preserve a read-only, evidence-backed observation scope and defer unresolved product/UOM/location/freshness/verification/retention/allocation choices rather than guessing. No runtime work is started in this review. Any later implementation remains subject to W1 authorization/audit/evidence gates and the TIA-after-W7 production sequence. See W0 §6.97.
 
 
-### 17.7 Current W0 crosswalk and repository refresh — 2026-12-07
+### 17.7 Historical W0 crosswalk and repository snapshot — 2026-12-07 (main baseline 511e3ce8; superseded by §17.8)
 
 **Current main:** `511e3ce8583f6272417ad2271d51c720395dc5`. PR #1019 recorded the bounded TIA third-party inventory implementation gap; PR #1020 clarified the AD-047 approval trace. Both were documentation-only and changed no runtime behavior or phase acceptance.
 
 The Owner-directed AD crosswalk is now §12 of `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md`. It corrects the recovered AD-037/042/043/044 design specifications and distinguishes AD-047's approved-but-incomplete source specification from AD-048/057/058 proposals whose Owner ratification remains unconfirmed. These statuses must not be collapsed into a single “approved” label.
 
 Current live PR inventory remains seven stale Draft PRs (#958/#950/#949/#910/#904/#902/#169), all diverged/unmergeable against current main; PRs #985/#988 remain closed unmerged. Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. Continue W0 per-AD evidence validation; no W2 or TIA production integration before accepted W1/W7 gates.
+
+
+### 17.8 Current W0 repository and D05/D06 read-path checkpoint — 2026-12-07
+
+**Current main:** `b30a964ba04f139dd3caea590c7b8e6b95b27e69`. PR #1021 corrected the AD crosswalk section numbering/status and refreshed the live W0 repository baseline. The current detailed status is W0 §6.100.
+
+A source/test audit recorded in W0 §6.99 confirms selected D06 Finance and D05 Legal trusted read methods, but found no focused test invocation for D06 invoice listing, budget reporting or service-level trial-balance reads; D05 due-obligations has one happy-path invocation only. Budget reporting rejects a 500-record result, while invoice listing and due-obligation listing can silently return capped results without a completeness marker. No general search/pagination/bulk/snapshot contract exists.
+
+These are W0 evidence and completeness findings, not authorization to implement or expose cross-company reads. W1 remains OPEN / BLOCKING W2; exact-scope authorization, purpose-bound Group Intelligence access, evidence retrieval and durable audit remain prerequisites. W0 remains ACTIVE / NOT CLOSED; no runtime changes or phase acceptance.

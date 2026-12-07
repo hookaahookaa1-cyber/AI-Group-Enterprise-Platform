@@ -24190,3 +24190,14 @@
 - `140c21e617cb` docs(w1): map EC04 policy catalogue and sod producers
 
 <!-- activity-event:push:140c21e617cbf6b842cf98f4e70f4f82922651af -->
+
+## 2026-12-07T18:46:52.648Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 140c21e617cbf6b842cf98f4e70f4f82922651af
+- Base: main
+- Merged: false
+- Merge commit: 7143ff880c96731335b52fba6130391f72360c74
+
+<!-- activity-event:pull_request:synchronize:5694979227:140c21e617cbf6b842cf98f4e70f4f82922651af -->

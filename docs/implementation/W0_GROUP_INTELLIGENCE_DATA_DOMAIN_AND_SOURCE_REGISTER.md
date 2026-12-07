@@ -353,7 +353,7 @@ A bounded inspection of the current `main` source tree and focused TIA models/re
 
 ### 6.17 Current open-PR stack refresh — main baseline 1dd7d745804b18cbfe56226b3ede9be54c4616b4 (2026-12-06)
 
-The earlier §6.12 open-PR inventory listed seven open PRs before PR #1012 existed. The current live repository has eight open PRs. The seven older branches are all diverged from current main and must not be merged wholesale. The current PR inventory and dispositions are recorded in Master Execution Plan §17.3. In summary: #958/#950/#949 are W1 documentation/review material requiring fresh-source reconciliation; #910 is an EC-12 test plan requiring current-source review; #904/#902 are intentionally red probes and remain unmergeable by design; #169 is an unapproved ADR-006 proposal; #1012 is the current-base Draft governance/reconciliation PR. No stale branch was closed, retargeted or merged in this review.
+Historical snapshot at 2026-12-07 03:38 UTC (superseded by §6.96): the earlier §6.12 open-PR inventory listed seven open PRs before PR #1012 existed. At that snapshot, the live repository had eight open PRs. The seven older branches are all diverged from current main and must not be merged wholesale. The current PR inventory and dispositions are recorded in Master Execution Plan §17.3. In summary: #958/#950/#949 are W1 documentation/review material requiring fresh-source reconciliation; #910 is an EC-12 test plan requiring current-source review; #904/#902 are intentionally red probes and remain unmergeable by design; #169 is an unapproved ADR-006 proposal; #1012 is the current-base Draft governance/reconciliation PR. No stale branch was closed, retargeted or merged in this review.
 
 **W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2.** No runtime, schema, API, permission, provider, credential, production or external action is authorized by this inventory update.
 
@@ -408,9 +408,9 @@ This bounded current-main inspection maps the reusable execution and human-capac
 
 The original uploaded `Architecture_Master_Register.md` was reopened from the supplied project files. The exact register confirms AD-001..AD-073, with AD-012-A as a principle only. Its catalogue-level repository evidence classification is now recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §7 and linked from the Master Execution Plan v3.0, Implementation Dependency Map v2.4, W0–W7 completion program, Phase Tracker and Unified Enterprise Vision & Execution Map.
 
-This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. It explicitly preserves AD-037/AD-044 unknown title/detail and AD-043/AD-057 source limitations. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
+This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. Its earlier source-limited statements for AD-037/AD-042/AD-043/AD-044 were superseded by recovered Owner-approved canonical specifications and DEC-GROUP-009..012 (see §§6.37 and 6.43). AD-047's full specification and AD-057's detailed specification remain source-limited; AD-048/AD-057/AD-058 approval status remains to confirm unless separate Owner approval evidence is recovered. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
 
-### 6.21 Live open-PR and issue stack refresh — 2026-12-07 (refreshed 03:38 UTC)
+### 6.21 Historical open-PR and issue stack snapshot — 2026-12-07 03:38 UTC (superseded by §6.96)
 
 **Open PRs: 8.** Only PR #1012 targets current main (1dd7d745804b18cbfe56226b3ede9be54c4616b4); the other seven branches have older/different base SHAs and require targeted rebase/recreation before merge.
 
@@ -725,7 +725,7 @@ The catalogue identifies AD-016 relationships to AD-005/017/040 and AD-017 relat
   - `docs/implementation/W1_D05_EC04_POLICY_CONTROL_DECISION.md` approves the bounded policy/control-configuration event class: PolicyRecord lifecycle, permission-catalogue lifecycle and Foundation SoD policy version lifecycle. It explicitly excludes permission grants/role mappings/authority rules (EC-02), ApprovalRequest/ApprovalRecord and DecisionRecord (EC-03), and catalog approval case/event workflows unless separately dispositioned.
   - These are D05 event-class dispositions with conditions; they are not proof that all events are durably captured in production. W1 source completeness, durable audit and failure-domain gates remain open.
 - Owner/leadership authority and reserved powers:
-  - Current project decisions DEC-GROUP-006/007/008, represented in PR #1012 documentation, define professional independence, Owner decision sovereignty/override, bounded VP executive authority and two-human execution pool. These are governance decisions and documented authority requirements; PR #1012 remains Draft/unmerged, so do not describe those PR changes as merged into main.
+  - Current project decisions DEC-GROUP-006/007/008 are recorded in the Decision Register and canonical governance documents merged through PR #1012 (squash commit `6d192871cc6c911d6f41999301a80769c955cd6e`). They define professional independence, Owner decision sovereignty/override, bounded VP executive authority and the two-human execution pool. These are approved governance requirements; the relevant runtime permission and Company Factory enforcement paths remain separately unimplemented/unverified.
   - The existing Foundation Owner-reserved permission/authority mechanism includes finance.commit, legal.execute, contract.bind, subscription.activate, strategy.restructure, production.launch, company.registry.create and Company Factory post-preflight Owner decision. Do not infer these exact code constants alone constitute the entire current Owner-reserved authority catalogue; newer approved decisions and current governance documents must be reconciled before changing the implementation.
 - D05 Legal & Governance DOS defines target services for governance policy management, authority/approval review, jurisdictional research, compliance obligation management, contract obligations, entity/licensing research, legal escalation and governance incident/exception review. It explicitly treats D05 as preliminary legal/governance intelligence, not a law firm or substitute for qualified counsel.
 
@@ -2581,7 +2581,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 3. **TIA Tool Broker and approval boundary** provide provider-neutral tool invocation, capability/approval and audit contracts. A tool-effect contract does not establish a live messaging adapter, external identity, partner login or portal.
 4. **D08 Marketing** supports marketplace listing preparation, lead capture, campaign records and publication evidence. These are internal marketing workflows, not partner portal access or shared external workspaces.
 5. **AD-021** has TIA Business-scoped counterparty profiles and lead contact references. Earlier W0 assessment identifies gaps in Group contact/account master, relationship graph, interaction history, partner lifecycle and portals.
-6. **AD-037** is the separate Unified Enterprise Collaboration, Communication & Digital Workplace architecture approved under DEC-GROUP-009 and documented in PR #1012 branch. Its scope concerns the Group's internal collaboration/workplace capabilities; it does not replace AD-058's external-party identity, portal and business interaction boundaries. PR #1012 remains open/unmerged at this review point; branch documentation is not current-main runtime implementation.
+6. **AD-037** is the separate Unified Enterprise Collaboration, Communication & Digital Workplace architecture approved under DEC-GROUP-009. Its canonical specification is merged into `main` through PR #1012 (squash commit `6d192871cc6c911d6f41999301a80769c955cd6e`). Its scope concerns the Group's internal collaboration/workplace capabilities; it does not replace AD-058's external-party identity, portal and business interaction boundaries. This is approved design documentation, not runtime implementation.
 7. **AD-067** is the separate strategic partnerships/alliances/JV architecture. Its catalogue relationship does not establish external portal or transactional collaboration implementation.
 
 ### Gaps not evidenced in this inspection
@@ -2621,7 +2621,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 | Counterparty master and roles | Partially Implemented | TIA scoped counterparty records exist; no Group-wide relationship graph or external user accounts |
 | RFQ draft and approval preparation | Implemented, Not Fully Verified | Versioned RFQ draft/lifecycle and trusted application tests exist; no live external dispatch or receipt proof |
 | Marketing listings/leads | Partially Implemented | Internal campaign/listing/lead reference workflows; no partner portal |
-| Internal collaboration | Designed Only / AD-037 branch specification | Approved design is in PR #1012, open/unmerged; no portal or external identity capability |
+| Internal collaboration | Approved Design / DEC-GROUP-009 | Canonical AD-037 specification is merged in `main`; no portal or external identity capability is thereby implemented |
 | AD-058 external stakeholder collaboration and partner portals | **PARTIALLY IMPLEMENTED — narrow TIA interaction foundation only** | Counterparty and RFQ draft/approval foundations exist; external identity, portals, shared workspaces, secure document exchange and live partner collaboration remain unproven. |
 
 **Assessment conclusion:** AD-058 is **PARTIALLY IMPLEMENTED at a narrow external-business interaction foundation** through TIA counterparty profiles, RFQ draft lifecycle, approval references and controlled tool contracts. No Group-wide external stakeholder portal or partner collaboration environment is established.
@@ -3173,7 +3173,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 - Company-level actual-vs-plan KPI, budget, shared-service usage, customer/vendor performance and post-launch scale/pivot/closure operations.
 - Legal entity formation, registrations, licenses, statutory signatures and bank mandates remain separate jurisdiction-dependent legal processes; platform Company record is not legal incorporation.
 - Actual paid providers, procurement, employment/hiring, external contracts, marketing publication, payments, production deployment and launch remain separately authorized actions.
-- VP delegated authority: the base-branch CompanyProvisioning verifier uses an Owner-only approval rule. DEC-GROUP-007 in the open PR #1012 records the Owner-approved VP authority to form legal Companies within Board-approved strategy/budget/law, subject to institutional sovereignty limits. That governance update is not yet merged or implemented in the base runtime. Reconcile backend decision-authority enforcement and Company Factory approval contracts with DEC-GROUP-007 before claiming the approved VP delegation is operational; do not silently retain an Owner-only rule where the approved policy grants the VP bounded authority.
+- VP delegated authority: the inspected CompanyProvisioning verifier uses an Owner-only approval rule. DEC-GROUP-007 is now an approved, merged governance decision under PR #1012 (squash commit `6d192871cc6c911d6f41999301a80769c955cd6e`), granting the VP bounded executive authority within Board-approved strategy/budget/law and preserving institutional sovereignty limits. The merge did not change the runtime verifier or grant Foundation permissions. Reconcile backend decision-authority enforcement and Company Factory approval contracts at the relevant implementation gate; do not claim the approved VP delegation is operational until exact-scope authorization and tests prove it.
 - No Company, venture, legal entity, employee, provider, external integration, paid service, live customer, operating site or commercial launch is assumed from the reference records alone.
 
 ### Boundary and non-duplication rules
@@ -3203,7 +3203,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 
 **Assessment conclusion:** AD-066 is **PARTIALLY IMPLEMENTED with a substantial Company Factory governance/provisioning foundation**. The architecture is more advanced than a design-only entry, but it is not a fully operational Company Factory and has not established a launched, independently operating Company.
 
-**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No new Company, legal entity, workforce assignment, permission grant, domain system, integration, website/portal, paid provider, external communication, contract, payment, deployment or launch was activated or changed. DEC-GROUP-007 VP authority remains documented in open PR #1012 and is not yet proven in merged runtime enforcement. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No new Company, legal entity, workforce assignment, permission grant, domain system, integration, website/portal, paid provider, external communication, contract, payment, deployment or launch was activated or changed. DEC-GROUP-007 VP authority is approved and merged in governance; runtime enforcement remains unproven. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
 ## 6.64 AD-067 — Unified Enterprise Strategic Partnerships, Alliances, Joint Ventures & Collaboration Management Architecture — 2026-12-07
@@ -4246,3 +4246,41 @@ The Owner confirmed the Group-wide commercial operating principle: commercial kn
 Institutional learning is Group-wide and automatic by default: when a Company/Agent produces a source-grounded finding or records an actual commercial/operational outcome, the resulting reusable lesson is incorporated into shared Group intelligence without a separate meeting or routine administrative approval. All relevant Companies/Agents may benefit according to their task/domain. Capture the evidence, originating Company/Agent, event and observation dates, context, sample size, confidence, contrary evidence and limitations. Distinguish observed/verified facts from inferences, predictions and recommendations. Update future recommendations from actual quote validity, supplier responsiveness, negotiated outcomes, delivery reliability, quality, costs, delays, claims and customer/operational results. Do not generalize beyond the evidence or convert one transaction into an absolute supplier/provider rating. Automated learning must not silently rewrite source records, Company transactions, contracts or financial/legal obligations; it updates derived institutional knowledge and recommendations with provenance and version history. Corrected or disputed outcomes append new evidence and preserve prior history. Learning and knowledge reuse do not themselves authorize external communications, commitments, payments, legal actions or other reserved execution.
 
 **Evidence classification:** Owner-approved design direction / documentation-only. No runtime learning engine, automated model update, supplier scoring implementation or production behavior is claimed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.96 Post-merge live repository, PR and blocker reconciliation — 2026-12-07
+
+**Inspection baseline:** `main` at `3b7517397dea959837217f61c972ef8adddf899a`. This section supersedes the earlier point-in-time PR inventories in §§6.17 and 6.21; it records live status, not historical branch assumptions.
+
+### Merged documentation/governance increments
+
+| PR | Merge commit | Scope and exact validation |
+|---|---|---|
+| #1012 | `6d192871cc6c911d6f41999301a80769c955cd6e` | Merged 28-file W0/governance/architecture reconciliation by squash. Project Activity Ledger check succeeded; Final Enterprise Batch was skipped because the PR was documentation-only. No runtime change or phase acceptance. |
+| #1016 | `b1151f92410422f6e786677e266c1980c23dd381` | Removed one adjacent duplicate DEC-TIA-DATA-001 row. Exact-head Final Enterprise Batch run `47746646933` passed: 983 tests, 0 failures, 0 errors, 0 skipped. |
+| #1017 | `3b7517397dea959837217f61c972ef8adddf899a` | Corrected W0 supplemental section numbering; all §6 headings are now unique and strictly increasing. Project Activity Ledger run `47746908652` succeeded on retry (attempt 2). Documentation-only. |
+
+### Current open pull requests
+
+Seven PRs remain open. All are Draft, diverged from the current main head and reported unmergeable; none is safe to merge wholesale. Preserve unique content for fresh-main reconciliation only:
+
+| PR | Current head | Scope / disposition |
+|---|---|---|
+| #958 | `0941f823d044f4e1052756be500b875845534805` | W1 F-01–F-07 targeted verification plan; documentation-only, diverged (1 ahead / 421 behind); revalidate against current source. |
+| #950 | `0fe0fad960955f7c20be40e34c687c1e53e17373` | W1 Copilot findings/composition/test design; documentation-only, diverged (4 ahead / 520 behind); reconcile overlap with #958. |
+| #949 | `82a3f815b9672cc3c0ed01249a9f84aa0f313a7f` | D02 audit-port composition census and technical matrix; diverged (1 ahead / 529 behind); preserve evidence artifacts, refresh through D02/D05 review. |
+| #910 | `131311bdbceef1cee668f0c2fde93d1fde633651` | EC-12 ToolBroker-to-Secret gateway end-to-end test plan; documentation-only, diverged (1 ahead / 1,071 behind); recheck against current source. |
+| #904 | `cb94dc09e4970a70c7f093f01b2d36cd16643c62` | EC-05 exact-scope evidence probe; intentionally red, diverged (1 ahead / 1,114 behind); not acceptance evidence and not mergeable as-is. |
+| #902 | `c6986a2ab7ca2297e256b32063b0bc272f41f486` | EC-12 audit-failure probes; intentionally red, diverged (1 ahead / 1,125 behind); reconcile D02 contract before implementation/acceptance. |
+| #169 | `cd3157c11398c09d7d4fb47c00ff4d6bdcbae499` | Draft ADR-006 AI Intelligence & Model Operations proposal; diverged (1 ahead / 5,317 behind), not an approved architecture or department. |
+
+PRs #985 and #988 are closed without merge. PRs #1012, #1016 and #1017 are closed as merged. No stale branch was force-updated, retargeted or merged.
+
+### Current blocker issues and execution status
+
+- Issue #510 remains OPEN as the parent AI Group engine execution program.
+- Issue #521 remains OPEN and W1 remains BLOCKING W2; persistence/transaction, trusted identity/exact-scope authorization, audit/witness/outbox and recovery acceptance remain unresolved.
+- Issue #455 remains OPEN for production Foundation/TIA approval, persistence, identity, audit and provider-receipt trust; it authorizes no provider selection or production activation.
+- W0 remains ACTIVE / NOT CLOSED. W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+**Next W0 work:** continue the remaining source/read-path and per-AD implementation/test/integration/operational evidence review; resolve the third-party inventory source/model/freshness inspection; reconcile audit producer and read/search/bulk completeness without treating incomplete enumeration as absence; preserve unapproved/unknown architecture details as such. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior is authorized by this inventory.

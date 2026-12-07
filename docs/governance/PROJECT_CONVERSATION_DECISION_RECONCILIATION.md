@@ -2,7 +2,7 @@
 
 **As of:** 7 December 2026  
 **Purpose:** Reconcile decisions and architecture reviews established in the AI Group project conversations with repository documentation.  
-**Status:** Living reconciliation note on PR #1012; not a substitute for the Decision Register, canonical architecture specifications, implementation evidence or Owner approval.
+**Status:** Living reconciliation note merged into `main` through PR #1012 (squash commit `6d192871cc6c911d6f41999301a80769c955cd6e`); not a substitute for the Decision Register, canonical architecture specifications, implementation evidence or Owner approval.
 
 ## 1. Governing interpretation
 
@@ -12,24 +12,24 @@
 4. Preserve AD-001..AD-073. Do not create AD-074, new departments or new phases to absorb these clarifications.
 5. W0–W7 order remains unchanged; W1 remains blocking W2.
 
-## 2. Decisions already represented in the repository / this PR
+## 2. Decisions already represented in the repository
 
 | Topic | Repository status | Evidence / note |
 |---|---|---|
 | DEC-GROUP-001 — modular private AI Group, value-driven autonomy | Documented | Decision Register and strategic vision |
 | DEC-GROUP-002 — Personal First; Commercial-Ready by Architecture; commercialization only if financially justified | Documented | Decision Register and product strategy |
-| DEC-GROUP-003 — Owner-led internal verification; no external assessor prerequisite | Documented in PR #1012 | Decision Register and PR scope |
-| DEC-GROUP-004 — dedicated Group Intelligence Authority with purpose-bound cross-company read/analysis | Documented in PR #1012 | Decision Register and W0 evidence |
+| DEC-GROUP-003 — Owner-led internal verification; no external assessor prerequisite | Merged in PR #1012 | Decision Register and PR scope |
+| DEC-GROUP-004 — dedicated Group Intelligence Authority with purpose-bound cross-company read/analysis | Merged in PR #1012 | Decision Register and W0 evidence |
 | DEC-GROUP-005 — Group Core + versioned Industry/Commodity Specialist Packs + Company Factory configuration | Documented | Canonical decision; this PR clarifies the target is one Holding with multiple subsidiary Companies/Businesses, not multiple independent Holdings |
-| DEC-GROUP-006 — candid professional CEO advice and Owner Override | Documented in PR #1012 | Decision Register and Unified Enterprise Vision |
-| DEC-GROUP-007 — broad VP executive/commercial authority with institutional sovereignty limits | Documented in PR #1012 | Canonical authority specification and organization baseline |
-| DEC-GROUP-008 — Owner and VP as two-human execution pool; shared task request and atomic claim | Documented in PR #1012 | Canonical human-execution specification and task-contract reconciliation |
+| DEC-GROUP-006 — candid professional CEO advice and Owner Override | Merged in PR #1012 | Decision Register and Unified Enterprise Vision |
+| DEC-GROUP-007 — broad VP executive/commercial authority with institutional sovereignty limits | Merged in PR #1012 | Canonical authority specification and organization baseline |
+| DEC-GROUP-008 — Owner and VP as two-human execution pool; shared task request and atomic claim | Merged in PR #1012 | Canonical human-execution specification and task-contract reconciliation |
 | DEC-GROUP-009 — AD-037 collaboration/digital workplace | Documented | Owner-approved canonical specification |
-| DEC-GROUP-010 — AD-042 quality management | Documented in PR #1012 | Canonical specification and Decision Register |
-| DEC-GROUP-011 — AD-043 sustainability/ESG | Documented in PR #1012 | Recovered canonical specification and Decision Register |
-| DEC-GROUP-012 — AD-044 innovation/research/experimentation | Documented in PR #1012 | Recovered canonical specification and Decision Register |
-| DEC-GROUP-013 — Funding & Capital Access Intelligence | Added in this PR | Canonical design, D06 alignment, department traceability and W0 §6.90 |
-| DEC-GROUP-014 — online-first, offline-capable, bidirectional synchronization | Added in this PR | Canonical design, Architecture Baseline, Vision Map and W0 §6.92 |
+| DEC-GROUP-010 — AD-042 quality management | Merged in PR #1012 | Canonical specification and Decision Register |
+| DEC-GROUP-011 — AD-043 sustainability/ESG | Merged in PR #1012 | Recovered canonical specification and Decision Register |
+| DEC-GROUP-012 — AD-044 innovation/research/experimentation | Merged in PR #1012 | Recovered canonical specification and Decision Register |
+| DEC-GROUP-013 — Funding & Capital Access Intelligence | Merged in PR #1012 | Canonical design, D06 alignment, department traceability and W0 §6.90 |
+| DEC-GROUP-014 — online-first, offline-capable, bidirectional synchronization | Merged in PR #1012 | Canonical design, Architecture Baseline, Vision Map and W0 §6.92 |
 
 ## 3. Architecture approvals/reviews requiring careful status handling
 
@@ -75,7 +75,7 @@ The next architecture in the review sequence after AD-058. No approval or recove
 
 ## 6. Implementation and acceptance status
 
-This reconciliation is documentation only. It does not claim that any architecture listed here is implemented, integrated, tested, deployed or operational. PR #1012 remains a draft and unmerged at the time of this record. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+This reconciliation is documentation only. It does not claim that any architecture listed here is implemented, integrated, tested, deployed or operational. PR #1012 merged by squash as `6d192871cc6c911d6f41999301a80769c955cd6e`; PR #1016 removed a duplicate DEC-TIA-DATA-001 row as `b1151f92410422f6e786677e266c1980c23dd381` and passed exact-head Final Enterprise Batch run `47746646933` (983 passed, 0 failures, 0 errors, 0 skipped); PR #1017 corrected W0 section numbering as `3b7517397dea959837217f61c972ef8adddf899a` and its Project Activity Ledger succeeded on retry. These changes are documentation/governance-only and do not imply architecture implementation or phase acceptance. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
 ## 7. Owner-approved commercial knowledge and synergy clarification

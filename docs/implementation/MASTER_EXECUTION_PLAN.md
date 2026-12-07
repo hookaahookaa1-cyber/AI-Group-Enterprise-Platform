@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.0 — AD-001–AD-073 evidence crosswalk and execution-map reconciliation (2026-12-07)
-**Baseline date:** 2026-12-06  
+**Version:** 3.1 — post-merge W0 source, governance and live PR reconciliation (2026-12-07)
+**Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at documentation branch baseline:** 1dd7d745804b18cbfe56226b3ede9be54c4616b4 (2026-12-06; PR #1012 base SHA at this reconciliation; documentation changes remain on its unmerged branch)
+**Current main HEAD at post-merge W0 reconciliation:** 3b7517397dea959837217f61c972ef8adddf899a (2026-12-07; PRs #1012, #1016 and #1017 merged; changes are documentation/governance-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1868,7 +1868,7 @@ The repository contains Group TaskRecord/lifecycle and handoff references under 
 This checkpoint updates requirements and traceability only. No runtime schema/API, permission grant, dashboard, notification provider, external account, paid service, production integration, deployment or launch is implemented or authorized by this document.
 
 
-## 17. W0 continuation refresh — source files, phase crosswalk and active PR stack (2026-12-06)
+## 17. W0 continuation refresh — source files, phase crosswalk and active PR stack (historical snapshot, 2026-12-06)
 
 ### 17.1 Owner-supplied source files reopened directly
 
@@ -2069,3 +2069,14 @@ DEC-W1-001 assigns D05 policy classes, D02 producer/envelope mapping, D01 operat
 ## 40. W0 source freshness boundary — 2026-12-07
 
 TIA offers retain quote/validity timestamps; evidence retains collection/publication times; claim assessments and verification retain assessment/review times; analysis retains immutable inputs and analysis time. The third-party inventory contract defines richer temporal semantics, but its runtime record is not established. No common cross-domain freshness policy/refresh enforcement is proven. Preserve historical evidence and treat missing policy as UNKNOWN; do not equate a timestamp with current validity. W0 remains ACTIVE / NOT CLOSED.
+
+
+### 17.5 Post-merge live repository and PR refresh — 2026-12-07
+
+**Current main:** `3b7517397dea959837217f61c972ef8adddf899a`. The W0 source register is the canonical detailed source/read-path inventory. PR #1012 merged the governance, architecture and AD-001..AD-073 evidence reconciliation (28 documentation files); PR #1016 removed the duplicate DEC-TIA-DATA-001 row and passed the exact-head 983-test Final Enterprise Batch; PR #1017 restored unique, strictly increasing W0 section numbering and passed the Project Activity Ledger on retry. None of these merges implements runtime capability or changes phase acceptance.
+
+**Current open PRs:** #958, #950, #949, #910, #904, #902 and #169 remain Draft, diverged from current main and unmergeable as-is. Preserve unique source material and recreate only after fresh-main review. #904/#902 remain intentionally red probes; #169 remains an unapproved ADR-006 proposal. #985 and #988 are closed unmerged. The current exact heads and dispositions are recorded in W0 §6.96.
+
+**Current issues:** #510 remains OPEN; #521 remains OPEN / W1 BLOCKING W2; #455 remains OPEN for production Foundation/TIA controls. W0 remains ACTIVE / NOT CLOSED. W2–W7 are not accepted, TIA production integration remains after accepted W7, and the three mandatory production gates remain NOT PROVEN.
+
+**Next dependency-safe action:** continue W0 source/read-path and per-architecture implementation/test/integration/operational evidence reconciliation. Do not start W2 or TIA production integration while W1 remains open. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior changed in this update.

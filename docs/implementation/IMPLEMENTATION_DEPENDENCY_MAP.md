@@ -844,3 +844,7 @@ Reuse D06 ledger, invoice/settlement, budget and funding records where applicabl
 ## 28. W0 dependency — AD-061 due-diligence coverage (2026-12-07)
 
 Reuse D05 legal-entity, contract, official-source and compliance-obligation records where appropriate. A dedicated AD-061 supplier/value-chain assessment, remediation and monitoring lifecycle remains unverified. Any future work must preserve evidence, jurisdiction, review and Owner approval boundaries; do not infer universal obligations. W1 controls and W7 acceptance remain mandatory.
+
+## 29. W0 dependency — AD-062–AD-064 specialist coverage (2026-12-07)
+
+Reuse D08 rights evidence, D03 source governance and D02 incident primitives without treating them as complete architecture coverage. W3 maps departmental capabilities; W5 validates cross-company scenarios; W6 proves incident, continuity and recovery operations; W7 accepts evidence. Preserve separate ownership for IP rights, information integrity and enterprise crisis command.

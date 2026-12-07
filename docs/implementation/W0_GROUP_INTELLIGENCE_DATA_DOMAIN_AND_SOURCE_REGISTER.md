@@ -4999,3 +4999,35 @@ Created `docs/governance/TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_WORKING_MATRIX.
 The matrix distinguishes publication, observation/collection, review, quote-validity and analysis timestamps. It confirms that offer intake does not enforce `valid_until`, commercial analysis does not check offer expiry, and `OUTDATED` remains caller-supplied in the inspected verification path. It defines source/decision review questions and acceptance scenarios without inventing thresholds or enum changes.
 
 **Disposition:** Source mapping complete for the inspected paths; D03/D05/D06/EMP-001 policy decisions, decision-specific freshness rules, offer-expiry behavior and D02 evaluator/enforcement remain OPEN. No TTL, quote extension, supplier outreach, permission or production behavior is approved.
+
+
+## 6.132 D05/D06 read-path completeness and audit-boundary review — 2026-12-07
+
+A bounded source-and-test review was completed on current main `0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb` after PR #1050 merged. The inspected implementation paths and tests are listed below; this is not a complete repository-wide or production composition census.
+
+### D05 Legal & Governance
+- `SQLiteLegalRepository.list_for_scope` filters by record type and exact Group/Company/Business scope, orders by record ID and accepts a bounded limit of 1–500 (default 250). It has no offset/cursor/snapshot/high-water contract.
+- `LegalGovernanceApplicationService.due_obligations` authorizes `legal.read` for the requested scope, reads obligations with `limit=500`, filters ACTIVE records through the requested date, and records a read event with result count and correlation ID inside the transaction context. If more than 500 matching obligations exist, the repository limit can silently omit later rows; no completeness marker is returned.
+- The inspected service exposes this due-obligations read path, not a general authorized entity/contract/document listing or document-content retrieval API. Repository-level generic list/get methods do not by themselves establish an authorized application read facade.
+- `tests/test_legal_governance_workflows.py` covers exact-scope repository isolation, denial before read audit and propagation of a read-audit exception. It does not establish pagination, >500 completeness, stable snapshots, or a general entity/contract list facade.
+
+### D06 Finance & Administration
+- **Invoices:** `InvoiceApplicationService.list_invoices` requires trusted context, exact-scope `invoice.read` authorization and a nonblank purpose; it reads with `limit=500` and records principal, employee, scope, purpose, result count and correlation ID. `SQLiteInvoiceRepository.list_invoices_for_scope` orders by invoice ID and applies SQL LIMIT, but the service does not detect truncation or expose pagination/completeness.
+- **Budgets/reports:** `BudgetApplicationService.report` authorizes `budget.read`, reads up to 500 finance-control records, and raises `BudgetServiceError` when the returned count is >=500 before building or auditing the report. This is a fail-closed threshold guard, not pagination or proof that exactly 500 is complete. The budget-plan repository's own `list_for_scope` is unbounded in the inspected implementation; the report path uses the finance-control repository.
+- **Finance control records:** `SQLiteFinanceRepository.list_for_scope` validates a 1–500 limit (default 100), exact Group/Company/Business scope and deterministic ordering. No cursor/offset/snapshot interface is present in the inspected method.
+- **Tax evidence:** `TaxEvidenceApplicationService.list_rules` authorizes `tax.evidence.read`, filters by exact scope, jurisdiction, legal entity and tax period, then audits result count and correlation ID. `SQLiteTaxEvidenceRepository.list_for_scope` has no limit or pagination argument in the inspected implementation; result completeness for large sets is not bounded by a declared contract.
+- **Ledger:** `LedgerApplicationService.read_trial_balance` authorizes `ledger.read`, computes a scoped period/currency trial balance and emits an accounting read event. The repository derives the result from all matching journals and scoped accounts without a page/snapshot contract. The inspected read method has no explicit record-count guard or pagination.
+- **Settlements/accounts/journals:** repository get/list methods exist, but the inspected service surface does not establish a general purpose-bound, paginated read facade for every one of these resources. Do not infer one from repository methods.
+
+### Cross-cutting audit and test evidence
+- The inspected read facades authorize before querying/auditing. Read-audit calls are inside the relevant transaction context; sink exceptions propagate in the tested paths. This proves synchronous exception propagation in those tests, not that a configured sink is durable, independently anchored, complete or recoverable in production.
+- Focused tests include `tests/test_legal_governance_workflows.py`, `tests/test_finance_invoice_lifecycle.py`, `tests/test_finance_budget_service.py`, `tests/test_finance_double_entry_ledger.py` and `tests/test_finance_tax_evidence.py`. Invoice tests cover required purpose, denial-before-audit and audit exception propagation; budget tests cover authorized report, denial-before-audit and audit exception propagation; ledger tests cover authorized trial-balance audit, denial-before-audit and audit exception propagation; tax tests cover scoped rule retrieval and lifecycle but the inspected file does not contain read denial/audit-failure tests for `list_rules`.
+- The W1 audit inventories remain bounded and explicitly distinguish injected Protocols from concrete durable sinks. These D05/D06 read calls add producer/call-site evidence to the D02 census, not a policy class or a proof of production audit anchoring.
+
+### Required follow-up / disposition
+1. D05/D06 domain owners and D01/D02 must define whether each read surface needs pagination, bounded exports, snapshot/high-water semantics, and an explicit incomplete-result signal. Do not select page sizes or retention rules as policy without approval.
+2. Add focused tests for >500 records, exact-scope page boundaries, stable ordering/snapshot behavior, audit failure/rollback, and tax/legal denial-before-audit where an authorized read facade is retained.
+3. Decide whether entity/contract/settlement/account/journal read APIs are actually required by approved workflows before creating new application facades. Avoid exposing repository methods directly.
+4. D02 must map each audit port to its concrete composition, transaction boundary, durable source, acknowledgement and recovery behavior under W1; D05 must make policy-class decisions separately.
+
+**Disposition:** bounded implementation review complete; read completeness/pagination and durable audit acknowledgement remain OPEN. No code, schema, API, permission, classification, retention or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.1 — post-merge W0 source, governance and live PR reconciliation (2026-12-07)
+**Version:** 3.2 — post-merge W0 reconciliation and TIA third-party inventory source audit (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at post-merge W0 reconciliation:** 3b7517397dea959837217f61c972ef8adddf899a (2026-12-07; PRs #1012, #1016 and #1017 merged; changes are documentation/governance-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at W0 third-party inventory source audit:** ec366f589917cf8f67132a7561c8a19894092fd5 (2026-12-07; PRs #1012, #1016, #1017 and #1018 merged; changes are documentation/governance-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2080,3 +2080,12 @@ TIA offers retain quote/validity timestamps; evidence retains collection/publica
 **Current issues:** #510 remains OPEN; #521 remains OPEN / W1 BLOCKING W2; #455 remains OPEN for production Foundation/TIA controls. W0 remains ACTIVE / NOT CLOSED. W2–W7 are not accepted, TIA production integration remains after accepted W7, and the three mandatory production gates remain NOT PROVEN.
 
 **Next dependency-safe action:** continue W0 source/read-path and per-architecture implementation/test/integration/operational evidence reconciliation. Do not start W2 or TIA production integration while W1 remains open. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior changed in this update.
+
+
+### 17.6 TIA third-party inventory — source-backed implementation disposition (2026-12-07)
+
+The canonical `TIA_THIRD_PARTY_INVENTORY_DOMAIN_CONTRACT.md` remains a **proposal**, not an approved runtime contract. A bounded current-main tree and source-content scan found no dedicated TIA inventory/stock/availability/warehouse/reservation model, repository, service, migration, application facade or focused tests. Existing counterparty, offer, request and evidence records are inputs only; quoted quantity is not stock balance or current availability.
+
+The proposed domain correctly separates stock owner, physical custodian, external location, observation, source-reported quantities/UOM, freshness and authority assessment. Unknown values remain UNKNOWN; no derived availability, implicit unit conversion, reservation, allocation or external instruction is authorized. The proposal's 36 acceptance cases are not implementation evidence.
+
+The open design choices listed in the proposal remain unfilled. For W0, preserve a read-only, evidence-backed observation scope and defer unresolved product/UOM/location/freshness/verification/retention/allocation choices rather than guessing. No runtime work is started in this review. Any later implementation remains subject to W1 authorization/audit/evidence gates and the TIA-after-W7 production sequence. See W0 §6.97.

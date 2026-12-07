@@ -2803,3 +2803,17 @@ Added `docs/implementation/W1_D02_EC09_PROVIDER_MODEL_USAGE_ACCOUNTING_EXACT_SOU
 - AD-040 external reviewer assignment remains non-blocking under DEC-GROUP-003; internal Owner-led verification and all security/recovery/production gates remain required.
 
 No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production changes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.72 D02 cross-class actor/scope/identity/transaction/acknowledgement matrix — 2026-12-07
+
+Added `docs/implementation/W1_D02_CROSS_CLASS_ACTOR_SCOPE_IDENTITY_TRANSACTION_ACK_MATRIX_2026-12-07.md` consolidating all twelve dedicated D02 source maps.
+
+- Compared all twelve classes by source authority, actor provenance, scope representation, event/source identity, transaction boundary, append/relay acknowledgement and principal unresolved conditions.
+- Reaffirmed that employee, principal, role, worker, SYSTEM and Owner identities are not interchangeable; no generic scope parser or inferred historical scope is allowed.
+- Separated source mutation, source outbox, Foundation relay, Group Tool witness, recovery receipt, historical enumeration, incident creation and external notification states. Proposed boundary-specific result vocabulary is explicitly a future drafting aid, not an accepted API/schema.
+- Prioritized cross-class blockers: denial preservation; actor/scope binding; exact transaction connection and commit order; stable same-identity append/ack and UNKNOWN/quarantine; complete history enumeration; concrete production composition for TaskOutputAuditSink, ReconciliationAuditSink, model actor resolver, Secret audit/provider, witness and recovery; D01 incident/notification; D04 records lifecycle.
+- Reaffirmed DEC-GROUP-004 and DEC-TIA-DATA-001: permitted Group commercial knowledge remains reusable by authorized Agents without routine per-record approval. Audit-witness eligibility and history completeness do not gate ordinary authorized research/read/analysis/coordination.
+- Reaffirmed DEC-GROUP-003 correction: AD-040 external reviewer appointment is not an internal delivery gate; Owner-led internal verification remains required and no independent certification is claimed.
+
+All twelve D02 maps now exist; this is documentary mapping completeness, not D02 contract acceptance, W1 exit or production evidence. No runtime/schema/API/permission/provider/key/retention/history/bridge/replay/restore/deployment/production changes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

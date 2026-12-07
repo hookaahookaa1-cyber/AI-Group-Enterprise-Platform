@@ -25367,3 +25367,11 @@
 - First line: ## A4 Secret denial preservation reconciliation — 2026-12-07
 
 <!-- activity-event:comment:7494701421 -->
+
+## 2026-12-07T20:14:15.871Z — Push to refs/heads/docs/w1-d02-d05-current-main-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf71d83072b8` docs(w1): reconcile A5 provider failure semantics
+
+<!-- activity-event:push:bf71d83072b8d885b14f628bedb904cc052d294b -->

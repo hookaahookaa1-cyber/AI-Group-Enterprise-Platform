@@ -13946,3 +13946,14 @@
 - `6cd22e9dae9b` docs(governance): clarify AD-043 and AD-044 source gaps
 
 <!-- activity-event:push:6cd22e9dae9bd5381dc5dbea336ff0a5d20421ca -->
+
+## 2026-12-07T00:30:59.552Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6cd22e9dae9bd5381dc5dbea336ff0a5d20421ca
+- Base: main
+- Merged: false
+- Merge commit: 38068fa4a4db996dafb47f6ed0e4dd8c1abe3c43
+
+<!-- activity-event:pull_request:synchronize:5680597484:6cd22e9dae9bd5381dc5dbea336ff0a5d20421ca -->

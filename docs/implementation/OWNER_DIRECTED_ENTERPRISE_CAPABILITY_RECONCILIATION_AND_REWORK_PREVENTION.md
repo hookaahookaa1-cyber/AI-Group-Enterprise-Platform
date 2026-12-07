@@ -3,7 +3,7 @@
 **Date:** 7 December 2026  
 **Status:** Owner-directed capability reconciliation baseline refreshed against the merged W0 source/governance records and current repository evidence. The detailed code/test/read-path inventory remains in the W0 source register; this document is not a claim that every capability is implemented or operationally accepted.  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Related:** DEC-GROUP-002 through DEC-GROUP-015; DEC-AUTH-001; DEC-W1-001; DEC-EXEC-001; AD-001 through AD-073; Issues #510, #521 and #455; Master Execution Plan v3.1.
+**Related:** DEC-GROUP-002 through DEC-GROUP-015; DEC-AUTH-001; DEC-W1-001; DEC-EXEC-001; AD-001 through AD-073; Issues #510, #521 and #455; Master Execution Plan v3.3.
 
 ## 1. Purpose
 
@@ -326,8 +326,8 @@ The Marketing source and focused test were opened, not inferred from filenames a
 
 ## 13. Post-merge W0 reconciliation update — 7 December 2026
 
-The current detailed source/read-path and architecture evidence is maintained in `docs/implementation/W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md`, now through §6.97. PR #1012 merged the governance/architecture and AD-001..AD-073 source reconciliation at `6d192871cc6c911d6f41999301a80769c955cd6e`; PR #1016 removed a duplicate Decision Register row at `b1151f92410422f6e786677e266c1980c23dd381`; PR #1017 corrected W0 section numbering at `3b7517397dea959837217f61c972ef8adddf899a`. These are documentation/governance changes, not runtime implementation or phase acceptance.
+The current detailed source/read-path and architecture evidence is maintained in `docs/implementation/W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md`, now through §6.98. PR #1012 merged the governance/architecture and AD-001..AD-073 source reconciliation at `6d192871cc6c911d6f41999301a80769c955cd6e`; PR #1016 removed a duplicate Decision Register row at `b1151f92410422f6e786677e266c1980c23dd381`; PR #1017 corrected W0 section numbering at `3b7517397dea959837217f61c972ef8adddf899a`; PR #1019 recorded the TIA third-party inventory source gap at `325e6aa9576bdc5c04e66d404a0c46abb7eef33f`; PR #1020 corrected the AD-047 approval trace at `511e3ce8583f6272417ad2271d51c720395dc5bc`. These are documentation/governance changes, not runtime implementation or phase acceptance.
 
-Current repository posture: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; Issues #510, #521 and #455 remain open. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged and must not be merged wholesale; their source material is retained for targeted fresh-main reconciliation. The full current PR and issue state is recorded in W0 §6.96 and Master Execution Plan §17.5.
+Current repository posture at main `511e3ce8583f6272417ad2271d51c720395dc5`: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; Issues #510, #521 and #455 remain open. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged and must not be merged wholesale; their source material is retained for targeted fresh-main reconciliation. The full current PR and issue state is recorded in W0 §6.98 and Master Execution Plan §17.7.
 
 The W0 register, not this high-level capability inventory, is the detailed authority for exact source paths, tests, CI, architecture evidence classifications and unresolved read/source gaps. No code, runtime permission, provider, credential, external action, deployment or production behavior was activated by this update.

@@ -22417,3 +22417,14 @@
 - `7e479ac8e490` docs(plan): record AD-065 exact research test evidence
 
 <!-- activity-event:push:7e479ac8e4905fdd286a5a4bc4369df85afbdb94 -->
+
+## 2026-12-07T14:47:35.694Z — PR #1058 opened: docs(w0): map AD-065 research source and test evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7e479ac8e4905fdd286a5a4bc4369df85afbdb94
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5693778123:7e479ac8e4905fdd286a5a4bc4369df85afbdb94 -->

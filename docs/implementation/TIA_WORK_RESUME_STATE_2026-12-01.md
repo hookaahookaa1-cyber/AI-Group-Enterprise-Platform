@@ -1945,3 +1945,9 @@ Next: prepare a TIA record-family/field classification matrix with audience, sco
 ## Current continuation checkpoint — TIA classification working matrix prepared (2026-12-07)
 
 W0 §6.129 and `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` cover the eleven approved TIA record families. All classifications remain UNASSESSED; the field groups are discovery prompts pending D02 schema inventory. Next sequence: D02 actual schema/field inventory; domain-steward validation; D05 policy proposal; EMP-001 commercial purpose/audience decisions; D04/D06/D03 specialist review; D02 control/test mapping after W1 contracts. Audience/transfer, jurisdiction, retention/legal hold and enforcement remain OPEN. No permission or production behavior is created. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+
+## Current continuation checkpoint — TIA reference-model field inventory added (2026-12-07)
+
+W0 §6.130 and §2.1 of `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` capture bounded current-model fields for TIA requests/product requirements, counterparties, offers, evidence/claims, verification, RFQs and analysis, plus Group finance/legal/knowledge/task models. All fields remain UNASSESSED. D04 classification is knowledge-only. A dedicated third-party stock-observation model/repository was not found in the inspected TIA source tree; the contract is still a proposal. Next: inspect services/repositories/authorization/tests for these models, then obtain D05/domain-owner field decisions. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

@@ -105,7 +105,7 @@ class BudgetApplicationAcceptanceTests(unittest.TestCase):
         snapshot=self.service.report(
             _actor("EMP-FINANCE","p-finance"),self.plan.budget_id,correlation_id="report-001")
         self.assertIsNotNone(snapshot)
-        read_event=next(event for event in self.audit.events if "budget_id" in event)
+        read_event=next(event for event in self.audit.events if event.get("correlation_id")=="report-001")
         self.assertEqual(read_event["employee_id"],"EMP-FINANCE")
         self.assertEqual(read_event["scope"],self.scope)
         self.assertEqual(read_event["budget_id"],self.plan.budget_id)

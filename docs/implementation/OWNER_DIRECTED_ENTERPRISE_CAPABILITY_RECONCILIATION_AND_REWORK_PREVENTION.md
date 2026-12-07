@@ -1,9 +1,9 @@
 # Owner-Directed Enterprise Capability Reconciliation & Rework-Prevention Register
 
-**Date:** 6 December 2026  
+**Date:** 7 December 2026  
 **Status:** Reconciliation baseline prepared from the five Owner-supplied source documents, current repository governance/execution records and bounded source-code/documentation searches. This is not a claim that every capability is implemented or operationally accepted.  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Related:** DEC-GROUP-002 through DEC-GROUP-008; DEC-EXEC-001; AD-001 through AD-073; Issues #510, #521 and #455; Master Execution Plan v2.9.
+**Related:** DEC-GROUP-002 through DEC-GROUP-015; DEC-AUTH-001; DEC-W1-001; DEC-EXEC-001; AD-001 through AD-073; Issues #510, #521 and #455; Master Execution Plan v3.1.
 
 ## 1. Purpose
 
@@ -64,7 +64,7 @@ The full target is the AI Group enterprise operating system and Company Factory,
 | Specialist and company-specific capability packs | Existing L2/L3 placement model; AD-018/023/045/066 and relevant domain ADs | Accountable department plus Company Factory | Generic Group Core + versioned specialist packs + company-specific configuration; no universal activation |
 | Self-improvement and enterprise learning | AD-018/020/035/041/042/045 | D02/D03/D04/D07 | Measure outcomes, identify gaps, propose/test controlled improvements, obtain required approval, deploy/rollback and learn |
 
-The Architecture Master Register contains AD-001 through AD-073. Preserve the original entries for AD-037, AD-043 and AD-044 without inventing missing details. AD-012-A remains a principle. No new architecture ID is created by this reconciliation.
+The Architecture Master Register contains AD-001 through AD-073; AD-012-A remains a principle, not an additional architecture. Subsequent source recovery has produced Owner-approved canonical specifications for AD-037, AD-042, AD-043 and AD-044 (DEC-GROUP-009..012). Preserve source-limited detail rather than inventing it for AD-047 and AD-057; keep AD-048/AD-057/AD-058 approval status distinct from the approved set until explicit Owner ratification is evidenced. No new architecture ID is created by this reconciliation.
 
 ### 4.1 Current repository capability inventory — reference level, not operational acceptance
 
@@ -322,3 +322,12 @@ The Marketing source and focused test were opened, not inferred from filenames a
 - The source docstring explicitly says creative generation and marketplace publication are ports/manual steps only and that the service does not activate paid campaigns or publish listings externally.
 
 **Implication for the Owner's social-page example:** keep the existing Marketing records and approval lifecycle. Add the missing shared human job/claim/result loop to the canonical Group WorkItem/TaskRecord and link the human's page URL as evidence/artifact to the relevant Marketing/Company Blueprint record. The originating AI workflow validates the URL/page ownership or access evidence and resumes the already-prepared workflow. Do not create a separate social-media task engine, and do not claim automatic account creation/publishing is already implemented.
+
+
+## 8. Post-merge W0 reconciliation update — 7 December 2026
+
+The current detailed source/read-path and architecture evidence is maintained in `docs/implementation/W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md`, now through §§6.96. PR #1012 merged the governance/architecture and AD-001..AD-073 source reconciliation at `6d192871cc6c911d6f41999301a80769c955cd6e`; PR #1016 removed a duplicate Decision Register row at `b1151f92410422f6e786677e266c1980c23dd381`; PR #1017 corrected W0 section numbering at `3b7517397dea959837217f61c972ef8adddf899a`. These are documentation/governance changes, not runtime implementation or phase acceptance.
+
+Current repository posture: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; Issues #510, #521 and #455 remain open. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged and must not be merged wholesale; their source material is retained for targeted fresh-main reconciliation. The full current PR and issue state is recorded in W0 §6.96 and Master Execution Plan §17.5.
+
+The W0 register, not this high-level capability inventory, is the detailed authority for exact source paths, tests, CI, architecture evidence classifications and unresolved read/source gaps. No code, runtime permission, provider, credential, external action, deployment or production behavior was activated by this update.

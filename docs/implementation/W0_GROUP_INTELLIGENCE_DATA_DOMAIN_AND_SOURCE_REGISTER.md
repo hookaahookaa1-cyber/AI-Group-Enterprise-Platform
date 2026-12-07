@@ -5148,3 +5148,29 @@ Exact PR head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise
 - No external provider, subscription, paid data, alert, country score, risk classification, forecast, investment/trade action, permission or production behavior is activated or approved.
 
 **Disposition:** the general research foundation's exact source/test mapping is now stronger; AD-065 remains **PARTIALLY IMPLEMENTED — general research foundation only**. Dedicated geopolitical/macro capability and operational evidence remain OPEN. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+
+## 6.138 AD-066 Company Factory source-to-test execution crosswalk — 2026-12-07
+
+**Current-main baseline:** `74246e9c29932d6f49db1af14d3717939e3ea284`. This is a bounded source/test inventory of the AD-066 Company Factory path; it does not establish full W4 implementation or operational acceptance.
+
+### Source-backed lifecycle components
+- `src/group_operating_systems/strategy/venture_intake.py` and `venture_intake_governance.py`: versioned pre-evidence idea intake and explicit Owner-provisioned Group-scope creator permissions; intake remains distinct from an evidence-backed OpportunityRecord.
+- `venture_classification.py`: explainable, versioned classification across Idea, Bounded Project, Continuing Operating Business and Platform Company Proposal; recommendation is not approval or legal formation.
+- `venture_evaluation.py`, `venture_evaluation_report.py` and `venture_owner_decision.py`: conditional D01–D09 work-package planning, independent review/report and separate Owner decision. Evaluation plans are draft/non-dispatch; Owner decision is not itself execution authorization.
+- `company_blueprint.py`: versioned Company Blueprint bound to the approved intake/classification/Owner decision chain; blueprint is a design artifact, not a registry record, legal entity, permission grant, resource allocation, contract or launch authorization.
+- Existing company operating/role/workflow/environment/readiness/provisioning modules provide the planning records consumed by `company_factory_preflight.py`; preflight is non-activating and can only establish internal consistency/readiness evidence for a subsequent Owner decision.
+- `company_factory_owner_decision.py`: immutable post-preflight source-chain binding that revalidates persisted source artifacts at workflow gates; Foundation Approval Workflow remains the approval state machine.
+- `company_factory_workforce_preparation.py`, `company_factory_fit_service.py` and `company_factory_fit_freshness.py`: non-activating workforce/operating-model preparation and freshness-checked candidate fit assessment. They do not create assignments or reservations.
+- `venture_task_catalog_readiness.py`, `venture_task_draft_preview.py` and `venture_task_package_binding.py`: catalog readiness, non-persistent task previews and independently reviewable semantic bindings; they do not activate catalog entries, create/assign/dispatch tasks or spend funds.
+
+### Exact test mapping and runner correction
+- The canonical `tests/run_enterprise_department_acceptance.py` already included 27 Company Factory/venture test modules in the inspected source-tree set of 28 modules, including intake, classification, evaluation, blueprint, preflight, Owner decision, workforce preparation, D09 fit assessment and end-to-end coverage.
+- The sole omitted module was `tests/test_company_factory_d09_freshness_verifier.py` (blob `8296c56f0d5d327ce32f3a8007a1f67e805ad699`). It contains seven tests covering exact latest source-chain/Owner-approval/profile acceptance; fail-closed behavior for superseded source chain, preparation and profile; rejection of a non-approved Owner request and colliding approval participants; and the requirement that all D09 freshness repositories share the Foundation SQLite connection.
+- The module exercises a deterministic in-memory SQLite/reference fixture and test doubles. It does not prove production identity, durable persistence, independent audit, live HR data or production workforce assignment.
+- Added the omitted module to the D09 section of the canonical enterprise acceptance runner. The test code itself is unchanged. The exact-head Enterprise Batch result must be checked after PR creation; no test pass is claimed by this inventory alone.
+
+### AD-066 boundary and remaining acceptance
+The Company Factory capability specification and DEC-GROUP-005 distinguish Group Core, versioned Industry/Commodity Specialist Packs and Company-specific configuration. Existing code establishes substantial reference lifecycle and planning coverage, but does not establish complete specialist-pack catalogue resolution/compatibility or production activation. Company registry provisioning, legal-entity formation, workforce/agent assignment and permission grants, provider/system integration, external interfaces, controlled pilot, operational continuity and launch remain separate gated actions. W4/W7 and the applicable W1 controls remain prerequisites; no new AD, department, employee, system of record or production authority is introduced.
+
+**Disposition:** AD-066 has broad reference lifecycle coverage with a concrete enterprise-runner omission now corrected on this branch. This is W0 evidence/test-discovery work, not W4 acceptance. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.

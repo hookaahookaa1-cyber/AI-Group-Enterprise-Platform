@@ -17295,3 +17295,14 @@
 - `dbc22ba3d714` docs(w0): summarize AD-062 to AD-064 evidence boundaries
 
 <!-- activity-event:push:dbc22ba3d7143aec8261588bf6d1808768447a9b -->
+
+## 2026-12-07T03:33:20.150Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dbc22ba3d7143aec8261588bf6d1808768447a9b
+- Base: main
+- Merged: false
+- Merge commit: 3a38eff90d53d5d049d87e9edccfb32ec1371ff3
+
+<!-- activity-event:pull_request:synchronize:5680597484:dbc22ba3d7143aec8261588bf6d1808768447a9b -->

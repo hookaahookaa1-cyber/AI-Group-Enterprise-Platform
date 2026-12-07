@@ -48,3 +48,8 @@ This checklist consolidates the existing W0 work and exit dependencies. It does 
 ## 4. Immediate W0 continuation
 
 Continue per-AD evidence validation, complete the bounded D05/D06 and audit-producer inventories, preserve the TIA freshness and third-party inventory design gaps, and resolve source/approval distinctions. The AD-047–AD-058 catalogue and bounded implementation-search refinement is recorded in W0 §§6.107–6.108; Owner-approved AD-047/AD-057 specifications and exact code/test mapping are in §§6.120–6.122. Return to the Owner only for a genuinely reserved Owner decision or missing source/approval that cannot be established from existing authority records.
+
+
+### Source freshness / offer expiry evidence refinement — 2026-12-07
+
+W0 §6.124 confirms timestamp/provenance fields and manually assigned OUTDATED classifications, but no common age evaluator, source-specific threshold enforcement or offer-expiry check in the inspected TIA services/tests. Approved thresholds and override rules are not evidenced. Keep this workstream PARTIAL / OPEN; no freshness or expiry rule may be activated until policy is explicitly approved.

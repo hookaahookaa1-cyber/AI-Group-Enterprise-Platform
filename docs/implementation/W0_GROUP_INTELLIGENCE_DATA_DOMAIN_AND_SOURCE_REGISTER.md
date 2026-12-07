@@ -3202,3 +3202,68 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-066 is **PARTIALLY IMPLEMENTED with a substantial Company Factory governance/provisioning foundation**. The architecture is more advanced than a design-only entry, but it is not a fully operational Company Factory and has not established a launched, independently operating Company.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No new Company, legal entity, workforce assignment, permission grant, domain system, integration, website/portal, paid provider, external communication, contract, payment, deployment or launch was activated or changed. DEC-GROUP-007 VP authority remains documented in open PR #1012 and is not yet proven in merged runtime enforcement. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.64 AD-067 — Unified Enterprise Strategic Partnerships, Alliances, Joint Ventures & Collaboration Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-067 row:
+- **Title:** Unified Enterprise Strategic Partnerships, Alliances, Joint Ventures & Collaboration Management Architecture.
+- **Summary:** strategic partnerships, alliances, joint ventures and collaboration.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-021 (Relationship, Stakeholder & Ecosystem Management), AD-058 (External Stakeholder Collaboration & Partner Portals) and AD-068 (Mergers, Acquisitions, Strategic Investments & Corporate Development).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the recovered AD-067-specific scope. Existing counterparty/relationship, legal contract, Company Factory and controlled RFQ interaction records provide adjacent foundations, but no dedicated strategic partnership/JV lifecycle was located.
+
+### Adjacent evidence that exists
+
+1. **TIA counterparty records** in `src/tia/companies/models.py` and `sqlite_repository.py` support Business-scoped external parties and roles such as buyer, supplier, manufacturer, exporter, importer, distributor and logistics provider, with country, website, source references and status. These records do not define strategic partnership type, governance, contribution or alliance lifecycle.
+2. **D05 Legal contract records** in `src/group_operating_systems/legal/models.py` capture legal entity, counterparty, contract type, jurisdiction, source document/clause references, effective/expiry dates, review, approval and human execution evidence. A contract record does not itself create a JV or establish ownership, equity, board rights or strategic partnership performance.
+3. **Company Factory capability** in `docs/strategy/ENTERPRISE_COMPANY_FACTORY_CAPABILITY.md` considers partnership, joint venture, separate Company and existing-Business alternatives as possible venture structures. AD-066 evaluates and coordinates new ventures; it does not provide a complete strategic partnership portfolio/lifecycle.
+4. **TIA RFQ drafting and commercial analysis** provide limited supplier/buyer interaction and commercial terms. RFQ and supplier offers are not strategic alliance agreements, joint venture formation or partner contribution tracking.
+5. **AD-058** has only a narrow TIA external-interaction foundation; no partner portal or shared external collaboration workspace was evidenced in §6.55.
+6. **AD-068** is the separate M&A, strategic investment and corporate development architecture. Its catalogue relationship does not establish JV or alliance management.
+
+### Gaps not evidenced in this inspection
+
+- Strategic partnership/alliance opportunity intake, rationale, strategic fit, selection and prioritization.
+- Partnership type taxonomy and legal/operating distinction: referral, reseller, distribution, agency, supplier collaboration, technology alliance, consortium, JV, co-development, licensing, strategic investment or other forms.
+- Partner due diligence, capability/complementarity assessment, reputation, ownership/control, conflicts, financial/legal/regulatory risk and ongoing monitoring.
+- Partner selection, negotiation strategy, governance structure, decision rights, reserved matters, steering committee, escalation and dispute-resolution mechanisms.
+- Contribution and resource commitments: cash, assets, IP, staff, services, customers, channels, data, facilities, licenses and know-how.
+- Equity, capital calls, profit/loss sharing, revenue share, commissions, transfer pricing, cost allocation and distribution waterfall where applicable.
+- JV entity formation, ownership register, shareholder/operating agreement, board/management rights, statutory roles and local legal/tax requirements.
+- Partnership business case, objectives, milestones, KPIs, benefits realization and periodic performance review.
+- Joint project/workstream management, shared deliverables, dependencies, data/IP exchange and acceptance.
+- Contract lifecycle, obligations, renewal, change control, exclusivity, territory, non-compete, confidentiality, data processing and termination/exit planning.
+- Partner onboarding, delegated authority, external identities, portal/workspace, document exchange and access revocation.
+- Partner disputes, breach, underperformance, insolvency, sanctions/regulatory change, step-in rights, deadlock and exit/transition.
+- Cross-company Group partnership portfolio, concentration/overlap, synergies and relationship conflict monitoring.
+- Live partner relationship/contract systems, external portals, legal registry, cap table, payment/profit-share or performance integrations.
+- No active strategic alliance, JV, equity partner, shared investment, co-development agreement, board/steering committee or partner contribution is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-067 owns Group/Business strategic partnership, alliance, JV and collaboration lifecycle, portfolio governance, contribution/benefit tracking and exit coordination.
+- AD-021 owns counterparty/relationship master and stakeholder history; AD-067 defines strategic partnership classification, governance and performance linked to those records.
+- AD-058 owns external collaboration channels/portals and governed partner interactions; AD-067 owns the strategic relationship and alliance/JV lifecycle.
+- AD-068 owns M&A, acquisitions, strategic investments and corporate development; AD-067 coordinates alliances/JVs and routes equity investments/acquisitions to AD-068 where appropriate.
+- AD-066 owns new venture incubation and Company Factory; a JV or alliance is one possible venture/operating structure and requires distinct legal/ownership approval.
+- AD-030 owns contracts, legal entities and legal rights; AD-017 policies/obligations/approvals; AD-016 risk/control; AD-029 finance/accounting; AD-062 IP rights; AD-059 financial crime; AD-061 responsible business/human rights.
+- AD-022 customer/sales, AD-024 procurement/sourcing, AD-050 pricing/margin and AD-073 shared-service delivery retain their domain systems and commercial operations.
+- Preserve distinct concepts: partner ≠ supplier; counterparty role ≠ strategic relationship; collaboration ≠ JV; platform Company ≠ legal entity; contract ≠ ownership; equity interest ≠ revenue share; commercial introduction ≠ agency authority.
+- No equity, control, board appointment, signing authority, beneficial ownership, profit-share, data access or legal partnership is inferred from a counterparty profile or draft agreement.
+- No new central department is created; D07 coordinates strategic fit and portfolio, D05 legal/structure, D06 financial model, D01 operating governance, D03 research, and relevant Business Owners own execution.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Counterparty and relationship foundation | Partially Implemented | TIA counterparty roles and source references exist; no strategic partnership lifecycle |
+| Legal contract metadata/review | Partially Implemented | Contract records and review/approval references exist; no JV/ownership governance |
+| Venture structure evaluation | Partially Implemented in AD-066 scope | Company Factory considers partnership/JV alternatives; no operating alliance/JV portfolio |
+| External partner interaction | Partially Implemented in AD-058 narrow scope | RFQ draft/approval foundation exists; no partner portal or shared workspace |
+| AD-067 strategic partnerships, alliances and JVs | **PARTIALLY IMPLEMENTED — counterparty/contract/venture foundations only** | Reusable partner, contract and venture evaluation components exist; partnership governance, JV structure, contribution/benefit tracking and lifecycle management remain unproven. |
+
+**Assessment conclusion:** AD-067 is **PARTIALLY IMPLEMENTED only at the counterparty, legal-contract and venture-structure evaluation foundation**. No dedicated strategic partnership, alliance or joint-venture operating system is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No partnership/JV, equity interest, legal entity, shareholder agreement, board/steering body, profit-share, partner portal, external permission, contract, capital contribution, payment, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

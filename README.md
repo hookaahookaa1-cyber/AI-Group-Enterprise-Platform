@@ -700,3 +700,10 @@ W0 §6.129 adds [TIA Data Classification Working Matrix](docs/governance/TIA_DAT
 ## Latest W0 continuation — TIA reference-model field inventory (2026-12-07)
 
 W0 §6.130 records a bounded source inspection of TIA and related Group reference models, including the fields to be classified. All fields remain UNASSESSED pending D05/domain-owner policy decisions. The third-party inventory contract remains a proposal and no dedicated stock-observation model/repository was found in the inspected TIA tree. No production integration is inferred. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+
+
+## Latest W0 continuation — freshness and offer validity map (2026-12-07)
+
+W0 §6.131 adds [TIA Source Freshness and Offer Validity Working Matrix](docs/governance/TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_WORKING_MATRIX.md). It maps source timestamps and confirms the inspected offer intake/analysis paths do not enforce expiry. No universal TTL, quote extension or runtime enforcement is approved. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

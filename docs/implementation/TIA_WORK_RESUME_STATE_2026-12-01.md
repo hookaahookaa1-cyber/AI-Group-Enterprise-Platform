@@ -1951,3 +1951,10 @@ W0 §6.129 and `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` cover
 ## Current continuation checkpoint — TIA reference-model field inventory added (2026-12-07)
 
 W0 §6.130 and §2.1 of `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` capture bounded current-model fields for TIA requests/product requirements, counterparties, offers, evidence/claims, verification, RFQs and analysis, plus Group finance/legal/knowledge/task models. All fields remain UNASSESSED. D04 classification is knowledge-only. A dedicated third-party stock-observation model/repository was not found in the inspected TIA source tree; the contract is still a proposal. Next: inspect services/repositories/authorization/tests for these models, then obtain D05/domain-owner field decisions. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+
+
+## Current continuation checkpoint — TIA freshness/offer validity map (2026-12-07)
+
+W0 §6.131 maps the current source timestamps and enforcement gaps. Evidence publication/collection, assessment/review, offer quote/validity and analysis timestamps remain distinct. The inspected offer intake does not enforce `valid_until`; analysis does not check offer expiry; verification OUTDATED is caller-supplied. Continue with D03/D05/D06/EMP-001 policy decisions and D02 evaluator/test design only after approval. No TTL or quote extension is invented; W0 ACTIVE / NOT CLOSED, W1 OPEN / BLOCKING W2.

@@ -24857,3 +24857,14 @@
 - `58520d7989b0` docs(w1): align EC12 review gate with DEC-GROUP-003
 
 <!-- activity-event:push:58520d7989b05da68b86e3b0ba4f0a84e299f49f -->
+
+## 2026-12-07T19:51:57.688Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 34463387ca54d0c6a799e80ba75661e5de0994ec
+- Base: main
+- Merged: false
+- Merge commit: c447375a56ae3453194383414d607c9829f1db20
+
+<!-- activity-event:pull_request:synchronize:5694979227:34463387ca54d0c6a799e80ba75661e5de0994ec -->

@@ -3738,3 +3738,45 @@ Required experience includes role-aware Group/Company/Business navigation; execu
 Telegram is required as a Group-wide companion interaction/notification adapter, not only a TIA alert bot. Both channels use the same governed backend identity, authorization, intake, routing, task, document, event and audit services. Original audio/files must be retained under AD-038 controls; transcripts/OCR/extractions are derived and provenance-linked. Telegram is not a system of record and does not replace the rich web/mobile Document Center.
 
 **Evidence boundary:** this is an Owner-approved design requirement, not implementation evidence. The existing W0 source inventory does not establish a complete Group Command Center, multimodal intake, voice transcription, secure document preview, or Group-wide Telegram adapter as operational. These capabilities must be mapped to actual source paths, tests, integrations and operational evidence in the relevant existing W0/W1/W3/W5/W6/W7 work packages. No new phase or architecture ID is created; W1 remains blocking W2.
+
+## 6.72 Existing mobile dashboard, Telegram and voice capability — source-backed W0 inspection (2026-12-07)
+
+**Inspection baseline:** repository `main` tree `1dd7d745804b18cbfe56226b3ede9be54c4616b4`; the exact source blobs and tests below were opened directly. This is a bounded inspection of the existing mobile interaction slice, not a complete AD-037/AD-038/AD-058 implementation audit.
+
+### 6.72.1 Existing dashboard source
+
+- `src/group_operating_systems/mobile/dashboard.py` (blob `914cf081f767539140856a8ae80fc793a7fbf583`) defines `MobileDashboardBuilder`. It builds a compact `MobileDashboardSnapshot` from caller-supplied TaskRecord inputs and supplied approval/incident counts. It validates exact task scope, timestamps and non-negative counters; it counts open/overdue tasks and reports invalid due-date notes.
+- `src/group_operating_systems/mobile/contracts.py` (blob `004e3773c24433e483bea46cc20e3c3c53ebe7d5`) defines `MobileDashboardSnapshot`, `MobileCommand` and `CommandResult`.
+- `tests/test_group_mobile_dashboard.py` (blob `fe17c20e9731236bafca9577c10ce3d8eafc94a0`) contains two focused builder tests: exact-scope projection/count behavior and rejection of cross-scope tasks/invalid counters.
+
+**Classification:** implemented reference read-model builder and unit tests. The inspected source does not establish a complete web/mobile Owner Command Center UI, Group/Company/department navigation, canonical multi-domain read orchestration, decision inbox, document viewer/library, workforce/agent management, full finance/portfolio/system-operations views, or end-to-end authorization of every dashboard source read. The builder explicitly places source-read authorization on its callers; this file alone does not prove those callers or all source permissions.
+
+### 6.72.2 Existing Telegram ingress
+
+- `src/group_operating_systems/mobile/telegram_adapter.py` (blob `73389e95e517801edf4acc787cd4d441ba349213`) normalizes slash-command text into a `MobileCommand`; raw Telegram IDs are not included in the resulting command.
+- `src/group_operating_systems/mobile/telegram_gateway.py` (blob `a730b5d9b4f7eba90ea8870c66a7b1f3a21dd2c9`) defines webhook-secret verification, pre-enrolled sender+chat pairing, fresh exact-scope authorization port, command allowlist/routing, update deduplication and transactional inbox/outbox publication. It can pass a Telegram document file ID to a supplied `TelegramDocumentIntakePort` and publish only the returned internal document reference.
+- `tests/test_group_mobile_telegram_gateway.py` (blob `196605263b073da491d9b575baa088de3b85fd70`) contains focused tests for webhook secret, pairing denial, authorization denial, command routing, duplicate update rejection, document intake port behavior, internal-reference-only publication and constructor transaction ownership.
+- `.github/workflows/group-mobile-telegram-gateway-tests.yml` (blob `c33c54ff992804ba79b444e360bdbb448a762861`) runs the focused reference-gateway tests for eligible non-draft PRs/pushes under `w1/**` or manual dispatch.
+
+**Classification:** implemented provider-neutral inbound text-command gateway and document-intake port contract with focused reference tests. The inspected code does not establish a deployed Telegram webhook/SDK adapter, bot credentials, outbound Telegram delivery, notification subscription/escalation service, complete conversational interface, voice/audio media download, secure media scanning/object storage, or a concrete production document-intake adapter. The document intake is an injected port; its production implementation is not established by these files. The current gateway requires a Business scope and Owner-command ingress semantics; it is not yet evidence of the complete Group-wide Telegram interaction target in DEC-GROUP-015.
+
+### 6.72.3 Existing voice/audio contracts
+
+- `src/group_operating_systems/mobile/voice_and_calls.py` (blob `e73b0dfa94361025a6c2266d65f3017c411bcd9c`) defines provider-neutral transcription/interpreter/directory ports, reviewable voice command drafts and in-app call policy/signaling contracts.
+- `tests/test_mobile_voice_and_calls.py` (blob `2731d2597a36987968a93abe9964019acc7f50f0`) tests Arabic voice-draft interpretation/recipient resolution, low confidence and ambiguity handling, mention-vs-address distinction, call policy and stable voice-profile constraints.
+- `docs/communication/OWNER_VOICE_AND_IN_APP_CALLS_DESIGN.md` (blob `739f602097f78f97adaed643466ebb0500a23d9f`) explicitly records provider-neutral reference contracts while listing the Telegram media downloader, scanner/private object store, transcription provider, production directory adapter, mobile call UI, signaling/media services and production audit integration as not implemented/configured.
+
+**Classification:** reference contracts and unit tests exist. No live transcription/speech provider, original-audio intake/storage pipeline, voice-note Telegram integration, TTS adapter, in-app call UI, signaling/media provider or live call operation is evidenced.
+
+### 6.72.4 Command Center target and W0/W1 handoff
+
+The Owner-approved target is defined in `docs/product/GROUP_COMMAND_CENTER_AND_MULTIMODAL_INTERACTION_REQUIREMENTS.md` under DEC-GROUP-015. The inspected mobile source is a useful starting slice, not proof that the target is delivered.
+
+Dependency-safe implementation order:
+1. Keep W0 source-to-capability/test mapping open until the wider AD-037/038/058 inventory and relevant canonical source-read boundaries are reconciled.
+2. Close W1 shared identity, exact authorization, persistence, audit, evidence and recovery gates before building the dashboard as a production authority surface or expanding shared execution.
+3. Under existing W3/W5/W6/W7 work packages, evolve the existing mobile dashboard and Telegram gateway by reusing canonical records/services; add the integrated Document Center, voice/audio and file intake, Group-wide routing, outbound notifications and complete responsive Command Center as evidence-backed increments.
+4. Do not create a parallel dashboard database, document repository, task/approval engine or Telegram business engine. Do not activate providers or production channels without the applicable separate approvals.
+
+**W0 status remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2.** This source inspection creates no new architecture ID, department or phase and authorizes no provider, credentials, permission widening, runtime deployment or production activation.
+

@@ -4611,3 +4611,33 @@ The reviewed AD-018/019/036/041 services are exact-scope building blocks, not th
 The W0 checklist baseline and controlling-plan current-main reference must point to this commit. PR #1030 was documentation-only. It does not implement DEC-GROUP-004 or accept W0/W1.
 
 Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.115 D05/D06 trusted application-read facade test evidence — 2026-12-07
+
+**Implementation baseline:** PR #1032 merged at `4fc2365c0c0dc96891680982aa38e894ed2eea34`. The change is test-only and adds focused application-service invocations without changing runtime behavior, schema, API, permission catalogue, providers or production configuration.
+
+### D06 Finance
+
+- `tests/test_finance_invoice_lifecycle.py`: `InvoiceApplicationService.list_invoices` now has successful exact-scope read/audit coverage, non-empty purpose validation, and denial-before-read-audit coverage.
+- `tests/test_finance_budget_service.py`: `BudgetApplicationService.report` now has successful read/audit coverage after the existing draft → submit → Owner approval lifecycle, plus denial-before-read-audit coverage.
+- `tests/test_finance_double_entry_ledger.py`: `SQLiteAccountingApplicationService.read_trial_balance` now has successful trusted application-facade/audit coverage and denial-before-audit coverage.
+
+### D05 Legal
+
+- `tests/test_legal_governance_workflows.py`: the existing successful `due_obligations` path remains; a denial-before-read-audit case is added.
+
+### Exact-head validation
+
+- Final Enterprise Batch Acceptance Tests run `47755297569`: **991 passed, 0 failures, 0 errors, 0 skipped** on PR head `b0c6485d0571e91fc4afe1b9b447f7bd6f95ebc2`.
+- Group Operating Systems Reference Persistence run `47755297597`: **392 passed** on the same PR head.
+- Project Activity Ledger run `47755297630`: success on the PR synchronization event.
+
+### Remaining limits
+
+- These are synthetic in-memory SQLite tests with injected context, authorization and audit doubles. They do not prove production identity, durable audit acknowledgement, independent audit storage or operational recovery.
+- Invoice and legal due-obligation reads still have the 500-row completeness gap; budget reporting fails closed at 500 but still lacks a pagination/snapshot contract.
+- No search, bulk-read, cursor, snapshot/high-water or complete-enumeration contract is established. Budget and ledger read facades still do not require an explicit purpose parameter.
+- The tests do not implement DEC-GROUP-004, a dedicated Group Intelligence principal, or cross-company read composition.
+
+**W0 disposition:** focused D06 read-facade tests are now present for invoice, budget and ledger; D05 due-obligations has happy-path and denial coverage. Read completeness, audit durability/failure acknowledgement, production identity and Group Intelligence remain OPEN. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.

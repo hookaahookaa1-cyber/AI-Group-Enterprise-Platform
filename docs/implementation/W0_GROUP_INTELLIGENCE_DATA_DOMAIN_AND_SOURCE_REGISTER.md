@@ -1526,3 +1526,77 @@ AD-037 is the Group-wide internal collaboration experience and coordination laye
 The prior current-main source assessment remains valid as the **pre-implementation baseline**: existing meeting lifecycle, scoped knowledge exchange, canonical task/workflow references and mobile command/dashboard contracts are reusable partial components. The defining AD-037 collaboration layer remains not established by the inspected baseline. Approval changes the architecture decision status, not implementation status.
 
 **W0/W1 status unchanged:** W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. No tests were executed as part of this architecture approval; no runtime code, schema, API, permissions, provider, UI, credentials, production deployment or external communication was activated or changed.
+
+
+## 6.38 AD-042 — Unified Enterprise Quality Management, Assurance & Continuous Quality Improvement
+
+**Source authority:** Owner-uploaded `Architecture_Master_Register.md`, AD-042 row.  
+**Architecture scope recorded in source:** Enterprise-wide quality management, quality assurance, continuous quality improvement, nonconformities and corrective actions.  
+**Related architectures:** AD-012 (Quality Assurance, Testing & Validation), AD-020 (Process Optimization, Automation & Operational Excellence), AD-040 (Internal Audit, Independent Assurance & Control Evaluation).  
+**Assessment baseline:** current-main source at `1dd7d745804b18cbfe56226b3ede9be54c4616b4`, including source inspection of the files listed below.  
+**Disposition:** **PARTIALLY IMPLEMENTED** — reusable quality/evaluation, operational review, learning and remediation components exist, but no unified enterprise Quality Management System (QMS) or complete nonconformity/CAPA lifecycle was established by this bounded inspection.
+
+### Evidence that exists
+1. **Task-level quality and acceptance controls**
+   - `docs/organization/DEPARTMENT_TASK_AGENT_TOOL_PACKAGE_STANDARD.md` requires each task package to define quality/acceptance criteria, reviewer/approval points, evaluation cases, performance measures, failure/escalation behavior, and release thresholds.
+   - The standard is a governance/design baseline; it is not proof of a Group-wide QMS registry or an integrated quality case-management service.
+
+2. **AI/model evaluation**
+   - `src/tia/agents/model_evaluation.py` defines synthetic benchmark cases, evaluation thresholds, structured-output checks, factual accuracy, evidence discipline, language quality, latency and cost observations, and explicit failed checks.
+   - `src/ai_group_platform/model_evaluation_store.py` persists provider-neutral synthetic model-evaluation reports in an append-only SQLite reference store.
+   - `tests/test_tia_model_evaluation.py` covers the synthetic benchmark, failed checks, model consistency, non-synthetic rejection and metric bounds.
+   - The evaluator accepts an injected evaluator; the module documentation states it does not call providers or execute model-generated tools. This is model/workload evaluation, not a general enterprise quality process.
+
+3. **Operational performance and quality notes**
+   - `src/group_operating_systems/performance/task_metrics.py` calculates scoped task completion, on-time completion, blocked/overdue counts and data-quality notes from task history.
+   - These are task-performance metrics, not a quality defect, nonconformity or corrective-action register.
+
+4. **Knowledge quality and learning effectiveness**
+   - `src/group_operating_systems/knowledge/learning_models.py` defines learning modules, assessments, paths, assignments and results with reviewer, assessment-suite/version and approval references.
+   - `docs/organization/departments/D04_KNOWLEDGE_TASK_PROMPT_CATALOG.md` defines knowledge quality review for provenance, completeness, freshness, scope and consistency, and lessons-learned outputs.
+   - `tests/test_knowledge_learning_management.py` provides prepared synthetic acceptance coverage for knowledge and learning workflows.
+   - These components support organizational learning and knowledge quality; they do not establish a Group-wide CAPA system.
+
+5. **Technology/security finding remediation**
+   - `src/group_operating_systems/technology/models.py` includes scoped `SecurityFindingRecord` and lifecycle states OPEN, IN_PROGRESS, REMEDIATED, VERIFIED and ACCEPTED_RISK.
+   - `src/group_operating_systems/technology/service.py` provides authorized security-finding workflows with evidence verification and audit integration.
+   - `tests/test_technology_operations_workflows.py` contains prepared synthetic coverage for this domain.
+   - Security findings are domain-specific remediation records, not a universal nonconformity/corrective-action record.
+
+6. **Enterprise acceptance and process discipline**
+   - `docs/implementation/FINAL_ENTERPRISE_DEPARTMENT_ACCEPTANCE.md` defines a complete D01–D09 acceptance batch and explicitly separates test/CI evidence from Owner-directed final acceptance and production readiness.
+   - D01 operating specification includes process improvement based on baseline, proposed change, test and measured result.
+   - These establish useful quality gates and improvement practices, but do not by themselves provide a continuous, unified QMS.
+
+### Gaps not evidenced in this inspection
+- A canonical enterprise Quality Management Policy/Manual and governed quality objectives, scope, standards and ownership across Group, Company and Business.
+- Unified quality plans, quality risks, process/product/service quality criteria and inspection/test plans.
+- A canonical Nonconformity / Defect / Quality Incident register with classification, severity, affected product/process/entity/lot/transaction, containment, disposition, owner, due dates and evidence.
+- A complete Corrective and Preventive Action (CAPA) lifecycle: root-cause analysis, action planning, approvals, implementation, effectiveness verification, recurrence monitoring, closure and reopening.
+- A controlled deviation, waiver, concession and exception lifecycle distinct from risk acceptance and policy approval.
+- Supplier quality management, incoming inspection, supplier corrective action and quality-performance scorecards.
+- Product/service/process quality inspection and acceptance records integrated with AD-023/024/025/026/027 and relevant commodity specialist packs.
+- Quality audit planning, findings, evidence and follow-up linked to AD-040 without duplicating independent-audit authority.
+- Group-wide quality metric definitions, trends, recurrence, cost of poor quality, corrective-action aging and improvement benefits integrated with AD-041.
+- Cross-company QMS repository, quality-event lineage, role-based quality authority and operational reporting.
+- Integrated end-to-end workflow, repository, UI/API, event, permissions, audit, retention and recovery evidence for the above lifecycle.
+
+### Boundary and non-duplication rules
+- AD-012 remains the testing/validation architecture; AD-042 governs the broader quality-management system and continuous improvement.
+- AD-020 remains process optimization and operational excellence; AD-042 supplies quality findings, nonconformities and effectiveness evidence into improvement.
+- AD-040 remains independent audit/assurance; operational quality owners must not self-certify independent assurance.
+- AD-036 remains data governance/data quality; data-quality defects may be linked to AD-042 but must not create duplicate master-data quality rules.
+- Domain-specific safety, cybersecurity, product, supplier, manufacturing, legal and service findings remain owned by their source domains and may link to a shared quality case where justified.
+- Preserve distinct records for risk, control, incident, nonconformity, defect, corrective action, deviation/waiver, audit finding, task and approval. A generic task or security finding is not automatically a nonconformity.
+
+### Functional relevance
+D01 Operations: cross-department quality process coordination and continuous improvement.  
+D02 Technology: quality-system engineering, testing/validation integration and secure system enforcement.  
+D04 Learning & Knowledge: lessons learned, knowledge quality and prevention knowledge.  
+D03 Research supports evaluation methods and evidence analysis where needed.  
+Relevant domain owners retain professional responsibility for their own product, service, supplier, manufacturing, financial, legal and operational quality.
+
+### Verification and status
+The above is a bounded source inspection. The listed tests were inspected as source files but **were not executed** in this assessment. The acceptance-runner document reports historical CI evidence and states final Owner-directed acceptance is NOT RUN; that historical evidence is not a current rerun. No live QMS, integrated CAPA service, production inspection workflow or production quality dashboard was verified. No code or runtime behavior was changed.
+
+**Assessment conclusion:** AD-042 is **PARTIALLY IMPLEMENTED** at the level of reusable task-quality criteria, synthetic model evaluation, scoped operational metrics, knowledge/learning review and domain-specific security remediation. Its defining enterprise-wide QMS, nonconformity and CAPA capabilities remain unproven / missing from the inspected baseline.

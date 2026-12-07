@@ -20956,3 +20956,14 @@
 - `376ddd90e872` docs: update resume state with TIA freshness audit
 
 <!-- activity-event:push:376ddd90e87200b7694e09fe4b81c20862aff359 -->
+
+## 2026-12-07T12:23:10.397Z — PR #1042 opened: docs: audit TIA source freshness and offer expiry enforcement
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fea40055771c69a7241bad7436fdaa26b52c86fb
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5691311899:fea40055771c69a7241bad7436fdaa26b52c86fb -->

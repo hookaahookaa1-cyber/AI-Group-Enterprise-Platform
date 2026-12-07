@@ -1260,3 +1260,86 @@ The catalogue assigns AD-018 to enterprise-wide applicability, AD-019 to Group a
 | AD-035 AI Governance, Model & Agent Lifecycle | Partially Implemented: versioned model candidate/configuration stores, synthetic evaluation history, Owner-read recommendations and agent capability metadata | Integrated Group AI governance, production workload evaluation/drift/red-team, approved live model routing and complete agent lifecycle/operations |
 
 **W0 disposition:** AD-033..AD-035 have substantive reference implementations and prepared acceptance tests, but no production cybersecurity, ITSM or AI governance acceptance is established by this bounded source inspection. Tests were not executed here. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no security control, privacy workflow, IT service, model/provider, agent runtime, credential, permission, schema/API, deployment or production behavior was activated or changed.
+
+## 6.34 AD-036..AD-038 — Data Governance, Unspecified Approved Architecture & Document/Records Management
+
+**Inspection baseline:** current `main` `1dd7d745804b18cbfe56226b3ede9be54c4616b4`, plus the uploaded Architecture Master Register and Implementation Master Blueprint. Inspected Foundation registry/evidence, Knowledge models/lifecycle/repository/service, filesystem evidence adapter, D04 Knowledge specification, W1 EC-05 decision and historical department acceptance report. This is a bounded source inspection; tests were not executed in this review.
+
+### A. AD-036 — Unified Enterprise Data Governance, Master Data & Data Quality Management
+
+**Approved source requirements**
+- Architecture Master Register §5/§6 classifies data as Master, Reference, Transactional and Analytical.
+- Each entity/dataset has role-based Data Owner, Data Steward and Data Custodian accountability; System of Record is identified per class; competing sources of truth are prevented.
+- Provenance/source, collection and modification history, trust and verification are preserved.
+- Company and Business data remain isolated; only authorized reference data may be shared.
+- Implementation Master Blueprint §6.3 additionally requires fixed identifiers, duplicate prevention through deterministic identifiers and probabilistic matching with conflict review, version/history preservation, and policy-governed classification, retention and deletion.
+- Core entity families listed include Group/Company/Business, legal entities, people/contacts, products/services, counterparties, evidence/sources, offers/quotes, tasks/events, workforce/roles, approvals, providers/models and documents.
+
+**Evidence in current-main code**
+- Foundation registry is the typed source for Group, Company, Business, LegalEntity, Department, Employee, JobRole, Assignment, PrincipalIdentity and related governance records. Its repositories provide Group/Company/Business scope boundaries and scoped record access.
+- Domain repositories maintain their own typed, scoped records rather than collapsing all data into one table. Examples inspected in earlier W0 entries include Strategy opportunities/business cases, Research source/evidence/finding/report, Finance records, TIA counterparties/requests/offers and Knowledge records.
+- Research evidence and TIA verification structures preserve source references, dates, content hashes, verification states and claim/evidence relationships in their respective bounded domains.
+- Knowledge records carry owner, source/evidence references, classification, audience, document references, retention date, version and lifecycle history.
+- The TIA Discovery role catalogue includes candidate matching and duplicate-flag labels, but its declarative role definition is not proof of an enterprise entity-resolution service.
+
+**Boundaries and gaps**
+- The bounded source search did not identify a canonical Group-wide Master Data Management service/catalogue for Person/Contact, Product/Service, Counterparty, Provider and other shared entities with authoritative golden records, survivorship rules, merge/unmerge history or cross-domain identity resolution.
+- The bounded source search did not identify implemented DataOwner/DataSteward/DataCustodian assignment records or a governed enterprise data-stewardship workflow. Their roles are specified in architecture/blueprint text, not established as an operational ownership registry.
+- No enterprise Reference Data registry with effective dating, jurisdiction/sector applicability, controlled change, versioning and distribution to consuming companies was confirmed.
+- No unified data-quality rule catalogue, profiling runner, completeness/validity/uniqueness/consistency/freshness metrics, issue queue, remediation workflow, quality score history or cross-domain reconciliation engine was identified.
+- No general field-level lineage graph or end-to-end lineage service linking source → transformation/mapping version → canonical record → downstream consumer/report was confirmed. Local source/evidence references are useful provenance but not complete enterprise lineage.
+- Duplicate detection in an agent capability label or local domain validation is not a substitute for cross-system entity resolution. A source record, a counterparty profile and a canonical legal entity/person/product are distinct concepts.
+- AD-036 is **Partially Implemented**: canonical organizational registry, scoped domain records, local provenance and classification/evidence controls exist; enterprise master/reference data governance, steward accountability, cross-domain quality, reconciliation and lineage remain NOT PROVEN.
+
+### B. AD-037 — Approved architecture with unavailable detailed source specification
+
+**Source fact**
+- Architecture Master Register explicitly records AD-037 as fully approved, Enterprise-wide, with detailed specifications established in original project decisions/conversations. It deliberately provides no title or detailed description in the summary register and instructs that no unsupported title/details be invented.
+- Implementation Master Blueprint GAP-01 explicitly states that AD-037 original details are not textually included in the available sources for that edition and must be inserted verbatim from the original approval before the architecture register is frozen.
+- The uploaded Architecture Master Register repeats this source limitation. The bounded repository/source inspection did not identify an authoritative original decision/specification that resolves it.
+
+**Disposition**
+- Preserve AD-037 as an approved architecture and retain its existing ID and Enterprise-wide scope.
+- **Do not assign a guessed title, capability domain, owner, dependency list, implementation status or acceptance criteria.**
+- Implementation classification is **NOT ASSESSABLE — APPROVED SPECIFICATION DETAIL NOT AVAILABLE**, not Missing and not Not Applicable.
+- Required documentation action: retrieve the original approved decision/conversation artifact and transcribe the approved title, scope, dependencies and constraints exactly; then perform a separate evidence-based implementation inspection. This is a source-recovery requirement, not authorization to create a replacement architecture or new AD number.
+
+### C. AD-038 — Unified Enterprise Document, Content & Records Management
+
+**Evidence in current-main code**
+- `src/group_operating_systems/knowledge/models.py` defines scoped `KnowledgeRecord` metadata: owner, title/category/summary, source/evidence refs, tags, Public/Internal/Confidential/Restricted classification, audience refs, document refs, retention deadline, approval evidence, status, version and transition history.
+- Knowledge lifecycle supports Draft → Reviewed → Published, plus explicit Superseded and Archived transitions. Review requires evidence; publication requires independent review and verified Owner approval; confidential/restricted records require explicit audience; restricted records require a retention deadline.
+- `SQLiteKnowledgeRepository` is a local/reference metadata repository with scope and schema verification. Its module explicitly states that it stores metadata/references only and does not store document bytes.
+- `KnowledgeApplicationService` requires trusted request context, exact knowledge permission references, scoped authorization, owner/source/document/reviewer/approval/classification verifiers and audit. Publication checks audience policy; supersession requires a published replacement in the exact same scope; reads use classification/audience controls.
+- Foundation `EvidenceRegistryService` separates evidence metadata from an `EvidenceContentStore` port. It records resource scope, source/uploader, content size/hash and integrity status, and supports integrity verification and orphan discovery. A matching digest proves byte consistency with the registered bytes, not source authenticity, truth, legal validity or malware absence.
+- `FileSystemEvidenceContentStore` provides a scoped local filesystem reference adapter with descriptor-relative/no-follow protections and durable local writes. Its declared capabilities explicitly remain `encryption_at_rest=false`, `retention_enforced=false`, `signed_download_urls=false`; it is not an approved production object-storage provider.
+- `InMemoryEvidenceContentStore` is explicitly ephemeral/test-only and declares no durability, at-rest encryption or retention enforcement.
+- D04 Knowledge DOS and the historical Enterprise Department Acceptance Report describe automated reference acceptance for classification, audience, retention metadata, document references, evidence/document verification, independent review, Owner-approved publication, purpose-audited reads, supersession and archive history. The report records a historical 233/233 suite result on 2026-11-28; this is historical evidence, not a rerun or exact-current-head result.
+
+**Boundaries and gaps**
+- Knowledge metadata, Foundation evidence metadata and stored content bytes are separate records/systems. Their identities and transaction boundaries must remain distinct; a metadata row or document reference does not prove that bytes are available, safe or recoverable.
+- The current filesystem adapter is local reference storage, not an approved production object store; no production object storage, encryption/key management, immutable retention/WORM, backup/restore integration, malware scanning, content-type validation or quarantine workflow is established.
+- Document verification is injected through a verifier port. No live malware/content-scanning provider or production scan evidence was identified.
+- No complete enterprise records schedule is proven for all record classes, jurisdictions and legal entities, including approved retention authority, legal hold, suspension of deletion, disposition review, secure deletion, export, archive migration and deletion evidence.
+- No complete document ingestion/OCR/extraction/indexing/search/preview/rendering/version-diff and records export pipeline is established across all departments. Knowledge metadata tags/search facets and local source refs do not prove a universal Group document retrieval service.
+- W1 EC-05 remains OPEN: exact-target authorization for evidence registration, metadata/content access, cross-store ambiguity, audit access and complete-history proof are unresolved. The D05 EC-05 decision is approve-with-conditions for a bounded policy event class only; it grants no new access or download/export permission.
+- Existing list/read methods are scoped, but they do not establish complete history enumeration with snapshot/high-water/terminal completeness proof, nor a universal cross-company Group Intelligence read path. W1 must establish the central principal's exact-scope authority and auditable content access before runtime integration.
+- AD-038 is **Partially Implemented**: governed Knowledge metadata/lifecycle and evidence metadata/content reference adapters exist, with historical automated acceptance evidence; production content services, full records governance/retention, scanning, retrieval and W1 cross-class access remain NOT PROVEN.
+
+### D. Cross-architecture ownership and non-duplication
+
+1. Keep AD-003 as the enterprise data architecture and canonical domain-boundary model; AD-036 owns data stewardship/master/reference/quality/lineage governance; AD-038 owns document/content/records lifecycle; AD-041 owns analytics/measurement. Do not merge their responsibilities or create parallel system-of-record repositories.
+2. Foundation remains authoritative for Group/Company/Business and identity/governance registry records. Domain repositories remain authoritative for their own business records. D04 owns Knowledge/records lifecycle policy and knowledge publication; D02 implements storage/retrieval/security technical services; D05 owns privacy/legal retention and evidence-access policy; D01 coordinates operational exceptions and workflows; domain departments own content facts in their domains.
+3. Preserve distinctions between a source, evidence record, document metadata, content bytes, knowledge record, business record and audit event. Link by stable references and provenance; do not copy sensitive content into audit metadata.
+4. No broad cross-company read is inferred from Group-level ownership, data classification, or the existence of a central intelligence role. Exact-scope authorization, purpose, audit and evidence completeness remain mandatory.
+5. No master-data provider, reference-data feed, entity-resolution service, data-quality platform, production object store, OCR/indexing service, malware scanner, records archive, retention/legal-hold automation or cross-company retrieval integration was activated by this review.
+
+### E. Classification summary
+
+| Architecture | Evidence classification | Principal remaining proof |
+|---|---|---|
+| AD-036 Data Governance, Master Data & Data Quality | Partially Implemented: Foundation organization registry, scoped domain records, local provenance, evidence and classification metadata | Group-wide MDM/golden records, steward registry, reference-data governance, quality rules/issue remediation, cross-domain entity resolution and lineage |
+| AD-037 Approved architecture — source detail unavailable | NOT ASSESSABLE: approval and Enterprise-wide scope are recorded; detailed original specification is unavailable in the inspected sources | Retrieve and transcribe original approved decision/specification before assigning implementation status |
+| AD-038 Document, Content & Records Management | Partially Implemented: scoped Knowledge metadata/lifecycle, evidence registry and local scoped content adapter, with historical automated acceptance | Production content storage/security/scanning, complete records/retention/legal-hold/disposition, universal retrieval and W1 EC-05 authorization/completeness |
+
+**W0 disposition:** AD-036 and AD-038 have substantive reference components but no production enterprise data-governance or document/records-service acceptance is established by this bounded review. AD-037 remains approved but cannot be assessed until its original specification is recovered. Tests were not executed in this review; the historical D04 acceptance report is cited only as historical evidence. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no data owner/steward assignment, master-data merge, reference-data feed, quality rule, content provider, document permission, retention/deletion policy, cross-company read, schema/API, deployment or production behavior was activated or changed.

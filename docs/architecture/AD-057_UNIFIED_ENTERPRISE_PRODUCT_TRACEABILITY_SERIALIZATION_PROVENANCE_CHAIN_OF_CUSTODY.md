@@ -29,6 +29,16 @@ Applicability and traceability granularity depend on the product, supply chain, 
 15. Technology choices remain provider-neutral. Blockchain, distributed ledgers, RFID, QR, barcodes, IoT or external registries are options only where separately justified and approved.
 16. A traceability record is not a physical inspection, laboratory result, customs determination or official origin certificate.
 
+
+## 2A. Mandatory event and evidence distinctions
+
+- Preserve event time separately from recorded/ingestion time.
+- Preserve source identity, schema/version and stable idempotency or replay identity for event processing.
+- Corrections and supersessions link to prior records; they do not erase the original history.
+- Split/merge and transformation events retain parent/child lot genealogy.
+- Location, custody and ownership remain separate attributes/relationships; custody does not itself establish title transfer.
+- Duplicate serials are anomaly indicators for investigation, not proof of counterfeit.
+
 ## 3. Functional domains
 
 A. Product, Lot, Batch & Unit Identity.  

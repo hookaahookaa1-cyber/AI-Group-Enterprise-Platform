@@ -840,3 +840,7 @@ The Owner approved a concise AD-059 scope covering counterparty/transaction risk
 ## 27. W0 dependency — AD-060 credit and trade-finance coverage (2026-12-07)
 
 Reuse D06 ledger, invoice/settlement, budget and funding records where applicable, but preserve the distinction between these records and AD-060 credit/facility decisions. W0 has not established a complete AD-060 workflow or detailed approved specification. Any later design must link to AD-016 risk, AD-029 finance, AD-030 legal and relevant trade records; W1 controls and W7 acceptance remain mandatory. No lending or guarantee execution is inferred.
+
+## 28. W0 dependency — AD-061 due-diligence coverage (2026-12-07)
+
+Reuse D05 legal-entity, contract, official-source and compliance-obligation records where appropriate. A dedicated AD-061 supplier/value-chain assessment, remediation and monitoring lifecycle remains unverified. Any future work must preserve evidence, jurisdiction, review and Owner approval boundaries; do not infer universal obligations. W1 controls and W7 acceptance remain mandatory.

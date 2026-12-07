@@ -217,5 +217,16 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
             )
 
 
+    def test_due_obligations_denial_occurs_before_read_audit(self):
+        class _Deny:
+            def require_scope(self,employee,permission,scope):
+                raise PermissionError("legal read denied")
+        self.service.authorizer=_Deny()
+        with self.assertRaisesRegex(PermissionError,"legal read denied"):
+            self.service.due_obligations(_legal_actor("EMP-LEGAL","p-legal"),self.scope,
+                through_date="2027-01-01",correlation_id="legal-read-denied")
+        self.assertFalse(any("through_date" in event for event in self.audit.events))
+
+
 if __name__=="__main__":
     unittest.main()

@@ -3454,6 +3454,26 @@ This addendum refreshes the earlier bounded AD-068 inventory against current mai
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No platform tenant, customer SaaS onboarding, subscription, marketplace API, payment gateway, seller payout, escrow, live order, external user account, permission, paid service, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
+### Current-main source/test verification addendum — 2026-12-07 (baseline 7981b528046b3bde501e8d06fecef0343cf7a0dc)
+
+This addendum refreshes the earlier bounded AD-069 assessment against current main. It separates controlled listing preparation/manual publication evidence from a digital platform or marketplace operating business.
+
+**Current source evidence:**
+- `src/group_operating_systems/marketing/models.py` defines `BrandProfile`, `ProductMarketingBrief`, `CreativeAssetRecord`, `CampaignPlan`, `MarketplaceListing`, `MarketingLeadRecord` and `CampaignPerformanceSnapshot`. `MarketplaceListing.publication_mode` is constrained to `manual`; Published requires an external listing reference, publication evidence and timestamp.
+- `src/group_operating_systems/marketing/service.py` enforces trusted context, scoped permissions, approved brand/product brief/assets, claim evidence, independent review, platform-policy verification and Owner approval. Its module docstring explicitly says it does not activate paid campaigns or publish listings externally. `record_manual_publication` records evidence supplied after external human publication; it is not a platform API adapter.
+- `src/group_operating_systems/marketing/repository.py` persists scoped marketing records including listings; it does not establish marketplace tenancy, external users, orders, fulfillment, payment or settlement.
+- `docs/organization/departments/D08_MARKETING_COMMUNICATIONS_DOS.md` identifies the listing workflow as a human/manual publish checklist and states that no live marketplace adapter or automated publication is evidenced.
+- Current repository tree search found no platform tenancy, seller/buyer onboarding, marketplace order/fulfillment, commission/payout, escrow/settlement or developer API operating modules. AD-022/054/055/058/060 remain distinct dependencies, not a substitute platform transaction engine.
+
+**Exact test and runner evidence:**
+- `tests.test_marketing_communications_workflows` is included in the canonical Enterprise Batch. Its five tests cover product claims/assets/campaign budget approval; cross-border campaign review; manual marketplace listing with independent review, Owner approval and publication proof; lead consent/exact scope; and evidence-backed campaign performance/cumulative spend cap.
+- The listing test explicitly asserts `publication_mode == "manual"` after recording manual publication evidence. This is acceptance of the listing-preparation boundary, not automated marketplace publication or marketplace business operations.
+- The test module uses synthetic identity, authorization, approval, content-review, platform-policy and audit fixtures; it does not prove live marketplace accounts, API publication, external tenant isolation or production operations.
+- These are existing runner registrations. Exact-head Enterprise Batch validation for this documentation PR is recorded separately after CI completes.
+
+**Disposition and boundary:** AD-069 remains **PARTIALLY IMPLEMENTED — controlled listing-preparation and manual-publication evidence only**. No digital platform tenancy, multi-sided marketplace transaction, order/fulfillment, payment/payout, commission, escrow, external user, live API or platform economics system/test suite is established. Do not treat a Company advertising/listing products on a third-party marketplace as the marketplace operator; Company Factory should select AD-069 only where the actual Business model requires platform operation. No customer SaaS onboarding/subscription/billing is implied by the Group's private-first direction. No tenant, account, permission, paid campaign, marketplace publication, transaction, external commitment or production behavior is activated. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.
+
+
 ## 6.67 AD-070 — Unified Enterprise Franchise, Business Licensing & Network Operations Management Architecture — 2026-12-07
 
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-070 row:

@@ -677,3 +677,10 @@ W0 §6.118 maps the exact D01–D09 modules executed by the canonical Enterprise
 ## Latest live W0 checkpoint — 2026-12-07
 
 Main: `f773e0056790bfa9354ad643ee71e5905f273119`. PRs #1032–#1037 are merged; PR #1037 exact-head Enterprise Batch run [47757092490](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47757092490) passed 995 tests and Project Activity Ledger run [47757092649](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47757092649) succeeded. Seven older PRs remain OPEN/DRAFT/non-mergeable (#958/#950/#949/#910/#904/#902/#169); do not merge them wholesale. Open blocker issues: #510/#521/#455/#417/#518/#507. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration after W7; three mandatory production gates NOT PROVEN. See W0 §6.119 and Master Execution Plan v3.17.
+
+
+## Latest governance continuation — PR #1045 merged (2026-12-07)
+
+PR #1045 merged at `352fd3a81ea3f3a8fbee365c3e916ae3966fba8e`, recording DEC-TIA-DATA-002. EMP-001 (AI Group CEO) is temporarily designated TIA Operating Business Owner / commercial Data Owner. The approved department/function boundaries and technical custody are in [TIA Data Domain Ownership Register](docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md); the prior proposal is superseded. Exact-head Enterprise Batch run [47829805886](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47829805886) and both Append Event checks succeeded. This is documentation/governance only; no runtime permission or production assignment was created.
+
+W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2. TIA data sensitivity/classification and retention/legal-hold controls remain open. Continue W0 per-AD evidence reconciliation and remaining D05/D06/audit-producer coverage; do not advance W2 or TIA production integration.

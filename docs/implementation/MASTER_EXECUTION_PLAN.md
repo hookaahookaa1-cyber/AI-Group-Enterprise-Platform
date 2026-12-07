@@ -2285,3 +2285,10 @@ W0 §6.123 compares the approved architectures with the uploaded Master Project 
 - **AD-057:** Phase 4 requires commercial product identity/specification matching, source-linked product/origin claims, certificate/document references and verification. Full lot/batch/serial identity, genealogy, custody transfer, quantity reconciliation and recall traceability are use-case-driven for Phase 6 or later; broad partner/warehouse/trading-hub traceability is an expansion candidate for Phase 8. Do not duplicate inventory, procurement, logistics or customs systems.
 
 This is sequencing guidance, not a change to either approved architecture or an implementation authorization. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.29 TIA source freshness and offer-expiry enforcement audit — 2026-12-07
+
+W0 §6.124 records the exact code/test audit. TIA EvidenceItem captures collected_at and optional source_published_at; ClaimAssessment and VerificationCheck allow manually assigned OUTDATED classifications/outcomes; Offer stores valid_until. The inspected verification and offer-intake services do not calculate source age, apply source-type thresholds, or enforce offer expiry. Named evidence/verification/offer tests do not exercise age-based freshness or expired-offer enforcement.
+
+No approved source-class thresholds, expiry grace periods or override rules were found in the reviewed project baselines. Do not invent them or treat the OUTDATED enum as automatic enforcement. Preserve provenance timestamps and explicit review status; require Owner-approved policy before building a shared evaluator and expiry controls. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; the three mandatory production gates remain NOT PROVEN.

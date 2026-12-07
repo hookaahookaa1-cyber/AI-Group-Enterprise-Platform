@@ -1905,3 +1905,8 @@ W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA
 W0 §6.123 maps the uploaded project baselines to phase placement. AD-047's site-visit evidence can be captured in TIA Phase 4 when a visit occurs; full travel/booking/itinerary/expense/field-safety management is staged until an actual operational need exists. AD-057 product identity/specification, source-linked claims and document/evidence verification are Phase 4 core; full lot/serial genealogy and custody-event traceability is use-case driven for Phase 6 or later, while broad warehouse/partner traceability remains an expansion candidate for Phase 8.
 
 These recommendations preserve both approved enterprise architectures and do not create global N/A or rejection decisions. Activate detailed capabilities only against a concrete product/market/transaction or travel/visit use case, with applicable policies, authority and acceptance evidence.
+
+
+## Current continuation checkpoint — TIA source freshness / offer expiry audit (2026-12-07)
+
+W0 §6.124 records exact source/test findings: provenance timestamps and manually assigned OUTDATED states exist; no common source-age evaluator, source-type threshold policy, automatic stale-source enforcement or expired-offer intake/comparison control was identified in the inspected modules/tests. No approved thresholds or override rules were found. Do not invent or activate them. Next: prepare a concise Owner decision matrix for source classes, authoritative timestamps, warning/block behavior, override authority and audit requirements, with offer expiry handled as a separate policy.

@@ -123,9 +123,10 @@ Witness intent/receipt, chain anchor, witness history manifest, recovery record,
 - D04 provenance, records lifecycle, historical access and minimization review.
 - Architecture/Security failure-domain, key, administrator and scope review.
 
-### Gate F — independent assurance and acceptance
-- AD-040 independently challenges all source/test evidence and reports findings.
-- No D02 technical acceptance before material conditions are reconciled and independent assurance conclusion is recorded.
+### Gate F — Owner-led internal verification and acceptance
+- Complete source review, adversarial analysis, fault-test design/execution, integration checks, evidence reconciliation and explicit internal disposition for every material condition.
+- Owner retains final approval and all reserved decisions. Do not claim independent certification or substitute the assistant's review for an external independent assessment.
+- Under DEC-GROUP-003, appointment of AD-040 or another external independent reviewer is not an internal W1 delivery or D02 acceptance prerequisite; external independent assessment is deferred until Owner separately decides to explore commercialization.
 - Production gates remain separately controlled by Owner/CEO reserved authority.
 
 ## 7. Open blockers that must not be silently closed
@@ -141,15 +142,15 @@ Witness intent/receipt, chain anchor, witness history manifest, recovery record,
 | D02-X-07 | EC-09 | ReconciliationAuditSink Protocol-only and production actor resolver unresolved | Concrete configured sink/resolver and source/outbox/relay conformance tests |
 | D02-X-08 | EC-10 | No production witness/anchor adapter; no authenticated full history/receipt proof | Independent adapter, trusted receipt verification, complete history, anti-rollback and restore tests |
 | D02-X-09 | EC-11 | No independent recovery-source adapter; Foundation/Secret coverage unknown | Concrete independent source, full read-back/manifest proof, separate Foundation/Secret mapping decisions |
-| D02-X-10 | EC-12 | A1–A10 remain open in D02 r1.1 | Exact source and fault evidence for each A1–A10; independently assured |
+| D02-X-10 | EC-12 | D02 v1.1 A1–A10 remain open; source/assessment evidence exists but no separate exact EC-12 producer matrix has been filed in this draft | Exact source/action/outcome/actor/scope/identity/transaction/ack map and bounded fault evidence; Owner-led internal verification |
 | D02-X-11 | Cross-stream | No approved Foundation/Group Tool/Secret bridge or common completeness model | Separate versioned mapping contract, source completeness evidence and D05/Architecture/Security/AD-040 review |
 
-## 8. Required downstream reviews
+## 8. Required downstream reviews and Owner-led verification
 
 - **D01:** operational handling for UNKNOWN, quarantine, no-blind-retry, incidents, outbox/reconciliation, recovery execution separation and runbooks. No invented service thresholds.
 - **D04:** provenance, records lifecycle, historical access, export, retention/legal hold/deletion advice and metadata minimization. No unapproved durations or deletion rules.
 - **Architecture/Security:** actor/scope trust boundaries, independent failure domains, provider/administrator/key controls, witness/anchor/recovery integration and redaction.
-- **AD-040:** independent challenge of exact source, tests, completeness and cross-department claims. The assistant cannot act as this reviewer.
+- **Owner-led internal verification:** exact source review, adversarial analysis, test design/execution, integration checks, evidence reconciliation and explicit closure disposition are required. DEC-GROUP-003 means external AD-040 appointment is not an internal W1 delivery prerequisite; no independent certification is claimed.
 - **Owner/CEO:** reserved provider/cost, permissions, credentials/key custody, retention, legal hold/deletion, restore/cutover and production decisions remain reserved.
 
 ## 9. Explicit non-authorization
@@ -164,7 +165,7 @@ This draft does not authorize:
 
 ## 10. Current status
 
-D05 policy-class boundaries EC-01–EC-12 are recorded with conditions. That is policy classification only. D02 cross-class technical reconciliation is this draft and remains unaccepted. D01/D04/Architecture-Security bounded reviews for EC-01–EC-11 are recorded with conditions. EC-12 bounded reviews remain separate. None of these internal reviews is AD-040 or accepted technical/production assurance. AD-040 remains NOT_ASSIGNED / NOT_STARTED. The three mandatory production gates remain unmet. W1/#521 and Phase 6 remain open.
+D05 policy-class boundaries EC-01–EC-12 are recorded with conditions. That is policy classification only. D02 cross-class technical reconciliation is this draft and remains unaccepted. Bounded D01/D04/Architecture-Security reviews are source-specific and must not be transferred between classes. EC-12 D01/D04 are ACCEPT-WITH-CONDITIONS and Architecture/Security is REVIEWED-WITH-BLOCKERS; its D02 v1.1 contract remains a review-reconciliation draft with A1–A10 conditions. Owner-led internal verification remains required. Under DEC-GROUP-003, AD-040 appointment is not an internal delivery gate and no independent certification is claimed. The three mandatory production gates remain unmet. W1/#521 and Phase 6 remain open.
 
 
 
@@ -179,3 +180,17 @@ This correction does not waive internal verification, tests, evidence, security,
 Commercial throughput guardrail: DEC-GROUP-004 and DEC-TIA-DATA-001 establish Group-wide sharing/reuse of permitted commercial knowledge by authorized Agents without routine per-record approval. Audit-witness eligibility and historical proof completeness are not access-control rules and must not obstruct ordinary authorized research, reads, comparison, analysis or coordination. Historical audit-log read/export remains separately governed. No additional internal silo or repeated approval is introduced by this D02 draft.
 
 No runtime implementation or production authorization follows from this update.
+
+## 12. Cross-class denial-preservation source reconciliation — 2026-12-07
+
+Added `W1_D02_CROSS_CLASS_DENIAL_PRESERVATION_SOURCE_RECONCILIATION_2026-12-07.md`.
+
+- Reconciled exact EC-01 FoundationApplication human/workload authentication and RequestAuthenticationGuard denial paths; append exceptions can replace AuthenticationError/AccessDeniedError. Workload replay-marker consumption remains a separate earlier commit and is not undone by preserving denial.
+- Reconciled EC-02 legacy AccessController and structured ScopedAccessMixin authorization branches. Denied paths append inline before raising; append failure can replace AccessDeniedError. Missing/inconsistent target paths preserve RecordNotFoundError semantics rather than being relabelled as denied. Allowed-path append failure is a separate issue.
+- Reconciled EC-12 SecretAccessService `_authorize`; SecretAuditPort failure can replace AccessDeniedError. TIA gateway local checks and Foundation denial occur before SecretAccessService and must not be fabricated as SecretAccessAuditEvent. Local TIA denial source coverage remains UNKNOWN / NOT_PROVABLE.
+- Separated decision result from evidence append result and external/provider effect ambiguity. A denied result remains denied; NOT_FOUND remains NOT_FOUND; an already-possible external effect with uncertain terminal evidence is UNKNOWN. This is a semantic proposal, not an accepted shared enum/API.
+- Mapped D01 EC-12 requirement for a separate bounded operational exception and its own unavailable/unknown behavior. No single concrete production exception channel is established by reviewed source. Reuse existing governed incident/notification capabilities only where exact authorized composition and acknowledgement are proven; do not create a parallel queue.
+- Added a per-source fault matrix for human/workload authentication, request boundary, legacy/scoped authorization, SecretAccess and D01 exception channel. Existing test inventories show relevant behavior tests, but exact append-failure fault coverage was not located in bounded searches and no tests were executed.
+- Reaffirmed DEC-GROUP-003: Owner-led internal verification is required; AD-040/external reviewer appointment is not an internal W1/D02 gate. No independent certification is claimed.
+
+No runtime/schema/API/common sink/exception queue/permission/provider/key/retention/bridge/history-export/replay/restore/deployment/production change. D02 remains DRAFT / unaccepted; W1/#521 OPEN / BLOCKING W2.

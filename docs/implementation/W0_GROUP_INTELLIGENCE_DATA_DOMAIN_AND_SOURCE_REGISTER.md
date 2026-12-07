@@ -2145,3 +2145,78 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-051 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Adjacent HR training, cyber controls, facilities and crisis architectures are dependencies, not proof of physical security operations.
 
 **W0 disposition:** Documentation-only source assessment. Tests were not executed in this review. No physical security provider, guard, access-control device, surveillance system, site, security credential, permission, external communication, spending, deployment or production operation was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.49 AD-052 — Unified Enterprise Market Entry, Country Expansion & Internationalization Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-052 row:
+- **Title:** Unified Enterprise Market Entry, Country Expansion & Internationalization Management Architecture.
+- **Summary:** market entry, geographic expansion, country assessment and localization requirements.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-028 (International Trade, Import, Export & Customs), AD-056 (Product Regulatory Compliance, Certification & Market Access) and AD-065 (Geopolitical, Macroeconomic & Global External Environment Intelligence).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue supplies the authoritative title, summary, scope and relationships. The current repository also contains a documented cross-department market-entry scenario and reusable Strategy/Research/Jurisdiction reference capabilities.
+
+### Evidence that exists
+
+1. **Cross-department acceptance scenario SCN-002 — Assess entry into a new country/market** in `docs/organization/CROSS_DEPARTMENT_ACCEPTANCE_SCENARIOS.md` defines a coordinated assessment:
+   - Strategy defines the target market, customer segment and decision question.
+   - D03 Research supplies economic, sector and geopolitical source evidence/freshness.
+   - D05 Legal researches entity, licensing, product rules, trade restrictions and compliance from official sources.
+   - D06 Finance assesses tax, cost, FX, working capital and scenarios after entity/activity assumptions are clear.
+   - D08 Marketing assesses audience, competitors, channels, language and localization.
+   - D09 HR assesses skills, qualifications and workforce capacity.
+   - D02 Technology and D01 Operations assess systems, services, integrations and delivery dependencies.
+   - Strategy assembles the business case; CEO/Owner decide whether to authorize further validation or launch preparation.
+   Required artifacts include market study, official regulatory brief, tax profile, cost model, customer research, capacity assessment, operating model, risk register and business case. Acceptance explicitly prohibits assumed legal entity/tax status, unsupported market estimates and market-entry commitments without Owner approval.
+2. **D07 Strategy & Business Development DOS** includes a Geographic/Sector Expansion service and country/sector/product attractiveness and market-entry assessment among required capability families. Its research workflow covers market definition, source collection, market sizing, segments, demand, pricing, barriers, regulation, supply availability and route to market. The DOS is a target operating specification; its text alone does not establish production operations.
+3. **Strategy reference implementation**:
+   - `src/group_operating_systems/strategy/models.py` defines scoped `OpportunityRecord` with market, geography, customer problem, buyer segment, solution, source/evidence references, forecast value, stage, approval and activity-jurisdiction context.
+   - `MarketSizingAssessment` records methodology, currency, TAM/SAM/SOM, assumptions and evidence; it validates the TAM ≥ SAM ≥ SOM relationship and requires independent review evidence for Reviewed status.
+   - `BusinessCase` records revenue model, forecast revenue, startup/operating costs, currency, assumptions, evidence, separate Finance/Legal/Operations review references, Owner approval and jurisdiction context.
+   - The Strategy repository/service and `tests/test_strategy_business_development_workflows.py` provide scoped reference persistence, trusted-context/service authorization seams, evidence checks, independent market-sizing review, distinct Finance/Legal/Operations reviews and Owner approval. Tests were inspected, not executed in this review.
+4. **D03 Research design** requires explicit research question, decision context, market/geography, period, methodology and approved source allowlist. Source approval and evidence freshness/provenance are controlled. This is a reusable research foundation, not a live country-data provider.
+5. **Jurisdiction-aware domain records**: Strategy, Finance, Legal, Research and Marketing records use an activity-level jurisdiction context. D09 employment design explicitly distinguishes temporary travel/residence/citizenship from employment location, legal employer, tax residency and cross-border work obligations. A country mentioned as a market, source publisher, currency or storage region does not by itself establish legal activity or jurisdiction.
+6. **Related architectures**: AD-028, AD-056 and AD-065 are adjacent specialized capabilities for international trade/customs, product compliance/market access and geopolitical/macro intelligence. Their presence does not prove their complete operational integration into AD-052.
+
+### Gaps not evidenced in this inspection
+
+- Complete reusable country-entry assessment lifecycle with standardized country profile, sector/industry profile, market attractiveness and entry-readiness decision pack.
+- Versioned country intelligence datasets, source refresh/freshness monitoring and official-source coverage across all relevant jurisdictions.
+- Market-specific legal entity options, incorporation/licensing sequence, local ownership, capital, governance and statutory signatory analysis integrated with Company Factory.
+- Full product/service-specific market access, standards, registration, certification, import/export, customs and local distribution integration with AD-028/056.
+- Localization lifecycle for language, currencies, payments, local customer service, pricing, packaging, product adaptations, marketing and user experience.
+- Local partner/distributor/agent/channel selection, diligence, agreements, performance and exit.
+- Cross-border workforce, immigration, work permits, payroll/employment, tax and data-residency decision packs linked to actual employment/entity/activity records.
+- Country-level operating model, local vendor/supplier/service provider onboarding and local capability/capacity validation.
+- Market entry mode comparison (direct export, distributor, agent, branch, subsidiary, JV, acquisition, partnership, digital-only, etc.) with authority and legal constraints.
+- Entry/exit scenarios, staged investment, localization cost, market-entry budget, sensitivity and post-entry performance monitoring.
+- Live country, market, legal, trade, regulatory, FX, tax, political-risk and economic data-provider integrations.
+- Automated or integrated market-entry workflow that links Strategy, Research, Legal, Finance, Marketing, HR, Technology, Operations, Company Factory and Owner decision evidence end to end.
+- No active country-entry project, local subsidiary, branch, license, local partner, market launch or expansion commitment is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-052 owns the Group/Business market-entry and country-expansion decision framework, country suitability analysis, entry-mode comparison, localization planning and cross-functional readiness synthesis.
+- AD-018 owns Group knowledge/intelligence and research evidence; AD-065 owns geopolitical/macro intelligence; AD-052 consumes these outputs for a specific market-entry decision.
+- AD-019 owns strategy objectives, portfolio and execution; AD-066 Company Factory evaluates/provisions an approved operating structure only after required decisions.
+- AD-028 owns trade/import/export/customs execution; AD-056 owns product regulatory compliance, certification and market-access controls. AD-052 coordinates entry decisions but does not replace them.
+- AD-017 owns policy/obligation governance; AD-030 owns legal entities, contracts and legal administration; D05 determines jurisdictional legal applicability using authoritative sources.
+- AD-029 owns finance/tax/accounting; D06 validates cost, tax, FX and working-capital assumptions. Strategy does not overwrite specialist determinations.
+- AD-021 owns relationships/partners; AD-022 customer/sales; AD-023 product/service portfolio; AD-050 pricing/margin; AD-031 workforce; AD-033 security/privacy; AD-036 data governance; AD-041 analytics.
+- Country/market analysis does not itself authorize incorporation, licensing, hiring, capital deployment, contract, import/export, paid service, public launch or external commitment.
+- Preserve distinctions among target market, operating geography, source country, product origin, destination, legal entity jurisdiction, tax jurisdiction, workforce location and data residency.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Market/opportunity assessment | Partially Implemented | D07 OpportunityRecord, MarketSizingAssessment, BusinessCase and focused reference tests exist |
+| Cross-department market-entry workflow | Designed Only | SCN-002 defines flow, artifacts and acceptance controls; it is a documented scenario, not an operational end-to-end workflow |
+| Activity-jurisdiction context | Partially Implemented | Shared context appears in Strategy/Finance/Legal/Research/Marketing records; it does not itself provide complete country intelligence or legal determinations |
+| Localization and country-specific market access | Designed Only / related architecture dependencies | No complete localization or country-specific market-entry operating lifecycle established |
+| AD-052 market entry and internationalization | **PARTIALLY IMPLEMENTED** | Reusable strategy, market sizing, business-case, research and jurisdiction components exist; integrated country-entry, localization, regulatory/operating readiness and post-entry management remain unproven. |
+
+**Assessment conclusion:** AD-052 is **PARTIALLY IMPLEMENTED** through the D07 strategy/opportunity/market-sizing/business-case reference system, D03 research design, shared activity-jurisdiction context and documented SCN-002 cross-department market-entry scenario. It is not an operational country-expansion or internationalization system.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No country data provider, market-entry project, legal entity, license, local partner, paid service, external commitment, permission, deployment or production operation was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

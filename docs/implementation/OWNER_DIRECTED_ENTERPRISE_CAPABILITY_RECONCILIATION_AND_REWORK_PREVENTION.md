@@ -331,3 +331,12 @@ The current detailed source/read-path and architecture evidence is maintained in
 Current repository posture at main `4fe0fbd9ec3d580da8de7e0d093421c8a9c88606`: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; Issues #510, #521 and #455 remain open. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged and must not be merged wholesale; their source material is retained for targeted fresh-main reconciliation. The full current PR and issue state is recorded in W0 §6.106 and Master Execution Plan §17.14.
 
 The W0 register, not this high-level capability inventory, is the detailed authority for exact source paths, tests, CI, architecture evidence classifications and unresolved read/source gaps. No code, runtime permission, provider, credential, external action, deployment or production behavior was activated by this update.
+
+
+## 13.1 Owner-approved AD-047 / AD-057 specification and exact implementation reconciliation — 2026-12-07
+
+This section supersedes the earlier statement in §4 that AD-047/AD-057 detailed specifications remain source-limited. Both now have Owner-approved canonical specifications under docs/architecture/ (approval recorded in W0 §6.120 and Master Execution Plan §17.25). They are newly authored specifications approved by the Owner, not verbatim recovery of unavailable historical originals.
+
+W0 §6.122 contains exact named code/test mapping. AD-047 has reusable generic task/workforce and finance foundations, but the current TaskRecord/lifecycle model supports one assignee and does not evidence Owner+VP dual-dashboard atomic claim or dedicated travel/visit lifecycles/tests. AD-057 has TIA evidence, claim assessment, counterparty and offer records/tests, but no product/lot/unit identity, serialization, genealogy, custody-event lifecycle or dedicated tests were identified in inspected paths. These are partial reusable components, not architecture acceptance.
+
+Do not describe either architecture as implemented or operational. Keep AD-048 and AD-058 adaptation proposals unratified. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; production gates remain NOT PROVEN.

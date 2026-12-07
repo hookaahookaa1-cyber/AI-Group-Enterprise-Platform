@@ -13712,3 +13712,14 @@
 - `38b639d6cfe1` docs(w0): record AD-039..AD-041 source evidence
 
 <!-- activity-event:push:38b639d6cfe1ce1471fcf68b38049649195ce015 -->
+
+## 2026-12-07T00:11:41.712Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 38b639d6cfe1ce1471fcf68b38049649195ce015
+- Base: main
+- Merged: false
+- Merge commit: 2197d689eec19c172b74a68c14e0dd704e43a491
+
+<!-- activity-event:pull_request:synchronize:5680597484:38b639d6cfe1ce1471fcf68b38049649195ce015 -->

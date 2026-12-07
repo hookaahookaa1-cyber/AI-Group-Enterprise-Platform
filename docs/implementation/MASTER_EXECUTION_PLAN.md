@@ -2057,3 +2057,7 @@ The source-backed assessments are recorded in W0 source register §§6.62–6.70
 These classifications describe inspected evidence, not overall production readiness. Detailed findings and non-duplication boundaries remain in §§6.62–6.70. Tests were inspected, not executed, in those source reviews.
 
 **Live gate references:** Issue #521 remains OPEN for Group persistence/audit/workload identity; Issue #455 remains OPEN for TIA/Foundation production controls and provider-receipt trust. Neither issue authorizes provider selection or production activation. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.
+
+## 38. W0 D05/D06 trusted read-path boundary — 2026-12-07
+
+D06 has authorized/audited invoice, budget and trial-balance reads, but bounded 500-record paths do not prove complete pagination/search/bulk coverage. D05 exposes an authorized/audited due-obligations read; repository contract/entity get/list methods do not by themselves establish an application-level trusted read service. Legal source publication/effective dates exist, but a general freshness/expiry contract was not established. Keep W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

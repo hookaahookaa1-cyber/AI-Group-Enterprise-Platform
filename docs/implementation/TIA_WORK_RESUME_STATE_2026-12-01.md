@@ -5,6 +5,7 @@
 ## Repository baseline
 - Repository: `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`
 - Primary branch: `main`
+- Latest verified main after PR #1050: `0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb` (2026-12-07). PR #1050 documentation-only freshness/offer-validity map merged after exact-head enterprise-batch-tests and both Append Event checks succeeded.
 - Latest verified application-code merge: PR #801 at `0e728569359279a1685e715b32d3441da48a9d3a` (TIA Counterparty SQLite reference-schema adoption using the existing shared migration runner). Current `main` review base for this checkpoint: `1e5b7864354595699b4b5f5a3b29339a616b7750` (later main commits are documentation/activity-ledger updates).
 - Recent safety merges: PR #569 (`36b72a9b23e23d7344a285fea612b14f3e677790`) and PR #570 (`54005f171e83afb92517927e49c40e8311b9d2fc`). Model usage quota PR #573 merged at `891ac76de1a8915b0095a84dfcbb8f5baad6de02`; routed-runtime integration PR #574 merged at `df4fbb463c060fa3446ff5396d679558681f58db`.
 
@@ -1958,3 +1959,10 @@ W0 §6.130 and §2.1 of `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.
 ## Current continuation checkpoint — TIA freshness/offer validity map (2026-12-07)
 
 W0 §6.131 maps the current source timestamps and enforcement gaps. Evidence publication/collection, assessment/review, offer quote/validity and analysis timestamps remain distinct. The inspected offer intake does not enforce `valid_until`; analysis does not check offer expiry; verification OUTDATED is caller-supplied. Continue with D03/D05/D06/EMP-001 policy decisions and D02 evaluator/test design only after approval. No TTL or quote extension is invented; W0 ACTIVE / NOT CLOSED, W1 OPEN / BLOCKING W2.
+
+
+## Current continuation checkpoint — D05/D06 read-path completeness and audit boundary (2026-12-07)
+
+W0 §6.132 records the bounded current-main review. D05 legal due-obligations and D06 invoice list paths use a fixed 500-row limit without pagination/completeness markers; budget report rejects a 500-record result; tax rule listing is scoped but has no declared page/limit contract; ledger trial balance aggregates matching journals without page/snapshot semantics. Existing read facades authorize before audit and tested audit exceptions propagate, but no production durable acknowledgement/independent witness is established by these tests. The inspected service surface does not establish general authorized list facades for all legal and finance repository resources.
+
+Next: keep W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. Continue the per-AD crosswalk and W1 audit producer/call-site census. D05/D06/D01 must define completeness needs; D02 maps concrete sinks, transaction boundaries, acknowledgements and recovery before any runtime changes. Do not invent pagination policy, page size, permission, retention or production behavior.

@@ -20506,3 +20506,11 @@
 - Merge commit: e1fcb74514105ccca4a37597a0cd6080b509f1da
 
 <!-- activity-event:pull_request:synchronize:5690968058:77e048a90bf2e57821dee28d39be826b5b7a1913 -->
+
+## 2026-12-07T12:03:33.981Z — Push to refs/heads/docs/owner-approved-ad047-ad057-2026-12-07: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9946f3150054` docs: preserve established AD-specific decision constraints
+
+<!-- activity-event:push:9946f315005433693ba3e8b6c76bf86efb300169 -->

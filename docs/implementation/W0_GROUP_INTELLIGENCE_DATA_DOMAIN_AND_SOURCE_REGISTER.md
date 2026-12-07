@@ -4214,3 +4214,10 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 - **Evidence:** D05 DOS assigns responsible supply-chain and human-rights due diligence where relevant. D05 reference code supports scoped legal entities, contracts and compliance obligations with official-source evidence, qualified review, Owner approval and completion evidence.
 - **Gap:** the inspected code search did not establish a dedicated supplier/value-chain due-diligence workflow, risk assessment, remediation tracking or monitoring lifecycle. General compliance obligations are not proof of AD-061 implementation.
 - **Status:** related legal/compliance primitives exist in reference form; AD-061-specific coverage and detailed approved specification remain UNKNOWN / NOT VERIFIED. Applicability depends on actual entity, activity, jurisdiction and supply-chain role.
+
+## 6.86 AD-062–AD-064 — IP rights, information integrity and crisis-management evidence (2026-12-07)
+
+- **AD-062:** D08 Marketing records creative-asset rights evidence and blocks approval without verified usage rights. A Group-wide IP/intangible-asset register and lifecycle were not established in the inspected scope.
+- **AD-063:** D03 Research defines source trust, licensing, provenance and evidence-integrity controls. A dedicated disinformation/coordinated-influence risk workflow was not established in the inspected scope.
+- **AD-064:** D02 has reference health/incident records and incident-response responsibilities. Enterprise crisis command, cross-company emergency coordination and continuity exercises were not established by those components.
+- **Status:** useful departmental primitives exist; AD-specific end-to-end coverage and operational readiness remain unverified. Do not equate marketing rights checks, research source controls or IT incidents with complete AD-062/063/064 systems.

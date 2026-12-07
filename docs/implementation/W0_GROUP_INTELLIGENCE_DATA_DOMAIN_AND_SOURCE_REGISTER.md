@@ -5091,3 +5091,39 @@ PR #1055 adds two test-only cases for the existing `TaxEvidenceApplicationServic
 Exact PR head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise Batch, Group Task Contract Tests and Append Event. PR #1055 merged to main as `55a5d69e4eb3672ef7d1b3765553407d029857e5`.
 
 **Boundary:** tests characterize existing behavior only. The tax-rule list remains unbounded in the inspected repository method; no arbitrary row limit, pagination policy, purpose requirement, permission, schema, classification, retention or production behavior was added. Tax read completeness/snapshot semantics remain OPEN under W0/W1.
+
+## 6.136 TIA reference-model service, repository, authorization and test crosswalk — 2026-12-07
+
+**Source baseline:** `main` at `2e6a1c7ac3308c5d3d900cc23cec49176c5ceaae`. This is a bounded source/test inspection of the named TIA modules; it is not a full API/deployment composition census or W1 acceptance.
+
+### Request and discovery
+- `src/tia/requests/models.py` embeds `ProductRequirements` in `TradeRequest`; the request model has no stable Product/Service master identity. `TradeRequestLifecycle` validates transitions and discovery completeness as pure logic. `SQLiteTradeRequestRepository` is explicitly a caller-managed reference adapter; its methods are not an authorization boundary.
+- `TIAApplication.create_trade_request_as` and `get_trade_request_as` use Foundation trusted context, exact Business scope permission checks and audit events. The inspected facade does not expose a corresponding trusted request-status transition method; lifecycle tests call the pure lifecycle directly.
+- `DiscoveryIngestionService.run` is request-bound and requires `IN_DISCOVERY`. The provider path additionally requires a Foundation-authorized agent context, the discovery role, matching request/Business scope, public-data and external-transfer task constraints, a registered provider and ToolBroker invocation. `TIAApplication.run_discovery_as` provides a user-facing permission/audit wrapper for the adapter-based path. The separate provider path is not evidence of a capability-led intake aggregate.
+- Focused tests cover request lifecycle/completeness, repository round-trip/business listing and direct discovery ingestion/deduplication. `tests/test_tia_application.py` proves trusted actor derivation, request create/read audit and denial for a forged context/cross-Business read; it does not prove all other facade methods.
+
+### Counterparty, evidence and verification
+- `CounterpartyProfile` records legal name, country, broad roles, source references, website and status. The inspected model has no typed service capability, geographic coverage, operating limits/capacity or capability-specific verification lifecycle. The repository docstring assigns authorization to its caller.
+- `TIAApplication` exposes trusted counterparty create/read and evidence-add methods. Evidence addition checks the referenced counterparty/request and records an audit event. The evidence repository stores source observations and claim assessments but explicitly does not fetch or validate websites.
+- `CounterpartyVerificationService` requires evidence from the same Business, counterparty and criterion; CONFIRMED/NOT_CONFIRMED/CONFLICTING outcomes require corresponding evidence polarity. The application facade wraps verification recording with Foundation authorization and audit. The inspected tests cover model/repository isolation, evidence linkage and verification rules, while the application-level test file does not establish a full authorization/audit test matrix for these methods.
+- `OUTDATED` remains an accepted caller-selected verification outcome; this review does not define a freshness threshold or authorize automatic reassessment.
+
+### Offer, analysis and reporting
+- `OfferIntakeService.receive` validates that the request, counterparty and source evidence belong to the offer's exact Group/Company/Business scope. `TIAApplication.receive_offer_as` derives the actor from trusted context, authorizes `tia.offer.receive`, and audits the operation; `list_offers_as` separately authorizes and audits reads.
+- `Offer.valid_until` is persisted, but the inspected intake service does not enforce it. This agrees with §6.131; no expiry behavior or threshold is introduced here.
+- `CommercialAnalysisService.analyze` requires stored offer snapshots from one request and exact scope, then persists immutable scenario inputs/results. The inspected service does not gate analysis on offer expiry. `TIAApplication.analyze_offers_as` supplies the Foundation permission/audit wrapper.
+- `TIAReportService.generate` aggregates records from the same Business and checks their exact request scope; it states that source observations are not legal/regulatory certification and do not authorize a transaction. `TIAApplication.generate_report_as` supplies the trusted permission/audit wrapper.
+- Focused direct-service tests cover offer linkage and business listing, immutable analysis snapshots, incomplete ranking and cross-scope rejection. The phase-5 application tests include trusted offer actor derivation and RFQ approval cases; they are not a comprehensive facade conformance suite for every TIA operation.
+
+### Authorization and evidence boundary
+- The intended boundary is explicit in `src/tia/application.py`: protected operations require Foundation-issued `TrustedRequestContext`, exact Business scope and active Owner-governed permission; repositories are persistence adapters, not authorization boundaries.
+- The application facade performs Foundation permission checks and appends audit events inside the Foundation repository transaction context. The inspected tests use in-memory Foundation fixtures and local SQLite reference stores. They do not prove production identity, independent durable audit anchoring, cross-store atomicity or recovery; those remain W1/#521 work.
+- Direct use of repositories or lower-level services bypasses the application authorization facade by design. No claim is made that the repositories independently enforce trusted identity.
+
+### Bounded disposition
+1. The model/service/repository path is present for request → discovery candidate → counterparty → source evidence/claim assessment → verification → offer → landed-cost analysis → report, but the request product is embedded rather than mastered and the counterparty capability network/capability-led intake/opportunity commercial structure gaps in §6.134 remain.
+2. The inspected application facade covers selected operations with trusted authorization and audit, but request lifecycle transitions are not exposed there in the inspected source; facade-level authorization/audit tests are materially narrower than direct-service/repository tests.
+3. No code defect is asserted solely from a missing facade method; first confirm the approved workflow/API contract and all other call sites before implementation. Do not expose repository methods directly as a workaround.
+4. Keep classification UNASSESSED and freshness/expiry policy OPEN. No permission, retention rule, TTL, status transition, schema, API, production behavior or provider activation is approved by this inventory.
+
+**Disposition:** this completes the bounded service/repository/authorization/test crosswalk for the inspected TIA model families requested by W0 §17.35. Remaining work is to reconcile any other approved API/agent entrypoints and tests, then obtain the accountable domain decisions and map only approved controls. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted.

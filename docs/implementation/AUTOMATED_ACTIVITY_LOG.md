@@ -20778,3 +20778,11 @@
 - `da394398337b` docs: refresh TIA resume state with exact AD evidence mapping
 
 <!-- activity-event:push:da394398337b04f79b18e9a8e4668ba5a4868257 -->
+
+## 2026-12-07T12:15:21.271Z — Push to refs/heads/docs/ad047-ad057-exact-code-test-mapping-2026-12-07: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc53ac3c0712` docs: supersede AD-047 and AD-057 source-limited dispositions
+
+<!-- activity-event:push:dc53ac3c0712afa26b05dfe3bb2107a81bff3c42 -->

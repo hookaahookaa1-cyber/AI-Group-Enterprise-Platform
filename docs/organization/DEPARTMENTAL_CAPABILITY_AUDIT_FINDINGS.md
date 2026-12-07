@@ -395,3 +395,9 @@ See W0 source register §6.83. No provider, credential, data transfer, legal det
 - **Gap:** complete AD-060 credit assessment, exposure/collections, underwriting, facility/guarantee and trade-finance workflows were not established in the inspected scope.
 - **Status:** supporting Finance primitives exist; AD-060-specific coverage and detailed approved specification remain UNKNOWN / NOT VERIFIED.
 - **Control:** do not infer creditworthiness, lending authority, thresholds or jurisdictional obligations from invoices, settlements or funding opportunities.
+
+## 30. AD-061 — responsible supply-chain due-diligence assessment (2026-12-07)
+
+- **Evidence:** D05 DOS defines relevant due-diligence responsibility; D05 reference code provides scoped compliance-obligation and legal evidence workflows.
+- **Gap:** a dedicated AD-061 risk, assessment, remediation and ongoing-monitoring lifecycle was not established in the inspected scope.
+- **Status:** related primitives exist; AD-061-specific implementation and detailed approved specification remain UNKNOWN / NOT VERIFIED.

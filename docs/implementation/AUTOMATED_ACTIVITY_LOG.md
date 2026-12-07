@@ -18945,3 +18945,11 @@
 - `6651f89f6eec` docs(governance): distinguish AD-047 catalogue and full spec
 
 <!-- activity-event:push:6651f89f6eec4275beecbe64e3e0eb8f734ac3f5 -->
+
+## 2026-12-07T04:50:41.921Z — Push to refs/heads/docs/w0-ad047-048-057-058-source-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e9f3ef89a62b` docs(architecture): clarify AD-047 source recovery status
+
+<!-- activity-event:push:e9f3ef89a62bd3fd99c0e1ac70b404d74f8e61af -->

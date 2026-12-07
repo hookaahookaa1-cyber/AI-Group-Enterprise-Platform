@@ -21083,3 +21083,11 @@
 - `565d33e0c020` docs: draft TIA data domain ownership register for Owner decision
 
 <!-- activity-event:push:565d33e0c0205cfd7666a15590ca3139ee1c8a35 -->
+
+## 2026-12-07T12:30:07.200Z — Push to refs/heads/docs/proposed-tia-data-ownership-register-2026-12-07: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `da18df186d1f` docs: record proposed TIA data ownership register and Owner decision
+
+<!-- activity-event:push:da18df186d1f9de9d95eaa7a31c3521c364f6d49 -->

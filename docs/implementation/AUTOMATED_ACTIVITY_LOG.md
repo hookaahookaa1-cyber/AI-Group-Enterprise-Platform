@@ -17923,3 +17923,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47746646933:1:success -->
+
+## 2026-12-07T04:05:50.876Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1151f924104` docs(governance): remove duplicate DEC-TIA-DATA-001 row
+
+<!-- activity-event:push:b1151f92410422f6e786677e266c1980c23dd381 -->

@@ -25305,3 +25305,14 @@
 - `2825bddff4a9` docs(w1): record A4 denial preservation review
 
 <!-- activity-event:push:2825bddff4a94c333cb19a1a8298c9d65cb12bd3 -->
+
+## 2026-12-07T20:11:41.574Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2825bddff4a94c333cb19a1a8298c9d65cb12bd3
+- Base: main
+- Merged: false
+- Merge commit: 43c7d9f3640bf9dc37301d34e046c5d37fffec62
+
+<!-- activity-event:pull_request:synchronize:5694979227:2825bddff4a94c333cb19a1a8298c9d65cb12bd3 -->

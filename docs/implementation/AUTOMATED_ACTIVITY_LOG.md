@@ -24833,3 +24833,11 @@
 - First line: ## EC-12 exact source map added — 2026-12-07
 
 <!-- activity-event:comment:7493829238 -->
+
+## 2026-12-07T19:49:05.004Z — Push to refs/heads/docs/w1-d02-d05-current-main-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2fd8940820f1` docs(w1): correct EC12 denial fault-test evidence
+
+<!-- activity-event:push:2fd8940820f149c4f1434c50bb0679c119518e4a -->

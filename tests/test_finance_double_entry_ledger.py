@@ -122,5 +122,75 @@ class DoubleEntryLedgerAcceptanceTests(unittest.TestCase):
         self.assertEqual(trial.total_credits, Decimal("0"))
 
 
+    def test_authorized_trial_balance_read_is_audited_at_application_boundary(self):
+        from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+        from group_operating_systems.finance.ledger_service import SQLiteAccountingApplicationService
+
+        class _Context:
+            def verify(self,context): return context
+        class _Authorizer:
+            def require_scope(self,employee,permission,scope):
+                if employee!="EMP-003" or permission!="p.ledger.read" or scope!=self_scope:
+                    raise PermissionError("ledger read denied")
+        class _Audit:
+            def __init__(self): self.events=[]
+            def record_accounting_event(self,**event): self.events.append(event)
+
+        self.posted(self.journal())
+        self_scope=self.scope
+        audit=_Audit()
+        service=SQLiteAccountingApplicationService(
+            context_verifier=_Context(),authorizer=_Authorizer(),repository=self.repo,
+            approval_verifier=object(),audit_sink=audit,transaction_context=lambda:self.db,
+            permission_refs={"account.create":"p.account.create","account.read":"p.account.read",
+                "journal.create":"p.journal.create","journal.post":"p.journal.post",
+                "ledger.read":"p.ledger.read"},clock=lambda:"2026-11-28T12:00:00Z")
+        actor=TrustedRequestContext(
+            principal=TrustedPrincipal(principal_id="principal-finance",employee_id="EMP-003",
+                issuer="https://synthetic.invalid",subject="principal-finance"),
+            authenticated_at="2026-11-28T10:00:00+00:00",
+            authentication_method="synthetic_test_fixture",expires_at=1795860000,
+            session_id="session:EMP-003")
+        result=service.read_trial_balance(actor,self.scope,period_start="2026-11-01",
+            period_end="2026-11-30",currency="USD",correlation_id="ledger-read-001")
+        self.assertEqual(result.total_debits,Decimal("50.00"))
+        self.assertEqual(result.total_credits,Decimal("50.00"))
+        self.assertEqual(len(audit.events),1)
+        self.assertEqual(audit.events[0]["action"],"ledger.trial_balance.read")
+        self.assertEqual(audit.events[0]["scope"],self.scope)
+        self.assertEqual(audit.events[0]["correlation_id"],"ledger-read-001")
+
+    def test_trial_balance_read_denial_occurs_before_audit(self):
+        from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+        from group_operating_systems.finance.ledger_service import SQLiteAccountingApplicationService
+
+        class _Context:
+            def verify(self,context): return context
+        class _Deny:
+            def require_scope(self,employee,permission,scope):
+                raise PermissionError("ledger read denied")
+        class _Audit:
+            def __init__(self): self.events=[]
+            def record_accounting_event(self,**event): self.events.append(event)
+
+        audit=_Audit()
+        service=SQLiteAccountingApplicationService(
+            context_verifier=_Context(),authorizer=_Deny(),repository=self.repo,
+            approval_verifier=object(),audit_sink=audit,transaction_context=lambda:self.db,
+            permission_refs={"account.create":"p.account.create","account.read":"p.account.read",
+                "journal.create":"p.journal.create","journal.post":"p.journal.post",
+                "ledger.read":"p.ledger.read"},clock=lambda:"2026-11-28T12:00:00Z")
+        actor=TrustedRequestContext(
+            principal=TrustedPrincipal(principal_id="principal-finance",employee_id="EMP-003",
+                issuer="https://synthetic.invalid",subject="principal-finance"),
+            authenticated_at="2026-11-28T10:00:00+00:00",
+            authentication_method="synthetic_test_fixture",expires_at=1795860000,
+            session_id="session:EMP-003")
+        with self.assertRaisesRegex(PermissionError,"ledger read denied"):
+            service.read_trial_balance(actor,self.scope,period_start="2026-11-01",
+                period_end="2026-11-30",currency="USD",correlation_id="ledger-read-denied")
+        self.assertEqual(audit.events,[])
+
+
 if __name__ == "__main__":
     unittest.main()

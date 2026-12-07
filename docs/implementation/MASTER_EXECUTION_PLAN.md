@@ -2530,3 +2530,17 @@ Added `docs/implementation/W1_D05_D04_FOUNDATION_WITNESS_METADATA_AND_SCOPE_DECI
 - No new scope authority, database, API, schema, stream ID, provider, credential, key, retention, export, permission, replay/restore or production action is authorized.
 
 **Next dependency-safe action:** inventory existing authoritative Group/Company/Business scope mapping sources and owners on current main (read-only), then draft the resolver contract against the actual authority. In parallel, prepare a D05 Foundation producer/action schedule template without inventing coverage. Architecture/Security review concrete mappings before any implementation proposal. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.53 GAP-06 current-main Foundation scope-source inventory — 2026-12-07
+
+Added `docs/architecture/W1_GAP06_FOUNDATION_SCOPE_SOURCE_INVENTORY_2026-12-07.md` after a read-only current-main source search.
+
+- Current `Scope(group_id, company_id?, business_id?)` is a structured model, but no universal versioned resolver from every Foundation `AuditEvent.scope_key` to that model was found.
+- Observed producers use materially different scope conventions: Foundation approval workflow single-level `group:/company:/business:`; Group Operating Systems composite `group:...|company:...|business:...`; TIA ToolAuditSink selects Business/Company/Group; Foundation EvidenceService uses resource-reference keys such as `resource_type:resource_id`. These are not interchangeable.
+- The approval workflow validates parent-child Group/Company/Business registry relationships locally; that does not prove every producer uses that path or that historical readers can reconstruct ancestry.
+- Decision: do not create a universal parser/resolver. Inventory exact producer/call-site, trusted structured scope, validation path, scope semantics and historical resolvability per candidate action. If the producer/version or historical registry facts are insufficient, preserve UNKNOWN / NOT_PROVABLE.
+- This narrows the scope-binding design question but does not close GAP-06. No parser, resolver, mapping store, schema, API, migration, permission or runtime change is authorized.
+- Review-status clarification: the bounded Architecture/Security disposition in §17.51 is an Owner-led internal decision-surrogate design review under DEC-AUTH-001/DEC-GROUP-003, not a separate human departmental sign-off or independent assurance. Existing `ARCHSEC-W1-CROSS-CLASS-ENVELOPE-001` remains REVIEWED-WITH-BLOCKERS for the broader envelope. DEC-GROUP-003 removes external assessor appointment as an internal delivery prerequisite; it does not waive technical controls, internal verification or Owner-reserved gates.
+
+**Next dependency-safe action:** produce a producer/call-site inventory for candidate Foundation actions and their exact scope construction/validation, then use that evidence for a versioned D05 coverage schedule. Keep unresolvable historical sources out of witness scope or UNKNOWN until a separately approved source-specific path exists. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.

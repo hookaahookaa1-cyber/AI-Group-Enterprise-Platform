@@ -4193,59 +4193,11 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 **Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No provider registry, capability schema, provider account, credential, integration, permission, paid usage, runtime behavior or production activation was changed by this review.
 
 
-## 6.83 AD-059 source recovery and existing financial-crime-adjacent controls — 2026-12-07
+## 6.83 AD-059 — Owner-approved simplified scope (2026-12-07)
 
-**Authoritative architecture source:** Owner-uploaded `Architecture_Master_Register.md`, AD-059 row. It identifies:
-- **AD-059 — Unified Enterprise Fraud Prevention, Financial Crime, Anti-Money Laundering & Trade-Based Financial Crime Management Architecture.**
-- **Scope:** Enterprise-wide.
-- **Dependencies:** AD-016 (Enterprise Risk Management & Internal Control), AD-028 (International Trade, Import, Export & Customs) and AD-060 (Credit Risk, Trade Credit, Receivables & Trade Finance).
-
-The supplied Architecture Master Register contains only this catalogue-level title, short purpose and dependency row for AD-059; it does not provide detailed functional domains, record families, lifecycle, control taxonomy or acceptance criteria. A bounded search of the supplied `Implementation_Master_Blueprint.md` and `AI Group – Organizational & Leadership Manual.md` found no AD-059-specific detailed specification. No canonical AD-059 specification file was identified in the inspected repository. This is a source-recovery limitation, not permission to invent the missing architecture.
-
-### 6.83.1 Existing adjacent evidence
-
-- **AD-016 / enterprise risk boundary:** W0 §6.27 already records TIA's manual, offer-specific, Business-scoped `RiskReview` and Foundation SoD policy/evaluator. TIA severity/disposition are reviewer-entered; the risk module explicitly does not calculate a hidden score or make legal/compliance determinations. This is not an enterprise financial-crime monitoring system or a complete Group risk/control register.
-- **TIA commercial risk review:** `src/tia/analysis/risk.py` stores reviewer-supplied risk flags with rationale and source evidence linked to the offer counterparty and criterion. `tests/test_tia_risk_review.py` covers manual evidence-backed review and scope. It does not identify an AML alert, suspicious-activity case, sanctions hit or trade-based financial-crime determination.
-- **TIA counterparty verification:** `src/tia/verification/models.py` and `CounterpartyVerificationService` preserve criterion-level outcomes against scoped evidence. The verification agent's role profile explicitly disallows `legal.determination`, `sanctions.clearance.finalize`, evidence fabrication and unsupported pass. Verification therefore must not be promoted into legal/sanctions/AML clearance.
-- **D05 Legal & Governance:** `src/group_operating_systems/legal/models.py`, `service.py` and `repository.py` provide scoped LegalEntity, Contract and ComplianceObligation records; official-source verification, counterparty verification, jurisdiction context, independent qualified review, Owner approval for activation and evidence-backed completion. The D05 DOS includes target service LEG-SVC-009 for evidence-backed counterparty/legal risk flags and identifies sanctions/integrity screening as a responsibility. The inspected models/services do not establish an AD-059 fraud/AML case-management, screening or transaction-monitoring workflow. D05's DOS and ports are not proof of live sanctions data or legal clearance.
-- **D06 Finance:** `src/group_operating_systems/finance/invoicing.py`, `invoice_service.py` and `invoice_repository.py` provide scoped AP/AR invoice and settlement-evidence records, duplicate invoice-number protection within exact legal-entity/counterparty/type/scope, jurisdiction/tax checks, independent Finance review, Owner approval, posted-journal linkage and independent settlement-evidence verification. The service records evidence of settlements; it does not execute payments. D06 DOS names duplicate invoice/payment detection and financial controls as required capability, but the inspected invoice lifecycle does not establish broad fraud detection, payment monitoring or AML transaction surveillance.
-- **AD-028 / trade context:** TIA offer terms and the Group jurisdiction context provide trade/transaction context, while W0 §6.31 records that customs/trade execution and source-backed country-specific determinations are not established. A trade request, invoice or offer is not a customs filing or a financial-crime assessment.
-- **AD-060:** the Architecture Master Register lists AD-060 as the adjacent Business-level credit/trade-credit/receivables/trade-finance architecture. Its detailed source and implementation must be assessed separately; this AD-059 review does not infer AD-060 coverage.
-
-### 6.83.2 What was not established in the inspected source scope
-
-No AD-059-specific implementation was established for:
-- Enterprise fraud/financial-crime risk ownership, case records, control taxonomy, escalation thresholds or management reporting.
-- Sanctions, PEP, adverse-media or restricted-party source registry, match-resolution and human adjudication lifecycle.
-- Beneficial ownership/controlling-person evidence and entity relationship resolution.
-- AML/customer/counterparty risk classification and risk-based review lifecycle.
-- Transaction monitoring, alert generation/triage, suspicious-activity investigation, case disposition or required regulatory reporting workflow.
-- Trade-based financial-crime detection/control orchestration across invoices, quantities, product/grade, pricing, shipping, customs, counterparties, payment and trade-finance evidence.
-- Group-wide watchlist/source freshness, false-positive handling, model/rule governance, explainability, audit and ongoing control-effectiveness testing.
-- Live external screening provider, official-source feed, production account, regulatory reporting channel or qualified compliance operation.
-
-These are **not assertions that each listed capability is mandatory in every company or transaction**. Actual applicability must be determined by legal entity, jurisdiction, activity, product/service, transaction, counterparty, end-user and effective law. The exact scope and obligations cannot be finalized from the one-line AD-059 catalogue entry.
-
-### 6.83.3 Ownership and non-duplication boundary
-
-1. AD-059 is the enterprise-wide fraud/financial-crime architecture and must reuse AD-016 risk/control, AD-017 governance/compliance, AD-018 intelligence/evidence, AD-021 counterparty relationships, AD-028 international trade, AD-029 finance, AD-030 legal/contract, AD-036 data governance, AD-038 records, AD-056 product regulatory compliance, AD-057 traceability and AD-060 credit/trade finance as applicable.
-2. D05 owns legal/regulatory interpretation, compliance obligation review and qualified legal escalation; D06 owns financial records, controls and financial analysis; D07 coordinates commercial/portfolio context; D03 researches authoritative sources; D02 implements secure data/integration/control contracts; the relevant Business owns its transaction facts and operational records. This does not create a new department or make any department the sole owner of all financial-crime decisions.
-3. Keep source evidence, screening result, match candidate, adjudication, risk assessment, alert, investigation/case, control action, regulatory decision/report and approval as distinct linked records if and when the canonical AD-059 design requires them. Do not collapse them into the existing TIA `RiskReview` or D05 `ComplianceObligation`.
-4. A screening match is not a confirmed identity or legal finding; no match is not proof of lawful status; TIA evidence verification is not sanctions clearance; a commercial risk review is not AML compliance; invoice duplicate validation is not transaction monitoring; and an AI recommendation is not a qualified legal/compliance determination.
-5. Do not block lawful sectors or transactions merely by product/sector label. Determine actual activity, jurisdiction, parties, beneficial/control relationships where applicable, end use, goods/services, route, payment/trade structure and current authoritative requirements. Do not help evade controls, conceal suspicious activity, falsify records or circumvent sanctions.
-6. Preserve exact scope, source/version/freshness, entity-resolution confidence, match/adjudication rationale, reviewer identity, contradictory evidence, correction/supersession history and action authority. Cross-company knowledge sharing under DEC-GROUP-004 does not merge legal identities, case confidentiality, transaction authority or regulatory reporting duties.
-
-### 6.83.4 W0 classification and smallest unresolved source question
-
-| Dimension | Classification |
-|---|---|
-| AD-059 catalogue identity and dependencies | **Verified** from the Owner-supplied Architecture Master Register |
-| Detailed approved AD-059 specification | **UNKNOWN / NOT RECOVERED** — only a one-line catalogue summary was available |
-| Adjacent AD-016 risk / TIA manual risk review | **Partially Implemented**, as recorded in W0 §6.27 |
-| TIA evidence/verification and D05 legal obligation primitives | **Implemented in reference/application form**, with the explicit non-clearance boundaries above |
-| AD-059-specific fraud/AML/trade-based financial-crime system | **Not Established in inspected code** |
-| Production source/provider, monitoring, reporting or operational acceptance | **Not Established / Not Authorized** |
-
-**Owner decision required before any formal AD-059 design-completion claim:** Is there a separate, already-approved detailed AD-059 specification that should be recovered as the authoritative source, or should the project prepare a clearly labelled **proposed** detailed specification from the catalogue entry and existing dependencies for later Owner review? Until that source question is resolved, keep detailed AD-059 scope UNKNOWN; do not invent functional domains, legal obligations, screening thresholds, data sources, record families or approvals.
-
-**Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. This review made no legal determination, screening decision, watchlist/provider selection, permission change, financial action, external report, schema/API change or production activation.
+- **Purpose:** protect Group companies and transactions from fraud and financial-crime risks, including money-laundering and trade-related risks.
+- **Core capabilities:** identify risk indicators in counterparties and transactions; detect inconsistencies across invoices, payments and trade records; link findings to relevant parties and transactions; preserve evidence and review history; escalate cases for qualified review.
+- **Dependencies:** AD-016, AD-028 and AD-060. Reuse AD-017/018/021/029/030/036/038/056/057 where applicable; do not duplicate their records or authority.
+- **Controls:** an alert is not proof of wrongdoing; no final legal determination by AI; jurisdiction-specific obligations and thresholds require validation; preserve source, reviewer and decision history; reserved financial/legal actions remain approval-gated.
+- **Evidence boundary:** adjacent TIA, D05 and D06 controls are reusable inputs, not proof that AD-059 is implemented. No production screening, transaction monitoring, investigation or reporting capability is established by this approval.
+- **Status:** Owner-approved architecture scope; implementation and operational readiness remain unverified. No provider, credential, data transfer or external action is authorized.

@@ -1953,3 +1953,11 @@ W0 source register §6.72 records the exact inspected source/test baseline for t
 The source review does **not** establish a complete Group Command Center UI, canonical multi-domain dashboard read orchestration, Document Center/viewer, deployed Telegram webhook/outbound delivery, concrete secure document intake, Telegram voice/audio media pipeline, transcription provider, TTS or live calling. These are explicit capability gaps against DEC-GROUP-015, not assumptions based on filenames or reference contracts.
 
 Dependency order: continue W0 inventory; W1 identity/exact authorization/persistence/audit/evidence/recovery remains blocking W2. Extend the existing mobile/Telegram foundations only through existing W3/W5/W6/W7 work packages after their dependencies; no parallel system of record or new phase.
+
+## 23. W0 source-backed Document Center/evidence-store inspection — 2026-12-07
+
+W0 source register §6.73 distinguishes the existing AD-038-related evidence registry and scoped filesystem content adapter from the Owner-approved general Document Center. The repository has reference metadata/content contracts, digest/size integrity checks, a local POSIX filesystem adapter and focused storage-safety tests. The adapter declares no encryption-at-rest, retention enforcement or signed-download capability and is explicitly not a production object-storage decision.
+
+No general document library, browser preview/viewer, web/mobile upload, malware/content scanning, general version/review lifecycle, secure download/export API, OCR/extraction pipeline or production Telegram document ingestion is established by the inspected sources. Do not treat evidence attachment as a complete document-management system.
+
+Reuse existing AD-038/evidence contracts; W1 exact-scope authorization, split-store ambiguity, audit completeness and production recovery/administrative/retention gates remain blocking. Document Center implementation stays within existing W3/W5/W6/W7 sequence.

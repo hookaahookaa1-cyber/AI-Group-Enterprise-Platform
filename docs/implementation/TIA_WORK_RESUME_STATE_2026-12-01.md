@@ -1915,3 +1915,11 @@ W0 §6.124 records exact source/test findings: provenance timestamps and manuall
 ## Current continuation checkpoint — TIA data ownership assignment (2026-12-07)
 
 W0 §6.125 records the Blueprint/Phase 0 data governance requirement and the department role evidence. A proposed register is at docs/governance/PROPOSED_TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md. The TIA Operating Business Owner / accountable commercial Data Owner role is not designated in the current Workforce Plan. This is an Owner decision; do not infer that D01, D03, D06, CEO or Owner is the accountable TIA Data Owner merely from adjacent mandates. The proposal is not approved and creates no permissions.
+
+
+
+## Current continuation checkpoint — Owner-approved temporary TIA data ownership assignment (2026-12-07)
+
+The Owner approved DEC-TIA-DATA-002 and temporarily designated EMP-001 (AI Group CEO) as TIA Operating Business Owner / commercial Data Owner. Functional responsibilities are D01 workflow coordination, D03 research/source quality, D04 knowledge curation, D05 legal/regulatory data, D06 financial data and D02 technical Data Custodian subject to W1 identity/audit controls. The approved register is `docs/governance/TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md`; the previous proposal is superseded historical material.
+
+Next: continue W1 using the live repository continuation protocol and blocker stack. Treat the temporary appointment as an approved accountability designation only; do not infer permissions, workforce expansion, spending authority, external outreach authority or production assignment. Do not close W0, accept W1 or authorize W2 from this decision.

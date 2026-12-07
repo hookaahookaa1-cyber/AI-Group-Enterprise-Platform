@@ -17132,3 +17132,14 @@
 - `96415b946e10` docs(w0): record concise AD-060 evidence boundary
 
 <!-- activity-event:push:96415b946e10f339552241823f574184220eb2cd -->
+
+## 2026-12-07T03:31:33.817Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 96415b946e10f339552241823f574184220eb2cd
+- Base: main
+- Merged: false
+- Merge commit: 1c0f300e937dd3362ea3e469ca52017e738a0ed5
+
+<!-- activity-event:pull_request:synchronize:5680597484:96415b946e10f339552241823f574184220eb2cd -->

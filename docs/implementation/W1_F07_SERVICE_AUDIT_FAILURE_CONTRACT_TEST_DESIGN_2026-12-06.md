@@ -81,3 +81,17 @@ D02 must define error types, alert-channel semantics, append acknowledgement and
 - `docs/implementation/W1_D05_EC09_PROVIDER_MODEL_USAGE_ACCOUNTING_DECISION.md` at inspected main SHA above, especially §2 and §5.
 - PR #952 — F-07 service audit boundary follow-up.
 - PR #954 — bounded F-07 composition census.
+
+## 8. Characterization implementation and exact-head evidence — 2026-12-07
+
+PR [#1013](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1013) added two test-only characterizations to `tests/test_tia_reconciliation.py`:
+
+- `test_transaction_failure_audit_failure_is_characterized_without_policy_change`: the transaction port raises, then the `transaction_failed_or_ambiguous` audit append also raises. The test records the current propagated sink exception, its transaction-error context, and the single transaction invocation.
+- `test_mismatched_state_audit_failure_is_characterized_without_policy_change`: the transaction port returns inconsistent coordinated state, then the `partial_or_mismatched_state` audit append raises. The test records the current propagated sink exception and confirms the transaction port was invoked once.
+
+**Exact evidence:**
+- PR #1013 merged as `3d82afebce35d660cc249f1d539851c899cdf935`.
+- TIA Reconciliation Tests workflow run [47745017744](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47745017744): **76 tests passed**.
+- Final Enterprise Batch Acceptance workflow run [47745017746](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47745017746): **983 passed, 0 failures, 0 errors, 0 skipped**.
+
+**Interpretation and limits:** these tests characterize the currently observed exception ordering only. They do not approve primary-failure-preservation policy, define a secondary alert channel, add a Foundation event mapping, implement a concrete `ReconciliationAuditSink`, or establish durable/independent audit delivery. D02 contract acceptance, W1 exit and production gates remain open. The terminal reconciliation outbox/relay remains a separate path.

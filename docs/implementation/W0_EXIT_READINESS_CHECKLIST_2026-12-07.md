@@ -70,3 +70,8 @@ Source reconciliation confirms D05 as policy owner for classification/privacy/re
 ### TIA classification working matrix — W0 §6.129 (2026-12-07)
 
 A source-mapped working matrix covers the eleven record families in the approved TIA Data Domain Ownership Register. Field groups are discovery prompts only; no existing schema field is asserted without D02 verification. All classifications remain UNASSESSED pending D05 policy review. The audience/recipient, cross-company, provider transfer, jurisdiction, retention/legal-hold and production control decisions remain OPEN. See [TIA Data Classification Working Matrix](../governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md).
+
+
+### TIA model field inventory — W0 §6.130 (2026-12-07)
+
+A bounded inspection of the named TIA and Group reference models identified current field groups for requests/product requirements, counterparties, offers, evidence/claims, verification, RFQs, commercial analysis, finance controls, legal records, knowledge and tasks. No dedicated third-party stock-observation model/repository was found in the inspected TIA source tree; the related contract remains a proposal. The full field inventory and limitations are in §2.1 of the [TIA Data Classification Working Matrix](../governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md). No classification is assigned and no production integration is inferred.

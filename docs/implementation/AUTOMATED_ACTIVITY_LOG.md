@@ -20932,3 +20932,11 @@
 - `fa96bf671142` docs: audit TIA source freshness and offer expiry enforcement
 
 <!-- activity-event:push:fa96bf6711422cdc202ba8959717980a34e32b5f -->
+
+## 2026-12-07T12:22:51.037Z — Push to refs/heads/docs/tia-source-freshness-exact-code-audit-2026-12-07: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `97c7be44cfc2` docs: record exact TIA source freshness and expiry gap
+
+<!-- activity-event:push:97c7be44cfc282f1c6721eeb20476ce091514cc3 -->

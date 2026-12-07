@@ -3008,3 +3008,15 @@ Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / N
 - A8 status: **SOURCE INVENTORY COMPLETED FOR THIS BOUNDED REVIEW; FAILURE-DOMAIN INDEPENDENCE NOT PROVEN; OPEN**. Architecture/Security + D01 evidence and Owner-reserved decisions remain required where applicable.
 - Documentation/source inspection only. No application tests run; no runtime/schema/API/permission/provider/credential/key/retention/backup/restore/replay/notification/deployment/production changes authorized.
 - W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+## 17.87 — W1 A9 metadata minimization and redaction reconciliation (2026-12-08)
+
+- Added `docs/implementation/W1_A9_METADATA_MINIMIZATION_AND_REDACTION_RECONCILIATION_2026-12-08.md`.
+- Reconciled D02 v1.1 §10.8 allowlist/prohibited-content and required coverage against source for `SecretMaterial`, `SecretAccessAuditEvent`, `InMemorySecretAuditStore`, TIA gateway/ToolBroker integration probes, Group Tool witness canonical envelope, and the existing D04/Architecture-Security records constraints.
+- Confirmed narrow local protections: SecretMaterial repr/str redacts `value`; SecretAccessAuditEvent is a metadata-only fixed dataclass; TIA integration probe `_assert_no_secret_leak` checks one sentinel against repr of TIA and Secret audit event collections in selected success and adapter-failure paths.
+- Confirmed limitations: sentinel assertion does not inspect caller exception chains, logs, traces, metrics, provider payload/response snapshots, incident/inbox metadata, witness envelopes/receipts, recovery pages/manifests/checkpoints, exports, reconciliation evidence or test/CI artifacts. Canonical witness JSON is deterministic serialization, not semantic redaction. Free-form metadata/error fields and comprehensive sink inventory remain unproven.
+- Existing assessment reports focused local redaction tests, but exact full test source assertions were not all located in this bounded fetch; no tests were run in this increment and no exact-head pass is claimed.
+- A9 status: **LOCAL PROTECTIONS PARTIALLY EVIDENCED; END-TO-END REDACTION NOT PROVEN; OPEN**. Source-specific allowlists, exhaustive producer/sink inventory, sentinel matrix and exact-head output-capture tests remain required.
+- Documentation/source inspection only. No runtime/schema/API/permission/provider/credential/key/retention/backup/restore/replay/notification/deployment/production changes authorized.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

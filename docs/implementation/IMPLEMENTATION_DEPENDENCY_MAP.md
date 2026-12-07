@@ -766,3 +766,11 @@ W0 source register §6.72 maps the bounded current implementation: `mobile/dashb
 Not established by inspected source: complete Group Command Center UI, multi-domain read orchestration, Document Center, deployed Telegram webhook/outbound delivery, concrete secure document intake, Telegram voice/audio download and storage, live transcription/TTS, or in-app calling. DEC-GROUP-015 is the approved target, not implementation evidence.
 
 W0 continues the source inventory. W1 remains OPEN/BLOCKING W2; do not turn these reference components into a production authority surface or add cross-domain reads before exact identity/scope authorization and persistence/audit/recovery gates are accepted. Extend existing components under the existing W3/W5/W6/W7 sequence; no new phase or duplicate store.
+
+## 15. W0 source evidence — evidence registry versus Document Center (2026-12-07)
+
+W0 source register §6.73 records the exact inspection of `group_foundation/evidence.py`, `filesystem_evidence_store.py`, `EVIDENCE_REGISTRY_DESIGN.md` and `test_filesystem_evidence_store.py`. The existing scoped evidence registry and local filesystem adapter are reference capabilities; the adapter declares encryption_at_rest=false, retention_enforced=false and signed_download_urls=false.
+
+A general Document Center, secure web/mobile upload and preview, malware scanning, general document version/review lifecycle, secure download/export, OCR/extraction and production Telegram file ingestion are not established by the inspected paths. Evidence attachment is not equivalent to document management.
+
+W1 exact-scope evidence authorization, cross-store UNKNOWN semantics, audit completeness, independent recovery, administrative separation and Owner-approved retention remain dependencies. Reuse AD-038; do not create a parallel document store or start production document access before the applicable gates.

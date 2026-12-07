@@ -4523,3 +4523,40 @@ This checkpoint and §6.107 refine source/approval evidence only. They do not cl
 The W0 Exit Readiness Checklist baseline and Master Execution Plan must point to this main commit. PR #1027 changed documentation/governance records only. The source/approval refinement does not close the per-AD implementation/test/integration/operational evidence workstream and does not ratify AD-048/AD-057/AD-058.
 
 Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.110 AD-037 / AD-043 / AD-044 exact runtime and test evidence — 2026-12-07
+
+**Inspection baseline:** current main before this increment, `976fa639aa498d706856388a5997fb093dd672d5`. Exact source files, tests and canonical architecture specifications were opened. The exact-head Enterprise Batch run `47752310443` and Project Activity Ledger run `47752287743` both succeeded on the immediately preceding source-equivalent code head `5f94c98fa47b78ab0cdb31d6a6be73f334ff283e`; this confirms repository-wide tests on that code baseline, not operational acceptance.
+
+### AD-037 — Collaboration, Communication & Digital Workplace
+
+- **Implemented reference slice:** `src/group_operating_systems/mobile/dashboard.py` (`MobileDashboardBuilder`) creates a compact projection from caller-supplied TaskRecord snapshots and supplied approval/incident counts. It validates exact task scope and counters. `tests/test_group_mobile_dashboard.py` has two focused tests for exact-scope projection/counts and rejection of cross-scope tasks/invalid counters.
+- **Implemented reference slice:** `src/group_operating_systems/mobile/telegram_adapter.py` normalizes command text; `telegram_gateway.py` implements webhook-secret verification, pre-enrolled sender/chat pairing, exact-scope authorization port, command allowlist, deduplication, transactional inbox/outbox and injected document-intake port. `tests/test_group_mobile_telegram_gateway.py` covers the bounded ingress and document-reference behavior.
+- **Implemented reference contracts:** `src/group_operating_systems/mobile/voice_and_calls.py`; `tests/test_mobile_voice_and_calls.py` covers voice draft interpretation, ambiguity and call-policy contracts.
+- **Not established:** complete web/mobile Command Center UI, multi-domain source-read orchestration, decision inbox, Document Center/viewer, workforce/agent management, outbound Telegram delivery/webhook deployment, concrete secure document intake, voice/audio media storage/transcription, TTS, in-app call UI/signaling or production audit integration. The dashboard builder leaves source-read authorization to callers; the file does not prove all callers or every source permission.
+
+**Disposition:** approved architecture with bounded reference slices, not a delivered Group Command Center or production communication service. DEC-GROUP-015 is an approved target, not evidence of implementation.
+
+### AD-043 — Sustainability, ESG & Responsible Impact
+
+- **Design evidence:** canonical Owner-approved specification `docs/architecture/AD-043_UNIFIED_ENTERPRISE_SUSTAINABILITY_ESG_RESPONSIBLE_IMPACT_MANAGEMENT.md`, approved under DEC-GROUP-011. It defines the Group-wide framework and preserves AD-049's separate energy/utilities/resource-efficiency boundary.
+- **Bounded implementation search:** repository code search for sustainability, ESG, emissions inventory and ESG target terms returned the canonical architecture/decision/traceability documents, but did not identify a dedicated sustainability/ESG application model, service, repository or focused test module.
+- **Not established:** materiality/impact assessment workflow, emissions/resource inventory, supplier ESG evidence lifecycle, targets/baselines, disclosure/reporting or claims-verification runtime.
+
+**Disposition:** approved design only at the AD-043-specific operating-framework boundary. Do not infer facilities, fleet, emissions baselines, certification, legal disclosure duties or public ESG claims.
+
+### AD-044 — Innovation, Research & Experimentation
+
+- **Implemented research foundation:** `src/group_operating_systems/research/models.py` defines ResearchSource, ResearchProject, ResearchEvidence, ResearchFinding and ResearchReport with exact Foundation Scope and version/status fields. `service.py` implements source draft/review/approval; project create/activation; evidence capture/verification; finding create/review; report create/review/Owner approval; and purpose-bound approved-report reads with audit recording.
+- **Focused tests:** `tests/test_research_intelligence_workflows.py` exercises separate source-policy, project-activation, evidence, finding and report gates, purpose-bound report read/audit, and high-confidence finding corroboration. The inspected module has two test methods and uses an in-memory SQLite repository plus injected verifier/authorization/audit doubles.
+- **Not established:** an Experiment/PoC/Prototype domain record or lifecycle, experiment approval/execution isolation, hypothesis baseline/success criteria, result review, innovation portfolio, adoption handoff and post-adoption value-realization workflow. The research models contain no Experiment entity and the inspected service has no experiment lifecycle methods.
+
+**Disposition:** approved architecture with a partial source-backed research lifecycle; do not label the full innovation/experimentation architecture implemented. Research reference tests do not prove production persistence, cross-company Group Intelligence or operational acceptance.
+
+**W0 conclusion:** the three ADs have materially different evidence classes—AD-037 bounded workplace reference slices; AD-043 approved design only; AD-044 partial research lifecycle without experiment management. Preserve those distinctions in the AD crosswalk. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; no phase acceptance or runtime change is implied.
+
+
+## 6.111 Current live repository checkpoint — 2026-12-07
+
+**Inspection baseline:** `main` at `976fa639aa498d706856388a5997fb093dd672d5`, following PR #1028 continuation synchronization. The detailed per-AD runtime/test review in §6.110 is a bounded evidence increment, not the complete 73-AD acceptance audit. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

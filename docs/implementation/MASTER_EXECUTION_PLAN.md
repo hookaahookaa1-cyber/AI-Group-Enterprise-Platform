@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.9 — W0 source/approval refinement and live-baseline refresh (2026-12-07)
+**Version:** 3.10 — AD-037/043/044 runtime and test evidence (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at W0 source/approval refinement:** e41078133e8978ceafe7a4d4391ac6337b3d0230 (2026-12-07; PR #1026 added the W0 exit-readiness checklist and PR #1027 refined AD-047–AD-058 source/approval evidence; documentation-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at W0 AD-037/043/044 evidence review:** 976fa639aa498d706856388a5997fb093dd672d5 (2026-12-07; PR #1027 refined AD-047–AD-058 source/approval evidence and PR #1028 synchronized the W0 checklist/plan/README/resume state; documentation-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2176,3 +2176,13 @@ The W0 exit checklist baseline is refreshed to main `9460b423ca9c365c42f05cf3415
 **Current main:** `e41078133e8978ceafe7a4d4391ac6337b3d0230`. PR #1027 merged the AD-047–AD-058 source-catalogue and bounded implementation-search refinement. Exact-head Enterprise Batch run `47752091384` and Project Activity Ledger check `47752068708` succeeded.
 
 The W0 Exit Readiness Checklist baseline is now this main commit; detailed source evidence is in W0 §§6.1–6.109. The merge changes documentation/governance evidence only. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.17 AD-037/AD-043/AD-044 runtime and test evidence — 2026-12-07
+
+W0 §6.110 records exact source/test evidence for three approved or relevant architecture domains:
+- AD-037 has bounded dashboard, Telegram ingress and voice/call reference slices with focused tests; the full Command Center and production communication/media operations are not delivered.
+- AD-043 has an Owner-approved canonical design under DEC-GROUP-011, but no dedicated ESG/sustainability runtime model/service/repository/test was identified in the bounded code search.
+- AD-044 has a partial ResearchSource/Project/Evidence/Finding/Report lifecycle with focused tests, but no Experiment/PoC/Prototype lifecycle, experiment execution controls or innovation adoption/value-realization workflow was identified.
+
+Exact-head Enterprise Batch run `47752310443` and Project Activity Ledger run `47752287743` succeeded on the source-equivalent code head `5f94c98fa47b78ab0cdb31d6a6be73f334ff283e`. This is test evidence, not operational acceptance. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; later phases remain gated.

@@ -1,9 +1,9 @@
 # W0 Exit Readiness Checklist — 7 December 2026
 
 **Status:** Working readiness assessment — **NOT READY TO CLOSE**  
-**Baseline:** `main` at `9460b423ca9c365c42f05cf3415c1e34accdc0c6`  
+**Baseline:** `main` at `e41078133e8978ceafe7a4d4391ac6337b3d0230`  
 **Controlling plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md) v3.9  
-**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.108  
+**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.109  
 **Architecture crosswalk:** [Owner-directed enterprise capability reconciliation](OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md) §12
 
 This checklist consolidates the existing W0 work and exit dependencies. It does not create a new phase, change the approved W0–W7 order, or itself constitute W0 acceptance.

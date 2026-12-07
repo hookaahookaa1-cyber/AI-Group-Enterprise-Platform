@@ -2945,3 +2945,18 @@ Added `W1_A3_TIA_INVOCATION_IDEMPOTENCY_AND_UNKNOWN_OUTCOME_RECONCILIATION_2026-
 - No second effect journal is proposed. Preserve one ToolInvocationLedger; keep Foundation audit and provider-native receipts/status as distinct evidence sources. Preserve low-friction authorized Group-wide commercial collaboration; audit witness eligibility is not an access-control gate.
 
 A3 remains PARTIALLY EVIDENCED / OPEN. Documentation/source inspection only; no application tests were run and no runtime/API/schema/provider/credential/key/permission/retention/replay/restore/deployment/production change was made. A1–A10 remain OPEN; D02 v0.2 DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.83 A4 Secret denial preservation and exception-channel reconciliation — 2026-12-07
+
+Added `W1_A4_SECRET_DENIAL_PRESERVATION_AND_EXCEPTION_CHANNEL_RECONCILIATION_2026-12-07.md` after exact source/test inspection of `src/group_foundation/secrets.py`, `tests/test_secret_provider.py`, D01 EC-12 operational review, D02 EC-12 technical contract/test plan and Architecture/Security EC-12 review.
+
+- Confirmed current `SecretAccessService._authorize` records the `denied` SecretAccessAuditEvent before raising AccessDeniedError. If `SecretAuditPort.record` raises, its exception replaces the denial. The protected SecretStore operation is not entered on this branch.
+- Confirmed `test_denial_audit_append_failure_replaces_access_denied` explicitly characterizes the defect by expecting the sink RuntimeError and asserting no SecretStore read. It is not a passing denial-preservation regression.
+- Recorded historical PR #961/test-head/workflow evidence as historical characterization only; it was not rerun in this increment and is not proof of a fix or production behavior.
+- Reconciled D01's required behavior: preserve denial; separately report bounded metadata; if the exception/alert channel is unavailable or acknowledgement unknown, keep denial and track a separate UNKNOWN operational condition; no fabricated Secret event for pre-Service denial; no parallel queue.
+- Current trusted exact-scope incident/notification creation, cross-record acknowledgement, external delivery and independent exception-channel failure domain are NOT PROVEN. Low-level incident/inbox persistence is not a trusted API and must not be called directly from SecretAccessService.
+- Added exact-head fault-test requirements for denied audit append definite rejection and lost acknowledgement, exception-channel success/rejection/lost acknowledgement, common-mode failure, redaction and absence of protected side effects.
+- Kept Foundation denial paths/A10 separate; this EC-12 Secret source review does not imply that Foundation or TIA gateway denials are fixed.
+
+A4 remains DEFECT CONFIRMED / FIX AND EXCEPTION CHANNEL OPEN. A10 and A1–A3/A5–A9 remain as separately recorded. Documentation/source inspection only; no tests were run and no runtime/API/schema/permission/provider/credential/key/retention/incident/notification/queue/replay/restore/deployment/production change was made. D02 v0.2 remains DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

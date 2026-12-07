@@ -1961,3 +1961,9 @@ W0 source register §6.73 distinguishes the existing AD-038-related evidence reg
 No general document library, browser preview/viewer, web/mobile upload, malware/content scanning, general version/review lifecycle, secure download/export API, OCR/extraction pipeline or production Telegram document ingestion is established by the inspected sources. Do not treat evidence attachment as a complete document-management system.
 
 Reuse existing AD-038/evidence contracts; W1 exact-scope authorization, split-store ambiguity, audit completeness and production recovery/administrative/retention gates remain blocking. Document Center implementation stays within existing W3/W5/W6/W7 sequence.
+
+## 24. W0 TIA claim-provenance versus file-evidence inspection — 2026-12-07
+
+W0 source register §6.74 records the separate TIA and Foundation evidence contracts. TIA `EvidenceItem` and `ClaimAssessment` persist source observations and manually assessed claim classifications, tied to exact Group+Business/subject/claim context. Its SQLite repository stores source metadata/assessments and explicitly does not fetch or validate websites. Focused tests cover provenance, scope, history and the fact that adding a contradictory source does not silently change an existing assessment.
+
+Foundation evidence manages resource-scoped file bytes, metadata and integrity. These are complementary but non-interchangeable: a TIA source observation is not a retained document; a file digest is not proof that a commercial claim is true. Group Knowledge/Document Center may link the typed records while preserving provenance and assessment history; do not collapse them into one generic evidence object.

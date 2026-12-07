@@ -58,6 +58,10 @@ The next architecture in the review sequence after AD-058. No approval or recove
 - Human task completion returns evidence to the originating AI workflow for validation and continuation.
 - The VP's broad delegated commercial authority does not confer institutional sovereignty or override binding Board decisions.
 - The Group must evaluate actual lawful activities and jurisdictions rather than rejecting entire sectors by label; legal, licensing, sanctions and restricted-activity controls remain activity- and jurisdiction-specific.
+- Commercial knowledge and reusable source/evidence are shared across Group Companies by default; originating Company/Agent, source, dates, verification and full change history remain visible. Restrictions are narrow, documented exceptions for classified, privileged, personal, contractual-confidential or otherwise protected information.
+- Group Core connects fragmented information, resources, capacity, relationships and actual outcomes across Companies to discover cross-company commercial synergies; Agents reuse valid institutional research before starting duplicate searches.
+- Internal read, search, comparison, synthesis and recommendation work should not be burdened with routine approvals where already authorized. Action-specific controls remain for external commitments, contracts, payments, regulated/legal actions, production changes and Owner-reserved powers.
+- Restrictions and approval gates are assessed for commercial friction and opportunity loss, with narrower alternatives preferred where they protect the same concrete risk.
 - Self-evolution is controlled: propose, impact-assess, test, approve where required, deploy only within authority, monitor and rollback; it is not unrestricted autonomous self-modification.
 - Finance discovery/analysis must distinguish an operating company's own funding from credit lines/guarantees intended for onward lending.
 - Online/offline direction is recorded as DEC-GROUP-014; reconnect never autonomously executes pending external/legal/financial actions.
@@ -72,3 +76,22 @@ The next architecture in the review sequence after AD-058. No approval or recove
 ## 6. Implementation and acceptance status
 
 This reconciliation is documentation only. It does not claim that any architecture listed here is implemented, integrated, tested, deployed or operational. PR #1012 remains a draft and unmerged at the time of this record. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 7. Owner-approved commercial knowledge and synergy clarification
+
+The Owner confirmed that AI Group's commercial purpose requires broad reuse of institutional knowledge, not information silos between Companies. This is a clarification and extension of DEC-GROUP-004/005, not a new department, architecture ID or phase.
+
+**Default:** reusable commercial knowledge, discoveries and source/evidence references are available across the Group to authorized Agents according to their task/domain. The Company and Agent that originated each discovery remain credited. Search Agents reuse valid institutional findings before initiating duplicate research.
+
+**Source truth and history:** preserve source/evidence reference, origin, discovery/observation dates, context, verification/freshness and append-only change history (actor, Company, reason, evidence, before/after values). Distinct historical offers/prices/terms/capacities remain distinct; updates do not overwrite prior truth.
+
+**Cross-company synthesis:** Group Core connects supplier and customer relationships, product/demand, offers/prices, assets, fleet/transport, warehouses, capacity, specialist capabilities, costs, commitments and actual outcomes. Example: a commodity transport requirement may be matched with a transport provider already serving another Group Company; compare negotiated rates, fleet suitability, available capacity, service record, current commitments and equivalent total cost against external alternatives. The recommendation is evidence- and feasibility-based; internal sourcing is not automatically preferred.
+
+**Institutional learning:** update future recommendations from actual outcomes such as quote validity, responsiveness, delivery reliability, quality, cost, delays and negotiation results. Preserve context, evidence, sample size and contrary findings; do not overgeneralize from isolated events.
+
+**Confidentiality:** commercial sharing is the default, not blanket confidentiality. Restrict only the specific record/field/source portion justified by documented classification, legal privilege, personal-data duty, contractual confidentiality or other applicable protection. When raw source access is restricted, provide the maximum lawful/useful permitted facts, provenance and redacted/derived evidence. Sharing does not merge Company source records, contracts, budgets, legal obligations or transaction authority.
+
+**Anti-friction requirement:** assess each restriction or approval gate for concrete risk protected, commercial opportunity potentially blocked, narrower alternatives, duplicated research and avoidable operational delay. Permitted internal reading, searching, comparing, synthesizing and recommendations should not be routed through routine approval queues. External communications, binding commitments, contracts, payments, regulated/legal actions, production changes and Owner-reserved decisions retain applicable controls.
+
+Reuse DEC-GROUP-004/005 and AD-003/018/019/025/027/036/038/041/066 with existing knowledge, data, evidence, task, records, workflow and audit capabilities. This is a documented design direction, not proof of implementation, integration or production operation.

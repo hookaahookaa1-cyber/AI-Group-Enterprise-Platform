@@ -2994,3 +2994,17 @@ Added `W1_A7_HISTORICAL_AUDIT_READ_AND_ACCESS_HISTORY_RECONCILIATION_2026-12-07.
 - Preserved separation of historical audit inspection from ordinary authorized Group-wide commercial knowledge reads/research/analysis. No per-record approval friction added.
 
 Documentation/source inspection only; no tests or runtime changes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+## 17.86 — W1 A8 threat model and failure-domain independence reconciliation (2026-12-08)
+
+- Added `docs/implementation/W1_A8_THREAT_MODEL_AND_FAILURE_DOMAIN_INDEPENDENCE_RECONCILIATION_2026-12-08.md`.
+- Reviewed current branch source for SecretAccess (`secrets.py`), Group Tool witness (`audit_witness.py`), anchor (`audit_anchor.py`), recovery source/reader, Foundation SQLite audit persistence, and existing W1 D01 / witness / recovery evidence reviews.
+- Confirmed distinct logical event models and interfaces: SecretAccessAuditEvent/SecretAuditPort; Foundation AuditEvent/RegistryRepository; Group Tool PreparedGroupToolAuditEvent/local SQLite audit-outbox/witness; separate anchor Protocol; provider-neutral recovery source and checkpoint models.
+- Confirmed limits: Secret audit/store adapters are in-memory references; in-memory witness store is a test double without durability/anti-rollback; SQLite witness adapter evidence is test-only; anchor independent-store requirement is a Protocol, with no selected production provider; recovery source is a Protocol and current factory consumes Group Tool events only; Foundation and Secret recovery remain UNKNOWN / NOT_PROVABLE.
+- D01 reuse path includes HealthRegistry/MetricRegistry in-process primitives, HealthIncidentBridge, Business-scoped incident service and local SQLite internal inbox. No generic trusted Secret exception-creation path, external delivery receipt, paging/on-call service or independently administered exception channel is established by inspected sources.
+- No evidence establishes actual production provider/region/account/process topology, common or separate privileged administrators, identity-provider dependencies, key custody, backup/restore accounts, monitoring transport or independent failure domains. Distinct abstractions/tables/test doubles are not independence evidence.
+- Recorded common-mode threats and exact evidence required to resolve them. Preserved original denial semantics, no parallel exception queue/second effect journal/direct low-level persistence, and no added friction to routine authorized Group-wide commercial reads/research/analysis.
+- A8 status: **SOURCE INVENTORY COMPLETED FOR THIS BOUNDED REVIEW; FAILURE-DOMAIN INDEPENDENCE NOT PROVEN; OPEN**. Architecture/Security + D01 evidence and Owner-reserved decisions remain required where applicable.
+- Documentation/source inspection only. No application tests run; no runtime/schema/API/permission/provider/credential/key/retention/backup/restore/replay/notification/deployment/production changes authorized.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 NOT ACCEPTED; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

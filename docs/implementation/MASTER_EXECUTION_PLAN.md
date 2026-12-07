@@ -2033,3 +2033,7 @@ D06 has reference capabilities for budgeting, ledger, AP/AR invoice/settlement e
 ## 35. W0 AD-061 responsible supply-chain due-diligence boundary — 2026-12-07
 
 D05 has reference legal-entity, contract and compliance-obligation workflows and its DOS assigns responsible supply-chain/human-rights due diligence where relevant. A dedicated AD-061 assessment, remediation and monitoring lifecycle was not established in the inspected scope. Treat existing legal records as supporting primitives only; validate applicability by entity/activity/jurisdiction. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+## 36. W0 AD-062–AD-064 evidence boundary — 2026-12-07
+
+D08 verifies usage rights for marketing assets; D03 governs research-source trust/provenance; D02 has reference technical incident records. These do not establish complete Group IP management, disinformation-risk management or enterprise crisis command. Keep the three architecture scopes distinct and assess end-to-end coverage in the existing W3/W5/W6/W7 gates. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

@@ -17890,3 +17890,14 @@
 - `721934deb339` docs(governance): remove duplicate DEC-TIA-DATA-001 row
 
 <!-- activity-event:push:721934deb339c9da8e404e4e47d29f1ef14f15c3 -->
+
+## 2026-12-07T04:04:30.583Z — PR #1016 opened: docs(governance): remove duplicate DEC-TIA-DATA-001 row
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 721934deb339c9da8e404e4e47d29f1ef14f15c3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5684488136:721934deb339c9da8e404e4e47d29f1ef14f15c3 -->

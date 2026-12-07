@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.19 — W0 continuation refresh after DEC-TIA-DATA-002 (2026-12-07)
+**Version:** 3.20 — TIA data classification responsibility boundary (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 352fd3a81ea3f3a8fbee365c3e916ae3966fba8e (2026-12-07; PR #1045 merged)
+**Current main HEAD before this documentation increment:** ec3d4fd0243a3925568ac48cf430e821dc8d7309 (2026-12-07; PR #1046 merged)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2315,3 +2315,17 @@ PR #1045 merged at main `352fd3a81ea3f3a8fbee365c3e916ae3966fba8e`. DEC-TIA-DATA
 The decision resolves the named TIA commercial Data Owner assignment gap, but does not complete data sensitivity/classification, retention/legal-hold or production enforcement. It creates no separate TIA Business Lead/employee, workforce change, permission, spending authority, external outreach authority or production assignment. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
 **Next dependency-safe W0 action:** continue the source-backed per-AD implementation/test/integration/operational evidence reconciliation and complete the remaining D05/D06 and audit-producer coverage; track sensitivity/classification as a separate open data-governance item. Do not advance W2 or TIA production integration.
+
+
+### 17.33 TIA data classification responsibility boundary — 2026-12-07
+
+W0 §6.128 reconciles PHASE0_BASELINE, DEC-TIA-DATA-001 and the approved D01/D02/D03/D04/D05/D06 department specifications after DEC-TIA-DATA-002.
+
+- D05 is the policy owner for classification/privacy/retention rules; jurisdiction-specific legal/privacy coverage remains required.
+- EMP-001 is the temporary TIA commercial Data Owner and applies approved business classification to TIA commercial record families. D01, D03, D04, D05 and D06 retain their specialist operational/research/knowledge/legal/financial boundaries.
+- D04 stewards knowledge-artifact classification. Its Public/Internal/Confidential/Restricted taxonomy is not evidence of a universal classification policy for every TIA commercial record.
+- D02 is technical custodian; enforcement must follow approved rules and accepted identity/audit contracts.
+
+The TIA-wide field/record matrix, default classes, audiences, transfer rules, retention/legal-hold basis, override workflow and production enforcement tests remain OPEN. Do not invent classifications or activate behavior before the applicable policy approvals. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; no phase or production gate is accepted.
+
+**Next dependency-safe W0 action:** prepare the record-family/field classification matrix from the approved department mandates and TIA data inventory, preserving unknowns and jurisdictional/legal review dependencies. Continue remaining per-AD, D05/D06 read-path and audit-producer evidence reconciliation in parallel where non-conflicting.

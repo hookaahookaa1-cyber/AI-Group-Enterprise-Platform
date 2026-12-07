@@ -751,7 +751,7 @@ The complete catalogue-level AD crosswalk and initial evidence classifications a
 
 Implementation order remains dependency-led: W0 source/evidence reconciliation; W1 Foundation identity, authorization, persistence, audit and recovery; W2 canonical execution/shared services; W3 D01–D09 P0 workflows; W4 AD-066 Company Factory; W5 cross-department scenarios; W6 operations/security/continuity; W7 Group acceptance; TIA production integration after W7. Company Factory activates only applicable capabilities and reuses Group Core/specialist packs/company modules.
 
-The 73-row crosswalk is an initial working classification, not per-AD acceptance. Each row must be validated with exact code, test, CI and operational evidence before W0 closes. Canonical design specifications for AD-037/042/043/044 are recovered; AD-047 approval is evidenced but its full specification remains a source-recovery gap; AD-048/057/058 ratification remains unconfirmed and AD-057 detail remains limited. No AD-074 is created.
+The 73-row crosswalk is an initial working classification, not per-AD acceptance. Each row must be validated with exact code, test, CI and operational evidence before W0 closes. Canonical design specifications for AD-037/042/043/044 are recovered; AD-047 approval is evidenced but its full specification remains a source-recovery gap; AD-048/057/058 baseline catalogue entries are approved, while their separate reviewed adaptation proposals remain unratified; AD-057's original detailed specification remains source-limited. No AD-074 is created.
 
 ## 13. DEC-GROUP-015 — Group Command Center and multimodal interaction (2026-12-07)
 

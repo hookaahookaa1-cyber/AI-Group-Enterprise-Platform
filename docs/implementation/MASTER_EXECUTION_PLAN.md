@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.8 — W0 exit-readiness consolidation (2026-12-07)
+**Version:** 3.9 — W0 source/approval refinement and live-baseline refresh (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at W0 exit-readiness consolidation:** 4fe0fbd9ec3d580da8de7e0d093421c8a9c88606 (2026-12-07; PRs #1012, #1016, #1017, #1018, #1019, #1020, #1021, #1022, #1023, #1024 and #1025 merged; documentation/governance-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at W0 source/approval refinement:** 9460b423ca9c365c42f05cf3415c1e34accdc0c6 (2026-12-07; PR #1026 added the W0 exit-readiness checklist and synchronized continuation state; documentation-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2160,3 +2160,12 @@ Continue W0 per-AD source/test/integration/operational evidence reconciliation a
 **Readiness:** W0 is **NOT READY TO CLOSE**. The physical warehouse current-state question is resolved (no Group warehouse exists today; current TIA stock concerns third-party inventory) and the Company Factory/asset-source scan is complete. Remaining open/partial work includes per-AD implementation/test/integration/operational evidence; D05/D06 read completeness and focused tests; TIA freshness policy/enforcement; complete audit producer/read/search/bulk coverage; the DEC-GROUP-004 Group Intelligence implementation boundary under W1; third-party inventory design decisions; data ownership/sensitivity assignments; AD-047 full specification recovery; and AD-048/AD-057/AD-058 ratification status.
 
 W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Formal W0 exit review and Owner acceptance have not occurred. Continue W0 evidence work; do not advance later phases based on documentation completion alone.
+
+
+### 17.15 AD-047–AD-058 source/approval refinement and current-main checkpoint — 2026-12-07
+
+**Current main baseline before this documentation increment:** `9460b423ca9c365c42f05cf3415c1e34accdc0c6` (PR #1026). The W0 source register §§6.107–6.108 now records a bounded comparison with the Owner-supplied Architecture Master Register and repository code search.
+
+The Owner-supplied register contains AD-047's catalogue title and concise scope; AD-047 approval is established, while the full canonical detailed specification remains a source-recovery gap. AD-048/AD-057/AD-058 catalogue titles/scopes are present, but separate Owner ratification remains unconfirmed. Bounded implementation-oriented searches did not identify dedicated application services/repositories or focused tests for these four domains; shared primitives are reuse candidates, not evidence of complete domain lifecycles.
+
+The W0 exit checklist baseline is refreshed to main `9460b423ca9c365c42f05cf3415c1e34accdc0c6`. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; later phases and TIA production remain gated. No runtime or approval state is changed.

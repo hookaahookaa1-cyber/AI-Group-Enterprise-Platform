@@ -1504,3 +1504,25 @@ Baseline: `main` `1dd7d745804b18cbfe56226b3ede9be54c4616b4`.
 **Proposal status: PENDING OWNER APPROVAL.** No formal approval decision is inferred from submission of the proposal. Before adoption, reconcile the 18 functional systems and 30 proposed registers against existing authoritative records and approve AD-037's exact scope, ownership, classification mapping, provider-neutral boundaries and acceptance criteria. This source review did not execute tests; it does not claim implementation, integration, operational acceptance or production readiness.
 
 **W0 disposition:** This entry supersedes only the earlier AD-037 “NOT ASSESSABLE / original specification unavailable” classification. AD-037 is now assessable against the Owner-supplied proposal and is classified Partially Implemented on bounded source evidence. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. Documentation only: no architecture decision approval, runtime schema/API, messaging provider, Telegram integration, workspace, calendar, co-authoring service, notification provider, paid service, credentials, deployment or production behavior was activated or changed.
+
+
+## 6.37 AD-037 — Owner approval and project-aligned architecture baseline (DEC-GROUP-009)
+
+**Decision:** The Owner approved AD-037 on 7 December 2026. This entry supersedes the pending-proposal disposition in §6.36. The approved canonical specification is `docs/architecture/AD-037_UNIFIED_ENTERPRISE_COLLABORATION_COMMUNICATION_DIGITAL_WORKPLACE.md`.
+
+### Approved architectural position
+AD-037 is the Group-wide internal collaboration experience and coordination layer for Owner/Chairman, Vice President, CEO, D01–D09, human and virtual employees, AI agents and authorized Company/Business participants. It is not a parallel task, meeting, identity, document, knowledge, notification transport, analytics or service-management platform.
+
+### Project-specific adjustments incorporated
+1. The proposal's 18 systems are consolidated into nine functional capability domains; they do not imply 18 deployable services.
+2. The 30 proposed registers are a logical coverage inventory. Canonical ownership is reused: AD-005 identity/access; AD-009 tasks/workflow; existing meeting domain for meetings; AD-018 knowledge; AD-038 documents/records; AD-007/011 event and notification transport/monitoring; AD-041 metrics/reporting; AD-034 IT service incidents; AD-036 classification/data governance.
+3. Workspace membership is not an authorization grant. Backend authorization applies to reads, writes, search, export, notifications and attachments, with exact Group/Company/Business isolation.
+4. Telegram is a replaceable adapter, not a system of record. External customer/supplier/marketing communications remain governed by AD-022/032.
+5. Mobile-first web access is required; native apps remain optional. Offline work is draft/pending until synchronization and authorization revalidation; reconnect cannot autonomously dispatch external communications or approvals.
+6. Co-authoring, calendar, messaging, search, notification delivery and analytics are capabilities to implement and verify, not assumed current functionality.
+7. No paid provider, account, credential, external integration or production deployment is selected or authorized by this decision.
+
+### Assessment disposition
+The prior current-main source assessment remains valid as the **pre-implementation baseline**: existing meeting lifecycle, scoped knowledge exchange, canonical task/workflow references and mobile command/dashboard contracts are reusable partial components. The defining AD-037 collaboration layer remains not established by the inspected baseline. Approval changes the architecture decision status, not implementation status.
+
+**W0/W1 status unchanged:** W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. No tests were executed as part of this architecture approval; no runtime code, schema, API, permissions, provider, UI, credentials, production deployment or external communication was activated or changed.

@@ -21374,3 +21374,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w0-tia-classification-boundary-20261207:ec3d4fd0243a3925568ac48cf430e821dc8d7309 -->
+
+## 2026-12-07T13:28:32.712Z — Push to refs/heads/docs/w0-tia-classification-boundary-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `880c4aafe985` docs(w0): map TIA classification responsibility boundary
+
+<!-- activity-event:push:880c4aafe985a348d1d52a2843bd58c77cf0913e -->

@@ -25235,3 +25235,14 @@
 - `e851ea6415ff` docs(w1): update A3 closure evidence crosswalk
 
 <!-- activity-event:push:e851ea6415ff3fef1ae3c2bfbb8ce92728f6ac2a -->
+
+## 2026-12-07T20:09:12.683Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e851ea6415ff3fef1ae3c2bfbb8ce92728f6ac2a
+- Base: main
+- Merged: false
+- Merge commit: c5c0ac2c948044796e5321b64b19c25bff413ec8
+
+<!-- activity-event:pull_request:synchronize:5694979227:e851ea6415ff3fef1ae3c2bfbb8ce92728f6ac2a -->

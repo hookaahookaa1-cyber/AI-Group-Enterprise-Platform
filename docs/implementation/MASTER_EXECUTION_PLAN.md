@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.30 — W1 D02 cross-class denial-preservation reconciliation (2026-12-07)
+**Version:** 3.31 — W1 EC-12 exact source/identity/transaction/ack map (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** cf765cd3479bf30eaafc577067758344761cb1f1 (2026-12-07; PR #1066 merged)
@@ -2839,3 +2839,18 @@ Corrected prior entries to avoid overstating documentary completion:
 - EC-08 and EC-09 maps are present (§§17.70–17.71); older §17.69 text saying they were still missing is superseded.
 
 This correction is material: a contract/assessment is not a substitute for the exact source matrix. No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production action is authorized. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.75 EC-12 exact source, identity, transaction and acknowledgement map — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC12_SECRET_ACCESS_EXACT_SOURCE_IDENTITY_TRANSACTION_ACK_MAP_2026-12-07.md` after re-opening current-main EC-12 source, tests, D02 v1.1, D01/D04 bounded reviews, Architecture/Security disposition and the existing TIA pre-service source map.
+
+- Mapped SecretAccessService `_authorize`, `put_version`, `activate_version`, `retrieve_jit`, `list_versions`, and `retire_version` to exact actions, observed outcomes, actor/scope source and effect-before-append ordering. Explicitly recorded `list_versions` policy action `secret.read` versus emitted action `secret.list_versions`.
+- Mapped ToolBroker pre-start checks and post-start secret-gateway rejections. Gateway-local and second Foundation denials after `started` currently escape as generic ToolBroker `outcome_unknown`; this does not establish provider invocation and must not be re-labelled as a Secret denial.
+- Mapped concrete FoundationAgentCapabilityAuthorizer: workload credential acquisition, virtual-agent authentication, worker identity check and scoped permission check remain Foundation source boundaries. Secret event actor currently means role ID, not automatically worker/employee/Foundation principal.
+- Recorded no Secret event ID, operation ID, stream ID, sequence, schema version or correlation ID; TIA correlation and idempotency data are not copied into SecretAccessAuditEvent. No generic identity synthesis approved.
+- Recorded separate provider and audit ports, provider effect before terminal append for write/activate/retire/read/list, denial append before AccessDeniedError, and absence of typed append acknowledgement, shared transaction, production composition or provider idempotency/status contract.
+- Corrected evidence inventory: PR #961 already added and merged the reference mutation-then-append-failure characterization tests for write/activate/retire, plus denial/read append-failure probes. Its exact-head TIA Reconciliation, Final Enterprise Batch and Project Activity Ledger runs passed. These are historical deterministic reference tests, not production durability or current PR #1067 checks; no tests were executed in this increment.
+- Reconciled D01 F-01/F-02 operational requirements, D04 provenance/history/lifecycle constraints and Architecture/Security A1–A10 blockers. A1–A10 remain open; this source map does not close them.
+
+EC-12 now has a dedicated exact source map as well as its D02 v1.1 contract and assessment. EC-01–EC-12 documentary source-map coverage is now present in this PR branch, but technical contracts remain unaccepted and the map is not implementation authorization. No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production change. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

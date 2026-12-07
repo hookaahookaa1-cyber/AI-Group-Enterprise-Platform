@@ -2705,3 +2705,19 @@ Added `docs/implementation/W1_D02_EC09_PROVIDER_MODEL_USAGE_EXACT_SOURCE_OUTBOX_
 - Tests inspected, not run. No paid usage, provider/model selection, spending, payment, credentials, key custody, retention, runtime/schema/API/provider/production changes. Preserved low-friction Group-wide commercial collaboration.
 
 EC-09 D02 remains REVIEW REQUIRED pending caller/source coverage, actor trust, ReconciliationAuditSink disposition, complete-history confirmation semantics and production failure-domain decisions. D01/D04/Architecture-Security and AD-040 remain open.
+
+
+### 17.66 D02 exact EC-10 Group Tool execution / witness source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC10_GROUP_TOOL_EXECUTION_WITNESS_EXACT_SOURCE_MAPPING_2026-12-07.md` against D05-W1-EC10-001 and bounded current-main inspection of the GroupToolBroker, local audit/outbox, Foundation context adapter, append-witness, anchor and witness-history modules.
+
+- Mapped the exact five `PreparedGroupToolAuditEvent` outcomes, per-event `PREPARED/COMMITTED` witness lifecycle, four local outbox states, separate local hash-chain verification, `AuditChainAnchor` and witness-history proof records. Preserved EC-08 TIA `tia.tool.invoke`, Foundation `AuditEvent`, EC-11 recovery packages and EC-12 SecretAccessAuditEvent as separate evidence families.
+- Confirmed GroupToolBroker revalidates trusted session, assigned employee, task package, exact tool/version, capability, permission, structured scope, contract, approval and idempotency before adapter invocation. Its mandatory audit port rejects legacy sinks that expose only `record_attempt`.
+- Identified a critical started-event lost-ack ambiguity: any exception from the `started` witness append currently releases the unstarted invocation claim. If the append committed but its acknowledgement was lost, the same idempotency key may be claimed and the adapter invoked again. Same-identity reconciliation is required before release/retry.
+- Mapped terminal append ambiguity: adapter effect/result may be committed before terminal audit append is confirmed; incomplete witness evidence cannot be represented as a witnessed completion.
+- Confirmed the five-operation `AuditAppendWitnessStore` is a Protocol; in-memory and SQLite witness stores are test/reference implementations. The production witness port lacks authenticated complete committed-history enumeration and cryptographic receipt verification. The witness-history completeness module is not integrated with coordinator/provider.
+- Confirmed `AuditAnchorStore` is a Protocol with in-memory tests only; no independently administered production anchor, trust root, authenticated receipt or anti-rollback proof is established. Local hash-chain integrity, per-event receipt and anchor remain distinct proofs.
+- Inspected focused test suites and reference lost-ack/restart/concurrency cases; tests were not run. None establishes production provider durability or independent failure-domain separation.
+- Preserved the commercial-throughput rule: EC-10 witness eligibility is not access control and must not obstruct authorized Group-wide collaboration or ordinary internal research/read/analysis/coordination.
+
+Documentation/source inspection only. No runtime/schema/API/provider/permission/credential/key/retention/recovery/restore/replay/deployment/production changes, no tool invocation or external commercial action. EC-10 D02 remains REVIEW REQUIRED / BLOCKED for production acceptance pending production witness/anchor, authenticated history/receipt proof, start/terminal ambiguity reconciliation, production identity/scope composition and fault evidence. W1/#521 OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

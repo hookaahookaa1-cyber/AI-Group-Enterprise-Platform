@@ -13919,3 +13919,14 @@
 - `a3e35da4b565` docs(w0): record AD-043 and AD-044 source assessments
 
 <!-- activity-event:push:a3e35da4b565267009fef6558c1dca46cdb8f065 -->
+
+## 2026-12-07T00:30:53.435Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8a5cf6bf23eeffb79d95677fa3ed50c985d22efc
+- Base: main
+- Merged: false
+- Merge commit: f701f49096eb489fbba6fdb87eec1625c8cfbecb
+
+<!-- activity-event:pull_request:synchronize:5680597484:8a5cf6bf23eeffb79d95677fa3ed50c985d22efc -->

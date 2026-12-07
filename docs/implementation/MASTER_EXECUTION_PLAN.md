@@ -2061,3 +2061,7 @@ These classifications describe inspected evidence, not overall production readin
 ## 38. W0 D05/D06 trusted read-path boundary — 2026-12-07
 
 D06 has authorized/audited invoice, budget and trial-balance reads, but bounded 500-record paths do not prove complete pagination/search/bulk coverage. D05 exposes an authorized/audited due-obligations read; repository contract/entity get/list methods do not by themselves establish an application-level trusted read service. Legal source publication/effective dates exist, but a general freshness/expiry contract was not established. Keep W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+## 39. W0 audit enumeration — known boundary and W1 dependency (2026-12-07)
+
+DEC-W1-001 assigns D05 policy classes, D02 producer/envelope mapping, D01 operational acknowledgement/recovery, D04 records advice and AD-040 independent assurance. The event taxonomy, complete producer inventory, versioned envelope, stable cursor/high-water completeness and Foundation-to-witness bridge remain unapproved/unproven. Incomplete enumeration must remain UNKNOWN / NOT_PROVABLE, never a confirmed absence. Track under W1 GAP-06–GAP-10 and Issue #521; no runtime change or replay/retention/provider authorization is implied. W0 remains ACTIVE / NOT CLOSED.

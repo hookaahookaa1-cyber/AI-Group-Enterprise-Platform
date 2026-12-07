@@ -24261,3 +24261,14 @@
 - `a9fcf83ad032` docs(w1): map EC05 evidence and history sources
 
 <!-- activity-event:push:a9fcf83ad0324608b9b64091ebfab57a531e309a -->
+
+## 2026-12-07T18:50:46.882Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a9fcf83ad0324608b9b64091ebfab57a531e309a
+- Base: main
+- Merged: false
+- Merge commit: fe17f7a61312bbed2a4ea2d9a784981752b2310b
+
+<!-- activity-event:pull_request:synchronize:5694979227:a9fcf83ad0324608b9b64091ebfab57a531e309a -->

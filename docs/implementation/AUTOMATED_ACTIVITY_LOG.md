@@ -14855,3 +14855,14 @@
 - `31af9ddbfc82` docs(w0): assess AD-063 information manipulation source evidence
 
 <!-- activity-event:push:31af9ddbfc82bd1661b5cb28d9b58789e520902e -->
+
+## 2026-12-07T00:58:35.269Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 31af9ddbfc82bd1661b5cb28d9b58789e520902e
+- Base: main
+- Merged: false
+- Merge commit: 92506c1815f7fecfd9c2172e10e78e002d44bc98
+
+<!-- activity-event:pull_request:synchronize:5680597484:31af9ddbfc82bd1661b5cb28d9b58789e520902e -->

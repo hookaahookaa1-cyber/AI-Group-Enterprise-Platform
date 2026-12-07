@@ -130,5 +130,20 @@ class BudgetApplicationAcceptanceTests(unittest.TestCase):
         self.assertFalse(any(event.get("correlation_id")=="report-denied" for event in self.audit.events))
 
 
+    def test_budget_report_audit_failure_is_propagated(self):
+        draft=self.service.create_draft(_actor("EMP-PREPARER","p1"),self.plan,correlation_id="failure-setup")
+        pending=self.service.submit(_actor("EMP-PREPARER","p1"),draft.budget_id,
+            approval_request_id="APR-BUD-001",expected_version=draft.version,correlation_id="failure-submit")
+        self.service.approve(_actor("EMP-OWNER","p-owner"),draft.budget_id,
+            approval_request_id="APR-BUD-001",expected_version=pending.version,correlation_id="failure-approve")
+        class _FailingAudit:
+            def record_budget_read(self,**event):
+                raise RuntimeError("budget read audit unavailable")
+        self.service.audit_sink=_FailingAudit()
+        with self.assertRaisesRegex(RuntimeError,"budget read audit unavailable"):
+            self.service.report(_actor("EMP-FINANCE","p-finance"),self.plan.budget_id,
+                correlation_id="report-audit-failure")
+
+
 if __name__=="__main__":
     unittest.main()

@@ -23977,3 +23977,14 @@
 - `be41ea5d2427` docs(w1): map EC02 access and permission producers
 
 <!-- activity-event:push:be41ea5d24275898452843137c1379a27ee96a62 -->
+
+## 2026-12-07T18:38:02.983Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: be41ea5d24275898452843137c1379a27ee96a62
+- Base: main
+- Merged: false
+- Merge commit: 36a864041799948c8c4dca22669bbd4fb56a10fd
+
+<!-- activity-event:pull_request:synchronize:5694979227:be41ea5d24275898452843137c1379a27ee96a62 -->

@@ -4705,3 +4705,50 @@ The canonical runner `tests/run_enterprise_department_acceptance.py` was inspect
 5. TIA-specific test modules are explicitly excluded from this D01–D09 runner. TIA test evidence must come from the applicable TIA workflows and must not be inferred from this Enterprise Batch.
 
 **W0 disposition:** exact-head Enterprise Batch coverage for the listed D01–D09 reference modules is VERIFIED. This is regression/test evidence, not per-AD implementation acceptance or operational acceptance. AD-specific gaps above remain OPEN; W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.119 Live repository, PR and blocker checkpoint after PR #1037 — 2026-12-07
+
+**Verified main HEAD:** `f773e0056790bfa9354ad643ee71e5905f273119` (PR #1037 merged).
+
+### Recent W0 increments now on main
+
+| PR | Merge commit | Scope |
+|---|---|---|
+| #1032 | `4fc2365c0c0dc96891680982aa38e894ed2eea34` | D05/D06 trusted read-facade success/denial tests |
+| #1033 | `ec2658dae9fd998eb8200f6cf47a62544749759c` | W0 evidence sync; correct baseline-vs-adaptation approval status |
+| #1034 | `2651f007acf9e294272731abc7bf13c65d23decd` | D05/D06 read-audit exception propagation tests |
+| #1035 | `4468becf382abb2cc2c67715cabd6796385c0720` | W0 evidence sync through §6.116 |
+| #1036 | `22e059b16dbcfd183348f212d2d34e055b721c67` | 73-ID catalogue/crosswalk structural verification |
+| #1037 | `f773e0056790bfa9354ad643ee71e5905f273119` | Exact-head D01–D09 test-module coverage mapping |
+
+PR #1037 exact-head Final Enterprise Batch run `47757092490` passed **995 tests, 0 failures, 0 errors, 0 skipped**; Project Activity Ledger run `47757092649` succeeded.
+
+### Current open PR stack
+
+The following seven older PRs remain OPEN, DRAFT and non-mergeable; each has an older base SHA and must not be merged wholesale or treated as current-main evidence:
+
+| PR | Base SHA | Head SHA | Disposition |
+|---|---|---|---|
+| #958 | `edf397c5a139eb30bc0112af19dbece078adb3f6` | `0941f823d044f4e1052756be500b875845534805` | W1 findings F-01–F-07; refresh/reconcile before use |
+| #950 | `4767afb5a249912e473f3aef296c61c3eef05680` | `0fe0fad960955f7c20be40e34c687c1e53e17373` | W1 findings F-01–F-08; review draft |
+| #949 | `48ef49f2c3537adc1b221320874175731bb3707f` | `82a3f815b9672cc3c0ed01249a9f84aa0f313a7f` | W1 D02 audit-port composition census; refresh before any use |
+| #910 | `90403b12bccf062545a3cbb7c9cbe2f12d8b691b` | `131311bdbceef1cee668f0c2fde93d1fde633651` | TIA EC-12 draft integration test plan |
+| #904 | `0b7c03f2429baee9203080d7e4fb3d6fd43d2025` | `cb94dc09e4970a70c7f093f01b2d36cd16643c62` | Intentionally red EC-05 probe; do not merge |
+| #902 | `2a43bb70b1a132f36b049078ecd9ca0b97e55716` | `c6986a2ab7ca2297e256b32063b0bc272f41f486` | Intentionally red EC-12 probes; do not merge |
+| #169 | `538f84511f0cf03f0d30a3f6e9b4c17ed7d6e98c` | `cd3157c11398c09d7d4fb47c00ff4d6bdcbae499` | Unapproved AIMO ADR proposal; do not treat as approved |
+
+All seven were confirmed by live PR inspection as `draft=true`, `mergeable=false`. Do not close, retarget or merge them merely to reduce the open list; retain until their owning W1/TIA workstream explicitly refreshes or disposes them.
+
+### Current open blocker issues
+
+- **#510** — parent AI Group engine completion program: OPEN.
+- **#521** — shared persistence, audit and workload identity engine: OPEN / W1 BLOCKING W2.
+- **#455** — production Foundation/TIA approval, persistence, identity and audit controls: OPEN.
+- **#417** — TIA governed model routing: OPEN.
+- **#518** — Egypt legal/tax source register review: OPEN; no rule activation.
+- **#507** — Housing & Property future venture: OPEN / DEFERRED until TIA is running and separate Owner approval.
+
+### Current phase and authorization state
+
+W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. W2–W7 are not accepted. TIA production integration remains after accepted W7. The three mandatory production gates remain NOT PROVEN. No stale PR or open issue changes this sequencing or authorizes runtime/production action.

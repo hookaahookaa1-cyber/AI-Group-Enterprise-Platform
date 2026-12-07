@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.12 — post-PR #1030 current-main synchronization (2026-12-07)
+**Version:** 3.13 — post-PR #1032 D05/D06 read-facade test synchronization (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at post-PR #1030 W0 synchronization:** c331849216c8eb2f3b55ff0e885c7d9a41696428 (2026-12-07; PR #1030 recorded AD-018/019/036/041 source/read-path evidence and synchronized continuation documents; documentation-only, with no runtime implementation or phase acceptance implied)
+**Current main HEAD at post-PR #1032 W0 synchronization:** 4fc2365c0c0dc96891680982aa38e894ed2eea34 (2026-12-07; PR #1032 added focused D05/D06 application-read facade tests; test-only, with no runtime implementation or phase acceptance implied)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -1930,7 +1930,7 @@ W1 remains OPEN / BLOCKING W2. This source inventory authorizes no runtime permi
 
 The Owner-supplied `Architecture_Master_Register.md` was reopened directly. Its approved catalogue is AD-001..AD-073; AD-012-A remains a principle. The full catalogue crosswalk is recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §12 and linked to the department relevance map. It separates source scope, initial repository evidence class, reuse boundary and remaining dependency.
 
-**Important W0 status:** this completes the first catalogue-level pass, not the per-AD implementation audit and not W0 closure. The crosswalk now reflects recovered Owner-approved canonical specifications for AD-037/AD-042/AD-043/AD-044; AD-047 approval is recorded under DEC-ARCH-001 but its full detail remains a source-recovery gap; AD-048/AD-057/AD-058 ratification remains unconfirmed, and AD-057 detailed source remains limited. “Reference evidence” does not mean integrated/operational/production. Every AD still needs exact code paths, named tests, exact-head CI and operational acceptance evidence where applicable; “not evidenced in inspected paths” requires a bounded repository search before being treated as a confirmed gap.
+**Important W0 status:** this completes the first catalogue-level pass, not the per-AD implementation audit and not W0 closure. The crosswalk now reflects recovered Owner-approved canonical specifications for AD-037/AD-042/AD-043/AD-044; AD-047 approval is recorded under DEC-ARCH-001 but its full detail remains a source-recovery gap; AD-048/AD-057/AD-058 baseline catalogue entries are approved; their separate adaptation proposals remain unratified, and AD-057's original detailed specification remains source-limited. “Reference evidence” does not mean integrated/operational/production. Every AD still needs exact code paths, named tests, exact-head CI and operational acceptance evidence where applicable; “not evidenced in inspected paths” requires a bounded repository search before being treated as a confirmed gap.
 
 **Execution consequence:** do not implement all 73 architectures as 73 standalone systems. Reuse the existing Foundation, Group task/workforce, finance, D07 strategy, TIA commercial, evidence/knowledge, platform operations and AD-066 Company Factory components. Activate business-specific capabilities only through Company Factory classification. Preserve no-rebuild rules and unknown states.
 
@@ -2095,7 +2095,7 @@ The open design choices listed in the proposal remain unfilled. For W0, preserve
 
 **Current main:** `511e3ce8583f6272417ad2271d51c720395dc5`. PR #1019 recorded the bounded TIA third-party inventory implementation gap; PR #1020 clarified the AD-047 approval trace. Both were documentation-only and changed no runtime behavior or phase acceptance.
 
-The Owner-directed AD crosswalk is now §12 of `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md`. It corrects the recovered AD-037/042/043/044 design specifications and distinguishes AD-047's approved-but-incomplete source specification from AD-048/057/058 proposals whose Owner ratification remains unconfirmed. These statuses must not be collapsed into a single “approved” label.
+The Owner-directed AD crosswalk is now §12 of `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md`. It corrects the recovered AD-037/042/043/044 design specifications and distinguishes AD-047's approved-but-incomplete source specification from AD-048/057/058 approved baseline catalogue entries whose separate adaptation proposals remain unratified. These statuses must not be collapsed into a single “approved” label.
 
 Current live PR inventory remains seven stale Draft PRs (#958/#950/#949/#910/#904/#902/#169), all diverged/unmergeable against current main; PRs #985/#988 remain closed unmerged. Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. Continue W0 per-AD evidence validation; no W2 or TIA production integration before accepted W1/W7 gates.
 
@@ -2157,7 +2157,7 @@ Continue W0 per-AD source/test/integration/operational evidence reconciliation a
 
 **Current main:** `4fe0fbd9ec3d580da8de7e0d093421c8a9c88606`. The consolidated checklist is `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md`; detailed source evidence remains in W0 §§6.1–6.106. The checklist does not amend the phase order or itself constitute W0 acceptance.
 
-**Readiness:** W0 is **NOT READY TO CLOSE**. The physical warehouse current-state question is resolved (no Group warehouse exists today; current TIA stock concerns third-party inventory) and the Company Factory/asset-source scan is complete. Remaining open/partial work includes per-AD implementation/test/integration/operational evidence; D05/D06 read completeness and focused tests; TIA freshness policy/enforcement; complete audit producer/read/search/bulk coverage; the DEC-GROUP-004 Group Intelligence implementation boundary under W1; third-party inventory design decisions; data ownership/sensitivity assignments; AD-047 full specification recovery; and AD-048/AD-057/AD-058 ratification status.
+**Readiness:** W0 is **NOT READY TO CLOSE**. The physical warehouse current-state question is resolved (no Group warehouse exists today; current TIA stock concerns third-party inventory) and the Company Factory/asset-source scan is complete. Remaining open/partial work includes per-AD implementation/test/integration/operational evidence; D05/D06 read completeness and audit acknowledgement (focused read-facade tests were added in PR #1032); TIA freshness policy/enforcement; complete audit producer/read/search/bulk coverage; the DEC-GROUP-004 Group Intelligence implementation boundary under W1; third-party inventory design decisions; data ownership/sensitivity assignments; AD-047 full specification recovery; and ratification of the separate AD-048/AD-057/AD-058 adaptation proposals.
 
 W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Formal W0 exit review and Owner acceptance have not occurred. Continue W0 evidence work; do not advance later phases based on documentation completion alone.
 
@@ -2166,7 +2166,7 @@ W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integ
 
 **Current main baseline before this documentation increment:** `9460b423ca9c365c42f05cf3415c1e34accdc0c6` (PR #1026). The W0 source register §§6.107–6.108 now records a bounded comparison with the Owner-supplied Architecture Master Register and repository code search.
 
-The Owner-supplied register contains AD-047's catalogue title and concise scope; AD-047 approval is established, while the full canonical detailed specification remains a source-recovery gap. AD-048/AD-057/AD-058 catalogue titles/scopes are present, but separate Owner ratification remains unconfirmed. Bounded implementation-oriented searches did not identify dedicated application services/repositories or focused tests for these four domains; shared primitives are reuse candidates, not evidence of complete domain lifecycles.
+The Owner-supplied register contains AD-047's catalogue title and concise scope; AD-047 approval is established, while the full canonical detailed specification remains a source-recovery gap. AD-048/AD-057/AD-058 are baseline entries in the approved 73-ID catalogue; the separate reviewed adaptation proposals remain unratified. AD-057's original detailed specification remains a source-recovery gap (Implementation Master Blueprint §19 GAP-03). Bounded implementation-oriented searches did not identify dedicated application services/repositories or focused tests for these four domains; shared primitives are reuse candidates, not evidence of complete domain lifecycles.
 
 The W0 exit checklist baseline is refreshed to main `9460b423ca9c365c42f05cf3415c1e34accdc0c6`. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; later phases and TIA production remain gated. No runtime or approval state is changed.
 
@@ -2200,3 +2200,12 @@ Exact-head Enterprise Batch run `47752572761` and Project Activity Ledger run `4
 **Current main:** `c331849216c8eb2f3b55ff0e885c7d9a41696428`. PR #1030 merged the AD-018/019/036/041 source/read-path audit. Exact-head Enterprise Batch run `47753021550` and Project Activity Ledger check `47753015653` succeeded on PR head `251ee417299ec5fa16ffc8b5ec0a17d5f79cf9f4`.
 
 The W0 Exit Readiness Checklist baseline is refreshed to this main commit; detailed source evidence is in W0 §§6.1–6.114. The merge is documentation-only. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.20 D05/D06 trusted read-facade test coverage — PR #1032 (2026-12-07)
+
+PR #1032 merged at `4fc2365c0c0dc96891680982aa38e894ed2eea34`. It adds application-service tests for D06 invoice listing, budget reporting and ledger trial-balance reads, plus D05 due-obligations denial-before-audit coverage. Exact-head Final Enterprise Batch run `47755297569` passed **991 tests, 0 failures, 0 errors, 0 skipped**; Group Operating Systems Reference Persistence run `47755297597` passed **392 tests**; Project Activity Ledger run `47755297630` succeeded.
+
+This is test-only evidence using synthetic in-memory SQLite and injected doubles. It does not prove production identity, durable/independent audit acknowledgement, complete enumeration, pagination/snapshot semantics or cross-company Group Intelligence. Invoice and legal due-obligation lists retain the 500-row completeness gap; budget fails closed at 500; D05/D06 read-path completeness and W1 authorization/audit gates remain open.
+
+W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

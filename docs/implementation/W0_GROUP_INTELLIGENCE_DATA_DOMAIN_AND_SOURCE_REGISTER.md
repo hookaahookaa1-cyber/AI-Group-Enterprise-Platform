@@ -1,7 +1,7 @@
 # W0 — Group Intelligence Data Domain & Source Register
 
 **Status:** Initial bounded source inventory; W0 remains active  
-**Date:** 6 December 2026  
+**Date:** 7 December 2026  
 **Decision:** DEC-GROUP-004  
 **Scope:** AI Group and TIA source domains relevant to Group-wide opportunity intelligence  
 **Purpose:** Identify where underlying commercial data currently lives, what can be reused, and what remains unproven before W1 authorization work.
@@ -408,7 +408,7 @@ This bounded current-main inspection maps the reusable execution and human-capac
 
 The original uploaded `Architecture_Master_Register.md` was reopened from the supplied project files. The exact register confirms AD-001..AD-073, with AD-012-A as a principle only. Its catalogue-level repository evidence classification is now recorded in `OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md` §12 and linked from the Master Execution Plan v3.3, Implementation Dependency Map v2.4, W0–W7 completion program, Phase Tracker and Unified Enterprise Vision & Execution Map.
 
-This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. Its earlier source-limited statements for AD-037/AD-042/AD-043/AD-044 were superseded by recovered Owner-approved canonical specifications and DEC-GROUP-009..012 (see §§6.37 and 6.43). AD-047's full specification and AD-057's detailed specification remain source-limited; AD-048/AD-057/AD-058 approval status remains to confirm unless separate Owner approval evidence is recovered. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
+This is a **first-pass catalogue crosswalk**, not W0 closure or per-AD acceptance. Its earlier source-limited statements for AD-037/AD-042/AD-043/AD-044 were superseded by recovered Owner-approved canonical specifications and DEC-GROUP-009..012 (see §§6.37 and 6.43). AD-047's full specification and AD-057's detailed specification remain source-limited; AD-048/AD-057/AD-058 baseline catalogue entries remain approved; ratification of their separate adaptation proposals remains to be confirmed. The current Department Architecture Traceability map is relevant-scope mapping, not implementation proof. Every AD still requires exact source paths, tests, exact-head CI and operational evidence; “not evidenced” entries require bounded searches before confirming absence.
 
 ### 6.21 Historical open-PR and issue stack snapshot — 2026-12-07 03:38 UTC (superseded by §6.96)
 
@@ -1897,7 +1897,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 - **Scope:** Group / Business.
 - **Related architectures:** AD-016 (Enterprise Risk Management) and AD-029 (Financial Management, Accounting, Treasury & Tax).
 
-**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the only recovered AD-048-specific scope in the current source set; no detailed AD-048 specification was located in the inspected repository paths.
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the only recovered AD-048-specific scope in the current source set; no detailed AD-048 specification was located in the inspected repository paths. **Approval boundary:** AD-048 remains a baseline entry in the approved 73-ID catalogue; the separate reviewed adaptation proposal is not explicitly Owner-ratified in the available record.
 
 ### Evidence that exists
 
@@ -2504,7 +2504,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 - **Summary:** product traceability, origin/provenance, serialization, chain of custody and proof of source.
 - **Scope:** Business.
 - **Related architectures:** AD-003 (Unified Data Architecture), AD-038 (Document, Content & Records), AD-056 (Product Regulatory Compliance, Certification & Market Access).
-- The Architecture Master Register explicitly states that the full detailed AD-057 specification is unavailable in the current source copy and must not be invented.
+- The Architecture Master Register explicitly states that the full detailed AD-057 specification is unavailable in the current source copy and must not be invented. **Approval boundary:** the AD-057 baseline catalogue entry is part of the approved AD-001..AD-073 set; this source gap does not reverse that baseline status. Implementation Master Blueprint v1.0 §19 GAP-03 also requires verbatim recovery of the original AD-057 details. The later adapted cross-system traceability/event proposal is separate and is not ratified by catalogue inclusion.
 
 **Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. This assessment preserves the explicit source limitation and distinguishes general evidence provenance from physical product/lot/serial custody.
 
@@ -2568,7 +2568,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 - **Scope:** Group / Business.
 - **Related architectures:** AD-007 (Enterprise Integration & Event Management), AD-021 (Relationship, Stakeholder & Ecosystem Management) and AD-067 (Strategic Partnerships, Alliances, Joint Ventures & Collaboration).
 
-**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue provides the AD-058-specific title, summary and relationships. TIA counterparty and RFQ records provide a limited existing external-business interaction capability.
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue provides the AD-058-specific title, summary and relationships. TIA counterparty and RFQ records provide a limited existing external-business interaction capability. **Approval boundary:** AD-058 remains a baseline entry in the approved 73-ID catalogue; the separate reviewed adaptation proposal is not explicitly Owner-ratified in the available record.
 
 ### Evidence that exists
 
@@ -4214,7 +4214,7 @@ The Owner-approved operating direction is online-first with offline-capable read
 
 
 ## 6.93 Project conversation decision reconciliation
-The consolidated conversation-to-repository status is maintained in `docs/governance/PROJECT_CONVERSATION_DECISION_RECONCILIATION.md`. It distinguishes explicitly approved decisions, documented designs, review recommendations whose Owner ratification is not established, and missing canonical source detail. In particular, AD-047 is explicitly Owner-approved in the project conversation but its full canonical specification is not yet recovered into the repository; AD-048/057/058 must not be promoted to formal Owner-approved status without clear approval evidence. This reconciliation note is documentation only and does not change W0–W7 order or acceptance status.
+The consolidated conversation-to-repository status is maintained in `docs/governance/PROJECT_CONVERSATION_DECISION_RECONCILIATION.md`. It distinguishes explicitly approved decisions, documented designs, review recommendations whose Owner ratification is not established, and missing canonical source detail. In particular, AD-047 is explicitly Owner-approved in the project conversation but its full canonical specification is not yet recovered into the repository; AD-048/057/058 baseline catalogue entries remain approved; their separate adaptation proposals must not be treated as Owner-ratified without clear approval evidence. This reconciliation note is documentation only and does not change W0–W7 order or acceptance status.
 
 
 ## 6.94 Group-wide commercial knowledge sharing, institutional learning and synergy intelligence
@@ -4465,7 +4465,7 @@ The next W0 pass is to reconcile the DEC-GROUP-004 Group Intelligence design wit
 
 **Inspection baseline:** `main` at `92131450ceece3e7aaee0f30185c465b41243b8f`. PR #1024 merged the DEC-GROUP-004 Group Intelligence read-path boundary audit; its exact-head Final Enterprise Batch run `47749645290` passed 983 tests, 0 failures, 0 errors, 0 skipped.
 
-The canonical continuation order is W0 first. Current evidence includes the AD-001..AD-073 crosswalk, third-party inventory source gap, D05/D06 read completeness/test gaps, TIA freshness enforcement gap and DEC-GROUP-004 Knowledge/Research read-path gap. AD-047 is approved under DEC-ARCH-001 but its full specification remains a source-recovery gap; AD-048/AD-057/AD-058 ratification remains unconfirmed.
+The canonical continuation order is W0 first. Current evidence includes the AD-001..AD-073 crosswalk, third-party inventory source gap, D05/D06 read completeness/test gaps, TIA freshness enforcement gap and DEC-GROUP-004 Knowledge/Research read-path gap. AD-047 is approved under DEC-ARCH-001 but its full specification remains a source-recovery gap; ratification of the separate AD-048/AD-057/AD-058 adaptation proposals remains unconfirmed.
 
 W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable; Issues #510/#521/#455 remain open. No runtime, permission, provider, credential, deployment, external communication or production behavior changed in this documentation synchronization.
 
@@ -4478,21 +4478,21 @@ The consolidated exit-readiness matrix is in `docs/implementation/W0_EXIT_READIN
 
 **Bounded reviews complete, implementation/acceptance still open:** TIA third-party inventory contract versus runtime; D05/D06 read-path completeness and focused-test coverage; TIA freshness/offer expiry enforcement; DEC-GROUP-004 Knowledge/Research read-path boundary.
 
-**Still open:** final per-AD exact code/test/integration/operational evidence; complete audit producer/read/search/bulk census and W1 acceptance; source-specific freshness policy; third-party inventory product/UOM/location/verification/retention/allocation decisions; named Data Owner/Steward/Custodian and sensitivity/classification assignments; recovery of the full AD-047 specification; Owner ratification status for AD-048/AD-057/AD-058; formal W0 exit review and Owner acceptance.
+**Still open:** final per-AD exact code/test/integration/operational evidence; complete audit producer/read/search/bulk census and W1 acceptance; source-specific freshness policy; third-party inventory product/UOM/location/verification/retention/allocation decisions; named Data Owner/Steward/Custodian and sensitivity/classification assignments; recovery of the full AD-047 specification; Owner ratification of the separate AD-048/AD-057/AD-058 adaptation proposals; formal W0 exit review and Owner acceptance.
 
 **Disposition:** W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Do not progress later phases on the basis of documentation or reference tests alone.
 
 
 ## 6.107 AD-047–AD-058 source-catalogue and bounded implementation search — 2026-12-07
 
-**Source inspected:** Owner-supplied `Architecture_Master_Register.md` (version 1.0, dated 26 November 2026), including its catalogue entries for AD-047, AD-048, AD-057 and AD-058 and its §19 gap register. The source provides the approved catalogue title and concise scope for each of these IDs. It does **not** provide the full canonical detailed AD-047 specification; it expressly records missing full details for AD-057. The source catalogue does not establish Owner ratification of AD-048, AD-057 or AD-058.
+**Source inspected:** Owner-supplied `Architecture_Master_Register.md` (version 1.0, dated 26 November 2026), including its catalogue entries for AD-047, AD-048, AD-057 and AD-058 and its §19 gap register. The source provides the approved catalogue title and concise scope for each of these IDs. It does **not** provide the full canonical detailed AD-047 specification; it expressly records missing full details for AD-057. The Owner-supplied register establishes AD-048, AD-057 and AD-058 as baseline entries in the approved AD-001..AD-073 catalogue. It does not establish Owner ratification of the separate reviewed proposal/adaptation designs discussed later in the project.
 
 ### Source and approval distinction
 
 - **AD-047 — Travel, Mobility, Business Visits & Field Operations:** the catalogue title and concise scope (“travel, mobility, visits and field operations and their arrangements”) are present in the Owner-supplied register. Approval is separately established by DEC-ARCH-001 and the explicit Owner confirmation already recorded in the project decision reconciliation. The missing item is the full canonical detailed specification, not the catalogue identity, scope or approval.
-- **AD-048 — Insurance, Claims, Compensation & Risk Financing:** catalogue title and concise scope are present. The reviewed proposal/adaptation remains **approval status to confirm**; no separate explicit Owner ratification was established in the available decision record. Do not infer policies, coverage, insured assets, reserves or claims.
-- **AD-057 — Product Traceability, Serialization, Provenance & Chain of Custody:** catalogue title and concise scope are present. The source itself records the full detailed specification as missing. The adapted cross-system traceability/event recommendation remains reviewed, but Owner ratification is not established. Do not infer a complete serialization, genealogy, custody or chain-of-custody runtime.
-- **AD-058 — External Stakeholder Collaboration, Partner Portals & Business Interaction:** catalogue title and concise scope are present. The reviewed adaptation distinguishes external collaboration from AD-037 internal workplace; Owner ratification is not established. Do not infer partner identity, portal tenancy or external workspaces.
+- **AD-048 — Insurance, Claims, Compensation & Risk Financing:** baseline catalogue entry is approved at catalogue title/concise-scope level. The separately reviewed proposal/adaptation remains **unratified / approval status to confirm**; no separate explicit Owner ratification was established in the available decision record. Do not infer policies, coverage, insured assets, reserves or claims.
+- **AD-057 — Product Traceability, Serialization, Provenance & Chain of Custody:** baseline catalogue entry is approved as part of AD-001..AD-073. The source itself records the full original detailed specification as missing (also listed as Implementation Master Blueprint v1.0 §19 GAP-03, requiring verbatim source recovery). The later adapted cross-system traceability/event recommendation remains a separate reviewed proposal; Owner ratification of that adaptation is not established. Do not infer a complete serialization, genealogy, custody or chain-of-custody runtime.
+- **AD-058 — External Stakeholder Collaboration, Partner Portals & Business Interaction:** baseline catalogue entry is approved at catalogue title/concise-scope level. The separately reviewed adaptation distinguishes external collaboration from AD-037 internal workplace; Owner ratification of that adaptation is not established. Do not infer partner identity, portal tenancy or external workspaces.
 
 ### Bounded repository implementation search
 
@@ -4504,7 +4504,7 @@ A bounded GitHub code-search pass was run against the repository default branch 
 
 The search did not identify a dedicated application service/repository or focused test suite for these four architecture domains. Search results were documentation and general capability references, not proof of an executable domain implementation. This is a bounded negative finding, not a claim that every possible synonym or indirect implementation has been exhaustively excluded. Existing shared task, expense, evidence, relationship, workflow and identity primitives are reuse candidates only; they do not prove these domain lifecycles exist.
 
-**W0 disposition:** AD-047 catalogue source recovery is partial (title/scope recovered; full detailed specification still missing) and its approval is confirmed. AD-048/057/058 catalogue identities/scopes are present but approval remains unconfirmed. The bounded search did not establish dedicated domain runtime or focused tests. No architecture is activated by this review; no AD-074 is created. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+**W0 disposition:** AD-047 catalogue source recovery is partial (title/scope recovered; full detailed specification still missing) and its approval is confirmed. AD-048/057/058 remain approved baseline entries in the 73-ID catalogue; the separate reviewed proposal/adaptation designs for those architectures are not ratified in the available record. AD-057's original detailed specification also remains a source-recovery gap. The bounded search did not establish dedicated domain runtime or focused tests. No architecture is activated by this review; no AD-074 is created. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
 ## 6.108 Current live repository checkpoint — 2026-12-07
@@ -4520,7 +4520,7 @@ This checkpoint and §6.107 refine source/approval evidence only. They do not cl
 
 **Current main:** `e41078133e8978ceafe7a4d4391ac6337b3d0230`. PR #1027 merged the AD-047–AD-058 source-catalogue and bounded implementation-search refinement. Exact-head Enterprise Batch run `47752091384` completed successfully; exact-head Project Activity Ledger check `47752068708` completed successfully.
 
-The W0 Exit Readiness Checklist baseline and Master Execution Plan must point to this main commit. PR #1027 changed documentation/governance records only. The source/approval refinement does not close the per-AD implementation/test/integration/operational evidence workstream and does not ratify AD-048/AD-057/AD-058.
+The W0 Exit Readiness Checklist baseline and Master Execution Plan must point to this main commit. PR #1027 changed documentation/governance records only. The source/approval refinement does not close the per-AD implementation/test/integration/operational evidence workstream and does not ratify the separate AD-048/AD-057/AD-058 adaptation proposals.
 
 Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
@@ -4611,3 +4611,33 @@ The reviewed AD-018/019/036/041 services are exact-scope building blocks, not th
 The W0 checklist baseline and controlling-plan current-main reference must point to this commit. PR #1030 was documentation-only. It does not implement DEC-GROUP-004 or accept W0/W1.
 
 Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.115 D05/D06 trusted application-read facade test evidence — 2026-12-07
+
+**Implementation baseline:** PR #1032 merged at `4fc2365c0c0dc96891680982aa38e894ed2eea34`. The change is test-only and adds focused application-service invocations without changing runtime behavior, schema, API, permission catalogue, providers or production configuration.
+
+### D06 Finance
+
+- `tests/test_finance_invoice_lifecycle.py`: `InvoiceApplicationService.list_invoices` now has successful exact-scope read/audit coverage, non-empty purpose validation, and denial-before-read-audit coverage.
+- `tests/test_finance_budget_service.py`: `BudgetApplicationService.report` now has successful read/audit coverage after the existing draft → submit → Owner approval lifecycle, plus denial-before-read-audit coverage.
+- `tests/test_finance_double_entry_ledger.py`: `SQLiteAccountingApplicationService.read_trial_balance` now has successful trusted application-facade/audit coverage and denial-before-audit coverage.
+
+### D05 Legal
+
+- `tests/test_legal_governance_workflows.py`: the existing successful `due_obligations` path remains; a denial-before-read-audit case is added.
+
+### Exact-head validation
+
+- Final Enterprise Batch Acceptance Tests run `47755297569`: **991 passed, 0 failures, 0 errors, 0 skipped** on PR head `b0c6485d0571e91fc4afe1b9b447f7bd6f95ebc2`.
+- Group Operating Systems Reference Persistence run `47755297597`: **392 passed** on the same PR head.
+- Project Activity Ledger run `47755297630`: success on the PR synchronization event.
+
+### Remaining limits
+
+- These are synthetic in-memory SQLite tests with injected context, authorization and audit doubles. They do not prove production identity, durable audit acknowledgement, independent audit storage or operational recovery.
+- Invoice and legal due-obligation reads still have the 500-row completeness gap; budget reporting fails closed at 500 but still lacks a pagination/snapshot contract.
+- No search, bulk-read, cursor, snapshot/high-water or complete-enumeration contract is established. Budget and ledger read facades still do not require an explicit purpose parameter.
+- The tests do not implement DEC-GROUP-004, a dedicated Group Intelligence principal, or cross-company read composition.
+
+**W0 disposition:** focused D06 read-facade tests are now present for invoice, budget and ledger; D05 due-obligations has happy-path and denial coverage. Read completeness, audit durability/failure acknowledgement, production identity and Group Intelligence remain OPEN. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.

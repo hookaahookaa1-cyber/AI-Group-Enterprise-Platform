@@ -1790,10 +1790,10 @@ This section supersedes older checkpoint status only where the live repository e
 
 **Current W0 findings:**
 - TIA third-party inventory remains a proposal; no dedicated runtime model/service/repository/tests were found.
-- D06 invoice and D05 legal due-obligation lists are capped at 500 without completeness markers; D06 budget reports fail closed at 500. D06 invoice/budget/ledger read facades lack focused service-level read tests; D05 due-obligations has one happy-path read test.
+- D06 invoice and D05 legal due-obligation lists are capped at 500 without completeness markers; D06 budget reports fail closed at 500. PR #1032 added focused D06 invoice/budget/ledger read-facade tests and D05 due-obligations denial-before-audit coverage; D05 retains its successful happy-path read. Completeness, pagination/snapshot and durable audit acknowledgement remain open.
 - TIA evidence/verification/offer timestamps and OUTDATED states exist, but no common freshness evaluator or offer-expiry enforcement was found in the inspected services.
 - Knowledge/Research reads are exact-scope, purpose-bound and audited; the dedicated cross-company Group Intelligence principal and Group-wide knowledge discovery/reuse layer are not implemented.
-- AD-047 is approved under DEC-ARCH-001 but its full canonical specification remains a source-recovery gap. AD-048/AD-057/AD-058 ratification remains unconfirmed.
+- AD-047 is approved under DEC-ARCH-001 but its full canonical specification remains a source-recovery gap. AD-048/AD-057/AD-058 baseline catalogue entries remain approved; their separately reviewed adaptation proposals are not ratified. AD-057's original detailed specification remains a source-recovery gap.
 
 **Current repository stack:** seven older Draft PRs (#958/#950/#949/#910/#904/#902/#169) remain diverged/unmergeable; #985/#988 are closed unmerged. Issues #510/#521/#455 remain OPEN. No runtime permissions, providers, credentials, deployments, external communications or production behaviors were activated by the W0 documentation work.
 
@@ -1804,12 +1804,12 @@ This section supersedes older checkpoint status only where the live repository e
 
 Use `docs/implementation/W0_EXIT_READINESS_CHECKLIST_2026-12-07.md` as the consolidated exit-readiness summary, with detailed evidence in W0 register §§6.1–6.114 and Master Execution Plan v3.12. The checklist is not W0 acceptance.
 
-Current open/partial items: per-AD implementation/test/integration/operational evidence; D05/D06 read completeness and service-level tests; TIA freshness policy/enforcement; complete audit producer/read/search/bulk coverage; DEC-GROUP-004 cross-company Group Intelligence implementation under W1 gates; TIA third-party inventory contract decisions; data-owner/steward/custodian and sensitivity assignments; AD-047 full detailed specification source recovery (its catalogue title/scope are now confirmed); and AD-048/AD-057/AD-058 approval status. W0 remains ACTIVE / NOT CLOSED and W1 remains OPEN / BLOCKING W2.
+Current open/partial items: per-AD implementation/test/integration/operational evidence; D05/D06 read completeness and service-level tests; TIA freshness policy/enforcement; complete audit producer/read/search/bulk coverage; DEC-GROUP-004 cross-company Group Intelligence implementation under W1 gates; TIA third-party inventory contract decisions; data-owner/steward/custodian and sensitivity assignments; AD-047 full detailed specification source recovery (its catalogue title/scope are now confirmed); and ratification of the separate AD-048/AD-057/AD-058 adaptation proposals. W0 remains ACTIVE / NOT CLOSED and W1 remains OPEN / BLOCKING W2.
 
 
 ## Current continuation checkpoint — PR #1027 merged and W0 source status refined (2026-12-07)
 
-PR #1027 merged at `e41078133e8978ceafe7a4d4391ac6337b3d0230`. The Owner-supplied Architecture Master Register v1.0 contains AD-047's catalogue title and concise scope; AD-047 approval is established, while the full canonical detailed specification remains a source-recovery gap. AD-048/AD-057/AD-058 catalogue titles/scopes are present, but their separate Owner ratification remains unconfirmed. A bounded implementation-oriented repository search did not identify dedicated application services/repositories or focused tests for these four domains.
+PR #1027 merged at `e41078133e8978ceafe7a4d4391ac6337b3d0230`. The Owner-supplied Architecture Master Register v1.0 contains AD-047's catalogue title and concise scope; AD-047 approval is established, while the full canonical detailed specification remains a source-recovery gap. AD-048/AD-057/AD-058 are baseline entries in the approved 73-ID catalogue; their separate reviewed adaptation proposals remain unratified. AD-057's original detailed specification remains source-limited. A bounded implementation-oriented repository search did not identify dedicated application services/repositories or focused tests for these four domains.
 
 Exact-head Enterprise Batch run `47752091384` and Project Activity Ledger check `47752068708` succeeded. The controlling documents are Master Execution Plan v3.9, W0 register §§6.1–6.109, the Owner-directed AD crosswalk §12 and the W0 Exit Readiness Checklist (baseline `e41078133e8978ceafe7a4d4391ac6337b3d0230`). W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue per-AD source/code/test/integration/operational evidence reconciliation; do not treat this documentation merge as phase acceptance.
 
@@ -1826,3 +1826,12 @@ Exact-head Enterprise Batch run `47752572761` and Project Activity Ledger run `4
 PR #1030 merged at `c331849216c8eb2f3b55ff0e885c7d9a41696428`. The W0 Exit Readiness Checklist baseline is this main commit; detailed source evidence is in W0 §§6.1–6.114 and the controlling Master Execution Plan is v3.12. W0 §6.112 records AD-018/019/036/041 read-path boundaries and the remaining DEC-GROUP-004 cross-company implementation gap.
 
 Exact-head Enterprise Batch run `47753021550` and Project Activity Ledger check `47753015653` succeeded on PR head `251ee417299ec5fa16ffc8b5ec0a17d5f79cf9f4`. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## Current continuation checkpoint — PR #1032 merged (2026-12-07)
+
+PR #1032 merged at `4fc2365c0c0dc96891680982aa38e894ed2eea34`. It adds focused D06 application-read tests for invoice listing, approved-budget reporting and ledger trial-balance reads, plus D05 due-obligations denial-before-audit coverage. Exact-head Final Enterprise Batch run `47755297569` passed **991/991** with zero failures/errors/skips; Group Operating Systems Reference Persistence run `47755297597` passed **392/392**; Project Activity Ledger run `47755297630` succeeded.
+
+The test-only increment narrows the focused-test gap but does not resolve 500-row completeness, pagination/snapshot, bulk/search, explicit-purpose gaps in budget/ledger, audit failure acknowledgement or durable/independent audit storage. It does not implement cross-company Group Intelligence or change any phase gate.
+
+Current baseline: main `4fc2365c0c0dc96891680982aa38e894ed2eea34`; Master Execution Plan v3.13; W0 source register through §6.115. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue W0 per-AD and read-path evidence work before formal exit review.

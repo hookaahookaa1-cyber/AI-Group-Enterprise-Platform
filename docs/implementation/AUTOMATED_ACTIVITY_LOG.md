@@ -21067,3 +21067,11 @@
 - `75fac08e5aec` docs: reconcile freshness audit with DEC-TIA-DATA-001
 
 <!-- activity-event:push:75fac08e5aecab28cea1d395a93d3cb5ddd8a84c -->
+
+## 2026-12-07T12:29:08.888Z — Git ref create: branch docs/proposed-tia-data-ownership-register-2026-12-07
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/proposed-tia-data-ownership-register-2026-12-07:75fac08e5aecab28cea1d395a93d3cb5ddd8a84c -->

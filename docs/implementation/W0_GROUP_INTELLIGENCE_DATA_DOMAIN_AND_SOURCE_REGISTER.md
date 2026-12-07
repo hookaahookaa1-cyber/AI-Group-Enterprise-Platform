@@ -4376,10 +4376,46 @@ Issues #510, #521 and #455 remain OPEN. W0 remains ACTIVE / NOT CLOSED; W1 remai
 **W0 disposition:** bounded source review identifies specific completeness and focused-test gaps; no runtime code or tests were changed or executed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
-## 6.100 Current live repository checkpoint — 2026-12-07
+## 6.100 Historical live repository checkpoint — 2026-12-07 (main baseline b30a964b; superseded by §6.102)
 
 **Inspection baseline:** `main` at `b30a964ba04f139dd3caea590c7b8e6b95b27e69`. This section supersedes §6.98.
 
 PR #1021 merged the AD crosswalk numbering/status correction, current-main W0 checkpoint and dependency references at this commit. Current open PRs remain #958/#950/#949/#910/#904/#902/#169, all Draft/diverged/unmergeable; #985/#988 remain closed unmerged. Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
 The next W0 pass is to validate the remaining per-AD reference classifications against exact service methods and test assertions, beginning with high-dependency D05/D06 and evidence/audit read boundaries. Do not implement the identified read-path fixes before the W1 authorization/audit contract is accepted.
+
+
+## 6.101 TIA timestamp fields versus actual freshness enforcement — 2026-12-07
+
+**Inspection baseline:** `main` at `de35694b9015b7d1731c169a8235d297198f6902`. Exact TIA models, verification/analysis services and reporting code were opened; repository-wide source searches were run for `freshness`, `OUTDATED`, `valid_until`, `source_published_at`, `collected_at` and `quoted_at`. This is a bounded code inspection, not a freshness-policy acceptance test.
+
+### Fields and states that exist
+
+- `EvidenceItem` stores required `collected_at` and optional `source_published_at`; `ClaimAssessment` stores `assessed_at` and a caller-supplied `EvidenceClassification` that includes `OUTDATED`.
+- `VerificationCheck` stores `reviewed_at` and a caller-supplied `VerificationOutcome` that includes `OUTDATED`.
+- `Offer` stores required `quoted_at` and optional `valid_until`; the field is persisted by the offer repository.
+- `CommercialAnalysisRecord` stores `analyzed_at` and immutable scenario input snapshots.
+- Reporting displays recorded evidence collection time and includes a disclaimer that source freshness depends on evidence actually recorded.
+
+### Enforcement not established in inspected code
+
+- `CounterpartyVerificationService.record` validates evidence scope, claim key and polarity, but does not compare source publication/collection times against a policy or derive an OUTDATED result. The caller supplies the outcome.
+- `EvidenceClassification.OUTDATED` and `VerificationOutcome.OUTDATED` are available enum values; no automatic freshness evaluator, transition scheduler or refresh trigger was found in the inspected TIA modules.
+- `Offer.valid_until` is optional and persisted, but the inspected offer intake and commercial-analysis services do not enforce expiry or prevent an expired offer from being analyzed. The analysis service validates that the supplied offer matches the stored snapshot; it does not establish that the offer is still valid or the evidence current.
+- `analyzed_at` records when a calculation ran; rerunning analysis over unchanged inputs does not refresh the underlying evidence.
+- No common policy was found for source-specific max age, evidence class, product/market, jurisdiction, counterparty risk, offer expiry, or refresh cadence. No uniform stale-data warning/blocking behavior is established across discovery, verification, offers, landed cost and reports.
+
+### W0 disposition
+
+Timestamp provenance and manual OUTDATED classifications are useful existing data, but they are not a freshness control system. Preserve source-published, collected/observed, reviewed/assessed and analysis timestamps as distinct facts. Do not infer freshness from a recent analysis timestamp, treat missing source publication time as current, or accept an expired/unknown offer as current. A future freshness design must define source-specific policy, clock/UTC semantics, stale/unknown behavior, revalidation triggers and audit evidence before implementation. No runtime change, automated refresh, provider polling, stale-status mutation or production behavior was activated by this review.
+
+W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.102 Current live repository checkpoint — 2026-12-07
+
+**Inspection baseline:** `main` at `de35694b9015b7d1731c169a8235d297198f6902`. This section supersedes §6.100.
+
+PR #1022 merged the D05/D06 read-path completeness and focused-test audit at this commit. Current open PRs remain #958/#950/#949/#910/#904/#902/#169, all Draft/diverged/unmergeable; #985/#988 remain closed unmerged. Issues #510/#521/#455 remain open. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+The next W0 pass is to continue per-AD source/test/operational evidence validation and resolve the approved-versus-proposed source gaps without inventing details. No runtime, schema, API, permission, provider, credential, deployment, external communication or production behavior changed by this checkpoint.

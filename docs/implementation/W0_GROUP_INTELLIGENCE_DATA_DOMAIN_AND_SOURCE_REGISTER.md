@@ -3711,6 +3711,26 @@ This addendum refreshes the AD-071 source and test mapping against current main.
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No tender portal, bid submission, procurement registration, bid bond, guarantee, public declaration, proposal signature, award, contract, external communication, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
+### Current-main source/test verification addendum — 2026-12-07 (baseline a7df1d505ea50961d0e80348ff43e66c316edb57)
+
+This addendum refreshes AD-072 against current main and separates formal tender/bid lifecycle from generic opportunities and TIA supplier RFQ/offer records.
+
+**Current source evidence:**
+- Current recursive repository-tree search found no dedicated tender/RFP/RFI/solicitation/bid/no-bid/submission/award lifecycle source or test module for AD-072.
+- `src/group_operating_systems/strategy/models.py` and `strategy/service.py` provide generic evidence-backed opportunity, market-sizing, business-case review/approval and portfolio workflows. These do not model a tender issuer/notice, solicitation deadline/addenda, compliance matrix, bid/no-bid decision, submission receipt or award lifecycle.
+- `src/tia/outreach/models.py`, `outreach/lifecycle.py` and `outreach/sqlite_repository.py` provide a Business-scoped `RFQDraft` with Draft/Ready-for-Approval/Rejected/Cancelled states and a Foundation approval-request reference. The lifecycle explicitly has no `DISPATCHED` state; it is a supplier request-for-quotation draft, not a tender response or external submission system.
+- TIA `Offer` intake records incoming supplier quotations tied to a request/counterparty and source evidence. An inbound supplier offer is not an AI Group bid or customer proposal.
+- The repository has no dedicated tender portal, bid bond/guarantee, bid-compliance, procurement registration, controlled submission, award/debrief or contract-handoff module.
+
+**Exact test and runner evidence:**
+- `tests.test_tia_rfq_drafting` contains eight tests for Foundation approval reference before RFQ submission, approval-reference recording, terminal cancellation, absence of dispatch state, repository round-trip/optimistic update, Business isolation, stale-write rejection and immutable creator/scope. It is not included in `tests/run_enterprise_department_acceptance.py`.
+- `tests.test_tia_offer_intake` contains six tests for structured source-traceable supplier offer intake, exact request scope, counterparty evidence ownership, duplicate source rejection, decimal validation and Business-scoped listing. It is not included in the Enterprise Batch.
+- The canonical Enterprise Batch includes `tests.test_strategy_business_development_workflows` for generic D07 opportunities/business cases; those tests do not assert tender lifecycle.
+- TIA tests remain explicitly excluded from the Group D01–D09 Enterprise Batch under the current Owner pause/sequence. Their presence in the repository is not evidence of a current CI execution or TIA production acceptance.
+
+**Disposition and boundary:** AD-072 remains **DESIGNED ONLY — catalogue-level scope; detailed requirements NOT ASSESSABLE from currently recovered source**. Generic opportunity records, supplier RFQ drafts and inbound supplier offers are adjacent but distinct records; do not merge their lifecycles or label them as formal tender bids. Recover the detailed AD-072 specification and obtain D07/D05/D06/D02/D01 review before designing notice intake, bid/no-bid, compliance, submission or award controls. No tender notice, bid, bid bond, guarantee, procurement registration, external submission, award, contract commitment, permission, spending or production behavior is inferred or activated. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.
+
+
 ## 6.70 AD-073 — Unified Enterprise Shared Services & Internal Service Delivery Management Architecture — 2026-12-07
 
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-073 row:

@@ -4882,3 +4882,33 @@ This is a source-derived scope assessment using the uploaded project baselines: 
 These placements are recommendations grounded in the approved project baselines. They do not defer or narrow the approved AD-047/AD-057 architecture; they distinguish the enterprise architecture's full scope from what is demonstrably required in the current TIA Core phases. Do not mark future capabilities rejected or not applicable globally. Record implementation as staged/not yet required for the current TIA scope only, with activation triggers and acceptance criteria when a real use case is approved.
 
 W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.124 TIA source freshness and offer-expiry enforcement — exact code/test audit — 2026-12-07
+
+A focused inspection was performed on the current main versions of the TIA evidence, verification and offer modules and their named tests.
+
+### Existing timestamp and status fields
+- `src/tia/evidence/models.py`: EvidenceItem stores `collected_at`, optional `source_published_at`, and `source_context`; ClaimAssessment stores `assessed_at` and a manually assigned classification including OUTDATED.
+- `src/tia/verification/models.py`: VerificationCheck stores `reviewed_at` and an OUTDATED outcome.
+- `src/tia/offers/models.py`: Offer stores `quoted_at`, `created_at`, optional `valid_until`, `updated_at`, version and workflow status.
+- `src/tia/verification/service.py`: validates that linked evidence matches the exact counterparty, Business scope and criterion, and checks supporting/contradicting polarity for outcomes. It does not calculate freshness or derive OUTDATED from elapsed time.
+- `src/tia/offers/intake.py`: validates request, counterparty and evidence linkage in exact Business scope. It does not evaluate valid_until against current time or reject/flag expired offers.
+
+### Named tests and their actual coverage
+- `tests/test_tia_evidence.py`: provenance fields, claim assessments, exact Business scope, duplicate evidence IDs, and no automatic promotion of classification when new evidence is added. No source-age/freshness threshold test is present in the inspected file.
+- `tests/test_tia_verification.py`: evidence-to-criterion/counterparty linkage and manually supplied outcomes including OUTDATED enum support; no age-based OUTDATED calculation or stale-source threshold test is present.
+- `tests/test_tia_offer_intake.py`: offer/request/counterparty/evidence scope, duplicate source reference, price/quantity validation and open questions. It explicitly uses an open question to confirm offer validity; no expired-valid_until rejection or warning test is present.
+
+### Disposition
+- Provenance timestamp capture: **PARTIAL / PRESENT**.
+- Human/reviewer classification and criterion-level verification: **PRESENT**.
+- Common source freshness evaluator with source-type-specific policy: **NOT EVIDENCED** in inspected TIA modules.
+- Automatic stale-source warning/blocking behavior: **NOT EVIDENCED**.
+- Offer expiry enforcement at intake, review, dispatch or commercial comparison: **NOT EVIDENCED** in inspected paths.
+- Approved source-type freshness thresholds, offer expiry grace rules or override authority: **NOT FOUND** in the reviewed project baseline text available for this audit. Do not invent thresholds or convert the OUTDATED enum into an automatic rule.
+
+### Required next work
+Keep the current evidence and timestamp fields. Before implementing enforcement, establish an Owner-approved policy matrix for source classes (for example: legal registry, certificate, company website, product specification, logistics quote, market price and supplier offer), what timestamp is authoritative for each class, whether the result is warning-only or blocking, who may override it, and the audit requirements. Define offer expiry behavior separately from source freshness. Then implement a shared evaluator and focused tests for boundaries, missing timestamps, timezone normalization, manual overrides, source updates and expired offers. Until policy approval, preserve timestamps and explicit unknown/unverified states; do not display a derived freshness status as fact.
+
+This audit is bounded to the named current files/tests and reviewed project baselines; it does not claim a repository-wide proof that no generic date utility exists. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.

@@ -18294,3 +18294,11 @@
 - `d9ae8f0ba013` docs(plan): mark earlier repository inventory historical
 
 <!-- activity-event:push:d9ae8f0ba0136a48d95b0880fcf5808e78f9dde5 -->
+
+## 2026-12-07T04:19:30.099Z — Push to refs/heads/docs/w0-crosswalk-and-live-baseline-refresh-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6dcbd93908d2` docs(architecture): refresh current W0 crosswalk references
+
+<!-- activity-event:push:6dcbd93908d2872b317a97b43f056ef3a85039c2 -->

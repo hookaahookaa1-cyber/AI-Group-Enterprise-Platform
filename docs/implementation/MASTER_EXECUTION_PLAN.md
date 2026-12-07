@@ -2904,3 +2904,16 @@ Added `docs/implementation/W1_ARCHSEC_A1_A10_CLOSURE_EVIDENCE_CROSSWALK_2026-12-
 - Preserves commercial throughput: audit witness/history completeness is not an access-control rule; ordinary authorized Group commercial knowledge sharing remains low-friction.
 
 Documentation-only; no tests were run and no runtime or production changes were made. A1–A10 remain OPEN; D02 v0.2 remains DRAFT / NOT ACCEPTED; GAP-06/GAP-07 OPEN; W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.80 A1 / A6 TIA denial-source and caller-outcome reconciliation — 2026-12-07
+
+Added W1_A1_A6_TIA_PRE_SERVICE_DENIAL_AND_CALLER_OUTCOME_RECONCILIATION_2026-12-07.md and corrected the A1/A6 rows in W1_ARCHSEC_A1_A10_CLOSURE_EVIDENCE_CROSSWALK_2026-12-07.md.
+
+- Corrects the prior evidence characterization: the current branch already contains seven integrated ToolBroker → TIA gateway → SecretAccessService characterization probes, not only direct gateway tests. They use a fake Foundation authorizer and in-memory test stores, so they do not prove concrete Foundation audit emission or production behavior.
+- Enumerates ToolBroker pre-start checks and separates input/configuration errors, task capability/effect/approval decisions, lease/fence decisions, Foundation authorization, and invocation-ledger lifecycle failures. No blanket new audit event is inferred.
+- Maps gateway-local and second Foundation denials after TIA started: they produce no Secret event and no adapter call, but the current ToolBroker stores generic outcome_unknown. This is not proof the provider was invoked.
+- Maps Secret policy denial to Secret denied plus TIA generic outcome_unknown; maps terminal TIA append acknowledgement loss after adapter completion to ledger completed with cached read-only replay possible. These are characterization findings, not accepted semantics.
+- A1/A6 remain PARTIALLY EVIDENCED / OPEN. Concrete Foundation authorizer/audit tests, exhaustive local branch tests, terminal-ack resolution and full redaction evidence remain open.
+
+No tests were executed. Documentation-only; no runtime/API/schema/permission/provider/credential/key/retention/bridge/replay/restore/deployment/production change. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

@@ -16245,3 +16245,11 @@
 - `1f57deaf584b` docs(implementation): link TIA evidence contract distinction
 
 <!-- activity-event:push:1f57deaf584b4d4c2e2e420f4cee22040e310c11 -->
+
+## 2026-12-07T03:00:19.277Z — Push to refs/heads/docs/group-owner-ceo-professional-independence-20261206: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `deac514de0f0` docs(implementation): map TIA and Foundation evidence dependencies
+
+<!-- activity-event:push:deac514de0f0e3ba1efdad0754e729d311b90d0d -->

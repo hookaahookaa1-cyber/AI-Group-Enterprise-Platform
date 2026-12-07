@@ -1885,3 +1885,67 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-047 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Adjacent finance, HR, task, facility and insurance components are reusable dependencies, not proof of an implemented travel/field-operations capability. Recover the original detailed AD-047 specification or obtain an Owner-approved proposal before asserting functional requirements beyond the catalogue summary.
 
 **W0 disposition:** This is a documentation-only source assessment. Tests were inspected but not executed in this review. No travel provider, booking, expense/reimbursement workflow, fleet, location tracking, visa service, insurance integration, permission, external communication, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.45 AD-048 — Unified Enterprise Insurance, Claims, Compensation & Risk Financing Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-048 row:
+- **Title:** Unified Enterprise Insurance, Claims, Compensation & Risk Financing Management Architecture.
+- **Summary:** insurance, claims, compensation and risk financing.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-016 (Enterprise Risk Management) and AD-029 (Financial Management, Accounting, Treasury & Tax).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the only recovered AD-048-specific scope in the current source set; no detailed AD-048 specification was located in the inspected repository paths.
+
+### Evidence that exists
+
+1. **Finance & Administration (D06) DOS** identifies insurance/claims and administrative risk-financing as a specialist finance capability family where applicable. It also defines general financial planning, expense/invoice processing, evidence-linked cost records, accounting/reconciliation and segregation of duties. This is a department mandate, not an AD-048 operating system.
+2. **Finance control records**:
+   - `src/group_operating_systems/finance/models.py` defines scoped budget, commitment and cost records with evidence and jurisdiction context.
+   - `src/group_operating_systems/finance/sqlite_repository.py` provides local/reference persistence.
+   - `tests/test_group_finance_controls.py` exercises approval, evidence, scope and cross-border context; payment execution and settlement of commitments are explicitly absent from the control policy.
+3. **AP/AR invoice and settlement evidence** in `src/group_operating_systems/finance/invoicing.py` models invoice lines, jurisdiction/tax references, independent Finance review, Owner approval, ledger journal references and settlement evidence. These records can support premium, deductible, compensation or claim-related accounting only where the underlying policy/claim and legal facts are separately established. They do not represent insurance policies, coverage or claims.
+4. **TIA landed-cost analysis** in `src/tia/analysis/landed_cost.py` accepts insurance as an explicit cost input and explicitly does not infer insurance, freight, duties, taxes or Incoterm inclusion. This is commercial cost analysis, not policy procurement, risk transfer or claim handling.
+5. **AD-016 and AD-029** provide adjacent risk-management and finance/accounting architecture boundaries. **AD-030** governs legal contracts/obligations. Their presence does not prove insurance placement, underwriting, policy administration, claims adjudication or compensation operations.
+6. **AD-048 functional traceability** maps the architecture to D05 Legal & Governance and D06 Finance & Administration. This is a functional relevance mapping only.
+
+### Gaps not evidenced in this inspection
+
+- Insurable-interest and risk-exposure inventory by Group/Company/Business/activity/asset/person/product/contract.
+- Insurance needs analysis, risk-transfer strategy, coverage requirements and insurance programme design.
+- Insurer, broker, intermediary, adjuster and other provider onboarding/diligence and authorized relationship records.
+- Quote solicitation, policy comparison, underwriting submissions, placement, binding authority and policy issuance.
+- Policy master, insured parties, beneficiaries, limits, sub-limits, deductibles, exclusions, endorsements, territories, effective periods, premium schedules and renewal/cancellation lifecycle.
+- Evidence of policy validity, premium payment status, insurer confirmation and coverage verification at the relevant event date.
+- Claims notification, incident linkage, notice deadlines, evidence preservation, adjuster appointment, assessment, negotiation, settlement offer, dispute, rejection and closure.
+- Compensation, indemnity, reimbursement, recovery/subrogation and third-party liability workflows with distinct legal/accounting states.
+- Risk financing alternatives such as retention, deductible/self-insurance, reserves, captive or other arrangements, including legal/regulatory and capital requirements.
+- Policy/claim exposure aggregation, limits monitoring, renewal calendar, coverage gaps, concentration and loss history analytics.
+- Integration with AD-046 facilities/safety, AD-047 travel/field operations, AD-051 physical security, AD-054/055 customer delivery/returns and other relevant incident domains.
+- Live insurer/broker/claims-provider integrations, document intake, payment/settlement execution and operational dashboards.
+- Any actual Group insurance policy, insurer contract, active claim, reserve, coverage amount or insurance obligation. None is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-048 owns insurance programme, policy, claim, compensation and risk-financing lifecycle records.
+- AD-016 owns enterprise risk identification, assessment, treatment and control; AD-048 provides specialist risk-transfer/retention instruments and loss/claim evidence.
+- AD-029 owns accounting, AP/AR, treasury and financial settlement evidence; it does not decide coverage or adjudicate claims.
+- AD-030 owns legal contracts, rights, obligations and disputes; insurance policy interpretation and claims legal strategy link to it without duplicate legal case/contract records.
+- AD-017 owns policies, obligations and approval governance; AD-040 provides independent assurance where required.
+- AD-046/047/051/054/055 and relevant Business processes originate incident, travel, site, delivery, product or customer evidence. AD-048 links to those canonical incident/operational records rather than creating parallel incident systems.
+- D05 owns legal/contractual interpretation and regulatory applicability; D06 owns financial exposure, premium/claim accounting and risk-financing analysis. Relevant Business Owners remain accountable for the underlying risk and timely notification.
+- Insurance is not assumed mandatory or sufficient for every risk. Coverage, exclusions, insurer solvency, territory, insured party, activity and event date require evidence and appropriate professional review.
+- No insurance purchase, broker mandate, policy binding, premium payment, claim acceptance, settlement, compensation payment or reserve is authorized by architecture mapping.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Risk identification and control | Partially Implemented in adjacent AD-016 scope | Risk/control references exist; no evidence that they provide insurance programme or policy management |
+| Finance and cost/settlement records | Partially Implemented in adjacent AD-029 scope | Reference finance, invoice and settlement evidence exist; no insurance coverage or claim semantics |
+| Insurance cost input in commercial analysis | Implemented as explicit-input calculation only | TIA landed-cost calculator accepts user-supplied insurance cost; no policy, quote or claim source |
+| AD-048 insurance, claims, compensation and risk financing | **Designed Only — catalogue-level scope; detailed specification not assessable** | Catalogue title/summary, scope and AD-016/AD-029 links are available. No dedicated AD-048 specification, policy/claim model, workflow, test suite or operational evidence was located in this bounded review. |
+
+**Assessment conclusion:** AD-048 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Existing risk, finance, invoice and landed-cost components are dependencies, not proof of an integrated insurance and claims capability. Recover the original detailed AD-048 specification or obtain an Owner-approved proposal before asserting detailed functional requirements.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No insurance provider, broker, policy, premium, claim, compensation, risk-financing arrangement, permission, external communication, financial action, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

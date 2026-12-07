@@ -20986,3 +20986,14 @@
 - `0afff148800c` docs: audit TIA source freshness and offer expiry
 
 <!-- activity-event:push:0afff148800cb24dd3e1b5f3e849925ea90c7165 -->
+
+## 2026-12-07T12:24:08.069Z — PR #1042 closed: docs: audit TIA source freshness and offer expiry enforcement
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fea40055771c69a7241bad7436fdaa26b52c86fb
+- Base: main
+- Merged: true
+- Merge commit: 0afff148800cb24dd3e1b5f3e849925ea90c7165
+
+<!-- activity-event:pull_request:closed:5691311899:fea40055771c69a7241bad7436fdaa26b52c86fb -->

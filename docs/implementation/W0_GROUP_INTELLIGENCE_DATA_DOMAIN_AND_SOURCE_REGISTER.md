@@ -1897,7 +1897,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 - **Scope:** Group / Business.
 - **Related architectures:** AD-016 (Enterprise Risk Management) and AD-029 (Financial Management, Accounting, Treasury & Tax).
 
-**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the only recovered AD-048-specific scope in the current source set; no detailed AD-048 specification was located in the inspected repository paths.
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue row is the only recovered AD-048-specific scope in the current source set; no detailed AD-048 specification was located in the inspected repository paths. **Approval boundary:** AD-048 remains a baseline entry in the approved 73-ID catalogue; the separate reviewed adaptation proposal is not explicitly Owner-ratified in the available record.
 
 ### Evidence that exists
 
@@ -2504,7 +2504,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 - **Summary:** product traceability, origin/provenance, serialization, chain of custody and proof of source.
 - **Scope:** Business.
 - **Related architectures:** AD-003 (Unified Data Architecture), AD-038 (Document, Content & Records), AD-056 (Product Regulatory Compliance, Certification & Market Access).
-- The Architecture Master Register explicitly states that the full detailed AD-057 specification is unavailable in the current source copy and must not be invented.
+- The Architecture Master Register explicitly states that the full detailed AD-057 specification is unavailable in the current source copy and must not be invented. **Approval boundary:** the AD-057 baseline catalogue entry is part of the approved AD-001..AD-073 set; this source gap does not reverse that baseline status. Implementation Master Blueprint v1.0 §19 GAP-03 also requires verbatim recovery of the original AD-057 details. The later adapted cross-system traceability/event proposal is separate and is not ratified by catalogue inclusion.
 
 **Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. This assessment preserves the explicit source limitation and distinguishes general evidence provenance from physical product/lot/serial custody.
 
@@ -2568,7 +2568,7 @@ This entry records architecture recovery/approval and bounded source status. It 
 - **Scope:** Group / Business.
 - **Related architectures:** AD-007 (Enterprise Integration & Event Management), AD-021 (Relationship, Stakeholder & Ecosystem Management) and AD-067 (Strategic Partnerships, Alliances, Joint Ventures & Collaboration).
 
-**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue provides the AD-058-specific title, summary and relationships. TIA counterparty and RFQ records provide a limited existing external-business interaction capability.
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue provides the AD-058-specific title, summary and relationships. TIA counterparty and RFQ records provide a limited existing external-business interaction capability. **Approval boundary:** AD-058 remains a baseline entry in the approved 73-ID catalogue; the separate reviewed adaptation proposal is not explicitly Owner-ratified in the available record.
 
 ### Evidence that exists
 
@@ -4485,14 +4485,14 @@ The consolidated exit-readiness matrix is in `docs/implementation/W0_EXIT_READIN
 
 ## 6.107 AD-047–AD-058 source-catalogue and bounded implementation search — 2026-12-07
 
-**Source inspected:** Owner-supplied `Architecture_Master_Register.md` (version 1.0, dated 26 November 2026), including its catalogue entries for AD-047, AD-048, AD-057 and AD-058 and its §19 gap register. The source provides the approved catalogue title and concise scope for each of these IDs. It does **not** provide the full canonical detailed AD-047 specification; it expressly records missing full details for AD-057. The source catalogue does not establish Owner ratification of AD-048, AD-057 or AD-058.
+**Source inspected:** Owner-supplied `Architecture_Master_Register.md` (version 1.0, dated 26 November 2026), including its catalogue entries for AD-047, AD-048, AD-057 and AD-058 and its §19 gap register. The source provides the approved catalogue title and concise scope for each of these IDs. It does **not** provide the full canonical detailed AD-047 specification; it expressly records missing full details for AD-057. The Owner-supplied register establishes AD-048, AD-057 and AD-058 as baseline entries in the approved AD-001..AD-073 catalogue. It does not establish Owner ratification of the separate reviewed proposal/adaptation designs discussed later in the project.
 
 ### Source and approval distinction
 
 - **AD-047 — Travel, Mobility, Business Visits & Field Operations:** the catalogue title and concise scope (“travel, mobility, visits and field operations and their arrangements”) are present in the Owner-supplied register. Approval is separately established by DEC-ARCH-001 and the explicit Owner confirmation already recorded in the project decision reconciliation. The missing item is the full canonical detailed specification, not the catalogue identity, scope or approval.
-- **AD-048 — Insurance, Claims, Compensation & Risk Financing:** catalogue title and concise scope are present. The reviewed proposal/adaptation remains **approval status to confirm**; no separate explicit Owner ratification was established in the available decision record. Do not infer policies, coverage, insured assets, reserves or claims.
-- **AD-057 — Product Traceability, Serialization, Provenance & Chain of Custody:** catalogue title and concise scope are present. The source itself records the full detailed specification as missing. The adapted cross-system traceability/event recommendation remains reviewed, but Owner ratification is not established. Do not infer a complete serialization, genealogy, custody or chain-of-custody runtime.
-- **AD-058 — External Stakeholder Collaboration, Partner Portals & Business Interaction:** catalogue title and concise scope are present. The reviewed adaptation distinguishes external collaboration from AD-037 internal workplace; Owner ratification is not established. Do not infer partner identity, portal tenancy or external workspaces.
+- **AD-048 — Insurance, Claims, Compensation & Risk Financing:** baseline catalogue entry is approved at catalogue title/concise-scope level. The separately reviewed proposal/adaptation remains **unratified / approval status to confirm**; no separate explicit Owner ratification was established in the available decision record. Do not infer policies, coverage, insured assets, reserves or claims.
+- **AD-057 — Product Traceability, Serialization, Provenance & Chain of Custody:** baseline catalogue entry is approved as part of AD-001..AD-073. The source itself records the full original detailed specification as missing (also listed as Implementation Master Blueprint v1.0 §19 GAP-03, requiring verbatim source recovery). The later adapted cross-system traceability/event recommendation remains a separate reviewed proposal; Owner ratification of that adaptation is not established. Do not infer a complete serialization, genealogy, custody or chain-of-custody runtime.
+- **AD-058 — External Stakeholder Collaboration, Partner Portals & Business Interaction:** baseline catalogue entry is approved at catalogue title/concise-scope level. The separately reviewed adaptation distinguishes external collaboration from AD-037 internal workplace; Owner ratification of that adaptation is not established. Do not infer partner identity, portal tenancy or external workspaces.
 
 ### Bounded repository implementation search
 
@@ -4504,7 +4504,7 @@ A bounded GitHub code-search pass was run against the repository default branch 
 
 The search did not identify a dedicated application service/repository or focused test suite for these four architecture domains. Search results were documentation and general capability references, not proof of an executable domain implementation. This is a bounded negative finding, not a claim that every possible synonym or indirect implementation has been exhaustively excluded. Existing shared task, expense, evidence, relationship, workflow and identity primitives are reuse candidates only; they do not prove these domain lifecycles exist.
 
-**W0 disposition:** AD-047 catalogue source recovery is partial (title/scope recovered; full detailed specification still missing) and its approval is confirmed. AD-048/057/058 catalogue identities/scopes are present but approval remains unconfirmed. The bounded search did not establish dedicated domain runtime or focused tests. No architecture is activated by this review; no AD-074 is created. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+**W0 disposition:** AD-047 catalogue source recovery is partial (title/scope recovered; full detailed specification still missing) and its approval is confirmed. AD-048/057/058 remain approved baseline entries in the 73-ID catalogue; the separate reviewed proposal/adaptation designs for those architectures are not ratified in the available record. AD-057's original detailed specification also remains a source-recovery gap. The bounded search did not establish dedicated domain runtime or focused tests. No architecture is activated by this review; no AD-074 is created. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
 ## 6.108 Current live repository checkpoint — 2026-12-07

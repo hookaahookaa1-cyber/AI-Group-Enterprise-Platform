@@ -866,3 +866,7 @@ Reuse D06 invoice/budget/ledger and D05 legal records, but complete authorized/a
 ## 32. W0 audit completeness dependency (2026-12-07)
 
 W0 can identify current source read paths and known gaps, but cannot claim a complete audit producer/read/search/bulk inventory until W1 supplies the approved D05 event classes, D02 producer/envelope/correlation contract and stable enumeration completeness boundary, with D01 operational handling and AD-040 assurance. Preserve UNKNOWN / NOT_PROVABLE for incomplete lists. Issue #521 and W1 GAP-06–GAP-10 remain the governing work; W1 acceptance blocks W2.
+
+## 33. W0 source freshness dependency (2026-12-07)
+
+Reuse TIA source/offer/verification timestamps and the third-party inventory contract; connect them through existing AD-003/018/036/038/041 provenance and analytics services. Define source/product/market/decision-specific freshness, refresh, stale-state and UNKNOWN behavior before cross-domain aggregation. Inventory design is not runtime implementation. Preserve immutable history; no global TTL or automatic current-availability claim.

@@ -13995,3 +13995,14 @@
 - `87e4d0f9a89d` docs(organization): clarify AD-045 architecture governance roles
 
 <!-- activity-event:push:87e4d0f9a89ddbd307ab8b02b4c9ac500dbec724 -->
+
+## 2026-12-07T00:31:52.045Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dae383ced90ffd3fa1ac8c7b4792396e969f4297
+- Base: main
+- Merged: false
+- Merge commit: 77ffc14e7e711f9f184588d15261587154ba4bb6
+
+<!-- activity-event:pull_request:synchronize:5680597484:dae383ced90ffd3fa1ac8c7b4792396e969f4297 -->

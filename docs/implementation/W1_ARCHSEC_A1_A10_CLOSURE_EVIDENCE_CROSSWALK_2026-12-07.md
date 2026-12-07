@@ -1,0 +1,94 @@
+# W1 Architecture/Security A1–A10 Closure Evidence Crosswalk
+
+**Date:** 2026-12-07  
+**Status:** Owner-led internal evidence crosswalk — DRAFT / NOT ACCEPTANCE  
+**Source of conditions:** `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md` §§10.1–10.10  
+**Review disposition:** `docs/architecture/W1_GAP06_GAP07_ARCHSEC_INTERNAL_REVIEW_DISPOSITION_2026-12-07.md`  
+**Related:** D02 cross-class contract draft v0.2; EC-01–EC-12 source maps; D01/D04 operational records review.
+
+## 1. Purpose and interpretation
+
+This crosswalk converts the ten review findings into evidence-based closure work. It distinguishes:
+- **Documented:** a source map or contract describes the boundary.
+- **Partially evidenced:** source/test artifacts establish part of the condition, but not all required behavior or acceptance evidence.
+- **Open:** a material contract, test, operational channel, trust decision or architecture artifact is missing.
+- **Owner-reserved:** the decision changes material system scope, trust boundary, production topology, keys/trust roots, legal/retention/export policy or another expressly reserved area.
+
+No condition is marked CLOSED solely because a draft describes the desired behavior. A test requirement is not a test result. Historical CI evidence is not current-head execution evidence.
+
+## 2. A1–A10 status crosswalk
+
+| ID | Condition | Evidence already present | Remaining closure evidence | Current disposition |
+|---|---|---|---|---|
+| A1 | TIA-local denial source classification | EC-08 and EC-12 exact source maps distinguish TIA-local gateway checks, ToolBroker started/terminal invocation evidence and SecretAccessService events. D02 v0.2 prohibits fabricated Secret events and records UNKNOWN where source mapping is incomplete. | Complete finite inventory of every pre-service rejection callsite; exact source action/outcome for each; tests proving known pre-effect denial vs generic outcome_unknown; source-specific append-failure and acknowledgement behavior; no raw exception exposure. | PARTIALLY DOCUMENTED / OPEN |
+| A2 | Trusted actor and exact scope | EC-01, EC-02, EC-07, EC-08 and EC-12 maps distinguish employee, principal, worker, role, Owner and SYSTEM identities and opaque/native scope forms. EC-12 map identifies gateway role-ID actor behavior and exact Business scope. Cross-class identity/scope matrix exists. | A versioned trusted binding contract proving how authenticated workload, worker, role/assignment and Secret actor references relate at each callsite; exact current-assignment revalidation; positive/negative exact-scope evidence; explicit UNKNOWN when a relationship is not provable. | PARTIALLY DOCUMENTED / OPEN |
+| A3 | Durable intent, idempotency and terminal evidence | EC-12 source map and D02 v0.2 separate provider mutation, source append and acknowledgement; stable same-identity resolution and no blind retry are documented as requirements. | Concrete source-specific intent identity and durable COMMITTED receipt; operation/event/stream identity rules; provider idempotency/status contract for write, activate and retire; every lost-ack window; same-identity read-back; fault/restart tests; production persistence/composition evidence. | OPEN / NOT IMPLEMENTED OR PROVEN |
+| A4 | Secret denial preservation and separate exception | EC-12 map records the denial append-before-raise defect. Existing historical PR #961 test `test_denial_audit_append_failure_replaces_access_denied` directly characterizes the Secret denial masking defect. D02 v0.2 states denial preservation as a cross-source invariant. | A passing regression on the exact proposed code head; separately governed operational exception channel with identity, acknowledgement and failure-domain evidence; tests for channel unavailable/lost acknowledgement; no fabricated Secret event for pre-service denial. | DEFECT CHARACTERIZED / FIX AND EXCEPTION CHANNEL OPEN |
+| A5 | Provider failures and UNKNOWN semantics | D02 v1.1 §10.5 and D02 v0.2 distinguish provider_failure, not_found, denial and UNKNOWN, and prohibit inferring no effect from mutation exceptions. | Per-operation source mapping and typed internal state for write/stage, activate, read, list and retire; evidence for before-effect vs may-have-effect cases; provider-specific status/idempotency capability proof; safe normalized outcomes and fault tests. | CONTRACT DIRECTION DOCUMENTED / OPEN |
+| A6 | Caller-facing wrapper preserves internal result | EC-12 map records generic TIA wrapper/ToolBroker ambiguity and the difference between pre-service rejection and post-start uncertainty. D02 v0.2 preserves source-native decisions. | Exact callsite mapping from internal operation state to caller-facing wrapper; prove wrappers do not erase denial/not-found/provider_failure/UNKNOWN; read/list append-failure tests; verify no secret material or raw exception leakage. | PARTIALLY DOCUMENTED / OPEN |
+| A7 | Historical read and access-history evidence | EC-05 map and GAP-07 proposal cover audit-history access, exact source enumeration, snapshot/cursor/completeness requirements; D02 v0.2 separates historical audit retrieval/export from ordinary commercial knowledge reads. | Exact least-privilege policy for Secret history; trusted actor/purpose/scope/filter attribution; access-to-history evidence; pinned snapshot, cursor and terminal proof; attributable export; authorized Owner/legal disposition of historical access and export policy. | DESIGN BASELINE PRESENT / POLICY AND PROOF OPEN |
+| A8 | Threat and common-mode failure-domain model | Architecture/Security disposition S-06 requires review of shared identity, admin, provider/region, network, credentials and backup/restore domains across Foundation, witness, recovery and checkpoint. | Actual topology and administrator/control-plane inventory across Secret audit, D01 exception, Foundation audit, Group Tool witness, recovery source and checkpoint; explicit shared dependencies and failure scenarios; Owner disposition for material trust/topology changes. | REQUIRED ARTIFACT NOT YET PRESENT / OPEN |
+| A9 | Metadata minimization and redaction | EC-12 source map records metadata-only boundary and absent Secret event identity fields; D02 v1.1 defines allowlist and prohibited secret material. Existing local repr-redaction/in-memory tests are acknowledged as limited evidence. | Executed adversarial redaction suite across all event/receipt/error/log/trace/metric/wrapper/page/manifest/export/exception paths, including denial append failure, provider failure, UNKNOWN and exception-channel failure; exact tested commit and outputs. | POLICY DOCUMENTED / END-TO-END TEST EVIDENCE OPEN |
+| A10 | Foundation denial preservation | EC-02 source map and cross-class denial reconciliation identify append-before-raise risks; EC-12 map maps Foundation `require_scope` denial to Foundation AuditEvent. EC-01/02 denial fault inventory distinguishes existing normal tests from fault-injection coverage. | Injected append-failure tests for every bounded Foundation denial family, especially `ScopedAccessControl.require_scope`; preserve original AccessDeniedError/RecordNotFoundError; verify no protected work; separately observable operational failure and acknowledgement. | SOURCE MAPPED / FAULT TESTS AND EXCEPTION EVIDENCE OPEN |
+
+## 3. Closure sequence and ownership
+
+### 3.1 Internal work that can proceed under delegated authority
+
+1. Complete finite source/callsite inventory for A1 and A6 from current source, including TIA gateway rejection points and wrapper transitions.
+2. Build the source-specific actor-binding matrix for A2 without equating role, worker, employee or principal identifiers.
+3. Expand the A4/A10 fault-test specification and exact test fixtures; do not change runtime behavior until the applicable contract and implementation boundary are accepted.
+4. Build the per-operation provider ambiguity matrix for A3/A5 using only provider capabilities actually present in source/contracts.
+5. Expand A7 source-specific read/evidence requirements while leaving permission, retention and export policy unselected.
+6. Prepare A8 common-mode inventory template and populate only verified current topology facts; unknowns remain UNKNOWN.
+7. Turn A9 allowlist into a test matrix; do not claim end-to-end coverage until tests actually run.
+8. Reconcile results into D02 v0.3 only after the source-specific evidence is collected.
+
+### 3.2 Owner-reserved or authority-dependent decisions
+
+Do not decide unilaterally:
+- material changes to Group/Company/Business trust boundaries or stream namespace/partition architecture;
+- production provider, topology, identity plane, independent failure-domain or trust-root/key custody choices;
+- retention, legal hold, deletion/disposal, historical audit access/export or external disclosure policy;
+- deployment, production activation, credentials, keys or production permissions;
+- legal/financial commitments or launch decisions.
+
+Internal drafting, code/test inspection, source inventory and non-production test design do not require repeated Owner approval when within the existing delegation.
+
+### 3.3 External independent assurance
+
+Under DEC-GROUP-003, external independent reviewer appointment is not an internal W1 delivery or D02 acceptance prerequisite. Owner-led internal verification remains mandatory. No independent certification is claimed. Any later external assurance is a separate Owner decision.
+
+## 4. Operational and commercial-throughput guardrails
+
+- A1/A4/A10 exception handling must not replace a denial, create an allow, or fabricate a source event.
+- Do not invent a parallel queue or bypass D01 governance with direct low-level incident/inbox persistence.
+- UNKNOWN is not permission to block ordinary authorized Group-wide commercial knowledge reads. Witness eligibility, history completeness and audit mapping are not access-control rules.
+- Historical audit retrieval/export remains separately governed; ordinary authorized commercial research, verification, comparison and coordination remain low-friction under DEC-GROUP-004 and DEC-TIA-DATA-001.
+- Keep source records, outboxes, relays, witness receipts, recovery records, incidents, notifications and delivery acknowledgements distinct.
+
+## 5. Acceptance checklist
+
+A condition may move to CLOSED only when its exact required evidence is attached and reviewed:
+- [ ] Source/callsite inventory and exact revision reference
+- [ ] Actor/scope/identity provenance, where applicable
+- [ ] Contract decision and unresolved assumptions
+- [ ] Fault/conformance test specification
+- [ ] Actual test execution on the exact proposed head, with command/environment/run ID/outcome
+- [ ] Operational exception and acknowledgement evidence, where applicable
+- [ ] Architecture/Security bounded disposition
+- [ ] D01/D04/D05 disposition within each function's remit
+- [ ] Owner decision for reserved material changes, where required
+
+## 6. Current gate status
+
+- A1–A10: all remain OPEN; several have partial documentary/source/test-characterization evidence as stated above.
+- D02 v0.2: DRAFT / NOT ACCEPTED.
+- GAP-06 / GAP-07: OPEN.
+- W0: ACTIVE / NOT CLOSED.
+- W1 / #521: OPEN / BLOCKING W2.
+- W2–W7: NOT ACCEPTED.
+- Three mandatory production gates: NOT PROVEN.
+- TIA production integration: after accepted W7.
+
+This document is a documentation-only internal work product. No tests were run for this crosswalk. No runtime/API/schema/provider/permission/credential/key/retention/history-export/bridge/replay/restore/deployment/production change is authorized.

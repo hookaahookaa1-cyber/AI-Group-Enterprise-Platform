@@ -2,7 +2,7 @@
 
 **Status:** Internal crosswalk / evidence index; not an accepted D02 contract.  
 **Baseline:** PR #1067 branch, current reviewed head before this file `c8146cbc86b3e025a223f2de11adb719e48d7f8c`.  
-**Inputs:** Dedicated D02 source maps EC-01–EC-12, D05 exact class decisions, D01 operational reviews, D04 records reviews, Architecture/Security bounded dispositions, current Foundation/Group Tool/TIA source.  
+**Inputs:** Dedicated D02 source maps EC-01–EC-11; EC-12 D02 v1.1 technical contract and technical assessment (a dedicated EC-12 exact source matrix remains outstanding); D05 exact class decisions, D01 operational reviews, D04 records reviews, Architecture/Security bounded dispositions, current Foundation/Group Tool/TIA source.  
 **Purpose:** Make source-specific facts comparable without inventing a universal actor, scope parser, event envelope, transaction, acknowledgement or proof model.
 
 ## 1. Cross-class matrix

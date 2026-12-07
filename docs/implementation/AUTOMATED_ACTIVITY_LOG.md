@@ -20223,3 +20223,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/w0-enterprise-batch-per-ad-evidence-20261207:22e059b16dbcfd183348f212d2d34e055b721c67 -->
+
+## 2026-12-07T05:32:28.868Z — Push to refs/heads/docs/w0-enterprise-batch-per-ad-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ddf5b0fb980e` docs(w0): map enterprise batch modules to per-AD evidence
+
+<!-- activity-event:push:ddf5b0fb980e674349ea7e3abe510e5403fe2c36 -->

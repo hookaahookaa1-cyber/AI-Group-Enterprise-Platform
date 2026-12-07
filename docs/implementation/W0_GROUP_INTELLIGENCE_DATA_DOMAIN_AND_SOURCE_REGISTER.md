@@ -3364,6 +3364,28 @@ This addendum refreshes the earlier bounded AD-067 inventory against current mai
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review; historical D06 test evidence is not a current rerun. No target acquisition, equity investment, cap table, valuation engagement, transaction agreement, securities transfer, financing, escrow, payment, legal filing, external disclosure, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
+### Current-main source/test verification addendum — 2026-12-07 (baseline b0e2be6c5a853d9c8ee3f755e225a89eb89592ce)
+
+This addendum refreshes the earlier bounded AD-068 inventory against current main. It distinguishes generic venture economics from acquisition valuation and transaction execution.
+
+**Current source evidence:**
+- `src/group_operating_systems/strategy/models.py` defines generic `OpportunityRecord`, `MarketSizingAssessment`, `BusinessCase` and revenue-stage records. `forecast_value` is an opportunity forecast; it is not a target-company valuation, equity valuation or purchase price. No target-company, share/instrument, cap-table, ownership-percentage, deal-stage, transaction-structure or closing model is registered.
+- `src/group_operating_systems/strategy/service.py` provides trusted-context/exact-scope opportunity, market-sizing, business-case review/approval, stage-transition and portfolio-read workflows. These are strategic opportunity controls, not M&A transaction authorization or closing.
+- `src/group_operating_systems/finance/venture_financial_model.py` calculates explicit conservative/base/upside venture scenarios, project cash flow, contribution, break-even, funding need, payback and undiscounted ROI from supplied assumptions. Its `acquisition_cost` field is a project-period operating input (customer acquisition cost in the model), not an acquisition purchase price. The module explicitly does not infer tax, financing, interest, FX, inflation or discount rate.
+- `src/group_operating_systems/strategy/venture_evaluation.py` plans D01–D09 evaluation work packages and independent challenge; plans are draft/non-dispatch and not investment or transaction approvals.
+- `src/group_operating_systems/legal/models.py` provides legal-entity, contract and compliance-obligation reference records with evidence/review/approval/execution metadata. These do not establish share transfer, merger filings, securities issuance, acquisition closing or post-merger integration.
+- Current repository tree search found no dedicated M&A/corporate-development target, due-diligence data-room, acquisition valuation, cap-table, transaction closing or integration source module.
+
+**Exact test and runner evidence:**
+- `tests.test_venture_financial_model` is included in the canonical Enterprise Batch. Its seven tests cover three-scenario cash flow/break-even/funding/ROI, evidence gaps and assumptions, sensitivity, unprofitable unit economics, scenario/currency completeness and invalid inputs. They do not test DCF/discounted valuation, comparable transactions, acquisition price, shareholding or M&A transaction execution.
+- `tests.test_strategy_business_development_workflows` is included and covers generic opportunity/business-case progression, review, revenue-stage evidence, jurisdiction and exact Business scope; it is not an acquisition-target lifecycle suite.
+- `tests.test_legal_governance_workflows` is included and covers generic entity/contract/obligation verification, approval, execution evidence and scope; it is not M&A diligence/closing or ownership-transfer acceptance.
+- `tests.test_strategy_venture_evaluation` and related venture evaluation/report tests cover non-dispatch venture evaluation planning/review, not corporate-development transaction execution.
+- These are existing runner registrations. The PR validation result is recorded separately; no test pass is claimed from this source inventory itself.
+
+**Disposition and boundary:** AD-068 remains **PARTIALLY IMPLEMENTED — generic strategic opportunity, venture scenario and legal-record foundations only**. No dedicated M&A, strategic investment transaction, acquisition valuation, ownership/capital or post-merger integration system/test suite is established. Do not implement a transaction lifecycle from the catalogue summary alone; detailed requirements and reserved authority must be recovered/approved through D07/D06/D05 and Owner governance. No target, valuation, equity interest, capital allocation, purchase price, financing, securities transfer, payment, filing or external disclosure is inferred or activated. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.
+
+
 ## 6.66 AD-069 — Unified Enterprise Digital Platforms, Marketplaces & Platform Business Management Architecture — 2026-12-07
 
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-069 row:

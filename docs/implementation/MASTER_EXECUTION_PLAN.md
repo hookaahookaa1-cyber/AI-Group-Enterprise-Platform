@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.22 — TIA reference-model field inventory added (2026-12-07)
+**Version:** 3.23 — TIA freshness and offer-validity enforcement map (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 5e85bb8833cd3fa0450cf5dd83671669362fd7fc (2026-12-07; PR #1048 merged)
+**Current main HEAD before this documentation increment:** 51fd321d59deef44d41c5ffdf08c9ab8d406583a (2026-12-07; PR #1049 merged)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2343,3 +2343,12 @@ W0 §6.129 and `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` provi
 W0 §6.130 and §2.1 of `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` record a bounded source inspection of the TIA request/product requirements, counterparty, offer, evidence/claim, verification, RFQ, analysis, and related Group finance/legal/knowledge/task reference models. All fields remain UNASSESSED for TIA-wide classification. D04's knowledge classification remains scoped to knowledge records. No dedicated third-party stock-observation model/repository was found in the inspected TIA source tree; its domain contract remains a proposal. No production integration is inferred.
 
 **Next action:** reconcile actual service/repository/authorization/test coverage for the inspected model families; then D05/domain owners can decide field-level policy using the verified schema. Keep inventory implementation, classification approval and production activation as separate gates. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+### 17.36 TIA freshness and offer-validity enforcement map — 2026-12-07
+
+W0 §6.131 and `docs/governance/TIA_SOURCE_FRESHNESS_AND_OFFER_VALIDITY_WORKING_MATRIX.md` map timestamp semantics and enforcement gaps across EvidenceItem, ClaimAssessment, VerificationCheck, Offer, TradeRequest and CommercialAnalysisRecord. Inspected OfferIntakeService does not enforce `valid_until`; CommercialAnalysisService does not gate analysis on offer expiry; VerificationCheck's OUTDATED outcome is caller-supplied; analysis time does not refresh input evidence.
+
+No universal TTL, source age threshold, offer extension, or new enum/state transition is approved. D03/D05/D06/EMP-001 must define source/decision rules within their mandates; D02 can specify evaluator and tests only after policy approval. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+**Next dependency-safe action:** obtain the policy decisions required for freshness/expiry, while continuing per-AD evidence and W1 audit/read-path work. Do not add runtime behavior or invent thresholds before those decisions.

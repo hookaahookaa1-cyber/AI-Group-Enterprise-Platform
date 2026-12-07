@@ -1,9 +1,9 @@
 # W0 Exit Readiness Checklist — 7 December 2026
 
 **Status:** Working readiness assessment — **NOT READY TO CLOSE**  
-**Baseline:** `main` at `e41078133e8978ceafe7a4d4391ac6337b3d0230`  
+**Baseline:** `main` at `976fa639aa498d706856388a5997fb093dd672d5`  
 **Controlling plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md) v3.9  
-**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.109  
+**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.111  
 **Architecture crosswalk:** [Owner-directed enterprise capability reconciliation](OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md) §12
 
 This checklist consolidates the existing W0 work and exit dependencies. It does not create a new phase, change the approved W0–W7 order, or itself constitute W0 acceptance.
@@ -13,7 +13,7 @@ This checklist consolidates the existing W0 work and exit dependencies. It does 
 | Workstream | Current disposition | Evidence / remaining work |
 |---|---|---|
 | Source and Owner-decision reconciliation | **PARTIAL** | DEC-GROUP-001..015, DEC-ARCH-001, DEC-AUTH-001 and other canonical decisions are reconciled. The Owner-supplied Architecture Master Register contains AD-047's catalogue title and concise scope; its full canonical detailed specification remains to be recovered. AD-047 approval is established. AD-048/AD-057/AD-058 catalogue titles/scopes are present, but their separate Owner ratification remains unconfirmed; do not represent them as ratified. |
-| AD-001..AD-073 catalogue and department crosswalk | **CATALOGUE MAPPED; PER-AD ACCEPTANCE OPEN** | The approved catalogue contains 73 IDs; AD-012-A is a principle, not AD-074. The crosswalk is in Owner reconciliation §12. Every AD still requires exact implementation/test/integration/operational evidence or an explicit source-backed “not implemented/not applicable” disposition. |
+| AD-001..AD-073 catalogue and department crosswalk | **CATALOGUE MAPPED; PER-AD ACCEPTANCE OPEN** | The approved catalogue contains 73 IDs; AD-012-A is a principle, not AD-074. The crosswalk is in Owner reconciliation §12. The detailed audit now distinguishes AD-037 bounded workplace reference slices, AD-043 approved design only, and AD-044 partial research lifecycle without experiment management (W0 §6.110). Every AD still requires exact implementation/test/integration/operational evidence or an explicit source-backed “not implemented/not applicable” disposition. |
 | Physical warehouse and Company asset sources | **CURRENT-STATE QUESTION RESOLVED; FUTURE CAPABILITY NOT IMPLEMENTED** | Owner confirmed no Group physical warehouse exists or needs to be established now. Company Factory/Blueprint/digital-asset scan found no operational Company Digital Asset Inventory or live asset/stock/warehouse/capacity repository. Future Group warehouse capability remains conditional on real business need. |
 | TIA third-party inventory | **PROPOSAL ONLY** | The domain contract is not an approved runtime contract. No dedicated TIA stock-observation model/service/repository/migration/focused tests were found. Product identity, UOM, lot/serial, location, freshness, verification, legal evidence, retention and allocation decisions remain open. Keep owner and custodian separate; do not imply Group-owned stock or stock authority. |
 | D05/D06 read paths | **BOUNDED SOURCE REVIEW COMPLETE; COMPLETENESS/TEST GAPS OPEN** | Invoice and legal due-obligation lists cap at 500 without completeness markers; budget report fails closed at 500. D06 invoice/budget/ledger read facades lack focused service-level read tests; D05 due-obligations has one happy-path read test. Legal entity/contract/document content retrieval, pagination, bulk and snapshot completeness remain incomplete. |

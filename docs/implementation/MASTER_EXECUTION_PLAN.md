@@ -2255,3 +2255,12 @@ The Owner explicitly approved the concise proposals for AD-047 and AD-057. Canon
 The approval completes the missing detailed-specification workstream for these two catalogue entries. It does not reproduce the unavailable historical originals; it approves newly authored specifications within the catalogue scopes and the concise proposals reviewed by the Owner. AD-048 and AD-058 adaptations remain unratified.
 
 This is documentation/governance evidence only. Per-AD implementation, tests, integration and operational acceptance remain to be established separately. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.26 AD-047 / AD-057 implementation and test evidence baseline — 2026-12-07
+
+W0 §6.121 records a focused current-tree path/name inventory after Owner approval of the canonical specifications. No dedicated AD-047 travel/visit module or dedicated test suite was identified in the inspected paths. AD-057 has TIA evidence/provenance components, but no dedicated product traceability, serialization, lot genealogy or custody-event module/test suite was identified in the focused inventory.
+
+This is a bounded path/name inspection, not an exhaustive line-by-line negative code audit. Generic task, finance, evidence, product, counterparty, logistics and records capabilities require exact-file mapping before any implementation claim. Specification approval does not imply implementation or test acceptance.
+
+W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

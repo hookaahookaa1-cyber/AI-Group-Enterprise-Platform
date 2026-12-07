@@ -21091,3 +21091,11 @@
 - `da18df186d1f` docs: record proposed TIA data ownership register and Owner decision
 
 <!-- activity-event:push:da18df186d1f9de9d95eaa7a31c3521c364f6d49 -->
+
+## 2026-12-07T12:30:07.087Z — Push to refs/heads/docs/proposed-tia-data-ownership-register-2026-12-07: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `addd6da27a9f` docs: record TIA data ownership decision dependency
+
+<!-- activity-event:push:addd6da27a9f1dd4b28a7b9a9fea9d676d640ad8 -->

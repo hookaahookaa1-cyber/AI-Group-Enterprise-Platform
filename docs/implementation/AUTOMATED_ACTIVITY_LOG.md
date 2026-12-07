@@ -23653,3 +23653,14 @@
 - `7011e94828bc` docs(w1): inventory Foundation scope source semantics
 
 <!-- activity-event:push:7011e94828bc9de2d1a208d40e5458844c53ab9b -->
+
+## 2026-12-07T17:31:13.719Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7011e94828bc9de2d1a208d40e5458844c53ab9b
+- Base: main
+- Merged: false
+- Merge commit: c8bf1cf284fdcd8fb848059e3394b846c2bc25f2
+
+<!-- activity-event:pull_request:synchronize:5694979227:7011e94828bc9de2d1a208d40e5458844c53ab9b -->

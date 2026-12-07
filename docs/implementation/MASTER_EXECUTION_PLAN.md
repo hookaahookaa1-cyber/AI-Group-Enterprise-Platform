@@ -2275,3 +2275,13 @@ W0 §6.122 now maps named source files and tests against both Owner-approved spe
 - Exact named code/test paths, bounded dispositions and inspection limits are in W0 §6.122. The Enterprise Batch run at PR #1039 exact head passed 995 D01–D09/shared-foundation tests; TIA tests are excluded, so this does not provide AD-057 test evidence or AD-specific acceptance.
 
 Next W0 step is to assess whether the missing domain lifecycles are required for current TIA scope or can be staged/deferred under the approved architecture, without silently inventing new scope or creating duplicate task/evidence systems. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+### 17.28 Source-derived TIA scope and phase placement — AD-047 / AD-057 (2026-12-07)
+
+W0 §6.123 compares the approved architectures with the uploaded Master Project Spec, Appendix A and Implementation Master Blueprint.
+
+- **AD-047:** Phase 4 may capture evidence-backed findings from a company/site visit when one actually occurs, reusing governed Task and Evidence systems. Physical travel booking, itinerary, travel expense, mobility and field-safety management are not established as TIA Day-One requirements; stage them until an actual Group/Business operating need and policy/authority basis exists.
+- **AD-057:** Phase 4 requires commercial product identity/specification matching, source-linked product/origin claims, certificate/document references and verification. Full lot/batch/serial identity, genealogy, custody transfer, quantity reconciliation and recall traceability are use-case-driven for Phase 6 or later; broad partner/warehouse/trading-hub traceability is an expansion candidate for Phase 8. Do not duplicate inventory, procurement, logistics or customs systems.
+
+This is sequencing guidance, not a change to either approved architecture or an implementation authorization. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

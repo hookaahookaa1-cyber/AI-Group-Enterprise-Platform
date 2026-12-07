@@ -4976,3 +4976,17 @@ Prepare a TIA data classification matrix by record family/field, with D05 policy
 Created `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` as a source-mapped working instrument covering the eleven record families in the approved TIA Data Domain Ownership Register. It identifies the accountable owner/steward, candidate field groups to inspect, audience/transfer questions, retention dependencies and D05/D02 review steps. The field groups are discovery prompts, not claims about existing schema fields.
 
 No classification level is assigned. Every family remains UNASSESSED pending actual schema inventory and D05 policy review. D04's Public/Internal/Confidential/Restricted knowledge taxonomy remains scoped to D04's knowledge capability. Audience/recipient, provider transfer, jurisdiction, retention/legal-hold, exception and production enforcement decisions remain OPEN. The matrix creates no permission, disclosure authority, retention period, runtime behavior or phase acceptance.
+
+
+## 6.130 TIA data model field inventory for classification — 2026-12-07
+
+Targeted inspection of the current TIA reference models and related Group domain models now provides a first field-level inventory for the classification matrix. The exact model files and their observed fields are recorded in §2.1 of `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md`.
+
+Key findings:
+- TIA trade requests contain nested product requirements; no standalone product/SKU master was evidenced in the inspected TIA paths.
+- Counterparty, offer, evidence/claim, verification, RFQ and commercial analysis reference models exist with the fields listed in the working matrix.
+- Group Finance, Legal, Knowledge and Task reference models provide additional records used by TIA governance boundaries; their presence does not prove production integration.
+- The third-party inventory domain remains a design proposal; no dedicated stock-observation model/repository was found in the inspected TIA source tree.
+- D04 knowledge records carry a four-level classification enum and audience/retention fields. This remains scoped to D04 Knowledge and must not be silently applied to other TIA record families.
+
+All inspected fields remain UNASSESSED for TIA-wide classification. D05 policy approval, domain-owner decisions, actual audience/transfer matrix, jurisdiction/retention/legal-hold rules and D02 enforcement mapping remain open. This source inventory does not add a schema, service, permission or production behavior. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

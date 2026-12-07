@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.21 — TIA data classification working matrix prepared (2026-12-07)
+**Version:** 3.22 — TIA reference-model field inventory added (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** db97379e4d622b7bd5b25a3b164b81017e5ada8e (2026-12-07; PR #1047 merged)
+**Current main HEAD before this documentation increment:** 5e85bb8833cd3fa0450cf5dd83671669362fd7fc (2026-12-07; PR #1048 merged)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2336,3 +2336,10 @@ The TIA-wide field/record matrix, default classes, audiences, transfer rules, re
 W0 §6.129 and `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` provide a source-mapped review instrument for all eleven record families in the approved TIA Data Domain Ownership Register. The candidate field groups are discovery prompts and must be checked against actual D02 schemas. No classification level, audience, transfer permission, retention period or legal hold is assigned. All families remain UNASSESSED pending D05 policy review and domain-owner decisions. D04's knowledge taxonomy is not generalized to all TIA records.
 
 **Next dependency-safe actions:** D02 inventories actual TIA schema/fields; domain stewards validate meanings and sources; D05 proposes applicable classification/privacy/retention policy; EMP-001 decides TIA commercial purpose/audience questions within delegated boundaries; D04/D06/D03 review their specialist domains; D02 then maps approved decisions to W1-compliant controls and tests. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; no production behavior is authorized.
+
+
+### 17.35 TIA reference-model field inventory added — 2026-12-07
+
+W0 §6.130 and §2.1 of `docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md` record a bounded source inspection of the TIA request/product requirements, counterparty, offer, evidence/claim, verification, RFQ, analysis, and related Group finance/legal/knowledge/task reference models. All fields remain UNASSESSED for TIA-wide classification. D04's knowledge classification remains scoped to knowledge records. No dedicated third-party stock-observation model/repository was found in the inspected TIA source tree; its domain contract remains a proposal. No production integration is inferred.
+
+**Next action:** reconcile actual service/repository/authorization/test coverage for the inspected model families; then D05/domain owners can decide field-level policy using the verified schema. Keep inventory implementation, classification approval and production activation as separate gates. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

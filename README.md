@@ -694,3 +694,9 @@ W0 §6.128 maps D05 as classification/privacy/retention policy owner, D04 as kno
 ## Latest W0 continuation — TIA data classification working matrix prepared (2026-12-07)
 
 W0 §6.129 adds [TIA Data Classification Working Matrix](docs/governance/TIA_DATA_CLASSIFICATION_WORKING_MATRIX.md), a source-mapped review instrument for the eleven approved TIA record families. All classifications remain UNASSESSED pending D02 schema inventory and D05 policy review. It assigns no access, disclosure, retention or production behavior. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+
+## Latest W0 continuation — TIA reference-model field inventory (2026-12-07)
+
+W0 §6.130 records a bounded source inspection of TIA and related Group reference models, including the fields to be classified. All fields remain UNASSESSED pending D05/domain-owner policy decisions. The third-party inventory contract remains a proposal and no dedicated stock-observation model/repository was found in the inspected TIA tree. No production integration is inferred. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

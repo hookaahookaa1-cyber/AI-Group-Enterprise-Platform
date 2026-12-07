@@ -24403,3 +24403,14 @@
 - `c8267bbabc37` docs(w1): map EC07 task output and company factory sources
 
 <!-- activity-event:push:c8267bbabc37b4eed1f34b44bccda1d6af8012bc -->
+
+## 2026-12-07T18:59:01.405Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c8267bbabc37b4eed1f34b44bccda1d6af8012bc
+- Base: main
+- Merged: false
+- Merge commit: 20fdcfcdd11085954b308a21acfe7dd707ee909a
+
+<!-- activity-event:pull_request:synchronize:5694979227:c8267bbabc37b4eed1f34b44bccda1d6af8012bc -->

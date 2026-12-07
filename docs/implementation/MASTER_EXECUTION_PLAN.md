@@ -2622,3 +2622,18 @@ Added `docs/implementation/W1_D02_EC03_APPROVAL_DECISION_RESERVED_AUTHORITY_EXAC
 - Reaffirmed no approval event proves underlying commercial/legal/financial action execution and no EC-03 gate is added to routine Group-wide research/read/analysis/collaboration.
 
 Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.60 D02 exact EC-04 Policy / Permission Catalogue / SoD producer mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC04_POLICY_PERMISSION_CATALOG_SOD_EXACT_PRODUCER_MAPPING_2026-12-07.md` from D05-W1-EC04-001 and bounded inspection of `governance.py`, `permission_governance.py`, `sod_policy_registry.py`, `application.py`, SQLite persistence and focused tests.
+
+- Mapped `policy.create/transition`, exact PolicyStatus transitions, Owner-only transition requirement, rationale on deactivation/retirement, and retired-predecessor supersession into a new PolicyRecord ID/version.
+- Mapped `permission_catalog.create/transition`, Owner-only Draft→Active/Retired and Active→Retired lifecycle, retirement reason, catalogue namespace scope, and separate EC-02 grant/mapping consequences.
+- Identified PermissionDefinition has no version/supersedes field; source audit transitions are not a substitute for an approved version model.
+- Mapped SoD `create_draft/approve`, immutable payload, same SQLite connection, exact EC-03 Owner ApprovalRequest + ApprovalRecord + EC-05 evidence integrity binding, and fail-closed latest-version semantics where newer DRAFT/RETIRED blocks fallback.
+- Identified raw-ID compatibility/direct entry paths for policy/catalogue and raw actor/Owner parameters for SoD; production caller closure is not yet proven.
+- SoD enum includes RETIRED but no retirement producer/action was found; no inferred action added.
+- Existing tests cover core lifecycle, approval binding, supersession, reopen and latest-version behavior; per-producer append rejection/lost-ack/ambiguous commit coverage is not established.
+- Preserved D04 reason minimization, EC-02/EC-03/EC-05 boundaries and frictionless ordinary Group-wide collaboration.
+
+Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/caller-restriction/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.

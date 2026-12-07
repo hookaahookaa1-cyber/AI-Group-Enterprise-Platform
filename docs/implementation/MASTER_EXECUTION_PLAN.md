@@ -2596,3 +2596,16 @@ Added `docs/implementation/W1_D02_EC02_ACCESS_PERMISSION_EXACT_PRODUCER_OUTCOME_
 - Preserved EC-03 approval evidence and EC-04 permission-catalogue boundaries. EC-02 audit mapping is not a second access-control layer and must not obstruct authorized Group-wide internal collaboration.
 
 Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.58 D02 exact EC-01 identity / authentication / session producer mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC01_IDENTITY_AUTH_SESSION_EXACT_PRODUCER_OUTCOME_MAPPING_2026-12-07.md` from the approved D05-W1-EC01-001 policy boundary and bounded inspection of FoundationApplication, AuthenticationBoundary, WorkloadIdentityBoundary, RequestAuthenticationGuard, IdentityLifecycleService, and focused tests.
+
+- Mapped human and workload authentication failure/denial/success, workload assignment denial, session self/admin/bulk/boundary-validation revocation, session inventory, external identity bind/state, linked external-identity session revocation, and workforce identity lifecycle.
+- Preserved EC-01 / EC-02 non-duplication: `identity.lifecycle.transition` is EC-01; `access.revoke.identity_lifecycle` is the separate EC-02 permission-grant side effect.
+- Recorded known failure-path gaps: authentication/workload/request-boundary audit append failures can replace known denial results; workload replay marker consumption is a separate commit boundary; request-boundary correlation propagation needs verification; `resume_session` has no distinct observed audit action and its policy classification remains to be confirmed.
+- Recorded tested SQLite reference transaction boundaries for session success/revocation/inventory and external binding state changes without claiming production durability; in-memory transactions are no-op.
+- Kept generic request-boundary action and any session-resume classification bounded to the D05 decision; no inferred new action.
+- Preserved no-secret audit requirements and the throughput guardrail: no witness dependency or per-record approval for ordinary authorized Group-wide collaboration.
+
+Documentation/source inspection only; tests were read, not executed. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.

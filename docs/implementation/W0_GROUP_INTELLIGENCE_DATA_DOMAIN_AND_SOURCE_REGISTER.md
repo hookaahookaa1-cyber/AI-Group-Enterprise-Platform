@@ -4452,7 +4452,7 @@ Do not widen ordinary Company Agent scopes or expose raw repositories. Any futur
 **W0 disposition:** approved DEC-GROUP-004 design is not yet proven in the reviewed Knowledge/Research/learning runtime. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
-## 6.104 Current live repository checkpoint — 2026-12-07
+## 6.104 Historical live repository checkpoint — 2026-12-07 (main baseline d632df64; superseded by §6.105)
 
 **Inspection baseline:** `main` at `d632df64a89c8f8d9e383723d91f1ffa5ddd0692`. This section supersedes §6.102.
 

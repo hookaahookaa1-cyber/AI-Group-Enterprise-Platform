@@ -278,3 +278,11 @@ These open PRs have not been merged by this handoff update. Each must be refresh
 - Phase 6: IN PROGRESS; W7 NOT ACCEPTED; TIA production integration deferred; Day-One launch NOT AUTHORIZED.
 - Three mandatory production gates remain OPEN / NOT PROVEN.
 
+
+
+
+## 15. Owner-decision status clarification — 2026-12-07
+
+This document remains an assurance-scope and evidence-reference supplement, not an assurance conclusion. Its earlier wording that an AD-040 reviewer appointment or independent external challenge is a mandatory internal delivery gate is superseded by Owner-approved DEC-GROUP-003 in the current Decision Register. External independent assessment is deferred until the Owner separately decides to explore commercialization; no external reviewer assignment is required for private internal W0–W7 development or internal technical/operational acceptance. The assistant continues documented source review, adversarial analysis, test design/execution, integration checks and evidence preparation, with final approval and reserved authority retained by the Owner. No independent certification is claimed.
+
+This clarification does not waive internal verification or any security, source completeness, evidence, durable recovery, exact-scope, testing or production gate. AD-040's scope/checklist may be retained as a reference for Owner-led internal challenge or future external assessment, but its reviewer appointment is not an internal W1 blocker.

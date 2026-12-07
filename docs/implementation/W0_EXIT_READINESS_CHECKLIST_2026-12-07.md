@@ -1,9 +1,9 @@
 # W0 Exit Readiness Checklist — 7 December 2026
 
 **Status:** Working readiness assessment — **NOT READY TO CLOSE**  
-**Baseline:** `main` at `4fe0fbd9ec3d580da8de7e0d093421c8a9c88606`  
-**Controlling plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md) v3.8  
-**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.106  
+**Baseline:** `main` at `9460b423ca9c365c42f05cf3415c1e34accdc0c6`  
+**Controlling plan:** [Master Execution Plan](MASTER_EXECUTION_PLAN.md) v3.9  
+**Detailed evidence:** [W0 Group Intelligence Data Domain & Source Register](W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §§6.1–6.108  
 **Architecture crosswalk:** [Owner-directed enterprise capability reconciliation](OWNER_DIRECTED_ENTERPRISE_CAPABILITY_RECONCILIATION_AND_REWORK_PREVENTION.md) §12
 
 This checklist consolidates the existing W0 work and exit dependencies. It does not create a new phase, change the approved W0–W7 order, or itself constitute W0 acceptance.
@@ -12,7 +12,7 @@ This checklist consolidates the existing W0 work and exit dependencies. It does 
 
 | Workstream | Current disposition | Evidence / remaining work |
 |---|---|---|
-| Source and Owner-decision reconciliation | **PARTIAL** | DEC-GROUP-001..015, DEC-ARCH-001, DEC-AUTH-001 and other canonical decisions are reconciled. AD-047 is approved under DEC-ARCH-001, but its full source specification remains to be recovered. AD-048/AD-057/AD-058 approval remains unconfirmed; do not represent them as ratified. |
+| Source and Owner-decision reconciliation | **PARTIAL** | DEC-GROUP-001..015, DEC-ARCH-001, DEC-AUTH-001 and other canonical decisions are reconciled. The Owner-supplied Architecture Master Register contains AD-047's catalogue title and concise scope; its full canonical detailed specification remains to be recovered. AD-047 approval is established. AD-048/AD-057/AD-058 catalogue titles/scopes are present, but their separate Owner ratification remains unconfirmed; do not represent them as ratified. |
 | AD-001..AD-073 catalogue and department crosswalk | **CATALOGUE MAPPED; PER-AD ACCEPTANCE OPEN** | The approved catalogue contains 73 IDs; AD-012-A is a principle, not AD-074. The crosswalk is in Owner reconciliation §12. Every AD still requires exact implementation/test/integration/operational evidence or an explicit source-backed “not implemented/not applicable” disposition. |
 | Physical warehouse and Company asset sources | **CURRENT-STATE QUESTION RESOLVED; FUTURE CAPABILITY NOT IMPLEMENTED** | Owner confirmed no Group physical warehouse exists or needs to be established now. Company Factory/Blueprint/digital-asset scan found no operational Company Digital Asset Inventory or live asset/stock/warehouse/capacity repository. Future Group warehouse capability remains conditional on real business need. |
 | TIA third-party inventory | **PROPOSAL ONLY** | The domain contract is not an approved runtime contract. No dedicated TIA stock-observation model/service/repository/migration/focused tests were found. Product identity, UOM, lot/serial, location, freshness, verification, legal evidence, retention and allocation decisions remain open. Keep owner and custodian separate; do not imply Group-owned stock or stock authority. |
@@ -47,4 +47,4 @@ This checklist consolidates the existing W0 work and exit dependencies. It does 
 
 ## 4. Immediate W0 continuation
 
-Continue per-AD evidence validation, complete the bounded D05/D06 and audit-producer inventories, preserve the TIA freshness and third-party inventory design gaps, and resolve source/approval distinctions. Return to the Owner only for a genuinely reserved Owner decision or missing source/approval that cannot be established from existing authority records.
+Continue per-AD evidence validation, complete the bounded D05/D06 and audit-producer inventories, preserve the TIA freshness and third-party inventory design gaps, and resolve source/approval distinctions. The AD-047–AD-058 catalogue and bounded implementation-search refinement is recorded in W0 §§6.107–6.108. Return to the Owner only for a genuinely reserved Owner decision or missing source/approval that cannot be established from existing authority records.

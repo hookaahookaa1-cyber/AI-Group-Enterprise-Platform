@@ -1826,3 +1826,12 @@ Exact-head Enterprise Batch run `47752572761` and Project Activity Ledger run `4
 PR #1030 merged at `c331849216c8eb2f3b55ff0e885c7d9a41696428`. The W0 Exit Readiness Checklist baseline is this main commit; detailed source evidence is in W0 §§6.1–6.114 and the controlling Master Execution Plan is v3.12. W0 §6.112 records AD-018/019/036/041 read-path boundaries and the remaining DEC-GROUP-004 cross-company implementation gap.
 
 Exact-head Enterprise Batch run `47753021550` and Project Activity Ledger check `47753015653` succeeded on PR head `251ee417299ec5fa16ffc8b5ec0a17d5f79cf9f4`. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## Current continuation checkpoint — PR #1032 merged (2026-12-07)
+
+PR #1032 merged at `4fc2365c0c0dc96891680982aa38e894ed2eea34`. It adds focused D06 application-read tests for invoice listing, approved-budget reporting and ledger trial-balance reads, plus D05 due-obligations denial-before-audit coverage. Exact-head Final Enterprise Batch run `47755297569` passed **991/991** with zero failures/errors/skips; Group Operating Systems Reference Persistence run `47755297597` passed **392/392**; Project Activity Ledger run `47755297630` succeeded.
+
+The test-only increment narrows the focused-test gap but does not resolve 500-row completeness, pagination/snapshot, bulk/search, explicit-purpose gaps in budget/ledger, audit failure acknowledgement or durable/independent audit storage. It does not implement cross-company Group Intelligence or change any phase gate.
+
+Current baseline: main `4fc2365c0c0dc96891680982aa38e894ed2eea34`; Master Execution Plan v3.13; W0 source register through §6.115. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 are not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue W0 per-AD and read-path evidence work before formal exit review.

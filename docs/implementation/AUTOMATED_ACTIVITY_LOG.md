@@ -23413,3 +23413,11 @@
 - First line: ## Delegated internal W1 decisions recorded — 2026-12-07
 
 <!-- activity-event:comment:7490262147 -->
+
+## 2026-12-07T17:25:57.733Z — Push to refs/heads/docs/w1-d02-d05-current-main-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d3a270a462bc` docs(w1): propose source-specific GAP-06/GAP-07 contracts
+
+<!-- activity-event:push:d3a270a462bc32188b0a29dd5ab555671344ca8e -->

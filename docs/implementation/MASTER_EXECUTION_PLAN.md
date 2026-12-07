@@ -2570,3 +2570,16 @@ Added `docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_SCHEDULE_P
 - D05 approval is still required for each row; D04/D02/Architecture review and Owner-reserved decisions remain applicable. No Foundation producer/action is approved for witness mapping by this proposal.
 
 Documentation only; no runtime, schema, API, resolver, permission, provider, credential, key, retention, export, replay/restore, deployment or production change. No application tests were run. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.56 Reconciliation of D05 producer/action proposal to approved EC-01…EC-12 boundaries — 2026-12-07
+
+Added `docs/implementation/W1_D05_FOUNDATION_SCHEDULE_TO_APPROVED_EC_BOUNDARY_RECONCILIATION_2026-12-07.md` after reopening the authoritative D05 event-class disposition matrix and exact EC decision records.
+
+- Identified that schedule proposal v0.1 had conflated three separate questions: D05 policy-class membership, D02 source/scope mapping feasibility, and independent witness/bridge eligibility.
+- Corrected the treatment of EC-05 evidence actions whose source scope key is a resource reference; EC-03 catalog case/event reads explicitly included as access evidence; EC-02 authorization evaluation outcomes; and the EC-03 versus EC-07 Company Factory action split.
+- Replaced broad EC-09 action templates with the exact D05-approved values, and constrained EC-06 registry actions to the exact D05 resource list/exclusions.
+- Reaffirmed that an approved D05 policy class does not itself approve mandatory witness coverage, a Foundation bridge, a resolver, schema, provider or production operation. Conversely, a non-organizational scope key does not exclude an action from its approved class.
+- Added a reconciliation notice to the v0.1 schedule. That proposal must be read with the corrective addendum and may not be used to override approved EC boundaries.
+- Explicitly preserves the throughput principle: class membership does not make routine internal reads/research/analysis dependent on a witness or per-record approval.
+
+Documentation/source reconciliation only. No runtime, schema, API, resolver, permission, provider, credential, key, retention, export, replay/restore, deployment or production change. No application tests were run. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.

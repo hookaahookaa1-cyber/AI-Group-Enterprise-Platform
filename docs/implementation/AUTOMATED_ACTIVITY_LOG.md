@@ -18651,3 +18651,11 @@
 - `f3a57a310ee9` docs(readme): set W0-first current continuation checkpoint
 
 <!-- activity-event:push:f3a57a310ee959aface2324523d144a4142658ce -->
+
+## 2026-12-07T04:32:37.784Z — Push to refs/heads/docs/w0-first-resume-and-plan-sync-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `958c57c1acd5` docs(resume): supersede W1 next action with W0-first checkpoint
+
+<!-- activity-event:push:958c57c1acd507ac472642022494ed29a11c42e7 -->

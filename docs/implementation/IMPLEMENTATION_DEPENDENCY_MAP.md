@@ -858,3 +858,7 @@ Reuse D08 rights evidence, D03 source governance and D02 incident primitives wit
 - **AD-073:** reuse AD-002 operating model and AD-034 service management; D01 catalogue/handoff primitives do not prove Group-wide service contracts, SLAs/OLAs or intercompany delivery.
 
 Detailed classifications are in W0 source register §§6.62–6.70. W3/W5/W6/W7 remain the implementation, integration, operational and acceptance gates; no new phase or architecture ID is created. W1 remains OPEN / BLOCKING W2.
+
+## 31. W0 dependency — trusted Finance and Legal read paths (2026-12-07)
+
+Reuse D06 invoice/budget/ledger and D05 legal records, but complete authorized/audited read, exact-scope search, pagination and bulk contracts before relying on them as Group intelligence inputs. Bind source provenance and freshness consistently. Keep repository methods separate from application authorization/audit services. Reconcile within AD-003/018/036/038/041 and existing Finance/Legal services; no duplicate read model. W1 shared authorization/audit exit evidence remains a prerequisite to W2.

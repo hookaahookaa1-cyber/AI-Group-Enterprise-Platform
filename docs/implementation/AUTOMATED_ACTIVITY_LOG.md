@@ -18625,3 +18625,13 @@
 - First line: W0 DEC-GROUP-004 read-path update — 7 December 2026
 
 <!-- activity-event:comment:7471817394 -->
+
+## 2026-12-07T04:30:41.397Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7471817888
+- First line: DEC-GROUP-004 dependency clarification (main `92131450ceece3e7aaee0f30185c465b41243b8f`): PR #1024 records that the existing Knowledge/Research services are exact-scope, purpose-bound and audited but do not implement the dedicated cross-com
+
+<!-- activity-event:comment:7471817888 -->

@@ -23332,3 +23332,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47877220519:1:skipped -->
+
+## 2026-12-07T17:23:06.408Z — Push to refs/heads/docs/w1-d02-d05-current-main-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1f3bfd5596bd` docs(w1): record delegated GAP-06/GAP-07 and source-port decisions
+
+<!-- activity-event:push:1f3bfd5596bd2ff1b0ce6da926c614df84f188da -->

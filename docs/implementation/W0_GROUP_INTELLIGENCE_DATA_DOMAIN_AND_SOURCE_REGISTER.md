@@ -4208,3 +4208,9 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 - **Gap:** a complete AD-060 credit assessment/limit, exposure/overdue monitoring, underwriting, facility/guarantee or trade-finance instrument workflow was not established in the inspected scope.
 - **Boundary:** invoices, settlements and funding opportunities are supporting records, not a complete credit/trade-finance system. No lending, guarantee, payment or facility execution is established.
 - **Status:** supporting Finance capabilities exist in reference form; AD-060-specific coverage and detailed approved specification remain UNKNOWN / NOT VERIFIED. Do not invent credit rules, thresholds or jurisdictional obligations.
+
+## 6.85 AD-061 — responsible supply-chain and human-rights due-diligence evidence (2026-12-07)
+
+- **Evidence:** D05 DOS assigns responsible supply-chain and human-rights due diligence where relevant. D05 reference code supports scoped legal entities, contracts and compliance obligations with official-source evidence, qualified review, Owner approval and completion evidence.
+- **Gap:** the inspected code search did not establish a dedicated supplier/value-chain due-diligence workflow, risk assessment, remediation tracking or monitoring lifecycle. General compliance obligations are not proof of AD-061 implementation.
+- **Status:** related legal/compliance primitives exist in reference form; AD-061-specific coverage and detailed approved specification remain UNKNOWN / NOT VERIFIED. Applicability depends on actual entity, activity, jurisdiction and supply-chain role.

@@ -1790,7 +1790,7 @@ This section supersedes older checkpoint status only where the live repository e
 
 **Current W0 findings:**
 - TIA third-party inventory remains a proposal; no dedicated runtime model/service/repository/tests were found.
-- D06 invoice and D05 legal due-obligation lists are capped at 500 without completeness markers; D06 budget reports fail closed at 500. D06 invoice/budget/ledger read facades lack focused service-level read tests; D05 due-obligations has one happy-path read test.
+- D06 invoice and D05 legal due-obligation lists are capped at 500 without completeness markers; D06 budget reports fail closed at 500. PR #1032 added focused D06 invoice/budget/ledger read-facade tests and D05 due-obligations denial-before-audit coverage; D05 retains its successful happy-path read. Completeness, pagination/snapshot and durable audit acknowledgement remain open.
 - TIA evidence/verification/offer timestamps and OUTDATED states exist, but no common freshness evaluator or offer-expiry enforcement was found in the inspected services.
 - Knowledge/Research reads are exact-scope, purpose-bound and audited; the dedicated cross-company Group Intelligence principal and Group-wide knowledge discovery/reuse layer are not implemented.
 - AD-047 is approved under DEC-ARCH-001 but its full canonical specification remains a source-recovery gap. AD-048/AD-057/AD-058 baseline catalogue entries remain approved; their separately reviewed adaptation proposals are not ratified. AD-057's original detailed specification remains a source-recovery gap.

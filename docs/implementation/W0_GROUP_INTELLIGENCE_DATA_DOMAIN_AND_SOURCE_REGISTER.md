@@ -2833,3 +2833,73 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-061 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. Adjacent HR, ethics, ESG, procurement and counterparty evidence foundations are dependencies, not an implemented responsible-business-conduct or human-rights due-diligence system.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No supplier due-diligence platform, worker grievance channel, audit provider, remediation workflow, legal report, external stakeholder account, permission, external communication, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.59 AD-062 — Unified Enterprise Intellectual Property, Intangible Assets & Innovation Rights Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-062 row:
+- **Title:** Unified Enterprise Intellectual Property, Intangible Assets & Innovation Rights Management Architecture.
+- **Summary:** intellectual property, intangible assets, innovation rights and licensing.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-030 (Legal Affairs, Contracts & Corporate Administration), AD-035 (AI Governance, Model & Agent Lifecycle) and AD-066 (Company Factory).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue supplies the AD-062 scope. Existing marketing creative-asset rights metadata and legal contract/rights review provide partial adjacent implementation.
+
+### Evidence that exists
+
+1. **Marketing creative asset rights**:
+   - `src/group_operating_systems/marketing/models.py` defines `CreativeAssetRecord` with source references, rights evidence references, rights status (Unknown, Pending Review, Verified, Rejected), rendered asset reference, reviewer and review time.
+   - Approved/Ready creative assets require verified usage rights and a rendered output.
+   - `BrandProfile` and `ProductMarketingBrief` retain brand guidance, approved claims, product facts and source/evidence references.
+   - `src/group_operating_systems/marketing/repository.py` and `service.py` provide scoped reference persistence and service operations; `tests/test_marketing_communications_workflows.py` exercises these workflows. Tests were inspected, not executed in this review.
+2. **D05 Legal & Governance DOS/design** includes privacy/data/IP review support, brand/copyright/licensing/image/content rights and trademark issue tracking as required service capabilities. The reference Legal system is explicitly not a legal opinion engine or complete IP registry.
+3. **Legal contract records** in `src/group_operating_systems/legal/models.py` capture legal entity, counterparty, contract type, jurisdiction, source document, clause evidence, effective/expiry dates, value, review, approval and human signature/execution evidence. These records may contain IP license/assignment clauses but do not themselves constitute an IP asset/rights registry.
+4. **AD-044** is approved for innovation/research/experimentation and includes logical IP coordination. Its design requires reuse of AD-030/061 and no separate IP registry; it does not establish implementation of AD-062.
+5. **AD-035** contains model/agent candidate/configuration and governance reference components. Provider/model use or configuration does not itself prove IP ownership, training-data rights, output rights, license compatibility or ownership of inventions.
+6. **Company Factory** design distinguishes product ownership, seller-of-record, marketing/representation/intermediation roles, contractual rights, territory, exclusivity and commission/service-fee entitlement. These are useful rights boundaries, not a complete intangible-asset portfolio.
+
+### Gaps not evidenced in this inspection
+
+- Canonical Group/Company/Business IP and intangible asset register with asset type, title, description, owner, co-owner, creator/inventor, jurisdiction, status, value and evidence.
+- Patents, patent applications, inventions, disclosures, priority dates, claims, prosecution, maintenance, renewal and abandonment lifecycle.
+- Trademarks, service marks, brand names, logos, domain names, registrations, classes, territories, renewals, opposition and enforcement.
+- Copyright and neighboring rights for software, code, documentation, images, video, audio, designs, datasets, publications and other works.
+- Trade secrets, confidential know-how, protected business methods, access classification and secrecy controls.
+- Software/open-source dependency license inventory, SBOM linkage, obligations, notices, source disclosure, copyleft/compatibility and distribution compliance.
+- IP assignment and chain-of-title from founders, employees, contractors, suppliers, research partners and acquired entities.
+- Background IP vs foreground IP, jointly developed IP, improvements, derivative works, contributor attribution and ownership allocation.
+- License-in/license-out, sublicense, field-of-use, territory, exclusivity, duration, royalties, usage restrictions, audit rights, termination and post-termination obligations.
+- IP valuation, amortization/impairment and financial reporting integration with AD-029 where applicable.
+- Infringement, opposition, takedown, disputes, enforcement, defense, settlement and legal case lifecycle.
+- Freedom-to-operate, patent landscape, trademark clearance and third-party rights clearance workflows.
+- Innovation disclosure intake, invention evaluation, filing/registration decision, commercialization and royalty/benefit allocation.
+- IP due diligence and transfer/encumbrance records for partnerships, licensing, acquisition, JV and Company formation under AD-066/067/068.
+- Domain name, social handle, marketplace account, software repository, dataset, model artifact and digital content rights/ownership register.
+- Jurisdiction-specific registration, ownership, moral rights, employee invention and enforcement requirements with official sources and effective dates.
+- No patent, registered trademark, copyright portfolio, trade secret, software license inventory, IP assignment, royalty stream or valuation is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-062 owns Group/Business IP and intangible-asset identity, rights, ownership/chain-of-title, licensing, protection, commercialization and enforcement coordination.
+- AD-030 owns legal contracts, rights/obligations, legal entities and legal-case administration; AD-062 maintains IP asset/rights domain records and links to contract clauses and legal cases.
+- AD-035 owns AI/model/agent lifecycle and technical configuration; AD-062 governs IP ownership/licensing and rights in model artifacts, training data, software and outputs where legally applicable.
+- AD-044 owns innovation/experimentation lifecycle and coordinates IP disclosures/handoffs; AD-062 owns the authoritative IP asset/rights record.
+- AD-066/067/068 own venture creation, partnerships and M&A; AD-062 supports IP due diligence, contribution/ownership analysis and transfer/licensing.
+- AD-032/D08 owns marketing creative workflow and asset production; AD-062 owns broader rights/ownership/licensing. CreativeAssetRecord's rights evidence is a linked domain input, not a substitute for the IP register.
+- AD-038 owns documents/records; AD-041 analytics; AD-017 policies/approvals; AD-016 risk/control. Reuse these services.
+- Distinguish creator, inventor, legal owner, assignee, licensee, custodian, authorized user, publisher and commercial beneficiary. None is inferred from who created, stored, paid for, marketed or used an asset.
+- Rights are scoped by asset, work/version, contributor, legal entity, jurisdiction, territory, use, term and restrictions. No universal ownership or license is assumed.
+- No new central department is created; D05 owns legal rights interpretation, D03 research/innovation coordination, D02 technical/software asset inputs, D08 creative asset workflows, and Business Owners identify assets and commercial use.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Marketing creative asset rights | Partially Implemented | Scoped asset records require rights evidence and verified rights before approval; limited to creative assets |
+| Legal contracts and IP clause evidence | Partially Implemented | Contract source/clause/review records exist; no IP asset/rights master |
+| AI/model/agent lifecycle metadata | Partially Implemented in adjacent AD-035 scope | Model/agent candidate/configuration records exist; no comprehensive IP title/ownership determination |
+| AD-062 IP and intangible asset management | **PARTIALLY IMPLEMENTED — narrow rights-evidence foundation only** | Creative-asset rights and contract evidence exist; enterprise IP portfolio, chain-of-title, license management, registration, valuation and enforcement remain unproven. |
+
+**Assessment conclusion:** AD-062 is **PARTIALLY IMPLEMENTED at a narrow rights-evidence foundation** through marketing creative asset rights and legal contract/clause records. No enterprise IP and intangible-asset portfolio or complete rights lifecycle is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No IP registry, patent/trademark filing, software license scanner, royalty calculation, IP transfer, external counsel, paid provider, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

@@ -1,6 +1,7 @@
 """Prepared final-batch acceptance tests for D05 legal/governance workflows."""
 import sqlite3
 import unittest
+from dataclasses import replace
 from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
@@ -95,6 +96,20 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
             clock=lambda:"2026-11-28T15:00:00Z")
 
     def tearDown(self): self.db.close()
+
+    def _persist_active_obligation(self, record):
+        self.repo.create("obligation", record)
+        reviewed = replace(
+            record, status=ObligationStatus.REVIEWED,
+            reviewed_by="EMP-COUNSEL", reviewed_at="2026-11-28T11:00:00Z",
+            version=2,
+        )
+        self.repo.save("obligation", reviewed, expected_version=1)
+        active = replace(
+            reviewed, status=ObligationStatus.ACTIVE,
+            owner_approval_ref=f"APR-OWNER-{record.obligation_id}", version=3,
+        )
+        self.repo.save("obligation", active, expected_version=2)
 
     def create_active_entity(self):
         draft=LegalEntityRecord("LE-001",self.scope,"Synthetic Legal Entity","EG",
@@ -244,11 +259,9 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
                 "annual_registry_return", "Annual registry filing", "Official registry",
                 "https://official.example.invalid/rule", "2026-01-01", "2026-01-01",
                 "2026-12-31T23:59:00Z", "EMP-LEGAL", "EMP-LEGAL",
-                "2026-11-28T10:00:00Z", status=ObligationStatus.ACTIVE,
-                reviewed_by="EMP-COUNSEL", reviewed_at="2026-11-28T11:00:00Z",
-                owner_approval_ref=f"APR-OWNER-{index:04d}",
+                "2026-11-28T10:00:00Z",
             )
-            self.repo.create("obligation", record)
+            self._persist_active_obligation(record)
         with self.assertRaisesRegex(LegalServiceError, "no partial result"):
             self.service.due_obligations(
                 _legal_actor("EMP-LEGAL", "p-legal"), self.scope,
@@ -273,11 +286,9 @@ class LegalGovernanceAcceptanceTests(unittest.TestCase):
             "annual_registry_return", "Due filing", "Official registry",
             "https://official.example.invalid/rule", "2026-01-01", "2026-01-01",
             "2026-12-31T23:59:00Z", "EMP-LEGAL", "EMP-LEGAL",
-            "2026-11-28T10:00:00Z", status=ObligationStatus.ACTIVE,
-            reviewed_by="EMP-COUNSEL", reviewed_at="2026-11-28T11:00:00Z",
-            owner_approval_ref="APR-OWNER-DUE-LAST",
+            "2026-11-28T10:00:00Z",
         )
-        self.repo.create("obligation", due_record)
+        self._persist_active_obligation(due_record)
         result = self.service.due_obligations(
             _legal_actor("EMP-LEGAL", "p-legal"), self.scope,
             through_date="2027-01-01", correlation_id="legal-filter-before-limit",

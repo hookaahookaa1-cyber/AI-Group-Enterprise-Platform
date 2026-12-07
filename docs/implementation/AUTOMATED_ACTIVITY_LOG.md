@@ -24779,3 +24779,11 @@
 - First line: ## P0 denial-preservation reconciliation and mapping-status correction — 2026-12-07
 
 <!-- activity-event:comment:7493736062 -->
+
+## 2026-12-07T19:48:15.539Z — Push to refs/heads/docs/w1-d02-d05-current-main-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79562dcee2a5` docs(w1): add EC12 exact source and identity map
+
+<!-- activity-event:push:79562dcee2a5d987aca10f14175a9aa977ef72e1 -->

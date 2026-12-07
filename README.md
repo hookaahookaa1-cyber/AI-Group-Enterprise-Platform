@@ -712,3 +712,8 @@ W0 §6.131 adds [TIA Source Freshness and Offer Validity Working Matrix](docs/go
 ## Latest W0 continuation — D05/D06 read-path review (2026-12-07)
 
 PR #1050 merged at `0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb`. W0 §6.132 records bounded implementation/test findings: legal due-obligations and invoice lists are limited to 500 without pagination/completeness markers; budget report fails closed at 500; tax listing lacks a declared bound/page contract; ledger trial balance aggregates without snapshot/page semantics. Audit exceptions propagate in tested facades, but durable production acknowledgement is not proven. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2. See [Master Execution Plan](docs/implementation/MASTER_EXECUTION_PLAN.md) v3.24 and [W0 register](docs/implementation/W0_GROUP_INTELLIGENCE_DATA_DOMAIN_AND_SOURCE_REGISTER.md) §6.132.
+
+
+## Latest W0 continuation — bounded-read correctness
+
+PR #1051 merged at `6c7df3446d84cae8778590b37e661d7307ac94c0`. PR #1052 contains a code/test correction for legal due-obligations and invoice list truncation. Exact tested head `f9af7910ccd5e851a70e0021ed8de9a7a8c83523` passed Final Enterprise Batch (998 tests), Group Task Contract Tests and both Append Event checks. W0 §6.133 records the change and limits. Pagination/snapshot/export and durable audit acknowledgement remain open. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

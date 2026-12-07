@@ -5031,3 +5031,26 @@ A bounded source-and-test review was completed on current main `0a90082ef5ece9da
 4. D02 must map each audit port to its concrete composition, transaction boundary, durable source, acknowledgement and recovery behavior under W1; D05 must make policy-class decisions separately.
 
 **Disposition:** bounded implementation review complete; read completeness/pagination and durable audit acknowledgement remain OPEN. No code, schema, API, permission, classification, retention or production behavior changed. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+## 6.133 D05/D06 bounded-read completeness correction — 2026-12-07
+
+A focused implementation correction is proposed in PR #1052, based on main `6c7df3446d84cae8778590b37e661d7307ac94c0`.
+
+### Legal due-obligations read
+- Previous behavior: `due_obligations` called `list_for_scope("obligation", ..., limit=500)` and filtered ACTIVE/due records in application memory afterward. Because the repository ordered by record ID, 500 non-due or future records could hide a due obligation later in the result set.
+- Proposed correction: repository query applies exact Group/Company/Business scope, ACTIVE status and due-date predicate before ordering/limiting; it probes 501 matching rows against the existing 500-row service bound.
+- If more than 500 due obligations match, the service records the observed lower-bound count in the read audit and raises without returning a partial list.
+
+### Finance invoice list
+- Previous behavior: `list_invoices` returned the first 500 scoped invoices without determining whether additional invoices existed.
+- Proposed correction: the repository accepts a bounded 501-row probe; the application service audits the observed count and raises if the result exceeds the existing 500-row service bound. No partial invoice register is returned.
+
+### Validation and boundaries
+- Added regression tests for 501 matching due obligations, due rows behind 500 non-due records, and 501 invoices.
+- Exact PR head `f9af7910ccd5e851a70e0021ed8de9a7a8c83523`: Final Enterprise Batch passed 998 tests (0 failures/errors/skips); Group Task Contract Tests passed; both Append Event checks passed.
+- The first CI attempt exposed invalid test fixtures that attempted to insert ACTIVE legal records directly. The tests were corrected to persist each record through Draft → Reviewed → Active repository version transitions; no lifecycle bypass was introduced into production code.
+- This correction reuses the existing 500-record bound; it adds no page-size policy, pagination contract, schema migration, permission, classification, retention, provider or production activation.
+- Budget-report overflow remains a separate existing fail-closed path. Tax evidence and ledger read completeness remain open for their own bounded review.
+
+**Disposition:** implementation correction ready for exact-head review/merge. Complete pagination, snapshot/high-water semantics, export workflows and durable audit acknowledgement remain OPEN. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

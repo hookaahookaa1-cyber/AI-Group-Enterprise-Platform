@@ -369,6 +369,10 @@ class SQLiteInvoiceRepository:
         return tuple(self._settlement_from(x[0]) for x in rows)
 
     def list_invoices_for_scope(self,scope:Scope,*,limit=250):
+        if not isinstance(scope, Scope):
+            raise TypeError("Foundation scope required")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 501:
+            raise ValueError("limit must be an integer between 1 and 501")
         rows=self.connection.execute("""SELECT invoice_json FROM group_finance_invoices
             WHERE group_id=? AND company_id IS ? AND business_id IS ? ORDER BY invoice_id LIMIT ?""",
             (scope.group_id,scope.company_id,scope.business_id,limit)).fetchall()

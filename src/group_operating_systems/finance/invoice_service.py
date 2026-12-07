@@ -178,9 +178,18 @@ class InvoiceApplicationService:
     def list_invoices(self,context,scope,*,purpose,correlation_id):
         trusted=self._trusted(context); self._authorize(trusted,"invoice.read",scope)
         if not isinstance(purpose,str) or not purpose.strip(): raise ValueError("Finance read purpose is required")
+        overflow=False
         with self.transaction_context():
-            records=self.repository.list_invoices_for_scope(scope,limit=500)
+            # Read one beyond the established bound to detect truncation. Never
+            # return a plausible but incomplete invoice register.
+            records=self.repository.list_invoices_for_scope(scope,limit=501)
+            overflow=len(records)>500
             self.audit_sink.record_invoice_read(principal_id=trusted.principal.principal_id,
                 employee_id=trusted.principal.employee_id,scope=scope,purpose=purpose,
                 result_count=len(records),correlation_id=correlation_id)
+        if overflow:
+            raise InvoiceServiceError(
+                "Invoice result exceeds the supported 500-record bound; "
+                "no partial result was returned"
+            )
         return records

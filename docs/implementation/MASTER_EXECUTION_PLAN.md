@@ -2557,3 +2557,16 @@ Added `docs/implementation/W1_FOUNDATION_AUDIT_EVENT_PRODUCER_SCOPE_CALLSITE_INV
 - Proposes the next D05 artifact as an exact producer/action schedule with explicit WITNESS_REQUIRED, FOUNDATION_ONLY / NOT_WITNESS_REQUIRED, EXCLUDED_WITH_REASON or UNKNOWN / NOT_PROVABLE disposition. No action is automatically approved.
 
 This is documentation/source reconciliation only. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change is authorized. No tests were run. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+### 17.55 D05 Foundation producer/action coverage schedule proposal v0.1 — 2026-12-07
+
+Added `docs/implementation/W1_D05_FOUNDATION_PRODUCER_ACTION_COVERAGE_SCHEDULE_PROPOSAL_2026-12-07.md` as a D05 review proposal grounded in the bounded producer/action and call-site inventories.
+
+- Assigns provisional, explicitly non-binding dispositions across Foundation access/permission, identity/session, approval/authority, evidence, SoD, governance, registry, catalog, venture task binding, Company Factory and TIA producer families.
+- Distinguishes proposed witness-required candidates for consequential authority/trust/approval/financial-control changes from routine reads and commercial research/analysis that should remain low-friction; unresolved scope/action lineage stays UNKNOWN / NOT_PROVABLE.
+- Keeps Foundation evidence, source-outbox acknowledgement, Group Tool witness receipts and complete-history proof as separate guarantees. Does not infer TIA RFQ dispatch delivery from the audit action.
+- Preserves the exact existing EC-07 Task Output action boundary and keeps SecretAccessAuditEvent outside the Foundation AuditEvent schedule.
+- Explicitly states that witness eligibility is not access policy: no new restriction on authorized Group-wide commercial knowledge sharing or per-record approval friction follows from this schedule.
+- D05 approval is still required for each row; D04/D02/Architecture review and Owner-reserved decisions remain applicable. No Foundation producer/action is approved for witness mapping by this proposal.
+
+Documentation only; no runtime, schema, API, resolver, permission, provider, credential, key, retention, export, replay/restore, deployment or production change. No application tests were run. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.

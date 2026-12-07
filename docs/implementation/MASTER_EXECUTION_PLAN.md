@@ -2037,3 +2037,23 @@ D05 has reference legal-entity, contract and compliance-obligation workflows and
 ## 36. W0 AD-062–AD-064 evidence boundary — 2026-12-07
 
 D08 verifies usage rights for marketing assets; D03 governs research-source trust/provenance; D02 has reference technical incident records. These do not establish complete Group IP management, disinformation-risk management or enterprise crisis command. Keep the three architecture scopes distinct and assess end-to-end coverage in the existing W3/W5/W6/W7 gates. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+## 37. W0 AD-065–AD-073 concise implementation crosswalk — 2026-12-07
+
+The source-backed assessments are recorded in W0 source register §§6.62–6.70 and checked against the Owner-provided Architecture Master Register:
+
+| AD | Current evidence classification | Main boundary |
+|---|---|---|
+| 065 | Partially Implemented | General research exists; dedicated geopolitical/macro intelligence and early warning unproven |
+| 066 | Partially Implemented | Company Factory governance/provisioning foundation; full company activation and operations unproven |
+| 067 | Partially Implemented | Counterparty/contracts/venture foundations; partnership/JV lifecycle unproven |
+| 068 | Partially Implemented | Opportunity/financial/legal analysis; M&A and investment transaction lifecycle unproven |
+| 069 | Partially Implemented | Listing preparation; operational platform/marketplace engine unproven |
+| 070 | Designed Only | Catalogue scope only; detailed franchise/licensing workflow not recovered |
+| 071 | Designed Only | Catalogue scope only; government/institutional relations workflow not recovered |
+| 072 | Designed Only | Catalogue scope only; tender/bid/proposal lifecycle not recovered |
+| 073 | Partially Implemented | D01 service catalogue/task handoff foundation; Group-wide provider/consumer, SLA/OLA and cost model unproven |
+
+These classifications describe inspected evidence, not overall production readiness. Detailed findings and non-duplication boundaries remain in §§6.62–6.70. Tests were inspected, not executed, in those source reviews.
+
+**Live gate references:** Issue #521 remains OPEN for Group persistence/audit/workload identity; Issue #455 remains OPEN for TIA/Foundation production controls and provider-receipt trust. Neither issue authorizes provider selection or production activation. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2.

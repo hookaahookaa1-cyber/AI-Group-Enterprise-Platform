@@ -2544,3 +2544,16 @@ Added `docs/architecture/W1_GAP06_FOUNDATION_SCOPE_SOURCE_INVENTORY_2026-12-07.m
 - Review-status clarification: the bounded Architecture/Security disposition in §17.51 is an Owner-led internal decision-surrogate design review under DEC-AUTH-001/DEC-GROUP-003, not a separate human departmental sign-off or independent assurance. Existing `ARCHSEC-W1-CROSS-CLASS-ENVELOPE-001` remains REVIEWED-WITH-BLOCKERS for the broader envelope. DEC-GROUP-003 removes external assessor appointment as an internal delivery prerequisite; it does not waive technical controls, internal verification or Owner-reserved gates.
 
 **Next dependency-safe action:** produce a producer/call-site inventory for candidate Foundation actions and their exact scope construction/validation, then use that evidence for a versioned D05 coverage schedule. Keep unresolvable historical sources out of witness scope or UNKNOWN until a separately approved source-specific path exists. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; three mandatory production gates remain NOT PROVEN.
+
+### 17.54 Foundation AuditEvent producer/scope/call-site inventory — 2026-12-07
+
+Added `docs/implementation/W1_FOUNDATION_AUDIT_EVENT_PRODUCER_SCOPE_CALLSITE_INVENTORY_2026-12-07.md` as a bounded, read-only reconciliation of the existing Foundation producer inventory against current-main source call sites.
+
+- Reconciles access/permission, authentication/request boundary, workforce identity, approval, evidence, SoD, governance, registry, catalog, venture task-binding, Company Factory and TIA producer families.
+- Records materially different scope semantics: Group/Company/Business, composite Group Operating Systems scope, employee references, identity-domain labels, evidence resource references and TIA Business scope. It explicitly rejects a generic string parser or inferred historical ancestry.
+- Calls out dynamic permission/action templates, action-specific scope differences within one source file, and the distinction between read-event logging and authorization.
+- Reaffirms that TIA outbox append/confirm is not independent witness proof and that SecretAccessAuditEvent remains a separate model.
+- Adds the governing throughput clarification: audit-witness eligibility is not a Group collaboration/access rule. The inventory must not block authorized internal commercial reading, research, comparison or analysis, or add routine per-record approvals. Exact scope controls remain targeted to real cross-Group/protected-data risks.
+- Proposes the next D05 artifact as an exact producer/action schedule with explicit WITNESS_REQUIRED, FOUNDATION_ONLY / NOT_WITNESS_REQUIRED, EXCLUDED_WITH_REASON or UNKNOWN / NOT_PROVABLE disposition. No action is automatically approved.
+
+This is documentation/source reconciliation only. No runtime/schema/API/resolver/permission/provider/credential/key/retention/export/replay/restore/deployment/production change is authorized. No tests were run. GAP-06/GAP-07 remain OPEN; W1/#521 remains OPEN / BLOCKING W2; W0 ACTIVE / NOT CLOSED; W2–W7 unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

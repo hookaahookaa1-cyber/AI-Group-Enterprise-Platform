@@ -18205,3 +18205,14 @@
 - `b2ae645bf982` docs(governance): clarify AD-047 approved catalogue trace
 
 <!-- activity-event:push:b2ae645bf982b0098b77070dbeb1efc6bd508b61 -->
+
+## 2026-12-07T04:15:20.477Z — PR #1020 opened: docs(governance): clarify AD-047 approval trace and source gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b2ae645bf982b0098b77070dbeb1efc6bd508b61
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5684601227:b2ae645bf982b0098b77070dbeb1efc6bd508b61 -->

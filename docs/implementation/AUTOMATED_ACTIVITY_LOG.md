@@ -13723,3 +13723,14 @@
 - Merge commit: 2197d689eec19c172b74a68c14e0dd704e43a491
 
 <!-- activity-event:pull_request:synchronize:5680597484:38b639d6cfe1ce1471fcf68b38049649195ce015 -->
+
+## 2026-12-07T00:11:49.552Z — PR #1012 edited: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 38b639d6cfe1ce1471fcf68b38049649195ce015
+- Base: main
+- Merged: false
+- Merge commit: 18ec23bc6f6a407976be60c7fd30989eb51ced85
+
+<!-- activity-event:pull_request:edited:5680597484:38b639d6cfe1ce1471fcf68b38049649195ce015 -->

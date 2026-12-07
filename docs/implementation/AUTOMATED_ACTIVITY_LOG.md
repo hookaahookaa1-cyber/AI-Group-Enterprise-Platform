@@ -23583,3 +23583,14 @@
 - `394654f7ff69` docs(w1): decide Foundation witness metadata and scope guardrails
 
 <!-- activity-event:push:394654f7ff69d828c196da02633dd67dbfaba7f6 -->
+
+## 2026-12-07T17:29:18.624Z — PR #1067 synchronize: docs(w1): reconcile D02/D05 audit ports and GAP-06/GAP-07 on current main
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 394654f7ff69d828c196da02633dd67dbfaba7f6
+- Base: main
+- Merged: false
+- Merge commit: 0f9aefd6da7e99b5f35a15348e1ede87361aba88
+
+<!-- activity-event:pull_request:synchronize:5694979227:394654f7ff69d828c196da02633dd67dbfaba7f6 -->

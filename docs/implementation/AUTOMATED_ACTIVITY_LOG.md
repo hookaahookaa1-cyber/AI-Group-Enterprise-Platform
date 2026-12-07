@@ -13589,3 +13589,14 @@
 - `88ae9fef4260` docs(w0): record AD-030..AD-032 source evidence
 
 <!-- activity-event:push:88ae9fef42601092fc6ef5fc738d5b09035d7b20 -->
+
+## 2026-12-07T00:04:29.107Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 88ae9fef42601092fc6ef5fc738d5b09035d7b20
+- Base: main
+- Merged: false
+- Merge commit: 582f7bab1e28d490879c631de0ebf11fc9425ed2
+
+<!-- activity-event:pull_request:synchronize:5680597484:88ae9fef42601092fc6ef5fc738d5b09035d7b20 -->

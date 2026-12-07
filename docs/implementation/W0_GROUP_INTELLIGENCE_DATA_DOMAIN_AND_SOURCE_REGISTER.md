@@ -4752,3 +4752,17 @@ All seven were confirmed by live PR inspection as `draft=true`, `mergeable=false
 ### Current phase and authorization state
 
 W0 remains ACTIVE / NOT CLOSED. W1 remains OPEN / BLOCKING W2. W2–W7 are not accepted. TIA production integration remains after accepted W7. The three mandatory production gates remain NOT PROVEN. No stale PR or open issue changes this sequencing or authorizes runtime/production action.
+
+
+## 6.120 Owner approval and canonical specification recovery for AD-047 and AD-057 — 2026-12-07
+
+The Owner explicitly approved the concise proposed specifications for AD-047 and AD-057 in the project conversation on 2026-12-07. The approval authorizes these two documents as the canonical architecture specifications within the scope stated in each document; it does not authorize implementation, expenditure, provider activation, external commitments or phase advancement.
+
+- AD-047: `docs/architecture/AD-047_UNIFIED_ENTERPRISE_TRAVEL_MOBILITY_BUSINESS_VISITS_FIELD_OPERATIONS.md`
+- AD-057: `docs/architecture/AD-057_UNIFIED_ENTERPRISE_PRODUCT_TRACEABILITY_SERIALIZATION_PROVENANCE_CHAIN_OF_CUSTODY.md`
+
+This is Owner-approved specification completion, not recovery of the missing historical verbatim source text. The approved documents are newly authored canonical specifications based on the approved catalogue titles/scopes and the expressly approved concise proposals. They do not claim to reproduce unavailable originals.
+
+AD-047 retains catalogue dependencies AD-046/AD-048. AD-057 retains AD-003/AD-038/AD-056. No new architecture ID is created. The separate AD-048 and AD-058 adaptation proposals remain unratified; this approval does not extend to them.
+
+**Evidence boundary:** specification approval only. No per-AD code mapping, dedicated test evidence, integration, operational readiness or production acceptance is inferred. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; the three mandatory production gates remain NOT PROVEN.

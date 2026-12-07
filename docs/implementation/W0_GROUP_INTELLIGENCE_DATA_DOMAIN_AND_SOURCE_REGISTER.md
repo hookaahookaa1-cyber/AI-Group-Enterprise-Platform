@@ -5080,3 +5080,14 @@ This bounded code search compares the approved Group/TIA Vision Baseline §§5�
 Issue #1053, **TIA commercial domain completion: Product/Service, capability-led discovery and transaction model**, tracks the source-to-code design review and bounded implementation work packages. First deliverable is a field-level domain/SoR/owner/classification/authorization/audit/test crosswalk; then implement one migration-safe slice at a time. Preserve modular-monolith boundaries and existing shared services. No standalone Contract & Entity Intelligence Agent, parallel master, Principal Trading activation, live provider, paid usage, external transfer or production rollout is authorized by this crosswalk.
 
 **Disposition:** vision-to-code gap review complete for the named source paths; capability implementation remains OPEN and is tracked in #1053. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+## 6.135 D06 tax-evidence read authorization and audit-failure coverage — 2026-12-07
+
+PR #1055 adds two test-only cases for the existing `TaxEvidenceApplicationService.list_rules` read facade:
+- Exact-scope authorization denial occurs before any read-audit event is emitted.
+- A `record_tax_evidence_read` sink exception propagates to the caller; the service does not return the queried records as if the read completed successfully.
+
+Exact PR head `f164dd95363b0ffa4e38e9c96c5a1a557f4216d3` passed Final Enterprise Batch, Group Task Contract Tests and Append Event. PR #1055 merged to main as `55a5d69e4eb3672ef7d1b3765553407d029857e5`.
+
+**Boundary:** tests characterize existing behavior only. The tax-rule list remains unbounded in the inspected repository method; no arbitrary row limit, pagination policy, purpose requirement, permission, schema, classification, retention or production behavior was added. Tax read completeness/snapshot semantics remain OPEN under W0/W1.

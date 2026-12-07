@@ -3040,3 +3040,71 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-064 is **PARTIALLY IMPLEMENTED only at the technical service incident and general operations coordination foundation**. No Group-wide crisis command, emergency response or strategic incident management system is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No crisis command roster, emergency provider, on-call service, emergency communication, public notice, site response, evacuation, external authority liaison, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.62 AD-065 — Unified Enterprise Geopolitical, Macroeconomic & Global External Environment Intelligence Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-065 row:
+- **Title:** Unified Enterprise Geopolitical, Macroeconomic & Global External Environment Intelligence Management Architecture.
+- **Summary:** geopolitical, economic and global external-environment intelligence; opportunities and risks receive equal consideration.
+- **Scope:** Group / Business.
+- **Related architectures:** AD-018 (Unified Enterprise Knowledge, Intelligence & Strategic Decision Support), AD-052 (Market Entry, Country Expansion & Internationalization) and AD-063 (Information Manipulation, Disinformation & Coordinated Influence Risk).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue provides the AD-065-specific title, summary and relationships. D03 research/technology intelligence and D07 strategy/opportunity records provide reusable research and market-intelligence foundations.
+
+### Evidence that exists
+
+1. **D03 AI Research & Intelligence DOS** explicitly includes trade, economic, sector, customer and market trend monitoring; research question/scope/jurisdiction/date range; source hierarchy; publication/update and retrieval dates; source authority, recency, independence, bias, completeness and reproducibility; and opportunity/threat recommendations. It is a department operating specification and not proof that all research services are operational.
+2. **Research source/project/evidence/finding/report records** in `src/group_operating_systems/research/models.py` define:
+   - Source type and trust tier, permitted use, terms/license/access/robots policy, retrieval mode, rate limits and approval.
+   - Research project question, decision context, market, geography, period, methodology and jurisdiction context.
+   - Evidence source URL, publisher, publication/retrieval timestamps, document reference, content hash, source version and extraction method.
+   - Findings with claim type, evidence references, confidence, rationale, limitations and review.
+   - Reports with methodology, assumptions, limitations and recommendations.
+3. **Research service/repository** and `tests/test_research_intelligence_workflows.py` provide scoped source approval, project activation, evidence capture/verification, finding review, report review and Owner approval. The tests use synthetic fixtures and a manually captured public-source pattern. Tests were inspected, not executed in this review.
+4. **D07 Strategy** provides OpportunityRecord, MarketSizingAssessment, BusinessCase, strategic objectives and revenue/portfolio snapshots. These support market/sector analysis and business-case synthesis, not a dedicated geopolitical/macroeconomic early-warning service.
+5. **AD-052** market-entry assessment consumes country/market research and jurisdiction evidence. **AD-063** provides a separate information-manipulation risk boundary. Neither is a geopolitical/macro intelligence provider or scenario engine.
+6. **AD-018** provides enterprise research/evidence/knowledge and strategic decision support; earlier W0 assessment classifies it Partially Implemented with live source providers and unified Group Intelligence read paths still unproven.
+
+### Gaps not evidenced in this inspection
+
+- Dedicated geopolitical intelligence taxonomy, actor/state/country/region/event/entity master and relationship graph.
+- Country/region political, security, diplomatic, regulatory, macroeconomic, fiscal, monetary, trade, demographic, energy, commodity, technology and social indicator datasets.
+- Official and licensed source registry/coverage for international organizations, central banks, statistical agencies, ministries, regulators and specialist intelligence providers.
+- Event monitoring, change detection, source freshness, alert thresholds, watchlists, event impact and escalation workflow.
+- Geopolitical risk/opportunity analysis across sanctions, tariffs, conflict, civil unrest, elections, policy shifts, nationalization, export controls, trade corridors and supply-chain disruptions.
+- Macroeconomic scenario analysis for inflation, rates, FX, growth, unemployment, sovereign debt, liquidity, commodity prices, capital controls and transfer/convertibility.
+- Country/sovereign risk, political risk, country risk, transfer risk and counterparty/jurisdiction exposure models with transparent methodology and uncertainty.
+- Scenario planning, stress testing, sensitivity, leading indicators, alternative futures and early-warning signals.
+- Opportunity discovery for market openings, new trade corridors, supply shifts, strategic resources, regulatory incentives and investment opportunities.
+- Impact transmission mapping from external events to Group companies, products, suppliers, customers, logistics routes, currencies, assets and portfolios.
+- Distinguishing fact, forecast, scenario, analyst judgment, source claim and unverified report; preserving contradictory views and confidence.
+- Group-wide intelligence synthesis, cross-company authorized read path, executive briefings and decision packs.
+- Live data provider integrations, news/event monitoring, macroeconomic datasets, country-risk feeds and source licensing/usage controls.
+- No current geopolitical event, country risk score, macroeconomic forecast, sanctions status, sovereign exposure or strategic opportunity is assumed by this assessment.
+
+### Boundary and non-duplication rules
+
+- AD-065 owns Group/Business geopolitical, macroeconomic and global external-environment intelligence, scenario analysis, early warning and opportunity/risk synthesis.
+- AD-018 owns shared research/evidence/knowledge and strategic decision support; AD-065 supplies specialist geopolitical/macro intelligence through those canonical services.
+- AD-052 owns specific country-entry and internationalization decisions; AD-065 supplies country context, events, scenarios and signals.
+- AD-063 owns information manipulation/disinformation/coordinated influence risk; AD-065 uses its findings as one external-environment input without taking over media authenticity or influence attribution.
+- AD-016 owns enterprise risk/control; AD-019 owns strategy/portfolio; AD-041 owns analytics; AD-028 owns trade/customs; AD-056 product market access; AD-059 financial crime; AD-060 credit/trade finance.
+- D03 owns research methods, source appraisal and intelligence products; D07 owns strategic opportunity interpretation and portfolio; D05 legal/regulatory applicability; D06 economic/financial implications; D01 operational coordination. No new department is created.
+- Source hierarchy, license, permitted use, effective date, retrieval date and jurisdiction are recorded. A news report, model output or analyst inference is not treated as verified fact.
+- Political/economic analysis must remain neutral and evidence-led. Separate factual event, forecast, scenario, risk and opportunity; do not infer intent, attribution or legal status from nationality, political alignment or a single source.
+- No external intelligence provider, subscription, public disclosure, investment, trade restriction, market entry or policy action is authorized by an intelligence finding.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Evidence-first research/source governance | Implemented, Not Fully Verified | ResearchSource/Project/Evidence/Finding/Report records and focused workflow tests exist; source capture is manual/reference |
+| Market/sector/opportunity intelligence | Partially Implemented | D03/D07 specifications and Strategy opportunity/market sizing/business-case records exist |
+| Geopolitical and macroeconomic data intelligence | **Designed Only / not evidenced** | No dedicated country/event/macro data model, provider, source feed or monitoring service found |
+| Scenario/early-warning and Group impact synthesis | **Designed Only / not evidenced** | No dedicated geopolitical/macro scenario engine, event alerting or integrated cross-company impact workflow found |
+| AD-065 overall | **PARTIALLY IMPLEMENTED — general research foundation only** | Reusable research and market/opportunity components exist; dedicated geopolitical/macro intelligence, early warning and strategic scenario capabilities remain unproven. |
+
+**Assessment conclusion:** AD-065 is **PARTIALLY IMPLEMENTED only at the general evidence-first research and market/opportunity intelligence foundation**. No dedicated geopolitical/macroeconomic intelligence and early-warning operating system is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No geopolitical/macro provider, paid source, event monitoring, country-risk feed, scenario engine, alerting, external communication, investment/trade action, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

@@ -717,3 +717,8 @@ PR #1050 merged at `0a90082ef5ece9da6bf3f43f525ebc7a8a6a33eb`. W0 §6.132 record
 ## Latest W0 continuation — bounded-read correctness
 
 PR #1051 merged at `6c7df3446d84cae8778590b37e661d7307ac94c0`. PR #1052 contains a code/test correction for legal due-obligations and invoice list truncation. Exact tested head `f9af7910ccd5e851a70e0021ed8de9a7a8c83523` passed Final Enterprise Batch (998 tests), Group Task Contract Tests and both Append Event checks. W0 §6.133 records the change and limits. Pagination/snapshot/export and durable audit acknowledgement remain open. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+## Latest W0 continuation — D05/D06 and TIA domain alignment
+
+PR #1052 merged at `1ce6c1606b74b2ba05cfbf4c954624888f3881ad` after exact-head Enterprise Batch (998 tests), Group Task Contract Tests and both Append Event checks passed. W0 §6.133 records the bounded-read correctness fix. W0 §6.134 records the remaining TIA commercial-domain gaps; issue #1053 tracks phased design and implementation for Product/Service, capability-led discovery, service-provider capabilities and opportunity commercial structure. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.

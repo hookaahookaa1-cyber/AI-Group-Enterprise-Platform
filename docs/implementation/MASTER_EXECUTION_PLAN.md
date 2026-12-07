@@ -1,10 +1,10 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.25 — D05/D06 bounded-read completeness correction (2026-12-07)
+**Version:** 3.26 — D05/D06 bounded-read correction merged; TIA commercial-domain gap crosswalk (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD before this documentation increment:** 6c7df3446d84cae8778590b37e661d7307ac94c0 (2026-12-07; PR #1051 merged)
+**Current main HEAD before this documentation increment:** 1ce6c1606b74b2ba05cfbf4c954624888f3881ad (2026-12-07; PR #1052 merged)
 **Latest application-code baseline:** 3c617a45934cee2c03db393e89c16ed5d700e73 (PR #867 read-only recovery package loader; PR #870 is documentation-only)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
@@ -2362,3 +2362,8 @@ Current-main inspection maps legal due-obligations, invoice list, budget report,
 ## 3.1.3 W0 §6.133 — D05/D06 bounded-read correction (2026-12-07)
 
 PR #1052 corrects two silent-incompleteness paths without changing the existing 500-record bound: legal due obligations are filtered by exact scope/status/date before limiting and probed to 501; invoice listing is likewise probed to 501. More than 500 matches cause an audited fail-closed error, never a partial list. Regression coverage includes 501-record overflow and due records hidden behind 500 future obligations. Exact PR head `f9af7910ccd5e851a70e0021ed8de9a7a8c83523` passed Final Enterprise Batch (998 tests, 0 failures/errors/skips), Group Task Contract Tests and both Append Event checks. PR remains subject to merge review; this does not close broader pagination/snapshot/export or durable audit acknowledgement requirements.
+
+
+## 3.1.4 W0 §6.134 — TIA commercial-domain vision-to-code crosswalk (2026-12-07)
+
+A bounded review of current TIA models/services against the approved Vision Baseline, Appendix A, Blueprint, AD catalogue and TR-BASE keys found that the inspected implementation remains incomplete in four important commercial capabilities: canonical Product/Service identity and versioned portfolio; evidence-backed counterparty/service-provider capability and geographic coverage; capability-driven intake that does not require a fabricated TradeRequest; and opportunity-level separation of transaction type, relationship, TIA role/rights and remuneration. Group Legal reference records do not alone establish full TIA contract/document lifecycle integration. Exact findings and boundaries are recorded in W0 §6.134. Issue #1053 tracks a field-level ownership/SoR/classification/authorization/audit/test design crosswalk followed by migration-safe implementation slices. No new AD, parallel master or deferred trading model is created.

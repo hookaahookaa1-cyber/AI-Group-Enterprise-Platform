@@ -203,5 +203,36 @@ class FinanceInvoiceAcceptanceTests(unittest.TestCase):
             )
 
 
+    def test_list_invoices_uses_trusted_scope_requires_purpose_and_audits_read(self):
+        self.service.create_draft(_actor("EMP-FIN","p-fin"),self.draft(),correlation_id="read-setup")
+        records=self.service.list_invoices(
+            _actor("EMP-FIN","p-fin"),self.scope,
+            purpose="reconcile the November receivables register",correlation_id="read-001")
+        self.assertEqual(tuple(record.invoice_id for record in records),("INV-001",))
+        read_event=next(event for event in self.audit.events if "purpose" in event)
+        self.assertEqual(read_event["employee_id"],"EMP-FIN")
+        self.assertEqual(read_event["scope"],self.scope)
+        self.assertEqual(read_event["purpose"],"reconcile the November receivables register")
+        self.assertEqual(read_event["result_count"],1)
+        self.assertEqual(read_event["correlation_id"],"read-001")
+
+    def test_list_invoices_rejects_blank_purpose_before_read_audit(self):
+        with self.assertRaisesRegex(ValueError,"purpose is required"):
+            self.service.list_invoices(
+                _actor("EMP-FIN","p-fin"),self.scope,purpose="  ",correlation_id="read-blank")
+        self.assertFalse(any("purpose" in event for event in self.audit.events))
+
+    def test_list_invoices_denial_occurs_before_read_audit(self):
+        class _Deny:
+            def require_scope(self,employee,permission,scope):
+                raise PermissionError("exact-scope read denied")
+        self.service.authorizer=_Deny()
+        with self.assertRaisesRegex(PermissionError,"exact-scope read denied"):
+            self.service.list_invoices(
+                _actor("EMP-FIN","p-fin"),self.scope,
+                purpose="reconcile the November receivables register",correlation_id="read-denied")
+        self.assertFalse(any("purpose" in event for event in self.audit.events))
+
+
 if __name__=="__main__":
     unittest.main()

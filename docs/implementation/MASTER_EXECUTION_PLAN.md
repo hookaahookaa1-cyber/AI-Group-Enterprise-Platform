@@ -1945,3 +1945,11 @@ The target is a comprehensive Holding management and operating experience, not a
 Typed text, voice/audio and file/document uploads from web/mobile and Telegram enter the same governed Group Core intake and canonical application services. Preserve original files/audio and link transcripts/OCR/extractions as derived evidence. Telegram is a Group-wide companion interaction/notification adapter, not a TIA-only bot and not a system of record. Rich document viewing and complex management remain in the web/mobile Command Center.
 
 **Execution boundary:** this is an approved target requirement, not an implementation claim. Map exact code, tests, provider adapters, authorization and operational evidence in the existing W0/W1/W3/W5/W6/W7 work packages. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; no phase is added or reordered. Do not begin W2 implementation until W1 exit evidence is accepted. No provider, paid service, credential, runtime permission, external integration or production activation is authorized by DEC-GROUP-015.
+
+## 22. W0 source-backed Command Center/mobile interaction inspection — 2026-12-07
+
+W0 source register §6.72 records the exact inspected source/test baseline for the existing mobile dashboard, Telegram ingress and voice contracts. Existing code includes a compact exact-scope dashboard read-model builder, provider-neutral Telegram text-command ingress with pairing/authorization/idempotency and an injected document-intake port, plus voice-draft/call-policy reference contracts. Focused tests exist for these bounded components.
+
+The source review does **not** establish a complete Group Command Center UI, canonical multi-domain dashboard read orchestration, Document Center/viewer, deployed Telegram webhook/outbound delivery, concrete secure document intake, Telegram voice/audio media pipeline, transcription provider, TTS or live calling. These are explicit capability gaps against DEC-GROUP-015, not assumptions based on filenames or reference contracts.
+
+Dependency order: continue W0 inventory; W1 identity/exact authorization/persistence/audit/evidence/recovery remains blocking W2. Extend the existing mobile/Telegram foundations only through existing W3/W5/W6/W7 work packages after their dependencies; no parallel system of record or new phase.

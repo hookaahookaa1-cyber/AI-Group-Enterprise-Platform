@@ -17343,3 +17343,14 @@
 - `fd40f97573ed` docs(w0): add concise AD-065 to AD-073 crosswalk
 
 <!-- activity-event:push:fd40f97573ed52e730dd7faa499339a11721d4d8 -->
+
+## 2026-12-07T03:35:42.948Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fd40f97573ed52e730dd7faa499339a11721d4d8
+- Base: main
+- Merged: false
+- Merge commit: ff8de727b17b72f6931984acb74d71aac9b44904
+
+<!-- activity-event:pull_request:synchronize:5680597484:fd40f97573ed52e730dd7faa499339a11721d4d8 -->

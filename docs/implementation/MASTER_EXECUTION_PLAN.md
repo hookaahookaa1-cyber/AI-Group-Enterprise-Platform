@@ -1,7 +1,7 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 3.28 — W1 D02/D05 current-main audit-port and GAP-06/GAP-07 reconciliation (2026-12-07)
+**Version:** 3.29 — W1 cross-department evidence crosswalk for GAP-06/GAP-07 and D05 source ports (2026-12-07)
 **Baseline date:** 2026-12-07  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD before this documentation increment:** cf765cd3479bf30eaafc577067758344761cb1f1 (2026-12-07; PR #1066 merged)
@@ -2450,3 +2450,17 @@ The current-main bounded source/test reconciliation is recorded in `docs/impleme
 - W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
 
 **Next dependency-safe action:** obtain the bounded D05 source/action dispositions and Architecture/Security review of the GAP-06 bridge and GAP-07 complete-enumeration questions; D01 and D04 then resolve their operational and records conditions. Continue only reversible documentation/source verification until those boundaries are reconciled. Do not implement a universal sink, witness bridge, reconciler, schema/API, permission, provider, credential, retention rule, replay/restore path or production cutover from this draft.
+
+
+### 17.47 W1 cross-department evidence crosswalk — GAP-06/GAP-07 and D05 source ports — 2026-12-07
+
+The bounded internal cross-department evidence review is recorded in `docs/implementation/W1_CROSS_DEPARTMENT_GAP06_GAP07_D05_REVIEW_CROSSWALK_2026-12-07.md`. It consolidates existing D05 decision records, D01's draft operations runbook, D04-W1-EC05-EC11-001 and existing Architecture/Security technical findings against the 11-port current-main inventory. It is an evidence crosswalk, not new departmental sign-off or technical acceptance.
+
+- D05: all twelve existing EC-01–EC-12 class boundaries have recorded decisions with conditions. The exact Task Output actions remain the only five actions in the current D05-W1-EC07-001 list. WorkloadExchange remains a candidate EC-01 source pending exact port/action mapping; task creation/transition/handoff/Operations read/evaluation remain candidate EC-07 extensions; four talent/workforce profile and matching ports remain UNCLASSIFIED under D05-W1-SOURCE-PORT-001. No wildcard or class expansion is inferred.
+- D01: the existing Foundation audit/identity/recovery runbook is explicitly draft/reference-only. It supports UNKNOWN, quarantine, preservation of stable event/intent identity, fresh authorization and no blind retry, but is not production runbook or restore-drill evidence. Operational ownership, alert delivery, escalation and source-specific resolution remain open.
+- D04: D04-W1-EC05-EC11-001 is ACCEPT-WITH-CONDITIONS for records/provenance objectives EC-05–EC-11. It does not set retention, sensitivity tiers, legal hold, deletion, archival provider, historical-read/export permission or production activation.
+- Architecture/Security: existing technical evidence continues to show Foundation AuditEvent and Group Tool PreparedGroupToolAuditEvent/witness as distinct models; inspected TIA relays append to Foundation and do not create a Foundation-to-Group-Tool witness bridge. Foundation list_audit_events has no bounded cursor/snapshot/high-water/completeness assertion. GAP-06 and GAP-07 remain OPEN / REVIEW REQUIRED.
+- DEC-GROUP-003 supersedes earlier W1 draft language that treats an external independent reviewer/AD-040 appointment as an internal delivery prerequisite. Owner-led internal verification remains required; no independent certification is claimed. Technical failure-domain separation and Owner-reserved decisions are not waived.
+- Added the bounded source/action decision queue and dependency-safe sequence. No schema, bridge, universal sink, reconciler, runtime, permission, provider, credential, retention, replay/restore or production behavior changed.
+
+**Disposition:** this crosswalk improves evidence alignment only. GAP-06/GAP-07 remain open; W1/#521 remains OPEN / BLOCKING W2; W0 remains ACTIVE / NOT CLOSED; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN. Continue with explicit D05 source/action decisions and Architecture/Security review before D02 contract design or implementation.

@@ -24803,3 +24803,13 @@
 - `199546a161cb` docs(w1): record EC12 exact source map
 
 <!-- activity-event:push:199546a161cb4e82759e321628c35747f47a2b12 -->
+
+## 2026-12-07T19:48:54.807Z — PR #1067 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1067#issuecomment-7493857337
+- First line: EC-12 D02 governance clarification: added §12 to SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md and Master Execution Plan §17.76 to align with DEC-GROUP-003. Owner-led internal verification remains required. AD-040/external reviewer appointm
+
+<!-- activity-event:comment:7493857337 -->

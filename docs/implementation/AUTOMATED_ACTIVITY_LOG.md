@@ -14925,3 +14925,14 @@
 - `5db1d9f37cbd` docs(w0): assess AD-065 geopolitical and macro intelligence evidence
 
 <!-- activity-event:push:5db1d9f37cbd83e24126ea087ce154acd09f2395 -->
+
+## 2026-12-07T01:00:08.359Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5db1d9f37cbd83e24126ea087ce154acd09f2395
+- Base: main
+- Merged: false
+- Merge commit: 00f31b4570318ca002c90d72c3b998f48b683749
+
+<!-- activity-event:pull_request:synchronize:5680597484:5db1d9f37cbd83e24126ea087ce154acd09f2395 -->

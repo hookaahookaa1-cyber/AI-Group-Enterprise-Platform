@@ -17874,3 +17874,11 @@
 - `6d192871cc6c` docs(project): reconcile governance and W0 architecture evidence
 
 <!-- activity-event:push:6d192871cc6c911d6f41999301a80769c955cd6e -->
+
+## 2026-12-07T04:04:16.051Z — Git ref create: branch docs/w0-decision-register-deduplicate-20261207
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/w0-decision-register-deduplicate-20261207:6d192871cc6c911d6f41999301a80769c955cd6e -->

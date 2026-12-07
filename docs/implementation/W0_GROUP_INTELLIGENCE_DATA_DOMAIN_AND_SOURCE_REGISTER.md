@@ -3271,6 +3271,27 @@ This entry records architecture recovery/approval and bounded source status. It 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No partnership/JV, equity interest, legal entity, shareholder agreement, board/steering body, profit-share, partner portal, external permission, contract, capital contribution, payment, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
 
 
+### Current-main source/test verification addendum — 2026-12-07 (baseline 131756664c5cbb29e10089b40f247e19e9f5162e)
+
+This addendum refreshes the earlier bounded AD-067 inventory against current main after PR #1059; it does not change the catalogue scope or claim a dedicated lifecycle implementation.
+
+**Current source evidence:**
+- `src/group_operating_systems/strategy/models.py` defines generic `OpportunityRecord`, `MarketSizingAssessment`, `BusinessCase` and revenue-stage records. The opportunity model captures market, geography, customer problem, buyer segment, solution, source/evidence, forecast and stage; it has no partnership type, partner role/relationship, alliance governance, contribution, equity, JV ownership or partner-performance fields.
+- `src/group_operating_systems/strategy/service.py` provides trusted-context, exact-scope authorization, evidence verification, stage transitions, business-case reviews and audit for generic strategy opportunities. These controls do not create a partnership/JV lifecycle.
+- `src/group_operating_systems/strategy/repository.py` persists the generic strategy record families; no partnership/alliance/JV aggregate or repository family is registered.
+- `src/tia/companies/models.py` defines buyer, supplier, manufacturer, exporter, importer, distributor and logistics-provider counterparty roles. It does not define a strategic-partner role or relationship governance; a counterparty role is not a partnership.
+- `src/group_operating_systems/legal/models.py` defines scoped legal-entity, contract and compliance-obligation metadata with review/approval/execution evidence. A generic contract does not prove equity, JV formation, governance rights or contribution obligations.
+- The repository tree contains no dedicated `src` or `tests` path for strategic partnership, alliance or joint-venture lifecycle management.
+
+**Exact test and runner evidence:**
+- `tests.test_strategy_business_development_workflows` is included in `tests/run_enterprise_department_acceptance.py`. Its seven tests cover Owner approval of objectives, evidence-backed opportunity/business-case progression and department reviews, revenue stages, cross-border context, market-sizing validity and exact Business scope. None asserts partnership classification, partner due diligence, alliance/JV governance, contribution tracking or exit.
+- `tests.test_strategy_venture_intake` and `tests.test_strategy_venture_evaluation` are also included and cover generic idea intake/evaluation. They do not implement or test an operating partnership/JV lifecycle.
+- `tests.test_legal_governance_workflows` is included and covers generic entity/contract/obligation controls and read-path safeguards. It does not establish JV formation, shareholder rights, ownership/capital records or alliance performance.
+- These are existing runner registrations, not a new test run in this documentation increment. Exact-head Enterprise Batch validation for this PR is recorded separately after CI completes.
+
+**Disposition and boundary:** AD-067 remains **PARTIALLY IMPLEMENTED — generic counterparty, legal-contract and venture/opportunity foundations only**. No dedicated strategic partnership/alliance/JV operating lifecycle or dedicated acceptance test suite is established. Do not create a partnership/JV schema or workflow from the catalogue summary alone: detailed classification, legal structure, governance, contributions, decision rights and exit requirements must first be recovered/approved through the existing D07/D05/D06 and Owner authority paths. No equity, legal entity, board rights, profit share, capital contribution, partner access, permission, external commitment or production behavior is inferred or activated. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted.
+
+
 ## 6.65 AD-068 — Unified Enterprise Mergers, Acquisitions, Strategic Investments & Corporate Development Management Architecture — 2026-12-07
 
 **Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-068 row:

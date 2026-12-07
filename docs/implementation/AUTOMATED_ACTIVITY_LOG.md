@@ -14246,3 +14246,14 @@
 - `a5d856c08271` docs(w0): assess AD-047 travel and field operations source evidence
 
 <!-- activity-event:push:a5d856c082715928c0bb7f22b049a8f54b1b1058 -->
+
+## 2026-12-07T00:46:46.479Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a5d856c082715928c0bb7f22b049a8f54b1b1058
+- Base: main
+- Merged: false
+- Merge commit: 61434f2245536097bb0d00e4bc4801bcfe044d08
+
+<!-- activity-event:pull_request:synchronize:5680597484:a5d856c082715928c0bb7f22b049a8f54b1b1058 -->

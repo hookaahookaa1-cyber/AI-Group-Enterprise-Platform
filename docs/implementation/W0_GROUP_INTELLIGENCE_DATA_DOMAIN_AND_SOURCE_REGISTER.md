@@ -3670,3 +3670,20 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-073 is **PARTIALLY IMPLEMENTED at the D01 service-catalogue and task/handoff coordination foundation**. No complete Group-wide shared-services portfolio and internal service-delivery operating system is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No enterprise service catalogue was promoted to approved/active, no SLA/OLA target or intercompany charge was created, and no shared-service contract, service fee, chargeback, external provider, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.44 Owner-approved Funding & Capital Access Intelligence — DEC-GROUP-013 (2026-12-07)
+
+The Owner approved a Group-wide Funding & Capital Access Intelligence capability. Canonical design: `docs/architecture/FUNDING_AND_CAPITAL_ACCESS_INTELLIGENCE.md`. It discovers, classifies, screens, validates, evaluates, prepares and tracks grants, technical assistance, concessional/development finance, credit lines, guarantees, trade finance, venture debt, equity and related lawful support for eligible Group Companies, Businesses and projects.
+
+**Architecture reuse:** AD-018 research/evidence; AD-019 strategic opportunity/portfolio; AD-029 financial planning/accounting/treasury; AD-030 legal/contracts; AD-050 costing/profitability; AD-059 integrity/financial-crime controls; AD-060 credit/trade finance; AD-066 Company Factory; AD-072 tender/bid/proposal. D07 coordinates; D03 researches; D06 assesses financial terms; D05 reviews legal/compliance; relevant subsidiary owns applicant facts and execution. No new department, architecture ID, phase or duplicate system of record is created.
+
+**Key distinction:** discovered opportunity, preliminary match, validated eligibility, application drafted, approved to submit, submitted, awarded, agreement executed and disbursed are separate states. Award value is not cash received; a finance-company credit line for onward lending is not unrestricted operating cash. Eligibility depends on the exact applicant, legal entity, jurisdiction, sector, project, costs and current call terms.
+
+**Evidence classification:** Approved Design / Documented Only. No live funding-source crawler, verified opportunity database, automated eligibility engine, application submission integration, award-management runtime, bank integration, payment execution, production operation or funding outcome is established by this decision. Repository source inspection and functional test execution for this new capability are not claimed. The specification lists official discovery portals as examples only; each live call and eligibility condition requires fresh source validation.
+
+**W0 disposition:** add to the enterprise capability reconciliation and map to existing architectures. Do not treat this as a W0–W7 reorder, a new production gate or TIA integration authorization. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+## 6.45 Group structure clarification — one Holding with subsidiary Companies
+
+For purposes of the approved Group vision, AI Group is one Holding-level institutional operating system with multiple subsidiary Companies and diverse Businesses, served by one Group Core. It is not a federation of multiple independent Holding companies. Company-level legal identity (where applicable), workspaces, data, permissions, budgets and operating accountability remain distinct. The Group Core provides reusable intelligence and shared capabilities; Industry/Commodity Specialist Packs extend domain knowledge; Company Factory configures only the capabilities relevant to each subsidiary's approved operating model. This clarifies the target structure under DEC-GROUP-005 and does not assert legal incorporation or runtime implementation.

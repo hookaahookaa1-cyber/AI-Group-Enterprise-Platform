@@ -71,7 +71,7 @@ Do not collapse these into a single COMMITTED/FAILED flag. COMMITTED / REJECTED 
 | EC-05 Evidence, Records & Audit-History Access | `W1_D02_EC05_EXACT_EVIDENCE_REGISTRATION_ACCESS_INTEGRITY_HISTORY_MAPPING_2026-12-07.md` | Mapped; exact-scope registration authorization, content/metadata split and history completeness remain. |
 | EC-06 Registry Record Creation & Owner Writes | `W1_D02_EC06_EXACT_REGISTRY_CREATION_OWNER_WRITE_SOURCE_MAPPING_2026-12-07.md` | Mapped; SYSTEM vs Owner attribution and resource-family transaction coverage remain. |
 | EC-07 Workflow, Task & Operational Output | `W1_D02_EC07_EXACT_TASK_BINDING_OUTPUT_COMPANY_FACTORY_SOURCE_MAPPING_2026-12-07.md` | Mapped; configured durable TaskOutputAuditSink absent/unproven; task binding/output identity and replay remain. |
-| EC-08 TIA Commercial Process & Tool Activity | D05 EC-08 decision plus cross-class D02 proposal and current source inventory | **PARTIAL** — no dedicated EC-08 exact D02 source/action/outcome/actor/scope map recorded in this branch. Employee-vs-role actor binding, post-read append and adapter external-effect ambiguity remain. |
+| EC-08 TIA Commercial Process & Tool Activity | `W1_D02_EC08_TIA_COMMERCIAL_PROCESS_TOOL_ACTIVITY_EXACT_SOURCE_MAPPING_2026-12-07.md` | Mapped; employee/role/worker actor binding, scope ancestry, append/lost-ack, read-after-access and adapter side-effect ambiguity remain. |
 | EC-09 Provider, Model & Usage Accounting | D05 EC-09 decision plus cross-class D02 proposal and source-outbox inventory | **PARTIAL** — no dedicated EC-09 exact D02 source/action/outcome/actor/scope/ack map recorded in this branch. Three distinct outboxes, concrete ReconciliationAuditSink and production actor resolver remain unresolved. |
 | EC-10 Group Tool Execution & Witness | `W1_D02_EC10_GROUP_TOOL_EXECUTION_WITNESS_EXACT_SOURCE_MAPPING_2026-12-07.md` | Mapped; production witness/anchor, authenticated committed-history enumeration and receipt verification remain unproven. |
 | EC-11 Recovery, Reconciliation & Completeness | `W1_D02_EC11_RECOVERY_RECONCILIATION_COMPLETENESS_EXACT_SOURCE_MAPPING_2026-12-07.md` | Mapped for Group Tool only; Foundation and SecretAccess recovery remain UNKNOWN / NOT_PROVABLE. |
@@ -132,7 +132,7 @@ Accordingly, AD-040 remains a scope/reference and challenge checklist, not an in
 
 | ID | Classes | Blocker | Closure evidence |
 |---|---|---|---|
-| INT-01 | EC-08 | Dedicated exact producer/action/outcome/actor/scope map missing | Current-main callsite inventory, D05 action reconciliation, failure/ack tests inspected and limitations recorded |
+| INT-01 | EC-08 | Source map now recorded; closure evidence still incomplete | Complete negative/fault paths, actor/scope binding, shared transaction proof and same-identity append acknowledgement |
 | INT-02 | EC-09 | Dedicated exact source/outbox/relay/actor/ack map missing | Per-outbox event identity, mutation/outbox atomicity, Foundation relay, source ack, duplicate/lost-ack/restart tests |
 | INT-03 | EC-01–EC-12 | No common accepted actor/scope mapping model | Per-producer trusted actor and structured scope provenance; opaque legacy scope remains unresolved rather than inferred |
 | INT-04 | EC-01–EC-12 | Event/operation identity and acknowledgement semantics inconsistent | Source-specific identity, stable operation/attempt identity, typed boundary-specific append/ack states and same-identity resolution |

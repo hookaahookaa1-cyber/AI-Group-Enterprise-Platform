@@ -19240,3 +19240,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5685047593:22985e37e14d1d0d04487d8a2539f7dd6baaa772 -->
+
+## 2026-12-07T04:59:20.935Z — Push to refs/heads/docs/w0-ad018-019-036-041-read-path-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d9f7cb2e14ef` docs(w0): correct strategy portfolio read purpose semantics
+
+<!-- activity-event:push:d9f7cb2e14efab74ca22b1e4cb93256279e54ade -->

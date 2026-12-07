@@ -19189,3 +19189,11 @@
 - `edadc3ae1e7e` docs(w0): audit AD-018 019 036 041 read paths
 
 <!-- activity-event:push:edadc3ae1e7e2aba273af1ecd73dc70df6159dfd -->
+
+## 2026-12-07T04:58:30.312Z — Push to refs/heads/docs/w0-ad018-019-036-041-read-path-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4e47ad8539a3` docs(plan): record Group Intelligence read-path audit
+
+<!-- activity-event:push:4e47ad8539a3d5ec1c9618204bec5ec54f74015c -->

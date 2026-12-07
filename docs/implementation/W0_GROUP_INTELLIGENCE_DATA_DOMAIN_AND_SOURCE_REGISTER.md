@@ -2696,3 +2696,72 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-059 is **PARTIALLY IMPLEMENTED only at the foundational evidence-linked counterparty and manual offer-risk-review layer**. No dedicated enterprise fraud prevention, AML/CFT, sanctions-screening, transaction-monitoring or trade-based financial-crime operating system is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No sanctions/PEP/watchlist provider, KYC/beneficial-ownership service, transaction-monitoring engine, case management system, payment block, asset freeze, suspicious-activity report, permission, external communication, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.57 AD-060 — Unified Enterprise Credit Risk, Trade Credit, Receivables & Trade Finance Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-060 row:
+- **Title:** Unified Enterprise Credit Risk, Trade Credit, Receivables & Trade Finance Management Architecture.
+- **Summary:** credit risk, trade credit, receivables and trade finance.
+- **Scope:** Business.
+- **Related architectures:** AD-029 (Financial Management, Accounting, Treasury & Tax), AD-050 (Pricing, Costing, Margin & Profitability) and AD-059 (Fraud Prevention, Financial Crime & AML).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue provides the AD-060 scope. Finance invoice/settlement reference records and TIA supplier-offer payment terms provide partial receivables/trade-payment evidence, but no dedicated credit-risk or trade-finance capability was found.
+
+### Evidence that exists
+
+1. **AP/AR invoice and settlement records**:
+   - `src/group_operating_systems/finance/invoicing.py` defines `InvoiceRecord` with kind Receivable/Payable, legal entity, jurisdiction, counterparty, invoice number, issue/due dates, currency, line items, tax evidence, Finance review, Owner approval, journal reference, settled amount and outstanding amount.
+   - `SettlementRecord` records invoice-linked amount/currency, settlement date, external reference, evidence, recorder and independent verification state.
+   - Statuses distinguish Draft, Tax Ready, Reviewed, Approved, Posted, Partially Settled, Settled and Void; settlement distinguishes Recorded, Verified and Rejected.
+   - `tests/test_finance_invoice_lifecycle.py` and `tests/test_group_invoice_settlement_repository_migrations.py` cover reference invoice/settlement lifecycle and repository behavior. Tests were inspected, not executed in this review.
+2. **Finance control records** in `src/group_operating_systems/finance/models.py` and `sqlite_repository.py` support scoped budget, commitment and historical cost evidence with approval references and jurisdiction context. The model documentation explicitly says no payment or settlement data path exists in that finance-control domain.
+3. **TIA supplier offers** in `src/tia/offers/models.py` capture supplier-quoted payment terms, quote validity, currency, price, quantity and source evidence. Free-text payment terms are not a credit agreement, credit limit, receivables facility or trade-finance instrument.
+4. **D06 Finance DOS** specifies budgeting, cash-flow, AP/AR, aging, reconciliation, procurement and cost-accounting service capabilities, while explicitly noting that no full production accounting/ERP or autonomous payment execution is evidenced.
+5. **AD-050** provides partial costing/margin analysis; **AD-059** provides only foundational evidence-linked manual risk review. Their existence does not establish customer credit scoring or trade-finance risk.
+6. **AD-029** is the parent finance/accounting/treasury/tax architecture; AD-060 is the specialist credit and trade-finance layer.
+
+### Gaps not evidenced in this inspection
+
+- Customer/buyer/supplier credit application, due diligence, financial statement collection and credit assessment lifecycle.
+- Credit scoring, probability of default, loss-given-default, exposure-at-default, expected credit loss or other validated credit-risk methodology.
+- Credit limits, utilization, available credit, group exposure aggregation, concentration limits and dynamic limit monitoring.
+- Payment terms approval, credit period, payment guarantees, security/collateral, parent guarantees and covenant monitoring.
+- Receivables aging, overdue collection strategy, dispute/deduction handling, dunning, promise-to-pay, collection cases and escalation.
+- Bad-debt provisioning, write-off, recovery, restructuring and impairment lifecycle with accounting-policy validation.
+- Trade finance products and instruments such as letters of credit, documentary collections, bank guarantees, standby LCs, bills of exchange, supply-chain finance, factoring, forfaiting, receivables discounting and export credit insurance.
+- Instrument issuance/advice/confirmation, document presentation, discrepancy management, drawdown, maturity, settlement and bank fee/interest reconciliation.
+- Trade finance provider/bank/financier onboarding, counterparty due diligence, facility limits, covenants, pricing and utilization.
+- Working-capital forecasting and linkage of credit exposure, inventory, supplier terms, customer terms, shipment and cash conversion cycle.
+- Country, currency, counterparty, bank, product and transaction-specific credit risk, transfer/convertibility risk and trade restrictions.
+- Collateral valuation, perfection, registration, custody, margin calls and enforcement.
+- Integrated monitoring with AD-059 financial-crime controls, AD-028 customs/trade documents and AD-050 price/margin scenarios.
+- Live bank, credit bureau, insurer, factoring, trade-finance, receivables or payment-provider integrations.
+- No actual credit facility, credit limit, collateral, bank guarantee, letter of credit, factoring arrangement, overdue receivable, default or loss reserve is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-060 owns Business-level credit risk, trade credit, receivables risk/collections and trade-finance product/instrument lifecycle.
+- AD-029 owns accounting, treasury, tax, AP/AR invoice and settlement source-of-record semantics; AD-060 adds credit exposure and finance-instrument risk/operations without duplicating invoices or ledger entries.
+- AD-050 owns pricing/cost/margin; AD-059 owns fraud/financial crime/AML; AD-028 owns international trade/customs execution.
+- AD-021 owns counterparty identity/relationship; AD-030 owns contracts, legal rights, guarantees and obligations; AD-017 owns policy/approval; AD-016 owns enterprise risk/control; AD-041 owns analytics.
+- TIA supplier payment terms are quote attributes only. They must not be promoted to approved payment terms or credit facilities without a reviewed agreement and authorized decision.
+- An invoice is not proof of delivery or collection; a settlement record is not payment execution; an outstanding amount is not by itself a credit default; a credit limit is not authority to transact.
+- Credit approval, facility issuance, collateral acceptance, bank instruction, drawdown, guarantee issuance, collection settlement, write-off and legal enforcement each require their own delegated authority, legal evidence and approval.
+- No finance instrument or credit capability is activated by the architecture catalogue. Applicability depends on the actual Business model, legal entity, jurisdiction, counterparty, product and transaction.
+- No new central department is created; D06 owns financial assessment and accounting/receivables records, D05 legal instrument review, D01 workflow, D02 secure integration and relevant Business Owner commercial risk.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| AP/AR invoice lifecycle | Implemented, Not Fully Verified | Reference invoice models, status controls, review/approval and journal references exist; not production ERP |
+| Settlement evidence | Implemented, Not Fully Verified | Invoice-linked settlement records and independent verification exist; not payment execution or bank integration |
+| Supplier payment terms | Partially Implemented | Free-text payment terms are captured on supplier offers; no credit approval or facility |
+| Credit risk and trade credit | **Designed Only / not evidenced** | No credit application, scoring, limits, exposure monitoring, collections or default lifecycle found |
+| Trade finance instruments | **Designed Only / not evidenced** | No LC/guarantee/factoring/discounting/facility model or bank workflow found |
+| AD-060 overall | **PARTIALLY IMPLEMENTED — receivables/settlement evidence foundation only** | AP/AR and settlement records exist, but specialist credit-risk and trade-finance management remain unproven. |
+
+**Assessment conclusion:** AD-060 is **PARTIALLY IMPLEMENTED only at the AP/AR invoice and settlement-evidence foundation**. No dedicated credit-risk, trade-credit, receivables-collection or trade-finance operating system is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review; historical test status is not inferred. No credit bureau, bank, trade-finance provider, credit limit, collateral, guarantee, letter of credit, factoring, payment, collection, write-off, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

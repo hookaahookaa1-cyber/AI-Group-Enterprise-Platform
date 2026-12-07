@@ -234,5 +234,17 @@ class FinanceInvoiceAcceptanceTests(unittest.TestCase):
         self.assertFalse(any("purpose" in event for event in self.audit.events))
 
 
+    def test_invoice_read_audit_failure_is_propagated(self):
+        self.service.create_draft(_actor("EMP-FIN","p-fin"),self.draft(),correlation_id="read-failure-setup")
+        class _FailingAudit:
+            def record_invoice_read(self,**event):
+                raise RuntimeError("invoice read audit unavailable")
+        self.service.audit_sink=_FailingAudit()
+        with self.assertRaisesRegex(RuntimeError,"invoice read audit unavailable"):
+            self.service.list_invoices(
+                _actor("EMP-FIN","p-fin"),self.scope,
+                purpose="reconcile the November receivables register",correlation_id="read-audit-failure")
+
+
 if __name__=="__main__":
     unittest.main()

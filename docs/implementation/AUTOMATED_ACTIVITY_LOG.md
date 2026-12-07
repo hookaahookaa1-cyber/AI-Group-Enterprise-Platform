@@ -14695,3 +14695,14 @@
 - `67e967e69ef9` docs(w0): assess AD-059 financial crime and AML source evidence
 
 <!-- activity-event:push:67e967e69ef9c3d6e0aa68b632076f957e6c9efc -->
+
+## 2026-12-07T00:55:30.090Z — PR #1012 synchronize: docs(project): reconcile governance and W0 architecture evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 67e967e69ef9c3d6e0aa68b632076f957e6c9efc
+- Base: main
+- Merged: false
+- Merge commit: 90c8380f037c299830b085c990d1aed74aec4458
+
+<!-- activity-event:pull_request:synchronize:5680597484:67e967e69ef9c3d6e0aa68b632076f957e6c9efc -->

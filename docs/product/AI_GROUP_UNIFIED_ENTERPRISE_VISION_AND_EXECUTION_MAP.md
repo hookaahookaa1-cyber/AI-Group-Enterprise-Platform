@@ -452,3 +452,38 @@ The canonical specification is `docs/architecture/FUNDING_AND_CAPITAL_ACCESS_INT
 
 ## 18. Online-First, Offline-Capable Group Operation — DEC-GROUP-014
 AI Group is online-first but must remain offline-capable. Authorized users may read permitted cached information, prepare local drafts and queued work, and optionally use bounded local intelligence. On reconnect, changes synchronize bidirectionally with idempotency, provenance, conflict detection, authorization/policy revalidation and audit. Offline-created external communications, legal filings, contracts, payments, transfers and other controlled actions remain pending; reconnect must not execute them automatically. This direction reuses existing identity, scope, event, workflow, records, audit and shared-service architecture and does not create a parallel sync engine. See `docs/architecture/ONLINE_FIRST_OFFLINE_CAPABLE_BIDIRECTIONAL_SYNC.md`. Design approval is not implementation or production readiness.
+
+
+## 19. Group-wide Commercial Knowledge, Institutional Learning & Synergy Intelligence
+
+The Group Core must turn information discovered independently across Companies, Businesses, departments and Agents into reusable Group-wide commercial intelligence. The objective is not merely to centralize data; it is to connect otherwise fragmented facts and capabilities in commercial context, so the Group can identify opportunities that no single Company could reasonably see alone.
+
+### 19.1 Share commercial knowledge by default
+
+Reusable commercial knowledge and source/evidence references are Group-shared by default. Any authorized Agent working for a Group Company/Business may discover and reuse relevant knowledge according to its domain and task without uploader-company exclusivity, repeated research or routine per-record approval. The originating Company and Agent remain credited in provenance. Company-specific source records, contracts, budgets, transactions and obligations retain their ownership and accountability; knowledge sharing does not merge legal entities, workspaces, accounts or transaction authority.
+
+### 19.2 Preserve source truth and full history
+
+Every shared fact or commercial observation should retain, as applicable: original source/evidence reference, originating Company/Agent, discovery and observation timestamps, product/specification/quantity/context, jurisdiction/market, verification state, confidence, freshness/expiry or revalidation need, and effective dates. Every correction or update is versioned with actor, Company, timestamp, reason, evidence and before/after values. Do not overwrite historical offers, prices, commitments or findings. Distinguish source facts, derived analysis, assumptions and recommendations. A newer price does not erase an older offer; both remain contextualized by date, specification, quantity, delivery terms and validity.
+
+### 19.3 Connect capabilities and needs across Companies
+
+Group Core proactively connects demand, supply, assets, capacity, relationships, specialist skills, logistics, warehouse access, customer channels, market intelligence, costs and operating commitments across the Group. For example, a Commodity Company's transport requirement may be matched against a transport provider already serving another Group Company, including its rates, fleet suitability, available capacity, delivery record and existing commitments. The system compares internal and external options on equivalent terms, checks feasibility and total cost, and recommends the best evidenced commercial outcome. Internal sourcing is not automatically preferred: the external alternative may be better, or internal capacity may be fully committed.
+
+### 19.4 Learn from actual outcomes
+
+The institutional memory must learn from observed execution, not merely from generated conclusions. Capture quote validity, supplier responsiveness, price changes, delivery reliability, quality/inspection outcomes, actual costs, delays, claims, negotiation results, customer outcomes, payment/settlement evidence where authorized, and reasons for success or failure. Use these outcomes to update evidence-backed supplier/customer/provider performance and future recommendations, while preserving sample size, date, context, uncertainty and contrary evidence. A single transaction must not be generalized into an unsupported universal rating.
+
+### 19.5 Avoid duplicated research and operational friction
+
+Before starting a new search, an Agent should query reusable Group knowledge and prior research. It should reuse valid results, then refresh only stale, incomplete or contextually different fields. Group Core should detect equivalent or overlapping research requests and coordinate reuse rather than sending multiple Agents to repeat the same work. Reading, comparing, synthesizing and preparing internal recommendations should not trigger routine approval gates where the task and data are already authorized.
+
+### 19.6 Confidentiality is a narrow, justified exception
+
+Commercial sharing is the default. Restrict only the specific record, field, source portion or action that is justified by a documented government/security classification, contractual confidentiality, legal privilege, personal-data obligation or other applicable restriction. Apply the narrowest effective restriction and review it when the basis changes. Where raw-source access is restricted, expose the maximum lawful and useful permitted facts, provenance and redacted/derived evidence; do not suppress an otherwise useful commercial record wholesale merely because one portion is restricted. Classification and access decisions must be auditable without turning ordinary commercial use into an approval queue.
+
+### 19.7 Cross-company commercial friction test
+
+For any proposed restriction, isolation boundary or approval gate affecting knowledge discovery, reuse, analysis or internal coordination, assess: (a) the concrete risk being controlled; (b) the commercial value or opportunity it could block; (c) whether a narrower field-, source- or action-level control provides equivalent protection; (d) whether it causes duplicate research or prevents cross-company synergy; and (e) whether enforcement can be automatic without interrupting permitted work. Remove or redesign controls that add friction without protecting a real obligation or risk. Keep distinct approval gates for external commitments, contracts, payments, regulated/legal actions, production changes and Owner-reserved powers.
+
+This capability reuses DEC-GROUP-004/005 and AD-003/018/019/025/027/036/038/041/066, with existing identity, records, evidence, workflow, audit and Company Factory services. It creates no new department, architecture ID, phase or parallel system of record. This is an approved design direction recorded in the project conversation; it is not evidence that the runtime capability is implemented or operational.

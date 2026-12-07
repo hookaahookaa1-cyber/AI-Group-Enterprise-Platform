@@ -4023,3 +4023,35 @@ This is a substantial, evidence-backed venture-to-Company-Factory planning and c
 **Classification:** TIA ↔ Foundation identity/security/authorization/audit/provider governance is **Implemented in reference/application form with focused tests**. TIA's internal commercial flow is **Partially Implemented / reference integration with E2E tests**. TIA-to-D07 typed opportunity/counterparty/evidence integration and full Group learning/execution loop are **Missing / Not Established in inspected code**; broad architectural intent exists in D07/venture planning and Group intelligence decisions.
 
 **Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No runtime changes were made in this review.
+
+
+## 6.80 Company Factory Blueprint: specialist-pack selection versus descriptive operating-plan fields (2026-12-07)
+
+**Inspection baseline:** reviewed `src/group_operating_systems/strategy/company_blueprint.py`, `company_operating_plan.py`, `company_factory_preflight.py` and `tests/test_strategy_company_factory_lifecycle.py` on the current PR branch; source blob SHAs recorded in the review session. This is a bounded source-path finding, not a claim that every possible pack-related module or external catalogue has been exhaustively searched.
+
+### 6.80.1 What the inspected Company Factory path implements
+
+- `CompanyBlueprintRecord` carries descriptive tuples for products/services, value streams, workflows, functions, workforce roles, systems, interfaces, data domains, integrations, risk controls and dependencies. The inspected record has no typed Group Core capability ID, specialist-pack ID/version, compatibility declaration or selected-capability state.
+- `CompanyOperatingPlan` carries corresponding company-specific role-package, workflow, system, data-domain, integration and interface plans. It binds to the Blueprint and planned registry scope, and its persisted flags explicitly keep assignments, permissions, systems, legal-entity creation and launch inactive.
+- `CompanyFactoryPreflight` verifies exact binding among the Blueprint/Operating Plan/registry scope and the supplied role-package, workflow-specification and environment-plan records. It checks coverage equality and role accountability for workflows, data domains, systems, integrations and interfaces, and rejects activation side effects.
+- The integrated lifecycle test composes explicit synthetic fixtures (for example, named workflows, systems and an approved API adapter) and verifies the preflight remains non-activating. It does not demonstrate a catalogue resolver selecting versioned Industry/Commodity Specialist Packs for a Company.
+
+### 6.80.2 What this does not establish
+
+- The inspected Blueprint → Operating Plan → Preflight path does not resolve a Company's selected Group Core capabilities or Industry/Commodity Specialist Packs from its actual business model, contractual role, assets, resources, risk and customer promise.
+- It does not bind pack IDs/versions, pack-to-core compatibility, jurisdiction/product applicability, dependency closure, deprecation/supersession or pack-specific evidence/acceptance requirements into the Company Blueprint/preflight chain.
+- Free-text function/workflow/system/integration lists and exact coverage checks are useful planning controls, but are not proof of dynamic specialist-pack selection, activation or executable capability composition.
+- This finding does not establish that no pack catalogue or related design exists elsewhere. It classifies the inspected Company Factory implementation path only; the broader design requirement remains governed by DEC-GROUP-005 and AD-066.
+
+### 6.80.3 Required reconciliation within existing architecture
+
+1. Preserve the Group Core as the reusable common capability layer and Industry/Commodity Specialist Packs as versioned extensions; do not create a second Company Factory or parallel capability catalogue.
+2. Bind each Company Blueprint to explicit capability states: Selected/Required, Not Applicable (with rationale), Deferred, Unknown/To Be Validated. Unknown must remain explicit rather than inferred from product-name text or a generic workflow label.
+3. Where a pack is selected, preserve its stable ID/version, applicable product/sector/jurisdiction scope, required dependencies, compatibility with the core contract, evidence requirements and effective/supersession dates.
+4. Extend preflight to validate the selected capability/pack set and its dependency/compatibility closure against the exact Blueprint version and Company scope. Preflight remains non-authorizing; selection does not itself grant permissions, instantiate agents, deploy systems, activate integrations or launch the Company.
+5. Keep pack activation as a separately authorized stage with its own evidence, budget, legal/jurisdiction, security, operational readiness and rollback checks. Revalidate affected approvals when the Blueprint or pack version changes.
+6. Add tests for different company models, no-pack/Not-Applicable cases, ambiguous classification, missing/incompatible/deprecated pack versions, missing dependencies, changed Blueprint versions, and prevention of activation side effects.
+
+**Classification:** Company Blueprint/Operating Plan/Preflight descriptive planning and consistency checks are **Implemented in reference/application form with focused/integrated test coverage**. Dynamic Group Core + Industry/Commodity Specialist Pack resolution, typed pack/version binding and governed activation are **Designed Only / Not Established by the inspected implementation path**.
+
+**Status:** W0 ACTIVE / NOT CLOSED. W1 OPEN / BLOCKING W2. No schema, runtime, pack activation, permission, provider, deployment or Company launch changes were made by this review.

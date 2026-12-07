@@ -2864,3 +2864,17 @@ Updated `docs/implementation/SECRET_ACCESS_AUDIT_D02_TECHNICAL_CONTRACT.md` §12
 - AD-040/external independent reviewer appointment is not an internal W1 delivery, D02 drafting or internal contract-acceptance prerequisite. External independent assessment is deferred unless the Owner separately elects to explore commercialization or requests it.
 - Historical contract references to AD-040 must not be read as an internal blocker or as proof of independent certification. Internal Architecture/Security, D01/D04, D05, evidence and Owner-reserved gates remain intact.
 - D02 v1.1 remains review-reconciliation draft / unaccepted; A1–A10 remain open. No runtime/production changes.
+
+
+### 17.77 D02 cross-class technical contract draft v0.2 — 2026-12-07
+
+Added `docs/implementation/W1_D02_CROSS_CLASS_TECHNICAL_CONTRACT_DRAFT_V0_2_2026-12-07.md` as a consolidated review draft based on the EC-01–EC-12 exact source maps, the cross-class actor/scope/identity/transaction/acknowledgement matrix, denial-preservation reconciliation, D01/D04 bounded dispositions and GAP-06/GAP-07 proposals.
+
+- Establishes source-native identity, actor provenance, opaque exact scope, boundary-specific transaction/acknowledgement, UNKNOWN/same-identity resolution and conflict/quarantine principles without introducing a common runtime schema/API.
+- Consolidates the EC-01/EC-02 denial-append fault requirements and distinguishes DENIED, NOT_FOUND, authentication failure, allowed-path append failure and UNKNOWN external-effect ambiguity. EC-02's scoped denial fault test is existing characterization evidence; EC-01 dedicated denial-append tests were not found in the bounded search. No tests were executed.
+- Keeps Foundation AuditEvent, Group Tool PreparedGroupToolAuditEvent, SecretAccessAuditEvent, source outboxes, witness/recovery proofs, incidents and notifications distinct.
+- Reconciles D01 incident/notification creation gaps and D04 lifecycle/history/export open decisions without inventing a queue, API, retention value, legal-hold trigger or delivery proof.
+- Preserves DEC-GROUP-004 / DEC-TIA-DATA-001 low-friction authorized Group commercial sharing; witness eligibility and history completeness are not access-control gates.
+- Keeps GAP-06/GAP-07, D02, W1/#521 and production gates open. External independent reviewer appointment is not an internal prerequisite under DEC-GROUP-003; no independent certification is claimed.
+
+Documentation-only. No runtime/schema/API/permission/provider/credential/key/retention/history-export/bridge/replay/restore/deployment/production changes. D02 v0.2 is DRAFT / NOT ACCEPTED. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.

@@ -4846,3 +4846,39 @@ This section supersedes the preliminary generic-reuse wording in §6.121 where m
 The above are exact source/test mappings for the named paths. Existing task, finance, evidence, counterparty and offer tests may run in broader department batches, but no test cited here is a dedicated acceptance suite for AD-047 or AD-057. The Enterprise Batch run 47816385352 at PR #1039 exact head passed 995 D01–D09/shared-foundation tests; TIA tests are explicitly excluded from that runner. No AD-specific test, integration, operational or production acceptance is inferred.
 
 W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.123 Source-derived TIA scope and phase placement for AD-047 / AD-057 — 2026-12-07
+
+This is a source-derived scope assessment using the uploaded project baselines: 01_MASTER_PROJECT_SPEC.md, Appendix_A_TIA_Expanded_Business_Vision-1.md, and Implementation_Master_Blueprint.md. It is a sequencing recommendation within those baselines, not an amendment to the Owner-approved architecture specifications or a new implementation authorization.
+
+### AD-047 — distinguish company/site intelligence from managed business travel
+
+**Source evidence**
+- Master Project Spec §3 includes visiting company sites to understand activity/products; §4.4 is specifically the Website Intelligence Agent, which inspects company websites and their About/Products/Contact/Factory/Certifications pages. The wording does not establish a day-one physical travel booking or itinerary-management requirement.
+- Appendix A §§1–12 expands commercial intelligence, counterparties, logistics and service-provider capabilities, but does not establish a current Group travel desk, owned fleet, recurring travel programme, or mandatory travel booking/expense system.
+- Architecture Master Register AD-047 gives the enterprise scope as travel, mobility, business visits and field operations, Group/Business, dependent on AD-046 and AD-048. This is broader than the TIA Day-One commercial workflow.
+
+**Recommended placement**
+- **TIA Core / Phase 4:** retain the ability to capture a company/site visit as a verification activity when such a visit actually occurs; record who observed what, when, which site/counterparty/product, evidence references, findings, unresolved questions and follow-up task. Reuse the existing governed Task and Evidence systems. Do not confuse website inspection with a physical site visit.
+- **Later / trigger-based:** full travel request, itinerary, booking, mobility, participant logistics, travel expenses, site-access arrangements and field-safety workflow should be staged until an actual operating need and approved policy/authority requirements exist. If required, assess it as a Group/Business operational capability under AD-047, not as a prerequisite to TIA's initial buyer-first discovery and verification loop.
+- **Not assumed:** travel budgets/per-diems, owned vehicles, employee travel frequency, dedicated travel providers, office/site estate or physical travel management are not established by the reviewed source baselines.
+
+### AD-057 — product evidence is core; full serialized chain-of-custody is use-case driven
+
+**Source evidence**
+- Master Project Spec §§3, 4.2, 4.5, 5 and 13 require product/specification understanding, source-backed company/product verification, documentary evidence, quality data and a commercial request workflow. REQ-0001 includes product quality fields and requires further buyer clarification and regulatory/document checks.
+- Appendix A §3 calls for a scalable product classification and product record containing (as needed) technical specifications, uses, grades/types, verified customs codes and relevant documents/certificates. §§4–5 add provider capability, geography, service coverage and logistics context. §9 contemplates multi-buyer/multi-supplier aggregation, shipment allocation, goods ownership, documents, inspection/certificates, customs clearance and delivery risk. §11.1 confirms the current Trade Facilitator & Commercial Intelligence model; §11.3 describes warehousing/strategic trading hub as a future expansion requiring separate funding, licensing, tax, customs and operating analysis.
+- Implementation Master Blueprint §§3.3, 6.2, 9.2–9.4 and Phase 4 require Product/Specification Matching, source evidence and verification in TIA Core. Phases 6 and 8 provide the later integration/operational acceptance and expansion windows. GAP-03 in §19 asked for the original AD-057 details to be transferred verbatim; the Owner's 2026-12-07 approval of the new canonical specification resolves the specification approval gap, not the implementation gap.
+
+**Recommended placement**
+- **TIA Core / Phase 4:** product identity at the commercial master-data level; product taxonomy and specifications; source-linked origin/product claims; document/certificate references; evidence and verification state; product-to-request/offer/counterparty linkage. These align with the current TIA Core product/spec matching and evidence/verification requirements.
+- **Integration / Phase 6 or use-case-triggered expansion:** lot/batch and serialized-unit identity, split/merge genealogy, custody transfer events, event-time/record-time controls, quantity reconciliation, recall support and end-to-end chain-of-custody should be activated only when the selected product, supplier arrangement, shipment model, buyer aggregation or applicable market rules require that granularity. Integrate with AD-024/026/027/028/056 as applicable; do not create a duplicate inventory, procurement, logistics or customs system.
+- **Later / Phase 8:** broad multi-product serialization networks, partner/external traceability exchange, warehouse-linked tracking and strategic trading-hub capabilities remain expansion candidates, not Day-One prerequisites. Appendix A §11.3 explicitly treats the warehouse/trading-hub model as future study.
+- **Boundary:** AD-057 traceability is not itself a stock-on-hand, reservation, allocation, ownership/title, warehouse-management or customs-declaration system. The separate current TIA third-party-held inventory observation workstream remains read-only and must not be silently converted into Group-owned inventory or a product custody platform.
+
+### W0 decision posture
+
+These placements are recommendations grounded in the approved project baselines. They do not defer or narrow the approved AD-047/AD-057 architecture; they distinguish the enterprise architecture's full scope from what is demonstrably required in the current TIA Core phases. Do not mark future capabilities rejected or not applicable globally. Record implementation as staged/not yet required for the current TIA scope only, with activation triggers and acceptance criteria when a real use case is approved.
+
+W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 remain unaccepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

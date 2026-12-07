@@ -3603,3 +3603,70 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-072 is **DESIGNED ONLY at catalogue level; detailed requirements are NOT ASSESSABLE from the currently recovered source**. General opportunities, buyer requests, supplier RFQs/offers and price calculations are adjacent foundations, not an implemented tender/bid/proposal system.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No tender portal, bid submission, procurement registration, bid bond, guarantee, public declaration, proposal signature, award, contract, external communication, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.70 AD-073 — Unified Enterprise Shared Services & Internal Service Delivery Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-073 row:
+- **Title:** Unified Enterprise Shared Services & Internal Service Delivery Management Architecture.
+- **Summary:** shared services, service catalogue, service requests and service-level delivery between Group and operating Companies.
+- **Scope:** Group.
+- **Related architectures:** AD-002 (Unified Operating Model) and AD-034 (Enterprise Service Management & IT Service Operations).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. The catalogue provides AD-073 scope. D01 Operations has an explicit internal service catalogue and task/handoff coordination foundation; the enterprise-wide shared-service provider/consumer and intercompany service-delivery model remains incomplete.
+
+### Evidence that exists
+
+1. **D01 Operations DOS** defines 10 service families: task intake/triage; work assignment; cross-department handoff; workflow/SOP management; service request coordination; operational status reporting; bottleneck/incident coordination; process improvement; meeting/action follow-up; operational readiness review. It identifies requester/recipient and required outputs, and states that service turnaround targets must be established from actual workload baselines rather than invented.
+2. **Department service catalogue model** in `src/group_operating_systems/catalog/models.py` defines `DepartmentServiceDefinition` with service ID, department, name, purpose, accountable owner reference, scope policy, input/output contract references and catalogue status. Task definitions bind service ID to workflow, contracts, competencies, permissions, tools, prompt/evaluation packages, acceptance criteria and owner.
+3. **D01 service catalogue seeds** in `src/group_operating_systems/catalog/seeds/operations.py` define OPS-SVC-001..004 (intake/triage, task lifecycle/workforce assignment, cross-department handoff, SLA monitoring/operational reporting) and a `ops.service_catalog.read` tool. The seed module explicitly describes the catalogue as draft/provider-neutral; service definitions are `CatalogStatus.DRAFT`, not approved production services.
+4. **Operations workflow integration** includes service catalogue read, task lifecycle, human/agent assignment, handoff proposal/acceptance/rejection/escalation and operational reporting tools. `tests/test_d01_integrated_task_cycle.py`, `tests/test_operations_tool_adapters.py` and `docs/implementation/D01_OPERATIONS_ACCEPTANCE_MATRIX.md` provide reference acceptance coverage; tests were inspected, not executed in this review.
+5. **D01 service catalog and service request coordination** are specified as canonical Operations responsibilities. The department DOS states that Operations coordinates service requests but does not take over the specialist professional judgement or domain ownership of Finance, Legal, HR, Technology or operating Businesses.
+6. **AD-034** has a separate technology/IT service management scope with service/incident/change/backup/SLO reference records. It is not the Group-wide internal shared-services catalogue and does not establish cross-company business-service delivery.
+7. **AD-066 Company Factory** includes service catalogue and shared-service dependencies in the Company Blueprint and post-launch shared-service consumption reporting as target capabilities. It does not prove an operational shared-service provider/consumer contract or cost-allocation service.
+8. **AD-002 Unified Operating Model** defines Group/Company responsibilities and shared services as a governance/operating-model concept. It does not by itself establish service-level operations.
+
+### Gaps not evidenced in this inspection
+
+- Enterprise-wide approved service catalogue covering all central departments and reusable Group shared services.
+- Service portfolio hierarchy, service owner, service provider, eligible consumer, scope, input/output, prerequisites, cost basis, service hours, availability and escalation for every service.
+- Standard internal service request, fulfillment, acceptance, cancellation, complaint and appeal lifecycle across provider and consumer Companies.
+- Service offering, service package, service options, request forms, service-specific eligibility and authorization controls.
+- Service-level agreements (SLAs), operational-level agreements (OLAs), service-level objectives, measurement windows, exclusions, breach handling and service credits where applicable.
+- Capacity, demand, queue, backlog, priority, scheduling, reservation, resource allocation and service performance management across Group companies.
+- Shared-service cost attribution, transfer pricing, intercompany service fees, chargeback/showback, cost pools, allocation drivers, tax and intercompany accounting.
+- Service catalogue approval/review/versioning, deprecation, service changes, consumer impact analysis and migration.
+- Provider/consumer service relationship records, service contracts, responsibilities, dependencies, service ownership transfer and dispute handling.
+- Service health, continuity, availability, incident/problem/change, knowledge, request fulfilment and service improvement integration.
+- Cross-company data access, confidentiality, security, identity, credential separation and tenant/Company isolation for shared-service delivery.
+- Customer-facing service versus internal shared service distinction and external provider/subcontractor service integration.
+- Service satisfaction, consumer feedback, service quality, cost-to-serve, productivity and benefits reporting.
+- Full Group-wide service catalogues for D02–D09 with approved packages, operating evidence and measurable service performance.
+- No intercompany service agreement, service charge, transfer price, service credit, service consumer, actual SLA, chargeback, shared-service invoice or operating service level is assumed.
+
+### Boundary and non-duplication rules
+
+- AD-073 owns Group-wide internal shared-service portfolio, service provider/consumer relationship, service request/delivery lifecycle, service levels, consumption, cost attribution and performance.
+- AD-002 owns the Group operating model and structural responsibility boundaries; AD-073 operationalizes internal shared-service delivery within those boundaries.
+- AD-034 owns IT/technology service management and technical incident/change/service records; AD-073 owns cross-department and cross-company business shared services and may consume AD-034 technical services.
+- AD-009 owns canonical task/workflow/handoff; AD-011 observability/alerting; AD-015 resource/capacity/cost controls; AD-029 finance/intercompany accounting; AD-031 workforce; AD-038 records; AD-041 analytics.
+- Each department owns professional service definitions and outputs within its domain; D01 governs common service-catalogue/request/handoff/measurement standards. Operations does not assume domain decision authority.
+- Shared-service provider/consumer scope must be explicit Group/Company/Business. Shared implementation does not mean shared data, credentials, budget, approvals or outcomes.
+- A service catalogue entry is not proof of approved service, operational capacity, live SLA or successful delivery. A task/handoff is not a completed service until the receiving owner accepts the required output.
+- Cost attribution, intercompany charges and transfer pricing require Finance/Legal jurisdictional and accounting review; no chargeback or fee is implied by a shared-service request.
+- External customer subscriptions or SaaS billing are not implied. AD-073 concerns internal Group-to-Company service delivery; AD-069 governs any Company-specific external platform business.
+- No new central department is created. D01 coordinates catalogue and service-delivery discipline; specialist departments remain service providers in their professional domains; CEO governs cross-company service priorities under approved authority.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| D01 internal service catalogue metadata | Implemented, Not Fully Verified | Typed DepartmentServiceDefinition and D01 service seeds exist; seeded services remain Draft/provider-neutral |
+| Task/handoff/service coordination | Partially Implemented | Shared task/handoff workflows and acceptance tests exist; no complete Group service request/delivery lifecycle |
+| IT service management | Partially Implemented in AD-034 scope | Technology service/incident/change/backup/SLO records; not cross-company business shared services |
+| Company Blueprint shared-service dependency | Designed Only / AD-066 scope | Blueprint records service dependencies; not operating service agreements or consumption billing |
+| AD-073 Group-wide shared-service delivery | **PARTIALLY IMPLEMENTED — D01 catalogue/workflow foundation only** | Service definitions and task/handoff coordination exist; approved enterprise catalogue, provider/consumer contracts, SLA/OLA, capacity, cost allocation and cross-company operational delivery remain unproven. |
+
+**Assessment conclusion:** AD-073 is **PARTIALLY IMPLEMENTED at the D01 service-catalogue and task/handoff coordination foundation**. No complete Group-wide shared-services portfolio and internal service-delivery operating system is established.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No enterprise service catalogue was promoted to approved/active, no SLA/OLA target or intercompany charge was created, and no shared-service contract, service fee, chargeback, external provider, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

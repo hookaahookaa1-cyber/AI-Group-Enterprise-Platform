@@ -20231,3 +20231,11 @@
 - `ddf5b0fb980e` docs(w0): map enterprise batch modules to per-AD evidence
 
 <!-- activity-event:push:ddf5b0fb980e674349ea7e3abe510e5403fe2c36 -->
+
+## 2026-12-07T05:32:31.611Z — Push to refs/heads/docs/w0-enterprise-batch-per-ad-evidence-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `61d210c2e939` docs(w0): add exact-head per-domain test coverage evidence
+
+<!-- activity-event:push:61d210c2e939bcbf2321e407b83da3879118581c -->

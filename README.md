@@ -648,3 +648,10 @@ W0 §6.112 records the current source/service/test boundaries for Knowledge, Str
 ## Latest W0 continuation — PR #1030 merged (2026-12-07)
 
 PR #1030 merged at `c331849216c8eb2f3b55ff0e885c7d9a41696428`. W0 §6.112 records AD-018/019/036/041 source/read-path evidence; existing scoped services do not implement the DEC-GROUP-004 cross-company Group Intelligence principal or feed. Exact-head Enterprise Batch run [47753021550](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47753021550) and Project Activity Ledger check [47753015653](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47753015653) succeeded. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2.
+
+
+## Latest W0 continuation — PR #1032 merged (2026-12-07)
+
+PR #1032 merged at `4fc2365c0c0dc96891680982aa38e894ed2eea34`. It adds focused D06 application-read tests for invoice listing, approved-budget reporting and ledger trial-balance reads, plus D05 due-obligations denial-before-audit coverage. Exact-head Final Enterprise Batch run [47755297569](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47755297569) passed **991 tests, 0 failures, 0 errors, 0 skipped**; Group Operating Systems Reference Persistence run [47755297597](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47755297597) passed 392 tests; Project Activity Ledger run [47755297630](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/47755297630) succeeded.
+
+This is test-only evidence. Read completeness, 500-row truncation, pagination/snapshot semantics, durable audit acknowledgement and Group Intelligence cross-company access remain open. W0 remains ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; W2–W7 not accepted; TIA production integration remains after accepted W7; the three mandatory production gates remain NOT PROVEN.

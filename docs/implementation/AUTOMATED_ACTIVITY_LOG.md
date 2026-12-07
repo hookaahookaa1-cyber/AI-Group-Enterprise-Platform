@@ -24697,3 +24697,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:47899375846:1:skipped -->
+
+## 2026-12-07T19:11:18.454Z — Push to refs/heads/docs/w1-d02-d05-current-main-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1393422955f4` docs(w1): record EC-11 exact recovery mapping in execution plan
+
+<!-- activity-event:push:1393422955f4c0cb6e99cd815b2bf1813ce4f097 -->

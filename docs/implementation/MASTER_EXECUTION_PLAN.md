@@ -2773,3 +2773,18 @@ Added `docs/implementation/W1_D02_CROSS_CLASS_INTEGRATION_RECONCILIATION_EC01_EC
 - Appended explicit supersession clarifications to the D02 cross-class draft, Architecture/Security review and AD-040 scope supplement. Their prior conflicting assurance-gate language must be read subject to DEC-GROUP-003.
 
 No runtime/schema/API/provider/permission/key/retention/bridge/history-export/replay/restore/deployment/production change. PR #1067 remains Draft. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN; TIA production integration remains after accepted W7.
+
+
+### 17.70 D02 exact EC-08 TIA Commercial Process & Tool Activity source mapping — 2026-12-07
+
+Added `docs/implementation/W1_D02_EC08_TIA_COMMERCIAL_PROCESS_TOOL_ACTIVITY_EXACT_SOURCE_MAPPING_2026-12-07.md`; updated the EC-01–EC-12 integration matrix to record EC-08 as mapped and EC-09 as the remaining dedicated mapping.
+
+- Enumerated exact D05 EC-08 TIAApplication action call sites for request/counterparty/evidence/discovery/website/verification/RFQ/offer/analysis/risk/report. Confirmed all application records use authenticated employee ID, Business scope key, completed outcome, UUID generated at append time, and Foundation defaults for occurrence/correlation; no explicit operation ID.
+- Mapped the TIA ToolBroker `tia.tool.invoke` stream separately. Current sink actor is `worker_id or role_id`; adapter invocation actor is role ID. The sink stores task/tool/idempotency/payload-digest/approval/attempt metadata, one scope_key selected from Business/Company/Group, and a UUID event ID. Raw payload and secret material are excluded.
+- Enumerated ToolBroker observed outcomes: started, completed, idempotent_replay, not_executed_destination_fence_unavailable, not_executed_fence_unavailable, not_executed_stale_lease, not_executed_before_provider and outcome_unknown. Local pre-entry checks and Foundation call-time denial do not emit `tia.tool.invoke`; Foundation authorization is EC-02. No generic event/queue proposed.
+- Confirmed EC-08 `tia.rfq.submit_for_approval` links to separate EC-03 Foundation approval request action `tia.rfq.dispatch`; this is not evidence of external RFQ delivery. EC-05 evidence, EC-07 task/output, EC-09 usage, EC-10 witness and EC-12 Secret streams remain separate.
+- Identified application read-after-access audit append ambiguity; discovery/website adapters may have external effects before terminal audit; the Foundation transaction context does not prove atomicity with separately injected TIA repository connections (inspected acceptance tests use in-memory Foundation plus SQLite TIA stores); no typed append receipt or same-identity lookup.
+- Inspected `tests/test_tia_foundation_audit_sink.py`, `tests/test_tia_phase5_application.py`, `tests/test_tia_phase5_end_to_end.py`, and `tests/test_tia_request_to_report_acceptance.py`; tests were not executed. SQLite reopen and happy-path evidence do not prove production independence or append-failure conformance.
+- D02 cross-class integration map now marks EC-08 mapped with conditions; EC-09 remains the next dedicated exact source-map task.
+
+No runtime/schema/API/provider/permission/key/retention/bridge/replay/restore/deployment/production changes. PR #1067 remains Draft. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2–W7 unaccepted; three mandatory production gates NOT PROVEN.

@@ -3108,3 +3108,97 @@ This entry records architecture recovery/approval and bounded source status. It 
 **Assessment conclusion:** AD-065 is **PARTIALLY IMPLEMENTED only at the general evidence-first research and market/opportunity intelligence foundation**. No dedicated geopolitical/macroeconomic intelligence and early-warning operating system is established.
 
 **W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No geopolitical/macro provider, paid source, event monitoring, country-risk feed, scenario engine, alerting, external communication, investment/trade action, permission, spending, deployment or production behavior was activated or changed. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.
+
+
+## 6.63 AD-066 — Unified Enterprise New Business Venture Development, Incubation & Commercialization Management Architecture — 2026-12-07
+
+**Authoritative catalogue source:** Owner-uploaded `Architecture_Master_Register.md`, AD-066 row:
+- **Title:** Unified Enterprise New Business Venture Development, Incubation & Commercialization Management Architecture.
+- **Summary:** develop, incubate and commercialize new ventures and convert them into operating businesses.
+- **Scope:** Group.
+- **Related architectures:** AD-001 (Unified Group Architecture), AD-019 (Enterprise Planning, Portfolio & Strategic Execution) and AD-045 (Enterprise Architecture, Business Capability & Architecture Governance).
+
+**Inspection baseline:** bounded source inspection at current-main SHA `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. Unlike several catalogue-only architectures, AD-066 has a detailed Owner-approved capability specification and substantive reference implementation. The specification itself explicitly separates implemented design/code increments from future operational acceptance.
+
+### Evidence that exists
+
+1. **Canonical Company Factory specification** — `docs/strategy/ENTERPRISE_COMPANY_FACTORY_CAPABILITY.md`:
+   - Distinguishes Idea, Bounded Project, Continuing Operating Business, Platform Company and Legal Entity as different concepts, not mandatory sequential states.
+   - Requires evidence-based classification before evaluation, staffing or provisioning; does not assume every idea deserves a Company.
+   - Defines explainable classification criteria, venture evaluation, Company Blueprint contents, staged provisioning, four-dimensional readiness (digital, operational, commercial, legal/regulatory), and post-launch performance review.
+   - Reuses D07 as venture/portfolio source of truth, existing nine departments and shared services; no tenth department.
+   - Explicitly states that registry provisioning does not create a legal entity, grant permissions, activate workforce/systems, authorize launch or replace legal/financial approvals.
+   - The specification status states classification, Owner-gated blueprint, approval-verified planned registry provisioning, non-activating preflight and exact post-preflight Owner decision linkage are merged; D09 workforce preparation is under implementation review; actual assignments/grants, system activation, full integration and operational acceptance remain future work.
+2. **Venture classification**:
+   - `src/group_operating_systems/strategy/venture_classification.py` defines explicit assessment facts, explainable/versioned classification, confidence/rationale, source references, assumptions and unknowns.
+   - Classifier outputs Idea, Bounded Project, Continuing Operating Business or Platform Company Proposal. It hard-codes legal entity status as `not_determined` and explicitly does not approve, provision, legally form or launch a Company.
+   - `tests/test_strategy_venture_classification.py` and `tests/test_api_venture_evaluation.py` cover reference classification/evaluation gates; tests were inspected, not executed in this review.
+3. **Venture intake/evaluation and D07 source of truth**:
+   - Existing D07 venture intake, evaluation plans, work packages, independent review gates, evaluation reports and business cases coordinate mandatory D03/D06/D05/D01 input and Owner decision.
+   - DEC-VENTURE-003 and DEC-VENTURE-004 distinguish classification and approval/provisioning boundaries. Intake creation authority is separately governed by DEC-VENTURE-002.
+4. **Company Blueprint**:
+   - `src/group_operating_systems/strategy/company_blueprint.py` defines a versioned, exact-scope Company Blueprint with business proposition, market/customer, revenue model, operating model, roles/workforce, workflows, systems/data domains, interfaces/integrations, budget, risks, unknowns and readiness requirements.
+   - API routes in `src/ai_group_api/company_blueprints.py` expose authenticated Owner-gated blueprint operations. `tests/test_api_company_blueprints.py` covers the API reference behavior.
+5. **Planned registry provisioning**:
+   - `src/group_operating_systems/strategy/company_provisioning.py` defines `CompanyProvisioningRecord` and `SQLiteCompanyProvisioningRepository` sharing the Foundation transaction connection.
+   - Provisioning is approval-verified and bound to exact Blueprint version and Group/Company/Business scope. It records only planned platform registry Company/Business creation.
+   - The record enforces `legal_entity_created=False`, `permissions_granted=False`, `workforce_provisioned=False`, `systems_provisioned=False` and `launch_authorized=False`.
+   - This is not legal incorporation or full Company operational provisioning.
+6. **Readiness and non-activating preflight**:
+   - `src/group_operating_systems/strategy/company_factory_preflight.py` cross-checks exact Blueprint, Operating Plan, Provisioning, Role Package Set, Workflow Specification Set, non-production Environment Plan and latest persisted Readiness snapshot.
+   - Preflight is non-authorizing: it cannot create legal entities, grant permissions, activate workforce, deploy systems, connect integrations, publish interfaces or authorize launch.
+   - `tests/test_strategy_company_factory_preflight.py` and `tests/test_strategy_company_factory_lifecycle.py` cover exact binding and non-activation constraints.
+7. **Post-preflight Owner decision linkage**:
+   - `company_factory_owner_decision.py` and `docs/implementation/COMPANY_FACTORY_OWNER_DECISION_LINKAGE.md` bind the final Owner decision to exact Blueprint, Operating Plan, Provisioning, Role Package Set, Workflow Specification Set, Environment Plan and latest readiness/preflight state.
+   - This decision is distinct from the earlier Company/Business registry creation approval.
+8. **Workforce preparation**:
+   - D09 competency/qualification/capacity and separation-of-duties assessment components are used to prepare proposed role packages. The workforce-preparation adapter is read-only/preparatory; it does not create identities, assignments, evidence, permissions or reservations.
+   - The capability specification records this workstream as under implementation review; actual assignments and grants are not established.
+9. **Department/architecture integration**:
+   - The Company Factory specification maps responsibilities to D01–D09 and existing AD architectures; Company Blueprint activates only relevant company capabilities and shared services.
+   - It requires company-specific data/workflow/security boundaries and distinguishes Group-wide reusable capabilities from each Company's selected capabilities.
+
+### Gaps not evidenced in this inspection
+
+- Full operational venture lifecycle from discovery through incubation, pilot, commercial launch, scale, pivot, restructure, pause and closure with durable end-to-end outcomes.
+- Integrated Group Intelligence ingestion, cross-company opportunity matching and authorized synergy/resource matching under DEC-GROUP-004.
+- Full portfolio prioritization, capital allocation, benefits realization and venture-performance analytics across all operating companies.
+- Automated department service dispatch, cross-department task creation, work-package execution and accepted handoff for each Company Blueprint capability.
+- Actual creation/activation of company-specific department functions, human/AI identities, role assignments, capacity reservations and least-privilege permission grants.
+- Automated domain-system/data-store/workflow provisioning, configuration, integration and Company-specific management interface deployment.
+- External customer/partner/supplier portals, website/app, transactional marketplace and operational sales/fulfillment interfaces.
+- End-to-end non-production integration tests and controlled pilot for a fully provisioned company, including security, privacy, recovery, continuity and commercial outcomes.
+- Company-level actual-vs-plan KPI, budget, shared-service usage, customer/vendor performance and post-launch scale/pivot/closure operations.
+- Legal entity formation, registrations, licenses, statutory signatures and bank mandates remain separate jurisdiction-dependent legal processes; platform Company record is not legal incorporation.
+- Actual paid providers, procurement, employment/hiring, external contracts, marketing publication, payments, production deployment and launch remain separately authorized actions.
+- VP delegated authority: the base-branch CompanyProvisioning verifier uses an Owner-only approval rule. DEC-GROUP-007 in the open PR #1012 records the Owner-approved VP authority to form legal Companies within Board-approved strategy/budget/law, subject to institutional sovereignty limits. That governance update is not yet merged or implemented in the base runtime. Reconcile backend decision-authority enforcement and Company Factory approval contracts with DEC-GROUP-007 before claiming the approved VP delegation is operational; do not silently retain an Owner-only rule where the approved policy grants the VP bounded authority.
+- No Company, venture, legal entity, employee, provider, external integration, paid service, live customer, operating site or commercial launch is assumed from the reference records alone.
+
+### Boundary and non-duplication rules
+
+- AD-066 owns the Group-level venture development, incubation and commercialization lifecycle and coordinates creation/transition into operating Business/Company scope.
+- D07 owns venture intake, evaluation coordination, portfolio and strategic source of truth; AD-019 owns Group planning/portfolio and strategic execution. AD-066 reuses both rather than creating another opportunity or project pipeline.
+- AD-001/002/045 own organization, operating model and enterprise architecture/capability governance; AD-066 conforms to these and does not create a parallel organizational architecture.
+- AD-009 owns canonical tasks/workflows; AD-005/017 Foundation owns identity, authorization, approval and audit; AD-031/D09 owns workforce lifecycle and competency; D02 owns technology/runtime and integration.
+- AD-023/022/024/025/026/027/028/029/030/032/033/034/035/038/040/041 and AD-042..065 provide domain systems, controls and shared services; Company Factory selects and configures relevant capabilities rather than cloning the whole Group.
+- AD-073 owns shared-service delivery and service contracts between Group and operating Businesses.
+- Platform Company, Operating Business and Legal Entity remain separate. Registry creation is not incorporation; workforce preparation is not hiring/assignment; role package is not permission grant; environment plan is not deployment; readiness is not launch authorization.
+- Company Blueprint must not be a generic MVP template that suppresses the broad capability universe. It selects the full reusable capability catalogue proportionately to the actual business model and activation state (Required, Not Applicable with reason, Deferred, Unknown/To Be Validated).
+- No new central department or duplicate company-specific copy of shared enterprise engines is created.
+
+### Evidence classification and conclusion
+
+| Area | Classification | Evidence boundary |
+|---|---|---|
+| Venture intake and classification | Implemented, Not Fully Verified | D07 source of truth and explainable versioned classifier exist; no full Group Intelligence discovery/portfolio execution |
+| Venture evaluation/business case | Partially Implemented | Evaluation plans/reports and specialist review contracts exist; full operational portfolio outcomes not proven |
+| Company Blueprint | Implemented, Not Fully Verified | Versioned blueprint model/API and Owner gates exist; no fully provisioned operating Company |
+| Approval-verified planned registry provisioning | Implemented, Not Fully Verified | Exact-scope, approval-bound Company/Business registry creation reference exists; legal entity/workforce/permissions/systems remain false |
+| Readiness and non-activating preflight | Implemented, Not Fully Verified | Cross-artifact exact binding and no-side-effect preflight exist; full end-to-end operational acceptance not proven |
+| Workforce preparation | Partially Implemented / under implementation review | Competency/qualification/SoD evidence and role-package preparation exist; no actual assignments/grants |
+| Full incubation/commercialization and live company operations | Designed Only / not accepted | No complete automated provisioning, live interfaces, operational company launch, commercial results or post-launch management acceptance |
+| AD-066 overall | **PARTIALLY IMPLEMENTED — substantial governance and provisioning foundation** | Intake/classification, Blueprint, planned registry provisioning, readiness/preflight and Owner decision linkage exist; workforce activation, systems/integrations, full lifecycle, pilot and operational acceptance remain open. |
+
+**Assessment conclusion:** AD-066 is **PARTIALLY IMPLEMENTED with a substantial Company Factory governance/provisioning foundation**. The architecture is more advanced than a design-only entry, but it is not a fully operational Company Factory and has not established a launched, independently operating Company.
+
+**W0 disposition:** Documentation-only source assessment. Tests were inspected but not executed in this review. No new Company, legal entity, workforce assignment, permission grant, domain system, integration, website/portal, paid provider, external communication, contract, payment, deployment or launch was activated or changed. DEC-GROUP-007 VP authority remains documented in open PR #1012 and is not yet proven in merged runtime enforcement. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN.

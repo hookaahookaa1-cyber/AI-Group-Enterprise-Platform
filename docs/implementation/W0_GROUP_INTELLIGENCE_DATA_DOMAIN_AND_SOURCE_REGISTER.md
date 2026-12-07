@@ -1181,3 +1181,82 @@ The catalogue assigns AD-018 to enterprise-wide applicability, AD-019 to Group a
 | AD-032 Marketing, Brand, Communications & Growth | Partially Implemented: brand/product/creative/campaign/listing/lead/performance reference OS | Live provider/channel integrations, publishing/paid campaign execution, CRM, audience research and measured commercial outcomes |
 
 **W0 disposition:** AD-030..AD-032 have substantive reference implementation and prepared acceptance tests, but no production departmental acceptance is established by this bounded source inspection. Test files were not executed here. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no legal, HR, marketing, identity, permission, schema/API, provider, external publication, financial or production workflow was activated or changed.
+
+## 6.33 AD-033..AD-035 — Cybersecurity, IT Service Operations & AI Governance source inspection
+
+**Inspection baseline:** current `main` `1dd7d745804b18cbfe56226b3ede9be54c4616b4`. Inspected architecture register, D02/D03 specifications, technology operating models/repository/application service, model catalog/configuration/evaluation/recommendation modules, agent capability boundaries and prepared acceptance tests. Tests were inspected but not executed during this documentation review.
+
+### A. AD-033 — Unified Enterprise Cybersecurity, Privacy & Data Protection Management
+
+**Evidence in current-main code**
+- `src/group_operating_systems/technology/models.py` defines `SecurityFindingRecord` with service/asset/scope, severity, source, remediation plan, remediation evidence, remediator/verifier identity and timestamps, Owner risk-acceptance evidence and lifecycle status.
+- Domain validation prevents a finding from being marked verified without remediation evidence and an independent verifier distinct from both opener and remediator. Accepted risk requires explicit Owner evidence.
+- The Technology application service verifies finding source, remediation and remediation effectiveness through injected verifier ports; it records each transition through a scoped audit sink.
+- `BackupEvidenceRecord` preserves dataset/object references, content hash, encryption evidence, secret alias (not key material), retention date and restore-test evidence. A restore-tested state requires a restore-test reference.
+- Foundation has development/reference identity lifecycle, scoped access, permission catalogue, role-permission mappings, approval workflows, secret ports and audit records. Security Baseline documents these as development controls, not a production authentication boundary.
+- `tests/test_technology_operations_workflows.py` includes a prepared synthetic lifecycle scenario for security finding remediation/independent verification and backup/restore evidence. Broader Foundation identity/authorization tests exist, but no exact-head suite was executed here.
+
+**Boundaries and gaps**
+- No connected vulnerability scanner, dependency intelligence feed, SIEM/SOC, endpoint detection, cloud-security posture, security alert paging or 24/7 security operations provider is established.
+- A `finding_source_ref` and verifier port do not prove that a real scanner ran or that a finding source is independently authentic; the prepared tests use synthetic fixtures and fake verifiers.
+- No complete operational privacy/data-protection lifecycle is established for data inventories, processing purposes, DPIA/PIA, subject-rights requests, breach notification, residency/transfer assessments, retention schedules, deletion/legal hold, processor/subprocessor register and jurisdiction-specific privacy obligations.
+- No production key-management/HSM, deployed secrets vault, production encryption/backup provider, independent recovery witness or tested production disaster-recovery environment is established. Three mandatory production gates remain NOT PROVEN.
+- Security Baseline explicitly states it is a policy baseline and that no secrets manager, identity provider, production environment or security control has yet been deployed/tested. Later domain-level reference controls do not silently supersede that production boundary.
+- AD-033 is **Partially Implemented**: scoped security findings, remediation/verification, backup evidence and foundational access controls exist as reference/development implementations; operational cybersecurity, privacy management and production security controls remain NOT PROVEN.
+
+### B. AD-034 — Unified Enterprise Service Management & IT Service Operations
+
+**Evidence in current-main code**
+- `src/group_operating_systems/technology/models.py` defines `TechnologyServiceRecord`, `ChangeRequestRecord`, `ReleaseRecord`, `IncidentRecord`, `BackupEvidenceRecord`, `SecurityFindingRecord` and `SLOSnapshotRecord`.
+- `SQLiteTechnologyRepository` provides scoped SQLite persistence, versioned lifecycle records, immutable source/input fields and typed record reconstruction.
+- `TechnologyOperationsApplicationService` requires a trusted request context, exact permission references, scoped authorization, injected approval/reviewer/evidence/release/backup/security/SLO verifiers and an audit sink.
+- Service activation requires explicit Owner approval. Change lifecycle separates evidence-backed draft, qualified independent review, Owner approval, recorded implementation and independent verification. Release lifecycle requires artifact digest/source commit/test/security evidence, review, Owner approval, external deployment evidence and post-deployment verification.
+- Incident lifecycle requires mitigation evidence, recovery evidence and postmortem before closure. Backup restore-test and SLO snapshots require evidence references.
+- `tests/test_technology_operations_workflows.py` contains prepared synthetic acceptance scenarios for change/release and incident/backup/security/SLO lifecycles. Test dependencies are fake verifiers and synthetic identities/evidence; the suite was not executed in this review.
+- D01 Operations service request coordination, workflow/SOP management, handoffs and operational reporting are specified separately; W0 source findings still identify missing generic process engine/timers/escalation/production dispatch and shared service orchestration.
+
+**Boundaries and gaps**
+- The Technology subsystem covers service/change/release/incident/backup/security/SLO records; it is not by itself a complete ITSM suite. No bounded-source evidence establishes complete service request catalogue/portal, problem management/root-cause knowledge base, CMDB/configuration-item dependency graph, asset lifecycle, service desk queue, knowledge-linked resolution, SLA breach automation or supplier service management.
+- No production monitoring/APM, cloud deployment, process supervisor, alert delivery, paging, on-call roster, external backup/object store, vulnerability scanner or operational SLO feed is connected. D02 Technology Operations Design explicitly lists these integrations as deferred/unconnected.
+- Service/change/release records and their test fixtures do not establish live services, actual deployment or production service levels. RTO/RPO values on a service record are not accepted operational targets without business-impact analysis and tested evidence.
+- AD-034 is **Partially Implemented**: a substantive scoped Technology operations reference system exists; complete ITSM, production observability/alerting, service desk/problem/CMDB and operational service acceptance remain NOT PROVEN.
+
+### C. AD-035 — Unified Enterprise AI Governance, Model & Agent Lifecycle Management
+
+**Evidence in current-main code**
+- `src/ai_group_platform/model_catalog.py` provides `SQLiteModelCandidateCatalog`: append-only candidate revisions with provider/model/tier/capabilities, price/limit/privacy/region notes, HTTPS source provenance, last verification timestamp and optimistic concurrency. Its module explicitly says catalogue approval does not enable providers, create credentials, select routes or authorize paid use.
+- `src/ai_group_platform/model_registry.py` provides append-only versioned `SQLiteModelConfigurationStore` for model targets/routes, classification allowances, change reason, actor, audit and rollback. The module explicitly states authentication/authorization and provider activation remain outside the repository and must be enforced by application services.
+- `src/tia/agents/model_evaluation.py` provides a reproducible evaluation runner over explicitly synthetic, versioned benchmark cases. It measures structured-output validity, factual accuracy, evidence discipline, language quality, latency and estimated cost; it rejects non-synthetic benchmark cases in this runner.
+- `src/ai_group_platform/model_evaluation_store.py` provides append-only SQLite report history; Owner-only read APIs and authorized recommendation services expose reports/recommendations without raw benchmark payloads. Candidate recommendations are derived from persisted catalogue and evaluation records.
+- `src/group_operating_systems/workforce/` includes AI-agent capability profile/matching references: stable Foundation identity binding, verified capability/tool/competency evidence with expiry, maximum concurrency and task-slot reservations. Human Talent Profile and AI Agent Capability Profile remain distinct.
+- `docs/architecture/AI_AGENT_CAPABILITY_PROFILE_AND_WORKFORCE_ASSIGNMENT.md` explicitly states there is no live agent runtime integration, no production evaluation runner/profile population/identity directory adapter/active role verifier, and model-profile reference is metadata only.
+- `docs/implementation/TIA_AGENT_CAPABILITY_CATALOG_NOTES.md` records seven logical TIA role profiles and nine reusable skill definitions, but explicitly states the catalogue does not instantiate agents, issue permissions, provision identities, connect tools, select models, run prompts or activate providers.
+- `tests/test_model_evaluation_store.py` and `tests/test_authorized_model_recommendations.py` cover append-only report persistence, synthetic benchmark reports, Owner-only recommendation reads and non-Owner denial. Model catalogue/configuration and agent workforce test files are part of the bounded source inventory; tests were not executed in this documentation review.
+
+**Boundaries and gaps**
+- Model candidate approval is informational governance, not provider activation, production model selection, paid usage approval or authorization to transfer confidential data.
+- Persisted model configuration and routing structures are not proof that live runtime calls use those configurations or that routing changes pass through a complete production Owner/CEO approval and rollback lifecycle.
+- Evaluation currently enforces synthetic datasets; no representative production workload evaluation, confidential-data assessment, independent benchmark source, continuous drift monitoring, red-team program, model incident process or automated re-evaluation scheduler is established.
+- No complete Group-wide AI governance register is proven for model risk classification, use-case inventory, dataset lineage/rights, prompt/tool/model release approvals, human oversight, incident reporting, model retirement and post-deployment monitoring across every department and company.
+- Agent role/capability catalogues and workforce profiles are reference components, not deployed autonomous agents. There is no proof of complete agent lifecycle orchestration (creation, approval, versioned task package, production enablement, monitoring, suspension, retirement) integrated with all departmental workflows.
+- Provider neutrality is a design boundary; no provider credentials, production provider activation, paid usage or external model operation is authorized by these records.
+- AD-035 is **Partially Implemented**: model candidate/configuration/evaluation/report/recommendation reference components and agent capability metadata exist; enterprise-wide AI governance and live model/agent lifecycle operations remain NOT PROVEN.
+
+### D. Cross-architecture reuse and control boundaries
+
+1. Reuse AD-004/005/006/007/009/011/012/013/014/015/016/017/018/020/033/034/035/036/038/039/040/041/042/045/064/073 as applicable. Keep D02 Technology as the technical security/IT service/AI implementation owner, D05 Legal & Governance as privacy/legal/governance policy owner, D03 Research as model/tool discovery and evaluation owner, D04 Learning & Knowledge as controlled knowledge/learning owner, and D01 Operations as shared service/process coordination owner. Do not create new departments or duplicate engines.
+2. A security finding is not proof a scanner ran; a backup record is not a recoverable backup until independently restored and verified; a restore-test reference is not proof of an independent durable recovery boundary.
+3. A technology service record is not a deployed service; a change approval is not implementation; a release record is not a deployment; an SLO snapshot is not a live monitoring feed.
+4. A model candidate approval is not provider activation; a model route record is not proof of live routing; a synthetic benchmark is not production quality; a role catalogue is not an instantiated agent; an agent capability profile is not a permission grant.
+5. Preserve the existing W1 trusted identity, evidence access, audit, secret and recovery boundaries. Do not connect central intelligence to security/HR/model records through broad unrestricted reads.
+6. No vulnerability scanner, SIEM, external security operations, ITSM provider, cloud monitoring, backup provider, model provider, paid usage, agent runtime, production routing, credential, deployment or production control was activated by this source review.
+
+### E. Classification summary
+
+| Architecture | Evidence classification | Principal remaining proof |
+|---|---|---|
+| AD-033 Cybersecurity, Privacy & Data Protection | Partially Implemented: scoped security findings/remediation/independent verification, backup evidence and Foundation access-control reference layers | Live security tooling/operations, privacy lifecycle, production identity/key management, independent durable recovery and operational security evidence |
+| AD-034 Service Management & IT Service Operations | Partially Implemented: scoped service/change/release/incident/backup/security/SLO reference workflows | Full ITSM service request/problem/CMDB/asset/SLA lifecycle, production observability/alerting/on-call and operational service acceptance |
+| AD-035 AI Governance, Model & Agent Lifecycle | Partially Implemented: versioned model candidate/configuration stores, synthetic evaluation history, Owner-read recommendations and agent capability metadata | Integrated Group AI governance, production workload evaluation/drift/red-team, approved live model routing and complete agent lifecycle/operations |
+
+**W0 disposition:** AD-033..AD-035 have substantive reference implementations and prepared acceptance tests, but no production cybersecurity, ITSM or AI governance acceptance is established by this bounded source inspection. Tests were not executed here. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; the three mandatory production gates remain NOT PROVEN. This entry changes documentation only: no security control, privacy workflow, IT service, model/provider, agent runtime, credential, permission, schema/API, deployment or production behavior was activated or changed.

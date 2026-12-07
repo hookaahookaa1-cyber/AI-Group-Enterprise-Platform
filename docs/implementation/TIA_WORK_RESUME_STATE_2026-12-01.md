@@ -1910,3 +1910,8 @@ These recommendations preserve both approved enterprise architectures and do not
 ## Current continuation checkpoint — TIA source freshness / offer expiry audit (2026-12-07)
 
 W0 §6.124 records exact source/test findings: provenance timestamps and manually assigned OUTDATED states exist; no common source-age evaluator, source-type threshold policy, automatic stale-source enforcement or expired-offer intake/comparison control was identified in the inspected modules/tests. DEC-TIA-DATA-001 §7 already approves the principle that freshness is field-, source- and decision-specific, not a universal TTL, and that rechecks reuse evidence without automatically contacting suppliers. Detailed source/field rules, numeric thresholds, override authority, technical evaluator and offer-expiry enforcement remain open. Do not invent or activate them. Next: prepare a scoped policy matrix for the actual fields/workflows and separate offer-expiry behavior, following the existing Owner decision.
+
+
+## Current continuation checkpoint — TIA data ownership assignment (2026-12-07)
+
+W0 §6.125 records the Blueprint/Phase 0 data governance requirement and the department role evidence. A proposed register is at docs/governance/PROPOSED_TIA_DATA_DOMAIN_OWNERSHIP_REGISTER.md. The TIA Operating Business Owner / accountable commercial Data Owner role is not designated in the current Workforce Plan. This is an Owner decision; do not infer that D01, D03, D06, CEO or Owner is the accountable TIA Data Owner merely from adjacent mandates. The proposal is not approved and creates no permissions.

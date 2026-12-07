@@ -401,3 +401,10 @@ See W0 source register §6.83. No provider, credential, data transfer, legal det
 - **Evidence:** D05 DOS defines relevant due-diligence responsibility; D05 reference code provides scoped compliance-obligation and legal evidence workflows.
 - **Gap:** a dedicated AD-061 risk, assessment, remediation and ongoing-monitoring lifecycle was not established in the inspected scope.
 - **Status:** related primitives exist; AD-061-specific implementation and detailed approved specification remain UNKNOWN / NOT VERIFIED.
+
+## 31. AD-062–AD-064 — specialist coverage boundary (2026-12-07)
+
+- **AD-062:** marketing asset usage-rights verification exists; Group-wide IP asset lifecycle is not established.
+- **AD-063:** research-source trust/provenance controls exist; dedicated disinformation/influence-risk workflow is not established.
+- **AD-064:** technical incident records exist; enterprise crisis command and cross-company emergency coordination are not established.
+- **Status:** supporting primitives only; full architecture coverage and operational readiness remain unverified.

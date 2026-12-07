@@ -245,6 +245,19 @@ class FinanceInvoiceAcceptanceTests(unittest.TestCase):
                 _actor("EMP-FIN","p-fin"),self.scope,
                 purpose="reconcile the November receivables register",correlation_id="read-audit-failure")
 
+    def test_invoice_list_fails_closed_instead_of_returning_a_truncated_register(self):
+        for index in range(501):
+            self.repo.create_invoice(self.draft(
+                invoice_id=f"INV-{index:04d}", number=f"AR-2026-{index:04d}",
+            ))
+        with self.assertRaisesRegex(InvoiceServiceError, "no partial result"):
+            self.service.list_invoices(
+                _actor("EMP-FIN", "p-fin"), self.scope,
+                purpose="complete invoice register review", correlation_id="invoice-overflow",
+            )
+        read_event = next(event for event in reversed(self.audit.events) if "purpose" in event)
+        self.assertEqual(read_event["result_count"], 501)
+
 
 if __name__=="__main__":
     unittest.main()

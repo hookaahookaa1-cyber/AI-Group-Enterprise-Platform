@@ -24737,3 +24737,11 @@
 - First line: ## EC-11 D02 exact Recovery / Reconciliation / Completeness mapping — 2026-12-07
 
 <!-- activity-event:comment:7493236520 -->
+
+## 2026-12-07T19:45:11.503Z — Push to refs/heads/docs/w1-d02-d05-current-main-reconciliation-20261207: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `affee2eb2ad6` docs(w1): reconcile cross-class denial preservation
+
+<!-- activity-event:push:affee2eb2ad69ca5a1bd2ce030b60f3470ca6f4d -->
